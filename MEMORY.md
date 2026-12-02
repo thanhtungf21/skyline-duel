@@ -4,7 +4,15 @@
 
 ## Tiếp tục từ đây
 
+- **SD-05 · SD-11 · Bò và chín vũ khí** — Đã tích hợp trong nhánh local. Túi cấp chín món cho hồ sơ cũ và mới. Phòng chọn theo ghế. Bộ Phi công nam dùng atlas nhìn ngang, các bộ khác dùng rig ghép lớp và giữ đồ đã chọn. Đã xem ảnh phòng, bò, tích lực, Pow và hố ở `%TEMP%\skyline-weapon-live-*.png`. Bước sau là chơi thử cân bằng và SD-09 khoét xuyên sàn. [Kế hoạch](docs/plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận)
+
+- **SD-11 · Bộ đồ chính diện** — Đã tích hợp 5 bộ nam và 5 bộ nữ qua ô Bộ đồ. Bộ đã lưu hiện vào trận, đuôi tóc Trinh sát nữ dùng lớp tóc sau. Bố cục Túi 1440×810 đã duyệt concept và nằm ngoài phạm vi lượt tích hợp trang phục. Cánh và pet để sau theo yêu cầu. [Cách mặc và hoạt cảnh](docs/plan/sd-11-equipment.md#bộ-nam-bộ-nữ-và-phụ-kiện-có-hoạt-cảnh)
+
+- **SD-11 · Bốc thăm thưởng sau trận** — Nhánh `sd-11/boc-tham-thuong-tran` tự mở ba thẻ khi 1v1 kết thúc. Chọn một thẻ nhận 40, 50 hoặc 60 Vàng và 1 mảnh kính vào hồ sơ local. Kho và thưởng online vẫn thuộc SD-11 sau SD-06. [Bàn giao](docs/STATUS.md#bàn-giao)
+
 - **SD-11 · Ngoại hình trang bị** — Rig và phản ứng trong trận đã commit ở `54a9977`. Khi chỉnh tai Mũ Phi công, dùng [skill `skyline-equipment-art`](docs/skills/skyline-equipment-art/SKILL.md) để trình preview trên đầu gốc và nghiệm thu vị trí đeo theo mẫu duyệt.
+
+- **SD-11 · Tư thế tay buông** — Preview và lúc chờ trong trận dùng tay buông. Rig nâng vũ khí khi giữ tích lực, nhận `launch` cho mỗi phát và hạ tay sau cú giật. Đặc tả hoạt ảnh theo nhóm vũ khí khi lên kế hoạch mở rộng SD-11. [Cách hiển thị](docs/design/avatar-layering-and-animation.md#9-đã-triển-khai)
 
 - **SD-11 · Cửa hàng, Túi và Nhân vật** — Đã tích hợp vào Godot cùng Xưởng, Nạp Xu mô phỏng và giảm chuyển động. Ví local v2 giữ bản ghi thưởng và giao dịch. Đã kiểm tra migration v1 và render hai kích thước. Còn thử export web và triển khai kho online P5. [Thiết kế và ảnh](docs/design/hub-and-hud.md#preview-sd-11--cửa-hàng-túi-và-nhân-vật)
 - **Vừa xong** — G22 chạy trong Godot và mô phỏng. Bằng AGI thì bốc thăm người mở trận theo seed. Loạt đầu giữ đủ sát thương, và bốc thăm dùng luồng riêng với gió. Hai bộ kiểm thử Godot 4.7.2 đạt. [Luật hiện hành](docs/rules/match-flow.md) · [Demo và dữ liệu](docs/plan/sd-05-demo-data.md)
@@ -16,11 +24,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-05 · SD-11 | Tích hợp chín vũ khí, tư thế bò và đeo theo hình dáng trong Túi, phòng và trận local. | Smoke, luật, rig và render 960×540, 640×360 đạt. Chỉ số chờ chơi thử. [Kế hoạch](docs/plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) |
+| 2026-12-02 | SD-11 | Đối chiếu Gunny PC và DDTank GO, duyệt dáng chính diện và Túi rộng, tích hợp 5 bộ nam và 5 bộ nữ vào Godot. | Ba bộ kiểm thử đạt. Đã xem render 960×540, 640×360 và kiểm tra lưu bộ đồ vào trận. [Bàn giao](docs/STATUS.md#bàn-giao) |
+| 2026-12-02 | SD-11 | Sửa tay phải ở preview và giới hạn vũ khí vào động tác tấn công trong trận. | `avatar_layers`, `ui_smoke` và `match_rules_items` đạt. Đã xem render 960×540 và 640×360. [Bàn giao](docs/STATUS.md#bàn-giao) |
+| 2026-12-02 | SD-11 | Nối kết quả 1v1 với màn bốc thăm và lưu một phần thưởng theo mã trận. | Ba bộ kiểm thử đạt. Đã xem màn chọn thẻ và nhận thưởng ở 960×540, 640×360. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-11 | Chuyển phần rig đang làm sang nhánh SD-11, sửa phản ứng Băng/Bay theo kết quả và gắn hiệu ứng Bay vào đúng ghế. | Ba bộ test đạt. Test bắt được neo Kính Tròn dịch 80 px atlas. Đã xem hai đạo cụ ở 960×540 và 640×360. Đã thêm skill duyệt preview trang bị. Còn chỉnh tai Mũ Phi công. [Bàn giao](docs/STATUS.md#bàn-giao) |
-| 2026-12-02 | SD-11 | Triển khai rig xếp lớp phương án B: mũ trước/sau và cắt tóc theo vành, đuôi tóc sau thân, tay cầm súng xoay theo góc ngắm có khớp vai, 4 biểu cảm, 15 trạng thái hoạt ảnh nối từ sự kiện trận, preview sảnh/phòng/Trang bị thở và nhún khi đổi đồ. [Đã triển khai](docs/design/avatar-layering-and-animation.md#9-đã-triển-khai) | `ui_smoke`, `match_rules_items`, `avatar_layers` đạt trên Godot 4.7.2. Đã xem tờ mẫu 42 ô và render 960×540, 640×360. Còn chơi thử và đối chiếu video Gunny. Giảm chuyển động đã có trong Cài đặt. |
-| 2026-12-02 | SD-11 | Tích hợp Cửa hàng, Túi, Nhân vật, Xưởng, ví và cài đặt vào sảnh Godot. [Bàn giao](docs/STATUS.md#bàn-giao) | Smoke, luật đạo cụ và rig đạt. Đã xem sáu màn ở 960×540, 640×360. Nạp mô phỏng, kho online thuộc P5. |
-| 2026-12-02 | SD-11 | Triển khai rig, màn Trang bị local, 25 mẫu ImageGen và lưu hồ sơ. Bộ đã lưu theo P1 từ sảnh vào trận. [Trang bị local](docs/plan/sd-11-equipment-preparation.md#bản-local) | Smoke test và luật đạo cụ đạt. Đã kiểm tra lưu/mở lại, bản dự phòng và render 960×540, 640×360. Còn lưu trên web, P3 sau SD-10 và P5 sau SD-06. |
-| 2026-12-02 | SD-08, SD-10 | Áp dụng G22 trong trận local. AGI cao hơn mở trận. Khi bằng AGI, seed bốc thăm và loạt đầu giữ đủ sát thương. G21 và các bộ mẫu ghi ở [SD-10](docs/plan/sd-10-stats.md). | Hai bộ kiểm thử Godot đạt. Mô phỏng 10.000 trận mỗi ô cho người mở trận thắng 52–60% khi đấu gương bắn thường. Theo dõi Công–Nhanh khi trúng cao hoặc cùng dùng +2. Bước kế tiếp là Delay, đồng hồ và luật kết thúc. |
 
 ## Duy trì bộ nhớ
 

@@ -129,6 +129,45 @@ Dùng [rig chibi](../../equipment/avatar_rig.gd) ghép ảnh 2D trên canvas c�
 
 Cần chốt khung chuẩn, tọa độ các neo, thứ tự lớp, quy ước tên `res://items/<slot>/<id>.png` và bộ ảnh để thử rig. [Quy cách đề xuất và bộ hình mẫu](sd-11-equipment-preparation.md#e3-và-p1--chốt-quy-cách-bằng-bộ-hình-mẫu)
 
+### Bộ nam, bộ nữ và phụ kiện có hoạt cảnh
+
+Mẫu chính diện và bố cục Túi 1440×810 đã được duyệt. Bản trang phục local có năm chủ đề Phi công, Trinh sát, Bưu tá Mây, Thợ máy và Thuyền trưởng, mỗi chủ đề có một bộ nam và một bộ nữ. Mở **Túi → Bộ đồ**, chọn **Mặc** để thử và **Lưu bộ đồ** để mang vào trận. Hồ sơ local mới và cũ đều nhận đủ mười bộ. Ô Bộ đồ là lớp ngoại hình toàn thân. Áo, mũ, tóc và kính riêng vẫn được lưu bên dưới, hiện trở lại khi tháo bộ. Điểm trang bị vẫn đến từ bộ đồ có chỉ số.
+
+Hai atlas [bộ nam](../../art/equipment/outfits_male.png) và [bộ nữ](../../art/equipment/outfits_female.png) dùng ImageGen tích hợp để tách nền từ hai tờ mẫu đã duyệt. Prompt dùng cùng mô tả: “Production game sprite alpha extraction based on the approved Skyline Duel artwork in this image. Preserve exactly its five original full-body character illustrations, frontal standing, full eyes, two visible hands, and all boots. Match each approved outfit, face, hair, colors, silhouette, linework and order. Every figure must be a self-contained isolated clean transparent alpha cutout. Remove all text, decorative plates, header and floor contact shadows, and remove all background completely. Do not redraw design details. Keep the five figures in one straight horizontal row, feet on the same baseline, plenty of transparent space separating them, perfectly distinct images with no overlaps or fragments between them. Leave moderate uniform empty margins, don't crop hats, hands or feet. Output the actual transparent PNG for in-game sprite atlas; use landscape with maximum width.” Các vùng atlas được làm sạch alpha rời, đo mốc chân, cổ, vai và tay trên mỗi bộ. Đầu và tay nâng vũ khí xoay theo rig. Đuôi tóc Trinh sát nữ có lớp sau riêng và dùng chuyển động tóc trễ của rig.
+
+| Phụ kiện | Neo và lớp ghép | Hoạt cảnh đề xuất |
+| --- | --- | --- |
+| Cánh vải | Neo lưng theo thân. Hai cánh xoay tại hai gốc riêng sau áo, tay và tóc sau. | Gập khi đứng và tích lực, hé theo nhịp bước, mở rõ khi Bay, khép lại khi đáp. Khi trúng đòn, cụp nhanh một nhịp rồi về tư thế chờ. |
+| Tóc giả | Dùng ô tóc. Mái theo đầu và vùng cắt của mũ. Đuôi có khớp ở gáy hoặc dây buộc, vẽ sau thân. | Tóc ngắn đứng yên theo đầu. Đuôi tóc dài trễ khi bước hoặc quay, văng nhẹ theo hướng trúng rồi dịu xuống. Giới hạn biên độ để đuôi và mái tránh vùng mắt, kính và tay. |
+| Pet Chim Mây | Slot đồng hành riêng, có vị trí vẽ tính từ chân chủ và cập nhật độc lập theo hướng nhìn. | Chớp mắt khi chờ, nhảy theo ngoài mép thân, rút về sau khi chủ tích lực, nhảy mừng một nhịp khi thắng. Khi đổi hướng, đi vòng phía sau chủ trước khi chọn chỗ đứng mới. |
+
+Trong Túi, điều khiển **Đứng yên**, **Di chuyển** và **Phản ứng** phát thử trên bộ đồ đang chỉnh, cho cả góc chính diện và góc ¾. Trong trận, rig nhận trạng thái di chuyển và sự kiện đã có. Băng giữ phụ kiện ở tư thế ổn định, gục ưu tiên cánh gập và tóc lắng xuống, thắng phát phản ứng pet một lần. Cài đặt giảm chuyển động giữ tư thế chính và bỏ nhịp lặp. Phụ kiện thuộc phần hiển thị, dùng cùng va chạm, điểm phóng và chỉ số đã khóa của trận.
+
+Kiểm tra cả hai mẫu thân khi đi, tấn công, trúng đòn và dừng lại. Bản này có chuyển động đuôi tóc trong bộ Trinh sát nữ. Cánh, pet và bố cục desktop rộng thuộc các lượt triển khai sau.
+
+## Chín vũ khí cơ bản và cách đeo trong trận
+
+Bản thử SD-05 · SD-11 trên Bến Mây dùng bộ Phi công nam nhìn ngang đã duyệt về tư thế bò. Dây đeo phân theo hình dáng. Pháo, Phi Tiêu và Sấm Sét nằm chéo qua lưng. Lựu Đạn móc quai hông. Lu Gạch, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ nằm sát giữa lưng như kiện đeo. Các món che sau thân, dây và khóa đi qua lớp áo. Mỗi nhịp bò có vị trí đeo riêng và lật cùng hướng nhìn. Giữ nút bắn chuyển từ đeo sang thao tác cầm, thả sinh đạn hoặc tia, rồi cất lại. Bản thử dùng cơ chế giữ–thả của Gunny. Ảnh minh họa và tài liệu Gunny đã tra không công bố thông số rig hay vị trí móc, nên sơ đồ dây đeo và sprite dưới đây do Skyline Duel thiết kế. [Cách bắn Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html) · [Vũ khí Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/vu-khi.html) · [Bảng trang bị Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/vu-khi-trang-bi.html)
+
+Các trị số đã vào bản local làm mốc chơi thử, tính theo 220 sát thương trực tiếp của Ống gió Mây. Bán kính hố tính theo pixel trong hệ tọa độ sân.
+
+| Vũ khí | Góc | ST gốc | Hố | Giảm ST | Nhanh | Chí mạng | Pow |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Lu Gạch | 20–75° | 220 | 32 | 8% | 0 | 4% | ×1,38 |
+| Lựu Đạn | 45–78° | 169 | 47 | 19% | 0 | 3% | ×1,24 |
+| Pháo | 20–65° | 260 | 17 | 2% | 0 | 3% | ×1,64 |
+| Phi Tiêu | 15–64° | 178 | 18 | 2% | 4 | 5% | ×1,38 |
+| Tủ Thuốc | 20–63° | 237 | 22 | 3% | 3 | 4% | ×1,31 |
+| Túi Vũ Khí | 25–70° | 193 | 27 | 16% | 1 | 17% | ×1,31 |
+| Sấm Sét | 20–65° | 199 | 24 | 2% | 1 | 22% | Ba tia, ×1,49, bỏ qua 65% phần giáp |
+| Tivi Tủ Lạnh | 50–76° | 215 | 39 | 9% | 1 | 8% | ×1,32 |
+| Giỏ Đồ | 25–70° | 185 | 25 | 5% | 4 | 19% | Ba tia, ×1,40 |
+
+- Bản local dùng cùng điểm phóng và hướng đã khóa trong loạt. Pow lấy thanh Nộ, ba tia chia hệ số mỗi viên. Chí mạng nhân 1,4 và dùng RNG riêng với gió. Mỗi lượt của người có Nhanh cao hơn tích chênh lệch Nhanh, đủ 12 được nối một lượt nếu đối thủ đang hoạt động. Công thức thử này dùng để so vai trò. Đối chiếu Delay SD-08 và công thức chỉ số SD-10 khi chốt cân bằng cho bản PvP.
+- Lựu Đạn và các món cơ bản khoét bệ, trụ của Bến Mây và vật chắn của Mái nhà hoàng hôn. Hố dùng chung dữ liệu cho va chạm, cao độ đứng và minimap. Mặt sàn chính vẫn chịu lực. Việc khoét xuyên sàn và phân xử rơi thuộc SD-09.
+- Tiêu chí nghiệm thu gồm đủ chín món chọn được cho hai ghế, duyệt vùng tiếp xúc dây/áo và tay/vũ khí ở cả hai hướng, khớp góc và hướng phóng, test theo seed cho Nhanh và chí mạng, thấy được khác biệt độ khoét giữa Pháo và Lựu Đạn. Xem lại giá trị trên cả hai kích thước HUD và nhiều bộ đồ. Danh mục v5 đã giữ ID các món cũ và cấp thêm chín mẫu vào Túi. Phòng 1v1 chốt loại vũ khí mỗi ghế khi vào trận. Phòng tập dùng lựa chọn của P1. Hai chế độ chỉ số dự kiến ở trên vẫn thuộc SD-10.
+- Nguồn sprite là ImageGen, mỗi món là một PNG trong suốt vẽ riêng cho dự án. Prompt chung yêu cầu một vật thể 2D chibi góc ngang hoặc hơi ba phần tư quay phải, viền xanh đen, đổ sáng ấm, nhìn rõ ở 24 px, nền alpha, không chữ. Mô tả hình lần lượt là lu đất nung và gạch, quả lựu hạt mầm, pháo đồ chơi tráng men, bó phi tiêu tím, túi cứu thương, túi dụng cụ khóa đồng, trượng tia sét, CRT xanh bạc hà ghép tủ lạnh và giỏ mây đựng trái cây. Các sprite đã duyệt nằm trong thư mục [arsenal](../../art/equipment/arsenal). Bộ Phi công nam dùng atlas nhìn ngang, các bộ còn lại dùng tư thế ghép lớp của rig trang phục.
+
 ## Màn Trang bị và xem trước
 
 - **Bố cục**: bên trái là nhân vật lớn, các ô đồ xếp quanh. Bên phải là túi đồ chia tab Vũ khí, Chỉ số và Trang trí, có bộ lọc. Áo và mũ nằm trong tab Chỉ số. Bên dưới là bảng chỉ số hiện tại → sau khi thay, tăng màu xanh, giảm màu đỏ.

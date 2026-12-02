@@ -1,9 +1,13 @@
 extends Node2D
 
+const Rules = preload("res://battle/match_rules.gd")
 const Maps = preload("res://battle/duel_map.gd")
 const SKY_TOP := Color("#192844")
 const SKY_BOTTOM := Color("#a96c77")
 const DECK := Color("#182c3d")
+
+
+var match_state: Rules
 
 
 func _draw() -> void:
@@ -32,6 +36,12 @@ func _draw() -> void:
 		draw_line(Vector2(x, height - 4), Vector2(x + 14, height - 4), Color("#aec0ca", 0.5))
 
 	var cover := Maps.ROOFTOP_COVER
+	if match_state != null and not cover in match_state.terrain:
+		for piece: Rect2 in match_state.terrain:
+			if cover.encloses(piece):
+				draw_rect(piece, Color("#344964"))
+				draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 4.0))), Color("#93a5b4"))
+		return
 	draw_rect(cover, Color("#202d44"))
 	draw_rect(Rect2(cover.position + Vector2(5, 8), Vector2(78, 87)), Color("#344964"))
 	draw_rect(Rect2(cover.position, Vector2(cover.size.x, 6)), Color("#93a5b4"))

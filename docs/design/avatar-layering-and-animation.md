@@ -147,7 +147,7 @@ Ngày 2026-12-02 trên nhánh `sd-11/xep-lop-hoat-anh`. [Tờ mẫu 42 ô](../..
 
 **Tách lớp không vẽ lại ảnh.** Atlas gốc giữ nguyên. Mỗi mục `art` trong [danh mục](../../equipment/catalog.json) khai báo đa giác theo pixel atlas: `back` (lòng mũ, đuôi tóc), `arm` (tay phải của thân và tay áo), `hair_cover` (vùng mũ cắt tóc), `pivot` (gốc đuôi tóc), `shoulder`/`hand` (neo tay của thân) và `joint_color` (màu khớp vai). [`Catalog.layers()`](../../equipment/catalog.gd) cắt ảnh thành mảnh có UV. Rig vẽ từng mảnh bằng tam giác có texture, nên mép cắt luôn khớp ảnh gốc. Mặt `face_hurt`, `face_ko`, `face_happy`, `face_tired` nướng sẵn vào `art/equipment/faces.png` bằng `tools/bake_avatar_faces.py`.
 
-**Thứ tự vẽ thực tế:** bóng → đuôi tóc → thân → áo → vũ khí → khớp vai → tay cầm súng → lòng mũ → đầu/mặt → tóc (bị cắt theo vành) → kính → mũ → vòng đạo cụ. Kính nằm trên tóc mái từ ngày 2026-12-02 vì mái dài của Tóc Buộc che mất kính.
+**Thứ tự vẽ thực tế:** bóng → đuôi tóc → thân → áo → vũ khí và khớp vai trong pha tấn công → tay và tay áo → lòng mũ → đầu/mặt → tóc (bị cắt theo vành) → kính → mũ → vòng đạo cụ. Kính nằm trên tóc mái từ ngày 2026-12-02 vì mái dài của Tóc Buộc che mất kính.
 
 **Khác với đề xuất ở mục 5:**
 
@@ -163,18 +163,21 @@ Ngày 2026-12-02 trên nhánh `sd-11/xep-lop-hoat-anh`. [Tờ mẫu 42 ô](../..
 | Đứng yên | Mặc định, cả sảnh/phòng/Trang bị | Thân thở 1,6 s, đầu trễ nhịp, đuôi tóc lắc. |
 | Đổi đồ | `_pick` ở màn Trang bị | Nhún 180 ms, mũ bật. |
 | Di chuyển | Chân đổi tọa độ trong pha ngắm | Lắc bước 0,3 s, mũ xóc. |
-| Ngắm, tích lực | Ghế đang ngắm, đang giữ lực | Đầu ngẩng theo góc, ngả ra sau theo lực, rung khi trên 90%. |
-| Bắn | `_release_charge` | Giật thân 2,5 px, súng lùi 4 px, 70 + 200 ms. |
+| Chỉnh góc | Ghế đang ngắm | Đầu ngẩng theo góc, tay buông và đường ngắm chỉ hướng. |
+| Tích lực | Bắt đầu giữ lệnh bắn | Nâng vũ khí theo góc, ngả ra sau theo lực và rung khi trên 90%. Hủy tích lực thì hạ tay. |
+| Bắn | Sự kiện `launch` của mỗi phát | Giật thân 2,5 px, súng lùi 4 px, 70 + 200 ms rồi hạ tay, kể cả khi đạn còn bay. |
 | Trúng nhẹ/nặng | Sự kiện `blast`, `lost` dưới/từ 150 HP | Lóe trắng 60 ms, đỏ dần, đẩy ra xa điểm nổ 4/8 px, bẹp, mặt đau, mũ xóc. |
 | Đạo cụ, kỹ năng, Nộ | Chọn món, dùng kỹ năng, bật Nộ | Nhún và vòng sáng màu món dưới chân, 300 ms. |
 | Bị Băng | `frozen` | Phủ xanh, ngừng thở, ngừng lò xo. |
 | Bay | Sự kiện `teleport` | Khom 120 ms, bay theo cung, bẹp khi đáp 100 ms. Bóng chạy trên mặt đất. |
 | Bắt đầu lượt | `active` đổi trong pha ngắm | Nhảy 4 px, 200 ms. |
 | Máu thấp | HP ≤ 250 | Mặt mệt. |
-| Gục | HP về 0 | Ngã ra sau 500 ms, xám dần, súng rơi xuống đất, mặt gục. |
+| Gục | HP về 0 | Ngã ra sau 500 ms, xám dần, tay buông, mặt gục. |
 | Thắng | Trận kết thúc, đối thủ hết máu | Nhảy lặp, mặt vui. |
 
 **Kiểm tra:** `godot --headless --path . --script res://tests/avatar_layers.gd` kiểm tra mọi lớp phủ đúng một lần diện tích ảnh, mọi kiểu tóc còn hiện dưới mọi mũ và mọi tư thế vẽ được. `tools/capture-avatar-sheet.sh <png>` chụp tờ mẫu mọi món và tư thế trên màn hình ảo. Smoke test và kiểm thử đạo cụ vẫn chạy như cũ.
+
+**Hiển thị vũ khí.** Sảnh, phòng, Túi, Cửa hàng và Nhân vật dùng tư thế tay buông dù ô vũ khí có món. Nếu ô trống, trận local dùng Ống gió Mây khi tích lực và bắn để minh họa phát cơ bản. Khi thiết kế thêm nhóm vũ khí, giữ chung mốc bắt đầu tích lực và sự kiện phát đạn, rồi chọn động tác và điểm cầm theo từng nhóm. Gunny PC có cả pháo, lu gạch và phi tiêu để tham khảo khi đặc tả các nhóm sau. [Danh mục vũ khí Gunny PC](https://gunnypc.vnggames.com/thuvien/gioi-thieu-28/vu-khi-trang-bi.html)
 
 ## 10. Mũ, tóc và ẩn đồ
 
@@ -244,7 +247,7 @@ Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, 
 | `hat` | `head` | `brow` | Lò xo dịch chuyển (≤ 3,5 đv) và nghiêng (≤ 0,16 rad ≈ 9°) |
 | `tail` | `head` | `pivot` của kiểu tóc | Lò xo lắc quanh dây buộc |
 | `arm` | `body` | `shoulder` | Xoay về báng súng theo góc ngắm, giãn 0,85–1,45 |
-| `weapon` | `root` | `muzzle` | Đầu nòng đặt đúng `MatchRules.MUZZLE_OFFSET`, xoay theo góc, giật khi bắn, rơi khi gục |
+| `weapon` | `root` | `muzzle` | Đầu nòng đặt theo `MatchRules.MUZZLE_OFFSET` khi nâng, xoay theo góc và giật khi bắn |
 
 ### Điểm neo
 
@@ -293,5 +296,5 @@ Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, 
 | Lắc đầu (bắn trượt, ra ngoài sân, tự trúng đạn, Băng trượt hoặc Bay không có chỗ đáp) | Mặt, tóc, kính, mũ, lòng mũ, đường cắt tóc, đuôi tóc |
 | Mũ nghiêng và nảy (bắn, trúng, nhảy, đi, đổi đồ, gục, lắc đầu) | Lòng mũ và đường cắt tóc nghiêng cùng mũ quanh `brow` |
 | Thở | Thân và áo. Đầu nhấp trễ nhịp |
-| Ngắm | Đầu ngẩng, tay áo cùng tay xoay về `grip` |
-| Đẩy lùi, nhảy, bay | Cả người cùng vũ khí. Vũ khí không nghiêng hay bẹp theo thân để đầu nòng khớp điểm phóng đạn |
+| Chỉnh góc, tích lực | Đầu ngẩng theo góc. Khi tích lực, tay áo cùng tay xoay về `grip` |
+| Đẩy lùi, nhảy, bay | Tay buông đi theo thân. Khi phát đạn rời nòng, vũ khí giật dọc theo hướng bắn |

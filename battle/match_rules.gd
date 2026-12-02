@@ -12,7 +12,7 @@ const Maps = preload("res://battle/duel_map.gd")
 const STEP := 1.0 / 60.0
 const WIDTH := Maps.WIDTH
 const FIGHTER_SIZE := Vector2(28, 42)
-const MUZZLE_OFFSET := Vector2(22, -37)
+const MUZZLE_OFFSET := Vector2(31, -17)
 const BLAST_RADIUS := 82.0
 ## A direct hit takes 22% of a full health bar.
 const MAX_HP := 1000
@@ -42,6 +42,9 @@ const MOVE_PER_TURN := 180.0
 const TELEPORT_SEARCH := 120.0
 const TELEPORT_SEARCH_STEP := 2.0
 const OPENING_SEED_SALT := 0x5455524E
+const CRIT_SEED_SALT := 0x43524954
+const CRIT_MULTIPLIER := 1.4
+const TEMPO_THRESHOLD := 12
 
 var map_id: Maps.Id
 var terrain: Array
@@ -65,6 +68,7 @@ var item_charges := [{}, {}]
 var flights: Array[Dictionary] = []
 var rounds_left := 0
 var active := 0
+var facing := Vector2(1.0, -1.0)
 var winner := -1
 var turn := 1
 var wind := 0.0
@@ -87,11 +91,16 @@ var _volley_ammo := Ammo.NORMAL
 var _volley_round := 0
 var _volley_hit := false
 var _rng := RandomNumberGenerator.new()
+var _crit_rng := RandomNumberGenerator.new()
+var weapons: Array[Dictionary] = [{}, {}]
+var _tempo := Vector2i.ZERO
+var _volley_direction := 1.0
+var _volley_shooter := 0
 
 
 func _init(
 	seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := false, allow_items := true,
-	p1_agility := 0, p2_agility := 0
+	p1_agility := 0, p2_agility := 0, weapon_loadouts: Array[Dictionary] = []
 ) -> void:
 	map_id = selected_map
 	terrain = Maps.terrain(map_id)
@@ -101,9 +110,13 @@ func _init(
 	items_enabled = allow_items
 	for index in range(2):
 		item_charges[index] = ITEM_CHARGES.duplicate()
+	if weapon_loadouts.size() == weapons.size():
+		weapons = weapon_loadouts.duplicate(true)
 	if not practice:
-		active = _opening_player(seed_value, p1_agility, p2_agility)
+		active = _opening_player(seed_value, p1_agility + int(weapons[0].get("agi", 0)),
+			p2_agility + int(weapons[1].get("agi", 0)))
 	_rng.seed = seed_value
+	_crit_rng.seed = seed_value ^ CRIT_SEED_SALT
 	_roll_wind()
 
 
@@ -133,6 +146,7 @@ func take_events() -> Array[Dictionary]:
 func move_active(direction: int) -> void:
 	if practice or phase != Phase.AIM or direction == 0 or movement_left <= 0.0:
 		return
+	facing[active] = signf(direction)
 	var position := feet[active]
 	var half_width := FIGHTER_SIZE.x / 2.0
 	var distance := minf(MOVE_PER_STEP, movement_left) * signi(direction)
@@ -165,17 +179,17 @@ func _ground_below(x: float, min_y: float) -> float:
 
 
 func muzzle() -> Vector2:
-	var direction := 1.0 if active == 0 else -1.0
+	var direction := facing[active]
 	var bounds := fighter(active)
 	return Vector2(bounds.get_center().x, bounds.end.y) + MUZZLE_OFFSET * Vector2(direction, 1.0)
 
 
 func min_angle() -> float:
-	return TELEPORT_MIN_ANGLE if ammo == Ammo.TELEPORT else MIN_ANGLE
+	return TELEPORT_MIN_ANGLE if ammo == Ammo.TELEPORT else float(weapons[active].get("angles", [MIN_ANGLE, MAX_ANGLE])[0])
 
 
 func max_angle() -> float:
-	return TELEPORT_MAX_ANGLE if ammo == Ammo.TELEPORT else MAX_ANGLE
+	return TELEPORT_MAX_ANGLE if ammo == Ammo.TELEPORT else float(weapons[active].get("angles", [MIN_ANGLE, MAX_ANGLE])[1])
 
 
 func can_use_skill(skill: int) -> bool:
@@ -288,11 +302,17 @@ func toggle_item(item: int) -> bool:
 	return true
 
 
+func pow_spread() -> bool:
+	return rage_armed and int(weapons[active].get("shots", 1)) == 3
+
+
 func fire(angle: float, power: float) -> void:
 	if phase != Phase.AIM:
 		return
 	has_impact = false
 	_volley_hit = false
+	_volley_shooter = active
+	_volley_direction = facing[active]
 	_volley_angle = clampf(angle, min_angle(), max_angle())
 	_volley_power = clampf(power, 0.0, 1.0)
 	_volley_ammo = ammo
@@ -311,15 +331,17 @@ func fire(angle: float, power: float) -> void:
 
 
 func _launch_round() -> void:
-	var direction := 1.0 if active == 0 else -1.0
+	var direction := _volley_direction
 	var speed := lerpf(170.0, 760.0, _volley_power)
-	var offsets := [-SPREAD_DEGREES, 0.0, SPREAD_DEGREES] if spread else [0.0]
+	var three_way := pow_spread()
+	var offsets := [-SPREAD_DEGREES, 0.0, SPREAD_DEGREES] if spread or three_way else [0.0]
+	var bullet_scale := _volley_scale * (0.52 if three_way and not spread else 1.0)
 	for offset: float in offsets:
 		var radians := deg_to_rad(_volley_angle + offset)
 		flights.append({
-			"position": muzzle(),
+			"position": feet[_volley_shooter] + MUZZLE_OFFSET * Vector2(direction, 1.0),
 			"velocity": Vector2(direction * cos(radians), -sin(radians)) * speed,
-			"scale": _volley_scale,
+			"scale": bullet_scale,
 			"ammo": _volley_ammo,
 		})
 	projectile = flights[0].position
@@ -405,16 +427,23 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 			frozen[target] = FREEZE_TURNS
 		events.append({"type": "freeze", "point": point, "target": target, "hit": froze})
 		return
+	var weapon := weapons[_volley_shooter]
 	var lost := PackedInt32Array([0, 0])
+	var critical := false
 	for index in range(health.size()):
 		if practice and index == active:
 			continue
-		var damage := BASE_DAMAGE * scale * _falloff(point, index)
+		var damage := float(weapon.get("damage", BASE_DAMAGE)) * scale * _falloff(point, index)
 		if index != active:
 			if boosted:
 				damage *= BOOST_MULTIPLIER
 			if rage_armed:
-				damage *= RAGE_DAMAGE_MULTIPLIER
+				damage *= float(weapon.get("pow", RAGE_DAMAGE_MULTIPLIER))
+		var pierce: float = float(weapon.get("pierce", 0.0)) if rage_armed and index != active else 0.0
+		damage *= 1.0 - float(weapons[index].get("armor", 0.0)) * (1.0 - pierce)
+		if index != active and damage > 0.0 and _crit_rng.randf() < float(weapon.get("crit", 0.0)):
+			critical = true
+			damage *= CRIT_MULTIPLIER
 		if guarding[index]:
 			damage *= GUARD_MULTIPLIER
 		if practice and roundi(damage) > 0:
@@ -428,7 +457,47 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 			frozen[index] = 0
 			freeze_immune[index] = 2
 			events.append({"type": "thaw", "target": index})
-	events.append({"type": "blast", "point": point, "lost": lost})
+	var crater := float(weapon.get("crater", 0.0)) * (0.70 if spread or pow_spread() else 1.0)
+	if crater > 0.0:
+		_cut_platform(point, crater)
+	events.append({"type": "blast", "point": point, "lost": lost, "critical": critical})
+
+
+func _cut_platform(point: Vector2, radius: float) -> void:
+	var updated: Array = []
+	var floor_shape := Maps.floor_bounds(map_id)
+	for shape: Rect2 in terrain:
+		if shape == floor_shape or point.distance_to(point.clamp(shape.position, shape.end)) >= radius:
+			updated.append(shape)
+			continue
+		var left := maxf(shape.position.x, floorf((point.x - radius) / 4.0) * 4.0)
+		var right := minf(shape.end.x, ceilf((point.x + radius) / 4.0) * 4.0)
+		if left > shape.position.x:
+			updated.append(Rect2(shape.position, Vector2(left - shape.position.x, shape.size.y)))
+		if right < shape.end.x:
+			updated.append(Rect2(Vector2(right, shape.position.y), Vector2(shape.end.x - right, shape.size.y)))
+		while left < right:
+			var width := minf(4.0, right - left)
+			var dx := left + width / 2.0 - point.x
+			var height := sqrt(maxf(0.0, radius * radius - dx * dx))
+			var top := clampf(point.y - height, shape.position.y, shape.end.y)
+			var base := clampf(point.y + height, shape.position.y, shape.end.y)
+			if height == 0.0:
+				updated.append(Rect2(Vector2(left, shape.position.y), Vector2(width, shape.size.y)))
+			else:
+				if top > shape.position.y:
+					updated.append(Rect2(Vector2(left, shape.position.y), Vector2(width, top - shape.position.y)))
+				if base < shape.end.y:
+					updated.append(Rect2(Vector2(left, base), Vector2(width, shape.end.y - base)))
+			left += width
+	if updated == terrain:
+		return
+	terrain = updated
+	events.append({"type": "terrain_changed"})
+	for index in 2:
+		var ground := _ground_below(feet[index].x, feet[index].y)
+		if is_finite(ground):
+			feet[index].y = ground
 
 
 ## Move the shooter to the first valid standing spot at the landing point,
@@ -493,6 +562,9 @@ func _clear_loadout() -> void:
 func reset_target() -> void:
 	if not practice:
 		return
+	terrain = Maps.terrain(map_id)
+	for index in 2:
+		feet[index] = Maps.spawn(map_id, index)
 	health[1] = MAX_HP
 	stamina[0] = MAX_STAMINA
 	boosted = false
@@ -522,7 +594,14 @@ func set_skills_enabled(enabled: bool) -> void:
 
 
 func _next_turn() -> void:
-	_pass_turn()
+	var difference := int(weapons[active].get("agi", 0)) - int(weapons[1 - active].get("agi", 0))
+	_tempo[active] = mini(TEMPO_THRESHOLD, _tempo[active] + maxi(difference, 0))
+	var keep_turn := _tempo[active] >= TEMPO_THRESHOLD and frozen[1 - active] == 0
+	if keep_turn:
+		_tempo[active] -= TEMPO_THRESHOLD
+	if keep_turn:
+		events.append({"type": "extra_turn", "player": active})
+	_pass_turn(keep_turn)
 	while frozen[active] > 0:
 		frozen[active] -= 1
 		events.append({"type": "skip_turn", "player": active, "turn": turn})
@@ -537,8 +616,9 @@ func _next_turn() -> void:
 	phase = Phase.AIM
 
 
-func _pass_turn() -> void:
-	active = 1 - active
+func _pass_turn(keep_turn := false) -> void:
+	if not keep_turn:
+		active = 1 - active
 	movement_left = MOVE_PER_TURN
 	boosted = false
 	rage_armed = false

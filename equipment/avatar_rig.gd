@@ -35,7 +35,6 @@ const ITEM_TIME := 0.3
 const SWAP_TIME := 0.18
 const KO_TIME := 0.5
 const KO_GREY_TIME := 0.3
-const DROP_TIME := 0.35
 const FLY_CROUCH := 0.12
 const FLY_LAND := 0.1
 const WIN_PERIOD := 0.8
@@ -61,6 +60,7 @@ var phase := 0.0
 var alive := true
 
 var _fire := INF
+var _fire_angle := REST_ANGLE
 var _hit := INF
 var _hit_heavy := false
 var _hit_side := 1.0
@@ -136,8 +136,9 @@ func visible_art(slot: String) -> String:
 	return Catalog.visible_art(loadout, slot)
 
 
-func play_fire() -> void:
+func play_fire(angle := REST_ANGLE) -> void:
 	_fire = 0.0
+	_fire_angle = angle
 	_kick(Vector2(-20, -18), -1.5, -1.2)
 
 
@@ -195,10 +196,11 @@ func visual_feet(feet: Vector2) -> Vector2:
 
 
 ## Bone transforms and draw state for one frame, in rig space (facing right) plus `world`.
-## Options: aiming (bool), charge (0..1), frozen, low_health, winner (bool), muzzle (Vector2).
+## Options: aiming, charging, frozen, low_health, finished, winner (bool), charge (0..1), muzzle (Vector2).
 func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0, options := {}) -> Dictionary:
 	var frozen: bool = options.get("frozen", false)
 	var muzzle: Vector2 = options.get("muzzle", MUZZLE)
+	var outfit := visible_art("outfit")
 	var still := frozen or not alive
 	var breath := 0.0 if still else sin(time * TAU / BREATH_PERIOD + phase)
 	var head_breath := 0.0 if still else sin(time * TAU / BREATH_PERIOD + phase - 0.5)
@@ -209,15 +211,17 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	var head_rot := 0.0
 	var recoil := 0.0
 	var tint := Color.WHITE
-	var weapon_tint := Color.WHITE
 	var expression := ""
 	var motion := 0.5 if reduced_motion else 1.0
+	var charging: bool = options.get("charging", false)
+	var firing := _fire < FIRE_KICK + FIRE_RETURN
+	var can_attack: bool = alive and not frozen and not is_flying() and not options.get("finished", false)
 
 	if _walk > 0.0:
 		lift -= absf(sin(_walk_phase)) * 1.5 * _walk
 		lean += sin(_walk_phase) * 0.05 * _walk
 	var charge: float = options.get("charge", 0.0)
-	if charge > 0.0 and alive:
+	if charging and can_attack:
 		lean -= 0.06 * charge
 		if charge > 0.9 and not reduced_motion:
 			offset.x += sin(time * 70.0) * 0.35
@@ -226,7 +230,7 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	if _shake < SHAKE_TIME and alive:
 		var shake := _shake / SHAKE_TIME
 		head_rot += sin(shake * TAU * 2.0) * 0.12 * (1.0 - shake) * motion
-	if _fire < FIRE_KICK + FIRE_RETURN:
+	if firing and can_attack:
 		var kick := _fire / FIRE_KICK if _fire < FIRE_KICK else 1.0 - _ease_out((_fire - FIRE_KICK) / FIRE_RETURN)
 		offset.x -= 2.5 * kick * motion
 		recoil = 4.0 * kick
@@ -260,14 +264,12 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 			squash *= Vector2(1.0 + 0.1 * land, 1.0 - 0.12 * land)
 	if frozen:
 		tint = FROZEN_TINT
-		weapon_tint = FROZEN_TINT
 		expression = ""
 	if not alive:
 		var fall := _ease_in(clampf(_ko / KO_TIME, 0.0, 1.0))
 		lean -= 0.82 * fall
 		var grey := clampf(_ko / KO_GREY_TIME, 0.0, 1.0)
 		tint = Color.WHITE.lerp(KO_TINT, grey)
-		weapon_tint = tint
 		expression = "ko"
 
 	var neck := Catalog.skeleton_anchor("neck")
@@ -279,51 +281,86 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	var body := root * Transform2D(0.0, Vector2(1.0, 1.0 + 0.02 * breath), 0.0, Vector2.ZERO)
 	var head := root * Transform2D(0.0, Vector2(0, -0.4 * breath - 0.6 * head_breath)) \
 		* Transform2D(head_rot, neck) * Transform2D(0.0, -neck)
+	var hand_local := Catalog.skeleton_anchor("hand")
+	if not outfit.is_empty():
+		neck = Catalog.anchor(outfit, "neck")
+		shoulder_local = Catalog.anchor(outfit, "shoulder")
+		hand_local = Catalog.anchor(outfit, "hand")
+		head = body * Transform2D(head_rot * 0.45, neck) * Transform2D(0.0, -neck)
+	var battle_pose: int = options.get("battle_pose", -1)
+	if battle_pose >= 0 and can_attack:
+		# The outfit still owns the head and arms when the torso leans toward the ground.
+		var crawl_swing := sin(_walk_phase) * 0.065 if battle_pose == 1 else 0.0
+		var pitch: float = [0.20, 1.47, 1.50][battle_pose] + crawl_swing
+		var prone := battle_pose != 0
+		var proportions := Vector2(0.83, 0.96) if prone else Vector2(0.99, 0.74)
+		body = root * Transform2D(pitch, proportions, 0.0,
+			Vector2(-14.0, -6.5) if prone else Vector2(-3.0, -2.0))
+		var head_size := 0.84 if prone else 1.0
+		head = root * Transform2D(head_rot + pitch * 0.06, Vector2.ONE * head_size, 0.0,
+			root.affine_inverse() * (body * neck))
+		head *= Transform2D(0.0, -neck)
 	# The hat bone pivots on the brow, where the brim rests on the forehead.
 	var hat_local := Transform2D(_hat_tilt, brow + _hat_offset) * Transform2D(0.0, -brow)
 	var hair := visible_art("hair")
 	var tail_pivot := Catalog.anchor(hair, "pivot")
 	var tail := head * Transform2D(_tail, tail_pivot) * Transform2D(0.0, -tail_pivot)
 
-	var weapon := visible_art("weapon")
-	var radians := -deg_to_rad(angle)
-	var weapon_x := Transform2D(radians, offset + Vector2(0, lift) + muzzle - Vector2.from_angle(radians) * recoil)
-	var grip_local := Catalog.anchor(weapon, "grip")
-	if not alive:
-		var drop := _ease_in(clampf(_ko / DROP_TIME, 0.0, 1.0))
-		var start := muzzle + Vector2(Catalog.bounds(weapon).position.x * 0.5, 0).rotated(radians)
-		weapon_x = Transform2D(lerp_angle(radians, 0.12, drop), start.lerp(Vector2(17, -2), drop))
+	var weapon := ""
+	var weapon_x := Transform2D.IDENTITY
 	var arm := body
-	if alive:
-		var rest := Catalog.skeleton_anchor("hand") - shoulder_local
+	if can_attack and (firing or charging):
+		weapon = visible_art("weapon")
+		if weapon.is_empty():
+			# An empty equipment slot still uses the standard attack in local matches.
+			weapon = Catalog.options("weapon")[0].appearance_id
+		var radians := -deg_to_rad(angle if charging else _fire_angle)
+		weapon_x = Transform2D(radians, offset + Vector2(0, lift) + muzzle - Vector2.from_angle(radians) * recoil)
+		var rest := hand_local - shoulder_local
 		var shoulder := body * shoulder_local
-		var reach := weapon_x * grip_local - shoulder
-		var stretch := clampf(reach.length() / rest.length(), 0.85, 1.45)
-		arm = Transform2D(reach.angle(), shoulder) * Transform2D(0.0, Vector2(stretch, 1.0), 0.0, Vector2.ZERO) \
-			* Transform2D(-rest.angle(), Vector2.ZERO) * Transform2D(0.0, -shoulder_local)
+		var reach := weapon_x * Catalog.anchor(weapon, "grip") - shoulder
+		arm = _reach_arm(shoulder_local, shoulder, rest, reach)
+	elif battle_pose == 1 and can_attack:
+		var shoulder := body * shoulder_local
+		var palm := root * Vector2(20.0 + sin(_walk_phase) * 6.0, -4.0)
+		arm = _reach_arm(shoulder_local, shoulder, hand_local - shoulder_local, palm - shoulder, 0.65)
 	return {
 		"world": world, "root": root, "body": body, "head": head, "hat": head * hat_local,
-		"hat_local": hat_local, "tail": tail, "arm": arm, "weapon": weapon_x, "holding": alive,
-		"tint": tint, "weapon_tint": weapon_tint, "expression": expression, "lift": lift,
-		"drawn_feet": drawn_feet, "shoulder": shoulder_local,
+		"hat_local": hat_local, "tail": tail, "arm": arm, "weapon": weapon_x, "weapon_art": weapon,
+		"tint": tint, "expression": expression, "lift": lift,
+		"neck": neck, "hand": hand_local, "show_weapon": not options.get("hide_held_weapon", false),
+		"crawling": battle_pose == 1 and can_attack,
+		"drawn_feet": drawn_feet, "shoulder": shoulder_local, "outfit": outfit,
 	}
+
+
+func _reach_arm(local: Vector2, shoulder: Vector2, rest: Vector2, reach: Vector2, min_stretch := 0.85) -> Transform2D:
+	var stretch := clampf(reach.length() / rest.length(), min_stretch, 1.45)
+	return Transform2D(reach.angle(), shoulder) * Transform2D(0.0, Vector2(stretch, 1.0), 0.0, Vector2.ZERO) \
+		* Transform2D(-rest.angle(), Vector2.ZERO) * Transform2D(0.0, -local)
 
 
 func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 		scale_factor := 1.0, options := {}) -> void:
 	var p := pose(feet, facing, angle, scale_factor, options)
+	_draw_shadow(canvas, feet, p.drawn_feet, facing, scale_factor, p.lift)
+	if not p.outfit.is_empty():
+		_draw_outfit(canvas, p, options.get("frozen", false))
+		_draw_item_glow(canvas, p.drawn_feet, scale_factor)
+		canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	var world: Transform2D = p.world
 	var tint: Color = p.tint
 	var hair := visible_art("hair")
 	var shirt := visible_art("shirt")
 	var cap := visible_art("hat")
 	var glasses := visible_art("glasses")
-	_draw_shadow(canvas, feet, p.drawn_feet, facing, scale_factor, p.lift)
 	_draw_layer(canvas, world * p.tail, hair, "back", tint)
 	_draw_layer(canvas, world * p.body, "base_body", "main", tint)
 	_draw_layer(canvas, world * p.body, shirt, "main", tint)
-	_draw_layer(canvas, world * p.weapon, visible_art("weapon"), "main", p.weapon_tint)
-	if p.holding:
+	if not p.weapon_art.is_empty() or p.crawling:
+		if p.show_weapon and not p.weapon_art.is_empty():
+			_draw_layer(canvas, world * p.weapon, p.weapon_art, "main", Color.WHITE)
 		# Upper-arm joint covers the gap the raised arm leaves at the shoulder.
 		var sleeve := Catalog.color(shirt, "joint_color") if Catalog.layers(shirt).has("arm") else Catalog.color("base_body", "joint_color")
 		var shoulder: Vector2 = p.shoulder
@@ -343,6 +380,27 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 	_draw_layer(canvas, world * p.hat, cap, "main", tint)
 	_draw_item_glow(canvas, p.drawn_feet, scale_factor)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _draw_outfit(canvas: CanvasItem, p: Dictionary, frozen: bool) -> void:
+	var outfit: String = p.outfit
+	var world: Transform2D = p.world
+	var body: Transform2D = world * p.body
+	var head: Transform2D = world * p.head
+	var tint: Color = p.tint
+	var pivot := Catalog.anchor(outfit, "pivot")
+	var sway := _tail * 0.35 if alive and not frozen else 0.0
+	var tail := head * Transform2D(sway, pivot) * Transform2D(0.0, -pivot)
+	_draw_layer(canvas, tail, outfit, "back", tint)
+	_draw_layer(canvas, body, outfit, "main", tint)
+	if not p.weapon_art.is_empty() or p.crawling:
+		if p.show_weapon and not p.weapon_art.is_empty():
+			_draw_layer(canvas, world * p.weapon, p.weapon_art, "main", Color.WHITE)
+		canvas.draw_set_transform_matrix(body)
+		canvas.draw_circle(p.shoulder, 2.9, INK * tint, true, -1.0, true)
+		canvas.draw_circle(p.shoulder, 2.1, Catalog.color(outfit, "joint_color") * tint, true, -1.0, true)
+	_draw_layer(canvas, world * p.arm, outfit, "arm", tint)
+	_draw_layer(canvas, head, outfit, "head", tint)
 
 
 func _draw_shadow(canvas: CanvasItem, feet: Vector2, drawn_feet: Vector2, facing: float,

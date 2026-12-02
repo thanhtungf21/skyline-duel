@@ -2,7 +2,7 @@
 
 Thang số tham chiếu cấu trúc của Gunny: máu tính bằng hàng nghìn, thể lực là ngân sách mỗi lượt và đạo cụ tốn thể lực. Nguồn và cách diễn giải ở [kế hoạch SD-07](../plan/sd-07-items.md#tham-chiếu).
 
-Mỗi bên bắt đầu với **1000 HP**. Một phát trúng thẳng gây **220** sát thương (22% thanh máu), giảm dần theo khoảng cách tới mép vùng nổ. HP thấp nhất là 0.
+Mỗi bên bắt đầu với **1000 HP**. Ống gió có sát thương trúng thẳng **220** (22% thanh máu). Các vũ khí cơ bản có sát thương gốc, giáp và chí mạng riêng. Chí mạng nhân 1,4 và dùng luồng ngẫu nhiên tách khỏi gió. HP thấp nhất là 0.
 
 ## Thể lực
 
@@ -40,6 +40,6 @@ Cấu hình trận 1v1 cho phép bật hoặc tắt cả năm đạo cụ cho ha
 
 Trong 1v1, mỗi người bắt đầu với 0 Nộ. Cứ 4 HP thực mất do đạn của đối thủ cộng 1 điểm Nộ, tính theo từng vụ nổ, tối đa 100. Khoảng 2 phát trúng thẳng làm đầy thanh. Khiên làm giảm cả sát thương nhận và Nộ thu được. Tự bắn trúng mình không sinh Nộ.
 
-Khi đầy thanh, dùng nút **Nộ** hoặc phím **Q** trong lúc ngắm để bật hoặc hủy Nộ. Phát bắn đã bật Nộ tiêu hết thanh ngay khi rời nòng, kể cả nếu trượt. Sát thương lên đối thủ nhân 1,2 cho mọi viên. Nộ dùng được cùng Khiên, +1, +2, x3. Mỗi phát chỉ chọn một trong Nộ hoặc Tăng sát thương. Chơi lại đặt cả hai thanh về 0. Phòng tập không có Nộ.
+Khi đầy thanh, dùng nút **Nộ** hoặc phím **Q** trong lúc ngắm để bật hoặc hủy Nộ. Phát bắn đã bật Nộ tiêu hết thanh ngay khi rời nòng, kể cả nếu trượt. Ống gió nhân sát thương lên đối thủ với 1,2. Chín mẫu cơ bản dùng [hệ số Pow riêng](../plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận). Sấm Sét và Giỏ Đồ có Pow ba tia. Sấm Sét xuyên một phần giáp khi bật Pow. Nộ dùng được cùng Khiên, +1, +2, x3. Mỗi phát chỉ chọn một trong Nộ hoặc Tăng sát thương. Chơi lại đặt cả hai thanh về 0. Phòng tập không có Nộ.
 
 Các số trên là thông số thử. Đo thời lượng trận và tần suất dùng từng món ở mốc chơi thử 2, với một ván bật và một ván tắt đạo cụ.

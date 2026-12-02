@@ -21,13 +21,13 @@ func _ready() -> void:
 			outfit[slot] = option.item_id
 			if slot == "hair":
 				outfit.erase("hat")
-			cells.append({"label": option.name, "loadout": outfit})
+			cells.append({"label": option.name, "loadout": outfit, "options": {"charging": slot == "weapon"}})
 	cells.append({"label": "Tóc buộc + Phi công", "loadout": _with(base, {"hair": "hair_ponytail", "hat": "hat_aviator"})})
-	cells.append({"label": "Không mũ, áo, kính", "loadout": {"hair": "hair_bob", "weapon": "weapon_standard"}})
+	cells.append({"label": "Chỉ có tóc", "loadout": {"hair": "hair_bob"}})
 	var guest := Catalog.starter(1)
 	var poses := [
 		["Đứng yên", {}, 0.0, ""],
-		["Ngắm 70° + tích lực", {"aiming": true, "charge": 0.95, "angle": 70.0}, 0.0, ""],
+		["Ngắm 70° + tích lực", {"aiming": true, "charging": true, "charge": 0.95, "angle": 70.0}, 0.0, ""],
 		["Bắn (60 ms)", {"aiming": true}, 0.06, "fire"],
 		["Trúng nhẹ (80 ms)", {}, 0.08, "hit"],
 		["Trúng nặng (100 ms)", {}, 0.1, "heavy"],
@@ -47,7 +47,7 @@ func _ready() -> void:
 		cell["rig"] = rig
 		var feet := _feet(cells.find(cell))
 		match cell.get("event", ""):
-			"fire": rig.play_fire()
+			"fire": rig.play_fire(43.0)
 			"hit": rig.play_hit(false, -1.0, 1.0)
 			"heavy": rig.play_hit(true, -1.0, 1.0)
 			"item": rig.play_item(Color("#ffd166"))

@@ -9,12 +9,23 @@ const SHEETS := {
 	"hair": preload("res://art/equipment/hair.png"),
 	"weapon": preload("res://art/equipment/weapon.png"),
 	"faces": preload("res://art/equipment/faces.png"),
+	"outfits_male": preload("res://art/equipment/outfits_male.png"),
+	"outfits_female": preload("res://art/equipment/outfits_female.png"),
+	"brick": preload("res://art/equipment/arsenal/brick.png"),
+	"grenade": preload("res://art/equipment/arsenal/grenade.png"),
+	"cannon": preload("res://art/equipment/arsenal/cannon.png"),
+	"dart": preload("res://art/equipment/arsenal/dart.png"),
+	"medicine": preload("res://art/equipment/arsenal/medicine.png"),
+	"arsenal": preload("res://art/equipment/arsenal/arsenal.png"),
+	"lightning": preload("res://art/equipment/arsenal/lightning.png"),
+	"tv": preload("res://art/equipment/arsenal/tv.png"),
+	"fruit": preload("res://art/equipment/arsenal/fruit.png"),
 }
-const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon"]
+const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon", "outfit"]
 const STAT_KEYS := ["attack", "defence", "agility", "max_hp"]
 ## Cut keys an art entry may declare, as polygons in sheet pixels. Each cut becomes its own
 ## layer and is removed from the part's "main" layer.
-const CUTS := ["back", "arm"]
+const CUTS := ["back", "head", "arm"]
 
 static var _textures: Dictionary = {}
 static var _definitions: Dictionary = {}
@@ -47,15 +58,21 @@ static func item(item_id: String) -> Dictionary:
 static func starter(index := 0) -> Dictionary:
 	var loadout := {}
 	for slot in SLOTS:
+		if slot == "outfit":
+			continue
 		loadout[slot] = options(slot)[index].item_id
 	return loadout
 
 
 static func visible_art(loadout: Dictionary, slot: String) -> String:
 	var item_id: String = loadout.get(slot, "")
-	if item_id.is_empty() and slot in ["hair", "weapon"]:
+	if item_id.is_empty() and slot == "hair":
 		return options(slot)[0].appearance_id
 	return item(item_id).get("appearance_id", "")
+
+
+static func weapon(loadout: Dictionary) -> Dictionary:
+	return item(loadout.get("weapon", "weapon_standard"))
 
 
 static func stats(loadout: Dictionary) -> Dictionary:

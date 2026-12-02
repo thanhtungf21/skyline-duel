@@ -111,13 +111,15 @@ static func _starter_profile() -> Dictionary:
 				continue
 			var record := new_item(definition.item_id)
 			items.append(record)
-			if definition.item_id == starter[slot]:
+			if definition.item_id == starter.get(slot):
 				slots[slot] = record.instance_id
 	return _upgrade({
 		"schema_version": 1,
 		"active_loadout_id": ACTIVE_LOADOUT,
 		"items": items,
 		"loadouts": [{"id": ACTIVE_LOADOUT, "slots": slots}],
+		"outfits_granted": true,
+		"basic_weapons_granted": true,
 	})
 
 
@@ -127,6 +129,16 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 		data.wallet = STARTING_WALLET.duplicate()
 		data.glass_shards = 2
 		data.ledger = [{"operation": "opening", "delta": STARTING_WALLET.duplicate()}]
+	if not data.get("outfits_granted", false):
+		for definition: Dictionary in Catalog.options("outfit"):
+			if item_record(data, definition.item_id).is_empty():
+				data.items.append(new_item(definition.item_id))
+		data.outfits_granted = true
+	if not data.get("basic_weapons_granted", false):
+		for definition: Dictionary in Catalog.options("weapon"):
+			if definition.has("combat") and item_record(data, definition.item_id).is_empty():
+				data.items.append({"instance_id": "basic-" + definition.item_id, "item_id": definition.item_id})
+		data.basic_weapons_granted = true
 	return data
 
 

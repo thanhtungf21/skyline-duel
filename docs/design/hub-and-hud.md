@@ -7,6 +7,7 @@
 - HUD đặt gió, lượt và bản đồ nhỏ ở trên. Thẻ máu, thể lực và Nộ đi theo nhân vật. Đồng hồ góc, thanh lực và nút bắn dùng chung một dải ở cạnh dưới, với di chuyển, đạo cụ và kỹ năng ngay phía trên. Khi đạn bay, điều khiển được làm mờ.
 - Dùng màu nhận diện đi kèm nhãn P1/P2. Dùng cả mũi tên và số để đọc gió. Giữ chữ số góc/lực dễ thấy trong lúc thao tác và dùng trạng thái vô hiệu khi lệnh không hợp lệ.
 - Space luôn giữ–thả để bắn trong trận, kể cả khi một nút điều hướng đang có focus. Menu hướng dẫn làm mờ HUD, hủy lần tích lực đang giữ và khóa thao tác trận tới khi đóng. Đạn đã bắn tiếp tục bay.
+- Khi trận 1v1 kết thúc, màn kết quả tự mở và cho chọn một trong ba thẻ úp bằng chuột, chạm hoặc bàn phím. Ba thẻ được xáo vị trí, mỗi thẻ có 1 mảnh kính và lần lượt 40, 50 hoặc 60 Vàng. Lật một thẻ sẽ lưu thưởng vào hồ sơ local hiện tại đúng một lần, rồi mở nút Chơi lại và Về phòng. Nếu lưu lỗi, người chơi có thể thử lưu lại cùng thẻ hoặc về phòng. Phòng tập không có phần thưởng này.
 - Kiểm tra phím, chuột và luồng chạm tương ứng. Khi bàn giao thay đổi thao tác cảm ứng, ghi rõ thiết bị thật đã thử hay còn chờ.
 
 ## Minh họa sảnh

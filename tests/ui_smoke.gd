@@ -2,6 +2,7 @@ extends SceneTree
 
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
+const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 
@@ -48,9 +49,12 @@ func _run() -> void:
 	_key(KEY_ENTER, false)
 	await _frames(2)
 	_check(current_scene.map_title.text == "Bến Mây", "Keyboard selection updates the map briefing")
+	_check_room_weapons(current_scene)
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
 	var arena = current_scene
 	_check(arena.name == "Arena", "Play opens the arena")
+	_check(arena.rigs[0].pose(Vector2.ZERO).outfit == "outfit_male_mechanic",
+		"The outfit saved in the bag reaches the arena")
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT and arena.get_node("Skyport").visible,
 		"Skyport selection loads matching rules and art")
 	var shooter: int = arena.match_state.active
@@ -106,6 +110,9 @@ func _run() -> void:
 	_key(KEY_SPACE, false)
 	await _frames(2)
 	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing Space launches the shot")
+	_check(not arena.rigs[shooter].pose(Vector2.ZERO).weapon_art.is_empty()
+		and arena.rigs[1 - shooter].pose(Vector2.ZERO).weapon_art.is_empty(),
+		"The launch plays the attack pose only for the shooter")
 	_check(arena.hud.fire.disabled and arena.hud.angle_up.disabled, "Aim controls are disabled during flight")
 	_check(not arena.hud.angle_slider.editable and arena.hud.skill_buttons[0].disabled,
 		"The slider and skills are disabled during flight")
@@ -236,9 +243,44 @@ func _check_profile_migration() -> void:
 		and Profile.item_record(migrated, "hat_scout").instance_id == "original-hat"
 		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold) - 60,
 		"Migration preserves instance IDs and charges the expected Gold")
+	var basic_weapons: Array = migrated.items.filter(func(record: Dictionary) -> bool:
+		return Catalog.item(record.item_id).has("combat"))
+	_check(basic_weapons.size() == 9, "Existing profiles receive all nine basic weapons once")
+	var outfit_id := "outfit_female_courier"
+	var outfit_instance: String = Profile.item_record(migrated, outfit_id).instance_id
+	var dressed := Profile.loadout(migrated)
+	dressed.outfit = outfit_id
+	dressed.weapon = "weapon_lightning"
+	_check(Profile.save_loadout(migrated, dressed) == OK, "An existing profile can save a granted outfit")
+	var reopened := Profile.load_profile()
+	_check(Profile.loadout(reopened) == dressed and Profile.item_record(reopened, outfit_id).instance_id == outfit_instance,
+		"Reopening restores the outfit with the same instance and the original hat")
 	DirAccess.remove_absolute(Profile.PATH)
 	if FileAccess.file_exists(Profile.BACKUP):
 		DirAccess.remove_absolute(Profile.BACKUP)
+
+
+func _check_room_weapons(room) -> void:
+	var saved: Array[Dictionary] = room.fighter_loadouts.duplicate(true)
+	for seat in 2:
+		var picker: OptionButton = room.weapon_selectors[seat]
+		var wanted := ["weapon_fruit", "weapon_grenade"][seat] as String
+		for index in picker.item_count:
+			if picker.get_item_metadata(index) == wanted:
+				picker.select(index)
+				picker.item_selected.emit(index)
+				break
+		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
+	var arena = load("res://battle/skyport.tscn").instantiate()
+	arena.fighter_loadouts = room.fighter_loadouts.duplicate(true)
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	_check(arena.match_state.weapons[0].id == "fruit" and arena.match_state.weapons[1].id == "grenade"
+		and arena.match_state.active == 0, "Selected weapons and agility reach the match")
+	arena._restart()
+	_check(arena.match_state.weapons[0].id == "fruit", "Restart retains the room selection")
+	arena.queue_free()
+	room.fighter_loadouts.assign(saved)
 
 
 func _check_duel_reward(arena) -> void:
@@ -254,14 +296,62 @@ func _check_duel_reward(arena) -> void:
 		if arena.match_state.phase == Rules.Phase.FINISHED:
 			break
 		await physics_frame
+	var hud = arena.hud
+	_check(arena.match_state.phase == Rules.Phase.FINISHED and hud.reward_open()
+		and hud.reward_title.text == "P%d thắng trận" % (arena.match_state.winner + 1)
+		and hud.reward_cards.size() == 3 and hud.reward_cards[0].has_focus(),
+		"An actual finishing shot opens the reward draw and focuses the first card")
+	var unclaimed := Profile.load_profile()
+	_check(Economy.balance(unclaimed, "gold") == Economy.balance(before, "gold")
+		and int(unclaimed.glass_shards) == int(before.glass_shards), "Rewards wait for a card choice")
+	for key in [KEY_ESCAPE, KEY_R, KEY_H]:
+		_key(key, true)
+		_key(key, false)
+	_check(current_scene == arena and hud.reward_open() and not hud.help_open(),
+		"Match shortcuts cannot dismiss the unclaimed reward draw")
+	var gold := Economy.REWARD_GOLD + int(arena.reward_bonuses[1])
+	await _mouse_click(hud.reward_cards[1].get_global_rect().get_center())
 	var after := Profile.load_profile()
-	_check(arena.match_state.phase == Rules.Phase.FINISHED and "Thưởng hoàn thành" in arena.hud.feedback_label.text
-		and Economy.balance(after, "gold") == Economy.balance(before, "gold") + Economy.REWARD_GOLD
+	_check("+%d Vàng" % gold in hud.reward_cards[1].text
+		and not hud.reward_replay.disabled and not hud.reward_room.disabled
+		and Economy.balance(after, "gold") == Economy.balance(before, "gold") + gold
 		and int(after.glass_shards) == int(before.glass_shards) + Economy.REWARD_SHARDS,
-		"An actual finishing shot awards Gold and a shard and reports the reward in the HUD")
+		"The chosen card reveals the credited Gold and shard and enables navigation")
+	await _mouse_click(hud.reward_cards[2].get_global_rect().get_center())
 	_check(Economy.reward_duel(arena.reward_match_id) == ERR_ALREADY_EXISTS
 		and Economy.balance(Profile.load_profile(), "gold") == Economy.balance(after, "gold"),
-		"A replayed match receipt cannot pay twice")
+		"A second card and a replayed receipt cannot pay twice")
+	var completed_id: String = arena.reward_match_id
+	await _mouse_click(hud.reward_replay.get_global_rect().get_center())
+	_check(not hud.reward_open() and arena.match_state.phase == Rules.Phase.AIM
+		and arena.reward_match_id != completed_id, "Playing again resets the draw for the next duel")
+
+	# Exercise the same end-of-match transition for a tie and a failed save.
+	Profile.update(func(profile: Dictionary) -> Error:
+		profile.wallet.gold = Profile.MAX_BALANCE
+		return OK)
+	arena.match_state.health[0] = 0
+	arena.match_state.health[1] = 0
+	arena.match_state.winner = -1
+	arena.match_state.phase = Rules.Phase.FINISHED
+	await process_frame
+	await physics_frame
+	await process_frame
+	_check(hud.reward_open() and hud.reward_title.text == "Hòa trận", "A tie opens the same reward draw")
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await process_frame
+	_check(hud.reward_cards[0].text == "Thử lưu lại" and hud.reward_cards[1].disabled
+		and not hud.reward_room.disabled and hud.reward_replay.disabled,
+		"A failed save allows retrying the same card or leaving the room")
+	Profile.update(func(profile: Dictionary) -> Error:
+		profile.wallet.gold = after.wallet.gold
+		return OK)
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await process_frame
+	_check(hud.reward_replay.has_focus() and int(Profile.load_profile().glass_shards) == int(after.glass_shards) + Economy.REWARD_SHARDS,
+		"Enter retries the selected reward and focuses replay after a successful save")
 
 
 func _check_volley_reactions() -> void:
@@ -322,6 +412,23 @@ func _check_lobby() -> void:
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	_check(menu.current_page == "bag" and browser.visible and not browser.is_shop, "The toolbar opens the owned inventory")
 	var saved: Dictionary = browser.committed.duplicate()
+	browser.show_owned("weapon_cannon")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	_check(Profile.loadout(Profile.load_profile()).get("weapon") == "weapon_cannon",
+		"The bag saves a basic weapon on the active profile")
+	browser.show_owned(saved.weapon)
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	await _mouse_click(browser.filters[4].get_global_rect().get_center())
+	_check(browser.visible_ids.size() == 10, "The outfit tab lists all five male and five female sets")
+	browser.show_owned("outfit_male_mechanic")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.draft.get("outfit") == "outfit_male_mechanic"
+		and browser.rig.pose(Vector2.ZERO).outfit == "outfit_male_mechanic",
+		"Wearing a set updates the shared rig")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.draft == saved, "Taking off a set restores the original outfit")
 	browser.show_owned(Economy.FORGE_ITEM)
 	_check(browser.selected_id == Economy.FORGE_ITEM and browser.detail_icon.texture != null, "Selecting an item shows its art and detail")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
@@ -384,6 +491,12 @@ func _check_lobby() -> void:
 	await _mouse_click(menu.service_buttons[Economy.Action.CRAFT].get_global_rect().get_center())
 	_check(Economy.level(Profile.load_profile()) == 1 and Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
 		"The workshop forges and crafts through the gold wallet")
+	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
+	browser.show_owned("outfit_male_mechanic")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	_check(Profile.loadout(Profile.load_profile()).get("outfit") == "outfit_male_mechanic",
+		"The bag saves the active outfit slot")
 	await _mouse_click(menu.toolbar.settings.get_global_rect().get_center())
 	var motion_before: bool = menu.profile.get("reduced_motion", false)
 	await _mouse_click(menu.reduce_motion.get_global_rect().get_center())

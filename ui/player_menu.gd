@@ -14,7 +14,7 @@ signal profile_changed(profile: Dictionary)
 const DESTINATIONS := [["home", "Sảnh"], ["person", "Nhân vật"], ["bag", "Túi"],
 	["shop", "Cửa hàng"], ["forge", "Xưởng"], ["topup", "Nạp Xu"], ["settings", "Cài đặt"]]
 const CURRENCIES := [["gold", "Vàng", 100], ["premium", "Xu", 90], ["bound", "Xu khóa", 120]]
-const SLOT_NAMES := {"hat": "Mũ", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí"}
+const SLOT_NAMES := {"hat": "Mũ", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí", "outfit": "Bộ đồ"}
 
 var current_page := "home"
 var profile: Dictionary
@@ -162,7 +162,7 @@ func _build_person() -> void:
 	for index in range(Catalog.SLOTS.size()):
 		var slot: String = Catalog.SLOTS[index]
 		var item := Catalog.item(gear.get(slot, ""))
-		S.label(content, Rect2(190, 134 + index * 20, 181, 20),
+		S.label(content, Rect2(190, 134 + index * 18, 181, 18),
 			item.get("name", "%s · Trống" % SLOT_NAMES[slot]), 13, S.INK)
 	var stats := Economy.gear_stats(profile, gear)
 	S.label(content, Rect2(16, 245, 354, 19), "Chỉ số cộng từ trang bị", 12, S.MUTED)

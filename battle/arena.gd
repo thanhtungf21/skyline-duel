@@ -2,7 +2,7 @@ extends Node2D
 
 const Maps = preload("res://battle/duel_map.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
-const Rig = preload("res://equipment/avatar_rig.gd")
+const Rig = preload("res://equipment/battle_avatar.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Profile = preload("res://equipment/profile.gd")
@@ -29,7 +29,7 @@ var fighter_loadouts: Array[Dictionary] = []
 
 @onready var hud = $HUD
 
-@onready var match_state := MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled)
+var match_state: MatchRules
 var angle := 45.0
 var power := 0.0
 var charge_source := ChargeSource.NONE
@@ -56,6 +56,9 @@ var ghost_path := PackedVector2Array()
 var ghost_label := ""
 var shot_label := ""
 var reward_match_id := ""
+var reward_bonuses: Array = []
+var selected_reward_card := -1
+var reward_claimed := false
 
 
 func _ready() -> void:
@@ -64,6 +67,8 @@ func _ready() -> void:
 		reward_match_id = Profile.new_id()
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Catalog.starter(), Catalog.starter(1)]
+	Profile.remove_expired_items(fighter_loadouts[0])
+	_start_rules()
 	_make_rigs()
 	$Rooftop.visible = map_id == Maps.Id.ROOFTOP
 	$Skyport.visible = map_id == Maps.Id.SKYPORT
@@ -79,6 +84,7 @@ func _ready() -> void:
 	hud.wind_requested.connect(_reroll_wind)
 	hud.rage_requested.connect(_toggle_rage)
 	hud.help_opened.connect(_cancel_aim_input)
+	hud.reward_requested.connect(_claim_duel_reward)
 	hud.movement_started.connect(func(direction: int) -> void: pointer_movement = direction)
 	hud.movement_stopped.connect(_stop_pointer_movement)
 	hud.configure(practice, match_state.items_enabled)
@@ -86,7 +92,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_node_ready() or not event is InputEventKey:
+	if not is_node_ready() or not event is InputEventKey or hud.reward_open():
 		return
 	if event.keycode == KEY_H:
 		if event.is_pressed() and not event.is_echo():
@@ -109,6 +115,12 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_echo():
+		return
+	if hud.reward_open():
+		if event.is_pressed() and event.keycode == KEY_ESCAPE and not hud.reward_room.disabled:
+			_return_to_hub()
+		elif event.is_pressed() and event.keycode == KEY_R and reward_claimed:
+			_restart()
 		return
 	match event.keycode:
 		KEY_ESCAPE:
@@ -158,23 +170,36 @@ func _physics_process(_delta: float) -> void:
 				round_pause -= 1
 			else:
 				_advance_shot()
-				if not practice and match_state.phase == MatchRules.Phase.FINISHED:
-					_reward_duel()
+	if not practice and match_state.phase == MatchRules.Phase.FINISHED and not hud.reward_open():
+		reward_bonuses = Economy.REWARD_GOLD_BONUSES.duplicate()
+		reward_bonuses.shuffle()
+		hud.show_rewards(match_state)
 	_refresh_hud()
 	queue_redraw()
 
 
+func _start_rules() -> void:
+	var configs: Array[Dictionary] = []
+	for loadout in fighter_loadouts:
+		configs.append(Catalog.weapon(loadout).get("combat", {}))
+	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs)
+	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
+	$Skyport.match_state = match_state
+	$Rooftop.match_state = match_state
+	$Skyport.queue_redraw()
+	$Rooftop.queue_redraw()
+
 func _make_rigs() -> void:
-	Profile.remove_expired_items(fighter_loadouts[0])
 	rigs.clear()
 	for index in range(2):
-		rigs.append(Rig.new(fighter_loadouts[index], UI.PLAYERS[index], index * 1.3))
+		var rig := Rig.new(fighter_loadouts[index], UI.PLAYERS[index], index * 1.3)
+		rigs.append(rig)
 		rig_feet[index] = _feet(index)
 	rig_active = match_state.active
 
 
 func _facing(index: int) -> float:
-	return 1.0 if index == 0 else -1.0
+	return match_state.facing[index]
 
 
 func _feet(index: int) -> Vector2:
@@ -266,7 +291,6 @@ func _release_charge(source: ChargeSource) -> void:
 	volley_special_succeeded = false
 	volley_shooter = match_state.active
 	match_state.fire(angle, power)
-	rigs[volley_shooter].play_fire()
 	_consume_events()
 	hud.last_power = power
 	last_shot = "Đang chờ điểm rơi…"
@@ -294,6 +318,7 @@ func _advance_shot() -> void:
 	if practice:
 		ghost_path = shot_path.duplicate()
 		ghost_label = shot_label
+	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	if not match_state.has_impact:
 		last_shot = "Phát trước: %s  ·  Ra ngoài sân" % shot_label if practice else "Phát bắn ra ngoài sân."
 		_append_notes(false)
@@ -321,10 +346,16 @@ func _consume_events() -> void:
 	for event in match_state.take_events():
 		match event.type:
 			"launch":
+				rigs[volley_shooter].play_fire(angle)
 				if event.round > 0:
 					round_pause = ROUND_PAUSE_STEPS
 					trail.clear()
+			"terrain_changed":
+				$Skyport.queue_redraw()
+				$Rooftop.queue_redraw()
 			"blast":
+				if event.get("critical", false) and not "Chí mạng" in volley_notes:
+					volley_notes.append("Chí mạng")
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45)})
 				for index in range(2):
 					if event.lost[index] > 0:
@@ -343,6 +374,8 @@ func _consume_events() -> void:
 					volley_notes.append("P%d đã bay tới chỗ mới" % (volley_shooter + 1))
 				else:
 					volley_notes.append("Không có chỗ đáp")
+			"extra_turn":
+				volley_notes.append("P%d nối lượt nhờ Nhanh" % (event.player + 1))
 			"skip_turn":
 				volley_notes.append("P%d bỏ lượt vì đóng băng" % (event.player + 1))
 
@@ -409,6 +442,8 @@ func _restart() -> void:
 	pointer_movement = 0
 	if practice:
 		match_state.reset_target()
+		$Skyport.queue_redraw()
+		$Rooftop.queue_redraw()
 		ghost_path.clear()
 		ghost_label = ""
 		shot_path.clear()
@@ -422,9 +457,12 @@ func _restart() -> void:
 		_refresh_hud()
 		queue_redraw()
 		return
-	match_state = MatchRules.new(randi(), map_id, false, duel_items_enabled)
 	reward_match_id = Profile.new_id()
+	selected_reward_card = -1
+	reward_claimed = false
+	hud.close_rewards()
 	angle = 45.0
+	_start_rules()
 	power = 0.0
 	charge_source = ChargeSource.NONE
 	impact_time = 0.0
@@ -453,18 +491,41 @@ func _return_to_hub() -> void:
 
 func _refresh_hud() -> void:
 	hud.refresh(match_state, angle, power, charge_source != ChargeSource.NONE, last_shot)
+	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE and not rigs.is_empty():
+		if rigs[match_state.active]._walk > 0.15 and not hud.help_open():
+			var direction := "trái" if _facing(match_state.active) < 0.0 else "phải"
+			hud.status_label.text = "Lượt %d  ·  P%d  ·  Bò %s" % [match_state.turn, match_state.active + 1, direction]
 
 
-func _reward_duel() -> void:
-	var result := Economy.reward_duel(reward_match_id)
-	if result == OK or result == ERR_ALREADY_EXISTS:
-		last_shot = "Thưởng hoàn thành · +%d Vàng · +%d mảnh kính" % [
-			Economy.REWARD_GOLD, Economy.REWARD_SHARDS]
-	else:
-		last_shot = "Chưa lưu được thưởng trận."
+func _claim_duel_reward(card: int) -> void:
+	if not hud.reward_open() or reward_claimed or card < 0 or card >= reward_bonuses.size():
+		return
+	if selected_reward_card >= 0 and card != selected_reward_card:
+		return
+	selected_reward_card = card
+	var bonus := int(reward_bonuses[card])
+	var result := Economy.reward_duel(reward_match_id, bonus)
+	var gold := 0
+	if result == OK:
+		gold = Economy.REWARD_GOLD + bonus
+	elif result == ERR_ALREADY_EXISTS:
+		gold = Economy.paid_duel_gold(reward_match_id)
+	reward_claimed = gold > 0
+	hud.show_reward_result(card, gold, Economy.REWARD_SHARDS)
 
 
 func _draw() -> void:
+	for index in (1 if practice else 2):
+		var config: Dictionary = match_state.weapons[index]
+		if not config.is_empty():
+			var feet := _feet(index)
+			var name: String = Catalog.weapon(fighter_loadouts[index]).name
+			var label := "P%d · %s" % [index + 1, name]
+			var size := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+			var center := clampf(feet.x, size.x * 0.5 + 10.0, MatchRules.WIDTH - size.x * 0.5 - 10.0)
+			draw_rect(Rect2(center - size.x / 2.0 - 5.0, feet.y + 5.0, size.x + 10.0, 20.0), Color("#182d36"))
+			draw_string(ThemeDB.fallback_font, Vector2(center - size.x / 2.0, feet.y + 20.0), label,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff2d6"))
 	if practice:
 		_draw_ghost()
 	for index in range(2):
@@ -483,10 +544,14 @@ func _draw() -> void:
 			draw_arc(feet + Vector2(0, -25), 35, 0, TAU, 48, color, 2, true)
 		var frozen: bool = match_state.frozen[index] > 0
 		var finished := match_state.phase == MatchRules.Phase.FINISHED
+		var aiming := current and match_state.phase == MatchRules.Phase.AIM
+		var charging := aiming and charge_source != ChargeSource.NONE
 		rig.draw(self, _feet(index), facing, angle if current else Rig.REST_ANGLE, 1.0, {
-			"aiming": current and match_state.phase == MatchRules.Phase.AIM,
-			"charge": power if current and charge_source != ChargeSource.NONE else 0.0,
+			"aiming": aiming,
+			"charging": charging,
+			"charge": power if charging else 0.0,
 			"frozen": frozen,
+			"finished": finished,
 			"low_health": alive and match_state.health[index] <= LOW_HEALTH,
 			"winner": finished and alive and match_state.health[1 - index] == 0,
 			"muzzle": MatchRules.MUZZLE_OFFSET,
@@ -502,7 +567,7 @@ func _draw() -> void:
 
 	if match_state.phase == MatchRules.Phase.AIM:
 		var origin := match_state.muzzle()
-		var facing := 1.0 if match_state.active == 0 else -1.0
+		var facing := _facing(match_state.active)
 		var radians := deg_to_rad(angle)
 		var direction := Vector2(cos(radians) * facing, -sin(radians))
 		var active_color: Color = UI.PLAYERS[match_state.active]
@@ -510,7 +575,7 @@ func _draw() -> void:
 			active_color = FREEZE_COLOR
 		draw_dashed_line(origin + direction * 5.0, origin + direction * 54.0, active_color, 2.0, 5.0, true, true)
 		draw_circle(origin + direction * 54.0, 3.0, active_color)
-		if match_state.spread:
+		if match_state.spread or match_state.pow_spread():
 			for offset in [-MatchRules.SPREAD_DEGREES, MatchRules.SPREAD_DEGREES]:
 				var side := deg_to_rad(angle + offset)
 				var tip := origin + Vector2(cos(side) * facing, -sin(side)) * 44.0
@@ -585,6 +650,23 @@ func _draw_projectile() -> void:
 			var normal := Vector2(-heading.y, heading.x)
 			draw_colored_polygon(PackedVector2Array([point + heading * 9.0, point - heading * 6.0 + normal * 6.0,
 				point - heading * 3.0, point - heading * 6.0 - normal * 6.0]), Color("#fff4da"))
+		elif flight.ammo == MatchRules.Ammo.NORMAL and volley_shooter >= 0 and not match_state.weapons[volley_shooter].is_empty():
+			var sprite_id: String = match_state.weapons[volley_shooter].id
+			var heading: Vector2 = flight.velocity
+			draw_circle(point, 8.0, Color("#ffd274", 0.30))
+			match sprite_id:
+				"cannon":
+					draw_circle(point, 5.4, Color("#ff9851"), true, -1.0, true)
+					draw_circle(point - heading.normalized() * 2.2, 2.3, Color("#fff3af"))
+				"lightning":
+					var ray := heading.normalized()
+					draw_polyline(PackedVector2Array([point - ray * 8.0, point - ray.orthogonal() * 3.0, point + ray * 6.0]), Color("#fff2a1"), 2.8, true)
+				"fruit":
+					draw_circle(point, 5.8, Color("#f49949"), true, -1.0, true)
+					draw_line(point + Vector2(-1.0, -4.0), point + Vector2(2.8, -7.0), Color("#9cd16b"), 2.4, true)
+				_:
+					Rig.draw_sprite(self, sprite_id, Transform2D(heading.angle(), point), 14.0, Vector2(0.5, 0.5))
+			draw_set_transform_matrix(Transform2D.IDENTITY)
 		else:
 			draw_circle(point, 5.0 if flight.scale >= 1.0 else 4.0, color)
 

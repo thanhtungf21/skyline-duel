@@ -14,6 +14,7 @@ signal rage_requested
 signal movement_started(direction: int)
 signal movement_stopped(direction: int)
 signal help_opened
+signal reward_requested(card: int)
 
 const UI = preload("res://ui/duel_ui.gd")
 const Maps = preload("res://battle/duel_map.gd")
@@ -79,6 +80,12 @@ var help_button: Button
 var help_panel: Panel
 var help_overlay: ColorRect
 var help_close: Button
+var reward_overlay: ColorRect
+var reward_title: Label
+var reward_message: Label
+var reward_cards: Array[Button] = []
+var reward_replay: Button
+var reward_room: Button
 
 
 func _ready() -> void:
@@ -238,6 +245,8 @@ func configure(practice_mode: bool, items_enabled: bool) -> void:
 		restart_button.text = "Đặt lại"
 		restart_button.tooltip_text = "Hồi bia, xóa bộ đếm và đổi gió  ·  R"
 	_build_help(items_enabled)
+	if not practice:
+		_build_rewards()
 
 
 func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot: String) -> void:
@@ -289,6 +298,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	if not is_equal_approx(dial_angle, angle):
 		dial_angle = angle
 		angle_dial.queue_redraw()
+	angle_slider.tooltip_text = "Góc ngắm: %d–%d°" % [state.min_angle(), state.max_angle()]
 	angle_slider.min_value = state.min_angle()
 	angle_slider.max_value = state.max_angle()
 	angle_slider.set_value_no_signal(angle)
@@ -348,6 +358,76 @@ func set_help_open(open: bool) -> void:
 	if open:
 		help_close.grab_focus()
 		help_opened.emit()
+
+
+func reward_open() -> bool:
+	return reward_overlay != null and reward_overlay.visible
+
+
+func show_rewards(state: Rules) -> void:
+	set_help_open(false)
+	restart_button.hide()
+	hub_button.hide()
+	help_button.hide()
+	reward_title.text = _status(state, false)
+	reward_title.add_theme_color_override("font_color", UI.PLAYERS[state.winner] if state.winner >= 0 else UI.INK)
+	reward_message.text = "Chọn một thẻ để nhận thưởng."
+	for card in reward_cards:
+		card.text = "✦\nLật thẻ"
+		card.disabled = false
+	reward_replay.disabled = true
+	reward_room.disabled = true
+	reward_overlay.show()
+	reward_cards[0].grab_focus()
+
+
+func show_reward_result(card_index: int, gold: int, shards: int) -> void:
+	for card in reward_cards:
+		card.disabled = true
+	var selected := reward_cards[card_index]
+	reward_room.disabled = false
+	if gold > 0:
+		selected.text = "+%d Vàng\n+%d mảnh kính" % [gold, shards]
+		selected.add_theme_color_override("font_disabled_color", AMBER)
+		reward_message.text = "Đã lưu phần thưởng vào hồ sơ."
+		reward_replay.disabled = false
+		reward_replay.grab_focus()
+	else:
+		reward_message.text = "Chưa lưu được thưởng. Hãy thử lại hoặc về phòng."
+		selected.text = "Thử lưu lại"
+		selected.disabled = false
+		selected.grab_focus()
+
+
+func close_rewards() -> void:
+	reward_overlay.hide()
+	for card in reward_cards:
+		card.remove_theme_color_override("font_disabled_color")
+	restart_button.show()
+	hub_button.show()
+	help_button.show()
+
+
+func _build_rewards() -> void:
+	reward_overlay = ColorRect.new()
+	reward_overlay.color = Color("#081622", 0.78)
+	reward_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(reward_overlay)
+	var panel := UI.panel(reward_overlay, Rect2(220, 105, 520, 330))
+	panel.add_theme_stylebox_override("panel", UI.panel_style(UI.PANEL, AMBER, 16))
+	reward_title = _centered_label(panel, Rect2(20, 21, 480, 45), 32)
+	reward_message = _centered_label(panel, Rect2(20, 69, 480, 28), 17, UI.MUTED)
+	for index in range(3):
+		var card := UI.button(panel, Rect2(46 + index * 148, 114, 132, 124), "")
+		card.add_theme_stylebox_override("normal", UI.panel_style(Color("#243953"), AMBER, 12))
+		card.add_theme_stylebox_override("disabled", UI.panel_style(Color("#17283c"), UI.EDGE, 12))
+		card.pressed.connect(func() -> void: reward_requested.emit(index))
+		reward_cards.append(card)
+	reward_room = UI.button(panel, Rect2(110, 263, 140, 43), "Về phòng")
+	reward_room.pressed.connect(func() -> void: hub_requested.emit())
+	reward_replay = UI.button(panel, Rect2(270, 263, 140, 43), "Chơi lại", true)
+	reward_replay.pressed.connect(func() -> void: restart_requested.emit())
+	reward_overlay.hide()
 
 
 ## All key bindings and rule reminders live in one panel so the match HUD only shows state.

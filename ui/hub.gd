@@ -32,6 +32,7 @@ var selected_map := Maps.Id.SKYPORT
 var fighter_loadouts: Array[Dictionary] = []
 ## Pose rigs and their card images, one per seat.
 var rigs: Array[Rig] = []
+var weapon_selectors: Array[OptionButton] = []
 var rig_images: Array[Panel] = []
 var play_button: Button
 var items_toggle: Button
@@ -178,8 +179,41 @@ func _add_player(parent: Control, x: int, index: int) -> Panel:
 	tag_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var name_label := _text(card, Rect2(13, 170, 159, 25), "Người chơi %d" % (index + 1), 17)
 	name_label.add_theme_font_override("font", SERIF)
-	_text(card, Rect2(13, 198, 159, 21), "Đã vào phòng", 13, MUTED)
+	var picker := OptionButton.new()
+	picker.position = Vector2(11, 197)
+	picker.size = Vector2(161, 26)
+	picker.fit_to_longest_item = false
+	_style_button(picker, CREAM)
+	picker.add_theme_font_size_override("font_size", 13)
+	picker.add_theme_color_override("icon_normal_color", INK)
+	picker.set("accessibility_name", "Vũ khí P%d" % (index + 1))
+	picker.tooltip_text = "Chọn vũ khí cho trận này"
+	picker.add_item("Ống gió Mây")
+	picker.set_item_metadata(0, "")
+	var profile := Profile.load_profile() if index == 0 else {}
+	var equipped: String = fighter_loadouts[index].get("weapon", "")
+	for definition: Dictionary in Catalog.options("weapon"):
+		if definition.item_id == "weapon_standard":
+			continue
+		if index == 0 and not Profile.is_active(Profile.item_record(profile, definition.item_id)):
+			continue
+		picker.add_item(definition.name)
+		var item_index := picker.item_count - 1
+		picker.set_item_metadata(item_index, definition.item_id)
+		if definition.item_id == equipped:
+			picker.select(item_index)
+	picker.item_selected.connect(_choose_weapon.bind(picker, index))
+	card.add_child(picker)
+	weapon_selectors.append(picker)
 	return card
+
+
+func _choose_weapon(option: int, picker: OptionButton, seat: int) -> void:
+	var item_id: String = picker.get_item_metadata(option)
+	if item_id.is_empty():
+		fighter_loadouts[seat]["weapon"] = "weapon_standard"
+	else:
+		fighter_loadouts[seat]["weapon"] = item_id
 
 
 func _start_match() -> void:
@@ -206,6 +240,11 @@ func _text(parent: Control, bounds: Rect2, value: String, font_size: int, color 
 
 func _button(parent: Control, bounds: Rect2, value: String, color := CREAM) -> Button:
 	var button := UI.button(parent, bounds, value)
+	_style_button(button, color)
+	return button
+
+
+func _style_button(button: Button, color: Color) -> void:
 	button.add_theme_font_size_override("font_size", 16)
 	button.add_theme_stylebox_override("normal", UI.panel_style(color, EDGE, 8))
 	button.add_theme_stylebox_override("hover", UI.panel_style(color.lightened(0.20), EDGE, 8))
@@ -216,7 +255,6 @@ func _button(parent: Control, bounds: Rect2, value: String, color := CREAM) -> B
 	button.add_theme_stylebox_override("focus", focus)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(state, INK)
-	return button
 
 
 func _draw() -> void:

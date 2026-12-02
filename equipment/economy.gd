@@ -14,6 +14,7 @@ const SHARDS_PER_CRAFT := 2
 const TOP_UP_VND := 20000
 const REWARD_GOLD := 40
 const REWARD_SHARDS := 1
+const REWARD_GOLD_BONUSES := [0, 10, 20]
 const CHANGES := {
 	Action.FORGE: {"gold": -60},
 	Action.CRAFT: {"gold": -100},
@@ -111,22 +112,33 @@ static func _transact(profile: Dictionary, action: Action, item_id: String) -> E
 	return OK
 
 
-static func reward_duel(match_id: String) -> Error:
-	if match_id.is_empty():
+static func reward_duel(match_id: String, bonus_gold := 0) -> Error:
+	if match_id.is_empty() or bonus_gold not in REWARD_GOLD_BONUSES:
 		return ERR_INVALID_PARAMETER
-	return Profile.update(_reward_duel.bind(match_id))
+	return Profile.update(_reward_duel.bind(match_id, REWARD_GOLD + bonus_gold))
 
 
-static func _reward_duel(profile: Dictionary, match_id: String) -> Error:
-	for entry in profile.ledger:
-		if entry is Dictionary and entry.get("match_id") == match_id:
-			return ERR_ALREADY_EXISTS
-	if balance(profile, "gold") + REWARD_GOLD > Profile.MAX_BALANCE \
+static func _reward_duel(profile: Dictionary, match_id: String, gold: int) -> Error:
+	if not _duel_receipt(profile, match_id).is_empty():
+		return ERR_ALREADY_EXISTS
+	if balance(profile, "gold") + gold > Profile.MAX_BALANCE \
 			or int(profile.glass_shards) + REWARD_SHARDS > Profile.MAX_BALANCE:
 		return ERR_CANT_ACQUIRE_RESOURCE
 	profile.glass_shards = int(profile.glass_shards) + REWARD_SHARDS
-	_record(profile, "duel_reward", {"gold": REWARD_GOLD}, int(Time.get_unix_time_from_system()), match_id)
+	_record(profile, "duel_reward", {"gold": gold}, int(Time.get_unix_time_from_system()), match_id)
 	return OK
+
+
+static func paid_duel_gold(match_id: String) -> int:
+	var receipt := _duel_receipt(Profile.load_profile(), match_id)
+	return int(receipt.get("delta", {}).get("gold", 0))
+
+
+static func _duel_receipt(profile: Dictionary, match_id: String) -> Dictionary:
+	for entry in profile.ledger:
+		if entry is Dictionary and entry.get("match_id") == match_id:
+			return entry
+	return {}
 
 
 static func _record(profile: Dictionary, operation: String, delta: Dictionary, now: int, match_id := "") -> void:

@@ -16,9 +16,9 @@ signal bag_requested(item_id: String)
 const MATERIAL := "glass_shard"
 const SHOP_FILTERS := [["all", "Tất cả", 63], ["apparel", "Trang phục", 90], ["glasses", "Kính", 55],
 	["hair", "Tóc", 53], ["weapon", "Vũ khí", 65]]
-const BAG_FILTERS := [["all", "Tất cả", 65], ["gear", "Trang bị", 75], ["fashion", "Thời trang", 87],
-	["materials", "Nguyên liệu", 104]]
-const SLOT_NAMES := {"hat": "Mũ", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí"}
+const BAG_FILTERS := [["all", "Tất cả", 53], ["gear", "Trang bị", 65], ["fashion", "Thời trang", 75],
+	["materials", "Nguyên liệu", 89], ["outfit", "Bộ đồ", 55]]
+const SLOT_NAMES := {"hat": "Mũ", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí", "outfit": "Bộ đồ"}
 const STAT_NAMES := {"attack": "Công", "defence": "Thủ", "agility": "Nhanh", "max_hp": "HP"}
 
 var is_shop := false
@@ -172,9 +172,9 @@ func _build_bag() -> void:
 	preview.draw.connect(_draw_preview)
 	for index in range(Catalog.SLOTS.size()):
 		var slot: String = Catalog.SLOTS[index]
-		var tile := S.panel(worn, Rect2(10 + index * 43, 234, 41, 51), S.CARD)
-		slots.append(S.item_image(tile, Rect2(4, 4, 33, 28)))
-		var label := S.label(tile, Rect2(0, 33, 41, 14), SLOT_NAMES[slot], 10, S.MUTED)
+		var tile := S.panel(worn, Rect2(10 + index * 36, 234, 34, 51), S.CARD)
+		slots.append(S.item_image(tile, Rect2(3, 4, 28, 28)))
+		var label := S.label(tile, Rect2(0, 33, 34, 14), SLOT_NAMES[slot], 10, S.MUTED)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status = S.label(worn, Rect2(10, 286, 216, 26), "", 12, S.MUTED)
 	cancel_button = S.button(worn, Rect2(10, 314, 78, 33), "Hủy")
@@ -396,6 +396,10 @@ func _refresh_bag() -> void:
 	detail_type.text = "" if definition.is_empty() else ("Nguyên liệu" if material else "%s · %s" % [SLOT_NAMES[slot], _duration(record)])
 	detail_value.text = "Số lượng  %d" % int(profile.glass_shards) if material else _stats_text(definition)
 	detail_note.text = "Dùng để ghép Kính Lam" if material else _compare(definition)
+	var weapon: Dictionary = definition.get("combat", {})
+	detail_value.tooltip_text = "" if weapon.is_empty() else (
+		"Bán kính hố %d · Giảm sát thương %d%% · Nhanh %d · Chí mạng %d%% · Pow ×%.2f" % [
+			weapon.crater, roundi(weapon.armor * 100), weapon.agi, roundi(weapon.crit * 100), weapon.pow])
 	detail_action.visible = not definition.is_empty() and not material
 	var renewable := record.has("expires_at") and Economy.price(Economy.Action.RENEW, selected_id) > 0
 	var expired := not Profile.is_active(record)
@@ -411,6 +415,9 @@ func _refresh_bag() -> void:
 func _stats_text(definition: Dictionary) -> String:
 	if definition.is_empty() or definition.get("kind") == "cosmetic":
 		return ""
+	if definition.has("combat"):
+		var weapon: Dictionary = definition.combat
+		return "%d sát thương  ·  %d–%d°" % [weapon.damage, weapon.angles[0], weapon.angles[1]]
 	var stats := Economy.gear_stats(profile, {definition.slot_type: selected_id})
 	var parts := PackedStringArray()
 	for key in STAT_NAMES:
@@ -422,6 +429,10 @@ func _stats_text(definition: Dictionary) -> String:
 func _compare(definition: Dictionary) -> String:
 	if definition.is_empty():
 		return ""
+	if definition.has("combat"):
+		return definition.description
+	if definition.slot_type == "outfit":
+		return "Phủ lên ngoại hình đang mặc"
 	if definition.kind == "cosmetic":
 		return "Trang trí"
 	var changed := draft.duplicate()

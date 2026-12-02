@@ -1,10 +1,14 @@
 extends Node2D
 
+const Rules = preload("res://battle/match_rules.gd")
 const Maps = preload("res://battle/duel_map.gd")
 const SKYPORT = preload("res://art/skyport.webp")
 const EDGE := Color("#203d50")
 const BRASS := Color("#ffca83")
 const STEEL := Color("#416975")
+
+
+var match_state: Rules
 
 
 func _draw() -> void:
@@ -16,22 +20,39 @@ func _draw() -> void:
 		draw_line(Vector2(x, 422), Vector2(x, 540), STEEL, 2)
 		draw_rect(Rect2(x + 10, 427, 36, 4), Color("#63838a"))
 
-	_deck(Maps.SKYPORT_LEFT, STEEL)
-	_deck(Maps.SKYPORT_RIGHT, STEEL)
 	for bounds: Rect2 in [Maps.SKYPORT_LEFT, Maps.SKYPORT_RIGHT]:
+		if not _draw_platform(bounds, STEEL):
+			continue
 		var start := bounds.get_center().x - 25.0
 		for index in range(5):
 			var stripe := Vector2(start + index * 10.0, bounds.position.y + 12.0)
 			draw_line(stripe, stripe + Vector2(-5, 7), Color("#f4bc76"), 3.0, true)
 	for x in [24, 64, 104, 194, 738, 828, 868, 908]:
+		var side := Maps.SKYPORT_LEFT if x < 480 else Maps.SKYPORT_RIGHT
+		if match_state != null and not side in match_state.terrain:
+			continue
 		draw_rect(Rect2(x, 386, 27, 8), Color("#203d50"))
 		draw_rect(Rect2(x + 3, 388, 21, 2), Color("#92b0a6"))
 	for bounds: Rect2 in [Maps.SKYPORT_LEFT_LOADING, Maps.SKYPORT_RIGHT_LOADING]:
-		_deck(bounds, Color("#6e5750"))
+		if not _draw_platform(bounds, Color("#6e5750")):
+			continue
 		var label_plate := Rect2(bounds.get_center() - Vector2(17, 0), Vector2(34, 7))
 		draw_rect(label_plate, Color("#292f3d"))
 		draw_rect(label_plate.grow(-2), Color("#deb17b"))
-	_tower()
+	if _draw_platform(Maps.SKYPORT_TOWER, STEEL):
+		_tower()
+
+
+## Paint any uncut platform using its usual decor. The remaining collision pieces show the crater.
+func _draw_platform(bounds: Rect2, fill: Color) -> bool:
+	if match_state == null or bounds in match_state.terrain:
+		_deck(bounds, fill)
+		return true
+	for piece: Rect2 in match_state.terrain:
+		if bounds.encloses(piece):
+			draw_rect(piece, fill)
+			draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 3.0))), BRASS)
+	return false
 
 
 func _deck(bounds: Rect2, fill: Color) -> void:
@@ -44,7 +65,6 @@ func _deck(bounds: Rect2, fill: Color) -> void:
 
 func _tower() -> void:
 	var bounds := Maps.SKYPORT_TOWER
-	_deck(bounds, STEEL)
 	draw_rect(Rect2(435, 282, 90, 121), EDGE)
 	draw_rect(Rect2(443, 288, 74, 108), Color("#557e80"))
 	draw_line(Vector2(450, 398), Vector2(509, 291), Color("#355661"), 5, true)

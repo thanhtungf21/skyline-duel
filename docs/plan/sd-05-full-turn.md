@@ -8,6 +8,24 @@ Mục tiêu là một trận local đủ luật để đưa lên mạng với c�
 - Trong 1v1, người đang lượt có thể đi trái/phải trong ngân sách của lượt. Chặn ở vách, đối thủ và mép sân, hạ xuống mặt đỡ khi rời bệ. Vị trí mới cập nhật nòng, vùng trúng đạn và minimap.
 - Xác minh bằng kiểm thử hai hướng, xuống bục/sàn, hết quãng đường, đổi lượt, chơi lại, chặn thao tác khi đạn đang bay, và render 960×540 / 640×360. Phòng tập giữ vị trí cố định để so sánh phát bắn.
 
+## Tư thế nhìn ngang, bò và nằm bắn
+
+Tham chiếu thao tác Gunny PC và Mobi. Trái/phải di chuyển và đổi hướng, lên/xuống chỉnh góc, giữ rồi thả nút bắn để phóng đạn. Dáng quỳ thấp, bò áp sát mặt sàn và ống gió dắt lưng là thiết kế của Skyline Duel. [Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html) · [Gunny Mobi](https://gunnymobi.vn/bai-viet/huong-dan/thao-tac-dieu-khien.html)
+
+| Thao tác | Phản hồi trong trận |
+| --- | --- |
+| Chờ lượt hoặc chỉnh góc | Nhân vật nhìn ngang ở dáng thấp, hai tay rảnh. Ống gió bám neo sau lưng và đường ngắm theo hướng đang nhìn. |
+| Giữ trái/phải | Phát vòng bò với hai nhịp tay/chân. Hướng đổi theo lệnh di chuyển hợp lệ và giữ lại khi nhả. Vũ khí đi cùng lưng khi đổi hướng. |
+| Giữ để bắn | Khóa hướng và dừng bò. Tay rút ống gió trong khoảng 150 ms rồi vào dáng nằm kê khuỷu. Bắt đầu tích lực ngay khi giữ nút. |
+| Nhả để bắn | Phát đạn đi từ nòng theo hướng đang khóa. Giữ góc đó trong loạt +1/+2, rồi giật một nhịp theo mỗi sự kiện phóng. Hạ tay và cất vũ khí khi hết động tác. |
+| Hủy tích lực | Trở lại dáng chờ, cất vũ khí và xóa lực đang giữ. |
+
+- Khi triển khai, lưu hướng riêng cho mỗi ghế trong `MatchRules` và khóa hướng vào dữ liệu loạt bắn ngay khi nhả. Khởi tạo P1 nhìn phải, P2 nhìn trái và lưu hướng qua các lượt. Dùng cùng hướng và điểm nòng cho đường ngắm, sprite vũ khí và mô phỏng. UI và rig đọc trạng thái, lớp luật chạy độc lập.
+- Bản thử dùng khung ngang 16:9 trên Bến Mây và một bộ Phi công để duyệt tư thế, với nòng thấp hơn hiện tại. Bốn sprite thử được dựng bằng ImageGen từ mẫu Phi công nam đã duyệt, gồm quỳ chờ, hai nhịp bò và nằm kê khuỷu. Atlas dùng nền trong suốt, mặt quay phải, phần ống gió được vẽ riêng trong Godot. Đo lại điểm cầm ở góc thấp/cao, nét đọc khi hai người áp sát và tương quan giữa hình với vùng trúng đạn trước khi chốt luật. Sau khi duyệt, tích hợp theo ô trang phục để giữ mặt, tay áo và vũ khí đã chọn trong cả hai hướng.
+- Nghiệm thu bằng kiểm thử giữ/nhả trái và phải, quay đầu sát mép sân, hết ngân sách, đổi lượt, hủy lực, bắn đảo hướng và bắn loạt. Kiểm tra tốc độ ngang và điểm phóng cùng dấu với đường ngắm, rồi xem 960×540 và 640×360. [Thiết kế trang bị](sd-11-equipment.md#nhân-vật-ghép-lớp)
+
+Đã triển khai local. Bộ Phi công nam dùng bốn sprite đã duyệt. Các bộ khác giữ từng lớp trang phục bằng rig gập thân và vươn tay. Hướng lưu cho từng ghế, cùng điểm nòng và góc với lớp luật. Vùng trúng đạn hiện vẫn giữ kích thước cũ để làm mốc cân bằng. Xem [chín vũ khí và cách đeo](sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận).
+
 ## Luật đã duyệt cho demo
 
 - **Địa hình** — Sân cố định làm đối chứng. SD-09 thử khoét trên Bến Mây, rồi đưa mặt nạ vào trước khi khóa trạng thái SD-06.

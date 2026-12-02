@@ -1,5 +1,5 @@
 {
-  "catalog_revision": 3,
+  "catalog_revision": 5,
   "slots": {
     "hat": [
       {"item_id": "hat_cloud_cap", "name": "Mũ Mây", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap", "stats": {"defence": 10}},
@@ -31,12 +31,33 @@
       {"item_id": "hair_bob", "name": "Tóc Nâu cúp", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_bob"},
       {"item_id": "hair_swept", "name": "Tóc Vuốt xanh", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_swept"}
     ],
+    "outfit": [
+      {"item_id":"outfit_male_pilot","name":"Phi công · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_pilot"},
+      {"item_id":"outfit_male_scout","name":"Trinh sát · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_scout"},
+      {"item_id":"outfit_male_courier","name":"Bưu tá Mây · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_courier"},
+      {"item_id":"outfit_male_mechanic","name":"Thợ máy · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_mechanic"},
+      {"item_id":"outfit_male_captain","name":"Thuyền trưởng · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_captain"},
+      {"item_id":"outfit_female_pilot","name":"Phi công · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_pilot"},
+      {"item_id":"outfit_female_scout","name":"Trinh sát · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_scout"},
+      {"item_id":"outfit_female_courier","name":"Bưu tá Mây · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_courier"},
+      {"item_id":"outfit_female_mechanic","name":"Thợ máy · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_mechanic"},
+      {"item_id":"outfit_female_captain","name":"Thuyền trưởng · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_captain"}
+    ],
     "weapon": [
       {"item_id": "weapon_standard", "name": "Ống gió Mây", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_standard", "weapon_id": "standard"},
       {"item_id": "weapon_brass", "name": "Ống gió Đồng", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_brass", "weapon_id": "standard"},
       {"item_id": "weapon_clay", "name": "Ống gió Đất nung", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_clay", "weapon_id": "standard"},
       {"item_id": "weapon_silver", "name": "Ống gió Bạc", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_silver", "weapon_id": "standard"},
-      {"item_id": "weapon_coil", "name": "Ống gió Cuộn", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_coil", "weapon_id": "standard"}
+      {"item_id": "weapon_coil", "name": "Ống gió Cuộn", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_coil", "weapon_id": "standard"},
+      {"item_id":"weapon_brick","name":"Lu Gạch","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_brick","weapon_id":"brick","description":"Công thủ đều, góc rộng","combat":{"id":"brick","angles":[20,75],"damage":220,"crater":32,"armor":0.08,"agi":0,"crit":0.04,"pow":1.38,"shots":1,"pierce":0},"mount":"pack","tilt":0.1,"carry_size":19},
+      {"item_id":"weapon_grenade","name":"Lựu Đạn","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_grenade","weapon_id":"grenade","description":"Thủ cao, khoét hố lớn","combat":{"id":"grenade","angles":[45,78],"damage":169,"crater":47,"armor":0.19,"agi":0,"crit":0.03,"pow":1.24,"shots":1,"pierce":0},"mount":"pouch","tilt":0,"carry_size":16},
+      {"item_id":"weapon_cannon","name":"Pháo","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_cannon","weapon_id":"cannon","description":"Sát thương và Pow mạnh","combat":{"id":"cannon","angles":[20,65],"damage":260,"crater":17,"armor":0.02,"agi":0,"crit":0.03,"pow":1.64,"shots":1,"pierce":0},"mount":"long","tilt":-0.52,"carry_size":28},
+      {"item_id":"weapon_dart","name":"Phi Tiêu","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_dart","weapon_id":"dart","description":"Nhanh cao, công thủ thấp","combat":{"id":"dart","angles":[15,64],"damage":178,"crater":18,"armor":0.02,"agi":4,"crit":0.05,"pow":1.38,"shots":1,"pierce":0},"mount":"long","tilt":-0.61,"carry_size":25},
+      {"item_id":"weapon_medicine","name":"Tủ Thuốc","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_medicine","weapon_id":"medicine","description":"Công và Nhanh cao","combat":{"id":"medicine","angles":[20,63],"damage":237,"crater":22,"armor":0.03,"agi":3,"crit":0.04,"pow":1.31,"shots":1,"pierce":0},"mount":"pack","tilt":0.08,"carry_size":19},
+      {"item_id":"weapon_arsenal","name":"Túi Vũ Khí","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_arsenal","weapon_id":"arsenal","description":"Thủ và chí mạng cao","combat":{"id":"arsenal","angles":[25,70],"damage":193,"crater":27,"armor":0.16,"agi":1,"crit":0.17,"pow":1.31,"shots":1,"pierce":0},"mount":"pack","tilt":0.08,"carry_size":19},
+      {"item_id":"weapon_lightning","name":"Sấm Sét","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_lightning","weapon_id":"lightning","description":"Chí mạng, Pow 3 tia xuyên giáp","combat":{"id":"lightning","angles":[20,65],"damage":199,"crater":24,"armor":0.02,"agi":1,"crit":0.22,"pow":1.49,"shots":3,"pierce":0.65},"mount":"long","tilt":-0.45,"carry_size":27},
+      {"item_id":"weapon_tv","name":"Tivi Tủ Lạnh","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_tv","weapon_id":"tv","description":"Cân bằng, góc cao, khoét mạnh","combat":{"id":"tv","angles":[50,76],"damage":215,"crater":39,"armor":0.09,"agi":1,"crit":0.08,"pow":1.32,"shots":1,"pierce":0},"mount":"pack","tilt":0.05,"carry_size":21},
+      {"item_id":"weapon_fruit","name":"Giỏ Đồ","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_fruit","weapon_id":"fruit","description":"Nhanh, chí mạng, Pow 3 tia","combat":{"id":"fruit","angles":[25,70],"damage":185,"crater":25,"armor":0.05,"agi":4,"crit":0.19,"pow":1.4,"shots":3,"pierce":0},"mount":"pack","tilt":0.02,"carry_size":20}
     ]
   },
   "offers": [{"item_id": "glasses_mist", "price": 80, "days": 7, "renew_price": 40}, {"item_id": "hat_aviator", "price": 120}, {"item_id": "shirt_commander", "price": 150}, {"item_id": "hair_swept", "price": 100}, {"item_id": "weapon_brass", "price": 160}, {"item_id": "glasses_red", "price": 90}],
@@ -44,9 +65,19 @@
     "about": "Rig units, feet at (0,0), facing right, y down. Bones form a tree; each slot attaches one art point (its anchor, in sheet pixels) onto one named anchor of its bone. See docs/design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện",
     "bones": {"root": {"parent": "", "pivot": "feet"}, "body": {"parent": "root", "pivot": "feet"}, "head": {"parent": "root", "pivot": "neck"}, "hat": {"parent": "head", "pivot": "brow"}, "tail": {"parent": "head", "pivot": "hair.pivot"}, "arm": {"parent": "body", "pivot": "shoulder"}, "weapon": {"parent": "root", "pivot": "muzzle"}},
     "anchors": {"feet": [0, 0], "neck": [0, -20], "crown": [-0.37, -48.29], "brow": [8.36, -38.58], "eyes": [9.46, -32.37], "nape": [-11.05, -25.64], "collar": [0.05, -23.84], "shoulder": [7.93, -20.53], "hand": [9.08, -12.03], "muzzle": [0, 0]},
-    "slots": {"base_body": {"bone": "body", "anchor": "feet"}, "base_head": {"bone": "head", "anchor": "neck"}, "face": {"bone": "head", "anchor": "neck"}, "hat": {"bone": "hat", "anchor": "brow"}, "hair": {"bone": "head", "anchor": "crown"}, "glasses": {"bone": "head", "anchor": "eyes"}, "shirt": {"bone": "body", "anchor": "collar"}, "weapon": {"bone": "weapon", "anchor": "muzzle"}}
+    "slots": {"base_body": {"bone": "body", "anchor": "feet"}, "base_head": {"bone": "head", "anchor": "neck"}, "face": {"bone": "head", "anchor": "neck"}, "hat": {"bone": "hat", "anchor": "brow"}, "hair": {"bone": "head", "anchor": "crown"}, "glasses": {"bone": "head", "anchor": "eyes"}, "shirt": {"bone": "body", "anchor": "collar"}, "weapon": {"bone": "weapon", "anchor": "muzzle"}, "outfit": {"bone": "body", "anchor": "feet"}}
   },
   "art": {
+    "outfit_male_pilot": {"sheet":"outfits_male","region":[98,39,317,615],"anchor":[257,651],"scale":0.084986,"neck":[257,298],"shoulder":[341,332],"hand":[371,455],"joint_color":"#24565d","head":[[94,35],[419,35],[419,290],[298,290],[278,298],[236,298],[215,290],[94,290]],"arm":[[337,326],[359,319],[419,318],[419,503],[355,503],[351,472],[340,453],[345,371],[339,346]]},
+    "outfit_male_scout": {"sheet":"outfits_male","region":[527,44,305,612],"anchor":[680,653],"scale":0.084034,"neck":[680,296],"shoulder":[752,334],"hand":[792,451],"joint_color":"#855335","head":[[523,40],[836,40],[836,288],[721,288],[701,296],[659,296],[638,288],[523,288]],"arm":[[748,328],[770,321],[836,320],[836,499],[776,499],[772,468],[761,449],[756,373],[750,348]]},
+    "outfit_male_courier": {"sheet":"outfits_male","region":[935,15,303,641],"anchor":[1087,653],"scale":0.084507,"neck":[1087,298],"shoulder":[1154,338],"hand":[1200,461],"joint_color":"#ecdbab","head":[[931,11],[1242,11],[1242,290],[1128,290],[1108,298],[1066,298],[1045,290],[931,290]],"arm":[[1150,332],[1172,325],[1242,324],[1242,509],[1184,509],[1180,478],[1169,459],[1158,377],[1152,352]]},
+    "outfit_male_mechanic": {"sheet":"outfits_male","region":[1345,44,306,612],"anchor":[1498,653],"scale":0.084507,"neck":[1498,298],"shoulder":[1562,337],"hand":[1613,453],"joint_color":"#323443","head":[[1341,40],[1655,40],[1655,290],[1539,290],[1519,298],[1477,298],[1456,290],[1341,290]],"arm":[[1558,331],[1580,324],[1655,323],[1655,501],[1597,501],[1593,470],[1582,451],[1566,376],[1560,351]]},
+    "outfit_male_captain": {"sheet":"outfits_male","region":[1764,9,310,647],"anchor":[1919,653],"scale":0.08427,"neck":[1919,297],"shoulder":[1993,337],"hand":[2031,451],"joint_color":"#252b4a","head":[[1760,5],[2078,5],[2078,289],[1960,289],[1940,297],[1898,297],[1877,289],[1760,289]],"arm":[[1989,331],[2011,324],[2078,323],[2078,499],[2015,499],[2011,468],[2000,449],[1997,376],[1991,351]]},
+    "outfit_female_pilot": {"sheet":"outfits_female","region":[141,26,304,643],"anchor":[291,666],"scale":0.078125,"neck":[291,282],"shoulder":[360,326],"hand":[404,449],"joint_color":"#24565d","head":[[137,22],[449,22],[449,274],[332,274],[312,282],[270,282],[249,274],[137,274]],"arm":[[356,320],[378,313],[449,312],[449,497],[388,497],[384,466],[373,447],[364,365],[358,340]]},
+    "outfit_female_scout": {"sheet":"outfits_female","region":[535,13,304,656],"anchor":[681,666],"scale":0.078329,"neck":[681,283],"shoulder":[753,330],"hand":[796,443],"joint_color":"#93462e","head":[[531,9],[843,9],[843,275],[722,275],[702,283],[660,283],[639,275],[531,275]],"arm":[[749,324],[771,317],[843,316],[843,491],[780,491],[776,460],[765,441],[757,369],[751,344]],"back":[[667,8],[845,8],[845,158],[803,158],[788,145],[781,116],[763,96],[737,80],[713,70],[691,64],[667,62]],"pivot":[713,71]},
+    "outfit_female_courier": {"sheet":"outfits_female","region":[932,16,298,653],"anchor":[1081,666],"scale":0.078125,"neck":[1081,282],"shoulder":[1150,327],"hand":[1197,449],"joint_color":"#e8d8aa","head":[[928,12],[1234,12],[1234,274],[1122,274],[1102,282],[1060,282],[1039,274],[928,274]],"arm":[[1146,321],[1168,314],[1234,313],[1234,497],[1181,497],[1177,466],[1166,447],[1154,366],[1148,341]]},
+    "outfit_female_mechanic": {"sheet":"outfits_female","region":[1327,34,293,635],"anchor":[1475,666],"scale":0.078329,"neck":[1475,283],"shoulder":[1536,331],"hand":[1587,445],"joint_color":"#313544","head":[[1323,30],[1624,30],[1624,275],[1516,275],[1496,283],[1454,283],[1433,275],[1323,275]],"arm":[[1532,325],[1554,318],[1624,317],[1624,493],[1571,493],[1567,462],[1556,443],[1540,370],[1534,345]]},
+    "outfit_female_captain": {"sheet":"outfits_female","region":[1722,8,308,661],"anchor":[1878,666],"scale":0.078329,"neck":[1878,283],"shoulder":[1944,329],"hand":[1993,446],"joint_color":"#292b49","head":[[1718,4],[2034,4],[2034,275],[1919,275],[1899,283],[1857,283],[1836,275],[1718,275]],"arm":[[1940,323],[1962,316],[2034,315],[2034,494],[1977,494],[1973,463],[1962,444],[1948,368],[1942,343]]},
     "hat_cloud_cap": {"sheet": "hat", "region": [61, 256, 354, 260], "anchor": [339.9, 456.8], "scale": 0.101695, "back": [[150,482],[175,463],[270,438],[362,407],[405,388],[440,378],[440,540],[150,540]], "hair_cover": [[-400,-300],[-400,476],[150,476],[175,457],[270,432],[362,401],[405,382],[440,372],[900,372],[900,-300]]},
     "hat_scout": {"sheet": "hat", "region": [449, 244, 422, 272], "anchor": [747.0, 454.2], "scale": 0.101896, "back": [[545,500],[560,476],[650,450],[760,420],[860,400],[900,400],[900,540],[545,540]], "hair_cover": [[-400,-300],[-400,520],[470,520],[545,494],[560,470],[650,444],[760,414],[860,394],[1300,394],[1300,-300]]},
     "hat_compass": {"sheet": "hat", "region": [912, 200, 346, 323], "anchor": [1180.3, 468.9], "scale": 0.098266, "hair_cover": [[-400,-300],[-400,470],[930,470],[990,500],[1160,485],[1230,440],[1260,380],[1700,380],[1700,-300]]},
@@ -69,6 +100,15 @@
     "hair_tousled": {"sheet": "hair", "region": [896, 204, 377, 291], "anchor": [1100.7, 250.7], "scale": 0.100796},
     "hair_bob": {"sheet": "hair", "region": [1321, 213, 359, 294], "anchor": [1506.5, 248.0], "scale": 0.10585},
     "hair_swept": {"sheet": "hair", "region": [1743, 204, 370, 295], "anchor": [1943.9, 249.9], "scale": 0.102703},
+    "weapon_brick": {"sheet":"brick","region":[0,0,131,149],"scale":0.12751677852348994,"anchor":[121.83,71.52],"grip":[31.44,104.3]},
+    "weapon_grenade": {"sheet":"grenade","region":[0,0,158,200],"scale":0.08,"anchor":[146.94,96],"grip":[37.92,140]},
+    "weapon_cannon": {"sheet":"cannon","region":[0,0,207,148],"scale":0.13526570048309178,"anchor":[192.51,71.04],"grip":[49.68,103.6]},
+    "weapon_dart": {"sheet":"dart","region":[0,0,201,90],"scale":0.12437810945273632,"anchor":[186.93,43.2],"grip":[48.24,63]},
+    "weapon_medicine": {"sheet":"medicine","region":[0,0,192,151],"scale":0.098958333333333329,"anchor":[178.56,72.48],"grip":[46.08,105.7]},
+    "weapon_arsenal": {"sheet":"arsenal","region":[0,0,160,150],"scale":0.11875,"anchor":[148.8,72],"grip":[38.4,105]},
+    "weapon_lightning": {"sheet":"lightning","region":[0,0,187,63],"scale":0.14438502673796791,"anchor":[173.91,30.24],"grip":[44.88,44.1]},
+    "weapon_tv": {"sheet":"tv","region":[0,0,154,196],"scale":0.10714285714285714,"anchor":[143.22,94.08],"grip":[36.96,137.2]},
+    "weapon_fruit": {"sheet":"fruit","region":[0,0,200,210],"scale":0.095238095238095233,"anchor":[186,100.8],"grip":[48,147]},
     "weapon_standard": {"sheet": "weapon", "region": [71, 258, 329, 228], "anchor": [400.0, 362.9], "scale": 0.069909, "grip": [202.6, 405.8]},
     "weapon_brass": {"sheet": "weapon", "region": [480, 251, 343, 235], "anchor": [823.0, 359.0], "scale": 0.069971, "grip": [617.2, 401.9]},
     "weapon_clay": {"sheet": "weapon", "region": [897, 260, 365, 226], "anchor": [1262.0, 364.0], "scale": 0.071233, "grip": [1043.0, 406.1]},

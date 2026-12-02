@@ -59,6 +59,13 @@ func _check_attach_rules() -> void:
 		var prefix := part.get_slice("_", 0)
 		if prefix in ["base", "face"]:
 			continue
+		var item := Catalog.item(part)
+		if prefix == "weapon" and item.has("combat"):
+			var size := Catalog.bounds(part).size
+			_check(is_equal_approx(maxf(size.x, size.y), float(item.carry_size)),
+				"%s respects its approved carry size" % part)
+			_check(definition.has("grip"), "%s declares where the hand holds it" % part)
+			continue
 		if not scales.has(prefix):
 			scales[prefix] = []
 		scales[prefix].append(float(definition.scale))
@@ -114,6 +121,17 @@ func _check_layers() -> void:
 				"%s declares where it cuts the hair" % option.appearance_id)
 	_check(Catalog.layers("hair_ponytail").has("back"), "The ponytail hangs behind the head")
 	_check(Catalog.layers("base_body").has("arm"), "The weapon arm is cut from the body")
+	for option: Dictionary in Catalog.options("outfit"):
+		var part: String = option.appearance_id
+		var layers := Catalog.layers(part)
+		_check(not layers.head.is_empty() and not layers.arm.is_empty(), "%s has a moving head and arm" % part)
+		var rig := Rig.new({"outfit": option.item_id})
+		var idle := rig.pose(Vector2.ZERO, -1.0)
+		var shot := rig.pose(Vector2.ZERO, -1.0, 60.0, 1.0, {"aiming": true, "charging": true})
+		var neck := Catalog.anchor(part, "neck")
+		_check(idle.arm == idle.body and shot.arm != shot.body and (shot.head * neck).is_equal_approx(shot.body * neck),
+			"%s rests both arms and keeps the neck joined when aiming" % part)
+	_check(Catalog.layers("outfit_female_scout").has("back"), "The scout ponytail can move on its own")
 
 
 func _check_hair_under_hats() -> void:
@@ -131,12 +149,44 @@ func _check_hair_under_hats() -> void:
 			_check(kept > 0.0, "%s still shows under %s" % [hair.appearance_id, hat.appearance_id])
 
 
+func _check_weapon_poses() -> void:
+	var rig := Rig.new({"weapon": "weapon_brass", "shirt": "shirt_commander"})
+	var idle := rig.pose(Vector2.ZERO)
+	var aiming := rig.pose(Vector2.ZERO, -1.0, 60.0, 1.0, {"aiming": true})
+	_check(idle.weapon_art.is_empty() and idle.arm == idle.body
+		and aiming.weapon_art.is_empty() and aiming.arm == aiming.body,
+		"Preview and angle adjustment leave the arm at rest with the sleeve")
+	var charging := rig.pose(Vector2.ZERO, -1.0, 60.0, 1.0, {"charging": true})
+	_check(charging.weapon_art == "weapon_brass" and charging.arm != charging.body,
+		"The equipped weapon is raised from the start of the charge")
+	_check(rig.pose(Vector2.ZERO).weapon_art.is_empty(), "Cancelling the charge puts the weapon away")
+	rig.play_fire(60.0)
+	var firing := rig.pose(Vector2.ZERO)
+	_check(firing.weapon_art == "weapon_brass" and is_equal_approx(firing.weapon.get_rotation(), -deg_to_rad(60.0)),
+		"The firing pose keeps the angle of the shot")
+	for blocked in [{"frozen": true}, {"finished": true}]:
+		_check(rig.pose(Vector2.ZERO, 1.0, 60.0, 1.0, blocked).weapon_art.is_empty(),
+			"Frozen fighters and fighters on the results screen put their weapons away")
+	rig.advance(Rig.FIRE_KICK + Rig.FIRE_RETURN)
+	var recovery := rig.pose(Vector2.ZERO)
+	_check(recovery.weapon_art.is_empty() and recovery.arm == recovery.body, "The arm returns to rest after recoil")
+	rig.loadout.erase("weapon")
+	_check(rig.visible_art("weapon").is_empty() and rig.pose(Vector2.ZERO).weapon_art.is_empty(),
+		"An empty weapon slot has no preview art")
+	rig.play_fire()
+	_check(rig.pose(Vector2.ZERO).weapon_art == "weapon_standard", "An empty slot still uses the standard attack")
+	rig.advance(0.01, false)
+	var down := rig.pose(Vector2.ZERO)
+	_check(down.weapon_art.is_empty() and down.arm == down.body, "A KO ends the weapon pose")
+
+
 func _check_poses() -> void:
 	var canvas := Node2D.new()
 	root.add_child(canvas)
 	var loadouts := [Catalog.starter(), Catalog.starter(1), {"hair": "hair_ponytail", "hat": "hat_aviator"}, {}]
 	var poses := [
-		[{}, "", true], [{"aiming": true, "charge": 1.0}, "fire", true], [{}, "hit", true],
+		[{}, "", true], [{"aiming": true, "charging": true, "charge": 1.0}, "", true],
+		[{}, "fire", true], [{}, "hit", true],
 		[{}, "heavy", true], [{"frozen": true}, "", true], [{"low_health": true}, "item", true],
 		[{"winner": true}, "", true], [{}, "fly", true], [{}, "", false],
 	]
@@ -149,7 +199,7 @@ func _check_poses() -> void:
 				"heavy": rig.play_hit(true, -1.0, 1.0)
 				"item": rig.play_item(Color.GOLD)
 				"fly": rig.start_fly(Vector2(100, 300), Vector2(400, 300))
-			for step in range(12):
+			for step in range(2 if pose[1] == "fire" else 12):
 				rig.advance(0.03, pose[2], step % 2 == 0)
 			canvas.draw.connect(func() -> void: rig.draw(canvas, Vector2(200, 300), -1.0, 60.0, 1.0, pose[0]),
 				CONNECT_ONE_SHOT)
@@ -178,6 +228,7 @@ func _check_poses() -> void:
 		"Hidden hat and glasses are not drawn")
 	_check(not dressed.visible_art("weapon").is_empty(), "Only decoration slots can be hidden")
 	_check(Catalog.stats(dressed.loadout) == Catalog.stats(Catalog.starter()), "Hiding gear keeps its stats")
+	_check_weapon_poses()
 	var flyer := Rig.new(Catalog.starter())
 	flyer.start_fly(Vector2(100, 300), Vector2(400, 300))
 	flyer.advance(0.3)

@@ -7,6 +7,7 @@ extends SceneTree
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const Item = Rules.Item
+const Catalog = preload("res://equipment/catalog.gd")
 const P1_OPENING_SEED := 2
 const P2_OPENING_SEED := 1
 ## On Skyport with no wind, 45° at 70% hits the opponent; 20° at 75% hits the tower.
@@ -25,6 +26,7 @@ func _initialize() -> void:
 	_check_teleport()
 	_check_freeze()
 	_check_practice()
+	_check_basic_weapons()
 	if not failed:
 		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, early finish, teleport, freeze, practice items")
 	quit(int(failed))
@@ -252,3 +254,50 @@ func _check_practice() -> void:
 	_resolve(drill, HIT)
 	_check(drill.shots == 1 and drill.hits == 1, "A practice volley counts as one shot and one hit")
 	_check(drill.stamina[0] == Rules.MAX_STAMINA and drill.extra_shots == 0, "Practice refills stamina and clears items")
+
+
+func _check_basic_weapons() -> void:
+	var grenade := Catalog.weapon({"weapon": "weapon_grenade"}).combat as Dictionary
+	var fruit := Catalog.weapon({"weapon": "weapon_fruit"}).combat as Dictionary
+	var cannon := Catalog.weapon({"weapon": "weapon_cannon"}).combat as Dictionary
+	var weapons: Array[Dictionary] = [fruit, grenade]
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, weapons)
+	_check(state.active == 0 and state.min_angle() == 25, "Giỏ Đồ opens on agility with its own angle range")
+	state.move_active(-1)
+	var origin := state.muzzle()
+	state.rage[0] = Rules.MAX_RAGE
+	state.toggle_rage()
+	state.fire(10.0, 0.8)
+	_check(state.flights.size() == 3, "Giỏ Đồ Pow spawns three shots")
+	for flight in state.flights:
+		_check(flight.position == origin and flight.velocity.x < 0, "Every shot follows the direction of the last crawl")
+
+	for map in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
+		var cover := Maps.SKYPORT_TOWER if map == Maps.Id.SKYPORT else Maps.ROOFTOP_COVER
+		var wide: Array[Dictionary] = [grenade, {}]
+		var narrow: Array[Dictionary] = [cannon, {}]
+		var dig := Rules.new(P1_OPENING_SEED, map, true, true, 0, 0, wide)
+		var blast := Rules.new(P1_OPENING_SEED, map, true, true, 0, 0, narrow)
+		var point: Vector2 = Vector2(cover.get_center().x, cover.position.y)
+		for sample: Rules in [dig, blast]:
+			sample._apply_blast(point, 1.0, Rules.Ammo.NORMAL)
+			_check(Maps.floor_bounds(map) in sample.terrain and not cover in sample.terrain,
+				"Weapon damage carves solid cover and preserves the main floor")
+		_check(_terrain_area(dig) < _terrain_area(blast), "Lựu Đạn carves a larger crater than Pháo")
+		dig.reset_target()
+		_check(dig.terrain == Maps.terrain(map), "Resetting practice restores damaged cover")
+
+	var speed := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, weapons)
+	for cycle in 2:
+		speed._next_turn()
+		_check(speed.active == 1, "No extra turn before enough agility credit")
+		speed._next_turn()
+	speed._next_turn()
+	_check(speed.active == 0, "Giỏ Đồ earns a consecutive turn after accumulating agility")
+
+
+func _terrain_area(state: Rules) -> float:
+	var total := 0.0
+	for piece: Rect2 in state.terrain:
+		total += piece.get_area()
+	return total

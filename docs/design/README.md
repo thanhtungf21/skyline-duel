@@ -10,5 +10,6 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Review gameplay 1v1](gameplay-review-1v1.md) — Bản đối chiếu luật cũ với Gunny PC/DDTank và căn cứ của các quyết định cân bằng.
 - [Nhân vật và bản đồ](characters-and-arena.md) — Cấu tạo chibi, điểm đặt chân và nòng, các lớp sân.
 - [Xếp lớp trang bị và hoạt ảnh nhân vật](avatar-layering-and-animation.md) — Rà soát lớp trước/sau của mũ, tóc, tay, vũ khí và các trạng thái hoạt ảnh; phương án rig rãnh và đặc tả thời lượng.
+- [Skill thiết kế trang bị Skyline Duel](../skills/skyline-equipment-art/SKILL.md) — Duyệt preview, đo vị trí đeo theo concept và đối chiếu cùng bộ phối trong Godot.
 - [Quy trình triển khai](implementation.md) — Từ tiêu chí nghiệm thu đến smoke test và ảnh bàn giao.
 - [Tham chiếu thiết kế](references.md) — Nguồn đối chiếu đã dùng cho SD-02.

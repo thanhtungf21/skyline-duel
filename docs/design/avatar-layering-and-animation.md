@@ -280,7 +280,7 @@ Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, 
 ### Khi tạo phụ kiện mới
 
 1. Vẽ cùng góc ba phần tư quay phải, cùng tỉ lệ chuẩn của ô (sai lệch quá ±20% thì kiểm thử báo lỗi). Tóc Buộc hiện to hơn các tóc khác 17%; lần vẽ lại sau nên kéo về chuẩn.
-2. Ghi `region` và `anchor` theo đúng định nghĩa điểm ở bảng trên. Không ghi `bounds`.
+2. Dựng và trình bản ghép trên đầu/thân gốc theo [skill thiết kế trang bị](../skills/skyline-equipment-art/SKILL.md). Sau khi duyệt, ghi `region` và đo `anchor` từ vị trí đã duyệt trong bản ghép. Neo theo ô truyền chuyển động, còn mũ đặt cao hay kính đeo thấp giữ độ lệch đã duyệt.
 3. Mũ: vẽ `back` bao lòng mũ và vành sau tới mép ảnh. Vẽ `hair_cover` theo mép dưới phần mũ phía trước, nhích lên vài pixel để vết cắt nằm dưới viền mũ. Mũ trùm kín chỉ dùng cắt toàn bộ khi ảnh có lỗ mặt rộng.
 4. Tóc có đuôi: `back` bao trọn đuôi và dây buộc, cắt dọc theo viền giữa đuôi và tóc chính để khi lắc không lộ khe. `pivot` đặt ở dây buộc.
 5. Vũ khí: `anchor` ở miệng nòng, `grip` ở chuôi cầm.

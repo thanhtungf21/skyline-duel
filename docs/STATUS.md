@@ -22,6 +22,8 @@ Cập nhật 2026-12-02. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
+- **SD-11 · Quy trình duyệt ngoại hình trang bị** — Đã tạo skill `skyline-equipment-art` và liên kết từ `AGENTS.md`. Preview dùng cùng nhân vật, tư thế và bộ phối, có ảnh chi tiết và ảnh ở kích thước chơi. Sau khi duyệt, đo neo từ vị trí đã chốt và kiểm tra mũ đặt cao hoặc kính đeo thấp giữ đúng độ lệch trong preview và trận. Skill đã qua kiểm tra cấu trúc và được đăng ký trên máy này. [Skill](skills/skyline-equipment-art/SKILL.md)
+
 - **SD-11 · Nghiệm thu phản ứng trong trận** — Bản trên nhánh `sd-11/xep-lop-hoat-anh` phân biệt Băng trúng và Bay đáp với phát trượt. Hai ghế chạy đúng hoạt ảnh và thông báo Bay. Smoke test có ca Băng trúng/trượt, Bay cho cả hai ghế, đạn thường trúng/trượt/tự trúng/ra ngoài sân. Test Kính Tròn dùng hai tâm mắt và hai tâm tròng đo độc lập, bắt được ca neo bị dịch 80 px atlas. `ui_smoke`, `match_rules_items` và `avatar_layers` đạt trên Godot 4.7.2. Đã xem Băng và Bay trên Bến Mây ở 960×540, 640×360 qua Xvfb. Mũ Phi công còn che một phần tròng xa. [Điểm neo và chuyển động](design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện)
 
 - **SD-11 · Cửa hàng, Túi và thanh người chơi trong Godot** — Đã nối Cửa hàng, Túi, Nhân vật, Xưởng, Nạp Xu và Cài đặt với hồ sơ local v2. Chơi 1v1 cấp Vàng và nguyên liệu, mua/gia hạn ghi cùng số dư, thiết lập giảm chuyển động lưu lại. Smoke test gồm thử đồ, mua, mặc, gia hạn, phần thưởng một lần và migration v1 đạt. Kiểm thử đạo cụ và rig đạt. Đã xem sáu màn ở 960×540 và 640×360 qua Xvfb. Còn thử bản web trên thiết bị thật và kho online. [Ảnh Godot](design/hub-and-hud.md#preview-sd-11--cửa-hàng-túi-và-nhân-vật)

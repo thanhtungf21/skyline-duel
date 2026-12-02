@@ -1,17 +1,20 @@
 extends Node2D
 
+const Maps = preload("res://battle/duel_map.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const Chibi = preload("res://battle/chibi_art.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
 const IMPACT_DURATION := 0.35
-const FIELD := Rect2(0, 110, MatchRules.WIDTH, MatchRules.FLOOR_Y - 110.0)
+const FIELD := Rect2(0, 110, MatchRules.WIDTH, Maps.ROOFTOP_Y - 110.0)
 
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
 
+@export var map_id := Maps.Id.ROOFTOP
+
 @onready var hud = $HUD
 
-var match_state := MatchRules.new(randi())
+@onready var match_state := MatchRules.new(randi(), map_id)
 var angle := 45.0
 var power := 0.0
 var charge_source := ChargeSource.NONE
@@ -23,6 +26,8 @@ var trail := PackedVector2Array()
 
 
 func _ready() -> void:
+	$Rooftop.visible = map_id == Maps.Id.ROOFTOP
+	$Skyport.visible = map_id == Maps.Id.SKYPORT
 	hud.angle_adjusted.connect(_adjust_angle)
 	hud.angle_selected.connect(_set_angle)
 	hud.skill_requested.connect(_use_skill)
@@ -142,7 +147,7 @@ func _report_damage(damage: Vector2i) -> void:
 
 
 func _restart() -> void:
-	match_state = MatchRules.new(randi())
+	match_state = MatchRules.new(randi(), map_id)
 	angle = 45.0
 	power = 0.0
 	charge_source = ChargeSource.NONE

@@ -1,10 +1,10 @@
 # Skyline Duel
 
-Game bắn tọa độ 2D theo lượt. Bản thử hiện có một sân với vật cản cố định và hai người thay phiên trên cùng thiết bị.
+Game bắn tọa độ 2D theo lượt. Hai người thay phiên trên cùng thiết bị, với hai sân có địa hình cố định.
 
 ## Chạy và chơi
 
-Mở `project.godot` bằng Godot 4 rồi nhấn **F5**, hoặc chạy `godot --path .` từ thư mục dự án. Từ sảnh, chọn **Vào trận**.
+Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lệnh ngay sau khi clone, chạy `godot --headless --path . --editor --import` một lần để nhập tài nguyên, rồi chạy `godot --path .`. Trong sảnh, chọn **Bến Mây** hoặc **Mái nhà hoàng hôn** rồi nhấn **Vào trận**.
 
 | Thao tác | Bàn phím | Nút trên màn hình |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ HUD hiển thị lượt, máu, thể lực và hướng gió. Bản đồ nhỏ
 
 Mỗi người bắt đầu với 100 thể lực và hồi 25 khi tới lượt của mình. **Tăng sát thương** tốn 40 thể lực và tăng 30% sát thương lên đối thủ trong phát bắn đó. **Khiên** tốn 35 thể lực và giảm 50% sát thương nhận vào đến đầu lượt tiếp theo của người bật.
 
-[Xem sảnh](screenshots/hud/01-sanh.png) · [Xem HUD khi tích lực](screenshots/hud/02-tich-luc.png)
+[Xem sảnh chọn sân](screenshots/hub-ben-may.png) · [Xem trận ở Bến Mây](screenshots/ben-may.png) · [Xem HUD khi tích lực](screenshots/hud/02-tich-luc.png)
 
 ## Tiếp tục phát triển
 

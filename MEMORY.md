@@ -4,20 +4,20 @@
 
 ## Tiếp tục từ đây
 
-- **Nhánh bàn giao** — `main`, đã gộp SD-02 và SD-03. Tạo nhánh SD-04 từ `main`. Remote `origin`: `https://github.com/thanhtungf21/skyline-duel.git`.
-- **Vừa xong** — Đã thử chụp sảnh và trận bằng Xvfb. Dùng [quy trình chụp nền](docs/workflow/screen-capture.md) để tránh lấy focus desktop.
-- **Bước kế tiếp** — SD-04. Đọc [phương án phòng tập](docs/plan/sd-04-practice.md), mở `ui/hub.gd` để xác định điểm thêm nút Phòng tập, rồi chốt hành vi đặt lại bia trước khi sửa luật. Phòng tập cần giữ trọn quỹ đạo phát trước, có công tắc tắt kỹ năng và bản export web để chơi thử.
+- **Nhánh bàn giao** — `sd-02/sanh-ben-may` chứa sảnh mới và sân Bến Mây. Nhánh nền `main` chứa SD-02 và SD-03 trước đợt đổi sảnh này. Remote `origin`: `https://github.com/thanhtungf21/skyline-duel.git`.
+- **Vừa xong** — Sảnh chọn sân 1v1 và sân Bến Mây. Smoke test hai sân đạt. Đã xem sảnh ở 960×540 và 640×360, và sân mới ở 960×540 qua Xvfb. [Thiết kế và mốc bắn thử](docs/design/characters-and-arena.md#bến-mây)
+- **Bước kế tiếp** — Thử Bến Mây từ sảnh và ghi số lượt để có phát trúng đầu tiên. Khi tiếp tục SD-04, đọc [phương án phòng tập](docs/plan/sd-04-practice.md), mở `ui/hub.gd` để xác định điểm thêm nút Phòng tập, rồi chốt hành vi đặt lại bia trước khi sửa luật. Phòng tập cần giữ trọn quỹ đạo phát trước, có công tắc tắt kỹ năng và bản export web để chơi thử.
 - **Vướng mắc** — Chưa có máy thứ hai để nghiệm thu đồng bộ SD-03. Kiểm thử giữ–thả trên điện thoại vẫn đang chờ thiết bị.
 
 ## Làm gần đây
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-02 | Làm sảnh chọn sân với minh họa cảng nổi. Thêm Bến Mây có hai bệ đối xứng và tháp chắn. | Smoke test hai sân đạt. Đã kiểm tra render bằng Xvfb. |
 | 2026-12-02 | SD-03 | Thêm lệnh chụp Godot trên màn hình ảo riêng. | Hai ảnh PNG 960×540 chụp thành công qua Xvfb. |
 | 2026-12-02 | Lộ trình, SD-03 | Đối chiếu lộ trình tham chiếu, thêm SD-05 Lượt và trận hoàn chỉnh, đổi PvP thành SD-06, thêm mốc chơi thử và lộ trình tới phát hành. Chốt nền tảng web, SD-06 dùng WebSocket. Thêm remote GitHub, gộp SD-03 vào `main` và đẩy lên. | Đã kiểm tra liên kết nội bộ và ref trên remote. Còn chờ chốt địa hình phá hủy trước SD-05. |
 | 2026-12-02 | SD-03 | Tách thiết kế, luật, kế hoạch và quy trình thành các thư mục. | Đã kiểm tra liên kết, mục lục và đường dẫn từ điểm bàn giao đến SD-04. |
 | 2026-12-02 | SD-03 | Mở rộng tài liệu và thêm bộ nhớ phiên có giới hạn. | Liên kết nội bộ hợp lệ. Push, clone đúng nhánh và smoke test đạt với remote Git tạm cục bộ. Còn chờ remote dùng chung. |
-| 2026-12-02 | SD-02 | Làm sảnh mái nhà, chibi 2D, HUD, bản đồ nhỏ, thanh góc/lực, thể lực và kỹ năng. | Smoke test đạt trên Godot 4.7.2. Đã xem render 960×540 và màn kết quả 640×360. Commit `49aff91`. |
 
 ## Duy trì bộ nhớ
 

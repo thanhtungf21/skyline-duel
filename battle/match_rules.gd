@@ -3,10 +3,10 @@ extends RefCounted
 enum Phase { AIM, FLIGHT, FINISHED }
 enum Skill { BOOST, GUARD }
 
+const Maps = preload("res://battle/duel_map.gd")
+
 const STEP := 1.0 / 60.0
-const WIDTH := 960.0
-const FLOOR_Y := 428.0
-const COVER := Rect2(436, 330, 88, 98)
+const WIDTH := Maps.WIDTH
 const FIGHTER_SIZE := Vector2(28, 42)
 const MUZZLE_OFFSET := Vector2(22, -37)
 const BLAST_RADIUS := 82.0
@@ -17,6 +17,8 @@ const MAX_STAMINA := 100
 const STAMINA_RECOVERY := 25
 const SKILL_COSTS := [40, 35]
 
+var map_id: Maps.Id
+var terrain: Array
 var health := PackedInt32Array([MAX_HP, MAX_HP])
 var stamina := PackedInt32Array([MAX_STAMINA, MAX_STAMINA])
 var guarding := [false, false]
@@ -33,14 +35,16 @@ var _velocity := Vector2.ZERO
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(seed_value: int) -> void:
+func _init(seed_value: int, selected_map := Maps.Id.ROOFTOP) -> void:
+	map_id = selected_map
+	terrain = Maps.terrain(map_id)
 	_rng.seed = seed_value
 	_roll_wind()
 
 
 func fighter(index: int) -> Rect2:
-	var x := 150.0 if index == 0 else 810.0
-	return Rect2(Vector2(x - FIGHTER_SIZE.x / 2.0, FLOOR_Y - FIGHTER_SIZE.y), FIGHTER_SIZE)
+	var feet := Maps.spawn(map_id, index)
+	return Rect2(feet - Vector2(FIGHTER_SIZE.x / 2.0, FIGHTER_SIZE.y), FIGHTER_SIZE)
 
 
 func muzzle() -> Vector2:
@@ -86,15 +90,14 @@ func advance_shot() -> void:
 	_velocity += Vector2(wind, 560.0) * STEP
 	var next := projectile + _velocity * STEP
 	var hit_distance := INF
-	var collision_shapes := [
-		Rect2(0, FLOOR_Y, WIDTH, 112), COVER, fighter(0), fighter(1)
-	]
-	for shape: Rect2 in collision_shapes:
+	for shape: Rect2 in terrain:
 		var hit := _segment_entry(projectile, next, shape)
 		hit_distance = minf(hit_distance, hit)
+	for index in range(2):
+		hit_distance = minf(hit_distance, _segment_entry(projectile, next, fighter(index)))
 	if hit_distance <= 1.0:
 		_resolve_hit(projectile.lerp(next, hit_distance))
-	elif next.x < 0.0 or next.x > WIDTH or next.y > 540.0:
+	elif next.x < 0.0 or next.x > WIDTH or next.y > Maps.HEIGHT:
 		_next_turn()
 	else:
 		projectile = next

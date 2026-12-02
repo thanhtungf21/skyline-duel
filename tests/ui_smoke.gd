@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 
 var failed := false
@@ -11,6 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check_skill_rules()
+	_check_skyport_rules()
 	root.size = Vector2i(960, 540)
 	var result := change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	if result != OK:
@@ -19,10 +21,20 @@ func _run() -> void:
 		return
 	await scene_changed
 	_check(current_scene.name == "Hub", "Game opens in the hub")
-	current_scene.play_button.pressed.emit()
-	await scene_changed
+	_check(current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Skyport is the featured map")
+	await _mouse_click(Vector2(221, 307))
+	_check(current_scene.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
+	_check(not current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
+	current_scene.map_buttons[Maps.Id.SKYPORT].grab_focus()
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await _frames(2)
+	_check(current_scene.map_title.text == "Bến Mây", "Keyboard selection updates the map briefing")
+	await _mouse_click(Vector2(214, 400))
 	var arena = current_scene
 	_check(arena.name == "Arena", "Play opens the arena")
+	_check(arena.match_state.map_id == Maps.Id.SKYPORT and arena.get_node("Skyport").visible,
+		"Skyport selection loads matching rules and art")
 	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P1"), "HUD announces the first turn")
 	_check(arena.hud.hp_labels[1].text == "100 / 100 HP", "HUD shows full HP")
 	arena.match_state.wind = 30.0
@@ -73,14 +85,20 @@ func _run() -> void:
 	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == 100, "Restart resets the match and HUD")
 	_check(arena.hud.stamina_bars[0].value == 100 and arena.hud.last_power < 0.0,
 		"Restart restores stamina and clears the previous power mark")
+	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
 	_key(KEY_ESCAPE, true)
 	for frame in range(4):
 		await process_frame
 		if is_instance_valid(current_scene) and current_scene.name == "Hub":
 			break
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "Escape returns to the hub")
+	await _mouse_click(Vector2(221, 307))
+	await _mouse_click(Vector2(214, 400))
+	arena = current_scene
+	_check(arena.match_state.map_id == Maps.Id.ROOFTOP and arena.get_node("Rooftop").visible,
+		"Rooftop selection still opens the original arena")
 	if not failed:
-		print("PASS: hub, angle controls, keyboard and pointer fire, skills, damage, HUD, restart, return to hub")
+		print("PASS: hub and both maps, angle controls, keyboard and pointer fire, skills, damage, HUD, restart, return to hub")
 	quit(int(failed))
 
 
@@ -110,6 +128,35 @@ func _check_skill_rules() -> void:
 	_check(not powered.boosted, "Boost expires when the shot resolves")
 	powered.stamina[powered.active] = 34
 	_check(not powered.use_skill(Rules.Skill.GUARD), "A skill requires enough stamina")
+
+
+func _check_skyport_rules() -> void:
+	for shooter in range(2):
+		var low := Rules.new(1, Maps.Id.SKYPORT)
+		low.active = shooter
+		low.wind = 0.0
+		_resolve_shot(low, 20.0, 0.75)
+		var tower_face := Maps.SKYPORT_TOWER.position.x if shooter == 0 else Maps.SKYPORT_TOWER.end.x
+		_check(low.has_impact and is_equal_approx(low.impact.x, tower_face),
+			"The tower stops shallow shots from both sides")
+		_check(low.health[1 - shooter] == Rules.MAX_HP, "The tower keeps the opponent out of blast range")
+
+		for wind in [-45.0, 0.0, 45.0]:
+			var high := Rules.new(1, Maps.Id.SKYPORT)
+			high.active = shooter
+			high.wind = wind if shooter == 0 else -wind
+			var shot_power := 0.65 if wind > 0.0 else 0.70
+			if wind == 0.0:
+				var finish := Rules.new(1, Maps.Id.SKYPORT)
+				finish.active = shooter
+				finish.wind = 0.0
+				finish.health[1 - shooter] = 60
+				_resolve_shot(finish, 45.0, shot_power)
+				_check(finish.phase == Rules.Phase.FINISHED and finish.winner == shooter,
+					"A direct hit can finish the match from either spawn")
+			_resolve_shot(high, 45.0, shot_power)
+			_check(high.has_impact and high.health[1 - shooter] < Rules.MAX_HP,
+				"Both spawns can clear the tower and damage the opponent across the wind range")
 
 
 func _resolve_shot(state: Rules, angle: float, power: float) -> void:

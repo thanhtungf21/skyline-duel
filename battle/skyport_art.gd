@@ -1,0 +1,52 @@
+extends Node2D
+
+const Maps = preload("res://battle/duel_map.gd")
+const SKYPORT = preload("res://art/skyport.webp")
+const EDGE := Color("#203d50")
+const BRASS := Color("#ffca83")
+const STEEL := Color("#416975")
+
+
+func _draw() -> void:
+	draw_texture_rect(SKYPORT, Rect2(0, 0, Maps.WIDTH, Maps.HEIGHT), false)
+	draw_rect(Rect2(0, 0, Maps.WIDTH, Maps.SKYPORT_Y), Color("#234863", 0.37))
+
+	_deck(Maps.SKYPORT_FLOOR, Color("#264956"))
+	for x in range(24, 960, 64):
+		draw_line(Vector2(x, 422), Vector2(x, 540), STEEL, 2)
+		draw_rect(Rect2(x + 10, 427, 36, 4), Color("#63838a"))
+
+	_deck(Maps.SKYPORT_LEFT, STEEL)
+	_deck(Maps.SKYPORT_RIGHT, STEEL)
+	for x in [24, 64, 104, 194, 738, 828, 868, 908]:
+		draw_rect(Rect2(x, 386, 27, 8), Color("#203d50"))
+		draw_rect(Rect2(x + 3, 388, 21, 2), Color("#92b0a6"))
+	_tower()
+
+
+func _deck(bounds: Rect2, fill: Color) -> void:
+	draw_rect(bounds, fill)
+	draw_rect(Rect2(bounds.position, Vector2(bounds.size.x, 4)), BRASS)
+	draw_rect(Rect2(bounds.position + Vector2(0, 4), Vector2(bounds.size.x, 6)), EDGE)
+	draw_line(bounds.position, Vector2(bounds.position.x, bounds.end.y), EDGE, 2)
+	draw_line(Vector2(bounds.end.x, bounds.position.y), bounds.end, EDGE, 2)
+
+
+func _tower() -> void:
+	var bounds := Maps.SKYPORT_TOWER
+	_deck(bounds, STEEL)
+	draw_rect(Rect2(435, 282, 90, 121), EDGE)
+	draw_rect(Rect2(443, 288, 74, 108), Color("#557e80"))
+	draw_line(Vector2(450, 398), Vector2(509, 291), Color("#355661"), 5, true)
+	draw_line(Vector2(510, 398), Vector2(451, 291), Color("#355661"), 5, true)
+	draw_circle(Vector2(480, 338), 29, EDGE, true, -1, true)
+	draw_circle(Vector2(480, 338), 24, BRASS, true, -1, true)
+	draw_circle(Vector2(480, 338), 20, Color("#326269"), true, -1, true)
+	for index in range(6):
+		var direction := Vector2.from_angle(TAU * index / 6.0)
+		draw_line(Vector2(480, 338) + direction * 6,
+			Vector2(480, 338) + direction.rotated(0.38) * 17, Color("#8cc3ae"), 4, true)
+	draw_circle(Vector2(480, 338), 4, BRASS, true, -1, true)
+	for x in [441, 519]:
+		for y in [289, 392]:
+			draw_circle(Vector2(x, y), 3, BRASS, true, -1, true)

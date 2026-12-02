@@ -1,6 +1,6 @@
 extends Node2D
 
-const Rules = preload("res://battle/match_rules.gd")
+const Maps = preload("res://battle/duel_map.gd")
 const SKY_TOP := Color("#192844")
 const SKY_BOTTOM := Color("#a96c77")
 const DECK := Color("#182c3d")
@@ -9,7 +9,7 @@ const DECK := Color("#182c3d")
 func _draw() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2091
-	var height := Rules.FLOOR_Y
+	var height := Maps.ROOFTOP_Y
 	draw_polygon(
 		PackedVector2Array([Vector2.ZERO, Vector2(960, 0), Vector2(960, height), Vector2(0, height)]),
 		PackedColorArray([SKY_TOP, SKY_TOP, SKY_BOTTOM, SKY_BOTTOM])
@@ -23,15 +23,15 @@ func _draw() -> void:
 	_buildings(rng, 44, 125, Color("#624f70"), Color("#a0808c"))
 	_buildings(rng, 23, 85, Color("#313c57"), Color("#b78e7e"))
 
-	draw_rect(Rect2(0, height, Rules.WIDTH, 540 - height), DECK)
-	draw_rect(Rect2(0, height, Rules.WIDTH, 4), Color("#7792a2"))
-	draw_rect(Rect2(0, height + 4, Rules.WIDTH, 11), Color("#2a4359"))
+	draw_rect(Rect2(0, height, Maps.WIDTH, 540 - height), DECK)
+	draw_rect(Rect2(0, height, Maps.WIDTH, 4), Color("#7792a2"))
+	draw_rect(Rect2(0, height + 4, Maps.WIDTH, 11), Color("#2a4359"))
 	for x in range(12, 960, 32):
 		draw_line(Vector2(x, height + 4), Vector2(x - 8, height + 14), Color("#3a5466"), 2)
 	for x in range(24, 960, 48):
 		draw_line(Vector2(x, height - 4), Vector2(x + 14, height - 4), Color("#aec0ca", 0.5))
 
-	var cover := Rules.COVER
+	var cover := Maps.ROOFTOP_COVER
 	draw_rect(cover, Color("#202d44"))
 	draw_rect(Rect2(cover.position + Vector2(5, 8), Vector2(78, 87)), Color("#344964"))
 	draw_rect(Rect2(cover.position, Vector2(cover.size.x, 6)), Color("#93a5b4"))
@@ -46,8 +46,8 @@ func _draw() -> void:
 
 func _buildings(rng: RandomNumberGenerator, min_height: int, max_height: int, fill: Color, windows: Color) -> void:
 	var x := -5
-	var base := int(Rules.FLOOR_Y)
-	while x < int(Rules.WIDTH):
+	var base := int(Maps.ROOFTOP_Y)
+	while x < int(Maps.WIDTH):
 		var width := rng.randi_range(28, 72)
 		var roof := base - rng.randi_range(min_height, max_height)
 		draw_rect(Rect2(x, roof, width, base - roof), fill)

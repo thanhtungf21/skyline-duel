@@ -9,6 +9,7 @@ signal restart_requested
 signal hub_requested
 
 const UI = preload("res://ui/duel_ui.gd")
+const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const AMBER := Color("#ffc87c")
 const MAP_AREA := Rect2(10, 30, 146, 53)
@@ -180,12 +181,10 @@ func _draw_map() -> void:
 	for x in range(0, 147, 24):
 		var point := MAP_AREA.position + Vector2(x, 0)
 		map_panel.draw_line(point, point + Vector2(0, MAP_AREA.size.y), Color("#223650"))
-	var cover := Rules.COVER
-	var roof := _map_point(Vector2(0, Rules.FLOOR_Y))
-	var top_left := _map_point(cover.position)
-	var bottom_right := _map_point(cover.end)
-	map_panel.draw_line(roof, Vector2(MAP_AREA.end.x, roof.y), UI.EDGE, 2)
-	map_panel.draw_rect(Rect2(top_left, bottom_right - top_left), UI.EDGE)
+	for shape: Rect2 in map_state.terrain:
+		var top_left := _map_point(shape.position)
+		var bottom_right := _map_point(shape.end)
+		map_panel.draw_rect(Rect2(top_left, bottom_right - top_left), UI.EDGE)
 	for index in range(2):
 		var color: Color = UI.PLAYERS[index]
 		var marker := _map_point(map_state.fighter(index).get_center())
@@ -197,7 +196,7 @@ func _draw_map() -> void:
 
 
 func _map_point(point: Vector2) -> Vector2:
-	var normalized := Vector2(point.x / Rules.WIDTH, (point.y + 150.0) / (Rules.FLOOR_Y + 168.0))
+	var normalized := Vector2(point.x / Rules.WIDTH, (point.y + 150.0) / (Maps.HEIGHT + 150.0))
 	return MAP_AREA.position + normalized.clamp(Vector2(0.02, 0.06), Vector2(0.98, 0.96)) * MAP_AREA.size
 
 

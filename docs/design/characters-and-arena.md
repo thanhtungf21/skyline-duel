@@ -2,5 +2,14 @@
 
 - Nhân vật chibi vẽ theo lớp trong [`battle/chibi_art.gd`](../../battle/chibi_art.gd), gồm chân và thân, đầu và kính, tay và thiết bị. Dùng mốc chân để đặt nhân vật trên mặt sân. Lật theo hướng nhìn và xoay thiết bị theo góc ngắm.
 - Dùng vị trí chân và nòng từ luật trận để khớp hình với điểm phát đạn. So các tư thế ngắm thấp, cao, giật khi bắn và hết HP. Đọc thêm [mô phỏng đạn và va chạm](../rules/ballistics.md) khi thay vùng va chạm.
-- Nền sân hiện dùng lớp trời, thành phố và mặt mái. Giữ vật cản nổi trên nền, dùng cùng vị trí sân khi vẽ, tính va chạm và hiển thị bản đồ nhỏ.
+- Sân mái nhà dùng các lớp trời, thành phố và mặt mái. Giữ vật cản nổi trên nền, dùng cùng vị trí sân khi vẽ, tính va chạm và hiển thị bản đồ nhỏ.
 - Học từ các game tham chiếu ở mức cơ chế và khả năng đọc thông tin. Dùng nhân vật, bố cục và tài nguyên riêng của Skyline Duel. Khi thêm tài nguyên từ bên ngoài, ghi nguồn và điều kiện sử dụng cùng thay đổi.
+
+## Bến Mây
+
+Bến Mây là sân thử 1v1 thứ hai. Hai người đứng ở x=172 và x=788, cùng độ cao. Hai bệ cao 48 đơn vị tính từ sàn dưới. Tháp chắn rộng 104 đơn vị ở giữa sân, cao hơn mặt bệ 96 đơn vị. Hai vị trí có khoảng cách và góc vượt tháp như nhau. Gió và thứ tự lượt vẫn ảnh hưởng đến trận.
+
+- **Cách chơi** — Bắn thấp có thể chạm mặt bên tháp. Bắn vòng qua tháp vẫn phải canh lực vì đối thủ đứng trên bệ, còn đạn thiếu lực có thể rơi xuống sàn thấp. Toàn bộ địa hình Bến Mây cố định trong bản thử này.
+- **Mốc tham khảo** — Mô phỏng Godot ở gió 0 cho thấy 20° / 75% trúng tháp, còn 45° / 70% trúng trực tiếp từ cả hai phía và gây 60 HP sát thương. Ở 45°, giảm về khoảng 65% khi gió mạnh xuôi hướng bắn. Smoke test kiểm tra cả gió ngược ở mức mạnh nhất.
+- **Cần quan sát khi chơi thử** — Người mới có nhận ra đạn chạm tháp hay rơi thiếu lực từ quỹ đạo và điểm nổ không. Ghi số lượt để có phát trúng đầu tiên ở mỗi phía và lưu góc, lực, gió nếu một bên liên tục bắn hụt.
+- **Nguồn dữ liệu** — [Hình học bản đồ](../../battle/duel_map.gd) cấp các hình chữ nhật cho luật va chạm và bản đồ nhỏ. [Lớp vẽ Bến Mây](../../battle/skyport_art.gd) dùng đúng biên hình học đó cho bệ, sàn và tháp. [Ảnh trận](../../screenshots/ben-may.png)

@@ -4,6 +4,8 @@
 
 Tạo một repository riêng tư rỗng trên dịch vụ Git bạn dùng. Thay giá trị `repo_url` bằng URL của repo đó. Chạy lệnh đẩy nhánh hiện tại nếu đang làm trên một nhánh công việc.
 
+Remote dùng chung hiện tại là `https://github.com/thanhtungf21/skyline-duel.git`, đã cấu hình với tên `origin`. Máy mới chỉ cần làm theo phần tiếp tục trên máy khác.
+
 ```sh
 repo_url='URL-REPO'
 git remote add origin "$repo_url"

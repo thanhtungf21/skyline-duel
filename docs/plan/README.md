@@ -13,6 +13,7 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | Ưu tiên chơi thử | [SD-04 — Phòng tập](sd-04-practice.md) | Bản web chạy trên máy tính và điện thoại. Mốc chơi thử 1 cho thấy người mới đọc và chỉnh phát bắn ra sao. |
 | Đang triển khai nền local | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) | Bắt đầu với địa hình cố định. Thêm đồng hồ, giới hạn lượt và xử lý bỏ trận. Qua mốc chơi thử 2 rồi chốt cấu trúc trạng thái để đưa lên mạng. |
 | Chen trong SD-05 | [SD-07 — Đạo cụ trận](sd-07-items.md) · đã triển khai, chờ chơi thử | +1, +2, x3, Băng, Bay và Nộ theo thang 1000 HP, thể lực 240 mỗi lượt. Gộp với SD-05 sau khi có đồng hồ để thêm ca hết giờ, trước khi chốt cấu trúc trạng thái. |
+| Đề xuất, chờ chốt | [SD-08 đến SD-10 — Delay, địa hình bị phá, chỉ số](sd-08-gunny-core-systems.md) | Người dùng chốt bảng G1–G16. Phương án khuyến nghị làm cả ba trước khi chốt cấu trúc trạng thái của SD-05 và trước SD-06. |
 | Sau SD-05 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy chơi liên tiếp nhiều trận, kể cả khi kết nối lại, và thấy cùng trạng thái do máy chủ quyết định. Qua mốc chơi thử 3 rồi dự báo lại tiến độ. |
 | Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |
 
@@ -32,7 +33,8 @@ SD-06 triển khai trận PvP sau khi SD-05 chốt cấu trúc trạng thái. C�
 | Quyết định | Hạn chốt | Ảnh hưởng |
 | --- | --- | --- |
 | Có thử khoét địa hình trên một sân không? Nếu thử, phần nào bị khoét và nhân vật rơi ra sao? | Sau khi vòng lượt local ổn định, trước khi chốt trạng thái cho SD-06 | Xác định dữ liệu cần đồng bộ. Vai trò vũ khí khoét địa hình trong bản ra mắt phụ thuộc kết quả thử. |
-| Cách giảm lợi thế người đi trước, ví dụ chọn ngẫu nhiên người đi trước hoặc cho người đi sau thêm thể lực. | Sau khi có dữ liệu từ mốc chơi thử 2–3 | Luật trận và cân bằng. |
+| Cách giảm lợi thế người đi trước. Định hướng 2026-12-02: Nhanh nhẹn và Delay như Gunny, bốc thăm khi Nhanh nhẹn bằng nhau. | Cùng bảng G1–G16 | [Đề xuất SD-08](sd-08-gunny-core-systems.md#4-sd-08--delay-và-thứ-tự-lượt). Luật trận và cân bằng. |
+| Chỉ số, Nhanh nhẹn, Delay và địa hình bị phá theo hướng Gunny: thứ tự triển khai, công thức và chế độ công bằng PvP. | Trước SD-05 bước 6 | [Bảng xác nhận G1–G16](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt). Ảnh hưởng cấu trúc trạng thái, SD-06 và giá đạo cụ SD-07. |
 
 Khi chốt, ghi điều đã chốt, lý do và ảnh hưởng vào [luật](../rules/README.md) hoặc [thiết kế](../design/README.md), rồi cập nhật bảng này.
 

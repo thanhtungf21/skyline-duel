@@ -1,5 +1,7 @@
 # Review gameplay 1v1: vòng lượt, sát thương và đạo cụ
 
+> **Cập nhật 2026-12-02:** người dùng định hướng làm chỉ số, Nhanh nhẹn, Delay và địa hình bị phá như Gunny. Đề xuất P1 (+2 × 0,7) và P6 (bốc thăm, bù Nộ) bị bỏ, P4 và P5 hoãn tới sau Delay, P2, P3 và P7 giữ. Phân tích và bảng chốt ở [đề xuất SD-08 đến SD-10](../plan/sd-08-gunny-core-systems.md#đề-xuất-của-review-xem-lại-theo-định-hướng-mới).
+
 Rà soát ngày 2026-12-02 trên `main` ở commit `1a021a2` (`1a021a284a87fde824065ede6986ed98b75394bc`). Tài liệu này chỉ ghi nhận và đề xuất. Mã, luật và thông số cân bằng chưa đổi.
 
 **Kiểm thử đã chạy** trên Godot 4.7.2 (`/tmp/skyline-godot`):

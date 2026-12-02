@@ -21,4 +21,4 @@ Cập nhật 2026-12-02. Sảnh và HUD dành cho bản đấu 1v1 cục bộ.
 - **Ảnh bản chạy** — [Sảnh](../screenshots/hud/01-sanh.png) · [Tích lực](../screenshots/hud/02-tich-luc.png) · [Đạn bay](../screenshots/hud/03-dan-bay.png) · [Chuyển lượt](../screenshots/hud/04-doi-luot.png) · [Kết quả](../screenshots/hud/05-ket-qua.png).
 - **Kiểm thử** — `tests/ui_smoke.gd` đạt trên Godot 4.7.2 với phím, chuột, thanh góc, giữ–thả, tiêu và hồi thể lực, hiệu ứng sát thương, đổi lượt, chơi lại và về sảnh. Đã xem bản render ở 960×540 và màn kết quả ở 640×360.
 - **Cần xác nhận trên thiết bị** — Thao tác giữ và thả bằng cảm ứng cần được thử trên điện thoại hoặc máy tính bảng.
-- **Đồng bộ** — Remote `origin` là `https://github.com/thanhtungf21/skyline-duel.git`. Nhánh bàn giao `sd-03/tai-lieu-va-memory` đã đẩy và theo dõi `origin`. [Quy trình đồng bộ](workflow/git-sync.md)
+- **Đồng bộ** — Remote `origin` là `https://github.com/thanhtungf21/skyline-duel.git`. `main` đã gộp SD-02 và SD-03 và là nhánh nền cho SD-04. [Quy trình đồng bộ](workflow/git-sync.md)

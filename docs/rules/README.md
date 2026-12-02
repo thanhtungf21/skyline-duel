@@ -7,4 +7,5 @@ Tài liệu mô tả bản 1v1 cục bộ hiện tại. [`battle/match_rules.gd`
 - [Trạng thái trận](match-flow.md) — Pha ngắm, đạn bay, đổi lượt và kết quả.
 - [Góc, lực và va chạm](ballistics.md) — Quỹ đạo, gió và sát thương theo khoảng cách.
 - [Máu, thể lực và kỹ năng](health-and-skills.md) — Chi phí, cách tính và thời điểm hết hiệu lực.
+- [Phòng tập](practice.md) — Bia, bộ đếm, gió, đặt lại và công tắc kỹ năng của SD-04.
 - [Ranh giới kỹ thuật và kiểm thử](architecture.md) — Nơi đặt mã và cách kiểm tra luật.

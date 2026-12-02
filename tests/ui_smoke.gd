@@ -13,6 +13,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_check_skill_rules()
 	_check_skyport_rules()
+	_check_practice_rules()
 	root.size = Vector2i(960, 540)
 	var result := change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	if result != OK:
@@ -157,6 +158,42 @@ func _check_skyport_rules() -> void:
 			_resolve_shot(high, 45.0, shot_power)
 			_check(high.has_impact and high.health[1 - shooter] < Rules.MAX_HP,
 				"Both spawns can clear the tower and damage the opponent across the wind range")
+
+
+func _check_practice_rules() -> void:
+	var drill := Rules.new(1, Maps.Id.SKYPORT, true)
+	_check(not drill.skills_enabled and not drill.can_use_skill(Rules.Skill.BOOST),
+		"Practice starts with skills off")
+	drill.wind = 0.0
+	_resolve_shot(drill, 45.0, 0.70)
+	_check(drill.active == 0 and drill.phase == Rules.Phase.AIM and drill.turn == 1,
+		"A practice shot keeps the same shooter without passing the turn")
+	_check(drill.shots == 1 and drill.hits == 1 and drill.health[1] == 40,
+		"A direct practice hit counts the shot, the hit and damages the target")
+	_check(drill.health[0] == Rules.MAX_HP and drill.wind == 0.0,
+		"The shooter takes no damage and the wind holds between practice shots")
+	_resolve_shot(drill, 20.0, 0.75)
+	_check(drill.shots == 2 and drill.hits == 1 and drill.health[1] == 40,
+		"A tower hit counts as a miss on the target")
+	_resolve_shot(drill, 45.0, 0.70)
+	_check(drill.health[1] == 0 and drill.shots_to_break == 3 and drill.phase == Rules.Phase.AIM,
+		"Breaking the target records the shot count and practice keeps going")
+	_resolve_shot(drill, 80.0, 0.10)
+	_check(drill.shots_to_break == 3 and drill.shots == 4, "Later shots keep the break record")
+	drill.set_skills_enabled(true)
+	_check(drill.use_skill(Rules.Skill.BOOST) and not drill.can_use_skill(Rules.Skill.GUARD),
+		"Practice skills allow boost and leave out the shield")
+	_resolve_shot(drill, 45.0, 0.70)
+	_check(not drill.boosted and drill.stamina[0] == 85,
+		"Boost expires after the practice shot and stamina recovers per shot")
+	drill.reset_target()
+	_check(drill.health[1] == Rules.MAX_HP and drill.shots == 0 and drill.hits == 0
+		and drill.shots_to_break == 0 and drill.stamina[0] == Rules.MAX_STAMINA,
+		"Reset restores the target and clears the counters")
+	var duel := Rules.new(1)
+	duel.reroll_wind()
+	duel.reset_target()
+	_check(duel.skills_enabled and duel.shots == 0, "Duel matches ignore practice commands")
 
 
 func _resolve_shot(state: Rules, angle: float, power: float) -> void:

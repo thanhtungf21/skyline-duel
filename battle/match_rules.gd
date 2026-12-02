@@ -31,13 +31,20 @@ var phase := Phase.AIM
 var projectile := Vector2.ZERO
 var impact := Vector2.ZERO
 var has_impact := false
+var practice := false
+var skills_enabled := true
+var shots := 0
+var hits := 0
+var shots_to_break := 0
 var _velocity := Vector2.ZERO
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(seed_value: int, selected_map := Maps.Id.ROOFTOP) -> void:
+func _init(seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := false) -> void:
 	map_id = selected_map
 	terrain = Maps.terrain(map_id)
+	practice = practice_mode
+	skills_enabled = not practice_mode
 	_rng.seed = seed_value
 	_roll_wind()
 
@@ -54,7 +61,9 @@ func muzzle() -> Vector2:
 
 
 func can_use_skill(skill: int) -> bool:
-	if phase != Phase.AIM or skill < 0 or skill >= SKILL_COSTS.size():
+	if not skills_enabled or phase != Phase.AIM or skill < 0 or skill >= SKILL_COSTS.size():
+		return false
+	if practice and skill == Skill.GUARD:
 		return false
 	if stamina[active] < SKILL_COSTS[skill]:
 		return false
@@ -81,6 +90,8 @@ func fire(angle: float, power: float) -> void:
 	var speed := lerpf(170.0, 760.0, clampf(power, 0.0, 1.0))
 	_velocity = Vector2(direction * cos(radians), -sin(radians)) * speed
 	has_impact = false
+	if practice:
+		shots += 1
 	phase = Phase.FLIGHT
 
 
@@ -98,7 +109,7 @@ func advance_shot() -> void:
 	if hit_distance <= 1.0:
 		_resolve_hit(projectile.lerp(next, hit_distance))
 	elif next.x < 0.0 or next.x > WIDTH or next.y > Maps.HEIGHT:
-		_next_turn()
+		_end_shot()
 	else:
 		projectile = next
 
@@ -125,6 +136,8 @@ func _resolve_hit(point: Vector2) -> void:
 	impact = point
 	has_impact = true
 	for index in range(health.size()):
+		if practice and index == active:
+			continue
 		var bounds := fighter(index)
 		var closest := point.clamp(bounds.position, bounds.end)
 		var falloff := 1.0 - point.distance_to(closest) / BLAST_RADIUS
@@ -133,14 +146,60 @@ func _resolve_hit(point: Vector2) -> void:
 			damage *= 1.3
 		if guarding[index]:
 			damage *= 0.5
+		if practice and roundi(damage) > 0:
+			hits += 1
 		health[index] = maxi(0, health[index] - roundi(damage))
 	boosted = false
+	if practice:
+		if health[1] == 0 and shots_to_break == 0:
+			shots_to_break = shots
+		_end_shot()
+		return
 	if health[0] == 0 or health[1] == 0:
 		phase = Phase.FINISHED
 		if health[0] != health[1]:
 			winner = 0 if health[0] > 0 else 1
 		return
 	_next_turn()
+
+
+## Practice: bring the target back to full HP, clear the counters and roll a new wind.
+func reset_target() -> void:
+	if not practice:
+		return
+	health[1] = MAX_HP
+	stamina[0] = MAX_STAMINA
+	boosted = false
+	shots = 0
+	hits = 0
+	shots_to_break = 0
+	has_impact = false
+	_roll_wind()
+	phase = Phase.AIM
+
+
+## Practice: roll a new wind between shots without touching the counters.
+func reroll_wind() -> void:
+	if practice and phase == Phase.AIM:
+		_roll_wind()
+
+
+## Practice: toggle skills. Changing the setting refills stamina and drops an armed boost.
+func set_skills_enabled(enabled: bool) -> void:
+	if not practice or phase != Phase.AIM:
+		return
+	skills_enabled = enabled
+	stamina[0] = MAX_STAMINA
+	boosted = false
+
+
+func _end_shot() -> void:
+	if not practice:
+		_next_turn()
+		return
+	boosted = false
+	stamina[active] = mini(MAX_STAMINA, stamina[active] + STAMINA_RECOVERY)
+	phase = Phase.AIM
 
 
 func _next_turn() -> void:

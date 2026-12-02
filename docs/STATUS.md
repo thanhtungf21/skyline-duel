@@ -18,6 +18,8 @@ Cập nhật 2026-12-02. Bản thử SD-02 có phần đối chiếu luồng Gun
 
 ## Bàn giao
 
+- **SD-02 · Preview bố cục mới** — Đã dựng bộ ảnh sảnh trên đảo → phòng 1v1 → tích lực → đạn bay. Đã xem ảnh tổng và HUD thu nhỏ 640×360. Hiện chờ duyệt bố cục trước khi tích hợp. [Ảnh tổng](../screenshots/sd-02-duyet/preview.webp) · [Đối chiếu](design/gunny-ux-review.md#preview-sảnh-phòng-và-trận-chờ-duyệt)
+
 - **SD-02 · Luồng sảnh và trận** — Bản thử ở `sd-02/luong-sanh-va-tran`. Tab 1v1 bật/tắt đạo cụ cho cả hai người. Lựa chọn theo trận khi chơi lại và khi về phòng. Hướng dẫn khóa thao tác, ngừng tích lực đang giữ và để đạn đã bắn tiếp tục bay. Đã chạy smoke test và `tests/match_rules_items.gd` đạt trên Godot 4.7.2. Đã xem sảnh, phòng bật/tắt đạo cụ, HUD và hướng dẫn ở 960×540 và 640×360 qua Xvfb. Còn thử với người chơi và thiết bị cảm ứng. [Đối chiếu luồng](design/gunny-ux-review.md)
 
 - **Gộp vào `main`** — PR #1 gộp `sd-07/dao-cu-tran` vào `sd-05/dia-hinh-co-dinh`, PR #2 gộp nhánh đó vào `main` ở `4038ad5`. Smoke test và `tests/match_rules_items.gd` đạt trên `main`. Đã xóa ba nhánh `sd-04/phong-tap-ban`, `sd-05/dia-hinh-co-dinh`, `sd-07/dao-cu-tran` trên remote và máy này. Việc còn dở của SD-04, SD-05, SD-07 tách nhánh mới từ `main`.

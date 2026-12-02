@@ -119,7 +119,7 @@ Nghiệm thu: đáp trên bục, sát vách, gần đối thủ và ra ngoài s�
 ### Giai đoạn 4 — Băng · Xong phần luật, chờ ca đồng hồ của SD-05
 
 - `match_rules.gd`: `frozen`, `freeze_immune`; bỏ lượt trong `_next_turn()`; phá băng trong `_apply_blast()`; tương tác với đồng hồ và giới hạn lượt.
-- `battle/chibi_art.gd`: lớp băng phủ nhân vật; `arena.gd`: thông báo bỏ lượt.
+- `battle/arena.gd` vẽ lớp băng phủ nhân vật và hiển thị thông báo bỏ lượt.
 
 Nghiệm thu: mục tiêu bỏ đúng 2 lượt; bị trúng thì mất máu rồi tan; miễn nhiễm chặn Băng liền kề; lượt bị bỏ đếm vào giới hạn lượt; hết giờ không cắt loạt đang bay.
 

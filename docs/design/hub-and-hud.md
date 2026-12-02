@@ -99,13 +99,14 @@ Bốn mẫu dùng cùng bố cục bảy khu và khung giờ chiếu sáng tươ
 
 ## Sảnh chính
 
-Sảnh dùng phương án chibi tối giản đã duyệt. Đảo chính có đấu trường và thác nước, cầu đá nối sang nhà tập với bia trên đảo nhỏ. Tranh dùng nét cọ mềm, mái đất nung và ánh sáng ấm. Vùng nền kem nhường chỗ cho tiêu đề serif và hai nút lớn bên trái.
+Sảnh dùng phương án chibi tối giản đã duyệt. Đảo chính có đấu trường và thác nước, cầu đá nối sang nhà tập với bia trên đảo nhỏ. Tranh dùng nét cọ mềm, mái đất nung và ánh sáng ấm. Vùng nền kem bên trái đặt tiêu đề serif và nhân vật P1 mặc bộ đã lưu.
 
 | Điều khiển | Hành vi |
 | --- | --- |
-| Sân đấu | Nút nền xanh, nhận focus mặc định và mở tab Đấu 1v1. |
+| Sân đấu | Nút nền hổ phách, nhận focus mặc định và mở tab Đấu 1v1. |
 | Phòng tập | Nút viền xanh, mở tab Phòng tập. Nhấn Tab hoặc ↓ từ Sân đấu để chuyển focus. |
-| Xếp hạng, Đấu mạng, Nhiệm vụ, Trang bị, Đấu đội | Dãy mục khóa ở chân màn hình, có biểu tượng ổ khóa và không nhận focus. |
+| Trang bị | Nút xanh nhạt ở chân màn hình. Mở màn xem trước, đổi và lưu bộ đồ local cho P1. Nhấn Tab từ Phòng tập để chuyển focus. |
+| Xếp hạng, Đấu mạng, Nhiệm vụ, Đấu đội | Các mục khóa ở chân màn hình, có biểu tượng ổ khóa và bỏ qua khi di chuyển focus. |
 
 Godot vẽ chữ, nút, viền focus và các biểu tượng phía trên [tranh nền WebP 1440×810](../../art/lobby_chibi.webp). Noto Serif Bold được đóng gói cùng [giấy phép OFL](../../art/fonts/OFL-Noto.txt) để giữ kiểu tiêu đề tiếng Việt trên các thiết bị. [Ảnh Godot 960×540](../../screenshots/sanh-chibi/sanh-960x540.png) · [Ảnh 640×360](../../screenshots/sanh-chibi/sanh-640x360.png)
 

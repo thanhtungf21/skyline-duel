@@ -1,8 +1,10 @@
 # SD-11 — Trang bị, ngoại hình và chỉ số nâng cao
 
-**Trạng thái** — Đã chốt nhóm và ô trang bị (E1–E2) ngày 2026-12-02. Phần ngoại hình (P1–P2) có thể làm song song SD-05/SD-08. Phần chỉ số đi sau [SD-10](sd-10-stats.md), phần lưu trữ online đi sau [SD-06](sd-06-room-pvp.md), theo [lộ trình](README.md#lộ-trình-tới-phát-hành).
+**Trạng thái** — Đã có bản Trang bị local P1–P2 với năm mẫu mỗi ô. Chỉ số trong trận đi sau [SD-10](sd-10-stats.md), phần lưu trữ online đi sau [SD-06](sd-06-room-pvp.md), theo [lộ trình](README.md#lộ-trình-tới-phát-hành).
 
 Mục tiêu: người chơi sở hữu vật phẩm, mặc lên nhân vật, xem trước trước khi lưu và thấy đúng bộ đồ trong trận. Vũ khí và đồ chỉ số đổi số liệu trận qua cấu hình đã khóa. Lớp luật `battle/match_rules.gd` chỉ đọc số đã tra, không biết vật phẩm nào. Chỉ lấy cấu trúc cơ chế của game pháo kích kiểu Gunny. Tên, hình và số liệu là của Skyline Duel.
+
+[Kế hoạch chuẩn bị triển khai](sd-11-equipment-preparation.md) ghi quy cách rig đề xuất, bộ hình mẫu, các điểm tích hợp và đầu ra cần có trước từng mốc.
 
 ## Hiện trạng liên quan
 
@@ -12,7 +14,7 @@ Mục tiêu: người chơi sở hữu vật phẩm, mặc lên nhân vật, xem
 | Vũ khí mang `base_damage`, `blast_radius`, `crater_radius` | [SD-10](sd-10-stats.md#chỉ-số-và-công-thức-triển-khai) | Vũ khí vừa đổi hình vừa đổi luật. |
 | Cấu hình trận đã khóa với `fighters[]` gồm ID bộ mẫu, vũ khí và chỉ số đã tra | [Mô hình dữ liệu](sd-05-demo-data.md#mô-hình-dữ-liệu) | Thay ID bộ mẫu bằng ảnh chụp bộ đồ. |
 | Client gửi ID lựa chọn, máy chủ xác thực và tra số liệu | [SD-05](sd-05-demo-data.md#mẫu-cấu-hình-trận), [SD-06](sd-06-room-pvp.md) | Áp nguyên tắc này cho kho đồ và bộ đồ. |
-| Chibi vẽ bằng lệnh `draw_*` với một màu nhấn | [`battle/chibi_art.gd`](../../battle/chibi_art.gd) | Chưa có lớp hình, ô đồ hay điểm neo. Đây là phần cần làm lại lớn nhất. |
+| Chibi ghép ảnh theo ô trang bị | [Rig chibi](../../equipment/avatar_rig.gd) | Sảnh, phòng, màn Trang bị, trận và kết quả dùng chung bộ vẽ. |
 | G17 (Hộ giáp), G18 (May mắn, chí mạng), G10 (xuyên Phòng thủ) đang hoãn | [SD-10 §6](sd-10-stats.md#6-câu-hỏi-bổ-sung), [SD-08](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt) | Mở lại theo thứ tự ở [chỉ số nâng cao](#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích). |
 | Bản local không cần tài khoản, kho đồ hay cơ sở dữ liệu | [SD-05](sd-05-demo-data.md#mẫu-cấu-hình-trận) | Giai đoạn đầu lưu hồ sơ cục bộ, chỉ dùng offline. |
 
@@ -95,17 +97,17 @@ Thêm trường vào `fighters[]` thì tăng `schema_version` của cấu hình 
 
 ## Nhân vật ghép lớp
 
-Thay phần vẽ thủ công trong `battle/chibi_art.gd` bằng cảnh `AvatarRig` (Node2D, cắt ghép 2D có điểm neo).
+Dùng [rig chibi](../../equipment/avatar_rig.gd) ghép ảnh 2D trên canvas của từng màn. Arena gọi rig giữa lớp Khiên và lớp Băng để đặt đúng lớp hiệu ứng.
 
 - **Thứ tự lớp** từ sau ra trước: cánh → tóc sau → thân/áo → đầu/mặt → mắt/kính → tóc trước → mũ → tay và vũ khí.
 - **Điểm neo**: `head`, `hand`, `back`, `feet`. Mỗi món khai báo neo và độ lệch, nên một ảnh dùng được cho mọi tư thế. Vũ khí gắn neo tay và xoay theo góc ngắm, giữ logic góc và giật hiện có.
-- **Tư thế**: đứng, ngắm, trúng đòn, gục. Giữ nhún, lật hướng và điểm chân chung như bản hiện tại. Dùng `Skeleton2D` hoặc xoay các `Node2D` con.
+- **Tư thế**: đứng, ngắm, trúng đòn và gục. Rig dùng cùng mốc chân, lật theo ghế, nhún phần đầu và xoay các lớp khi trúng đòn hoặc gục.
 - **Màu ghế P1/P2** đặt ở vòng dưới chân hoặc viền, không nhuộm cả bộ đồ. Món có `tint_mask` cho phép nhuộm.
-- **Một rig dùng chung** cho sảnh (thay `art/lobby_chibi.webp`), thẻ P1/P2 trong phòng, màn Trang bị, trận và màn kết quả.
-- Trong `battle/arena.gd`, nhân vật chuyển từ `_draw()` sang node con theo từng ghế. Hiệu ứng nổ và quỹ đạo vẫn vẽ như cũ.
-- Gom ảnh vào atlas để giữ ít lệnh vẽ trên bản web `gl_compatibility`.
+- **Một rig dùng chung** cho sảnh, thẻ P1/P2 trong phòng, màn Trang bị, trận và màn kết quả. Sảnh đặt rig thành phần tử riêng trên nền đảo `art/lobby_chibi.webp`.
+- Arena vẽ bằng ảnh chụp bộ đồ của từng ghế. Cấu hình đạn và điểm phóng đến từ lớp luật.
+- Ảnh nằm trong atlas theo ô. Danh mục trỏ vùng ảnh và vị trí vẽ trên rig.
 
-Cần chốt trước khi vẽ: khung chuẩn (ví dụ đầu 64 px ở tỷ lệ 1x), tọa độ các neo, danh sách lớp, quy ước tên `res://items/<slot>/<id>.png` và 2–3 món mẫu mỗi ô để thử rig.
+Cần chốt khung chuẩn, tọa độ các neo, thứ tự lớp, quy ước tên `res://items/<slot>/<id>.png` và bộ ảnh để thử rig. [Quy cách đề xuất và bộ hình mẫu](sd-11-equipment-preparation.md#e3-và-p1--chốt-quy-cách-bằng-bộ-hình-mẫu)
 
 ## Màn Trang bị và xem trước
 
@@ -384,8 +386,8 @@ Nhận xét:
 | Bước | Nội dung | Phụ thuộc | Kiểm chứng |
 | --- | --- | --- | --- |
 | P0 | Chốt E3 trước P1, E4 trước P5, E5–E9 trước bước áp dụng chỉ số tương ứng. | — | [Bảng quyết định](#quyết-định-cần-chốt) cập nhật theo từng bước. |
-| P1 | `AvatarRig`, dữ liệu ngoại hình, danh mục JSON với 3 vũ khí, mũ và áo giáp, kính và tóc. Thay `chibi_art.gd` ở sảnh, phòng và trận. | Không chờ SD-06. | Smoke test, render 960×540 và 640×360, vũ khí xoay đúng góc ngắm, hai ghế phân biệt được. |
-| P2 | Màn Trang bị local: nháp và lưu, bảng chênh lệch, hồ sơ `user://`. | P1 | Kiểm thử `resolve()` và chuyển đổi phiên bản hồ sơ. Smoke test giao diện. |
+| P1 | Đã có rig và danh mục năm mẫu mỗi ô mũ, áo, kính, tóc và vũ khí. | Ngoại hình độc lập với SD-06. | Kiểm tra sảnh, phòng, màn Trang bị và trận ở 960×540 và 640×360. |
+| P2 | Đã có màn Trang bị local, nháp/lưu/hủy, chênh lệch chỉ số mẫu và hồ sơ `user://`. | P1 | Đã thử tải lại và bản dự phòng trên desktop. Còn kiểm chứng lưu ở bản export web. |
 | P3 | Nối bộ đồ vào cấu hình trận. Chỉ số thật dùng `resolve()`, Công bằng bỏ chỉ số. | SD-10 bước 3 | Ca 220/253/191 HP với bộ đồ mẫu. Công bằng cho hai ghế cùng số dù đồ khác nhau. |
 | P4 | Xuyên giáp. | P3 | Ca 210 HP, mô phỏng có cột xuyên giáp. |
 | P5 | Tài khoản khách có thể liên kết, kho đồ, một bộ đang dùng và cấu hình trận do máy chủ khóa. | SD-06 | Gói khởi đầu chỉ cấp một lần. Hai thiết bị dùng chung kho sau khi liên kết. Gửi lại lệnh lưu, hai thiết bị lưu đồng thời, sở hữu sai, đổi đồ sau khi sẵn sàng và nối lại giữa trận. |
@@ -406,7 +408,7 @@ Nhận xét:
 | --- | --- | --- |
 | E1 | Danh sách ô cho bản đầu. | **Đã chốt.** Vũ khí, mũ giáp, áo giáp, kính và tóc. Nhẫn, vòng tay và dây chuyền thêm ở P3. Mặt và cánh thuộc phần mở rộng. |
 | E2 | Ảnh hưởng của giáp và trang trí. | **Đã chốt.** Áo và mũ là giáp có chỉ số. Kính, tóc, mặt và cánh chỉ đổi ngoại hình. |
-| E3 | Quy cách hình: khung, neo, số tư thế, kỹ thuật vẽ. | Cắt ghép 2D có neo, bốn tư thế, cùng phong cách sảnh đã duyệt. |
+| E3 | Quy cách hình, neo và tư thế. | Đã dùng cắt ghép 2D theo mốc chân, đầu, thân và nòng với bốn tư thế. [Danh mục và vùng ảnh](../../equipment/catalog.json) |
 | E4 | Backend ngoài trận. | API nhỏ + PostgreSQL + xác thực quản lý sẵn. Kiểm chứng tài khoản khách liên kết và luồng khóa bộ đồ ở P5. [So sánh](#lựa-chọn-backend) |
 | E5 | Vai trò May mắn: bạo kích, xuyên Phòng thủ hay cả hai (G18). | May mắn chỉ cho bạo kích. Xuyên Phòng thủ dùng `penetration` riêng và làm trước. |
 | E6 | Cách rút bạo kích: ngẫu nhiên thuần, PRD hay tích bạo tất định. | PRD có trần 0,85, mở ở bậc `round(p / C)`. Nếu chơi thử thấy may rủi khó chịu thì chuyển sang tích bạo. |

@@ -2,6 +2,9 @@ extends Control
 
 const UI = preload("res://ui/duel_ui.gd")
 const ROOM = preload("res://ui/hub.tscn")
+const EQUIPMENT = preload("res://ui/equipment.tscn")
+const Rig = preload("res://equipment/avatar_rig.gd")
+const Profile = preload("res://equipment/profile.gd")
 const ART = preload("res://art/lobby_chibi.webp")
 const SERIF = preload("res://art/fonts/NotoSerif-Bold.ttf")
 
@@ -12,19 +15,22 @@ const OCHRE := Color("#dd9c47")
 const MUTED := Color("#535760")
 const SAGE := Color("#7f9275")
 const FOOTER := Rect2(29, 483, 902, 45)
-const LOCKED_AREAS := [
+const FOOTER_AREAS := [
 	["ranking", "Xếp hạng", "Xếp hạng mở sau khi có đấu mạng ổn định"],
 	["online", "Đấu mạng", "Đấu mạng bằng mã phòng ở mốc SD-06"],
 	["quests", "Nhiệm vụ", "Nhiệm vụ và tiến trình mở sau PvP 1v1"],
-	["forge", "Trang bị", "Trang bị mở sau khi có dữ liệu cân bằng"],
+	["forge", "Trang bị", "Thay đồ cho người chơi 1"],
 	["team", "Đấu đội", "Đấu đội mở sau xếp hạng"],
 ]
 
 var area_buttons := {}
 var _bold := FontVariation.new()
+var _loadout: Dictionary
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_loadout = Profile.loadout(Profile.load_profile())
 	_bold.base_font = ThemeDB.fallback_font
 	_bold.variation_embolden = 0.65
 
@@ -43,10 +49,13 @@ func _ready() -> void:
 	duel.focus_neighbor_bottom = duel.focus_neighbor_right
 	practice.focus_neighbor_top = practice.focus_neighbor_left
 	duel.focus_next = duel.get_path_to(practice)
-	practice.focus_next = practice.get_path_to(duel)
-	duel.focus_previous = duel.focus_next
-	practice.focus_previous = practice.focus_next
-	_add_locked_areas()
+	practice.focus_previous = practice.get_path_to(duel)
+	_add_footer()
+	var equipment: Button = area_buttons["forge"]
+	duel.focus_previous = duel.get_path_to(equipment)
+	practice.focus_next = practice.get_path_to(equipment)
+	equipment.focus_previous = equipment.get_path_to(practice)
+	equipment.focus_next = equipment.get_path_to(duel)
 	duel.grab_focus()
 
 
@@ -93,27 +102,39 @@ func _entry_style(fill: Color) -> StyleBoxFlat:
 	return style
 
 
-func _add_locked_areas() -> void:
-	var width := FOOTER.size.x / LOCKED_AREAS.size()
-	for index in range(LOCKED_AREAS.size()):
-		var area: Array = LOCKED_AREAS[index]
+func _add_footer() -> void:
+	var width := FOOTER.size.x / FOOTER_AREAS.size()
+	for index in range(FOOTER_AREAS.size()):
+		var area: Array = FOOTER_AREAS[index]
 		var button := Button.new()
 		button.position = FOOTER.position + Vector2(index * width, 1)
 		button.size = Vector2(width, FOOTER.size.y - 1)
 		button.text = area[1]
-		button.set("accessibility_name", "%s. Đang khóa" % button.text)
-		button.disabled = true
-		button.focus_mode = Control.FOCUS_NONE
 		button.tooltip_text = area[2]
 		button.add_theme_font_override("font", _bold)
 		button.add_theme_font_size_override("font_size", 15)
+		add_child(button)
+		area_buttons[area[0]] = button
+		if area[0] == "forge":
+			button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			button.add_theme_stylebox_override("normal", UI.panel_style(Color("#d1eadc"), SAGE, 8))
+			button.add_theme_stylebox_override("hover", UI.panel_style(CREAM, SAGE, 8))
+			button.add_theme_stylebox_override("pressed", UI.panel_style(SAGE, PINE, 8))
+			var focus := UI.panel_style(Color.TRANSPARENT, PINE, 8)
+			focus.set_border_width_all(2)
+			button.add_theme_stylebox_override("focus", focus)
+			for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				button.add_theme_color_override(state, PINE)
+			button.pressed.connect(func() -> void: get_tree().change_scene_to_packed(EQUIPMENT))
+			continue
+		button.set("accessibility_name", "%s. Đang khóa" % button.text)
+		button.disabled = true
+		button.focus_mode = Control.FOCUS_NONE
 		button.add_theme_color_override("font_disabled_color", MUTED)
 		var background := StyleBoxEmpty.new()
 		background.content_margin_left = 22
 		button.add_theme_stylebox_override("disabled", background)
 		button.draw.connect(_draw_lock.bind(button))
-		add_child(button)
-		area_buttons[area[0]] = button
 
 
 func _open_room(mode: int) -> void:
@@ -124,6 +145,8 @@ func _open_room(mode: int) -> void:
 
 func _draw() -> void:
 	draw_texture_rect(ART, Rect2(Vector2.ZERO, size), false)
+	draw_circle(Vector2(208, 323), 96, Color("#dceadd", 0.68), true, -1.0, true)
+	Rig.draw_avatar(self, Vector2(210, 409), UI.P1, _loadout, 1.0, 38.0, 2.9)
 	var sun := Vector2(61, 49)
 	draw_arc(sun, 22, PI, TAU, 32, OCHRE, 6, true)
 	var cloud := PackedVector2Array([Vector2(24, 69), Vector2(33, 60), Vector2(47, 57),
@@ -133,8 +156,8 @@ func _draw() -> void:
 	draw_circle(Vector2(80, 60), 9, SAGE, true, -1, true)
 	draw_line(Vector2(37, 123), Vector2(97, 123), OCHRE, 3, true)
 	draw_line(FOOTER.position, Vector2(FOOTER.end.x, FOOTER.position.y), MUTED, 1, true)
-	var column := FOOTER.size.x / LOCKED_AREAS.size()
-	for index in range(1, LOCKED_AREAS.size()):
+	var column := FOOTER.size.x / FOOTER_AREAS.size()
+	for index in range(1, FOOTER_AREAS.size()):
 		var x := FOOTER.position.x + column * index
 		draw_line(Vector2(x, 498), Vector2(x, 513), Color(MUTED, 0.7), 1, true)
 

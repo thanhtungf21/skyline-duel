@@ -15,7 +15,7 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | Thiết kế đã duyệt | [SD-08 đến SD-10 — Delay, địa hình bị phá, chỉ số](sd-08-gunny-core-systems.md) · [Chỉ số SD-10](sd-10-stats.md) | Làm Delay → thử hố trên Bến Mây và dựng mặt nạ → thêm khung chỉ số và bộ mẫu. |
 | Sau khi có Delay và hố nổ | [SD-07 — Đạo cụ trận](sd-07-items.md) | Đưa Băng và Nộ về luật đã duyệt. Đo lại giá từng món với cấu hình bật/tắt rồi hoàn tất chơi thử 2. |
 | Sau SD-05 bước 6 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy thấy cùng trạng thái do máy chủ quyết định, kể cả khi kết nối lại. |
-| Đề xuất, ngoại hình làm song song | [SD-11 — Trang bị, ngoại hình và chỉ số nâng cao](sd-11-equipment.md) | Ngoại hình và màn Trang bị local làm sớm được. Chỉ số trang bị sau SD-10, kho đồ online sau SD-06, xuyên giáp trước bạo kích. |
+| Đã có bản local | [SD-11 — Trang bị, ngoại hình và chỉ số nâng cao](sd-11-equipment.md) · [Trang bị local](sd-11-equipment-preparation.md#bản-local) | Đổi và lưu bộ đồ với 25 mẫu. Chỉ số trang bị sau SD-10, kho đồ online sau SD-06, xuyên giáp trước bạo kích. |
 | Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |
 
 SD-06 triển khai trận PvP sau khi SD-05 chốt cấu trúc trạng thái. Có thể kiểm tra riêng kết nối `wss://` trong lúc chờ phản hồi chơi thử SD-04. Địa hình, vị trí, đồng hồ lượt và điều kiện kết thúc đều ảnh hưởng đến dữ liệu đồng bộ và kết nối lại.
@@ -35,7 +35,7 @@ SD-06 triển khai trận PvP sau khi SD-05 chốt cấu trúc trạng thái. C�
 | --- | --- | --- |
 | Có chỉnh Delay, giá món, bán kính hố hoặc đồng hồ sau chơi thử không? | Mốc 2, trước SD-05 bước 6 | [Dữ liệu chơi thử](sd-05-demo-data.md#dữ-liệu-cần-thu-trong-mốc-chơi-thử-2). |
 | Hộ giáp, May mắn và lực chiến ảnh hưởng thế nào tới chế độ có tiến trình? | Sau khi ổn định PvP cơ bản | [SD-10 G17–G20](sd-10-stats.md#6-câu-hỏi-bổ-sung). |
-| Quy cách hình, backend ngoài trận, vai trò và giới hạn May mắn, cách rút bạo kích, bạo kích nhờ ngắm chuẩn (E3–E9). | Trước SD-11 P1 cho E3, trước P5 cho E4, trước P4/P6 cho E5–E9 | [SD-11](sd-11-equipment.md#quyết-định-cần-chốt). |
+| Backend ngoài trận, vai trò và giới hạn May mắn, cách rút bạo kích, bạo kích nhờ ngắm chuẩn (E4–E9). | Trước P5 cho E4, trước P4/P6 cho E5–E9 | [SD-11](sd-11-equipment.md#quyết-định-cần-chốt). |
 
 
 Khi chốt, ghi điều đã chốt, lý do và ảnh hưởng vào [luật](../rules/README.md) hoặc [thiết kế](../design/README.md), rồi cập nhật bảng này.

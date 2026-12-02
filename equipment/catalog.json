@@ -1,0 +1,69 @@
+{
+  "catalog_revision": 1,
+  "slots": {
+    "hat": [
+      {"item_id": "hat_cloud_cap", "name": "Mũ Mây", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap", "stats": {"defence": 10}},
+      {"item_id": "hat_scout", "name": "Mũ Trinh sát", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_scout", "stats": {"defence": 18}},
+      {"item_id": "hat_compass", "name": "Mũ La bàn", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_compass", "stats": {"agility": 8}},
+      {"item_id": "hat_aviator", "name": "Mũ Phi công", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_aviator", "stats": {"max_hp": 25}},
+      {"item_id": "hat_captain", "name": "Mũ Thuyền trưởng", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_captain", "stats": {"attack": 12}}
+    ],
+    "shirt": [
+      {"item_id": "shirt_pilot", "name": "Áo Phi công", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_pilot", "stats": {"max_hp": 40}},
+      {"item_id": "shirt_scout", "name": "Áo Giáp vai", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_scout", "stats": {"defence": 18, "max_hp": 18}},
+      {"item_id": "shirt_quilt", "name": "Áo Chần xanh", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_quilt", "stats": {"max_hp": 50}},
+      {"item_id": "shirt_utility", "name": "Áo Dã ngoại", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_utility", "stats": {"agility": 12}},
+      {"item_id": "shirt_commander", "name": "Áo Chỉ huy", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_commander", "stats": {"attack": 20}}
+    ],
+    "glasses": [
+      {"item_id": "glasses_round", "name": "Kính Tròn", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_round"},
+      {"item_id": "glasses_angular", "name": "Kính Hổ phách", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_angular"},
+      {"item_id": "glasses_oval", "name": "Kính Ôvan", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_oval"},
+      {"item_id": "glasses_purple", "name": "Kính Tím", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_purple"},
+      {"item_id": "glasses_red", "name": "Kính Đỏ", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_red"}
+    ],
+    "hair": [
+      {"item_id": "hair_short", "name": "Tóc Ngắn", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_short"},
+      {"item_id": "hair_ponytail", "name": "Tóc Buộc", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_ponytail"},
+      {"item_id": "hair_tousled", "name": "Tóc Rối", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_tousled"},
+      {"item_id": "hair_bob", "name": "Tóc Nâu cúp", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_bob"},
+      {"item_id": "hair_swept", "name": "Tóc Vuốt xanh", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_swept"}
+    ],
+    "weapon": [
+      {"item_id": "weapon_standard", "name": "Ống gió Mây", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_standard", "weapon_id": "standard"},
+      {"item_id": "weapon_brass", "name": "Ống gió Đồng", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_brass", "weapon_id": "standard"},
+      {"item_id": "weapon_clay", "name": "Ống gió Đất nung", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_clay", "weapon_id": "standard"},
+      {"item_id": "weapon_silver", "name": "Ống gió Bạc", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_silver", "weapon_id": "standard"},
+      {"item_id": "weapon_coil", "name": "Ống gió Cuộn", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_coil", "weapon_id": "standard"}
+    ]
+  },
+  "art": {
+    "hat_cloud_cap": {"sheet": "hat", "region": [61, 256, 354, 260], "bounds": [-20, -59, 36, 26.44]},
+    "hat_scout": {"sheet": "hat", "region": [449, 244, 422, 272], "bounds": [-22, -60, 43, 27.72]},
+    "hat_compass": {"sheet": "hat", "region": [912, 200, 346, 323], "bounds": [-18, -65, 34, 31.74]},
+    "hat_aviator": {"sheet": "hat", "region": [1316, 213, 354, 334], "bounds": [-19, -58, 35, 33.02]},
+    "hat_captain": {"sheet": "hat", "region": [1717, 226, 404, 280], "bounds": [-21, -62, 39, 27.03]},
+    "shirt_pilot": {"sheet": "shirt", "region": [44, 202, 354, 302], "bounds": [-13, -23, 26, 22.18]},
+    "shirt_scout": {"sheet": "shirt", "region": [473, 201, 369, 302], "bounds": [-15, -24, 29, 23.73]},
+    "shirt_quilt": {"sheet": "shirt", "region": [904, 203, 368, 298], "bounds": [-14, -24, 28, 22.67]},
+    "shirt_utility": {"sheet": "shirt", "region": [1355, 200, 318, 307], "bounds": [-12, -24, 24, 23.17]},
+    "shirt_commander": {"sheet": "shirt", "region": [1750, 200, 379, 305], "bounds": [-14, -24, 28, 22.53]},
+    "glasses_round": {"sheet": "glasses", "region": [72, 267, 343, 187], "bounds": [-7, -39, 23, 12.54]},
+    "glasses_angular": {"sheet": "glasses", "region": [490, 269, 355, 188], "bounds": [-7, -39, 23, 12.18]},
+    "glasses_oval": {"sheet": "glasses", "region": [919, 289, 325, 149], "bounds": [-5, -37, 20, 9.17]},
+    "glasses_purple": {"sheet": "glasses", "region": [1327, 268, 348, 177], "bounds": [-6, -38, 22, 11.19]},
+    "glasses_red": {"sheet": "glasses", "region": [1748, 264, 354, 192], "bounds": [-7, -39, 23, 12.47]},
+    "hair_short": {"sheet": "hair", "region": [58, 211, 354, 283], "bounds": [-20, -52, 38, 30.38]},
+    "hair_ponytail": {"sheet": "hair", "region": [479, 211, 359, 338], "bounds": [-27, -52, 45, 42.37]},
+    "hair_tousled": {"sheet": "hair", "region": [896, 204, 377, 291], "bounds": [-21, -53, 38, 29.33]},
+    "hair_bob": {"sheet": "hair", "region": [1321, 213, 359, 294], "bounds": [-20, -52, 38, 31.12]},
+    "hair_swept": {"sheet": "hair", "region": [1743, 204, 370, 295], "bounds": [-21, -53, 38, 30.3]},
+    "weapon_standard": {"sheet": "weapon", "region": [71, 258, 329, 228], "bounds": [-23, -7.33, 23, 15.94]},
+    "weapon_brass": {"sheet": "weapon", "region": [480, 251, 343, 235], "bounds": [-24, -7.56, 24, 16.44]},
+    "weapon_clay": {"sheet": "weapon", "region": [897, 260, 365, 226], "bounds": [-26, -7.41, 26, 16.1]},
+    "weapon_silver": {"sheet": "weapon", "region": [1332, 255, 337, 233], "bounds": [-22, -7.0, 22, 15.21]},
+    "weapon_coil": {"sheet": "weapon", "region": [1751, 252, 350, 234], "bounds": [-24, -7.38, 24, 16.05]},
+    "base_head": {"sheet": "base", "region": [308, 139, 510, 452], "bounds": [-17, -49, 33, 29.25]},
+    "base_body": {"sheet": "base", "region": [1392, 121, 438, 528], "bounds": [-11.5, -27.73, 23, 27.73]}
+  }
+}

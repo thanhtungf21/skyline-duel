@@ -2,7 +2,9 @@ extends Control
 
 const UI = preload("res://ui/duel_ui.gd")
 const Maps = preload("res://battle/duel_map.gd")
-const Chibi = preload("res://battle/chibi_art.gd")
+const Rig = preload("res://equipment/avatar_rig.gd")
+const Catalog = preload("res://equipment/catalog.gd")
+const Profile = preload("res://equipment/profile.gd")
 const BACKDROP = preload("res://art/skyport.webp")
 const SERIF = preload("res://art/fonts/NotoSerif-Bold.ttf")
 const ARENAS := [preload("res://battle/arena.tscn"), preload("res://battle/skyport.tscn")]
@@ -27,6 +29,7 @@ enum Mode { DUEL, PRACTICE }
 var mode := Mode.DUEL
 var duel_items_enabled := true
 var selected_map := Maps.Id.SKYPORT
+var fighter_loadouts: Array[Dictionary] = []
 var play_button: Button
 var items_toggle: Button
 var mode_buttons: Array[Button] = []
@@ -43,6 +46,9 @@ var range_tip: Label
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if fighter_loadouts.is_empty():
+		fighter_loadouts = [Profile.loadout(Profile.load_profile()), Catalog.starter(1)]
 	var room := _plate(self, Rect2(38, 28, 884, 482), Color("#f9efd7"), 24)
 	var back := _button(room, Rect2(25, 27, 95, 37), "‹  Sảnh")
 	back.pressed.connect(_return_to_lobby)
@@ -153,7 +159,8 @@ func _add_player(parent: Control, x: int, index: int) -> Panel:
 	var accent: Color = UI.PLAYERS[index]
 	var image := _plate(card, Rect2(11, 11, 161, 146), accent.lerp(CREAM, 0.70), 10)
 	image.draw.connect(func() -> void:
-		Chibi.draw_fighter(image, Vector2(80, 124), 1.0 if index == 0 else -1.0, accent, 18.0, Vector2.ZERO, true, 2.05)
+		Rig.draw_avatar(image, Vector2(80, 123), accent, fighter_loadouts[index],
+			1.0 if index == 0 else -1.0, 37.0, 1.75)
 	)
 	var tag := _plate(image, Rect2(9, 9, 38, 23), accent, 6)
 	var tag_text := _text(tag, Rect2(0, 1, 38, 20), "P%d" % (index + 1), 13)
@@ -168,6 +175,7 @@ func _start_match() -> void:
 	var arena: Node = ARENAS[selected_map].instantiate()
 	arena.practice = mode == Mode.PRACTICE
 	arena.duel_items_enabled = duel_items_enabled
+	arena.fighter_loadouts = fighter_loadouts.duplicate(true)
 	get_tree().change_scene_to_node(arena)
 
 

@@ -2,10 +2,12 @@ extends Node2D
 
 const Maps = preload("res://battle/duel_map.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
-const Chibi = preload("res://battle/chibi_art.gd")
+const Rig = preload("res://equipment/avatar_rig.gd")
+const Catalog = preload("res://equipment/catalog.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
 const IMPACT_DURATION := 0.35
+const HIT_POSE_DURATION := 0.18
 const ROUND_PAUSE_STEPS := 12
 const FREEZE_COLOR := Color("#9fe3ff")
 const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay"]
@@ -16,6 +18,7 @@ enum ChargeSource { NONE, KEYBOARD, BUTTON }
 @export var map_id := Maps.Id.ROOFTOP
 @export var practice := false
 var duel_items_enabled := true
+var fighter_loadouts: Array[Dictionary] = []
 
 @onready var hud = $HUD
 
@@ -33,6 +36,7 @@ var volley_notes := PackedStringArray()
 var last_shot := "Bấm ? hoặc H để xem hướng dẫn."
 var pose_time := 0.0
 var recoil_time := 0.0
+var hit_time := PackedFloat32Array([0.0, 0.0])
 ## Last positions of every bullet in flight, one snapshot per simulation step.
 var trail: Array[PackedVector2Array] = []
 ## Practice: full path of the shot in flight, and of the previous resolved shot.
@@ -43,6 +47,9 @@ var shot_label := ""
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if fighter_loadouts.is_empty():
+		fighter_loadouts = [Catalog.starter(), Catalog.starter(1)]
 	$Rooftop.visible = map_id == Maps.Id.ROOFTOP
 	$Skyport.visible = map_id == Maps.Id.SKYPORT
 	hud.angle_adjusted.connect(_adjust_angle)
@@ -124,6 +131,8 @@ func _cancel_aim_input() -> void:
 func _physics_process(_delta: float) -> void:
 	pose_time += MatchRules.STEP
 	recoil_time = maxf(0.0, recoil_time - MatchRules.STEP)
+	for index in range(hit_time.size()):
+		hit_time[index] = maxf(0.0, hit_time[index] - MatchRules.STEP)
 	impact_time = maxf(0.0, impact_time - MatchRules.STEP)
 	for blast in blasts:
 		blast.time -= MatchRules.STEP
@@ -264,6 +273,9 @@ func _consume_events() -> void:
 					trail.clear()
 			"blast":
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45)})
+				for index in range(hit_time.size()):
+					if event.lost[index] > 0:
+						hit_time[index] = HIT_POSE_DURATION
 			"freeze":
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": FREEZE_COLOR})
 				volley_notes.append("P%d bị đóng băng" % (event.target + 1) if event.hit else "Băng trượt")
@@ -360,6 +372,7 @@ func _restart() -> void:
 	last_shot = "Bấm ? hoặc H để xem hướng dẫn."
 	hud.last_power = -1.0
 	recoil_time = 0.0
+	hit_time.fill(0.0)
 	trail.clear()
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	if focus_owner:
@@ -373,6 +386,7 @@ func _return_to_hub() -> void:
 	room.mode = 1 if practice else 0
 	room.selected_map = map_id
 	room.duel_items_enabled = duel_items_enabled
+	room.fighter_loadouts = fighter_loadouts.duplicate(true)
 	get_tree().change_scene_to_node(room)
 
 
@@ -398,14 +412,15 @@ func _draw() -> void:
 			draw_circle(feet + Vector2(0, -25), 35, Color(color, 0.16), true, -1, true)
 			draw_arc(feet + Vector2(0, -25), 35, 0, TAU, 48, color, 2, true)
 		var frozen: bool = match_state.frozen[index] > 0
-		Chibi.draw_fighter(self, feet, facing, color, angle if current else 27.0,
-			Vector2(bob if not frozen else 0.0, recoil_time * 24.0 if current else 0.0), alive)
+		Rig.draw_avatar(self, feet, color, fighter_loadouts[index], facing, angle if current else 27.0, 1.0,
+			Vector2(bob if not frozen else 0.0, recoil_time * 24.0 if current else 0.0), alive,
+			MatchRules.MUZZLE_OFFSET, hit_time[index] / HIT_POSE_DURATION)
 		if frozen and alive:
 			_draw_ice(body, match_state.frozen[index])
-		var badge := feet + Vector2(0, -73)
-		draw_circle(badge, 13, Color("#17263c"), true, -1, true)
+		var badge := feet + Vector2(0, -78)
+		draw_circle(badge, 11, Color("#17263c"), true, -1, true)
 		if current and match_state.phase != MatchRules.Phase.FINISHED:
-			draw_arc(badge, 13, 0, TAU, 24, color, 1.5, true)
+			draw_arc(badge, 11, 0, TAU, 24, color, 1.5, true)
 		draw_string(ThemeDB.fallback_font, badge + Vector2(-8, 4), "P%d" % (index + 1),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
 

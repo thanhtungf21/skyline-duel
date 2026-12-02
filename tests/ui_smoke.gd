@@ -194,7 +194,7 @@ func _run() -> void:
 	_check(not arena.match_state.items_enabled, "Restart preserves the duel configuration")
 	await _check_practice_flow()
 	if not failed:
-		print("PASS: lobby, room tabs, both maps, fixed terrain movement, angle controls, keyboard and pointer fire, skills, damage, HUD, restart, practice range, return paths")
+		print("PASS: lobby, equipment draft and cancel, room tabs, both maps, movement, aim, fire, skills, damage, HUD, restart, practice range and return paths")
 	quit(int(failed))
 
 
@@ -207,12 +207,35 @@ func _check(condition: bool, message: String) -> void:
 func _check_lobby() -> void:
 	var lobby = current_scene
 	_check(lobby.name == "Lobby", "Game opens in the lobby")
-	for id in ["ranking", "online", "quests", "forge", "team"]:
+	for id in ["ranking", "online", "quests", "team"]:
 		_check(lobby.area_buttons[id].disabled, "Unbuilt lobby area %s is disabled" % id)
 	_check(not lobby.area_buttons["practice"].disabled, "The practice range is open")
+	_check(not lobby.area_buttons["forge"].disabled, "Equipment is open")
 	_check(lobby.area_buttons["duel"].has_focus(), "The arena entry has keyboard focus")
 	await _mouse_click(Vector2(120, 505))
 	_check(current_scene == lobby, "Clicking a locked area keeps the lobby")
+
+	await _mouse_click(lobby.area_buttons["forge"].get_global_rect().get_center())
+	await _wait_for_scene("Equipment")
+	var equipment = current_scene
+	var saved: Dictionary = equipment.committed.duplicate()
+	for index in range(5):
+		await _mouse_click(equipment.tab_buttons[index].get_global_rect().get_center())
+		_check(equipment.selected_slot == index and equipment.item_icons[4].texture != null,
+			"Each equipment tab opens with five item images")
+	await _mouse_click(equipment.tab_buttons[0].get_global_rect().get_center())
+	var alternate: int = 1 if equipment.item_buttons[0].button_pressed else 0
+	await _mouse_click(equipment.item_buttons[alternate].get_global_rect().get_center())
+	_check(equipment.draft != saved and equipment.committed == saved and not equipment.save_button.disabled,
+		"Selecting equipment changes the draft and enables Save")
+	await _mouse_click(equipment.item_buttons[5].get_global_rect().get_center())
+	_check(not equipment.draft.has("hat"), "Unequipping clears just the selected slot")
+	if equipment.draft != saved:
+		await _mouse_click(equipment.cancel_button.get_global_rect().get_center())
+	_check(equipment.draft == saved and equipment.save_button.disabled, "Cancel restores the saved equipment")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _wait_for_scene("Lobby")
 
 	_key(KEY_ENTER, true)
 	_key(KEY_ENTER, false)

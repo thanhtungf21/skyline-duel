@@ -5,6 +5,7 @@ Mã nguồn, tài liệu và [bộ nhớ phiên](../../MEMORY.md) đi cùng nhau
 ## Các chủ đề
 
 - [Đồng bộ và bàn giao qua Git](git-sync.md) — Thiết lập remote, tiếp tục trên máy khác và kết thúc phiên.
+- [Chụp bản render Godot trên màn hình ảo](screen-capture.md) — Xuất ảnh game mà không lấy focus trên desktop.
 - [Tổ chức và cập nhật tài liệu](documentation.md) — Chọn vị trí ghi, tách chủ đề và kiểm tra liên kết.
 
 ## Bắt đầu một hạng mục

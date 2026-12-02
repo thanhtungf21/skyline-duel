@@ -4,6 +4,12 @@
 
 ## Tiếp tục từ đây
 
+- **SD-05 · SD-11 · Trang phục từ Túi vào trận** — Giữ ba mẫu mỗi nhóm Áo, Tóc, Kính, Mũ và hai Set tương thích. Đã cân lại vai và cổ, tăng độ rõ mũi miệng, thêm chuột phải để mặc nhanh trước khi lưu. [Kế hoạch](docs/plan/sd-11-equipment.md#áo-trọn-thân-và-phụ-kiện-dùng-chung-giữa-túi-và-trận) · [Ảnh trước và sau](screenshots/sd-11/can-lai-ao-co/so-sanh-avatar.png)
+
+- **SD-05 · SD-11 · Dựng lại khung mẫu trong trận** — Bốn ảnh đã bị trả vì đầu, đổi chân và mũ/kính. Đã ghi cách dựng ba dáng Phi công, chia lớp theo tờ duyệt và kiểm điểm tì/điểm đeo trước khi thêm bộ khác. [Khung mẫu tối thiểu](docs/design/avatar-layering-and-animation.md#16-khung-mẫu-tối-thiểu-cho-trang-phục-trong-trận)
+
+- **SD-11 · Preview chính diện và phụ kiện đầu** — Túi đã bỏ góc ¾. Ba bộ phối render ở `%TEMP%/skyline-front-review/` dùng rig hiện tại. Bước tiếp theo là duyệt tờ mốc đầu và thân, một Áo ôm và một Áo có tà hoặc giáp để thử chuẩn Áo từ cổ xuống và neo phụ kiện. [Phân tích và nghiệm thu](docs/design/avatar-layering-and-animation.md#15-rà-soát-áo-trọn-bộ-và-phụ-kiện-đầu)
+
 - **SD-02 · SD-05 · SD-07 · SD-11 · Bản đã tích hợp** — F5 để xem Sảnh, Phòng 1v1, Túi, Cửa hàng và HUD. Cả hai ghế nằm thấp qua lượt, chỉ hơi vươn lúc bắn. Súng chuẩn dùng chung nâng cấp cho các kiểu. Ảnh bản chạy ở `%TEMP%/skyline-prone-live-*.png`. [Bàn giao](docs/STATUS.md#bàn-giao)
 
 - **SD-02 · SD-11 · Canh Sảnh và preview Xưởng** — Icon, nhãn thanh dưới và ví đã căn giữa trong Godot. Đã đối chiếu Tiệm Rèn Gunny 1 và bảng tỷ lệ 2011. Hai preview dùng đá đặt theo ô và kho bên phải. Luật XP đang chạy, phương án tỷ lệ theo đá cấp 1–5 chờ duyệt. [Preview và công thức](docs/plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1)
@@ -36,11 +42,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-03 | SD-05 · SD-11 | Lọc các mẫu tương thích, cân lại vai, cổ và khuôn mặt, thêm chuột phải trong Túi. | Đã chụp hai kích thước. Kiểm rig, UI, luật trận và điểm ghép của ba mẫu mỗi nhóm đạt. [Bàn giao](docs/STATUS.md#bàn-giao) |
+| 2026-12-02 | SD-05 · SD-11 | Gỡ góc ¾ khỏi Túi, render ba bộ phối, lưu tờ sáu tư thế đã duyệt và cách đổi Áo trên rig chung. | UI smoke và rig đạt cho phần preview chính diện. Tờ đã duyệt chờ tích hợp Godot. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-02 · SD-05 · SD-07 · SD-11 | Tích hợp các bố cục duyệt, dáng nằm chung, đếm giờ, Áo trọn bộ và kiểu Súng chuẩn dùng chung nâng cấp. | UI smoke, rig và luật trận đạt. Bản chạy Godot 1600×900, 960×540 và 640×360. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-02 · SD-07 · SD-11 | Dựng lại Túi nhân vật và hai lượt HUD theo bố cục hai ảnh người dùng gửi. | Render Godot ba kích thước. Chờ duyệt. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-02 · SD-05 · SD-07 · SD-11 | Ghi ba màn đã duyệt, dựng lại HUD, hồ sơ năm ô, Áo trọn bộ và tờ bò/nằm bắn. | Kiểm tra render Godot ở ba kích thước. Chờ duyệt. [Bàn giao](docs/STATUS.md#bàn-giao) |
-| 2026-12-02 | SD-02 · SD-05 · SD-07 · SD-11 | Đối chiếu Gunny và dựng preview Sảnh, phòng 1v1, Vũ khí, HUD và dáng đứng. | Xem render ở ba kích thước, chờ duyệt. [Các chốt](docs/design/hub-and-hud.md#duyệt-lại-sảnh-phòng-chờ-và-hud-bến-mây) |
-| 2026-12-02 | SD-02 · SD-11 | Căn lại Sảnh và render Cường hóa, Hợp thành dựa trên luồng Gunny 1. | Kiểm tra smoke và ảnh Godot 1600×900, 960×540, 640×360. [Preview](docs/plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1) |
 
 ## Duy trì bộ nhớ
 

@@ -1,6 +1,6 @@
 # Tiến độ Skyline Duel
 
-Cập nhật 2026-12-02. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 và HUD theo bản duyệt. SD-04, SD-05 và SD-07 đã gộp vào `main` ở `4038ad5`.
+Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 và HUD theo bản duyệt. SD-05 và SD-11 đã kiểm tra luồng mặc trang phục trong Túi và hiển thị trong trận trên Godot 4.7.2.
 
 | Mã | Hạng mục | Trạng thái | Tiêu chí nghiệm thu |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ Cập nhật 2026-12-02. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 | SD-02 | Demo sảnh đảo chibi | Đã có mẫu tham khảo | Có từ 3 đến 5 phương án 16:9 với kỹ thuật dựng hình phân biệt ngay khi thu nhỏ. Bảy khu và trạng thái mở hoặc khóa đọc được. Giữ tỷ lệ chibi và dùng nét, khối, chất liệu cùng cách đổ bóng đặc trưng của từng kỹ thuật. |
 | SD-02 | Sảnh chibi tối giản | Hoàn thành | Sảnh Godot khớp phương án đã duyệt ở 960×540 và 640×360. Sân đấu và Phòng tập mở đúng tab bằng chuột và bàn phím. Năm mục ở chân màn hình hiển thị trạng thái khóa. |
 | SD-02 | Sảnh boong khí cầu | Đã tích hợp local | Sảnh hiển thị nhân vật mặc đồ đã lưu, hai thẻ mở đúng tab phòng, thanh dưới có bốn lối vào, ví đọc được sáu chữ số ở 640×360. [Thiết kế](design/hub-and-hud.md#preview-sd-02--sảnh-ở-1600900) |
-| SD-11 | Bộ mặc, Set và Xưởng cấp 1–5 | Đã tích hợp local | Mặc ba mảnh đồng thời, tháo Set lấy lại bộ đã lưu, xem đúng góc ¾ của Set mẫu. Đá hiển thị theo kho, dùng đúng loại, giữ đúng số dư khi giao dịch bị chặn hoặc phát lại biên nhận. [Thiết kế và công thức](plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) |
+| SD-11 | Bộ mặc, Set và Xưởng cấp 1–5 | Đã tích hợp local | Áo thay trọn thân. Túi, Cửa hàng và Xưởng nhận các mẫu có hình cho cả avatar và gameplay. Đá dùng đúng loại và giữ số dư khi giao dịch bị chặn hoặc phát lại biên nhận. [Trang phục](plan/sd-11-equipment.md#áo-trọn-thân-và-phụ-kiện-dùng-chung-giữa-túi-và-trận) · [Công thức](plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) |
 | SD-02 · SD-11 | Canh Sảnh và thiết kế Xưởng rèn | Sảnh đã cập nhật local, Xưởng chờ duyệt | Icon và nhãn cùng trục trên thanh dưới và các huy hiệu ví, ví đọc được ở mức tối đa. Hai mẫu rèn đọc rõ trang bị, đá, tỷ lệ, phí và thay đổi chỉ số ở 960×540 và 640×360. [Preview và tỷ lệ](plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1) |
 | SD-02 · SD-11 | Sảnh, phòng 1v1 và Túi Vũ khí | Đã tích hợp local | Vào đúng phòng. Chọn sân và vũ khí theo ghế. Một mục Súng chuẩn và các kiểu ống gió, giữ kiểu đã lưu và dùng chung nâng cấp. [Ba mẫu đã duyệt](design/hub-and-hud.md#duyệt-lại-sảnh-phòng-chờ-và-hud-bến-mây) |
 | SD-02 · SD-07 | HUD trận | Đã tích hợp local | Người đến lượt ở trái trên, đồng hồ 20 giây ở giữa, gió và hai ghế trên giữa, minimap và buff bên phải, HP/thể lực/Nộ ở phải dưới, góc và lực ở đáy. Hết giờ chuyển lượt. [HUD chi tiết](design/hub-and-hud.md#hud-chi-tiết-để-duyệt) |
@@ -28,12 +28,30 @@ Cập nhật 2026-12-02. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 | SD-11 | Bốc thăm thưởng sau trận | Đã có bản local | Khi trận 1v1 kết thúc, HUD tự mở kết quả thắng hoặc hòa và ba thẻ úp. Chọn một thẻ bằng chuột, chạm hoặc bàn phím để lưu thưởng một lần vào hồ sơ local. Có thể chơi lại hoặc về đúng phòng sau khi nhận. Phòng tập không mở màn thưởng. |
 | SD-11 | Tư thế tay buông và vũ khí khi tấn công | Đã có bản local | Preview, di chuyển, chỉnh góc và chờ lượt dùng tư thế tay buông với cả ô vũ khí có món lẫn ô trống. Chỉ người tấn công nâng vũ khí từ lúc giữ tích lực đến hết động tác bắn của mỗi phát. Hủy thao tác, gục và kết thúc trận trả về tay buông. Ô trống dùng Ống gió Mây trong pha tấn công local. |
 | SD-11 | Ghép thời trang, dáng nhân vật và bố cục Túi rộng | Đã duyệt concept | Cùng tỉ lệ đầu–thân qua các bộ phối, cổ ngắn nằm trong cổ áo, đủ hai tay dưới cổ tay áo và đủ hai chân. Tóc, mũ và kính giữ hai mắt đọc được ở tư thế chính diện. Preview toàn thân có góc chính diện và góc ¾. Bố cục desktop 1440×810 dùng thêm chiều rộng cho avatar, kho và chi tiết món. |
-| SD-11 | Năm bộ nam và năm bộ nữ | Đã có trong Godot local | Túi có đủ mười bộ và cho mặc thử, tháo, lưu. Bộ đã lưu vào đúng trận, giữ tay và mắt đọc được khi đứng, nâng đúng tay khi tấn công. Đuôi tóc Trinh sát nữ có chuyển động. Cánh và pet được để ở thiết kế. [Cách mặc và hoạt cảnh](plan/sd-11-equipment.md#bộ-nam-bộ-nữ-và-phụ-kiện-có-hoạt-cảnh) |
+| SD-11 | Trang phục dùng chung cho avatar và gameplay | Đã tích hợp local | Giữ ba kiểu Áo, Mũ, Kính, Tóc và hai Set Phi công nam, Trinh sát nam. Hồ sơ cũ giữ bản ghi sở hữu. Cấu hình đang mặc chỉ lấy món tương thích. [Kế hoạch và ảnh](plan/sd-11-equipment.md#áo-trọn-thân-và-phụ-kiện-dùng-chung-giữa-túi-và-trận) |
 | SD-05 · SD-11 | Tư thế ngang, bò và nằm bắn | Đã tích hợp local | Bò trái/phải quay theo hướng di chuyển, vũ khí sau lưng khi chờ và bò. Giữ bắn mới rút vũ khí, đường ngắm và đạn cùng hướng, hết động tác thì cất lại. [Kế hoạch](plan/sd-05-full-turn.md#tư-thế-nhìn-ngang-bò-và-nằm-bắn) |
 
 | SD-05 · SD-11 | Chín vũ khí và vị trí đeo | Đã tích hợp local, cân bằng chờ chơi thử | Chọn chín món cho hai ghế, giữ tay trống khi bò và chờ, đeo theo hình dáng. Có giới hạn góc, hố, phòng thủ, chí mạng, Pow và lợi thế Nhanh theo cấu hình thử. [Kế hoạch](plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) |
 
 ## Bàn giao
+
+- **SD-05 · SD-11 · Cân vai, cổ và mặc nhanh** — Đã cân lại ba Áo qua chính diện và góc ngang, thêm nét mũi miệng và chuột phải để mặc nhanh trong Túi. Bộ thử vẫn được xác nhận bằng nút Lưu trang bị. Đã chụp ba bộ ở 960×540 và 640×360, có tờ so sánh trước và sau. Kiểm thử rig, UI và luật trận đạt. [Ảnh so sánh](../screenshots/sd-11/can-lai-ao-co/so-sanh-avatar.png)
+
+- **SD-11 · Giới hạn danh sách vào trang phục tương thích** — Đã lọc lượt mặc, Cửa hàng và Xưởng theo dữ liệu có hai góc. Hồ sơ cũ giữ các món đã sở hữu. Avatar và trận dùng hình Phi công mặc định khi bộ đang mặc thiếu Áo hợp lệ. [Quy tắc và danh sách](plan/sd-11-equipment.md#áo-trọn-thân-và-phụ-kiện-dùng-chung-giữa-túi-và-trận)
+
+- **SD-05 · SD-11 · Ba bộ phối đã vào gameplay local** — Đã lưu trang bị trong Túi và tải cùng bộ vào sân Bến Mây. Ba ca thử dùng các Áo Phi công, Chỉ huy, Trinh sát với Sấm Sét, Pháo và Ống gió Mây. Kiểm tra Godot ở 960×540 và 640×360, cùng `avatar_layers`, `ui_smoke`, `match_rules_items` và kiểm dữ liệu bản phối. Bộ mẫu tương thích hiện dùng khung nam. [Kế hoạch và ảnh](plan/sd-11-equipment.md#áo-trọn-thân-và-phụ-kiện-dùng-chung-giữa-túi-và-trận)
+
+- **SD-05 · SD-11 · Đối chiếu prompt Gunny PC** — Xác minh phối theo món và Ảo Hóa qua nguồn VNG. Chốt phạm vi đề xuất là dùng lại rig và danh mục hiện có, một bộ Phi công với Ống gió qua sáu pha và giữ ba mẫu mỗi nhóm cho demo. [Kết quả đối chiếu](design/avatar-layering-and-animation.md#rà-prompt-tham-chiếu-gunny-pc)
+
+- **SD-05 · SD-11 · Avatar tùy biến với ba mẫu mỗi nhóm** — Bốn ô Áo trọn thân, Tóc, Kính và Mũ đổi độc lập trên một đầu ngang. Có tháo mũ, vùng giữ tóc dưới vành, ba dáng tĩnh và lật hướng. Đã xuất tờ mẫu, ma trận phối và giao diện 960×540, 640×360. Chờ duyệt avatar trước lượt gameplay. [Mở bản phối và xem ảnh](design/avatar-layering-and-animation.md#bản-tùy-biến-với-ba-mẫu-mỗi-nhóm)
+
+- **SD-05 · SD-11 · Rà khả năng thay đồ trong trận** — Áo, Tóc và Kính đã ghép được trên ba dáng tĩnh ở bản thử riêng. Trận thật vẫn cắt và xoay thân từ sprite đứng, có nhánh Set dùng đầu liền bộ, dùng vị trí kính cố định và chưa áp vùng che tóc cho mũ nhìn ngang. Vũ khí đã có luồng rút, bắn và cất theo nhóm. Bước tiếp theo là đưa một Phi công và Ống gió vào khung nhìn ngang, thử đổi riêng Áo, Tóc, Kính và ghép thêm Mũ qua cả sáu tư thế ở hai hướng. Kiểm rig và dữ liệu bản thử đạt. [Khung mẫu và bản thử](design/avatar-layering-and-animation.md#16-khung-mẫu-tối-thiểu-cho-trang-phục-trong-trận)
+
+- **SD-05 · SD-11 · Bản thử ghép đồ nhìn ngang** — Đã render Godot ba dáng với các lần đổi Tóc, Kính và Áo trọn thân, thêm ảnh mốc khi lật cả bộ phối. Bản thử tách khỏi trận chính. Đã kiểm tâm cổ, đường sàn, vùng mắt và hai điểm gắn kính. Chờ duyệt trước khi thử mũ và các pha cầm súng. [Bản thử và atlas nguồn](design/avatar-layering-and-animation.md#bản-thử-đổi-áo-tóc-và-kính-trong-godot)
+
+- **SD-05 · SD-11 · Bốn ảnh trận chưa đạt hình ảnh** — Người dùng xác nhận sai đầu, đổi chân và ghép mũ/kính. Đã đối chiếu tờ sáu khung và ghi đặc tả mẫu tối thiểu. Bước tiếp theo là dựng một Phi công ở ba dáng nằm chờ và bò A/B, đo điểm tì và kiểm headgear trên tờ nguồn trước khi tích hợp thêm đồ. [Khung mẫu tối thiểu](design/avatar-layering-and-animation.md#16-khung-mẫu-tối-thiểu-cho-trang-phục-trong-trận)
+
+- **SD-11 · Preview chính diện và ba bộ phối** — Đã gỡ góc ¾ khỏi Túi và đường vẽ. Chụp ba bộ phối đồ rời ở Túi và trên sân Bến Mây khi nằm chờ, bò phải và tích lực. Render Godot 960×540 và 640×360 ở `%TEMP%/skyline-front-review/`. Kiểm thử UI và rig đạt. Chuẩn Áo từ cổ xuống và neo phụ kiện theo mẫu đầu vẫn ở bước thiết kế. [Phân tích và tiêu chí](design/avatar-layering-and-animation.md#15-rà-soát-áo-trọn-bộ-và-phụ-kiện-đầu)
 
 - **SD-02 · SD-05 · SD-07 · SD-11 · Bản tích hợp theo bố cục duyệt** — F5 để xem Sảnh, Phòng 1v1, Túi, Cửa hàng và HUD. Trận dùng rig nằm chung, bước mô phỏng điều khiển đếm giờ. Ảnh bản game ở `%TEMP%/skyline-prone-live-*.png`. [HUD](design/hub-and-hud.md#hud-chi-tiết-để-duyệt) · [Bò và nằm](design/avatar-layering-and-animation.md#14-giữ-bò-sát-đất-và-nằm-bắn)
 

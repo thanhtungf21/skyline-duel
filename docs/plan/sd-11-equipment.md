@@ -145,6 +145,26 @@ Trong Túi, điều khiển **Đứng yên**, **Di chuyển** và **Phản ứng
 
 Kiểm tra cả hai mẫu thân khi đi, tấn công, trúng đòn và dừng lại. Bản này có chuyển động đuôi tóc trong bộ Trinh sát nữ. Cánh, pet và bố cục desktop rộng thuộc các lượt triển khai sau.
 
+## Áo trọn thân và phụ kiện dùng chung giữa Túi và trận
+
+SD-05 · SD-11. Dùng một ID, cùng bộ phối đã lưu và hình phù hợp với hai góc nhìn. Ô Áo thay thân, tay áo, tay hoặc găng, quần và giày từ cổ xuống. Set là cách điền các ô. Áo có mốc cổ, vai, tay và đế tì, ba dáng nằm chờ và bò A/B, cùng lớp tay khi rút, bắn và cất. Kính đeo mắt ghép theo tâm tròng và gọng qua tai. Kính gác trán đi cùng Mũ Phi công. Mũ khai báo vị trí đeo và vùng tóc lộ dưới vành. [Chuẩn thiết kế](../design/avatar-layering-and-animation.md#rà-prompt-tham-chiếu-gunny-pc)
+
+Mốc nghiệm thu local dùng ba mẫu mỗi nhóm và ba bộ phối lấy theo seed để chụp lại được. Mặc cùng bộ qua Túi và trận. Kiểm cả hai hướng, hai nhịp bò, chuyển từ đeo lưng sang cầm và khôi phục sau phát bắn. Luật trận giữ quyền quyết định điểm phóng, va chạm và thời điểm phát đạn.
+
+| Nhóm | Mẫu đã nối và nguồn dùng lại |
+| --- | --- |
+| Áo | Phi công (`shirt_pilot`), Chỉ huy (`shirt_commander`), Trinh sát (`shirt_utility`, tên trong Túi là Áo Dã ngoại). Dùng lại chín sprite đã duyệt cho nằm chờ và bò A/B. Thêm thân và hai đoạn tay theo màu áo để cầm vũ khí. |
+| Mũ | Phi công, Bưu tá Mây, Chỉ huy (ID của Mũ Thuyền trưởng). Dùng lại sprite ngang, mốc đỉnh sọ và vùng tóc lộ của bản avatar. Kính gác trán được vẽ liền mũ Phi công. |
+| Kính | Kính Tròn, Kính Lam và Kính Tím. Dùng lại ba gọng ngang và điểm tâm tròng/gọng tai. Kính Lam vẫn lấy qua chế tạo. |
+| Tóc | Tóc Ngắn nâu, Vuốt xanh, Bạc xéo. Dùng lại ba sprite ngang. Bạc xéo có ID mới và được cấp khi mở hồ sơ cũ. |
+| Vũ khí | Tái dùng atlas và các nhóm hoạt cảnh vũ khí hiện có. Ba bộ chụp thử dùng Sấm Sét, Pháo và Ống gió Mây. |
+
+Ba bộ dùng `seed 271203`, mỗi mẫu trong từng nhóm xuất hiện một lần. Để thêm món theo cùng chuẩn, khai báo ID và vùng atlas ở `equipment/profile_avatar_art.gd`, đo mốc với đúng khung đầu/thân và thử cùng bộ đã lưu trên cả hai góc trước khi chấp nhận. [Ảnh kiểm trong Túi và trận](../../screenshots/sd-11/trang-bi-trong-tran/) · [Chi tiết atlas và hoạt cảnh](../design/avatar-layering-and-animation.md#tích-hợp-ba-mẫu-vào-túi-và-trận)
+
+Túi, Cửa hàng và Xưởng chỉ cho chọn các mẫu đã có hình cho hai góc. Giữ hai Set Phi công nam và Trinh sát nam. Các ID khác có cùng hình đã chuyển chuẩn vẫn được nhận diện theo món gốc. Hồ sơ cũ giữ ID món, quyền sở hữu và nâng cấp đã lưu, còn bộ đang mặc bỏ qua các mục chưa tương thích. Khi thiếu Áo hợp lệ, hai góc cùng dùng hình thân Phi công mặc định mà không cấp cộng chỉ số. Ứng dụng chặn mua, gia hạn, cường hóa và lưu trang bị đối với các mẫu đã rút khỏi danh sách. Vũ khí và đạo cụ theo danh sách hiện có.
+
+Chuột phải vào món trong Túi để mặc nhanh vào bản thử. Bấm lại món đang mặc giữ nguyên món đó. Áo thay cùng lúc thân, quần và giày. Nút **Lưu trang bị** xác nhận bộ đang thử. Mốc duyệt hình mới gồm vai và thân áo cân với đầu, cổ áo khớp dưới cằm, mũi và miệng đọc được, và đế giày giữ đúng đường sàn khi dùng chung bộ qua Túi và trận. [Ảnh trước và sau](../../screenshots/sd-11/can-lai-ao-co/so-sanh-avatar.png) · [Cận cảnh trong trận](../../screenshots/sd-11/can-lai-ao-co/02-sau-pha.png)
+
 ## Chín vũ khí cơ bản và cách đeo trong trận
 
 Bản thử SD-05 · SD-11 trên Bến Mây dùng bộ Phi công nam nhìn ngang đã duyệt về tư thế bò. Dây đeo phân theo hình dáng. Pháo, Phi Tiêu và Sấm Sét nằm chéo qua lưng. Lựu Đạn móc quai hông. Lu Gạch, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ nằm sát giữa lưng như kiện đeo. Các món che sau thân, dây và khóa đi qua lớp áo. Mỗi nhịp bò có vị trí đeo riêng và lật cùng hướng nhìn. Giữ nút bắn chuyển từ đeo sang thao tác cầm, thả sinh đạn hoặc tia, rồi cất lại. Bản thử dùng cơ chế giữ–thả của Gunny. Ảnh minh họa và tài liệu Gunny đã tra không công bố thông số rig hay vị trí móc, nên sơ đồ dây đeo và sprite dưới đây do Skyline Duel thiết kế. [Cách bắn Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html) · [Vũ khí Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/vu-khi.html) · [Bảng trang bị Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/vu-khi-trang-bi.html)
@@ -242,6 +262,8 @@ Vũ khí và Đạo cụ có 10 cột × 6 hàng nhìn thấy ở 1600×900 và 
 Gunny PC mô tả Set Quần Áo là lớp hóa trang che ngoại hình đang mặc. Skyline Duel áp dụng cách phủ toàn thân cho Set, đồng thời gom áo, quần và giày vào một Bộ mặc cơ sở. [Thời trang Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/thoi-trang.html)
 
 ### Duyệt hồ sơ nhân vật và Áo trọn bộ
+
+Áo dùng đủ lớp hình từ cổ xuống trên cùng rig. Chốt đầu nhìn ngang, lớp gần/xa và chuẩn ghép mũ, tóc, kính trên một Phi công trước. Sau đó dùng một Áo thay thế và một kính đeo mắt để nghiệm thu cách thay món. [Khung mẫu và quy trình thử đổi đồ](../design/avatar-layering-and-animation.md#16-khung-mẫu-tối-thiểu-cho-trang-phục-trong-trận)
 
 Đã tích hợp luồng Túi và Cửa hàng. Giá áo đang bán giữ theo danh mục. Hình xem thử và thẻ hàng hiển thị cả bộ. Một giao dịch cấp đủ các mảnh còn thiếu. Các kiểu ống gió vẫn dùng ID ngoại hình đã sở hữu. Khi đọc hồ sơ cũ, nâng cấp của Súng chuẩn lấy XP và bậc cao nhất theo từng thuộc tính từ các kiểu đã có. Xưởng và tính chỉ số trận dùng chung mục Súng chuẩn.
 

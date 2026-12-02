@@ -307,7 +307,9 @@ Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, 
 - Hồ sơ local cũ giữ ngoại hình đã lưu qua ID bộ. Thao tác đổi một món từ bộ cũ chuyển bộ đó sang các ô riêng. Trận tiếp tục dùng bộ hình nhìn ngang của Phi công nam khi mặc nguyên bộ mẫu.
 - Nguồn hình thân, mặt và tóc là ảnh tạo từ tờ duyệt ghép từng món. `wardrobe_icons.png` xếp theo năm kiểu bộ nam rồi năm kiểu bộ nữ, mỗi bộ có áo, quần, giày và ô mũ cắt riêng nếu có. Nền xưởng lấy hình tham chiếu từ bản duyệt Trang phục.
 
-## 13. Vẽ lại góc nghiêng và nhịp đứng
+## 13. Nghiên cứu góc nghiêng và nhịp đứng
+
+Bản thử góc ¾ trong phần này đã được gỡ khỏi Túi. Preview hiện xem chính diện.
 
 `_draw_mixed()` hiện thu ngang, nghiêng sprite qua phép biến đổi và dịch mặt. Cấu hình đó làm mắt, gò má, vai và giày đổi hình cùng lớp phẳng. Mục tiêu của bản mẫu mới là giữ khối đầu và thân, có phần gần và xa rõ khi quay. [Model sheet của Julio Robledo](https://www.clipstudio.net/how-to-draw/archives/164740)
 
@@ -318,7 +320,13 @@ Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, 
 
 ## 14. Giữ bò sát đất và nằm bắn
 
-**Bản Godot hiện hành.** Trong trận, mọi bộ hiện có dùng dáng nằm khi chờ, nhận lượt, ngắm, tích lực hoặc bị Băng. Khi đứng yên, thân không nhún. Đầu chỉ lắc rất nhẹ theo nhịp thưa. Nhân vật mới hơi vươn phần thân trên lúc đạn rời nòng, rồi trở về dáng thấp. Sảnh, phòng và Túi vẫn dùng tư thế trình bày từng món. Mẫu Set có dáng riêng trong trận cần duyệt riêng.
+**Đã duyệt thiết kế SD-05 · SD-11.** Sáu khung Phi công nam nhìn ngang gồm nằm úp chờ, bò nhịp A và B, rút súng qua vai, bắn và cất về lưng. Đầu chibi giữ tỷ lệ lớn, ngực và hông giữ thấp. Hai pha bò đổi tay chống và chân đẩy, giữ một Ống gió Mây trên dây đeo sau lưng. Khi bắt đầu tấn công, súng đi theo tay qua vai, phía lưng trống trong pha bắn, có chớp nòng và giật nhẹ rồi về đúng dây đeo. Ảnh tĩnh dùng để duyệt dáng, thứ tự chuyển động và điểm tiếp xúc. Nhịp bò chậm và thời lượng chuyển pha sẽ được kiểm tra trong Godot. [Tờ sáu khung đã duyệt](../../screenshots/sd-11/bo-sat-nam-ban-duyet.png)
+
+**Bản thử 2026-12-03 chưa đạt nghiệm thu hình ảnh.** Bốn ảnh làm đối chứng cho sai lệch đầu, chân và vị trí đeo. Kiểm thử logic của đợt này đã chạy, còn hình ảnh cần dựng lại dựa trên [khung mẫu tối thiểu](#16-khung-mẫu-tối-thiểu-cho-trang-phục-trong-trận). [Phi công và Ống gió Mây](../../screenshots/sd-11/nam-ban-godot/phi-cong-ong-gio-may.png) · [Bưu tá Mây và Pháo](../../screenshots/sd-11/nam-ban-godot/buu-ta-may-phao.png) · [Trinh sát và Sấm Sét](../../screenshots/sd-11/nam-ban-godot/trinh-sat-sam-set.png) · [Thuyền trưởng và Tủ Thuốc](../../screenshots/sd-11/nam-ban-godot/thuyen-truong-tu-thuoc.png)
+
+Tờ mẫu tạo bằng ImageGen từ tờ nghiên cứu Phi công Skyline. Chỉ dẫn dựng hình gồm góc ngang phải, giữ cùng nhân vật và một Ống gió Mây qua sáu khung, làm rõ chân gần gập ở nhịp B và nòng đi chéo qua vai ở khung rút. [Tờ nghiên cứu gốc](../../screenshots/sd-11/bo-sat-nam-ban-preview.png)
+
+**Tư thế hiển thị.** Trong trận, mọi bộ hiện có dùng dáng nằm khi chờ, nhận lượt, ngắm, tích lực hoặc bị Băng. Khi nằm chờ, đầu chỉ lắc rất nhẹ theo nhịp thưa. Nhân vật hơi vươn phần thân trên lúc đạn rời nòng, rồi trở về dáng thấp. Sảnh, phòng và Túi dùng tư thế trình bày từng món. Mẫu Set có dáng riêng trong trận cần duyệt riêng.
 
 Rig trận dùng chung cho Phi công nam, Bưu tá Mây nữ và bộ phối cũ. Đầu và phụ kiện giữ neo của bộ, tay dùng điểm chạm theo pha bò, quần và giày chia hai phía theo hông. Set cũ được chia theo mốc trên atlas hiện có để giữ đúng màu và ngoại hình. Chu kỳ bò lấy quãng x thực đi. Vị trí nòng và vùng va chạm tiếp tục lấy từ lớp luật trận.
 
@@ -335,3 +343,85 @@ SD-05 và SD-11 giữ dáng bò và nằm bắn. Lấy cảm giác trườn th�
 - **Nghiệm thu sau duyệt.** So Phi công nam, Bưu tá Mây nữ và bộ phối cũ thay Mũ/Tóc/Kính ở cả hai hướng. Kiểm tra bàn tay bám chỗ cầm, chân tay chạm sàn, áo quần giày cùng nhịp, tóc không che mắt, hết quãng ngừng trườn và vũ khí chỉ hiện một lần. Điểm va chạm, vị trí bắn và quãng đi kiểm theo luật hiện hành. Giảm chuyển động giảm rung và giữ dáng thấp rõ ở khoảnh khắc dừng và ngắm.
 
 Tờ nghiên cứu dáng được tạo bằng ImageGen từ hình tham chiếu Phi công nam và Bưu tá Mây nữ. Mỗi hàng đọc từ trái qua phải: chống thấp, nhịp vươn, nằm ngắm, về dáng thấp. Minh họa phụ kiện và vũ khí mẫu để kiểm tra dáng. Khi tích hợp cần đo neo trên sprite thật và giữ đúng một vũ khí qua các trạng thái. [Tờ nghiên cứu](../../screenshots/sd-11/bo-sat-nam-ban-preview.png)
+
+### Ghi chú triển khai dáng đã duyệt
+
+1. **Dựng khung nằm nhìn ngang bằng rig chung.** Đặt mốc mặt đất và nối cổ, vai, khuỷu, cổ tay, hông, gối, cổ chân theo tờ duyệt. Dựng dáng chờ và hai pha bò đổi bên với tay chống và chân đẩy chéo nhau. Lấy quãng đi thực để tiến pha rồi hạ về dáng chờ khi nhả hướng hoặc bị chặn. Dùng cùng rig khi đổi hướng. Kiểm tra các chi tiết bất đối xứng khi lật hình.
+2. **Chuyển một vũ khí giữa neo lưng và neo cầm.** Khi chờ, chỉnh góc hoặc bò, vũ khí bám lưng và hai tay rảnh. Bắt đầu giữ lực thì dừng bò và đưa vũ khí qua vai. Tay cầm đi theo điểm nắm, tay còn lại chống sàn rồi đỡ vũ khí theo mẫu. Khi có sự kiện phóng đạn, chạy giật và chớp nòng theo góc đã khóa. Loạt nhiều phát giật theo từng lần phóng, cất sau động tác cuối. Khi hủy tích lực hoặc mất quyền tấn công, đưa vũ khí về lưng theo trạng thái trận. Phần hiển thị đọc điểm phóng và sự kiện từ luật; rig không điều khiển va chạm, quãng đi hoặc thời điểm phát đạn.
+3. **Đổi trang phục bằng dữ liệu món.** Một ID Áo cung cấp toàn bộ hình từ cổ xuống và đi qua cùng các khớp, điểm cầm và hoạt ảnh ở mọi tư thế. Đội thiết kế vẽ hoặc xuất các lớp thân, tay gần/xa, bàn tay hay găng, phần dưới và giày theo mẫu chính diện và ngang. Áo theo dáng chuẩn chỉ cần thay các lớp hình. Tà dài, váy, giáp cứng hoặc cổ áo cao đến vùng đeo súng có thể cần lớp gần/xa, chỉnh hình theo pha hoặc độ lệch neo lưng có khai báo. Mũ, tóc và kính tiếp tục bám đầu. Set có thể thay đầu và thân, vẫn cấp đủ lớp cho cùng rig. Giữ ID và ánh xạ hồ sơ cũ trong lúc chuyển dữ liệu.
+4. **Duyệt qua một lần đổi đồ thực.** Dùng cùng Phi công để đối chiếu tờ sáu khung rồi thay một Áo theo dáng chuẩn, một Áo có tà/giáp và một bộ phụ kiện đầu phối trộn. Xem chính diện trong Túi và cả hai hướng trong trận ở 960×540 và 640×360. Kiểm tay/chân chạm sàn, mắt đọc rõ, điểm cầm khớp, chi tiết tay áo hoặc găng còn nguyên khi bắn và luôn chỉ thấy một vũ khí. Kiểm hủy lực, bị chặn, hết quãng và loạt nhiều phát. Chạy `tests/avatar_layers.gd` và `tests/ui_smoke.gd` khi tích hợp.
+
+## 15. Rà soát Áo trọn bộ và phụ kiện đầu
+
+**SD-11 · Đề xuất thiết kế để duyệt.** Áo thay toàn bộ hình từ cổ xuống, gồm thân, tay áo, bàn tay hoặc găng, phần dưới và giày. Một ID Áo chọn đủ các lớp. Cổ, vai, khuỷu, cổ tay, hông, gối, cổ chân và mặt đất là mốc của khung. Cổ áo chồng nhẹ dưới cằm. Set là lớp ưu tiên có thể thay cả đầu và thân, giữ bộ phối bên dưới để khôi phục khi tháo.
+
+- Hiện `Catalog.clothing_parts()` chọn áo, quần và giày, còn `_draw_mixed()` có thể đặt ảnh áo cũ lên thân trung tính. Dáng nằm xoay thân, tách chân theo vùng cắt và chuyển động theo nhịp bò. Đường vẽ vũ khí riêng thay tay áo bằng hình vẽ theo màu trong pha cầm. Chuẩn mới cần giữ tay áo, găng và cổ tay của đúng món trong toàn bộ động tác.
+- Đồ đầu ở khung ghép dùng mặt và tóc chính diện, nhưng mũ/kính cũ được đưa vào khung chữ nhật riêng, bỏ qua neo và vùng che tóc trong danh mục cũ. Kính đi theo biến đổi mũ và dịch lên 3,7 đơn vị rig khi có mũ. Set dựng sẵn gộp đồ vào lớp đầu. Ba bản render bộ phối dùng đồ rời để thấy cách ghép hiện tại.
+- Dùng chung dữ liệu bộ phối và bộ ghép lớp. Preview hiển thị chính diện. Trận chọn hướng chiến đấu và hoạt ảnh theo trạng thái trận. Mắt, tai, chân tóc, đỉnh sọ và gáy là mốc riêng theo mẫu đầu và hướng. Mũ có điểm đeo, tâm xoay, lớp trước/sau và vùng che tóc. Tóc có lớp mái, lớp sau và mốc buộc nếu cần. Kính đeo mắt bám cầu kính và tai, kính gác trán bám trán, kính tích hợp đi cùng mũ. Hai hướng trận dùng cùng mốc quy chiếu và xét chi tiết bất đối xứng.
+- Dùng chung các động tác đứng, nằm chờ, bò, tích lực, bắn và hồi về. Tay áo đi theo tay tới điểm cầm, đầu và phụ kiện cùng đi theo đầu. Áo ôm dùng biến đổi chung. Tà áo, váy hoặc giáp cứng có lớp gần/xa và chỉnh hình riêng ở tư thế cần thiết. Ánh xạ ID cũ vào dữ liệu mới theo từng đợt sau khi đối chiếu hình.
+- **Tiêu chí nghiệm thu.** Thay một Áo đổi đủ hình từ cổ đến giày, giữ đầu và đồ đầu đã chọn. Mũ, tóc và kính khớp mốc ở từng hướng hỗ trợ, đọc được mắt theo thiết kế, kính đeo mắt giữ vị trí khi đội hoặc tháo mũ. Kiểm tra một bộ phối trộn bằng cả preview và trận, hai hướng, gồm nằm chờ, hai pha bò, tích lực, bắn và hồi về, ở 960×540 và 640×360. Ở các pha chạm đất và cầm vũ khí, tay áo, bàn tay và giày phải khớp. Hồ sơ cũ, chỉ số, va chạm và điểm phóng đạn theo quy tắc hiện hành.
+
+Gunny PC công bố Áo Học sinh và mắt theo ô riêng, Hoàng Phục có giáp nam và váy nữ, còn Áo dài/Nón lá là hình nhận diện trong Thế Giới Chiến. Hướng dẫn bắn có ảnh nhân vật sát bệ khi di chuyển và lấy lực. Các nguồn cho thấy cách phân vai trang phục và hình trên sân, còn quy cách cắt sprite và chuyển động của từng mẫu cần tư liệu trực tiếp. [Áo Học sinh](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/su-kien-20-11-mot-ve-di-tuoi-tho.html) · [Hoàng Phục](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/top-2013-cac-bo-trang-phuc-gay-bao-2013.html) · [Thế Giới Chiến](https://gunnypc.vnggames.com/su-kien-2020/gunny-ii-dai-chien-guild/the-gioi-chien-1641.html) · [Cách bắn](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)
+
+## 16. Khung mẫu tối thiểu cho trang phục trong trận
+
+**Đối chiếu SD-05 · SD-11.** Ảnh duyệt cho thấy đầu nghiêng nhẹ, một mắt, tai và má nối tự nhiên với cổ. Tóc, chụp tai và kính ôm cùng đường cong sọ. Trong bản thử, Phi công lấy đầu từ atlas ngang cũ, các mẫu còn lại dùng đường viền mặt vẽ bằng code và tóc chính diện đã cắt. Mũ/kính được đặt bằng khung chữ nhật cố định, kính gác trán đi theo đầu kể cả khi hình đang đeo trên mũ. Các lớp vì thế thiếu mốc tiếp xúc lấy từ ảnh duyệt. Chân trong bản thử được chia theo đường ngang quy ước từ sprite đứng rồi gập bằng góc quay. Điểm gối do vùng cắt quyết định, đế chân chưa có mốc tì riêng ở hai nhịp. [Ảnh duyệt](../../screenshots/sd-11/bo-sat-nam-ban-duyet.png) · [Đầu và phụ kiện hiện tại](../../equipment/avatar_rig.gd) · [Vùng cắt quần](../../equipment/wardrobe_art.gd)
+
+### Tờ nguồn để đội hình ảnh tách lớp
+
+Khởi đầu bằng một Phi công và Ống gió Mây. Dựng ba hình ngang phải ở khung 01, 02 và 03 trên cùng khổ ảnh, cùng đường sàn và cùng tỷ lệ đầu. Trục mặt đất làm gốc chung. Đánh dấu cổ, vai, khuỷu, cổ tay, hông, gối và đế giày. Tô gần/xa bằng hai màu tạm để kiểm danh tính của tay và chân qua hai nhịp. Đầu cổ có thể nhích trong phạm vi ghi trên tờ mốc. Trình bản ghép cạnh ảnh duyệt cùng tỷ lệ trước khi tách hình xuất game.
+
+| Phần cần dựng | Lớp hình và điểm cần giao |
+| --- | --- |
+| Đầu ngang | Một đầu nền vẽ bám đường sọ, tai, mắt, má và cằm Phi công đã duyệt. Chốt mốc cổ để xoay đầu và mốc sọ, chân tóc, trán, mắt, tai để gắn phụ kiện. Dùng cùng đầu qua sáu khung, truyền chuyển động từ mốc cổ. |
+| Tóc, mũ và kính | Tóc sau, mái trước, mũ sau nếu có chụp tai, mũ trước, kính hoặc chi tiết liền mũ. Vẽ vùng tóc bị mũ che và những đoạn tóc còn thấy dưới vành. Bản Phi công đầu tiên giữ kính trên mũ như một cụm. Bước thử tiếp theo dùng thêm một kính rời đeo mắt để kiểm cầu kính và gọng tai. |
+| Áo từ cổ xuống | Thân/hông, tay gần, tay xa, chân gần, chân xa và đai sau lưng. Ở bản tối thiểu, dùng một hình chân gồm quần và giày cho từng bên ở từng dáng để giữ liền gối và đế. Tay gồm tay áo và bàn tay hoặc găng. Chỉ tách thêm đoạn theo khớp nếu một chi tiết cần đi riêng. |
+| Vũ khí | Một sprite riêng và các điểm móc lưng, tay cầm, tay đỡ và miệng nòng. Khung rút và cất có vị trí trung gian qua vai để sau này giữ lộ mắt. Súng có thể đi trước tay đỡ và sau bàn tay gần ở cùng một khung, theo thứ tự lớp đã duyệt. |
+
+Ảnh duyệt là ảnh ghép hoàn chỉnh. Khi tháo mũ, đổi tóc hoặc đưa tay ra trước, vùng da, tóc hay vai từng bị che cần vẽ bù trên lớp gốc. Cắt alpha chỉ dùng cho phần nhìn thấy rõ và giữ được viền. Preview chính diện có bộ lớp cùng ID món và mốc riêng theo đầu chính diện. Trận dùng bộ lớp ngang phải rồi lật toàn bộ mốc và lớp cho hướng trái. Đồ bất đối xứng có thể khai báo hình trái riêng.
+
+### Chốt nhịp và điều kiện ghép vừa
+
+- **01 nằm chờ.** Ngực/hông thấp, hai cẳng tay ở trước, súng sau lưng. **02 nhịp A.** Tay gần vươn, tay xa tì, chân xa co đẩy, chân gần duỗi. **03 nhịp B.** Tay xa vươn, tay gần tì, chân gần co đẩy, chân xa duỗi. Đây là quy ước triển khai để làm rõ các phần khuất trong ảnh. Kiểm hai khuỷu, hai gối và đế đang tì bằng mốc riêng. Chuyển pha theo quãng đi thực, kiểm cả đoạn chậm giữa hai tư thế và lúc về nằm chờ.
+- **04–06.** Sau khi ba dáng trên khớp, thêm rút, bắn và cất. Tay gần đi theo tay cầm, tay xa tì rồi đỡ khi cần. Mốc vũ khí và điểm tiếp xúc có thể đổi theo tư thế, còn hình nòng tại phát bắn khớp điểm phóng của mô phỏng.
+- **Khi thêm món.** Một món khai báo khung đầu hoặc thân và hướng nhìn tương thích, lớp, mốc đeo, vùng che và biến thể theo dáng nếu có. Mũ kiểm khít sọ và chừa vùng mắt. Tóc tuân vùng trống dưới vành. Kính liền mũ mặc cùng mũ, kính gác trán bám trán, kính đeo mắt bám cầu kính và tai. Với mũ/kính cùng chiếm một vùng, món khai báo quy tắc ưu tiên hoặc dùng lớp thay thế đã duyệt. Tà áo, giáp cứng và tóc dài có thể cần hình bổ sung khi bò hoặc rút vũ khí.
+- **Mốc nghiệm thu.** Trình ba khung Phi công cạnh tờ duyệt và một vòng bò chậm có ký hiệu gần/xa. Sau đó đổi riêng một Áo, rồi thử tóc trần, thêm mũ, thêm kính, tháo mũ, và lật hướng. Chỉ nhân ra bộ khác sau khi thấy đầu khớp tỷ lệ, đế đang tì không trượt hay xuyên, mũ/kính giữ điểm tiếp xúc trong chuyển động, và mắt đọc được ở 960×540 lẫn 640×360. Kiểm thử hình học dùng mốc đo từ tờ duyệt độc lập với dữ liệu neo của món.
+
+### Bản thử đổi Áo, Tóc và Kính trong Godot
+
+`tools/wardrobe_pose_preview.gd` vẽ chồng các lớp thực, dùng một đầu ngang và cùng mốc qua nằm chờ, bò A và bò B. Tờ so sánh có bộ gốc và ba hàng lần lượt đổi Tóc, Kính hoặc Áo. Tờ mốc lắp ghép đổi cả ba ô và lật cùng bộ phối sang hai hướng. Bản thử dùng đầu không đội mũ để thấy rõ tiếp xúc của tóc và kính. Đây là công cụ duyệt riêng, chưa nối vào trận. [Tờ đổi từng món](../../screenshots/sd-11/thu-ghep-tu-the/doi-trang-phuc.png) · [Điểm lắp ghép và lật hướng](../../screenshots/sd-11/thu-ghep-tu-the/moc-lap-ghep.png)
+
+- **Áo** thay trọn bộ từ cổ đến đế, gồm thân, tay áo, tay hoặc găng, quần và giày. Một ID Áo có một hình thân cho mỗi tư thế. Đặt tâm cổ áo lên mốc nối đầu và đế tì lên đường sàn. Bản thử dùng cùng tỷ lệ ngang cho hai Áo và căn cao độ theo hai mốc đó. Khi vẽ atlas sản xuất, xuất hình cùng khổ, tỷ lệ và hệ mốc để giữ đường nét của món.
+- **Tóc** đặt theo đỉnh sọ; mỗi kiểu có thể khai báo tỷ lệ và độ lệch riêng, với vùng cho mắt và tai. **Kính** khai báo tâm tròng và điểm gọng qua tai. Khung thử dùng hai điểm này để tính phép gắn và kiểm alpha tại tâm tròng. Kiểm thêm vùng mặt và viền tóc bằng ảnh đã ghép. Các mẫu mũ, vùng che tóc do mũ và các pha rút, bắn, cất súng là các ca duyệt tiếp theo.
+- Hai atlas nguyên bản tạo bằng ImageGen dựa trên tờ sáu khung đã duyệt. Chỉ dẫn atlas Áo là hai bộ Phi công và Chỉ huy không đầu, không phụ kiện, mỗi bộ có ba dáng cùng tỷ lệ và chân đổi bên. Chỉ dẫn atlas đầu là một đầu ngang trơn, hai kiểu tóc tách da, hai gọng kính trong suốt và một Ống gió Mây tách riêng. [Atlas Áo](../../art/equipment/profile/atlas-ao.png) · [Atlas đầu và phụ kiện](../../art/equipment/profile/atlas-dau.png)
+
+### Bản tùy biến với ba mẫu mỗi nhóm
+
+Mở bằng `godot --path . --script res://tools/wardrobe_pose_preview.gd`. Bốn ô đổi độc lập trên cùng đầu, có ba tư thế tĩnh và hai hướng. Ô Mũ có thêm lựa chọn Tháo mũ. Khi đội, mũ giới hạn vùng tóc lộ dưới vành. Kính đeo mắt vẫn bám mắt và tai, kính gác trán đi liền Mũ Phi công. [Ba mẫu mỗi nhóm](../../screenshots/sd-11/thu-ghep-tu-the/mau-avatar.png) · [Ma trận phối mũ, tóc và kính](../../screenshots/sd-11/thu-ghep-tu-the/kiem-mu-toc-kinh.png) · [Giao diện 960×540](../../screenshots/sd-11/thu-ghep-tu-the/tuy-bien-960.png) · [Giao diện 640×360](../../screenshots/sd-11/thu-ghep-tu-the/tuy-bien-640.png)
+
+| Nhóm | Ba mẫu |
+| --- | --- |
+| Áo, trọn bộ từ cổ xuống | Phi công, Chỉ huy, Trinh sát |
+| Tóc | Nâu rối, Xanh vuốt, Bạc xéo |
+| Kính | Tròn vàng, Vuông xanh, Góc tím |
+| Mũ | Phi công, Bưu tá, Chỉ huy |
+
+Hai atlas bổ sung tạo bằng ImageGen tích hợp. Chỉ dẫn atlas Áo lấy ba dáng hàng Phi công làm mốc cho bộ Trinh sát xanh rêu, gồm cổ áo, tay/găng, quần và giày. Chỉ dẫn atlas phụ kiện lấy đường cong của mẫu đầu ngang làm chuẩn cho ba mũ nhìn phải, tóc bạc xéo và một kính tím chừa trong suốt ở lòng tròng. [Atlas Trinh sát](../../art/equipment/profile/atlas-ao-trinh-sat.png) · [Atlas phụ kiện](../../art/equipment/profile/atlas-phu-kien.png)
+
+Xác minh dữ liệu bằng `godot --headless --path . --script res://tools/wardrobe_pose_preview.gd -- --verify`. Để chụp, truyền hai đường dẫn PNG tuyệt đối cho hai tờ mẫu, hoặc bốn đường dẫn để xuất thêm giao diện ở 960×540 và 640×360. Chạy trong [màn hình ảo](../workflow/screen-capture.md). Điều kiện duyệt avatar là cổ nối liền, đế tì đúng sàn, mắt đọc được, vành mũ ôm tóc, thay riêng một ô giữ nguyên các ô còn lại và lật đúng toàn bộ lớp ghép. Bản này kiểm ba dáng chọn tay. Lượt gameplay kiểm tiếp chuyển động bò và rút, bắn, cất.
+
+### Rà prompt tham chiếu Gunny PC
+
+VNG xác nhận Nón, Tóc, Áo, Kính là các nhóm thời trang có thể phối và lưu trong Túi. Ba kiểu lưu là ba bộ phối ưa thích, độc lập với giới hạn ba mẫu mỗi nhóm của demo Skyline Duel. Bản Ảo Hóa cho chọn từng món hiển thị khi thi đấu và giữ thuộc tính của đồ đang mặc. Tài liệu công khai mô tả hành vi người chơi. Cấu trúc atlas, skeleton, lớp che tóc và cách biến dạng khớp của client Gunny PC chưa được xác minh. Nằm úp, bò A/B và mang Ống gió sau lưng theo tờ tư thế Skyline Duel. [Phụ kiện Thời Trang](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/huong-dan-phu-kien-thoi-trang-gunnypc.html) · [Ảo Hóa Trang Phục](https://gunnypc.zing.vn/su-kien/phien-ban-moi-dai-tiec-sinh-nhat-16-tuoi/ao-hoa-trang-phuc.html) · [Cách bắn](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)
+
+- Dùng cùng ID và bộ phối đã lưu. Icon, chính diện trong Túi và nhìn ngang trong trận là ba mục đích sử dụng tài nguyên. Chọn cách xuất ảnh theo góc nhìn và điểm neo. Bước gameplay đầu giữ `Profile`, `Catalog` và lớp mô phỏng trận, rồi cho Set và đồ rời dùng cùng quy tắc chọn lớp ngoại hình. Áo thay toàn bộ từ cổ xuống. Set là phối nhiều ô bằng ID riêng. Mũ, Tóc và Kính vẫn đổi từng món.
+- Giữ rig và atlas hiện có để thử một Phi công với Ống gió. Đầu nhìn ngang dùng các mốc từ bản phối, Áo dùng hình theo tư thế khi xoay sprite đứng làm sai hình, tay gần và xa cần lớp riêng ở các pha cầm vũ khí. Bổ sung dữ liệu vùng che theo Mũ, vị trí đeo và thứ tự lớp theo hướng hoặc tư thế, cùng điểm đeo, nắm, đỡ và đầu nòng của vũ khí. Vị trí phóng và thời điểm phát đạn do luật trận quyết định. Thử skeleton biến dạng cho trang phục phức tạp sau khi một mẫu cho thấy lợi ích cụ thể.
+- Duyệt bằng công cụ phối hiện có. Kiểm một bộ mặc xuyên suốt sáu pha theo hai hướng ở kích thước chơi, đổi riêng từng ô và kiểm hủy tích lực, trúng đòn, Băng và Bay theo phạm vi các trạng thái đã chạy. Thêm kiểm dữ liệu theo mẫu, tư thế và mốc bắt buộc. Khi thiếu hình trận, báo thiếu ngay trong preview và dùng hình mặc định hợp lệ nếu hồ sơ cũ cần hiển thị. Giữ ba mẫu mỗi nhóm cho demo. Công cụ nhập/xuất đầy đủ, tóc dài, tà áo, cánh, pet và Ảo Hóa ngoại hình là các hạng mục riêng.
+
+### Tích hợp ba mẫu vào Túi và trận
+
+`equipment/profile_avatar_art.gd` dùng chung vùng ảnh, mốc trên đầu ngang và quy tắc che tóc với công cụ phối. Đầu chính diện lấy từ `wardrobe_faces.png`. Hai atlas bổ sung tạo bằng ImageGen tích hợp. Chỉ dẫn cho atlas chính diện là ba hàng Phi công, Chỉ huy và Trinh sát, mỗi hàng gồm thân không đầu, tóc, kính và mũ tách rời. Cắt vùng đạo cụ ở vai khi ghép thân chính diện, còn icon lấy từ chính vùng áo hoặc phụ kiện đã đo. Chỉ dẫn cho atlas cầm vũ khí là thân nằm bỏ tay, tay áo trên và cẳng tay có bàn tay nắm cho mỗi bộ. Hai đoạn tay được đặt theo vai, khuỷu và điểm nắm của hoạt cảnh hiện có. [Chính diện](../../art/equipment/profile/atlas-chinh-dien.png) · [Cầm vũ khí](../../art/equipment/profile/atlas-cam-vu-khi.png)
+
+Hai nhịp bò chọn theo quãng đường thật và đổi khung theo nhịp. Tay cầm vũ khí chuyển về điểm đeo khi hồi sau phát. Tờ chi tiết đọc từ trái sang phải, hàng trên gồm nằm chờ, bò A và bò B, hàng dưới gồm rút, bắn và cất. Ba bộ đã lưu qua Túi rồi được tải sang sân Bến Mây. [Kế hoạch và danh sách món tái sử dụng](../plan/sd-11-equipment.md#áo-trọn-thân-và-phụ-kiện-dùng-chung-giữa-túi-và-trận)
+
+Khi cân lại tỷ lệ áo, giữ đế giày trên cùng đường sàn rồi tăng bề ngang vai và chiều cao thân. Chính diện dịch đầu và cả lớp phụ kiện theo cổ áo. Góc ngang dùng mốc nối đầu và cổ áo riêng, kéo theo vùng che tóc, điểm vai và điểm đeo vũ khí. Thêm nét mũi và miệng trên lớp mặt để dùng chung giữa ba Áo, cả hai hướng nhìn và các pha trong trận. [So sánh ba mẫu](../../screenshots/sd-11/can-lai-ao-co/so-sanh-avatar.png) · [Cận cảnh gameplay](../../screenshots/sd-11/can-lai-ao-co/01-sau-pha.png)

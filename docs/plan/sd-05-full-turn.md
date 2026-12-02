@@ -10,7 +10,7 @@ Mục tiêu là một trận local đủ luật để đưa lên mạng với c�
 
 ## Tư thế nhìn ngang, bò và nằm bắn
 
-Giữ bò sát đất và nằm bắn theo quyết định mới nhất. Dùng [đặc tả rig và trang phục chung](../design/avatar-layering-and-animation.md#14-giữ-bò-sát-đất-và-nằm-bắn) cho mọi bộ. Phần dưới ghi lại bản thử đầu với Phi công nam.
+Bản chạy đã thử chuỗi bò và chuyển vũ khí. Hình ảnh chưa đạt ở đầu, đổi chân và vị trí đeo. Dựng và nghiệm thu một Phi công ở dáng chờ và hai nhịp bò theo [khung mẫu tối thiểu](../design/avatar-layering-and-animation.md#16-khung-mẫu-tối-thiểu-cho-trang-phục-trong-trận) trước khi mở rộng. Các mốc thời lượng và mô tả bản thử bên dưới là tài liệu tham chiếu của đợt đầu.
 
 Tham chiếu thao tác Gunny PC và Mobi. Trái/phải di chuyển và đổi hướng, lên/xuống chỉnh góc, giữ rồi thả nút bắn để phóng đạn. Dáng quỳ thấp, bò áp sát mặt sàn và ống gió dắt lưng là thiết kế của Skyline Duel. [Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html) · [Gunny Mobi](https://gunnymobi.vn/bai-viet/huong-dan/thao-tac-dieu-khien.html)
 

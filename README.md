@@ -23,8 +23,12 @@ Mỗi người bắt đầu với 100 thể lực và hồi 25 khi tới lượt
 
 ## Tiếp tục phát triển
 
-- [Tiến độ và việc kế tiếp](docs/STATUS.md)
-- [Quy trình đồng bộ và bàn giao qua Git](docs/WORKFLOW.md)
-- [Hướng dẫn làm việc trong repo](AGENTS.md)
+- [Tiến độ và tiêu chí nghiệm thu](docs/STATUS.md)
+- [Bộ nhớ phiên và điểm tiếp tục](MEMORY.md)
+- [Guide thiết kế sảnh, HUD, chibi và sân](docs/DESIGN.md)
+- [Luật trận và ranh giới kỹ thuật](docs/RULES.md)
+- [Kế hoạch phòng tập và PvP](docs/PLAN.md)
+- [Quy trình phát triển, đồng bộ và bàn giao qua Git](docs/WORKFLOW.md)
+- [Chỉ dẫn làm việc trong repo](AGENTS.md)
 
 Chạy kiểm thử luồng sảnh và trận đấu bằng `godot --headless --path . --script res://tests/ui_smoke.gd`.

@@ -6,6 +6,9 @@ const Chibi = preload("res://battle/chibi_art.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
 const IMPACT_DURATION := 0.35
+const ROUND_PAUSE_STEPS := 12
+const FREEZE_COLOR := Color("#9fe3ff")
+const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay"]
 const FIELD := Rect2(0, 110, MatchRules.WIDTH, Maps.ROOFTOP_Y - 110.0)
 
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
@@ -21,10 +24,16 @@ var power := 0.0
 var charge_source := ChargeSource.NONE
 var pointer_movement := 0
 var impact_time := 0.0
-var last_shot := "Xem gió trước khi bắn."
+## Recent explosions drawn as expanding rings: {point, time, color}.
+var blasts: Array[Dictionary] = []
+var round_pause := 0
+var volley_health := Vector2i.ZERO
+var volley_notes := PackedStringArray()
+var last_shot := "Bấm ? hoặc H để xem hướng dẫn."
 var pose_time := 0.0
 var recoil_time := 0.0
-var trail := PackedVector2Array()
+## Last positions of every bullet in flight, one snapshot per simulation step.
+var trail: Array[PackedVector2Array] = []
 ## Practice: full path of the shot in flight, and of the previous resolved shot.
 var shot_path := PackedVector2Array()
 var ghost_path := PackedVector2Array()
@@ -38,6 +47,7 @@ func _ready() -> void:
 	hud.angle_adjusted.connect(_adjust_angle)
 	hud.angle_selected.connect(_set_angle)
 	hud.skill_requested.connect(_use_skill)
+	hud.item_requested.connect(_toggle_item)
 	hud.charge_started.connect(_start_charge.bind(ChargeSource.BUTTON))
 	hud.charge_released.connect(_release_charge.bind(ChargeSource.BUTTON))
 	hud.restart_requested.connect(_restart)
@@ -48,8 +58,6 @@ func _ready() -> void:
 	hud.movement_started.connect(func(direction: int) -> void: pointer_movement = direction)
 	hud.movement_stopped.connect(_stop_pointer_movement)
 	hud.configure(practice)
-	if practice:
-		last_shot = "Gió giữ nguyên giữa các phát. Bắn thử rồi chỉnh."
 	_refresh_hud()
 
 
@@ -59,13 +67,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_ESCAPE:
 			if event.is_pressed():
-				_return_to_hub()
+				if hud.help_open():
+					hud.set_help_open(false)
+				else:
+					_return_to_hub()
+		KEY_H:
+			if event.is_pressed():
+				hud.set_help_open(not hud.help_open())
 		KEY_R:
 			if event.is_pressed():
 				_restart()
 		KEY_1, KEY_2:
 			if event.is_pressed():
 				_use_skill(event.keycode - KEY_1)
+		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
+			if event.is_pressed():
+				_toggle_item(event.keycode - KEY_3)
 		KEY_W:
 			if event.is_pressed():
 				_reroll_wind()
@@ -91,17 +108,23 @@ func _physics_process(_delta: float) -> void:
 	pose_time += MatchRules.STEP
 	recoil_time = maxf(0.0, recoil_time - MatchRules.STEP)
 	impact_time = maxf(0.0, impact_time - MatchRules.STEP)
+	for blast in blasts:
+		blast.time -= MatchRules.STEP
+	blasts = blasts.filter(func(blast: Dictionary) -> bool: return blast.time > 0.0)
 	match match_state.phase:
 		MatchRules.Phase.AIM:
 			var adjustment := Input.get_axis("ui_down", "ui_up")
-			angle = clampf(angle + adjustment * 55.0 * MatchRules.STEP, MatchRules.MIN_ANGLE, MatchRules.MAX_ANGLE)
+			angle = clampf(angle + adjustment * 55.0 * MatchRules.STEP, match_state.min_angle(), match_state.max_angle())
 			if charge_source != ChargeSource.NONE:
 				power = minf(1.0, power + MatchRules.STEP / 1.4)
 			else:
 				var keyboard_movement := int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT))
 				match_state.move_active(pointer_movement if pointer_movement != 0 else keyboard_movement)
 		MatchRules.Phase.FLIGHT:
-			_advance_shot()
+			if round_pause > 0:
+				round_pause -= 1
+			else:
+				_advance_shot()
 	_refresh_hud()
 	queue_redraw()
 
@@ -112,21 +135,33 @@ func _adjust_angle(amount: float) -> void:
 
 func _set_angle(value: float) -> void:
 	if match_state.phase == MatchRules.Phase.AIM:
-		angle = clampf(value, MatchRules.MIN_ANGLE, MatchRules.MAX_ANGLE)
+		angle = clampf(value, match_state.min_angle(), match_state.max_angle())
 		_refresh_hud()
 		queue_redraw()
 
 
 func _use_skill(skill: int) -> void:
 	if match_state.use_skill(skill):
-		last_shot = "Phát kế tiếp tăng 30% sát thương." if skill == MatchRules.Skill.BOOST else "Đã bật khiên giảm 50% sát thương."
+		last_shot = "Đã bật Tăng sát thương." if skill == MatchRules.Skill.BOOST else "Đã bật Khiên."
 		_refresh_hud()
 		queue_redraw()
 
 
+func _toggle_item(item: int) -> void:
+	if not match_state.toggle_item(item):
+		return
+	if not match_state.item_selected(item):
+		last_shot = "Đã bỏ %s." % ITEM_NAMES[item]
+	else:
+		last_shot = "Đã chọn %s." % ITEM_NAMES[item]
+	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
+	_refresh_hud()
+	queue_redraw()
+
+
 func _toggle_rage() -> void:
 	if match_state.toggle_rage():
-		last_shot = "Phát kế tiếp tăng 20% sát thương." if match_state.rage_armed else "Đã hủy Nộ."
+		last_shot = "Đã bật Nộ." if match_state.rage_armed else "Đã hủy Nộ."
 		_refresh_hud()
 
 
@@ -147,12 +182,15 @@ func _release_charge(source: ChargeSource) -> void:
 	if charge_source != source:
 		return
 	charge_source = ChargeSource.NONE
+	volley_health = Vector2i(match_state.health[0], match_state.health[1])
+	volley_notes.clear()
 	match_state.fire(angle, power)
+	_consume_events()
 	hud.last_power = power
 	recoil_time = 0.18
 	last_shot = "Đang chờ điểm rơi…"
 	trail.clear()
-	trail.append(match_state.projectile)
+	_snapshot_trail()
 	shot_path.clear()
 	shot_path.append(match_state.projectile)
 	shot_label = "%d° · %d%%" % [roundi(angle), roundi(power * 100.0)]
@@ -161,27 +199,67 @@ func _release_charge(source: ChargeSource) -> void:
 
 
 func _advance_shot() -> void:
-	var previous_health := Vector2i(match_state.health[0], match_state.health[1])
 	match_state.advance_shot()
+	_consume_events()
 	if match_state.phase == MatchRules.Phase.FLIGHT:
-		trail.append(match_state.projectile)
-		shot_path.append(match_state.projectile)
-		if trail.size() > 15:
-			trail.remove_at(0)
+		_snapshot_trail()
+		if not match_state.has_impact:
+			shot_path.append(match_state.projectile)
 		return
 
 	power = 0.0
-	if match_state.has_impact:
+	if match_state.has_impact and not shot_path.is_empty() and shot_path[shot_path.size() - 1] != match_state.impact:
 		shot_path.append(match_state.impact)
 	if practice:
 		ghost_path = shot_path.duplicate()
 		ghost_label = shot_label
 	if not match_state.has_impact:
 		last_shot = "Phát trước: %s  ·  Ra ngoài sân" % shot_label if practice else "Phát bắn ra ngoài sân."
+		_append_notes(false)
 		return
 	impact_time = IMPACT_DURATION
-	var damage := previous_health - Vector2i(match_state.health[0], match_state.health[1])
+	var damage := volley_health - Vector2i(match_state.health[0], match_state.health[1])
 	_report_damage(damage)
+	_append_notes(damage != Vector2i.ZERO)
+
+
+func _snapshot_trail() -> void:
+	var points := PackedVector2Array()
+	for flight in match_state.flights:
+		points.append(flight.position)
+	trail.append(points)
+	if trail.size() > 15:
+		trail.remove_at(0)
+
+
+## Turn rule events into effects and short notes for the feedback line.
+func _consume_events() -> void:
+	for event in match_state.take_events():
+		match event.type:
+			"launch":
+				if event.round > 0:
+					round_pause = ROUND_PAUSE_STEPS
+					trail.clear()
+			"blast":
+				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45)})
+			"freeze":
+				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": FREEZE_COLOR})
+				volley_notes.append("P%d bị đóng băng" % (event.target + 1) if event.hit else "Băng trượt")
+			"thaw":
+				volley_notes.append("P%d tan băng" % (event.target + 1))
+			"teleport":
+				volley_notes.append("Không có chỗ đáp" if event.from == event.to else "P%d đã bay tới chỗ mới" % (match_state.active + 1))
+			"skip_turn":
+				volley_notes.append("P%d bỏ lượt vì đóng băng" % (event.player + 1))
+
+
+## Freeze, thaw, teleport and skipped turns replace a plain miss line or follow the damage summary.
+func _append_notes(dealt_damage: bool) -> void:
+	if volley_notes.is_empty():
+		return
+	var notes := "  ·  ".join(volley_notes)
+	last_shot = "%s  ·  %s" % [last_shot, notes] if dealt_damage else notes
+	volley_notes.clear()
 
 
 func _report_damage(damage: Vector2i) -> void:
@@ -244,6 +322,7 @@ func _restart() -> void:
 		power = 0.0
 		charge_source = ChargeSource.NONE
 		impact_time = 0.0
+		blasts.clear()
 		hud.last_power = -1.0
 		last_shot = "Đã đặt lại bia và đổi gió."
 		_refresh_hud()
@@ -254,7 +333,9 @@ func _restart() -> void:
 	power = 0.0
 	charge_source = ChargeSource.NONE
 	impact_time = 0.0
-	last_shot = "Xem gió trước khi bắn."
+	blasts.clear()
+	round_pause = 0
+	last_shot = "Bấm ? hoặc H để xem hướng dẫn."
 	hud.last_power = -1.0
 	recoil_time = 0.0
 	trail.clear()
@@ -293,8 +374,11 @@ func _draw() -> void:
 		if match_state.guarding[index] and alive:
 			draw_circle(feet + Vector2(0, -25), 35, Color(color, 0.16), true, -1, true)
 			draw_arc(feet + Vector2(0, -25), 35, 0, TAU, 48, color, 2, true)
+		var frozen: bool = match_state.frozen[index] > 0
 		Chibi.draw_fighter(self, feet, facing, color, angle if current else 27.0,
-			Vector2(bob, recoil_time * 24.0 if current else 0.0), alive)
+			Vector2(bob if not frozen else 0.0, recoil_time * 24.0 if current else 0.0), alive)
+		if frozen and alive:
+			_draw_ice(body, match_state.frozen[index])
 		var badge := feet + Vector2(0, -73)
 		draw_circle(badge, 13, Color("#17263c"), true, -1, true)
 		if current and match_state.phase != MatchRules.Phase.FINISHED:
@@ -308,13 +392,21 @@ func _draw() -> void:
 		var radians := deg_to_rad(angle)
 		var direction := Vector2(cos(radians) * facing, -sin(radians))
 		var active_color: Color = UI.PLAYERS[match_state.active]
+		if match_state.ammo == MatchRules.Ammo.FREEZE:
+			active_color = FREEZE_COLOR
 		draw_dashed_line(origin + direction * 5.0, origin + direction * 54.0, active_color, 2.0, 5.0, true, true)
 		draw_circle(origin + direction * 54.0, 3.0, active_color)
+		if match_state.spread:
+			for offset in [-MatchRules.SPREAD_DEGREES, MatchRules.SPREAD_DEGREES]:
+				var side := deg_to_rad(angle + offset)
+				var tip := origin + Vector2(cos(side) * facing, -sin(side)) * 44.0
+				draw_dashed_line(origin + (tip - origin).normalized() * 5.0, tip, Color(active_color, 0.55), 1.5, 4.0, true, true)
 	elif match_state.phase == MatchRules.Phase.FLIGHT:
 		_draw_projectile()
-	if impact_time > 0.0:
-		var progress := 1.0 - impact_time / IMPACT_DURATION
-		draw_arc(match_state.impact, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40, Color(1.0, 0.78, 0.45, 1.0 - progress), 3.0, true)
+	for blast in blasts:
+		var progress: float = 1.0 - blast.time / IMPACT_DURATION
+		var ring: Color = blast.color
+		draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40, Color(ring, 1.0 - progress), 3.0, true)
 
 
 func _draw_ghost() -> void:
@@ -359,16 +451,34 @@ func _draw_target(body: Rect2) -> void:
 
 
 func _draw_projectile() -> void:
-	var color := Color("#ffedba")
-	for index in range(1, trail.size()):
-		if FIELD.has_point(trail[index - 1]) and FIELD.has_point(trail[index]):
-			draw_line(trail[index - 1], trail[index], Color("#b59969"), 2.0, true)
+	for index in range(trail.size()):
+		var alpha := float(index + 1) / trail.size()
+		for point in trail[index]:
+			if FIELD.has_point(point):
+				draw_circle(point, 1.5, Color("#b59969", alpha))
 
-	var point := match_state.projectile
-	if FIELD.has_point(point):
-		draw_circle(point, 5.0, color)
-		return
+	for flight in match_state.flights:
+		var point: Vector2 = flight.position
+		var color := Color("#ffedba")
+		if flight.ammo == MatchRules.Ammo.FREEZE:
+			color = FREEZE_COLOR
+		if not FIELD.has_point(point):
+			var marker := point.clamp(FIELD.position + Vector2(16, 18), FIELD.end - Vector2(16, 18))
+			draw_circle(marker, 11.0, Color("#172938"))
+			draw_string(ThemeDB.fallback_font, marker + Vector2(-6, 5), "↑", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+		elif flight.ammo == MatchRules.Ammo.TELEPORT:
+			var heading: Vector2 = flight.velocity.normalized()
+			var normal := Vector2(-heading.y, heading.x)
+			draw_colored_polygon(PackedVector2Array([point + heading * 9.0, point - heading * 6.0 + normal * 6.0,
+				point - heading * 3.0, point - heading * 6.0 - normal * 6.0]), Color("#fff4da"))
+		else:
+			draw_circle(point, 5.0 if flight.scale >= 1.0 else 4.0, color)
 
-	var marker := point.clamp(FIELD.position + Vector2(16, 18), FIELD.end - Vector2(16, 18))
-	draw_circle(marker, 11.0, Color("#172938"))
-	draw_string(ThemeDB.fallback_font, marker + Vector2(-6, 5), "↑", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+
+func _draw_ice(body: Rect2, turns: int) -> void:
+	var block := body.grow(5.0)
+	draw_rect(block, Color(FREEZE_COLOR, 0.32))
+	draw_rect(block, FREEZE_COLOR, false, 1.5)
+	draw_line(block.position + Vector2(5, 8), block.position + Vector2(13, 18), Color(1, 1, 1, 0.7), 1.5, true)
+	draw_string(ThemeDB.fallback_font, block.position + Vector2(block.size.x - 13, 14), str(turns),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#17263c"))

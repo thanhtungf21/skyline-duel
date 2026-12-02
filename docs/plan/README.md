@@ -12,6 +12,7 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | Song song | SD-03 — Tài liệu và đồng bộ | Máy thứ hai lấy đúng nhánh, đọc bộ nhớ và chạy dự án từ điểm bàn giao. Phụ thuộc URL remote dùng chung. |
 | Ưu tiên chơi thử | [SD-04 — Phòng tập](sd-04-practice.md) | Bản web chạy trên máy tính và điện thoại. Mốc chơi thử 1 cho thấy người mới đọc và chỉnh phát bắn ra sao. |
 | Đang triển khai nền local | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) | Bắt đầu với địa hình cố định. Thêm đồng hồ, giới hạn lượt và xử lý bỏ trận. Qua mốc chơi thử 2 rồi chốt cấu trúc trạng thái để đưa lên mạng. |
+| Chen trong SD-05 | [SD-07 — Đạo cụ trận](sd-07-items.md) · đã triển khai, chờ chơi thử | +1, +2, x3, Băng, Bay và Nộ theo thang 1000 HP, thể lực 240 mỗi lượt. Gộp với SD-05 sau khi có đồng hồ để thêm ca hết giờ, trước khi chốt cấu trúc trạng thái. |
 | Sau SD-05 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy chơi liên tiếp nhiều trận, kể cả khi kết nối lại, và thấy cùng trạng thái do máy chủ quyết định. Qua mốc chơi thử 3 rồi dự báo lại tiến độ. |
 | Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |
 
@@ -21,6 +22,7 @@ SD-06 triển khai trận PvP sau khi SD-05 chốt cấu trúc trạng thái. C�
 
 | Ngày | Quyết định | Lý do | Ảnh hưởng |
 | --- | --- | --- | --- |
+| 2026-12-02 | **Đạo cụ trận theo cấu trúc Gunny** (SD-07): 1000 HP, trúng thẳng 220, thể lực đầy 240 mỗi lượt, Băng bỏ 2 lượt, mỗi người 1 Băng + 1 Bay mỗi trận. | Có lựa chọn chiến thuật trong lượt mà không để một tổ hợp hạ gục từ máu đầy. Thang số theo mốc Gunny người dùng yêu cầu. | [Luật đạo cụ](../rules/health-and-skills.md#đạo-cụ). Cấu trúc trạng thái SD-05 bước 6 phải gồm trường đạo cụ. |
 | 2026-12-02 | **Phòng tập tắt kỹ năng mặc định**, có công tắc bật lại. Bia cố định ở vị trí P2, gió giữ nguyên đến khi người chơi đổi, không giới hạn số phát. | Mốc chơi thử 1 cần tách cảm nhận về góc, lực, gió khỏi ảnh hưởng của kỹ năng. Giữ bia và gió cố định để so hai phát liên tiếp. | [Luật phòng tập](../rules/practice.md) |
 | 2026-12-02 | **Địa hình cố định cho trận local đầu tiên của SD-05.** | Kiểm chứng di chuyển, đồng hồ và cách kết thúc trận với hai bản đồ hiện có. | [Luật di chuyển](../rules/match-flow.md#di-chuyển-trên-địa-hình-cố-định). Việc khoét địa hình được đánh giá riêng sau khi vòng lượt ổn định. |
 | 2026-12-02 | **Nền tảng chính là web.** Ưu tiên trình duyệt máy tính, dùng trình duyệt điện thoại để thử cảm ứng. Bản PC xuất từ cùng mã nguồn khi cần, ví dụ để lên Steam. | Mời người chơi thử chỉ cần một link, không vướng cài đặt hay cảnh báo bản chưa ký số. Game theo lượt do máy chủ quyết định không cần UDP. Dự án đã dùng renderer `gl_compatibility` (WebGL2) và GDScript nên export web được ngay. | SD-04 thêm bước export và đăng bản web. SD-05 giữ địa hình nhẹ cho bản web không chạy nhiều luồng. SD-06 dùng WebSocket làm lớp truyền tải duy nhất, máy chủ cần tên miền và TLS cho `wss://`. Bản PC sau này dùng chung máy chủ. |

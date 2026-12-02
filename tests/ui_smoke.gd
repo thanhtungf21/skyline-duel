@@ -3,6 +3,8 @@ extends SceneTree
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 
+const DIRECT_HIT := 220
+
 var failed := false
 
 
@@ -41,7 +43,8 @@ func _run() -> void:
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT and arena.get_node("Skyport").visible,
 		"Skyport selection loads matching rules and art")
 	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P1"), "HUD announces the first turn")
-	_check(arena.hud.hp_labels[1].text == "100 / 100 HP", "HUD shows full HP")
+	_check(arena.hud.hp_labels[1].text == "%d / %d HP" % [Rules.MAX_HP, Rules.MAX_HP], "HUD shows full HP")
+	_check("hướng dẫn" in arena.hud.feedback_label.text, "The feedback line points new players to the guide")
 	var spawn := Maps.spawn(Maps.Id.SKYPORT, 0)
 	var move_right: Vector2 = arena.hud.movement_buttons[1].get_global_rect().get_center()
 	_mouse(move_right, true)
@@ -70,9 +73,9 @@ func _run() -> void:
 	_check(arena.angle > 65.0, "The angle slider adjusts the aim")
 	_key(KEY_1, true)
 	await _frames(2)
-	_check(arena.hud.stamina_bars[0].value == 60, "The damage shortcut spends stamina")
+	_check(arena.hud.stamina_bars[0].value == Rules.MAX_STAMINA - Rules.SKILL_COSTS[0], "The damage shortcut spends stamina")
 	await _mouse_click(arena.hud.skill_buttons[Rules.Skill.GUARD].get_global_rect().get_center())
-	_check(arena.hud.stamina_bars[0].value == 25, "The shield button spends stamina")
+	_check(arena.hud.stamina_bars[0].value == Rules.MAX_STAMINA - Rules.SKILL_COSTS[0] - Rules.SKILL_COSTS[1], "The shield button spends stamina")
 	_check("Khiên" in arena.hud.stamina_labels[0].text, "The HUD shows a shield when armed")
 
 	_key(KEY_SPACE, true)
@@ -107,8 +110,8 @@ func _run() -> void:
 
 	_key(KEY_R, true)
 	await _frames(2)
-	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == 100, "Restart resets the match and HUD")
-	_check(arena.hud.stamina_bars[0].value == 100 and arena.hud.last_power < 0.0,
+	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == Rules.MAX_HP, "Restart resets the match and HUD")
+	_check(arena.hud.stamina_bars[0].value == Rules.MAX_STAMINA and arena.hud.last_power < 0.0,
 		"Restart restores stamina and clears the previous power mark")
 	arena.match_state.rage[0] = Rules.MAX_RAGE
 	await _frames(2)
@@ -120,6 +123,21 @@ func _run() -> void:
 	_key(KEY_Q, false)
 	_check(not arena.match_state.rage_armed, "Q cancels an armed rage shot")
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
+	_check(not arena.hud.help_open(), "The guide starts closed")
+	_check(not ("Space" in arena.hud.fire.text) and not ("·" in arena.hud.item_buttons[0].text.left(3)),
+		"Buttons no longer carry key hints")
+	_key(KEY_H, true)
+	_key(KEY_H, false)
+	await process_frame
+	_check(arena.hud.help_open(), "H opens the guide")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await process_frame
+	_check(not arena.hud.help_open() and current_scene == arena, "Escape closes the guide before leaving")
+	await _mouse_click(arena.hud.help_button.get_global_rect().get_center())
+	_check(arena.hud.help_open(), "The ? button opens the guide")
+	await _mouse_click(arena.hud.help_button.get_global_rect().get_center())
+	_check(not arena.hud.help_open(), "The ? button closes the guide")
 	_key(KEY_ESCAPE, true)
 	for frame in range(4):
 		await process_frame
@@ -199,7 +217,7 @@ func _check_practice_flow() -> void:
 	var arena = current_scene
 	var hud = arena.hud
 	_check(arena.practice and arena.match_state.practice, "The practice tab opens the practice range")
-	_check(hud.player_titles[1].text == "Bia" and hud.restart_button.text.begins_with("Đặt lại bia"),
+	_check(hud.player_titles[1].text == "Bia" and hud.restart_button.text == "Đặt lại",
 		"The practice HUD shows the target and the reset button")
 	_check(not hud.skill_buttons[1].visible and hud.skills_toggle.text == "Kỹ năng: Tắt",
 		"Practice hides the shield and starts with skills off")
@@ -208,10 +226,10 @@ func _check_practice_flow() -> void:
 
 	arena.match_state.wind = 0.0
 	await _practice_shot(arena, 45.0, 0.70)
-	_check(arena.match_state.health[1] == 40 and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
+	_check(arena.match_state.health[1] == Rules.MAX_HP - DIRECT_HIT and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
 	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 70%", "The previous trajectory is kept with its angle and power")
 	_check("Trúng 1 / 1 phát" in hud.stamina_labels[1].text, "The target card counts hits")
-	_check("Bia mất 60 HP" in hud.feedback_label.text, "Feedback summarises the previous shot")
+	_check(("Bia mất %d HP" % DIRECT_HIT) in hud.feedback_label.text, "Feedback summarises the previous shot")
 	var first_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]
 	await _practice_shot(arena, 20.0, 0.75)
 	var second_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]
@@ -230,7 +248,7 @@ func _check_practice_flow() -> void:
 	_check(hud.feedback_label.text.begins_with("Đã đổi gió"), "The wind button rolls a new wind")
 	_key(KEY_R, true)
 	await _frames(2)
-	_check(arena.match_state.health[1] == 100 and arena.match_state.shots == 0 and arena.ghost_path.is_empty(),
+	_check(arena.match_state.health[1] == Rules.MAX_HP and arena.match_state.shots == 0 and arena.ghost_path.is_empty(),
 		"Reset restores the target, counters and ghost")
 	_key(KEY_ESCAPE, true)
 	await _wait_for_scene("Hub")
@@ -279,10 +297,10 @@ func _check_skill_rules() -> void:
 		_resolve_shot(state, 42.0, 0.67)
 	_check(powered.health[1] < baseline.health[1], "Boost raises actual damage")
 	_check(shielded.health[1] > baseline.health[1], "Shield reduces actual damage")
-	_check(not shielded.guarding[1] and shielded.stamina[1] == 90,
-		"Shield expires and stamina recovers at the owner's next turn")
+	_check(not shielded.guarding[1] and shielded.stamina[1] == Rules.MAX_STAMINA,
+		"Shield expires and stamina refills at the owner's next turn")
 	_check(not powered.boosted, "Boost expires when the shot resolves")
-	powered.stamina[powered.active] = 34
+	powered.stamina[powered.active] = Rules.SKILL_COSTS[Rules.Skill.GUARD] - 1
 	_check(not powered.use_skill(Rules.Skill.GUARD), "A skill requires enough stamina")
 
 
@@ -314,12 +332,14 @@ func _check_skyport_rules() -> void:
 			"The loading decks catch short shots symmetrically")
 		var finish := Rules.new(1, Maps.Id.SKYPORT)
 		finish.active = shooter
-		finish.wind = 0.0
-		_resolve_shot(finish, 45.0, 0.70)
-		finish.wind = 0.0
-		_resolve_shot(finish, 20.0, 0.75)
-		finish.wind = 0.0
-		_resolve_shot(finish, 45.0, 0.70)
+		for shot in range(12):
+			if finish.phase == Rules.Phase.FINISHED:
+				break
+			finish.wind = 0.0
+			if finish.active == shooter:
+				_resolve_shot(finish, 45.0, 0.70)
+			else:
+				_resolve_shot(finish, 20.0, 0.75)
 		_check(finish.phase == Rules.Phase.FINISHED and finish.winner == shooter,
 			"A full HP match can finish from either spawn")
 
@@ -329,16 +349,19 @@ func _check_rage_rules() -> void:
 	_check(not duel.toggle_rage(), "Rage starts empty")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.70)
-	_check(duel.active == 1 and duel.rage[1] == Rules.MAX_RAGE and duel.rage[0] == 0,
-		"Taking opponent damage fills the receiver's rage")
+	_check(duel.active == 1 and duel.rage[1] == DIRECT_HIT / Rules.RAGE_HP_PER_POINT and duel.rage[0] == 0,
+		"Taking opponent damage builds the receiver's rage")
+	duel.rage[1] = Rules.MAX_RAGE
 	_check(duel.toggle_rage() and not duel.can_use_skill(Rules.Skill.BOOST), "Rage cannot stack with boost")
 	_check(duel.toggle_rage() and duel.rage[1] == Rules.MAX_RAGE, "Cancelling rage keeps the charge")
 	_check(duel.toggle_rage() and duel.use_skill(Rules.Skill.GUARD), "Rage can be combined with a shield")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.70)
-	_check(duel.health[0] == 28 and duel.rage[1] == 0 and not duel.rage_armed,
+	_check(duel.health[0] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * Rules.RAGE_DAMAGE_MULTIPLIER)
+		and duel.rage[1] == 0 and not duel.rage_armed,
 		"A rage shot consumes the charge and applies 20% bonus damage")
-	duel.toggle_rage()
+	duel.rage[0] = Rules.MAX_RAGE
+	_check(duel.toggle_rage(), "A full bar arms rage")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 1.0)
 	_check(duel.rage[0] == 0 and not duel.rage_armed, "A rage shot also consumes charge when it misses")
@@ -405,25 +428,27 @@ func _check_practice_rules() -> void:
 	_resolve_shot(drill, 45.0, 0.70)
 	_check(drill.active == 0 and drill.phase == Rules.Phase.AIM and drill.turn == 1,
 		"A practice shot keeps the same shooter without passing the turn")
-	_check(drill.shots == 1 and drill.hits == 1 and drill.health[1] == 40,
+	_check(drill.shots == 1 and drill.hits == 1 and drill.health[1] == Rules.MAX_HP - DIRECT_HIT,
 		"A direct practice hit counts the shot, the hit and damages the target")
 	_check(drill.rage[1] == 0 and not drill.toggle_rage(), "Practice has no rage mechanic")
 	_check(drill.health[0] == Rules.MAX_HP and drill.wind == 0.0,
 		"The shooter takes no damage and the wind holds between practice shots")
 	_resolve_shot(drill, 20.0, 0.75)
-	_check(drill.shots == 2 and drill.hits == 1 and drill.health[1] == 40,
+	_check(drill.shots == 2 and drill.hits == 1 and drill.health[1] == Rules.MAX_HP - DIRECT_HIT,
 		"A tower hit counts as a miss on the target")
-	_resolve_shot(drill, 45.0, 0.70)
-	_check(drill.health[1] == 0 and drill.shots_to_break == 3 and drill.phase == Rules.Phase.AIM,
+	var hits_to_break := ceili(float(Rules.MAX_HP) / DIRECT_HIT)
+	for shot in range(hits_to_break - 1):
+		_resolve_shot(drill, 45.0, 0.70)
+	_check(drill.health[1] == 0 and drill.shots_to_break == hits_to_break + 1 and drill.phase == Rules.Phase.AIM,
 		"Breaking the target records the shot count and practice keeps going")
 	_resolve_shot(drill, 80.0, 0.10)
-	_check(drill.shots_to_break == 3 and drill.shots == 4, "Later shots keep the break record")
+	_check(drill.shots_to_break == hits_to_break + 1 and drill.shots == hits_to_break + 2, "Later shots keep the break record")
 	drill.set_skills_enabled(true)
 	_check(drill.use_skill(Rules.Skill.BOOST) and not drill.can_use_skill(Rules.Skill.GUARD),
 		"Practice skills allow boost and leave out the shield")
 	_resolve_shot(drill, 45.0, 0.70)
-	_check(not drill.boosted and drill.stamina[0] == 85,
-		"Boost expires after the practice shot and stamina recovers per shot")
+	_check(not drill.boosted and drill.stamina[0] == Rules.MAX_STAMINA,
+		"Boost expires after the practice shot and stamina refills per shot")
 	drill.reset_target()
 	_check(drill.health[1] == Rules.MAX_HP and drill.shots == 0 and drill.hits == 0
 		and drill.shots_to_break == 0 and drill.stamina[0] == Rules.MAX_STAMINA,

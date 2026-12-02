@@ -1,6 +1,6 @@
 # Sảnh và HUD
 
-- Game mở vào **sảnh chính** [`ui/lobby.tscn`](../../ui/lobby.tscn): cụm đảo bay nhìn chéo, mỗi công trình là một lối vào. Xem [Sảnh chính](#sảnh-chính).
+- Game mở vào **sảnh chính** [`ui/lobby.tscn`](../../ui/lobby.tscn): đảo bay chibi bên phải, hai lối vào nằm ở cột trái. Xem [Sảnh chính](#sảnh-chính).
 - Phòng chọn sân [`ui/hub.tscn`](../../ui/hub.tscn) có tab **Đấu 1v1 · 2 người** và **Phòng tập**, nút **Sảnh chính** cạnh logo. Esc về sảnh chính. Rời trận bằng nút Về phòng hoặc Esc sẽ quay lại đúng tab và sân vừa chơi.
 - Phòng chọn sân hiển thị hai thẻ bản đồ có ảnh xem trước và tô viền vàng cho sân đang chọn. Khung bên phải cho biết vật cản và gợi ý ngắm. Nút Vào trận mở sân đang chọn. Bến Mây được chọn mặc định.
 - HUD hiện đặt lượt, gió, máu, thể lực và bản đồ nhỏ ở trên. Góc, lực, nút bắn và kỹ năng nằm sát cạnh dưới. Chừa vùng giữa cho quỹ đạo đạn và điểm nổ.
@@ -97,18 +97,24 @@ Bốn mẫu dùng cùng bố cục bảy khu và khung giờ chiếu sáng tươ
 
 ## Sảnh chính
 
-Học cách bố trí sảnh dạng thị trấn của các game bắn tọa độ như Gunny: bản đồ khu vực nhìn chéo, lối vào gắn lên công trình, khung trò chuyện góc trái dưới, thanh công cụ ở dưới. Chủ đề cảng trời, tên khu và các khu theo lộ trình là của Skyline Duel.
+Sảnh dùng phương án chibi tối giản đã duyệt. Đảo chính có đấu trường và thác nước, cầu đá nối sang nhà tập với bia trên đảo nhỏ. Tranh dùng nét cọ mềm, mái đất nung và ánh sáng ấm. Vùng nền kem nhường chỗ cho tiêu đề serif và hai nút lớn bên trái.
 
-| Khu | Công trình | Trạng thái |
-| --- | --- | --- |
-| Sân đấu | Đấu trường giữa đảo chính | Mở. Chữ vàng lớn, lối vào chính, có focus bàn phím mặc định. Mở phòng chọn sân ở tab Đấu 1v1. |
-| Phòng tập | Bãi bắn bia trên đảo trái | Mở. Mở phòng chọn sân ở tab Phòng tập. |
-| Tháp xếp hạng, Bến khinh khí cầu (Đấu mạng), Bảng nhiệm vụ, Xưởng trang bị, Đấu đội 2v2 | Mỗi khu một công trình | Khóa. Nhãn xám có ổ khóa và "Sắp có", nút vô hiệu, rê chuột hiện mốc dự kiến. |
-| Trò chuyện, thanh công cụ (Hướng dẫn, Lịch sử, Túi đồ, Bạn bè, Cài đặt) | Khung kem viền gỗ | Khóa cho đến khi có tính năng tương ứng. |
+| Điều khiển | Hành vi |
+| --- | --- |
+| Sân đấu | Nút nền xanh, nhận focus mặc định và mở tab Đấu 1v1. |
+| Phòng tập | Nút viền xanh, mở tab Phòng tập. Nhấn Tab hoặc ↓ từ Sân đấu để chuyển focus. |
+| Xếp hạng, Đấu mạng, Nhiệm vụ, Trang bị, Đấu đội | Dãy mục khóa ở chân màn hình, có biểu tượng ổ khóa và không nhận focus. |
 
-- Vùng bấm, vị trí nhãn và trạng thái từng khu nằm trong bảng `AREAS` của [`ui/lobby.gd`](../../ui/lobby.gd). Mở một khu mới: đổi trạng thái sang mở và gắn chế độ phòng.
-- Rê chuột hoặc focus vào khu đang mở: vùng công trình sáng viền vàng, nhãn phóng 1,08 lần trong 0,12 giây.
-- Ảnh nền tạm [`art/lobby_island.webp`](../../art/lobby_island.webp) do người dùng cung cấp ngày 2026-12-02, dựng theo ảnh phác bố cục chibi của dự án, thu về 1440×810 và nén WebP. Khi thay tranh chính thức, giữ vị trí công trình hoặc cập nhật lại `AREAS`.
+Godot vẽ chữ, nút, viền focus và các biểu tượng phía trên [tranh nền WebP 1440×810](../../art/lobby_chibi.webp). Noto Serif Bold được đóng gói cùng [giấy phép OFL](../../art/fonts/OFL-Noto.txt) để giữ kiểu tiêu đề tiếng Việt trên các thiết bị. [Ảnh Godot 960×540](../../screenshots/sanh-chibi/sanh-960x540.png) · [Ảnh 640×360](../../screenshots/sanh-chibi/sanh-640x360.png)
+
+Mẫu bảy công trình, khung trò chuyện và thanh công cụ thuộc [lần triển khai trước](../../screenshots/sd-04/01-sanh-chinh.png), dùng [tranh nền cũ](../../art/lobby_island.webp).
+
+<details>
+<summary>Prompt ImageGen tích hợp để tách tranh nền từ mẫu đã duyệt</summary>
+
+> Production game background plate. Remove the ENTIRE user interface from the supplied approved concept: erase Skyline Duel wordmark and its cloud logo, the guest label at top right, island name and gold underline, both buttons including arrows, and all of the footer rule, icons, and text. Fill their positions seamlessly with the surrounding warm ivory gouache paper sky. Leave THE REST of the image as close as possible to the source, especially exact 16:9 framing, position of the two islands and trees, battle arena and cottage proportions, bridge, waterfall and blue sky. Preserve the large nearly empty pale cream region on the left, the warm ivory upper left and lower footer region. Keep landscape elements on the right. Do not recenter, zoom, introduce props, or add any new labels. No letters, glyphs, icons, borders or controls anywhere. This is the clean illustration to be placed under the live text and controls of a Godot lobby.
+
+</details>
 
 ## HUD phòng tập
 

@@ -19,9 +19,13 @@ const SKILL_COSTS := [40, 35]
 const MAX_RAGE := 100
 const RAGE_PER_HP_LOST := 2
 const RAGE_DAMAGE_MULTIPLIER := 1.2
+const MOVE_PER_STEP := 1.5
+const MOVE_PER_TURN := 180.0
 
 var map_id: Maps.Id
 var terrain: Array
+var feet := PackedVector2Array()
+var movement_left := MOVE_PER_TURN
 var health := PackedInt32Array([MAX_HP, MAX_HP])
 var stamina := PackedInt32Array([MAX_STAMINA, MAX_STAMINA])
 var guarding := [false, false]
@@ -48,6 +52,7 @@ var _rng := RandomNumberGenerator.new()
 func _init(seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := false) -> void:
 	map_id = selected_map
 	terrain = Maps.terrain(map_id)
+	feet = PackedVector2Array([Maps.spawn(map_id, 0), Maps.spawn(map_id, 1)])
 	practice = practice_mode
 	skills_enabled = not practice_mode
 	_rng.seed = seed_value
@@ -55,8 +60,37 @@ func _init(seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := fa
 
 
 func fighter(index: int) -> Rect2:
-	var feet := Maps.spawn(map_id, index)
-	return Rect2(feet - Vector2(FIGHTER_SIZE.x / 2.0, FIGHTER_SIZE.y), FIGHTER_SIZE)
+	return _fighter_at(feet[index])
+
+
+func _fighter_at(position: Vector2) -> Rect2:
+	return Rect2(position - Vector2(FIGHTER_SIZE.x / 2.0, FIGHTER_SIZE.y), FIGHTER_SIZE)
+
+
+func move_active(direction: int) -> void:
+	if practice or phase != Phase.AIM or direction == 0 or movement_left <= 0.0:
+		return
+	var position := feet[active]
+	var half_width := FIGHTER_SIZE.x / 2.0
+	var distance := minf(MOVE_PER_STEP, movement_left) * signi(direction)
+	position.x = clampf(position.x + distance, half_width, WIDTH - half_width)
+	if position.x == feet[active].x:
+		return
+	var body := _fighter_at(position)
+	var ground := INF
+	for shape: Rect2 in terrain:
+		if body.intersects(shape):
+			return
+		if body.position.x < shape.end.x and body.end.x > shape.position.x and shape.position.y >= position.y:
+			ground = minf(ground, shape.position.y)
+	if not is_finite(ground):
+		return
+	position.y = ground
+	var opponent := fighter(1 - active)
+	if body.merge(_fighter_at(position)).intersects(opponent):
+		return
+	movement_left = maxf(0.0, movement_left - absf(position.x - feet[active].x))
+	feet[active] = position
 
 
 func muzzle() -> Vector2:
@@ -230,6 +264,7 @@ func _end_shot() -> void:
 
 func _next_turn() -> void:
 	active = 1 - active
+	movement_left = MOVE_PER_TURN
 	boosted = false
 	rage_armed = false
 	guarding[active] = false

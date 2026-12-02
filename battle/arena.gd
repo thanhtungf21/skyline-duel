@@ -19,6 +19,7 @@ enum ChargeSource { NONE, KEYBOARD, BUTTON }
 var angle := 45.0
 var power := 0.0
 var charge_source := ChargeSource.NONE
+var pointer_movement := 0
 var impact_time := 0.0
 var last_shot := "Xem gió trước khi bắn."
 var pose_time := 0.0
@@ -44,6 +45,8 @@ func _ready() -> void:
 	hud.skills_toggled.connect(_toggle_skills)
 	hud.wind_requested.connect(_reroll_wind)
 	hud.rage_requested.connect(_toggle_rage)
+	hud.movement_started.connect(func(direction: int) -> void: pointer_movement = direction)
+	hud.movement_stopped.connect(_stop_pointer_movement)
 	hud.configure(practice)
 	if practice:
 		last_shot = "Gió giữ nguyên giữa các phát. Bắn thử rồi chỉnh."
@@ -78,6 +81,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		pointer_movement = 0
 		if charge_source != ChargeSource.NONE:
 			charge_source = ChargeSource.NONE
 			power = 0.0
@@ -93,6 +97,9 @@ func _physics_process(_delta: float) -> void:
 			angle = clampf(angle + adjustment * 55.0 * MatchRules.STEP, MatchRules.MIN_ANGLE, MatchRules.MAX_ANGLE)
 			if charge_source != ChargeSource.NONE:
 				power = minf(1.0, power + MatchRules.STEP / 1.4)
+			else:
+				var keyboard_movement := int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT))
+				match_state.move_active(pointer_movement if pointer_movement != 0 else keyboard_movement)
 		MatchRules.Phase.FLIGHT:
 			_advance_shot()
 	_refresh_hud()
@@ -123,8 +130,14 @@ func _toggle_rage() -> void:
 		_refresh_hud()
 
 
+func _stop_pointer_movement(direction: int) -> void:
+	if direction == pointer_movement:
+		pointer_movement = 0
+
+
 func _start_charge(source: ChargeSource) -> void:
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE:
+		pointer_movement = 0
 		charge_source = source
 		power = 0.0
 		_refresh_hud()
@@ -221,6 +234,7 @@ func _reroll_wind() -> void:
 
 
 func _restart() -> void:
+	pointer_movement = 0
 	if practice:
 		match_state.reset_target()
 		ghost_path.clear()

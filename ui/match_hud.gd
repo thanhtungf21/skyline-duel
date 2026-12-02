@@ -10,6 +10,8 @@ signal hub_requested
 signal skills_toggled
 signal wind_requested
 signal rage_requested
+signal movement_started(direction: int)
+signal movement_stopped(direction: int)
 
 const UI = preload("res://ui/duel_ui.gd")
 const Maps = preload("res://battle/duel_map.gd")
@@ -54,6 +56,9 @@ var skills_toggle: Button
 var wind_button: Button
 var rage_button: Button
 var target_break_label: Label
+var movement_panel: Panel
+var movement_label: Label
+var movement_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -72,6 +77,16 @@ func _ready() -> void:
 	hub_button = UI.button(self, Rect2(856, 117, 84, 33), "Về phòng")
 	hub_button.tooltip_text = "Về phòng chọn sân  ·  Esc"
 	hub_button.pressed.connect(func() -> void: hub_requested.emit())
+	movement_panel = UI.panel(self, Rect2(20, 117, 195, 63))
+	movement_label = _centered_label(movement_panel, Rect2(8, 3, 179, 19), 14)
+	for direction in [-1, 1]:
+		var x := 10 if direction == -1 else 100
+		var button := UI.button(movement_panel, Rect2(x, 25, 85, 30), "← Trái" if direction == -1 else "Phải →")
+		button.focus_mode = Control.FOCUS_NONE
+		button.add_theme_font_size_override("font_size", 14)
+		button.button_down.connect(func() -> void: movement_started.emit(direction))
+		button.button_up.connect(func() -> void: movement_stopped.emit(direction))
+		movement_buttons.append(button)
 
 	var aim_panel := UI.panel(self, Rect2(20, 445, 191, 81))
 	angle_label = UI.label(aim_panel, Rect2(13, 4, 68, 24), "", 18)
@@ -137,6 +152,7 @@ func _ready() -> void:
 ## Switch the HUD between the 1v1 layout and the practice range layout.
 func configure(practice_mode: bool) -> void:
 	practice = practice_mode
+	movement_panel.visible = not practice
 	skills_toggle.visible = practice
 	wind_button.visible = practice
 	rage_button.visible = not practice
@@ -187,6 +203,9 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		skills_toggle.disabled = not aiming
 		wind_button.disabled = not aiming
 	else:
+		movement_label.text = "Di chuyển %d%%" % ceili(100.0 * state.movement_left / Rules.MOVE_PER_TURN)
+		for button in movement_buttons:
+			button.disabled = not aiming or charging or state.movement_left <= 0.0
 		rage_button.disabled = not state.can_toggle_rage()
 		rage_button.text = "Đã bật Nộ · Q" if state.rage_armed else "Nộ · Q"
 	previous_active = highlighted

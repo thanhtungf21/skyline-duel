@@ -9,5 +9,6 @@ Mục tiêu: kiểm chứng người chơi đọc được phát bắn và tự 
 3. **Xong** — Giữ trọn quỹ đạo phát trước dưới dạng bóng mờ đến khi phát kế tiếp chạm đích. [HUD phòng tập](../design/hub-and-hud.md#hud-phòng-tập)
 4. **Xong** — Công tắc kỹ năng, tắt mặc định.
 5. **Xong** — Smoke test qua luồng bắn tập, bóng mờ, đặt lại bia, về phòng và về sảnh, cùng luồng 1v1. Đã sửa bố cục HUD và kiểm tra render ở 960×540 và 640×360. Bến Mây chơi được ở cả hai chế độ, có phản hồi va chạm, thước lực và Nộ trong 1v1. [Ảnh và ghi nhận](../STATUS.md#bàn-giao)
-6. Thêm cấu hình export web và đăng bản thử, ví dụ trang itch.io để riêng tư. Kiểm tra trên trình duyệt máy tính và điện thoại: thời gian tải lần đầu, âm thanh chỉ mở sau lần chạm hoặc nhấn đầu tiên, co giãn khung 960×540 và thao tác giữ–thả bằng cảm ứng. Ghi kích thước bản export và trình duyệt đã thử vào [bàn giao](../STATUS.md#bàn-giao).
-7. Tổ chức mốc chơi thử 1 qua link bản web: quan sát xem sau khi trượt, người chơi có tự chỉnh được không. Ghi chỉ báo cần sửa thành tiêu chí của SD-05 hoặc một task HUD riêng.
+6. Lưu cấu hình export web vào Git. Chạy thử bản export qua máy chủ cục bộ trước khi đưa lên link chơi thử.
+7. Kiểm tra link trên trình duyệt máy tính và điện thoại, gồm thời gian tải lần đầu, tỷ lệ khung, thao tác giữ–thả bằng cảm ứng và thời điểm bật âm thanh nếu bản thử có âm thanh. Ghi kích thước bản export và trình duyệt đã thử vào [bàn giao](../STATUS.md#bàn-giao).
+8. Tổ chức mốc chơi thử 1. Quan sát người mới tự vào Phòng tập, bắn rồi xem họ chỉnh gì sau khi trượt. Sửa lỗi cản việc chơi trước khi nghiệm thu, ghi các chỉnh sửa nhỏ vào tiêu chí SD-05 hoặc task HUD riêng.

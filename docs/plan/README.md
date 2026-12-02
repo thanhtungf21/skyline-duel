@@ -10,25 +10,26 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | --- | --- | --- |
 | Nền hiện tại | SD-01, SD-02 — Đấu cục bộ, sảnh, HUD, chibi | Giữ luồng 1v1, đổi lượt, chơi lại và về sảnh qua các thay đổi sau này. |
 | Song song | SD-03 — Tài liệu và đồng bộ | Máy thứ hai lấy đúng nhánh, đọc bộ nhớ và chạy dự án từ điểm bàn giao. Phụ thuộc URL remote dùng chung. |
-| Kế tiếp | [SD-04 — Phòng tập](sd-04-practice.md) | Bắn nhiều lần, xem lại trọn quỹ đạo phát trước, đặt lại bia. Qua mốc chơi thử 1. |
-| Sau SD-04 | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) | Trận local có đồng hồ lượt, di chuyển, địa hình theo quyết định đã chốt, các ca biên và cấu trúc trạng thái trận cố định. Qua mốc chơi thử 2. |
+| Ưu tiên chơi thử | [SD-04 — Phòng tập](sd-04-practice.md) | Bản web chạy trên máy tính và điện thoại. Mốc chơi thử 1 cho thấy người mới đọc và chỉnh phát bắn ra sao. |
+| Đang triển khai nền local | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) | Bắt đầu với địa hình cố định. Thêm đồng hồ, giới hạn lượt và xử lý bỏ trận. Qua mốc chơi thử 2 rồi chốt cấu trúc trạng thái để đưa lên mạng. |
 | Sau SD-05 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy chơi liên tiếp nhiều trận, kể cả khi kết nối lại, và thấy cùng trạng thái do máy chủ quyết định. Qua mốc chơi thử 3 rồi dự báo lại tiến độ. |
 | Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |
 
-SD-05 phải xong trước SD-06. Địa hình, vị trí, đồng hồ lượt và điều kiện kết thúc đều nằm trong dữ liệu đồng bộ và dữ liệu gửi khi kết nối lại. Làm mạng trên cấu trúc trạng thái chưa cố định sẽ phải sửa lại hợp đồng mạng.
+SD-06 triển khai trận PvP sau khi SD-05 chốt cấu trúc trạng thái. Có thể kiểm tra riêng kết nối `wss://` trong lúc chờ phản hồi chơi thử SD-04. Địa hình, vị trí, đồng hồ lượt và điều kiện kết thúc đều ảnh hưởng đến dữ liệu đồng bộ và kết nối lại.
 
 ## Đã chốt
 
 | Ngày | Quyết định | Lý do | Ảnh hưởng |
 | --- | --- | --- | --- |
 | 2026-12-02 | **Phòng tập tắt kỹ năng mặc định**, có công tắc bật lại. Bia cố định ở vị trí P2, gió giữ nguyên đến khi người chơi đổi, không giới hạn số phát. | Mốc chơi thử 1 cần tách cảm nhận về góc, lực, gió khỏi ảnh hưởng của kỹ năng. Giữ bia và gió cố định để so hai phát liên tiếp. | [Luật phòng tập](../rules/practice.md) |
+| 2026-12-02 | **Địa hình cố định cho trận local đầu tiên của SD-05.** | Kiểm chứng di chuyển, đồng hồ và cách kết thúc trận với hai bản đồ hiện có. | [Luật di chuyển](../rules/match-flow.md#di-chuyển-trên-địa-hình-cố-định). Việc khoét địa hình được đánh giá riêng sau khi vòng lượt ổn định. |
 | 2026-12-02 | **Nền tảng chính là web.** Ưu tiên trình duyệt máy tính, dùng trình duyệt điện thoại để thử cảm ứng. Bản PC xuất từ cùng mã nguồn khi cần, ví dụ để lên Steam. | Mời người chơi thử chỉ cần một link, không vướng cài đặt hay cảnh báo bản chưa ký số. Game theo lượt do máy chủ quyết định không cần UDP. Dự án đã dùng renderer `gl_compatibility` (WebGL2) và GDScript nên export web được ngay. | SD-04 thêm bước export và đăng bản web. SD-05 giữ địa hình nhẹ cho bản web không chạy nhiều luồng. SD-06 dùng WebSocket làm lớp truyền tải duy nhất, máy chủ cần tên miền và TLS cho `wss://`. Bản PC sau này dùng chung máy chủ. |
 
 ## Quyết định cần chốt
 
 | Quyết định | Hạn chốt | Ảnh hưởng |
 | --- | --- | --- |
-| Có làm địa hình phá hủy không? Phần nào của sân mái nhà bị khoét, nhân vật rơi ra sao. | Trước SD-05 | Phạm vi SD-05, cấu trúc trạng thái trận, vai trò vũ khí sau này. Thiếu cơ chế này, trận mất một trục chiến thuật chính của thể loại. |
+| Có thử khoét địa hình trên một sân không? Nếu thử, phần nào bị khoét và nhân vật rơi ra sao? | Sau khi vòng lượt local ổn định, trước khi chốt trạng thái cho SD-06 | Xác định dữ liệu cần đồng bộ. Vai trò vũ khí khoét địa hình trong bản ra mắt phụ thuộc kết quả thử. |
 | Cách giảm lợi thế người đi trước, ví dụ chọn ngẫu nhiên người đi trước hoặc cho người đi sau thêm thể lực. | Sau khi có dữ liệu từ mốc chơi thử 2–3 | Luật trận và cân bằng. |
 
 Khi chốt, ghi điều đã chốt, lý do và ảnh hưởng vào [luật](../rules/README.md) hoặc [thiết kế](../design/README.md), rồi cập nhật bảng này.

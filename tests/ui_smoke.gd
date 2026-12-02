@@ -14,6 +14,7 @@ func _run() -> void:
 	_check_skill_rules()
 	_check_rage_rules()
 	_check_skyport_rules()
+	_check_fixed_terrain_movement()
 	_check_practice_rules()
 	root.size = Vector2i(960, 540)
 	var result := change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
@@ -41,6 +42,24 @@ func _run() -> void:
 		"Skyport selection loads matching rules and art")
 	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P1"), "HUD announces the first turn")
 	_check(arena.hud.hp_labels[1].text == "100 / 100 HP", "HUD shows full HP")
+	var spawn := Maps.spawn(Maps.Id.SKYPORT, 0)
+	var move_right: Vector2 = arena.hud.movement_buttons[1].get_global_rect().get_center()
+	_mouse(move_right, true)
+	await _frames(8)
+	_mouse(move_right, false)
+	await _frames(2)
+	var after_pointer: Vector2 = arena.match_state.feet[0]
+	_check(after_pointer.x > spawn.x and arena.hud.movement_label.text != "Di chuyển 100%", "Holding a HUD button spends movement")
+	await _frames(4)
+	_check(arena.match_state.feet[0] == after_pointer, "Releasing the HUD button stops movement")
+	_key(KEY_LEFT, true)
+	await _frames(6)
+	_key(KEY_LEFT, false)
+	_check(arena.match_state.feet[0].x < after_pointer.x, "Holding Left moves the active fighter")
+	_key(KEY_R, true)
+	_key(KEY_R, false)
+	await _frames(2)
+	_check(arena.match_state.feet[0] == spawn and arena.hud.movement_label.text == "Di chuyển 100%", "Restart resets position and movement")
 	arena.match_state.wind = 30.0
 
 	var angle_before: float = arena.angle
@@ -66,6 +85,8 @@ func _run() -> void:
 	_check(arena.hud.fire.disabled and arena.hud.angle_up.disabled, "Aim controls are disabled during flight")
 	_check(not arena.hud.angle_slider.editable and arena.hud.skill_buttons[0].disabled,
 		"The slider and skills are disabled during flight")
+	_check(arena.hud.movement_buttons[0].disabled and arena.hud.movement_buttons[1].disabled,
+		"Movement buttons are disabled during flight")
 	_check(arena.hud.last_power > 0.0, "HUD remembers the released power")
 
 	for frame in range(180):
@@ -113,7 +134,7 @@ func _run() -> void:
 	_check(not arena.practice and arena.hud.restart_button.text == "Chơi lại", "Duel matches keep the duel HUD")
 	await _check_practice_flow()
 	if not failed:
-		print("PASS: lobby, room tabs, both maps, angle controls, keyboard and pointer fire, skills, damage, HUD, restart, practice range, return paths")
+		print("PASS: lobby, room tabs, both maps, fixed terrain movement, angle controls, keyboard and pointer fire, skills, damage, HUD, restart, practice range, return paths")
 	quit(int(failed))
 
 
@@ -182,6 +203,7 @@ func _check_practice_flow() -> void:
 		"The practice HUD shows the target and the reset button")
 	_check(not hud.skill_buttons[1].visible and hud.skills_toggle.text == "Kỹ năng: Tắt",
 		"Practice hides the shield and starts with skills off")
+	_check(not hud.movement_panel.visible, "Practice hides movement controls")
 	_check(hud.status_label.text.begins_with("Phòng tập  ·  Phát 1"), "The status counts the next shot")
 
 	arena.match_state.wind = 0.0
@@ -322,6 +344,59 @@ func _check_rage_rules() -> void:
 	_check(duel.rage[0] == 0 and not duel.rage_armed, "A rage shot also consumes charge when it misses")
 
 
+func _check_fixed_terrain_movement() -> void:
+	for shooter in range(2):
+		var duel := Rules.new(1, Maps.Id.SKYPORT)
+		duel.active = shooter
+		var inward := 1 if shooter == 0 else -1
+		var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
+		var shapes := duel.terrain.duplicate()
+		var landed_on_loading := false
+		for step in range(150):
+			duel.move_active(inward)
+			landed_on_loading = landed_on_loading or duel.feet[shooter].y == Maps.SKYPORT_LEFT_LOADING.position.y
+		var position := duel.feet[shooter]
+		_check(landed_on_loading and position.y == Maps.SKYPORT_Y, "Walking off the deck lands on the loading block and then the floor")
+		_check(absf(position.x - spawn.x) == Rules.MOVE_PER_TURN and duel.movement_left == 0.0,
+			"A fighter cannot exceed the turn movement budget")
+		_check(duel.fighter(shooter).end.y == position.y and duel.muzzle() == position + Rules.MUZZLE_OFFSET * Vector2(inward, 1),
+			"Fighter collision and muzzle follow the new position")
+		duel.wind = 0.0
+		duel.fire(20.0, 0.75)
+		duel.move_active(inward)
+		_check(duel.feet[shooter] == position, "A fighter cannot move during flight")
+		for step in range(240):
+			if duel.phase != Rules.Phase.FLIGHT:
+				break
+			duel.advance_shot()
+		_check(duel.terrain == shapes and duel.active != shooter and duel.movement_left == Rules.MOVE_PER_TURN,
+			"A shot leaves the geometry intact and refreshes movement for the next player")
+		duel.active = shooter
+		for step in range(120):
+			duel.move_active(inward)
+		var tower_side := Maps.SKYPORT_TOWER.position.x if shooter == 0 else Maps.SKYPORT_TOWER.end.x
+		_check(absf(duel.feet[shooter].x - tower_side) >= Rules.FIGHTER_SIZE.x / 2.0 and duel.movement_left > 0.0,
+			"The tower blocks walking without consuming unused movement")
+
+	var rooftop := Rules.new(1)
+	for step in range(150):
+		rooftop.move_active(-1)
+	_check(rooftop.fighter(0).position.x == 0.0 and rooftop.feet[0].y == Maps.ROOFTOP_Y,
+		"The map edge stops a fighter on the rooftop")
+	var blocked := Rules.new(1)
+	blocked.feet[1] = blocked.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
+	blocked.move_active(1)
+	blocked.move_active(1)
+	_check(blocked.fighter(0).end.x == blocked.fighter(1).position.x and blocked.movement_left == Rules.MOVE_PER_TURN - Rules.MOVE_PER_STEP,
+		"The fighter can reach but cannot walk through the opponent")
+	blocked.move_active(-1)
+	_check(blocked.feet[0] == Maps.spawn(Maps.Id.ROOFTOP, 0) and blocked.movement_left == Rules.MOVE_PER_TURN - 2.0 * Rules.MOVE_PER_STEP,
+		"Backtracking counts toward the same movement budget")
+	var practice := Rules.new(1, Maps.Id.SKYPORT, true)
+	practice.move_active(1)
+	_check(practice.feet[0] == Maps.spawn(Maps.Id.SKYPORT, 0), "Practice stays on its original firing spot")
+
+
 func _check_practice_rules() -> void:
 	var drill := Rules.new(1, Maps.Id.SKYPORT, true)
 	_check(not drill.skills_enabled and not drill.can_use_skill(Rules.Skill.BOOST),
@@ -392,6 +467,7 @@ func _mouse(position: Vector2, pressed: bool) -> void:
 func _key(code: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code
+	event.physical_keycode = code
 	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()

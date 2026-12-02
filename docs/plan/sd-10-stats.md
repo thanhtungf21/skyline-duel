@@ -11,7 +11,7 @@
 | `agility` | Số nguyên không âm | Chọn người mở trận. Ngân sách mỗi lượt là `240 + floor(agility / 30)`. |
 | `max_hp` | Số nguyên dương | Đặt độc lập. Khởi tạo HP đầy và dùng làm mẫu số khi phân xử theo % HP. |
 
-Vũ khí cung cấp riêng `base_damage`, `blast_radius` và `crater_radius`. Bản chuẩn dùng **220 / 82 / 34**. Quy tắc trúng đối thủ cho từng viên là `roundi(base_damage × hệ_số_viên × suy_giảm × hệ_số_Tấn_công × hệ_số_Tăng_sát_thương_hoặc_Nộ × hệ_số_Phòng_thủ × hệ_số_Khiên)`. Trừ tối đa HP còn lại. Nộ nhận tính theo HP thực mất. Tự trúng dùng sát thương nền, hệ số viên, suy giảm và Khiên của mình, rồi áp sàn 1 HP. Rơi vực vẫn chốt HP bằng 0 theo SD-09. Khi hai người cùng Nhanh nhẹn, mọi sát thương đạn của loạt nhả ở lượt 1 nhân **0,5** (G22). Nếu lượt 1 hết giờ, bỏ lượt hoặc dùng Băng/Bay thì hệ số này không chuyển sang loạt sau.
+Vũ khí cung cấp riêng `base_damage`, `blast_radius` và `crater_radius`. Bản chuẩn dùng **220 / 82 / 34**. Quy tắc trúng đối thủ cho từng viên là `roundi(base_damage × hệ_số_viên × suy_giảm × hệ_số_Tấn_công × hệ_số_Tăng_sát_thương_hoặc_Nộ × hệ_số_Phòng_thủ × hệ_số_Khiên)`. Công thức áp dụng từ lượt 1 (G22). Trừ tối đa HP còn lại. Nộ nhận tính theo HP thực mất. Tự trúng dùng sát thương nền, hệ số viên, suy giảm và Khiên của mình, rồi áp sàn 1 HP. Rơi vực vẫn chốt HP bằng 0 theo SD-09.
 
 ## Bộ mẫu dùng trong demo
 
@@ -32,8 +32,8 @@ Công và Nhanh đổi HP tối đa lấy chỉ số để ba bộ ngang sức (
 
 ## Tiêu chí nghiệm thu
 
-- Ca đối chứng trúng thẳng, không Khiên và không đạo cụ. Bộ chuẩn gây **220 HP**, bộ Công gây **253 HP** lên mục tiêu chuẩn và mục tiêu có DEF 150 nhận **191 HP** từ bộ chuẩn. Tương ứng 5, 4 và 6 phát để hạ từ 1.000 HP. Bộ chuẩn hạ bộ Công (870 HP) trong 4 phát và bộ Nhanh (950 HP) trong 5 phát.
-- Hai người cùng AGI: loạt lượt 1 trúng thẳng gây 110 HP, lượt 2 trở đi đủ 220. Bộ Nhanh mở trận trước bộ Cân bằng mà không bị giảm loạt đầu, có 246 thể lực và hồi đúng ngân sách ở pha ngắm sau. Hai bộ cùng AGI dùng seed để phân lượt đầu.
+- Ca đối chứng bắn thường trúng thẳng, tắt Nộ, Khiên và đạo cụ. Bộ chuẩn gây **220 HP**, bộ Công gây **253 HP** lên mục tiêu chuẩn và mục tiêu có DEF 150 nhận **191 HP** từ bộ chuẩn. Tương ứng 5, 4 và 6 phát để hạ từ 1.000 HP. Bộ chuẩn hạ bộ Công (870 HP) trong 4 phát kể cả khi bộ chuẩn mở trận. Bộ chuẩn hạ bộ Nhanh (950 HP) trong 5 phát.
+- Với hai bộ cùng AGI, cùng seed phải chọn cùng ghế mở trận. Có fixture cho mỗi ghế mở trận. Hai bộ Cân bằng bắn thường trúng thẳng ở lượt 1 gây **220 HP** ở cả hai fixture, giống các lượt sau. Bộ Nhanh mở trận trước bộ Cân bằng với mọi seed, có 246 thể lực và hồi đúng ngân sách ở pha ngắm sau.
 - HP tối đa đọc từ cấu hình và được dùng cả trên HUD lẫn khi xét tỷ lệ HP còn lại. Tự trúng kiểm tra Khiên và sàn 1 HP.
 - Cấu hình Công bằng cho hai người cùng số, kể cả khi họ đã chọn bộ mẫu khác trước khi chuyển chế độ. Bộ Nhanh vẫn không đủ ngân sách cho +2 × x3 (250).
 - Kiểm thử riêng công thức và nguồn cấu hình. Giữ số sát thương gốc của các ca dùng bộ chuẩn, cập nhật kỳ vọng về thứ tự lượt, Nộ, tự trúng và địa hình ở các ca mà luật đã đổi.
@@ -47,33 +47,31 @@ Công và Nhanh đổi HP tối đa lấy chỉ số để ba bộ ngang sức (
 | G19 | Tự trúng áp Khiên và sàn 1 HP. | Đánh giá việc áp Phòng thủ/Hộ giáp với tự sát thương sau khi có dữ liệu chơi sát mặt. |
 | G20 | Tấn công không cộng Delay. Nhanh nhẹn không giảm Delay mỗi phát. | Đánh giá sau khi đo nhịp lượt và lợi thế bộ Nhanh. |
 | G21 | Hằng số theo mô phỏng (chốt 2026-12-02). Trong phạm vi bản thử giữ `1 + attack / 1000` và `1000 / (1000 + defence)`: mô phỏng với bộ tổng điểm bằng nhau cho Công, Thủ, Cân bằng thắng nhau 49–51%. | Khi mở Hộ giáp, May mắn hoặc HP theo Phòng thủ, dùng bộ chỉnh `ARMOR_K 800`, `DEFENCE_K 900`, ATK `0,0012`, `CRIT_K 400`, chí mạng cộng `0,7`. Với hằng số DDTank gốc, Phòng thủ áp đảo. |
-| G22 | Khi Nhanh nhẹn bằng nhau, loạt lượt 1 của người mở trận nhân **0,5** (chốt 2026-12-02, thay phương án 100 Nộ). | Mô phỏng: người mở trận thắng 48,9% / 49,4% / 50,9% ở độ chính xác 0,4 / 0,6 / 0,8. 100 Nộ khởi đầu chỉ đưa về 50,9% / 53,2% / 57,7%. Đo lại theo sân và vị trí ở chơi thử 2. |
+| G22 | Khi Nhanh nhẹn bằng nhau, bốc thăm người mở trận theo seed với cơ hội ngang nhau. Kết quả bốc thăm là lợi thế khai cuộc. Loạt đầu giữ sát thương theo công thức bình thường. Hai bên bắt đầu với 0 Nộ. | Đo tỷ lệ thắng của người mở trận theo sân, ghế và cấu hình đạo cụ ở chơi thử 2. |
 
 ## Mô phỏng cân bằng
 
 Chạy `python3 -I tools/sim_stats_balance.py --matches 10000`, mục 8–9 của bản in. Mô hình trừu tượng: mỗi loạt trúng với xác suất cố định, hệ số khoảng cách 0,6–1, không quỹ đạo, gió hay địa hình. Delay `110 + 0,5 × thể lực`, có Nộ, tối đa 30 lượt rồi so % HP. Số dùng để so phương án, không thay cho chơi thử.
 
-Các số dưới đây đã áp G22 (loạt lượt 1 × 0,5 khi cùng Nhanh nhẹn).
+Hai bộ HP trong bảng chạy cùng luật G22. Khi bằng AGI, seed chọn người mở trận và cả hai gây sát thương theo công thức bình thường từ lượt 1.
 
 | Bộ demo, tỷ lệ thắng của bộ bên trái | Trúng 0,4 | Trúng 0,6 | Trúng 0,8 | Cả hai dùng +2, trúng 0,6 |
 | --- | --- | --- | --- | --- |
-| Bộ cũ (HP 1000): Công – Cân bằng | 61,1% | 63,9% | 68,5% | 59,4% |
+| Bộ cũ (HP 1000): Công – Cân bằng | 61,1% | 64,5% | 68,4% | 59,2% |
 | Bộ cũ: Nhanh – Cân bằng | 51,8% | 54,6% | 59,0% | 56,9% |
 | Bộ cũ: Công – Nhanh | 59,2% | 58,7% | 59,6% | 51,7% |
-| **Bộ cân lại:** Công (HP 870) – Cân bằng | 49,5% | 49,7% | 48,4% | 49,0% |
+| **Bộ cân lại:** Công (HP 870) – Cân bằng | 50,4% | 49,4% | 48,3% | 50,0% |
 | **Bộ cân lại:** Nhanh (HP 950) – Cân bằng | 47,9% | 49,7% | 51,3% | 52,4% |
 | **Bộ cân lại:** Công – Nhanh | 51,0% | 48,4% | 42,9% | 42,4% |
 
-| Bù cho người đi sau, đấu gương Cân bằng (tỷ lệ thắng của người mở trận) | Trúng 0,4 | Trúng 0,6 | Trúng 0,8 |
+| Đấu gương Cân bằng, bắn thường (G22) | Trúng 0,4 | Trúng 0,6 | Trúng 0,8 |
 | --- | --- | --- | --- |
-| Không bù | 52,0% | 55,4% | 59,9% |
-| 100 Nộ khởi đầu (phương án cũ) | 50,9% | 53,2% | 57,7% |
-| **Loạt lượt 1 × 0,5 (G22)** | 48,9% | 49,4% | 50,9% |
+| Tỷ lệ thắng của người mở trận | 52,0% | 55,4% | 59,9% |
 
-- Bộ cũ là các bậc sức mạnh: Công thắng Cân bằng 61–68%, lợi thế của Nhanh chỉ là quyền mở trận. Bộ cân lại đổi HP tối đa lấy chỉ số, đưa các cặp về 48–52%.
-- Còn lệch: Công thua Nhanh 42–43% khi độ chính xác cao hoặc cả hai dùng +2. Cả hai cùng cần 4 phát để hạ nhau, nên Nhanh có lợi nhờ mở trận mà không bị giảm loạt đầu. Theo dõi ở chơi thử 2 trước khi chỉnh tiếp.
+- Ở bộ cũ, Công thắng Cân bằng 59–68% tùy cách bắn. Bộ cân lại đưa Công và Nhanh về khoảng 48–52% khi đấu Cân bằng.
+- Công thắng Nhanh 42,9% khi hai bên bắn thường với xác suất trúng 0,8 và 42,4% khi cùng dùng +2 ở xác suất trúng 0,6. Trong đối chứng bắn thường trúng thẳng, cả hai cùng cần 4 phát để hạ nhau và Nhanh luôn mở trận. Theo dõi cặp này ở chơi thử 2.
 - 6 thể lực thêm của Nhanh không mua thêm được món nào ở giá hiện tại.
-- Với `k = 0,5`, dùng +1 mỗi lượt thắng người chỉ bắn thường 77,7%, +2 thắng 64,1%. Delay chưa định giá đủ đạo cụ, đúng như G16 dự kiến định giá lại.
+- Trong đấu gương Cân bằng với xác suất trúng 0,6 và `k = 0,5`, dùng +1 mỗi lượt thắng người chỉ bắn thường 77,4%, +2 thắng 65,0%. Định giá lại đạo cụ theo G16 sau chơi thử.
 
 
 ## Tham khảo nghiên cứu Gunny và DDTank

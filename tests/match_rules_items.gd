@@ -7,7 +7,9 @@ extends SceneTree
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const Item = Rules.Item
-## On Skyport with no wind, 45° at 70% from P1 lands a direct hit on P2; 20° at 75% hits the tower.
+const P1_OPENING_SEED := 2
+const P2_OPENING_SEED := 1
+## On Skyport with no wind, 45° at 70% hits the opponent; 20° at 75% hits the tower.
 const HIT := [45.0, 0.70]
 const TOWER := [20.0, 0.75]
 
@@ -15,6 +17,7 @@ var failed := false
 
 
 func _initialize() -> void:
+	_check_opening_turn()
 	_check_budget()
 	_check_combinations()
 	_check_volleys()
@@ -23,7 +26,7 @@ func _initialize() -> void:
 	_check_freeze()
 	_check_practice()
 	if not failed:
-		print("PASS: item budget, combinations, +1/+2/x3 volleys, early finish, teleport, freeze, practice items")
+		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, early finish, teleport, freeze, practice items")
 	quit(int(failed))
 
 
@@ -34,7 +37,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _duel() -> Rules:
-	var state := Rules.new(1, Maps.Id.SKYPORT)
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
 	state.wind = 0.0
 	return state
 
@@ -55,6 +58,31 @@ func _resolve(state: Rules, shot: Array) -> Array[Dictionary]:
 
 func _count(events: Array[Dictionary], type: String) -> int:
 	return events.filter(func(event: Dictionary) -> bool: return event.type == type).size()
+
+
+func _check_opening_turn() -> void:
+	var seeds := [P1_OPENING_SEED, P2_OPENING_SEED]
+	for seat in range(seeds.size()):
+		var seed_value: int = seeds[seat]
+		var duel := Rules.new(seed_value, Maps.Id.SKYPORT)
+		var same_seed := Rules.new(seed_value, Maps.Id.SKYPORT)
+		var p1_faster := Rules.new(seed_value, Maps.Id.SKYPORT, false, true, 180, 0)
+		var p2_faster := Rules.new(seed_value, Maps.Id.SKYPORT, false, true, 0, 180)
+		var drill := Rules.new(seed_value, Maps.Id.SKYPORT, true)
+		_check(duel.active == seat and same_seed.active == seat and duel.turn == 1,
+			"Each seat can open a tied duel, reproducibly from its seed")
+		_check(p1_faster.active == 0 and p2_faster.active == 1 and drill.active == 0,
+			"Higher agility wins initiative in a duel and practice starts with the trainee")
+		var expected_wind := RandomNumberGenerator.new()
+		expected_wind.seed = seed_value
+		var first_wind := expected_wind.randi_range(-3, 3) * 15.0
+		_check(duel.wind == first_wind and same_seed.wind == first_wind
+			and p1_faster.wind == first_wind and p2_faster.wind == first_wind and drill.wind == first_wind,
+			"Neither the opening draw nor agility changes the wind sequence")
+		_resolve(duel, HIT)
+		_check(duel.health[1 - seat] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE) and duel.active == 1 - seat,
+			"A direct opening shot does full damage from either seat and then passes the turn")
+		_check(duel.wind == expected_wind.randi_range(-3, 3) * 15.0, "The second turn uses the second wind sample")
 
 
 func _check_budget() -> void:

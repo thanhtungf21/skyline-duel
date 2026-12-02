@@ -4,7 +4,7 @@
 
 ## Tiếp tục từ đây
 
-- **Vừa xong** — Chốt thiết kế gameplay SD-08–SD-10, cách nối với SD-05/07 và cấu hình demo. Hai người local mặc định Công bằng trên Bến Mây, cùng 1.000 HP và 240 thể lực, đạo cụ bật. [Thiết kế](docs/plan/sd-08-gunny-core-systems.md) · [Demo và dữ liệu](docs/plan/sd-05-demo-data.md)
+- **Vừa xong** — G22 chạy trong Godot và mô phỏng. Bằng AGI thì bốc thăm người mở trận theo seed. Loạt đầu giữ đủ sát thương, và bốc thăm dùng luồng riêng với gió. Hai bộ kiểm thử Godot 4.7.2 đạt. [Luật hiện hành](docs/rules/match-flow.md) · [Demo và dữ liệu](docs/plan/sd-05-demo-data.md)
 - **Bước kế tiếp** — Làm đồng hồ, giới hạn và kết quả SD-05 song song Delay SD-08. Sau đó thử hố ở Bến Mây, thêm bộ mẫu chỉ số, cân lại đạo cụ rồi khóa dữ liệu trước SD-06. Smoke test và kiểm thử đạo cụ hiện hành đạt trên Godot 4.7.2. [Trình tự](docs/plan/sd-05-demo-data.md#trình-tự-đưa-vào-game)
 - **Vướng mắc** — Máy này không có `godot` trên PATH. Dùng Godot 4.7.2 qua `/tmp/skyline-godot`; Xvfb ở `/tmp/skyline-xvfb.PmmpYJ/pkg/usr/bin` (thêm vào PATH trước `xvfb-run`). Chưa có máy thứ hai để nghiệm thu SD-03. Kiểm thử giữ–thả trên điện thoại vẫn chờ thiết bị.
 
@@ -12,7 +12,7 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-02 | SD-10 | Phân tích chỉ số Gunny/DDTank, mô phỏng cân bằng, review SD-08 đã duyệt. [Mô phỏng](docs/plan/sd-10-stats.md#mô-phỏng-cân-bằng) | Mô phỏng `tools/sim_stats_balance.py` (mục 8–9 theo phạm vi đã duyệt). Chốt G21 (giữ ATK `/1000`, DEF `1000/(1000+DEF)`) và G22 (loạt lượt 1 × 0,5 khi cùng AGI). Cân lại bộ mẫu: Công HP 870, Nhanh HP 950, các cặp 48–52%. Rule mới: hỏi trước khi commit. Nhánh `sd-10/mo-phong-chi-so`, chưa commit. |
+| 2026-12-02 | SD-08, SD-10 | Áp dụng G22 trong trận local. AGI cao hơn mở trận. Khi bằng AGI, seed bốc thăm và loạt đầu giữ đủ sát thương. G21 và các bộ mẫu ghi ở [SD-10](docs/plan/sd-10-stats.md). | Hai bộ kiểm thử Godot đạt. Mô phỏng 10.000 trận mỗi ô cho người mở trận thắng 52–60% khi đấu gương bắn thường. Theo dõi Công–Nhanh khi trúng cao hoặc cùng dùng +2. Bước kế tiếp là Delay, đồng hồ và luật kết thúc. |
 | 2026-12-02 | SD-05, SD-06, SD-07 | Review vòng lượt, sát thương và đạo cụ trên `1a021a2`, đối chiếu Gunny PC/DDTank, mô phỏng lớp luật. [Báo cáo](docs/design/gameplay-review-1v1.md) | Hai bộ kiểm thử đạt. +2 bị +1 áp đảo, +1 + x3 (+ Nộ) hạ trong 2 loạt, P1 thắng mọi trận cùng chiến thuật, Băng thưởng bắn trượt. Định hướng mới: chỉ số, Delay, địa hình bị phá như Gunny. Đã dùng kết quả để xây bản thiết kế SD-08 đến SD-10. |
 | 2026-12-02 | SD-05, SD-06, SD-07 | Rà soát luồng 1v1 cục bộ, tính lượt, gió, lực và đạo cụ trên `main` ở `c619330`. | Hai bộ kiểm thử đạt. Còn đối chiếu mô tả thời hạn Khiên khi bị Băng bỏ lượt, hoàn thiện SD-05 và triển khai PvP qua mạng. |
 | 2026-12-02 | SD-02 | Dựng preview, nhận duyệt và tích hợp sảnh trên đảo, phòng 1v1 và HUD trong Godot. | Smoke test, kiểm thử đạo cụ và render 960×540 / 640×360 đạt. |

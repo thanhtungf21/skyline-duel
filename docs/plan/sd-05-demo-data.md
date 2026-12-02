@@ -1,6 +1,6 @@
 # SD-05 — Cấu hình demo và dữ liệu triển khai gameplay
 
-**Trạng thái** — Kế hoạch áp dụng thiết kế [SD-08 đến SD-10](sd-08-gunny-core-systems.md), ngày 2026-12-02. Tên tài nguyên, trường dữ liệu và luồng dưới đây là thiết kế triển khai. Mã hiện hành vẫn khởi tạo trận từ seed, map, chế độ tập và tùy chọn đạo cụ. [Điểm khởi tạo hiện tại](../../battle/arena.gd)
+**Trạng thái** — Kế hoạch áp dụng thiết kế [SD-08 đến SD-10](sd-08-gunny-core-systems.md), ngày 2026-12-02. G22 đã chạy trong 1v1 cục bộ. Tên tài nguyên, cấu hình trận đã khóa và hợp đồng dữ liệu bên dưới là thiết kế triển khai. [Điểm khởi tạo hiện tại](../../battle/arena.gd) · [Luật mở trận hiện hành](../rules/match-flow.md)
 
 ## Bản demo mặc định
 
@@ -11,7 +11,7 @@
 | Sân | **Bến Mây**. P1 trái tại `(172, 366)`, P2 phải tại `(788, 366)`, quay vào giữa. Bản thử SD-08 chạy hình học cố định. Sau mốc SD-09, dùng bản sân có mặt nạ và sàn phá được. Mái nhà giữ làm sân thứ hai và đối chứng trong thời gian thử. |
 | Chỉ số ban đầu | Mỗi người HP **1.000/1.000**, thể lực **240/240**, Nộ **0/100**, Delay **0**, ATK/DEF/AGI **0**. Góc ngắm ban đầu 45°, chưa tích lực. Khiên, Băng, miễn Băng, Tăng sát thương, Nộ đã bật và lựa chọn đạn đều ở trạng thái trống. |
 | Tài nguyên | Vũ khí chuẩn **220** sát thương nền, bán kính nổ **82**, bán kính hố **34** khi bật phá địa hình. Di chuyển **180** mỗi pha ngắm. Mỗi người có **1 Băng và 1 Bay** khi đạo cụ bật. Chi phí và hệ số lấy từ luật gói cùng bản. |
-| Khai cuộc | Hai người cùng AGI nên seed quyết định người đi trước, và loạt lượt 1 của người đó gây nửa sát thương (G22). Seed trận thường sinh mới. Fixture chơi thử cân bằng khóa seed và có cặp ván đảo ghế. |
+| Khai cuộc | Hai người cùng AGI nên seed bốc thăm người mở trận với cơ hội ngang nhau. Người được chọn hưởng lợi thế đi trước. Đạn thường trúng thẳng ở lượt 1 gây đủ **220 HP** với cấu hình mặc định (G22). Trận thường sinh seed mới. Fixture chơi thử cân bằng khóa seed và có cặp ván đảo ghế. |
 | Chơi lại | Giữ sân, chế độ và tùy chọn đạo cụ của phòng. Tạo trận mới, có seed mới, phục hồi mặt nạ gốc, HP, tài nguyên và các trạng thái ban đầu. |
 | Phòng tập | P1 người tập, P2 bia cố định. Khi vào mặc định tắt kỹ năng, giữ gió cho tới khi chủ động đổi, bắn liên tiếp. Đặt lại bia cũng đặt lại địa hình. |
 | Sau SD-06 | Giữ nguyên mặc định Công bằng khi vào phòng bằng mã. Hai ghế do máy chủ cấp cho hai kết nối. Chế độ Chỉ số thật dùng danh mục bộ mẫu trên máy chủ. |
@@ -64,9 +64,9 @@ Tách phiên bản định dạng (`schema_version`) khỏi phiên bản cân b�
 
 | Bước | Thay đổi dự kiến trong Godot | Kiểm chứng |
 | --- | --- | --- |
-| **1. SD-05 và SD-08** | Tách việc dựng cấu hình trận khỏi `arena.gd` kể cả đường chơi lại. `hub.gd` gửi lựa chọn đã xác thực, `MatchRules` giữ đồng hồ, tính Delay, chọn người và xử lượt bị bỏ. Dùng đồng hồ có thể cấp thời gian xác định trong test. Tách việc bốc thăm lượt đầu khỏi chuỗi gió để đổi AGI không vô tình đổi gió. HUD đọc dự báo, hạn lượt và lý do kết thúc từ luật. | Thứ tự tất định, ngắm đúng hạn, Băng + Khiên, hết giới hạn ở lượt bị bỏ, hồi tài nguyên và kết quả. Smoke test và render 960×540/640×360 khi đưa HUD mới vào. |
+| **1. SD-05 và SD-08** | Tách việc dựng cấu hình trận khỏi `arena.gd` kể cả đường chơi lại. `hub.gd` gửi lựa chọn đã xác thực, `MatchRules` giữ đồng hồ, tính Delay, chọn người và xử lượt bị bỏ. Dùng đồng hồ có thể cấp thời gian xác định trong test. Tách việc bốc thăm lượt đầu khỏi chuỗi gió để đổi AGI không vô tình đổi gió. HUD đọc dự báo, hạn lượt và lý do kết thúc từ luật. | Cùng seed lặp lại cùng thứ tự, có fixture cho mỗi ghế mở trận, trúng thẳng bằng đạn thường ở lượt 1 gây 220 HP. Kiểm tra ngắm đúng hạn, Băng + Khiên, hết giới hạn ở lượt bị bỏ, hồi tài nguyên và kết quả. Smoke test và render 960×540/640×360 khi đưa HUD mới vào. |
 | **2. SD-09** | Ban đầu `duel_map.gd` cung cấp hình học đối chứng. Nguyên mẫu Bến Mây thử hố tròn. Sau đó chuyển các truy vấn va chạm, mặt đứng, Bay, render và minimap sang mặt nạ. `MatchRules` xử vụ nổ, hố và rơi theo thứ tự đã duyệt. | Viên sau đổi đường vì hố. Một/hai người rơi, hố sát mép, Bay tới hố, đặt lại sân và hash mặt nạ sau phát lại. Kiểm tra cập nhật hố trên bản web. |
-| **3. SD-10 và SD-07** | Thêm danh mục ba bộ mẫu và cấu hình đã khóa. `_apply_blast()` đọc vũ khí và chỉ số đã tra. Hồi thể lực và thanh HUD dùng mức của từng người. Tích hợp Nộ, x3 và ma trận theo thiết kế. Chơi thử giá đang có trước khi đổi theo dữ liệu. | Mặc định 220/1.000/240, bộ Công 253 sát thương và 870 HP, bộ Nhanh 246 thể lực và 950 HP, loạt lượt 1 × 0,5 khi cùng AGI, khóa Nộ/x3 hai chiều, tự trúng dừng ở 1 HP. Tái đấu không mang theo số lần dùng hoặc hố từ trận trước. |
+| **3. SD-10 và SD-07** | Thêm danh mục ba bộ mẫu và cấu hình đã khóa. `_apply_blast()` đọc vũ khí và chỉ số đã tra. Hồi thể lực và thanh HUD dùng mức của từng người. Tích hợp Nộ, x3 và ma trận theo thiết kế. Chơi thử giá đang có trước khi đổi theo dữ liệu. | Mặc định 220/1.000/240, bộ Công trúng thẳng gây 253 HP ngay cả khi mở trận và có 870 HP, bộ Nhanh có 246 thể lực và 950 HP. Khóa Nộ/x3 hai chiều, tự trúng dừng ở 1 HP. Tái đấu không mang theo số lần dùng hoặc hố từ trận trước. |
 | **4. SD-05 bước 6 và SD-06** | Khóa phiên bản cấu hình, ảnh chụp và sự kiện sau mốc local. Dùng cùng lớp luật trên máy chủ headless và bản local. Client vẽ theo kết quả được máy chủ xác nhận. | Hai thiết bị cùng lượt/HP/địa hình/kết quả, kể cả nối lại giữa ngắm hoặc giữa loạt. Kiểm tra lệnh trùng, cũ và tới sát hạn. |
 
 ## Dữ liệu cần thu trong mốc chơi thử 2

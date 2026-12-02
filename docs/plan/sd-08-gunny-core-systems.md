@@ -14,7 +14,7 @@ Người chơi đọc gió và thế sân, cân nhắc tiêu thể lực để t
 
 ### Phân lượt
 
-- Lượt 1 chọn người có Nhanh nhẹn cao hơn. Bằng nhau thì bốc thăm theo seed trận. Cả hai bắt đầu với Delay `0`. Lượt sau thuộc người có Delay thấp hơn. Nếu hòa, người vừa được chọn nhường lượt, kể cả khi lượt đó bị Băng bỏ.
+- Lượt 1 chọn người có Nhanh nhẹn cao hơn. Bằng nhau thì bốc thăm theo seed trận, mỗi ghế có cơ hội ngang nhau. Đi trước là lợi thế khai cuộc và loạt lượt 1 áp công thức sát thương bình thường (G22). Cả hai bắt đầu với Delay `0`. Lượt sau thuộc người có Delay thấp hơn. Nếu hòa, người vừa được chọn nhường lượt, kể cả khi lượt đó bị Băng bỏ.
 - Khi loạt giải quyết xong và trận còn tiếp diễn, cộng `110 + roundi(0,5 × thể_lực_thực_tiêu)` một lần cho người nhả bắn. Dùng chi phí còn hiệu lực lúc nhả. Đạo cụ đã bỏ chọn được hoàn chi phí. Quãng đường, thời gian ngắm, Tấn công và Nhanh nhẹn chưa cộng hoặc trừ Delay sau lượt. Có thể trừ Delay thấp nhất khỏi cả hai giá trị trước khi lưu trạng thái.
 - Mỗi lần chọn người đều chiếm một số lượt và lấy gió mới, kể cả lượt bị Băng bỏ hoặc cùng người được chọn liên tiếp. Mẫu mới có thể trùng mức cũ. Gió giữ nguyên từ lúc ngắm đến khi loạt kết thúc. Khi thật sự vào pha ngắm, hồi đầy thể lực theo bộ chỉ số, cấp lại 180 đơn vị đi, tắt Khiên của chính người đó và giảm bộ đếm miễn Băng nếu có.
 - Một lần nhả tạo một loạt. +1/+2 thêm 1/2 đợt liên tiếp với cùng góc, lực, gió. x3 tạo ba viên mỗi đợt ở `−6°, 0°, +6°`. Đợi hết các viên của đợt trước rồi mới phóng đợt tiếp theo. Khoảng nghỉ trình diễn không đổi thứ tự mô phỏng.
@@ -74,7 +74,7 @@ Phòng bằng mã dùng **F3**, mặc định **Công bằng** và áp bộ Cân
 | +1 × x3 | Giữ 594 HP tối đa trong đối chứng. Nếu tổ hợp áp đảo hoặc thường kết thúc trận trước lần đáp trả, thử hệ số x3 là `0,4` riêng khi đi cùng +1, tương ứng 474 HP khi sáu viên cùng trúng. |
 | Phá Băng | Vỡ khi mất HP thật. Dùng Delay để bảo đảm mỗi lần bỏ lượt nhường một pha ngắm. Băng/Bay đều tiêu lần khi nhả, kể cả trượt, và không gây HP hay Nộ qua sát thương. |
 | Tự trúng | Giữ hệ số gốc của người bắn và Khiên. Sát thương tự gây dừng ở 1 HP, rơi khỏi đáy vẫn đưa HP về 0. |
-| Lợi thế đi trước | Nhanh nhẹn quyết định, bằng nhau thì bốc thăm. Thử Delay đầu trận 0/0. Khi Nhanh nhẹn bằng nhau, sát thương loạt lượt 1 của người mở trận nhân 0,5 ([G22](sd-10-stats.md#6-câu-hỏi-bổ-sung)). Đo lợi thế người mở trận theo sân và vị trí. |
+| Lợi thế đi trước | Chấp nhận lợi thế của người mở trận theo Nhanh nhẹn hoặc bốc thăm khi bằng nhau. Hai người bắt đầu cùng Delay 0 và loạt đầu dùng sát thương bình thường. Đo tỷ lệ thắng của người mở trận theo sân và ghế. [G22](sd-10-stats.md#6-câu-hỏi-bổ-sung) |
 
 ## Bảng xác nhận chốt
 
@@ -97,6 +97,6 @@ Phòng bằng mã dùng **F3**, mặc định **Công bằng** và áp bộ Cân
 | G15 | +2 giữ hệ số 0,6 mỗi viên. |
 | G16 | Giữ giá để lấy đối chứng rồi định giá lại sau SD-08/09. |
 | G21 | Hằng số theo mô phỏng. Bản thử giữ ATK `/1000` và DEF `1000/(1000 + DEF)`. [Chi tiết](sd-10-stats.md#6-câu-hỏi-bổ-sung) |
-| G22 | Nhanh nhẹn bằng nhau thì loạt lượt 1 của người mở trận nhân 0,5. Bộ mẫu Công và Nhanh đổi HP tối đa lấy chỉ số (870 và 950). |
+| G22 | Bằng Nhanh nhẹn thì bốc thăm theo seed. Người được chọn hưởng lợi thế đi trước và giữ đủ sát thương của loạt đầu. [Chi tiết](sd-10-stats.md#6-câu-hỏi-bổ-sung) |
 
 Nguồn đối chiếu Gunny và DDTank giữ tại [báo cáo 1v1](../design/gameplay-review-1v1.md#nguồn). Các con số trong kế hoạch là luật và tham số thử của Skyline Duel.

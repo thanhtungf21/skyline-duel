@@ -41,6 +41,7 @@ const MOVE_PER_STEP := 1.5
 const MOVE_PER_TURN := 180.0
 const TELEPORT_SEARCH := 120.0
 const TELEPORT_SEARCH_STEP := 2.0
+const OPENING_SEED_SALT := 0x5455524E
 
 var map_id: Maps.Id
 var terrain: Array
@@ -88,7 +89,10 @@ var _volley_hit := false
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := false, allow_items := true) -> void:
+func _init(
+	seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := false, allow_items := true,
+	p1_agility := 0, p2_agility := 0
+) -> void:
 	map_id = selected_map
 	terrain = Maps.terrain(map_id)
 	feet = PackedVector2Array([Maps.spawn(map_id, 0), Maps.spawn(map_id, 1)])
@@ -97,8 +101,19 @@ func _init(seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := fa
 	items_enabled = allow_items
 	for index in range(2):
 		item_charges[index] = ITEM_CHARGES.duplicate()
+	if not practice:
+		active = _opening_player(seed_value, p1_agility, p2_agility)
 	_rng.seed = seed_value
 	_roll_wind()
+
+
+func _opening_player(seed_value: int, p1_agility: int, p2_agility: int) -> int:
+	if p1_agility != p2_agility:
+		return 0 if p1_agility > p2_agility else 1
+	# Use a separate seeded draw so opening the match never consumes a wind sample.
+	var opening_rng := RandomNumberGenerator.new()
+	opening_rng.seed = seed_value ^ OPENING_SEED_SALT
+	return opening_rng.randi_range(0, 1)
 
 
 func fighter(index: int) -> Rect2:

@@ -4,6 +4,7 @@ const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 
 const DIRECT_HIT := 220
+const P1_OPENING_SEED := 2
 
 var failed := false
 
@@ -42,27 +43,33 @@ func _run() -> void:
 	_check(arena.name == "Arena", "Play opens the arena")
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT and arena.get_node("Skyport").visible,
 		"Skyport selection loads matching rules and art")
-	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P1"), "HUD announces the first turn")
+	var shooter: int = arena.match_state.active
+	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P%d" % (shooter + 1)), "HUD announces the drawn opener")
 	_check(arena.hud.hp_labels[1].text == "%d / %d HP" % [Rules.MAX_HP, Rules.MAX_HP], "HUD shows full HP")
 	_check("hướng dẫn" in arena.hud.feedback_label.text, "The feedback line points new players to the guide")
-	var spawn := Maps.spawn(Maps.Id.SKYPORT, 0)
-	var move_right: Vector2 = arena.hud.movement_buttons[1].get_global_rect().get_center()
-	_mouse(move_right, true)
+	var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
+	var inward := 1 if shooter == 0 else -1
+	var move_inward: Vector2 = arena.hud.movement_buttons[1 - shooter].get_global_rect().get_center()
+	_mouse(move_inward, true)
 	await _frames(8)
-	_mouse(move_right, false)
+	_mouse(move_inward, false)
 	await _frames(2)
-	var after_pointer: Vector2 = arena.match_state.feet[0]
-	_check(after_pointer.x > spawn.x and arena.hud.movement_label.text != "Di chuyển 100%", "Holding a HUD button spends movement")
+	var after_pointer: Vector2 = arena.match_state.feet[shooter]
+	_check((after_pointer.x - spawn.x) * inward > 0 and arena.hud.movement_label.text != "Di chuyển 100%",
+		"Holding a HUD button spends movement")
 	await _frames(4)
-	_check(arena.match_state.feet[0] == after_pointer, "Releasing the HUD button stops movement")
-	_key(KEY_LEFT, true)
+	_check(arena.match_state.feet[shooter] == after_pointer, "Releasing the HUD button stops movement")
+	var outward_key := KEY_LEFT if shooter == 0 else KEY_RIGHT
+	_key(outward_key, true)
 	await _frames(6)
-	_key(KEY_LEFT, false)
-	_check(arena.match_state.feet[0].x < after_pointer.x, "Holding Left moves the active fighter")
+	_key(outward_key, false)
+	_check((arena.match_state.feet[shooter].x - after_pointer.x) * inward < 0,
+		"Holding the outward direction moves the active fighter")
 	_key(KEY_R, true)
 	_key(KEY_R, false)
 	await _frames(2)
-	_check(arena.match_state.feet[0] == spawn and arena.hud.movement_label.text == "Di chuyển 100%", "Restart resets position and movement")
+	_check(arena.match_state.feet[shooter] == spawn and arena.hud.movement_label.text == "Di chuyển 100%", "Restart resets position and movement")
+	shooter = arena.match_state.active
 	arena.match_state.wind = 30.0
 
 	var angle_before: float = arena.angle
@@ -74,10 +81,11 @@ func _run() -> void:
 	_check(arena.angle > 65.0, "The angle slider adjusts the aim")
 	_key(KEY_1, true)
 	await _frames(2)
-	_check(arena.hud.stamina_bars[0].value == Rules.MAX_STAMINA - Rules.SKILL_COSTS[0], "The damage shortcut spends stamina")
+	_check(arena.hud.stamina_bars[shooter].value == Rules.MAX_STAMINA - Rules.SKILL_COSTS[0], "The damage shortcut spends stamina")
 	await _mouse_click(arena.hud.skill_buttons[Rules.Skill.GUARD].get_global_rect().get_center())
-	_check(arena.hud.stamina_bars[0].value == Rules.MAX_STAMINA - Rules.SKILL_COSTS[0] - Rules.SKILL_COSTS[1], "The shield button spends stamina")
-	_check("Khiên" in arena.hud.stamina_labels[0].text, "The HUD shows a shield when armed")
+	_check(arena.hud.stamina_bars[shooter].value == Rules.MAX_STAMINA - Rules.SKILL_COSTS[0] - Rules.SKILL_COSTS[1],
+		"The shield button spends stamina")
+	_check("Khiên" in arena.hud.stamina_labels[shooter].text, "The HUD shows a shield when armed")
 
 	arena.hud.restart_button.grab_focus()
 	_key(KEY_SPACE, true)
@@ -101,7 +109,7 @@ func _run() -> void:
 		await physics_frame
 	_check(arena.match_state.turn == 2, "The shot resolves and passes the turn")
 	await _frames(2)
-	_check("Lượt 2  ·  P2" in arena.hud.status_label.text, "HUD announces the new shooter")
+	_check("Lượt 2  ·  P%d" % (2 - shooter) in arena.hud.status_label.text, "HUD announces the new shooter")
 	_check(not arena.hud.fire.disabled, "Aim controls are enabled for the next turn")
 
 	var fire_center: Vector2 = arena.hud.fire.get_global_rect().get_center()
@@ -114,12 +122,14 @@ func _run() -> void:
 
 	_key(KEY_R, true)
 	await _frames(2)
+	shooter = arena.match_state.active
 	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == Rules.MAX_HP, "Restart resets the match and HUD")
-	_check(arena.hud.stamina_bars[0].value == Rules.MAX_STAMINA and arena.hud.last_power < 0.0,
+	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P%d" % (shooter + 1)), "HUD shows the rematch opener")
+	_check(arena.hud.stamina_bars[shooter].value == Rules.MAX_STAMINA and arena.hud.last_power < 0.0,
 		"Restart restores stamina and clears the previous power mark")
-	arena.match_state.rage[0] = Rules.MAX_RAGE
+	arena.match_state.rage[shooter] = Rules.MAX_RAGE
 	await _frames(2)
-	_check(arena.hud.rage_bars[0].value == Rules.MAX_RAGE and not arena.hud.rage_button.disabled,
+	_check(arena.hud.rage_bars[shooter].value == Rules.MAX_RAGE and not arena.hud.rage_button.disabled,
 		"Full rage updates the meter and enables the button")
 	await _mouse_click(arena.hud.rage_button.get_global_rect().get_center())
 	_check(arena.match_state.rage_armed, "The rage button arms the next shot")
@@ -139,7 +149,7 @@ func _run() -> void:
 	_check(arena.hud.help_open(), "H opens the guide")
 	_key(KEY_SPACE, false)
 	var guide_angle: float = arena.angle
-	var guide_feet: Vector2 = arena.match_state.feet[0]
+	var guide_feet: Vector2 = arena.match_state.feet[shooter]
 	_key(KEY_RIGHT, true)
 	_key(KEY_UP, true)
 	_key(KEY_3, true)
@@ -147,7 +157,7 @@ func _run() -> void:
 	await _mouse_click(arena.hud.fire.get_global_rect().get_center())
 	_key(KEY_RIGHT, false)
 	_key(KEY_UP, false)
-	_check(arena.angle == guide_angle and arena.match_state.feet[0] == guide_feet,
+	_check(arena.angle == guide_angle and arena.match_state.feet[shooter] == guide_feet,
 		"The open guide blocks keyboard aiming and movement")
 	_check(arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM and not arena.match_state.item_selected(Rules.Item.PLUS_ONE),
 		"Opening the guide cancels a charge and blocks firing and item shortcuts")
@@ -317,9 +327,9 @@ func _wait_for_scene(scene_name: String) -> void:
 
 
 func _check_skill_rules() -> void:
-	var baseline := Rules.new(1)
-	var powered := Rules.new(1)
-	var shielded := Rules.new(1)
+	var baseline := Rules.new(P1_OPENING_SEED)
+	var powered := Rules.new(P1_OPENING_SEED)
+	var shielded := Rules.new(P1_OPENING_SEED)
 	shielded.active = 1
 	_check(shielded.use_skill(Rules.Skill.GUARD), "P2 can arm a shield")
 	_resolve_shot(shielded, 55.0, 0.0)
@@ -379,7 +389,7 @@ func _check_skyport_rules() -> void:
 
 
 func _check_rage_rules() -> void:
-	var duel := Rules.new(1, Maps.Id.SKYPORT)
+	var duel := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
 	_check(not duel.toggle_rage(), "Rage starts empty")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.70)
@@ -435,12 +445,12 @@ func _check_fixed_terrain_movement() -> void:
 		_check(absf(duel.feet[shooter].x - tower_side) >= Rules.FIGHTER_SIZE.x / 2.0 and duel.movement_left > 0.0,
 			"The tower blocks walking without consuming unused movement")
 
-	var rooftop := Rules.new(1)
+	var rooftop := Rules.new(P1_OPENING_SEED)
 	for step in range(150):
 		rooftop.move_active(-1)
 	_check(rooftop.fighter(0).position.x == 0.0 and rooftop.feet[0].y == Maps.ROOFTOP_Y,
 		"The map edge stops a fighter on the rooftop")
-	var blocked := Rules.new(1)
+	var blocked := Rules.new(P1_OPENING_SEED)
 	blocked.feet[1] = blocked.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
 	blocked.move_active(1)
 	blocked.move_active(1)

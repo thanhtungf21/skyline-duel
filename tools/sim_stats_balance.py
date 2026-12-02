@@ -55,10 +55,7 @@ class Consts:
         self.second_offset = 0  # Delay bù cho người đi sau (SECOND_OFFSET)
         self.def_simple_k = 0.0  # > 0: Phòng thủ một lớp K/(K + DEF) như thiết kế đã duyệt, bỏ Hộ giáp
         self.rage = False  # mô phỏng Nộ: 4 HP mất = 1 điểm, +5 mỗi lần nhả, đầy 100 thì bật ×1,2
-        self.second_rage = 0  # Nộ khởi đầu cho người đi sau (G22)
         self.max_turns = MAX_TURNS
-        self.first_shot_scale = 1.0  # hệ số sát thương loạt đầu tiên của người mở trận
-        self.second_hp = 0  # HP cộng thêm cho người đi sau
         for key, value in kw.items():
             setattr(self, key, value)
 
@@ -118,11 +115,9 @@ def play(a, b, acc, c, rng, policies=(("thường",), ("thường",))):
     else:
         active = rng.randrange(2)
     first = active
-    hp[1 - first] += c.second_hp
     full = list(hp)
     delay[1 - first] -= c.second_offset
     rage = [0, 0]
-    rage[1 - first] = c.second_rage
     for turn in range(1, c.max_turns + 1):
         att, tgt = stats[active], stats[1 - active]
         cost, rounds, scale = best_policy(att, c, policies[active])
@@ -135,8 +130,6 @@ def play(a, b, acc, c, rng, policies=(("thường",), ("thường",))):
         if rng.random() < acc[active]:
             fall = rng.uniform(FALLOFF_MIN, 1.0)
             base = hit_damage(att, tgt, c) * fall * scale * rage_scale
-            if turn == 1 and a["agility"] == b["agility"]:
-                base *= c.first_shot_scale  # G22: chỉ khi Nhanh nhẹn bằng nhau
             total = 0
             for _ in range(rounds):
                 dmg = base
@@ -306,10 +299,9 @@ APPROVED_PRESETS = {
 
 def approved_consts(**kw):
     """Phạm vi thiết kế đã duyệt (sd-08): ATK/DEF/AGI/HP, Delay 110 + 0,5 × thể lực, không chí mạng,
-    G22 loạt đầu của người mở trận × 0,5 khi Nhanh nhẹn bằng nhau."""
+    G22 bốc thăm người mở trận khi bằng Nhanh nhẹn, giữ nguyên sát thương."""
     base = dict(k=0.5, agility_delay_share=0.0, hp_per_defence=0, crit=False,
-                def_simple_k=1000.0, attack_per_point=0.001, rage=True, max_turns=30,
-                first_shot_scale=0.5)  # G22
+                def_simple_k=1000.0, attack_per_point=0.001, rage=True, max_turns=30)
     base.update(kw)
     return Consts(**base)
 
@@ -338,31 +330,13 @@ def approved_section(n, seed, acc):
             rows.append([an, round(d), math.ceil(max_hp(APPROVED_PRESETS[an], c) / d)])
         print(table(["Đấu gương", "Trúng thẳng", "Số phát để hạ"], rows) + "\n")
 
-    print("### Nộ khởi đầu cho người đi sau (phương án G22 cũ), đấu gương Chuẩn\n")
-    print("Ô = tỷ lệ thắng của người đi trước.\n")
-    rows = []
+    print("### G22: lợi thế mở trận trong đấu gương Chuẩn\n")
     d0 = APPROVED_PRESETS["Chuẩn (0)"]
-    for bonus in (0, 25, 50, 75, 100):
-        row = [str(bonus)]
-        for a in (0.4, 0.6, 0.8):
-            _, _, _, f = win_rate(d0, d0, (a, a), approved_consts(second_rage=bonus, first_shot_scale=1.0), n, seed)
-            row.append(pct(f))
-        rows.append(row)
-    print(table(["Nộ khởi đầu", "Trúng 0,4", "Trúng 0,6", "Trúng 0,8"], rows) + "\n")
-
-    print("### Cách bù khác cho người đi sau, đấu gương Chuẩn (× 0,5 là G22 đã chốt)\n")
-    rows = []
-    cases = (("Loạt đầu của người mở trận × 0,5", dict(first_shot_scale=0.5)),
-             ("Loạt đầu của người mở trận × 0", dict(first_shot_scale=0.0)),
-             ("Người đi sau +50 HP tối đa", dict(second_hp=50, first_shot_scale=1.0)),
-             ("Người đi sau +100 HP tối đa", dict(second_hp=100, first_shot_scale=1.0)))
-    for label, kw in cases:
-        row = [label]
-        for a in (0.4, 0.6, 0.8):
-            _, _, _, f = win_rate(d0, d0, (a, a), approved_consts(**kw), n, seed)
-            row.append(pct(f))
-        rows.append(row)
-    print(table(["Cách bù", "Trúng 0,4", "Trúng 0,6", "Trúng 0,8"], rows) + "\n")
+    row = ["Người mở trận"]
+    for a in (0.4, 0.6, 0.8):
+        _, _, _, f = win_rate(d0, d0, (a, a), approved_consts(), n, seed)
+        row.append(pct(f))
+    print(table(["Tỷ lệ thắng", "Trúng 0,4", "Trúng 0,6", "Trúng 0,8"], [row]) + "\n")
 
     print("## 9. Bộ mẫu demo (sd-10-stats.md)\n")
     print("Ô = tỷ lệ thắng của bộ bên trái.\n")
@@ -372,6 +346,7 @@ def approved_section(n, seed, acc):
                                max_hp=attack_hp),
                 "agile": dict(damage=220, armor=0, attack=0, defence=0, agility=agility, luck=0,
                               max_hp=agile_hp)}
+    acc_label = f"{acc:g}".replace(".", ",")
     for label, demo in (("Bộ cũ: Công ATK 150 · HP 1000, Nhanh AGI 180 · HP 1000", demo_set(1000, 1000)),
                         ("Bộ cân lại: Công ATK 150 · HP 870, Nhanh AGI 180 · HP 950", demo_set(870, 950))):
         print(f"### {label}\n")
@@ -385,7 +360,7 @@ def approved_section(n, seed, acc):
                                   policies=(("+2", "+1"), ("+2", "+1")))
             row.append(pct(w + d / 2))
             rows.append(row)
-        print(table(["Cặp", "Trúng 0,4", "Trúng 0,6", "Trúng 0,8", "Cả hai dùng +2 (0,6)"], rows) + "\n")
+        print(table(["Cặp", "Trúng 0,4", "Trúng 0,6", "Trúng 0,8", f"Cả hai dùng +2 ({acc_label})"], rows) + "\n")
     demo = demo_set(1000, 1000)
     rows = []
     for item in ("+1", "+2"):

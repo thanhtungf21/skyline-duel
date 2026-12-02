@@ -10,7 +10,7 @@ const NAMES := ["Mái nhà hoàng hôn", "Bến Mây"]
 const SUBTITLES := ["Sân phẳng · Chướng ngại thấp", "Bệ nâng · Tháp chắn cao"]
 const ADVICE := [
 	"Hai vị trí ngang mặt mái. Canh lực để vượt qua cụm thông gió ở giữa sân.",
-	"Hai bệ đối xứng nâng người chơi. Tăng góc để đưa đạn qua đỉnh tháp, rồi chỉnh lực theo gió."
+	"Hai bệ đối xứng, hai bục hàng thấp và tháp giữa sân. Nâng góc để vượt tháp, rồi chỉnh lực theo gió."
 ]
 const PRACTICE_ADVICE := [
 	"Bia đứng ở vị trí P2 trên mặt mái. Gió giữ nguyên giữa các phát để bạn so quỹ đạo và tự chỉnh góc, lực.",
@@ -19,7 +19,7 @@ const PRACTICE_ADVICE := [
 const MODE_NAMES := ["Đấu 1v1  ·  2 người", "Phòng tập"]
 const PLAY_LABELS := ["Vào trận  →", "Vào phòng tập  →"]
 const HINTS := [
-	"↑ ↓ Chỉnh góc   ·   Giữ và thả Space   ·   Esc về sảnh",
+	"↑ ↓ Chỉnh góc   ·   Giữ và thả Space   ·   Q bật Nộ   ·   Esc về sảnh",
 	"Bắn liên tiếp vào bia   ·   R đặt lại bia   ·   Esc về sảnh"
 ]
 const NAVY := Color("#142f44")

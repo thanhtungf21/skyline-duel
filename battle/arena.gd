@@ -43,6 +43,7 @@ func _ready() -> void:
 	hud.hub_requested.connect(_return_to_hub)
 	hud.skills_toggled.connect(_toggle_skills)
 	hud.wind_requested.connect(_reroll_wind)
+	hud.rage_requested.connect(_toggle_rage)
 	hud.configure(practice)
 	if practice:
 		last_shot = "Gió giữ nguyên giữa các phát. Bắn thử rồi chỉnh."
@@ -65,6 +66,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_W:
 			if event.is_pressed():
 				_reroll_wind()
+		KEY_Q:
+			if event.is_pressed():
+				_toggle_rage()
 		KEY_SPACE:
 			if event.is_pressed():
 				_start_charge(ChargeSource.KEYBOARD)
@@ -111,6 +115,12 @@ func _use_skill(skill: int) -> void:
 		last_shot = "Phát kế tiếp tăng 30% sát thương." if skill == MatchRules.Skill.BOOST else "Đã bật khiên giảm 50% sát thương."
 		_refresh_hud()
 		queue_redraw()
+
+
+func _toggle_rage() -> void:
+	if match_state.toggle_rage():
+		last_shot = "Phát kế tiếp tăng 20% sát thương." if match_state.rage_armed else "Đã hủy Nộ."
+		_refresh_hud()
 
 
 func _start_charge(source: ChargeSource) -> void:
@@ -163,7 +173,7 @@ func _advance_shot() -> void:
 
 func _report_damage(damage: Vector2i) -> void:
 	if practice:
-		var result := "Bia mất %d HP" % damage[1] if damage[1] > 0 else "Trượt bia"
+		var result := "Bia mất %d HP" % damage[1] if damage[1] > 0 else _miss_reason()
 		if match_state.health[1] == 0 and match_state.shots_to_break == match_state.shots:
 			result = "Phá bia sau %d phát!" % match_state.shots
 		last_shot = "Phát trước: %s  ·  %s" % [shot_label, result]
@@ -172,7 +182,26 @@ func _report_damage(damage: Vector2i) -> void:
 	for index in range(2):
 		if damage[index] > 0:
 			hits.append("P%d mất %d HP" % [index + 1, damage[index]])
-	last_shot = "Phát nổ ngoài tầm sát thương." if hits.is_empty() else "  ·  ".join(hits)
+	last_shot = _miss_reason() if hits.is_empty() else "  ·  ".join(hits)
+
+
+func _miss_reason() -> String:
+	var point := match_state.impact
+	if map_id == Maps.Id.SKYPORT:
+		if Maps.SKYPORT_TOWER.grow(0.1).has_point(point):
+			return "Chạm tháp"
+		if Maps.SKYPORT_LEFT_LOADING.grow(0.1).has_point(point) or Maps.SKYPORT_RIGHT_LOADING.grow(0.1).has_point(point):
+			return "Chạm bục hàng"
+		if absf(point.y - Maps.SKYPORT_Y) < 0.1:
+			return "Chạm sàn"
+		if Maps.SKYPORT_LEFT.grow(0.1).has_point(point) or Maps.SKYPORT_RIGHT.grow(0.1).has_point(point):
+			return "Chạm bệ"
+	else:
+		if Maps.ROOFTOP_COVER.grow(0.1).has_point(point):
+			return "Chạm cụm thông gió"
+		if absf(point.y - Maps.ROOFTOP_Y) < 0.1:
+			return "Chạm mặt mái"
+	return "Trượt bia" if practice else "Ngoài tầm sát thương"
 
 
 func _toggle_skills() -> void:
@@ -313,9 +342,6 @@ func _draw_target(body: Rect2) -> void:
 	if match_state.health[1] == 0:
 		draw_line(center + Vector2(-14, -14), center + Vector2(14, 14), Color("#17263c"), 3.0, true)
 		draw_line(center + Vector2(-14, 14), center + Vector2(14, -14), Color("#17263c"), 3.0, true)
-	var badge := feet + Vector2(0, -80)
-	draw_circle(badge, 14, Color("#17263c"), true, -1, true)
-	draw_string(ThemeDB.fallback_font, badge + Vector2(-11, 4), "BIA", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.P2)
 
 
 func _draw_projectile() -> void:

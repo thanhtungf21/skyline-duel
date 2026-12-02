@@ -9,7 +9,7 @@ const STEEL := Color("#416975")
 
 func _draw() -> void:
 	draw_texture_rect(SKYPORT, Rect2(0, 0, Maps.WIDTH, Maps.HEIGHT), false)
-	draw_rect(Rect2(0, 0, Maps.WIDTH, Maps.SKYPORT_Y), Color("#234863", 0.37))
+	draw_rect(Rect2(0, 0, Maps.WIDTH, Maps.SKYPORT_Y), Color("#192c48", 0.50))
 
 	_deck(Maps.SKYPORT_FLOOR, Color("#264956"))
 	for x in range(24, 960, 64):
@@ -18,9 +18,19 @@ func _draw() -> void:
 
 	_deck(Maps.SKYPORT_LEFT, STEEL)
 	_deck(Maps.SKYPORT_RIGHT, STEEL)
+	for bounds: Rect2 in [Maps.SKYPORT_LEFT, Maps.SKYPORT_RIGHT]:
+		var start := bounds.get_center().x - 25.0
+		for index in range(5):
+			var stripe := Vector2(start + index * 10.0, bounds.position.y + 12.0)
+			draw_line(stripe, stripe + Vector2(-5, 7), Color("#f4bc76"), 3.0, true)
 	for x in [24, 64, 104, 194, 738, 828, 868, 908]:
 		draw_rect(Rect2(x, 386, 27, 8), Color("#203d50"))
 		draw_rect(Rect2(x + 3, 388, 21, 2), Color("#92b0a6"))
+	for bounds: Rect2 in [Maps.SKYPORT_LEFT_LOADING, Maps.SKYPORT_RIGHT_LOADING]:
+		_deck(bounds, Color("#6e5750"))
+		var label_plate := Rect2(bounds.get_center() - Vector2(17, 0), Vector2(34, 7))
+		draw_rect(label_plate, Color("#292f3d"))
+		draw_rect(label_plate.grow(-2), Color("#deb17b"))
 	_tower()
 
 

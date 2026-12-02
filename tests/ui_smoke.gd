@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check_skill_rules()
+	_check_rage_rules()
 	_check_skyport_rules()
 	_check_practice_rules()
 	root.size = Vector2i(960, 540)
@@ -51,7 +52,7 @@ func _run() -> void:
 	_key(KEY_1, true)
 	await _frames(2)
 	_check(arena.hud.stamina_bars[0].value == 60, "The damage shortcut spends stamina")
-	await _mouse_click(Vector2(825, 497))
+	await _mouse_click(arena.hud.skill_buttons[Rules.Skill.GUARD].get_global_rect().get_center())
 	_check(arena.hud.stamina_bars[0].value == 25, "The shield button spends stamina")
 	_check("Khiên" in arena.hud.stamina_labels[0].text, "The HUD shows a shield when armed")
 
@@ -88,6 +89,15 @@ func _run() -> void:
 	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == 100, "Restart resets the match and HUD")
 	_check(arena.hud.stamina_bars[0].value == 100 and arena.hud.last_power < 0.0,
 		"Restart restores stamina and clears the previous power mark")
+	arena.match_state.rage[0] = Rules.MAX_RAGE
+	await _frames(2)
+	_check(arena.hud.rage_bars[0].value == Rules.MAX_RAGE and not arena.hud.rage_button.disabled,
+		"Full rage updates the meter and enables the button")
+	await _mouse_click(arena.hud.rage_button.get_global_rect().get_center())
+	_check(arena.match_state.rage_armed, "The rage button arms the next shot")
+	_key(KEY_Q, true)
+	_key(KEY_Q, false)
+	_check(not arena.match_state.rage_armed, "Q cancels an armed rage shot")
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
 	_key(KEY_ESCAPE, true)
 	for frame in range(4):
@@ -185,14 +195,16 @@ func _check_practice_flow() -> void:
 	var second_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]
 	_check(second_end.distance_to(first_end) > 50.0 and is_equal_approx(second_end.x, Maps.SKYPORT_TOWER.position.x),
 		"The ghost switches to the latest resolved shot")
-	_check("Trượt bia" in hud.feedback_label.text and hud.status_label.text.contains("Phát 3"), "A miss is reported and counted")
+	_check("Chạm tháp" in hud.feedback_label.text and hud.status_label.text.contains("Phát 3"), "A tower hit is identified and counted")
 
-	hud.skills_toggle.pressed.emit()
-	await _frames(2)
+	var practice_controls: Array[Button] = [hud.skills_toggle, hud.skill_buttons[0], hud.wind_button]
+	for index in range(practice_controls.size() - 1):
+		_check(not practice_controls[index].get_global_rect().intersects(practice_controls[index + 1].get_global_rect()),
+			"Practice tools have separate click areas")
+	await _mouse_click(hud.skills_toggle.get_global_rect().get_center())
 	_check(arena.match_state.skills_enabled and hud.skills_toggle.text == "Kỹ năng: Bật"
 		and not hud.skill_buttons[0].disabled, "The skill switch turns the boost on")
-	hud.wind_button.pressed.emit()
-	await _frames(2)
+	await _mouse_click(hud.wind_button.get_global_rect().get_center())
 	_check(hud.feedback_label.text.begins_with("Đã đổi gió"), "The wind button rolls a new wind")
 	_key(KEY_R, true)
 	await _frames(2)
@@ -268,17 +280,46 @@ func _check_skyport_rules() -> void:
 			high.active = shooter
 			high.wind = wind if shooter == 0 else -wind
 			var shot_power := 0.65 if wind > 0.0 else 0.70
-			if wind == 0.0:
-				var finish := Rules.new(1, Maps.Id.SKYPORT)
-				finish.active = shooter
-				finish.wind = 0.0
-				finish.health[1 - shooter] = 60
-				_resolve_shot(finish, 45.0, shot_power)
-				_check(finish.phase == Rules.Phase.FINISHED and finish.winner == shooter,
-					"A direct hit can finish the match from either spawn")
 			_resolve_shot(high, 45.0, shot_power)
 			_check(high.has_impact and high.health[1 - shooter] < Rules.MAX_HP,
 				"Both spawns can clear the tower and damage the opponent across the wind range")
+		var loading := Rules.new(1, Maps.Id.SKYPORT)
+		loading.active = shooter
+		loading.wind = 0.0
+		_resolve_shot(loading, 15.0, 0.05)
+		var platform := Maps.SKYPORT_LEFT_LOADING if shooter == 0 else Maps.SKYPORT_RIGHT_LOADING
+		_check(loading.has_impact and platform.grow(0.1).has_point(loading.impact),
+			"The loading decks catch short shots symmetrically")
+		var finish := Rules.new(1, Maps.Id.SKYPORT)
+		finish.active = shooter
+		finish.wind = 0.0
+		_resolve_shot(finish, 45.0, 0.70)
+		finish.wind = 0.0
+		_resolve_shot(finish, 20.0, 0.75)
+		finish.wind = 0.0
+		_resolve_shot(finish, 45.0, 0.70)
+		_check(finish.phase == Rules.Phase.FINISHED and finish.winner == shooter,
+			"A full HP match can finish from either spawn")
+
+
+func _check_rage_rules() -> void:
+	var duel := Rules.new(1, Maps.Id.SKYPORT)
+	_check(not duel.toggle_rage(), "Rage starts empty")
+	duel.wind = 0.0
+	_resolve_shot(duel, 45.0, 0.70)
+	_check(duel.active == 1 and duel.rage[1] == Rules.MAX_RAGE and duel.rage[0] == 0,
+		"Taking opponent damage fills the receiver's rage")
+	_check(duel.toggle_rage() and not duel.can_use_skill(Rules.Skill.BOOST), "Rage cannot stack with boost")
+	_check(duel.toggle_rage() and duel.rage[1] == Rules.MAX_RAGE, "Cancelling rage keeps the charge")
+	_check(duel.toggle_rage() and duel.use_skill(Rules.Skill.GUARD), "Rage can be combined with a shield")
+	duel.wind = 0.0
+	_resolve_shot(duel, 45.0, 0.70)
+	_check(duel.health[0] == 28 and duel.rage[1] == 0 and not duel.rage_armed,
+		"A rage shot consumes the charge and applies 20% bonus damage")
+	duel.toggle_rage()
+	duel.wind = 0.0
+	_resolve_shot(duel, 45.0, 1.0)
+	_check(duel.rage[0] == 0 and not duel.rage_armed, "A rage shot also consumes charge when it misses")
 
 
 func _check_practice_rules() -> void:
@@ -291,6 +332,7 @@ func _check_practice_rules() -> void:
 		"A practice shot keeps the same shooter without passing the turn")
 	_check(drill.shots == 1 and drill.hits == 1 and drill.health[1] == 40,
 		"A direct practice hit counts the shot, the hit and damages the target")
+	_check(drill.rage[1] == 0 and not drill.toggle_rage(), "Practice has no rage mechanic")
 	_check(drill.health[0] == Rules.MAX_HP and drill.wind == 0.0,
 		"The shooter takes no damage and the wind holds between practice shots")
 	_resolve_shot(drill, 20.0, 0.75)

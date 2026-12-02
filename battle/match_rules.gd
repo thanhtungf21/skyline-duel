@@ -16,6 +16,9 @@ const MAX_ANGLE := 80.0
 const MAX_STAMINA := 100
 const STAMINA_RECOVERY := 25
 const SKILL_COSTS := [40, 35]
+const MAX_RAGE := 100
+const RAGE_PER_HP_LOST := 2
+const RAGE_DAMAGE_MULTIPLIER := 1.2
 
 var map_id: Maps.Id
 var terrain: Array
@@ -23,6 +26,8 @@ var health := PackedInt32Array([MAX_HP, MAX_HP])
 var stamina := PackedInt32Array([MAX_STAMINA, MAX_STAMINA])
 var guarding := [false, false]
 var boosted := false
+var rage := PackedInt32Array([0, 0])
+var rage_armed := false
 var active := 0
 var winner := -1
 var turn := 1
@@ -67,6 +72,8 @@ func can_use_skill(skill: int) -> bool:
 		return false
 	if stamina[active] < SKILL_COSTS[skill]:
 		return false
+	if skill == Skill.BOOST and rage_armed:
+		return false
 	return not (boosted if skill == Skill.BOOST else guarding[active])
 
 
@@ -81,6 +88,17 @@ func use_skill(skill: int) -> bool:
 	return true
 
 
+func can_toggle_rage() -> bool:
+	return not practice and phase == Phase.AIM and not boosted and rage[active] == MAX_RAGE
+
+
+func toggle_rage() -> bool:
+	if not can_toggle_rage():
+		return false
+	rage_armed = not rage_armed
+	return true
+
+
 func fire(angle: float, power: float) -> void:
 	if phase != Phase.AIM:
 		return
@@ -92,6 +110,8 @@ func fire(angle: float, power: float) -> void:
 	has_impact = false
 	if practice:
 		shots += 1
+	if rage_armed:
+		rage[active] = 0
 	phase = Phase.FLIGHT
 
 
@@ -144,12 +164,18 @@ func _resolve_hit(point: Vector2) -> void:
 		var damage := 60.0 * maxf(falloff, 0.0)
 		if boosted and index != active:
 			damage *= 1.3
+		if rage_armed and index != active:
+			damage *= RAGE_DAMAGE_MULTIPLIER
 		if guarding[index]:
 			damage *= 0.5
 		if practice and roundi(damage) > 0:
 			hits += 1
-		health[index] = maxi(0, health[index] - roundi(damage))
+		var lost_hp := mini(health[index], roundi(damage))
+		health[index] -= lost_hp
+		if not practice and index != active:
+			rage[index] = mini(MAX_RAGE, rage[index] + lost_hp * RAGE_PER_HP_LOST)
 	boosted = false
+	rage_armed = false
 	if practice:
 		if health[1] == 0 and shots_to_break == 0:
 			shots_to_break = shots
@@ -205,6 +231,7 @@ func _end_shot() -> void:
 func _next_turn() -> void:
 	active = 1 - active
 	boosted = false
+	rage_armed = false
 	guarding[active] = false
 	stamina[active] = mini(MAX_STAMINA, stamina[active] + STAMINA_RECOVERY)
 	turn += 1

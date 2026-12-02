@@ -12,11 +12,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-05, SD-06, SD-07 | Rà soát luồng 1v1 cục bộ, tính lượt, gió, lực và đạo cụ trên `main` ở `c619330`. | Hai bộ kiểm thử đạt. Còn đối chiếu mô tả thời hạn Khiên khi bị Băng bỏ lượt, hoàn thiện SD-05 và triển khai PvP qua mạng. |
 | 2026-12-02 | SD-02 | Dựng preview, nhận duyệt và tích hợp sảnh trên đảo, phòng 1v1 và HUD trong Godot. | Smoke test, kiểm thử đạo cụ và render 960×540 / 640×360 đạt. |
 | 2026-12-02 | SD-02 | Đối chiếu Gunny PC/Mobi, thêm cấu hình đạo cụ 1v1 và sửa cách bắt phím khi mở hướng dẫn hoặc bắn. | Smoke test và kiểm thử đạo cụ đạt. Đã xem render 960×540 và 640×360. Còn chơi thử và thử điện thoại. |
 | 2026-12-02 | SD-07 | Gộp SD-04, SD-05, SD-07 vào `main` qua PR #1, #2 và xóa ba nhánh đã gộp. | Smoke test và `tests/match_rules_items.gd` đạt trên `main` `4038ad5`. |
 | 2026-12-02 | SD-07 | Gom phím tắt và mô tả kỹ năng, đạo cụ vào menu hướng dẫn (nút ?, phím H, Esc đóng). Nút HUD chỉ còn tên và chi phí. | Smoke test đạt. Đã xem render 960×540 và 640×360. Còn thử chạm. |
-| 2026-12-02 | SD-07 | Phân tích đạo cụ theo Gunny, viết và chốt kế hoạch. Triển khai thang 1000 HP / 240 thể lực, loạt +1/+2/x3, Bay, Băng và hàng ô đạo cụ. | Smoke test và `tests/match_rules_items.gd` đạt. Đã xem render 960×540 và 640×360. Còn chơi thử. |
 
 ## Duy trì bộ nhớ
 

@@ -15,10 +15,11 @@ enum ChargeSource { NONE, KEYBOARD, BUTTON }
 
 @export var map_id := Maps.Id.ROOFTOP
 @export var practice := false
+var duel_items_enabled := true
 
 @onready var hud = $HUD
 
-@onready var match_state := MatchRules.new(randi(), map_id, practice)
+@onready var match_state := MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled)
 var angle := 45.0
 var power := 0.0
 var charge_source := ChargeSource.NONE
@@ -55,10 +56,33 @@ func _ready() -> void:
 	hud.skills_toggled.connect(_toggle_skills)
 	hud.wind_requested.connect(_reroll_wind)
 	hud.rage_requested.connect(_toggle_rage)
+	hud.help_opened.connect(_cancel_aim_input)
 	hud.movement_started.connect(func(direction: int) -> void: pointer_movement = direction)
 	hud.movement_stopped.connect(_stop_pointer_movement)
-	hud.configure(practice)
+	hud.configure(practice, match_state.items_enabled)
 	_refresh_hud()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_node_ready() or not event is InputEventKey:
+		return
+	if event.keycode == KEY_H:
+		if event.is_pressed() and not event.is_echo():
+			hud.set_help_open(not hud.help_open())
+	elif hud.help_open():
+		if event.keycode == KEY_ESCAPE and event.is_pressed() and not event.is_echo():
+			hud.set_help_open(false)
+		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			return
+	elif event.keycode == KEY_SPACE:
+		if not event.is_echo():
+			if event.is_pressed():
+				_start_charge(ChargeSource.KEYBOARD)
+			else:
+				_release_charge(ChargeSource.KEYBOARD)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -67,13 +91,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_ESCAPE:
 			if event.is_pressed():
-				if hud.help_open():
-					hud.set_help_open(false)
-				else:
-					_return_to_hub()
-		KEY_H:
-			if event.is_pressed():
-				hud.set_help_open(not hud.help_open())
+				_return_to_hub()
 		KEY_R:
 			if event.is_pressed():
 				_restart()
@@ -89,19 +107,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_Q:
 			if event.is_pressed():
 				_toggle_rage()
-		KEY_SPACE:
-			if event.is_pressed():
-				_start_charge(ChargeSource.KEYBOARD)
-			else:
-				_release_charge(ChargeSource.KEYBOARD)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		pointer_movement = 0
-		if charge_source != ChargeSource.NONE:
-			charge_source = ChargeSource.NONE
-			power = 0.0
+		_cancel_aim_input()
+
+
+func _cancel_aim_input() -> void:
+	pointer_movement = 0
+	if charge_source != ChargeSource.NONE:
+		charge_source = ChargeSource.NONE
+		power = 0.0
 
 
 func _physics_process(_delta: float) -> void:
@@ -113,13 +130,8 @@ func _physics_process(_delta: float) -> void:
 	blasts = blasts.filter(func(blast: Dictionary) -> bool: return blast.time > 0.0)
 	match match_state.phase:
 		MatchRules.Phase.AIM:
-			var adjustment := Input.get_axis("ui_down", "ui_up")
-			angle = clampf(angle + adjustment * 55.0 * MatchRules.STEP, match_state.min_angle(), match_state.max_angle())
-			if charge_source != ChargeSource.NONE:
-				power = minf(1.0, power + MatchRules.STEP / 1.4)
-			else:
-				var keyboard_movement := int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT))
-				match_state.move_active(pointer_movement if pointer_movement != 0 else keyboard_movement)
+			if not hud.help_open():
+				_advance_aim()
 		MatchRules.Phase.FLIGHT:
 			if round_pause > 0:
 				round_pause -= 1
@@ -127,6 +139,16 @@ func _physics_process(_delta: float) -> void:
 				_advance_shot()
 	_refresh_hud()
 	queue_redraw()
+
+
+func _advance_aim() -> void:
+	var adjustment := Input.get_axis("ui_down", "ui_up")
+	angle = clampf(angle + adjustment * 55.0 * MatchRules.STEP, match_state.min_angle(), match_state.max_angle())
+	if charge_source != ChargeSource.NONE:
+		power = minf(1.0, power + MatchRules.STEP / 1.4)
+	else:
+		var keyboard_movement := int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT))
+		match_state.move_active(pointer_movement if pointer_movement != 0 else keyboard_movement)
 
 
 func _adjust_angle(amount: float) -> void:
@@ -328,7 +350,7 @@ func _restart() -> void:
 		_refresh_hud()
 		queue_redraw()
 		return
-	match_state = MatchRules.new(randi(), map_id)
+	match_state = MatchRules.new(randi(), map_id, false, duel_items_enabled)
 	angle = 45.0
 	power = 0.0
 	charge_source = ChargeSource.NONE
@@ -350,6 +372,7 @@ func _return_to_hub() -> void:
 	var room: Control = load(HUB).instantiate()
 	room.mode = 1 if practice else 0
 	room.selected_map = map_id
+	room.duel_items_enabled = duel_items_enabled
 	get_tree().change_scene_to_node(room)
 
 

@@ -73,6 +73,7 @@ var impact := Vector2.ZERO
 var has_impact := false
 var practice := false
 var skills_enabled := true
+var items_enabled: bool
 var shots := 0
 var hits := 0
 var shots_to_break := 0
@@ -87,12 +88,13 @@ var _volley_hit := false
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := false) -> void:
+func _init(seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := false, allow_items := true) -> void:
 	map_id = selected_map
 	terrain = Maps.terrain(map_id)
 	feet = PackedVector2Array([Maps.spawn(map_id, 0), Maps.spawn(map_id, 1)])
 	practice = practice_mode
 	skills_enabled = not practice_mode
+	items_enabled = allow_items
 	for index in range(2):
 		item_charges[index] = ITEM_CHARGES.duplicate()
 	_rng.seed = seed_value
@@ -217,7 +219,7 @@ func charges_left(item: int) -> int:
 ## Selecting an item spends its stamina at once; deselecting it while aiming refunds it.
 ## Picking +1 while +2 is selected (or Freeze while Teleport is) swaps them.
 func can_toggle_item(item: int) -> bool:
-	if phase != Phase.AIM or item < 0 or item >= ITEM_COSTS.size():
+	if not items_enabled or phase != Phase.AIM or item < 0 or item >= ITEM_COSTS.size():
 		return false
 	if item_selected(item):
 		return true

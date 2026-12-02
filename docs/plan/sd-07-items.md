@@ -127,7 +127,7 @@ Nghiệm thu: smoke test bấm từng ô bằng chuột và phím; không chồn
 
 ### Giai đoạn 6 — Cân bằng và chơi thử
 
-- Chạy chơi thử theo Q6. Ghi thời lượng trận, tần suất từng món, tỷ lệ thắng người đi trước.
+- Chạy chơi thử theo Q6 với nút **Đạo cụ trận** trước khi vào 1v1. Ghi thời lượng trận, tần suất từng món, tỷ lệ thắng người đi trước. [Luồng sảnh và trận](../design/gunny-ux-review.md)
 - Chỉnh thông số trong bảng thể lực và hệ số, ghi kết quả vào [bàn giao](../STATUS.md#bàn-giao).
 
 ## Kiểm thử

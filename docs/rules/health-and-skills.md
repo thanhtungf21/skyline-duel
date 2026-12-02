@@ -19,6 +19,8 @@ Mỗi kỹ năng kích hoạt một lần trong một lượt và không hoàn l
 
 ## Đạo cụ
 
+Cấu hình trận 1v1 cho phép bật hoặc tắt cả năm đạo cụ cho hai người. Khi tắt, luật từ chối lệnh chọn đạo cụ trước khi tính chi phí. Tăng sát thương, Khiên và Nộ vẫn dùng được. Chơi lại dùng cùng cấu hình. Phòng tập dùng công tắc kỹ năng của riêng nó.
+
 | Đạo cụ | Phím | Thể lực | Hiệu lực |
 | --- | --- | --- | --- |
 | +1 | 3 | 70 | Bắn 2 lượt liên tiếp cùng góc, lực, gió. Mỗi viên 90% sát thương. |

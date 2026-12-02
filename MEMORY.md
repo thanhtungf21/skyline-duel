@@ -7,7 +7,7 @@
 - **Nhánh bàn giao** — `sd-02/sanh-ben-may` chứa sảnh mới và sân Bến Mây. Nhánh nền `main` chứa SD-02 và SD-03 trước đợt đổi sảnh này. Remote `origin`: `https://github.com/thanhtungf21/skyline-duel.git`.
 - **Vừa xong** — Sảnh chọn sân 1v1 và sân Bến Mây. Smoke test hai sân đạt. Đã xem sảnh ở 960×540 và 640×360, và sân mới ở 960×540 qua Xvfb. [Thiết kế và mốc bắn thử](docs/design/characters-and-arena.md#bến-mây)
 - **Bước kế tiếp** — Thử Bến Mây từ sảnh và ghi số lượt để có phát trúng đầu tiên. Khi tiếp tục SD-04, đọc [phương án phòng tập](docs/plan/sd-04-practice.md), mở `ui/hub.gd` để xác định điểm thêm nút Phòng tập, rồi chốt hành vi đặt lại bia trước khi sửa luật. Phòng tập cần giữ trọn quỹ đạo phát trước, có công tắc tắt kỹ năng và bản export web để chơi thử.
-- **Vướng mắc** — Chưa có máy thứ hai để nghiệm thu đồng bộ SD-03. Kiểm thử giữ–thả trên điện thoại vẫn đang chờ thiết bị.
+- **Vướng mắc** — Chưa có máy thứ hai để nghiệm thu đồng bộ SD-03. Kiểm thử giữ–thả trên điện thoại vẫn đang chờ thiết bị. Nhánh Bến Mây mới có commit cục bộ vì bộ duyệt tự động chặn push và API GitHub xác nhận `origin` là kho công khai.
 
 ## Làm gần đây
 

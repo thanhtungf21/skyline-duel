@@ -39,7 +39,7 @@
       {"item_id":"outfit_male_captain","name":"Thuyền trưởng · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_captain"},
       {"item_id":"outfit_female_pilot","name":"Phi công · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_pilot"},
       {"item_id":"outfit_female_scout","name":"Trinh sát · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_scout"},
-      {"item_id":"outfit_female_courier","name":"Bưu tá Mây · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_courier"},
+      {"item_id":"outfit_female_courier","name":"Bưu tá Mây · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_courier_front"},
       {"item_id":"outfit_female_mechanic","name":"Thợ máy · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_mechanic"},
       {"item_id":"outfit_female_captain","name":"Thuyền trưởng · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_captain"}
     ],
@@ -68,6 +68,12 @@
     "slots": {"base_body": {"bone": "body", "anchor": "feet"}, "base_head": {"bone": "head", "anchor": "neck"}, "face": {"bone": "head", "anchor": "neck"}, "hat": {"bone": "hat", "anchor": "brow"}, "hair": {"bone": "head", "anchor": "crown"}, "glasses": {"bone": "head", "anchor": "eyes"}, "shirt": {"bone": "body", "anchor": "collar"}, "weapon": {"bone": "weapon", "anchor": "muzzle"}, "outfit": {"bone": "body", "anchor": "feet"}}
   },
   "art": {
+    "outfit_female_courier_front": {"sheet":"courier_front","region":[0,0,345,704],"anchor":[159,697],"scale":0.076,
+      "neck":[159,322],"shoulder":[214,347],"hand":[265,479],"pivot":[268,284],"joint_color":"#efe0c8",
+      "back":[[267,264],[350,255],[350,379],[221,379],[234,326],[251,302]],
+      "head":[[-3,-2],[349,-2],[349,319],[201,319],[175,324],[143,324],[125,316],[-3,316]],
+      "arm":[[199,340],[225,325],[349,323],[349,501],[233,498],[235,449],[230,420],[218,375]],
+      "far_arm":[[-3,323],[97,325],[119,342],[108,370],[99,413],[88,448],[82,498],[-3,502]]},
     "outfit_male_pilot": {"sheet":"outfits_male","region":[98,39,317,615],"anchor":[257,651],"scale":0.084986,"neck":[257,298],"shoulder":[341,332],"hand":[371,455],"joint_color":"#24565d","head":[[94,35],[419,35],[419,290],[298,290],[278,298],[236,298],[215,290],[94,290]],"arm":[[337,326],[359,319],[419,318],[419,503],[355,503],[351,472],[340,453],[345,371],[339,346]]},
     "outfit_male_scout": {"sheet":"outfits_male","region":[527,44,305,612],"anchor":[680,653],"scale":0.084034,"neck":[680,296],"shoulder":[752,334],"hand":[792,451],"joint_color":"#855335","head":[[523,40],[836,40],[836,288],[721,288],[701,296],[659,296],[638,288],[523,288]],"arm":[[748,328],[770,321],[836,320],[836,499],[776,499],[772,468],[761,449],[756,373],[750,348]]},
     "outfit_male_courier": {"sheet":"outfits_male","region":[935,15,303,641],"anchor":[1087,653],"scale":0.084507,"neck":[1087,298],"shoulder":[1154,338],"hand":[1200,461],"joint_color":"#ecdbab","head":[[931,11],[1242,11],[1242,290],[1128,290],[1108,298],[1066,298],[1045,290],[931,290]],"arm":[[1150,332],[1172,325],[1242,324],[1242,509],[1184,509],[1180,478],[1169,459],[1158,377],[1152,352]]},

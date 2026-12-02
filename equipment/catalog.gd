@@ -12,6 +12,7 @@ const SHEETS := {
 	"faces": preload("res://art/equipment/faces.png"),
 	"outfits_male": preload("res://art/equipment/outfits_male.png"),
 	"outfits_female": preload("res://art/equipment/outfits_female.png"),
+	"courier_front": preload("res://art/equipment/courier_front.png"),
 	"brick": preload("res://art/equipment/arsenal/brick.png"),
 	"grenade": preload("res://art/equipment/arsenal/grenade.png"),
 	"cannon": preload("res://art/equipment/arsenal/cannon.png"),
@@ -23,10 +24,17 @@ const SHEETS := {
 	"fruit": preload("res://art/equipment/arsenal/fruit.png"),
 }
 const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon", "outfit", "pants", "boots"]
+const QUEST_ITEMS := {
+	"quest_cloud_dispatch": {"name": "Thư Bến Mây", "kind": "quest", "slot_type": "material",
+		"group": "quest", "effect": "Vật phẩm được giao trong nhiệm vụ Bến Mây."},
+}
+const ARMOR_KITS := {"shirt_pilot": "outfit_male_pilot", "shirt_scout": "outfit_male_captain",
+	"shirt_quilt": "outfit_male_mechanic", "shirt_utility": "outfit_male_scout",
+	"shirt_commander": "outfit_male_captain"}
 const STAT_KEYS := ["attack", "defence", "agility", "max_hp"]
 ## Cut keys an art entry may declare, as polygons in sheet pixels. Each cut becomes its own
 ## layer and is removed from the part's "main" layer.
-const CUTS := ["back", "head", "arm"]
+const CUTS := ["back", "head", "arm", "far_arm"]
 
 static var _textures: Dictionary = {}
 static var _definitions: Dictionary = {}
@@ -49,6 +57,8 @@ static func offer(item_id: String) -> Dictionary:
 
 
 static func item(item_id: String) -> Dictionary:
+	if QUEST_ITEMS.has(item_id):
+		return QUEST_ITEMS[item_id]
 	if _definitions.is_empty():
 		for slot in SLOTS:
 			for definition: Dictionary in options(slot):
@@ -75,35 +85,30 @@ static func visible_art(loadout: Dictionary, slot: String) -> String:
 	return item(item_id).get("appearance_id", "")
 
 
+static func fitting_look(loadout: Dictionary) -> Dictionary:
+	if loadout.has("frame") or loadout.has("outfit"):
+		return loadout
+	var front := loadout.duplicate()
+	front.frame = "male"
+	return front
+
+
 ## Presets fill the six wearable slots using actual owned items. Keep the preset ID
 ## for the original profile format and to identify the frame used by the saved look.
-static func fill_outfit(loadout: Dictionary, outfit: String, owned: Dictionary) -> void:
-	for slot in Wardrobe.CLOTHES:
-		loadout.erase(slot)
-	loadout.outfit = outfit
-	loadout.frame = Wardrobe.model(outfit)
-	for part in Wardrobe.parts(item(outfit)):
-		if owned.has(part.item_id):
-			loadout[part.slot_type] = part.item_id
-	var hair := Wardrobe.hair(outfit)
-	if owned.has(hair):
-		loadout.hair = hair
+static func clothing_parts(id: String) -> Dictionary:
+	var shirt := item(id)
+	if shirt.get("slot_type") != "shirt":
+		return {}
+	var parts := {"shirt": id}
+	var outfit: String = shirt.get("wardrobe_set", ARMOR_KITS.get(id, ""))
+	if not outfit.is_empty():
+		for slot in ["pants", "boots"]:
+			parts[slot] = Wardrobe.part_id(outfit, slot)
+	return parts
 
 
 static func matches_outfit(loadout: Dictionary, outfit: String) -> bool:
-	if loadout.get("outfit") != outfit:
-		return false
-	if not loadout.has("frame"):
-		return true
-	if loadout.frame != Wardrobe.model(outfit):
-		return false
-	var expected := {"hair": Wardrobe.hair(outfit)}
-	for part in Wardrobe.parts(item(outfit)):
-		expected[part.slot_type] = part.item_id
-	for slot in Wardrobe.CLOTHES:
-		if loadout.get(slot) != expected.get(slot):
-			return false
-	return true
+	return loadout.get("outfit") == outfit
 
 
 static func weapon(loadout: Dictionary) -> Dictionary:

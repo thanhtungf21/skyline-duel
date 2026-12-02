@@ -120,6 +120,23 @@ Mẫu bảy công trình, khung trò chuyện và thanh công cụ thuộc [lầ
 
 </details>
 
+## Preview SD-02 · Sảnh ở 1600×900
+
+Ảnh Godot hiện tại ở 1600×900 cho thấy hai nút vào trận nằm ở hai cao độ trên hình đảo. Nhân vật ở một vòng tròn riêng, còn chân dung và lối vào Nhân vật xuất hiện ở thanh trên. Bản đề xuất gom hai chế độ vào một cột và đặt hồ sơ ngay tại bục nhân vật. Khung xanh đậm, viền đồng và nền kem lấy từ giao diện Túi đã triển khai.
+
+| Vùng | Thiết kế và tiêu chí nghiệm thu |
+| --- | --- |
+| Bục nhân vật | Hiện toàn thân theo bộ phối đã lưu, tay buông và chân đặt trên sàn. Nút Nhân vật dưới bục mở hồ sơ. |
+| Chọn chế độ | Hai thẻ cùng chiều rộng. Đấu 1v1 dùng màu hổ phách và nhận focus khi mở Sảnh. Phòng tập dùng màu xanh. Bấm vào toàn thẻ để mở đúng tab phòng, nơi người chơi tiếp tục chọn sân. |
+| Thao tác ngoài trận | Thanh trên hiện Vàng, Xu và Xu khóa, đủ chỗ cho số dư tối đa 1.000.000.000. Thanh dưới có bốn mục Túi, Cửa hàng, Xưởng và Cài đặt. Mỗi huy hiệu ví và mỗi nút đặt icon và nhãn trên cùng trục giữa theo chiều dọc rồi căn giữa cả cụm. Escape từ màn phụ trả focus về Đấu 1v1. |
+| Bố cục nhỏ | Chụp ở 1600×900, 960×540 và 640×360 trên màn hình ảo. Hai thẻ, nút Nhân vật, số dư và thanh dưới đọc được, có vùng bấm riêng. Kiểm tra chuột, bàn phím và `tests/ui_smoke.gd` khi áp dụng. |
+
+Ảnh Godot trước khi cải thiện nằm ở `%TEMP%/skyline-lobby-before.png`. Bản đã tích hợp ở `%TEMP%/skyline-revised-live-*-sanh.png`. Tranh boong được tách bằng ImageGen từ bản duyệt `%TEMP%/skyline-review-v2/sanh.png`, giữ bục, lan can, đảo và ánh sáng. Hai ảnh minh họa thẻ lấy từ tranh trong bản duyệt. Toàn thẻ, ví và thanh công cụ do Godot vẽ.
+
+Client đã gỡ màn Nạp Xu và đổi Xu mô phỏng. Khi thiếu Xu khóa, Cửa hàng hiển thị giá và trạng thái thiếu. Số dư đọc từ hồ sơ và định dạng có dấu chấm hàng nghìn. [Kinh tế và tiêu chí](../plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set)
+
+Ảnh kiểm tra canh hàng và số dư tối đa ở cả ba kích thước nằm tại `%TEMP%/skyline-forge-review-*-sanh*.png`. [Preview giao diện Xưởng rèn](../plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1)
+
 ## Preview SD-11 · Cửa hàng, Túi và Nhân vật
 
 - **Cửa hàng** đặt ảnh, tên, thời hạn và giá ngay trên thẻ món. Chọn thẻ để mặc thử trên chibi ở khung bên phải, rồi xác nhận mua bằng đơn vị đã ghi. Có bộ lọc theo loại món và tìm theo tên. [Preview Cửa hàng](../../screenshots/sd-11/cua-hang-preview.png) · [Tham chiếu Shop Gunny PC 3.0](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/gunny-3-0-cua-hang-khoac-ao-moi.html)

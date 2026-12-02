@@ -101,7 +101,7 @@ func _ready() -> void:
 	_plate(room, Rect2(25, 354, 834, 2), EDGE, 0)
 	setup = Control.new()
 	room.add_child(setup)
-	_text(setup, Rect2(25, 373, 153, 25), "Đạo cụ trận", 18)
+	_text(setup, Rect2(25, 373, 153, 25), "Hỗ trợ trận", 18)
 	_text(setup, Rect2(25, 401, 169, 21), "Áp dụng cho cả hai người", 13, MUTED)
 	items_toggle = _button(setup, Rect2(199, 376, 83, 41), "")
 	items_toggle.toggle_mode = true
@@ -151,7 +151,7 @@ func _select_mode(value: int) -> void:
 func _set_duel_items(enabled: bool) -> void:
 	duel_items_enabled = enabled
 	items_toggle.text = "Bật" if enabled else "Tắt"
-	items_toggle.set("accessibility_name", "Đạo cụ trận · %s" % items_toggle.text)
+	items_toggle.set("accessibility_name", "Hỗ trợ trận · %s" % items_toggle.text)
 
 
 func _select_map(map_id: Maps.Id) -> void:

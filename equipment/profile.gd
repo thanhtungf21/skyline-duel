@@ -2,6 +2,7 @@ extends RefCounted
 
 const Catalog = preload("res://equipment/catalog.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
+const Stones = preload("res://equipment/forge_stones.gd")
 const PATH := "user://profile.json"
 const BACKUP := PATH + ".bak"
 const VERSION := 2
@@ -25,6 +26,14 @@ static func item_record(profile: Dictionary, item_id: String) -> Dictionary:
 		if record is Dictionary and record.get("item_id") == item_id:
 			return record
 	return {}
+
+
+static func owned_count(profile: Dictionary, item_id: String) -> int:
+	var count := 0
+	for record in profile.items:
+		if record is Dictionary and record.get("item_id") == item_id and is_active(record):
+			count += 1
+	return count
 
 
 static func is_active(record: Dictionary) -> bool:
@@ -57,6 +66,8 @@ static func loadout(profile: Dictionary) -> Dictionary:
 					result[slot] = item_id
 		if saved.get("frame") in Wardrobe.MODELS:
 			result.frame = saved.frame
+			if not saved.get("set_overlay", false):
+				result.erase("outfit")
 		return result
 	return Catalog.starter()
 
@@ -102,12 +113,13 @@ static func _set_loadout(profile: Dictionary, draft: Dictionary) -> Error:
 	for saved in profile.loadouts:
 		if saved is Dictionary and saved.get("id") == profile.active_loadout_id:
 			saved.slots = slots
+			saved.set_overlay = draft.has("outfit")
 			saved.erase("frame")
 			if draft.has("frame"):
 				saved.frame = draft.frame
 			return OK
 	profile.active_loadout_id = ACTIVE_LOADOUT
-	profile.loadouts.append({"id": ACTIVE_LOADOUT, "slots": slots})
+	profile.loadouts.append({"id": ACTIVE_LOADOUT, "slots": slots, "set_overlay": draft.has("outfit")})
 	if draft.has("frame"):
 		profile.loadouts.back().frame = draft.frame
 	return OK
@@ -152,6 +164,8 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 				data.items.append({"instance_id": "basic-" + definition.item_id, "item_id": definition.item_id})
 		data.basic_weapons_granted = true
 	_grant_wardrobe(data)
+	if not data.has("stones"):
+		data.stones = Stones.starter()
 	return data
 
 
@@ -218,6 +232,12 @@ static func _is_supported(data: Dictionary) -> bool:
 		return false
 	for currency in STARTING_WALLET:
 		if not _is_balance(data.wallet.get(currency)):
+			return false
+	var stacks: Variant = data.get("stones", {})
+	if stacks is not Dictionary:
+		return false
+	for id in stacks:
+		if id is not String or Stones.item(id).is_empty() or not _is_balance(stacks[id]):
 			return false
 	return true
 

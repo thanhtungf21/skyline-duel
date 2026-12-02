@@ -5,6 +5,7 @@ const Rules = preload("res://battle/match_rules.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
+const Stones = preload("res://equipment/forge_stones.gd")
 
 const DIRECT_HIT := 220
 const P1_OPENING_SEED := 2
@@ -237,7 +238,7 @@ func _check_profile_migration() -> void:
 	file.store_string(JSON.stringify(legacy))
 	file.close()
 	_check(Profile.loadout(Profile.load_profile()).get("hat") == "hat_scout", "A v1 outfit remains available")
-	_check(Economy.transact(Economy.Action.FORGE) == OK, "A wallet transaction migrates a v1 profile")
+	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "hat_scout", Stones.key("enhance", 1), "migration") == OK, "A wallet transaction migrates a v1 profile")
 	var migrated := Profile.load_profile()
 	_check(int(migrated.schema_version) == Profile.VERSION
 		and Profile.item_record(migrated, "hat_scout").instance_id == "original-hat"
@@ -255,9 +256,53 @@ func _check_profile_migration() -> void:
 	var reopened := Profile.load_profile()
 	_check(Profile.loadout(reopened) == dressed and Profile.item_record(reopened, outfit_id).instance_id == outfit_instance,
 		"Reopening restores the outfit with the same instance and the original hat")
+	_check_stones()
 	DirAccess.remove_absolute(Profile.PATH)
 	if FileAccess.file_exists(Profile.BACKUP):
 		DirAccess.remove_absolute(Profile.BACKUP)
+
+
+func _check_stones() -> void:
+	var enhance := Economy.StoneAction.ENHANCE
+	var compose := Economy.StoneAction.COMPOSE
+	var merge := Economy.StoneAction.MERGE
+	var target := Economy.FORGE_ITEM
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = 100_000
+		return OK) == OK, "The stone fixture can fund tiers 1–5")
+	for tier in range(2, 6):
+		_check(Economy.use_stone(enhance, target, Stones.key("enhance", tier), "enhance-%d" % tier) == OK
+			and Economy.level(Profile.load_profile()) == tier, "Enhancement reaches +%d from the matching tier" % tier)
+	var previous := Profile.load_profile()
+	var level_one := Stones.key("enhance", 1)
+	_check(Economy.use_stone(enhance, target, level_one, "capped") != OK
+		and Stones.count(Profile.load_profile(), level_one) == Stones.count(previous, level_one),
+		"Enhancement cap preserves stones")
+	var fixture_id := Stones.key("defence", 1)
+	_check(Economy.use_stone(merge, "", fixture_id, "merge") == OK
+		and Economy.use_stone(merge, "", fixture_id, "merge") == ERR_ALREADY_EXISTS
+		and Stones.count(Profile.load_profile(), fixture_id) == 0
+		and Stones.count(Profile.load_profile(), Stones.key("defence", 2)) == 1,
+		"Four stones merge into one of the same family and retry is idempotent")
+	var attack := Stones.key("attack", 1)
+	_check(Economy.use_stone(compose, target, attack, "first-compose") == OK, "Tier 1 composition succeeds")
+	var record := Profile.item_record(Profile.load_profile(), target)
+	_check(record.composition.attack == 1 and Economy.use_stone(compose, target, attack, "same-tier") != OK,
+		"Hợp thành refuses an equal or lower tier")
+	var tier_five := Stones.key("attack", 5)
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[tier_five] = 2
+		return Economy._use_stone(data, compose, target, tier_five, "miss", 0.99)) == OK,
+		"Failed composition records its transaction")
+	var after := Profile.load_profile()
+	_check(not Economy.stone_receipt(after, "miss").success and Stones.count(after, tier_five) == 1
+		and Profile.item_record(after, target).composition.attack == 1,
+		"A miss consumes the stone but preserves the old attribute")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._use_stone(data, compose, target, tier_five, "hit", 0.0)) == OK
+		and Economy.upgrade_stats(Profile.load_profile(), {"hat": target}).attack == 10,
+		"Successful tier 5 composition replaces the bonus and feeds equipped gear")
+	_check(Economy.use_stone(merge, "", tier_five, "cap-merge") != OK, "Tier 5 cannot be merged")
 
 
 func _check_room_weapons(room) -> void:
@@ -437,8 +482,10 @@ func _check_lobby() -> void:
 		"Equipping updates the preview before saving")
 	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
 	_check(browser.draft == saved and browser.save_button.disabled, "Cancel restores the saved equipment")
-	await _mouse_click(browser.materials_button.get_global_rect().get_center())
-	_check(browser.visible_ids.has("glass_shard") and browser.detail_value.text.begins_with("Số lượng"), "Materials have a visible count")
+	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
+	await _mouse_click(browser.filters.back().get_global_rect().get_center())
+	_check(browser.visible_ids == PackedStringArray(["glass_shard"]) and browser.detail_value.text.begins_with("Số lượng"),
+		"Inventory materials have a count and a dedicated filter")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
@@ -468,12 +515,10 @@ func _check_lobby() -> void:
 	_check(Profile.loadout(Profile.load_profile()).glasses == Economy.SHOP_ITEM, "Saving the outfit persists the purchased cosmetic")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
-	await _mouse_click(menu.toolbar.topup.get_global_rect().get_center())
-	await _mouse_click(menu.service_buttons[Economy.Action.TOP_UP].get_global_rect().get_center())
-	await _mouse_click(menu.service_buttons[Economy.Action.EXCHANGE].get_global_rect().get_center())
-	_check(Economy.balance(Profile.load_profile(), "premium") == 50
-		and Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY) + 50,
-		"Simulated top-up and exchange update the two separate balances")
+	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.bound = int(data.wallet.bound) + 50
+		return OK) == OK, "The fixture can fund renewal without a client top-up")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	browser.show_owned(Economy.SHOP_ITEM)
 	var expiration := int(Profile.item_record(Profile.load_profile(), Economy.SHOP_ITEM).expires_at)
@@ -491,8 +536,9 @@ func _check_lobby() -> void:
 	_check(Economy.transact(Economy.Action.RENEW) != OK, "Insufficient funds cannot renew an expired cosmetic")
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
-	await _mouse_click(menu.service_buttons[Economy.Action.FORGE].get_global_rect().get_center())
-	await _mouse_click(menu.service_buttons[Economy.Action.CRAFT].get_global_rect().get_center())
+	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
+	menu.workshop._switch(3)
+	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
 	_check(Economy.level(Profile.load_profile()) == 1 and Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
 		"The workshop forges and crafts through the gold wallet")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
@@ -544,15 +590,22 @@ func _check_lobby() -> void:
 
 
 func _check_wardrobe_tabs(browser: Control) -> void:
-	var base: Dictionary = Profile.loadout(Profile.load_profile())
-	_check(base.frame == "male" and base.shirt == "piece_outfit_male_mechanic_shirt"
-		and base.pants == "piece_outfit_male_mechanic_pants"
-		and base.boots == "piece_outfit_male_mechanic_boots", "A saved set populates its wearable slots")
+	var base := Profile.loadout(Profile.load_profile())
+	_check(base.outfit == "outfit_male_mechanic" and base.shirt == "shirt_pilot",
+		"A saved Set keeps the underlying clothing")
 	browser.show_owned("piece_outfit_female_courier_shirt")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.draft.shirt == "piece_outfit_female_courier_shirt" and browser.draft.pants == base.pants
-		and browser.draft.boots == base.boots and browser.draft.hair == base.hair,
-		"Changing one piece preserves the character frame and the other slots")
+	_check(browser.draft.shirt == "piece_outfit_female_courier_shirt"
+		and browser.draft.pants == "piece_outfit_female_courier_pants"
+		and browser.draft.boots == "piece_outfit_female_courier_boots" and browser.draft.outfit == base.outfit,
+		"A Kit changes the three garments together and preserves the Set")
+	browser.show_owned("outfit_female_courier")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.rig.has_three_quarter() and browser.draft.hair == base.hair,
+		"The authored ¾ sprite follows the overlay, and base hair stays equipped")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(not browser.draft.has("outfit") and browser.draft.boots == "piece_outfit_female_courier_boots",
+		"Removing the Set reveals all three kit pieces")
 	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
 	browser.show_owned("weapon_cannon")
 	_check(browser.visible_ids.size() == 9 and browser.visible_ids.slice(0, 3)
@@ -560,15 +613,15 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 		"The wide weapons tab shows the nine basic weapons in order")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
-	_check(browser.visible_ids.size() == 5 and browser.draft.weapon == "weapon_cannon"
-		and browser.draft.shirt == "piece_outfit_female_courier_shirt", "Switching to props preserves both draft changes")
-	await _mouse_click(browser.cards[3].get_global_rect().get_center())
-	_check(browser.detail_name.text == "Băng" and browser.detail_value.text == "%d thể lực" % Rules.ITEM_COSTS[Rules.Item.FREEZE],
-		"The props detail uses the live match cost")
+	_check(browser.visible_ids.has(Stones.key("enhance", 1)) and not browser.visible_ids.has("prop_0")
+		and browser.draft.weapon == "weapon_cannon", "The Props tab contains owned stones and retains the draft")
+	browser.show_owned(Stones.key("enhance", 1))
+	_check(browser.detail_name.text == "Đá cường hóa cấp 1" and browser.detail_action.text == "Mở Xưởng",
+		"Stone details open the correct service")
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	var saved := Profile.loadout(Profile.load_profile())
-	_check(saved.weapon == "weapon_cannon" and saved.shirt == "piece_outfit_female_courier_shirt" and saved.boots == base.boots,
-		"A mixed draft persists from either tab")
+	_check(saved.weapon == "weapon_cannon" and saved.shirt == "piece_outfit_female_courier_shirt"
+		and saved.boots == "piece_outfit_female_courier_boots", "Kit and weapon persist after saving from Props")
 	_check(Profile.save_loadout(Profile.load_profile(), base) == OK, "The smoke profile restores the previous loadout")
 	browser.show_page(false, Profile.load_profile())
 

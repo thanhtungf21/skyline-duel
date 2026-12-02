@@ -6,17 +6,18 @@ const Rig = preload("res://equipment/avatar_rig.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
+const Workshop = preload("res://ui/forge_panel.gd")
 const EQUIPMENT = preload("res://ui/equipment.tscn")
 
 signal page_changed(page: String)
 signal profile_changed(profile: Dictionary)
-signal duel_requested
 
-const DESTINATIONS := [["home", "Sảnh"], ["person", "Nhân vật"], ["bag", "Túi"],
-	["shop", "Cửa hàng"], ["forge", "Xưởng"], ["topup", "Nạp Xu"], ["settings", "Cài đặt"]]
-const CURRENCIES := [["gold", "Vàng", 100], ["premium", "Xu", 90], ["bound", "Xu khóa", 120]]
-const SLOT_NAMES := {"hat": "Mũ", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí",
-	"outfit": "Bộ đồ", "pants": "Quần", "boots": "Giày"}
+const DESTINATIONS := [["bag", "Túi"], ["shop", "Cửa hàng"], ["forge", "Xưởng"], ["settings", "Cài đặt"]]
+const CURRENCIES := [["gold", "Vàng", 165], ["premium", "Xu", 150], ["bound", "Xu khóa", 181]]
+const SLOT_NAMES := {"hat": "Mũ", "shirt": "Bộ mặc", "glasses": "Kính", "hair": "Tóc",
+	"weapon": "Vũ khí", "outfit": "Set"}
+const NAVY := Color("#122a43")
+const BRASS := Color("#dca85c")
 
 var current_page := "home"
 var profile: Dictionary
@@ -25,15 +26,17 @@ var dim: ColorRect
 var content: Panel
 var identity: Button
 var header_plate: Panel
-var identity_rig: Rig
 var person_rig: Rig
 var portrait: Panel
+var wallet_chips: Array[Panel] = []
 var wallet_values: Array[Label] = []
 var toolbar := {}
 var toolbar_panel: Panel
+var workshop: Workshop
+var workshop_item := ""
+var guest_plate: Panel
 var service_status: Label
 var reduce_motion: Button
-var service_buttons := {}
 
 
 func _ready() -> void:
@@ -41,7 +44,6 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	profile = Profile.load_profile()
 	Rig.reduced_motion = profile.get("reduced_motion", Rig.reduced_motion)
-	identity_rig = Rig.new(Profile.loadout(profile), UI.P1)
 
 	dim = ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -54,51 +56,80 @@ func _ready() -> void:
 	browser.hide()
 	browser.close_requested.connect(open.bind("home"))
 	browser.profile_changed.connect(_accept_profile)
-	browser.workshop_requested.connect(open.bind("forge"))
-	browser.wallet_requested.connect(open.bind("topup"))
+	browser.workshop_requested.connect(_open_workshop)
 	browser.bag_requested.connect(_show_owned)
-	browser.room_requested.connect(duel_requested.emit)
 	_build_header()
 	_build_toolbar()
 	_accept_profile(profile)
 
 
 func _build_header() -> void:
-	header_plate = S.panel(self, Rect2(19, 12, 922, 61), S.PINE, Color("#54837a"), 13)
-	var wordmark := S.heading(header_plate, Rect2(215, 7, 302, 44), "Skyline Duel", 28)
-	wordmark.add_theme_color_override("font_color", S.WHITE)
-	identity = S.button(self, Rect2(22, 15, 198, 55), "", S.PINE, S.WHITE, Color("#54837a"))
-	identity.set("accessibility_name", "Khách P1 · Nhân vật")
-	identity.draw.connect(_draw_identity)
-	S.label(identity, Rect2(57, 7, 122, 22), "Khách P1", 17, S.WHITE)
-	S.label(identity, Rect2(57, 30, 131, 17), "Hồ sơ trên thiết bị", 12, Color("#d1e5d7"))
+	header_plate = S.panel(self, Rect2(0, 0, 960, 46), NAVY, BRASS, 8)
+	var title := S.heading(header_plate, Rect2(26, 0, 360, 46), "Skyline Duel", 28)
+	title.add_theme_color_override("font_color", S.WHITE)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	guest_plate = S.panel(self, Rect2(134, 386, 187, 33), NAVY, BRASS, 12)
+	var guest := S.heading(guest_plate, Rect2(0, 0, 187, 33), "Khách P1", 17)
+	guest.add_theme_color_override("font_color", S.WHITE)
+	guest.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	guest.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	identity = S.button(self, Rect2(150, 425, 154, 35), "Nhân vật", S.PAPER)
+	identity.add_theme_font_override("font", S.SERIF)
+	identity.add_theme_font_size_override("font_size", 17)
 	identity.pressed.connect(_toggle_person)
-
-	var x := 568
+	var x := 424
 	for currency in CURRENCIES:
-		var chip := S.panel(self, Rect2(x, 30, currency[2], 29), Color("#f1e8d4"), S.EDGE, 8)
-		chip.draw.connect(S.coin.bind(chip, Vector2(15, 14.5), currency[0]))
-		wallet_values.append(S.label(chip, Rect2(29, 0, currency[2] - 31, 29), "", 13))
-		x += currency[2] + 5
+		var chip := S.panel(self, Rect2(x, 8, currency[2], 30), S.PAPER, BRASS, 9)
+		wallet_chips.append(chip)
+		var row := _centered_row(chip, 5)
+		var icon := _icon_slot(row, 19)
+		icon.draw.connect(S.coin.bind(icon, Vector2(9.5, 9.5), currency[0]))
+		wallet_values.append(_row_label(row, "", 14, S.INK))
+		x += currency[2] + 8
 
 
 func _build_toolbar() -> void:
-	var bar := S.panel(self, Rect2(111, 475, 738, 54), S.PINE, Color("#426d64"), 14)
-	toolbar_panel = bar
+	toolbar_panel = S.panel(self, Rect2(0, 474, 960, 66), NAVY, BRASS, 10)
 	for index in range(DESTINATIONS.size()):
 		var entry: Array = DESTINATIONS[index]
-		var button := S.button(bar, Rect2(7 + 104 * index, 4, 100, 46), "", S.PINE, S.WHITE, S.PINE)
+		var button := S.button(toolbar_panel, Rect2(10 + 236 * index, 8, 232, 50), "", NAVY, S.WHITE, Color("#42627a"))
 		button.toggle_mode = true
 		button.set("accessibility_name", entry[1])
-		button.add_theme_stylebox_override("pressed", UI.panel_style(Color("#34776b"), Color("#6a9d90"), 8))
-		button.add_theme_stylebox_override("hover_pressed", UI.panel_style(Color("#3b8175"), Color("#75a797"), 8))
-		var color := S.GOLD if entry[0] == "topup" else S.WHITE
-		button.draw.connect(S.icon.bind(button, entry[0], Vector2(50, 15), color))
-		var title := S.label(button, Rect2(0, 26, 100, 18), entry[1], 13, color)
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.add_theme_stylebox_override("pressed", UI.panel_style(Color("#23615d"), BRASS, 8))
+		var row := _centered_row(button, 9)
+		var icon := _icon_slot(row, 20)
+		icon.draw.connect(S.icon.bind(icon, entry[0], Vector2(10, 10), BRASS))
+		_row_label(row, entry[1], 20, S.WHITE).add_theme_font_override("font", S.SERIF)
 		button.pressed.connect(open.bind(entry[0]))
 		toolbar[entry[0]] = button
-	toolbar.home.set_pressed_no_signal(true)
+
+
+func _centered_row(parent: Control, separation: int) -> HBoxContainer:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(center)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", separation)
+	center.add_child(row)
+	return row
+
+
+func _icon_slot(row: HBoxContainer, side: int) -> Control:
+	var icon := Control.new()
+	icon.custom_minimum_size = Vector2(side, side)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	return icon
+
+
+func _row_label(row: HBoxContainer, value: String, points: int, color: Color) -> Label:
+	var title := S.label(row, Rect2(), value, points, color)
+	title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return title
 
 
 func open(page: String) -> void:
@@ -107,10 +138,10 @@ func open(page: String) -> void:
 	for key in toolbar:
 		toolbar[key].set_pressed_no_signal(key == page)
 	var on_island := page in ["home", "person"]
-	identity.visible = on_island
+	identity.visible = page == "home"
+	guest_plate.visible = page == "home"
 	header_plate.visible = on_island
-	for value in wallet_values:
-		var chip := value.get_parent() as Control
+	for chip in wallet_chips:
 		chip.visible = page != "bag"
 	toolbar_panel.visible = page != "bag"
 	dim.visible = not on_island
@@ -124,9 +155,14 @@ func open(page: String) -> void:
 			browser.show_page(page == "shop", profile)
 		"person":
 			_build_person()
-		"forge", "topup", "settings":
+		"forge", "settings":
 			_build_service(page)
 	page_changed.emit(page)
+
+
+func _open_workshop(item_id: String) -> void:
+	workshop_item = item_id
+	open("forge")
 
 
 func _show_owned(item_id: String) -> void:
@@ -140,11 +176,19 @@ func _toggle_person() -> void:
 
 func _accept_profile(data: Dictionary) -> void:
 	profile = data
-	identity_rig.loadout = Profile.loadout(profile)
 	for index in range(wallet_values.size()):
 		var currency: Array = CURRENCIES[index]
-		wallet_values[index].text = "%d %s" % [Economy.balance(profile, currency[0]), currency[1]]
+		wallet_values[index].text = "%s %s" % [_format_balance(Economy.balance(profile, currency[0])), currency[1]]
 	profile_changed.emit(data)
+
+
+static func _format_balance(value: int) -> String:
+	var digits := str(value)
+	var result := ""
+	while digits.length() > 3:
+		result = "." + digits.right(3) + result
+		digits = digits.left(digits.length() - 3)
+	return digits + result
 
 
 func _make_page(bounds: Rect2, title: String) -> Button:
@@ -161,7 +205,7 @@ func _make_page(bounds: Rect2, title: String) -> Button:
 func _build_person() -> void:
 	var back := _make_page(Rect2(22, 84, 390, 354), "Nhân vật")
 	var gear := Profile.loadout(profile)
-	person_rig = Rig.new(gear, UI.P1)
+	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
 	portrait = S.panel(content, Rect2(16, 54, 159, 185), S.MINT)
 	portrait.clip_contents = true
 	portrait.draw.connect(_draw_person)
@@ -169,13 +213,14 @@ func _build_person() -> void:
 	S.label(content, Rect2(190, 84, 180, 23), "Hồ sơ trên thiết bị", 13, S.MUTED)
 	S.label(content, Rect2(190, 113, 180, 22), "Bộ đang mặc", 14, S.TEAL)
 	var worn_slots := ["hat", "hair", "glasses", "shirt", "weapon", "outfit"]
-	if gear.has("frame"):
-		worn_slots = ["hat", "hair", "glasses", "shirt", "pants", "boots", "weapon"]
 	for index in range(worn_slots.size()):
 		var slot: String = worn_slots[index]
 		var item := Catalog.item(gear.get(slot, ""))
+		var item_name: String = item.get("name", "%s · Trống" % SLOT_NAMES[slot])
+		if not item.is_empty() and slot in ["shirt", "outfit"]:
+			item_name = "%s %s" % [SLOT_NAMES[slot], item_name.trim_prefix("Áo ")]
 		S.label(content, Rect2(190, 133 + index * 16, 181, 16),
-			item.get("name", "%s · Trống" % SLOT_NAMES[slot]), 13, S.INK)
+			item_name, 13, S.INK)
 	var stats := Economy.gear_stats(profile, gear)
 	S.label(content, Rect2(16, 245, 354, 19), "Chỉ số cộng từ trang bị", 12, S.MUTED)
 	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["HP", stats.max_hp]]
@@ -190,68 +235,22 @@ func _build_person() -> void:
 
 
 func _build_service(page: String) -> void:
-	service_buttons.clear()
-	var titles := {"forge": "Xưởng", "topup": "Nạp và đổi Xu", "settings": "Cài đặt"}
-	var back := _make_page(Rect2(16, 14, 928, 447), titles[page])
-	service_status = S.label(content, Rect2(21, 391, 880, 35), "", 14, S.MUTED)
-	match page:
-		"forge":
-			var forge_fee := -int(Economy.CHANGES[Economy.Action.FORGE].gold)
-			var craft_fee := -int(Economy.CHANGES[Economy.Action.CRAFT].gold)
-			_service_card(20, "Rèn Mũ Trinh sát", "Cấp +%d / +%d · +%d Thủ mỗi cấp" % [
-				Economy.level(profile), Economy.MAX_ENHANCE, Economy.DEFENCE_PER_LEVEL],
-				"Rèn · %d Vàng" % forge_fee, Economy.Action.FORGE, Economy.FORGE_ITEM)
-			_service_card(468, "Ghép Kính Lam", "Mảnh kính %d / %d · Vĩnh viễn" % [
-				int(profile.glass_shards), Economy.SHARDS_PER_CRAFT],
-				"Ghép · %d Vàng" % craft_fee, Economy.Action.CRAFT, Economy.CRAFT_ITEM)
-		"topup":
-			S.label(content, Rect2(20, 49, 880, 21), "Nạp mô phỏng miễn phí trên thiết bị", 13, S.MUTED)
-			var pack := int(Economy.CHANGES[Economy.Action.TOP_UP].premium)
-			_service_card(20, "Gói %d Xu" % pack, "Mệnh giá thử %d.000 ₫" % int(Economy.TOP_UP_VND / 1000.0),
-				"Nạp thử · +%d Xu" % pack, Economy.Action.TOP_UP)
-			var exchange := Economy.CHANGES[Economy.Action.EXCHANGE]
-			_service_card(468, "Đổi sang Xu khóa", "Dùng để mua trang phục và gia hạn",
-				"Đổi %d Xu → %d Xu khóa" % [-int(exchange.premium), int(exchange.bound)], Economy.Action.EXCHANGE)
-		"settings":
-			var card := S.panel(content, Rect2(20, 82, 888, 112), S.SAND)
-			S.heading(card, Rect2(18, 12, 585, 35), "Giảm chuyển động", 21)
-			S.label(card, Rect2(18, 48, 610, 38), "Giảm nhún, lắc, giật và chớp sáng của chibi.", 15, S.MUTED)
-			reduce_motion = S.button(card, Rect2(662, 34, 198, 44), _motion_label(), S.MINT)
-			reduce_motion.pressed.connect(_toggle_motion)
-	back.grab_focus()
-
-
-func _service_card(x: int, title: String, subtitle: String, action_text: String,
-		action: Economy.Action, item_id := "") -> void:
-	var card := S.panel(content, Rect2(x, 80, 438, 290), S.SAND)
-	var stage := S.panel(card, Rect2(14, 13, 410, 119), S.MINT)
-	stage.draw.connect(func() -> void:
-		var center := stage.size * 0.5
-		S.stage(stage, center, 45)
-		if item_id.is_empty():
-			S.coin(stage, center, "premium" if action == Economy.Action.TOP_UP else "bound", 31)
-	)
-	if not item_id.is_empty():
-		var image := S.item_image(stage, Rect2(121, 13, 167, 93))
-		S.show_item(image, Catalog.item(item_id))
-	S.heading(card, Rect2(14, 139, 414, 37), title, 24)
-	S.label(card, Rect2(14, 177, 414, 24), subtitle, 15, S.MUTED)
-	var issue := Economy.problem(profile, action)
-	S.label(card, Rect2(14, 207, 414, 24), issue, 14, S.MUTED)
-	var button := S.button(card, Rect2(14, 237, 410, 36), action_text, S.GOLD)
-	button.disabled = not issue.is_empty()
-	button.pressed.connect(_perform.bind(action))
-	service_buttons[action] = button
-
-
-func _perform(action: Economy.Action) -> void:
-	var result := Economy.transact(action)
-	open(current_page)
-	if result == OK:
-		service_status.text = "Đã lưu giao dịch."
+	var back := _make_page(Rect2(16, 48, 928, 419), "Xưởng" if page == "forge" else "Cài đặt")
+	if page == "forge":
+		workshop = Workshop.new()
+		workshop.position = Vector2(16, 46)
+		workshop.initial_item = workshop_item
+		workshop_item = ""
+		workshop.changed.connect(_accept_profile)
+		content.add_child(workshop)
 	else:
-		var issue := Economy.problem(profile, action)
-		service_status.text = "Giao dịch chưa được lưu." if issue.is_empty() else issue
+		var card := S.panel(content, Rect2(20, 82, 888, 112), S.SAND)
+		S.heading(card, Rect2(18, 12, 585, 35), "Giảm chuyển động", 21)
+		S.label(card, Rect2(18, 48, 610, 38), "Giữ dáng đứng tĩnh và giảm rung, giật, chớp sáng.", 15, S.MUTED)
+		reduce_motion = S.button(card, Rect2(662, 34, 198, 44), _motion_label(), S.MINT)
+		reduce_motion.pressed.connect(_toggle_motion)
+		service_status = S.label(content, Rect2(20, 219, 880, 32), "", 14, S.MUTED)
+	back.grab_focus()
 
 
 func _motion_label() -> String:
@@ -270,19 +269,9 @@ func _toggle_motion() -> void:
 
 
 func _process(delta: float) -> void:
-	if identity.visible:
-		identity_rig.advance(delta)
-		identity.queue_redraw()
 	if current_page == "person":
 		person_rig.advance(delta)
 		portrait.queue_redraw()
-
-
-func _draw_identity() -> void:
-	identity.draw_circle(Vector2(28, 27), 20, S.MINT, true, -1, true)
-	identity_rig.draw(identity, Vector2(27, 46), 1.0, 26.0, 0.63)
-	identity.draw_polyline(PackedVector2Array([Vector2(179, 23), Vector2(183, 27), Vector2(187, 23)]),
-		S.WHITE, 1.6, true)
 
 
 func _draw_person() -> void:

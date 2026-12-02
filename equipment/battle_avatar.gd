@@ -286,7 +286,7 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 	if released and style in ["hip", "quiver", "kit"]:
 		grip = tip - direction * minf(_fire * 25.0, 2.0)
 	var jacket := visible_art("shirt")
-	if p.frame.is_empty() and not p.outfit.is_empty():
+	if not p.outfit.is_empty():
 		jacket = p.outfit
 	var sleeve := Color("#275366") if pilot else Catalog.color(jacket, "joint_color")
 	if sleeve.a == 0.0:

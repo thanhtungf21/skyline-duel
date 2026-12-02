@@ -226,6 +226,62 @@ Tham khảo rương Thời trang riêng, thao tác mặc từng vật phẩm và
 
 Vũ khí và Đạo cụ có 10 cột × 6 hàng nhìn thấy ở 1600×900 và 1280×720, cùng kích thước ô với Trang phục. Lưới rộng có 8 cột ở 960×540 và 6 cột ở 640×360. Cửa sổ desktop mở mặc định 1600×900, dùng hệ tọa độ 960×540 của các scene hiện có. Vũ khí có chín món Cơ bản và một bộ lọc Ống gió cho kho cũ. Nguyên liệu mở từ chân trang. Đạo cụ lấy thông tin và chi phí từ luật trận hiện hành, nút Mở phòng đấu dẫn đến phòng 1v1.
 
+### Đạo cụ, Bộ mặc và Set
+
+Đã tích hợp bản duyệt sau commit `daa62ae`. Ảnh duyệt ở `%TEMP%/skyline-review-v2/`, ảnh Godot ở `%TEMP%/skyline-revised-live-*.png`. Lưới Đạo cụ dùng cỡ ô và số cột của bản Túi rộng.
+
+| Phần | Thiết kế và tiêu chí nghiệm thu |
+| --- | --- |
+| Đạo cụ | Đọc vật phẩm sở hữu và số lượng từ hồ sơ. Tìm và lọc theo Tất cả, Cường hóa, Nhiệm vụ, Nguyên liệu. Mảnh kính chuyển vào nhóm Nguyên liệu. Chi tiết cho biết công dụng và mở nơi sử dụng phù hợp, ví dụ Xưởng. Đá cường hóa và vật phẩm nhiệm vụ trong ảnh là mẫu cho nhóm kho. Bản chạy lấy vật phẩm từ danh mục và hồ sơ. |
+| Hỗ trợ trận | Gọi nhóm +1, +2, ×3, Băng và Bay là Hỗ trợ trận trong phòng và HUD. Hành động đi qua luồng trận theo SD-07, dùng thể lực trận. Tab Đạo cụ của Túi chỉ đọc kho sở hữu. |
+| Bộ mặc | Hiện một ô và một món bao gồm áo, quần, giày. Mặc, tháo, thử và lưu ba phần cùng một thao tác. Mũ, Tóc và Kính tiếp tục là ba ô độc lập của bộ phối cơ sở. |
+| Set | Dùng một ID ngoại hình hoàn chỉnh đã vẽ sẵn, gồm mặt, tóc, phụ kiện và toàn bộ trang phục. Áp dụng một lớp ngoại hình trên bộ cơ sở. Tháo Set, hoàn tác hoặc tải lại lấy đúng bộ đã lưu bên dưới. Chỉ số mặc cơ sở và lựa chọn vũ khí vẫn lấy từ các ô tương ứng. Chọn một Set khác thay lớp ngoại hình đang dùng. |
+| Hồ sơ cũ | Giữ bộ phối đã lưu trong giai đoạn chuyển tiếp, kể cả ba phần đến từ các bộ khác nhau. Chỉ thay cả ba phần khi người chơi chọn Bộ mặc mới. Chuyển ID outfit gốc thành Set khi hồ sơ biểu diễn ngoại hình phủ toàn thân. Với bộ phối đã tách lớp, giữ hình đang mặc khi tải lại. |
+| Ví | Hiện Vàng, Xu và Xu khóa. Gỡ các lối vào nạp và đổi Xu mô phỏng khỏi client. Khoản cộng 100.000 mỗi loại ngày 2026-12-02 được ghi một lần vào sổ của hồ sơ chơi thử local. |
+
+Gunny PC mô tả Set Quần Áo là lớp hóa trang che ngoại hình đang mặc. Skyline Duel áp dụng cách phủ toàn thân cho Set, đồng thời gom áo, quần và giày vào một Bộ mặc cơ sở. [Thời trang Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/thoi-trang.html)
+
+### Cường hóa, Hợp thành và Dung luyện cấp 1–5
+
+Đã triển khai Xưởng local. Tham chiếu cách dùng đá để tích điểm cường hóa, bốn đá thuộc tính, cấp đá cao thay cấp cũ cùng thuộc tính và dung luyện bốn viên giống nhau. Các mức XP, tỷ lệ, phí và chỉ số dưới đây là cấu hình chơi thử của Skyline Duel. [Cường hóa Gunny PC](https://gunnypc.vnggames.com/huong-dan/cap-2/cuong-hoa.html) · [Hợp thành Gunny 1](https://gunnypc.vnggames.com/su-kien-2020/gunny-1-phien-ban-thu-nghiem/hop-thanh-5340.html)
+
+| Cấp đá | XP khi cường hóa | XP tích lũy để đạt cấp trang bị tương ứng | Hợp thành | Điểm thuộc tính sau khi hợp thành |
+| --- | --- | --- | --- | --- |
+| 1 | 5 | 5 | 100% | +2 |
+| 2 | 12 | 17 | 90% | +4 |
+| 3 | 24 | 41 | 75% | +6 |
+| 4 | 42 | 83 | 60% | +8 |
+| 5 | 70 | 153 | 45% | +10 |
+
+- Cường hóa tiêu một viên và 60 Vàng nhân cấp đá. Mũ hoặc áo được +2 Thủ mỗi cấp, vũ khí được +2 Công mỗi cấp. XP có hiệu lực qua lần lưu và chặn thao tác khi đạt +5.
+- Hợp thành tiêu một viên và 80 Vàng nhân cấp đá. Chu Tước tăng Công, Huyền Vũ tăng Thủ, Thanh Long tăng Nhanh, Bạch Hổ tăng May mắn. Thành công thay bậc thấp hơn của cùng thuộc tính. Thất bại giữ bậc đã có. Mũ, áo và vũ khí có chỉ số dùng được cả hai thao tác.
+- Dung luyện tiêu bốn viên cùng loại và cấp cùng 20 Vàng nhân cấp đá. Thành công 100% và nhận một viên cùng loại ở cấp kế. Cấp 5 là giới hạn.
+- Hồ sơ local có gói đá chơi thử khi nâng dữ liệu lần đầu. Mỗi lượt nhận thưởng trận 1v1 cấp một đá cường hóa và một đá thuộc tính cấp 1 theo mã trận. Sổ cái lưu Vàng, số lượng đá, kết quả và biên nhận cùng giao dịch. Có ca kiểm tra lặp biên nhận, thiếu đá, giữ bậc khi thất bại và giới hạn cấp.
+- Trận chụp chỉ số nâng từ bộ đã trang bị của hồ sơ P1 khi vào sân. Công cộng trực tiếp vào sát thương chuẩn, Thủ và May mắn cộng 0,5 điểm phần trăm mỗi điểm vào giảm sát thương và chí mạng, với trần lần lượt 90% và 50%. Nhanh tham gia tính thứ tự mở trận. Thiết lập chỉ số nằm ở lớp điều phối của trận.
+
+### Preview Xưởng rèn theo Gunny 1
+
+Gunny 1 dùng một ô trang bị và tối đa ba ô đá cường hóa. Bên phải chia kho trang bị và kho đạo cụ. Tỷ lệ gốc được đọc cùng các phần cộng từ bùa may mắn, Guild và VIP. Bản thử nghiệm giới hạn +9, giữ cấp khi thất bại ở mốc thấp và bắt đầu có rủi ro giảm cấp từ cấp 5. Hợp thành dùng một đá thuộc tính, với tỷ lệ thấp dần khi cấp đá tăng. [Ảnh và cơ chế Cường hóa Gunny 1](https://gunnypc.vnggames.com/su-kien/gunny-1-phien-ban-thu-nghiem/cuong-hoa-hen-xui-5337.html) · [Ảnh và cơ chế Hợp thành Gunny 1](https://gunnypc.vnggames.com/su-kien-2020/gunny-1-phien-ban-thu-nghiem/hop-thanh-5340.html)
+
+Bảng cộng đồng do VNG đăng năm 2011 ghi tỷ lệ lên +5 trong rèn thường với một viên cấp I đến V lần lượt là 0,195%, 0,781%, 3,125%, 12,5% và 62,5%. Cùng một viên cấp IV cho 100% khi lên +3 và 25% khi lên +4. Tác giả có lưu ý sai số ở các dòng +10 đến +12. Bảng này là số liệu cộng đồng của phiên bản thời đó. [Bài đăng của VNG](https://gunnypc.vnggames.com/tin-tuc/cong-dong/tinh-ty-le-cuong-hoa-thanh-cong.html) · [Ảnh bảng tỷ lệ](https://img.zing.vn/gn/images/data/baiviet/13-03-2011/1.jpg)
+
+**Tỷ lệ chơi thử đề xuất cho Skyline Duel, tính với một viên**
+
+| Cấp muốn lên | Đá I | Đá II | Đá III | Đá IV | Đá V |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| +1 | 60% | 100% | 100% | 100% | 100% |
+| +2 | 25% | 60% | 100% | 100% | 100% |
+| +3 | 10% | 25% | 60% | 100% | 100% |
+| +4 | 5% | 10% | 25% | 60% | 100% |
+| +5 | 2% | 5% | 8% | 12,5% | 62,5% |
+
+- Cường hóa nhận từ một đến ba viên, cho phép trộn cấp và dùng nhiều viên trong cùng một chồng kho. Cộng tỷ lệ từng viên và giới hạn ở 100%. Mỗi lượt thành công tăng một cấp. Nếu thất bại, trang bị giữ cấp và lượt rèn vẫn tiêu đá đã đặt cùng 60 Vàng nhân tổng cấp đá. Mẫu Lu Gạch +4 đặt V + IV + IV có 87,5% và phí 780 Vàng. Hai viên V đủ 100%. Mốc tối đa và chỉ số thưởng giữ theo bản local cấp 1–5 phía trên.
+- Hợp thành giữ bốn họ đá, tỷ lệ 100/90/75/60/45%, phí 80 Vàng nhân cấp đá và quy tắc thay bậc thấp hơn của cùng thuộc tính. Mẫu Huyền Vũ IV nâng Thủ từ +4 lên +8 với 60% và phí 320 Vàng. Thất bại tiêu đá và phí, giữ bậc đang có. Dung luyện vẫn cần bốn viên cùng họ và cấp để nhận một viên cấp kế.
+- Bố cục Skyline dùng khung xanh đậm và viền đồng. Kho trang bị và đá nằm bên phải. Bên trái hiện món đã chọn, ô đá, chênh lệch chỉ số, tỷ lệ, phí và hậu quả khi thất bại. Tích hợp sau duyệt cần chọn bằng nhấp hoặc bàn phím, bỏ từng ô, báo tồn kho thiếu, cập nhật tỷ lệ trước xác nhận và trả kết quả ngay trong xưởng. Hiệu ứng rèn cần có phương án tĩnh khi bật Giảm chuyển động.
+- Khi đổi luật, giữ nguyên cấp đã đạt. Với XP lẻ giữa hai cấp, đề xuất chuyển phần trăm tiến độ trong khoảng đó thành số điểm phần trăm cộng vào tỷ lệ rèn của cấp kế. Giữ khoản cộng qua lần thất bại, xóa khi lên cấp. Ví dụ 12 XP giữa +1 (5 XP) và +2 (17 XP) chuyển thành 58,33 điểm phần trăm. Kho đá và biên nhận cũ tiếp tục đọc được. Xác thực món, số đá, số dư, cấp và biên nhận trước khi rút kết quả. Lưu phí, đá, kết quả và biên nhận trong cùng giao dịch.
+
+Hai render Godot dùng sprite Skyline và số liệu mẫu. Xưởng trong game hiện chạy công thức XP của mục trên. Tiêu chí duyệt là đọc rõ món, số đá, tỷ lệ, phí và kết quả dự kiến ở cả 960×540 và 640×360. [Preview Cường hóa](../../screenshots/sd-11/xuong-cuong-hoa-preview.png) · [Preview Hợp thành](../../screenshots/sd-11/xuong-hop-thanh-preview.png)
+
 ## Lưu trữ dữ liệu người chơi
 
 ### P2 · Hồ sơ cục bộ

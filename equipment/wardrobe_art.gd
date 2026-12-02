@@ -160,8 +160,6 @@ const HEMS := {
 	"outfit_female_captain": [[1962, 478], [1958, 449], [1798, 449], [1795, 478]],
 }
 const SET_HATS := ["hat_aviator", "", "cap_courier", "glasses_angular", "hat_captain"]
-const SET_HAIR_MALE := ["hair_short", "hair_short", "hair_tousled", "hair_short", "hair_tousled"]
-const SET_HAIR_FEMALE := ["hair_ponytail", "hair_ponytail", "hair_ponytail", "hair_bob", "hair_bob"]
 const SET_STYLES := ["pilot", "scout", "courier", "mechanic", "captain"]
 
 static var _clips := {}
@@ -200,11 +198,6 @@ static func is_piece(art: String) -> bool:
 
 static func model(outfit: String) -> String:
 	return "female" if outfit.get_slice("_", 1) == "female" else "male"
-
-
-static func hair(outfit: String) -> String:
-	var index := SET_STYLES.find(outfit.get_slice("_", 2))
-	return SET_HAIR_FEMALE[index] if model(outfit) == "female" else SET_HAIR_MALE[index]
 
 
 static func atlas(source: String) -> Texture2D:

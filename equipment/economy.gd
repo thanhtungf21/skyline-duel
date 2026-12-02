@@ -2,8 +2,10 @@ extends RefCounted
 
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
+const Stones = preload("res://equipment/forge_stones.gd")
 
-enum Action { FORGE, CRAFT, TOP_UP, EXCHANGE, BUY, RENEW }
+enum Action { CRAFT, BUY, RENEW }
+enum StoneAction { ENHANCE, COMPOSE, MERGE }
 
 const FORGE_ITEM := "hat_scout"
 const CRAFT_ITEM := "glasses_lam"
@@ -11,15 +13,11 @@ const SHOP_ITEM := "glasses_mist"
 const MAX_ENHANCE := 5
 const DEFENCE_PER_LEVEL := 2
 const SHARDS_PER_CRAFT := 2
-const TOP_UP_VND := 20000
 const REWARD_GOLD := 40
 const REWARD_SHARDS := 1
 const REWARD_GOLD_BONUSES := [0, 10, 20]
 const CHANGES := {
-	Action.FORGE: {"gold": -60},
 	Action.CRAFT: {"gold": -100},
-	Action.TOP_UP: {"premium": 100},
-	Action.EXCHANGE: {"premium": -50, "bound": 50},
 }
 
 
@@ -33,9 +31,31 @@ static func level(profile: Dictionary) -> int:
 
 static func gear_stats(profile: Dictionary, loadout: Dictionary) -> Dictionary:
 	var stats := Catalog.stats(loadout)
-	if loadout.get("hat") == FORGE_ITEM:
-		stats.defence += level(profile) * DEFENCE_PER_LEVEL
+	var bonus := upgrade_stats(profile, loadout)
+	for stat in bonus:
+		stats[stat] = int(stats.get(stat, 0)) + bonus[stat]
 	return stats
+
+
+static func can_forge(definition: Dictionary) -> bool:
+	return definition.get("kind") in ["stat_gear", "weapon"] and definition.get("slot_type") in ["hat", "shirt", "weapon"]
+
+
+static func upgrade_stats(profile: Dictionary, loadout: Dictionary) -> Dictionary:
+	var bonus := {"attack": 0, "defence": 0, "agility": 0, "luck": 0}
+	for slot in ["hat", "shirt", "weapon"]:
+		var id: String = loadout.get(slot, "")
+		if not can_forge(Catalog.item(id)):
+			continue
+		var record := Profile.item_record(profile, id)
+		if not Profile.is_active(record):
+			continue
+		var stat := "attack" if slot == "weapon" else "defence"
+		bonus[stat] += clampi(int(record.get("enhance_level", 0)), 0, MAX_ENHANCE) * DEFENCE_PER_LEVEL
+		var composition: Dictionary = record.get("composition", {})
+		for attribute in bonus:
+			bonus[attribute] += clampi(int(composition.get(attribute, 0)), 0, Stones.MAX_TIER) * 2
+	return bonus
 
 
 static func price(action: Action, item_id := SHOP_ITEM) -> int:
@@ -45,11 +65,6 @@ static func price(action: Action, item_id := SHOP_ITEM) -> int:
 
 static func problem(profile: Dictionary, action: Action, item_id := SHOP_ITEM) -> String:
 	match action:
-		Action.FORGE:
-			if not Profile.is_active(Profile.item_record(profile, FORGE_ITEM)):
-				return "Cần Mũ Trinh sát"
-			if level(profile) >= MAX_ENHANCE:
-				return "Đã rèn tối đa"
 		Action.CRAFT:
 			if not Profile.item_record(profile, CRAFT_ITEM).is_empty():
 				return "Đã có Kính Lam"
@@ -91,8 +106,6 @@ static func _transact(profile: Dictionary, action: Action, item_id: String) -> E
 		return ERR_CANT_ACQUIRE_RESOURCE
 	var now := int(Time.get_unix_time_from_system())
 	match action:
-		Action.FORGE:
-			Profile.item_record(profile, FORGE_ITEM).enhance_level = level(profile) + 1
 		Action.CRAFT:
 			profile.glass_shards = int(profile.glass_shards) - SHARDS_PER_CRAFT
 			profile.items.append(Profile.new_item(CRAFT_ITEM))
@@ -112,6 +125,90 @@ static func _transact(profile: Dictionary, action: Action, item_id: String) -> E
 	return OK
 
 
+static func forge_xp(record: Dictionary) -> int:
+	var saved_level := clampi(int(record.get("enhance_level", 0)), 0, MAX_ENHANCE)
+	return clampi(int(record.get("enhance_xp", Stones.LEVEL_XP[saved_level])), 0, Stones.LEVEL_XP[MAX_ENHANCE])
+
+
+static func stone_fee(action: StoneAction, tier: int) -> int:
+	return [60, 80, 20][action] * tier
+
+
+static func stone_problem(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String) -> String:
+	var stone := Stones.item(stone_id)
+	if stone.is_empty():
+		return "Chọn đá"
+	if action == StoneAction.MERGE:
+		if stone.tier == Stones.MAX_TIER:
+			return "Đá đã đạt cấp 5"
+		if Stones.count(profile, Stones.key(stone.family, stone.tier + 1)) >= Profile.MAX_BALANCE:
+			return "Kho đá đã đầy"
+	else:
+		var record := Profile.item_record(profile, target_id)
+		if not can_forge(Catalog.item(target_id)) or not Profile.is_active(record):
+			return "Chọn trang bị còn hiệu lực"
+		if action == StoneAction.ENHANCE:
+			if stone.family != "enhance":
+				return "Chọn đá cường hóa"
+			if forge_xp(record) >= Stones.LEVEL_XP[MAX_ENHANCE]:
+				return "Đã đạt +5"
+		else:
+			if stone.family == "enhance":
+				return "Chọn đá thuộc tính"
+			if int(record.get("composition", {}).get(stone.family, 0)) >= stone.tier:
+				return "Cần đá cấp cao hơn cho thuộc tính này"
+	var count := Stones.MERGE_COUNT if action == StoneAction.MERGE else 1
+	if Stones.count(profile, stone_id) < count:
+		return "Cần %d viên cùng loại và cấp" % count
+	if balance(profile, "gold") < stone_fee(action, stone.tier):
+		return "Thiếu Vàng"
+	return ""
+
+
+static func use_stone(action: StoneAction, target_id: String, stone_id: String, receipt: String) -> Error:
+	if action not in StoneAction.values() or receipt.is_empty():
+		return ERR_INVALID_PARAMETER
+	return Profile.update(_use_stone.bind(action, target_id, stone_id, receipt, randf()))
+
+
+static func _use_stone(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String,
+		receipt: String, roll: float) -> Error:
+	if not stone_receipt(profile, receipt).is_empty():
+		return ERR_ALREADY_EXISTS
+	if not stone_problem(profile, action, target_id, stone_id).is_empty():
+		return ERR_CANT_ACQUIRE_RESOURCE
+	var stone := Stones.item(stone_id)
+	var result := true
+	var count := Stones.MERGE_COUNT if action == StoneAction.MERGE else 1
+	var changes := {stone_id: -count}
+	var record := Profile.item_record(profile, target_id)
+	match action:
+		StoneAction.ENHANCE:
+			record.enhance_xp = mini(Stones.LEVEL_XP[MAX_ENHANCE], forge_xp(record) + Stones.FORGE_XP[stone.tier - 1])
+			record.enhance_level = Stones.level_for_xp(record.enhance_xp)
+		StoneAction.COMPOSE:
+			var chance: int = Stones.CHANCES[stone.tier - 1]
+			result = chance == 100 or roll * 100.0 < chance
+			if result:
+				var ranks: Dictionary = record.get("composition", {})
+				ranks[stone.family] = stone.tier
+				record.composition = ranks
+		StoneAction.MERGE:
+			changes[Stones.key(stone.family, stone.tier + 1)] = 1
+	for id in changes:
+		profile.stones[id] = Stones.count(profile, id) + changes[id]
+	_record(profile, StoneAction.keys()[action].to_lower(), {"gold": -stone_fee(action, stone.tier)}, int(Time.get_unix_time_from_system()))
+	profile.ledger.back().merge({"receipt": receipt, "item_id": target_id, "stones": changes, "success": result})
+	return OK
+
+
+static func stone_receipt(profile: Dictionary, receipt: String) -> Dictionary:
+	for entry in profile.ledger:
+		if entry is Dictionary and entry.get("receipt") == receipt:
+			return entry
+	return {}
+
+
 static func reward_duel(match_id: String, bonus_gold := 0) -> Error:
 	if match_id.is_empty() or bonus_gold not in REWARD_GOLD_BONUSES:
 		return ERR_INVALID_PARAMETER
@@ -125,13 +222,29 @@ static func _reward_duel(profile: Dictionary, match_id: String, gold: int) -> Er
 			or int(profile.glass_shards) + REWARD_SHARDS > Profile.MAX_BALANCE:
 		return ERR_CANT_ACQUIRE_RESOURCE
 	profile.glass_shards = int(profile.glass_shards) + REWARD_SHARDS
+	var stones := {}
+	var attribute: String = Stones.FAMILIES[1 + posmod(match_id.hash(), 4)]
+	for family in ["enhance", attribute]:
+		var id := Stones.key(family, 1)
+		if Stones.count(profile, id) < Profile.MAX_BALANCE:
+			profile.stones[id] = Stones.count(profile, id) + 1
+			stones[id] = 1
 	_record(profile, "duel_reward", {"gold": gold}, int(Time.get_unix_time_from_system()), match_id)
+	profile.ledger.back().stones = stones
 	return OK
 
 
 static func paid_duel_gold(match_id: String) -> int:
 	var receipt := _duel_receipt(Profile.load_profile(), match_id)
 	return int(receipt.get("delta", {}).get("gold", 0))
+
+
+static func paid_duel_stones(match_id: String) -> int:
+	var receipt := _duel_receipt(Profile.load_profile(), match_id)
+	var count := 0
+	for value in receipt.get("stones", {}).values():
+		count += int(value)
+	return count
 
 
 static func _duel_receipt(profile: Dictionary, match_id: String) -> Dictionary:

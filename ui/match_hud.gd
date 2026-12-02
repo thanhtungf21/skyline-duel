@@ -128,7 +128,7 @@ func _ready() -> void:
 
 	item_panel = UI.panel(self, Rect2(222, 429, 386, 32))
 	items_off_label = _centered_label(item_panel, Rect2(8, 3, 370, 26), 15, UI.MUTED)
-	items_off_label.text = "Đạo cụ trận đã tắt"
+	items_off_label.text = "Hỗ trợ trận đã tắt"
 	for item in range(ITEM_TITLES.size()):
 		var button := UI.button(item_panel, Rect2(4 + item * 76, 2, 72, 28), "")
 		button.focus_mode = Control.FOCUS_NONE
@@ -381,7 +381,7 @@ func show_rewards(state: Rules) -> void:
 	reward_cards[0].grab_focus()
 
 
-func show_reward_result(card_index: int, gold: int, shards: int) -> void:
+func show_reward_result(card_index: int, gold: int, shards: int, stones: int) -> void:
 	for card in reward_cards:
 		card.disabled = true
 	var selected := reward_cards[card_index]
@@ -389,7 +389,7 @@ func show_reward_result(card_index: int, gold: int, shards: int) -> void:
 	if gold > 0:
 		selected.text = "+%d Vàng\n+%d mảnh kính" % [gold, shards]
 		selected.add_theme_color_override("font_disabled_color", AMBER)
-		reward_message.text = "Đã lưu phần thưởng vào hồ sơ."
+		reward_message.text = "Đã lưu thưởng · Thêm %d đá vào Túi." % stones if stones > 0 else "Đã lưu phần thưởng vào hồ sơ."
 		reward_replay.disabled = false
 		reward_replay.grab_focus()
 	else:
@@ -461,11 +461,11 @@ func _build_help(items_enabled: bool) -> void:
 		controls.insert(2, "← →    Di chuyển, giới hạn mỗi lượt")
 		controls.append("2    Khiên")
 		if items_enabled:
-			controls.append("3 – 7    Chọn đạo cụ")
+			controls.append("3 – 7    Chọn hỗ trợ trận")
 		controls.append_array(["Q    Bật hoặc hủy Nộ", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append("Mỗi lượt có %d thể lực." % Rules.MAX_STAMINA)
 		if items_enabled:
-			rules.append("Kỹ năng và đạo cụ dùng chung thể lực. Bỏ chọn đạo cụ trước khi bắn thì hoàn lại.")
+			rules.append("Kỹ năng và hỗ trợ trận dùng chung thể lực. Bỏ chọn trước khi bắn để hoàn lại.")
 	rules.append("Tăng 30%% · %d: tăng sát thương phát này." % Rules.SKILL_COSTS[Rules.Skill.BOOST])
 	if not practice:
 		rules.append("Khiên · %d: giảm 50%% sát thương nhận tới lượt sau." % Rules.SKILL_COSTS[Rules.Skill.GUARD])
@@ -483,9 +483,9 @@ func _build_help(items_enabled: bool) -> void:
 	if not practice:
 		rules.append("Nộ đầy dần khi mất máu. Bật Nộ: phát kế +20% sát thương.")
 	_help_column(Rect2(22, 56, 290, 348), "Điều khiển", "\n".join(controls))
-	var rules_title := "Mẹo và đạo cụ" if practice else "Thể lực"
+	var rules_title := "Mẹo và hỗ trợ" if practice else "Thể lực"
 	if not practice and items_enabled:
-		rules_title += " và đạo cụ"
+		rules_title += " và hỗ trợ"
 	_help_column(Rect2(330, 56, 430, 348), rules_title, "\n".join(rules))
 	help_overlay.hide()
 

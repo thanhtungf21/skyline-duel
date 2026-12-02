@@ -1,0 +1,207 @@
+extends Control
+
+const S = preload("res://ui/player_ui.gd")
+const UI = preload("res://ui/duel_ui.gd")
+const Economy = preload("res://equipment/economy.gd")
+const Profile = preload("res://equipment/profile.gd")
+const Catalog = preload("res://equipment/catalog.gd")
+const Stones = preload("res://equipment/forge_stones.gd")
+const MODE_NAMES := ["Cường hóa", "Hợp thành", "Dung luyện", "Ghép Kính Lam"]
+const GLASS := "glass_shard"
+
+signal changed(profile: Dictionary)
+
+var profile: Dictionary
+var mode := Economy.StoneAction.ENHANCE
+var stone_id := ""
+var target_id := Economy.FORGE_ITEM
+var initial_item := ""
+var target_choice: OptionButton
+var stone_choice: OptionButton
+var action_button: Button
+var status: Label
+var surface: Panel
+var _result := ""
+
+
+func _ready() -> void:
+	profile = Profile.load_profile()
+	if initial_item == GLASS:
+		mode = MODE_NAMES.size() - 1
+	else:
+		var stone := Stones.item(initial_item)
+		if not stone.is_empty():
+			stone_id = initial_item
+			mode = Economy.StoneAction.ENHANCE if stone.family == "enhance" else Economy.StoneAction.COMPOSE
+		elif Economy.can_forge(Catalog.item(initial_item)):
+			target_id = initial_item
+	_build()
+
+
+func _build() -> void:
+	if is_instance_valid(surface):
+		remove_child(surface)
+		surface.queue_free()
+	surface = S.panel(self, Rect2(0, 0, 896, 365), S.PAPER)
+	var group := ButtonGroup.new()
+	for index in range(MODE_NAMES.size()):
+		var button := S.button(surface, Rect2(12 + index * 218, 8, 211, 32), MODE_NAMES[index])
+		button.toggle_mode = true
+		button.button_group = group
+		button.add_theme_stylebox_override("pressed", UI.panel_style(S.MINT, S.TEAL, 8))
+		button.set_pressed_no_signal(mode == index)
+		button.pressed.connect(_switch.bind(index))
+	if mode == MODE_NAMES.size() - 1:
+		_build_glass()
+	else:
+		_build_stones()
+	status = S.label(surface, Rect2(17, 323, 860, 30), _result, 14, S.MUTED)
+
+
+func _switch(index: int) -> void:
+	mode = index
+	_result = ""
+	_build()
+	if not action_button.disabled:
+		action_button.grab_focus()
+	elif mode < MODE_NAMES.size() - 1:
+		stone_choice.grab_focus()
+
+
+func _build_stones() -> void:
+	var merge := mode == Economy.StoneAction.MERGE
+	var left := S.panel(surface, Rect2(12, 52, 405, 262), S.SAND)
+	var right := S.panel(surface, Rect2(429, 52, 454, 262), S.SAND)
+	target_choice = _picker(left, Rect2(12, 39, 381, 33))
+	target_choice.visible = not merge
+	if not merge:
+		S.label(left, Rect2(12, 7, 382, 28), "Trang bị", 15)
+		var target_ids := PackedStringArray()
+		for record in profile.items:
+			if record is Dictionary and Profile.is_active(record) and Economy.can_forge(Catalog.item(record.item_id)):
+				if not target_ids.has(record.item_id):
+					target_ids.append(record.item_id)
+		_fill_picker(target_choice, target_ids, target_id, func(id: String) -> String: return Catalog.item(id).name)
+		target_id = target_choice.get_selected_metadata() if target_choice.selected >= 0 else ""
+		target_choice.item_selected.connect(_select_target)
+	var stone_top := 12 if merge else 93
+	S.label(left, Rect2(12, stone_top, 382, 26), "Đá trong kho", 15)
+	stone_choice = _picker(left, Rect2(12, stone_top + 30, 381, 35))
+	var stone_ids := PackedStringArray()
+	for family: String in Stones.FAMILIES:
+		if not merge and (family == "enhance") != (mode == Economy.StoneAction.ENHANCE):
+			continue
+		for tier in range(1, Stones.MAX_TIER + 1):
+			stone_ids.append(Stones.key(family, tier))
+	var default_id := stone_id
+	if not stone_ids.has(default_id):
+		default_id = stone_ids[0]
+		for id in stone_ids:
+			if Stones.count(profile, id) > 0:
+				default_id = id
+				break
+	_fill_picker(stone_choice, stone_ids, default_id, func(id: String) -> String:
+		return "%s  ·  Kho %d" % [Stones.item(id).name, Stones.count(profile, id)])
+	stone_id = stone_choice.get_selected_metadata()
+	stone_choice.item_selected.connect(_select_stone)
+	var stone := Stones.item(stone_id)
+	var stage := S.panel(left, Rect2(12, stone_top + 77, 381, 78), S.PAPER)
+	stage.draw.connect(func() -> void: S.stone(stage, stage.size * 0.5, 30, stone.color))
+	S.heading(right, Rect2(15, 9, 421, 34), MODE_NAMES[mode], 22)
+	var record := Profile.item_record(profile, target_id)
+	match mode:
+		Economy.StoneAction.ENHANCE:
+			var xp := Economy.forge_xp(record)
+			var next_xp := mini(Stones.LEVEL_XP[5], xp + Stones.FORGE_XP[stone.tier - 1])
+			S.label(right, Rect2(15, 57, 410, 27), "Cấp +%d  →  +%d  /  +5" % [Stones.level_for_xp(xp), Stones.level_for_xp(next_xp)], 16)
+			S.label(right, Rect2(15, 91, 410, 26), "%d → %d XP  ·  Tiêu 1 viên" % [xp, next_xp], 15)
+			S.label(right, Rect2(15, 122, 410, 24), "%s mỗi cấp" % ("+2 Công" if Catalog.item(target_id).get("slot_type") == "weapon" else "+2 Thủ"), 15)
+		Economy.StoneAction.COMPOSE:
+			var previous := int(record.get("composition", {}).get(stone.family, 0))
+			S.label(right, Rect2(15, 57, 410, 27), "%s  →  %s" % ["Cấp %d" % previous, stone.effect], 16)
+			S.label(right, Rect2(15, 91, 410, 26), "Tỷ lệ %d%%  ·  Tiêu 1 viên" % Stones.CHANCES[stone.tier - 1], 15)
+			S.label(right, Rect2(15, 122, 410, 24), "Thất bại giữ cấp thuộc tính đã có.", 14)
+		Economy.StoneAction.MERGE:
+			var product: String = Stones.item(Stones.key(stone.family, stone.tier + 1)).get("name", "Cấp tối đa")
+			S.label(right, Rect2(15, 57, 410, 27), "%d viên cùng loại và cấp" % Stones.MERGE_COUNT, 16)
+			S.label(right, Rect2(15, 91, 410, 26), "Nhận 1 %s" % product if stone.tier < 5 else product, 15)
+			S.label(right, Rect2(15, 122, 410, 24), "Tỷ lệ 100%", 15)
+	var issue := Economy.stone_problem(profile, mode, target_id, stone_id)
+	S.label(right, Rect2(15, 163, 410, 25), issue, 14, S.MUTED)
+	action_button = S.button(right, Rect2(15, 201, 424, 42),
+		"%s · %d Vàng" % [MODE_NAMES[mode], Economy.stone_fee(mode, stone.tier)], S.GOLD)
+	action_button.disabled = not issue.is_empty()
+	action_button.pressed.connect(_use_stone)
+
+
+func _build_glass() -> void:
+	var card := S.panel(surface, Rect2(12, 53, 872, 262), S.SAND)
+	var image := S.item_image(card, Rect2(36, 44, 244, 169))
+	S.show_item(image, Catalog.item(Economy.CRAFT_ITEM))
+	S.heading(card, Rect2(306, 28, 480, 41), "Ghép Kính Lam", 25)
+	S.label(card, Rect2(309, 82, 470, 31), "Mảnh kính %d / %d" % [profile.glass_shards, Economy.SHARDS_PER_CRAFT], 17)
+	var issue := Economy.problem(profile, Economy.Action.CRAFT)
+	S.label(card, Rect2(309, 125, 470, 31), issue, 15, S.MUTED)
+	action_button = S.button(card, Rect2(309, 175, 482, 44), "Ghép · %d Vàng" % -Economy.CHANGES[Economy.Action.CRAFT].gold, S.GOLD)
+	action_button.disabled = not issue.is_empty()
+	action_button.pressed.connect(_craft)
+
+
+func _picker(parent: Control, bounds: Rect2) -> OptionButton:
+	var button := OptionButton.new()
+	button.position = bounds.position
+	button.size = bounds.size
+	button.fit_to_longest_item = false
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.add_theme_font_size_override("font_size", 15)
+	button.add_theme_color_override("font_color", S.INK)
+	button.add_theme_color_override("font_hover_color", S.INK)
+	button.add_theme_color_override("font_focus_color", S.INK)
+	for state in ["normal", "hover", "pressed"]:
+		button.add_theme_stylebox_override(state, UI.panel_style(S.PAPER, S.EDGE, 8))
+	parent.add_child(button)
+	return button
+
+
+func _fill_picker(button: OptionButton, ids: PackedStringArray, selected: String, title: Callable) -> void:
+	for id in ids:
+		button.add_item(title.call(id))
+		button.set_item_metadata(button.item_count - 1, id)
+	if not ids.is_empty():
+		button.select(maxi(0, ids.find(selected)))
+
+
+func _select_target(index: int) -> void:
+	target_id = target_choice.get_item_metadata(index)
+	_result = ""
+	_build()
+	target_choice.grab_focus()
+
+
+func _select_stone(index: int) -> void:
+	stone_id = stone_choice.get_item_metadata(index)
+	_result = ""
+	_build()
+	stone_choice.grab_focus()
+
+
+func _use_stone() -> void:
+	var receipt := Profile.new_id()
+	var result := Economy.use_stone(mode, target_id, stone_id, receipt)
+	profile = Profile.load_profile()
+	var entry := Economy.stone_receipt(profile, receipt)
+	_result = "Thao tác đã lưu." if entry.get("success", false) else "Hợp thành thất bại. Trang bị giữ cấp hiện tại."
+	if result != OK:
+		_result = Economy.stone_problem(profile, mode, target_id, stone_id)
+		if _result.is_empty():
+			_result = "Chưa lưu được giao dịch."
+	changed.emit(profile)
+	_build()
+
+
+func _craft() -> void:
+	var result := Economy.transact(Economy.Action.CRAFT)
+	profile = Profile.load_profile()
+	_result = "Đã ghép Kính Lam." if result == OK else Economy.problem(profile, Economy.Action.CRAFT)
+	changed.emit(profile)
+	_build()

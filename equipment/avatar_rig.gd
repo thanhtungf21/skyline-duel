@@ -12,6 +12,7 @@ extends RefCounted
 
 const Catalog = preload("res://equipment/catalog.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
+const COURIER_TURN = preload("res://art/equipment/courier_turn.png")
 const INK := Color("#182338")
 const HURT_TINT := Color("#ff9d80")
 const KO_TINT := Color("#9d948a")
@@ -24,7 +25,7 @@ const REST_ANGLE := 27.0
 ## Decoration slots that may be hidden, as in Gunny's hide-hat and hide-glasses switches.
 const HIDEABLE := ["hat", "glasses"]
 
-const BREATH_PERIOD := 1.6
+const BREATH_PERIOD := 3.2
 const STEP_PERIOD := 0.3
 const FIRE_KICK := 0.07
 const FIRE_RETURN := 0.2
@@ -33,7 +34,6 @@ const HIT_HEAVY := 0.4
 const FLASH_TIME := 0.06
 const HOP_TIME := 0.2
 const ITEM_TIME := 0.3
-const SWAP_TIME := 0.18
 const KO_TIME := 0.5
 const KO_GREY_TIME := 0.3
 const FLY_CROUCH := 0.12
@@ -68,7 +68,6 @@ var _hit_side := 1.0
 var _hop := INF
 var _item := INF
 var _item_color := Color.WHITE
-var _swap := INF
 var _ko := INF
 var _fly := INF
 var _fly_from := Vector2.ZERO
@@ -98,7 +97,6 @@ func advance(delta: float, is_alive := true, walking := false) -> void:
 	_hit += delta
 	_hop += delta
 	_item += delta
-	_swap += delta
 	_ko += delta
 	_fly += delta
 	_shake += delta
@@ -124,7 +122,7 @@ func advance(delta: float, is_alive := true, walking := false) -> void:
 	var step_torque := cos(_walk_phase) * 3.0 * _walk
 	_hat_spin += (-HAT_TILT_SPRING * _hat_tilt - HAT_TILT_DAMPING * _hat_spin + step_torque) * delta
 	_hat_tilt = clampf(_hat_tilt + _hat_spin * delta, -HAT_TILT_LIMIT, HAT_TILT_LIMIT)
-	var sway := sin(time * TAU / BREATH_PERIOD + phase - 0.9) * deg_to_rad(3.0) if alive else 0.0
+	var sway := sin(time * TAU / BREATH_PERIOD + phase - 0.9) * deg_to_rad(1.2) if alive else 0.0
 	_tail_velocity += (-TAIL_SPRING * (_tail - sway) - TAIL_DAMPING * _tail_velocity) * delta
 	_tail += _tail_velocity * delta
 	_tail = clampf(_tail, -0.6, 0.6)
@@ -169,11 +167,6 @@ func play_item(color: Color) -> void:
 	_kick(Vector2(0, 25), 1.0)
 
 
-func play_swap() -> void:
-	_swap = 0.0
-	_kick(Vector2(0, -45), 2.0, 2.0)
-
-
 func start_fly(from: Vector2, to: Vector2) -> void:
 	_fly = 0.0
 	_fly_from = from
@@ -203,9 +196,8 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	var muzzle: Vector2 = options.get("muzzle", MUZZLE)
 	var outfit := visible_art("outfit")
 	var frame: String = loadout.get("frame", "")
-	var still := frozen or not alive
+	var still := frozen or not alive or reduced_motion
 	var breath := 0.0 if still else sin(time * TAU / BREATH_PERIOD + phase)
-	var head_breath := 0.0 if still else sin(time * TAU / BREATH_PERIOD + phase - 0.5)
 	var lift := 0.0
 	var offset := Vector2.ZERO
 	var lean := 0.0
@@ -240,9 +232,6 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		lift -= 4.0 * sin(PI * _hop / HOP_TIME) * motion
 	if _item < ITEM_TIME:
 		lift -= 2.0 * sin(PI * _item / ITEM_TIME) * motion
-	if _swap < SWAP_TIME:
-		var pop := lerpf(0.9, 1.0, _back_out(_swap / SWAP_TIME))
-		squash *= Vector2(2.0 - pop, pop)
 	if options.get("low_health", false):
 		expression = "tired"
 	if options.get("winner", false) and alive:
@@ -280,16 +269,17 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	var drawn_feet := visual_feet(feet)
 	var world := Transform2D(0.0, Vector2(facing, 1.0) * scale_factor, 0.0, drawn_feet)
 	var root := Transform2D(lean, squash, 0.0, offset + Vector2(0, lift))
-	var body := root * Transform2D(0.0, Vector2(1.0, 1.0 + 0.02 * breath), 0.0, Vector2.ZERO)
-	var head := root * Transform2D(0.0, Vector2(0, -0.4 * breath - 0.6 * head_breath)) \
+	var body := root
+	var head := root * Transform2D(0.0, Vector2(0, -0.18 * breath)) \
 		* Transform2D(head_rot, neck) * Transform2D(0.0, -neck)
 	var hand_local := Catalog.skeleton_anchor("hand")
 	if not outfit.is_empty():
 		neck = Catalog.anchor(outfit, "neck")
 		shoulder_local = Catalog.anchor(outfit, "shoulder")
 		hand_local = Catalog.anchor(outfit, "hand")
+		body *= Transform2D(0.0, Vector2(1.0, 1.0 + 0.004 * breath), 0.0, Vector2.ZERO)
 		head = body * Transform2D(head_rot * 0.45, neck) * Transform2D(0.0, -neck)
-	if not frame.is_empty():
+	if outfit.is_empty() and not frame.is_empty():
 		neck = Wardrobe.NECK
 		shoulder_local = Wardrobe.SHOULDER
 		hand_local = Wardrobe.HAND
@@ -338,6 +328,7 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		"neck": neck, "hand": hand_local, "show_weapon": not options.get("hide_held_weapon", false),
 		"crawling": battle_pose == 1 and can_attack,
 		"drawn_feet": drawn_feet, "shoulder": shoulder_local, "outfit": outfit, "frame": frame,
+		"breath": breath,
 	}
 
 
@@ -352,13 +343,16 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 	var p := pose(feet, facing, angle, scale_factor, options)
 	if not options.get("hide_shadow", false):
 		_draw_shadow(canvas, feet, p.drawn_feet, facing, scale_factor, p.lift)
+	if options.get("fitting", false) and not options.get("front", true) and has_three_quarter():
+		canvas.draw_set_transform_matrix(p.world)
+		canvas.draw_texture_rect(COURIER_TURN, Rect2(-15.2, -52.0, 27.0, 52.4), false, p.tint)
+		canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	if not p.frame.is_empty() or not p.outfit.is_empty():
-		if not p.frame.is_empty():
-			_draw_mixed(canvas, p, options)
-		else:
-			if options.get("fitting", false) and not options.get("front", true):
-				p.world *= Transform2D(0.0, Vector2(0.88, 1.0), -0.07, Vector2(-1.4, 0))
+		if not p.outfit.is_empty():
 			_draw_outfit(canvas, p, options.get("frozen", false), not options.get("hide_battle_arm", false))
+		else:
+			_draw_mixed(canvas, p, options)
 		_draw_item_glow(canvas, p.drawn_feet, scale_factor)
 		canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 		return
@@ -397,12 +391,15 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+func has_three_quarter() -> bool:
+	return loadout.get("outfit") == "outfit_female_courier"
+
+
 func _draw_mixed(canvas: CanvasItem, p: Dictionary, options: Dictionary) -> void:
-	var front: bool = options.get("front", false)
 	var world: Transform2D = p.world
-	var turn := Transform2D.IDENTITY if front else Transform2D(0.0, Vector2(0.88, 1.0), -0.07, Vector2(-1.4, 0))
-	var body: Transform2D = world * p.body * turn
-	var head: Transform2D = world * p.head * turn
+	var body: Transform2D = world * p.body
+	var head: Transform2D = world * p.head
+	var chest := Transform2D(0.0, Vector2(1.0, 1.0 + p.breath * 0.008), 0.0, Vector2(0, p.breath * 0.13))
 	var tint: Color = p.tint
 	var hair := Wardrobe.hairstyle(visible_art("hair"))
 	var tail_pivot := Vector2(6.6, -52.0)
@@ -410,12 +407,12 @@ func _draw_mixed(canvas: CanvasItem, p: Dictionary, options: Dictionary) -> void
 	Wardrobe.draw_meshes(canvas, tail, Wardrobe.HAIR, hair.back, tint)
 	_draw_garment(canvas, body, "pants", "main", tint)
 	_draw_garment(canvas, body, "boots", "main", tint)
-	_draw_garment(canvas, body, "shirt", "main", tint)
+	_draw_garment(canvas, body * chest, "shirt", "main", tint)
 	if p.show_weapon and not p.weapon_art.is_empty():
 		_draw_layer(canvas, world * p.weapon, p.weapon_art, "main", Color.WHITE)
 	if not options.get("hide_battle_arm", false):
-		_draw_garment(canvas, body, "shirt", "far_arm", tint)
-		var arm: Transform2D = world * p.arm * turn
+		_draw_garment(canvas, body * chest, "shirt", "far_arm", tint)
+		var arm: Transform2D = world * p.arm * chest
 		if p.arm != p.body:
 			var shade := Catalog.color(visible_art("shirt"), "joint_color")
 			if shade.a == 0.0:
@@ -428,12 +425,10 @@ func _draw_mixed(canvas: CanvasItem, p: Dictionary, options: Dictionary) -> void
 	if not shirt.is_empty() and not Wardrobe.is_piece(shirt):
 		_draw_fitting_accessory(canvas, body, shirt, Rect2(-12.7, -28.9, 25.4, 14.4), tint)
 	var face_target := Wardrobe.FACE_TARGET
-	if not front:
-		face_target.position.x += 1.8
-		face_target.size.x -= 1.7
 	canvas.draw_set_transform_matrix(head)
 	canvas.draw_texture_rect_region(Wardrobe.FACES, face_target,
 		Wardrobe.FEMALE_FACE if p.frame == "female" else Wardrobe.MALE_FACE, tint, false, true)
+	_draw_blink(canvas, p)
 	Wardrobe.draw_meshes(canvas, head, Wardrobe.HAIR, hair.main, tint)
 	var hat := visible_art("hat")
 	var brow := Vector2(0, -46.0)
@@ -449,6 +444,21 @@ func _draw_mixed(canvas: CanvasItem, p: Dictionary, options: Dictionary) -> void
 	if not glasses.is_empty():
 		var goggles := Rect2(-10.4, -52.2 if hat.is_empty() else -55.9, 20.8, 8.9)
 		_draw_fitting_accessory(canvas, cap_transform, glasses, goggles, tint * Catalog.tint(glasses))
+
+
+func _draw_blink(canvas: CanvasItem, p: Dictionary) -> void:
+	if reduced_motion or not alive or p.tint == FROZEN_TINT:
+		return
+	var timing := time + phase + 2.8
+	var cycle := floori(timing / 5.6)
+	var blink_at := 3.4 + float(posmod(cycle * 7, 9)) * 0.14
+	if absf(fposmod(timing, 5.6) - blink_at) > 0.062:
+		return
+	var skin: Color = Color("#ffd1ad") * p.tint
+	for index in [-1, 1]:
+		var eye := Vector2(index * 4.67, -38.05)
+		canvas.draw_circle(eye, 3.23, skin, true, -1, true)
+		canvas.draw_arc(eye + Vector2(0, -0.48), 1.47, 0.05, PI - 0.05, 12, INK * p.tint, 0.48, true)
 
 
 func _draw_garment(canvas: CanvasItem, transform: Transform2D, slot: String, layer: String, tint: Color) -> void:
@@ -473,6 +483,8 @@ func _draw_outfit(canvas: CanvasItem, p: Dictionary, frozen: bool, show_arm := t
 	var tail := head * Transform2D(sway, pivot) * Transform2D(0.0, -pivot)
 	_draw_layer(canvas, tail, outfit, "back", tint)
 	_draw_layer(canvas, body, outfit, "main", tint)
+	if show_arm:
+		_draw_layer(canvas, body, outfit, "far_arm", tint)
 	if show_arm and (not p.weapon_art.is_empty() or p.crawling):
 		if p.show_weapon and not p.weapon_art.is_empty():
 			_draw_layer(canvas, world * p.weapon, p.weapon_art, "main", Color.WHITE)
@@ -562,11 +574,6 @@ static func _ease_out(value: float) -> float:
 static func _ease_in(value: float) -> float:
 	var t := clampf(value, 0.0, 1.0)
 	return t * t * t
-
-
-static func _back_out(value: float) -> float:
-	var t := clampf(value, 0.0, 1.0) - 1.0
-	return 1.0 + t * t * (2.7 * t + 1.7)
 
 
 static func _detect_reduced_motion() -> bool:

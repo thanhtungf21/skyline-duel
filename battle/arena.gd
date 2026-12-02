@@ -63,6 +63,7 @@ var reward_match_id := ""
 var reward_bonuses: Array = []
 var selected_reward_card := -1
 var reward_claimed := false
+var _inventory_profile: Dictionary
 
 
 func _ready() -> void:
@@ -72,6 +73,7 @@ func _ready() -> void:
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Catalog.starter(), Catalog.starter(1)]
 	Profile.remove_expired_items(fighter_loadouts[0])
+	_inventory_profile = Profile.load_profile()
 	_start_rules()
 	_make_rigs()
 	$Rooftop.visible = map_id == Maps.Id.ROOFTOP
@@ -189,7 +191,16 @@ func _physics_process(_delta: float) -> void:
 func _start_rules() -> void:
 	var configs: Array[Dictionary] = []
 	for loadout in fighter_loadouts:
-		configs.append(Catalog.weapon(loadout).get("combat", {}))
+		configs.append(Catalog.weapon(loadout).get("combat", {}).duplicate())
+	var bonus := Economy.upgrade_stats(_inventory_profile, fighter_loadouts[0])
+	if bonus.attack > 0:
+		configs[0].damage = float(configs[0].get("damage", MatchRules.BASE_DAMAGE)) + bonus.attack
+	if bonus.defence > 0:
+		configs[0].armor = minf(0.90, float(configs[0].get("armor", 0.0)) + bonus.defence / 200.0)
+	if bonus.agility > 0:
+		configs[0].agi = int(configs[0].get("agi", 0)) + int(bonus.agility)
+	if bonus.luck > 0:
+		configs[0].crit = minf(0.50, float(configs[0].get("crit", 0.0)) + bonus.luck / 200.0)
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs)
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	$Skyport.match_state = match_state
@@ -533,7 +544,8 @@ func _claim_duel_reward(card: int) -> void:
 	elif result == ERR_ALREADY_EXISTS:
 		gold = Economy.paid_duel_gold(reward_match_id)
 	reward_claimed = gold > 0
-	hud.show_reward_result(card, gold, Economy.REWARD_SHARDS)
+	hud.show_reward_result(card, gold, Economy.REWARD_SHARDS,
+		Economy.paid_duel_stones(reward_match_id) if reward_claimed else 0)
 
 
 func _draw() -> void:
@@ -541,7 +553,7 @@ func _draw() -> void:
 		var config: Dictionary = match_state.weapons[index]
 		if not config.is_empty():
 			var feet := _feet(index)
-			var name: String = Catalog.weapon(fighter_loadouts[index]).name
+			var name: String = Catalog.weapon(fighter_loadouts[index]).get("name", "Ống gió Mây")
 			var label := "P%d · %s" % [index + 1, name]
 			var size := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
 			var center := clampf(feet.x, size.x * 0.5 + 10.0, MatchRules.WIDTH - size.x * 0.5 - 10.0)

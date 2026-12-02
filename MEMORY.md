@@ -4,7 +4,13 @@
 
 ## Tiếp tục từ đây
 
-- **SD-11 · Ghép từng món và Túi rộng** — F5 rồi vào Túi để xem bản chạy. Mặc bộ điền các món theo bộ, đổi một ô giữ các ô khác. Tab Vũ khí có bộ lọc Cơ bản và Ống gió, tab Đạo cụ mở phòng 1v1. Render Godot ở `%TEMP%/skyline-wardrobe-live-*.png`. [Tiêu chí](docs/plan/sd-11-equipment.md#preview-ghép-từng-món-và-túi-rộng)
+- **SD-02 · SD-11 · Canh Sảnh và preview Xưởng** — Icon, nhãn thanh dưới và ví đã căn giữa trong Godot. Đã đối chiếu Tiệm Rèn Gunny 1 và bảng tỷ lệ 2011. Hai preview dùng đá đặt theo ô và kho bên phải. Luật XP đang chạy, phương án tỷ lệ theo đá cấp 1–5 chờ duyệt. [Preview và công thức](docs/plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1)
+
+- **SD-02 · SD-11 · Sảnh, Túi và Xưởng** — F5 để chạy bản đã tích hợp. Đạo cụ đọc kho, Bộ mặc đổi ba phần, Set phủ toàn thân. Bưu tá Mây nữ có góc ¾ vẽ riêng. Xưởng thử đá cấp 1–5 bằng gói cấp một lần và thưởng trận. Số về phí, XP, tỷ lệ và chỉ số chờ chơi thử cân bằng. Ảnh ở `%TEMP%/skyline-revised-live-*.png`. [Sảnh](docs/design/hub-and-hud.md#preview-sd-02--sảnh-ở-1600900) · [Xưởng](docs/plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) · [Nhân vật](docs/design/avatar-layering-and-animation.md#13-vẽ-lại-góc-nghiêng-và-nhịp-đứng)
+
+- **Hồ sơ chơi thử local** — Ngày 2026-12-02 đã cộng một lần 100.000 Vàng, Xu và Xu khóa. Đối chiếu số dư và sổ cái cho đúng một giao dịch. Khoản cấp đã hoàn tất.
+
+- **SD-11 · Ghép từng món và Túi rộng** — F5 rồi vào Túi để xem bản chạy. Mặc bộ điền các món theo bộ, đổi một ô giữ các ô khác. Tab Vũ khí có bộ lọc Cơ bản và Ống gió, tab Đạo cụ mở phòng 1v1. Commit `daa62ae` đã đẩy lên `origin/sd-11/boc-tham-thuong-tran`. Render Godot ở `%TEMP%/skyline-wardrobe-live-*.png`. [Tiêu chí](docs/plan/sd-11-equipment.md#preview-ghép-từng-món-và-túi-rộng)
 
 - **SD-05 · SD-11 · Ngoại hình vũ khí trong trận** — Đã đưa chín mẫu duyệt vào trận local. Có các động tác rút theo món, đạn và vệt ba đường Pow, hiệu ứng chạm và mép hố bám địa hình. Ảnh Godot ở `%TEMP%/skyline-weapon-implemented-*.png`; storyboard duyệt tám món ở `%TEMP%/skyline-weapon-review-v2/`. [Thiết kế và tích hợp](docs/plan/sd-11-equipment.md#tám-storyboard-theo-mẫu-pháo-đã-duyệt)
 
@@ -28,11 +34,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-02 · SD-11 | Căn lại Sảnh và render Cường hóa, Hợp thành dựa trên luồng Gunny 1. | Kiểm tra smoke và ảnh Godot 1600×900, 960×540, 640×360. [Preview](docs/plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1) |
+| 2026-12-02 | SD-02 · SD-11 | Áp dụng Sảnh mới, Túi Đạo cụ, Bộ mặc, Set và Xưởng đá cấp 1–5. | Kiểm tra smoke, rig, luật trận và ba kích thước. Sổ cái local đã xác minh khoản cộng 100.000 mỗi loại ở phiên duyệt. [Tiêu chí](docs/plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) |
 | 2026-12-02 | SD-11 | Tích hợp ghép từng món và ba tab Túi từ ảnh duyệt. | Kiểm tra ảnh Godot ở 1600×900, 1280×720, 960×540 và 640×360. [Tiêu chí](docs/plan/sd-11-equipment.md#preview-ghép-từng-món-và-túi-rộng) |
 | 2026-12-02 | SD-05 · SD-11 | Tích hợp chín mẫu duyệt vào rig và hiệu ứng trận local. | Kiểm tra luật, rig, UI smoke và ảnh Godot ở 960×540, 640×360. [Tiêu chí](docs/plan/sd-11-equipment.md#tám-storyboard-theo-mẫu-pháo-đã-duyệt) |
 | 2026-12-02 | SD-05 · SD-11 | Tích hợp chín vũ khí, tư thế bò và đeo theo hình dáng trong Túi, phòng và trận local. | Smoke, luật, rig và render 960×540, 640×360 đạt. Chỉ số chờ chơi thử. [Kế hoạch](docs/plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) |
-| 2026-12-02 | SD-11 | Đối chiếu Gunny PC và DDTank GO, duyệt dáng chính diện và Túi rộng, tích hợp 5 bộ nam và 5 bộ nữ vào Godot. | Ba bộ kiểm thử đạt. Đã xem render 960×540, 640×360 và kiểm tra lưu bộ đồ vào trận. [Bàn giao](docs/STATUS.md#bàn-giao) |
-| 2026-12-02 | SD-11 | Sửa tay phải ở preview và giới hạn vũ khí vào động tác tấn công trong trận. | `avatar_layers`, `ui_smoke` và `match_rules_items` đạt. Đã xem render 960×540 và 640×360. [Bàn giao](docs/STATUS.md#bàn-giao) |
 
 ## Duy trì bộ nhớ
 

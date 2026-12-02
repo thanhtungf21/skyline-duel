@@ -306,3 +306,12 @@ Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, 
 - Chính diện và góc ¾ dùng cùng bộ phối. Góc ¾ làm hẹp thân, dịch mặt và giữ chung điểm nối cổ. Tóc Buộc có phần đuôi phía sau được truyền chuyển động riêng.
 - Hồ sơ local cũ giữ ngoại hình đã lưu qua ID bộ. Thao tác đổi một món từ bộ cũ chuyển bộ đó sang các ô riêng. Trận tiếp tục dùng bộ hình nhìn ngang của Phi công nam khi mặc nguyên bộ mẫu.
 - Nguồn hình thân, mặt và tóc là ảnh tạo từ tờ duyệt ghép từng món. `wardrobe_icons.png` xếp theo năm kiểu bộ nam rồi năm kiểu bộ nữ, mỗi bộ có áo, quần, giày và ô mũ cắt riêng nếu có. Nền xưởng lấy hình tham chiếu từ bản duyệt Trang phục.
+
+## 13. Vẽ lại góc nghiêng và nhịp đứng
+
+`_draw_mixed()` hiện thu ngang, nghiêng sprite qua phép biến đổi và dịch mặt. Cấu hình đó làm mắt, gò má, vai và giày đổi hình cùng lớp phẳng. Mục tiêu của bản mẫu mới là giữ khối đầu và thân, có phần gần và xa rõ khi quay. [Model sheet của Julio Robledo](https://www.clipstudio.net/how-to-draw/archives/164740)
+
+- Vẽ từng hướng chính diện, ¾ và ngang từ cùng tờ mẫu. Lấy mốc ở đỉnh đầu, trục mắt, cổ, hai vai, eo và mặt đất. Góc ¾ thể hiện tự nhiên phần xa bị che. Vành mũ, quai, ve áo, hai tay và giày đi theo phối cảnh của từng hướng. Sảnh mặc định chính diện. Với món thiếu ảnh ¾, hiển thị góc chính diện cho đến khi có lớp được vẽ đúng góc.
+- Bộ mặc có áo, quần và giày đồng bộ theo từng hướng. Set có ngoại hình toàn thân và ảnh dành cho từng hướng. Ưu tiên dựng một mẫu trước, đối chiếu cùng bộ phối ở Sảnh, Túi và tư thế đứng trong trận. [Tiêu chí Bộ mặc và Set](../plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set)
+- Nhịp thử đứng yên khoảng 3,2 giây, khóa hai đế giày trên sàn, giới hạn thay đổi ở lồng ngực và vai. Chớp mắt nhanh, có khoảng nghỉ thay đổi. Chóp đuôi tóc đáp lại với độ trễ nhẹ. Khi thử đồ, viền ô chọn phản hồi ngay, thân đứng ổn định. Chọn Giảm chuyển động để xem hình tĩnh. [Natural Breathing Loops](https://www.animationmentor.com/blog/tutorial-animate-natural-breathing-loops/) · [Hoạt ảnh nhân vật vẽ tay của Disney](https://www.disneyanimation.com/process/hand-drawn-animation/)
+- Đã vẽ lại chính diện và ¾ cho Set Bưu tá Mây nữ bằng ImageGen từ ảnh Set đã duyệt. Atlas chính diện có lớp đầu, đuôi tóc và hai tay riêng. Góc ¾ bật trong Túi khi mặc Set mẫu. Các mẫu thiếu ảnh riêng hiển thị chính diện. Ảnh duyệt `%TEMP%/skyline-review-v2/nhan-vat.png` dùng để đối chiếu mốc. Ảnh Godot ở `%TEMP%/skyline-revised-live-*-goc-34.png`.

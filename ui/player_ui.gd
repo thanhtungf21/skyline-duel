@@ -23,7 +23,6 @@ const ICONS := {
 	"bag": [[[-7, -3], [7, -3], [7, 7], [-7, 7], [-7, -3]], [[-4, -3], [-3, -7], [3, -7], [4, -3]], [[-3, 2], [3, 2]]],
 	"shop": [[[-8, -2], [-6, -7], [6, -7], [8, -2], [-8, -2]], [[-6, -2], [-6, 7], [6, 7], [6, -2]], [[0, 2], [0, 7]]],
 	"forge": [[[-6, 7], [3, -2]], [[-5, -3], [0, -8], [7, -2], [3, 2], [-5, -3]]],
-	"topup": [[[-4, 0], [4, 0]], [[0, -4], [0, 4]]],
 	"settings": [[[-8, -4], [8, -4]], [[-8, 1], [8, 1]], [[-8, 6], [8, 6]], [[-3, -6], [-3, -2]], [[4, -1], [4, 3]], [[-2, 4], [-2, 8]]],
 }
 
@@ -110,6 +109,37 @@ static func show_item(node: TextureRect, definition: Dictionary) -> void:
 	node.modulate = Catalog.tint(art) if not art.is_empty() else Color.WHITE
 
 
+static func stone(canvas: CanvasItem, center: Vector2, radius: float, color: Color) -> void:
+	var outline := PackedVector2Array()
+	for point: Vector2 in [Vector2(-0.82, 0.2), Vector2(-0.57, -0.43), Vector2(0.57, -1.0),
+			Vector2(0.81, 0.0), Vector2(0.45, 0.63), Vector2(-0.5, 0.98)]:
+		outline.append(center + point * radius)
+	canvas.draw_colored_polygon(outline, color.darkened(0.25))
+	var joint := center + Vector2(0.0, -radius * 0.06)
+	for face in [[0, 1, 2, 0.55], [2, 3, 4, 0.15], [4, 5, 0, -0.39]]:
+		var tint := color.lightened(face[3]) if face[3] > 0.0 else color.darkened(-face[3])
+		canvas.draw_colored_polygon(PackedVector2Array([joint, outline[face[0]], outline[face[1]], outline[face[2]]]), tint)
+	outline.append(outline[0])
+	canvas.draw_polyline(outline, Color("#263d46"), maxf(1.0, radius * 0.06), true)
+	var bevel := maxf(1.0, radius * 0.05)
+	canvas.draw_line(outline[2], joint, color.lightened(0.80), bevel, true)
+	canvas.draw_line(joint, outline[5], color.lightened(0.50), bevel * 0.58, true)
+	canvas.draw_colored_polygon(PackedVector2Array([outline[1] * 0.80 + joint * 0.20,
+		outline[2] * 0.83 + outline[1] * 0.17, joint + Vector2(-radius * 0.20, -radius * 0.19)]),
+		Color(color.lightened(0.92), 0.67))
+	canvas.draw_polyline(PackedVector2Array([outline[0] + Vector2(0, -bevel),
+		outline[5], outline[4] + Vector2(0, -bevel)]), Color("#b78951"), bevel, true)
+
+
+static func quest_letter(canvas: CanvasItem, center: Vector2, radius: float) -> void:
+	var size := Vector2(1.8, 1.12) * radius
+	var box := Rect2(center - size * 0.5, size)
+	canvas.draw_style_box(UI.panel_style(Color("#efce95"), Color("#835631"), roundi(radius * 0.15)), box)
+	canvas.draw_polyline(PackedVector2Array([box.position, center, Vector2(box.end.x, box.position.y)]),
+		Color("#9e6a36"), maxf(1.0, radius * 0.06), true)
+	canvas.draw_circle(center, radius * 0.18, Color("#a84d53"), true, -1, true)
+
+
 static func coin(canvas: CanvasItem, center: Vector2, currency: String, radius := 9.0) -> void:
 	var fill: Color = {"gold": Color("#ffd182"), "premium": Color("#c7e8f0"), "bound": Color("#e8d7fb")}[currency]
 	var border: Color = {"gold": Color("#955d23"), "premium": Color("#2e6777"), "bound": PURPLE}[currency]
@@ -131,8 +161,6 @@ static func icon(canvas: CanvasItem, name: String, center: Vector2, tint := WHIT
 		canvas.draw_polyline(points, tint, 1.6, true)
 	if name == "person":
 		canvas.draw_arc(center + Vector2(0, -4.5), 3.2, 0, TAU, 20, tint, 1.5, true)
-	if name == "topup":
-		canvas.draw_arc(center, 7.5, 0, TAU, 24, tint, 1.5, true)
 
 
 static func shard(canvas: CanvasItem, center: Vector2) -> void:

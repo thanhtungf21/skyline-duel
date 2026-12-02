@@ -30,16 +30,18 @@ func _ready() -> void:
 
 	var wordmark := UI.label(self, Rect2(96, 20, 300, 60), "Skyline Duel", 41, CLAY)
 	wordmark.add_theme_font_override("font", SERIF)
-	var title := UI.label(self, Rect2(35, 149, 285, 52), "Đảo Bến Mây", 34, PINE)
+	var title := UI.label(self, Rect2(36, 79, 285, 40), "Đảo Bến Mây", 25, PINE)
 	title.add_theme_font_override("font", SERIF)
 	var guest := UI.label(self, Rect2(852, 24, 84, 25), "Khách", 19, MUTED)
 	guest.add_theme_font_override("font", _bold)
 	guest.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-	var duel := _add_entry("duel", "Sân đấu", 241, 0)
-	var practice := _add_entry("practice", "Phòng tập", 314, 1)
-	duel.focus_neighbor_bottom = duel.get_path_to(practice)
-	practice.focus_neighbor_top = practice.get_path_to(duel)
+	var duel := _add_entry("duel", "Sân đấu", "Hai người · 1v1", Vector2(513, 322), 0)
+	var practice := _add_entry("practice", "Phòng tập", "Tập góc và lực", Vector2(738, 307), 1)
+	duel.focus_neighbor_right = duel.get_path_to(practice)
+	practice.focus_neighbor_left = practice.get_path_to(duel)
+	duel.focus_neighbor_bottom = duel.focus_neighbor_right
+	practice.focus_neighbor_top = practice.focus_neighbor_left
 	duel.focus_next = duel.get_path_to(practice)
 	practice.focus_next = practice.get_path_to(duel)
 	duel.focus_previous = duel.focus_next
@@ -48,22 +50,21 @@ func _ready() -> void:
 	duel.grab_focus()
 
 
-func _add_entry(id: String, title: String, y: float, mode: int) -> Button:
+func _add_entry(id: String, title: String, subtitle: String, location: Vector2, mode: int) -> Button:
 	var button := Button.new()
 	button.name = title
-	button.position = Vector2(30, y)
-	button.size = Vector2(270, 56)
-	button.text = title
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.position = location
+	button.size = Vector2(191, 54)
+	button.set("accessibility_name", title)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font", _bold)
 	button.add_theme_font_size_override("font_size", 26)
 
 	var primary := mode == 0
-	var ink := CREAM if primary else PINE
-	var fill := PINE if primary else Color(CREAM, 0.77)
-	var hover_fill := Color("#3b5e4a") if primary else Color("#fff6e5")
-	var pressed_fill := Color("#263d31") if primary else Color("#eedbbb")
+	var ink := PINE
+	var fill := Color("#ffc86d") if primary else CREAM
+	var hover_fill := fill.lightened(0.28)
+	var pressed_fill := fill.darkened(0.10)
 	button.add_theme_stylebox_override("normal", _entry_style(fill))
 	button.add_theme_stylebox_override("hover", _entry_style(hover_fill))
 	button.add_theme_stylebox_override("pressed", _entry_style(pressed_fill))
@@ -74,7 +75,10 @@ func _add_entry(id: String, title: String, y: float, mode: int) -> Button:
 	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 		button.add_theme_color_override(state, ink)
 
-	button.draw.connect(_draw_arrow.bind(button, ink))
+	var heading := UI.label(button, Rect2(40, 3, 130, 25), title, 18, ink)
+	heading.add_theme_font_override("font", _bold)
+	UI.label(button, Rect2(40, 28, 130, 19), subtitle, 12, ink)
+	button.draw.connect(_draw_entry.bind(button, ink, primary))
 	button.pressed.connect(_open_room.bind(mode))
 	add_child(button)
 	area_buttons[id] = button
@@ -127,7 +131,7 @@ func _draw() -> void:
 	draw_colored_polygon(cloud, SAGE)
 	draw_circle(Vector2(62, 57), 14, SAGE, true, -1, true)
 	draw_circle(Vector2(80, 60), 9, SAGE, true, -1, true)
-	draw_line(Vector2(37, 204), Vector2(111, 204), OCHRE, 3, true)
+	draw_line(Vector2(37, 123), Vector2(97, 123), OCHRE, 3, true)
 	draw_line(FOOTER.position, Vector2(FOOTER.end.x, FOOTER.position.y), MUTED, 1, true)
 	var column := FOOTER.size.x / LOCKED_AREAS.size()
 	for index in range(1, LOCKED_AREAS.size()):
@@ -135,10 +139,18 @@ func _draw() -> void:
 		draw_line(Vector2(x, 498), Vector2(x, 513), Color(MUTED, 0.7), 1, true)
 
 
-func _draw_arrow(button: Button, color: Color) -> void:
-	var tip := Vector2(button.size.x - 18, button.size.y * 0.5)
-	button.draw_line(tip - Vector2(20, 0), tip, color, 2, true)
-	button.draw_polyline(PackedVector2Array([tip + Vector2(-7, -7), tip, tip + Vector2(-7, 7)]), color, 2, true)
+func _draw_entry(button: Button, color: Color, duel: bool) -> void:
+	var center := Vector2(22, 27)
+	button.draw_circle(center, 13, PINE, true, -1, true)
+	if duel:
+		button.draw_arc(center + Vector2(0, 3), 7, PI, TAU, 18, CREAM, 2, true)
+		button.draw_polyline(PackedVector2Array([center + Vector2(-7, 3), center + Vector2(-7, 7),
+			center + Vector2(7, 7), center + Vector2(7, 3)]), CREAM, 2, true)
+	else:
+		for radius in [7, 4]:
+			button.draw_arc(center, radius, 0, TAU, 18, CREAM, 1, true)
+	var tip := Vector2(button.size.x - 13, button.size.y * 0.5)
+	button.draw_polyline(PackedVector2Array([tip + Vector2(-5, -5), tip, tip + Vector2(-5, 5)]), color, 2, true)
 
 
 func _draw_lock(button: Button) -> void:

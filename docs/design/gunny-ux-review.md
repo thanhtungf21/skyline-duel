@@ -19,11 +19,11 @@
 
 Phần hình ảnh dùng đảo nổi, bản đồ, nhân vật, biểu tượng và bảng màu của Skyline Duel. Các vòng chơi thử dùng tiêu chí thao tác ở trên để đo độ quen thuộc. Sau khi ổn định tính năng, tiếp tục tinh chỉnh phong cách trên cùng luồng chơi.
 
-## Preview sảnh, phòng và trận chờ duyệt
+## Preview sảnh, phòng và trận
 
 Bản đã chạy có lối vào ở cột trái, phòng thiên về chọn bản đồ và HUD chia thao tác giữa nhiều khung. Preview dùng kiến trúc trên đảo làm điểm vào, dành hai ô trong phòng cho P1/P2 và gộp góc, lực, đạo cụ và nút bắn quanh một dải dưới sân. Khi thả bắn, dải thao tác chuyển sang trạng thái đạn đang bay để người chơi theo dõi điểm rơi. [Giao diện Gunny Mobi](https://gunnymobi.vn/bai-viet/huong-dan/giao-dien-tro-choi.html) · [Tạo phòng Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/huong-dan-29/tao-phong-thi-dau.html) · [Cách bắn Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)
 
-Cảnh Bến Mây, nhân vật và đạn được render bằng Godot qua Xvfb. Giao diện mới được dàn trên các khung hình để duyệt bố cục PC. Đồng hồ 18 giây là dữ liệu minh họa cho SD-05. Duyệt vị trí lối vào, cách chuẩn bị trong phòng và độ dễ đọc của thanh lực trước khi tích hợp vào game.
+Cảnh Bến Mây, nhân vật và đạn được render bằng Godot qua Xvfb. Giao diện được dàn trên các khung hình để duyệt bố cục PC. Bố cục đã được duyệt và tích hợp. Đồng hồ 18 giây trong ảnh là dữ liệu minh họa. Đồng hồ chạy thật thuộc SD-05.
 
 [Toàn bộ luồng](../../screenshots/sd-02-duyet/preview.webp) · [Sảnh](../../screenshots/sd-02-duyet/01-sanh.webp) · [Phòng 1v1](../../screenshots/sd-02-duyet/02-phong-1v1.webp) · [Tích lực](../../screenshots/sd-02-duyet/03-tich-luc.webp) · [Đạn bay](../../screenshots/sd-02-duyet/04-dan-bay.webp) · [HUD 640×360](../../screenshots/sd-02-duyet/hud-640x360.webp)
 

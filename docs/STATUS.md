@@ -1,6 +1,6 @@
 # Tiến độ Skyline Duel
 
-Cập nhật 2026-12-02. Bản thử SD-02 có phần đối chiếu luồng Gunny PC/Mobi, công tắc đạo cụ trong phòng 1v1 và sửa điều khiển trong trận. SD-04, SD-05 và SD-07 đã gộp vào `main` ở `4038ad5`.
+Cập nhật 2026-12-02. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 và HUD theo bản duyệt. SD-04, SD-05 và SD-07 đã gộp vào `main` ở `4038ad5`.
 
 | Mã | Hạng mục | Trạng thái | Tiêu chí nghiệm thu |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Cập nhật 2026-12-02. Bản thử SD-02 có phần đối chiếu luồng Gun
 
 ## Bàn giao
 
-- **SD-02 · Preview bố cục mới** — Đã dựng bộ ảnh sảnh trên đảo → phòng 1v1 → tích lực → đạn bay. Đã xem ảnh tổng và HUD thu nhỏ 640×360. Hiện chờ duyệt bố cục trước khi tích hợp. [Ảnh tổng](../screenshots/sd-02-duyet/preview.webp) · [Đối chiếu](design/gunny-ux-review.md#preview-sảnh-phòng-và-trận-chờ-duyệt)
+- **SD-02 · Tích hợp bản duyệt** — Hai lối vào nằm trên đảo. Phòng 1v1 có thẻ P1/P2, ảnh sân và cấu hình đạo cụ. HUD đặt máu theo nhân vật và dùng một dải góc/lực/bắn ở mép dưới. Smoke test và kiểm thử đạo cụ đạt. Đã kiểm tra render Godot qua Xvfb ở 960×540 và 640×360 cho sảnh, phòng, tích lực, đạn bay và phòng tập. Còn chơi thử thiết bị thật. [Ảnh duyệt](../screenshots/sd-02-duyet/preview.webp) · [Đối chiếu](design/gunny-ux-review.md#preview-sảnh-phòng-và-trận)
 
 - **SD-02 · Luồng sảnh và trận** — Bản thử ở `sd-02/luong-sanh-va-tran`. Tab 1v1 bật/tắt đạo cụ cho cả hai người. Lựa chọn theo trận khi chơi lại và khi về phòng. Hướng dẫn khóa thao tác, ngừng tích lực đang giữ và để đạn đã bắn tiếp tục bay. Đã chạy smoke test và `tests/match_rules_items.gd` đạt trên Godot 4.7.2. Đã xem sảnh, phòng bật/tắt đạo cụ, HUD và hướng dẫn ở 960×540 và 640×360 qua Xvfb. Còn thử với người chơi và thiết bị cảm ứng. [Đối chiếu luồng](design/gunny-ux-review.md)
 

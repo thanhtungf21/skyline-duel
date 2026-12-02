@@ -49,7 +49,6 @@ var last_shot := "Bấm ? hoặc H để xem hướng dẫn."
 ## One pose rig per seat. Rigs only read rule state and events, never change them.
 var rigs: Array = []
 var rig_feet := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
-var rig_active := -1
 ## Seat that fired the volley in flight, for the shooter's reaction when it lands.
 var volley_shooter := 0
 ## Recent positions by flight lane, one snapshot per simulation step.
@@ -93,7 +92,7 @@ func _ready() -> void:
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.movement_started.connect(func(direction: int) -> void: pointer_movement = direction)
 	hud.movement_stopped.connect(_stop_pointer_movement)
-	hud.configure(practice, match_state.items_enabled)
+	hud.configure(practice, match_state.items_enabled, fighter_loadouts)
 	_refresh_hud()
 
 
@@ -174,7 +173,13 @@ func _physics_process(_delta: float) -> void:
 	match match_state.phase:
 		MatchRules.Phase.AIM:
 			if not hud.help_open():
-				_advance_aim()
+				if match_state.advance_aim_clock():
+					_cancel_aim_input()
+					angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
+					last_shot = "Hết thời gian ngắm."
+					_consume_events()
+				else:
+					_advance_aim()
 		MatchRules.Phase.FLIGHT:
 			if round_pause > 0:
 				round_pause -= 1
@@ -211,10 +216,9 @@ func _start_rules() -> void:
 func _make_rigs() -> void:
 	rigs.clear()
 	for index in range(2):
-		var rig := Rig.new(fighter_loadouts[index], UI.PLAYERS[index], index * 1.3)
+		var rig := Rig.new(Catalog.fitting_look(fighter_loadouts[index]), UI.PLAYERS[index], index * 1.3)
 		rigs.append(rig)
 		rig_feet[index] = _feet(index)
-	rig_active = match_state.active
 
 
 func _facing(index: int) -> float:
@@ -229,15 +233,11 @@ func _feet(index: int) -> Vector2:
 func _advance_rigs() -> void:
 	for index in range(2):
 		var feet := _feet(index)
-		var walking := match_state.phase == MatchRules.Phase.AIM and absf(feet.x - rig_feet[index].x) > 0.01
-		rigs[index].advance(MatchRules.STEP, match_state.health[index] > 0, walking)
+		var distance := absf(feet.x - rig_feet[index].x) if match_state.phase == MatchRules.Phase.AIM and index == match_state.active else 0.0
+		rigs[index].advance_ground(MatchRules.STEP, match_state.health[index] > 0, distance)
 		rigs[index].advance_weapon(MatchRules.STEP, match_state.phase == MatchRules.Phase.AIM
 			and charge_source != ChargeSource.NONE and index == match_state.active)
 		rig_feet[index] = feet
-	if match_state.active != rig_active:
-		rig_active = match_state.active
-		if match_state.phase == MatchRules.Phase.AIM and not practice:
-			rigs[rig_active].play_hop()
 
 
 func _advance_aim() -> void:
@@ -549,24 +549,12 @@ func _claim_duel_reward(card: int) -> void:
 
 
 func _draw() -> void:
-	for index in (1 if practice else 2):
-		var config: Dictionary = match_state.weapons[index]
-		if not config.is_empty():
-			var feet := _feet(index)
-			var name: String = Catalog.weapon(fighter_loadouts[index]).get("name", "Ống gió Mây")
-			var label := "P%d · %s" % [index + 1, name]
-			var size := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
-			var center := clampf(feet.x, size.x * 0.5 + 10.0, MatchRules.WIDTH - size.x * 0.5 - 10.0)
-			draw_rect(Rect2(center - size.x / 2.0 - 5.0, feet.y + 5.0, size.x + 10.0, 20.0), Color("#182d36"))
-			draw_string(ThemeDB.fallback_font, Vector2(center - size.x / 2.0, feet.y + 20.0), label,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff2d6"))
 	if practice:
 		_draw_ghost()
 	for index in range(2):
 		if practice and index == 1:
 			_draw_target(match_state.fighter(1))
 			continue
-		var body := match_state.fighter(index)
 		var color: Color = UI.PLAYERS[index]
 		var alive := match_state.health[index] > 0
 		var current := match_state.active == index
@@ -591,13 +579,17 @@ func _draw() -> void:
 			"muzzle": MatchRules.MUZZLE_OFFSET,
 		})
 		if frozen and alive:
-			_draw_ice(body, match_state.frozen[index])
-		var badge := feet + Vector2(0, -78)
+			_draw_ice(Rect2(feet + Vector2(-27, -24), Vector2(54, 24)), match_state.frozen[index])
+		var badge := feet + Vector2(0, -52)
 		draw_circle(badge, 11, Color("#17263c"), true, -1, true)
 		if current and match_state.phase != MatchRules.Phase.FINISHED:
 			draw_arc(badge, 11, 0, TAU, 24, color, 1.5, true)
 		draw_string(ThemeDB.fallback_font, badge + Vector2(-8, 4), "P%d" % (index + 1),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
+		var health_bar := Rect2(badge + Vector2(-25, 13), Vector2(50, 4))
+		draw_rect(health_bar, Color("#17263c"))
+		health_bar.size.x *= float(match_state.health[index]) / MatchRules.MAX_HP
+		draw_rect(health_bar, color)
 
 	if match_state.phase == MatchRules.Phase.AIM:
 		var origin := match_state.muzzle()

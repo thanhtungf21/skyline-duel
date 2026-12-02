@@ -164,9 +164,35 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 				data.items.append({"instance_id": "basic-" + definition.item_id, "item_id": definition.item_id})
 		data.basic_weapons_granted = true
 	_grant_wardrobe(data)
+	_share_standard_weapon_upgrades(data)
 	if not data.has("stones"):
 		data.stones = Stones.starter()
 	return data
+
+
+static func _share_standard_weapon_upgrades(data: Dictionary) -> void:
+	var primary := item_record(data, "weapon_standard")
+	var xp := 0
+	var ranks := {}
+	for record in data.items:
+		if record is not Dictionary or not Catalog.is_standard_weapon(record.get("item_id", "")):
+			continue
+		var level := clampi(int(record.get("enhance_level", 0)), 0, Stones.MAX_TIER)
+		xp = maxi(xp, clampi(int(record.get("enhance_xp", Stones.LEVEL_XP[level])), 0, Stones.LEVEL_XP[Stones.MAX_TIER]))
+		var composition: Variant = record.get("composition", {})
+		if composition is Dictionary:
+			for family in ["attack", "defence", "agility", "luck"]:
+				var rank := clampi(int(composition.get(family, 0)), 0, Stones.MAX_TIER)
+				if rank > 0:
+					ranks[family] = maxi(int(ranks.get(family, 0)), rank)
+	if xp == 0 and ranks.is_empty():
+		return
+	if primary.is_empty():
+		primary = {"instance_id": "basic-weapon_standard", "item_id": "weapon_standard"}
+		data.items.append(primary)
+	primary.enhance_xp = xp
+	primary.enhance_level = Stones.level_for_xp(xp)
+	primary.composition = ranks
 
 
 static func _grant_wardrobe(data: Dictionary) -> void:

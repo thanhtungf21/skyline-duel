@@ -6,6 +6,7 @@ extends SceneTree
 
 const Catalog = preload("res://equipment/catalog.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
+const BattleRig = preload("res://equipment/battle_avatar.gd")
 
 var failed := false
 
@@ -19,6 +20,7 @@ func _run() -> void:
 	_check_round_glasses_fit()
 	_check_layers()
 	_check_hair_under_hats()
+	_check_prone_ground_pose()
 	await _check_poses()
 	if not failed:
 		print("PASS: layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
@@ -29,6 +31,35 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		failed = true
 		push_error(message)
+
+
+func _check_prone_ground_pose() -> void:
+	for gear: Dictionary in [
+		{"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"},
+		{"outfit": "outfit_female_courier", "weapon": "weapon_fruit"},
+		{"frame": "male", "hat": "hat_aviator", "weapon": "weapon_standard"},
+	]:
+		var rig := BattleRig.new(gear, Color.WHITE)
+		for direction in [-1.0, 1.0]:
+			var ground := rig._ground_options({})
+			var idle := rig.pose(Vector2.ZERO, direction, 45.0, 1.0, ground)
+			_check(idle.prone and idle.body.get_rotation() > 1.4 and idle.lift == 0.0,
+				"Battle idle stays prone for a full Set or a modular outfit")
+			rig.advance_ground(1.0 / 60.0, true, 5.0)
+			var moving := rig.pose(Vector2.ZERO, direction, 45.0, 1.0, rig._ground_options({}))
+			_check(moving.prone and absf(moving.stride) > 0.02, "Actual movement drives the prone stride")
+			var distance := rig._crawl_distance
+			for tick in range(10):
+				rig.advance_ground(1.0 / 60.0, true, 0.0)
+			_check(rig._crawl_distance == distance and rig._ground_options({}).battle_pose == 2,
+				"Blocked movement keeps the stride phase and settles into prone idle")
+			var charging := rig._ground_options({"charging": true})
+			_check(charging.rise == 0.0 and rig.pose(Vector2.ZERO, direction, 45.0, 1.0, charging).prone,
+				"Charging stays low")
+			rig.play_fire(45.0)
+			rig.advance_ground(0.045, true, 0.0)
+			_check(rig._ground_options({}).rise > 0.0, "A shot gives a short torso lift")
+			rig.advance_ground(0.4, true, 0.0)
 
 
 func _area(pieces: Array) -> float:

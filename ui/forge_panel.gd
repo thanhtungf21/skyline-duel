@@ -34,7 +34,7 @@ func _ready() -> void:
 			stone_id = initial_item
 			mode = Economy.StoneAction.ENHANCE if stone.family == "enhance" else Economy.StoneAction.COMPOSE
 		elif Economy.can_forge(Catalog.item(initial_item)):
-			target_id = initial_item
+			target_id = Catalog.weapon_base_id(initial_item)
 	_build()
 
 
@@ -79,9 +79,11 @@ func _build_stones() -> void:
 		var target_ids := PackedStringArray()
 		for record in profile.items:
 			if record is Dictionary and Profile.is_active(record) and Economy.can_forge(Catalog.item(record.item_id)):
-				if not target_ids.has(record.item_id):
-					target_ids.append(record.item_id)
-		_fill_picker(target_choice, target_ids, target_id, func(id: String) -> String: return Catalog.item(id).name)
+				var id := Catalog.weapon_base_id(record.item_id)
+				if not target_ids.has(id):
+					target_ids.append(id)
+		_fill_picker(target_choice, target_ids, target_id,
+			func(id: String) -> String: return "Súng chuẩn" if id == "weapon_standard" else Catalog.item(id).name)
 		target_id = target_choice.get_selected_metadata() if target_choice.selected >= 0 else ""
 		target_choice.item_selected.connect(_select_target)
 	var stone_top := 12 if merge else 93

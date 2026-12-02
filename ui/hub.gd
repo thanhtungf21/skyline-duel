@@ -5,7 +5,7 @@ const Maps = preload("res://battle/duel_map.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
-const BACKDROP = preload("res://art/skyport.webp")
+const BACKDROP = preload("res://art/lobby_deck.webp")
 const SERIF = preload("res://art/fonts/NotoSerif-Bold.ttf")
 const ARENAS := [preload("res://battle/arena.tscn"), preload("res://battle/skyport.tscn")]
 const PREVIEWS := [preload("res://battle/rooftop_art.gd"), preload("res://battle/skyport_art.gd")]
@@ -17,12 +17,12 @@ const MAP_TIPS := [
 ]
 const MODE_NAMES := ["Đấu 1v1", "Phòng tập"]
 const HINTS := ["↑ ↓ Chỉnh góc  ·  Giữ–thả Space để bắn", "Bắn liên tiếp vào bia  ·  R đặt lại bia"]
-const CREAM := Color("#fff4da")
-const INK := Color("#173641")
-const MUTED := Color("#496964")
-const EDGE := Color("#b99c70")
+const CREAM := Color("#224356")
+const INK := Color("#eff8ed")
+const MUTED := Color("#c8dce4")
+const EDGE := Color("#637c86")
 const GOLD := Color("#ffc86d")
-const CHECKED := Color("#cde9d9")
+const CHECKED := Color("#28766a")
 
 enum Mode { DUEL, PRACTICE }
 
@@ -47,77 +47,86 @@ var setup: Control
 var second_player: Panel
 var range_card: Panel
 var range_tip: Label
+var standard_styles: Array[String] = []
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Profile.loadout(Profile.load_profile()), Catalog.starter(1)]
-	var room := _plate(self, Rect2(38, 28, 884, 482), Color("#f9efd7"), 24)
-	var back := _button(room, Rect2(25, 27, 95, 37), "‹  Sảnh")
+	for gear in fighter_loadouts:
+		var id: String = gear.get("weapon", "")
+		standard_styles.append(id if Catalog.is_standard_weapon(id) else "weapon_standard")
+	var room := _plate(self, Rect2(24, 15, 912, 510), Color("#142c42"), 14)
+	_plate(room, Rect2(0, 56, 448, 331), Color("#102a3d"), 12)
+	_plate(room, Rect2(460, 56, 452, 331), Color("#102a3d"), 12)
+	_text(room, Rect2(15, 61, 383, 33), "Người chơi", 21)
+	var back := _button(room, Rect2(13, 10, 95, 34), "‹  Sảnh")
 	back.pressed.connect(_return_to_lobby)
-	room_title = _text(room, Rect2(141, 25, 365, 43), "", 28)
+	room_title = _text(room, Rect2(120, 6, 365, 43), "", 28)
 	room_title.add_theme_font_override("font", SERIF)
 	var modes := ButtonGroup.new()
 	for index in range(MODE_NAMES.size()):
-		var button := _button(room, Rect2(610 + 124 * index, 27, 117, 37), MODE_NAMES[index], Color("#eadcba"))
+		var button := _button(room, Rect2(655 + 124 * index, 10, 117, 34), MODE_NAMES[index], CREAM)
 		button.toggle_mode = true
 		button.button_group = modes
 		button.pressed.connect(_select_mode.bind(index))
 		mode_buttons.append(button)
 
-	_add_player(room, 25, 0)
-	second_player = _add_player(room, 676, 1)
-	range_card = _plate(room, Rect2(676, 101, 183, 231), Color("#eddfc0"), 14)
+	_add_player(room, 14, 0)
+	second_player = _add_player(room, 229, 1)
+	range_card = _plate(room, Rect2(229, 101, 207, 231), CREAM, 14)
 	var range_title := _text(range_card, Rect2(13, 13, 159, 27), "Tập với bia", 18)
 	range_title.add_theme_font_override("font", SERIF)
 	range_tip = _text(range_card, Rect2(13, 51, 156, 145), "", 15, MUTED)
 	range_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text(room, Rect2(222, 86, 422, 23), "Chọn sân", 15)
-	var preview := _plate(room, Rect2(222, 112, 440, 174), Color("#285459"), 12)
+	_text(room, Rect2(476, 62, 422, 28), "Chọn sân", 15)
+	var preview := _plate(room, Rect2(475, 96, 423, 174), Color("#285459"), 12)
 	preview.clip_contents = true
 	for source in PREVIEWS:
 		var art: Node2D = source.new()
 		art.position = Vector2(0, -25)
-		art.scale = Vector2.ONE * (440.0 / Maps.WIDTH)
+		art.scale = Vector2.ONE * (423.0 / Maps.WIDTH)
 		preview.add_child(art)
 		map_art.append(art)
-	var caption := UI.panel(preview, Rect2(8, 132, 424, 33), Color("#143442", 0.98))
-	map_title = UI.label(caption, Rect2(9, 3, 213, 27), "", 17, CREAM)
-	map_tip = UI.label(caption, Rect2(220, 4, 192, 24), "", 12, CREAM)
+	var caption := UI.panel(preview, Rect2(8, 132, 407, 33), Color("#143442", 0.98))
+	map_title = UI.label(caption, Rect2(9, 3, 213, 27), "", 16, INK)
+	map_tip = UI.label(caption, Rect2(201, 4, 196, 24), "", 12, MUTED)
 	map_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	var group := ButtonGroup.new()
 	for id in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
-		var x := 222 if id == Maps.Id.SKYPORT else 414
-		var width := 182 if id == Maps.Id.SKYPORT else 248
-		var map_button := _button(room, Rect2(x, 297, width, 35), NAMES[id])
+		var x := 475 if id == Maps.Id.SKYPORT else 650
+		var width := 163 if id == Maps.Id.SKYPORT else 248
+		var map_button := _button(room, Rect2(x, 282, width, 35), NAMES[id])
 		map_button.toggle_mode = true
 		map_button.button_group = group
 		map_button.tooltip_text = MAP_TIPS[id]
 		map_button.pressed.connect(_select_map.bind(id))
 		map_buttons[id] = map_button
 
-	_plate(room, Rect2(25, 354, 834, 2), EDGE, 0)
+	_plate(room, Rect2(0, 403, 912, 94), Color("#0e2335"), 12)
 	setup = Control.new()
 	room.add_child(setup)
-	_text(setup, Rect2(25, 373, 153, 25), "Hỗ trợ trận", 18)
-	_text(setup, Rect2(25, 401, 169, 21), "Áp dụng cho cả hai người", 13, MUTED)
-	items_toggle = _button(setup, Rect2(199, 376, 83, 41), "")
+	_text(setup, Rect2(17, 412, 153, 25), "Hỗ trợ trận", 18)
+	_text(setup, Rect2(17, 469, 169, 20), "Áp dụng cho cả hai người", 13, MUTED)
+	items_toggle = _button(setup, Rect2(17, 440, 123, 28), "")
 	items_toggle.toggle_mode = true
 	items_toggle.set_pressed_no_signal(duel_items_enabled)
 	items_toggle.toggled.connect(_set_duel_items)
 	items_toggle.tooltip_text = "Bật hoặc tắt +1, +2, x3, Băng và Bay cho cả hai người."
 	for index in range(5):
-		var chip := _plate(setup, Rect2(297 + index * 53, 376, 45, 41), Color("#f1e3c6"), 8)
-		var label := _text(chip, Rect2(0, 4, 45, 33), ["+1", "+2", "×3", "Băng", "Bay"][index], 13)
+		var chip := _plate(setup, Rect2(161 + index * 81, 422, 74, 50), CREAM, 8)
+		var label := _text(chip, Rect2(0, 4, 74, 24), ["+1", "+2", "×3", "Băng", "Bay"][index], 13)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var cost := _text(chip, Rect2(0, 29, 74, 17), "%d TL" % [70, 130, 120, 150, 150][index], 12, MUTED)
+		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_set_duel_items(duel_items_enabled)
 
-	play_button = _button(room, Rect2(670, 373, 189, 47), "", GOLD)
+	play_button = _button(room, Rect2(609, 422, 284, 48), "", GOLD)
 	play_button.add_theme_font_size_override("font_size", 20)
 	play_button.pressed.connect(_start_match)
-	hint_label = _text(room, Rect2(508, 431, 350, 22), "", 13, MUTED)
+	hint_label = _text(room, Rect2(487, 336, 401, 22), "", 13, MUTED)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_select_mode(mode)
 	play_button.grab_focus()
@@ -140,7 +149,7 @@ func _select_mode(value: int) -> void:
 	for index in range(mode_buttons.size()):
 		mode_buttons[index].set_pressed_no_signal(index == mode)
 	room_title.text = "Phòng đấu 1v1" if duel else "Phòng tập"
-	play_button.text = "Vào trận  ›" if duel else "Vào phòng tập  ›"
+	play_button.text = "Bắt đầu" if duel else "Vào phòng tập  ›"
 	hint_label.text = HINTS[mode]
 	setup.visible = duel
 	second_player.visible = duel
@@ -165,35 +174,35 @@ func _select_map(map_id: Maps.Id) -> void:
 
 
 func _add_player(parent: Control, x: int, index: int) -> Panel:
-	var card := _plate(parent, Rect2(x, 101, 183, 231), Color("#eddfc0"), 14)
+	var card := _plate(parent, Rect2(x, 101, 207, 270), CREAM, 14)
 	var accent: Color = UI.PLAYERS[index]
-	var image := _plate(card, Rect2(11, 11, 161, 146), accent.lerp(CREAM, 0.70), 10)
-	var rig := Rig.new(fighter_loadouts[index], accent, index * 1.3)
+	var image := _plate(card, Rect2(11, 11, 185, 179), accent.lerp(CREAM, 0.78), 10)
+	var rig := Rig.new(Catalog.fitting_look(fighter_loadouts[index]), accent, index * 1.3)
 	rigs.append(rig)
 	rig_images.append(image)
 	image.draw.connect(func() -> void:
-		rig.draw(image, Vector2(80, 123), 1.0 if index == 0 else -1.0, 37.0, 1.75)
+		rig.draw(image, Vector2(93, 156), 1.0 if index == 0 else -1.0, 37.0, 2.65)
 	)
 	var tag := _plate(image, Rect2(9, 9, 38, 23), accent, 6)
 	var tag_text := _text(tag, Rect2(0, 1, 38, 20), "P%d" % (index + 1), 13)
 	tag_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var name_label := _text(card, Rect2(13, 170, 159, 25), "Người chơi %d" % (index + 1), 17)
+	var name_label := _text(card, Rect2(13, 197, 179, 25), "Người chơi %d" % (index + 1), 17)
 	name_label.add_theme_font_override("font", SERIF)
 	var picker := OptionButton.new()
-	picker.position = Vector2(11, 197)
-	picker.size = Vector2(161, 26)
+	picker.position = Vector2(11, 231)
+	picker.size = Vector2(185, 30)
 	picker.fit_to_longest_item = false
 	_style_button(picker, CREAM)
 	picker.add_theme_font_size_override("font_size", 13)
 	picker.add_theme_color_override("icon_normal_color", INK)
 	picker.set("accessibility_name", "Vũ khí P%d" % (index + 1))
 	picker.tooltip_text = "Chọn vũ khí cho trận này"
-	picker.add_item("Ống gió Mây")
-	picker.set_item_metadata(0, "")
+	picker.add_item("Súng chuẩn")
+	picker.set_item_metadata(0, standard_styles[index])
 	var profile := Profile.load_profile() if index == 0 else {}
 	var equipped: String = fighter_loadouts[index].get("weapon", "")
 	for definition: Dictionary in Catalog.options("weapon"):
-		if definition.item_id == "weapon_standard":
+		if Catalog.is_standard_weapon(definition.item_id):
 			continue
 		if index == 0 and not Profile.is_active(Profile.item_record(profile, definition.item_id)):
 			continue
@@ -209,11 +218,7 @@ func _add_player(parent: Control, x: int, index: int) -> Panel:
 
 
 func _choose_weapon(option: int, picker: OptionButton, seat: int) -> void:
-	var item_id: String = picker.get_item_metadata(option)
-	if item_id.is_empty():
-		fighter_loadouts[seat]["weapon"] = "weapon_standard"
-	else:
-		fighter_loadouts[seat]["weapon"] = item_id
+	fighter_loadouts[seat]["weapon"] = picker.get_item_metadata(option)
 
 
 func _start_match() -> void:
@@ -254,7 +259,7 @@ func _style_button(button: Button, color: Color) -> void:
 	focus.set_border_width_all(2)
 	button.add_theme_stylebox_override("focus", focus)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(state, INK)
+		button.add_theme_color_override(state, Color("#173641") if color == GOLD else INK)
 
 
 func _draw() -> void:

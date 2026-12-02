@@ -1,36 +1,27 @@
 extends "res://equipment/avatar_rig.gd"
 
-const SIDE_ART = preload("res://art/equipment/outfit_male_pilot_battle.png")
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
-const REGIONS := [Rect2(57, 106, 280, 479), Rect2(379, 255, 513, 332), Rect2(948, 266, 582, 322), Rect2(1588, 267, 525, 319)]
-const ANCHORS := [Vector2(200, 579), Vector2(618, 579), Vector2(1195, 579), Vector2(1847, 579)]
-const BACK := [Vector2(-8, -21), Vector2(-3, -11), Vector2(-5, -10)]
-const WAIST := [Vector2(-9, -15), Vector2(-10, -10), Vector2(-12, -10)]
-static var straps := [
-	PackedVector2Array([Vector2(-7, -23), Vector2(-5, -20), Vector2(3, -13)]),
-	PackedVector2Array([Vector2(-6, -17), Vector2(-5, -14), Vector2(-1, -9)]),
-	PackedVector2Array([Vector2(-10, -15), Vector2(-9, -12), Vector2(-5, -8)]),
-]
-const SIDE_SCALE := 0.104
 const STRAP_SHADOW := Color("#26282e")
 const STRAP_LEATHER := Color("#b18554")
 const STRAP_BRASS := Color("#ffce80")
 const DRAW_TIME := 0.17
 const ACTION_HOLD := 0.10
 const ACTION_RETURN := 0.20
-const PILOT_PRONE_BODY := [
-	Vector2(1588, 267), Vector2(2113, 267), Vector2(2113, 478), Vector2(2048, 478),
-	Vector2(1980, 489), Vector2(1945, 504), Vector2(1920, 529), Vector2(1920, 586), Vector2(1588, 586)]
-const PILOT_LOW_BODY := [
-	Vector2(948, 266), Vector2(1530, 266), Vector2(1530, 473), Vector2(1456, 473),
-	Vector2(1440, 487), Vector2(1370, 500), Vector2(1324, 506), Vector2(1303, 523),
-	Vector2(1283, 557), Vector2(1283, 588), Vector2(948, 588)]
+const CRAWL_STRIDE := 29.0
+var _crawl_distance := 0.0
 
 var _draw_time := 0.0
 
 
 func advance_weapon(delta: float, charging: bool) -> void:
 	_draw_time = move_toward(_draw_time, DRAW_TIME if charging else 0.0, delta)
+
+
+func advance_ground(delta: float, is_alive: bool, distance: float) -> void:
+	advance(delta, is_alive, distance > 0.01)
+	if distance > 0.01:
+		_crawl_distance = fposmod(_crawl_distance + distance, CRAWL_STRIDE)
+	_walk_phase = TAU * _crawl_distance / CRAWL_STRIDE
 
 
 func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
@@ -40,47 +31,32 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 		_draw_approved_weapon(canvas, feet, facing, angle, scale_factor, options, id)
 		return
 
-	# The original skins share the standard training tube and its equipped grip.
-	var p := pose(feet, facing, angle, scale_factor, options)
-	var armed: bool = not p.weapon_art.is_empty()
-	var crawling: bool = not armed and alive and _walk > 0.15 and not options.get("frozen", false)
-	var frame := 3 if armed else (1 + int(fposmod(_walk_phase, TAU) > PI) if crawling else 0)
-	var pilot := Catalog.matches_outfit(loadout, "outfit_male_pilot")
-	var battle_options := options.duplicate()
-	if not pilot:
-		battle_options.battle_pose = 2 if armed else int(crawling)
-		p = pose(feet, facing, angle, scale_factor, battle_options)
-	var world: Transform2D = p.world
-	var local: Transform2D = world * p.root if pilot else world
-	var tint: Color = p.tint
+	var battle_options := _ground_options(options)
+	var p := pose(feet, facing, angle, scale_factor, battle_options)
 	var item := visible_art("weapon")
 	if item.is_empty():
 		item = "weapon_standard"
-	if not armed and alive:
-		var point: Vector2 = BACK[frame] - Vector2(2, 1) if pilot else p.body * (p.neck * 0.72 - Vector2(7, 0))
-		var slant := -0.19 if crawling else -0.55
-		var pack := Transform2D(slant, Vector2.ONE * 0.67, 0.0, point)
+	if p.weapon_art.is_empty() and alive:
+		var mount := _mount(p, "barrel")
+		var pack := Transform2D(mount.get_rotation(), Vector2.ONE * 0.67, 0.0, mount.origin)
 		pack.origin -= pack.basis_xform(Catalog.anchor(item, "grip"))
-		_draw_layer(canvas, local * pack, item, "main", Color("#e3e3d9") * tint)
-	if pilot:
-		_draw_shadow(canvas, feet, p.drawn_feet, facing, scale_factor, p.lift)
-		_draw_pilot_frame(canvas, local, frame, tint)
-		if armed:
-			_draw_layer(canvas, world * p.weapon, item, "main", Color.WHITE)
-		_draw_item_glow(canvas, p.drawn_feet, scale_factor)
-	else:
-		super.draw(canvas, feet, facing, angle, scale_factor, battle_options)
-	if not armed and alive:
-		_draw_attachment(canvas, p, local, pilot, frame, "barrel", tint)
+		_draw_layer(canvas, p.world * pack, item, "main", p.tint)
+	super.draw(canvas, feet, facing, angle, scale_factor, battle_options)
+	if p.weapon_art.is_empty() and alive:
+		_draw_attachment(canvas, p, "barrel")
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _draw_harness(canvas: CanvasItem, frame: int, style: String, tint: Color) -> void:
-	if style == "pouch":
-		_draw_pouch_clip(canvas, WAIST[frame] + Vector2(3, 1), tint)
-		return
-	_draw_strap(canvas, straps[frame], tint)
-
+func _ground_options(options: Dictionary) -> Dictionary:
+	var ground := options.duplicate()
+	var firing: bool = alive and not options.get("frozen", false) and _fire < ACTION_HOLD
+	var can_move: bool = (alive and not options.get("frozen", false) and not is_flying()
+		and not options.get("finished", false) and not options.get("charging", false) and not firing)
+	ground.battle_pose = 1 if can_move and _walk > 0.02 else 2
+	ground.rise = sin(clampf(_fire / ACTION_HOLD, 0.0, 1.0) * PI) if firing else 0.0
+	if reduced_motion:
+		ground.rise *= 0.5
+	return ground
 
 func _draw_pouch_clip(canvas: CanvasItem, point: Vector2, tint: Color) -> void:
 	canvas.draw_line(point - Vector2(2, 4), point + Vector2(1, 1), STRAP_SHADOW * tint, 2.8, true)
@@ -96,7 +72,6 @@ func _draw_strap(canvas: CanvasItem, strap: PackedVector2Array, tint: Color) -> 
 
 func _draw_approved_weapon(canvas: CanvasItem, feet: Vector2, facing: float, angle: float,
 		scale_factor: float, options: Dictionary, id: String) -> void:
-	var pilot := Catalog.matches_outfit(loadout, "outfit_male_pilot")
 	var can_attack: bool = alive and not options.get("frozen", false) and not is_flying() and not options.get("finished", false)
 	var charging: bool = can_attack and options.get("charging", false)
 	var fired := can_attack and not charging and _fire < ACTION_HOLD + ACTION_RETURN
@@ -105,27 +80,20 @@ func _draw_approved_weapon(canvas: CanvasItem, feet: Vector2, facing: float, ang
 		travel = 1.0 - smoothstep(ACTION_HOLD, ACTION_HOLD + ACTION_RETURN, _fire)
 	elif can_attack:
 		travel = smoothstep(0.0, DRAW_TIME, _draw_time)
-	var crawl := can_attack and travel < 0.01 and _walk > 0.15
 	var action := travel >= 0.38
 	var style: String = WeaponArt.ITEMS[id].style
-	var low_kneel := style == "hip" or style == "screen"
-	var crawl_frame := 1 + int(fposmod(_walk_phase, TAU) > PI)
-	var frame := 3 if action else (crawl_frame if crawl else 0)
-	var pose_options := options.duplicate()
-	pose_options.battle_pose = (3 if low_kneel else 2) if action else int(crawl)
+	var pose_options := _ground_options(options)
 	pose_options.hide_held_weapon = true
 	pose_options.hide_battle_arm = action
 	var p := pose(feet, facing, angle, scale_factor, pose_options)
 	var tint: Color = p.tint
-	var world: Transform2D = p.world
-	var basis: Transform2D = p.root if pilot else Transform2D.IDENTITY
-	var local := world * basis
-	var mount := _mount(p, pilot, crawl, style)
+	var local: Transform2D = p.world
+	var mount := _mount(p, style)
 	var cast_angle := -deg_to_rad(_fire_angle if fired else angle)
 	var direction := Vector2.from_angle(cast_angle)
 	var muzzle: Vector2 = options.get("muzzle", Vector2(31, -17))
 	# The tip and open hand meet the actual simulation origin at release.
-	var tip := basis.affine_inverse() * muzzle
+	var tip := muzzle
 	var kick := sin(clampf(_fire / ACTION_HOLD, 0.0, 1.0) * PI) * 2.4 if fired else 0.0
 	var front := _front_hold(id, style, tip - direction * kick, direction)
 	var side := Transform2D(mount.get_rotation() * 0.25, Vector2(mount.origin.x + 6.0, -8.0))
@@ -136,48 +104,32 @@ func _draw_approved_weapon(canvas: CanvasItem, feet: Vector2, facing: float, ang
 	if alive and (travel < 0.26 or style == "quiver"):
 		var carrier := transfer
 		if style == "quiver":
-			carrier = _mount(p, pilot, true, style, true) if action else mount
+			carrier = mount
 		_draw_carried(canvas, id, local, carrier, style, tint)
-	if pilot:
-		_draw_shadow(canvas, feet, p.drawn_feet, facing, scale_factor, p.lift)
-		if action:
-			_draw_pilot_action(canvas, local, tint, low_kneel)
-		else:
-			_draw_pilot_frame(canvas, local, frame, tint)
-	else:
-		super.draw(canvas, feet, facing, angle, scale_factor, pose_options)
+	super.draw(canvas, feet, facing, angle, scale_factor, pose_options)
 	if alive and travel < 0.55:
-		_draw_attachment(canvas, p, local, pilot, mini(frame, 2), style, tint)
-
+		_draw_attachment(canvas, p, style)
 	if alive and travel >= 0.26:
 		_draw_action(canvas, p, local, id, style, transfer, travel, front, tip, direction,
-			charging, fired, action, pilot)
-	if pilot:
-		_draw_item_glow(canvas, p.drawn_feet, scale_factor)
+			charging, fired, action)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _mount(p: Dictionary, pilot: bool, crawl: bool, style: String, prone := false) -> Transform2D:
-	var point := Vector2(-12.0, -17.3) if not crawl else Vector2(-10.5, -17.0)
-	var rotation := -0.17 if crawl else -0.08
+func _mount(p: Dictionary, style: String) -> Transform2D:
+	var torso: Transform2D = p.body
+	var neck: Vector2 = p.neck
+	var point := torso * Vector2(0.0, neck.y * 0.49) + Vector2(-4.5, -5.3)
+	var rotation := -0.25
 	match style:
 		"hip":
-			point += Vector2(-1.5, 6.0)
-			rotation = 0.10
+			point += Vector2(-6.0, 2.0)
+			rotation = 0.08
 		"barrel", "staff":
-			point += Vector2(-2.0, -1.0)
-			rotation = -0.29 if crawl else -0.91
+			point += Vector2(-4.0, -1.2)
+			rotation = -0.37
 		"quiver":
-			rotation = 2.71 if crawl else 2.10
-	if not pilot:
-		var torso: Transform2D = p.body
-		var neck: Vector2 = p.neck
-		var anchor := Vector2(-10, neck.y * (0.45 if style == "hip" else 0.67))
-		point = torso * anchor + (Vector2(-7, 2) if crawl else Vector2(-5, -2))
-	elif prone:
-		point += Vector2(-1.0, 5.0)
+			rotation = 2.71
 	return Transform2D(rotation, point)
-
 
 func _front_hold(id: String, style: String, tip: Vector2, direction: Vector2) -> Transform2D:
 	match style:
@@ -215,42 +167,18 @@ func _draw_carried(canvas: CanvasItem, id: String, local: Transform2D, mount: Tr
 				Vector2(0, 0), Vector2(span.x, span.y)]), tint)
 
 
-func _draw_attachment(canvas: CanvasItem, p: Dictionary, local: Transform2D, pilot: bool,
-		frame: int, style: String, tint: Color) -> void:
-	if pilot:
-		canvas.draw_set_transform_matrix(local)
-		_draw_harness(canvas, frame, "pouch" if style == "hip" else style, tint)
+func _draw_attachment(canvas: CanvasItem, p: Dictionary, style: String) -> void:
+	canvas.draw_set_transform_matrix(p.world * p.body)
+	var neck: Vector2 = p.neck
+	if style == "hip":
+		_draw_pouch_clip(canvas, neck * 0.47 - Vector2(6, 0), p.tint)
 	else:
-		canvas.draw_set_transform_matrix(p.world * p.body)
-		var neck: Vector2 = p.neck
-		if style == "hip":
-			_draw_pouch_clip(canvas, neck * 0.47 - Vector2(6, 0), tint)
-		else:
-			_draw_strap(canvas, PackedVector2Array([neck * 0.8 - Vector2(5, 0),
-				neck * 0.58 + Vector2(3, 0), neck * 0.33 + Vector2(8, 0)]), tint)
-
-
-func _draw_pilot_action(canvas: CanvasItem, local: Transform2D, tint: Color, low_kneel: bool) -> void:
-	canvas.draw_set_transform_matrix(local)
-	var vertices := PackedVector2Array()
-	var uv := PackedVector2Array()
-	var anchor: Vector2 = ANCHORS[2 if low_kneel else 3]
-	for pixel: Vector2 in (PILOT_LOW_BODY if low_kneel else PILOT_PRONE_BODY):
-		vertices.append((pixel - anchor) * SIDE_SCALE)
-		uv.append(pixel / SIDE_ART.get_size())
-	canvas.draw_polygon(vertices, PackedColorArray([tint]), uv, SIDE_ART)
-
-
-func _draw_pilot_frame(canvas: CanvasItem, local: Transform2D, frame: int, tint: Color) -> void:
-	var rect: Rect2 = REGIONS[frame]
-	var origin: Vector2 = ANCHORS[frame] - rect.position
-	canvas.draw_set_transform_matrix(local)
-	canvas.draw_texture_rect_region(SIDE_ART, Rect2(-origin * SIDE_SCALE, rect.size * SIDE_SCALE), rect, tint)
-
+		_draw_strap(canvas, PackedVector2Array([neck * 0.76 - Vector2(4, 0),
+			neck * 0.55 + Vector2(2, 0), neck * 0.37 + Vector2(6, 0)]), p.tint)
 
 func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: String, style: String,
 		transfer: Transform2D, travel: float, front: Transform2D, tip: Vector2, direction: Vector2,
-		charging: bool, fired: bool, action: bool, pilot: bool) -> void:
+		charging: bool, fired: bool, action: bool) -> void:
 	var tint: Color = p.tint
 	var settled := smoothstep(0.64, 1.0, travel)
 	var holding := travel >= 0.75
@@ -260,9 +188,7 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 	var pivot := Vector2(0.5, 0.55)
 	var released := fired and _fire < ACTION_HOLD
 	var payload := tip - direction * 4.0
-	var shoulder: Vector2 = Vector2(6.4, -7.8) if pilot else p.body * p.shoulder
-	if pilot and (style == "hip" or style == "screen"):
-		shoulder += Vector2(2.0, -1.6)
+	var shoulder: Vector2 = p.body * p.shoulder
 
 	match style:
 		"barrel", "staff":
@@ -288,7 +214,7 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 	var jacket := visible_art("shirt")
 	if not p.outfit.is_empty():
 		jacket = p.outfit
-	var sleeve := Color("#275366") if pilot else Catalog.color(jacket, "joint_color")
+	var sleeve := Catalog.color(jacket, "joint_color")
 	if sleeve.a == 0.0:
 		sleeve = Color("#426782")
 	if action:

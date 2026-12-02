@@ -39,6 +39,7 @@ const RAGE_HP_PER_POINT := 4
 const RAGE_DAMAGE_MULTIPLIER := 1.2
 const MOVE_PER_STEP := 1.5
 const MOVE_PER_TURN := 180.0
+const AIM_TICKS := 20 * 60
 const TELEPORT_SEARCH := 120.0
 const TELEPORT_SEARCH_STEP := 2.0
 const OPENING_SEED_SALT := 0x5455524E
@@ -71,6 +72,7 @@ var active := 0
 var facing := Vector2(1.0, -1.0)
 var winner := -1
 var turn := 1
+var aim_ticks := AIM_TICKS
 var wind := 0.0
 var phase := Phase.AIM
 var projectile := Vector2.ZERO
@@ -595,10 +597,20 @@ func set_skills_enabled(enabled: bool) -> void:
 	_clear_loadout()
 
 
-func _next_turn() -> void:
-	var difference := int(weapons[active].get("agi", 0)) - int(weapons[1 - active].get("agi", 0))
+func advance_aim_clock() -> bool:
+	if practice or phase != Phase.AIM:
+		return false
+	aim_ticks -= 1
+	if aim_ticks > 0:
+		return false
+	_next_turn(true)
+	return true
+
+
+func _next_turn(timed_out := false) -> void:
+	var difference := 0 if timed_out else int(weapons[active].get("agi", 0)) - int(weapons[1 - active].get("agi", 0))
 	_tempo[active] = mini(TEMPO_THRESHOLD, _tempo[active] + maxi(difference, 0))
-	var keep_turn := _tempo[active] >= TEMPO_THRESHOLD and frozen[1 - active] == 0
+	var keep_turn := not timed_out and _tempo[active] >= TEMPO_THRESHOLD and frozen[1 - active] == 0
 	if keep_turn:
 		_tempo[active] -= TEMPO_THRESHOLD
 	if keep_turn:
@@ -626,6 +638,7 @@ func _pass_turn(keep_turn := false) -> void:
 	rage_armed = false
 	_clear_loadout()
 	turn += 1
+	aim_ticks = AIM_TICKS
 	_roll_wind()
 
 

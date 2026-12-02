@@ -17,6 +17,9 @@ signal help_opened
 signal reward_requested(card: int)
 
 const UI = preload("res://ui/duel_ui.gd")
+const Style = preload("res://ui/player_ui.gd")
+const Catalog = preload("res://equipment/catalog.gd")
+const PortraitRig = preload("res://equipment/avatar_rig.gd")
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const AMBER := Color("#ffc87c")
@@ -48,6 +51,17 @@ var item_buttons: Array[Button] = []
 var item_styles: Array[StyleBoxFlat] = []
 var neutral_style := UI.panel_style(UI.PANEL, UI.EDGE)
 var previous_active := -2
+var active_plate: Panel
+var active_name: Label
+var active_portrait: Control
+var active_seat := 0
+var countdown: Label
+var countdown_caption: Label
+var dock_stats: Array[Label] = []
+var dock_bars: Array[ProgressBar] = []
+var portraits: Array[PortraitRig] = []
+var seat_loadouts: Array[Dictionary] = []
+var dial_facing := 1.0
 var status_label: Label
 var wind_label: Label
 var feedback_label: Label
@@ -91,31 +105,46 @@ var reward_room: Button
 func _ready() -> void:
 	_add_player_card(0, 20)
 	_add_player_card(1, 563)
-	var summary := UI.panel(self, Rect2(293, 18, 374, 60))
-	status_label = _centered_label(summary, Rect2(5, 4, 364, 25), 18)
-	feedback_label = _centered_label(summary, Rect2(7, 31, 360, 21), 13, UI.MUTED)
+	var summary := UI.panel(self, Rect2(306, 12, 348, 85))
+	status_label = _centered_label(summary, Rect2(60, 4, 228, 24), 13)
+	feedback_label = _centered_label(summary, Rect2(59, 61, 230, 19), 12, UI.MUTED)
 	feedback_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
-	var wind := UI.panel(self, Rect2(20, 18, 200, 39), Color("#eaf2de"))
-	wind.add_theme_stylebox_override("panel", UI.panel_style(Color("#eaf2de"), Color("#578d83")))
-	wind_label = _centered_label(wind, Rect2(4, 5, 192, 28), 15, Color("#164c48"))
-
-	map_panel = UI.panel(self, Rect2(766, 14, 174, 94))
+	wind_label = _centered_label(summary, Rect2(56, 33, 236, 25), 16, AMBER)
+	countdown = _centered_label(self, Rect2(404, 125, 152, 77), 55, AMBER)
+	countdown.add_theme_font_override("font", Style.SERIF)
+	countdown.add_theme_color_override("font_shadow_color", Color("#132536"))
+	countdown.add_theme_constant_override("shadow_offset_y", 3)
+	countdown_caption = _centered_label(self, Rect2(407, 194, 146, 23), 13)
+	countdown_caption.text = "Giây còn lại"
+	active_plate = UI.panel(self, Rect2(12, 12, 196, 77))
+	active_portrait = UI.panel(active_plate, Rect2(8, 7, 55, 62), UI.EDGE)
+	active_portrait.clip_contents = true
+	active_portrait.draw.connect(func() -> void: _draw_portrait(active_portrait, active_seat))
+	UI.label(active_plate, Rect2(73, 9, 114, 20), "Đến lượt", 13)
+	active_name = Style.label(active_plate, Rect2(73, 36, 116, 29), "", 15)
+	for seat in range(2):
+		var token := UI.panel(summary, Rect2(8 + 279 * seat, 8, 53, 68), UI.EDGE)
+		token.clip_contents = true
+		token.draw.connect(_draw_portrait.bind(token, seat))
+		var seat_tag := UI.panel(token, Rect2(0, 49, 53, 19), Color("#142c42dc"))
+		_centered_label(seat_tag, Rect2(0, 0, 53, 18), 11, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
+	map_panel = UI.panel(self, Rect2(774, 12, 174, 94))
 	UI.label(map_panel, Rect2(10, 5, 154, 20), "Bản đồ sân", 14, UI.MUTED)
 	map_panel.draw.connect(_draw_map)
-	restart_button = UI.button(self, Rect2(766, 117, 64, 33), "Chơi lại")
+	restart_button = UI.button(self, Rect2(752, 384, 62, 32), "Chơi lại")
 	restart_button.add_theme_font_size_override("font_size", 14)
 	restart_button.tooltip_text = "Chơi lại  ·  R"
 	restart_button.pressed.connect(func() -> void: restart_requested.emit())
-	hub_button = UI.button(self, Rect2(836, 117, 66, 33), "Về phòng")
+	hub_button = UI.button(self, Rect2(820, 384, 126, 32), "Về phòng")
 	hub_button.add_theme_font_size_override("font_size", 14)
 	hub_button.tooltip_text = "Về phòng chọn sân  ·  Esc"
 	hub_button.pressed.connect(func() -> void: hub_requested.emit())
-	help_button = UI.button(self, Rect2(908, 117, 32, 33), "?")
+	help_button = UI.button(self, Rect2(716, 384, 30, 32), "?")
 	help_button.focus_mode = Control.FOCUS_NONE
 	help_button.tooltip_text = "Hướng dẫn  ·  H"
 	help_button.pressed.connect(func() -> void: set_help_open(not help_open()))
-	movement_panel = UI.panel(self, Rect2(20, 429, 195, 32))
+	movement_panel = UI.panel(self, Rect2(128, 384, 195, 32))
 	movement_label = _centered_label(movement_panel, Rect2(38, 4, 119, 24), 12)
 	for direction in [-1, 1]:
 		var x := 4 if direction == -1 else 161
@@ -126,11 +155,12 @@ func _ready() -> void:
 		button.button_up.connect(func() -> void: movement_stopped.emit(direction))
 		movement_buttons.append(button)
 
-	item_panel = UI.panel(self, Rect2(222, 429, 386, 32))
-	items_off_label = _centered_label(item_panel, Rect2(8, 3, 370, 26), 15, UI.MUTED)
-	items_off_label.text = "Hỗ trợ trận đã tắt"
+	item_panel = UI.panel(self, Rect2(847, 112, 101, 265))
+	items_off_label = _centered_label(item_panel, Rect2(4, 32, 93, 51), 13, UI.MUTED)
+	items_off_label.text = "Hỗ trợ trận\nđã tắt"
+	_centered_label(item_panel, Rect2(0, 3, 101, 23), 13).text = "Hỗ trợ trận"
 	for item in range(ITEM_TITLES.size()):
-		var button := UI.button(item_panel, Rect2(4 + item * 76, 2, 72, 28), "")
+		var button := UI.button(item_panel, Rect2(7, 29 + item * 43, 87, 38), "")
 		button.focus_mode = Control.FOCUS_NONE
 		button.clip_text = true
 		button.add_theme_font_size_override("font_size", 14)
@@ -143,9 +173,9 @@ func _ready() -> void:
 	item_styles = [selected, UI.panel_style(Color("#5a4829"), AMBER, 8),
 		base.get_theme_stylebox("normal"), base.get_theme_stylebox("hover")]
 
-	var dock := UI.panel(self, Rect2(20, 466, 920, 62), Color("#103542"))
+	var dock := UI.panel(self, Rect2(11, 424, 938, 106), Color("#103542"))
 	dock.add_theme_stylebox_override("panel", UI.panel_style(Color("#103542"), Color("#749a87"), 13))
-	var aim_panel := UI.panel(dock, Rect2(5, 4, 151, 54), Color.TRANSPARENT)
+	var aim_panel := UI.panel(dock, Rect2(8, 8, 151, 86), Color.TRANSPARENT)
 	aim_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	angle_dial = Control.new()
 	angle_dial.size = Vector2(63, 54)
@@ -154,8 +184,8 @@ func _ready() -> void:
 	angle_dial.draw.connect(_draw_angle_dial)
 	angle_label = _centered_label(aim_panel, Rect2(6, 27, 52, 21), 14)
 	angle_slider = HSlider.new()
-	angle_slider.position = Vector2(63, 4)
-	angle_slider.size = Vector2(84, 17)
+	angle_slider.position = Vector2(7, 58)
+	angle_slider.size = Vector2(94, 20)
 	angle_slider.min_value = Rules.MIN_ANGLE
 	angle_slider.max_value = Rules.MAX_ANGLE
 	angle_slider.step = 0.0
@@ -163,14 +193,14 @@ func _ready() -> void:
 	angle_slider.tooltip_text = "Kéo để chỉnh góc từ 15° đến 80° (Bay: 0° đến 90°)"
 	angle_slider.value_changed.connect(func(value: float) -> void: angle_selected.emit(value))
 	aim_panel.add_child(angle_slider)
-	angle_down = UI.button(aim_panel, Rect2(62, 25, 40, 26), "−")
-	angle_up = UI.button(aim_panel, Rect2(106, 25, 40, 26), "+")
+	angle_down = UI.button(aim_panel, Rect2(64, 4, 33, 23), "↓")
+	angle_up = UI.button(aim_panel, Rect2(64, 31, 33, 23), "↑")
 	angle_down.focus_mode = Control.FOCUS_NONE
 	angle_up.focus_mode = Control.FOCUS_NONE
 	angle_down.pressed.connect(func() -> void: angle_adjusted.emit(-2.0))
 	angle_up.pressed.connect(func() -> void: angle_adjusted.emit(2.0))
 
-	fire = UI.button(dock, Rect2(700, 10, 208, 42), "", true)
+	fire = UI.button(dock, Rect2(570, 29, 135, 43), "", true)
 	var fire_fill := Color("#ffc86d")
 	for state in ["normal", "hover", "pressed"]:
 		fire.add_theme_stylebox_override(state, UI.panel_style(fire_fill, Color("#9a6c40"), 8))
@@ -180,8 +210,8 @@ func _ready() -> void:
 	fire.tooltip_text = "Giữ để tích lực, thả để bắn  ·  Space"
 	fire.button_down.connect(func() -> void: charge_started.emit())
 	fire.button_up.connect(func() -> void: charge_released.emit())
-	power_label = UI.label(dock, Rect2(169, 3, 153, 22), "", 16, AMBER)
-	power_bar = UI.meter(dock, Rect2(171, 27, 513, 13), AMBER)
+	power_label = UI.label(dock, Rect2(122, 11, 153, 22), "", 16, AMBER)
+	power_bar = UI.meter(dock, Rect2(124, 47, 425, 13), AMBER)
 	power_overlay = Control.new()
 	power_overlay.position = power_bar.position
 	power_overlay.size = power_bar.size
@@ -189,8 +219,12 @@ func _ready() -> void:
 	dock.add_child(power_overlay)
 	power_overlay.draw.connect(_draw_power_scale)
 
-	var skills := UI.panel(self, Rect2(615, 429, 325, 32))
-	skills_title = UI.label(self, Rect2(22, 431, 193, 28), "", 12, UI.INK)
+	var numbers := UI.panel(dock, Rect2(717, 8, 212, 90))
+	for i in range(3):
+		dock_stats.append(UI.label(numbers, Rect2(9, 2 + i * 28, 193, 19), "", 12))
+		dock_bars.append(UI.meter(numbers, Rect2(9, 21 + i * 28, 193, 6), [UI.P1, AMBER, RAGE_COLOR][i]))
+	var skills := UI.panel(self, Rect2(328, 384, 325, 32))
+	skills_title = UI.label(self, Rect2(133, 384, 193, 28), "", 12, UI.INK)
 	skills_title.visible = false
 	_add_skill(skills, 4, Rules.Skill.BOOST,
 		"+30% sát thương lên đối thủ trong phát bắn này")
@@ -218,14 +252,20 @@ func _ready() -> void:
 
 
 ## Switch the HUD between the 1v1 layout and the practice range layout.
-func configure(practice_mode: bool, items_enabled: bool) -> void:
+func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Dictionary]) -> void:
+	seat_loadouts = loadouts
+	for seat in range(loadouts.size()):
+		portraits.append(PortraitRig.new(Catalog.fitting_look(loadouts[seat]), UI.PLAYERS[seat]))
+	active_plate.visible = not practice_mode
+	for card in player_cards:
+		card.visible = practice_mode
 	practice = practice_mode
 	movement_panel.visible = not practice
 	items_off_label.visible = not items_enabled
 	for item in range(item_buttons.size()):
 		item_buttons[item].visible = items_enabled and (not practice or item < Rules.Item.FREEZE)
 	if practice:
-		item_panel.size.x = 235
+		item_panel.size.y = 171
 		skills_title.visible = true
 	skills_toggle.visible = practice
 	wind_button.visible = practice
@@ -288,6 +328,25 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 			button.disabled = not aiming or charging or state.movement_left <= 0.0
 		rage_button.disabled = not state.can_toggle_rage()
 		rage_button.text = "Đã bật Nộ" if state.rage_armed else "Nộ"
+	if active_seat != state.active:
+		active_seat = state.active
+		active_portrait.queue_redraw()
+	if not practice and seat_loadouts.size() > active_seat:
+		var weapon := Catalog.weapon(seat_loadouts[active_seat])
+		var title: String = "Súng chuẩn" if weapon.get("weapon_id") == "standard" else weapon.get("name", "Súng chuẩn")
+		active_name.text = "P%d · %s" % [active_seat + 1, title]
+		active_name.add_theme_color_override("font_color", UI.PLAYERS[active_seat])
+	countdown.visible = aiming and not practice
+	countdown_caption.visible = countdown.visible
+	countdown.text = "%02d" % ceili(state.aim_ticks / 60.0)
+	dock_stats[0].text = "HP   %d / %d" % [state.health[state.active], Rules.MAX_HP]
+	dock_stats[1].text = "Thể lực   %d / %d" % [state.stamina[state.active], Rules.MAX_STAMINA]
+	dock_stats[2].text = "Nộ   %d%%" % state.rage[state.active]
+	dock_bars[0].max_value = Rules.MAX_HP
+	dock_bars[0].value = state.health[state.active]
+	dock_bars[1].max_value = Rules.MAX_STAMINA
+	dock_bars[1].value = state.stamina[state.active]
+	dock_bars[2].value = state.rage[state.active]
 	previous_active = highlighted
 	status_label.text = _status(state, charging)
 	status_label.add_theme_color_override("font_color", UI.PLAYERS[highlighted] if highlighted >= 0 else UI.INK)
@@ -295,7 +354,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	wind_label.tooltip_text = "Giữ nguyên gió giữa các phát" if practice else ""
 	feedback_label.text = last_shot
 	angle_label.text = "%d°" % roundi(angle)
-	if not is_equal_approx(dial_angle, angle):
+	if not is_equal_approx(dial_angle, angle) or dial_facing != state.facing[state.active]:
+		dial_facing = state.facing[state.active]
 		dial_angle = angle
 		angle_dial.queue_redraw()
 	angle_slider.tooltip_text = "Góc ngắm: %d–%d°" % [state.min_angle(), state.max_angle()]
@@ -331,7 +391,19 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		button.disabled = not state.can_toggle_item(item)
 		var charges := state.charges_left(item)
 		var cost := "hết" if charges == 0 else str(Rules.ITEM_COSTS[item])
-		button.text = ("✓ %s · %s" if chosen else "%s · %s") % [ITEM_TITLES[item], cost]
+		var charge_text := " %d/1" % charges if charges >= 0 else ""
+		button.text = "%s %s%s%s\n%s TL" % [str(item + 3), "✓ " if chosen else "", ITEM_TITLES[item], charge_text, cost]
+		var blocked := ""
+		if button.disabled:
+			if charges == 0:
+				blocked = "Hết lượt dùng."
+			elif not aiming:
+				blocked = "Chỉ chọn khi đang ngắm."
+			elif state.stamina[state.active] < Rules.ITEM_COSTS[item]:
+				blocked = "Thiếu thể lực hoặc đang có hỗ trợ xung đột."
+			else:
+				blocked = "Đang có hỗ trợ xung đột."
+		button.tooltip_text = "%s · Phím %d. %s" % [ITEM_EFFECTS[item], item + 3, blocked]
 		if chosen:
 			button.add_theme_stylebox_override("normal", item_styles[0])
 			button.add_theme_stylebox_override("hover", item_styles[1])
@@ -568,7 +640,7 @@ func _draw_angle_dial() -> void:
 	angle_dial.draw_circle(center, 24, Color("#193f4a"), true, -1, true)
 	angle_dial.draw_arc(center, 24, 0, TAU, 32, Color("#679186"), 1.0, true)
 	angle_dial.draw_arc(center, 18, PI, TAU, 24, Color("#679186"), 1.0, true)
-	var needle := Vector2.from_angle(-deg_to_rad(dial_angle)) * 18.0
+	var needle := Vector2.from_angle(-deg_to_rad(dial_angle)) * Vector2(dial_facing, 1.0) * 18.0
 	angle_dial.draw_line(center, center + needle, AMBER, 2.0, true)
 
 
@@ -619,3 +691,8 @@ func _wind_text(wind: float) -> String:
 		return "Gió lặng  ·  0"
 	var direction := "→  sang phải" if strength > 0 else "←  sang trái"
 	return "Gió %s  ·  Mức %d" % [direction, absi(strength)]
+
+func _draw_portrait(panel: Control, seat: int) -> void:
+	if seat >= portraits.size():
+		return
+	portraits[seat].draw(panel, Vector2(panel.size.x * 0.5, 94), 1.0, 25.0, 1.65, {"hide_shadow": true})

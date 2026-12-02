@@ -35,6 +35,7 @@ const STAT_KEYS := ["attack", "defence", "agility", "max_hp"]
 ## Cut keys an art entry may declare, as polygons in sheet pixels. Each cut becomes its own
 ## layer and is removed from the part's "main" layer.
 const CUTS := ["back", "head", "arm", "far_arm"]
+static var _prone_layers := {}
 
 static var _textures: Dictionary = {}
 static var _definitions: Dictionary = {}
@@ -115,6 +116,14 @@ static func weapon(loadout: Dictionary) -> Dictionary:
 	return item(loadout.get("weapon", "weapon_standard"))
 
 
+static func is_standard_weapon(id: String) -> bool:
+	return item(id).get("weapon_id") == "standard"
+
+
+static func weapon_base_id(id: String) -> String:
+	return "weapon_standard" if is_standard_weapon(id) else id
+
+
 static func stats(loadout: Dictionary) -> Dictionary:
 	var total := {"attack": 0, "defence": 0, "agility": 0, "max_hp": 0}
 	for item_id: String in loadout.values():
@@ -193,6 +202,22 @@ static func layers(part: String) -> Dictionary:
 	result["main"] = _pieces(part, main)
 	_layers[part] = result
 	return result
+
+
+static func prone_layers(part: String) -> Dictionary:
+	if not _prone_layers.has(part):
+		var hip := anchor(part, "neck").y * 0.43
+		var pieces := {"hip": hip, "torso": [], "left": [], "right": []}
+		var limits := {"torso": Rect2(-100, -100, 200, 100 + hip + 0.3),
+			"left": Rect2(-100, hip, 100, 100), "right": Rect2(0, hip, 100, 100)}
+		for patch: Dictionary in layers(part).main:
+			for key in limits:
+				var box: Rect2 = limits[key]
+				var clip := PackedVector2Array([box.position, Vector2(box.end.x, box.position.y),
+					box.end, Vector2(box.position.x, box.end.y)])
+				pieces[key].append_array(Geometry2D.intersect_polygons(patch.points, clip))
+		_prone_layers[part] = pieces
+	return _prone_layers[part]
 
 
 ## A declared polygon or point list of a part, converted from sheet pixels to rig units.

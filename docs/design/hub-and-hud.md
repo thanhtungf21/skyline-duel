@@ -145,6 +145,36 @@ Client đã gỡ màn Nạp Xu và đổi Xu mô phỏng. Khi thiếu Xu khóa, 
 
 Đã đưa bố cục duyệt vào Godot. Túi dùng Lưu bộ đồ và Hủy khi có thay đổi. Xưởng hiện thẻ rèn và ghép, Nạp Xu hiện gói mô phỏng và tỷ lệ đổi, Cài đặt lưu lựa chọn giảm chuyển động. Đã kiểm tra bố cục ở 960×540 và 640×360 trên Xvfb cùng luồng chuột và bàn phím trong smoke test. Kiểm tra chạm trên thiết bị thật còn chờ. [Cửa hàng trong Godot](../../screenshots/sd-11/cua-hang-godot-960x540.png) · [Túi trong Godot](../../screenshots/sd-11/tui-do-godot-960x540.png) · [Nhân vật trong Godot](../../screenshots/sd-11/nhan-vat-godot-960x540.png)
 
+## Duyệt lại Sảnh, phòng chờ và HUD Bến Mây
+
+**Đã tích hợp theo bố cục duyệt:** [Túi Vũ khí](../../screenshots/sd-11/vu-khi-chung-preview.png), [Sảnh](../../screenshots/sd-02/sanh-bo-cuc-preview.png) và [Phòng 1v1](../../screenshots/sd-02/phong-1v1-bo-cuc-preview.png). Súng chuẩn có một mục, các ống gió là kiểu dáng.
+
+Gunny PC dùng các khu trên bản đồ Sảnh làm lối vào, có thanh chức năng riêng bên dưới. Phòng chờ cho thấy vị trí người chơi và cấu hình trước trận. Hướng dẫn chiến đấu minh họa dáng hạ thấp khi giữ trái hoặc phải, mũi tên lên/xuống chỉnh góc, giữ–thả Space để bắn. Danh sách hỗ trợ phân biệt thêm phát, tỏa tia, tăng sát thương, Băng và Bay. [Sảnh Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/huong-dan-29/giao-dien-game.html) · [Phòng Đấu Classic](https://gunnypc.vnggames.com/su-kien/phien-ban-moi-gunny-dau-truong-classic/dau-classic.html) · [Cách di chuyển và bắn](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html) · [Đạo cụ Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/dao-cu-99.html)
+
+| Chốt cần duyệt | Phương án đề xuất | Tiêu chí khi triển khai |
+| --- | --- | --- |
+| Sảnh và phòng chờ | Nhân vật bên trái, Đấu 1v1 ở giữa, Phòng tập bên phải. Ví ở đầu màn hình, Túi, Cửa hàng, Xưởng, Cài đặt ở chân. Phòng 1v1 đặt hai ghế với lựa chọn vũ khí cạnh nhau. Bản đồ và cấu hình ở bên phải, Hỗ trợ trận và Bắt đầu ở dưới. | Mỗi lối vào mở đúng chế độ. Đổi sân cập nhật ảnh và tên. Phòng tập thay ghế P2 bằng bia và hướng dẫn tập. Hai ghế hiển thị đúng đồ, sân và hỗ trợ được giữ khi về phòng. Ví đọc đủ số dư tối đa. |
+| Súng và ống gió | Một mục Súng chuẩn trong danh sách Vũ khí. Các kiểu Ống gió Mây, Đồng, Đất nung, Bạc, Cuộn nằm trong ô Kiểu dáng của mục này và dùng chung thông số, cách cầm và đạn. Chín vũ khí có cơ chế riêng vẫn có ô riêng trong cùng danh sách. | Gỡ hai bộ lọc Cơ bản và Ống gió. Lưu và đọc lại kiểu đã chọn. Kiểu đã sở hữu trong hồ sơ cũ vẫn chọn được. Các kiểu dùng chung bộ thông số hiện có, trang bị khác giữ đúng vai trò. Phòng chờ dùng cùng tên và hình kiểu đang chọn. |
+| Dáng nhân vật | Giữ bò sát đất và nằm bắn. Dùng chu kỳ chung cho mọi bộ, thân thấp, tay chân luân phiên, quay theo phím di chuyển. Vũ khí cất ở lưng hoặc hông theo món, đưa lên tay lúc tích lực. | Chạy chu kỳ theo quãng thực đi, dừng khi nhả phím, vướng vật cản hoặc hết quãng. Phi công nam, Bưu tá Mây nữ và một bộ ghép cũ giữ cùng bộ trạng thái. [Đặc tả đồng bộ trang phục](avatar-layering-and-animation.md#14-giữ-bò-sát-đất-và-nằm-bắn) |
+| Hỗ trợ và HUD | Người đến lượt ở trên trái, hai phía và gió ở trên giữa, bộ đếm lớn ở giữa, minimap và hỗ trợ bên phải. Góc, lực và số liệu người đang điều khiển ở dải đáy. | Đọc được độ và lực khi tích. Nhìn ra món đã chọn, xung đột, thiếu thể lực và hết lượt dùng. Giữ–thả Space, nút bắn và chỉnh góc bằng chuột đều hoạt động. Nhân vật và quỹ đạo đọc rõ ở 960×540 và 640×360. |
+| Phạm vi luật | Giữ quãng đi 180 mỗi lượt và thể lực 240 hiện hành, tách hai thước. Giữ các mức phí +1/+2/×3/Băng/Bay là 70/130/120/150/150 và quy tắc kết hợp hiện có. | +1 và +2 thay nhau, ×3 được dùng kèm +1 hoặc +2 theo ngân sách thể lực, Băng và Bay thay nhau. Bấm bỏ hỗ trợ đã chọn khi đang ngắm hoàn phí. Khung Nộ báo mức tích và chỉ cho bật khi hợp lệ. Theo dõi riêng đề xuất gắn đi bộ với thể lực khi có số liệu chơi thử. |
+
+### HUD chi tiết để duyệt
+
+Bố cục theo ảnh người dùng đã vào bản Godot. Đồng hồ 1v1 chạy 20 giây theo bước mô phỏng khi đang ngắm, dừng đếm trong lúc đạn bay và khi mở hướng dẫn local. Hết giờ hủy tích lực và chuyển lượt mà không phát đạn. Phòng tập dùng các điều khiển riêng và không giới hạn thời gian ngắm. Bản dựng chạy thật được kiểm tra ở 960×540 và 640×360.
+
+Bản bố cục mới nhất dựa trên ảnh đối kháng người dùng gửi. Góc trái trên hiện chân dung, ghế và vũ khí của người đến lượt. Tâm phía trên hiện hai ghế đối kháng, gió và số lượt. Số giây đếm ngược lớn ở giữa màn, tách khỏi hàng gió. Góc phải trên là minimap. Mép phải là thanh buff dọc. Dải đáy có đồng hồ góc bên trái, thước lực ở giữa và HP, thể lực, Nộ dạng số kèm thước của người đang điều khiển ở bên phải. Nhãn HP nhỏ theo từng nhân vật. [HUD lượt P1](../../screenshots/sd-02/hud-doi-khang-p1-preview.png) · [HUD lượt P2](../../screenshots/sd-02/hud-doi-khang-p2-preview.png)
+
+Nghiệm thu khi tích hợp: chuyển lượt đổi đồng thời chân dung và bộ chỉ số đang điều khiển, giữ số đếm và gió ở vị trí cố định. Số đếm không che nhân vật hoặc đường ngắm. Đọc được vạch lực trước, số lực hiện tại, cung góc theo hướng quay và lý do khóa buff ở 960×540 và 640×360. Mẫu 1v1 hiển thị một chân dung cho mỗi phía, lấy danh sách ghế thực của mode khi mở rộng tổ đội.
+
+#### Bố cục thử trước khi nhận ảnh đối kháng
+
+Tham chiếu Gunny cho vị trí đồng hồ góc cạnh thước lực, vạch chia theo số, thông tin HP gần nhân vật và thao tác giữ–thả. Skyline dùng khung xanh đậm, giữ lực vừa bắn bằng vạch xanh trên cùng thước lực, còn lực đang tích tô vàng. Kim góc đổi theo hướng quay của người chơi. Phím lên/xuống và nút trên máy khách dùng chung giới hạn góc của món đang cầm. [Thước góc và lực của Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)
+
+- Hàng Hỗ trợ trận hiện +1/+2/×3/Băng/Bay, phí 70/130/120/150/150 thể lực, phím 3–7, một lượt dùng cho Băng/Bay. Dòng phản hồi nêu món đã chọn và phím bỏ. Món xung đột tô mờ và hiện lý do khi rê, focus hoặc chạm để xem. +30%, Khiên và Nộ ở hàng riêng. Luật hiện hành điều khiển khả năng chọn, hoàn phí, chỉ số và thời điểm chốt lượt dùng.
+- Khung P1/P2 ở góc trên ghép tên vũ khí, HP hiện tại/tối đa, thanh HP và Nộ. Nhãn nhỏ ở trên nhân vật giữ nhận diện khi theo dõi quỹ đạo; hiệu ứng có thời hạn như Băng gắn cạnh nhãn của người chịu hiệu ứng. Dùng màu và chữ cho ghế và trạng thái. Lượt, đồng hồ và hướng gió nằm giữa; minimap bên phải.
+- Mẫu tích lực có +1 đã chọn, thể lực 170/240, góc 42°, lực đang tích 62%, lực trước 58%. Mẫu nạp Băng có thể lực 90/240 và lực hiện tại 0%. Thanh di chuyển giữ ngân sách riêng. [HUD tích lực](../../screenshots/sd-02/hud-tich-luc-preview.png) · [HUD nạp Băng](../../screenshots/sd-02/hud-dan-bang-preview.png) · [Luật Hỗ trợ trận](../rules/health-and-skills.md)
+
 ## HUD phòng tập
 
 - Thẻ P2 thành thẻ **Bia**, với máu, số lần trúng và trạng thái vỡ trên các dòng riêng. Thẻ P1 ghi "Kỹ năng tắt" và làm mờ thanh thể lực khi kỹ năng tắt.

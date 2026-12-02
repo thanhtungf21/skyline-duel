@@ -19,6 +19,7 @@ var failed := false
 
 func _initialize() -> void:
 	_check_opening_turn()
+	_check_aim_clock()
 	_check_budget()
 	_check_combinations()
 	_check_volleys()
@@ -42,6 +43,21 @@ func _duel() -> Rules:
 	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
 	state.wind = 0.0
 	return state
+
+
+func _check_aim_clock() -> void:
+	var state := _duel()
+	var opener := state.active
+	state.toggle_item(Item.PLUS_ONE)
+	state.aim_ticks = 2
+	_check(not state.advance_aim_clock() and state.active == opener, "Aim countdown keeps control until the deadline")
+	_check(state.advance_aim_clock() and state.active != opener and state.turn == 2,
+		"Aim timeout passes the turn without firing")
+	_check(state.aim_ticks == Rules.AIM_TICKS and not state.item_selected(Item.PLUS_ONE),
+		"The next shooter gets a full clock without the previous shot's assistance")
+	state.fire(45.0, 0.45)
+	state.aim_ticks = 1
+	_check(not state.advance_aim_clock() and state.aim_ticks == 1, "A projectile in flight cannot time out")
 
 
 func _resolve(state: Rules, shot: Array) -> Array[Dictionary]:

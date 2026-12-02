@@ -25,6 +25,7 @@ func _run() -> void:
 		quit(1)
 		return
 	_check_profile_migration()
+	_check_complete_armor_and_standard_styles()
 	_check_skill_rules()
 	_check_rage_rules()
 	_check_skyport_rules()
@@ -223,6 +224,30 @@ func _finish(exit_code: int) -> void:
 			DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(OS.get_user_data_dir())
 	quit(exit_code)
+
+
+func _check_complete_armor_and_standard_styles() -> void:
+	var profile := Profile._starter_profile()
+	var armor := "shirt_commander"
+	var parts := Catalog.clothing_parts(armor).values()
+	profile.items = profile.items.filter(func(record: Dictionary) -> bool: return record.item_id not in parts)
+	var price := Economy.price(Economy.Action.BUY, armor)
+	profile.wallet.bound = price - 1
+	_check(Economy._transact(profile, Economy.Action.BUY, armor) != OK
+		and parts.all(func(id: String) -> bool: return Profile.item_record(profile, id).is_empty()),
+		"An unaffordable armor kit grants none of its parts")
+	profile.wallet.bound = price
+	_check(Economy._transact(profile, Economy.Action.BUY, armor) == OK and profile.wallet.bound == 0
+		and parts.all(func(id: String) -> bool: return Profile.is_active(Profile.item_record(profile, id))),
+		"One purchase grants shirt, pants and boots together")
+	var old_skin := Profile.item_record(profile, "weapon_clay")
+	old_skin.enhance_level = 2
+	old_skin.composition = {"luck": 3}
+	var migrated := Profile._upgrade(profile)
+	var standard := Economy.upgrade_stats(migrated, {"weapon": "weapon_standard"})
+	_check(standard.attack > 0 and standard.luck == 6
+		and standard == Economy.upgrade_stats(migrated, {"weapon": "weapon_clay"}),
+		"Standard weapon skins share migrated enhancement and composition")
 
 
 func _check_profile_migration() -> void:
@@ -608,9 +633,9 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 		"Removing the Set reveals all three kit pieces")
 	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
 	browser.show_owned("weapon_cannon")
-	_check(browser.visible_ids.size() == 9 and browser.visible_ids.slice(0, 3)
-		== PackedStringArray(["weapon_brick", "weapon_grenade", "weapon_cannon"]),
-		"The wide weapons tab shows the nine basic weapons in order")
+	_check(browser.visible_ids.size() == 10 and browser.visible_ids.slice(0, 4)
+		== PackedStringArray(["weapon_standard", "weapon_brick", "weapon_grenade", "weapon_cannon"]),
+		"The wide weapons tab groups standard skins and shows the nine other weapons")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
 	_check(browser.visible_ids.has(Stones.key("enhance", 1)) and not browser.visible_ids.has("prop_0")

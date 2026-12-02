@@ -315,3 +315,23 @@ Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, 
 - Bộ mặc có áo, quần và giày đồng bộ theo từng hướng. Set có ngoại hình toàn thân và ảnh dành cho từng hướng. Ưu tiên dựng một mẫu trước, đối chiếu cùng bộ phối ở Sảnh, Túi và tư thế đứng trong trận. [Tiêu chí Bộ mặc và Set](../plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set)
 - Nhịp thử đứng yên khoảng 3,2 giây, khóa hai đế giày trên sàn, giới hạn thay đổi ở lồng ngực và vai. Chớp mắt nhanh, có khoảng nghỉ thay đổi. Chóp đuôi tóc đáp lại với độ trễ nhẹ. Khi thử đồ, viền ô chọn phản hồi ngay, thân đứng ổn định. Chọn Giảm chuyển động để xem hình tĩnh. [Natural Breathing Loops](https://www.animationmentor.com/blog/tutorial-animate-natural-breathing-loops/) · [Hoạt ảnh nhân vật vẽ tay của Disney](https://www.disneyanimation.com/process/hand-drawn-animation/)
 - Đã vẽ lại chính diện và ¾ cho Set Bưu tá Mây nữ bằng ImageGen từ ảnh Set đã duyệt. Atlas chính diện có lớp đầu, đuôi tóc và hai tay riêng. Góc ¾ bật trong Túi khi mặc Set mẫu. Các mẫu thiếu ảnh riêng hiển thị chính diện. Ảnh duyệt `%TEMP%/skyline-review-v2/nhan-vat.png` dùng để đối chiếu mốc. Ảnh Godot ở `%TEMP%/skyline-revised-live-*-goc-34.png`.
+
+## 14. Giữ bò sát đất và nằm bắn
+
+**Bản Godot hiện hành.** Trong trận, mọi bộ hiện có dùng dáng nằm khi chờ, nhận lượt, ngắm, tích lực hoặc bị Băng. Khi đứng yên, thân không nhún. Đầu chỉ lắc rất nhẹ theo nhịp thưa. Nhân vật mới hơi vươn phần thân trên lúc đạn rời nòng, rồi trở về dáng thấp. Sảnh, phòng và Túi vẫn dùng tư thế trình bày từng món. Mẫu Set có dáng riêng trong trận cần duyệt riêng.
+
+Rig trận dùng chung cho Phi công nam, Bưu tá Mây nữ và bộ phối cũ. Đầu và phụ kiện giữ neo của bộ, tay dùng điểm chạm theo pha bò, quần và giày chia hai phía theo hông. Set cũ được chia theo mốc trên atlas hiện có để giữ đúng màu và ngoại hình. Chu kỳ bò lấy quãng x thực đi. Vị trí nòng và vùng va chạm tiếp tục lấy từ lớp luật trận.
+
+SD-05 và SD-11 giữ dáng bò và nằm bắn. Lấy cảm giác trườn thấp kiểu bộ đội làm tham chiếu hình thể cho hoạt ảnh chibi: ngực và hông thấp, một phía chống gần sàn khi phía kia vươn, gối và tay luân phiên tạo nhịp. Dáng nhìn ngang của Gunny giúp đặt độ cao tương đối so với mép bệ. [Minh họa di chuyển của Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)
+
+| Trạng thái | Dáng và đồng bộ |
+| --- | --- |
+| Bắt đầu bò | Hạ trọng tâm xuống dáng thấp rồi chạy chu kỳ. Hướng thân và mặt theo trái/phải. Dùng mốc mặt sàn của mô phỏng làm gốc. |
+| Chu kỳ bò | Hai pha đổi bên có điểm tiếp xúc ở khuỷu/tay, gối và mũi giày. Pha tăng theo quãng đường thực đi. Dừng ở dáng thấp khi nhả, chạm vật cản hoặc hết quãng. Một lần lật hướng áp dụng cho rig, neo và thứ tự lớp gần/xa. |
+| Nằm tích lực và bắn | Khóa dáng thấp. Vũ khí từ neo lưng hoặc hông chuyển vào tay khi bắt đầu tích lực. Tay cầm bám neo vũ khí, điểm phóng và đường đạn lấy từ mô phỏng. Hết động tác bắn hoặc hủy tích lực, vũ khí về vị trí đeo. |
+
+- **Chuẩn cho Áo và Set.** Một rig chung gồm đầu, thân, hông, tay gần/xa, cẳng tay, bàn tay, đùi, cẳng chân, giày. Cổ áo, thắt lưng, cổ tay, đầu gối và cổ chân dùng cùng điểm nối cho mọi bộ và mọi tư thế. Tay áo theo xương tay, quần theo chân, giày theo bàn chân. Set có thể thay từng lớp hình nhưng phải dùng cùng mốc. Mũ/Nón, Tóc và Kính giữ neo đầu và thứ tự che khuất hiện có.
+- **Hồ sơ cũ.** Bộ mặc và Set giữ nguyên ID đã lưu. Dùng dữ liệu cắt lớp cũ khi đủ. Với thân dính tay/chân, bổ sung vùng cắt và neo để gắn vào rig chung, hoặc dùng các mảnh thân trung tính đúng tông khi thiếu dữ liệu. Chuyển động lấy từ rig, tránh duy trì một nhánh bò theo từng outfit.
+- **Nghiệm thu sau duyệt.** So Phi công nam, Bưu tá Mây nữ và bộ phối cũ thay Mũ/Tóc/Kính ở cả hai hướng. Kiểm tra bàn tay bám chỗ cầm, chân tay chạm sàn, áo quần giày cùng nhịp, tóc không che mắt, hết quãng ngừng trườn và vũ khí chỉ hiện một lần. Điểm va chạm, vị trí bắn và quãng đi kiểm theo luật hiện hành. Giảm chuyển động giảm rung và giữ dáng thấp rõ ở khoảnh khắc dừng và ngắm.
+
+Tờ nghiên cứu dáng được tạo bằng ImageGen từ hình tham chiếu Phi công nam và Bưu tá Mây nữ. Mỗi hàng đọc từ trái qua phải: chống thấp, nhịp vươn, nằm ngắm, về dáng thấp. Minh họa phụ kiện và vũ khí mẫu để kiểm tra dáng. Khi tích hợp cần đo neo trên sprite thật và giữ đúng một vũ khí qua các trạng thái. [Tờ nghiên cứu](../../screenshots/sd-11/bo-sat-nam-ban-preview.png)

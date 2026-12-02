@@ -241,6 +241,18 @@ Vũ khí và Đạo cụ có 10 cột × 6 hàng nhìn thấy ở 1600×900 và 
 
 Gunny PC mô tả Set Quần Áo là lớp hóa trang che ngoại hình đang mặc. Skyline Duel áp dụng cách phủ toàn thân cho Set, đồng thời gom áo, quần và giày vào một Bộ mặc cơ sở. [Thời trang Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/thoi-trang.html)
 
+### Duyệt hồ sơ nhân vật và Áo trọn bộ
+
+Đã tích hợp luồng Túi và Cửa hàng. Giá áo đang bán giữ theo danh mục. Hình xem thử và thẻ hàng hiển thị cả bộ. Một giao dịch cấp đủ các mảnh còn thiếu. Các kiểu ống gió vẫn dùng ID ngoại hình đã sở hữu. Khi đọc hồ sơ cũ, nâng cấp của Súng chuẩn lấy XP và bậc cao nhất theo từng thuộc tính từ các kiểu đã có. Xưởng và tính chỉ số trận dùng chung mục Súng chuẩn.
+
+Bản bố cục mới nhất theo ảnh Túi người dùng gửi. Thanh tab trên cùng, bên trái là hồ sơ với năm ô quanh nhân vật và hai hàng chỉ số bên dưới. Bên phải là lưới kho 8 cột × 5 hàng, tìm kiếm và bộ lọc ở trên, chi tiết món và nút Lưu ở chân lưới. Ô trống và ô đã chọn phân biệt bằng nền và viền. Dùng đồ mẫu có sẵn của Skyline Duel trong bản render. [Túi nhân vật theo ảnh tham chiếu](../../screenshots/sd-11/tui-nhan-vat-theo-mau-preview.png)
+
+Túi nhân vật đặt người mặc ở giữa cột trái, các ô **Mũ/Nón**, **Áo**, **Tóc**, **Kính**, **Set trang bị** xếp hai bên, chỉ số và Lưu ở dưới. Cột phải là kho của ô đang chọn, có tên món và hành động mặc hoặc tháo. Ảnh tham khảo Gunny PC đặt hình người mặc và ô thời trang cạnh lưới sở hữu. Skyline còn dùng các tab Trang phục, Vũ khí, Đạo cụ trong luồng Túi. [Túi Gunny PC](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/mot-so-thay-doi-giao-dien-trong-phien-ban-suc-manh-thoi-trang.html)
+
+- **Áo** là tên hiển thị của một món trọn bộ gồm áo, quần và giày theo quyết định trước. Cửa hàng có một thẻ, một giá và một giao dịch cho cả bộ. Xem thử, mua, mặc và tháo đều áp dụng trọn bộ. Cửa hàng gộp các mục áo, quần và giày lẻ vào nhóm Áo. Kho cũ giữ quyền sở hữu và bộ đang mặc khi nâng dữ liệu. Kiểm tra lúc tích hợp rằng một giao dịch thiếu số dư hoặc bị phát lại không cấp một phần bộ hoặc thu thêm tiền.
+- **Set trang bị** là lớp ngoại hình toàn thân. Khi mặc, hồ sơ vẫn giữ bộ phối cơ sở và chỉ số của nó. Tháo Set thấy lại bộ phối trước đó. Mũ/Nón, Tóc và Kính là ba ô riêng trong hồ sơ cơ sở. Vũ khí chọn ở tab Vũ khí đã duyệt.
+- Giá, số dư và chỉ số trong ảnh phục vụ duyệt bố cục. Áo mới và Set mới phải khai báo được lớp và neo chung cho đứng, bò và nằm bắn. [Túi nhân vật](../../screenshots/sd-11/tui-nhan-vat-preview.png) · [Cửa hàng nhóm Áo](../../screenshots/sd-11/cua-hang-ao-preview.png) · [Chuẩn trang phục khi bò](../design/avatar-layering-and-animation.md#14-giữ-bò-sát-đất-và-nằm-bắn)
+
 ### Cường hóa, Hợp thành và Dung luyện cấp 1–5
 
 Đã triển khai Xưởng local. Tham chiếu cách dùng đá để tích điểm cường hóa, bốn đá thuộc tính, cấp đá cao thay cấp cũ cùng thuộc tính và dung luyện bốn viên giống nhau. Các mức XP, tỷ lệ, phí và chỉ số dưới đây là cấu hình chơi thử của Skyline Duel. [Cường hóa Gunny PC](https://gunnypc.vnggames.com/huong-dan/cap-2/cuong-hoa.html) · [Hợp thành Gunny 1](https://gunnypc.vnggames.com/su-kien-2020/gunny-1-phien-ban-thu-nghiem/hop-thanh-5340.html)

@@ -47,7 +47,7 @@ static func upgrade_stats(profile: Dictionary, loadout: Dictionary) -> Dictionar
 		var id: String = loadout.get(slot, "")
 		if not can_forge(Catalog.item(id)):
 			continue
-		var record := Profile.item_record(profile, id)
+		var record := Profile.item_record(profile, Catalog.weapon_base_id(id))
 		if not Profile.is_active(record):
 			continue
 		var stat := "attack" if slot == "weapon" else "defence"
@@ -115,6 +115,10 @@ static func _transact(profile: Dictionary, action: Action, item_id: String) -> E
 			if days > 0:
 				record.expires_at = now + days * 86400
 			profile.items.append(record)
+			var kit := Catalog.clothing_parts(item_id)
+			for slot in ["pants", "boots"]:
+				if kit.has(slot) and Profile.item_record(profile, kit[slot]).is_empty():
+					profile.items.append(Profile.new_item(kit[slot]))
 		Action.RENEW:
 			var record := Profile.item_record(profile, item_id)
 			record.expires_at = maxi(now, int(record.expires_at)) + int(Catalog.offer(item_id).days) * 86400
@@ -135,6 +139,7 @@ static func stone_fee(action: StoneAction, tier: int) -> int:
 
 
 static func stone_problem(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String) -> String:
+	target_id = Catalog.weapon_base_id(target_id)
 	var stone := Stones.item(stone_id)
 	if stone.is_empty():
 		return "Chọn đá"
@@ -173,6 +178,7 @@ static func use_stone(action: StoneAction, target_id: String, stone_id: String, 
 
 static func _use_stone(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String,
 		receipt: String, roll: float) -> Error:
+	target_id = Catalog.weapon_base_id(target_id)
 	if not stone_receipt(profile, receipt).is_empty():
 		return ERR_ALREADY_EXISTS
 	if not stone_problem(profile, action, target_id, stone_id).is_empty():

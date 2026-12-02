@@ -69,6 +69,12 @@ static func garment(kind: String, art: String) -> Dictionary:
 		main = torso
 	var result := {"texture": data.texture, "main": _meshes(data, main), "arm": _meshes(data, sleeve),
 		"far_arm": _meshes(data, far_sleeve)}
+	if kind == "pants" or kind == "boots":
+		var left_rect: Rect2 = data.region
+		left_rect.size.x *= 0.5
+		var right_rect := Rect2(left_rect.position + Vector2(left_rect.size.x, 0), left_rect.size)
+		result.left = _meshes(data, [_quad(left_rect)])
+		result.right = _meshes(data, [_quad(right_rect)])
 	_garments[key] = result
 	return result
 

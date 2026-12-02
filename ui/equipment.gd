@@ -14,9 +14,9 @@ signal workshop_requested(item_id: String)
 signal bag_requested(item_id: String)
 
 const MATERIAL := "glass_shard"
-const SHOP_FILTERS := [["all", "Tất cả", 63], ["apparel", "Trang phục", 90], ["glasses", "Kính", 55],
+const SHOP_FILTERS := [["all", "Tất cả", 63], ["hat", "Mũ/Nón", 70], ["kit", "Áo", 42], ["glasses", "Kính", 55],
 	["hair", "Tóc", 53], ["weapon", "Vũ khí", 65]]
-const SLOT_NAMES := {"hat": "Mũ", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí", "outfit": "Set", "kit": "Bộ mặc"}
+const SLOT_NAMES := {"hat": "Mũ/Nón", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí", "outfit": "Set trang bị", "kit": "Áo"}
 const STAT_NAMES := {"attack": "Công", "defence": "Thủ", "agility": "Nhanh", "luck": "May mắn", "max_hp": "HP"}
 
 var is_shop := false
@@ -64,12 +64,15 @@ const BAG_NAVY := Color("#152b45")
 const BAG_GOLD := Color("#eeb65e")
 const BAG_PAPER := Color("#fbefdc")
 const BAG_EDGE := Color("#cfb893")
+const BAG_DARK := Color("#102436")
+const BAG_SLOT := Color("#23465a")
+const BAG_SLOT_EDGE := Color("#537082")
 const PROP_FILTERS := [["all", "Tất cả", 63], ["stones", "Cường hóa", 87],
 	["quest", "Nhiệm vụ", 82], ["materials", "Nguyên liệu", 93]]
-const CLOTHING_FILTERS := [["all", "Tất cả", 48], ["hat", "Mũ", 37], ["hair", "Tóc", 37],
-	["glasses", "Kính", 44], ["kit", "Bộ mặc", 69], ["outfit", "Set", 48]]
-const FIT_SLOTS := ["hat", "hair", "glasses", "kit"]
-const BAG_TABS := [["clothes", "Trang phục"], ["weapons", "Vũ khí"], ["props", "Đạo cụ"]]
+const CLOTHING_FILTERS := [["all", "Tất cả", 48], ["hat", "Mũ/Nón", 67], ["hair", "Tóc", 37],
+	["glasses", "Kính", 44], ["kit", "Áo", 49], ["outfit", "Set", 48]]
+const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit"]
+const BAG_TABS := [["clothes", "Thông tin cá nhân"], ["weapons", "Vũ khí"], ["props", "Đạo cụ"]]
 const TILE := Vector2(62, 52)
 const TILE_GAP := 4
 
@@ -82,19 +85,20 @@ var scroller: ScrollContainer
 var grid: GridContainer
 var front_view := true
 var angle_buttons: Array[Button] = []
-var weapon_filter := "basic"
+var skin_picker: OptionButton
+var fitting_stats: Label
 
 
 func _build_bag() -> void:
 	panel.draw.connect(_draw_hangar)
 	S.heading(panel, Rect2(23, 8, 146, 49), "Skyline Duel", 20).add_theme_color_override("font_color", S.WHITE)
 	panel.draw.connect(S.icon.bind(panel, "bag", Vector2(177, 32), BAG_GOLD))
-	S.heading(panel, Rect2(195, 6, 126, 52), "Túi đồ", 30).add_theme_color_override("font_color", S.WHITE)
+	S.heading(panel, Rect2(195, 6, 126, 52), "Túi đồ", 29).add_theme_color_override("font_color", S.WHITE)
 	var tabs := ButtonGroup.new()
 	bag_tabs.clear()
 	for index in range(BAG_TABS.size()):
 		var entry: Array = BAG_TABS[index]
-		var button := _bag_button(panel, Rect2(326 + index * 165, 15, 158, 38), entry[1], 19)
+		var button := _bag_button(panel, Rect2(326 + index * 165, 15, 158, 38), entry[1], 16)
 		button.toggle_mode = true
 		button.button_group = tabs
 		button.set_pressed_no_signal(entry[0] == bag_tab)
@@ -102,34 +106,26 @@ func _build_bag() -> void:
 		bag_tabs[entry[0]] = button
 
 	var cloth := bag_tab == "clothes"
-	var left := 320.0 if cloth else 18.0
-	var wide := 703.0 - left
+	var left := 398.0 if cloth else 18.0
+	var wide := 544.0 if cloth else 703.0 - left
 	_bag_plate(Rect2(left, 66, wide, 415))
-	_add_search(Rect2(left + 12, 104 if cloth else 80, wide - 24 if cloth else (292 if bag_tab == "props" else 315), 27),
-		{"clothes": "Tìm trang phục", "weapons": "Tìm vũ khí", "props": "Tìm vật phẩm"}[bag_tab])
 	if cloth:
-		_build_filters(CLOTHING_FILTERS, Vector2(left + 10, 75))
+		S.heading(panel, Rect2(left + 12, 72, 283, 29), "Trang phục sở hữu", 19).add_theme_color_override("font_color", S.WHITE)
+		_build_filters(CLOTHING_FILTERS, Vector2(left + 12, 106))
+		_add_search(Rect2(left + 305, 75, 227, 26), "Tìm trang phục")
 		_build_fitting()
-	elif bag_tab == "weapons":
-		var group := ButtonGroup.new()
-		for index in range(2):
-			var kind := "basic" if index == 0 else "tube"
-			var filter := _bag_button(panel, Rect2(428 + index * 111, 80, 106, 27),
-				"Cơ bản" if index == 0 else "Ống gió", 14)
-			filter.toggle_mode = true
-			filter.button_group = group
-			filter.set_pressed_no_signal(weapon_filter == kind)
-			filter.pressed.connect(_set_weapon_filter.bind(kind))
 	else:
-		_build_filters(PROP_FILTERS, Vector2(340, 82))
+		_add_search(Rect2(left + 12, 80, 300, 27), "Tìm vũ khí" if bag_tab == "weapons" else "Tìm vật phẩm")
+		if bag_tab == "props":
+			_build_filters(PROP_FILTERS, Vector2(340, 82))
 
 	var grid_top := 140 if cloth else 124
-	bag_columns = 5 if cloth else _wide_columns()
+	bag_columns = 8 if cloth else (5 if bag_tab == "weapons" else _wide_columns())
 	var tile_size := _bag_tile_size()
 	var grid_width := bag_columns * (tile_size.x + TILE_GAP) - TILE_GAP
 	scroller = ScrollContainer.new()
 	scroller.position = Vector2(left + floorf((wide - grid_width - 8) * 0.5), grid_top)
-	scroller.size = Vector2(grid_width + 12, 474 - grid_top)
+	scroller.size = Vector2(grid_width + 12, (421 if cloth else 474) - grid_top)
 	scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroller.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroller.follow_focus = true
@@ -140,11 +136,13 @@ func _build_bag() -> void:
 	grid.add_theme_constant_override("v_separation", TILE_GAP)
 	scroller.add_child(grid)
 
-	var detail := _bag_plate(Rect2(708, 66, 237, 415))
+	var detail := _bag_plate(Rect2(410, 426, 520, 48) if cloth else Rect2(708, 66, 237, 415))
 	detail_panel = detail
-	detail.draw.connect(_draw_detail_frame.bind(detail))
+	if bag_tab == "props":
+		detail.draw.connect(_draw_detail_frame.bind(detail))
 	detail_stage = S.panel(detail, Rect2(12, 19, 213, 174), BAG_PAPER, BAG_PAPER)
 	detail_stage.draw.connect(_draw_detail_stage)
+	detail_stage.visible = not cloth
 	detail_icon = S.item_image(detail_stage, Rect2(24, 16, 165, 141))
 	detail_name = S.heading(detail, Rect2(8, 198, 221, 40), "", 23)
 	detail_type = S.label(detail, Rect2(15, 238, 207, 26), "", 15, S.TEAL)
@@ -159,6 +157,38 @@ func _build_bag() -> void:
 	detail_action.pressed.connect(_activate)
 	secondary_action = _bag_button(detail, Rect2(18, 395, 201, 20), "", 12)
 	secondary_action.pressed.connect(_secondary)
+	if cloth:
+		detail_name.position = Vector2(10, 0)
+		detail_name.size = Vector2(229, 24)
+		detail_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		detail_name.add_theme_color_override("font_color", BAG_GOLD)
+		detail_type.position = Vector2(11, 25)
+		detail_type.size = Vector2(219, 20)
+		detail_type.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		detail_type.add_theme_font_size_override("font_size", 12)
+		detail_type.add_theme_color_override("font_color", S.WHITE)
+		detail_value.hide()
+		detail_note.hide()
+		detail_action.position = Vector2(236, 9)
+		detail_action.size = Vector2(133, 31)
+		detail_action.add_theme_font_size_override("font_size", 13)
+		secondary_action.position = Vector2(378, 9)
+		secondary_action.size = Vector2(132, 31)
+	elif bag_tab == "weapons":
+		for label in [detail_name, detail_type, detail_value, detail_note]:
+			label.add_theme_color_override("font_color", S.WHITE)
+		skin_picker = OptionButton.new()
+		skin_picker.position = Vector2(18, 299)
+		skin_picker.size = Vector2(201, 32)
+		skin_picker.fit_to_longest_item = false
+		skin_picker.item_selected.connect(func(index: int) -> void:
+			selected_id = skin_picker.get_item_metadata(index)
+			_refresh_tiles()
+			_refresh_bag())
+		detail.add_child(skin_picker)
+		var style := UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 7)
+		for state in ["normal", "hover", "pressed"]:
+			skin_picker.add_theme_stylebox_override(state, style)
 
 	var footer := S.panel(panel, Rect2(0, 490, 960, 50), BAG_NAVY, BAG_GOLD, 13)
 	close_button = _bag_button(footer, Rect2(19, 9, 109, 31), "Về sảnh", 15)
@@ -166,7 +196,7 @@ func _build_bag() -> void:
 	status = S.label(footer, Rect2(147, 9, 384, 31), "", 14, S.WHITE)
 	cancel_button = _bag_button(footer, Rect2(585, 9, 151, 31), "Hoàn tác", 15)
 	cancel_button.pressed.connect(_cancel)
-	save_button = _bag_button(footer, Rect2(748, 9, 190, 31), "Lưu bộ phối", 17, true)
+	save_button = _bag_button(footer, Rect2(748, 9, 190, 31), "Lưu trang bị", 17, true)
 	save_button.pressed.connect(_save)
 
 
@@ -180,14 +210,18 @@ func _wide_columns() -> int:
 
 
 func _bag_tile_size() -> Vector2:
-	if bag_tab == "clothes" and category == "outfit":
-		return Vector2(TILE.x, 105)
+	if bag_tab == "clothes":
+		return Vector2(60, 51)
+	if bag_tab == "weapons":
+		return Vector2(124, 133)
 	if bag_tab != "clothes" and bag_columns < 10:
 		return Vector2(floorf(654.0 / bag_columns) - TILE_GAP, 68 if bag_columns == 6 else 57)
 	return TILE
 
 
 func _bag_plate(bounds: Rect2) -> Panel:
+	if bag_tab != "props":
+		return S.panel(panel, bounds, BAG_DARK, BAG_SLOT_EDGE, 10)
 	var plate := S.panel(panel, bounds, BAG_PAPER, Color("#fff8e9"), 14)
 	var style := UI.panel_style(BAG_PAPER, Color("#fff8e9"), 14)
 	style.set_border_width_all(3)
@@ -213,31 +247,36 @@ func _bag_button(parent: Control, bounds: Rect2, title: String, points: int, pri
 
 
 func _build_fitting() -> void:
-	preview = S.panel(panel, Rect2(8, 66, 308, 291), Color.TRANSPARENT, Color.TRANSPARENT)
+	var fitting := _bag_plate(Rect2(18, 66, 365, 415))
+	S.heading(fitting, Rect2(13, 8, 245, 33), "Khách P1", 22).add_theme_color_override("font_color", S.WHITE)
+	S.label(fitting, Rect2(13, 40, 253, 21), "Trang bị đang mặc", 13, S.WHITE)
+	preview = S.panel(fitting, Rect2(105, 67, 155, 222), S.MINT)
 	preview.clip_contents = true
 	preview.draw.connect(_draw_preview)
-	var fitting := _bag_plate(Rect2(13, 359, 303, 122))
+	var positions := [Vector2(13, 67), Vector2(13, 142), Vector2(13, 217),
+		Vector2(272, 67), Vector2(272, 142)]
 	for index in range(FIT_SLOTS.size()):
 		var slot: String = FIT_SLOTS[index]
-		var tile := _bag_button(fitting, Rect2(15 + index * 70, 10, 62, 43), "", 12)
+		var tile := _bag_button(fitting, Rect2(positions[index], Vector2(80, 65)), "", 12)
 		tile.tooltip_text = SLOT_NAMES[slot]
 		tile.set("accessibility_name", SLOT_NAMES[slot])
 		tile.pressed.connect(_filter_fit_slot.bind(slot))
-		slots.append(S.item_image(tile, Rect2(6, 2, 50, 38)))
+		var label := S.label(tile, Rect2(1, 2, 78, 18), SLOT_NAMES[slot], 12)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slots.append(S.item_image(tile, Rect2(12, 20, 55, 41)))
 		if slot == "kit":
 			tile.draw.connect(_draw_worn_kit.bind(tile))
-		var label := S.label(fitting, Rect2(15 + index * 70, 56, 62, 18), SLOT_NAMES[slot], 13)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var angles := ButtonGroup.new()
 	for index in range(2):
-		var view := _bag_button(fitting, Rect2(40 + index * 112, 83, 109, 28),
-			"Chính diện" if index == 0 else "Góc ¾", 14)
+		var view := _bag_button(fitting, Rect2(103 + index * 82, 296, 79, 24),
+			"Chính diện" if index == 0 else "Góc ¾", 12)
 		view.toggle_mode = true
 		view.button_group = angles
 		view.set_pressed_no_signal(front_view == (index == 0))
 		view.pressed.connect(_rotate_preview.bind(index == 0))
 		angle_buttons.append(view)
-
+	S.label(fitting, Rect2(12, 329, 335, 21), "Chỉ số cộng từ trang bị", 13, S.WHITE)
+	fitting_stats = S.label(fitting, Rect2(12, 356, 341, 46), "", 13, UI.P1)
 
 func _filter_fit_slot(slot: String) -> void:
 	search.clear()
@@ -251,12 +290,6 @@ func _rotate_preview(front: bool) -> void:
 	for index in range(angle_buttons.size()):
 		angle_buttons[index].set_pressed_no_signal(front == (index == 0))
 	preview.queue_redraw()
-
-
-func _set_weapon_filter(kind: String) -> void:
-	weapon_filter = kind
-	scroller.scroll_vertical = 0
-	_refresh()
 
 
 func _set_bag_tab(tab: String) -> void:
@@ -305,7 +338,7 @@ func _ready() -> void:
 
 
 func _resize_bag() -> void:
-	if visible and not is_shop and bag_tab != "clothes" and bag_columns != _wide_columns():
+	if visible and not is_shop and bag_tab == "props" and bag_columns != _wide_columns():
 		_build.call_deferred()
 
 
@@ -328,7 +361,7 @@ func show_page(shop: bool, data: Dictionary) -> void:
 		page = 0
 		selected_id = ""
 		_build()
-	elif not shop and bag_tab != "clothes" and bag_columns != _wide_columns():
+	elif not shop and bag_tab == "props" and bag_columns != _wide_columns():
 		_build()
 	else:
 		_refresh()
@@ -341,26 +374,20 @@ func show_page(shop: bool, data: Dictionary) -> void:
 func show_owned(item_id: String) -> void:
 	var item := _definition(item_id)
 	var tab := "clothes"
-	var filter_changed := false
 	match item.get("slot_type"):
 		"weapon":
 			tab = "weapons"
-			var kind := "basic" if item.has("combat") else "tube"
-			filter_changed = kind != weapon_filter
-			weapon_filter = kind
 		"material": tab = "props"
 	category = "all"
 	query = ""
 	if tab != bag_tab:
 		_set_bag_tab(tab)
-	elif filter_changed:
-		_build()
 	if not filters.is_empty():
 		filters[0].set_pressed_no_signal(true)
 	search.clear()
 	selected_id = item_id
 	_refresh()
-	var index := visible_ids.find(item_id)
+	var index := visible_ids.find(_bag_row(item_id))
 	if index >= 0:
 		cards[index].grab_focus()
 
@@ -377,6 +404,7 @@ func _build() -> void:
 	slots.clear()
 	angle_buttons.clear()
 	preview = null
+	skin_picker = null
 
 	if not is_shop:
 		panel = S.panel(self, Rect2(0, 0, 960, 540), BAG_NAVY, BAG_NAVY, 0)
@@ -498,6 +526,8 @@ func _choose(index: int) -> void:
 	if offset >= visible_ids.size():
 		return
 	selected_id = visible_ids[offset]
+	if not is_shop and bag_tab == "weapons" and selected_id == "weapon_standard":
+		selected_id = _preferred_skin()
 	if is_shop:
 		_refresh()
 	else:
@@ -514,7 +544,7 @@ func _matches(definition: Dictionary) -> bool:
 			"clothes":
 				if definition.kind in ["weapon", "material", "quest"]:
 					return false
-			"weapons": return definition.kind == "weapon" and definition.has("combat") == (weapon_filter == "basic")
+			"weapons": return definition.kind == "weapon"
 			"props": return category == "all" or definition.get("group") == category
 	match category:
 		"all": return true
@@ -526,7 +556,7 @@ func _results() -> PackedStringArray:
 	var ids := PackedStringArray()
 	if is_shop:
 		for offer in Catalog.offers():
-			if _matches(Catalog.item(offer.item_id)):
+			if _matches(_definition(offer.item_id)):
 				ids.append(offer.item_id)
 	elif bag_tab == "props":
 		for family: String in Stones.FAMILIES:
@@ -540,9 +570,14 @@ func _results() -> PackedStringArray:
 			if Profile.owned_count(profile, id) > 0 and _matches(_definition(id)):
 				ids.append(id)
 	elif bag_tab == "weapons":
+		var skins := _owned_skins()
+		if not skins.is_empty() and (query.is_empty() or "súng chuẩn".contains(query)
+				or skins.any(func(id: String) -> bool: return String(Catalog.item(id).name).to_lower().contains(query))):
+			ids.append("weapon_standard")
 		for definition in Catalog.options("weapon"):
-			if not Profile.item_record(profile, definition.item_id).is_empty() and _matches(definition):
-				ids.append(definition.item_id)
+			var id: String = definition.item_id
+			if not Catalog.is_standard_weapon(id) and not Profile.item_record(profile, id).is_empty() and _matches(definition):
+				ids.append(id)
 	else:
 		for index in range(profile.items.size() - 1, -1, -1):
 			var record: Variant = profile.items[index]
@@ -555,7 +590,7 @@ func _results() -> PackedStringArray:
 				ids.append(item_id)
 		if bag_tab == "clothes" and category == "all":
 			var ordered := PackedStringArray()
-			for slot: String in FIT_SLOTS + ["outfit"]:
+			for slot: String in FIT_SLOTS:
 				for id in ids:
 					if _definition(id).slot_type == slot:
 						ordered.append(id)
@@ -571,12 +606,12 @@ func _definition(item_id: String) -> Dictionary:
 		stone.group = "stones"
 		return stone
 	var definition := Catalog.item(item_id)
-	if is_shop or definition.is_empty():
+	if definition.is_empty():
 		return definition
 	if definition.slot_type == "shirt":
 		definition = definition.duplicate()
 		definition.slot_type = "kit"
-		definition.name = "Bộ mặc " + String(definition.name).trim_prefix("Áo ")
+		definition.name = "Áo " + String(definition.name).trim_prefix("Áo ")
 	elif definition.slot_type == "outfit":
 		definition = definition.duplicate()
 		definition.name = "Set " + definition.name
@@ -586,8 +621,10 @@ func _definition(item_id: String) -> Dictionary:
 func _refresh() -> void:
 	visible_ids = _results()
 	if not is_shop:
-		if not visible_ids.has(selected_id):
+		if not visible_ids.has(_bag_row(selected_id)):
 			selected_id = visible_ids[0] if not visible_ids.is_empty() else ""
+		if bag_tab == "weapons" and selected_id == "weapon_standard":
+			selected_id = _preferred_skin()
 		_refresh_tiles()
 		_refresh_bag()
 		return
@@ -644,12 +681,15 @@ func _refresh_tiles() -> void:
 		card.focus_mode = Control.FOCUS_ALL if active else Control.FOCUS_NONE
 		card.mouse_filter = Control.MOUSE_FILTER_STOP if active else Control.MOUSE_FILTER_IGNORE
 		var definition := _definition(item_id)
-		var title: String = definition.get("name", "")
+		var title: String = "Súng chuẩn" if item_id == "weapon_standard" and bag_tab == "weapons" else definition.get("name", "")
 		card.tooltip_text = title
 		card.set("accessibility_name", title)
-		var chosen := active and selected_id == item_id
+		var chosen := active and _bag_row(selected_id) == item_id
 		var fill := Color("#d4ece1") if chosen else (Color("#fff5e5") if active else BAG_PAPER)
 		var edge := Color("#168777") if chosen else BAG_EDGE
+		if bag_tab != "props":
+			fill = BAG_SLOT if active else BAG_NAVY
+			edge = BAG_GOLD if chosen else BAG_SLOT_EDGE
 		var style := UI.panel_style(fill, edge, 8)
 		style.set_border_width_all(2 if chosen else 1)
 		card.add_theme_stylebox_override("normal", style)
@@ -663,7 +703,10 @@ func _refresh_shop() -> void:
 	var offer := Catalog.offer(selected_id)
 	rig.loadout = committed.duplicate()
 	if not definition.is_empty():
-		rig.loadout[definition.slot_type] = selected_id
+		if definition.slot_type == "kit":
+			rig.loadout.merge(Catalog.clothing_parts(selected_id), true)
+		else:
+			rig.loadout[definition.slot_type] = selected_id
 		if definition.slot_type != "weapon":
 			rig.loadout.erase("outfit")
 			rig.loadout = Catalog.fitting_look(rig.loadout)
@@ -672,7 +715,7 @@ func _refresh_shop() -> void:
 	detail_type.text = "" if offer.is_empty() else ("Hiệu lực %d ngày" % days if days > 0 else "Sở hữu vĩnh viễn")
 	var issue := Economy.problem(profile, Economy.Action.BUY, selected_id)
 	var owned := not Profile.item_record(profile, selected_id).is_empty()
-	detail_note.text = "Xem và gia hạn trong Túi." if owned and days > 0 else ""
+	detail_note.text = "Áo, quần và giày cùng bộ" if definition.get("slot_type") == "kit" else ("Xem và gia hạn trong Túi." if owned and days > 0 else "")
 	if issue == "Thiếu Xu khóa":
 		detail_note.text = "Thiếu Xu khóa"
 	detail_action.visible = not offer.is_empty()
@@ -696,6 +739,10 @@ func _refresh_bag() -> void:
 		if not supported:
 			front_view = true
 			angle_buttons[0].set_pressed_no_signal(true)
+	if bag_tab == "clothes":
+		var stats := Economy.gear_stats(profile, draft)
+		fitting_stats.text = "Công +%d    Thủ +%d    Nhanh +%d\nMay mắn +%d    HP +%d" % [
+			stats.attack, stats.defence, stats.agility, stats.get("luck", 0), stats.max_hp]
 	var edited := committed != draft
 	save_button.disabled = not edited
 	cancel_button.disabled = not edited
@@ -712,8 +759,12 @@ func _refresh_bag() -> void:
 	var worn: bool = draft.get("shirt" if slot == "kit" else slot) == selected_id
 	if slot == "outfit":
 		worn = Catalog.matches_outfit(draft, selected_id)
-	var level := int(record.get("enhance_level", 0))
+	var level := int(Profile.item_record(profile, Catalog.weapon_base_id(selected_id)).get("enhance_level", 0))
 	var name: String = definition.get("name", "Không tìm thấy vật phẩm")
+	var standard := bag_tab == "weapons" and Catalog.is_standard_weapon(selected_id)
+	_refresh_skins(standard)
+	if standard:
+		name = "Súng chuẩn"
 	var gender := ""
 	if definition.has("wardrobe_set") or slot == "outfit":
 		gender = name.get_slice(" · ", 1)
@@ -727,9 +778,16 @@ func _refresh_bag() -> void:
 	detail_type.text = "" if definition.is_empty() else ("Nguyên liệu" if material else "%s · %s" % [SLOT_NAMES[slot], _duration(record)])
 	detail_value.text = "Số lượng  %d" % int(profile.glass_shards) if material else _stats_text(definition)
 	detail_note.text = "Dùng để ghép Kính Lam" if material else _compare(definition)
+	if standard:
+		detail_type.text = "Kiểu dáng · Cùng chỉ số và cách bắn"
+		detail_type.add_theme_font_size_override("font_size", 11)
+		detail_note.text = ""
+	elif bag_tab == "weapons":
+		detail_type.add_theme_font_size_override("font_size", 15)
 	var expired := not Profile.is_active(record)
 	if worn and not expired:
-		detail_type.text = "Đang thử" if draft != committed else "Đang trang bị"
+		if not standard:
+			detail_type.text = "Đang thử" if draft != committed else "Đang trang bị"
 	if not gender.is_empty():
 		detail_type.text += " · %s" % gender
 	var weapon: Dictionary = definition.get("combat", {})
@@ -743,10 +801,10 @@ func _refresh_bag() -> void:
 			weapon.crater, roundi(weapon.armor * 100), weapon.agi, roundi(weapon.crit * 100), weapon.pow])
 	detail_action.visible = not definition.is_empty() and not material
 	var renewable := record.has("expires_at") and Economy.price(Economy.Action.RENEW, selected_id) > 0
-	detail_action.disabled = expired and (not renewable or not Economy.problem(profile, Economy.Action.RENEW, selected_id).is_empty())
-	var wear := "Trang bị" if slot == "weapon" else ("Mặc Set" if slot == "outfit" else "Mặc")
+	detail_action.disabled = (standard and worn) or (expired and (not renewable or not Economy.problem(profile, Economy.Action.RENEW, selected_id).is_empty()))
+	var wear := ("Trang bị kiểu dáng" if standard else "Trang bị") if slot == "weapon" else ("Mặc Set" if slot == "outfit" else "Mặc")
 	var remove := "Tháo Set" if slot == "outfit" else "Tháo"
-	detail_action.text = ("Gia hạn · %d Xu khóa" % Economy.price(Economy.Action.RENEW, selected_id)) if expired else (remove if worn else wear)
+	detail_action.text = ("Gia hạn · %d Xu khóa" % Economy.price(Economy.Action.RENEW, selected_id)) if expired else (remove if worn and not standard else wear)
 	secondary_action.visible = (Economy.can_forge(Catalog.item(selected_id)) and not expired) or (renewable and not expired)
 	secondary_action.disabled = renewable and not Economy.problem(profile, Economy.Action.RENEW, selected_id).is_empty()
 	secondary_action.text = "Gia hạn · %d Xu khóa" % Economy.price(Economy.Action.RENEW, selected_id) if renewable else "Mở Xưởng"
@@ -841,7 +899,7 @@ func _activate() -> void:
 		var kit := Catalog.clothing_parts(selected_id)
 		for part in kit:
 			if not worn and not Profile.is_active(Profile.item_record(profile, kit[part])):
-				status.text = "Bộ mặc thiếu món đang có hiệu lực."
+				status.text = "Áo thiếu món đang có hiệu lực."
 				return
 		for part in ["shirt", "pants", "boots"]:
 			draft.erase(part)
@@ -849,7 +907,7 @@ func _activate() -> void:
 			draft.merge(kit)
 		if not draft.has("frame"):
 			draft.frame = Wardrobe.model(Catalog.item(selected_id).get("wardrobe_set", ""))
-	elif draft.get(slot) == selected_id:
+	elif draft.get(slot) == selected_id and not Catalog.is_standard_weapon(selected_id):
 		draft.erase(slot)
 	else:
 		draft[slot] = selected_id
@@ -921,12 +979,9 @@ func _draw_preview() -> void:
 		S.stage(preview, center, 63)
 		rig.draw(preview, Vector2(center.x, preview.size.y - 19), 1.0, 26.0, 2.43)
 	else:
-		var foot := Vector2(167, 257)
-		preview.draw_set_transform(foot, 0.0, Vector2(1.0, 0.22))
-		preview.draw_circle(Vector2.ZERO, 49.0, Color("#2c233458"), true, -1.0, true)
-		preview.draw_set_transform_matrix(Transform2D.IDENTITY)
-		rig.draw(preview, foot, 1.0, 26.0, 4.34, {"front": front_view, "fitting": true, "hide_shadow": true})
-
+		S.stage(preview, center + Vector2(0, 34), 60)
+		rig.draw(preview, Vector2(center.x, preview.size.y - 16), 1.0, 26.0, 3.3,
+			{"front": front_view, "fitting": true, "hide_shadow": true})
 
 func _draw_detail_stage() -> void:
 	var center := detail_stage.size * 0.5
@@ -957,7 +1012,10 @@ func _draw_card(card: Button, index: int) -> void:
 		var plate := Rect2(6, 6, card.size.x - 12, 69)
 		card.draw_style_box(UI.panel_style(fills[index], fills[index], 8), plate)
 		card.draw_arc(plate.get_center(), 30, 0, TAU, 32, S.CARD, 1, true)
-		_draw_item(card, definition, plate.get_center(), Vector2(103, 60))
+		if definition.slot_type == "kit":
+			_draw_kit(card, Catalog.clothing_parts(item_id), plate.get_center(), Vector2(105, 59))
+		else:
+			_draw_item(card, definition, plate.get_center(), Vector2(103, 60))
 		var typeface := ThemeDB.fallback_font
 		card.draw_string(typeface, Vector2(10, 94), definition.name, HORIZONTAL_ALIGNMENT_LEFT, 180, 15, color)
 		var days := int(Catalog.offer(item_id).get("days", 0))
@@ -980,9 +1038,17 @@ func _draw_card(card: Button, index: int) -> void:
 		S.quest_letter(card, card.size * 0.5, 17)
 		_draw_count(card, _supply_count(item_id))
 	else:
+		if bag_tab == "weapons":
+			var name: String = "Súng chuẩn" if item_id == "weapon_standard" else definition.name
+			_draw_weapon_tile_name(card, name)
+		if item_id == "weapon_standard" and bag_tab == "weapons":
+			item_id = _preferred_skin()
+			definition = _definition(item_id)
 		var record := Profile.item_record(profile, item_id)
 		if definition.slot_type == "kit":
 			_draw_kit(card, Catalog.clothing_parts(item_id), card.size * 0.5, card.size - Vector2(10, 7))
+		elif bag_tab == "weapons":
+			_draw_item(card, definition, Vector2(card.size.x * 0.5, 49), Vector2(87, 77))
 		else:
 			_draw_item(card, definition, card.size * 0.5, card.size - Vector2(13, 11))
 		if not Profile.is_active(record):
@@ -993,8 +1059,15 @@ func _draw_card(card: Button, index: int) -> void:
 			_draw_mark(card, "+%d" % int(record.enhance_level), Color("#91602b"))
 
 
+func _draw_weapon_tile_name(card: Button, title: String) -> void:
+	var font := ThemeDB.fallback_font
+	var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	card.draw_string(font, Vector2(maxf(5, (card.size.x - width) * 0.5), 111),
+		title, HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 10, 15, S.WHITE)
+
+
 func _draw_worn_kit(tile: Button) -> void:
-	_draw_kit(tile, draft, tile.size * 0.5, tile.size - Vector2(8, 5))
+	_draw_kit(tile, draft, Vector2(tile.size.x * 0.5, 40), Vector2(54, 38))
 
 
 func _draw_kit(canvas: CanvasItem, kit: Dictionary, center: Vector2, bounds: Vector2) -> void:
@@ -1037,3 +1110,38 @@ func _draw_mark(cell: Control, mark: String, fill: Color) -> void:
 	var x := cell.size.x - width - 4
 	cell.draw_style_box(UI.panel_style(fill, fill, 4), Rect2(x, 3, width, 14))
 	cell.draw_string(typeface, Vector2(x + 3, 14), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, S.WHITE)
+
+func _bag_row(id: String) -> String:
+	return "weapon_standard" if not is_shop and bag_tab == "weapons" and Catalog.is_standard_weapon(id) else id
+
+
+func _owned_skins() -> Array[String]:
+	var ids: Array[String] = []
+	for item: Dictionary in Catalog.options("weapon"):
+		if Catalog.is_standard_weapon(item.item_id) and Profile.is_active(Profile.item_record(profile, item.item_id)):
+			ids.append(item.item_id)
+	return ids
+
+
+func _preferred_skin() -> String:
+	var equipped: String = draft.get("weapon", "")
+	var skins := _owned_skins()
+	if skins.has(equipped):
+		return equipped
+	return skins[0] if not skins.is_empty() else ""
+
+
+func _refresh_skins(visible: bool) -> void:
+	if not is_instance_valid(skin_picker) or skin_picker.is_queued_for_deletion():
+		return
+	skin_picker.visible = visible
+	if not visible:
+		return
+	skin_picker.clear()
+	skin_picker.set("accessibility_name", "Kiểu dáng Súng chuẩn")
+	for id in _owned_skins():
+		skin_picker.add_item(Catalog.item(id).name)
+		var index := skin_picker.item_count - 1
+		skin_picker.set_item_metadata(index, id)
+		if id == selected_id:
+			skin_picker.select(index)

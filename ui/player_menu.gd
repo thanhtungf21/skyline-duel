@@ -68,12 +68,12 @@ func _build_header() -> void:
 	var title := S.heading(header_plate, Rect2(26, 0, 360, 46), "Skyline Duel", 28)
 	title.add_theme_color_override("font_color", S.WHITE)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	guest_plate = S.panel(self, Rect2(134, 386, 187, 33), NAVY, BRASS, 12)
+	guest_plate = S.panel(self, Rect2(59, 92, 187, 33), NAVY, BRASS, 12)
 	var guest := S.heading(guest_plate, Rect2(0, 0, 187, 33), "Khách P1", 17)
 	guest.add_theme_color_override("font_color", S.WHITE)
 	guest.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	guest.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	identity = S.button(self, Rect2(150, 425, 154, 35), "Nhân vật", S.PAPER)
+	identity = S.button(self, Rect2(51, 393, 204, 38), "Nhân vật", S.PAPER)
 	identity.add_theme_font_override("font", S.SERIF)
 	identity.add_theme_font_size_override("font_size", 17)
 	identity.pressed.connect(_toggle_person)

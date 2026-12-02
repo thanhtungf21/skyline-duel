@@ -42,11 +42,11 @@ Công và Nhanh đổi HP tối đa lấy chỉ số để ba bộ ngang sức (
 
 | Mã | Áp dụng cho bản thử | Việc nghiên cứu sau |
 | --- | --- | --- |
-| G17 | Một lớp Phòng thủ. | Đánh giá Hộ giáp riêng khi có trang bị. |
-| G18 | Hoãn May mắn, chí mạng và xuyên Phòng thủ. | Chọn trước vai trò của May mắn. Nếu sau này có chí mạng, dùng RNG riêng để không đổi chuỗi gió. |
+| G17 | Một lớp Phòng thủ. | Đánh giá Hộ giáp riêng khi có trang bị. [SD-11](sd-11-equipment.md#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích) |
+| G18 | Hoãn May mắn, chí mạng và xuyên Phòng thủ. | Chọn trước vai trò của May mắn. Nếu sau này có chí mạng, dùng RNG riêng để không đổi chuỗi gió. Đề xuất xuyên giáp trước, bạo kích sau ở [SD-11](sd-11-equipment.md#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích). |
 | G19 | Tự trúng áp Khiên và sàn 1 HP. | Đánh giá việc áp Phòng thủ/Hộ giáp với tự sát thương sau khi có dữ liệu chơi sát mặt. |
 | G20 | Tấn công không cộng Delay. Nhanh nhẹn không giảm Delay mỗi phát. | Đánh giá sau khi đo nhịp lượt và lợi thế bộ Nhanh. |
-| G21 | Hằng số theo mô phỏng (chốt 2026-12-02). Trong phạm vi bản thử giữ `1 + attack / 1000` và `1000 / (1000 + defence)`: mô phỏng với bộ tổng điểm bằng nhau cho Công, Thủ, Cân bằng thắng nhau 49–51%. | Khi mở Hộ giáp, May mắn hoặc HP theo Phòng thủ, dùng bộ chỉnh `ARMOR_K 800`, `DEFENCE_K 900`, ATK `0,0012`, `CRIT_K 400`, chí mạng cộng `0,7`. Với hằng số DDTank gốc, Phòng thủ áp đảo. |
+| G21 | Hằng số theo mô phỏng (chốt 2026-12-02). Trong phạm vi bản thử giữ `1 + attack / 1000` và `1000 / (1000 + defence)`: mô phỏng với bộ tổng điểm bằng nhau cho Công, Thủ, Cân bằng thắng nhau 49–51%. | Khi mở Hộ giáp, May mắn hoặc HP theo Phòng thủ, dùng bộ chỉnh `ARMOR_K 800`, `DEFENCE_K 900`, ATK `0,0012`, `CRIT_K 400`, chí mạng cộng `0,7`. Với hằng số DDTank gốc, Phòng thủ áp đảo. Bạo kích theo đề xuất riêng của [SD-11](sd-11-equipment.md#lớp-1-bạo-kích-theo-may-mắn). |
 | G22 | Khi Nhanh nhẹn bằng nhau, bốc thăm người mở trận theo seed với cơ hội ngang nhau. Kết quả bốc thăm là lợi thế khai cuộc. Loạt đầu giữ sát thương theo công thức bình thường. Hai bên bắt đầu với 0 Nộ. | Đo tỷ lệ thắng của người mở trận theo sân, ghế và cấu hình đạo cụ ở chơi thử 2. |
 
 ## Mô phỏng cân bằng

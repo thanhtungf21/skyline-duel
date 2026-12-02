@@ -1,0 +1,417 @@
+# SD-11 — Trang bị, ngoại hình và chỉ số nâng cao
+
+**Trạng thái** — Đã chốt nhóm và ô trang bị (E1–E2) ngày 2026-12-02. Phần ngoại hình (P1–P2) có thể làm song song SD-05/SD-08. Phần chỉ số đi sau [SD-10](sd-10-stats.md), phần lưu trữ online đi sau [SD-06](sd-06-room-pvp.md), theo [lộ trình](README.md#lộ-trình-tới-phát-hành).
+
+Mục tiêu: người chơi sở hữu vật phẩm, mặc lên nhân vật, xem trước trước khi lưu và thấy đúng bộ đồ trong trận. Vũ khí và đồ chỉ số đổi số liệu trận qua cấu hình đã khóa. Lớp luật `battle/match_rules.gd` chỉ đọc số đã tra, không biết vật phẩm nào. Chỉ lấy cấu trúc cơ chế của game pháo kích kiểu Gunny. Tên, hình và số liệu là của Skyline Duel.
+
+## Hiện trạng liên quan
+
+| Có sẵn | Nơi ghi | Dùng cho SD-11 |
+| --- | --- | --- |
+| Bốn chỉ số `attack`, `defence`, `agility`, `max_hp` và công thức G21 | [SD-10](sd-10-stats.md#chỉ-số-và-công-thức-triển-khai) | Trang bị cộng vào bốn chỉ số này, không đổi luật trận. |
+| Vũ khí mang `base_damage`, `blast_radius`, `crater_radius` | [SD-10](sd-10-stats.md#chỉ-số-và-công-thức-triển-khai) | Vũ khí vừa đổi hình vừa đổi luật. |
+| Cấu hình trận đã khóa với `fighters[]` gồm ID bộ mẫu, vũ khí và chỉ số đã tra | [Mô hình dữ liệu](sd-05-demo-data.md#mô-hình-dữ-liệu) | Thay ID bộ mẫu bằng ảnh chụp bộ đồ. |
+| Client gửi ID lựa chọn, máy chủ xác thực và tra số liệu | [SD-05](sd-05-demo-data.md#mẫu-cấu-hình-trận), [SD-06](sd-06-room-pvp.md) | Áp nguyên tắc này cho kho đồ và bộ đồ. |
+| Chibi vẽ bằng lệnh `draw_*` với một màu nhấn | [`battle/chibi_art.gd`](../../battle/chibi_art.gd) | Chưa có lớp hình, ô đồ hay điểm neo. Đây là phần cần làm lại lớn nhất. |
+| G17 (Hộ giáp), G18 (May mắn, chí mạng), G10 (xuyên Phòng thủ) đang hoãn | [SD-10 §6](sd-10-stats.md#6-câu-hỏi-bổ-sung), [SD-08](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt) | Mở lại theo thứ tự ở [chỉ số nâng cao](#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích). |
+| Bản local không cần tài khoản, kho đồ hay cơ sở dữ liệu | [SD-05](sd-05-demo-data.md#mẫu-cấu-hình-trận) | Giai đoạn đầu lưu hồ sơ cục bộ, chỉ dùng offline. |
+
+## Nhóm đồ và ô
+
+| Nhóm | Ô dự kiến | Ảnh hưởng | Áp ở chế độ |
+| --- | --- | --- | --- |
+| **Vũ khí** | 1 ô | Cấu hình sát thương nền, bán kính nổ và bán kính hố. Ba vũ khí dự kiến là chuẩn, tập trung và khoét rộng. | Chỉ số thật dùng cấu hình của vũ khí đã chọn. Bản Công bằng đầu tiên dùng `standard` cho cả hai ghế. |
+| **Đồ chỉ số** | Giáp gồm mũ ×1 và áo ×1. Phụ kiện gồm nhẫn ×2, vòng tay ×1, dây chuyền ×1. | Giáp đổi ngoại hình. Chỉ số dùng ATK, DEF, AGI, HP và các chỉ số nâng cao theo từng mốc. | Giáp hiện trong cả hai chế độ. Chỉ số trang bị áp dụng ở **Chỉ số thật**. |
+| **Trang trí** | Kính, tóc, mặt, cánh | Chỉ đổi ngoại hình. | Mọi chế độ. |
+
+| Nhóm | Ô | Vai trò hoặc ví dụ | Mốc |
+| --- | --- | --- | --- |
+| Giáp | Mũ | Giáp đầu, ví dụ Mũ Mây. Có thể tăng DEF. | Ngoại hình P1, chỉ số trong trận P3 |
+| Giáp | Áo | Giáp thân, ví dụ Áo phi công. Có thể tăng DEF hoặc HP. | Ngoại hình P1, chỉ số trong trận P3 |
+| Phụ kiện chỉ số | Nhẫn ×2 | Thiên về ATK, về sau có thể thêm Xuyên phòng thủ. | P3 trở đi |
+| Phụ kiện chỉ số | Vòng tay | Thiên về DEF hoặc AGI. | P3 trở đi |
+| Phụ kiện chỉ số | Dây chuyền | Thiên về HP, về sau có thể thêm May mắn. | P3 trở đi |
+| Trang trí | Kính | Kính gọng tròn. | Bản đầu |
+| Trang trí | Tóc | Tóc buộc, tóc ngắn. | Bản đầu |
+| Trang trí | Mặt | Mặt cười, vệt sơn má. | Mở rộng |
+| Trang trí | Cánh | Cánh vải, cánh mây. | Mở rộng |
+
+Phòng Công bằng là mặc định, dùng cùng bộ `balanced`, cấu hình đạn và vũ khí `standard` cho cả hai ghế. Giữ hình áo, mũ và đồ trang trí đã mặc. Chỉ hiện skin vũ khí tương thích với vũ khí chuẩn để người chơi vẫn đọc được loại đạn. Chỉ số thật dùng bộ đồ đã xác thực, tính một lần khi tạo trận. Đạo cụ SD-07 như Băng và Bay vẫn có ngân sách và số lần dùng riêng trong từng trận. [Cấu hình demo](sd-05-demo-data.md#bản-demo-mặc-định)
+
+Trong Chỉ số thật, ba vũ khí nên tạo ba cách ngắm. Vũ khí chuẩn làm mốc, vũ khí tập trung đổi bán kính nổ lấy sát thương khi trúng sát tâm, còn vũ khí khoét rộng đổi sát thương trực tiếp lấy khả năng phá chỗ đứng. Cần SD-09 để đo giá trị của vũ khí khoét rộng. Đồ chỉ số nên tạo lựa chọn tương tự giữa Công, Phòng thủ, Nhanh và HP theo ngân sách SD-10. Trước khi thêm cường hóa, thử bộ hoàn chỉnh để xem mỗi cách phối thay đổi số phát cần trúng và lợi thế đi trước ra sao. [Chỉ số SD-10](sd-10-stats.md)
+
+## Mô hình dữ liệu
+
+```mermaid
+flowchart LR
+    C["Danh mục theo phiên bản"] --> R["resolve()"]
+    I["Kho đồ của tài khoản"] --> V["Kiểm tra bộ đồ"]
+    L["Bộ đồ đã lưu"] --> V
+    V --> R
+    R --> S["Cấu hình trận đã khóa"]
+    S -->|"Chỉ số, cấu hình đạn"| M["MatchRules"]
+    S -->|"ID ngoại hình"| A["AvatarRig"]
+```
+
+| Lớp | Quyền sở hữu | Nội dung |
+| --- | --- | --- |
+| **Danh mục tĩnh** | JSON trong repo, có `catalog_revision`, đóng gói cùng bản web và máy chủ. Chỉ đọc khi chạy. | `item_id`, nhóm, loại ô, chỉ số gốc hoặc cấu hình vũ khí, ID ngoại hình. Cấp yêu cầu, cường hóa và thời hạn mặc định thêm khi mở các cơ chế đó. |
+| **Vật phẩm người chơi** | Hồ sơ `user://` trong local. Máy chủ là nguồn dữ liệu online. | Mỗi món trang bị có một UUID `instance_id`, tham chiếu `item_id`, thuộc một chủ, có nguồn và thời điểm nhận. Cường hóa, ngọc và hạn dùng cụ thể là thuộc tính của từng món khi mở P7. |
+| **Bộ đồ** | Cùng chủ với vật phẩm. | Ánh xạ ô → `instance_id`, có thể lưu nhiều bộ. |
+| **Ảnh chụp trong trận** | Thuộc cấu hình trận đã khóa. | Ngoại hình theo ô, chỉ số và vũ khí đã tra, `catalog_revision`. Không đổi trong trận. |
+
+JSON dùng được cho cả Godot và backend. Godot nạp vào dữ liệu có kiểu và ánh xạ `appearance_id` sang ảnh, lớp và điểm neo trong manifest tài nguyên. Kiểm tra ID trùng, loại ô, giá trị chỉ số và tham chiếu asset khi dựng bản phát hành. ID giữ ổn định suốt vòng đời món. Tăng `catalog_revision` khi đổi định nghĩa, lưu các bản phát hành đã dùng và đánh dấu món ngừng cấp để người đang sở hữu vẫn tra được. Giá và điều kiện bán thuộc danh sách bán hàng ở P7.
+
+```json
+{
+  "catalog_revision": 7,
+  "items": [
+    {"item_id": "weapon_standard", "kind": "weapon", "slot_type": "weapon",
+     "weapon_id": "standard", "appearance_id": "weapon_standard"},
+    {"item_id": "ring_ember_01", "kind": "stat_gear", "slot_type": "ring",
+     "stats": {"attack": 30}},
+    {"item_id": "hat_cloud_cap", "kind": "stat_gear", "slot_type": "hat",
+     "stats": {"defence": 10}, "appearance_id": "hat_cloud_cap"},
+    {"item_id": "shirt_pilot", "kind": "stat_gear", "slot_type": "shirt",
+     "stats": {"max_hp": 40}, "appearance_id": "shirt_pilot"},
+    {"item_id": "glasses_round", "kind": "cosmetic", "slot_type": "glasses",
+     "appearance_id": "glasses_round"}
+  ]
+}
+```
+
+Các trị số JSON dùng để minh họa định dạng. Hai người có thể cùng sở hữu `hat_cloud_cap`, mỗi người có UUID món riêng. Một bộ đồ lưu ô `hat` → UUID chiếc mũ đã nhận. Với hai ô `ring_1` và `ring_2`, cả hai nhận loại `ring` nhưng cần hai UUID khác nhau. Cùng một món có thể xuất hiện trong nhiều bộ đã lưu. Bản đầu, mỗi món trang bị có số lượng một và gắn với tài khoản.
+
+Hàm thuần `resolve(base, items, catalog, ruleset, stats_mode)` nhận các món đã kiểm tra, cộng chỉ số, áp giới hạn, tra vũ khí và trả về phần ngoại hình cùng thông số trận. Màn Trang bị dùng hàm này để so chênh lệch. Godot headless dùng cùng bộ phân giải để khóa trận online. Nếu sau này backend cần tính bản xem trước riêng, dùng fixture chung cho Công bằng và Chỉ số thật để đối chiếu kết quả. Trong `fighters[]` của SD-05, lưu kết quả đã tính để nối lại và xem lịch sử theo cấu hình gốc:
+
+```json
+{"slot": 0, "catalog_revision": 7,
+ "weapon": {"id": "standard", "base_damage": 220, "blast_radius": 82, "crater_radius": 34},
+ "attack": 0, "defence": 0, "agility": 0, "max_hp": 1000, "max_stamina": 240,
+ "appearance": {"hat": "hat_cloud_cap", "weapon": "weapon_standard"}}
+```
+
+Thêm trường vào `fighters[]` thì tăng `schema_version` của cấu hình trận. Đổi hệ số hoặc giới hạn chỉ số thì dùng `ruleset_id` mới. `MatchRules` chỉ nhận phần thông số cần mô phỏng. Hiện `ui/hub.gd` mới truyền sân và tùy chọn trận sang arena, còn sát thương và bán kính nổ là hằng số trong lớp luật. Nối cấu hình vũ khí và chỉ số ở P3 sau khi có dữ liệu SD-10. [Quy ước phiên bản](sd-05-demo-data.md#mẫu-cấu-hình-trận) · [Tạo trận hiện tại](../../ui/hub.gd) · [Lớp luật](../../battle/match_rules.gd)
+
+## Nhân vật ghép lớp
+
+Thay phần vẽ thủ công trong `battle/chibi_art.gd` bằng cảnh `AvatarRig` (Node2D, cắt ghép 2D có điểm neo).
+
+- **Thứ tự lớp** từ sau ra trước: cánh → tóc sau → thân/áo → đầu/mặt → mắt/kính → tóc trước → mũ → tay và vũ khí.
+- **Điểm neo**: `head`, `hand`, `back`, `feet`. Mỗi món khai báo neo và độ lệch, nên một ảnh dùng được cho mọi tư thế. Vũ khí gắn neo tay và xoay theo góc ngắm, giữ logic góc và giật hiện có.
+- **Tư thế**: đứng, ngắm, trúng đòn, gục. Giữ nhún, lật hướng và điểm chân chung như bản hiện tại. Dùng `Skeleton2D` hoặc xoay các `Node2D` con.
+- **Màu ghế P1/P2** đặt ở vòng dưới chân hoặc viền, không nhuộm cả bộ đồ. Món có `tint_mask` cho phép nhuộm.
+- **Một rig dùng chung** cho sảnh (thay `art/lobby_chibi.webp`), thẻ P1/P2 trong phòng, màn Trang bị, trận và màn kết quả.
+- Trong `battle/arena.gd`, nhân vật chuyển từ `_draw()` sang node con theo từng ghế. Hiệu ứng nổ và quỹ đạo vẫn vẽ như cũ.
+- Gom ảnh vào atlas để giữ ít lệnh vẽ trên bản web `gl_compatibility`.
+
+Cần chốt trước khi vẽ: khung chuẩn (ví dụ đầu 64 px ở tỷ lệ 1x), tọa độ các neo, danh sách lớp, quy ước tên `res://items/<slot>/<id>.png` và 2–3 món mẫu mỗi ô để thử rig.
+
+## Màn Trang bị và xem trước
+
+- **Bố cục**: bên trái là nhân vật lớn, các ô đồ xếp quanh. Bên phải là túi đồ chia tab Vũ khí, Chỉ số và Trang trí, có bộ lọc. Áo và mũ nằm trong tab Chỉ số. Bên dưới là bảng chỉ số hiện tại → sau khi thay, tăng màu xanh, giảm màu đỏ.
+- **Trạng thái**: `committed_loadout` (đã lưu) và `draft_loadout` (đang thử). Nhân vật vẽ theo bản nháp. Chênh lệch tính bằng `resolve(draft) − resolve(committed)`. **Lưu** gửi bản nháp, **Hủy** bỏ bản nháp.
+- **Thử đồ chưa sở hữu** trong cửa hàng chỉ để xem, không lưu.
+- **Xem trong trận**: đổi tư thế ngắm hoặc bắn thử để thấy vũ khí, có thể thêm khung trận thu nhỏ.
+- Khi làm giao diện, chạy skill `ui-flow`, `tests/ui_smoke.gd` và kiểm tra render ở 960×540 và 640×360 theo [AGENTS.md](../../AGENTS.md).
+
+## Lưu trữ dữ liệu người chơi
+
+### P2 · Hồ sơ cục bộ
+
+- `user://profile.json` giữ `schema_version`, `active_loadout_id`, danh sách vật phẩm và bộ đồ đã lưu. Khởi tạo gói đồ mẫu ở lần đầu. P1 dùng hồ sơ local, P2 có thể dùng bộ khách mặc định. Tệp local chỉ có giá trị offline. Khi vào online, tài khoản nhận gói đồ khởi đầu do máy chủ cấp.
+- Khi Lưu, kiểm tra tham chiếu trước, ghi tệp tạm và giữ bản tốt gần nhất để phục hồi. Khi nạp, kiểm tra dữ liệu rồi chuyển đổi theo từng phiên bản. Nếu tệp chính hỏng thì thử bản dự phòng. Khi gặp định dạng mới hơn bản game, giữ tệp gốc và dùng hồ sơ tạm trong phiên.
+- Bản web dùng IndexedDB qua `user://`. Kiểm tra đóng và mở lại bằng bản export trên trình duyệt thật. Khi trình duyệt chặn lưu, cho chơi trong phiên và báo rõ trạng thái lưu. [Godot Web Export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html#using-cookies-for-data-persistence)
+
+```json
+{
+  "schema_version": 1,
+  "active_loadout_id": "default",
+  "items": [
+    {"instance_id": "5ea9682a-af2b-45d9-ae76-07131bdd98c8", "item_id": "hat_cloud_cap"}
+  ],
+  "loadouts": [
+    {"id": "default", "slots": {"hat": "5ea9682a-af2b-45d9-ae76-07131bdd98c8"}}
+  ]
+}
+```
+
+### P5 · Hồ sơ và kho đồ theo tài khoản
+
+Đề xuất một hồ sơ, một kho và một bộ đồ đang dùng cho mỗi tài khoản ở mốc đầu. PostgreSQL là nguồn dữ liệu online. Client nạp dữ liệu của phiên đăng nhập và giữ bản nháp khi thay đồ. Dạng bảng dưới đây là hợp đồng đề xuất, chi tiết migration viết khi triển khai P5.
+
+| Bảng | Trường và ràng buộc chính |
+| --- | --- |
+| `accounts` | `id` UUID làm khóa chính, `created_at`. ID này sở hữu dữ liệu xuyên suốt từ tài khoản khách tới tài khoản đã liên kết. |
+| `account_identities` | `account_id`, `issuer`, `subject`. Duy nhất theo `(issuer, subject)`. Có thể dùng bảng do dịch vụ xác thực quản lý nếu dịch vụ giữ nguyên ID khi liên kết. |
+| `player_profiles` | `account_id` vừa là khóa chính vừa tham chiếu tài khoản, `display_name`. Thêm cấp và XP khi có tiến trình. |
+| `item_instances` | `id` UUID, `account_id`, `item_id`, `source_type`, `source_ref`, `created_at`. Kiểm tra `item_id` trong danh mục khi cấp. Thêm `expires_at`, `enhance_level` khi có cơ chế tương ứng. |
+| `loadouts` | `id` UUID, `account_id`, `revision`, `name`. P5 cấp sẵn một bộ mặc định khi tạo hồ sơ. |
+| `loadout_slots` | `(loadout_id, slot_key)` làm khóa chính, `account_id`, `instance_id`. Hai khóa ngoại ghép theo `account_id` bảo đảm bộ đồ và món cùng chủ. Duy nhất theo `(loadout_id, instance_id)` để một món chỉ nằm ở một ô trong mỗi bộ. |
+| `operation_receipts` | Khóa chính `(account_id, operation, request_id)`, dấu vân tay của payload và kết quả đã trả. Lưu cùng transaction với thay đổi. |
+| `match_configs` | `match_id`, `started_at`, cấu hình trận đã khóa, gồm phiên bản danh mục, bộ luật và thông số từng ghế. Dùng cho lịch sử, đối chiếu và tra cấu hình khi nối lại. |
+
+Tạo ràng buộc duy nhất trên `(account_id, id)` ở `loadouts` và `item_instances` để làm đích khóa ngoại ghép. Cột dùng để tra kho theo tài khoản và các khóa ngoại thường xuyên truy vấn có index phù hợp. [Ràng buộc PostgreSQL](https://www.postgresql.org/docs/current/ddl-constraints.html)
+
+**Tài khoản khách.** Dùng dịch vụ xác thực cấp phiên khách. API hoặc máy chủ phòng lấy `account_id` từ phiên đã xác thực. Nạp hồ sơ và tạo gói khởi đầu trong một transaction, với khóa nghiệp vụ theo tài khoản và phiên bản gói để đăng nhập lại vẫn chỉ nhận một lần. Sau khi liên kết email hoặc nhà cung cấp đăng nhập, thiết bị khác dùng cùng tài khoản và cùng kho đồ. Nếu danh tính đã gắn vào tài khoản khác, trả lỗi để người chơi chọn tài khoản cần dùng. Khách chưa liên kết có thể mất quyền truy cập khi xóa dữ liệu trình duyệt. [Luồng tài khoản khách và liên kết](https://supabase.com/docs/guides/auth/auth-anonymous)
+
+**Lưu bộ đồ.** Gửi `loadout_id`, `expected_revision`, toàn bộ ánh xạ ô → UUID và `request_id`. Trong transaction, khóa hàng hồ sơ của tài khoản bằng `FOR UPDATE` để các ghi kho/bộ đồ cùng chủ chạy tuần tự. Kiểm tra biên nhận của yêu cầu trước khi so phiên bản. Gửi lại đúng yêu cầu trả kết quả cũ. Dùng lại ID với payload khác hoặc lưu từ bản dữ liệu cũ trả lỗi xung đột. Khi hợp lệ, kiểm tra sở hữu, ô, trùng món và các điều kiện đã bật, ghi trọn bộ, tăng `revision` rồi lưu biên nhận. Client tải bản mới khi xung đột và giữ bản nháp để người dùng áp dụng lại. [Khóa hàng PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS)
+
+**Sẵn sàng và tạo trận.** Client gửi `loadout_id` khi chọn bộ trong phòng. Máy chủ ghi nhận phiên bản bộ đồ và danh mục lúc Sẵn sàng. Khi tạo trận, Godot headless yêu cầu hai bộ đã xác thực từ API. API lấy khóa hồ sơ theo thứ tự ID trong một transaction, đọc lại hai bộ và kiểm tra quyền sở hữu, loại ô, cấp và hạn dùng theo giờ máy chủ nếu các cơ chế này đã bật. Nếu bộ hoặc danh mục thay đổi, hay món mất hiệu lực, yêu cầu xác nhận lại. API trả dữ liệu đã chốt tại thời điểm xác thực. Godot headless chạy `resolve()` trên dữ liệu đó, ghi cấu hình theo `match_id`, rồi khởi tạo trận từ cấu hình đã lưu. Khi khởi tạo lại cùng `match_id` hoặc khi nối lại, dùng cấu hình đã lưu. Đổi đồ hoặc món hết hạn sau thời điểm chốt chỉ ảnh hưởng trận kế tiếp. Trạng thái mô phỏng đang chạy do SD-06 quản lý.
+
+### P7 · Ví, giao dịch và thưởng
+
+| Dữ liệu | Cách ghi |
+| --- | --- |
+| `wallets` | Một số dư nguyên không âm cho mỗi cặp `(account_id, currency)`. |
+| `ledger_entries` | Chỉ ghi thêm, gồm tài khoản, đơn vị tiền, số tăng/giảm, lý do, mã nghiệp vụ và thời điểm. Có thể gắn các ID món liên quan. Sửa sai bằng bút toán bù có tham chiếu giao dịch gốc. |
+| `reward_claims` | Duy nhất theo `(match_id, account_id, reward_type)`. Nguồn thưởng là kết quả chính thức của máy chủ. |
+
+Ví dụ khi mua mũ, client gửi ID món đang bán và `request_id`. Máy chủ tra giá, kiểm tra số dư, trừ tiền, cấp món, ghi sổ và ghi biên nhận trong một transaction. Lỗi giữa chừng hoàn tác toàn bộ. Nếu phản hồi thất lạc, gửi lại cùng ID nhận đúng UUID mũ đã cấp. Khóa nghiệp vụ riêng của thưởng ngăn cùng kết quả cấp hai lần kể cả khi gửi bằng hai ID yêu cầu khác nhau.
+
+### Lựa chọn backend
+
+Đề xuất E4 là **PostgreSQL và một API nhỏ cho hồ sơ, kho và bộ đồ**, dùng dịch vụ xác thực quản lý sẵn. Godot headless vẫn vận hành phòng và trận theo [SD-06](sd-06-room-pvp.md), trao đổi dữ liệu bộ đồ và cấu hình trận với API qua kết nối nội bộ. Vòng lặp mô phỏng chạy từ cấu hình đã khóa trong bộ nhớ. Có thể chạy chung một môi trường ở P5. Chọn nhà cung cấp xác thực và nơi chạy khi dựng bản thử P5.
+
+| Phương án | Khả năng sẵn có | Việc cần làm cho SD-11 |
+| --- | --- | --- |
+| API nhỏ và PostgreSQL | Dùng trực tiếp khóa ngoại ghép, giao dịch và lịch sử ở trên. | Viết API, migration, phân quyền và quy trình sao lưu/khôi phục. Dùng dịch vụ xác thực đã chọn. [PostgreSQL](https://www.postgresql.org/docs/current/tutorial-transactions.html) |
+| Supabase cho Auth và PostgreSQL | Có đăng nhập khách, liên kết danh tính và hàm cơ sở dữ liệu. Có thể làm nền cho phương án API nhỏ. | Kiểm tra luồng liên kết trên bản web và giới hạn quyền ghi kho, ví và thưởng vào API hoặc hàm phía máy chủ. [Supabase Auth](https://supabase.com/docs/guides/auth/auth-anonymous) · [Database Functions](https://supabase.com/docs/guides/database/functions) |
+| Nakama | Có xác thực và lưu trữ JSON theo chủ sở hữu, hữu ích khi cần thêm dịch vụ game. | Mô hình hóa kho và bộ đồ bằng storage/RPC, kiểm chứng tính nguyên tử và đối soát nếu sau này chọn ví Nakama. [Xác thực](https://heroiclabs.com/docs/authentication/) · [Storage Engine](https://heroiclabs.com/docs/nakama/concepts/storage/) |
+
+## Chỉ số nâng cao: xuyên giáp và bạo kích
+
+### Hiện trạng
+
+| Phần | Bạo kích (chí mạng) | Xuyên giáp, xuyên Phòng thủ |
+| --- | --- | --- |
+| Lớp luật | Chưa có. | Chưa có. |
+| Tham khảo Gunny/DDTank | May mắn cho tỷ lệ `75 × L / (800 + L)` (trần 75%) và cộng thêm `(0,5 + L × 0,0003) × sát thương`. Công thức cộng đồng, chưa đối chiếu bản gốc. [Nghiên cứu](sd-10-stats.md#may-mắn-và-chí-mạng-cxm) | May mắn người bắn trừ vào Phòng thủ mục tiêu, không trừ Hộ giáp. [Công thức](sd-10-stats.md#công-thức-sát-thương-cxm) |
+| Mô phỏng | `tools/sim_stats_balance.py` có `crit_chance` và `crit_bonus`. `tools/sim_crit_balance.py` so sáu cách rút theo luật đã duyệt. [Kết quả](#cân-bằng-kết-quả-mô-phỏng) | Đã có mô hình hai lớp Hộ giáp và Phòng thủ với May mắn trừ Phòng thủ. Chưa có trường xuyên riêng. |
+| Quyết định | G18: hoãn, chọn vai trò May mắn trước. Nếu làm thì dùng RNG riêng để không đổi chuỗi gió. | G10: hoãn cùng May mắn. G17: Hộ giáp chờ có trang bị. |
+| Hằng số khi mở | G21 gợi ý `CRIT_K 400`, chí mạng cộng `0,7`. SD-11 đề xuất giữ `800`, hệ số giảm dần và May mắn tối đa 800. [Lớp 1](#lớp-1-bạo-kích-theo-may-mắn) | G21: `ARMOR_K 800`, `DEFENCE_K 900`, ATK `0,0012`. |
+
+Hoãn vì trận 1v1 với 1.000 HP chỉ cần 4–6 phát. Một phát bạo kích theo [Lớp 1](#lớp-1-bạo-kích-theo-may-mắn) biến 220 thành 352 HP, gần bằng thêm một phát. Hai phát chí mạng liền có thể quyết định trận chỉ bằng may rủi. Trận cơ bản cũng chưa có dữ liệu cân bằng.
+
+### Xuyên giáp (làm trước)
+
+Không dùng ngẫu nhiên, dễ cân bằng và kiểm thử.
+
+- Thêm trường `penetration` (số nguyên không âm). Phòng thủ hiệu dụng là `max(0, defence − penetration)`. Có thể thêm `penetration_pct` sau.
+- Ví dụ: mục tiêu DEF 150 nhận 191 HP từ bộ chuẩn. Người bắn có xuyên 100 thì DEF còn 50 và mục tiêu nhận `roundi(220 × 1000 / 1050) = 210` HP.
+- Vai trò: khắc chế người dồn Phòng thủ, đặt ở nhẫn theo [bảng ô](#nhóm-đồ-và-ô).
+
+### Bạo kích (làm sau, giữ tất định)
+
+Tham khảo, luật đề xuất, cách đưa vào Godot và kết quả mô phỏng ghi ở [Bạo kích](#bạo-kích-tham-khảo-triển-khai-và-cân-bằng).
+
+### Dữ liệu và kiểm thử
+
+- Thêm `penetration` và `luck` vào danh mục, `resolve()`, giới hạn trong `ruleset` và `fighters[]`. Phòng Công bằng đặt tất cả về 0.
+- Ca xuyên 100 cho 210 HP. Các ca bạo kích liệt kê ở [kiểm thử bạo kích](#kiểm-thử-bạo-kích).
+- Thêm cột xuyên giáp vào mô phỏng và chạy lại bảng G21 trước khi chốt hằng số.
+
+## Bạo kích: tham khảo, triển khai và cân bằng
+
+**Đã chốt 2026-12-02:** không dùng Kháng bạo. Bạo kích triển khai theo ba lớp: Lớp 1 là luật nền theo May mắn, Lớp 2 là biến thể "ngắm chuẩn" để so trong vòng chơi thử của P6, Lớp 3 mở rộng sau khi có đủ vũ khí và dữ liệu cân bằng.
+
+### Tham khảo Gunny, DDTank và các game khác
+
+Nguồn về công thức đều là bài cộng đồng năm 2010 trên trang Gunny PC (bản 2.0 và 2.3). Các bản mới chỉ mô tả hiệu ứng, không công bố công thức hay trần. Số liệu dưới đây dùng để chọn khoảng giá trị và hướng cân bằng.
+
+| Điểm tham khảo | Nội dung | Nguồn |
+| --- | --- | --- |
+| Hệ số bạo kích, Gunny PC 2010 | Sát thương bạo kích bằng sát thương thường nhân hệ số theo vũ khí: Lu gạch 1,62–1,63, Sấm sét 1,58–1,59, Pháo 1,6, Lựu đạn 1,61–1,62. Bạo kích xuất hiện nhiều khi May mắn trên 400 hoặc khi dùng châu báu bạo kích. | [C1] |
+| Ý kiến người chơi bản 2.3 | Bạo kích cộng khoảng 70–80% và bỏ qua giáp đối phương. Xuyên giáp cộng tối đa khoảng 350 sát thương. | [C2] |
+| May mắn bản 2.0 | Mỗi điểm May mắn trừ 1 Phòng thủ của đối phương. Bản 2.3 đổi cơ chế. | [C3] |
+| Gunny Mobi | Ngọc Bạo kích tăng tỷ lệ bạo kích. Người viết nhận xét một đòn bạo kích "có thể win luôn trong 1 turn". | [C4] |
+| Gunny PC, bùa thú cưỡi | Thuộc tính cấp 2 chia thành cặp đối: Bạo kích ↔ Kháng bạo, Bạo thương ↔ Bảo vệ, Phá giáp ↔ Miễn thương, POW ↔ Tất kháng. Tối đa 3 bùa cùng loại. Chỉ có tác dụng trong PvP. | [C5] |
+| Gunny Origin, pháp bảo (2024) | Bạo kích là hiệu ứng tạm thời: tỷ lệ +15% trong 1 lượt. Phía thủ có 20% cơ hội miễn bạo kích trong 2 lượt, hoặc giảm 5% bạo thương phải chịu. | [C6] |
+| Gunny PC, nguyên tố (2019) | Hiệu ứng chỉ lấy thuộc tính có điểm cao nhất. Kỹ năng đặc biệt của thần hộ mệnh không cộng dồn, chỉ tính mức cao nhất. | [C7] |
+| DDTank Origin, Gunny Origin | May mắn và tỷ lệ bạo kích gắn với loại vũ khí. Plunger, Laser hay Túi vũ khí có May mắn và tỷ lệ bạo kích cao. | [C8], [C9] |
+| Liên Minh Huyền Thoại | Tỷ lệ tối đa 100%. Cách rút giả ngẫu nhiên giữ một phần tỷ lệ còn thiếu nên dưới 100% không có bạo kích chắc chắn. Tỷ lệ 25% có xác suất tối đa 85%. | [C10] |
+| Dota 2 | PRD: tỷ lệ 25% bắt đầu ở khoảng 8,5% và tăng sau mỗi lần không kích hoạt. Xác suất chạm 100% sau khoảng `1/C` lần. | [C11] |
+| Công thức cộng đồng đã ghi ở SD-10 | Tỷ lệ `75% × L / (800 + L)`, cộng thêm `0,5 + 0,0003 × L`. Hệ số cộng tăng tuyến tính, May mắn 4.000 cho ×2,70. | [SD-10](sd-10-stats.md#may-mắn-và-chí-mạng-cxm) |
+
+Gunny dùng ngẫu nhiên thuần trong trận đông người, nhiều lượt. Skyline Duel đấu 1v1, chỉ 4–6 phát trúng là xong, nên cần chặn chuỗi may rủi, trần hệ số và việc dồn May mắn. Không có Kháng bạo, bộ May mắn bị cân bằng bằng cách đổi HP lấy chỉ số, bằng Phòng thủ và Khiên vẫn giảm sát thương bạo kích, bằng Nộ cho bên bị trúng và bằng trần ×2,0.
+
+### Lớp 1: Bạo kích theo May mắn
+
+| Mục | Quy tắc |
+| --- | --- |
+| Chỉ số | `luck` (May mắn) chỉ phục vụ bạo kích. Xuyên Phòng thủ dùng trường `penetration` riêng (E5). Không có Kháng bạo. |
+| Giới hạn | `ruleset` giới hạn May mắn sau khi cộng đồ, mặc định **800**. Nguồn bản đầu là dây chuyền. Tối đa 2 món có May mắn trong một bộ khi vũ khí cũng mang May mắn (E8). |
+| Tỷ lệ | `p = 0,75 × L / (800 + L)`. May mắn 400 cho 25%, May mắn 800 cho 37,5%. |
+| Hệ số | Bạo kích nhân `1,5 + 0,3 × L / (800 + L)`. May mắn 400 cho ×1,60, 800 cho ×1,65, không bao giờ quá ×1,80. Sát thương trung bình của May mắn 400 là ×1,150, bằng ATK 150. |
+| Khi nào rút | Mỗi viên gây sát thương lớn hơn 0 lên đối thủ rút một lần. Không rút khi tự trúng, khi viên trượt, với Băng, Bay hoặc khi `p = 0`. Phòng tập không bạo kích. |
+| Cách rút | **PRD có trần**: xác suất bậc n là `min(0,85, C × n)`, về bậc 1 sau mỗi lần bạo kích. Không bao giờ có phát bạo kích chắc chắn. Trận mở ở bậc `round(p / C)`. Với `p = 25%` thì `C ≈ 0,0847`, bậc mở là 3. Phương án dự phòng là **tích bạo** tất định (E6). |
+| Phòng thủ | Bạo kích không bỏ qua Phòng thủ. Phần khắc chế Phòng thủ do xuyên giáp đảm nhận. |
+| Trần hệ số | Tích Tăng sát thương × Nộ × bạo kích tối đa ×2,0 (E7). |
+| Nộ | HP thực mất do bạo kích cộng Nộ cho bên bị trúng như thường. |
+| Làm tròn | Nhân hệ số vào công thức SD-10 trước lần làm tròn duy nhất của mỗi viên. |
+| Công bằng | `luck` bằng 0, không bao giờ bạo kích. |
+
+### Lớp 2: Bạo kích nhờ ngắm chuẩn (biến thể chơi thử)
+
+- Bật bằng cờ `crit_mode = "aim"` trong `ruleset`, thay cho cách rút của Lớp 1. Không dùng RNG.
+- Viên bạo kích khi điểm nổ cách tâm thân mục tiêu không quá `r_crit`. `r_crit` bằng 0 khi May mắn 0 và tăng theo May mắn tới một trần nhỏ hơn nhiều so với bán kính nổ 82 px. Hệ số bạo kích dùng chung công thức Lớp 1 hoặc một mức riêng thấp hơn (E9).
+- Mục tiêu là thưởng cho độ chính xác. Cách này khác Gunny.
+- Mô phỏng trừu tượng cho thấy bản này mạnh hơn Lớp 1: bạo kích rơi đúng vào các phát vốn đã gây nhiều sát thương. Phát trúng thẳng luôn bạo kích nên bộ May mắn hạ bộ Cân bằng trong 3 phát. Phải chọn `r_crit` và hệ số bằng mô phỏng có quỹ đạo thật trong Godot trước khi chơi thử.
+
+### Lớp 3: Mở rộng sau
+
+- **Bạo kích theo vũ khí** (như DDTank): vũ khí khai báo `crit_bonus` hoặc May mắn riêng, đổi lại sát thương nền thấp hơn. Gắn với 3 vũ khí ra mắt.
+- **Bạo kích tạm thời** (như pháp bảo Gunny Origin): kỹ năng tốn thể lực cho +15% tỷ lệ trong 1 lượt và cộng Delay theo SD-08.
+- Không làm Kháng bạo hay cặp Bạo thương ↔ Bảo vệ.
+
+### Đưa vào Godot
+
+1. **Cấu hình**: thêm `luck` vào `fighters[]`. Thêm vào bộ luật, dưới `ruleset_id` mới: `LUCK_CAP 800`, `CRIT_CAP 0,75`, `CRIT_K 800`, `CRIT_BASE 0,5`, `CRIT_EXTRA 0,3`, `PRD_CAP 0,85`, `DAMAGE_MULT_CAP 2,0`, `CRIT_SEED_SALT` và `crit_mode` (`"prd_cap"` hoặc `"aim"`).
+2. **Trạng thái trong `MatchRules`**: mỗi ghế có `_crit_rng[i]` riêng, seed `seed ^ CRIT_SEED_SALT ^ (i + 1)`, tách khỏi `_rng` của gió và luồng bốc thăm của `_opening_player()`. Khi khởi tạo trận, tính `crit_chance[i]`, `crit_mult[i]`, hằng số PRD `crit_c[i]` (chia đôi như `prd_constant()` trong công cụ mô phỏng, hoặc tra bảng sinh sẵn) và bậc mở `crit_step[i]`. Chơi lại tạo lại toàn bộ.
+3. **`_apply_blast()`**: với `index != active`, sau khi tính phần sát thương nền:
+
+   ```gdscript
+   var crit := false
+   if damage > 0.0 and crit_chance[active] > 0.0:
+       crit = _roll_crit(active, point, index)  # prd_cap: so _crit_rng với min(PRD_CAP, crit_c × crit_step)
+                                                # aim: khoảng cách điểm nổ tới tâm mục tiêu ≤ r_crit
+   var mult := (BOOST_MULTIPLIER if boosted else 1.0) * (RAGE_DAMAGE_MULTIPLIER if rage_armed else 1.0)
+   if crit:
+       mult *= crit_mult[active]
+   # base_part = sát thương nền × hệ số viên × suy giảm × hệ số Tấn công × hệ số Phòng thủ
+   damage = base_part * minf(mult, DAMAGE_MULT_CAP)
+   ```
+
+   Khiên áp như hiện tại. Ghi các viên bạo kích vào sự kiện `blast`, ví dụ `"crit": [false, true]` theo ghế, để HUD và bản phát lại đọc.
+4. **Ảnh chụp và nối lại**: máy chủ lưu `crit_step[i]` và `_crit_rng[i].state` của từng ghế. Máy chủ quyết định bạo kích, client chỉ diễn hoạt theo sự kiện. Không gửi seed hay trạng thái RNG bạo kích cho client trong trận online, vì client sẽ đoán trước được phát nào bạo kích.
+5. **HUD**: số sát thương lớn hơn, đổi màu và nhãn "BẠO KÍCH" tại điểm trúng. Màn chỉ số hiện tỷ lệ và hệ số của hai bên trước lúc sẵn sàng. Khi làm phần này, chạy `ui-flow`, smoke test và render ở hai kích thước.
+6. **Mô phỏng**: `python3 -I tools/sim_crit_balance.py --matches 10000` (khoảng 80 giây). Cập nhật bảng dưới đây khi đổi hằng số.
+
+### Kiểm thử bạo kích
+
+- Cùng seed và chuỗi lệnh cho cùng các viên bạo kích. Bật bạo kích không đổi chuỗi gió hay ghế mở trận.
+- Fixture có seed khiến bộ May mắn 400 bạo kích ở một viên trúng thẳng: 352 HP lên mục tiêu chuẩn. Có Nộ là 422. Tăng sát thương + bạo kích và Tăng sát thương + Nộ + bạo kích chạm trần ×2,0 thành 440.
+- May mắn trên 800 sau khi cộng đồ bị cắt về 800. Bộ có món May mắn thứ ba bị từ chối khi lưu.
+- PRD về bậc 1 sau mỗi lần bạo kích, xác suất mỗi bậc không vượt 0,85. Bậc mở là 3 với `p = 25%`. Ảnh chụp giữa trận khôi phục đúng bậc và trạng thái RNG.
+- Tự trúng, Băng và phòng tập không bạo kích. Phòng Công bằng không bao giờ bạo kích.
+- Với `crit_mode = "aim"`: điểm nổ ngay biên `r_crit` bạo kích, ngoài biên một ô thì không. Kết quả không phụ thuộc RNG.
+
+### Cân bằng: kết quả mô phỏng
+
+Mô hình trừu tượng của [mô phỏng SD-10](sd-10-stats.md#mô-phỏng-cân-bằng) theo luật đã duyệt, chạy `tools/sim_crit_balance.py`. 10.000 trận mỗi ô, seed 20261202. Bộ **May mắn** (May mắn 400, HP 870, 25%, ×1,60) có sát thương trung bình ×1,150, đúng bằng bộ **Công** (ATK 150, HP 870). Hai bộ chỉ khác độ dao động.
+
+| May mắn | Tỷ lệ | Hệ số | Sát thương trung bình | Hệ số tuyến tính cũ | PRD Dota chắc chắn sau |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 200 | 15,0% | ×1,56 | ×1,084 | ×1,56 | 32 lần rút |
+| 400 | 25,0% | ×1,60 | ×1,150 | ×1,62 | 12 lần rút |
+| 600 | 32,1% | ×1,63 | ×1,202 | ×1,68 | 8 lần rút |
+| 800 (trần) | 37,5% | ×1,65 | ×1,244 | ×1,74 | 6 lần rút |
+| 4.000 (cắt về 800) | 37,5% | ×1,65 | ×1,244 | ×2,70 | 6 lần rút |
+
+| Số phát thường trúng thẳng để hạ bộ Cân bằng (1.000 HP) | ≤ 3 phát | 4 phát | ≥ 5 phát |
+| --- | ---: | ---: | ---: |
+| Công | 0% | 100% | 0% |
+| May mắn · ngẫu nhiên thuần | 1,5% | 67,5% | 31,0% |
+| May mắn · PRD có trần | 0,2% | 85,9% | 13,9% |
+| May mắn · tích bạo | 0% | 100% | 0% |
+| May mắn · ngắm chuẩn (trúng thẳng luôn bạo kích) | 100% | 0% | 0% |
+
+| Chuỗi trên 1.000.000 lần rút, May mắn 400 | Chuỗi ≥ 8 lần không bạo kích, mỗi 1.000 lần rút | Hai bạo kích liền, mỗi 1.000 lần rút | Chuỗi không bạo kích dài nhất |
+| --- | ---: | ---: | ---: |
+| Ngẫu nhiên thuần | 25,2 | 62,7 | 41 |
+| PRD Dota | 3,5 | 21,5 | 11 |
+| PRD có trần | 3,5 | 21,5 | 12 |
+| Tích bạo | 0 | 0 | 3 |
+
+| Tỷ lệ thắng của bộ May mắn | Với Cân bằng, trúng 0,4 | Với Cân bằng, trúng 0,8 | Với Công, trúng 0,4 | Với Công, trúng 0,8 | Với Cân bằng, cả hai dùng +2, trúng 0,6 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Không bạo kích (chỉ còn HP 870) | 38,7% | 30,7% | 40,1% | 35,8% | 38,9% |
+| Ngẫu nhiên thuần | 48,9% | 47,6% | 49,9% | 50,6% | 48,9% |
+| PRD có trần | 49,9% | 48,9% | 50,8% | 52,1% | 49,5% |
+| Tích bạo | 48,5% | 46,2% | 50,3% | 51,3% | 48,5% |
+| Ngắm chuẩn | 51,5% | 51,9% | 51,7% | 53,4% | 47,6% |
+
+Đối chứng: Công thắng Cân bằng 49,4% ở trúng 0,6.
+
+| Đấu gương, người trúng 0,65 gặp người trúng 0,55 | Người chính xác hơn thắng |
+| --- | ---: |
+| Cân bằng | 66,5% |
+| Công | 63,5% |
+| May mắn · ngẫu nhiên thuần | 63,5% |
+| May mắn · PRD có trần | 64,5% |
+| May mắn · tích bạo | 64,2% |
+
+| Dồn May mắn tới trần, PRD có trần, trúng 0,6 | Thắng Cân bằng | Thắng Công |
+| --- | ---: | ---: |
+| May mắn 600, HP 830 | 49,6% | 48,7% |
+| May mắn 800, HP 790 | 49,5% | 47,2% |
+| May mắn 800, HP 760 | 45,3% | 44,3% |
+
+Nhận xét:
+
+- Hệ số giảm dần và trần May mắn 800 chặn việc dồn chỉ số. Sát thương trung bình không vượt ×1,244, so với ×2,06 ở May mắn 4.000 theo công thức tuyến tính cũ.
+- Với PRD có trần, bộ May mắn thắng 48,9–52,1%, sát mức trên của khoảng mục tiêu 48–52% (52,1% khi gặp Công ở trúng 0,8). Bản trước có hệ số ×1,62 cho 50,7–52,5%.
+- Ngẫu nhiên thuần khiến 31% trận bộ May mắn cần từ 5 phát trở lên, và trung bình 25 lần trên 1.000 lần rút có chuỗi 8 lần liền không bạo kích. PRD giảm còn 13,9% và 3,5 lần. Tích bạo loại bỏ hẳn nhưng ai cũng đoán được.
+- Ở 25%, trần 0,85 gần như không chạm vì `C × n` chỉ vượt 0,85 từ bậc 11. Kết quả trùng PRD Dota, chỉ khác là không có phát chắc chắn (chuỗi dài nhất 12 so với 11). Trần có ý nghĩa khi tỷ lệ cao hơn hoặc khi đổi hằng số.
+- Bạo kích không làm giảm vai trò của kỹ năng ngắm: người chính xác hơn thắng 64,5% với PRD có trần, cao hơn đấu gương Công (63,5%). Mức giảm so với 66,5% của Cân bằng đến từ HP 870 làm trận ngắn hơn.
+- Ngân sách gợi ý khi đổi HP lấy May mắn: May mắn 400 ↔ 130 HP, 600 ↔ 170 HP, 800 ↔ khoảng 210 HP. Đổi 240 HP lấy May mắn 800 thì quá thiệt (45%).
+- Ngắm chuẩn mạnh hơn khoảng 2–4 điểm phần trăm và cho phép hạ đối thủ trong 3 phát trúng thẳng. Mô hình trừu tượng không gắn độ chính xác với khoảng cách tới tâm nên không đo được phần thưởng kỹ năng của bản này. Cần mô phỏng có quỹ đạo trong Godot để chọn `r_crit` và hệ số.
+- Trần ×2,0 cắt Tăng sát thương + bạo kích (458 → 440) và Tăng sát thương + Nộ + bạo kích (549 → 440). Bạo kích thường (352) và bạo kích kèm Nộ (422) giữ nguyên.
+- Mô hình chưa có quỹ đạo, gió, địa hình hay x3. Số liệu dùng để so phương án, không thay chơi thử.
+
+### Nguồn bạo kích
+
+- [C1] Gunny PC, "Gunny có công thức tính damage crit", 14/12/2010, bản 2.3: https://gunnypc.vnggames.com/tin-tuc/cong-dong/gunny-co-cong-thuc-tinh-damage-crit.html
+- [C2] Gunny PC, "Bạo Kích - Xu hướng trong phiên bản mới", 27/10/2010, bản 2.0–2.3: https://gunnypc.vnggames.com/tin-tuc/hang-ngay/bao-kich-xu-huong-trong-phien-ban-moi.html
+- [C3] Gunny PC, "Công thức tính Dmg của Bardock", 21/11/2010, bản 2.0: https://gunnypc.vnggames.com/tin-tuc/cong-dong/cong-thuc-tinh-dmg-cua-a-ock.html
+- [C4] Blog cộng đồng, "[Gunny mobi] Giới thiệu Ngọc (châu báu) trong phiên bản mới", khoảng 01/2015: https://bloggamesthu.blogspot.com/2015/01/gunny-mobi-gioi-thieu-ngoc-chau-bau.html
+- [C5] Gunny PC, "Tính năng Bùa thú cưỡi", không ghi ngày: https://gunnypc.vnggames.com/su-kien/cap-nhat-moi-bac-thay-luyen-thu/tinh-nang-bua-thu-cuoi.html
+- [C6] Gunny Origin, "Chi tiết kỹ năng cộng hưởng pháp bảo", 03/07/2024: https://gunnyorigin.vnggames.com/tin-tuc/tin-tuc/chi-tiet-ky-nang-cong-huong-phap-bao.html
+- [C7] Gunny PC, "Thuộc tính nguyên tố", ra mắt 08/2019: https://gunnypc.vnggames.com/su-kien/cong-dong-tong-hop-bi-kip-gunny/thuoc-tinh-nguyen-to-28050.html
+- [C8] DDTank Origin (Malaysia), trang giới thiệu vũ khí: https://ddtank.vnggames.com/en
+- [C9] NoxPlayer, "Gunny Origin: chi tiết thuộc tính vũ khí", 11/04/2022: https://vn.bignox.com/blog/gunny-origin-chi-tiet-thuoc-tinh-vu-khi-va-cach-nhan-vu-khi-free/
+- [C10] League of Legends Wiki, "Critical strike": https://wiki.leagueoflegends.com/en-us/Critical_chance
+- [C11] Dota 2 Wiki, "Pseudo-random distribution": https://dota2.fandom.com/wiki/Pseudo-random_distribution · Liquipedia, "Random Distribution": https://liquipedia.net/dota2/Random_Number_Generation
+
+## Cân bằng
+
+- Đặt ngân sách điểm theo độ hiếm. Giới hạn từng chỉ số nằm trong `ruleset` để đổi theo phiên bản.
+- Mở rộng `tools/sim_stats_balance.py` nhận bộ đồ và chạy lại kiểu bảng [mô phỏng SD-10](sd-10-stats.md#mô-phỏng-cân-bằng) cho các tổ hợp.
+- Phòng Công bằng vẫn là mặc định. Chế độ Chỉ số thật ghép theo lực chiến khi chốt G17–G20.
+
+## Thứ tự triển khai
+
+| Bước | Nội dung | Phụ thuộc | Kiểm chứng |
+| --- | --- | --- | --- |
+| P0 | Chốt E3 trước P1, E4 trước P5, E5–E9 trước bước áp dụng chỉ số tương ứng. | — | [Bảng quyết định](#quyết-định-cần-chốt) cập nhật theo từng bước. |
+| P1 | `AvatarRig`, dữ liệu ngoại hình, danh mục JSON với 3 vũ khí, mũ và áo giáp, kính và tóc. Thay `chibi_art.gd` ở sảnh, phòng và trận. | Không chờ SD-06. | Smoke test, render 960×540 và 640×360, vũ khí xoay đúng góc ngắm, hai ghế phân biệt được. |
+| P2 | Màn Trang bị local: nháp và lưu, bảng chênh lệch, hồ sơ `user://`. | P1 | Kiểm thử `resolve()` và chuyển đổi phiên bản hồ sơ. Smoke test giao diện. |
+| P3 | Nối bộ đồ vào cấu hình trận. Chỉ số thật dùng `resolve()`, Công bằng bỏ chỉ số. | SD-10 bước 3 | Ca 220/253/191 HP với bộ đồ mẫu. Công bằng cho hai ghế cùng số dù đồ khác nhau. |
+| P4 | Xuyên giáp. | P3 | Ca 210 HP, mô phỏng có cột xuyên giáp. |
+| P5 | Tài khoản khách có thể liên kết, kho đồ, một bộ đang dùng và cấu hình trận do máy chủ khóa. | SD-06 | Gói khởi đầu chỉ cấp một lần. Hai thiết bị dùng chung kho sau khi liên kết. Gửi lại lệnh lưu, hai thiết bị lưu đồng thời, sở hữu sai, đổi đồ sau khi sẵn sàng và nối lại giữa trận. |
+| P6 | Bạo kích [Lớp 1](#lớp-1-bạo-kích-theo-may-mắn) với PRD có trần, cùng cờ `crit_mode = "aim"` cho [Lớp 2](#lớp-2-bạo-kích-nhờ-ngắm-chuẩn-biến-thể-chơi-thử) để so trong vòng chơi thử Chỉ số thật của P6. Mốc chơi thử 2 dùng phòng Công bằng nên không có bạo kích. Lớp 3 làm sau khi có đủ 3 vũ khí. | P4, dữ liệu chơi thử | [Kiểm thử bạo kích](#kiểm-thử-bạo-kích) đạt. Mô phỏng giữ bộ May mắn trong 48–52%. Lớp 2 có mô phỏng quỹ đạo trước chơi thử. |
+| P7 | Kinh tế: ví, sổ cái, cửa hàng, cường hóa, hạn dùng, thưởng sau trận. | P5 | Mua đồng thời giữ số dư hợp lệ. Gửi lại lệnh hoặc kết quả trận chỉ phát sinh một giao dịch. Món hết hạn sau lúc chốt giữ hiệu lực đến hết trận. Sổ cái khớp số dư. |
+
+## Tiêu chí nghiệm thu
+
+- Một rig nhân vật hiển thị cùng bộ đồ ở sảnh, phòng, màn Trang bị, trận và kết quả. Vũ khí xoay theo góc ngắm. Kiểm tra ở 960×540 và 640×360.
+- Màn Trang bị đổi đồ trên bản nháp, hiện chênh lệch chỉ số đúng theo `resolve()`, lưu và hủy đúng. Hồ sơ local qua được thay đổi phiên bản.
+- Cấu hình trận chứa ảnh chụp bộ đồ. Thay áo hoặc mũ cập nhật ngoại hình ở cả hai chế độ. Phòng Công bằng giữ cùng chỉ số giữa hai ghế. Chỉ số thật tính phần cộng của áo và mũ vào công thức SD-10. Thay kính, tóc, mặt hoặc cánh chỉ đổi ngoại hình. `MatchRules` không tham chiếu vật phẩm.
+- Xuyên 100 lên DEF 150 cho 210 HP. Bạo kích cùng seed cho cùng kết quả và không đổi chuỗi gió.
+- Bản online chọn bộ đồ trong phòng theo ID, lưu trang bị theo ID từng món. Máy chủ chặn sai chủ, sai ô, trùng món và phiên bản cũ. Gửi lại lệnh hợp lệ trả đúng kết quả cũ, nối lại giữ cấu hình trận gốc.
+
+## Quyết định cần chốt
+
+| Mã | Câu hỏi | Quyết định hoặc đề xuất |
+| --- | --- | --- |
+| E1 | Danh sách ô cho bản đầu. | **Đã chốt.** Vũ khí, mũ giáp, áo giáp, kính và tóc. Nhẫn, vòng tay và dây chuyền thêm ở P3. Mặt và cánh thuộc phần mở rộng. |
+| E2 | Ảnh hưởng của giáp và trang trí. | **Đã chốt.** Áo và mũ là giáp có chỉ số. Kính, tóc, mặt và cánh chỉ đổi ngoại hình. |
+| E3 | Quy cách hình: khung, neo, số tư thế, kỹ thuật vẽ. | Cắt ghép 2D có neo, bốn tư thế, cùng phong cách sảnh đã duyệt. |
+| E4 | Backend ngoài trận. | API nhỏ + PostgreSQL + xác thực quản lý sẵn. Kiểm chứng tài khoản khách liên kết và luồng khóa bộ đồ ở P5. [So sánh](#lựa-chọn-backend) |
+| E5 | Vai trò May mắn: bạo kích, xuyên Phòng thủ hay cả hai (G18). | May mắn chỉ cho bạo kích. Xuyên Phòng thủ dùng `penetration` riêng và làm trước. |
+| E6 | Cách rút bạo kích: ngẫu nhiên thuần, PRD hay tích bạo tất định. | PRD có trần 0,85, mở ở bậc `round(p / C)`. Nếu chơi thử thấy may rủi khó chịu thì chuyển sang tích bạo. |
+| E7 | Trần tích hệ số Tăng sát thương × Nộ × bạo kích. | ×2,0. |
+| E8 | Giới hạn May mắn. | Tối đa 800 sau khi cộng đồ, tối đa 2 món có May mắn trong một bộ. Bản đầu chỉ dây chuyền mang May mắn. Giới hạn 2 món áp dụng khi vũ khí ở Lớp 3 cũng có May mắn. Hệ số giảm dần `1,5 + 0,3 × L / (800 + L)`. |
+| E9 | Bạo kích nhờ ngắm chuẩn: `r_crit`, hệ số và có đưa vào vòng chơi thử của P6 không. | Có, dưới cờ `crit_mode`. Chọn `r_crit` và hệ số bằng mô phỏng quỹ đạo trong Godot. |
+
+Kháng bạo đã bị loại ngày 2026-12-02.

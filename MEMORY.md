@@ -12,11 +12,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-11 | Chốt áo và mũ là giáp có chỉ số. Kính, tóc, mặt và cánh là trang trí. P2 dùng JSON local. P5 đề xuất PostgreSQL, tài khoản khách có thể liên kết, kho và bộ đồ theo tài khoản, cấu hình trận đã khóa. Ví và sổ cái ở P7. [Lưu trữ](docs/plan/sd-11-equipment.md#lưu-trữ-dữ-liệu-người-chơi) · [Bạo kích](docs/plan/sd-11-equipment.md#bạo-kích-tham-khảo-triển-khai-và-cân-bằng) | Chốt E3 trước rig, E4 trước bản thử online. Bạo kích đã bỏ Kháng bạo, dùng ba lớp với May mắn tối đa 800, hệ số giảm dần và PRD có trần. `tools/sim_crit_balance.py` chạy lại: bộ May mắn thắng 48,9–52,1%. Còn chốt E5–E9 và mô phỏng quỹ đạo cho bản ngắm chuẩn. |
 | 2026-12-02 | SD-08, SD-10 | Áp dụng G22 trong trận local. AGI cao hơn mở trận. Khi bằng AGI, seed bốc thăm và loạt đầu giữ đủ sát thương. G21 và các bộ mẫu ghi ở [SD-10](docs/plan/sd-10-stats.md). | Hai bộ kiểm thử Godot đạt. Mô phỏng 10.000 trận mỗi ô cho người mở trận thắng 52–60% khi đấu gương bắn thường. Theo dõi Công–Nhanh khi trúng cao hoặc cùng dùng +2. Bước kế tiếp là Delay, đồng hồ và luật kết thúc. |
 | 2026-12-02 | SD-05, SD-06, SD-07 | Review vòng lượt, sát thương và đạo cụ trên `1a021a2`, đối chiếu Gunny PC/DDTank, mô phỏng lớp luật. [Báo cáo](docs/design/gameplay-review-1v1.md) | Hai bộ kiểm thử đạt. +2 bị +1 áp đảo, +1 + x3 (+ Nộ) hạ trong 2 loạt, P1 thắng mọi trận cùng chiến thuật, Băng thưởng bắn trượt. Định hướng mới: chỉ số, Delay, địa hình bị phá như Gunny. Đã dùng kết quả để xây bản thiết kế SD-08 đến SD-10. |
 | 2026-12-02 | SD-05, SD-06, SD-07 | Rà soát luồng 1v1 cục bộ, tính lượt, gió, lực và đạo cụ trên `main` ở `c619330`. | Hai bộ kiểm thử đạt. Còn đối chiếu mô tả thời hạn Khiên khi bị Băng bỏ lượt, hoàn thiện SD-05 và triển khai PvP qua mạng. |
 | 2026-12-02 | SD-02 | Dựng preview, nhận duyệt và tích hợp sảnh trên đảo, phòng 1v1 và HUD trong Godot. | Smoke test, kiểm thử đạo cụ và render 960×540 / 640×360 đạt. |
-| 2026-12-02 | SD-02 | Đối chiếu Gunny PC/Mobi, thêm cấu hình đạo cụ 1v1 và sửa cách bắt phím khi mở hướng dẫn hoặc bắn. | Smoke test và kiểm thử đạo cụ đạt. Đã xem render 960×540 và 640×360. Còn chơi thử và thử điện thoại. |
 
 ## Duy trì bộ nhớ
 

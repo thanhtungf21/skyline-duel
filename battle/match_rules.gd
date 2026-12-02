@@ -343,6 +343,7 @@ func _launch_round() -> void:
 			"velocity": Vector2(direction * cos(radians), -sin(radians)) * speed,
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,
+			"lane": int(signf(offset)),
 		})
 	projectile = flights[0].position
 	events.append({"type": "launch", "round": _volley_round})
@@ -458,12 +459,12 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 			freeze_immune[index] = 2
 			events.append({"type": "thaw", "target": index})
 	var crater := float(weapon.get("crater", 0.0)) * (0.70 if spread or pow_spread() else 1.0)
-	if crater > 0.0:
-		_cut_platform(point, crater)
-	events.append({"type": "blast", "point": point, "lost": lost, "critical": critical})
+	var terrain_hit := crater > 0.0 and _cut_platform(point, crater)
+	events.append({"type": "blast", "point": point, "lost": lost, "critical": critical,
+		"crater": crater, "terrain_hit": terrain_hit})
 
 
-func _cut_platform(point: Vector2, radius: float) -> void:
+func _cut_platform(point: Vector2, radius: float) -> bool:
 	var updated: Array = []
 	var floor_shape := Maps.floor_bounds(map_id)
 	for shape: Rect2 in terrain:
@@ -491,13 +492,14 @@ func _cut_platform(point: Vector2, radius: float) -> void:
 					updated.append(Rect2(Vector2(left, base), Vector2(width, shape.end.y - base)))
 			left += width
 	if updated == terrain:
-		return
+		return false
 	terrain = updated
 	events.append({"type": "terrain_changed"})
 	for index in 2:
 		var ground := _ground_below(feet[index].x, feet[index].y)
 		if is_finite(ground):
 			feet[index].y = ground
+	return true
 
 
 ## Move the shooter to the first valid standing spot at the landing point,

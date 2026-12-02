@@ -3,12 +3,15 @@ extends Node2D
 const Maps = preload("res://battle/duel_map.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const Rig = preload("res://equipment/battle_avatar.gd")
+const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Profile = preload("res://equipment/profile.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
 const IMPACT_DURATION := 0.35
+const LAUNCH_FLASH_DURATION := 0.085
+const TRAIL_LENGTH := 9
 ## Damage from one blast at or above this plays the heavy hit pose.
 const HEAVY_HIT := 150
 const LOW_HEALTH := MatchRules.MAX_HP / 4
@@ -35,8 +38,9 @@ var power := 0.0
 var charge_source := ChargeSource.NONE
 var pointer_movement := 0
 var impact_time := 0.0
-## Recent explosions drawn as expanding rings: {point, time, color}.
+## Recent explosions and the launch flash are derived from simulation events.
 var blasts: Array[Dictionary] = []
+var launch_flash: Dictionary = {}
 var round_pause := 0
 var volley_health := Vector2i.ZERO
 var volley_notes := PackedStringArray()
@@ -48,8 +52,8 @@ var rig_feet := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 var rig_active := -1
 ## Seat that fired the volley in flight, for the shooter's reaction when it lands.
 var volley_shooter := 0
-## Last positions of every bullet in flight, one snapshot per simulation step.
-var trail: Array[PackedVector2Array] = []
+## Recent positions by flight lane, one snapshot per simulation step.
+var trail: Array[Dictionary] = []
 ## Practice: full path of the shot in flight, and of the previous resolved shot.
 var shot_path := PackedVector2Array()
 var ghost_path := PackedVector2Array()
@@ -158,6 +162,10 @@ func _cancel_aim_input() -> void:
 func _physics_process(_delta: float) -> void:
 	_advance_rigs()
 	impact_time = maxf(0.0, impact_time - MatchRules.STEP)
+	if not launch_flash.is_empty():
+		launch_flash.time -= MatchRules.STEP
+		if launch_flash.time <= 0.0:
+			launch_flash.clear()
 	for blast in blasts:
 		blast.time -= MatchRules.STEP
 	blasts = blasts.filter(func(blast: Dictionary) -> bool: return blast.time > 0.0)
@@ -212,6 +220,8 @@ func _advance_rigs() -> void:
 		var feet := _feet(index)
 		var walking := match_state.phase == MatchRules.Phase.AIM and absf(feet.x - rig_feet[index].x) > 0.01
 		rigs[index].advance(MatchRules.STEP, match_state.health[index] > 0, walking)
+		rigs[index].advance_weapon(MatchRules.STEP, match_state.phase == MatchRules.Phase.AIM
+			and charge_source != ChargeSource.NONE and index == match_state.active)
 		rig_feet[index] = feet
 	if match_state.active != rig_active:
 		rig_active = match_state.active
@@ -333,12 +343,16 @@ func _advance_shot() -> void:
 
 
 func _snapshot_trail() -> void:
-	var points := PackedVector2Array()
+	var points := {}
 	for flight in match_state.flights:
-		points.append(flight.position)
+		points[flight.lane] = flight.position
 	trail.append(points)
-	if trail.size() > 15:
+	if trail.size() > TRAIL_LENGTH:
 		trail.remove_at(0)
+
+
+func _volley_weapon() -> String:
+	return match_state.weapons[volley_shooter].get("id", "")
 
 
 ## Turn rule events into effects and short notes for the feedback line.
@@ -347,6 +361,11 @@ func _consume_events() -> void:
 		match event.type:
 			"launch":
 				rigs[volley_shooter].play_fire(angle)
+				var id := _volley_weapon()
+				if WeaponArt.ITEMS.has(id) and match_state.flights[0].ammo == MatchRules.Ammo.NORMAL:
+					var flight: Dictionary = match_state.flights[match_state.flights.size() >> 1]
+					launch_flash = {"id": id, "point": flight.position,
+						"direction": flight.velocity, "time": LAUNCH_FLASH_DURATION}
 				if event.round > 0:
 					round_pause = ROUND_PAUSE_STEPS
 					trail.clear()
@@ -356,7 +375,8 @@ func _consume_events() -> void:
 			"blast":
 				if event.get("critical", false) and not "Chí mạng" in volley_notes:
 					volley_notes.append("Chí mạng")
-				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45)})
+				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45),
+					"id": _volley_weapon(), "crater": event.crater, "terrain_hit": event.terrain_hit})
 				for index in range(2):
 					if event.lost[index] > 0:
 						var side := signf(_feet(index).x - event.point.x)
@@ -452,6 +472,7 @@ func _restart() -> void:
 		charge_source = ChargeSource.NONE
 		impact_time = 0.0
 		blasts.clear()
+		launch_flash.clear()
 		hud.last_power = -1.0
 		last_shot = "Đã đặt lại bia và đổi gió."
 		_refresh_hud()
@@ -467,6 +488,7 @@ func _restart() -> void:
 	charge_source = ChargeSource.NONE
 	impact_time = 0.0
 	blasts.clear()
+	launch_flash.clear()
 	round_pause = 0
 	last_shot = "Bấm ? hoặc H để xem hướng dẫn."
 	hud.last_power = -1.0
@@ -582,10 +604,17 @@ func _draw() -> void:
 				draw_dashed_line(origin + (tip - origin).normalized() * 5.0, tip, Color(active_color, 0.55), 1.5, 4.0, true, true)
 	elif match_state.phase == MatchRules.Phase.FLIGHT:
 		_draw_projectile()
+	if not launch_flash.is_empty():
+		WeaponArt.launch_flash(self, launch_flash.id, launch_flash.point, launch_flash.direction,
+			launch_flash.time / LAUNCH_FLASH_DURATION)
 	for blast in blasts:
 		var progress: float = 1.0 - blast.time / IMPACT_DURATION
-		var ring: Color = blast.color
-		draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40, Color(ring, 1.0 - progress), 3.0, true)
+		if WeaponArt.ITEMS.has(blast.get("id", "")):
+			WeaponArt.impact(self, blast.id, blast.point, progress, blast.crater, blast.terrain_hit)
+		else:
+			var ring: Color = blast.color
+			draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40,
+				Color(ring, 1.0 - progress), 3.0, true)
 
 
 func _draw_ghost() -> void:
@@ -630,11 +659,19 @@ func _draw_target(body: Rect2) -> void:
 
 
 func _draw_projectile() -> void:
+	var id := _volley_weapon() if match_state.ammo == MatchRules.Ammo.NORMAL else ""
+	var power_shot := match_state.pow_spread()
 	for index in range(trail.size()):
 		var alpha := float(index + 1) / trail.size()
-		for point in trail[index]:
-			if FIELD.has_point(point):
-				draw_circle(point, 1.5, Color("#b59969", alpha))
+		for lane: int in trail[index]:
+			var point: Vector2 = trail[index][lane]
+			if not FIELD.has_point(point):
+				continue
+			var color := Color(WeaponArt.payload_color(id, lane, power_shot), alpha * 0.70)
+			if id == "tv":
+				draw_rect(Rect2(point - Vector2.ONE, Vector2.ONE * 2.0), color)
+			elif index > 0 and trail[index - 1].has(lane) and FIELD.has_point(trail[index - 1][lane]):
+				draw_line(trail[index - 1][lane], point, color, 1.8, true)
 
 	for flight in match_state.flights:
 		var point: Vector2 = flight.position
@@ -650,23 +687,8 @@ func _draw_projectile() -> void:
 			var normal := Vector2(-heading.y, heading.x)
 			draw_colored_polygon(PackedVector2Array([point + heading * 9.0, point - heading * 6.0 + normal * 6.0,
 				point - heading * 3.0, point - heading * 6.0 - normal * 6.0]), Color("#fff4da"))
-		elif flight.ammo == MatchRules.Ammo.NORMAL and volley_shooter >= 0 and not match_state.weapons[volley_shooter].is_empty():
-			var sprite_id: String = match_state.weapons[volley_shooter].id
-			var heading: Vector2 = flight.velocity
-			draw_circle(point, 8.0, Color("#ffd274", 0.30))
-			match sprite_id:
-				"cannon":
-					draw_circle(point, 5.4, Color("#ff9851"), true, -1.0, true)
-					draw_circle(point - heading.normalized() * 2.2, 2.3, Color("#fff3af"))
-				"lightning":
-					var ray := heading.normalized()
-					draw_polyline(PackedVector2Array([point - ray * 8.0, point - ray.orthogonal() * 3.0, point + ray * 6.0]), Color("#fff2a1"), 2.8, true)
-				"fruit":
-					draw_circle(point, 5.8, Color("#f49949"), true, -1.0, true)
-					draw_line(point + Vector2(-1.0, -4.0), point + Vector2(2.8, -7.0), Color("#9cd16b"), 2.4, true)
-				_:
-					Rig.draw_sprite(self, sprite_id, Transform2D(heading.angle(), point), 14.0, Vector2(0.5, 0.5))
-			draw_set_transform_matrix(Transform2D.IDENTITY)
+		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.ITEMS.has(id):
+			WeaponArt.projectile(self, id, point, flight.velocity, flight.lane, power_shot)
 		else:
 			draw_circle(point, 5.0 if flight.scale >= 1.0 else 4.0, color)
 

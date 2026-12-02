@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Catalog = preload("res://equipment/catalog.gd")
+const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const PATH := "user://profile.json"
 const BACKUP := PATH + ".bak"
 const VERSION := 2
@@ -54,6 +55,8 @@ static func loadout(profile: Dictionary) -> Dictionary:
 				var item_id: String = owned.get(instance_id, "")
 				if Catalog.item(item_id).get("slot_type") == slot:
 					result[slot] = item_id
+		if saved.get("frame") in Wardrobe.MODELS:
+			result.frame = saved.frame
 		return result
 	return Catalog.starter()
 
@@ -88,6 +91,10 @@ static func _set_loadout(profile: Dictionary, draft: Dictionary) -> Error:
 			ownership[record.item_id] = record.instance_id
 	var slots := {}
 	for slot: String in draft:
+		if slot == "frame":
+			if draft.frame not in Wardrobe.MODELS:
+				return ERR_INVALID_DATA
+			continue
 		var item_id: String = draft[slot]
 		if not ownership.has(item_id) or Catalog.item(item_id).get("slot_type") != slot:
 			return ERR_INVALID_DATA
@@ -95,9 +102,14 @@ static func _set_loadout(profile: Dictionary, draft: Dictionary) -> Error:
 	for saved in profile.loadouts:
 		if saved is Dictionary and saved.get("id") == profile.active_loadout_id:
 			saved.slots = slots
+			saved.erase("frame")
+			if draft.has("frame"):
+				saved.frame = draft.frame
 			return OK
 	profile.active_loadout_id = ACTIVE_LOADOUT
 	profile.loadouts.append({"id": ACTIVE_LOADOUT, "slots": slots})
+	if draft.has("frame"):
+		profile.loadouts.back().frame = draft.frame
 	return OK
 
 
@@ -139,7 +151,21 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 			if definition.has("combat") and item_record(data, definition.item_id).is_empty():
 				data.items.append({"instance_id": "basic-" + definition.item_id, "item_id": definition.item_id})
 		data.basic_weapons_granted = true
+	_grant_wardrobe(data)
 	return data
+
+
+static func _grant_wardrobe(data: Dictionary) -> void:
+	var owned := {}
+	for record in data.items:
+		if record is Dictionary:
+			owned[record.get("item_id", "")] = true
+	for outfit: Dictionary in Catalog.options("outfit"):
+		if not owned.has(outfit.item_id):
+			continue
+		for part in Wardrobe.parts(outfit):
+			if not owned.has(part.item_id):
+				data.items.append({"instance_id": part.item_id, "item_id": part.item_id})
 
 
 static func save_reduced_motion(enabled: bool) -> Error:

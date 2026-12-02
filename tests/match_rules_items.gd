@@ -269,8 +269,11 @@ func _check_basic_weapons() -> void:
 	state.toggle_rage()
 	state.fire(10.0, 0.8)
 	_check(state.flights.size() == 3, "Giỏ Đồ Pow spawns three shots")
+	var lanes := PackedInt32Array()
 	for flight in state.flights:
 		_check(flight.position == origin and flight.velocity.x < 0, "Every shot follows the direction of the last crawl")
+		lanes.append(flight.lane)
+	_check(lanes == PackedInt32Array([-1, 0, 1]), "Three shots keep separate lanes for their trails")
 
 	for map in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
 		var cover := Maps.SKYPORT_TOWER if map == Maps.Id.SKYPORT else Maps.ROOFTOP_COVER
@@ -283,6 +286,9 @@ func _check_basic_weapons() -> void:
 			sample._apply_blast(point, 1.0, Rules.Ammo.NORMAL)
 			_check(Maps.floor_bounds(map) in sample.terrain and not cover in sample.terrain,
 				"Weapon damage carves solid cover and preserves the main floor")
+			var event: Dictionary = sample.take_events().back()
+			_check(event.point == point and event.terrain_hit and event.crater == sample.weapons[0].crater,
+				"The impact event reports the location and size of the cut")
 		_check(_terrain_area(dig) < _terrain_area(blast), "Lựu Đạn carves a larger crater than Pháo")
 		dig.reset_target()
 		_check(dig.terrain == Maps.terrain(map), "Resetting practice restores damaged cover")

@@ -298,3 +298,11 @@ Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, 
 | Thở | Thân và áo. Đầu nhấp trễ nhịp |
 | Chỉnh góc, tích lực | Đầu ngẩng theo góc. Khi tích lực, tay áo cùng tay xoay về `grip` |
 | Đẩy lùi, nhảy, bay | Tay buông đi theo thân. Khi phát đạn rời nòng, vũ khí giật dọc theo hướng bắn |
+
+## 12. Ghép từng món trong Túi
+
+- Ô Mũ, Tóc, Kính, Áo, Quần và Giày lưu theo ID từng món. Khi mặc bộ, danh mục điền các ô thuộc bộ đã chọn và dùng mẫu mặt Nam hoặc Nữ của bộ. Đổi một món giữ mẫu mặt và các ô còn lại. Kính gác trên trán để đọc được hai mắt.
+- `equipment/wardrobe_art.gd` đưa từng vùng cắt về mốc cổ, eo, cổ chân và đế giày chung. Áo giữ hai tay trong cùng ảnh với tay áo để cổ tay khớp khi đổi món. Rig tách phần tay áo để thực hiện động tác tấn công. Thân trung tính bổ sung phần quần áo của các ô trống.
+- Chính diện và góc ¾ dùng cùng bộ phối. Góc ¾ làm hẹp thân, dịch mặt và giữ chung điểm nối cổ. Tóc Buộc có phần đuôi phía sau được truyền chuyển động riêng.
+- Hồ sơ local cũ giữ ngoại hình đã lưu qua ID bộ. Thao tác đổi một món từ bộ cũ chuyển bộ đó sang các ô riêng. Trận tiếp tục dùng bộ hình nhìn ngang của Phi công nam khi mặc nguyên bộ mẫu.
+- Nguồn hình thân, mặt và tóc là ảnh tạo từ tờ duyệt ghép từng món. `wardrobe_icons.png` xếp theo năm kiểu bộ nam rồi năm kiểu bộ nữ, mỗi bộ có áo, quần, giày và ô mũ cắt riêng nếu có. Nền xưởng lấy hình tham chiếu từ bản duyệt Trang phục.

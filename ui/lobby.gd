@@ -37,6 +37,7 @@ func _ready() -> void:
 	player_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	player_menu.profile_changed.connect(_refresh_loadout)
 	player_menu.page_changed.connect(_menu_page_changed)
+	player_menu.duel_requested.connect(_open_room.bind(0))
 	add_child(player_menu)
 	duel.focus_previous = duel.get_path_to(player_menu.toolbar.settings)
 	practice.focus_next = practice.get_path_to(player_menu.identity)

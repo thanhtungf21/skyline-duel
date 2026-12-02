@@ -420,7 +420,8 @@ func _check_lobby() -> void:
 	browser.show_owned(saved.weapon)
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
-	await _mouse_click(browser.filters[4].get_global_rect().get_center())
+	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
+	await _mouse_click(browser.filters.back().get_global_rect().get_center())
 	_check(browser.visible_ids.size() == 10, "The outfit tab lists all five male and five female sets")
 	browser.show_owned("outfit_male_mechanic")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
@@ -436,9 +437,10 @@ func _check_lobby() -> void:
 		"Equipping updates the preview before saving")
 	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
 	_check(browser.draft == saved and browser.save_button.disabled, "Cancel restores the saved equipment")
-	await _mouse_click(browser.filters[3].get_global_rect().get_center())
+	await _mouse_click(browser.materials_button.get_global_rect().get_center())
 	_check(browser.visible_ids.has("glass_shard") and browser.detail_value.text.begins_with("Số lượng"), "Materials have a visible count")
 
+	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
 	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 6, "The shop opens with six item cards")
 	browser.search.text = "Kính Sương"
@@ -465,6 +467,7 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).glasses == Economy.SHOP_ITEM, "Saving the outfit persists the purchased cosmetic")
 
+	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.topup.get_global_rect().get_center())
 	await _mouse_click(menu.service_buttons[Economy.Action.TOP_UP].get_global_rect().get_center())
 	await _mouse_click(menu.service_buttons[Economy.Action.EXCHANGE].get_global_rect().get_center())
@@ -486,6 +489,7 @@ func _check_lobby() -> void:
 	) == OK and not Profile.loadout(Profile.load_profile()).has("glasses"),
 		"An expired cosmetic remains owned and drops out of the active outfit")
 	_check(Economy.transact(Economy.Action.RENEW) != OK, "Insufficient funds cannot renew an expired cosmetic")
+	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
 	await _mouse_click(menu.service_buttons[Economy.Action.FORGE].get_global_rect().get_center())
 	await _mouse_click(menu.service_buttons[Economy.Action.CRAFT].get_global_rect().get_center())
@@ -497,6 +501,8 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).get("outfit") == "outfit_male_mechanic",
 		"The bag saves the active outfit slot")
+	await _check_wardrobe_tabs(browser)
+	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.settings.get_global_rect().get_center())
 	var motion_before: bool = menu.profile.get("reduced_motion", false)
 	await _mouse_click(menu.reduce_motion.get_global_rect().get_center())
@@ -535,6 +541,36 @@ func _check_lobby() -> void:
 
 	await _mouse_click(current_scene.area_buttons["duel"].get_global_rect().get_center())
 	await _wait_for_scene("Hub")
+
+
+func _check_wardrobe_tabs(browser: Control) -> void:
+	var base: Dictionary = Profile.loadout(Profile.load_profile())
+	_check(base.frame == "male" and base.shirt == "piece_outfit_male_mechanic_shirt"
+		and base.pants == "piece_outfit_male_mechanic_pants"
+		and base.boots == "piece_outfit_male_mechanic_boots", "A saved set populates its wearable slots")
+	browser.show_owned("piece_outfit_female_courier_shirt")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.draft.shirt == "piece_outfit_female_courier_shirt" and browser.draft.pants == base.pants
+		and browser.draft.boots == base.boots and browser.draft.hair == base.hair,
+		"Changing one piece preserves the character frame and the other slots")
+	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
+	browser.show_owned("weapon_cannon")
+	_check(browser.visible_ids.size() == 9 and browser.visible_ids.slice(0, 3)
+		== PackedStringArray(["weapon_brick", "weapon_grenade", "weapon_cannon"]),
+		"The wide weapons tab shows the nine basic weapons in order")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
+	_check(browser.visible_ids.size() == 5 and browser.draft.weapon == "weapon_cannon"
+		and browser.draft.shirt == "piece_outfit_female_courier_shirt", "Switching to props preserves both draft changes")
+	await _mouse_click(browser.cards[3].get_global_rect().get_center())
+	_check(browser.detail_name.text == "Băng" and browser.detail_value.text == "%d thể lực" % Rules.ITEM_COSTS[Rules.Item.FREEZE],
+		"The props detail uses the live match cost")
+	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	var saved := Profile.loadout(Profile.load_profile())
+	_check(saved.weapon == "weapon_cannon" and saved.shirt == "piece_outfit_female_courier_shirt" and saved.boots == base.boots,
+		"A mixed draft persists from either tab")
+	_check(Profile.save_loadout(Profile.load_profile(), base) == OK, "The smoke profile restores the previous loadout")
+	browser.show_page(false, Profile.load_profile())
 
 
 func _check_practice_flow() -> void:

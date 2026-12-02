@@ -29,6 +29,10 @@ Cập nhật 2026-12-02. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
+- **SD-11 · Túi rộng và ghép từng món** — Đã tích hợp ba tab theo bản duyệt. Hai lưới rộng có 10 cột × 6 hàng ở 1600×900 và tự giảm số cột theo cửa sổ. Đã kiểm tra mặc cả bộ, đổi một món, lưu lại, vào trận và mở phòng 1v1 từ Đạo cụ. `ui_smoke`, `avatar_layers` và `match_rules_items` đạt. Ảnh Godot 1600×900, 1280×720, 960×540 và 640×360 ở `%TEMP%/skyline-wardrobe-live-*.png`. [Tiêu chí](plan/sd-11-equipment.md#preview-ghép-từng-món-và-túi-rộng)
+
+- **SD-05 · SD-11 · Đeo, rút và ra đòn theo mẫu duyệt** — Đã áp dụng chín mẫu vào trận local, từ vị trí đeo theo thân đến cách cầm, phóng đạn, hiệu ứng va chạm và mép hố. Kiểm tra hai hướng và ảnh ở 960×540, 640×360 trên màn hình ảo. Bản chụp dùng bộ Phi công nam và Bưu tá nữ. Luật, rig và UI smoke đạt. [Kế hoạch và tiêu chí](plan/sd-11-equipment.md#tám-storyboard-theo-mẫu-pháo-đã-duyệt)
+
 - **SD-05 · SD-11 · Vũ khí trong game local** — Danh mục v5 cấp chín món vào Túi và giữ bộ đã lưu. Phòng 1v1 chọn vũ khí cho hai ghế, phòng tập dùng lựa chọn P1. Bò đổi hướng, giữ mới rút vũ khí, hố có va chạm ở cả hai sân. Phi công nam dùng sprite ngang đã duyệt, các bộ khác giữ lớp mặc và dùng tư thế gập thân. `ui_smoke`, `match_rules_items`, `avatar_layers` và render 960×540, 640×360 đã kiểm tra. [Plan SD-11](plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận)
 
 - **SD-05 · SD-11 · Vị trí đeo và chín vũ khí** — Đã render so sánh dây đeo, bảng chín món, góc ngắm, Pow Giỏ Đồ và hố Lựu Đạn trên Bến Mây. Bản Godot riêng đạt kiểm thử cấu hình vũ khí, `match_rules_items`, `avatar_layers` và `ui_smoke`. Đã kiểm tra 960×540, 640×360. Duyệt mẫu trên bộ Phi công trước khi ghép atlas chính. [Thiết kế và chỉ số thử](plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận)

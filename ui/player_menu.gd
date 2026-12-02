@@ -10,11 +10,13 @@ const EQUIPMENT = preload("res://ui/equipment.tscn")
 
 signal page_changed(page: String)
 signal profile_changed(profile: Dictionary)
+signal duel_requested
 
 const DESTINATIONS := [["home", "Sảnh"], ["person", "Nhân vật"], ["bag", "Túi"],
 	["shop", "Cửa hàng"], ["forge", "Xưởng"], ["topup", "Nạp Xu"], ["settings", "Cài đặt"]]
 const CURRENCIES := [["gold", "Vàng", 100], ["premium", "Xu", 90], ["bound", "Xu khóa", 120]]
-const SLOT_NAMES := {"hat": "Mũ", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí", "outfit": "Bộ đồ"}
+const SLOT_NAMES := {"hat": "Mũ", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí",
+	"outfit": "Bộ đồ", "pants": "Quần", "boots": "Giày"}
 
 var current_page := "home"
 var profile: Dictionary
@@ -28,6 +30,7 @@ var person_rig: Rig
 var portrait: Panel
 var wallet_values: Array[Label] = []
 var toolbar := {}
+var toolbar_panel: Panel
 var service_status: Label
 var reduce_motion: Button
 var service_buttons := {}
@@ -54,6 +57,7 @@ func _ready() -> void:
 	browser.workshop_requested.connect(open.bind("forge"))
 	browser.wallet_requested.connect(open.bind("topup"))
 	browser.bag_requested.connect(_show_owned)
+	browser.room_requested.connect(duel_requested.emit)
 	_build_header()
 	_build_toolbar()
 	_accept_profile(profile)
@@ -80,6 +84,7 @@ func _build_header() -> void:
 
 func _build_toolbar() -> void:
 	var bar := S.panel(self, Rect2(111, 475, 738, 54), S.PINE, Color("#426d64"), 14)
+	toolbar_panel = bar
 	for index in range(DESTINATIONS.size()):
 		var entry: Array = DESTINATIONS[index]
 		var button := S.button(bar, Rect2(7 + 104 * index, 4, 100, 46), "", S.PINE, S.WHITE, S.PINE)
@@ -104,6 +109,10 @@ func open(page: String) -> void:
 	var on_island := page in ["home", "person"]
 	identity.visible = on_island
 	header_plate.visible = on_island
+	for value in wallet_values:
+		var chip := value.get_parent() as Control
+		chip.visible = page != "bag"
+	toolbar_panel.visible = page != "bag"
 	dim.visible = not on_island
 	browser.hide()
 	if is_instance_valid(content):
@@ -159,10 +168,13 @@ func _build_person() -> void:
 	S.label(content, Rect2(190, 55, 180, 28), "Khách P1", 18)
 	S.label(content, Rect2(190, 84, 180, 23), "Hồ sơ trên thiết bị", 13, S.MUTED)
 	S.label(content, Rect2(190, 113, 180, 22), "Bộ đang mặc", 14, S.TEAL)
-	for index in range(Catalog.SLOTS.size()):
-		var slot: String = Catalog.SLOTS[index]
+	var worn_slots := ["hat", "hair", "glasses", "shirt", "weapon", "outfit"]
+	if gear.has("frame"):
+		worn_slots = ["hat", "hair", "glasses", "shirt", "pants", "boots", "weapon"]
+	for index in range(worn_slots.size()):
+		var slot: String = worn_slots[index]
 		var item := Catalog.item(gear.get(slot, ""))
-		S.label(content, Rect2(190, 134 + index * 18, 181, 18),
+		S.label(content, Rect2(190, 133 + index * 16, 181, 16),
 			item.get("name", "%s · Trống" % SLOT_NAMES[slot]), 13, S.INK)
 	var stats := Economy.gear_stats(profile, gear)
 	S.label(content, Rect2(16, 245, 354, 19), "Chỉ số cộng từ trang bị", 12, S.MUTED)

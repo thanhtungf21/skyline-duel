@@ -4,6 +4,10 @@
 
 ## Tiếp tục từ đây
 
+- **SD-11 · Ghép từng món và Túi rộng** — F5 rồi vào Túi để xem bản chạy. Mặc bộ điền các món theo bộ, đổi một ô giữ các ô khác. Tab Vũ khí có bộ lọc Cơ bản và Ống gió, tab Đạo cụ mở phòng 1v1. Render Godot ở `%TEMP%/skyline-wardrobe-live-*.png`. [Tiêu chí](docs/plan/sd-11-equipment.md#preview-ghép-từng-món-và-túi-rộng)
+
+- **SD-05 · SD-11 · Ngoại hình vũ khí trong trận** — Đã đưa chín mẫu duyệt vào trận local. Có các động tác rút theo món, đạn và vệt ba đường Pow, hiệu ứng chạm và mép hố bám địa hình. Ảnh Godot ở `%TEMP%/skyline-weapon-implemented-*.png`; storyboard duyệt tám món ở `%TEMP%/skyline-weapon-review-v2/`. [Thiết kế và tích hợp](docs/plan/sd-11-equipment.md#tám-storyboard-theo-mẫu-pháo-đã-duyệt)
+
 - **SD-05 · SD-11 · Bò và chín vũ khí** — Đã tích hợp trong nhánh local. Túi cấp chín món cho hồ sơ cũ và mới. Phòng chọn theo ghế. Bộ Phi công nam dùng atlas nhìn ngang, các bộ khác dùng rig ghép lớp và giữ đồ đã chọn. Đã xem ảnh phòng, bò, tích lực, Pow và hố ở `%TEMP%\skyline-weapon-live-*.png`. Bước sau là chơi thử cân bằng và SD-09 khoét xuyên sàn. [Kế hoạch](docs/plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận)
 
 - **SD-11 · Bộ đồ chính diện** — Đã tích hợp 5 bộ nam và 5 bộ nữ qua ô Bộ đồ. Bộ đã lưu hiện vào trận, đuôi tóc Trinh sát nữ dùng lớp tóc sau. Bố cục Túi 1440×810 đã duyệt concept và nằm ngoài phạm vi lượt tích hợp trang phục. Cánh và pet để sau theo yêu cầu. [Cách mặc và hoạt cảnh](docs/plan/sd-11-equipment.md#bộ-nam-bộ-nữ-và-phụ-kiện-có-hoạt-cảnh)
@@ -24,11 +28,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-11 | Tích hợp ghép từng món và ba tab Túi từ ảnh duyệt. | Kiểm tra ảnh Godot ở 1600×900, 1280×720, 960×540 và 640×360. [Tiêu chí](docs/plan/sd-11-equipment.md#preview-ghép-từng-món-và-túi-rộng) |
+| 2026-12-02 | SD-05 · SD-11 | Tích hợp chín mẫu duyệt vào rig và hiệu ứng trận local. | Kiểm tra luật, rig, UI smoke và ảnh Godot ở 960×540, 640×360. [Tiêu chí](docs/plan/sd-11-equipment.md#tám-storyboard-theo-mẫu-pháo-đã-duyệt) |
 | 2026-12-02 | SD-05 · SD-11 | Tích hợp chín vũ khí, tư thế bò và đeo theo hình dáng trong Túi, phòng và trận local. | Smoke, luật, rig và render 960×540, 640×360 đạt. Chỉ số chờ chơi thử. [Kế hoạch](docs/plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) |
 | 2026-12-02 | SD-11 | Đối chiếu Gunny PC và DDTank GO, duyệt dáng chính diện và Túi rộng, tích hợp 5 bộ nam và 5 bộ nữ vào Godot. | Ba bộ kiểm thử đạt. Đã xem render 960×540, 640×360 và kiểm tra lưu bộ đồ vào trận. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-11 | Sửa tay phải ở preview và giới hạn vũ khí vào động tác tấn công trong trận. | `avatar_layers`, `ui_smoke` và `match_rules_items` đạt. Đã xem render 960×540 và 640×360. [Bàn giao](docs/STATUS.md#bàn-giao) |
-| 2026-12-02 | SD-11 | Nối kết quả 1v1 với màn bốc thăm và lưu một phần thưởng theo mã trận. | Ba bộ kiểm thử đạt. Đã xem màn chọn thẻ và nhận thưởng ở 960×540, 640×360. [Bàn giao](docs/STATUS.md#bàn-giao) |
-| 2026-12-02 | SD-11 | Chuyển phần rig đang làm sang nhánh SD-11, sửa phản ứng Băng/Bay theo kết quả và gắn hiệu ứng Bay vào đúng ghế. | Ba bộ test đạt. Test bắt được neo Kính Tròn dịch 80 px atlas. Đã xem hai đạo cụ ở 960×540 và 640×360. Đã thêm skill duyệt preview trang bị. Còn chỉnh tai Mũ Phi công. [Bàn giao](docs/STATUS.md#bàn-giao) |
 
 ## Duy trì bộ nhớ
 

@@ -51,7 +51,11 @@ func _draw_platform(bounds: Rect2, fill: Color) -> bool:
 	for piece: Rect2 in match_state.terrain:
 		if bounds.encloses(piece):
 			draw_rect(piece, fill)
-			draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 3.0))), BRASS)
+			var ripped := piece.position.y > bounds.position.y
+			var trim := Color("#a37f61") if ripped else BRASS
+			if ripped:
+				draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 6.0))), EDGE)
+			draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 2.0 if ripped else 3.0))), trim)
 	return false
 
 

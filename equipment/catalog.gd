@@ -1,6 +1,7 @@
 extends RefCounted
 
 const DATA = preload("res://equipment/catalog.json")
+const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const SHEETS := {
 	"base": preload("res://art/equipment/base.png"),
 	"hat": preload("res://art/equipment/hat.png"),
@@ -21,7 +22,7 @@ const SHEETS := {
 	"tv": preload("res://art/equipment/arsenal/tv.png"),
 	"fruit": preload("res://art/equipment/arsenal/fruit.png"),
 }
-const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon", "outfit"]
+const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon", "outfit", "pants", "boots"]
 const STAT_KEYS := ["attack", "defence", "agility", "max_hp"]
 ## Cut keys an art entry may declare, as polygons in sheet pixels. Each cut becomes its own
 ## layer and is removed from the part's "main" layer.
@@ -52,13 +53,16 @@ static func item(item_id: String) -> Dictionary:
 		for slot in SLOTS:
 			for definition: Dictionary in options(slot):
 				_definitions[definition.item_id] = definition
+		for outfit: Dictionary in options("outfit"):
+			for part: Dictionary in Wardrobe.parts(outfit):
+				_definitions[part.item_id] = part
 	return _definitions.get(item_id, {})
 
 
 static func starter(index := 0) -> Dictionary:
 	var loadout := {}
 	for slot in SLOTS:
-		if slot == "outfit":
+		if options(slot).is_empty() or slot == "outfit":
 			continue
 		loadout[slot] = options(slot)[index].item_id
 	return loadout
@@ -69,6 +73,37 @@ static func visible_art(loadout: Dictionary, slot: String) -> String:
 	if item_id.is_empty() and slot == "hair":
 		return options(slot)[0].appearance_id
 	return item(item_id).get("appearance_id", "")
+
+
+## Presets fill the six wearable slots using actual owned items. Keep the preset ID
+## for the original profile format and to identify the frame used by the saved look.
+static func fill_outfit(loadout: Dictionary, outfit: String, owned: Dictionary) -> void:
+	for slot in Wardrobe.CLOTHES:
+		loadout.erase(slot)
+	loadout.outfit = outfit
+	loadout.frame = Wardrobe.model(outfit)
+	for part in Wardrobe.parts(item(outfit)):
+		if owned.has(part.item_id):
+			loadout[part.slot_type] = part.item_id
+	var hair := Wardrobe.hair(outfit)
+	if owned.has(hair):
+		loadout.hair = hair
+
+
+static func matches_outfit(loadout: Dictionary, outfit: String) -> bool:
+	if loadout.get("outfit") != outfit:
+		return false
+	if not loadout.has("frame"):
+		return true
+	if loadout.frame != Wardrobe.model(outfit):
+		return false
+	var expected := {"hair": Wardrobe.hair(outfit)}
+	for part in Wardrobe.parts(item(outfit)):
+		expected[part.slot_type] = part.item_id
+	for slot in Wardrobe.CLOTHES:
+		if loadout.get(slot) != expected.get(slot):
+			return false
+	return true
 
 
 static func weapon(loadout: Dictionary) -> Dictionary:
@@ -85,6 +120,8 @@ static func stats(loadout: Dictionary) -> Dictionary:
 
 
 static func texture(part: String) -> Texture2D:
+	if Wardrobe.is_piece(part):
+		return Wardrobe.icon(part)
 	if not _textures.has(part):
 		var definition: Dictionary = DATA.data.art[part]
 		var sprite := AtlasTexture.new()
@@ -118,6 +155,8 @@ static func attach_rule(part: String) -> Dictionary:
 
 
 static func tint(part: String) -> Color:
+	if Wardrobe.is_piece(part):
+		return Color.WHITE
 	return Color(DATA.data.art[part].get("tint", "#ffffff"))
 
 
@@ -165,6 +204,9 @@ static func local_points(part: String, key: String) -> PackedVector2Array:
 
 ## A colour declared on an art entry, such as the sleeve colour used for the shoulder joint.
 static func color(part: String, key: String) -> Color:
+	if Wardrobe.is_piece(part):
+		var source := part.trim_prefix("piece_").rsplit("_", false, 1)[0]
+		return color(source, key)
 	var definition: Dictionary = DATA.data.art.get(part, {})
 	return Color(definition[key]) if definition.has(key) else Color.TRANSPARENT
 

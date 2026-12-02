@@ -168,6 +168,38 @@ Các trị số đã vào bản local làm mốc chơi thử, tính theo 220 sá
 - Tiêu chí nghiệm thu gồm đủ chín món chọn được cho hai ghế, duyệt vùng tiếp xúc dây/áo và tay/vũ khí ở cả hai hướng, khớp góc và hướng phóng, test theo seed cho Nhanh và chí mạng, thấy được khác biệt độ khoét giữa Pháo và Lựu Đạn. Xem lại giá trị trên cả hai kích thước HUD và nhiều bộ đồ. Danh mục v5 đã giữ ID các món cũ và cấp thêm chín mẫu vào Túi. Phòng 1v1 chốt loại vũ khí mỗi ghế khi vào trận. Phòng tập dùng lựa chọn của P1. Hai chế độ chỉ số dự kiến ở trên vẫn thuộc SD-10.
 - Nguồn sprite là ImageGen, mỗi món là một PNG trong suốt vẽ riêng cho dự án. Prompt chung yêu cầu một vật thể 2D chibi góc ngang hoặc hơi ba phần tư quay phải, viền xanh đen, đổ sáng ấm, nhìn rõ ở 24 px, nền alpha, không chữ. Mô tả hình lần lượt là lu đất nung và gạch, quả lựu hạt mầm, pháo đồ chơi tráng men, bó phi tiêu tím, túi cứu thương, túi dụng cụ khóa đồng, trượng tia sét, CRT xanh bạc hà ghép tủ lạnh và giỏ mây đựng trái cây. Các sprite đã duyệt nằm trong thư mục [arsenal](../../art/equipment/arsenal). Bộ Phi công nam dùng atlas nhìn ngang, các bộ còn lại dùng tư thế ghép lớp của rig trang phục.
 
+### Demo Pháo với bộ Phi công nam
+
+Gunny PC cho chỉnh góc, giữ để lấy lực rồi thả để bắn. WOW-Pháo thiên công, góc thấp, đào kém và có Pow ba tia. VNG cũng minh họa đạn thường, ba tia và Pow riêng cho Bánh Kem, một ví dụ về cách nhận ra món qua hình viên đạn và hiệu ứng. Tài liệu công khai xác nhận thao tác và vai trò. Dây đeo, vị trí tay và hoạt ảnh rút dưới đây là phương án của Skyline Duel. [Cách bắn](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html) · [WOW-Pháo](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/vu-khi.html) · [Hiệu ứng đạn Bánh Kem](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/gioi-thieu-vu-khi-banh-kem.html)
+
+| Pha | Chi tiết cần duyệt |
+| --- | --- |
+| Chờ và bò | Pháo xanh có miệng nòng viền cam, chiều dài mục tiêu khoảng 85% bề ngang đầu. Đeo chéo sát lưng, đầu nòng sát vai, báng vào chốt hông, dây chạy qua áo. Khi bò, Pháo đi theo trục vai–hông và lật cùng hướng nhân vật. Giữ khe với mũ và để hai tay tự do. |
+| Rút và tích lực | Khi bắt đầu giữ nút bắn, tay gần nắm báng ở hông, đưa Pháo vòng ngoài thân. Tay xa đỡ dưới nòng, hai khuỷu hạ theo dáng nằm. Dùng cùng kích thước sprite qua các pha, xoay theo báng và giữ nòng dưới đường mắt. |
+| Khai hỏa và cất | Miệng nòng, chớp cam và hướng viên đạn trùng nhau. Một viên xanh–cam có đuôi gió ngắn trong phát thường. Pháo giật nhẹ cùng hai tay, rồi đi ngược đường rút về chốt hông. |
+| Va chạm | Chớp và bụi xuất hiện tại điểm chạm, sau đó lộ vết lõm nông trên địa hình khoét được. Dùng vị trí va chạm thật cho cả hiệu ứng lẫn vết. |
+
+Người dùng đã duyệt concept Pháo gồm storyboard ImageGen dựa trên atlas Phi công và sprite hiện có, cùng ảnh mô phỏng trên khung Bến Mây 960×540. Khi dựng bản chạy thử, kiểm tra tỷ lệ và khoảng hở đầu nòng với mũ ở hai hướng, điểm tiếp xúc của hai tay, khớp nòng với đạn và đường trả về chốt ở 960×540 và 640×360.
+
+### Tám storyboard theo mẫu Pháo đã duyệt
+
+Mỗi tờ có sáu khung đeo, bò trái, rút, tích lực, ra đòn và va chạm. Dùng cùng bộ Phi công nam, bố cục Pháo đã duyệt và PNG gốc của từng món làm tham chiếu ImageGen. Ảnh tỷ lệ chơi minh họa Lựu Đạn ra đòn và Lu Gạch khi bò, ghép trên ảnh chụp Bến Mây. Các số và trạng thái HUD là của ảnh tham chiếu. Độ lớn vết va chạm trong storyboard thể hiện vai trò tương đối.
+
+| Món | Vị trí đeo và thao tác | Đạn và va chạm |
+| --- | --- | --- |
+| Lu Gạch | Đế ôm lu sát lưng dưới. Kéo dây lu qua hông, đỡ đáy rồi đặt cạnh tay. | Ném một viên gạch, bụi đất nung và vết lõm vừa. |
+| Lựu Đạn | Móc vào đai ở hông sau. Một tay lấy quả, tay kia chống đất. | Quả hạt xanh bay cung cao. Hố sâu nhất nhóm, đất văng từ mép. |
+| Phi Tiêu | Bao ngắn đeo chéo, che đầu nhọn và chừa phần lông tím để rút. | Rút và ném một phi tiêu, để lại vết nhỏ hình chữ V. |
+| Tủ Thuốc | Túi ép vào lưng dưới bằng đai bản rộng. Nắm quai, đỡ đáy rồi đặt xuống mở nắp. | Viên nang màu hổ phách, chớp nhẹ và vết nông. |
+| Túi Vũ Khí | Túi xanh có khóa đồng gắn vào đai. Kéo qua hông rồi mở ở cạnh người. | Ném món nhỏ hình tròn có ngôi sao, tia tím-vàng khi chạm. |
+| Sấm Sét | Trượng nằm theo vai–hông, giữ bằng hai đai. Cầm cán tím và dùng tay kia đỡ cổ tay. | Khung Pow minh họa ba viên điện tỏa từ chạc trượng, để lại vết sẫm. |
+| Tivi Tủ Lạnh | Hai đai chéo giữ máy ở lưng. Nắm quai trên, đỡ đáy rồi đặt máy trước người. | Đạn vuông cyan đi từ màn hình theo góc cao, vết khoét lớn thứ hai nhóm. |
+| Giỏ Đồ | Đế đỡ đáy giỏ ở lưng dưới. Cầm quai, đỡ đáy rồi đặt xuống để lấy trái cây. | Khung Pow minh họa táo, nho và cam tỏa ba đường, với vết nông và chớp nhiều màu. |
+
+Đã duyệt tám storyboard và tích hợp cùng Pháo vào trận local. Rig dùng sprite gốc của từng món và hai điểm đặt tay theo pha. Bộ Phi công dùng atlas nhìn ngang, tách phần cẳng tay khi ra đòn để ghép tay theo món. Các bộ còn lại lấy khớp vai và màu tay áo từ trang phục đã chọn. Kích thước trong trận dùng rig unit và giữ theo từng món khi đổi từ đeo sang cầm. Lựu Đạn và Tivi dùng tư thế quỳ thấp, Pháo và Sấm Sét dùng hai tay, Phi Tiêu giữ bao trên lưng. Khi nhả phát, hiệu ứng bắt đầu từ vị trí phóng do luật trả về.
+
+Mỗi đường đạn có mã nhánh để chuỗi hình và màu đi theo đúng viên khi một viên đã chạm. Đạn Băng và Bay vẫn dùng hiệu ứng riêng. Kích thước và biên hố bám dữ liệu địa hình của luật, còn tia, bụi, mảnh văng và màu mép hố thuộc phần hiển thị. Trên Bến Mây và Mái nhà, mép khoét dùng màu vật liệu của bản đồ. Điểm va chạm và bán kính không phụ thuộc sprite.
+
 ## Màn Trang bị và xem trước
 
 - **Bố cục**: bên trái là nhân vật lớn, các ô đồ xếp quanh. Bên phải là túi đồ chia tab Vũ khí, Chỉ số và Trang trí, có bộ lọc. Áo và mũ nằm trong tab Chỉ số. Bên dưới là bảng chỉ số hiện tại → sau khi thay, tăng màu xanh, giảm màu đỏ.
@@ -175,6 +207,24 @@ Các trị số đã vào bản local làm mốc chơi thử, tính theo 220 sá
 - **Thử đồ chưa sở hữu** trong cửa hàng chỉ để xem, không lưu.
 - **Xem trong trận**: đổi tư thế ngắm hoặc bắn thử để thấy vũ khí, có thể thêm khung trận thu nhỏ.
 - Khi làm giao diện, chạy skill `ui-flow`, `tests/ui_smoke.gd` và kiểm tra render ở 960×540 và 640×360 theo [AGENTS.md](../../AGENTS.md).
+
+### Preview ghép từng món và Túi rộng
+
+Đã triển khai SD-11 trong Godot. Nghiệm thu bằng luồng Sảnh → Túi, đổi tab giữ nháp, lưu rồi tải lại bộ phối và vũ khí, mở phòng từ chi tiết đạo cụ và kiểm tra bố cục thực tế ở bốn kích thước bên dưới.
+
+Tham khảo rương Thời trang riêng, thao tác mặc từng vật phẩm và công dụng của các loại đạo cụ từ Gunny PC. Hướng dẫn Launcher 3 trình bày cách phóng lớn cửa sổ qua DPI của Windows. Mốc 1600×900 là đề xuất cho Skyline Duel, tiếp nối concept 1440×810, từ viewport hiện hành 960×540. Giữ khung 16:9, thiết kế lại kích thước ô và tỷ trọng cột. Dùng bố cục gọn khi vùng khả dụng dưới 1280×720. [Túi đồ Gunny](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/mot-so-thay-doi-giao-dien-trong-phien-ban-suc-manh-thoi-trang.html) · [Mở lớn cửa sổ](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/huong-dan-mo-lon-man-hinh-game-gunny-launcher-3.html)
+
+| Phần | Tiêu chí duyệt |
+| --- | --- |
+| Ghép thời trang | Nam và nữ giữ cùng tỷ lệ trong từng hàng dáng gốc, đổi áo, phối từng món, mặc cả bộ. Đổi áo giữ quần, giày và mặt. Tay nối đúng cổ tay áo, quần nối giày ở cổ chân, cổ nằm trong cổ áo và tóc sau không che mắt. |
+| Bộ đồ và từng ô | Mặc bộ điền các món theo bộ. Sau đó có thể thay riêng mũ, tóc, kính, áo, quần hoặc giày. Khi đổi một món, giữ các ô khác. Khung thử chính diện và góc ¾ dùng cùng bộ phối nháp. Lưu và hoàn tác dùng trạng thái nháp hiện có. |
+| Tab Trang phục | Sân thử chiếm khoảng một phần ba bề rộng để nhìn trọn người. Lưới có tìm kiếm và lọc theo nhóm. Bấm thẻ xem chi tiết, mặc hoặc tháo từ ô tương ứng. |
+| Tab Vũ khí và Đạo cụ | Vũ khí có tab riêng. Đạo cụ liệt kê +1, +2, ×3, Băng và Bay cùng chi phí thể lực, điều kiện phòng và giới hạn theo luật trận. Chuyển tab giữ bộ phối đang thử. |
+| Kích thước | Xem bản 1600×900 và 1280×720 sau khi tích hợp. Kiểm tra bố cục gọn ở 960×540 và 640×360, avatar đọc được mắt, cổ và tay, nút lưu và ô đang xem không che nhau. |
+
+Ảnh được duyệt dùng atlas Phi công, Trinh sát, Bưu tá Mây, Thợ máy và bản Túi trước làm tham chiếu. Từ ảnh duyệt, ImageGen tạo nền xưởng khí cầu, hai mặt nhìn thẳng, atlas năm kiểu tóc và thân mặc áo lót trung tính. Atlas mười bộ gốc cung cấp phần áo, quần, giày và mũ Bưu tá Mây. [Quy cách lớp](../design/avatar-layering-and-animation.md#12-ghép-từng-món-trong-túi)
+
+Vũ khí và Đạo cụ có 10 cột × 6 hàng nhìn thấy ở 1600×900 và 1280×720, cùng kích thước ô với Trang phục. Lưới rộng có 8 cột ở 960×540 và 6 cột ở 640×360. Cửa sổ desktop mở mặc định 1600×900, dùng hệ tọa độ 960×540 của các scene hiện có. Vũ khí có chín món Cơ bản và một bộ lọc Ống gió cho kho cũ. Nguyên liệu mở từ chân trang. Đạo cụ lấy thông tin và chi phí từ luật trận hiện hành, nút Mở phòng đấu dẫn đến phòng 1v1.
 
 ## Lưu trữ dữ liệu người chơi
 

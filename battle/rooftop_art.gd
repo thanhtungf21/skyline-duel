@@ -40,7 +40,11 @@ func _draw() -> void:
 		for piece: Rect2 in match_state.terrain:
 			if cover.encloses(piece):
 				draw_rect(piece, Color("#344964"))
-				draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 4.0))), Color("#93a5b4"))
+				var ripped := piece.position.y > cover.position.y
+				var trim := Color("#687584") if ripped else Color("#93a5b4")
+				if ripped:
+					draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 6.0))), Color("#202d44"))
+				draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 2.0 if ripped else 4.0))), trim)
 		return
 	draw_rect(cover, Color("#202d44"))
 	draw_rect(Rect2(cover.position + Vector2(5, 8), Vector2(78, 87)), Color("#344964"))

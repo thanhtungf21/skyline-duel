@@ -35,6 +35,8 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
+- **SD-11 · Vai áo chính diện bị cắt** — Atlas chính diện vẽ ống gió chung lớp với thân. Vùng bỏ ống gió trong `draw_front_body` cắt vào đỉnh vai Phi công, cầu vai Chỉ huy và viền vai Trinh sát. Hình nằm trong trận dùng atlas và đường vẽ riêng. Đã bổ sung tiêu chí giữ đủ hai vai và xuất vũ khí riêng vào tài liệu thiết kế. Ba sprite hiện tại còn chờ vẽ bù phần vai. [Quy tắc vai áo và vũ khí](design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí)
+
 - **SD-05 · SD-11 · Cân vai, cổ và mặc nhanh** — Đã cân lại ba Áo qua chính diện và góc ngang, thêm nét mũi miệng và chuột phải để mặc nhanh trong Túi. Bộ thử vẫn được xác nhận bằng nút Lưu trang bị. Đã chụp ba bộ ở 960×540 và 640×360, có tờ so sánh trước và sau. Kiểm thử rig, UI và luật trận đạt. [Ảnh so sánh](../screenshots/sd-11/can-lai-ao-co/so-sanh-avatar.png)
 
 - **SD-11 · Giới hạn danh sách vào trang phục tương thích** — Đã lọc lượt mặc, Cửa hàng và Xưởng theo dữ liệu có hai góc. Hồ sơ cũ giữ các món đã sở hữu. Avatar và trận dùng hình Phi công mặc định khi bộ đang mặc thiếu Áo hợp lệ. [Quy tắc và danh sách](plan/sd-11-equipment.md#áo-trọn-thân-và-phụ-kiện-dùng-chung-giữa-túi-và-trận)

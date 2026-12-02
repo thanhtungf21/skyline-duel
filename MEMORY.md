@@ -42,7 +42,7 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-03 | SD-05 · SD-11 | Lọc các mẫu tương thích, cân lại vai, cổ và khuôn mặt, thêm chuột phải trong Túi. | Đã chụp hai kích thước. Kiểm rig, UI, luật trận và điểm ghép của ba mẫu mỗi nhóm đạt. [Bàn giao](docs/STATUS.md#bàn-giao) |
+| 2026-12-03 | SD-05 · SD-11 | Lọc mẫu tương thích, cân lại tỷ lệ áo và khuôn mặt, thêm chuột phải trong Túi. | Kiểm rig, UI, luật trận và điểm ghép đạt. Đã xác nhận vùng bỏ ống gió cắt vai chính diện của cả ba Áo và bổ sung quy tắc thiết kế. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-05 · SD-11 | Gỡ góc ¾ khỏi Túi, render ba bộ phối, lưu tờ sáu tư thế đã duyệt và cách đổi Áo trên rig chung. | UI smoke và rig đạt cho phần preview chính diện. Tờ đã duyệt chờ tích hợp Godot. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-02 · SD-05 · SD-07 · SD-11 | Tích hợp các bố cục duyệt, dáng nằm chung, đếm giờ, Áo trọn bộ và kiểu Súng chuẩn dùng chung nâng cấp. | UI smoke, rig và luật trận đạt. Bản chạy Godot 1600×900, 960×540 và 640×360. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-02 · SD-07 · SD-11 | Dựng lại Túi nhân vật và hai lượt HUD theo bố cục hai ảnh người dùng gửi. | Render Godot ba kích thước. Chờ duyệt. [Bàn giao](docs/STATUS.md#bàn-giao) |

@@ -20,6 +20,7 @@ description: Thiết kế, duyệt preview và tích hợp sprite trang phục, 
 - Đo `anchor` trên atlas từ mốc tương ứng với neo đích ở **bản ghép đã duyệt**. Khi dùng một neo đích chung, điểm quy chiếu này có thể nằm trong vùng trong suốt hoặc ngoài phần ảnh thấy được. Với tỉ lệ `scale`, góc trên trái vùng atlas `region.position` và góc trên trái muốn đặt trong rig `origin`, công thức hiện tại cho `anchor = region.position + (target - origin) / scale`. Trục Y dương hướng xuống. Đối chiếu lại hình ở tỷ lệ thật trước khi chốt.
 - Nếu vị trí đeo và điểm xoay khi chuyển động cần hai mốc khác nhau, ghi rõ cả hai trong preview. Nếu dữ liệu hiện tại thiếu cách biểu diễn, đề xuất độ lệch hoặc điểm xoay riêng cho đúng mẫu trong không gian xương. Kiểm tra các mẫu cũ trước khi thay quy tắc của cả ô.
 - Chốt phần nào ở trước/sau mặt, tóc và thân cùng lỗ mặt, gọng, lòng mũ và vùng cắt tóc qua các bộ phối đại diện. Lưu các đa giác cắt và điểm phụ theo pixel atlas. Vùng cắt tóc đi theo đúng phép biến đổi của mũ, lớp tóc sau đi theo điểm buộc khi có đuôi. Khi tạo bitmap mới, dùng hình đã duyệt làm tham chiếu và ghi nguồn hoặc prompt cạnh tài liệu thiết kế.
+- Với Áo, đối chiếu cả hai vai trên sprite gốc và bản ghép khi ẩn vũ khí. Xuất vũ khí thành lớp riêng và giữ nguyên viền vai theo mẫu đã duyệt. [Quy tắc vai áo và vũ khí](../../design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí)
 
 ## Nghiệm thu trong Godot
 

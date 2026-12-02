@@ -165,6 +165,8 @@ Túi, Cửa hàng và Xưởng chỉ cho chọn các mẫu đã có hình cho ha
 
 Chuột phải vào món trong Túi để mặc nhanh vào bản thử. Bấm lại món đang mặc giữ nguyên món đó. Áo thay cùng lúc thân, quần và giày. Nút **Lưu trang bị** xác nhận bộ đang thử. Mốc duyệt hình mới gồm vai và thân áo cân với đầu, cổ áo khớp dưới cằm, mũi và miệng đọc được, và đế giày giữ đúng đường sàn khi dùng chung bộ qua Túi và trận. [Ảnh trước và sau](../../screenshots/sd-11/can-lai-ao-co/so-sanh-avatar.png) · [Cận cảnh trong trận](../../screenshots/sd-11/can-lai-ao-co/02-sau-pha.png)
 
+Đối chiếu 2026-12-03 xác nhận vùng bỏ ống gió khi vẽ chính diện cắt mất một phần vai bên trái ảnh ở cả ba Áo. Nghiệm thu bản sửa và các Áo mới theo [quy tắc vai áo và vũ khí](../design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí).
+
 ## Chín vũ khí cơ bản và cách đeo trong trận
 
 Bản thử SD-05 · SD-11 trên Bến Mây dùng bộ Phi công nam nhìn ngang đã duyệt về tư thế bò. Dây đeo phân theo hình dáng. Pháo, Phi Tiêu và Sấm Sét nằm chéo qua lưng. Lựu Đạn móc quai hông. Lu Gạch, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ nằm sát giữa lưng như kiện đeo. Các món che sau thân, dây và khóa đi qua lớp áo. Mỗi nhịp bò có vị trí đeo riêng và lật cùng hướng nhìn. Giữ nút bắn chuyển từ đeo sang thao tác cầm, thả sinh đạn hoặc tia, rồi cất lại. Bản thử dùng cơ chế giữ–thả của Gunny. Ảnh minh họa và tài liệu Gunny đã tra không công bố thông số rig hay vị trí móc, nên sơ đồ dây đeo và sprite dưới đây do Skyline Duel thiết kế. [Cách bắn Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html) · [Vũ khí Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/vu-khi.html) · [Bảng trang bị Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/vu-khi-trang-bi.html)

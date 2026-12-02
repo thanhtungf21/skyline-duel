@@ -380,6 +380,12 @@ Khởi đầu bằng một Phi công và Ống gió Mây. Dựng ba hình ngang 
 
 Ảnh duyệt là ảnh ghép hoàn chỉnh. Khi tháo mũ, đổi tóc hoặc đưa tay ra trước, vùng da, tóc hay vai từng bị che cần vẽ bù trên lớp gốc. Cắt alpha chỉ dùng cho phần nhìn thấy rõ và giữ được viền. Preview chính diện có bộ lớp cùng ID món và mốc riêng theo đầu chính diện. Trận dùng bộ lớp ngang phải rồi lật toàn bộ mốc và lớp cho hướng trái. Đồ bất đối xứng có thể khai báo hình trái riêng.
 
+### Quy tắc vai áo và vũ khí
+
+- **Sprite Áo gốc.** Xuất thân từ cổ đến giày với cả hai vai và khớp tay nguyên vẹn. Vẽ đủ đường viền và chi tiết ở những chỗ vũ khí che trong ảnh mẫu. Giữ mốc cổ, hai vai và đường đế giày theo khung chuẩn. Cầu vai, giáp và dây đeo thuộc thiết kế áo có thể bất đối xứng theo mẫu duyệt.
+- **Sprite vũ khí.** Xuất riêng để gắn vào neo lưng hoặc tay theo tư thế. Khi preview ẩn vũ khí, chỉ ẩn lớp vũ khí và giữ nguyên hình áo. Vùng che khi ghép phải giữ đủ đường viền vai ở trạng thái tháo vũ khí.
+- **Nghiệm thu mỗi mẫu Áo.** Đối chiếu sprite gốc với render chính diện trong Túi, lấy tâm cổ làm mốc. Kiểm cả hai đường vai và chi tiết cầu vai với vũ khí ẩn, ở 960×540 và 640×360. Trong trận, kiểm cùng bộ ở hai hướng, nhất là lúc vũ khí rời vai và lúc cất về lưng. Đối chiếu các khác biệt hai bên với mẫu duyệt.
+
 ### Chốt nhịp và điều kiện ghép vừa
 
 - **01 nằm chờ.** Ngực/hông thấp, hai cẳng tay ở trước, súng sau lưng. **02 nhịp A.** Tay gần vươn, tay xa tì, chân xa co đẩy, chân gần duỗi. **03 nhịp B.** Tay xa vươn, tay gần tì, chân gần co đẩy, chân xa duỗi. Đây là quy ước triển khai để làm rõ các phần khuất trong ảnh. Kiểm hai khuỷu, hai gối và đế đang tì bằng mốc riêng. Chuyển pha theo quãng đi thực, kiểm cả đoạn chậm giữa hai tư thế và lúc về nằm chờ.

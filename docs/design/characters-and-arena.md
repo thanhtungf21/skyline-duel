@@ -1,6 +1,6 @@
 # Nhân vật và bản đồ
 
-- [Rig chibi](../../equipment/avatar_rig.gd) ghép thân, đầu và các lớp trang bị từ danh mục. Sảnh, phòng, màn Trang bị và arena dùng cùng bộ vẽ. Dùng mốc chân để đặt nhân vật trên mặt sân, lật theo hướng nhìn và xoay vũ khí quanh đầu nòng theo góc ngắm. [Trang bị local](../plan/sd-11-equipment-preparation.md#bản-local)
+- [Rig chibi](../../equipment/avatar_rig.gd) ghép thân, đầu và các lớp trang bị từ danh mục, mỗi món có thể tách lớp trước/sau bằng đa giác trên atlas. Sảnh, phòng, màn Trang bị và arena dùng cùng rig có trạng thái, cùng bộ hoạt ảnh đứng, bắn, trúng đòn, đạo cụ, Bay, gục và thắng. Dùng mốc chân để đặt nhân vật trên mặt sân, lật theo hướng nhìn và xoay vũ khí quanh đầu nòng theo góc ngắm. [Xếp lớp và hoạt ảnh](avatar-layering-and-animation.md#9-đã-triển-khai) · [Trang bị local](../plan/sd-11-equipment-preparation.md#bản-local)
 - Dùng vị trí chân và nòng từ luật trận để khớp hình với điểm phát đạn. So các tư thế ngắm thấp, cao, giật khi bắn và hết HP. Đọc thêm [mô phỏng đạn và va chạm](../rules/ballistics.md) khi thay vùng va chạm.
 - Sân mái nhà dùng các lớp trời, thành phố và mặt mái. Giữ vật cản nổi trên nền, dùng cùng vị trí sân khi vẽ, tính va chạm và hiển thị bản đồ nhỏ.
 - Học từ các game tham chiếu ở mức cơ chế và khả năng đọc thông tin. Dùng nhân vật, bố cục và tài nguyên riêng của Skyline Duel. Khi thêm tài nguyên từ bên ngoài, ghi nguồn và điều kiện sử dụng cùng thay đổi.

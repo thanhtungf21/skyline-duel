@@ -3,24 +3,46 @@ extends RefCounted
 const Catalog = preload("res://equipment/catalog.gd")
 const PATH := "user://profile.json"
 const BACKUP := PATH + ".bak"
-const VERSION := 1
+const VERSION := 2
 const ACTIVE_LOADOUT := "default"
+const STARTING_WALLET := {"gold": 300, "premium": 0, "bound": 100}
+const MAX_BALANCE := 1_000_000_000
 
 
 static func load_profile() -> Dictionary:
 	var primary := _read(PATH)
-	var backup := _read(BACKUP)
 	if _is_supported(primary):
-		return primary
+		return _upgrade(primary)
+	var backup := _read(BACKUP)
 	if _is_supported(backup):
-		return backup
+		return _upgrade(backup)
 	return _starter_profile()
+
+
+static func item_record(profile: Dictionary, item_id: String) -> Dictionary:
+	for record in profile.items:
+		if record is Dictionary and record.get("item_id") == item_id:
+			return record
+	return {}
+
+
+static func is_active(record: Dictionary) -> bool:
+	return not record.is_empty() and (not record.has("expires_at") \
+		or int(record.expires_at) > int(Time.get_unix_time_from_system()))
+
+
+static func remove_expired_items(gear: Dictionary) -> void:
+	var profile := load_profile()
+	for slot in gear.keys():
+		var record := item_record(profile, gear[slot])
+		if record.has("expires_at") and not is_active(record):
+			gear.erase(slot)
 
 
 static func loadout(profile: Dictionary) -> Dictionary:
 	var owned := {}
 	for record in profile.items:
-		if record is Dictionary and record.get("instance_id") is String and record.get("item_id") is String:
+		if record is Dictionary and record.get("instance_id") is String and record.get("item_id") is String and is_active(record):
 			owned[record.instance_id] = record.item_id
 	for saved in profile.loadouts:
 		if saved is not Dictionary or saved.get("id") != profile.active_loadout_id or saved.get("slots") is not Dictionary:
@@ -37,13 +59,32 @@ static func loadout(profile: Dictionary) -> Dictionary:
 
 
 static func save_loadout(profile: Dictionary, draft: Dictionary) -> Error:
-	var primary := _read(PATH)
-	if _version(primary) > VERSION or (_version(primary) < 0 and _version(_read(BACKUP)) > VERSION):
-		return ERR_UNAVAILABLE
+	return update(_set_loadout.bind(draft), profile)
 
+
+## Apply wallet and inventory changes to the latest copy, then replace the file once.
+static func update(change: Callable, initial := {}) -> Error:
+	var primary := _read(PATH)
+	var backup := {} if _is_supported(primary) else _read(BACKUP)
+	if _version(primary) > VERSION or _version(backup) > VERSION:
+		return ERR_UNAVAILABLE
+	var data: Dictionary
+	if _is_supported(primary):
+		data = _upgrade(primary.duplicate(true))
+	elif _is_supported(backup):
+		data = _upgrade(backup)
+	elif _is_supported(initial):
+		data = _upgrade(initial.duplicate(true))
+	else:
+		data = _starter_profile()
+	var result: Error = change.call(data)
+	return _write(data, primary) if result == OK else result
+
+
+static func _set_loadout(profile: Dictionary, draft: Dictionary) -> Error:
 	var ownership := {}
 	for record in profile.items:
-		if record is Dictionary and record.get("instance_id") is String and record.get("item_id") is String:
+		if record is Dictionary and record.get("instance_id") is String and record.get("item_id") is String and is_active(record):
 			ownership[record.item_id] = record.instance_id
 	var slots := {}
 	for slot: String in draft:
@@ -51,37 +92,59 @@ static func save_loadout(profile: Dictionary, draft: Dictionary) -> Error:
 		if not ownership.has(item_id) or Catalog.item(item_id).get("slot_type") != slot:
 			return ERR_INVALID_DATA
 		slots[slot] = ownership[item_id]
-	var updated := profile.duplicate(true)
-	for saved in updated.loadouts:
-		if saved is Dictionary and saved.get("id") == updated.active_loadout_id:
+	for saved in profile.loadouts:
+		if saved is Dictionary and saved.get("id") == profile.active_loadout_id:
 			saved.slots = slots
-			return _write(updated, primary)
-	updated.active_loadout_id = ACTIVE_LOADOUT
-	updated.loadouts.append({"id": ACTIVE_LOADOUT, "slots": slots})
-	return _write(updated, primary)
+			return OK
+	profile.active_loadout_id = ACTIVE_LOADOUT
+	profile.loadouts.append({"id": ACTIVE_LOADOUT, "slots": slots})
+	return OK
 
 
 static func _starter_profile() -> Dictionary:
 	var items: Array[Dictionary] = []
 	var slots := {}
 	var starter := Catalog.starter()
-	var crypto := Crypto.new()
 	for slot in Catalog.SLOTS:
 		for definition: Dictionary in Catalog.options(slot):
-			var instance_id := _uuid(crypto)
-			items.append({"instance_id": instance_id, "item_id": definition.item_id})
+			if definition.has("acquisition") or not Catalog.offer(definition.item_id).is_empty():
+				continue
+			var record := new_item(definition.item_id)
+			items.append(record)
 			if definition.item_id == starter[slot]:
-				slots[slot] = instance_id
-	return {
-		"schema_version": VERSION,
+				slots[slot] = record.instance_id
+	return _upgrade({
+		"schema_version": 1,
 		"active_loadout_id": ACTIVE_LOADOUT,
 		"items": items,
 		"loadouts": [{"id": ACTIVE_LOADOUT, "slots": slots}],
-	}
+	})
 
 
-static func _uuid(crypto: Crypto) -> String:
-	var bytes := crypto.generate_random_bytes(16)
+static func _upgrade(data: Dictionary) -> Dictionary:
+	if _version(data) == 1:
+		data.schema_version = VERSION
+		data.wallet = STARTING_WALLET.duplicate()
+		data.glass_shards = 2
+		data.ledger = [{"operation": "opening", "delta": STARTING_WALLET.duplicate()}]
+	return data
+
+
+static func save_reduced_motion(enabled: bool) -> Error:
+	return update(_set_reduced_motion.bind(enabled))
+
+
+static func _set_reduced_motion(profile: Dictionary, enabled: bool) -> Error:
+	profile.reduced_motion = enabled
+	return OK
+
+
+static func new_item(item_id: String) -> Dictionary:
+	return {"instance_id": new_id(), "item_id": item_id}
+
+
+static func new_id() -> String:
+	var bytes := Crypto.new().generate_random_bytes(16)
 	bytes[6] = (bytes[6] & 0x0f) | 0x40
 	bytes[8] = (bytes[8] & 0x3f) | 0x80
 	var hex := bytes.hex_encode()
@@ -106,8 +169,23 @@ static func _version(data: Dictionary) -> int:
 
 
 static func _is_supported(data: Dictionary) -> bool:
-	return _version(data) == VERSION and data.get("items") is Array \
-		and data.get("loadouts") is Array and data.get("active_loadout_id") is String
+	var version := _version(data)
+	if data.get("items") is not Array or data.get("loadouts") is not Array or data.get("active_loadout_id") is not String:
+		return false
+	if version == 1:
+		return true
+	if version != VERSION or data.get("wallet") is not Dictionary or data.get("ledger") is not Array:
+		return false
+	if not _is_balance(data.get("glass_shards")):
+		return false
+	for currency in STARTING_WALLET:
+		if not _is_balance(data.wallet.get(currency)):
+			return false
+	return true
+
+
+static func _is_balance(value: Variant) -> bool:
+	return (value is int or value is float) and value >= 0 and value <= MAX_BALANCE and value == int(value)
 
 
 static func _write(data: Dictionary, primary: Dictionary) -> Error:
@@ -119,7 +197,7 @@ static func _write(data: Dictionary, primary: Dictionary) -> Error:
 
 
 static func _replace(path: String, data: Dictionary) -> Error:
-	var temporary := "%s.%s.tmp" % [path, _uuid(Crypto.new())]
+	var temporary := "%s.%s.tmp" % [path, new_id()]
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()

@@ -1,5 +1,13 @@
 {
-  "catalog_revision": 1,
+  "catalog_revision": 3,
+  "offers": [
+    {"item_id": "glasses_mist", "price": 80, "days": 7, "renew_price": 40},
+    {"item_id": "hat_aviator", "price": 120},
+    {"item_id": "shirt_commander", "price": 150},
+    {"item_id": "hair_swept", "price": 100},
+    {"item_id": "weapon_brass", "price": 160},
+    {"item_id": "glasses_red", "price": 90}
+  ],
   "slots": {
     "hat": [
       {"item_id": "hat_cloud_cap", "name": "Mũ Mây", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap", "stats": {"defence": 10}},
@@ -20,7 +28,9 @@
       {"item_id": "glasses_angular", "name": "Kính Hổ phách", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_angular"},
       {"item_id": "glasses_oval", "name": "Kính Ôvan", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_oval"},
       {"item_id": "glasses_purple", "name": "Kính Tím", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_purple"},
-      {"item_id": "glasses_red", "name": "Kính Đỏ", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_red"}
+      {"item_id": "glasses_red", "name": "Kính Đỏ", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_red"},
+      {"item_id": "glasses_lam", "name": "Kính Lam", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_lam", "acquisition": "craft"},
+      {"item_id": "glasses_mist", "name": "Kính Sương", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_mist", "acquisition": "shop"}
     ],
     "hair": [
       {"item_id": "hair_short", "name": "Tóc Ngắn", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_short"},
@@ -38,23 +48,25 @@
     ]
   },
   "art": {
-    "hat_cloud_cap": {"sheet": "hat", "region": [61, 256, 354, 260], "bounds": [-20, -59, 36, 26.44]},
-    "hat_scout": {"sheet": "hat", "region": [449, 244, 422, 272], "bounds": [-22, -60, 43, 27.72]},
-    "hat_compass": {"sheet": "hat", "region": [912, 200, 346, 323], "bounds": [-18, -65, 34, 31.74]},
-    "hat_aviator": {"sheet": "hat", "region": [1316, 213, 354, 334], "bounds": [-19, -58, 35, 33.02]},
-    "hat_captain": {"sheet": "hat", "region": [1717, 226, 404, 280], "bounds": [-21, -62, 39, 27.03]},
-    "shirt_pilot": {"sheet": "shirt", "region": [44, 202, 354, 302], "bounds": [-13, -23, 26, 22.18]},
-    "shirt_scout": {"sheet": "shirt", "region": [473, 201, 369, 302], "bounds": [-15, -24, 29, 23.73]},
-    "shirt_quilt": {"sheet": "shirt", "region": [904, 203, 368, 298], "bounds": [-14, -24, 28, 22.67]},
+    "hat_cloud_cap": {"sheet": "hat", "region": [61, 256, 354, 260], "bounds": [-20, -59, 36, 26.44], "back": [[150,482],[175,463],[270,438],[362,407],[405,388],[440,378],[440,540],[150,540]], "hair_cover": [[-400,-300],[-400,476],[150,476],[175,457],[270,432],[362,401],[405,382],[440,372],[900,372],[900,-300]]},
+    "hat_scout": {"sheet": "hat", "region": [449, 244, 422, 272], "bounds": [-22, -60, 43, 27.72], "back": [[545,500],[560,476],[650,450],[760,420],[860,400],[900,400],[900,540],[545,540]], "hair_cover": [[-400,-300],[-400,520],[470,520],[545,494],[560,470],[650,444],[760,414],[860,394],[1300,394],[1300,-300]]},
+    "hat_compass": {"sheet": "hat", "region": [912, 200, 346, 323], "bounds": [-18, -65, 34, 31.74], "hair_cover": [[-400,-300],[-400,470],[930,470],[990,500],[1160,485],[1230,440],[1260,380],[1700,380],[1700,-300]]},
+    "hat_aviator": {"sheet": "hat", "region": [1316, 213, 354, 334], "bounds": [-19, -58, 35, 33.02], "back": [[1472,404],[1500,384],[1556,372],[1612,368],[1610,430],[1604,560],[1472,560]], "hair_cover": [[-400,-300],[-400,540],[1320,540],[1345,528],[1650,528],[1680,450],[1700,380],[2100,380],[2100,-300]]},
+    "hat_captain": {"sheet": "hat", "region": [1717, 226, 404, 280], "bounds": [-21, -62, 39, 27.03], "hair_cover": [[-400,-300],[-400,440],[1720,440],[1810,485],[2030,472],[2110,430],[2130,380],[2600,380],[2600,-300]]},
+    "shirt_pilot": {"sheet": "shirt", "region": [44, 202, 354, 302], "bounds": [-13, -23, 26, 22.18], "arm": [[300,262],[306,300],[316,372],[405,380],[405,250],[345,245]], "joint_color": "#3f7d7f"},
+    "shirt_scout": {"sheet": "shirt", "region": [473, 201, 369, 302], "bounds": [-15, -24, 29, 23.73], "arm": [[725,250],[722,320],[762,342],[778,402],[850,402],[850,240],[780,236]], "joint_color": "#f7c67d"},
+    "shirt_quilt": {"sheet": "shirt", "region": [904, 203, 368, 298], "bounds": [-14, -24, 28, 22.67], "arm": [[1188,285],[1196,410],[1275,412],[1275,275],[1222,272]], "joint_color": "#374968"},
     "shirt_utility": {"sheet": "shirt", "region": [1355, 200, 318, 307], "bounds": [-12, -24, 24, 23.17]},
-    "shirt_commander": {"sheet": "shirt", "region": [1750, 200, 379, 305], "bounds": [-14, -24, 28, 22.53]},
+    "shirt_commander": {"sheet": "shirt", "region": [1750, 200, 379, 305], "bounds": [-14, -24, 28, 22.53], "arm": [[2055,290],[2063,410],[2140,412],[2140,280],[2095,275]], "joint_color": "#7d4140"},
     "glasses_round": {"sheet": "glasses", "region": [72, 267, 343, 187], "bounds": [-7, -39, 23, 12.54]},
     "glasses_angular": {"sheet": "glasses", "region": [490, 269, 355, 188], "bounds": [-7, -39, 23, 12.18]},
     "glasses_oval": {"sheet": "glasses", "region": [919, 289, 325, 149], "bounds": [-5, -37, 20, 9.17]},
     "glasses_purple": {"sheet": "glasses", "region": [1327, 268, 348, 177], "bounds": [-6, -38, 22, 11.19]},
     "glasses_red": {"sheet": "glasses", "region": [1748, 264, 354, 192], "bounds": [-7, -39, 23, 12.47]},
+    "glasses_lam": {"sheet": "glasses", "region": [1327, 268, 348, 177], "bounds": [-6, -38, 22, 11.19], "tint": "#83c9ff"},
+    "glasses_mist": {"sheet": "glasses", "region": [919, 289, 325, 149], "bounds": [-5, -37, 20, 9.17], "tint": "#88eac9"},
     "hair_short": {"sheet": "hair", "region": [58, 211, 354, 283], "bounds": [-20, -52, 38, 30.38]},
-    "hair_ponytail": {"sheet": "hair", "region": [479, 211, 359, 338], "bounds": [-27, -52, 45, 42.37]},
+    "hair_ponytail": {"sheet": "hair", "region": [479, 211, 359, 338], "bounds": [-27, -52, 45, 42.37], "back": [[465,408],[600,408],[610,425],[612,445],[606,478],[592,560],[465,560]], "pivot": [588,428]},
     "hair_tousled": {"sheet": "hair", "region": [896, 204, 377, 291], "bounds": [-21, -53, 38, 29.33]},
     "hair_bob": {"sheet": "hair", "region": [1321, 213, 359, 294], "bounds": [-20, -52, 38, 31.12]},
     "hair_swept": {"sheet": "hair", "region": [1743, 204, 370, 295], "bounds": [-21, -53, 38, 30.3]},
@@ -64,6 +76,10 @@
     "weapon_silver": {"sheet": "weapon", "region": [1332, 255, 337, 233], "bounds": [-22, -7.0, 22, 15.21]},
     "weapon_coil": {"sheet": "weapon", "region": [1751, 252, 350, 234], "bounds": [-24, -7.38, 24, 16.05]},
     "base_head": {"sheet": "base", "region": [308, 139, 510, 452], "bounds": [-17, -49, 33, 29.25]},
-    "base_body": {"sheet": "base", "region": [1392, 121, 438, 528], "bounds": [-11.5, -27.73, 23, 27.73]}
+    "base_body": {"sheet": "base", "region": [1392, 121, 438, 528], "bounds": [-11.5, -27.73, 23, 27.73], "arm": [[1712,248],[1728,320],[1746,400],[1762,470],[1850,470],[1850,230],[1790,205],[1745,215]], "shoulder": [1762,258], "hand": [1784,420], "joint_color": "#f9e0bb"},
+    "face_hurt": {"sheet": "faces", "region": [40, 40, 510, 452], "bounds": [-17, -49, 33, 29.25]},
+    "face_ko": {"sheet": "faces", "region": [590, 40, 510, 452], "bounds": [-17, -49, 33, 29.25]},
+    "face_happy": {"sheet": "faces", "region": [1140, 40, 510, 452], "bounds": [-17, -49, 33, 29.25]},
+    "face_tired": {"sheet": "faces", "region": [1690, 40, 510, 452], "bounds": [-17, -49, 33, 29.25]}
   }
 }

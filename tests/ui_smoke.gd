@@ -2,6 +2,8 @@ extends SceneTree
 
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
+const Profile = preload("res://equipment/profile.gd")
+const Economy = preload("res://equipment/economy.gd")
 
 const DIRECT_HIT := 220
 const P1_OPENING_SEED := 2
@@ -14,6 +16,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ProjectSettings.set_setting("application/config/use_custom_user_dir", true)
+	ProjectSettings.set_setting("application/config/custom_user_dir_name", "Skyline Duel Smoke/%s" % Profile.new_id())
+	if DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir()) != OK:
+		push_error("Could not create an isolated profile directory for UI tests")
+		quit(1)
+		return
+	_check_profile_migration()
 	_check_skill_rules()
 	_check_rage_rules()
 	_check_skyport_rules()
@@ -23,7 +32,7 @@ func _run() -> void:
 	var result := change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	if result != OK:
 		push_error("Could not load the game's main scene")
-		quit(1)
+		_finish(1)
 		return
 	await scene_changed
 	await _check_lobby()
@@ -169,6 +178,7 @@ func _run() -> void:
 	_check(arena.hud.help_open(), "The ? button opens the guide")
 	await _mouse_click(arena.hud.help_close.get_global_rect().get_center())
 	_check(not arena.hud.help_open(), "The close button dismisses the guide")
+	await _check_duel_reward(arena)
 	_key(KEY_ESCAPE, true)
 	for frame in range(4):
 		await process_frame
@@ -194,8 +204,63 @@ func _run() -> void:
 	_check(not arena.match_state.items_enabled, "Restart preserves the duel configuration")
 	await _check_practice_flow()
 	if not failed:
-		print("PASS: lobby, equipment draft and cancel, room tabs, both maps, movement, aim, fire, skills, damage, HUD, restart, practice range and return paths")
-	quit(int(failed))
+		print("PASS: lobby, player toolbar, shop, bag, wallet, workshop, room tabs, both maps, movement, aim, fire, skills, damage, HUD, restart, practice range and return paths")
+	_finish(int(failed))
+
+
+func _finish(exit_code: int) -> void:
+	for path in [Profile.PATH, Profile.BACKUP]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(OS.get_user_data_dir())
+	quit(exit_code)
+
+
+func _check_profile_migration() -> void:
+	var legacy := {
+		"schema_version": 1, "active_loadout_id": "default",
+		"items": [{"instance_id": "original-hat", "item_id": "hat_scout"}],
+		"loadouts": [{"id": "default", "slots": {"hat": "original-hat"}}],
+	}
+	var file := FileAccess.open(Profile.PATH, FileAccess.WRITE)
+	if file == null:
+		_check(false, "A v1 fixture can be written in the isolated profile directory")
+		return
+	file.store_string(JSON.stringify(legacy))
+	file.close()
+	_check(Profile.loadout(Profile.load_profile()).get("hat") == "hat_scout", "A v1 outfit remains available")
+	_check(Economy.transact(Economy.Action.FORGE) == OK, "A wallet transaction migrates a v1 profile")
+	var migrated := Profile.load_profile()
+	_check(int(migrated.schema_version) == Profile.VERSION
+		and Profile.item_record(migrated, "hat_scout").instance_id == "original-hat"
+		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold) - 60,
+		"Migration preserves instance IDs and charges the expected Gold")
+	DirAccess.remove_absolute(Profile.PATH)
+	if FileAccess.file_exists(Profile.BACKUP):
+		DirAccess.remove_absolute(Profile.BACKUP)
+
+
+func _check_duel_reward(arena) -> void:
+	var before := Profile.load_profile()
+	arena._restart()
+	arena.match_state.wind = 0.0
+	arena.match_state.health[1 - arena.match_state.active] = 1
+	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena.angle = 45.0
+	arena.power = 0.70
+	arena._release_charge(arena.ChargeSource.BUTTON)
+	for step in range(210):
+		if arena.match_state.phase == Rules.Phase.FINISHED:
+			break
+		await physics_frame
+	var after := Profile.load_profile()
+	_check(arena.match_state.phase == Rules.Phase.FINISHED and "Thưởng hoàn thành" in arena.hud.feedback_label.text
+		and Economy.balance(after, "gold") == Economy.balance(before, "gold") + Economy.REWARD_GOLD
+		and int(after.glass_shards) == int(before.glass_shards) + Economy.REWARD_SHARDS,
+		"An actual finishing shot awards Gold and a shard and reports the reward in the HUD")
+	_check(Economy.reward_duel(arena.reward_match_id) == ERR_ALREADY_EXISTS
+		and Economy.balance(Profile.load_profile(), "gold") == Economy.balance(after, "gold"),
+		"A replayed match receipt cannot pay twice")
 
 
 func _check(condition: bool, message: String) -> void:
@@ -207,35 +272,86 @@ func _check(condition: bool, message: String) -> void:
 func _check_lobby() -> void:
 	var lobby = current_scene
 	_check(lobby.name == "Lobby", "Game opens in the lobby")
-	for id in ["ranking", "online", "quests", "team"]:
-		_check(lobby.area_buttons[id].disabled, "Unbuilt lobby area %s is disabled" % id)
+	var menu = lobby.player_menu
+	var browser = menu.browser
 	_check(not lobby.area_buttons["practice"].disabled, "The practice range is open")
-	_check(not lobby.area_buttons["forge"].disabled, "Equipment is open")
 	_check(lobby.area_buttons["duel"].has_focus(), "The arena entry has keyboard focus")
-	await _mouse_click(Vector2(120, 505))
-	_check(current_scene == lobby, "Clicking a locked area keeps the lobby")
 
-	await _mouse_click(lobby.area_buttons["forge"].get_global_rect().get_center())
-	await _wait_for_scene("Equipment")
-	var equipment = current_scene
-	var saved: Dictionary = equipment.committed.duplicate()
-	for index in range(5):
-		await _mouse_click(equipment.tab_buttons[index].get_global_rect().get_center())
-		_check(equipment.selected_slot == index and equipment.item_icons[4].texture != null,
-			"Each equipment tab opens with five item images")
-	await _mouse_click(equipment.tab_buttons[0].get_global_rect().get_center())
-	var alternate: int = 1 if equipment.item_buttons[0].button_pressed else 0
-	await _mouse_click(equipment.item_buttons[alternate].get_global_rect().get_center())
-	_check(equipment.draft != saved and equipment.committed == saved and not equipment.save_button.disabled,
-		"Selecting equipment changes the draft and enables Save")
-	await _mouse_click(equipment.item_buttons[5].get_global_rect().get_center())
-	_check(not equipment.draft.has("hat"), "Unequipping clears just the selected slot")
-	if equipment.draft != saved:
-		await _mouse_click(equipment.cancel_button.get_global_rect().get_center())
-	_check(equipment.draft == saved and equipment.save_button.disabled, "Cancel restores the saved equipment")
+	await _mouse_click(menu.identity.get_global_rect().get_center())
+	_check(menu.current_page == "person" and is_instance_valid(menu.portrait), "The player portrait opens the profile on the island")
+	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
+	_check(menu.current_page == "bag" and browser.visible and not browser.is_shop, "The toolbar opens the owned inventory")
+	var saved: Dictionary = browser.committed.duplicate()
+	browser.show_owned(Economy.FORGE_ITEM)
+	_check(browser.selected_id == Economy.FORGE_ITEM and browser.detail_icon.texture != null, "Selecting an item shows its art and detail")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.draft != saved and browser.committed == saved and not browser.save_button.disabled,
+		"Equipping updates the preview before saving")
+	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
+	_check(browser.draft == saved and browser.save_button.disabled, "Cancel restores the saved equipment")
+	await _mouse_click(browser.filters[3].get_global_rect().get_center())
+	_check(browser.visible_ids.has("glass_shard") and browser.detail_value.text.begins_with("Số lượng"), "Materials have a visible count")
+
+	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
+	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 6, "The shop opens with six item cards")
+	browser.search.text = "Kính Sương"
+	browser.search.text_changed.emit(browser.search.text)
+	_check(browser.selected_id == Economy.SHOP_ITEM and browser.visible_ids.size() == 1, "Shop search narrows the item cards")
+	_check(browser.rig.loadout.glasses == Economy.SHOP_ITEM and Profile.loadout(Profile.load_profile()) == saved,
+		"Trying on a shop item does not modify the saved loadout")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.confirmation.visible, "Buying opens a price confirmation")
+	browser.confirmation.hide()
+	var initial_gold := Economy.balance(Profile.load_profile(), "gold")
+	var initial_bound := Economy.balance(Profile.load_profile(), "bound")
+	browser.confirmation.confirmed.emit()
+	_check(Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY)
+		and Economy.balance(Profile.load_profile(), "gold") == initial_gold
+		and Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.SHOP_ITEM)),
+		"Buying grants the timed cosmetic and charges only bound currency")
+	_check(Economy.transact(Economy.Action.BUY) != OK
+		and Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY),
+		"A purchase cannot charge again for an owned item")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(menu.current_page == "bag" and browser.selected_id == Economy.SHOP_ITEM, "Owned offers open that item in the bag")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	_check(Profile.loadout(Profile.load_profile()).glasses == Economy.SHOP_ITEM, "Saving the outfit persists the purchased cosmetic")
+
+	await _mouse_click(menu.toolbar.topup.get_global_rect().get_center())
+	await _mouse_click(menu.service_buttons[Economy.Action.TOP_UP].get_global_rect().get_center())
+	await _mouse_click(menu.service_buttons[Economy.Action.EXCHANGE].get_global_rect().get_center())
+	_check(Economy.balance(Profile.load_profile(), "premium") == 50
+		and Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY) + 50,
+		"Simulated top-up and exchange update the two separate balances")
+	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
+	browser.show_owned(Economy.SHOP_ITEM)
+	var expiration := int(Profile.item_record(Profile.load_profile(), Economy.SHOP_ITEM).expires_at)
+	await _mouse_click(browser.secondary_action.get_global_rect().get_center())
+	_check(browser.confirmation.visible, "The bag can renew a timed cosmetic")
+	browser.confirmation.hide()
+	browser.confirmation.confirmed.emit()
+	_check(int(Profile.item_record(Profile.load_profile(), Economy.SHOP_ITEM).expires_at) > expiration,
+		"Renewal extends the stored expiration")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		Profile.item_record(data, Economy.SHOP_ITEM).expires_at = 1
+		return OK
+	) == OK and not Profile.loadout(Profile.load_profile()).has("glasses"),
+		"An expired cosmetic remains owned and drops out of the active outfit")
+	_check(Economy.transact(Economy.Action.RENEW) != OK, "Insufficient funds cannot renew an expired cosmetic")
+	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
+	await _mouse_click(menu.service_buttons[Economy.Action.FORGE].get_global_rect().get_center())
+	await _mouse_click(menu.service_buttons[Economy.Action.CRAFT].get_global_rect().get_center())
+	_check(Economy.level(Profile.load_profile()) == 1 and Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
+		"The workshop forges and crafts through the gold wallet")
+	await _mouse_click(menu.toolbar.settings.get_global_rect().get_center())
+	var motion_before: bool = menu.profile.get("reduced_motion", false)
+	await _mouse_click(menu.reduce_motion.get_global_rect().get_center())
+	_check(Profile.load_profile().get("reduced_motion") != motion_before, "Reduced motion persists in the profile")
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
-	await _wait_for_scene("Lobby")
+	await _frames(2)
+	_check(menu.current_page == "home" and lobby.area_buttons.duel.has_focus(), "Escape closes the menu and restores lobby keyboard focus")
 
 	_key(KEY_ENTER, true)
 	_key(KEY_ENTER, false)

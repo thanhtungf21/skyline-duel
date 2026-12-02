@@ -1,0 +1,150 @@
+extends RefCounted
+
+const UI = preload("res://ui/duel_ui.gd")
+const Catalog = preload("res://equipment/catalog.gd")
+const SERIF = preload("res://art/fonts/NotoSerif-Bold.ttf")
+
+const INK := Color("#203935")
+const MUTED := Color("#47635d")
+const PAPER := Color("#faf4e6")
+const CARD := Color("#fff9ee")
+const SAND := Color("#efe7d3")
+const EDGE := Color("#d3c4a8")
+const PINE := Color("#183c37")
+const TEAL := Color("#28766a")
+const MINT := Color("#dceee2")
+const GOLD := Color("#ffd586")
+const WHITE := Color("#eff8ed")
+const PURPLE := Color("#604583")
+
+const ICONS := {
+	"home": [[[-8, 0], [0, -7], [8, 0]], [[-6, -1], [-6, 7], [6, 7], [6, -1]], [[0, 7], [0, 3]]],
+	"person": [[[-8, 7], [-6, 3], [-3, 1], [3, 1], [6, 3], [8, 7]]],
+	"bag": [[[-7, -3], [7, -3], [7, 7], [-7, 7], [-7, -3]], [[-4, -3], [-3, -7], [3, -7], [4, -3]], [[-3, 2], [3, 2]]],
+	"shop": [[[-8, -2], [-6, -7], [6, -7], [8, -2], [-8, -2]], [[-6, -2], [-6, 7], [6, 7], [6, -2]], [[0, 2], [0, 7]]],
+	"forge": [[[-6, 7], [3, -2]], [[-5, -3], [0, -8], [7, -2], [3, 2], [-5, -3]]],
+	"topup": [[[-4, 0], [4, 0]], [[0, -4], [0, 4]]],
+	"settings": [[[-8, -4], [8, -4]], [[-8, 1], [8, 1]], [[-8, 6], [8, 6]], [[-3, -6], [-3, -2]], [[4, -1], [4, 3]], [[-2, 4], [-2, 8]]],
+}
+
+
+static func panel(parent: Control, bounds: Rect2, fill := PAPER, edge := EDGE, radius := 10) -> Panel:
+	var block := UI.panel(parent, bounds, fill)
+	block.add_theme_stylebox_override("panel", UI.panel_style(fill, edge, radius))
+	return block
+
+
+static func label(parent: Control, bounds: Rect2, value := "", points := 14, color := INK) -> Label:
+	var node := UI.label(parent, bounds, value, points, color)
+	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	node.size = bounds.size
+	return node
+
+
+static func heading(parent: Control, bounds: Rect2, value: String, points := 26) -> Label:
+	var node := label(parent, bounds, value, points, PINE)
+	node.add_theme_font_override("font", SERIF)
+	return node
+
+
+static func button(parent: Control, bounds: Rect2, value: String, fill := SAND, ink := INK, edge := EDGE) -> Button:
+	var node := UI.button(parent, bounds, value)
+	node.add_theme_font_size_override("font_size", 14)
+	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		node.add_theme_color_override(state, ink)
+	node.add_theme_color_override("font_disabled_color", MUTED)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var background := fill
+		match state:
+			"hover":
+				background = fill.lightened(0.10)
+			"pressed", "hover_pressed":
+				background = fill.darkened(0.08)
+			"disabled":
+				background = SAND
+		node.add_theme_stylebox_override(state, UI.panel_style(background, edge, 8))
+	var focus := UI.panel_style(Color.TRANSPARENT, Color("#d09c37") if ink == WHITE else TEAL, 8)
+	focus.set_border_width_all(2)
+	node.add_theme_stylebox_override("focus", focus)
+	node.size = bounds.size
+	return node
+
+
+static func search_field(parent: Control, bounds: Rect2, hint: String) -> LineEdit:
+	var field := LineEdit.new()
+	field.position = bounds.position
+	field.size = bounds.size
+	field.placeholder_text = hint
+	field.set("accessibility_name", hint)
+	field.add_theme_font_size_override("font_size", 14)
+	field.add_theme_color_override("font_color", INK)
+	field.add_theme_color_override("font_placeholder_color", MUTED)
+	field.add_theme_color_override("caret_color", INK)
+	var style := UI.panel_style(CARD, EDGE, 7)
+	style.content_margin_left = 9
+	style.content_margin_right = 9
+	field.add_theme_stylebox_override("normal", style)
+	var focus := UI.panel_style(Color.TRANSPARENT, TEAL, 7)
+	focus.set_border_width_all(2)
+	field.add_theme_stylebox_override("focus", focus)
+	field.clear_button_enabled = true
+	parent.add_child(field)
+	return field
+
+
+static func item_image(parent: Control, bounds: Rect2) -> TextureRect:
+	var node := TextureRect.new()
+	node.position = bounds.position
+	node.size = bounds.size
+	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(node)
+	return node
+
+
+static func show_item(node: TextureRect, definition: Dictionary) -> void:
+	var art: String = definition.get("appearance_id", "")
+	node.texture = Catalog.texture(art) if not art.is_empty() else null
+	node.modulate = Catalog.tint(art) if not art.is_empty() else Color.WHITE
+
+
+static func coin(canvas: CanvasItem, center: Vector2, currency: String, radius := 9.0) -> void:
+	var fill: Color = {"gold": Color("#ffd182"), "premium": Color("#c7e8f0"), "bound": Color("#e8d7fb")}[currency]
+	var border: Color = {"gold": Color("#955d23"), "premium": Color("#2e6777"), "bound": PURPLE}[currency]
+	canvas.draw_circle(center, radius, fill, true, -1, true)
+	canvas.draw_arc(center, radius - 1.0, 0, TAU, 24, border, 1, true)
+	var mark: String = {"gold": "V", "premium": "X", "bound": "K"}[currency]
+	var points := maxi(9, roundi(radius * 1.05))
+	var typeface := ThemeDB.fallback_font
+	var width := typeface.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+	canvas.draw_string(typeface, center + Vector2(-width * 0.5, points * 0.35), mark,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, points, border)
+
+
+static func icon(canvas: CanvasItem, name: String, center: Vector2, tint := WHITE) -> void:
+	for path in ICONS[name]:
+		var points := PackedVector2Array()
+		for pair in path:
+			points.append(center + Vector2(pair[0], pair[1]))
+		canvas.draw_polyline(points, tint, 1.6, true)
+	if name == "person":
+		canvas.draw_arc(center + Vector2(0, -4.5), 3.2, 0, TAU, 20, tint, 1.5, true)
+	if name == "topup":
+		canvas.draw_arc(center, 7.5, 0, TAU, 24, tint, 1.5, true)
+
+
+static func shard(canvas: CanvasItem, center: Vector2) -> void:
+	var points := PackedVector2Array()
+	for offset in [Vector2(0, -16), Vector2(14, -6), Vector2(9, 13), Vector2(-7, 16), Vector2(-14, 0)]:
+		points.append(center + offset)
+	canvas.draw_colored_polygon(points, Color("#90d9e4"))
+	points.append(points[0])
+	canvas.draw_polyline(points, Color("#246d7d"), 2, true)
+	canvas.draw_line(center + Vector2(0, -15), center + Vector2(-4, 9), Color("#edfbfb"), 2, true)
+
+
+static func stage(canvas: CanvasItem, center: Vector2, radius: float) -> void:
+	canvas.draw_circle(center, radius, Color("#eef4e9"), true, -1, true)
+	canvas.draw_arc(center, radius + 5, 0, TAU, 64, Color("#c3d9c9"), 1.25, true)

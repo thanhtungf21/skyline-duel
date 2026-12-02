@@ -105,8 +105,8 @@ Sảnh dùng phương án chibi tối giản đã duyệt. Đảo chính có đ�
 | --- | --- |
 | Sân đấu | Nút nền hổ phách, nhận focus mặc định và mở tab Đấu 1v1. |
 | Phòng tập | Nút viền xanh, mở tab Phòng tập. Nhấn Tab hoặc ↓ từ Sân đấu để chuyển focus. |
-| Trang bị | Nút xanh nhạt ở chân màn hình. Mở màn xem trước, đổi và lưu bộ đồ local cho P1. Nhấn Tab từ Phòng tập để chuyển focus. |
-| Xếp hạng, Đấu mạng, Nhiệm vụ, Đấu đội | Các mục khóa ở chân màn hình, có biểu tượng ổ khóa và bỏ qua khi di chuyển focus. |
+| Cụm người chơi | Chân dung mở Nhân vật. Vàng, Xu và Xu khóa hiện bên phải tên game. |
+| Thanh công cụ | Mở Sảnh, Nhân vật, Túi, Cửa hàng, Xưởng, Nạp Xu và Cài đặt. Esc từ các màn này về Sảnh. |
 
 Godot vẽ chữ, nút, viền focus và các biểu tượng phía trên [tranh nền WebP 1440×810](../../art/lobby_chibi.webp). Noto Serif Bold được đóng gói cùng [giấy phép OFL](../../art/fonts/OFL-Noto.txt) để giữ kiểu tiêu đề tiếng Việt trên các thiết bị. [Ảnh Godot 960×540](../../screenshots/sanh-chibi/sanh-960x540.png) · [Ảnh 640×360](../../screenshots/sanh-chibi/sanh-640x360.png)
 
@@ -118,6 +118,14 @@ Mẫu bảy công trình, khung trò chuyện và thanh công cụ thuộc [lầ
 > Production game background plate. Remove the ENTIRE user interface from the supplied approved concept: erase Skyline Duel wordmark and its cloud logo, the guest label at top right, island name and gold underline, both buttons including arrows, and all of the footer rule, icons, and text. Fill their positions seamlessly with the surrounding warm ivory gouache paper sky. Leave THE REST of the image as close as possible to the source, especially exact 16:9 framing, position of the two islands and trees, battle arena and cottage proportions, bridge, waterfall and blue sky. Preserve the large nearly empty pale cream region on the left, the warm ivory upper left and lower footer region. Keep landscape elements on the right. Do not recenter, zoom, introduce props, or add any new labels. No letters, glyphs, icons, borders or controls anywhere. This is the clean illustration to be placed under the live text and controls of a Godot lobby.
 
 </details>
+
+## Preview SD-11 · Cửa hàng, Túi và Nhân vật
+
+- **Cửa hàng** đặt ảnh, tên, thời hạn và giá ngay trên thẻ món. Chọn thẻ để mặc thử trên chibi ở khung bên phải, rồi xác nhận mua bằng đơn vị đã ghi. Có bộ lọc theo loại món và tìm theo tên. [Preview Cửa hàng](../../screenshots/sd-11/cua-hang-preview.png) · [Tham chiếu Shop Gunny PC 3.0](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/gunny-3-0-cua-hang-khoac-ao-moi.html)
+- **Túi** đặt nhân vật và các ô đang mặc cạnh lưới vật phẩm sở hữu. Chọn một ô để xem chỉ số, chênh lệch, thời hạn và thao tác phù hợp. Tab Trang bị, Thời trang và Nguyên liệu dùng cùng lưới. Món hết hạn mở Gia hạn từ khung chi tiết. [Preview Túi](../../screenshots/sd-11/tui-do-preview.png) · [Tham chiếu Túi Gunny PC](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/mot-so-thay-doi-giao-dien-trong-phien-ban-suc-manh-thoi-trang.html)
+- **Nhân vật và thanh công cụ** đặt chân dung, tên và trạng thái hồ sơ bên trái thanh trên. Ba số dư nằm bên phải. Thanh dưới dùng biểu tượng kèm nhãn cho Sảnh, Nhân vật, Túi, Cửa hàng, Xưởng, Nạp Xu và Cài đặt. Khung Nhân vật mở ngay trên đảo, hiện bộ đang mặc và phần chỉ số cộng từ đồ. [Preview Nhân vật](../../screenshots/sd-11/thanh-nguoi-choi-preview.png) · [Thanh menu Gunny PC](https://gunnypc.vnggames.com/thuvien/huong-dan-29/giao-dien-game.html) · [Thông tin nhân vật Gunny Mobi](https://gunnymobi.vn/bai-viet/huong-dan/giao-dien-tro-choi.html)
+
+Đã đưa bố cục duyệt vào Godot. Túi dùng Lưu bộ đồ và Hủy khi có thay đổi. Xưởng hiện thẻ rèn và ghép, Nạp Xu hiện gói mô phỏng và tỷ lệ đổi, Cài đặt lưu lựa chọn giảm chuyển động. Đã kiểm tra bố cục ở 960×540 và 640×360 trên Xvfb cùng luồng chuột và bàn phím trong smoke test. Kiểm tra chạm trên thiết bị thật còn chờ. [Cửa hàng trong Godot](../../screenshots/sd-11/cua-hang-godot-960x540.png) · [Túi trong Godot](../../screenshots/sd-11/tui-do-godot-960x540.png) · [Nhân vật trong Godot](../../screenshots/sd-11/nhan-vat-godot-960x540.png)
 
 ## HUD phòng tập
 

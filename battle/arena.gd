@@ -4,10 +4,17 @@ const Maps = preload("res://battle/duel_map.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Catalog = preload("res://equipment/catalog.gd")
+const Economy = preload("res://equipment/economy.gd")
+const Profile = preload("res://equipment/profile.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
 const IMPACT_DURATION := 0.35
-const HIT_POSE_DURATION := 0.18
+## Damage from one blast at or above this plays the heavy hit pose.
+const HEAVY_HIT := 150
+const LOW_HEALTH := MatchRules.MAX_HP / 4
+const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Color("#9fe3ff"), Color("#c3f584")]
+const SKILL_COLORS := [Color("#ff7b6b"), Color("#8ecae6")]
+const RAGE_COLOR := Color("#ff5d5d")
 const ROUND_PAUSE_STEPS := 12
 const FREEZE_COLOR := Color("#9fe3ff")
 const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay"]
@@ -34,9 +41,10 @@ var round_pause := 0
 var volley_health := Vector2i.ZERO
 var volley_notes := PackedStringArray()
 var last_shot := "Bấm ? hoặc H để xem hướng dẫn."
-var pose_time := 0.0
-var recoil_time := 0.0
-var hit_time := PackedFloat32Array([0.0, 0.0])
+## One pose rig per seat. Rigs only read rule state and events, never change them.
+var rigs: Array = []
+var rig_feet := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+var rig_active := -1
 ## Last positions of every bullet in flight, one snapshot per simulation step.
 var trail: Array[PackedVector2Array] = []
 ## Practice: full path of the shot in flight, and of the previous resolved shot.
@@ -44,12 +52,16 @@ var shot_path := PackedVector2Array()
 var ghost_path := PackedVector2Array()
 var ghost_label := ""
 var shot_label := ""
+var reward_match_id := ""
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if not practice:
+		reward_match_id = Profile.new_id()
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Catalog.starter(), Catalog.starter(1)]
+	_make_rigs()
 	$Rooftop.visible = map_id == Maps.Id.ROOFTOP
 	$Skyport.visible = map_id == Maps.Id.SKYPORT
 	hud.angle_adjusted.connect(_adjust_angle)
@@ -129,10 +141,7 @@ func _cancel_aim_input() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	pose_time += MatchRules.STEP
-	recoil_time = maxf(0.0, recoil_time - MatchRules.STEP)
-	for index in range(hit_time.size()):
-		hit_time[index] = maxf(0.0, hit_time[index] - MatchRules.STEP)
+	_advance_rigs()
 	impact_time = maxf(0.0, impact_time - MatchRules.STEP)
 	for blast in blasts:
 		blast.time -= MatchRules.STEP
@@ -146,8 +155,40 @@ func _physics_process(_delta: float) -> void:
 				round_pause -= 1
 			else:
 				_advance_shot()
+				if not practice and match_state.phase == MatchRules.Phase.FINISHED:
+					_reward_duel()
 	_refresh_hud()
 	queue_redraw()
+
+
+func _make_rigs() -> void:
+	Profile.remove_expired_items(fighter_loadouts[0])
+	rigs.clear()
+	for index in range(2):
+		rigs.append(Rig.new(fighter_loadouts[index], UI.PLAYERS[index], index * 1.3))
+		rig_feet[index] = _feet(index)
+	rig_active = match_state.active
+
+
+func _facing(index: int) -> float:
+	return 1.0 if index == 0 else -1.0
+
+
+func _feet(index: int) -> Vector2:
+	var body := match_state.fighter(index)
+	return Vector2(body.get_center().x, body.end.y)
+
+
+func _advance_rigs() -> void:
+	for index in range(2):
+		var feet := _feet(index)
+		var walking := match_state.phase == MatchRules.Phase.AIM and absf(feet.x - rig_feet[index].x) > 0.01
+		rigs[index].advance(MatchRules.STEP, match_state.health[index] > 0, walking)
+		rig_feet[index] = feet
+	if match_state.active != rig_active:
+		rig_active = match_state.active
+		if match_state.phase == MatchRules.Phase.AIM and not practice:
+			rigs[rig_active].play_hop()
 
 
 func _advance_aim() -> void:
@@ -173,6 +214,7 @@ func _set_angle(value: float) -> void:
 
 func _use_skill(skill: int) -> void:
 	if match_state.use_skill(skill):
+		rigs[match_state.active].play_item(SKILL_COLORS[skill])
 		last_shot = "Đã bật Tăng sát thương." if skill == MatchRules.Skill.BOOST else "Đã bật Khiên."
 		_refresh_hud()
 		queue_redraw()
@@ -185,6 +227,7 @@ func _toggle_item(item: int) -> void:
 		last_shot = "Đã bỏ %s." % ITEM_NAMES[item]
 	else:
 		last_shot = "Đã chọn %s." % ITEM_NAMES[item]
+		rigs[match_state.active].play_item(ITEM_COLORS[item])
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	_refresh_hud()
 	queue_redraw()
@@ -193,6 +236,8 @@ func _toggle_item(item: int) -> void:
 func _toggle_rage() -> void:
 	if match_state.toggle_rage():
 		last_shot = "Đã bật Nộ." if match_state.rage_armed else "Đã hủy Nộ."
+		if match_state.rage_armed:
+			rigs[match_state.active].play_item(RAGE_COLOR)
 		_refresh_hud()
 
 
@@ -215,10 +260,11 @@ func _release_charge(source: ChargeSource) -> void:
 	charge_source = ChargeSource.NONE
 	volley_health = Vector2i(match_state.health[0], match_state.health[1])
 	volley_notes.clear()
+	var shooter := match_state.active
 	match_state.fire(angle, power)
+	rigs[shooter].play_fire()
 	_consume_events()
 	hud.last_power = power
-	recoil_time = 0.18
 	last_shot = "Đang chờ điểm rơi…"
 	trail.clear()
 	_snapshot_trail()
@@ -273,15 +319,18 @@ func _consume_events() -> void:
 					trail.clear()
 			"blast":
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45)})
-				for index in range(hit_time.size()):
+				for index in range(2):
 					if event.lost[index] > 0:
-						hit_time[index] = HIT_POSE_DURATION
+						var side := signf(_feet(index).x - event.point.x)
+						rigs[index].play_hit(event.lost[index] >= HEAVY_HIT, side, _facing(index))
 			"freeze":
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": FREEZE_COLOR})
 				volley_notes.append("P%d bị đóng băng" % (event.target + 1) if event.hit else "Băng trượt")
 			"thaw":
 				volley_notes.append("P%d tan băng" % (event.target + 1))
 			"teleport":
+				if event.from != event.to:
+					rigs[match_state.active].start_fly(event.from, event.to)
 				volley_notes.append("Không có chỗ đáp" if event.from == event.to else "P%d đã bay tới chỗ mới" % (match_state.active + 1))
 			"skip_turn":
 				volley_notes.append("P%d bỏ lượt vì đóng băng" % (event.player + 1))
@@ -363,6 +412,7 @@ func _restart() -> void:
 		queue_redraw()
 		return
 	match_state = MatchRules.new(randi(), map_id, false, duel_items_enabled)
+	reward_match_id = Profile.new_id()
 	angle = 45.0
 	power = 0.0
 	charge_source = ChargeSource.NONE
@@ -371,8 +421,7 @@ func _restart() -> void:
 	round_pause = 0
 	last_shot = "Bấm ? hoặc H để xem hướng dẫn."
 	hud.last_power = -1.0
-	recoil_time = 0.0
-	hit_time.fill(0.0)
+	_make_rigs()
 	trail.clear()
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	if focus_owner:
@@ -387,11 +436,21 @@ func _return_to_hub() -> void:
 	room.selected_map = map_id
 	room.duel_items_enabled = duel_items_enabled
 	room.fighter_loadouts = fighter_loadouts.duplicate(true)
+	Profile.remove_expired_items(room.fighter_loadouts[0])
 	get_tree().change_scene_to_node(room)
 
 
 func _refresh_hud() -> void:
 	hud.refresh(match_state, angle, power, charge_source != ChargeSource.NONE, last_shot)
+
+
+func _reward_duel() -> void:
+	var result := Economy.reward_duel(reward_match_id)
+	if result == OK or result == ERR_ALREADY_EXISTS:
+		last_shot = "Thưởng hoàn thành · +%d Vàng · +%d mảnh kính" % [
+			Economy.REWARD_GOLD, Economy.REWARD_SHARDS]
+	else:
+		last_shot = "Chưa lưu được thưởng trận."
 
 
 func _draw() -> void:
@@ -402,19 +461,25 @@ func _draw() -> void:
 			_draw_target(match_state.fighter(1))
 			continue
 		var body := match_state.fighter(index)
-		var feet := Vector2(body.get_center().x, body.end.y)
 		var color: Color = UI.PLAYERS[index]
 		var alive := match_state.health[index] > 0
 		var current := match_state.active == index
-		var facing := 1.0 if index == 0 else -1.0
-		var bob := sin(pose_time * 4.0 + index) if alive else 0.0
+		var facing := _facing(index)
+		var rig = rigs[index]
+		var feet: Vector2 = rig.visual_feet(_feet(index))
 		if match_state.guarding[index] and alive:
 			draw_circle(feet + Vector2(0, -25), 35, Color(color, 0.16), true, -1, true)
 			draw_arc(feet + Vector2(0, -25), 35, 0, TAU, 48, color, 2, true)
 		var frozen: bool = match_state.frozen[index] > 0
-		Rig.draw_avatar(self, feet, color, fighter_loadouts[index], facing, angle if current else 27.0, 1.0,
-			Vector2(bob if not frozen else 0.0, recoil_time * 24.0 if current else 0.0), alive,
-			MatchRules.MUZZLE_OFFSET, hit_time[index] / HIT_POSE_DURATION)
+		var finished := match_state.phase == MatchRules.Phase.FINISHED
+		rig.draw(self, _feet(index), facing, angle if current else Rig.REST_ANGLE, 1.0, {
+			"aiming": current and match_state.phase == MatchRules.Phase.AIM,
+			"charge": power if current and charge_source != ChargeSource.NONE else 0.0,
+			"frozen": frozen,
+			"low_health": alive and match_state.health[index] <= LOW_HEALTH,
+			"winner": finished and alive and match_state.health[1 - index] == 0,
+			"muzzle": MatchRules.MUZZLE_OFFSET,
+		})
 		if frozen and alive:
 			_draw_ice(body, match_state.frozen[index])
 		var badge := feet + Vector2(0, -78)

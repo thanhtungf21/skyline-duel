@@ -95,9 +95,29 @@ Hàm thuần `resolve(base, items, catalog, ruleset, stats_mode)` nhận các m�
 
 Thêm trường vào `fighters[]` thì tăng `schema_version` của cấu hình trận. Đổi hệ số hoặc giới hạn chỉ số thì dùng `ruleset_id` mới. `MatchRules` chỉ nhận phần thông số cần mô phỏng. Hiện `ui/hub.gd` mới truyền sân và tùy chọn trận sang arena, còn sát thương và bán kính nổ là hằng số trong lớp luật. Nối cấu hình vũ khí và chỉ số ở P3 sau khi có dữ liệu SD-10. [Quy ước phiên bản](sd-05-demo-data.md#mẫu-cấu-hình-trận) · [Tạo trận hiện tại](../../ui/hub.gd) · [Lớp luật](../../battle/match_rules.gd)
 
+## Mở rộng danh mục và kho đồ
+
+Rà soát ngày 2026-12-02 trên nhánh `sd-11/xep-lop-hoat-anh`. Tách ba quy mô khi thiết kế và đo: số định nghĩa trong danh mục toàn game, số món một tài khoản sở hữu và số bộ phối người chơi lưu. Một bộ do game phát hành có thể tham chiếu danh sách `item_id`. Bộ người chơi mặc hoặc lưu tham chiếu các `instance_id` thuộc tài khoản đó. Số tổ hợp có thể phối tăng theo số mẫu ở mỗi ô, còn rig mỗi nhân vật chỉ vẽ các lớp đang mặc.
+
+| Phần | Hiện tại | Đề xuất khi mở rộng |
+| --- | --- | --- |
+| Danh mục | JSON đóng gói, tra nhanh qua bảng theo `item_id`. Bộ mặc định chọn theo vị trí trong danh sách. | Giữ ID ổn định, khai báo bộ mặc định theo ID. Sinh dữ liệu phát hành từ nguồn biên tập, kiểm tra ID trùng, sai ô, ngân sách chỉ số, tham chiếu ảnh và điểm neo. Giữ phiên bản cũ và đánh dấu món ngừng cấp để vẫn đọc được món đã sở hữu. |
+| Màn Trang bị | Năm thẻ mỗi ô và một thẻ tháo. Món thứ sáu chiếm thẻ tháo, món thứ bảy gây truy cập ngoài mảng. Danh sách hiện lấy từ danh mục, còn quyền sở hữu được kiểm tra khi lưu. | Lấy kho làm nguồn của màn mặc đồ, tra danh mục để hiện tên và chỉ số. Lọc theo ô, tìm theo tên, sắp xếp ổn định và phân trang hoặc tái sử dụng các thẻ đang thấy. Tách nút tháo. Chọn theo `instance_id` để hai món cùng mẫu vẫn phân biệt được. |
+| Hình ảnh | Sáu atlas được nạp sẵn, vùng ảnh được chọn theo `appearance_id`. | Giữ rig và ID ngoại hình. Chia atlas thành các trang theo nhóm, tách ảnh nhỏ dùng trong kho, nạp theo phần đang xem và giới hạn bộ nhớ đệm. Kiểm tra các món có nhiều lớp, nhiều tư thế trên rig chung. |
+| Hồ sơ local | Hồ sơ mới cấp mọi mẫu đang có. Hồ sơ cũ giữ danh sách đã lưu. Nạp và lưu đọc hoặc ghi cả JSON. Khi lưu, hai bản cùng `item_id` bị dồn về một UUID theo cách lập bảng tra hiện tại. | Khai báo gói khởi đầu riêng. Giữ bộ nháp theo UUID và đọc hồ sơ v1 bằng các UUID hiện có. Áp dụng thay đổi cấu trúc bằng migration có phiên bản. Kho local tiếp tục phục vụ chơi offline. |
+| Kho online | P5 có thiết kế dữ liệu và luồng lưu. | API trả kho theo tài khoản với cursor ổn định khi phân trang. Dùng index theo chủ và trường sắp xếp chính. Máy chủ xác thực từng UUID, lưu theo phiên bản bộ đồ và khóa thông số lúc vào trận. |
+
+**Chuyển người chơi từ local lên online.** Tạo tài khoản và cấp gói khởi đầu từ máy chủ. Nếu cần giữ ngoại hình từ bản thử local, đọc bộ đang mặc như gợi ý rồi áp lại các mẫu mà tài khoản online đã được cấp. Món, tiền và tiến trình online do máy chủ cấp theo các nghiệp vụ đã xác thực.
+
+**Cân bằng và kiểm tra phát hành.** Dùng ngân sách chỉ số và trần theo bộ luật. Mô phỏng các nhóm phối đồ và tổ hợp dồn chỉ số, nhất là hai nhẫn cùng loại và các mốc làm đổi số phát cần để hạ đối thủ. Với nội dung số lượng lớn, thử mẫu đại diện cho từng ô, ngoại hình nhiều lớp và tổ hợp dễ che nhau thay vì kiểm tra tay mọi cách phối.
+
+**Tiêu chí đề xuất trước khi phát hành kho lớn.** Tải thử danh mục 5.000 định nghĩa và một kho có 1.000 món, gồm nhiều bản cùng mẫu. Tìm, lọc, mở trang tiếp theo, mặc đúng UUID, đổi/lưu bộ và mở lại hồ sơ. Đo thời gian mở kho, đổi bộ lọc, kích thước tải đầu và bộ nhớ ảnh trên web cấu hình thấp để đặt ngưỡng cho bản phát hành. Ở P5, kiểm tra thêm hai thiết bị cùng sửa bộ đồ, gửi lại lệnh sau mất phản hồi, món đã ngừng cấp vẫn đọc được và trận nối lại dùng cấu hình đã khóa.
+
+Đã xác minh giới hạn thẻ thứ sáu và thứ bảy bằng Godot headless 4.7.2 với dữ liệu bổ sung trong bộ nhớ. Chưa đo tải ở quy mô đề xuất. [Màn Trang bị](../../ui/equipment.gd) · [Danh mục](../../equipment/catalog.gd) · [Hồ sơ local](../../equipment/profile.gd) · [Hồ sơ online](#p5--hồ-sơ-và-kho-đồ-theo-tài-khoản)
+
 ## Nhân vật ghép lớp
 
-Dùng [rig chibi](../../equipment/avatar_rig.gd) ghép ảnh 2D trên canvas của từng màn. Arena gọi rig giữa lớp Khiên và lớp Băng để đặt đúng lớp hiệu ứng.
+Dùng [rig chibi](../../equipment/avatar_rig.gd) ghép ảnh 2D trên canvas của từng màn. Arena gọi rig giữa lớp Khiên và lớp Băng để đặt đúng lớp hiệu ứng. Thứ tự lớp, cách tách lớp bằng đa giác, cắt tóc theo mũ và bộ hoạt ảnh đã triển khai ghi ở [Xếp lớp và hoạt ảnh](../design/avatar-layering-and-animation.md#9-đã-triển-khai).
 
 - **Thứ tự lớp** từ sau ra trước: cánh → tóc sau → thân/áo → đầu/mặt → mắt/kính → tóc trước → mũ → tay và vũ khí.
 - **Điểm neo**: `head`, `hand`, `back`, `feet`. Mỗi món khai báo neo và độ lệch, nên một ảnh dùng được cho mọi tư thế. Vũ khí gắn neo tay và xoay theo góc ngắm, giữ logic góc và giật hiện có.
@@ -163,6 +183,12 @@ Tạo ràng buộc duy nhất trên `(account_id, id)` ở `loadouts` và `item_
 
 ### P7 · Ví, giao dịch và thưởng
 
+**Tiêu chí UI local đã duyệt.** Sảnh mở Nhân vật, Túi, Cửa hàng, Xưởng, Nạp Xu và Cài đặt từ thanh công cụ. Cửa hàng có thẻ ảnh, bộ lọc, tìm món, thử trên chibi và xác nhận đúng giá. Túi hiển thị món sở hữu và nguyên liệu, so sánh với đồ đang mặc và lưu/hủy thay đổi. Gia hạn từ chi tiết món, thanh số dư cập nhật sau giao dịch. Kiểm tra luồng chuột/bàn phím và render 960×540, 640×360.
+
+**Tiêu chí bản thử local B1.** Ba số dư Vàng, Xu, Xu khóa tách riêng và giữ qua lần mở lại. Hoàn thành 1v1 cộng Vàng và nguyên liệu một lần, rèn và ghép trừ Vàng đúng phí, nạp mô phỏng cộng Xu, đổi và mua/gia hạn trừ đúng đơn vị. Giao dịch thất bại giữ nguyên số dư và kho. Hồ sơ v1 giữ các UUID và bộ đồ đã lưu khi lên v2. Món hết hạn vẫn có thể gia hạn, chỉ mặc được khi còn hạn. Chỉ số rèn hiển thị trong Trang bị. Kiểm tra Godot headless và bản render 960×540, 640×360.
+
+**Bản local đã chạy.** Hồ sơ mới có 300 Vàng, 0 Xu, 100 Xu khóa, 2 mảnh kính và 20 món khởi đầu. Hồ sơ đã tồn tại giữ món sở hữu. Kết thúc 1v1 cấp 40 Vàng và 1 mảnh kính một lần, rèn mũ tốn 60 Vàng mỗi cấp, ghép Kính Lam tốn 100 Vàng và 2 mảnh. Nạp mô phỏng cộng 100 Xu, có thể đổi 50 Xu lấy 50 Xu khóa. Cửa hàng có sáu món mẫu, trong đó Kính Sương giá 80 Xu khóa trong 7 ngày và gia hạn thêm 7 ngày giá 40. Tiền và nguyên liệu cập nhật cùng kho trong hồ sơ JSON v2. Nạp thật và ví máy chủ thuộc phần triển khai online. [Bố cục và render](../design/hub-and-hud.md#preview-sd-11--cửa-hàng-túi-và-nhân-vật)
+
 | Dữ liệu | Cách ghi |
 | --- | --- |
 | `wallets` | Một số dư nguyên không âm cho mỗi cặp `(account_id, currency)`. |
@@ -171,6 +197,23 @@ Tạo ràng buộc duy nhất trên `(account_id, id)` ở `loadouts` và `item_
 
 Ví dụ khi mua mũ, client gửi ID món đang bán và `request_id`. Máy chủ tra giá, kiểm tra số dư, trừ tiền, cấp món, ghi sổ và ghi biên nhận trong một transaction. Lỗi giữa chừng hoàn tác toàn bộ. Nếu phản hồi thất lạc, gửi lại cùng ID nhận đúng UUID mũ đã cấp. Khóa nghiệp vụ riêng của thưởng ngăn cùng kết quả cấp hai lần kể cả khi gửi bằng hai ID yêu cầu khác nhau.
 
+#### Đề xuất tiền tệ cho bản đầu
+
+| Tham chiếu | Cơ chế được VNG mô tả | Áp dụng cho Skyline Duel |
+| --- | --- | --- |
+| Gunny PC đời đầu | Bản 2.0 mô tả Vàng cho thao tác trên trang bị, Lễ Kim và Huy Chương từ nhiệm vụ/chiến đấu để đổi vật phẩm. | Cho người chơi một đường kiếm và chọn món bằng hoạt động trong game. [Thông báo Gunny 2.0](https://gunnypc.vnggames.com/tin-tuc/su-kien/gunny-2-0-dai-chien-boss-ga.html) |
+| Gunny II (2012) | Gộp Lễ Kim và Huân Chương thành Xu khóa. Xu khóa mua món và gia hạn. Xu nạp có thể mua trong shop và giao dịch qua đấu giá hoặc thư. | Dùng một số dư kiếm được. Chỉ mở thêm luồng mua nếu có mục đích riêng. [Thông báo Gunny II](https://gunnypc.vnggames.com/tin-tuc/cong-dong/chu-y-phan-biet-xu-va-xu-khoa-trong-gunny-ii.html) |
+| Gunny Mobi | Hướng dẫn phân biệt nguồn Xu và Xu khóa. Bản cập nhật 06/2024 hiển thị cả Xu, Xu khóa, Vàng và có lệnh bài đổi thưởng riêng. | Dùng mốc sự kiện để trao món, giữ ít số dư phải theo dõi. [Hướng dẫn Mobi](https://gunnymobi.vn/bai-viet/huong-dan/10-cau-hoi-thuong-gap-cua-ga-vang.html) · [Bản cập nhật 06/2024](https://gunnymobi.vn/su-kien/big-update-gunny-mobi-06-2024/h5i5z3i5g4m4t2a4e5l4c2w213y2d4d2q2.html) |
+| Gunny Origin | Hướng dẫn nạp có bước đổi Xu Gà sang Xu. Một số sự kiện dùng song song Xu, Xu khóa, Vàng và tiền đổi riêng. Hướng dẫn tân thủ mô tả đấu giá và ưu đãi tăng lực chiến. | Ưu tiên giá cố định và thưởng chọn trực tiếp. Đề xuất để đấu giá, gia hạn và nạp tiền tăng lực chiến ngoài bản đầu. [Nạp Xu](https://gunnyorigin.vnggames.com/tin-tuc/huong-dan/huong-dan-nap-xu.html) · [Sự kiện máy chủ 287](https://gunnyorigin.vnggames.com/tin-tuc/tin-tuc/chuoi-su-kien-server-moi-287.html) · [Hướng dẫn tân thủ](https://gunnyorigin.vnggames.com/tin-tuc/huong-dan/7-ngay-dau-choi-gi.html) |
+
+- **Một loại Vàng, gắn tài khoản.** Kiếm từ mốc hướng dẫn một lần và trận Công bằng đủ điều kiện khi có ghép trận công khai. Hai người hoàn thành trận nhận cùng mức cơ bản. Thưởng phòng mã và Phòng tập dùng mốc một lần hoặc tắt. Khi luồng online chỉ có phòng mã, thử giao dịch bằng ngân sách do máy chủ cấp trong môi trường chơi thử. Đạo cụ trận tiếp tục dùng thể lực theo luật SD-07.
+- **Mua trực tiếp.** Shop thử bán kính, tóc, ngoại hình vũ khí, biểu cảm hoặc bộ phối với giá cố định và quyền sở hữu vĩnh viễn. Bộ khởi đầu đầy đủ. Nếu mở Chỉ số thật thì công khai lộ trình kiếm trang bị ảnh hưởng trận qua chơi. Phòng Công bằng dùng cùng thông số theo SD-10.
+- **Dải giá để chơi thử.** Mốc hướng dẫn +40 Vàng, trận hợp lệ +20, món trang trí đầu 120, bộ ngoại hình 360. Với số dư ban đầu bằng 0, sau hướng dẫn cần 4 hoặc 16 trận tương ứng nếu dành toàn bộ Vàng. Có thể thử ngân sách tối đa 20 trận trả thưởng mỗi tuần và điều chỉnh theo số trận thật. Thưởng tuần cộng dồn theo mốc hoạt động để người chơi tự chọn hôm chơi.
+- **Mở rộng doanh thu và mùa giải.** Khi có nhu cầu thu phí, thử bán trực tiếp gói ngoại hình giá rõ ràng. Chỉ cân nhắc ví mua riêng nếu có lợi ích thực tế. Mùa đầu trao ngoại hình hoặc danh hiệu trực tiếp theo mốc. Đề xuất hoãn giao dịch giữa người chơi, rương ngẫu nhiên trả phí và tiền sự kiện riêng.
+- **Nghiệm thu P7.** Máy chủ tự cộng thưởng từ kết quả chính thức. API trả số dư và lý do giao dịch. Thử xử lý lại kết quả, hai lệnh mua khi số dư chỉ đủ một món và phục hồi sau mất phản hồi. Đối soát số dư với tổng bút toán, theo dõi Vàng cấp/tiêu mỗi tuần, thời gian đến lần mua đầu, số dư theo nhóm người chơi và tỷ trọng thưởng theo cặp đấu trước khi thay giá hoặc phần thưởng.
+
+Đây là đề xuất ban đầu dùng làm mốc so sánh. Bản local đã duyệt thử cả ba đơn vị theo thông số B1 ở trên. Giá chính thức và cơ chế thu phí online còn mở.
+
 ### Lựa chọn backend
 
 Đề xuất E4 là **PostgreSQL và một API nhỏ cho hồ sơ, kho và bộ đồ**, dùng dịch vụ xác thực quản lý sẵn. Godot headless vẫn vận hành phòng và trận theo [SD-06](sd-06-room-pvp.md), trao đổi dữ liệu bộ đồ và cấu hình trận với API qua kết nối nội bộ. Vòng lặp mô phỏng chạy từ cấu hình đã khóa trong bộ nhớ. Có thể chạy chung một môi trường ở P5. Chọn nhà cung cấp xác thực và nơi chạy khi dựng bản thử P5.
@@ -178,8 +221,18 @@ Ví dụ khi mua mũ, client gửi ID món đang bán và `request_id`. Máy ch�
 | Phương án | Khả năng sẵn có | Việc cần làm cho SD-11 |
 | --- | --- | --- |
 | API nhỏ và PostgreSQL | Dùng trực tiếp khóa ngoại ghép, giao dịch và lịch sử ở trên. | Viết API, migration, phân quyền và quy trình sao lưu/khôi phục. Dùng dịch vụ xác thực đã chọn. [PostgreSQL](https://www.postgresql.org/docs/current/tutorial-transactions.html) |
+| API nhỏ và MongoDB | Bộ đồ có thể lưu trong một document. Replica set hỗ trợ giao dịch nhiều document cho cấp đồ, lưu có biên nhận và kinh tế. | Kiểm tra quan hệ sở hữu trong API và giao dịch. Đo truy vấn kho, thử lưu đồng thời, chuyển primary và khôi phục dữ liệu trước khi chọn cho E4. [Giao dịch MongoDB](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/) |
 | Supabase cho Auth và PostgreSQL | Có đăng nhập khách, liên kết danh tính và hàm cơ sở dữ liệu. Có thể làm nền cho phương án API nhỏ. | Kiểm tra luồng liên kết trên bản web và giới hạn quyền ghi kho, ví và thưởng vào API hoặc hàm phía máy chủ. [Supabase Auth](https://supabase.com/docs/guides/auth/auth-anonymous) · [Database Functions](https://supabase.com/docs/guides/database/functions) |
 | Nakama | Có xác thực và lưu trữ JSON theo chủ sở hữu, hữu ích khi cần thêm dịch vụ game. | Mô hình hóa kho và bộ đồ bằng storage/RPC, kiểm chứng tính nguyên tử và đối soát nếu sau này chọn ví Nakama. [Xác thực](https://heroiclabs.com/docs/authentication/) · [Storage Engine](https://heroiclabs.com/docs/nakama/concepts/storage/) |
+
+#### Phương án MongoDB cho P5
+
+- Tách hồ sơ, định danh, kho, bộ đồ, biên nhận và cấu hình trận thành các collection. Mỗi món sở hữu là một document có `_id` (UUID của món), `account_id`, `item_id`, nguồn và thời điểm nhận. Nhúng ánh xạ ô → UUID vào document bộ đồ vì số ô cố định. Kiểm tra kiểu dữ liệu trong DB và quan hệ sở hữu ở API. [Mảng tăng không giới hạn](https://www.mongodb.com/docs/manual/data-modeling/design-antipatterns/unbounded-arrays/)
+- Chọn index từ truy vấn thật. Ví dụ kho lọc theo chủ và ô rồi sắp theo ngày nhận có thể dùng `{account_id: 1, slot_type: 1, acquired_at: -1, _id: -1}` nếu lưu `slot_type` ổn định trên món đã cấp. Phân trang theo cặp `(acquired_at, _id)`. Thêm index dành cho danh sách toàn kho nếu luồng này có tải. Kiểm tra số document đọc so với số trả về trong `explain("executionStats")`. [Sắp xếp bằng index](https://www.mongodb.com/docs/manual/tutorial/sort-results-with-indexes/) · [Explain](https://www.mongodb.com/docs/manual/reference/explain-results/)
+- Lưu bộ theo `expected_revision`. Ghi bộ và biên nhận trong transaction. Dùng unique index cho danh tính, khóa nghiệp vụ cấp thưởng, `match_id` và `(account_id, operation, request_id)`. Kiểm tra nội dung yêu cầu trước khi trả biên nhận cũ. Với thao tác đổi hiệu lực món có thể chạy cùng lưu/chốt bộ, cập nhật cùng document điều phối theo tài khoản trong transaction để phát hiện xung đột khi đọc quyền sở hữu. Giữ transaction ngắn, dùng retry có giới hạn và xác nhận ghi theo đa số cho dữ liệu sở hữu. [Giao dịch và xung đột ghi](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/) · [Unique indexes](https://www.mongodb.com/docs/manual/core/index-unique/)
+- Production ban đầu dùng replica set có dự phòng, thí dụ Atlas với gói hỗ trợ chính sách backup cần dùng. Đặt API và DB cùng vùng, dùng kết nối qua pool, TLS, quyền tối thiểu và giới hạn mạng. Đo p95/p99 cho mở kho, lưu bộ và chốt trận, theo dõi lỗi, retry, pool và độ trễ sao chép. Thử mất primary khi đang lưu và khôi phục về một thời điểm vào staging, đối soát kho, biên nhận và sổ cái khi có P7. Cân nhắc sharding sau khi đo thấy giới hạn và kiểm tra tác động tới unique index. [Bảo mật Atlas](https://www.mongodb.com/docs/atlas/setup-cluster-security/) · [Khôi phục Atlas](https://www.mongodb.com/docs/atlas/backup/cloud-backup/restore-from-continuous/)
+
+E4 đang ở mức đề xuất. Tiêu chí thử phương án MongoDB gồm kho 1.000 món theo dữ liệu thử ở trên, hai thiết bị lưu cùng phiên bản, gửi lại yêu cầu sau khi mất phản hồi, chốt trận cùng lúc với đổi hiệu lực món và khôi phục DB. Chỉ chọn cấu hình production khi có lưu lượng mục tiêu, yêu cầu khôi phục và kết quả đo.
 
 ## Chỉ số nâng cao: xuyên giáp và bạo kích
 

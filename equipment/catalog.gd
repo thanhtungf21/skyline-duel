@@ -8,16 +8,32 @@ const SHEETS := {
 	"glasses": preload("res://art/equipment/glasses.png"),
 	"hair": preload("res://art/equipment/hair.png"),
 	"weapon": preload("res://art/equipment/weapon.png"),
+	"faces": preload("res://art/equipment/faces.png"),
 }
 const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon"]
 const STAT_KEYS := ["attack", "defence", "agility", "max_hp"]
+## Cut keys an art entry may declare, as polygons in sheet pixels. Each cut becomes its own
+## layer and is removed from the part's "main" layer.
+const CUTS := ["back", "arm"]
 
 static var _textures: Dictionary = {}
 static var _definitions: Dictionary = {}
+static var _layers: Dictionary = {}
 
 
 static func options(slot: String) -> Array:
 	return DATA.data.slots.get(slot, [])
+
+
+static func offers() -> Array:
+	return DATA.data.offers
+
+
+static func offer(item_id: String) -> Dictionary:
+	for entry in offers():
+		if entry.item_id == item_id:
+			return entry
+	return {}
 
 
 static func item(item_id: String) -> Dictionary:
@@ -64,6 +80,114 @@ static func texture(part: String) -> Texture2D:
 
 static func bounds(part: String) -> Rect2:
 	return _rect(DATA.data.art[part].bounds)
+
+
+static func tint(part: String) -> Color:
+	return Color(DATA.data.art[part].get("tint", "#ffffff"))
+
+
+static func sheet(part: String) -> Texture2D:
+	return SHEETS[DATA.data.art[part].sheet]
+
+
+## Layers of a part in rig units: {"main": [piece], "back": [piece], "arm": [piece]}, where
+## a piece is {"points": PackedVector2Array, "uvs": PackedVector2Array}. Missing cuts are absent.
+static func layers(part: String) -> Dictionary:
+	if part.is_empty():
+		return {}
+	if _layers.has(part):
+		return _layers[part]
+	var definition: Dictionary = DATA.data.art[part]
+	var region := _rect(definition.region)
+	var main: Array[PackedVector2Array] = [PackedVector2Array([region.position,
+		Vector2(region.end.x, region.position.y), region.end, Vector2(region.position.x, region.end.y)])]
+	var result := {}
+	for key in CUTS:
+		if not definition.has(key):
+			continue
+		var cut := _points(definition[key])
+		var inside: Array[PackedVector2Array] = []
+		for polygon in main:
+			inside.append_array(Geometry2D.intersect_polygons(polygon, cut))
+		result[key] = _pieces(part, inside)
+		main = subtract(main, cut)
+	result["main"] = _pieces(part, main)
+	_layers[part] = result
+	return result
+
+
+## A declared polygon or point list of a part, converted from sheet pixels to rig units.
+static func local_points(part: String, key: String) -> PackedVector2Array:
+	var definition: Dictionary = DATA.data.art.get(part, {})
+	if not definition.has(key):
+		return PackedVector2Array()
+	var values: Array = definition[key]
+	var points := _points([values] if values[0] is float or values[0] is int else values)
+	for index in range(points.size()):
+		points[index] = _to_local(definition, points[index])
+	return points
+
+
+## A colour declared on an art entry, such as the sleeve colour used for the shoulder joint.
+static func color(part: String, key: String) -> Color:
+	var definition: Dictionary = DATA.data.art.get(part, {})
+	return Color(definition[key]) if definition.has(key) else Color.TRANSPARENT
+
+
+static func anchor(part: String, key: String) -> Vector2:
+	var points := local_points(part, key)
+	return points[0] if not points.is_empty() else Vector2.ZERO
+
+
+## Sheet UVs for points given in a part's rig units.
+static func uvs(part: String, points: PackedVector2Array) -> PackedVector2Array:
+	var definition: Dictionary = DATA.data.art[part]
+	var region := _rect(definition.region)
+	var area := _rect(definition.bounds)
+	var size := Vector2(sheet(part).get_size())
+	var result := PackedVector2Array()
+	result.resize(points.size())
+	for index in range(points.size()):
+		result[index] = (region.position + (points[index] - area.position) * region.size / area.size) / size
+	return result
+
+
+## Removes `cut` from every polygon, dropping holes. Cuts are drawn to reach past an edge, so a
+## hole only appears when a cut lies fully inside a polygon.
+static func subtract(polygons: Array[PackedVector2Array], cut: PackedVector2Array) -> Array[PackedVector2Array]:
+	var result: Array[PackedVector2Array] = []
+	for polygon in polygons:
+		for piece in Geometry2D.clip_polygons(polygon, cut):
+			if not Geometry2D.is_polygon_clockwise(piece):
+				result.append(piece)
+	return result
+
+
+static func _pieces(part: String, polygons: Array[PackedVector2Array]) -> Array[Dictionary]:
+	var definition: Dictionary = DATA.data.art[part]
+	var size := Vector2(sheet(part).get_size())
+	var result: Array[Dictionary] = []
+	for polygon in polygons:
+		var points := PackedVector2Array()
+		var coords := PackedVector2Array()
+		for point in polygon:
+			points.append(_to_local(definition, point))
+			coords.append(point / size)
+		result.append({"points": points, "uvs": coords})
+	return result
+
+
+static func _to_local(definition: Dictionary, point: Vector2) -> Vector2:
+	var region := _rect(definition.region)
+	var area := _rect(definition.bounds)
+	return area.position + (point - region.position) * area.size / region.size
+
+
+static func _points(values: Array) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for value: Array in values:
+		points.append(Vector2(value[0], value[1]))
+	return points
 
 
 static func _rect(values: Array) -> Rect2:

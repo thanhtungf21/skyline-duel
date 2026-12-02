@@ -30,6 +30,9 @@ var mode := Mode.DUEL
 var duel_items_enabled := true
 var selected_map := Maps.Id.SKYPORT
 var fighter_loadouts: Array[Dictionary] = []
+## Pose rigs and their card images, one per seat.
+var rigs: Array[Rig] = []
+var rig_images: Array[Panel] = []
 var play_button: Button
 var items_toggle: Button
 var mode_buttons: Array[Button] = []
@@ -119,6 +122,12 @@ func _ready() -> void:
 	play_button.grab_focus()
 
 
+func _process(delta: float) -> void:
+	for index in range(rigs.size()):
+		rigs[index].advance(delta)
+		rig_images[index].queue_redraw()
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and event.keycode == KEY_ESCAPE:
 		_return_to_lobby()
@@ -158,9 +167,11 @@ func _add_player(parent: Control, x: int, index: int) -> Panel:
 	var card := _plate(parent, Rect2(x, 101, 183, 231), Color("#eddfc0"), 14)
 	var accent: Color = UI.PLAYERS[index]
 	var image := _plate(card, Rect2(11, 11, 161, 146), accent.lerp(CREAM, 0.70), 10)
+	var rig := Rig.new(fighter_loadouts[index], accent, index * 1.3)
+	rigs.append(rig)
+	rig_images.append(image)
 	image.draw.connect(func() -> void:
-		Rig.draw_avatar(image, Vector2(80, 123), accent, fighter_loadouts[index],
-			1.0 if index == 0 else -1.0, 37.0, 1.75)
+		rig.draw(image, Vector2(80, 123), 1.0 if index == 0 else -1.0, 37.0, 1.75)
 	)
 	var tag := _plate(image, Rect2(9, 9, 38, 23), accent, 6)
 	var tag_text := _text(tag, Rect2(0, 1, 38, 20), "P%d" % (index + 1), 13)

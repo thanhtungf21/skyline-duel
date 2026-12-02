@@ -11,6 +11,6 @@ tools/capture-ui.sh res://ui/hub.tscn /tmp/skyline-hub.png
 tools/capture-ui.sh res://battle/arena.tscn /tmp/skyline-arena.png
 ```
 
-Script chụp trạng thái mở màn ở 960×540. Với ảnh cần một khoảnh khắc cụ thể như tích lực hoặc đạn bay, dùng script dựng trạng thái tương ứng và chạy Godot qua `xvfb-run -a` với `--display-driver x11 --audio-driver Dummy`. Dùng `--headless` cho smoke test vì chế độ đó trên bản Godot của dự án dùng trình kết xuất giả.
+Tờ mẫu rig nhân vật (mọi món và tư thế) chụp bằng `tools/capture-avatar-sheet.sh /tmp/to-mau.png`. Script chụp trạng thái mở màn ở 960×540. Với ảnh cần một khoảnh khắc cụ thể như tích lực hoặc đạn bay, dùng script dựng trạng thái tương ứng và chạy Godot qua `xvfb-run -a` với `--display-driver x11 --audio-driver Dummy`. Dùng `--headless` cho smoke test vì chế độ đó trên bản Godot của dự án dùng trình kết xuất giả.
 
 Khi môi trường thiếu Xvfb hoặc chưa cho phép mở màn hình ảo, báo điều kiện còn thiếu. Chỉ mở cửa sổ trên desktop khi người dùng chủ động yêu cầu chạy thử tương tác.

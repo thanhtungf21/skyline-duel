@@ -1,52 +1,395 @@
 extends RefCounted
+## Layered chibi rig with its own pose state. Keep one instance per fighter or preview, call
+## `advance` every frame and `draw` from the owner's draw callback.
+##
+## Draw order, back to front: shadow, item glow, ponytail, body, shirt, weapon, weapon arm,
+## hat lining, head, glasses, hair (cut by the hat), hat. Poses are computed from timers and two
+## springs (hat, ponytail), so every outfit shares the same animation.
+## [Design](res://docs/design/avatar-layering-and-animation.md)
 
 const Catalog = preload("res://equipment/catalog.gd")
 const INK := Color("#182338")
-const SKIN := Color("#f3bf97")
+const HURT_TINT := Color("#ff9d80")
+const KO_TINT := Color("#9d948a")
+const FROZEN_TINT := Color("#bfe6ff")
+const FLASH_TINT := Color(1.6, 1.6, 1.6)
+const NECK := Vector2(0, -20)
+## Upper-arm joint drawn from the shoulder while the weapon arm is raised.
+const ELBOW := Vector2(0.6, 7.5)
+const MUZZLE := Vector2(22, -37)
+const REST_ANGLE := 27.0
+## Decoration slots that may be hidden, as in Gunny's hide-hat and hide-glasses switches.
+const HIDEABLE := ["hat", "glasses"]
+
+const BREATH_PERIOD := 1.6
+const STEP_PERIOD := 0.3
+const FIRE_KICK := 0.07
+const FIRE_RETURN := 0.2
+const HIT_LIGHT := 0.25
+const HIT_HEAVY := 0.4
+const FLASH_TIME := 0.06
+const HOP_TIME := 0.2
+const ITEM_TIME := 0.3
+const SWAP_TIME := 0.18
+const KO_TIME := 0.5
+const KO_GREY_TIME := 0.3
+const DROP_TIME := 0.35
+const FLY_CROUCH := 0.12
+const FLY_LAND := 0.1
+const WIN_PERIOD := 0.8
+const HAT_SPRING := 260.0
+const HAT_DAMPING := 15.0
+const TAIL_SPRING := 120.0
+const TAIL_DAMPING := 9.0
+
+## True when the player asked for less motion. On the web this follows prefers-reduced-motion.
+static var reduced_motion := _detect_reduced_motion()
+
+var loadout: Dictionary
+## Slots the player chose to hide (see HIDEABLE). Hidden gear keeps its stats; only the look
+## changes, and hair is no longer cut by a hidden hat.
+var hidden: PackedStringArray = []
+var accent: Color
+var time := 0.0
+var phase := 0.0
+var alive := true
+
+var _fire := INF
+var _hit := INF
+var _hit_heavy := false
+var _hit_side := 1.0
+var _hop := INF
+var _item := INF
+var _item_color := Color.WHITE
+var _swap := INF
+var _ko := INF
+var _fly := INF
+var _fly_from := Vector2.ZERO
+var _fly_to := Vector2.ZERO
+var _fly_time := 0.45
+var _walk := 0.0
+var _walk_phase := 0.0
+var _hat_offset := Vector2.ZERO
+var _hat_velocity := Vector2.ZERO
+var _tail := 0.0
+var _tail_velocity := 0.0
 
 
-## Shared canvas rig. The arena places it between its shield and ice layers.
-static func draw_avatar(canvas: CanvasItem, feet: Vector2, accent: Color, loadout: Dictionary,
-		facing := 1.0, angle := 27.0, scale_factor := 1.0, motion := Vector2.ZERO,
-		alive := true, muzzle_offset := Vector2(22, -37), hit := 0.0) -> void:
-	var draw_scale := Vector2(facing, 1.0) * scale_factor
-	var ground := feet + Vector2(0, -1)
-	canvas.draw_set_transform(ground, 0.0, Vector2(1.0, 0.20) * scale_factor)
+func _init(outfit: Dictionary = {}, color := Color.WHITE, phase_offset := 0.0) -> void:
+	loadout = outfit
+	accent = color
+	phase = phase_offset
+
+
+## Moves timers and springs forward. `walking` is true while the fighter slides along the floor.
+func advance(delta: float, is_alive := true, walking := false) -> void:
+	time += delta
+	_fire += delta
+	_hit += delta
+	_hop += delta
+	_item += delta
+	_swap += delta
+	_ko += delta
+	_fly += delta
+	if is_alive != alive:
+		alive = is_alive
+		_ko = 0.0 if not alive else INF
+		if not alive:
+			_kick(Vector2(-30, -60), -4.0)
+	_walk = move_toward(_walk, 1.0 if walking and alive else 0.0, delta * 8.0)
+	_walk_phase += delta * TAU / STEP_PERIOD * _walk
+	if reduced_motion:
+		_hat_offset = Vector2.ZERO
+		_hat_velocity = Vector2.ZERO
+		_tail = 0.0
+		_tail_velocity = 0.0
+		return
+	var bounce := Vector2(0, -absf(cos(_walk_phase)) * 18.0 * _walk)
+	_hat_velocity += (-HAT_SPRING * _hat_offset - HAT_DAMPING * _hat_velocity + bounce) * delta
+	_hat_offset += _hat_velocity * delta
+	_hat_offset = _hat_offset.limit_length(3.5)
+	var sway := sin(time * TAU / BREATH_PERIOD + phase - 0.9) * deg_to_rad(3.0) if alive else 0.0
+	_tail_velocity += (-TAIL_SPRING * (_tail - sway) - TAIL_DAMPING * _tail_velocity) * delta
+	_tail += _tail_velocity * delta
+	_tail = clampf(_tail, -0.6, 0.6)
+
+
+## Art drawn for a slot after the player's hide switches.
+func visible_art(slot: String) -> String:
+	if slot in HIDEABLE and slot in hidden:
+		return ""
+	return Catalog.visible_art(loadout, slot)
+
+
+func play_fire() -> void:
+	_fire = 0.0
+	_kick(Vector2(-20, -18), -1.5)
+
+
+## `side` is the world direction the blast pushes the fighter: -1 left, +1 right.
+func play_hit(heavy: bool, side: float, facing: float) -> void:
+	_hit = 0.0
+	_hit_heavy = heavy
+	_hit_side = signf(side * facing) if side != 0.0 else -1.0
+	_kick(Vector2(_hit_side * 30.0, -90.0 if heavy else -40.0), _hit_side * (5.0 if heavy else 2.5))
+
+
+func play_hop() -> void:
+	_hop = 0.0
+	_kick(Vector2(0, 35), 1.5)
+
+
+func play_item(color: Color) -> void:
+	_item = 0.0
+	_item_color = color
+	_kick(Vector2(0, 25), 1.0)
+
+
+func play_swap() -> void:
+	_swap = 0.0
+	_kick(Vector2(0, -45), 2.0)
+
+
+func start_fly(from: Vector2, to: Vector2) -> void:
+	_fly = 0.0
+	_fly_from = from
+	_fly_to = to
+	_fly_time = clampf(from.distance_to(to) / 520.0, 0.35, 0.7)
+
+
+func is_flying() -> bool:
+	return _fly < FLY_CROUCH + _fly_time + FLY_LAND
+
+
+## Where the feet are drawn this frame. Differs from the rules' feet only while flying.
+func visual_feet(feet: Vector2) -> Vector2:
+	if not is_flying() or _fly < FLY_CROUCH:
+		return _fly_from if is_flying() else feet
+	var air := clampf((_fly - FLY_CROUCH) / _fly_time, 0.0, 1.0)
+	if air >= 1.0:
+		return _fly_to
+	var height := maxf(40.0, _fly_from.distance_to(_fly_to) * 0.3)
+	return _fly_from.lerp(_fly_to, air) + Vector2(0, -sin(air * PI) * height)
+
+
+## Options: aiming (bool), charge (0..1), frozen, low_health, winner (bool), muzzle (Vector2).
+func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
+		scale_factor := 1.0, options := {}) -> void:
+	var frozen: bool = options.get("frozen", false)
+	var muzzle: Vector2 = options.get("muzzle", MUZZLE)
+	var still := frozen or not alive
+	var breath := 0.0 if still else sin(time * TAU / BREATH_PERIOD + phase)
+	var head_breath := 0.0 if still else sin(time * TAU / BREATH_PERIOD + phase - 0.5)
+	var lift := 0.0
+	var offset := Vector2.ZERO
+	var lean := 0.0
+	var squash := Vector2.ONE
+	var head_rot := 0.0
+	var recoil := 0.0
+	var tint := Color.WHITE
+	var weapon_tint := Color.WHITE
+	var expression := ""
+	var motion := 0.5 if reduced_motion else 1.0
+
+	if _walk > 0.0:
+		lift -= absf(sin(_walk_phase)) * 1.5 * _walk
+		lean += sin(_walk_phase) * 0.05 * _walk
+	var charge: float = options.get("charge", 0.0)
+	if charge > 0.0 and alive:
+		lean -= 0.06 * charge
+		if charge > 0.9 and not reduced_motion:
+			offset.x += sin(time * 70.0) * 0.35
+	if options.get("aiming", false) and alive:
+		head_rot = -deg_to_rad(clampf(angle - REST_ANGLE, -30.0, 60.0)) * 0.18
+	if _fire < FIRE_KICK + FIRE_RETURN:
+		var kick := _fire / FIRE_KICK if _fire < FIRE_KICK else 1.0 - _ease_out((_fire - FIRE_KICK) / FIRE_RETURN)
+		offset.x -= 2.5 * kick * motion
+		recoil = 4.0 * kick
+	if _hop < HOP_TIME:
+		lift -= 4.0 * sin(PI * _hop / HOP_TIME) * motion
+	if _item < ITEM_TIME:
+		lift -= 2.0 * sin(PI * _item / ITEM_TIME) * motion
+	if _swap < SWAP_TIME:
+		var pop := lerpf(0.9, 1.0, _back_out(_swap / SWAP_TIME))
+		squash *= Vector2(2.0 - pop, pop)
+	if options.get("low_health", false):
+		expression = "tired"
+	if options.get("winner", false) and alive:
+		expression = "happy"
+		lift -= 3.0 * absf(sin(time * PI / WIN_PERIOD)) * motion
+	var hit_time := HIT_HEAVY if _hit_heavy else HIT_LIGHT
+	if _hit < hit_time and alive:
+		var envelope := minf(1.0, _hit / 0.03) * (1.0 - _ease_out(_hit / hit_time))
+		offset.x += _hit_side * (8.0 if _hit_heavy else 4.0) * envelope * motion
+		squash *= Vector2(1.0 + 0.08 * envelope, 1.0 - 0.08 * envelope)
+		lean += _hit_side * 0.12 * envelope * motion
+		tint = FLASH_TINT if _hit < FLASH_TIME else Color.WHITE.lerp(HURT_TINT, envelope)
+		expression = "hurt"
+	if is_flying():
+		if _fly < FLY_CROUCH:
+			squash *= Vector2(1.08, 0.9)
+		elif _fly < FLY_CROUCH + _fly_time:
+			squash *= Vector2(0.94, 1.06)
+		else:
+			var land := 1.0 - (_fly - FLY_CROUCH - _fly_time) / FLY_LAND
+			squash *= Vector2(1.0 + 0.1 * land, 1.0 - 0.12 * land)
+	if frozen:
+		tint = FROZEN_TINT
+		weapon_tint = FROZEN_TINT
+		expression = ""
+	if not alive:
+		var fall := _ease_in(clampf(_ko / KO_TIME, 0.0, 1.0))
+		lean -= 0.82 * fall
+		var grey := clampf(_ko / KO_GREY_TIME, 0.0, 1.0)
+		tint = Color.WHITE.lerp(KO_TINT, grey)
+		weapon_tint = tint
+		expression = "ko"
+
+	var drawn_feet := visual_feet(feet)
+	var world := Transform2D(0.0, Vector2(facing, 1.0) * scale_factor, 0.0, drawn_feet)
+	var root := Transform2D(lean, squash, 0.0, offset + Vector2(0, lift))
+	var body := root * Transform2D(0.0, Vector2(1.0, 1.0 + 0.02 * breath), 0.0, Vector2.ZERO)
+	var head := root * Transform2D(0.0, Vector2(0, -0.4 * breath - 0.6 * head_breath)) \
+		* Transform2D(head_rot, NECK) * Transform2D(0.0, -NECK)
+	var hat := head * Transform2D(0.0, _hat_offset)
+
+	_draw_shadow(canvas, feet, drawn_feet, facing, scale_factor, lift)
+	var hair := visible_art("hair")
+	var tail_pivot := Catalog.anchor(hair, "pivot")
+	_draw_layer(canvas, world * head * Transform2D(_tail, tail_pivot) * Transform2D(0.0, -tail_pivot),
+		hair, "back", tint)
+	_draw_layer(canvas, world * body, "base_body", "main", tint)
+	var shirt := visible_art("shirt")
+	_draw_layer(canvas, world * body, shirt, "main", tint)
+
+	var weapon := visible_art("weapon")
+	var radians := -deg_to_rad(angle)
+	var weapon_x := Transform2D(radians, offset + Vector2(0, lift) + muzzle - Vector2.from_angle(radians) * recoil)
+	var holding := alive
+	if not alive:
+		var drop := _ease_in(clampf(_ko / DROP_TIME, 0.0, 1.0))
+		var start := muzzle + Vector2(Catalog.bounds(weapon).position.x * 0.5, 0).rotated(radians)
+		weapon_x = Transform2D(lerp_angle(radians, 0.12, drop), start.lerp(Vector2(17, -2), drop))
+	_draw_layer(canvas, world * weapon_x, weapon, "main", weapon_tint)
+
+	var arm := body
+	var shoulder_local := Catalog.anchor("base_body", "shoulder")
+	if holding:
+		var rest := Catalog.anchor("base_body", "hand") - shoulder_local
+		var shoulder := body * shoulder_local
+		var grip := weapon_x * Vector2(Catalog.bounds(weapon).position.x * 0.6, 3.0)
+		var reach := grip - shoulder
+		var stretch := clampf(reach.length() / rest.length(), 0.85, 1.45)
+		arm = Transform2D(reach.angle(), shoulder) * Transform2D(0.0, Vector2(stretch, 1.0), 0.0, Vector2.ZERO) \
+			* Transform2D(-rest.angle(), Vector2.ZERO) * Transform2D(0.0, -shoulder_local)
+	if holding:
+		# Ball joint covers the gap the raised arm leaves at the shoulder.
+		var sleeve := Catalog.color(shirt, "joint_color") if Catalog.layers(shirt).has("arm") else Catalog.color("base_body", "joint_color")
+		canvas.draw_set_transform_matrix(world * body)
+		var elbow := shoulder_local + ELBOW
+		for layer in [[4.3, INK * tint], [3.3, sleeve * tint]]:
+			canvas.draw_circle(shoulder_local, layer[0], layer[1], true, -1.0, true)
+			canvas.draw_circle(elbow, layer[0], layer[1], true, -1.0, true)
+			canvas.draw_line(shoulder_local, elbow, layer[1], layer[0] * 2.0, true)
+	_draw_layer(canvas, world * arm, "base_body", "arm", tint)
+	_draw_layer(canvas, world * arm, shirt, "arm", tint)
+
+	var cap := visible_art("hat")
+	_draw_layer(canvas, world * hat, cap, "back", tint)
+	_draw_layer(canvas, world * head, "base_head" if expression.is_empty() else "face_" + expression, "main", tint)
+	var glasses := visible_art("glasses")
+	if not glasses.is_empty():
+		_draw_layer(canvas, world * head, glasses, "main", tint * Catalog.tint(glasses))
+	_draw_hair(canvas, world * head, hair, cap, tint)
+	_draw_layer(canvas, world * hat, cap, "main", tint)
+	_draw_item_glow(canvas, drawn_feet, scale_factor)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _draw_shadow(canvas: CanvasItem, feet: Vector2, drawn_feet: Vector2, facing: float,
+		scale_factor: float, lift: float) -> void:
+	var ground := feet
+	if is_flying():
+		var air := clampf((_fly - FLY_CROUCH) / _fly_time, 0.0, 1.0)
+		ground = _fly_from.lerp(_fly_to, air)
+	var height := ground.y - drawn_feet.y - lift * scale_factor
+	var shrink := 1.0 - clampf(height / 60.0, 0.0, 0.45)
+	canvas.draw_set_transform(ground + Vector2(0, -1), 0.0, Vector2(facing, 0.2) * scale_factor * shrink)
 	canvas.draw_circle(Vector2.ZERO, 13.0, INK, true, -1.0, true)
 	canvas.draw_circle(Vector2.ZERO, 10.5, accent, true, -1.0, true)
 
-	var tilt := facing * (-0.82 if not alive else -0.18 * hit)
-	canvas.draw_set_transform(feet, tilt, draw_scale)
-	var tint := Color("#9d948a") if not alive else Color.WHITE.lerp(Color("#ff9d80"), hit)
-	var face_offset := Vector2(-4, motion.x - 2.0)
-	_draw_part(canvas, "base_body", Vector2.ZERO, tint)
-	_draw_part(canvas, Catalog.visible_art(loadout, "shirt"), Vector2.ZERO, tint)
-	_draw_part(canvas, "base_head", face_offset, tint)
-	_draw_part(canvas, Catalog.visible_art(loadout, "hair"), face_offset, tint)
-	_draw_part(canvas, Catalog.visible_art(loadout, "glasses"), face_offset, tint)
-	_draw_part(canvas, Catalog.visible_art(loadout, "hat"), face_offset, tint)
-	if alive:
-		var radians := -deg_to_rad(angle)
-		var direction := Vector2.from_angle(radians)
-		var weapon := Catalog.visible_art(loadout, "weapon")
-		var weapon_bounds := Catalog.bounds(weapon)
-		var muzzle := muzzle_offset - direction * motion.y
-		var grip := muzzle + Vector2(weapon_bounds.position.x * 0.65, 4).rotated(radians)
-		var shoulder := (Vector2(1, -17) + face_offset).rotated(tilt * facing)
-		canvas.draw_set_transform(feet, 0.0, draw_scale)
-		canvas.draw_line(shoulder, grip, INK, 7.0, true)
-		canvas.draw_line(shoulder, grip, accent.darkened(0.45), 4.8, true)
-		canvas.draw_set_transform(feet + muzzle * draw_scale, radians * facing, draw_scale)
-		_draw_part(canvas, weapon, Vector2.ZERO, tint)
-		canvas.draw_set_transform(feet, 0.0, draw_scale)
-		canvas.draw_circle(grip, 3.8, INK, true, -1.0, true)
-		canvas.draw_circle(grip, 2.7, SKIN.lerp(tint, hit * 0.25), true, -1.0, true)
-	canvas.draw_set_transform(Vector2.ZERO)
+
+func _draw_item_glow(canvas: CanvasItem, feet: Vector2, scale_factor: float) -> void:
+	if _item >= ITEM_TIME:
+		return
+	var progress := _item / ITEM_TIME
+	canvas.draw_set_transform(feet + Vector2(0, -1), 0.0, Vector2(1.0, 0.3) * scale_factor)
+	var color := Color(_item_color, 1.0 - progress)
+	canvas.draw_arc(Vector2.ZERO, lerpf(10.0, 24.0, _ease_out(progress)), 0.0, TAU, 32, color, 2.5, true)
 
 
-static func _draw_part(canvas: CanvasItem, part: String, offset: Vector2, tint: Color) -> void:
+func _draw_hair(canvas: CanvasItem, xform: Transform2D, hair: String, cap: String, tint: Color) -> void:
+	var cover := Catalog.local_points(cap, "hair_cover")
+	if cover.is_empty():
+		_draw_layer(canvas, xform, hair, "main", tint)
+		return
+	for index in range(cover.size()):
+		cover[index] += _hat_offset
+	var polygons: Array[PackedVector2Array] = []
+	for piece: Dictionary in Catalog.layers(hair).get("main", []):
+		polygons.append(piece.points)
+	canvas.draw_set_transform_matrix(xform)
+	for polygon in Catalog.subtract(polygons, cover):
+		_draw_polygon(canvas, polygon, Catalog.uvs(hair, polygon), Catalog.sheet(hair), tint)
+
+
+func _draw_layer(canvas: CanvasItem, xform: Transform2D, part: String, key: String, tint: Color) -> void:
 	if part.is_empty():
 		return
-	var bounds := Catalog.bounds(part)
-	bounds.position += offset
-	canvas.draw_texture_rect(Catalog.texture(part), bounds, false, tint)
+	var pieces: Array = Catalog.layers(part).get(key, [])
+	if pieces.is_empty():
+		return
+	canvas.draw_set_transform_matrix(xform)
+	var texture := Catalog.sheet(part)
+	for piece: Dictionary in pieces:
+		_draw_polygon(canvas, piece.points, piece.uvs, texture, tint)
+
+
+static func _draw_polygon(canvas: CanvasItem, points: PackedVector2Array, coords: PackedVector2Array,
+		texture: Texture2D, tint: Color) -> void:
+	var indices := Geometry2D.triangulate_polygon(points)
+	if indices.is_empty():
+		return
+	var colors := PackedColorArray()
+	colors.resize(points.size())
+	colors.fill(tint)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), indices, points, colors,
+		coords, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
+
+
+func _kick(hat_impulse: Vector2, tail_impulse: float) -> void:
+	if reduced_motion:
+		return
+	_hat_velocity += hat_impulse
+	_tail_velocity += tail_impulse
+
+
+static func _ease_out(value: float) -> float:
+	var t := clampf(value, 0.0, 1.0)
+	return 1.0 - pow(1.0 - t, 3.0)
+
+
+static func _ease_in(value: float) -> float:
+	var t := clampf(value, 0.0, 1.0)
+	return t * t * t
+
+
+static func _back_out(value: float) -> float:
+	var t := clampf(value, 0.0, 1.0) - 1.0
+	return 1.0 + t * t * (2.7 * t + 1.7)
+
+
+static func _detect_reduced_motion() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	return bool(JavaScriptBridge.eval("window.matchMedia('(prefers-reduced-motion: reduce)').matches", true))

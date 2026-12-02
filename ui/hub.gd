@@ -19,8 +19,8 @@ const PRACTICE_ADVICE := [
 const MODE_NAMES := ["Đấu 1v1  ·  2 người", "Phòng tập"]
 const PLAY_LABELS := ["Vào trận  →", "Vào phòng tập  →"]
 const HINTS := [
-	"↑ ↓ Chỉnh góc   ·   Giữ và thả Space   ·   Q bật Nộ   ·   Esc về sảnh",
-	"Bắn liên tiếp vào bia   ·   R đặt lại bia   ·   Esc về sảnh"
+	"↑ ↓ Chỉnh góc   ·   Giữ–thả Space để bắn",
+	"Bắn liên tiếp vào bia   ·   R đặt lại bia"
 ]
 const NAVY := Color("#142f44")
 
@@ -30,7 +30,9 @@ const GOLD := Color("#ffcc7b")
 const PALE := Color("#bfd9dc")
 
 var mode := Mode.DUEL
+var duel_items_enabled := true
 var play_button: Button
+var items_toggle: Button
 var hint_label: Label
 var mode_buttons: Array[Button] = []
 var back_button: Button
@@ -76,6 +78,12 @@ func _ready() -> void:
 	map_title = _title(briefing, Rect2(21, 10, 443, 32), "", 24)
 	map_tip = _text(briefing, Rect2(22, 46, 442, 43), "", 16, PALE)
 	map_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	items_toggle = UI.button(self, Rect2(440, 307, 218, 48), "")
+	items_toggle.toggle_mode = true
+	items_toggle.set_pressed_no_signal(duel_items_enabled)
+	items_toggle.toggled.connect(_set_duel_items)
+	items_toggle.tooltip_text = "Bật hoặc tắt +1, +2, x3, Băng và Bay cho cả hai người."
+	_set_duel_items(duel_items_enabled)
 	_select_mode(mode)
 	play_button.grab_focus()
 
@@ -118,7 +126,13 @@ func _select_mode(value: int) -> void:
 		mode_buttons[index].set_pressed_no_signal(index == mode)
 	play_button.text = PLAY_LABELS[mode]
 	hint_label.text = HINTS[mode]
+	items_toggle.visible = mode == Mode.DUEL
 	_select_map(selected_map)
+
+
+func _set_duel_items(enabled: bool) -> void:
+	duel_items_enabled = enabled
+	items_toggle.text = "Đạo cụ trận · %s" % ("Bật" if enabled else "Tắt")
 
 
 func _add_map(parent: Control, map_id: Maps.Id, y: int, group: ButtonGroup) -> void:
@@ -191,6 +205,7 @@ func _style_play() -> void:
 func _start_match() -> void:
 	var arena: Node = ARENAS[selected_map].instantiate()
 	arena.practice = mode == Mode.PRACTICE
+	arena.duel_items_enabled = duel_items_enabled
 	get_tree().change_scene_to_node(arena)
 
 

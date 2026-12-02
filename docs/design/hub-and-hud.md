@@ -3,8 +3,10 @@
 - Game mở vào **sảnh chính** [`ui/lobby.tscn`](../../ui/lobby.tscn): đảo bay chibi bên phải, hai lối vào nằm ở cột trái. Xem [Sảnh chính](#sảnh-chính).
 - Phòng chọn sân [`ui/hub.tscn`](../../ui/hub.tscn) có tab **Đấu 1v1 · 2 người** và **Phòng tập**, nút **Sảnh chính** cạnh logo. Esc về sảnh chính. Rời trận bằng nút Về phòng hoặc Esc sẽ quay lại đúng tab và sân vừa chơi.
 - Phòng chọn sân hiển thị hai thẻ bản đồ có ảnh xem trước và tô viền vàng cho sân đang chọn. Khung bên phải cho biết vật cản và gợi ý ngắm. Nút Vào trận mở sân đang chọn. Bến Mây được chọn mặc định.
+- Tab 1v1 có nút bật/tắt đạo cụ cho cả hai người. Chơi lại và về phòng giữ lựa chọn của trận. HUD ghi trạng thái khi đạo cụ tắt.
 - HUD hiện đặt lượt, gió, máu, thể lực và bản đồ nhỏ ở trên. Góc, lực, nút bắn và kỹ năng nằm sát cạnh dưới. Chừa vùng giữa cho quỹ đạo đạn và điểm nổ.
 - Dùng màu nhận diện đi kèm nhãn P1/P2. Dùng cả mũi tên và số để đọc gió. Giữ chữ số góc/lực dễ thấy trong lúc thao tác và dùng trạng thái vô hiệu khi lệnh không hợp lệ.
+- Space luôn giữ–thả để bắn trong trận, kể cả khi một nút điều hướng đang có focus. Menu hướng dẫn làm mờ HUD, hủy lần tích lực đang giữ và khóa thao tác trận tới khi đóng. Đạn đã bắn tiếp tục bay.
 - Kiểm tra phím, chuột và luồng chạm tương ứng. Khi bàn giao thay đổi thao tác cảm ứng, ghi rõ thiết bị thật đã thử hay còn chờ.
 
 ## Minh họa sảnh

@@ -13,6 +13,7 @@ signal wind_requested
 signal rage_requested
 signal movement_started(direction: int)
 signal movement_stopped(direction: int)
+signal help_opened
 
 const UI = preload("res://ui/duel_ui.gd")
 const Maps = preload("res://battle/duel_map.gd")
@@ -41,6 +42,7 @@ var player_cards: Array[Panel] = []
 var active_styles: Array[StyleBoxFlat] = []
 var skill_buttons: Array[Button] = []
 var item_panel: Panel
+var items_off_label: Label
 var item_buttons: Array[Button] = []
 var item_styles: Array[StyleBoxFlat] = []
 var neutral_style := UI.panel_style(UI.PANEL, UI.EDGE)
@@ -73,6 +75,8 @@ var movement_label: Label
 var movement_buttons: Array[Button] = []
 var help_button: Button
 var help_panel: Panel
+var help_overlay: ColorRect
+var help_close: Button
 
 
 func _ready() -> void:
@@ -110,6 +114,8 @@ func _ready() -> void:
 		movement_buttons.append(button)
 
 	item_panel = UI.panel(self, Rect2(223, 117, 535, 46))
+	items_off_label = _centered_label(item_panel, Rect2(8, 5, 519, 36), 15, UI.MUTED)
+	items_off_label.text = "Đạo cụ trận đã tắt"
 	for item in range(ITEM_TITLES.size()):
 		var button := UI.button(item_panel, Rect2(8 + item * 104, 5, 98, 36), "")
 		button.focus_mode = Control.FOCUS_NONE
@@ -186,11 +192,12 @@ func _ready() -> void:
 
 
 ## Switch the HUD between the 1v1 layout and the practice range layout.
-func configure(practice_mode: bool) -> void:
+func configure(practice_mode: bool, items_enabled: bool) -> void:
 	practice = practice_mode
 	movement_panel.visible = not practice
-	item_buttons[Rules.Item.FREEZE].visible = not practice
-	item_buttons[Rules.Item.TELEPORT].visible = not practice
+	items_off_label.visible = not items_enabled
+	for item in range(item_buttons.size()):
+		item_buttons[item].visible = items_enabled and (not practice or item < Rules.Item.FREEZE)
 	if practice:
 		item_panel.size.x = 8 + 3 * 104 + 2
 	skills_toggle.visible = practice
@@ -210,7 +217,7 @@ func configure(practice_mode: bool) -> void:
 		stamina_bars[1].visible = false
 		restart_button.text = "Đặt lại"
 		restart_button.tooltip_text = "Hồi bia, xóa bộ đếm và đổi gió  ·  R"
-	_build_help()
+	_build_help(items_enabled)
 
 
 func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot: String) -> void:
@@ -303,32 +310,36 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 
 
 func help_open() -> bool:
-	return help_panel != null and help_panel.visible
+	return help_overlay != null and help_overlay.visible
 
 
 func set_help_open(open: bool) -> void:
-	if help_panel == null:
+	if help_overlay == null or help_open() == open:
 		return
-	help_panel.visible = open
-	help_button.text = "×" if open else "?"
+	help_overlay.visible = open
+	if open:
+		help_close.grab_focus()
+		help_opened.emit()
 
 
 ## All key bindings and rule reminders live in one panel so the match HUD only shows state.
-func _build_help() -> void:
-	help_panel = UI.panel(self, Rect2(90, 24, 780, 416))
-	help_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+func _build_help(items_enabled: bool) -> void:
+	help_overlay = ColorRect.new()
+	help_overlay.color = Color("#081622", 0.72)
+	help_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(help_overlay)
+	help_panel = UI.panel(help_overlay, Rect2(90, 62, 780, 416))
 	var style := UI.panel_style(Color(UI.PANEL, 0.97), AMBER)
 	style.set_border_width_all(2)
 	help_panel.add_theme_stylebox_override("panel", style)
 	UI.label(help_panel, Rect2(22, 12, 400, 30), "Hướng dẫn" + ("  ·  Phòng tập" if practice else ""), 21, AMBER)
-	var close := UI.button(help_panel, Rect2(650, 12, 110, 34), "Đóng · H")
-	close.focus_mode = Control.FOCUS_NONE
-	close.add_theme_font_size_override("font_size", 15)
-	close.pressed.connect(func() -> void: set_help_open(false))
+	help_close = UI.button(help_panel, Rect2(650, 12, 110, 34), "Đóng · H")
+	help_close.add_theme_font_size_override("font_size", 15)
+	help_close.pressed.connect(func() -> void: set_help_open(false))
 	var costs := Rules.ITEM_COSTS
 	var controls := [
 		"↑ ↓  hoặc  − +    Chỉnh góc",
-		"Space  hoặc  nút bắn    Giữ tích lực, thả bắn",
+		"Space / Nút bắn    Giữ rồi thả",
 		"1    Tăng 30% sát thương",
 	]
 	var rules: Array[String] = []
@@ -340,24 +351,35 @@ func _build_help() -> void:
 		])
 	else:
 		controls.insert(2, "← →    Di chuyển, giới hạn mỗi lượt")
-		controls.append_array(["2    Khiên", "3 – 7    Chọn đạo cụ", "Q    Bật hoặc hủy Nộ", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
-		rules.append("Mỗi lượt có %d thể lực, kỹ năng và đạo cụ trừ chung. Bỏ chọn trước khi bắn thì hoàn lại." % Rules.MAX_STAMINA)
-	rules.append_array([
-		"Tăng 30%% · %d: tăng sát thương phát này." % Rules.SKILL_COSTS[Rules.Skill.BOOST],
-		"+1 · %d: thêm 1 lượt, mỗi viên 90%%." % costs[Rules.Item.PLUS_ONE],
-		"+2 · %d: thêm 2 lượt, mỗi viên 60%%." % costs[Rules.Item.PLUS_TWO],
-		"x3 · %d: tỏa 3 tia, mỗi tia 50%%. Đi kèm +1 hoặc +2." % costs[Rules.Item.TRIPLE],
-	])
+		controls.append("2    Khiên")
+		if items_enabled:
+			controls.append("3 – 7    Chọn đạo cụ")
+		controls.append_array(["Q    Bật hoặc hủy Nộ", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
+		rules.append("Mỗi lượt có %d thể lực." % Rules.MAX_STAMINA)
+		if items_enabled:
+			rules.append("Kỹ năng và đạo cụ dùng chung thể lực. Bỏ chọn đạo cụ trước khi bắn thì hoàn lại.")
+	rules.append("Tăng 30%% · %d: tăng sát thương phát này." % Rules.SKILL_COSTS[Rules.Skill.BOOST])
 	if not practice:
-		rules.insert(2, "Khiên · %d: giảm 50%% sát thương nhận tới lượt sau." % Rules.SKILL_COSTS[Rules.Skill.GUARD])
+		rules.append("Khiên · %d: giảm 50%% sát thương nhận tới lượt sau." % Rules.SKILL_COSTS[Rules.Skill.GUARD])
+	if items_enabled:
 		rules.append_array([
-			"Băng · %d: đối thủ trong vùng nổ bỏ 2 lượt. 1 lần mỗi trận." % costs[Rules.Item.FREEZE],
-			"Bay · %d: bay tới chỗ đạn đáp, góc 0–90°. 1 lần mỗi trận." % costs[Rules.Item.TELEPORT],
-			"Nộ đầy dần khi mất máu. Bật Nộ: phát kế +20% sát thương.",
+			"+1 · %d: thêm 1 lượt, mỗi viên 90%%." % costs[Rules.Item.PLUS_ONE],
+			"+2 · %d: thêm 2 lượt, mỗi viên 60%%." % costs[Rules.Item.PLUS_TWO],
+			"x3 · %d: tỏa 3 tia, mỗi tia 50%%. Đi kèm +1 hoặc +2." % costs[Rules.Item.TRIPLE],
 		])
+		if not practice:
+			rules.append_array([
+				"Băng · %d: đối thủ trong vùng nổ bỏ 2 lượt. 1 lần mỗi trận." % costs[Rules.Item.FREEZE],
+				"Bay · %d: bay tới chỗ đạn đáp, góc 0–90°. 1 lần mỗi trận." % costs[Rules.Item.TELEPORT],
+			])
+	if not practice:
+		rules.append("Nộ đầy dần khi mất máu. Bật Nộ: phát kế +20% sát thương.")
 	_help_column(Rect2(22, 56, 290, 348), "Điều khiển", "\n".join(controls))
-	_help_column(Rect2(330, 56, 430, 348), "Thể lực và đạo cụ" if not practice else "Mẹo và đạo cụ", "\n".join(rules))
-	help_panel.visible = false
+	var rules_title := "Mẹo và đạo cụ" if practice else "Thể lực"
+	if not practice and items_enabled:
+		rules_title += " và đạo cụ"
+	_help_column(Rect2(330, 56, 430, 348), rules_title, "\n".join(rules))
+	help_overlay.hide()
 
 
 func _help_column(bounds: Rect2, title: String, body: String) -> void:

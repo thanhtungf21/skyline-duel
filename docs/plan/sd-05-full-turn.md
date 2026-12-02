@@ -21,7 +21,7 @@ Mục tiêu là một trận local đủ luật để đưa lên mạng với c�
 3. Thêm giới hạn số lượt, xử thua khi bỏ trận và màn kết quả cho từng trường hợp.
 4. Chơi thử 2 với hai người trên cùng máy. Cân nhắc camera theo đạn và âm thanh va chạm nếu chơi thử cho thấy người chơi khó theo dõi điểm rơi.
 5. Sau khi chơi trọn trận local, đánh giá có cần thử khoét địa hình trên một sân trước SD-06 hay không. Nếu thử, dùng dữ liệu hố nổ (tâm, bán kính) chung cho va chạm, hiển thị và minimap, rồi kiểm tra mất chỗ đứng và rơi khỏi sân.
-6. Cố định **cấu trúc trạng thái trận** gồm lượt, pha, người đang lượt, thời gian còn lại, gió, máu, thể lực, quãng đường còn lại, vị trí, địa hình, Nộ, hiệu lực kỹ năng và kết quả. Ghi vào [luật](../rules/README.md) làm đầu vào cho [SD-06](sd-06-room-pvp.md).
+6. Cố định **cấu trúc trạng thái trận** gồm cấu hình bật/tắt đạo cụ, lượt, pha, người đang lượt, thời gian còn lại, gió, máu, thể lực, quãng đường còn lại, vị trí, địa hình, Nộ, hiệu lực kỹ năng và kết quả. Ghi vào [luật](../rules/README.md) làm đầu vào cho [SD-06](sd-06-room-pvp.md).
 
 ## Kiểm thử
 

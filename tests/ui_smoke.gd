@@ -78,9 +78,11 @@ func _run() -> void:
 	_check(arena.hud.stamina_bars[0].value == Rules.MAX_STAMINA - Rules.SKILL_COSTS[0] - Rules.SKILL_COSTS[1], "The shield button spends stamina")
 	_check("Khiên" in arena.hud.stamina_labels[0].text, "The HUD shows a shield when armed")
 
+	arena.hud.restart_button.grab_focus()
 	_key(KEY_SPACE, true)
 	await _frames(6)
-	_check(arena.power > 0.0, "Holding Space charges power")
+	_check(arena.power > 0.0 and arena.match_state.boosted,
+		"Holding Space charges power even when Restart has focus")
 	_check("Đang tích lực" in arena.hud.status_label.text, "HUD shows charging state")
 	_key(KEY_SPACE, false)
 	await _frames(2)
@@ -126,30 +128,58 @@ func _run() -> void:
 	_check(not arena.hud.help_open(), "The guide starts closed")
 	_check(not ("Space" in arena.hud.fire.text) and not ("·" in arena.hud.item_buttons[0].text.left(3)),
 		"Buttons no longer carry key hints")
+	_key(KEY_SPACE, true)
+	await _frames(3)
+	_check(arena.power > 0.0, "A shot was charging before opening the guide")
 	_key(KEY_H, true)
 	_key(KEY_H, false)
 	await process_frame
 	_check(arena.hud.help_open(), "H opens the guide")
+	_key(KEY_SPACE, false)
+	var guide_angle: float = arena.angle
+	var guide_feet: Vector2 = arena.match_state.feet[0]
+	_key(KEY_RIGHT, true)
+	_key(KEY_UP, true)
+	_key(KEY_3, true)
+	_key(KEY_3, false)
+	await _mouse_click(arena.hud.fire.get_global_rect().get_center())
+	_key(KEY_RIGHT, false)
+	_key(KEY_UP, false)
+	_check(arena.angle == guide_angle and arena.match_state.feet[0] == guide_feet,
+		"The open guide blocks keyboard aiming and movement")
+	_check(arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM and not arena.match_state.item_selected(Rules.Item.PLUS_ONE),
+		"Opening the guide cancels a charge and blocks firing and item shortcuts")
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
 	await process_frame
 	_check(not arena.hud.help_open() and current_scene == arena, "Escape closes the guide before leaving")
 	await _mouse_click(arena.hud.help_button.get_global_rect().get_center())
 	_check(arena.hud.help_open(), "The ? button opens the guide")
-	await _mouse_click(arena.hud.help_button.get_global_rect().get_center())
-	_check(not arena.hud.help_open(), "The ? button closes the guide")
+	await _mouse_click(arena.hud.help_close.get_global_rect().get_center())
+	_check(not arena.hud.help_open(), "The close button dismisses the guide")
 	_key(KEY_ESCAPE, true)
 	for frame in range(4):
 		await process_frame
 		if is_instance_valid(current_scene) and current_scene.name == "Hub":
 			break
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "Escape returns to the hub")
+	_key(KEY_ESCAPE, false)
 	await _mouse_click(Vector2(221, 307))
+	await _mouse_click(current_scene.items_toggle.get_global_rect().get_center())
+	_check(not current_scene.duel_items_enabled, "The room can turn match items off")
 	await _mouse_click(Vector2(214, 400))
 	arena = current_scene
 	_check(arena.match_state.map_id == Maps.Id.ROOFTOP and arena.get_node("Rooftop").visible,
 		"Rooftop selection still opens the original arena")
 	_check(not arena.practice and arena.hud.restart_button.text == "Chơi lại", "Duel matches keep the duel HUD")
+	_check(not arena.hud.item_buttons[0].visible and arena.hud.items_off_label.visible,
+		"The duel HUD announces the items-off configuration")
+	_key(KEY_3, true)
+	_key(KEY_3, false)
+	_check(not arena.match_state.toggle_item(Rules.Item.PLUS_ONE) and arena.match_state.stamina[0] == Rules.MAX_STAMINA,
+		"Disabled items cannot be selected through either the keyboard or the rules")
+	await _mouse_click(arena.hud.restart_button.get_global_rect().get_center())
+	_check(not arena.match_state.items_enabled, "Restart preserves the duel configuration")
 	await _check_practice_flow()
 	if not failed:
 		print("PASS: lobby, room tabs, both maps, fixed terrain movement, angle controls, keyboard and pointer fire, skills, damage, HUD, restart, practice range, return paths")
@@ -208,8 +238,10 @@ func _check_practice_flow() -> void:
 	await _wait_for_scene("Hub")
 	var room = current_scene
 	_check(room.mode == 0 and room.selected_map == Maps.Id.ROOFTOP, "Leaving a duel returns to the same tab and map")
+	_check(not room.items_toggle.button_pressed and not room.duel_items_enabled, "Returning to the room preserves the duel setting")
 	await _mouse_click(Vector2(300, 125))
 	_check(room.mode == 1 and room.play_button.text.begins_with("Vào phòng tập"), "The practice tab updates the room")
+	_check(not room.items_toggle.visible, "The duel setting is hidden in practice")
 	await _mouse_click(Vector2(221, 225))
 	_check(room.map_title.text == "Phòng tập  ·  Bến Mây", "The practice briefing follows the map")
 	await _mouse_click(Vector2(214, 400))

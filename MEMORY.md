@@ -13,11 +13,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-07 | Gom phím tắt và mô tả kỹ năng, đạo cụ vào menu hướng dẫn (nút ?, phím H, Esc đóng). Nút HUD chỉ còn tên và chi phí. | Smoke test đạt. Đã xem render 960×540 và 640×360. Còn thử chạm. |
 | 2026-12-02 | SD-07 | Phân tích đạo cụ theo Gunny, viết và chốt kế hoạch. Triển khai thang 1000 HP / 240 thể lực, loạt +1/+2/x3, Bay, Băng và hàng ô đạo cụ. | Smoke test và `tests/match_rules_items.gd` đạt. Đã xem render 960×540 và 640×360. Còn chơi thử. |
 | 2026-12-02 | SD-05 | Chốt địa hình cố định. Triển khai di chuyển 1v1 với quãng đường riêng, va chạm và xuống bệ. | Smoke test đạt. Đã xem render 960×540 và 640×360. Còn đồng hồ và luật kết thúc. |
 | 2026-12-02 | SD-04 | Sửa HUD phòng tập và hoàn thiện Bến Mây với thước lực, minimap báo va chạm và Nộ 1v1. | Smoke test và render 960×540, 640×360 đạt. Còn bản web và chơi thử. |
 | 2026-12-02 | SD-02 | Làm các mẫu sảnh và áp dụng cảnh đảo chibi tối giản đã duyệt. | Smoke test đạt. Đã xem ảnh render 960×540 và 640×360. |
-| 2026-12-02 | SD-04 | Chụp bản render Godot của sảnh đảo bay, hai tab chọn sân, trận 1v1 và phòng tập trước/sau phát trúng. | Smoke test đạt. Đã xem render 960×540 và 640×360, ghi ba chỗ cần chỉnh trong HUD tập. |
 
 ## Duy trì bộ nhớ
 

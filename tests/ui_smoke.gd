@@ -44,6 +44,7 @@ func _run() -> void:
 		"Skyport selection loads matching rules and art")
 	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P1"), "HUD announces the first turn")
 	_check(arena.hud.hp_labels[1].text == "%d / %d HP" % [Rules.MAX_HP, Rules.MAX_HP], "HUD shows full HP")
+	_check("hướng dẫn" in arena.hud.feedback_label.text, "The feedback line points new players to the guide")
 	var spawn := Maps.spawn(Maps.Id.SKYPORT, 0)
 	var move_right: Vector2 = arena.hud.movement_buttons[1].get_global_rect().get_center()
 	_mouse(move_right, true)
@@ -122,6 +123,21 @@ func _run() -> void:
 	_key(KEY_Q, false)
 	_check(not arena.match_state.rage_armed, "Q cancels an armed rage shot")
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
+	_check(not arena.hud.help_open(), "The guide starts closed")
+	_check(not ("Space" in arena.hud.fire.text) and not ("·" in arena.hud.item_buttons[0].text.left(3)),
+		"Buttons no longer carry key hints")
+	_key(KEY_H, true)
+	_key(KEY_H, false)
+	await process_frame
+	_check(arena.hud.help_open(), "H opens the guide")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await process_frame
+	_check(not arena.hud.help_open() and current_scene == arena, "Escape closes the guide before leaving")
+	await _mouse_click(arena.hud.help_button.get_global_rect().get_center())
+	_check(arena.hud.help_open(), "The ? button opens the guide")
+	await _mouse_click(arena.hud.help_button.get_global_rect().get_center())
+	_check(not arena.hud.help_open(), "The ? button closes the guide")
 	_key(KEY_ESCAPE, true)
 	for frame in range(4):
 		await process_frame
@@ -201,7 +217,7 @@ func _check_practice_flow() -> void:
 	var arena = current_scene
 	var hud = arena.hud
 	_check(arena.practice and arena.match_state.practice, "The practice tab opens the practice range")
-	_check(hud.player_titles[1].text == "Bia" and hud.restart_button.text.begins_with("Đặt lại bia"),
+	_check(hud.player_titles[1].text == "Bia" and hud.restart_button.text == "Đặt lại",
 		"The practice HUD shows the target and the reset button")
 	_check(not hud.skill_buttons[1].visible and hud.skills_toggle.text == "Kỹ năng: Tắt",
 		"Practice hides the shield and starts with skills off")

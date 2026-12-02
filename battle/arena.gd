@@ -29,7 +29,7 @@ var blasts: Array[Dictionary] = []
 var round_pause := 0
 var volley_health := Vector2i.ZERO
 var volley_notes := PackedStringArray()
-var last_shot := "Xem gió trước khi bắn."
+var last_shot := "Bấm ? hoặc H để xem hướng dẫn."
 var pose_time := 0.0
 var recoil_time := 0.0
 ## Last positions of every bullet in flight, one snapshot per simulation step.
@@ -58,8 +58,6 @@ func _ready() -> void:
 	hud.movement_started.connect(func(direction: int) -> void: pointer_movement = direction)
 	hud.movement_stopped.connect(_stop_pointer_movement)
 	hud.configure(practice)
-	if practice:
-		last_shot = "Gió giữ nguyên giữa các phát. Bắn thử rồi chỉnh."
 	_refresh_hud()
 
 
@@ -69,7 +67,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_ESCAPE:
 			if event.is_pressed():
-				_return_to_hub()
+				if hud.help_open():
+					hud.set_help_open(false)
+				else:
+					_return_to_hub()
+		KEY_H:
+			if event.is_pressed():
+				hud.set_help_open(not hud.help_open())
 		KEY_R:
 			if event.is_pressed():
 				_restart()
@@ -138,7 +142,7 @@ func _set_angle(value: float) -> void:
 
 func _use_skill(skill: int) -> void:
 	if match_state.use_skill(skill):
-		last_shot = "Phát kế tiếp tăng 30% sát thương." if skill == MatchRules.Skill.BOOST else "Đã bật khiên giảm 50% sát thương."
+		last_shot = "Đã bật Tăng sát thương." if skill == MatchRules.Skill.BOOST else "Đã bật Khiên."
 		_refresh_hud()
 		queue_redraw()
 
@@ -149,17 +153,7 @@ func _toggle_item(item: int) -> void:
 	if not match_state.item_selected(item):
 		last_shot = "Đã bỏ %s." % ITEM_NAMES[item]
 	else:
-		match item:
-			MatchRules.Item.PLUS_ONE:
-				last_shot = "+1: bắn 2 lượt, mỗi viên 90% sát thương."
-			MatchRules.Item.PLUS_TWO:
-				last_shot = "+2: bắn 3 lượt, mỗi viên 60% sát thương."
-			MatchRules.Item.TRIPLE:
-				last_shot = "x3: tỏa 3 tia, mỗi tia 50% sát thương."
-			MatchRules.Item.FREEZE:
-				last_shot = "Băng: đối thủ trúng đạn bỏ 2 lượt."
-			MatchRules.Item.TELEPORT:
-				last_shot = "Bay: tới chỗ đạn đáp, góc 0–90°."
+		last_shot = "Đã chọn %s." % ITEM_NAMES[item]
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	_refresh_hud()
 	queue_redraw()
@@ -167,7 +161,7 @@ func _toggle_item(item: int) -> void:
 
 func _toggle_rage() -> void:
 	if match_state.toggle_rage():
-		last_shot = "Phát kế tiếp tăng 20% sát thương." if match_state.rage_armed else "Đã hủy Nộ."
+		last_shot = "Đã bật Nộ." if match_state.rage_armed else "Đã hủy Nộ."
 		_refresh_hud()
 
 
@@ -341,7 +335,7 @@ func _restart() -> void:
 	impact_time = 0.0
 	blasts.clear()
 	round_pause = 0
-	last_shot = "Xem gió trước khi bắn."
+	last_shot = "Bấm ? hoặc H để xem hướng dẫn."
 	hud.last_power = -1.0
 	recoil_time = 0.0
 	trail.clear()

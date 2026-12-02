@@ -1,16 +1,26 @@
 extends RefCounted
 
 enum Phase { AIM, FLIGHT, FINISHED }
+enum Skill { BOOST, GUARD }
 
 const STEP := 1.0 / 60.0
 const WIDTH := 960.0
 const FLOOR_Y := 428.0
 const COVER := Rect2(436, 330, 88, 98)
 const FIGHTER_SIZE := Vector2(28, 42)
+const MUZZLE_OFFSET := Vector2(22, -37)
 const BLAST_RADIUS := 82.0
 const MAX_HP := 100
+const MIN_ANGLE := 15.0
+const MAX_ANGLE := 80.0
+const MAX_STAMINA := 100
+const STAMINA_RECOVERY := 25
+const SKILL_COSTS := [40, 35]
 
 var health := PackedInt32Array([MAX_HP, MAX_HP])
+var stamina := PackedInt32Array([MAX_STAMINA, MAX_STAMINA])
+var guarding := [false, false]
+var boosted := false
 var active := 0
 var winner := -1
 var turn := 1
@@ -35,14 +45,34 @@ func fighter(index: int) -> Rect2:
 
 func muzzle() -> Vector2:
 	var direction := 1.0 if active == 0 else -1.0
-	return fighter(active).get_center() + Vector2(direction * 22.0, -16.0)
+	var bounds := fighter(active)
+	return Vector2(bounds.get_center().x, bounds.end.y) + MUZZLE_OFFSET * Vector2(direction, 1.0)
+
+
+func can_use_skill(skill: int) -> bool:
+	if phase != Phase.AIM or skill < 0 or skill >= SKILL_COSTS.size():
+		return false
+	if stamina[active] < SKILL_COSTS[skill]:
+		return false
+	return not (boosted if skill == Skill.BOOST else guarding[active])
+
+
+func use_skill(skill: int) -> bool:
+	if not can_use_skill(skill):
+		return false
+	stamina[active] -= SKILL_COSTS[skill]
+	if skill == Skill.BOOST:
+		boosted = true
+	else:
+		guarding[active] = true
+	return true
 
 
 func fire(angle: float, power: float) -> void:
 	if phase != Phase.AIM:
 		return
 	var direction := 1.0 if active == 0 else -1.0
-	var radians := deg_to_rad(clampf(angle, 15.0, 80.0))
+	var radians := deg_to_rad(clampf(angle, MIN_ANGLE, MAX_ANGLE))
 	projectile = muzzle()
 	var speed := lerpf(170.0, 760.0, clampf(power, 0.0, 1.0))
 	_velocity = Vector2(direction * cos(radians), -sin(radians)) * speed
@@ -95,7 +125,13 @@ func _resolve_hit(point: Vector2) -> void:
 		var bounds := fighter(index)
 		var closest := point.clamp(bounds.position, bounds.end)
 		var falloff := 1.0 - point.distance_to(closest) / BLAST_RADIUS
-		health[index] = maxi(0, health[index] - roundi(60.0 * maxf(falloff, 0.0)))
+		var damage := 60.0 * maxf(falloff, 0.0)
+		if boosted and index != active:
+			damage *= 1.3
+		if guarding[index]:
+			damage *= 0.5
+		health[index] = maxi(0, health[index] - roundi(damage))
+	boosted = false
 	if health[0] == 0 or health[1] == 0:
 		phase = Phase.FINISHED
 		if health[0] != health[1]:
@@ -106,6 +142,9 @@ func _resolve_hit(point: Vector2) -> void:
 
 func _next_turn() -> void:
 	active = 1 - active
+	boosted = false
+	guarding[active] = false
+	stamina[active] = mini(MAX_STAMINA, stamina[active] + STAMINA_RECOVERY)
 	turn += 1
 	_roll_wind()
 	phase = Phase.AIM

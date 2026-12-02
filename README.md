@@ -8,12 +8,18 @@ Mở `project.godot` bằng Godot 4 rồi nhấn **F5**, hoặc chạy `godot --
 
 | Thao tác | Bàn phím | Nút trên màn hình |
 | --- | --- | --- |
-| Chỉnh góc | ↑ / ↓ | + / − |
+| Chỉnh góc (15°–80°) | ↑ / ↓ | Kéo thanh góc hoặc dùng + / − |
 | Tích lực và bắn | Giữ rồi thả Space | Giữ rồi thả nút bắn |
+| Tăng sát thương | 1 | Tăng sát thương |
+| Bật khiên | 2 | Khiên |
 | Bắt đầu lại trận | R | Chơi lại |
 | Về sảnh | Esc | Về sảnh |
 
-HUD hiển thị người đang bắn, máu của hai bên, chiều và mức gió, góc bắn, lực tích được và sát thương phát vừa rồi. Gió tác động theo chiều chỉ trên HUD. Sát thương giảm theo khoảng cách từ nhân vật đến điểm nổ.
+HUD hiển thị lượt, máu, thể lực và hướng gió. Bản đồ nhỏ đánh dấu hai người chơi, vật cản và vị trí hiện tại của viên đạn. Thanh lực lưu vạch của phát vừa bắn để căn phát tiếp theo. Gió tác động theo chiều chỉ trên HUD và sát thương giảm theo khoảng cách đến điểm nổ.
+
+Mỗi người bắt đầu với 100 thể lực và hồi 25 khi tới lượt của mình. **Tăng sát thương** tốn 40 thể lực và tăng 30% sát thương lên đối thủ trong phát bắn đó. **Khiên** tốn 35 thể lực và giảm 50% sát thương nhận vào đến đầu lượt tiếp theo của người bật.
+
+[Xem sảnh](screenshots/hud/01-sanh.png) · [Xem HUD khi tích lực](screenshots/hud/02-tich-luc.png)
 
 ## Tiếp tục phát triển
 

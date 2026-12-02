@@ -1,23 +1,27 @@
 extends Control
 
 const UI = preload("res://ui/duel_ui.gd")
+const Chibi = preload("res://battle/chibi_art.gd")
 const ARENA := "res://battle/arena.tscn"
 
 var play_button: Button
 
 
 func _ready() -> void:
-	UI.label(self, Rect2(42, 74, 450, 75), "Skyline Duel", 56)
-	UI.label(self, Rect2(45, 158, 420, 34), "Đấu tọa độ 1v1", 25, UI.P1)
-	UI.label(self, Rect2(45, 202, 420, 28), "Hai người chơi thay phiên trên cùng thiết bị.", 18, UI.MUTED)
-	play_button = UI.button(self, Rect2(45, 262, 244, 58), "Vào trận", true)
+	var entry := UI.panel(self, Rect2(28, 49, 421, 357), Color("#162539", 0.96))
+	UI.label(entry, Rect2(27, 27, 360, 24), "ĐẤU TỌA ĐỘ 1V1", 16, UI.P1)
+	UI.label(entry, Rect2(24, 53, 371, 67), "Skyline Duel", 55)
+	UI.label(entry, Rect2(28, 128, 355, 50), "Hai người luân phiên trên cùng thiết bị.", 17, UI.MUTED)
+	play_button = UI.button(entry, Rect2(27, 192, 365, 56), "Vào trận  →", true)
 	play_button.pressed.connect(_start_match)
 	play_button.grab_focus()
+	UI.label(entry, Rect2(28, 264, 365, 24), "↑ / ↓  Chỉnh góc     ·     Space  Giữ, thả để bắn", 15, UI.MUTED)
+	UI.label(entry, Rect2(28, 298, 365, 25), "1  Tăng sát thương     ·     2  Bật khiên", 15, UI.MUTED)
 
-	var guide := UI.panel(self, Rect2(45, 365, 870, 125))
-	UI.label(guide, Rect2(22, 12, 200, 26), "Cách chơi", 20)
-	UI.label(guide, Rect2(22, 48, 430, 25), "↑ / ↓  hoặc  − / +   Chỉnh góc bắn", 18, UI.MUTED)
-	UI.label(guide, Rect2(22, 79, 810, 25), "Giữ Space hoặc nút Bắn để tích lực, rồi thả. Xem chiều gió trước mỗi lượt.", 18, UI.MUTED)
+	var footer := UI.panel(self, Rect2(28, 454, 904, 60))
+	UI.label(footer, Rect2(16, 8, 257, 44), "Mái nhà lúc hoàng hôn", 20)
+	UI.label(footer, Rect2(305, 8, 576, 44),
+		"Xem hướng gió và bản đồ sân trước khi chọn góc, lực bắn.", 16, UI.MUTED)
 
 
 func _start_match() -> void:
@@ -25,17 +29,11 @@ func _start_match() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#101e2b"))
-	draw_rect(Rect2(500, 78, 415, 244), Color("#172f3e"))
-	for x in range(520, 915, 30):
-		draw_line(Vector2(x, 78), Vector2(x, 322), Color("#243c4b"))
-	for y in range(98, 322, 30):
-		draw_line(Vector2(500, y), Vector2(915, y), Color("#243c4b"))
-	draw_line(Vector2(500, 281), Vector2(915, 281), UI.EDGE, 2)
-	draw_rect(Rect2(548, 244, 27, 37), UI.P1)
-	draw_rect(Rect2(838, 244, 27, 37), UI.P2)
-	draw_rect(Rect2(680, 230, 52, 51), UI.EDGE)
-	for index in range(13):
-		var along := index / 12.0
-		var point := Vector2(574.0 + 265.0 * along, 241.0 - sin(PI * along) * 109.0)
-		draw_circle(point, 4.0 if index == 6 else 2.0, UI.P1)
+	var left := Vector2(592, 427)
+	var right := Vector2(851, 427)
+	for index in range(15):
+		var progress := index / 14.0
+		var point := left.lerp(right, progress) + Vector2(0, -81 - sin(PI * progress) * 123)
+		draw_circle(point, 4.5 if index == 7 else 2.5, Color("#fff0e6", 0.72), true, -1, true)
+	Chibi.draw_fighter(self, left, 1.0, UI.P1, 47.0, Vector2.ZERO, true, 2.15)
+	Chibi.draw_fighter(self, right, -1.0, UI.P2, 35.0, Vector2.ZERO, true, 2.15)

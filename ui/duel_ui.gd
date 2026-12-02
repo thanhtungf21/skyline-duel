@@ -2,8 +2,8 @@ extends RefCounted
 
 const INK := Color("#ecf4f5")
 const MUTED := Color("#a9c0cb")
-const PANEL := Color("#162b38")
-const EDGE := Color("#385464")
+const PANEL := Color("#15243a")
+const EDGE := Color("#405876")
 const P1 := Color("#72e1ce")
 const P2 := Color("#ffc17d")
 const PLAYERS := [P1, P2]
@@ -33,6 +33,7 @@ static func label(parent: Control, bounds: Rect2, value: String, font_size: int,
 	control.position = bounds.position
 	control.size = bounds.size
 	control.text = value
+	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	control.add_theme_font_size_override("font_size", font_size)
 	control.add_theme_color_override("font_color", color)
 	parent.add_child(control)
@@ -46,7 +47,7 @@ static func button(parent: Control, bounds: Rect2, value: String, primary := fal
 	control.text = value
 	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	control.add_theme_font_size_override("font_size", 17)
-	var fill := Color("#256759") if primary else Color("#203b4a")
+	var fill := Color("#256759") if primary else Color("#243953")
 	control.add_theme_stylebox_override("normal", panel_style(fill, EDGE, 8))
 	control.add_theme_stylebox_override("hover", panel_style(fill.lightened(0.15), P1, 8))
 	control.add_theme_stylebox_override("pressed", panel_style(fill.darkened(0.15), P1, 8))
@@ -63,7 +64,7 @@ static func meter(parent: Control, bounds: Rect2, fill: Color) -> ProgressBar:
 	control.position = bounds.position
 	control.show_percentage = false
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	control.add_theme_stylebox_override("background", panel_style(Color("#0e1c26"), Color.TRANSPARENT, 4))
+	control.add_theme_stylebox_override("background", panel_style(Color("#0c1829"), Color.TRANSPARENT, 4))
 	control.add_theme_stylebox_override("fill", panel_style(fill, Color.TRANSPARENT, 4))
 	parent.add_child(control)
 	control.size = bounds.size

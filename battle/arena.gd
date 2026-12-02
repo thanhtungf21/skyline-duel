@@ -1,10 +1,11 @@
 extends Node2D
 
 const MatchRules = preload("res://battle/match_rules.gd")
+const Chibi = preload("res://battle/chibi_art.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
 const IMPACT_DURATION := 0.35
-const FIELD := Rect2(0, 142, MatchRules.WIDTH, MatchRules.FLOOR_Y - 142.0)
+const FIELD := Rect2(0, 110, MatchRules.WIDTH, MatchRules.FLOOR_Y - 110.0)
 
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
 
@@ -15,12 +16,16 @@ var angle := 45.0
 var power := 0.0
 var charge_source := ChargeSource.NONE
 var impact_time := 0.0
-var last_shot := "Xem gió, rồi chọn góc và lực."
+var last_shot := "Xem gió trước khi bắn."
+var pose_time := 0.0
+var recoil_time := 0.0
 var trail := PackedVector2Array()
 
 
 func _ready() -> void:
 	hud.angle_adjusted.connect(_adjust_angle)
+	hud.angle_selected.connect(_set_angle)
+	hud.skill_requested.connect(_use_skill)
 	hud.charge_started.connect(_start_charge.bind(ChargeSource.BUTTON))
 	hud.charge_released.connect(_release_charge.bind(ChargeSource.BUTTON))
 	hud.restart_requested.connect(_restart)
@@ -38,6 +43,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_R:
 			if event.is_pressed():
 				_restart()
+		KEY_1, KEY_2:
+			if event.is_pressed():
+				_use_skill(event.keycode - KEY_1)
 		KEY_SPACE:
 			if event.is_pressed():
 				_start_charge(ChargeSource.KEYBOARD)
@@ -53,11 +61,13 @@ func _notification(what: int) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	pose_time += MatchRules.STEP
+	recoil_time = maxf(0.0, recoil_time - MatchRules.STEP)
 	impact_time = maxf(0.0, impact_time - MatchRules.STEP)
 	match match_state.phase:
 		MatchRules.Phase.AIM:
 			var adjustment := Input.get_axis("ui_down", "ui_up")
-			angle = clampf(angle + adjustment * 55.0 * MatchRules.STEP, 15.0, 80.0)
+			angle = clampf(angle + adjustment * 55.0 * MatchRules.STEP, MatchRules.MIN_ANGLE, MatchRules.MAX_ANGLE)
 			if charge_source != ChargeSource.NONE:
 				power = minf(1.0, power + MatchRules.STEP / 1.4)
 		MatchRules.Phase.FLIGHT:
@@ -67,8 +77,19 @@ func _physics_process(_delta: float) -> void:
 
 
 func _adjust_angle(amount: float) -> void:
+	_set_angle(angle + amount)
+
+
+func _set_angle(value: float) -> void:
 	if match_state.phase == MatchRules.Phase.AIM:
-		angle = clampf(angle + amount, 15.0, 80.0)
+		angle = clampf(value, MatchRules.MIN_ANGLE, MatchRules.MAX_ANGLE)
+		_refresh_hud()
+		queue_redraw()
+
+
+func _use_skill(skill: int) -> void:
+	if match_state.use_skill(skill):
+		last_shot = "Phát kế tiếp tăng 30% sát thương." if skill == MatchRules.Skill.BOOST else "Đã bật khiên giảm 50% sát thương."
 		_refresh_hud()
 		queue_redraw()
 
@@ -85,6 +106,8 @@ func _release_charge(source: ChargeSource) -> void:
 		return
 	charge_source = ChargeSource.NONE
 	match_state.fire(angle, power)
+	hud.last_power = power
+	recoil_time = 0.18
 	last_shot = "Đang chờ điểm rơi…"
 	trail.clear()
 	trail.append(match_state.projectile)
@@ -124,7 +147,9 @@ func _restart() -> void:
 	power = 0.0
 	charge_source = ChargeSource.NONE
 	impact_time = 0.0
-	last_shot = "Xem gió, rồi chọn góc và lực."
+	last_shot = "Xem gió trước khi bắn."
+	hud.last_power = -1.0
+	recoil_time = 0.0
 	trail.clear()
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	if focus_owner:
@@ -142,18 +167,25 @@ func _refresh_hud() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 960, 540), Color("#111f2a"))
-	draw_rect(FIELD, Color("#18313f"))
-	for x in range(54, 936, 36):
-		draw_line(Vector2(x, 142), Vector2(x, 428), Color("#203b49"))
-	for y in range(168, 428, 36):
-		draw_line(Vector2(24, y), Vector2(936, y), Color("#203b49"))
-	draw_line(Vector2(0, MatchRules.FLOOR_Y), Vector2(MatchRules.WIDTH, MatchRules.FLOOR_Y), UI.EDGE, 2.0)
-	draw_rect(MatchRules.COVER, UI.EDGE)
 	for index in range(2):
 		var body := match_state.fighter(index)
+		var feet := Vector2(body.get_center().x, body.end.y)
 		var color: Color = UI.PLAYERS[index]
-		draw_rect(body, color if match_state.health[index] > 0 else color.darkened(0.72))
+		var alive := match_state.health[index] > 0
+		var current := match_state.active == index
+		var facing := 1.0 if index == 0 else -1.0
+		var bob := sin(pose_time * 4.0 + index) if alive else 0.0
+		if match_state.guarding[index] and alive:
+			draw_circle(feet + Vector2(0, -25), 35, Color(color, 0.16), true, -1, true)
+			draw_arc(feet + Vector2(0, -25), 35, 0, TAU, 48, color, 2, true)
+		Chibi.draw_fighter(self, feet, facing, color, angle if current else 27.0,
+			Vector2(bob, recoil_time * 24.0 if current else 0.0), alive)
+		var badge := feet + Vector2(0, -73)
+		draw_circle(badge, 13, Color("#17263c"), true, -1, true)
+		if current and match_state.phase != MatchRules.Phase.FINISHED:
+			draw_arc(badge, 13, 0, TAU, 24, color, 1.5, true)
+		draw_string(ThemeDB.fallback_font, badge + Vector2(-8, 4), "P%d" % (index + 1),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
 
 	if match_state.phase == MatchRules.Phase.AIM:
 		var origin := match_state.muzzle()
@@ -161,7 +193,7 @@ func _draw() -> void:
 		var radians := deg_to_rad(angle)
 		var direction := Vector2(cos(radians) * facing, -sin(radians))
 		var active_color: Color = UI.PLAYERS[match_state.active]
-		draw_line(origin, origin + direction * 54.0, active_color, 2.0, true)
+		draw_dashed_line(origin + direction * 5.0, origin + direction * 54.0, active_color, 2.0, 5.0, true, true)
 		draw_circle(origin + direction * 54.0, 3.0, active_color)
 	elif match_state.phase == MatchRules.Phase.FLIGHT:
 		_draw_projectile()

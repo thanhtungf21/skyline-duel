@@ -7,6 +7,8 @@ signal charge_released
 signal skill_requested(skill: int)
 signal restart_requested
 signal hub_requested
+signal skills_toggled
+signal wind_requested
 
 const UI = preload("res://ui/duel_ui.gd")
 const Maps = preload("res://battle/duel_map.gd")
@@ -39,6 +41,13 @@ var map_panel: Panel
 var power_overlay: Control
 var last_power := -1.0
 var map_state: Rules
+var practice := false
+var player_titles: Array[Label] = []
+var restart_button: Button
+var hub_button: Button
+var skills_title: Label
+var skills_toggle: Button
+var wind_button: Button
 
 
 func _ready() -> void:
@@ -52,12 +61,11 @@ func _ready() -> void:
 	map_panel = UI.panel(self, Rect2(766, 14, 174, 94))
 	UI.label(map_panel, Rect2(10, 5, 154, 20), "Bản đồ sân", 14, UI.MUTED)
 	map_panel.draw.connect(_draw_map)
-	UI.button(self, Rect2(766, 117, 82, 33), "Chơi lại").pressed.connect(
-		func() -> void: restart_requested.emit()
-	)
-	UI.button(self, Rect2(856, 117, 84, 33), "Về sảnh").pressed.connect(
-		func() -> void: hub_requested.emit()
-	)
+	restart_button = UI.button(self, Rect2(766, 117, 82, 33), "Chơi lại")
+	restart_button.pressed.connect(func() -> void: restart_requested.emit())
+	hub_button = UI.button(self, Rect2(856, 117, 84, 33), "Về phòng")
+	hub_button.tooltip_text = "Về phòng chọn sân  ·  Esc"
+	hub_button.pressed.connect(func() -> void: hub_requested.emit())
 
 	var aim_panel := UI.panel(self, Rect2(20, 445, 191, 81))
 	angle_label = UI.label(aim_panel, Rect2(13, 4, 68, 24), "", 18)
@@ -94,12 +102,45 @@ func _ready() -> void:
 	power_overlay.draw.connect(_draw_power_scale)
 
 	var skills := UI.panel(self, Rect2(573, 445, 367, 81))
-	UI.label(skills, Rect2(12, 4, 345, 24), "Kỹ năng  ·  +25 thể lực mỗi lượt của mình", 14, UI.MUTED)
+	skills_title = UI.label(skills, Rect2(12, 4, 345, 24), "Kỹ năng  ·  +25 thể lực mỗi lượt của mình", 14, UI.MUTED)
 	_add_skill(skills, 12, Rules.Skill.BOOST,
 		"+30% sát thương lên đối thủ trong phát bắn này")
 	_add_skill(skills, 189, Rules.Skill.GUARD,
 		"Giảm 50% sát thương nhận cho đến đầu lượt sau")
+	skills_toggle = UI.button(skills, Rect2(12, 34, 104, 37), "Kỹ năng: Tắt")
+	skills_toggle.add_theme_font_size_override("font_size", 13)
+	skills_toggle.focus_mode = Control.FOCUS_NONE
+	skills_toggle.tooltip_text = "Bật hoặc tắt kỹ năng Tăng sát thương. Đổi sẽ hồi đầy thể lực."
+	skills_toggle.pressed.connect(func() -> void: skills_toggled.emit())
+	wind_button = UI.button(skills, Rect2(252, 34, 103, 37), "Đổi gió · W")
+	wind_button.add_theme_font_size_override("font_size", 13)
+	wind_button.focus_mode = Control.FOCUS_NONE
+	wind_button.tooltip_text = "Lấy gió mới. Gió giữ nguyên nếu không đổi."
+	wind_button.pressed.connect(func() -> void: wind_requested.emit())
+	skills_toggle.visible = false
+	wind_button.visible = false
 
+
+## Switch the HUD between the 1v1 layout and the practice range layout.
+func configure(practice_mode: bool) -> void:
+	practice = practice_mode
+	skills_toggle.visible = practice
+	wind_button.visible = practice
+	skill_buttons[Rules.Skill.GUARD].visible = not practice
+	if practice:
+		var boost := skill_buttons[Rules.Skill.BOOST]
+		boost.position = Vector2(122, 34)
+		boost.size = Vector2(124, 37)
+		boost.add_theme_font_size_override("font_size", 12)
+		player_titles[1].text = "Bia"
+		stamina_bars[1].visible = false
+		restart_button.text = "Đặt lại bia · R"
+		restart_button.tooltip_text = "Hồi bia, xóa bộ đếm và đổi gió"
+		restart_button.add_theme_font_size_override("font_size", 14)
+		restart_button.size = Vector2(102, 33)
+		hub_button.position = Vector2(874, 117)
+		hub_button.size = Vector2(66, 33)
+		hub_button.add_theme_font_size_override("font_size", 14)
 
 func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot: String) -> void:
 	var aiming := state.phase == Rules.Phase.AIM
@@ -114,10 +155,20 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		if previous_active != highlighted:
 			var style := active_styles[index] if highlighted == index else neutral_style
 			player_cards[index].add_theme_stylebox_override("panel", style)
+	if practice:
+		if not state.skills_enabled:
+			stamina_labels[0].text = "Thể lực  —  Kỹ năng tắt"
+		stamina_bars[0].modulate = Color(1, 1, 1, 1.0 if state.skills_enabled else 0.35)
+		var broken := "vỡ sau %d phát" % state.shots_to_break if state.shots_to_break > 0 else "chưa vỡ"
+		stamina_labels[1].text = "Trúng %d / %d phát  ·  %s" % [state.hits, state.shots, broken]
+		skills_title.text = "Công cụ tập  ·  Kỹ năng đang %s" % ("bật" if state.skills_enabled else "tắt")
+		skills_toggle.text = "Kỹ năng: %s" % ("Bật" if state.skills_enabled else "Tắt")
+		skills_toggle.disabled = not aiming
+		wind_button.disabled = not aiming
 	previous_active = highlighted
 	status_label.text = _status(state, charging)
 	status_label.add_theme_color_override("font_color", UI.PLAYERS[highlighted] if highlighted >= 0 else UI.INK)
-	wind_label.text = _wind_text(state.wind)
+	wind_label.text = _wind_text(state.wind) + ("  ·  giữ nguyên" if practice else "")
 	feedback_label.text = last_shot
 	angle_label.text = "Góc %d°" % roundi(angle)
 	angle_slider.set_value_no_signal(angle)
@@ -139,7 +190,10 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		var armed: bool = state.boosted if skill == Rules.Skill.BOOST else state.guarding[state.active]
 		var button := skill_buttons[skill]
 		button.disabled = not state.can_use_skill(skill)
-		button.text = SKILL_ARMED[skill] if armed else _skill_text(skill)
+		if practice:
+			button.text = "1  Đã tăng 30%" if armed else "1  Tăng 30%  ·  40"
+		else:
+			button.text = SKILL_ARMED[skill] if armed else _skill_text(skill)
 		button.add_theme_color_override("font_disabled_color", AMBER if armed else UI.MUTED)
 	map_state = state
 	map_panel.queue_redraw()
@@ -149,7 +203,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 func _add_player_card(index: int, x: int) -> void:
 	var accent: Color = UI.PLAYERS[index]
 	var card := UI.panel(self, Rect2(x, 14, 195, 94))
-	UI.label(card, Rect2(12, 4, 40, 24), "P%d" % (index + 1), 19, accent)
+	player_titles.append(UI.label(card, Rect2(12, 4, 40, 24), "P%d" % (index + 1), 19, accent))
 	var hp := UI.label(card, Rect2(52, 7, 131, 21), "", 15)
 	hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hp_labels.append(hp)
@@ -223,6 +277,9 @@ func _status(state: Rules, charging: bool) -> String:
 		action = "Đạn đang bay"
 	elif charging:
 		action = "Đang tích lực"
+	if state.practice:
+		var shot := state.shots + (0 if state.phase == Rules.Phase.FLIGHT else 1)
+		return "Phòng tập  ·  Phát %d  ·  %s" % [shot, action]
 	return "Lượt %d  ·  P%d  ·  %s" % [state.turn, state.active + 1, action]
 
 

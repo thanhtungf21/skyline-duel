@@ -21,7 +21,9 @@ func _run() -> void:
 		quit(1)
 		return
 	await scene_changed
-	_check(current_scene.name == "Hub", "Game opens in the hub")
+	await _check_lobby()
+	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "The arena entry opens the room")
+	_check(current_scene.mode == 0 and current_scene.mode_buttons[0].button_pressed, "The arena entry opens the duel tab")
 	_check(current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Skyport is the featured map")
 	await _mouse_click(Vector2(221, 307))
 	_check(current_scene.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
@@ -98,8 +100,10 @@ func _run() -> void:
 	arena = current_scene
 	_check(arena.match_state.map_id == Maps.Id.ROOFTOP and arena.get_node("Rooftop").visible,
 		"Rooftop selection still opens the original arena")
+	_check(not arena.practice and arena.hud.restart_button.text == "Chơi lại", "Duel matches keep the duel HUD")
+	await _check_practice_flow()
 	if not failed:
-		print("PASS: hub and both maps, angle controls, keyboard and pointer fire, skills, damage, HUD, restart, return to hub")
+		print("PASS: lobby, room tabs, both maps, angle controls, keyboard and pointer fire, skills, damage, HUD, restart, practice range, return paths")
 	quit(int(failed))
 
 
@@ -107,6 +111,95 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		failed = true
 		push_error(message)
+
+
+func _check_lobby() -> void:
+	var lobby = current_scene
+	_check(lobby.name == "Lobby", "Game opens in the lobby")
+	for id in ["ranking", "online", "quests", "forge", "team"]:
+		_check(lobby.area_buttons[id].disabled, "Unbuilt lobby area %s is disabled" % id)
+	_check(not lobby.area_buttons["practice"].disabled, "The practice range is open")
+	_check(lobby.area_buttons["duel"].has_focus(), "The arena entry has keyboard focus")
+	await _mouse_click(Vector2(305, 70))
+	_check(current_scene == lobby, "Clicking a locked area keeps the lobby")
+	await _mouse_click(Vector2(510, 240))
+	await _wait_for_scene("Hub")
+
+
+func _check_practice_flow() -> void:
+	_key(KEY_ESCAPE, true)
+	await _wait_for_scene("Hub")
+	var room = current_scene
+	_check(room.mode == 0 and room.selected_map == Maps.Id.ROOFTOP, "Leaving a duel returns to the same tab and map")
+	await _mouse_click(Vector2(300, 125))
+	_check(room.mode == 1 and room.play_button.text.begins_with("Vào phòng tập"), "The practice tab updates the room")
+	await _mouse_click(Vector2(221, 225))
+	_check(room.map_title.text == "Phòng tập  ·  Bến Mây", "The practice briefing follows the map")
+	await _mouse_click(Vector2(214, 400))
+	await _wait_for_scene("Arena")
+	var arena = current_scene
+	var hud = arena.hud
+	_check(arena.practice and arena.match_state.practice, "The practice tab opens the practice range")
+	_check(hud.player_titles[1].text == "Bia" and hud.restart_button.text.begins_with("Đặt lại bia"),
+		"The practice HUD shows the target and the reset button")
+	_check(not hud.skill_buttons[1].visible and hud.skills_toggle.text == "Kỹ năng: Tắt",
+		"Practice hides the shield and starts with skills off")
+	_check(hud.status_label.text.begins_with("Phòng tập  ·  Phát 1"), "The status counts the next shot")
+
+	arena.match_state.wind = 0.0
+	await _practice_shot(arena, 45.0, 0.70)
+	_check(arena.match_state.health[1] == 40 and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
+	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 70%", "The previous trajectory is kept with its angle and power")
+	_check("Trúng 1 / 1 phát" in hud.stamina_labels[1].text, "The target card counts hits")
+	_check("Bia mất 60 HP" in hud.feedback_label.text, "Feedback summarises the previous shot")
+	var first_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]
+	await _practice_shot(arena, 20.0, 0.75)
+	var second_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]
+	_check(second_end.distance_to(first_end) > 50.0 and is_equal_approx(second_end.x, Maps.SKYPORT_TOWER.position.x),
+		"The ghost switches to the latest resolved shot")
+	_check("Trượt bia" in hud.feedback_label.text and hud.status_label.text.contains("Phát 3"), "A miss is reported and counted")
+
+	hud.skills_toggle.pressed.emit()
+	await _frames(2)
+	_check(arena.match_state.skills_enabled and hud.skills_toggle.text == "Kỹ năng: Bật"
+		and not hud.skill_buttons[0].disabled, "The skill switch turns the boost on")
+	hud.wind_button.pressed.emit()
+	await _frames(2)
+	_check(hud.feedback_label.text.begins_with("Đã đổi gió"), "The wind button rolls a new wind")
+	_key(KEY_R, true)
+	await _frames(2)
+	_check(arena.match_state.health[1] == 100 and arena.match_state.shots == 0 and arena.ghost_path.is_empty(),
+		"Reset restores the target, counters and ghost")
+	_key(KEY_ESCAPE, true)
+	await _wait_for_scene("Hub")
+	room = current_scene
+	_check(room.mode == 1 and room.selected_map == Maps.Id.SKYPORT and room.mode_buttons[1].button_pressed,
+		"Leaving practice returns to the practice tab and map")
+	_key(KEY_ESCAPE, true)
+	await _wait_for_scene("Lobby")
+	_check(is_instance_valid(current_scene) and current_scene.name == "Lobby", "Escape in the room returns to the lobby")
+
+
+func _practice_shot(arena, angle: float, shot_power: float) -> void:
+	arena.angle = angle
+	arena.power = shot_power
+	arena.charge_source = arena.ChargeSource.KEYBOARD
+	var shots: int = arena.match_state.shots
+	_key(KEY_SPACE, false)
+	await _frames(2)
+	_check(arena.match_state.shots == shots + 1, "Releasing fires a practice shot")
+	for frame in range(240):
+		if arena.match_state.phase == Rules.Phase.AIM:
+			break
+		await physics_frame
+	await _frames(2)
+
+
+func _wait_for_scene(scene_name: String) -> void:
+	for frame in range(10):
+		await process_frame
+		if is_instance_valid(current_scene) and current_scene.name == scene_name:
+			return
 
 
 func _check_skill_rules() -> void:

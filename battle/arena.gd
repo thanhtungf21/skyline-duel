@@ -11,10 +11,11 @@ const FIELD := Rect2(0, 110, MatchRules.WIDTH, Maps.ROOFTOP_Y - 110.0)
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
 
 @export var map_id := Maps.Id.ROOFTOP
+@export var practice := false
 
 @onready var hud = $HUD
 
-@onready var match_state := MatchRules.new(randi(), map_id)
+@onready var match_state := MatchRules.new(randi(), map_id, practice)
 var angle := 45.0
 var power := 0.0
 var charge_source := ChargeSource.NONE
@@ -23,6 +24,11 @@ var last_shot := "Xem gió trước khi bắn."
 var pose_time := 0.0
 var recoil_time := 0.0
 var trail := PackedVector2Array()
+## Practice: full path of the shot in flight, and of the previous resolved shot.
+var shot_path := PackedVector2Array()
+var ghost_path := PackedVector2Array()
+var ghost_label := ""
+var shot_label := ""
 
 
 func _ready() -> void:
@@ -35,6 +41,11 @@ func _ready() -> void:
 	hud.charge_released.connect(_release_charge.bind(ChargeSource.BUTTON))
 	hud.restart_requested.connect(_restart)
 	hud.hub_requested.connect(_return_to_hub)
+	hud.skills_toggled.connect(_toggle_skills)
+	hud.wind_requested.connect(_reroll_wind)
+	hud.configure(practice)
+	if practice:
+		last_shot = "Gió giữ nguyên giữa các phát. Bắn thử rồi chỉnh."
 	_refresh_hud()
 
 
@@ -51,6 +62,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_1, KEY_2:
 			if event.is_pressed():
 				_use_skill(event.keycode - KEY_1)
+		KEY_W:
+			if event.is_pressed():
+				_reroll_wind()
 		KEY_SPACE:
 			if event.is_pressed():
 				_start_charge(ChargeSource.KEYBOARD)
@@ -116,6 +130,9 @@ func _release_charge(source: ChargeSource) -> void:
 	last_shot = "Đang chờ điểm rơi…"
 	trail.clear()
 	trail.append(match_state.projectile)
+	shot_path.clear()
+	shot_path.append(match_state.projectile)
+	shot_label = "%d° · %d%%" % [roundi(angle), roundi(power * 100.0)]
 	_refresh_hud()
 	queue_redraw()
 
@@ -125,13 +142,19 @@ func _advance_shot() -> void:
 	match_state.advance_shot()
 	if match_state.phase == MatchRules.Phase.FLIGHT:
 		trail.append(match_state.projectile)
+		shot_path.append(match_state.projectile)
 		if trail.size() > 15:
 			trail.remove_at(0)
 		return
 
 	power = 0.0
+	if match_state.has_impact:
+		shot_path.append(match_state.impact)
+	if practice:
+		ghost_path = shot_path.duplicate()
+		ghost_label = shot_label
 	if not match_state.has_impact:
-		last_shot = "Phát bắn ra ngoài sân."
+		last_shot = "Phát trước: %s  ·  Ra ngoài sân" % shot_label if practice else "Phát bắn ra ngoài sân."
 		return
 	impact_time = IMPACT_DURATION
 	var damage := previous_health - Vector2i(match_state.health[0], match_state.health[1])
@@ -139,6 +162,12 @@ func _advance_shot() -> void:
 
 
 func _report_damage(damage: Vector2i) -> void:
+	if practice:
+		var result := "Bia mất %d HP" % damage[1] if damage[1] > 0 else "Trượt bia"
+		if match_state.health[1] == 0 and match_state.shots_to_break == match_state.shots:
+			result = "Phá bia sau %d phát!" % match_state.shots
+		last_shot = "Phát trước: %s  ·  %s" % [shot_label, result]
+		return
 	var hits := PackedStringArray()
 	for index in range(2):
 		if damage[index] > 0:
@@ -146,7 +175,37 @@ func _report_damage(damage: Vector2i) -> void:
 	last_shot = "Phát nổ ngoài tầm sát thương." if hits.is_empty() else "  ·  ".join(hits)
 
 
+func _toggle_skills() -> void:
+	if not practice or match_state.phase != MatchRules.Phase.AIM:
+		return
+	match_state.set_skills_enabled(not match_state.skills_enabled)
+	last_shot = "Đã bật kỹ năng Tăng sát thương." if match_state.skills_enabled else "Đã tắt kỹ năng."
+	_refresh_hud()
+
+
+func _reroll_wind() -> void:
+	if not practice or match_state.phase != MatchRules.Phase.AIM:
+		return
+	match_state.reroll_wind()
+	last_shot = "Đã đổi gió. Chỉnh lại góc và lực."
+	_refresh_hud()
+
+
 func _restart() -> void:
+	if practice:
+		match_state.reset_target()
+		ghost_path.clear()
+		ghost_label = ""
+		shot_path.clear()
+		trail.clear()
+		power = 0.0
+		charge_source = ChargeSource.NONE
+		impact_time = 0.0
+		hud.last_power = -1.0
+		last_shot = "Đã đặt lại bia và đổi gió."
+		_refresh_hud()
+		queue_redraw()
+		return
 	match_state = MatchRules.new(randi(), map_id)
 	angle = 45.0
 	power = 0.0
@@ -164,7 +223,10 @@ func _restart() -> void:
 
 
 func _return_to_hub() -> void:
-	get_tree().change_scene_to_file(HUB)
+	var room: Control = load(HUB).instantiate()
+	room.mode = 1 if practice else 0
+	room.selected_map = map_id
+	get_tree().change_scene_to_node(room)
 
 
 func _refresh_hud() -> void:
@@ -172,7 +234,12 @@ func _refresh_hud() -> void:
 
 
 func _draw() -> void:
+	if practice:
+		_draw_ghost()
 	for index in range(2):
+		if practice and index == 1:
+			_draw_target(match_state.fighter(1))
+			continue
 		var body := match_state.fighter(index)
 		var feet := Vector2(body.get_center().x, body.end.y)
 		var color: Color = UI.PLAYERS[index]
@@ -205,6 +272,50 @@ func _draw() -> void:
 	if impact_time > 0.0:
 		var progress := 1.0 - impact_time / IMPACT_DURATION
 		draw_arc(match_state.impact, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40, Color(1.0, 0.78, 0.45, 1.0 - progress), 3.0, true)
+
+
+func _draw_ghost() -> void:
+	if ghost_path.size() < 2:
+		return
+	var color := Color("#fff4da", 0.6)
+	for index in range(0, ghost_path.size() - 1, 4):
+		var a := ghost_path[index]
+		var b := ghost_path[mini(index + 2, ghost_path.size() - 1)]
+		if FIELD.has_point(a) and FIELD.has_point(b):
+			draw_line(a, b, color, 2.0, true)
+	var end := ghost_path[ghost_path.size() - 1]
+	if not FIELD.has_point(end):
+		return
+	var mark := Color("#fff4da", 0.9)
+	draw_line(end + Vector2(-6, -6), end + Vector2(6, 6), mark, 2.0, true)
+	draw_line(end + Vector2(-6, 6), end + Vector2(6, -6), mark, 2.0, true)
+	var font := ThemeDB.fallback_font
+	var width := font.get_string_size(ghost_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 16
+	var box := Rect2(end + Vector2(-width / 2.0, -38), Vector2(width, 22))
+	box.position.x = clampf(box.position.x, 4.0, MatchRules.WIDTH - width - 4.0)
+	draw_style_box(UI.panel_style(Color("#15243a", 0.88), Color("#fff4da", 0.45), 7), box)
+	draw_string(font, box.position + Vector2(8, 16), ghost_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff4da"))
+
+
+func _draw_target(body: Rect2) -> void:
+	var feet := Vector2(body.get_center().x, body.end.y)
+	var center := feet + Vector2(0, -42)
+	draw_line(feet + Vector2(0, -24), feet, Color("#203d50"), 4.0)
+	draw_rect(Rect2(feet + Vector2(-12, -5), Vector2(24, 5)), Color("#416975"))
+	draw_circle(center, 21, Color("#203d50"), true, -1, true)
+	var rings := [[19.0, Color("#fff4da")], [15.0, Color("#e2685a")], [11.0, Color("#fff4da")],
+		[7.0, Color("#e2685a")], [3.0, Color("#fff4da")]]
+	for ring: Array in rings:
+		draw_circle(center, ring[0], ring[1], true, -1, true)
+	if match_state.health[1] < MatchRules.MAX_HP:
+		draw_polyline(PackedVector2Array([center + Vector2(4, -14), center + Vector2(9, -6),
+			center + Vector2(6, 1)]), Color("#17263c"), 1.5, true)
+	if match_state.health[1] == 0:
+		draw_line(center + Vector2(-14, -14), center + Vector2(14, 14), Color("#17263c"), 3.0, true)
+		draw_line(center + Vector2(-14, 14), center + Vector2(14, -14), Color("#17263c"), 3.0, true)
+	var badge := feet + Vector2(0, -80)
+	draw_circle(badge, 14, Color("#17263c"), true, -1, true)
+	draw_string(ThemeDB.fallback_font, badge + Vector2(-11, 4), "BIA", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.P2)
 
 
 func _draw_projectile() -> void:

@@ -1,6 +1,8 @@
 # Sảnh và HUD
 
-- Sảnh 1v1 cục bộ hiển thị hai thẻ bản đồ có ảnh xem trước và tô viền vàng cho sân đang chọn. Khung bên phải cho biết vật cản và gợi ý ngắm. Nút Vào trận mở sân đang chọn. Bến Mây được chọn mặc định khi mở sảnh. Cảnh sảnh bắt đầu ở [`ui/hub.tscn`](../../ui/hub.tscn).
+- Game mở vào **sảnh chính** [`ui/lobby.tscn`](../../ui/lobby.tscn): cụm đảo bay nhìn chéo, mỗi công trình là một lối vào. Xem [Sảnh chính](#sảnh-chính).
+- Phòng chọn sân [`ui/hub.tscn`](../../ui/hub.tscn) có tab **Đấu 1v1 · 2 người** và **Phòng tập**, nút **Sảnh chính** cạnh logo. Esc về sảnh chính. Rời trận bằng nút Về phòng hoặc Esc sẽ quay lại đúng tab và sân vừa chơi.
+- Phòng chọn sân hiển thị hai thẻ bản đồ có ảnh xem trước và tô viền vàng cho sân đang chọn. Khung bên phải cho biết vật cản và gợi ý ngắm. Nút Vào trận mở sân đang chọn. Bến Mây được chọn mặc định.
 - HUD hiện đặt lượt, gió, máu, thể lực và bản đồ nhỏ ở trên. Góc, lực, nút bắn và kỹ năng nằm sát cạnh dưới. Chừa vùng giữa cho quỹ đạo đạn và điểm nổ.
 - Dùng màu nhận diện đi kèm nhãn P1/P2. Dùng cả mũi tên và số để đọc gió. Giữ chữ số góc/lực dễ thấy trong lúc thao tác và dùng trạng thái vô hiệu khi lệnh không hợp lệ.
 - Kiểm tra phím, chuột và luồng chạm tương ứng. Khi bàn giao thay đổi thao tác cảm ứng, ghi rõ thiết bị thật đã thử hay còn chờ.
@@ -92,3 +94,26 @@ Bốn mẫu dùng cùng bố cục bảy khu và khung giờ chiếu sáng tươ
 > **Mô hình 3D** — Rendering medium: a real stylized 3D orthographic DIORAMA render with newly modeled chibi architecture, illustrated board-game miniatures quality. Use solid meshes, interesting silhouettes, bevels big enough to catch light, sculpted and rounded stone blocks, thick timber cross-sections, layered fabric awnings and roof tiles with clear thickness. Volumetric form from broad soft key lighting, global illumination bounce, subtle contact shadows and physically plausible occlusion; the right planes are visibly cooler while top planes catch light. Matte painted wood, slate and stone, with occasional satin bronze fittings, slightly hand-sculpted surface variation. The islands feel like miniature solid carved forms, vegetation clusters in discrete solid forms. Modern premium strategy game aesthetic, controlled tones, architectural solidity. No visible drawn outlines, no cel shading, no pen strokes, no pixel effects, no glossy plastic toy finish, no depth of field blurring of buildings. The distinction from painted 2D must be the actual volumetric geometry and physical lighting.
 
 </details>
+
+## Sảnh chính
+
+Học cách bố trí sảnh dạng thị trấn của các game bắn tọa độ như Gunny: bản đồ khu vực nhìn chéo, lối vào gắn lên công trình, khung trò chuyện góc trái dưới, thanh công cụ ở dưới. Chủ đề cảng trời, tên khu và các khu theo lộ trình là của Skyline Duel.
+
+| Khu | Công trình | Trạng thái |
+| --- | --- | --- |
+| Sân đấu | Đấu trường giữa đảo chính | Mở. Chữ vàng lớn, lối vào chính, có focus bàn phím mặc định. Mở phòng chọn sân ở tab Đấu 1v1. |
+| Phòng tập | Bãi bắn bia trên đảo trái | Mở. Mở phòng chọn sân ở tab Phòng tập. |
+| Tháp xếp hạng, Bến khinh khí cầu (Đấu mạng), Bảng nhiệm vụ, Xưởng trang bị, Đấu đội 2v2 | Mỗi khu một công trình | Khóa. Nhãn xám có ổ khóa và "Sắp có", nút vô hiệu, rê chuột hiện mốc dự kiến. |
+| Trò chuyện, thanh công cụ (Hướng dẫn, Lịch sử, Túi đồ, Bạn bè, Cài đặt) | Khung kem viền gỗ | Khóa cho đến khi có tính năng tương ứng. |
+
+- Vùng bấm, vị trí nhãn và trạng thái từng khu nằm trong bảng `AREAS` của [`ui/lobby.gd`](../../ui/lobby.gd). Mở một khu mới: đổi trạng thái sang mở và gắn chế độ phòng.
+- Rê chuột hoặc focus vào khu đang mở: vùng công trình sáng viền vàng, nhãn phóng 1,08 lần trong 0,12 giây.
+- Ảnh nền tạm [`art/lobby_island.webp`](../../art/lobby_island.webp) do người dùng cung cấp ngày 2026-12-02, dựng theo ảnh phác bố cục chibi của dự án, thu về 1440×810 và nén WebP. Khi thay tranh chính thức, giữ vị trí công trình hoặc cập nhật lại `AREAS`.
+
+## HUD phòng tập
+
+- Thẻ P2 thành thẻ **Bia**: máu bia và "Trúng x / y phát · chưa vỡ" hoặc "vỡ sau N phát". Thẻ P1 ghi "Kỹ năng tắt" và làm mờ thanh thể lực khi kỹ năng tắt.
+- Ô giữa ghi "Phòng tập · Phát N", gió kèm "giữ nguyên" và tóm tắt phát trước, ví dụ "Phát trước: 45° · 70% · Bia mất 60 HP".
+- Quỹ đạo trọn vẹn của phát trước là nét đứt nhạt, có dấu ✕ ở điểm rơi kèm góc và lực. Bóng mờ được thay khi phát kế tiếp chạm đích. Vạch trên thanh lực đánh dấu lực phát trước.
+- Nút **Đặt lại bia · R** thay Chơi lại. Khung kỹ năng thành **Công cụ tập**: công tắc Kỹ năng, nút Tăng 30% (chỉ dùng được khi bật) và **Đổi gió · W**.
+- Bia vẽ ở vị trí P2 thay nhân vật, nứt khi mất máu và gạch chéo khi vỡ.

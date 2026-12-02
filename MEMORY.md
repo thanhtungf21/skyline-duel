@@ -5,20 +5,19 @@
 ## Tiếp tục từ đây
 
 - **Nhánh bàn giao** — `sd-04/phong-tap-ban`, tách từ `main` tại `f060b66`. `main` đã có SD-02 (sảnh chọn sân, Bến Mây) và SD-03. Remote `origin`: `https://github.com/thanhtungf21/skyline-duel.git`. Nhánh `sd-02/sanh-ben-may` đã gộp nhưng còn trên remote.
-- **Vừa xong** — Lớp luật phòng tập trong `battle/match_rules.gd` (`practice`, `reset_target`, `reroll_wind`, `set_skills_enabled`, bộ đếm). Ca kiểm thử `_check_practice_rules` trong `tests/ui_smoke.gd`. [Luật phòng tập](docs/rules/practice.md)
-- **Demo sảnh đảo chibi** — Bản dùng để chọn kỹ thuật vẽ gồm mực và màu bột, cel 2D, pixel art và mô phỏng mô hình 3D. Bảy khu gồm Sân đấu, Phòng tập và năm khu khóa. [Ảnh so sánh](screenshots/sanh-cach-ve/so-sanh.png) · [Thiết kế và các phiên bản](docs/design/hub-and-hud.md#demo-sảnh-đảo-chibi)
-- **Bước kế tiếp** — Chốt một phương án sảnh từ ảnh so sánh và phương án HUD tập. Sau đó, `arena.gd` thêm `practice` export và giữ trọn quỹ đạo phát trước. Sảnh mở arena bằng `instantiate()` rồi `change_scene_to_node()` để truyền chế độ. HUD đổi thẻ P2 thành bia, Chơi lại thành Đặt lại bia, thêm Đổi gió và công tắc kỹ năng. Rồi export web theo [kế hoạch](docs/plan/sd-04-practice.md).
+- **Vừa xong** — Sảnh chính đảo bay `ui/lobby.gd` (bảng `AREAS` giữ vùng bấm, nhãn, trạng thái khóa), tab chế độ và nút Sảnh chính ở `ui/hub.gd`, chế độ `practice` ở `battle/arena.gd` và HUD tập ở `ui/match_hud.gd`. Smoke test đạt. Ảnh nền tạm `art/lobby_island.webp` do người dùng cung cấp.
+- **Bước kế tiếp** — Cài Xvfb rồi chụp sảnh chính, phòng chọn sân và phòng tập bằng `tools/capture-ui.sh` để kiểm tra bố cục (nhãn có che công trình không, chữ có tràn không). Sau đó export web theo bước 6 của [kế hoạch SD-04](docs/plan/sd-04-practice.md).
 - **Vướng mắc** — Máy này không có `godot` trên PATH. Bản 4.7.2 dùng tạm nằm trong scratchpad của dự án khác, nên đặt bản chính thức vào PATH. Chưa có máy thứ hai để nghiệm thu SD-03. Kiểm thử giữ–thả trên điện thoại vẫn chờ thiết bị.
 
 ## Làm gần đây
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-04 | Duyệt giao diện qua ảnh phác. Làm sảnh chính đảo bay với khu khóa, tab Đấu 1v1 / Phòng tập, HUD phòng tập và bóng mờ quỹ đạo. | Smoke test đạt. Chưa xem bản render vì thiếu Xvfb. |
 | 2026-12-02 | SD-02 | Vẽ demo sảnh đảo chibi và tạo bốn mẫu khác kỹ thuật dựng hình, có nhãn tiếng Việt. | Chờ chọn cách vẽ trước khi đưa vào Godot. |
 | 2026-12-02 | SD-02, SD-04 | Gộp sảnh và Bến Mây vào `main` rồi đẩy lên. Mở nhánh SD-04, chốt luật phòng tập và làm lớp luật cùng kiểm thử. | Smoke test đạt. Giao diện phòng tập chờ chọn phương án. |
 | 2026-12-02 | SD-02 | Làm sảnh chọn sân với minh họa cảng nổi. Thêm Bến Mây có hai bệ đối xứng và tháp chắn. | Smoke test hai sân đạt. Đã kiểm tra render bằng Xvfb. |
 | 2026-12-02 | SD-03 | Thêm lệnh chụp Godot trên màn hình ảo riêng. | Hai ảnh PNG 960×540 chụp thành công qua Xvfb. |
-| 2026-12-02 | Lộ trình, SD-03 | Đối chiếu lộ trình tham chiếu, thêm SD-05 Lượt và trận hoàn chỉnh, đổi PvP thành SD-06, thêm mốc chơi thử và lộ trình tới phát hành. Chốt nền tảng web, SD-06 dùng WebSocket. Thêm remote GitHub, gộp SD-03 vào `main` và đẩy lên. | Đã kiểm tra liên kết nội bộ và ref trên remote. Còn chờ chốt địa hình phá hủy trước SD-05. |
 
 ## Duy trì bộ nhớ
 

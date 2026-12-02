@@ -2,12 +2,55 @@
 
 [Tiến độ](../STATUS.md) theo dõi trạng thái và tiêu chí nghiệm thu. Trang này lưu thứ tự, cách triển khai dự kiến và các quyết định cần chốt trước từng mốc.
 
+Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận → chơi ổn định qua mạng → có lý do quay lại → phát hành**. Điều cần kiểm chứng sớm nhất là người chơi quan sát được phát bắn, hiểu vì sao trượt và tự chỉnh phát tiếp theo.
+
+## Thứ tự các mốc
+
 | Thứ tự | Mốc | Điều kiện để sang bước tiếp theo |
 | --- | --- | --- |
 | Nền hiện tại | SD-01, SD-02 — Đấu cục bộ, sảnh, HUD, chibi | Giữ luồng 1v1, đổi lượt, chơi lại và về sảnh qua các thay đổi sau này. |
 | Song song | SD-03 — Tài liệu và đồng bộ | Máy thứ hai lấy đúng nhánh, đọc bộ nhớ và chạy dự án từ điểm bàn giao. Phụ thuộc URL remote dùng chung. |
-| Kế tiếp | [SD-04 — Phòng tập](sd-04-practice.md) | Vào từ sảnh, bắn nhiều lần và đặt lại bia. Vẫn chơi được trận 1v1 cục bộ. |
-| Sau SD-04 | [SD-05 — PvP bằng mã phòng](sd-05-room-pvp.md) | Hai máy vào cùng phòng, nhận đồng nhất trạng thái và kết quả do máy chủ quyết định. |
+| Kế tiếp | [SD-04 — Phòng tập](sd-04-practice.md) | Bắn nhiều lần, xem lại trọn quỹ đạo phát trước, đặt lại bia. Qua mốc chơi thử 1. |
+| Sau SD-04 | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) | Trận local có đồng hồ lượt, di chuyển, địa hình theo quyết định đã chốt, các ca biên và cấu trúc trạng thái trận cố định. Qua mốc chơi thử 2. |
+| Sau SD-05 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy chơi liên tiếp nhiều trận, kể cả khi kết nối lại, và thấy cùng trạng thái do máy chủ quyết định. Qua mốc chơi thử 3 rồi dự báo lại tiến độ. |
+| Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |
+
+SD-05 phải xong trước SD-06. Địa hình, vị trí, đồng hồ lượt và điều kiện kết thúc đều nằm trong dữ liệu đồng bộ và dữ liệu gửi khi kết nối lại. Làm mạng trên cấu trúc trạng thái chưa cố định sẽ phải sửa lại hợp đồng mạng.
+
+## Quyết định cần chốt
+
+| Quyết định | Hạn chốt | Ảnh hưởng |
+| --- | --- | --- |
+| Có làm địa hình phá hủy không? Phần nào của sân mái nhà bị khoét, nhân vật rơi ra sao. | Trước SD-05 | Phạm vi SD-05, cấu trúc trạng thái trận, vai trò vũ khí sau này. Thiếu cơ chế này, trận mất một trục chiến thuật chính của thể loại. |
+| Nền tảng chính: điện thoại, web hay PC. | Trước SD-06 | Điều khiển, kích thước HUD và lớp truyền tải. Bản export web của Godot không dùng ENet/UDP, cần WebSocket hoặc WebRTC. |
+| Có bật kỹ năng và thể lực trong buổi chơi thử không. | Trước mốc chơi thử 1 | Kỹ năng thay đổi chỉ số sát thương. Tắt khi cần tách cảm nhận về cơ chế bắn khỏi ảnh hưởng của kỹ năng. |
+| Cách giảm lợi thế người đi trước, ví dụ chọn ngẫu nhiên người đi trước hoặc cho người đi sau thêm thể lực. | Sau khi có dữ liệu từ mốc chơi thử 2–3 | Luật trận và cân bằng. |
+
+Khi chốt, ghi điều đã chốt, lý do và ảnh hưởng vào [luật](../rules/README.md) hoặc [thiết kế](../design/README.md), rồi cập nhật bảng này.
+
+## Mốc chơi thử
+
+Mời 3–5 người ngoài người làm sau mỗi mốc. Ghi kết quả vào [bàn giao](../STATUS.md#bàn-giao) và chuyển điều cần sửa thành tiêu chí của mốc kế tiếp.
+
+| Mốc | Sau | Câu hỏi cần trả lời |
+| --- | --- | --- |
+| 1 | SD-04 | Sau một phát trượt, người chơi có tự biết chỉnh góc, lực hay bù gió không? Chỉ báo nào họ bỏ qua? |
+| 2 | SD-05 | Hai người có tự chơi hết một trận đến màn kết quả không? Trận kéo dài bao lâu, có bị bế tắc hay kết thúc quá nhanh? |
+| 3 | SD-06 | Hai máy qua mạng có hoàn thành trận không? Dùng thời gian thực tế của SD-06 để dự báo lại các giai đoạn sau. |
+
+## Lộ trình tới phát hành
+
+Phạm vi bản ra mắt nhỏ: phòng tập, phòng đấu bằng mã, 2 bản đồ, 3 vũ khí, hướng dẫn trận đầu và lịch sử đấu cơ bản. Dùng mốc dưới đây thay cho ước lượng theo tuần. Sau mốc chơi thử 3, ghi dự báo thời gian cho từng giai đoạn.
+
+| Giai đoạn | Hạng mục | Khi nào xem là xong |
+| --- | --- | --- |
+| Bản chơi thử gần ra mắt | 2 bản đồ. 3 vũ khí có vai trò khác nhau: vũ khí chuẩn, một loại sát thương tập trung, một loại khoét địa hình rộng. Hướng dẫn trận đầu, hình ảnh và âm thanh đủ đọc tình huống. Định danh khách và lịch sử đấu cơ bản. Tách tài khoản và lưu trữ phía máy chủ thành task riêng nếu cần. | Người mới tự vào phòng, chơi xong trận và hiểu góc, lực, gió, địa hình ảnh hưởng đến kết quả. |
+| Alpha và beta | Mời người chơi ngoài nhóm. Sửa lỗi lệch trạng thái, cân bằng bản đồ và vũ khí, thử tải máy chủ. | Không còn lỗi làm kẹt trận hoặc sai kết quả. Máy chủ đã thử ở mức tải dự kiến khi ra mắt. |
+| Ra mắt giới hạn | Mở cho một nhóm người chơi, theo dõi lỗi và tải thực tế, chuẩn bị cập nhật và khôi phục phiên bản. | Người chơi tự vào trận, chơi lại và nhận kết quả ổn định. Nhóm phát hiện và xử lý được sự cố khi game đang chạy. |
+
+Các chỉ số theo dõi từ alpha: tỷ lệ hoàn thành trận, mất kết nối, bỏ trận, tỷ lệ thắng của người đi trước và tỷ lệ thắng theo vị trí xuất phát trên từng bản đồ. Bắt đầu ghi sự kiện trận từ SD-06 để có dữ liệu khi cần.
+
+Sau khi PvP 1v1 ổn định, mở rộng theo thứ tự: ghép trận tự động → xếp hạng → đấu đội 2v2 → nhiệm vụ và tiến trình → trang bị, sự kiện hoặc PvE. Ghép trận chỉ có ích khi đủ người online cùng lúc. Trang bị thay đổi chỉ số nên đến sau khi có dữ liệu cân bằng của trận cơ bản.
 
 ## Khi mở rộng phạm vi
 

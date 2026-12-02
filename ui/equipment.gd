@@ -3,6 +3,7 @@ extends Control
 const S = preload("res://ui/player_ui.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const Catalog = preload("res://equipment/catalog.gd")
+const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
@@ -83,8 +84,6 @@ var bag_selections := {}
 var bag_columns := 0
 var scroller: ScrollContainer
 var grid: GridContainer
-var front_view := true
-var angle_buttons: Array[Button] = []
 var skin_picker: OptionButton
 var fitting_stats: Label
 
@@ -250,7 +249,7 @@ func _build_fitting() -> void:
 	var fitting := _bag_plate(Rect2(18, 66, 365, 415))
 	S.heading(fitting, Rect2(13, 8, 245, 33), "Khách P1", 22).add_theme_color_override("font_color", S.WHITE)
 	S.label(fitting, Rect2(13, 40, 253, 21), "Trang bị đang mặc", 13, S.WHITE)
-	preview = S.panel(fitting, Rect2(105, 67, 155, 222), S.MINT)
+	preview = S.panel(fitting, Rect2(105, 67, 155, 251), S.MINT)
 	preview.clip_contents = true
 	preview.draw.connect(_draw_preview)
 	var positions := [Vector2(13, 67), Vector2(13, 142), Vector2(13, 217),
@@ -266,15 +265,6 @@ func _build_fitting() -> void:
 		slots.append(S.item_image(tile, Rect2(12, 20, 55, 41)))
 		if slot == "kit":
 			tile.draw.connect(_draw_worn_kit.bind(tile))
-	var angles := ButtonGroup.new()
-	for index in range(2):
-		var view := _bag_button(fitting, Rect2(103 + index * 82, 296, 79, 24),
-			"Chính diện" if index == 0 else "Góc ¾", 12)
-		view.toggle_mode = true
-		view.button_group = angles
-		view.set_pressed_no_signal(front_view == (index == 0))
-		view.pressed.connect(_rotate_preview.bind(index == 0))
-		angle_buttons.append(view)
 	S.label(fitting, Rect2(12, 329, 335, 21), "Chỉ số cộng từ trang bị", 13, S.WHITE)
 	fitting_stats = S.label(fitting, Rect2(12, 356, 341, 46), "", 13, UI.P1)
 
@@ -283,13 +273,6 @@ func _filter_fit_slot(slot: String) -> void:
 	_set_filter(slot)
 	for index in range(CLOTHING_FILTERS.size()):
 		filters[index].set_pressed_no_signal(CLOTHING_FILTERS[index][0] == slot)
-
-
-func _rotate_preview(front: bool) -> void:
-	front_view = front
-	for index in range(angle_buttons.size()):
-		angle_buttons[index].set_pressed_no_signal(front == (index == 0))
-	preview.queue_redraw()
 
 
 func _set_bag_tab(tab: String) -> void:
@@ -402,7 +385,6 @@ func _build() -> void:
 	cards.clear()
 	filters.clear()
 	slots.clear()
-	angle_buttons.clear()
 	preview = null
 	skin_picker = null
 
@@ -535,6 +517,16 @@ func _choose(index: int) -> void:
 		_refresh_bag()
 
 
+func _quick_equip(event: InputEvent, card: Button, index: int) -> void:
+	if is_shop or bag_tab == "props" or not event is InputEventMouseButton \
+			or event.button_index != MOUSE_BUTTON_RIGHT or card.disabled:
+		return
+	card.accept_event()
+	if event.pressed:
+		_choose(index)
+		_activate(true)
+
+
 func _matches(definition: Dictionary) -> bool:
 	var name: String = definition.name
 	if not query.is_empty() and not name.to_lower().contains(query):
@@ -585,7 +577,7 @@ func _results() -> PackedStringArray:
 				continue
 			var item_id: String = record.get("item_id", "")
 			var definition := _definition(item_id)
-			if not definition.is_empty() and definition.slot_type not in ["pants", "boots"] \
+			if not definition.is_empty() and Catalog.can_equip(item_id) \
 					and not ids.has(item_id) and _matches(definition):
 				ids.append(item_id)
 		if bag_tab == "clothes" and category == "all":
@@ -671,6 +663,7 @@ func _refresh_tiles() -> void:
 		card.custom_minimum_size = _bag_tile_size()
 		card.draw.connect(_draw_card.bind(card, index))
 		card.pressed.connect(_choose.bind(index))
+		card.gui_input.connect(_quick_equip.bind(card, index))
 		cards.append(card)
 	for index in range(cards.size()):
 		var card := cards[index]
@@ -682,7 +675,7 @@ func _refresh_tiles() -> void:
 		card.mouse_filter = Control.MOUSE_FILTER_STOP if active else Control.MOUSE_FILTER_IGNORE
 		var definition := _definition(item_id)
 		var title: String = "Súng chuẩn" if item_id == "weapon_standard" and bag_tab == "weapons" else definition.get("name", "")
-		card.tooltip_text = title
+		card.tooltip_text = title + "\nChuột phải để trang bị" if active and bag_tab != "props" else title
 		card.set("accessibility_name", title)
 		var chosen := active and _bag_row(selected_id) == item_id
 		var fill := Color("#d4ece1") if chosen else (Color("#fff5e5") if active else BAG_PAPER)
@@ -732,13 +725,6 @@ func _refresh_bag() -> void:
 			slots[index].get_parent().queue_redraw()
 		else:
 			S.show_item(slots[index], Catalog.item(draft.get(slot, "")))
-	if not angle_buttons.is_empty():
-		var supported := rig.has_three_quarter()
-		angle_buttons[1].disabled = not supported
-		angle_buttons[1].tooltip_text = "" if supported else "Mẫu này đang có góc chính diện"
-		if not supported:
-			front_view = true
-			angle_buttons[0].set_pressed_no_signal(true)
 	if bag_tab == "clothes":
 		var stats := Economy.gear_stats(profile, draft)
 		fitting_stats.text = "Công +%d    Thủ +%d    Nhanh +%d\nMay mắn +%d    HP +%d" % [
@@ -756,7 +742,7 @@ func _refresh_bag() -> void:
 	var record := Profile.item_record(profile, selected_id)
 	var material := selected_id == MATERIAL
 	var slot: String = definition.get("slot_type", "")
-	var worn: bool = draft.get("shirt" if slot == "kit" else slot) == selected_id
+	var worn: bool = Catalog.wears_clothing_parts(draft, selected_id) if slot == "kit" else draft.get(slot) == selected_id
 	if slot == "outfit":
 		worn = Catalog.matches_outfit(draft, selected_id)
 	var level := int(Profile.item_record(profile, Catalog.weapon_base_id(selected_id)).get("enhance_level", 0))
@@ -876,7 +862,7 @@ func _duration(record: Dictionary) -> String:
 	return "Còn %d ngày" % ceili(float(left) / 86400)
 
 
-func _activate() -> void:
+func _activate(equip_only := false) -> void:
 	if is_shop:
 		if not Profile.item_record(profile, selected_id).is_empty():
 			bag_requested.emit(selected_id)
@@ -887,15 +873,22 @@ func _activate() -> void:
 		if _definition(selected_id).get("kind") == "material":
 			workshop_requested.emit(selected_id)
 		return
+	if not Catalog.can_equip(selected_id):
+		return
 	var record := Profile.item_record(profile, selected_id)
 	if record.is_empty():
 		return
 	if not Profile.is_active(record):
+		if equip_only:
+			status.text = "Trang bị đã hết hiệu lực."
+			return
 		_confirm(Economy.Action.RENEW)
 		return
 	var slot: String = _definition(selected_id).slot_type
+	var worn: bool = Catalog.wears_clothing_parts(draft, selected_id) if slot == "kit" else draft.get(slot) == selected_id
+	if equip_only and worn:
+		return
 	if slot == "kit":
-		var worn: bool = draft.get("shirt") == selected_id
 		var kit := Catalog.clothing_parts(selected_id)
 		for part in kit:
 			if not worn and not Profile.is_active(Profile.item_record(profile, kit[part])):
@@ -905,6 +898,8 @@ func _activate() -> void:
 			draft.erase(part)
 		if not worn:
 			draft.merge(kit)
+			if draft.get("frame", "male") == "male" and ProfileArt.kit_index(draft) >= 0:
+				draft.erase("outfit")
 		if not draft.has("frame"):
 			draft.frame = Wardrobe.model(Catalog.item(selected_id).get("wardrobe_set", ""))
 	elif draft.get(slot) == selected_id and not Catalog.is_standard_weapon(selected_id):
@@ -980,8 +975,7 @@ func _draw_preview() -> void:
 		rig.draw(preview, Vector2(center.x, preview.size.y - 19), 1.0, 26.0, 2.43)
 	else:
 		S.stage(preview, center + Vector2(0, 34), 60)
-		rig.draw(preview, Vector2(center.x, preview.size.y - 16), 1.0, 26.0, 3.3,
-			{"front": front_view, "fitting": true, "hide_shadow": true})
+		rig.draw(preview, Vector2(center.x, center.y + 95), 1.0, 26.0, 3.3, {"hide_shadow": true})
 
 func _draw_detail_stage() -> void:
 	var center := detail_stage.size * 0.5
@@ -1071,6 +1065,12 @@ func _draw_worn_kit(tile: Button) -> void:
 
 
 func _draw_kit(canvas: CanvasItem, kit: Dictionary, center: Vector2, bounds: Vector2) -> void:
+	var authored := ProfileArt.kit_index(kit)
+	if authored >= 0:
+		var size := minf(bounds.x / 28.0, bounds.y / 32.0)
+		ProfileArt.draw_front_body(canvas, Transform2D(0.0, Vector2.ONE * size, 0.0,
+			center + Vector2(0, bounds.y * 0.46)), authored, Color.WHITE)
+		return
 	for slot in ["shirt", "pants", "boots"]:
 		var garment := Catalog.item(kit.get(slot, ""))
 		if garment.is_empty():
@@ -1098,10 +1098,10 @@ func _supply_count(id: String) -> int:
 
 func _draw_item(canvas: CanvasItem, definition: Dictionary, center: Vector2, bounds: Vector2) -> void:
 	var art: String = definition.appearance_id
-	var image := Catalog.texture(art)
+	var image := Catalog.icon(art)
 	var art_size := image.get_size()
 	var draw_size := art_size * minf(bounds.x / art_size.x, bounds.y / art_size.y)
-	canvas.draw_texture_rect(image, Rect2(center - draw_size * 0.5, draw_size), false, Catalog.tint(art))
+	canvas.draw_texture_rect(image, Rect2(center - draw_size * 0.5, draw_size), false, Catalog.icon_tint(art))
 
 
 func _draw_mark(cell: Control, mark: String, fill: Color) -> void:

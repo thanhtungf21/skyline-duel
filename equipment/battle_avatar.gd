@@ -4,10 +4,10 @@ const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
 const STRAP_SHADOW := Color("#26282e")
 const STRAP_LEATHER := Color("#b18554")
 const STRAP_BRASS := Color("#ffce80")
-const DRAW_TIME := 0.17
+const DRAW_TIME := 0.20
 const ACTION_HOLD := 0.10
 const ACTION_RETURN := 0.20
-const CRAWL_STRIDE := 29.0
+const CRAWL_STRIDE := 62.0
 var _crawl_distance := 0.0
 
 var _draw_time := 0.0
@@ -26,32 +26,16 @@ func advance_ground(delta: float, is_alive: bool, distance: float) -> void:
 
 func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 		scale_factor := 1.0, options := {}) -> void:
-	var id: String = Catalog.weapon(loadout).get("combat", {}).get("id", "")
-	if WeaponArt.ITEMS.has(id):
-		_draw_approved_weapon(canvas, feet, facing, angle, scale_factor, options, id)
-		return
-
-	var battle_options := _ground_options(options)
-	var p := pose(feet, facing, angle, scale_factor, battle_options)
-	var item := visible_art("weapon")
-	if item.is_empty():
-		item = "weapon_standard"
-	if p.weapon_art.is_empty() and alive:
-		var mount := _mount(p, "barrel")
-		var pack := Transform2D(mount.get_rotation(), Vector2.ONE * 0.67, 0.0, mount.origin)
-		pack.origin -= pack.basis_xform(Catalog.anchor(item, "grip"))
-		_draw_layer(canvas, p.world * pack, item, "main", p.tint)
-	super.draw(canvas, feet, facing, angle, scale_factor, battle_options)
-	if p.weapon_art.is_empty() and alive:
-		_draw_attachment(canvas, p, "barrel")
-	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	var id: String = Catalog.weapon(loadout).get("combat", {}).get("id", "standard")
+	_draw_weapon_pose(canvas, feet, facing, angle, scale_factor, options, id)
 
 
 func _ground_options(options: Dictionary) -> Dictionary:
 	var ground := options.duplicate()
 	var firing: bool = alive and not options.get("frozen", false) and _fire < ACTION_HOLD
 	var can_move: bool = (alive and not options.get("frozen", false) and not is_flying()
-		and not options.get("finished", false) and not options.get("charging", false) and not firing)
+		and not options.get("finished", false) and not options.get("charging", false)
+		and _fire >= ACTION_HOLD + ACTION_RETURN and _draw_time <= 0.0)
 	ground.battle_pose = 1 if can_move and _walk > 0.02 else 2
 	ground.rise = sin(clampf(_fire / ACTION_HOLD, 0.0, 1.0) * PI) if firing else 0.0
 	if reduced_motion:
@@ -70,33 +54,42 @@ func _draw_strap(canvas: CanvasItem, strap: PackedVector2Array, tint: Color) -> 
 	canvas.draw_rect(Rect2(strap[1] + Vector2(-1, -1), Vector2(2.5, 2.3)), STRAP_BRASS * tint)
 
 
-func _draw_approved_weapon(canvas: CanvasItem, feet: Vector2, facing: float, angle: float,
+func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: float,
 		scale_factor: float, options: Dictionary, id: String) -> void:
 	var can_attack: bool = alive and not options.get("frozen", false) and not is_flying() and not options.get("finished", false)
 	var charging: bool = can_attack and options.get("charging", false)
 	var fired := can_attack and not charging and _fire < ACTION_HOLD + ACTION_RETURN
-	var travel := 0.0
-	if fired:
-		travel = 1.0 - smoothstep(ACTION_HOLD, ACTION_HOLD + ACTION_RETURN, _fire)
-	elif can_attack:
-		travel = smoothstep(0.0, DRAW_TIME, _draw_time)
-	var action := travel >= 0.38
-	var style: String = WeaponArt.ITEMS[id].style
+	var volley_pending: bool = can_attack and options.get("volley_pending", false)
+	var travel := _weapon_travel(can_attack, fired, volley_pending)
+	var action := travel >= 0.26
+	var style: String = WeaponArt.ITEMS.get(id, {}).get("style", "barrel")
 	var pose_options := _ground_options(options)
-	pose_options.hide_held_weapon = true
+	pose_options.external_weapon = true
 	pose_options.hide_battle_arm = action
 	var p := pose(feet, facing, angle, scale_factor, pose_options)
 	var tint: Color = p.tint
 	var local: Transform2D = p.world
+	var look := _profile_look()
+	if not look.is_empty():
+		p.profile_look = look
+		p.body = Transform2D.IDENTITY
+		p.neck = ProfileArt.BATTLE_OFFSET + ProfileArt.TARGET_NECK * ProfileArt.BATTLE_SCALE
+		p.shoulder = ProfileArt.SHOULDER
+		p.palm = Vector2(13, -3)
+		p.far_palm = Vector2(20, -2.5)
 	var mount := _mount(p, style)
-	var cast_angle := -deg_to_rad(_fire_angle if fired else angle)
+	var cast_angle := -deg_to_rad(_fire_angle if fired or volley_pending else angle)
 	var direction := Vector2.from_angle(cast_angle)
 	var muzzle: Vector2 = options.get("muzzle", Vector2(31, -17))
 	# The tip and open hand meet the actual simulation origin at release.
 	var tip := muzzle
 	var kick := sin(clampf(_fire / ACTION_HOLD, 0.0, 1.0) * PI) * 2.4 if fired else 0.0
 	var front := _front_hold(id, style, tip - direction * kick, direction)
-	var side := Transform2D(mount.get_rotation() * 0.25, Vector2(mount.origin.x + 6.0, -8.0))
+	var shoulder: Vector2 = p.body * p.shoulder
+	var side := Transform2D(-1.03 if style in ["barrel", "staff"] else 0.05,
+		shoulder + Vector2(-2.0, -9.0))
+	if not look.is_empty() and style in ["barrel", "staff"]:
+		side = Transform2D(-1.52, ProfileArt.BACK_MOUNT + Vector2(-1.0, -7.0))
 	var transfer := mount.interpolate_with(side, minf(travel * 2.0, 1.0))
 	if travel >= 0.5:
 		transfer = side.interpolate_with(front, smoothstep(0.5, 1.0, travel))
@@ -106,27 +99,70 @@ func _draw_approved_weapon(canvas: CanvasItem, feet: Vector2, facing: float, ang
 		if style == "quiver":
 			carrier = mount
 		_draw_carried(canvas, id, local, carrier, style, tint)
-	super.draw(canvas, feet, facing, angle, scale_factor, pose_options)
-	if alive and travel < 0.55:
+	if look.is_empty():
+		super.draw(canvas, feet, facing, angle, scale_factor, pose_options)
+	elif not action:
+		_draw_profile_body(canvas, p, feet, facing, scale_factor, false, options)
+	if alive and look.is_empty():
 		_draw_attachment(canvas, p, style)
-	if alive and travel >= 0.26:
+	if alive and action:
+		if not look.is_empty():
+			_draw_profile_body(canvas, p, feet, facing, scale_factor, true, options)
 		_draw_action(canvas, p, local, id, style, transfer, travel, front, tip, direction,
-			charging, fired, action)
+			charging, fired)
+	if not look.is_empty():
+		var tilt := -0.035 if fired else 0.0
+		ProfileArt.draw_head(canvas, ProfileArt.battle_space(local), look, tint, tilt)
+		_draw_item_glow(canvas, p.drawn_feet, scale_factor)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _draw_profile_body(canvas: CanvasItem, p: Dictionary, feet: Vector2, facing: float,
+		scale_factor: float, action: bool, options: Dictionary) -> void:
+	if not options.get("hide_shadow", false):
+		_draw_shadow(canvas, feet, p.drawn_feet, facing, scale_factor, 0.0)
+	var key := profile_ground_frame(p.stride)
+	ProfileArt.draw_body(canvas, ProfileArt.battle_space(p.world), p.profile_look.body, key, action, p.tint)
+
+
+static func profile_ground_frame(stride: float) -> int:
+	if absf(stride) < 0.20:
+		return 0
+	return 1 if stride > 0.0 else 2
+
+
+func _draw_prone_arm(canvas: CanvasItem, p: Dictionary, palm: Vector2, far: bool, tint: Color) -> void:
+	if not p.has("profile_look"):
+		super._draw_prone_arm(canvas, p, palm, far, tint)
+		return
+	var shoulder: Vector2 = p.shoulder + (Vector2(5, -1) if far else Vector2.ZERO)
+	ProfileArt.draw_arm(canvas, p.world, p.profile_look.body, shoulder, palm, far, tint)
+
+
+func _weapon_travel(can_attack: bool, fired: bool, volley_pending: bool) -> float:
+	if not can_attack:
+		return 0.0
+	if volley_pending:
+		return 1.0
+	if fired:
+		return 1.0 - smoothstep(ACTION_HOLD, ACTION_HOLD + ACTION_RETURN, _fire)
+	return smoothstep(0.0, DRAW_TIME, _draw_time)
 
 
 func _mount(p: Dictionary, style: String) -> Transform2D:
 	var torso: Transform2D = p.body
 	var neck: Vector2 = p.neck
 	var point := torso * Vector2(0.0, neck.y * 0.49) + Vector2(-4.5, -5.3)
+	if p.has("profile_look"):
+		point = ProfileArt.BACK_MOUNT
 	var rotation := -0.25
 	match style:
 		"hip":
 			point += Vector2(-6.0, 2.0)
 			rotation = 0.08
 		"barrel", "staff":
-			point += Vector2(-4.0, -1.2)
-			rotation = -0.37
+			point += Vector2(-1.5, -1.9)
+			rotation = -2.29
 		"quiver":
 			rotation = 2.71
 	return Transform2D(rotation, point)
@@ -145,17 +181,20 @@ func _front_hold(id: String, style: String, tip: Vector2, direction: Vector2) ->
 
 func _draw_carried(canvas: CanvasItem, id: String, local: Transform2D, mount: Transform2D,
 		style: String, tint: Color) -> void:
-	WeaponArt.sprite(canvas, id, local * mount, Vector2(0.5, 0.55), tint)
+	_weapon_sprite(canvas, id, local * mount, Vector2(0.5, 0.55), tint)
 	if style == "hip":
 		_draw_pouch_clip(canvas, Vector2(2, -6), tint)
 		return
-	var span := WeaponArt.art_size(id) * 0.42
+	var span := _weapon_size(id) * 0.34
 	if style == "quiver":
 		var casing := Rect2(1.0, -span.y * 0.8, span.x + 0.3, span.y * 1.7)
 		canvas.draw_rect(casing.grow(0.5), STRAP_SHADOW * tint)
 		canvas.draw_rect(casing, Color("#886445") * tint)
 		canvas.draw_rect(casing.grow(-0.55), STRAP_LEATHER * tint, false, 0.75)
-	if style == "barrel" or style == "staff" or style == "quiver":
+	if style == "barrel" or style == "staff":
+		_draw_strap(canvas, PackedVector2Array([Vector2(-1.0, -span.y), Vector2(0.0, 0.0),
+			Vector2(1.0, span.y)]), tint)
+	elif style == "quiver":
 		for x: float in [-span.x * 0.43, span.x * 0.50]:
 			_draw_strap(canvas, PackedVector2Array([Vector2(x - 0.8, -span.y),
 				Vector2(x, -span.y * 0.16), Vector2(x + 1.6, span.y)]), tint)
@@ -178,11 +217,11 @@ func _draw_attachment(canvas: CanvasItem, p: Dictionary, style: String) -> void:
 
 func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: String, style: String,
 		transfer: Transform2D, travel: float, front: Transform2D, tip: Vector2, direction: Vector2,
-		charging: bool, fired: bool, action: bool) -> void:
+		charging: bool, fired: bool) -> void:
 	var tint: Color = p.tint
 	var settled := smoothstep(0.64, 1.0, travel)
 	var holding := travel >= 0.75
-	var size := WeaponArt.art_size(id)
+	var size := _weapon_size(id)
 	var grip := transfer * (size * Vector2(-0.32, 0.22))
 	var support := transfer * (size * Vector2(0.31, 0.20))
 	var pivot := Vector2(0.5, 0.55)
@@ -194,6 +233,10 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 		"barrel", "staff":
 			pivot = Vector2(0.93, 0.48)
 			var hand := Vector2(-0.64, 0.24) if style == "barrel" else Vector2(-0.68, 0.07)
+			if not WeaponArt.ITEMS.has(id):
+				var art := _standard_art()
+				pivot = -Catalog.bounds(art).position / size
+				hand = Catalog.anchor(art, "grip") / size
 			grip = grip.lerp(front * (size * hand), settled)
 			support = support.lerp(front * (size * Vector2(-0.43, 0.20)), settled)
 		"screen":
@@ -211,16 +254,9 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 			payload = grip + Vector2(1.8, -4.1)
 	if released and style in ["hip", "quiver", "kit"]:
 		grip = tip - direction * minf(_fire * 25.0, 2.0)
-	var jacket := visible_art("shirt")
-	if not p.outfit.is_empty():
-		jacket = p.outfit
-	var sleeve := Catalog.color(jacket, "joint_color")
-	if sleeve.a == 0.0:
-		sleeve = Color("#426782")
-	if action:
-		canvas.draw_set_transform_matrix(local)
-		_draw_sleeve(canvas, shoulder + Vector2(4.5, -1.4), support, sleeve.darkened(0.17), tint)
-		_draw_sleeve(canvas, shoulder, grip, sleeve, tint)
+	var far_palm: Vector2 = p.far_palm.lerp(support, smoothstep(0.48, 0.84, travel))
+	var near_palm: Vector2 = p.palm.lerp(grip, smoothstep(0.26, 0.52, travel))
+	_draw_prone_arm(canvas, p, far_palm, true, tint.darkened(0.15))
 	if style == "kit" and holding:
 		WeaponArt.opened_kit(canvas, id, local * transfer, tint)
 	elif style != "quiver" and (style != "hip" or not holding):
@@ -230,11 +266,8 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 			canvas.draw_set_transform_matrix(local)
 			var foot: Vector2 = render * (size * Vector2(-0.12, 0.59))
 			canvas.draw_line(foot, Vector2(foot.x - 3.0, 0.0), INK * tint, 2.8, true)
-		WeaponArt.sprite(canvas, id, local * render, pivot, tint)
-	if action:
-		canvas.draw_set_transform_matrix(local)
-		_draw_palm(canvas, support, shoulder + Vector2(4.5, -1.4), tint, style in ["hip", "quiver"])
-		_draw_palm(canvas, grip, shoulder, tint, released and style in ["hip", "quiver", "kit"])
+		_weapon_sprite(canvas, id, local * render, pivot, tint)
+	_draw_prone_arm(canvas, p, near_palm, false, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if holding and charging and style in ["kit", "quiver", "hip"]:
 		WeaponArt.projectile(canvas, id, local * payload, local.basis_xform(direction), 0, false,
@@ -243,30 +276,19 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 		canvas.draw_circle(local * tip, 2.3 * local.x.length(), Color(WeaponArt.payload_color(id), 0.55), true, -1, true)
 
 
-func _draw_sleeve(canvas: CanvasItem, shoulder: Vector2, palm: Vector2, color: Color, tint: Color) -> void:
-	var end := palm.lerp(shoulder, 0.19)
-	var elbow := shoulder.lerp(end, 0.43) + Vector2(-1.8, 4.4)
-	elbow.y = minf(-3.4, elbow.y)
-	var line := PackedVector2Array([shoulder, elbow, end])
-	canvas.draw_polyline(line, INK * tint, 6.8, true)
-	canvas.draw_circle(elbow, 3.4, INK * tint, true, -1, true)
-	canvas.draw_polyline(line, color * tint, 4.9, true)
-	canvas.draw_circle(elbow, 2.45, color * tint, true, -1, true)
-	canvas.draw_line(shoulder + Vector2(0, -1), elbow + Vector2(0, -1), color.lightened(0.18) * tint, 1.2, true)
-	canvas.draw_line(end.lerp(elbow, 0.31), end, INK * tint, 5.6, true)
-	canvas.draw_line(end.lerp(elbow, 0.31), end, Color("#e9c89e") * tint, 4.0, true)
+func _standard_art() -> String:
+	var art := visible_art("weapon")
+	return "weapon_standard" if art.is_empty() else art
 
 
-func _draw_palm(canvas: CanvasItem, point: Vector2, shoulder: Vector2, tint: Color, open: bool) -> void:
-	var direction := shoulder.direction_to(point)
-	var normal := direction.orthogonal()
-	var reach := 2.2 if open else 1.1
-	var edge := PackedVector2Array([
-		point - direction * 2.5 - normal * 1.8, point - normal * 2.9,
-		point + direction * reach - normal * 2.35, point + direction * (reach + 0.7) - normal * 0.65,
-		point + direction * reach + normal * 1.6, point + direction * 0.1 + normal * 2.4,
-		point - direction * 2.6 + normal * 1.8, point - direction * 2.5 - normal * 1.8])
-	canvas.draw_colored_polygon(edge, Color("#f7bf92") * tint)
-	canvas.draw_polyline(edge, INK * tint, 0.85, true)
-	canvas.draw_line(point - direction * 0.4 - normal * 1.4,
-		point + direction * 1.1 - normal * 0.7, Color("#c68c68") * tint, 0.68, true)
+func _weapon_size(id: String) -> Vector2:
+	return WeaponArt.art_size(id) if WeaponArt.ITEMS.has(id) else Catalog.bounds(_standard_art()).size
+
+
+func _weapon_sprite(canvas: CanvasItem, id: String, transform: Transform2D, pivot: Vector2, tint: Color) -> void:
+	if WeaponArt.ITEMS.has(id):
+		WeaponArt.sprite(canvas, id, transform, pivot, tint)
+	else:
+		var size := _weapon_size(id)
+		canvas.draw_set_transform_matrix(transform)
+		canvas.draw_texture_rect(Catalog.texture(_standard_art()), Rect2(-size * pivot, size), false, tint)

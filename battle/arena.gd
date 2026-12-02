@@ -72,6 +72,8 @@ func _ready() -> void:
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Catalog.starter(), Catalog.starter(1)]
 	Profile.remove_expired_items(fighter_loadouts[0])
+	for index in range(fighter_loadouts.size()):
+		fighter_loadouts[index] = Catalog.playable_loadout(fighter_loadouts[index])
 	_inventory_profile = Profile.load_profile()
 	_start_rules()
 	_make_rigs()
@@ -363,7 +365,7 @@ func _snapshot_trail() -> void:
 
 
 func _volley_weapon() -> String:
-	return match_state.weapons[volley_shooter].get("id", "")
+	return match_state.weapons[volley_shooter].get("id", "standard")
 
 
 ## Turn rule events into effects and short notes for the feedback line.
@@ -373,7 +375,7 @@ func _consume_events() -> void:
 			"launch":
 				rigs[volley_shooter].play_fire(angle)
 				var id := _volley_weapon()
-				if WeaponArt.ITEMS.has(id) and match_state.flights[0].ammo == MatchRules.Ammo.NORMAL:
+				if (id == "standard" or WeaponArt.ITEMS.has(id)) and match_state.flights[0].ammo == MatchRules.Ammo.NORMAL:
 					var flight: Dictionary = match_state.flights[match_state.flights.size() >> 1]
 					launch_flash = {"id": id, "point": flight.position,
 						"direction": flight.velocity, "time": LAUNCH_FLASH_DURATION}
@@ -572,6 +574,8 @@ func _draw() -> void:
 			"aiming": aiming,
 			"charging": charging,
 			"charge": power if charging else 0.0,
+			"volley_pending": match_state.phase == MatchRules.Phase.FLIGHT
+				and index == volley_shooter and match_state.rounds_left > 0,
 			"frozen": frozen,
 			"finished": finished,
 			"low_health": alive and match_state.health[index] <= LOW_HEALTH,
@@ -580,7 +584,7 @@ func _draw() -> void:
 		})
 		if frozen and alive:
 			_draw_ice(Rect2(feet + Vector2(-27, -24), Vector2(54, 24)), match_state.frozen[index])
-		var badge := feet + Vector2(0, -52)
+		var badge := feet + Vector2(0, -52 if rig._profile_look().is_empty() else -64)
 		draw_circle(badge, 11, Color("#17263c"), true, -1, true)
 		if current and match_state.phase != MatchRules.Phase.FINISHED:
 			draw_arc(badge, 11, 0, TAU, 24, color, 1.5, true)

@@ -2,6 +2,7 @@ extends RefCounted
 
 const DATA = preload("res://equipment/catalog.json")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
+const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const SHEETS := {
 	"base": preload("res://art/equipment/base.png"),
 	"hat": preload("res://art/equipment/hat.png"),
@@ -13,6 +14,7 @@ const SHEETS := {
 	"outfits_male": preload("res://art/equipment/outfits_male.png"),
 	"outfits_female": preload("res://art/equipment/outfits_female.png"),
 	"courier_front": preload("res://art/equipment/courier_front.png"),
+	"profile_front": preload("res://art/equipment/profile/atlas-chinh-dien.png"),
 	"brick": preload("res://art/equipment/arsenal/brick.png"),
 	"grenade": preload("res://art/equipment/arsenal/grenade.png"),
 	"cannon": preload("res://art/equipment/arsenal/cannon.png"),
@@ -38,6 +40,7 @@ const CUTS := ["back", "head", "arm", "far_arm"]
 static var _prone_layers := {}
 
 static var _textures: Dictionary = {}
+static var _profile_icons: Dictionary = {}
 static var _definitions: Dictionary = {}
 static var _layers: Dictionary = {}
 
@@ -47,11 +50,13 @@ static func options(slot: String) -> Array:
 
 
 static func offers() -> Array:
-	return DATA.data.offers
+	return DATA.data.offers.filter(func(entry: Dictionary) -> bool: return can_equip(entry.item_id))
 
 
 static func offer(item_id: String) -> Dictionary:
-	for entry in offers():
+	if not can_equip(item_id):
+		return {}
+	for entry in DATA.data.offers:
 		if entry.item_id == item_id:
 			return entry
 	return {}
@@ -71,11 +76,11 @@ static func item(item_id: String) -> Dictionary:
 
 
 static func starter(index := 0) -> Dictionary:
-	var loadout := {}
-	for slot in SLOTS:
-		if options(slot).is_empty() or slot == "outfit":
-			continue
-		loadout[slot] = options(slot)[index].item_id
+	var loadout := clothing_parts("shirt_pilot" if index == 0 else "shirt_utility")
+	loadout.merge({"hat": "piece_outfit_male_pilot_hat" if index == 0 else "hat_captain",
+		"hair": "hair_short" if index == 0 else "hair_silver",
+		"glasses": "glasses_round" if index == 0 else "glasses_purple",
+		"weapon": "weapon_standard" if index == 0 else "weapon_brass"})
 	return loadout
 
 
@@ -86,11 +91,38 @@ static func visible_art(loadout: Dictionary, slot: String) -> String:
 	return item(item_id).get("appearance_id", "")
 
 
+static func can_equip(id: String) -> bool:
+	match item(id).get("slot_type", ""):
+		"hat": return ProfileArt.HAT_IDS.has(id)
+		"hair": return ProfileArt.HAIR_IDS.has(id)
+		"glasses": return ProfileArt.GLASSES_IDS.has(id)
+		"shirt": return ProfileArt.KITS.has(id)
+		"outfit": return ProfileArt.SETS.has(id)
+		"weapon": return true
+	return false
+
+
+static func playable_loadout(loadout: Dictionary) -> Dictionary:
+	var playable := {}
+	for slot: String in SLOTS:
+		var id: String = loadout.get(slot, "")
+		if can_equip(id) and item(id).slot_type == slot:
+			playable[slot] = id
+	var kit := clothing_parts(playable.get("shirt", ""))
+	if kit.has("pants") and kit.pants == loadout.get("pants") and kit.boots == loadout.get("boots"):
+		playable.merge(kit)
+	else:
+		playable.erase("shirt")
+	if loadout.has("frame"):
+		playable.frame = "male"
+	return playable
+
+
 static func fitting_look(loadout: Dictionary) -> Dictionary:
-	if loadout.has("frame") or loadout.has("outfit"):
-		return loadout
-	var front := loadout.duplicate()
+	var front := playable_loadout(loadout)
 	front.frame = "male"
+	if not front.has("shirt") and not front.has("outfit"):
+		front.merge(clothing_parts("shirt_pilot"))
 	return front
 
 
@@ -110,6 +142,12 @@ static func clothing_parts(id: String) -> Dictionary:
 
 static func matches_outfit(loadout: Dictionary, outfit: String) -> bool:
 	return loadout.get("outfit") == outfit
+
+
+static func wears_clothing_parts(loadout: Dictionary, id: String) -> bool:
+	var parts := clothing_parts(id)
+	return not parts.is_empty() and parts.keys().all(func(slot: String) -> bool:
+		return loadout.get(slot) == parts[slot])
 
 
 static func weapon(loadout: Dictionary) -> Dictionary:
@@ -144,6 +182,23 @@ static func texture(part: String) -> Texture2D:
 		sprite.filter_clip = true
 		_textures[part] = sprite
 	return _textures[part]
+
+
+static func icon(part: String) -> Texture2D:
+	var region := ProfileArt.icon_region(part)
+	if not region.has_area():
+		return texture(part)
+	if not _profile_icons.has(part):
+		var sprite := AtlasTexture.new()
+		sprite.atlas = ProfileArt.FRONT
+		sprite.region = region
+		sprite.filter_clip = true
+		_profile_icons[part] = sprite
+	return _profile_icons[part]
+
+
+static func icon_tint(part: String) -> Color:
+	return Color.WHITE if ProfileArt.icon_region(part).has_area() else tint(part)
 
 
 ## Where a part's image lands in its bone's space, in rig units. Derived from the attach rule:
@@ -206,16 +261,37 @@ static func layers(part: String) -> Dictionary:
 
 static func prone_layers(part: String) -> Dictionary:
 	if not _prone_layers.has(part):
-		var hip := anchor(part, "neck").y * 0.43
-		var pieces := {"hip": hip, "torso": [], "left": [], "right": []}
+		var neck := anchor(part, "neck")
+		var hip := neck.y * 0.43
+		var knee := hip * 0.54
+		var standing := layers(part)
+		var pieces := {"hip": hip, "knee": knee, "torso": [],
+			"left_thigh": [], "left_shin": [], "right_thigh": [], "right_shin": [], "far_arm": []}
+		var body: Array[PackedVector2Array] = []
+		for patch: Dictionary in standing.main:
+			body.append(patch.points)
+		if standing.has("far_arm"):
+			for patch: Dictionary in standing.far_arm:
+				pieces.far_arm.append(patch.points)
+		else:
+			for patch: Dictionary in standing.get("arm", []):
+				var reflected: PackedVector2Array = patch.points.duplicate()
+				for index in range(reflected.size()):
+					reflected[index].x = 2.0 * neck.x - reflected[index].x
+				for polygon in body:
+					pieces.far_arm.append_array(Geometry2D.intersect_polygons(polygon, reflected))
+				body = subtract(body, reflected)
 		var limits := {"torso": Rect2(-100, -100, 200, 100 + hip + 0.3),
-			"left": Rect2(-100, hip, 100, 100), "right": Rect2(0, hip, 100, 100)}
-		for patch: Dictionary in layers(part).main:
+			"left_thigh": Rect2(-100, hip, 100, knee - hip + 0.5),
+			"right_thigh": Rect2(0, hip, 100, knee - hip + 0.5),
+			"left_shin": Rect2(-100, knee - 0.5, 100, 100),
+			"right_shin": Rect2(0, knee - 0.5, 100, 100)}
+		for polygon in body:
 			for key in limits:
 				var box: Rect2 = limits[key]
 				var clip := PackedVector2Array([box.position, Vector2(box.end.x, box.position.y),
 					box.end, Vector2(box.position.x, box.end.y)])
-				pieces[key].append_array(Geometry2D.intersect_polygons(patch.points, clip))
+				pieces[key].append_array(Geometry2D.intersect_polygons(polygon, clip))
 		_prone_layers[part] = pieces
 	return _prone_layers[part]
 

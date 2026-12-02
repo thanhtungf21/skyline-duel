@@ -6,6 +6,7 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
+const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 
 const DIRECT_HIT := 220
 const P1_OPENING_SEED := 2
@@ -55,7 +56,8 @@ func _run() -> void:
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
 	var arena = current_scene
 	_check(arena.name == "Arena", "Play opens the arena")
-	_check(arena.rigs[0].pose(Vector2.ZERO).outfit == "outfit_male_mechanic",
+	_check(arena.rigs[0].pose(Vector2.ZERO).outfit == "outfit_male_pilot"
+		and not arena.rigs[0]._profile_look().is_empty(),
 		"The outfit saved in the bag reaches the arena")
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT and arena.get_node("Skyport").visible,
 		"Skyport selection loads matching rules and art")
@@ -253,8 +255,13 @@ func _check_complete_armor_and_standard_styles() -> void:
 func _check_profile_migration() -> void:
 	var legacy := {
 		"schema_version": 1, "active_loadout_id": "default",
-		"items": [{"instance_id": "original-hat", "item_id": "hat_scout"}],
-		"loadouts": [{"id": "default", "slots": {"hat": "original-hat"}}],
+		"items": [
+			{"instance_id": "original-hat", "item_id": "hat_scout"},
+			{"instance_id": "original-kit", "item_id": Economy.FORGE_ITEM},
+			{"instance_id": "original-set", "item_id": "outfit_female_courier"},
+		],
+		"loadouts": [{"id": "default", "set_overlay": true, "frame": "female",
+			"slots": {"hat": "original-hat", "shirt": "original-kit", "outfit": "original-set"}}],
 	}
 	var file := FileAccess.open(Profile.PATH, FileAccess.WRITE)
 	if file == null:
@@ -262,17 +269,29 @@ func _check_profile_migration() -> void:
 		return
 	file.store_string(JSON.stringify(legacy))
 	file.close()
-	_check(Profile.loadout(Profile.load_profile()).get("hat") == "hat_scout", "A v1 outfit remains available")
-	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "hat_scout", Stones.key("enhance", 1), "migration") == OK, "A wallet transaction migrates a v1 profile")
+	var legacy_look := Profile.loadout(Profile.load_profile())
+	_check(not legacy_look.has("hat") and not legacy_look.has("outfit") and legacy_look.frame == "male"
+		and Catalog.wears_clothing_parts(legacy_look, Economy.FORGE_ITEM),
+		"A v1 profile repairs its approved kit and drops unavailable attire from the active look")
+	var unavailable := {"shirt": "shirt_quilt", "hat": "hat_scout", "hair": "hair_bob", "weapon": "weapon_cannon"}
+	var base_art := ProfileArt.look(Catalog.fitting_look(unavailable))
+	_check(Catalog.playable_loadout(unavailable) == {"weapon": "weapon_cannon"} and base_art.get("body") == 0,
+		"An expired or retired outfit resolves to the compatible base art without equipping extra stats")
+	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, Economy.FORGE_ITEM, Stones.key("enhance", 1), "migration") == OK,
+		"A wallet transaction migrates a v1 profile")
 	var migrated := Profile.load_profile()
 	_check(int(migrated.schema_version) == Profile.VERSION
 		and Profile.item_record(migrated, "hat_scout").instance_id == "original-hat"
 		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold) - 60,
-		"Migration preserves instance IDs and charges the expected Gold")
+		"Migration preserves archived item IDs and charges the expected Gold")
+	_check(Profile.item_record(migrated, "outfit_female_courier").instance_id == "original-set"
+		and Catalog.offer("glasses_mist").is_empty() and Economy.transact(Economy.Action.BUY, "glasses_mist") != OK
+		and Profile.save_loadout(migrated, {"hat": "hat_scout"}) == ERR_INVALID_DATA,
+		"Archived items keep their instance but cannot be purchased or equipped")
 	var basic_weapons: Array = migrated.items.filter(func(record: Dictionary) -> bool:
 		return Catalog.item(record.item_id).has("combat"))
 	_check(basic_weapons.size() == 9, "Existing profiles receive all nine basic weapons once")
-	var outfit_id := "outfit_female_courier"
+	var outfit_id := "outfit_male_scout"
 	var outfit_instance: String = Profile.item_record(migrated, outfit_id).instance_id
 	var dressed := Profile.loadout(migrated)
 	dressed.outfit = outfit_id
@@ -280,7 +299,7 @@ func _check_profile_migration() -> void:
 	_check(Profile.save_loadout(migrated, dressed) == OK, "An existing profile can save a granted outfit")
 	var reopened := Profile.load_profile()
 	_check(Profile.loadout(reopened) == dressed and Profile.item_record(reopened, outfit_id).instance_id == outfit_instance,
-		"Reopening restores the outfit with the same instance and the original hat")
+		"Reopening restores an available Set with the same instance")
 	_check_stones()
 	DirAccess.remove_absolute(Profile.PATH)
 	if FileAccess.file_exists(Profile.BACKUP):
@@ -325,7 +344,7 @@ func _check_stones() -> void:
 		"A miss consumes the stone but preserves the old attribute")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		return Economy._use_stone(data, compose, target, tier_five, "hit", 0.0)) == OK
-		and Economy.upgrade_stats(Profile.load_profile(), {"hat": target}).attack == 10,
+		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).attack == 10,
 		"Successful tier 5 composition replaces the bonus and feeds equipped gear")
 	_check(Economy.use_stone(merge, "", tier_five, "cap-merge") != OK, "Tier 5 cannot be merged")
 
@@ -479,8 +498,15 @@ func _check_lobby() -> void:
 
 	await _mouse_click(menu.identity.get_global_rect().get_center())
 	_check(menu.current_page == "person" and is_instance_valid(menu.portrait), "The player portrait opens the profile on the island")
+	var retired := ["hat_scout", "hair_bob", "glasses_mist", "shirt_quilt", "outfit_female_courier"]
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		for id: String in retired:
+			data.items.append(Profile.new_item(id))
+		return OK) == OK, "The fixture owns archived clothes")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	_check(menu.current_page == "bag" and browser.visible and not browser.is_shop, "The toolbar opens the owned inventory")
+	_check(retired.all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
+		"The bag hides retired clothing even when the profile owns it")
 	var saved: Dictionary = browser.committed.duplicate()
 	browser.show_owned("weapon_cannon")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
@@ -492,21 +518,32 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _mouse_click(browser.filters.back().get_global_rect().get_center())
-	_check(browser.visible_ids.size() == 10, "The outfit tab lists all five male and five female sets")
-	browser.show_owned("outfit_male_mechanic")
+	_check(browser.visible_ids.size() == 2 and "outfit_male_scout" in browser.visible_ids, "The Set tab contains only the two compatible presets")
+	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.draft.get("outfit") == "outfit_male_mechanic"
-		and browser.rig.pose(Vector2.ZERO).outfit == "outfit_male_mechanic",
+	_check(browser.draft.get("outfit") == "outfit_male_pilot"
+		and browser.rig.pose(Vector2.ZERO).outfit == "outfit_male_pilot",
 		"Wearing a set updates the shared rig")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft == saved, "Taking off a set restores the original outfit")
 	browser.show_owned(Economy.FORGE_ITEM)
-	_check(browser.selected_id == Economy.FORGE_ITEM and browser.detail_icon.texture != null, "Selecting an item shows its art and detail")
+	_check(browser.selected_id == Economy.FORGE_ITEM and browser.detail_name.text.begins_with("Áo Phi công"),
+		"Selecting the forgeable Áo shows its detail")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft != saved and browser.committed == saved and not browser.save_button.disabled,
 		"Equipping updates the preview before saving")
 	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
 	_check(browser.draft == saved and browser.save_button.disabled, "Cancel restores the saved equipment")
+	browser._set_filter("kit")
+	var quick_card: Button = browser.cards[browser.visible_ids.find("shirt_utility")]
+	browser.scroller.ensure_control_visible(quick_card)
+	await _frames(2)
+	await _mouse_click(quick_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility") and browser.selected_id == "shirt_utility"
+		and Profile.loadout(Profile.load_profile()) == saved, "Right-click stages all parts of an Áo without saving")
+	await _mouse_click(quick_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility"), "Right-click on worn gear keeps it equipped")
+	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
 	await _mouse_click(browser.filters.back().get_global_rect().get_center())
 	_check(browser.visible_ids == PackedStringArray(["glass_shard"]) and browser.detail_value.text.begins_with("Số lượng"),
@@ -514,11 +551,15 @@ func _check_lobby() -> void:
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
-	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 6, "The shop opens with six item cards")
+	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 4, "The shop offers only compatible cosmetics and the standard weapon skin")
 	browser.search.text = "Kính Sương"
 	browser.search.text_changed.emit(browser.search.text)
-	_check(browser.selected_id == Economy.SHOP_ITEM and browser.visible_ids.size() == 1, "Shop search narrows the item cards")
-	_check(browser.rig.loadout.glasses == Economy.SHOP_ITEM and Profile.loadout(Profile.load_profile()) == saved,
+	_check(browser.visible_ids.is_empty(), "An archived cosmetic is absent from shop search")
+	var shop_item := "hair_swept"
+	browser.search.text = "Tóc Vuốt xanh"
+	browser.search.text_changed.emit(browser.search.text)
+	_check(browser.selected_id == shop_item and browser.visible_ids.size() == 1, "Shop search narrows the item cards")
+	_check(browser.rig.loadout.hair == shop_item and Profile.loadout(Profile.load_profile()) == saved,
 		"Trying on a shop item does not modify the saved loadout")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.confirmation.visible, "Buying opens a price confirmation")
@@ -526,40 +567,21 @@ func _check_lobby() -> void:
 	var initial_gold := Economy.balance(Profile.load_profile(), "gold")
 	var initial_bound := Economy.balance(Profile.load_profile(), "bound")
 	browser.confirmation.confirmed.emit()
-	_check(Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY)
+	_check(Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY, shop_item)
 		and Economy.balance(Profile.load_profile(), "gold") == initial_gold
-		and Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.SHOP_ITEM)),
-		"Buying grants the timed cosmetic and charges only bound currency")
-	_check(Economy.transact(Economy.Action.BUY) != OK
-		and Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY),
+		and Profile.is_active(Profile.item_record(Profile.load_profile(), shop_item)),
+		"Buying grants the compatible cosmetic and charges only bound currency")
+	_check(Economy.transact(Economy.Action.BUY, shop_item) != OK
+		and Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY, shop_item),
 		"A purchase cannot charge again for an owned item")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(menu.current_page == "bag" and browser.selected_id == Economy.SHOP_ITEM, "Owned offers open that item in the bag")
+	_check(menu.current_page == "bag" and browser.selected_id == shop_item, "Owned offers open that item in the bag")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
-	_check(Profile.loadout(Profile.load_profile()).glasses == Economy.SHOP_ITEM, "Saving the outfit persists the purchased cosmetic")
+	_check(Profile.loadout(Profile.load_profile()).hair == shop_item, "Saving the outfit persists the purchased cosmetic")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
-	_check(Profile.update(func(data: Dictionary) -> Error:
-		data.wallet.bound = int(data.wallet.bound) + 50
-		return OK) == OK, "The fixture can fund renewal without a client top-up")
-	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
-	browser.show_owned(Economy.SHOP_ITEM)
-	var expiration := int(Profile.item_record(Profile.load_profile(), Economy.SHOP_ITEM).expires_at)
-	await _mouse_click(browser.secondary_action.get_global_rect().get_center())
-	_check(browser.confirmation.visible, "The bag can renew a timed cosmetic")
-	browser.confirmation.hide()
-	browser.confirmation.confirmed.emit()
-	_check(int(Profile.item_record(Profile.load_profile(), Economy.SHOP_ITEM).expires_at) > expiration,
-		"Renewal extends the stored expiration")
-	_check(Profile.update(func(data: Dictionary) -> Error:
-		Profile.item_record(data, Economy.SHOP_ITEM).expires_at = 1
-		return OK
-	) == OK and not Profile.loadout(Profile.load_profile()).has("glasses"),
-		"An expired cosmetic remains owned and drops out of the active outfit")
-	_check(Economy.transact(Economy.Action.RENEW) != OK, "Insufficient funds cannot renew an expired cosmetic")
-	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
 	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
 	menu.workshop._switch(3)
@@ -567,10 +589,10 @@ func _check_lobby() -> void:
 	_check(Economy.level(Profile.load_profile()) == 1 and Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
 		"The workshop forges and crafts through the gold wallet")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
-	browser.show_owned("outfit_male_mechanic")
+	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
-	_check(Profile.loadout(Profile.load_profile()).get("outfit") == "outfit_male_mechanic",
+	_check(Profile.loadout(Profile.load_profile()).get("outfit") == "outfit_male_pilot",
 		"The bag saves the active outfit slot")
 	await _check_wardrobe_tabs(browser)
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
@@ -616,20 +638,20 @@ func _check_lobby() -> void:
 
 func _check_wardrobe_tabs(browser: Control) -> void:
 	var base := Profile.loadout(Profile.load_profile())
-	_check(base.outfit == "outfit_male_mechanic" and base.shirt == "shirt_pilot",
+	_check(base.outfit == "outfit_male_pilot" and base.shirt == "shirt_pilot",
 		"A saved Set keeps the underlying clothing")
-	browser.show_owned("piece_outfit_female_courier_shirt")
+	browser.show_owned("shirt_utility")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.draft.shirt == "piece_outfit_female_courier_shirt"
-		and browser.draft.pants == "piece_outfit_female_courier_pants"
-		and browser.draft.boots == "piece_outfit_female_courier_boots" and browser.draft.outfit == base.outfit,
-		"A Kit changes the three garments together and preserves the Set")
-	browser.show_owned("outfit_female_courier")
+	_check(browser.draft.shirt == "shirt_utility"
+		and browser.draft.pants == "piece_outfit_male_scout_pants"
+		and browser.draft.boots == "piece_outfit_male_scout_boots" and not browser.draft.has("outfit"),
+		"An approved Kit replaces the Set and changes all three garments together")
+	browser.show_owned("outfit_male_scout")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.rig.has_three_quarter() and browser.draft.hair == base.hair,
-		"The authored ¾ sprite follows the overlay, and base hair stays equipped")
+	_check(browser.rig.loadout.outfit == "outfit_male_scout" and browser.draft.hair == base.hair,
+		"The preview displays the selected Set, and base hair stays equipped")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(not browser.draft.has("outfit") and browser.draft.boots == "piece_outfit_female_courier_boots",
+	_check(not browser.draft.has("outfit") and browser.draft.boots == "piece_outfit_male_scout_boots",
 		"Removing the Set reveals all three kit pieces")
 	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
 	browser.show_owned("weapon_cannon")
@@ -645,8 +667,8 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 		"Stone details open the correct service")
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	var saved := Profile.loadout(Profile.load_profile())
-	_check(saved.weapon == "weapon_cannon" and saved.shirt == "piece_outfit_female_courier_shirt"
-		and saved.boots == "piece_outfit_female_courier_boots", "Kit and weapon persist after saving from Props")
+	_check(saved.weapon == "weapon_cannon" and saved.shirt == "shirt_utility"
+		and saved.boots == "piece_outfit_male_scout_boots", "Kit and weapon persist after saving from Props")
 	_check(Profile.save_loadout(Profile.load_profile(), base) == OK, "The smoke profile restores the previous loadout")
 	browser.show_page(false, Profile.load_profile())
 
@@ -923,16 +945,16 @@ func _frames(count: int) -> void:
 		await physics_frame
 
 
-func _mouse_click(position: Vector2) -> void:
-	_mouse(position, true)
+func _mouse_click(position: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+	_mouse(position, true, button)
 	await _frames(2)
-	_mouse(position, false)
+	_mouse(position, false, button)
 	await _frames(2)
 
 
-func _mouse(position: Vector2, pressed: bool) -> void:
+func _mouse(position: Vector2, pressed: bool, button := MOUSE_BUTTON_LEFT) -> void:
 	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_index = button
 	event.position = position
 	event.global_position = position
 	event.pressed = pressed

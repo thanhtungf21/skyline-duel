@@ -7,9 +7,9 @@ const Stones = preload("res://equipment/forge_stones.gd")
 enum Action { CRAFT, BUY, RENEW }
 enum StoneAction { ENHANCE, COMPOSE, MERGE }
 
-const FORGE_ITEM := "hat_scout"
+const FORGE_ITEM := "shirt_pilot"
 const CRAFT_ITEM := "glasses_lam"
-const SHOP_ITEM := "glasses_mist"
+const SHOP_ITEM := "hair_swept"
 const MAX_ENHANCE := 5
 const DEFENCE_PER_LEVEL := 2
 const SHARDS_PER_CRAFT := 2
@@ -38,7 +38,8 @@ static func gear_stats(profile: Dictionary, loadout: Dictionary) -> Dictionary:
 
 
 static func can_forge(definition: Dictionary) -> bool:
-	return definition.get("kind") in ["stat_gear", "weapon"] and definition.get("slot_type") in ["hat", "shirt", "weapon"]
+	return (definition.get("kind") in ["stat_gear", "weapon"]
+		and definition.get("slot_type") in ["hat", "shirt", "weapon"] and Catalog.can_equip(definition.item_id))
 
 
 static func upgrade_stats(profile: Dictionary, loadout: Dictionary) -> Dictionary:

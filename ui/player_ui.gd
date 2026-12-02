@@ -105,8 +105,8 @@ static func item_image(parent: Control, bounds: Rect2) -> TextureRect:
 
 static func show_item(node: TextureRect, definition: Dictionary) -> void:
 	var art: String = definition.get("appearance_id", "")
-	node.texture = Catalog.texture(art) if not art.is_empty() else null
-	node.modulate = Catalog.tint(art) if not art.is_empty() else Color.WHITE
+	node.texture = Catalog.icon(art) if not art.is_empty() else null
+	node.modulate = Catalog.icon_tint(art) if not art.is_empty() else Color.WHITE
 
 
 static func stone(canvas: CanvasItem, center: Vector2, radius: float, color: Color) -> void:

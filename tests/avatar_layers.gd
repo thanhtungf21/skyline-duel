@@ -21,6 +21,8 @@ func _run() -> void:
 	_check_layers()
 	_check_hair_under_hats()
 	_check_prone_ground_pose()
+	_check_weapon_transfer()
+	_check_authored_profiles()
 	await _check_poses()
 	if not failed:
 		print("PASS: layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
@@ -31,6 +33,34 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		failed = true
 		push_error(message)
+
+
+func _check_authored_profiles() -> void:
+	var hats := ["", "piece_outfit_male_pilot_hat", "piece_outfit_male_courier_hat", "piece_outfit_male_captain_hat"]
+	var hair := ["hair_short", "hair_swept", "hair_silver"]
+	var glasses := ["glasses_round", "glasses_lam", "glasses_purple"]
+	var shirts := ["shirt_pilot", "shirt_commander", "shirt_utility"]
+	for index in range(shirts.size()):
+		var gear := Catalog.clothing_parts(shirts[index])
+		_check(Catalog.wears_clothing_parts(gear, shirts[index]), "An Áo resolves every stored body slot")
+		for hat_index in range(hats.size()):
+			for hair_index in range(hair.size()):
+				for lens_index in range(glasses.size()):
+					gear.merge({"hat": hats[hat_index], "hair": hair[hair_index], "glasses": glasses[lens_index]}, true)
+					var expected := {"body": index, "hat": hat_index, "hair": hair_index, "glasses": lens_index}
+					var rig := BattleRig.new(gear)
+					_check(rig._profile_look() == expected and Rig.new(gear)._profile_look() == expected,
+						"The bag and arena resolve the same independent art slots")
+					rig.hidden.append("hat")
+					expected.hat = 0
+					_check(rig._profile_look() == expected, "Hiding the hat leaves hair and glasses alone")
+		gear.erase("boots")
+		_check(not Catalog.wears_clothing_parts(gear, shirts[index]) and Rig.new(gear)._profile_look().is_empty(),
+			"An incomplete saved kit falls back without replacing its loose pieces")
+	_check(Rig.new({"outfit": "outfit_male_pilot", "hair": "hair_silver", "glasses": "glasses_lam"})._profile_look()
+		== {"body": 0, "hat": 0, "hair": 2, "glasses": 1}, "A migrated Set takes accessories from the equipped slots")
+	_check(BattleRig.profile_ground_frame(0.0) == 0 and BattleRig.profile_ground_frame(0.55) == 1
+		and BattleRig.profile_ground_frame(-0.55) == 2, "Both authored crawl keys map to their stride half")
 
 
 func _check_prone_ground_pose() -> void:
@@ -48,6 +78,9 @@ func _check_prone_ground_pose() -> void:
 			rig.advance_ground(1.0 / 60.0, true, 5.0)
 			var moving := rig.pose(Vector2.ZERO, direction, 45.0, 1.0, rig._ground_options({}))
 			_check(moving.prone and absf(moving.stride) > 0.02, "Actual movement drives the prone stride")
+			_check((moving.arm * moving.hand).is_equal_approx(moving.palm)
+				and (moving.far_arm * (moving.hand * Vector2(-1, 1))).is_equal_approx(moving.far_palm),
+				"Both textured arms reach their crawl contact points")
 			var distance := rig._crawl_distance
 			for tick in range(10):
 				rig.advance_ground(1.0 / 60.0, true, 0.0)
@@ -60,6 +93,21 @@ func _check_prone_ground_pose() -> void:
 			rig.advance_ground(0.045, true, 0.0)
 			_check(rig._ground_options({}).rise > 0.0, "A shot gives a short torso lift")
 			rig.advance_ground(0.4, true, 0.0)
+
+
+func _check_weapon_transfer() -> void:
+	var rig := BattleRig.new(Catalog.starter())
+	rig.advance_weapon(BattleRig.DRAW_TIME * 0.5, true)
+	_check(is_equal_approx(rig._weapon_travel(true, false, false), 0.5),
+		"The standard weapon moves through the shoulder on its way to the hand")
+	rig.advance_weapon(BattleRig.DRAW_TIME * 0.5, false)
+	_check(rig._weapon_travel(true, false, false) == 0.0, "Cancelling charge returns the standard weapon to its mount")
+	rig.play_fire(45.0)
+	rig.advance_ground(0.4, true, 0.0)
+	_check(rig._weapon_travel(true, false, true) == 1.0, "The weapon stays in hand between extra shots")
+	rig.play_fire(45.0)
+	rig.advance_ground(0.2, true, 0.0)
+	_check(is_equal_approx(rig._weapon_travel(true, true, false), 0.5), "The final shot returns the weapon through the shoulder")
 
 
 func _area(pieces: Array) -> float:

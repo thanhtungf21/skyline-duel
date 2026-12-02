@@ -68,7 +68,11 @@ static func loadout(profile: Dictionary) -> Dictionary:
 			result.frame = saved.frame
 			if not saved.get("set_overlay", false):
 				result.erase("outfit")
-		return result
+		if not result.has("pants") and not result.has("boots") and Catalog.can_equip(result.get("shirt", "")):
+			var kit := Catalog.clothing_parts(result.shirt)
+			if kit.values().all(func(id: String) -> bool: return id in owned.values()):
+				result.merge(kit)
+		return Catalog.playable_loadout(result)
 	return Catalog.starter()
 
 
@@ -96,6 +100,8 @@ static func update(change: Callable, initial := {}) -> Error:
 
 
 static func _set_loadout(profile: Dictionary, draft: Dictionary) -> Error:
+	if Catalog.playable_loadout(draft) != draft:
+		return ERR_INVALID_DATA
 	var ownership := {}
 	for record in profile.items:
 		if record is Dictionary and record.get("instance_id") is String and record.get("item_id") is String and is_active(record):
@@ -127,24 +133,22 @@ static func _set_loadout(profile: Dictionary, draft: Dictionary) -> Error:
 
 static func _starter_profile() -> Dictionary:
 	var items: Array[Dictionary] = []
-	var slots := {}
-	var starter := Catalog.starter()
 	for slot in Catalog.SLOTS:
 		for definition: Dictionary in Catalog.options(slot):
-			if definition.has("acquisition") or not Catalog.offer(definition.item_id).is_empty():
+			if not Catalog.can_equip(definition.item_id) or definition.has("acquisition") \
+					or not Catalog.offer(definition.item_id).is_empty():
 				continue
-			var record := new_item(definition.item_id)
-			items.append(record)
-			if definition.item_id == starter.get(slot):
-				slots[slot] = record.instance_id
-	return _upgrade({
+			items.append(new_item(definition.item_id))
+	var data := _upgrade({
 		"schema_version": 1,
 		"active_loadout_id": ACTIVE_LOADOUT,
 		"items": items,
-		"loadouts": [{"id": ACTIVE_LOADOUT, "slots": slots}],
+		"loadouts": [],
 		"outfits_granted": true,
 		"basic_weapons_granted": true,
 	})
+	_set_loadout(data, Catalog.starter())
+	return data
 
 
 static func _upgrade(data: Dictionary) -> Dictionary:
@@ -155,7 +159,7 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 		data.ledger = [{"operation": "opening", "delta": STARTING_WALLET.duplicate()}]
 	if not data.get("outfits_granted", false):
 		for definition: Dictionary in Catalog.options("outfit"):
-			if item_record(data, definition.item_id).is_empty():
+			if Catalog.can_equip(definition.item_id) and item_record(data, definition.item_id).is_empty():
 				data.items.append(new_item(definition.item_id))
 		data.outfits_granted = true
 	if not data.get("basic_weapons_granted", false):
@@ -200,12 +204,26 @@ static func _grant_wardrobe(data: Dictionary) -> void:
 	for record in data.items:
 		if record is Dictionary:
 			owned[record.get("item_id", "")] = true
+	for id: String in ["hair_silver", "piece_outfit_male_pilot_hat", "piece_outfit_male_courier_hat"]:
+		if not owned.has(id):
+			data.items.append({"instance_id": id, "item_id": id})
+			owned[id] = true
 	for outfit: Dictionary in Catalog.options("outfit"):
-		if not owned.has(outfit.item_id):
+		if not owned.has(outfit.item_id) or not Catalog.can_equip(outfit.item_id):
 			continue
 		for part in Wardrobe.parts(outfit):
 			if not owned.has(part.item_id):
 				data.items.append({"instance_id": part.item_id, "item_id": part.item_id})
+				owned[part.item_id] = true
+	for id: String in owned.keys():
+		if not Catalog.can_equip(id) or Catalog.item(id).slot_type != "shirt":
+			continue
+		var kit := Catalog.clothing_parts(id)
+		for slot: String in ["pants", "boots"]:
+			var part: String = kit[slot]
+			if not owned.has(part):
+				data.items.append({"instance_id": part, "item_id": part})
+				owned[part] = true
 
 
 static func save_reduced_motion(enabled: bool) -> Error:

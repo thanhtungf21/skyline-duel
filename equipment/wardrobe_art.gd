@@ -5,6 +5,7 @@ extends RefCounted
 const DATA = preload("res://equipment/catalog.json")
 const FACES = preload("res://art/equipment/wardrobe_faces.png")
 const HAIR = preload("res://art/equipment/wardrobe_hair.png")
+const SILVER_HAIR = preload("res://art/equipment/profile/atlas-chinh-dien.png")
 const BODY = preload("res://art/equipment/wardrobe_body.png")
 const ICONS = preload("res://art/equipment/wardrobe_icons.png")
 const MALE_FACE := Rect2(216, 69, 641, 589)
@@ -16,6 +17,7 @@ const HAIRSTYLES := {
 	"hair_tousled": [Rect2(872, 170, 428, 321), Rect2(-16.0, -54.7, 32.0, 20.8)],
 	"hair_bob": [Rect2(1300, 189, 426, 347), Rect2(-15.1, -54.8, 30.2, 23.2)],
 	"hair_swept": [Rect2(1744, 171, 422, 320), Rect2(-15.9, -54.8, 31.8, 20.8)],
+	"hair_silver": [Rect2(416, 739, 310, 229), Rect2(-15.4, -53.7, 30.8, 19.9)],
 }
 const PONYTAIL := [Vector2(807, 325), Vector2(876, 320), Vector2(876, 538), Vector2(793, 538),
 	Vector2(810, 474), Vector2(822, 424)]
@@ -75,6 +77,18 @@ static func garment(kind: String, art: String) -> Dictionary:
 		var right_rect := Rect2(left_rect.position + Vector2(left_rect.size.x, 0), left_rect.size)
 		result.left = _meshes(data, [_quad(left_rect)])
 		result.right = _meshes(data, [_quad(right_rect)])
+		if kind == "pants":
+			var knee: float = data.region.position.y + data.region.size.y * (KNEE - data.target.position.y) / data.target.size.y
+			var overlap: float = data.region.size.y * 0.035
+			for side: String in ["left", "right"]:
+				var source := left_rect if side == "left" else right_rect
+				var thigh := source
+				thigh.end.y = knee + overlap
+				var shin := source
+				shin.position.y = knee - overlap
+				shin.end.y = source.end.y
+				result[side + "_thigh"] = _meshes(data, [_quad(thigh)])
+				result[side + "_shin"] = _meshes(data, [_quad(shin)])
 	_garments[key] = result
 	return result
 
@@ -83,7 +97,7 @@ static func hairstyle(art: String) -> Dictionary:
 	if _hairstyles.has(art):
 		return _hairstyles[art]
 	var style: Array = HAIRSTYLES.get(art, HAIRSTYLES.hair_short)
-	var data := {"texture": HAIR, "region": style[0], "target": style[1]}
+	var data := {"texture": SILVER_HAIR if art == "hair_silver" else HAIR, "region": style[0], "target": style[1]}
 	var polygon := _quad(data.region)
 	var main: Array[PackedVector2Array] = [polygon]
 	var tail: Array[PackedVector2Array] = []
@@ -94,7 +108,16 @@ static func hairstyle(art: String) -> Dictionary:
 		for index in range(cut.size()):
 			cut[index].x += 12.0
 		main = Geometry2D.clip_polygons(polygon, cut)
-	var result := {"main": _meshes(data, main), "back": _meshes(data, tail)}
+	# Profile bangs end above the near eye. The remaining hair sits behind the face.
+	var fringe := PackedVector2Array([Vector2(-25, -67), Vector2(24, -67), Vector2(24, -45),
+		Vector2(12, -44), Vector2(8, -44.5), Vector2(3, -42.8), Vector2(-4, -41.4), Vector2(-25, -43.0)])
+	for index in range(fringe.size()):
+		fringe[index] = style[0].position + style[0].size * (fringe[index] - style[1].position) / style[1].size
+	var bangs: Array[PackedVector2Array] = []
+	for section in main:
+		bangs.append_array(Geometry2D.intersect_polygons(section, fringe))
+	var result := {"texture": data.texture, "main": _meshes(data, main), "back": _meshes(data, tail),
+		"profile_bangs": _meshes(data, bangs)}
 	_hairstyles[art] = result
 	return result
 
@@ -138,6 +161,7 @@ const MODELS := ["male", "female"]
 const NECK := Vector2(0, -28.9)
 const SHOULDER := Vector2(8.0, -24.9)
 const HAND := Vector2(12.0, -14.2)
+const KNEE := -10.6
 # Each row is [source centre, collar top, waist, longest hem, cuff top, sole, half-width of trousers].
 const CUTS := {
 	"outfit_male_pilot": [257, 283, 454, 463, 565, 652, 99],
@@ -167,6 +191,8 @@ const HEMS := {
 }
 const SET_HATS := ["hat_aviator", "", "cap_courier", "glasses_angular", "hat_captain"]
 const SET_STYLES := ["pilot", "scout", "courier", "mechanic", "captain"]
+const MALE_SET_HAIR := ["hair_short", "hair_short", "hair_swept", "hair_short", "hair_swept"]
+const FEMALE_SET_HAIR := ["hair_ponytail", "hair_ponytail", "hair_bob", "hair_bob", "hair_bob"]
 
 static var _clips := {}
 static var _icons := {}
@@ -204,6 +230,22 @@ static func is_piece(art: String) -> bool:
 
 static func model(outfit: String) -> String:
 	return "female" if outfit.get_slice("_", 1) == "female" else "male"
+
+
+static func set_head(outfit: String) -> Dictionary:
+	var style := SET_STYLES.find(outfit.get_slice("_", 2))
+	var frame := model(outfit)
+	if style < 0:
+		return {"frame": frame, "hair": "hair_short", "hat": "", "glasses": ""}
+	var hair: String = FEMALE_SET_HAIR[style] if frame == "female" else MALE_SET_HAIR[style]
+	var hat: String = SET_HATS[style]
+	var glasses := ""
+	if style == 2:
+		hat = part_id(outfit.trim_suffix("_front"), "hat")
+	elif style == 3:
+		glasses = hat
+		hat = ""
+	return {"frame": frame, "hair": hair, "hat": hat, "glasses": glasses}
 
 
 static func atlas(source: String) -> Texture2D:

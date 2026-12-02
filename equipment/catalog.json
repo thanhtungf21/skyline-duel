@@ -29,7 +29,8 @@
       {"item_id": "hair_ponytail", "name": "Tóc Buộc", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_ponytail"},
       {"item_id": "hair_tousled", "name": "Tóc Rối", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_tousled"},
       {"item_id": "hair_bob", "name": "Tóc Nâu cúp", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_bob"},
-      {"item_id": "hair_swept", "name": "Tóc Vuốt xanh", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_swept"}
+      {"item_id": "hair_swept", "name": "Tóc Vuốt xanh", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_swept"},
+      {"item_id": "hair_silver", "name": "Tóc Bạc xéo", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_silver"}
     ],
     "outfit": [
       {"item_id":"outfit_male_pilot","name":"Phi công · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_pilot"},
@@ -106,6 +107,7 @@
     "hair_tousled": {"sheet": "hair", "region": [896, 204, 377, 291], "anchor": [1100.7, 250.7], "scale": 0.100796},
     "hair_bob": {"sheet": "hair", "region": [1321, 213, 359, 294], "anchor": [1506.5, 248.0], "scale": 0.10585},
     "hair_swept": {"sheet": "hair", "region": [1743, 204, 370, 295], "anchor": [1943.9, 249.9], "scale": 0.102703},
+    "hair_silver": {"sheet":"profile_front","region":[416,739,310,229],"anchor":[570,765],"scale":0.119},
     "weapon_brick": {"sheet":"brick","region":[0,0,131,149],"scale":0.12751677852348994,"anchor":[121.83,71.52],"grip":[31.44,104.3]},
     "weapon_grenade": {"sheet":"grenade","region":[0,0,158,200],"scale":0.08,"anchor":[146.94,96],"grip":[37.92,140]},
     "weapon_cannon": {"sheet":"cannon","region":[0,0,207,148],"scale":0.13526570048309178,"anchor":[192.51,71.04],"grip":[49.68,103.6]},

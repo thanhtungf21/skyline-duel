@@ -54,7 +54,9 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Profile.loadout(Profile.load_profile()), Catalog.starter(1)]
-	for gear in fighter_loadouts:
+	for index in range(fighter_loadouts.size()):
+		var gear := Catalog.playable_loadout(fighter_loadouts[index])
+		fighter_loadouts[index] = gear
 		var id: String = gear.get("weapon", "")
 		standard_styles.append(id if Catalog.is_standard_weapon(id) else "weapon_standard")
 	var room := _plate(self, Rect2(24, 15, 912, 510), Color("#142c42"), 14)

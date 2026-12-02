@@ -1,6 +1,4 @@
-# Quy trình phát triển và đồng bộ qua Git
-
-Mã nguồn, tài liệu và [bộ nhớ phiên](../MEMORY.md) đi cùng nhau trong Git. [Tiến độ](STATUS.md) lưu trạng thái hạng mục. Bộ nhớ lưu nhánh, điểm dừng, bước tiếp theo và bằng chứng của các phiên gần nhất.
+# Đồng bộ và bàn giao qua Git
 
 ## Thiết lập lần đầu
 
@@ -14,21 +12,6 @@ git push -u origin HEAD
 ```
 
 Giữ mã nguồn, cấu hình dự án và tài liệu bàn giao trong Git. Cache `.godot/` được tạo lại trên từng máy. Lưu khóa truy cập và thông tin đăng nhập trong cấu hình riêng của thiết bị.
-
-## Bắt đầu một hạng mục
-
-1. Đọc [tiến độ](STATUS.md), [kế hoạch](PLAN.md) và [bộ nhớ](../MEMORY.md). Chọn mã task, ghi tiêu chí nghiệm thu và xác định nhánh nền chứa các phụ thuộc cần thiết.
-2. Từ cây làm việc sạch, cập nhật nhánh nền nếu đã cấu hình remote. Ví dụ dưới đây dùng `main` cho SD-04.
-3. Đọc [guide thiết kế](DESIGN.md) khi sửa giao diện hoặc đồ họa và [luật trận](RULES.md) khi sửa gameplay. Cập nhật tài liệu tương ứng cùng mã.
-
-```sh
-git status -sb
-git switch main
-git pull --ff-only
-git switch -c sd-04/phong-tap-ban
-```
-
-Nếu chưa cấu hình remote, bỏ qua bước pull. Nếu phụ thuộc chưa hợp nhất vào `main`, lấy nhánh chứa phụ thuộc làm nền và ghi nhánh đó trong bộ nhớ.
 
 ## Tiếp tục trên máy khác
 
@@ -50,7 +33,7 @@ Nếu đã clone, chạy `git status -sb` để nhận diện thay đổi cục 
 ## Kết thúc phiên
 
 1. Chạy kiểm thử phù hợp với thay đổi và ghi kết quả thực tế. Khi đổi sảnh, điều khiển hoặc HUD, chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và kiểm tra bố cục trong bản render Godot.
-2. Cập nhật dòng hạng mục và phần Bàn giao trong [tiến độ](STATUS.md). Cập nhật điểm tiếp tục và mục **Làm gần đây** trong [bộ nhớ](../MEMORY.md). Giữ tối đa 5 dòng phiên và chuyển các quyết định còn dùng vào tài liệu tương ứng trước khi dọn.
+2. Cập nhật dòng hạng mục và phần Bàn giao trong [tiến độ](../STATUS.md). Cập nhật điểm tiếp tục và mục **Làm gần đây** trong [bộ nhớ](../../MEMORY.md). Giữ tối đa 5 dòng phiên và chuyển các quyết định còn dùng vào tài liệu tương ứng trước khi dọn.
 3. Commit phần đã làm cùng kiểm thử và tài liệu. Nếu còn dở, ghi phần đang dở và cách xác minh ở đầu bộ nhớ. Stash và thay đổi chưa commit chỉ có ở máy hiện tại.
 4. Nếu đã cấu hình remote, đẩy nhánh với `git push -u origin HEAD` lần đầu hoặc `git push` khi đã có upstream. Kiểm tra `git status -sb`, lấy mã commit bằng `git rev-parse --short HEAD` và đối chiếu ref máy chủ bằng `git ls-remote origin "refs/heads/$(git branch --show-current)"`. Nếu thiếu remote hoặc push gặp lỗi, ghi trạng thái thực tế vào bàn giao và giữ commit cục bộ.
 5. Khi đạt tiêu chí nghiệm thu của hạng mục, hợp nhất nhánh vào `main` và đồng bộ `main` theo quy trình repo. Tiếp tục trên nhánh công việc nếu hạng mục còn dở.

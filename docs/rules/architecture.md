@@ -1,0 +1,11 @@
+# Ranh giới kỹ thuật và kiểm thử
+
+| Khu vực | Trách nhiệm |
+| --- | --- |
+| [Luật trận](../../battle/match_rules.gd) | Kiểm tra pha và chi phí kỹ năng, mô phỏng đạn, tính sát thương, đổi lượt và kết quả. Dùng seed truyền vào để tái hiện ca kiểm thử. |
+| [Điều khiển trận](../../battle/arena.gd) | Dịch thao tác phím và nút thành lệnh trận, tích lực, cập nhật HUD và hiệu ứng. |
+| [HUD](../../ui/match_hud.gd) | Hiển thị trạng thái và phát tín hiệu thao tác. Đọc dữ liệu người chơi và vị trí sân từ luật trận. |
+| [Sảnh](../../ui/hub.gd) và [đồ họa chibi](../../battle/chibi_art.gd) | Điều hướng vào chế độ chơi và trình bày nhân vật. |
+| [Smoke test](../../tests/ui_smoke.gd) | Xác minh luồng sảnh, điều khiển, HUD và hiệu ứng kỹ năng. |
+
+Giữ lớp luật độc lập với scene, UI, âm thanh và mạng. Khi sửa logic, thêm hoặc cập nhật ca kiểm thử cho thay đổi quan sát được. Với mô phỏng, cố định seed và kiểm tra cả kết quả khi trúng, trượt hoặc không đủ điều kiện thao tác nếu nằm trong phạm vi thay đổi.

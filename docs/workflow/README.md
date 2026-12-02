@@ -1,0 +1,23 @@
+# Quy trình phát triển và đồng bộ qua Git
+
+Mã nguồn, tài liệu và [bộ nhớ phiên](../../MEMORY.md) đi cùng nhau trong Git. [Tiến độ](../STATUS.md) lưu trạng thái hạng mục. Bộ nhớ lưu nhánh, điểm dừng, bước tiếp theo và bằng chứng của các phiên gần nhất.
+
+## Các chủ đề
+
+- [Đồng bộ và bàn giao qua Git](git-sync.md) — Thiết lập remote, tiếp tục trên máy khác và kết thúc phiên.
+- [Tổ chức và cập nhật tài liệu](documentation.md) — Chọn vị trí ghi, tách chủ đề và kiểm tra liên kết.
+
+## Bắt đầu một hạng mục
+
+1. Đọc [tiến độ](../STATUS.md), [kế hoạch](../plan/README.md) và [bộ nhớ](../../MEMORY.md). Chọn mã task, ghi tiêu chí nghiệm thu và xác định nhánh nền chứa các phụ thuộc cần thiết.
+2. Từ cây làm việc sạch, cập nhật nhánh nền nếu đã cấu hình remote. Ví dụ dưới đây dùng `main` cho SD-04.
+3. Đọc [guide thiết kế](../design/README.md) khi sửa giao diện hoặc đồ họa và [luật trận](../rules/README.md) khi sửa gameplay. Cập nhật tài liệu tương ứng cùng mã.
+
+```sh
+git status -sb
+git switch main
+git pull --ff-only
+git switch -c sd-04/phong-tap-ban
+```
+
+Nếu chưa cấu hình remote, bỏ qua bước pull. Nếu phụ thuộc chưa hợp nhất vào `main`, lấy nhánh chứa phụ thuộc làm nền và ghi nhánh đó trong bộ nhớ.

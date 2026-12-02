@@ -5,14 +5,15 @@
 ## Tiếp tục từ đây
 
 - **Nhánh bàn giao** — `sd-03/tai-lieu-va-memory`, tiếp nối bản HUD ở commit `49aff91`.
-- **Vừa xong** — Đã bổ sung guide thiết kế, luật trận, lộ trình và quy trình cập nhật bộ nhớ.
-- **Bước kế tiếp** — SD-04. Đọc [phương án phòng tập](docs/PLAN.md#sd-04--phòng-tập), mở `ui/hub.gd` để xác định điểm thêm nút Phòng tập, rồi chốt hành vi đặt lại bia trước khi sửa luật.
+- **Vừa xong** — Đã tách tài liệu thành bốn nhóm có mục lục và trang theo chủ đề. [Mục lục tài liệu](docs/README.md)
+- **Bước kế tiếp** — SD-04. Đọc [phương án phòng tập](docs/plan/sd-04-practice.md), mở `ui/hub.gd` để xác định điểm thêm nút Phòng tập, rồi chốt hành vi đặt lại bia trước khi sửa luật.
 - **Vướng mắc** — Repository chưa có remote dùng chung. Kiểm thử giữ–thả trên điện thoại vẫn đang chờ thiết bị.
 
 ## Làm gần đây
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-03 | Tách thiết kế, luật, kế hoạch và quy trình thành các thư mục. | Đã kiểm tra liên kết, mục lục và đường dẫn từ điểm bàn giao đến SD-04. |
 | 2026-12-02 | SD-03 | Mở rộng tài liệu và thêm bộ nhớ phiên có giới hạn. | Liên kết nội bộ hợp lệ. Push, clone đúng nhánh và smoke test đạt với remote Git tạm cục bộ. Còn chờ remote dùng chung. |
 | 2026-12-02 | SD-02 | Làm sảnh mái nhà, chibi 2D, HUD, bản đồ nhỏ, thanh góc/lực, thể lực và kỹ năng. | Smoke test đạt trên Godot 4.7.2. Đã xem render 960×540 và màn kết quả 640×360. Commit `49aff91`. |
 
@@ -21,4 +22,4 @@
 - Cập nhật **Tiếp tục từ đây** khi hoàn thành một mốc, khi có vướng mắc làm đổi bước tiếp theo và trước khi kết thúc phiên hoặc đổi thiết bị. Ghi cụ thể tệp, lệnh kiểm thử hoặc kết quả cần kiểm tra để có thể mở lại ngay.
 - Ghi một dòng ngắn cho phiên có thay đổi đáng bàn giao, mới nhất ở trên cùng. Gộp các cập nhật thuộc cùng một phiên vào dòng đang có. Ghi bằng chứng đã chạy hoặc đánh dấu còn chờ.
 - Giữ tối đa **5 dòng** trong **Làm gần đây**. Trước khi bỏ dòng cũ nhất, chuyển quyết định còn hiệu lực vào guide, luật trận hoặc kế hoạch, và đưa việc đang dang dở vào tiến độ hay **Tiếp tục từ đây**. Các phiên cũ tra bằng `git log -p -- MEMORY.md`.
-- Commit bộ nhớ cùng mã, tài liệu và kiểm thử có liên quan. Xem [quy trình bàn giao](docs/WORKFLOW.md#kết-thúc-phiên) để đồng bộ đúng nhánh.
+- Commit bộ nhớ cùng mã, tài liệu và kiểm thử có liên quan. Xem [quy trình bàn giao](docs/workflow/git-sync.md#kết-thúc-phiên) để đồng bộ đúng nhánh.

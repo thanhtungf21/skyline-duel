@@ -1,6 +1,6 @@
 # Luật trận và ranh giới kỹ thuật
 
-Tài liệu mô tả bản 1v1 cục bộ hiện tại. [`battle/match_rules.gd`](../../battle/match_rules.gd) là nơi thực thi các luật. Cập nhật tài liệu và kiểm thử cùng commit khi thay đổi hành vi.
+Tài liệu mô tả bản 1v1 cục bộ hiện tại. [Lớp luật](../../battle/match_rules.gd) thực thi các luật bên dưới. Luật cho bản demo tiếp theo nằm ở [thiết kế đã duyệt](../plan/sd-08-gunny-core-systems.md), cùng [kế hoạch đưa vào game](../plan/sd-05-demo-data.md). Cập nhật luật hiện hành và kiểm thử khi thay đổi hành vi.
 
 ## Các chủ đề
 

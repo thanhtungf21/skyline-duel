@@ -4,7 +4,15 @@
 
 Mục tiêu: thêm các lựa chọn chiến thuật trong lượt theo cấu trúc đạo cụ của game pháo kích, gồm bắn thêm phát (**+1**, **+2**), đạn tỏa (**x3**), **Băng**, **Bay**, và nối với thanh **Nộ** đã có. Lớp luật vẫn tất định, độc lập giao diện, để máy chủ SD-06 tái hiện đúng.
 
-Phụ thuộc: [SD-05](sd-05-full-turn.md) bước 2–3 (đồng hồ, giới hạn lượt) trước Giai đoạn 4. Phải xong trước SD-05 bước 6 (chốt cấu trúc trạng thái), vì đạo cụ thêm trường vào trạng thái trận và lệnh mạng.
+Phần luật đang chạy hoàn tất giai đoạn 1–5. Phần điều chỉnh dưới đây làm cùng [SD-05](sd-05-full-turn.md) và [SD-08](sd-08-gunny-core-systems.md), lấy dữ liệu địa hình SD-09 trước khi định giá lại và khóa dữ liệu ở SD-05 bước 6.
+
+## Cập nhật đã duyệt cho bản demo
+
+- Giữ chi phí hiện hành làm đối chứng và giữ +2 ở 3 viên × 0,6. Thể lực thực tiêu cộng Delay. Bỏ chọn trước khi nhả hoàn chi phí.
+- Khóa Nộ với x3 ở cả hai thứ tự chọn. Nộ cộng 5 sau lần nhả hợp lệ và 20 khi bỏ lượt chủ động. Lượt hết giờ hoặc bị Băng bỏ không thưởng Nộ.
+- Băng vẫn vỡ khi HP thực mất lớn hơn 0. Lượt Băng bỏ dùng quy tắc nhường lượt của SD-08. Khiên giữ đến lần chủ nhân thật sự được ngắm. Băng và Bay tiêu lần kể cả trượt.
+- Sàn 1 HP áp cho sát thương tự gây. Rơi vực vẫn có thể hạ người bắn. Địa hình cập nhật giữa các viên và đợt phóng. SD-09 kiểm tra cả hai người về 0 trong một vụ nổ qua sát thương hoặc rơi.
+- Thêm các ca mới vào giai đoạn 6 sau khi nối luật. Bảng và quy trình phía dưới giữ mốc đã triển khai để đối chiếu. [Thiết kế đã duyệt](sd-08-gunny-core-systems.md#đề-xuất-của-review-xem-lại-theo-định-hướng-mới) · [Dữ liệu chơi thử](sd-05-demo-data.md#dữ-liệu-cần-thu-trong-mốc-chơi-thử-2)
 
 ## Tham chiếu
 
@@ -69,7 +77,7 @@ Các trường sau vào cấu trúc trạng thái ở SD-05 bước 6:
 | `frozen` | `PackedInt32Array[2]` | Số lượt còn bị băng |
 | `freeze_immune` | `PackedInt32Array[2]` | Miễn nhiễm băng |
 | `item_charges` | `[Dictionary, Dictionary]` | Số lần còn lại theo món hỗ trợ, khóa là `Item` |
-| `events` | mảng | Sự kiện trong bước vừa chạy: `blast`, `freeze`, `thaw`, `teleport`, `skip_turn`, `volley_end`. Giao diện đọc rồi xóa; SD-06 gửi qua mạng |
+| `events` | mảng | Hiện có `launch`, `blast`, `freeze`, `thaw`, `teleport`, `skip_turn`. Kết thúc loạt xác định qua pha. SD-06 dùng [mô hình sự kiện đã lên kế hoạch](sd-05-demo-data.md#mô-hình-dữ-liệu). |
 
 `projectile`, `impact`, `has_impact` giữ làm thuộc tính đọc (viên đầu tiên, vụ nổ gần nhất) để code cũ và smoke test chạy qua giai đoạn chuyển đổi.
 

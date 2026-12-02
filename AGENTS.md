@@ -6,4 +6,4 @@
 - Khi đổi sảnh, điều khiển hoặc HUD, chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và kiểm tra bố cục trong bản render Godot.
 - Khi chụp hoặc kiểm tra ảnh render, dùng [màn hình ảo riêng](docs/workflow/screen-capture.md) để tránh lấy focus. Chỉ mở game trên desktop khi người dùng yêu cầu chạy thử tương tác.
 - Khi tới mốc có thể tiếp tục hoặc khi bước tiếp theo thay đổi, cập nhật `MEMORY.md`. Cuối phiên, cập nhật phần Bàn giao trong [tiến độ](docs/STATUS.md) và mục **Làm gần đây** trong bộ nhớ. Giữ tối đa 5 mục, chuyển quyết định dài hạn vào tài liệu tương ứng và tra phiên cũ qua lịch sử Git.
-- Commit bộ nhớ và tài liệu cùng thay đổi liên quan. Lưu nhánh và đẩy lên remote đã cấu hình theo [quy trình đồng bộ](docs/workflow/git-sync.md).
+- **Hỏi người dùng trước mỗi lần commit, push, merge hoặc xóa nhánh.** Không tự commit lên `main`. Làm việc trên nhánh công việc, báo các tệp đã đổi và chờ đồng ý rồi mới commit. Khi được đồng ý, commit bộ nhớ và tài liệu cùng thay đổi liên quan và đồng bộ theo [quy trình đồng bộ](docs/workflow/git-sync.md).

@@ -6,7 +6,7 @@
 
 - **Nhánh bàn giao** — `sd-03/tai-lieu-va-memory`, tiếp nối bản HUD ở commit `49aff91`.
 - **Vừa xong** — Đã thử chụp sảnh và trận bằng Xvfb. Dùng [quy trình chụp nền](docs/workflow/screen-capture.md) để tránh lấy focus desktop.
-- **Bước kế tiếp** — SD-04. Đọc [phương án phòng tập](docs/plan/sd-04-practice.md), mở `ui/hub.gd` để xác định điểm thêm nút Phòng tập, rồi chốt hành vi đặt lại bia trước khi sửa luật. Phòng tập cần giữ trọn quỹ đạo phát trước và có công tắc tắt kỹ năng.
+- **Bước kế tiếp** — SD-04. Đọc [phương án phòng tập](docs/plan/sd-04-practice.md), mở `ui/hub.gd` để xác định điểm thêm nút Phòng tập, rồi chốt hành vi đặt lại bia trước khi sửa luật. Phòng tập cần giữ trọn quỹ đạo phát trước, có công tắc tắt kỹ năng và bản export web để chơi thử.
 - **Vướng mắc** — Repository chưa có remote dùng chung. Kiểm thử giữ–thả trên điện thoại vẫn đang chờ thiết bị.
 
 ## Làm gần đây
@@ -14,7 +14,7 @@
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
 | 2026-12-02 | SD-03 | Thêm lệnh chụp Godot trên màn hình ảo riêng. | Hai ảnh PNG 960×540 chụp thành công qua Xvfb. |
-| 2026-12-02 | Lộ trình | Đối chiếu lộ trình tham chiếu, thêm SD-05 Lượt và trận hoàn chỉnh, đổi PvP thành SD-06, thêm mốc chơi thử và lộ trình tới phát hành. | Còn chờ người dùng chốt địa hình phá hủy và nền tảng chính. |
+| 2026-12-02 | Lộ trình | Đối chiếu lộ trình tham chiếu, thêm SD-05 Lượt và trận hoàn chỉnh, đổi PvP thành SD-06, thêm mốc chơi thử và lộ trình tới phát hành. Chốt nền tảng web, SD-06 dùng WebSocket. | Đã kiểm tra liên kết nội bộ. Còn chờ chốt địa hình phá hủy trước SD-05. |
 | 2026-12-02 | SD-03 | Tách thiết kế, luật, kế hoạch và quy trình thành các thư mục. | Đã kiểm tra liên kết, mục lục và đường dẫn từ điểm bàn giao đến SD-04. |
 | 2026-12-02 | SD-03 | Mở rộng tài liệu và thêm bộ nhớ phiên có giới hạn. | Liên kết nội bộ hợp lệ. Push, clone đúng nhánh và smoke test đạt với remote Git tạm cục bộ. Còn chờ remote dùng chung. |
 | 2026-12-02 | SD-02 | Làm sảnh mái nhà, chibi 2D, HUD, bản đồ nhỏ, thanh góc/lực, thể lực và kỹ năng. | Smoke test đạt trên Godot 4.7.2. Đã xem render 960×540 và màn kết quả 640×360. Commit `49aff91`. |

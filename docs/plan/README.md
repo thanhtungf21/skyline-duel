@@ -17,12 +17,17 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 
 SD-05 phải xong trước SD-06. Địa hình, vị trí, đồng hồ lượt và điều kiện kết thúc đều nằm trong dữ liệu đồng bộ và dữ liệu gửi khi kết nối lại. Làm mạng trên cấu trúc trạng thái chưa cố định sẽ phải sửa lại hợp đồng mạng.
 
+## Đã chốt
+
+| Ngày | Quyết định | Lý do | Ảnh hưởng |
+| --- | --- | --- | --- |
+| 2026-12-02 | **Nền tảng chính là web.** Ưu tiên trình duyệt máy tính, dùng trình duyệt điện thoại để thử cảm ứng. Bản PC xuất từ cùng mã nguồn khi cần, ví dụ để lên Steam. | Mời người chơi thử chỉ cần một link, không vướng cài đặt hay cảnh báo bản chưa ký số. Game theo lượt do máy chủ quyết định không cần UDP. Dự án đã dùng renderer `gl_compatibility` (WebGL2) và GDScript nên export web được ngay. | SD-04 thêm bước export và đăng bản web. SD-05 giữ địa hình nhẹ cho bản web không chạy nhiều luồng. SD-06 dùng WebSocket làm lớp truyền tải duy nhất, máy chủ cần tên miền và TLS cho `wss://`. Bản PC sau này dùng chung máy chủ. |
+
 ## Quyết định cần chốt
 
 | Quyết định | Hạn chốt | Ảnh hưởng |
 | --- | --- | --- |
 | Có làm địa hình phá hủy không? Phần nào của sân mái nhà bị khoét, nhân vật rơi ra sao. | Trước SD-05 | Phạm vi SD-05, cấu trúc trạng thái trận, vai trò vũ khí sau này. Thiếu cơ chế này, trận mất một trục chiến thuật chính của thể loại. |
-| Nền tảng chính: điện thoại, web hay PC. | Trước SD-06 | Điều khiển, kích thước HUD và lớp truyền tải. Bản export web của Godot không dùng ENet/UDP, cần WebSocket hoặc WebRTC. |
 | Có bật kỹ năng và thể lực trong buổi chơi thử không. | Trước mốc chơi thử 1 | Kỹ năng thay đổi chỉ số sát thương. Tắt khi cần tách cảm nhận về cơ chế bắn khỏi ảnh hưởng của kỹ năng. |
 | Cách giảm lợi thế người đi trước, ví dụ chọn ngẫu nhiên người đi trước hoặc cho người đi sau thêm thể lực. | Sau khi có dữ liệu từ mốc chơi thử 2–3 | Luật trận và cân bằng. |
 
@@ -30,7 +35,7 @@ Khi chốt, ghi điều đã chốt, lý do và ảnh hưởng vào [luật](../
 
 ## Mốc chơi thử
 
-Mời 3–5 người ngoài người làm sau mỗi mốc. Ghi kết quả vào [bàn giao](../STATUS.md#bàn-giao) và chuyển điều cần sửa thành tiêu chí của mốc kế tiếp.
+Mời 3–5 người ngoài người làm sau mỗi mốc bằng link bản web. Ghi kết quả vào [bàn giao](../STATUS.md#bàn-giao) và chuyển điều cần sửa thành tiêu chí của mốc kế tiếp.
 
 | Mốc | Sau | Câu hỏi cần trả lời |
 | --- | --- | --- |

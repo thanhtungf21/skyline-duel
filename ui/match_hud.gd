@@ -5,6 +5,7 @@ signal angle_selected(value: float)
 signal charge_started
 signal charge_released
 signal skill_requested(skill: int)
+signal item_requested(item: int)
 signal restart_requested
 signal hub_requested
 signal skills_toggled
@@ -21,6 +22,14 @@ const RAGE_COLOR := Color("#ff9bac")
 const MAP_AREA := Rect2(10, 30, 146, 53)
 const SKILL_TITLES := ["1  Tăng 30%", "2  Khiên"]
 const SKILL_ARMED := ["1  Đã tăng 30%", "2  Đã bật khiên"]
+const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay"]
+const ITEM_EFFECTS := [
+	"Bắn thêm 1 lượt cùng góc và lực. Mỗi viên 90% sát thương",
+	"Bắn thêm 2 lượt cùng góc và lực. Mỗi viên 60% sát thương",
+	"Mỗi lượt bắn tỏa 3 tia. Mỗi tia 50% sát thương. Dùng kèm +1 hoặc +2",
+	"Không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt, tan băng khi bị bắn trúng. 1 lần mỗi trận",
+	"Không gây sát thương. Bay tới chỗ đạn đáp, góc mở rộng 0–90°. 1 lần mỗi trận",
+]
 
 var hp_labels: Array[Label] = []
 var hp_bars: Array[ProgressBar] = []
@@ -31,6 +40,9 @@ var rage_bars: Array[ProgressBar] = []
 var player_cards: Array[Panel] = []
 var active_styles: Array[StyleBoxFlat] = []
 var skill_buttons: Array[Button] = []
+var item_panel: Panel
+var item_buttons: Array[Button] = []
+var item_styles: Array[StyleBoxFlat] = []
 var neutral_style := UI.panel_style(UI.PANEL, UI.EDGE)
 var previous_active := -2
 var status_label: Label
@@ -88,6 +100,21 @@ func _ready() -> void:
 		button.button_up.connect(func() -> void: movement_stopped.emit(direction))
 		movement_buttons.append(button)
 
+	item_panel = UI.panel(self, Rect2(223, 117, 535, 46))
+	for item in range(ITEM_TITLES.size()):
+		var button := UI.button(item_panel, Rect2(8 + item * 104, 5, 98, 36), "")
+		button.focus_mode = Control.FOCUS_NONE
+		button.clip_text = true
+		button.add_theme_font_size_override("font_size", 14)
+		button.tooltip_text = "%s. Tốn %d thể lực. Phím %d." % [ITEM_EFFECTS[item], Rules.ITEM_COSTS[item], item + 3]
+		button.pressed.connect(func() -> void: item_requested.emit(item))
+		item_buttons.append(button)
+	var selected := UI.panel_style(Color("#4a3b22"), AMBER, 8)
+	selected.set_border_width_all(2)
+	var base: Button = item_buttons[0]
+	item_styles = [selected, UI.panel_style(Color("#5a4829"), AMBER, 8),
+		base.get_theme_stylebox("normal"), base.get_theme_stylebox("hover")]
+
 	var aim_panel := UI.panel(self, Rect2(20, 445, 191, 81))
 	angle_label = UI.label(aim_panel, Rect2(13, 4, 68, 24), "", 18)
 	angle_slider = HSlider.new()
@@ -97,7 +124,7 @@ func _ready() -> void:
 	angle_slider.max_value = Rules.MAX_ANGLE
 	angle_slider.step = 0.0
 	angle_slider.focus_mode = Control.FOCUS_NONE
-	angle_slider.tooltip_text = "Kéo để chỉnh góc từ 15° đến 80°"
+	angle_slider.tooltip_text = "Kéo để chỉnh góc từ 15° đến 80° (Bay: 0° đến 90°)"
 	angle_slider.value_changed.connect(func(value: float) -> void: angle_selected.emit(value))
 	aim_panel.add_child(angle_slider)
 	angle_down = UI.button(aim_panel, Rect2(13, 34, 64, 37), "−  ↓")
@@ -153,6 +180,10 @@ func _ready() -> void:
 func configure(practice_mode: bool) -> void:
 	practice = practice_mode
 	movement_panel.visible = not practice
+	item_buttons[Rules.Item.FREEZE].visible = not practice
+	item_buttons[Rules.Item.TELEPORT].visible = not practice
+	if practice:
+		item_panel.size.x = 8 + 3 * 104 + 2
 	skills_toggle.visible = practice
 	wind_button.visible = practice
 	rage_button.visible = not practice
@@ -183,9 +214,13 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	var highlighted := state.active if not finished else state.winner
 	for index in range(2):
 		hp_labels[index].text = "%d / %d HP" % [state.health[index], Rules.MAX_HP]
+		hp_bars[index].max_value = Rules.MAX_HP
 		hp_bars[index].value = state.health[index]
 		var shield := "  ·  Khiên" if state.guarding[index] else ""
+		if state.frozen[index] > 0:
+			shield += "  ·  Băng %d" % state.frozen[index]
 		stamina_labels[index].text = "Thể lực  %d%s" % [state.stamina[index], shield]
+		stamina_bars[index].max_value = Rules.MAX_STAMINA
 		stamina_bars[index].value = state.stamina[index]
 		rage_labels[index].text = "Nộ %d%%" % state.rage[index]
 		rage_bars[index].value = state.rage[index]
@@ -214,6 +249,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	wind_label.text = _wind_text(state.wind) + ("  ·  giữ nguyên" if practice else "")
 	feedback_label.text = last_shot
 	angle_label.text = "Góc %d°" % roundi(angle)
+	angle_slider.min_value = state.min_angle()
+	angle_slider.max_value = state.max_angle()
 	angle_slider.set_value_no_signal(angle)
 	angle_slider.editable = aiming
 	angle_down.disabled = not aiming
@@ -234,10 +271,27 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		var button := skill_buttons[skill]
 		button.disabled = not state.can_use_skill(skill)
 		if practice:
-			button.text = "1  Đã tăng 30%" if armed else "1  Tăng 30%  ·  40"
+			button.text = "1  Đã tăng 30%" if armed else "1  Tăng 30%%  ·  %d" % Rules.SKILL_COSTS[skill]
 		else:
 			button.text = SKILL_ARMED[skill] if armed else _skill_text(skill)
 		button.add_theme_color_override("font_disabled_color", AMBER if armed else UI.MUTED)
+	for item in range(item_buttons.size()):
+		var button := item_buttons[item]
+		var chosen := state.item_selected(item)
+		button.disabled = not state.can_toggle_item(item)
+		var charges := state.charges_left(item)
+		var cost := "hết" if charges == 0 else str(Rules.ITEM_COSTS[item])
+		button.text = "✓ %s · %s" % [ITEM_TITLES[item], cost] if chosen else "%d  %s · %s" % [item + 3, ITEM_TITLES[item], cost]
+		if chosen:
+			button.add_theme_stylebox_override("normal", item_styles[0])
+			button.add_theme_stylebox_override("hover", item_styles[1])
+			button.add_theme_color_override("font_color", AMBER)
+			button.add_theme_color_override("font_hover_color", AMBER)
+		else:
+			button.add_theme_stylebox_override("normal", item_styles[2])
+			button.add_theme_stylebox_override("hover", item_styles[3])
+			button.remove_theme_color_override("font_color")
+			button.remove_theme_color_override("font_hover_color")
 	map_state = state
 	map_panel.queue_redraw()
 	power_overlay.queue_redraw()
@@ -300,7 +354,8 @@ func _draw_map() -> void:
 		else:
 			map_panel.draw_circle(marker, 3.5, color, true, -1, true)
 	if map_state.phase == Rules.Phase.FLIGHT:
-		map_panel.draw_circle(_map_point(map_state.projectile), 2.5, AMBER, true, -1, true)
+		for flight in map_state.flights:
+			map_panel.draw_circle(_map_point(flight.position), 2.5, AMBER, true, -1, true)
 
 
 func _map_point(point: Vector2) -> Vector2:

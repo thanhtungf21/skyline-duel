@@ -119,7 +119,7 @@ Mẫu bảy công trình, khung trò chuyện và thanh công cụ thuộc [lầ
 ## HUD phòng tập
 
 - Thẻ P2 thành thẻ **Bia**, với máu, số lần trúng và trạng thái vỡ trên các dòng riêng. Thẻ P1 ghi "Kỹ năng tắt" và làm mờ thanh thể lực khi kỹ năng tắt.
-- Ô giữa ghi "Phòng tập · Phát N", gió kèm "giữ nguyên" và tóm tắt phát trước, ví dụ "Phát trước: 45° · 70% · Bia mất 60 HP".
+- Ô giữa ghi "Phòng tập · Phát N", gió kèm "giữ nguyên" và tóm tắt phát trước, ví dụ "Phát trước: 45° · 70% · Bia mất 220 HP".
 - Quỹ đạo trọn vẹn của phát trước là nét đứt nhạt, có dấu ✕ ở điểm rơi kèm góc và lực. Bóng mờ được thay khi phát kế tiếp chạm đích. Vạch trên thanh lực đánh dấu lực phát trước.
 - Nút **Đặt lại bia · R** thay Chơi lại. Khung kỹ năng thành **Công cụ tập**: công tắc Kỹ năng, nút Tăng 30% (chỉ dùng được khi bật) và **Đổi gió · W**.
 - Bia vẽ ở vị trí P2 thay nhân vật, nứt khi mất máu và gạch chéo khi vỡ. Hình bia đánh dấu mục tiêu ngay trên sân và nhường chỗ cho nhãn góc/lực tại điểm rơi.
@@ -127,6 +127,7 @@ Mẫu bảy công trình, khung trò chuyện và thanh công cụ thuộc [lầ
 ## Đọc phát bắn ở Bến Mây
 
 - Nhóm điều khiển dưới màn hình theo thứ tự chỉnh góc, bắn và dùng kỹ năng. Thước lực 0–100 dùng màu hổ phách cho lực hiện tại, màu xanh cho vạch và số lực phát trước. Giữ Space hoặc nút **Giữ để bắn**, rồi thả để chốt lực.
+- **Hàng đạo cụ** nằm dưới ô lượt và gió, giữa khung di chuyển và nút Chơi lại, để không che sân. Năm ô +1, +2, x3, Băng, Bay ghi phím tắt 3–7 và chi phí thể lực. Ô đang chọn có viền vàng và dấu ✓ thay cho số phím. Ô không đủ thể lực, bị loại trừ hoặc hết lượt dùng thì mờ, chữ "hết" thay chi phí khi hết lượt. Phòng tập chỉ hiện ba ô đầu. Nhân vật bị băng có khối băng phủ kèm số lượt còn lại, thẻ người chơi ghi "Băng N". [Luật đạo cụ](../rules/health-and-skills.md#đạo-cụ) · [960×540](../../screenshots/sd-07/dao-cu-960x540-aim.png) · [640×360](../../screenshots/sd-07/dao-cu-640x360-aim.png) · [Loạt x3 đang bay](../../screenshots/sd-07/dao-cu-960x540-flight.png) · [Phòng tập](../../screenshots/sd-07/dao-cu-960x540-practice.png)
 - Trong 1v1, mỗi người có thanh máu, thể lực và Nộ. Nút **Nộ · Q** sáng khi có thể bật. Dòng phản hồi cho biết hiệu lực trước khi bắn. [Luật Nộ](../rules/health-and-skills.md#nộ)
 - Minimap hiển thị bệ, bục hàng, tháp chắn, P1/P2 hoặc hình thoi cho bia. Chấm hổ phách chạy theo viên đạn, vòng hổ phách giữ điểm va chạm của phát vừa xong đến khi bắn tiếp.
 - Nếu phát không gây sát thương, dòng phản hồi phân biệt chạm tháp, bục, bệ, sàn và bay ra ngoài sân. Các dấu va chạm giúp người chơi biết nên xem lại góc hay lực trước. [Đối chiếu thiết kế với Gunny](references.md#sd-04--hud-chiến-đấu-và-bến-mây)

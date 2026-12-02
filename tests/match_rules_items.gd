@@ -1,0 +1,226 @@
+extends SceneTree
+
+## Rule tests for SD-07 battle items: stamina budget, combinations, +1 / +2 / x3 volleys,
+## Teleport and Freeze. Run with:
+## godot --headless --path . --script res://tests/match_rules_items.gd
+
+const Maps = preload("res://battle/duel_map.gd")
+const Rules = preload("res://battle/match_rules.gd")
+const Item = Rules.Item
+## On Skyport with no wind, 45° at 70% from P1 lands a direct hit on P2; 20° at 75% hits the tower.
+const HIT := [45.0, 0.70]
+const TOWER := [20.0, 0.75]
+
+var failed := false
+
+
+func _initialize() -> void:
+	_check_budget()
+	_check_combinations()
+	_check_volleys()
+	_check_volley_end()
+	_check_teleport()
+	_check_freeze()
+	_check_practice()
+	if not failed:
+		print("PASS: item budget, combinations, +1/+2/x3 volleys, early finish, teleport, freeze, practice items")
+	quit(int(failed))
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failed = true
+		push_error(message)
+
+
+func _duel() -> Rules:
+	var state := Rules.new(1, Maps.Id.SKYPORT)
+	state.wind = 0.0
+	return state
+
+
+func _resolve(state: Rules, shot: Array) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	state.wind = 0.0
+	state.fire(shot[0], shot[1])
+	for step in range(1200):
+		events.append_array(state.take_events())
+		if state.phase != Rules.Phase.FLIGHT:
+			events.append_array(state.take_events())
+			return events
+		state.advance_shot()
+	_check(false, "Volley should resolve within 1200 simulation steps")
+	return events
+
+
+func _count(events: Array[Dictionary], type: String) -> int:
+	return events.filter(func(event: Dictionary) -> bool: return event.type == type).size()
+
+
+func _check_budget() -> void:
+	var state := _duel()
+	_check(state.stamina[0] == Rules.MAX_STAMINA, "Stamina starts full")
+	_check(state.toggle_item(Item.PLUS_TWO), "+2 fits the budget")
+	_check(not state.can_toggle_item(Item.TRIPLE), "+2 with x3 exceeds the 240 budget")
+	_check(state.toggle_item(Item.PLUS_TWO) and state.stamina[0] == Rules.MAX_STAMINA, "Deselecting refunds stamina")
+	_check(state.toggle_item(Item.PLUS_ONE) and state.toggle_item(Item.TRIPLE), "+1 with x3 fits the budget")
+	_check(state.stamina[0] == Rules.MAX_STAMINA - Rules.ITEM_COSTS[Item.PLUS_ONE] - Rules.ITEM_COSTS[Item.TRIPLE],
+		"Selected items spend their cost")
+	_check(not state.can_use_skill(Rules.Skill.BOOST), "Boost needs stamina left after items")
+	state.toggle_item(Item.TRIPLE)
+	_check(state.toggle_item(Item.PLUS_TWO) and state.extra_shots == 2
+		and state.stamina[0] == Rules.MAX_STAMINA - Rules.ITEM_COSTS[Item.PLUS_TWO], "+2 replaces +1 and swaps the cost")
+	_resolve(state, TOWER)
+	_check(state.active == 1 and state.stamina[1] == Rules.MAX_STAMINA and state.extra_shots == 0,
+		"The next player starts with a full budget and an empty loadout")
+	_resolve(state, TOWER)
+	_check(state.stamina[0] == Rules.MAX_STAMINA, "Stamina refills every turn instead of accumulating")
+
+
+func _check_combinations() -> void:
+	var state := _duel()
+	state.toggle_item(Item.PLUS_ONE)
+	_check(not state.can_toggle_item(Item.FREEZE) and not state.can_toggle_item(Item.TELEPORT),
+		"Special ammo cannot carry extra shots")
+	state.toggle_item(Item.PLUS_ONE)
+	_check(state.toggle_item(Item.FREEZE), "Freeze can be selected alone")
+	_check(not state.can_toggle_item(Item.PLUS_ONE) and not state.can_toggle_item(Item.TRIPLE),
+		"Freeze blocks +1 and x3")
+	_check(not state.can_use_skill(Rules.Skill.BOOST), "Freeze blocks the damage boost")
+	state.rage[0] = Rules.MAX_RAGE
+	_check(not state.can_toggle_rage(), "Freeze blocks rage")
+	_check(state.use_skill(Rules.Skill.GUARD), "Freeze can be combined with a shield")
+	_check(state.toggle_item(Item.TELEPORT) and state.ammo == Rules.Ammo.TELEPORT
+		and state.stamina[0] == Rules.MAX_STAMINA - Rules.SKILL_COSTS[Rules.Skill.GUARD] - Rules.ITEM_COSTS[Item.TELEPORT],
+		"Teleport replaces Freeze and swaps the cost")
+	var boosted := _duel()
+	boosted.use_skill(Rules.Skill.BOOST)
+	_check(not boosted.can_toggle_item(Item.FREEZE), "A boosted shot cannot switch to special ammo")
+
+
+func _check_volleys() -> void:
+	var baseline := _duel()
+	_resolve(baseline, HIT)
+	var direct := Rules.MAX_HP - baseline.health[1]
+	_check(direct == roundi(Rules.BASE_DAMAGE), "A plain direct hit deals the base damage")
+
+	var plus_one := _duel()
+	plus_one.toggle_item(Item.PLUS_ONE)
+	var events := _resolve(plus_one, HIT)
+	var per_bullet := roundi(Rules.BASE_DAMAGE * Rules.EXTRA_SHOT_SCALE[1])
+	_check(_count(events, "blast") == 2 and _count(events, "launch") == 2, "+1 fires two rounds")
+	_check(plus_one.health[1] == Rules.MAX_HP - 2 * per_bullet, "+1 applies 90% to each bullet")
+	_check(plus_one.active == 1 and plus_one.turn == 2, "The turn passes once after the whole volley")
+	_check(plus_one.rage[1] == 2 * (per_bullet / Rules.RAGE_HP_PER_POINT), "Rage builds from every blast")
+
+	var plus_two := _duel()
+	plus_two.toggle_item(Item.PLUS_TWO)
+	events = _resolve(plus_two, HIT)
+	per_bullet = roundi(Rules.BASE_DAMAGE * Rules.EXTRA_SHOT_SCALE[2])
+	_check(_count(events, "blast") == 3 and plus_two.health[1] == Rules.MAX_HP - 3 * per_bullet,
+		"+2 fires three rounds at 60% each")
+
+	var triple := _duel()
+	triple.toggle_item(Item.TRIPLE)
+	events = _resolve(triple, HIT)
+	var points := events.filter(func(event: Dictionary) -> bool: return event.type == "blast").map(
+		func(event: Dictionary) -> Vector2: return event.point)
+	_check(points.size() == 3 and points[0] != points[1] and points[1] != points[2] and points[0] != points[2],
+		"x3 lands three bullets at different points")
+	_check(triple.health[1] < Rules.MAX_HP and Rules.MAX_HP - triple.health[1] <= 3 * roundi(Rules.BASE_DAMAGE * Rules.SPREAD_SCALE),
+		"x3 bullets deal at most 50% each")
+
+	var boosted := _duel()
+	boosted.toggle_item(Item.PLUS_ONE)
+	boosted.use_skill(Rules.Skill.BOOST)
+	_resolve(boosted, HIT)
+	var boosted_bullet := roundi(Rules.BASE_DAMAGE * Rules.EXTRA_SHOT_SCALE[1] * Rules.BOOST_MULTIPLIER)
+	_check(boosted.health[1] == Rules.MAX_HP - 2 * boosted_bullet, "Boost applies to every bullet of the volley")
+
+
+func _check_volley_end() -> void:
+	var state := _duel()
+	state.health[1] = 100
+	state.toggle_item(Item.PLUS_TWO)
+	var events := _resolve(state, HIT)
+	_check(_count(events, "blast") == 1 and state.phase == Rules.Phase.FINISHED and state.winner == 0,
+		"A knockout cancels the rest of the volley")
+	_check(state.flights.is_empty() and state.rounds_left == 0, "No bullets remain after a knockout")
+
+
+func _check_teleport() -> void:
+	var state := _duel()
+	state.toggle_item(Item.TELEPORT)
+	_check(state.min_angle() == 0.0 and state.max_angle() == 90.0, "Teleport widens the angle range")
+	var events := _resolve(state, HIT)
+	var landed := state.feet[0]
+	_check(_count(events, "teleport") == 1 and landed != Maps.spawn(Maps.Id.SKYPORT, 0), "Teleport moves the shooter")
+	_check(state.health[1] == Rules.MAX_HP and state.rage[1] == 0, "Teleport deals no damage")
+	_check(not state.fighter(0).intersects(state.fighter(1)), "Teleport never lands inside the opponent")
+	_check(landed.x < state.feet[1].x, "Teleport steps back toward the shooter's side")
+	_check(state.charges_left(Item.TELEPORT) == -1 or state.item_charges[0][Item.TELEPORT] == 0,
+		"Teleport spends its only charge")
+
+	var wall := _duel()
+	wall.toggle_item(Item.TELEPORT)
+	_resolve(wall, TOWER)
+	var body := wall.fighter(0)
+	_check(wall.feet[0].y == Maps.SKYPORT_Y and body.end.x <= Maps.SKYPORT_TOWER.position.x,
+		"Hitting the tower face lands on the floor beside it")
+	for shape: Rect2 in wall.terrain:
+		_check(not body.intersects(shape), "Teleport never lands inside terrain")
+	wall.toggle_item(Item.TELEPORT)
+	_resolve(wall, TOWER)
+	_check(not wall.can_toggle_item(Item.TELEPORT) and wall.ammo == Rules.Ammo.NORMAL,
+		"An empty Teleport charge cannot be selected")
+
+
+func _check_freeze() -> void:
+	var state := _duel()
+	state.toggle_item(Item.FREEZE)
+	var events := _resolve(state, HIT)
+	_check(state.health[1] == Rules.MAX_HP and _count(events, "freeze") == 1, "Freeze deals no damage")
+	_check(state.active == 0 and state.turn == 3 and state.frozen[1] == 1 and _count(events, "skip_turn") == 1,
+		"The frozen opponent skips their next turn")
+	_check(not state.can_toggle_item(Item.FREEZE), "Freeze has one charge per match")
+	events = _resolve(state, TOWER)
+	_check(state.active == 0 and state.turn == 5 and state.frozen[1] == 0 and _count(events, "thaw") == 1,
+		"The opponent skips two turns and then thaws")
+	_resolve(state, TOWER)
+	_check(state.active == 1 and state.turn == 6, "The thawed player plays again")
+	_resolve(state, TOWER)
+	state.item_charges[0][Item.FREEZE] = 1
+	state.toggle_item(Item.FREEZE)
+	events = _resolve(state, HIT)
+	_check(state.frozen[1] == 0 and state.active == 1 and not events.filter(
+		func(event: Dictionary) -> bool: return event.type == "freeze")[0].hit,
+		"A freshly thawed player is immune to the next freeze")
+
+	var broken := _duel()
+	broken.toggle_item(Item.FREEZE)
+	_resolve(broken, HIT)
+	broken.use_skill(Rules.Skill.GUARD)
+	events = _resolve(broken, HIT)
+	_check(broken.frozen[1] == 0 and broken.health[1] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE)
+		and _count(events, "thaw") == 1, "Taking damage breaks the ice and deals full damage")
+	_check(broken.active == 1 and broken.turn == 4, "A thawed player gets their turn right away")
+
+	var shield := _duel()
+	shield.active = 1
+	shield.use_skill(Rules.Skill.GUARD)
+	shield.active = 0
+	shield.toggle_item(Item.FREEZE)
+	_resolve(shield, HIT)
+	_check(shield.guarding[1], "A frozen player's shield lasts until they really play")
+
+
+func _check_practice() -> void:
+	var drill := Rules.new(1, Maps.Id.SKYPORT, true)
+	_check(not drill.can_toggle_item(Item.PLUS_ONE), "Practice items follow the skill switch")
+	drill.set_skills_enabled(true)
+	_check(not drill.can_toggle_item(Item.FREEZE) and not drill.can_toggle_item(Item.TELEPORT),
+		"Practice has no Freeze or Teleport")
+	_check(drill.toggle_item(Item.PLUS_ONE), "Practice allows +1 when skills are on")
+	_resolve(drill, HIT)
+	_check(drill.shots == 1 and drill.hits == 1, "A practice volley counts as one shot and one hit")
+	_check(drill.stamina[0] == Rules.MAX_STAMINA and drill.extra_shots == 0, "Practice refills stamina and clears items")

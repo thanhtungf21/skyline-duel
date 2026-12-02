@@ -13,7 +13,7 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | Ưu tiên chơi thử | [SD-04 — Phòng tập](sd-04-practice.md) | Bản web chạy trên máy tính và điện thoại. Mốc chơi thử 1 cho thấy người mới đọc và chỉnh phát bắn ra sao. |
 | Đang triển khai nền local | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) | Bắt đầu với địa hình cố định. Thêm đồng hồ, giới hạn lượt và xử lý bỏ trận. Qua mốc chơi thử 2 rồi chốt cấu trúc trạng thái để đưa lên mạng. |
 | Chen trong SD-05 | [SD-07 — Đạo cụ trận](sd-07-items.md) · đã triển khai, chờ chơi thử | +1, +2, x3, Băng, Bay và Nộ theo thang 1000 HP, thể lực 240 mỗi lượt. Gộp với SD-05 sau khi có đồng hồ để thêm ca hết giờ, trước khi chốt cấu trúc trạng thái. |
-| Đề xuất, chờ chốt | [SD-08 đến SD-10 — Delay, địa hình bị phá, chỉ số](sd-08-gunny-core-systems.md) | Người dùng chốt bảng G1–G16. Phương án khuyến nghị làm cả ba trước khi chốt cấu trúc trạng thái của SD-05 và trước SD-06. |
+| Đề xuất, chờ chốt | [SD-08 đến SD-10 — Delay, địa hình bị phá, chỉ số](sd-08-gunny-core-systems.md) · [phân tích chỉ số](sd-10-stats.md) | Người dùng chốt bảng G1–G16. Phương án khuyến nghị làm cả ba trước khi chốt cấu trúc trạng thái của SD-05 và trước SD-06. |
 | Sau SD-05 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy chơi liên tiếp nhiều trận, kể cả khi kết nối lại, và thấy cùng trạng thái do máy chủ quyết định. Qua mốc chơi thử 3 rồi dự báo lại tiến độ. |
 | Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |
 

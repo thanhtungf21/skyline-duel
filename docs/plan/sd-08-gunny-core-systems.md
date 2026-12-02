@@ -163,6 +163,8 @@ Khuyến nghị: dựng nguyên mẫu **T2** trên Bến Mây để thử cảm 
 
 ## 6. SD-10 — Chỉ số nhân vật
 
+Phân tích chi tiết cơ chế từng chỉ số, công thức và luồng xử lý: [SD-10 chỉ số nhân vật](sd-10-stats.md).
+
 ### Chỉ số và công thức
 
 | Chỉ số | Tác dụng đề xuất | Tham chiếu |

@@ -5,18 +5,18 @@
 ## Tiếp tục từ đây
 
 - **Vừa xong** — SD-02 triển khai bố cục đã duyệt cho sảnh, phòng và HUD. Smoke test, kiểm thử đạo cụ và render Xvfb hai kích thước đạt. Còn thử với người chơi và trên điện thoại. [Ảnh duyệt](screenshots/sd-02-duyet/preview.webp) · [Thiết kế](docs/design/hub-and-hud.md)
-- **Bước kế tiếp** — Chơi thử SD-07 ở cả hai thiết lập đạo cụ. SD-05 còn đồng hồ và phân xử hết giờ. Lượt bỏ vì Băng không chạy đồng hồ, hết giờ không cắt loạt đang bay. SD-04 còn export web và mốc chơi thử 1. [SD-07](docs/plan/sd-07-items.md) · [SD-05](docs/plan/sd-05-full-turn.md) · [SD-04](docs/plan/sd-04-practice.md)
+- **Bước kế tiếp** — Chốt 7 câu hỏi trong [review gameplay 1v1](docs/design/gameplay-review-1v1.md#câu-hỏi-cần-quyết-định-trước-khi-triển-khai) (+2, Nộ với x3, Băng 1v1, đồng hồ, tự sát thương, người đi trước) trước khi sửa luật. SD-05 còn đồng hồ và phân xử hết giờ. Lượt bỏ vì Băng không chạy đồng hồ, hết giờ không cắt loạt đang bay. SD-04 còn export web và mốc chơi thử 1. [SD-07](docs/plan/sd-07-items.md) · [SD-05](docs/plan/sd-05-full-turn.md) · [SD-04](docs/plan/sd-04-practice.md)
 - **Vướng mắc** — Máy này không có `godot` trên PATH. Dùng Godot 4.7.2 qua `/tmp/skyline-godot`; Xvfb ở `/tmp/skyline-xvfb.PmmpYJ/pkg/usr/bin` (thêm vào PATH trước `xvfb-run`). Chưa có máy thứ hai để nghiệm thu SD-03. Kiểm thử giữ–thả trên điện thoại vẫn chờ thiết bị.
 
 ## Làm gần đây
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-02 | SD-05, SD-06, SD-07 | Review vòng lượt, sát thương và đạo cụ trên `1a021a2`, đối chiếu Gunny PC/DDTank, mô phỏng lớp luật. [Báo cáo](docs/design/gameplay-review-1v1.md) | Hai bộ kiểm thử đạt. +2 bị +1 áp đảo, +1 + x3 (+ Nộ) hạ trong 2 loạt, P1 thắng mọi trận cùng chiến thuật, Băng thưởng bắn trượt. Chờ chốt đề xuất P1–P7. |
 | 2026-12-02 | SD-05, SD-06, SD-07 | Rà soát luồng 1v1 cục bộ, tính lượt, gió, lực và đạo cụ trên `main` ở `c619330`. | Hai bộ kiểm thử đạt. Còn đối chiếu mô tả thời hạn Khiên khi bị Băng bỏ lượt, hoàn thiện SD-05 và triển khai PvP qua mạng. |
 | 2026-12-02 | SD-02 | Dựng preview, nhận duyệt và tích hợp sảnh trên đảo, phòng 1v1 và HUD trong Godot. | Smoke test, kiểm thử đạo cụ và render 960×540 / 640×360 đạt. |
 | 2026-12-02 | SD-02 | Đối chiếu Gunny PC/Mobi, thêm cấu hình đạo cụ 1v1 và sửa cách bắt phím khi mở hướng dẫn hoặc bắn. | Smoke test và kiểm thử đạo cụ đạt. Đã xem render 960×540 và 640×360. Còn chơi thử và thử điện thoại. |
 | 2026-12-02 | SD-07 | Gộp SD-04, SD-05, SD-07 vào `main` qua PR #1, #2 và xóa ba nhánh đã gộp. | Smoke test và `tests/match_rules_items.gd` đạt trên `main` `4038ad5`. |
-| 2026-12-02 | SD-07 | Gom phím tắt và mô tả kỹ năng, đạo cụ vào menu hướng dẫn (nút ?, phím H, Esc đóng). Nút HUD chỉ còn tên và chi phí. | Smoke test đạt. Đã xem render 960×540 và 640×360. Còn thử chạm. |
 
 ## Duy trì bộ nhớ
 

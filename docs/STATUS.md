@@ -18,6 +18,8 @@ Cập nhật 2026-12-02. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
+- **Review gameplay 1v1** — Rà soát vòng lượt, công thức sát thương, đạo cụ và Băng trên `main` ở `1a021a2`, đối chiếu Gunny PC/DDTank và mô phỏng bằng lớp luật. Chưa đổi mã hay thông số. Phát hiện chính: +2 luôn kém +1 vì các lượt bắn lặp đúng quỹ đạo; +1 + x3 gây 594, kèm Nộ 714; P1 thắng mọi trận cùng chiến thuật khi hai bên chính xác như nhau; Băng rồi bắn trượt lời 1 phát, bắn trúng thì hòa số phát. `tests/ui_smoke.gd` và `tests/match_rules_items.gd` đạt trên Godot 4.7.2. Chờ quyết định 7 câu hỏi trước khi sửa SD-05/SD-07. [Báo cáo](design/gameplay-review-1v1.md)
+
 - **Rà soát SD-05, SD-06 và SD-07** — Kiểm tra trên `main` ở `c619330`. Phòng 1v1 mở trận cục bộ cho P1 và P2 dùng chung điều khiển. Lượt, gió, giữ–thả, di chuyển, sát thương và đạo cụ đã chạy. SD-05 còn đồng hồ, giới hạn số lượt và xử thua khi bỏ trận. SD-06 còn phòng bằng mã và đồng bộ qua mạng. Cần đối chiếu mô tả thời hạn Khiên với luật và kiểm thử hiện hành: Khiên vẫn giữ qua lượt bị Băng bỏ và hết khi người chơi được ngắm lại. `tests/ui_smoke.gd` và `tests/match_rules_items.gd` đạt trên Godot 4.7.2.
 
 - **SD-02 · Tích hợp bản duyệt** — Hai lối vào nằm trên đảo. Phòng 1v1 có thẻ P1/P2, ảnh sân và cấu hình đạo cụ. HUD đặt máu theo nhân vật và dùng một dải góc/lực/bắn ở mép dưới. Smoke test và kiểm thử đạo cụ đạt. Đã kiểm tra render Godot qua Xvfb ở 960×540 và 640×360 cho sảnh, phòng, tích lực, đạn bay và phòng tập. Còn chơi thử thiết bị thật. [Ảnh duyệt](../screenshots/sd-02-duyet/preview.webp) · [Đối chiếu](design/gunny-ux-review.md#preview-sảnh-phòng-và-trận)

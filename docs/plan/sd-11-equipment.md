@@ -120,7 +120,7 @@ Rà soát ngày 2026-12-02 trên nhánh `sd-11/xep-lop-hoat-anh`. Tách ba quy m
 Dùng [rig chibi](../../equipment/avatar_rig.gd) ghép ảnh 2D trên canvas của từng màn. Arena gọi rig giữa lớp Khiên và lớp Băng để đặt đúng lớp hiệu ứng. Thứ tự lớp, cách tách lớp bằng đa giác, cắt tóc theo mũ và bộ hoạt ảnh đã triển khai ghi ở [Xếp lớp và hoạt ảnh](../design/avatar-layering-and-animation.md#9-đã-triển-khai).
 
 - **Thứ tự lớp** từ sau ra trước: cánh → tóc sau → thân/áo → đầu/mặt → mắt/kính → tóc trước → mũ → tay và vũ khí.
-- **Điểm neo**: `head`, `hand`, `back`, `feet`. Mỗi món khai báo neo và độ lệch, nên một ảnh dùng được cho mọi tư thế. Vũ khí gắn neo tay và xoay theo góc ngắm, giữ logic góc và giật hiện có.
+- **Điểm neo**: đã chốt thành khung xương `root/body/head/hat/tail/arm/weapon` với các neo `feet`, `neck`, `crown`, `brow`, `eyes`, `nape`, `collar`, `shoulder`, `hand`, `muzzle`. Mỗi món khai báo một điểm `anchor` trên ảnh và `scale`, rig đặt điểm đó lên neo của ô. [Luật gắn phụ kiện](../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện)
 - **Tư thế**: đứng, ngắm, trúng đòn và gục. Rig dùng cùng mốc chân, lật theo ghế, nhún phần đầu và xoay các lớp khi trúng đòn hoặc gục.
 - **Màu ghế P1/P2** đặt ở vòng dưới chân hoặc viền, không nhuộm cả bộ đồ. Món có `tint_mask` cho phép nhuộm.
 - **Một rig dùng chung** cho sảnh, thẻ P1/P2 trong phòng, màn Trang bị, trận và màn kết quả. Sảnh đặt rig thành phần tử riêng trên nền đảo `art/lobby_chibi.webp`.

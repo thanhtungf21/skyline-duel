@@ -40,11 +40,14 @@ var blasts: Array[Dictionary] = []
 var round_pause := 0
 var volley_health := Vector2i.ZERO
 var volley_notes := PackedStringArray()
+var volley_special_succeeded := false
 var last_shot := "Bấm ? hoặc H để xem hướng dẫn."
 ## One pose rig per seat. Rigs only read rule state and events, never change them.
 var rigs: Array = []
 var rig_feet := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 var rig_active := -1
+## Seat that fired the volley in flight, for the shooter's reaction when it lands.
+var volley_shooter := 0
 ## Last positions of every bullet in flight, one snapshot per simulation step.
 var trail: Array[PackedVector2Array] = []
 ## Practice: full path of the shot in flight, and of the previous resolved shot.
@@ -260,9 +263,10 @@ func _release_charge(source: ChargeSource) -> void:
 	charge_source = ChargeSource.NONE
 	volley_health = Vector2i(match_state.health[0], match_state.health[1])
 	volley_notes.clear()
-	var shooter := match_state.active
+	volley_special_succeeded = false
+	volley_shooter = match_state.active
 	match_state.fire(angle, power)
-	rigs[shooter].play_fire()
+	rigs[volley_shooter].play_fire()
 	_consume_events()
 	hud.last_power = power
 	last_shot = "Đang chờ điểm rơi…"
@@ -293,9 +297,12 @@ func _advance_shot() -> void:
 	if not match_state.has_impact:
 		last_shot = "Phát trước: %s  ·  Ra ngoài sân" % shot_label if practice else "Phát bắn ra ngoài sân."
 		_append_notes(false)
+		rigs[volley_shooter].play_shake()
 		return
 	impact_time = IMPACT_DURATION
 	var damage := volley_health - Vector2i(match_state.health[0], match_state.health[1])
+	if not volley_special_succeeded and (damage[1 - volley_shooter] == 0 or damage[volley_shooter] > 0):
+		rigs[volley_shooter].play_shake()
 	_report_damage(damage)
 	_append_notes(damage != Vector2i.ZERO)
 
@@ -325,13 +332,17 @@ func _consume_events() -> void:
 						rigs[index].play_hit(event.lost[index] >= HEAVY_HIT, side, _facing(index))
 			"freeze":
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": FREEZE_COLOR})
+				volley_special_succeeded = event.hit
 				volley_notes.append("P%d bị đóng băng" % (event.target + 1) if event.hit else "Băng trượt")
 			"thaw":
 				volley_notes.append("P%d tan băng" % (event.target + 1))
 			"teleport":
-				if event.from != event.to:
-					rigs[match_state.active].start_fly(event.from, event.to)
-				volley_notes.append("Không có chỗ đáp" if event.from == event.to else "P%d đã bay tới chỗ mới" % (match_state.active + 1))
+				volley_special_succeeded = event.from != event.to
+				if volley_special_succeeded:
+					rigs[volley_shooter].start_fly(event.from, event.to)
+					volley_notes.append("P%d đã bay tới chỗ mới" % (volley_shooter + 1))
+				else:
+					volley_notes.append("Không có chỗ đáp")
 			"skip_turn":
 				volley_notes.append("P%d bỏ lượt vì đóng băng" % (event.player + 1))
 

@@ -78,8 +78,26 @@ static func texture(part: String) -> Texture2D:
 	return _textures[part]
 
 
+## Where a part's image lands in its bone's space, in rig units. Derived from the attach rule:
+## the art's `anchor` pixel sits on the slot's skeleton anchor, at `scale` units per pixel.
 static func bounds(part: String) -> Rect2:
-	return _rect(DATA.data.art[part].bounds)
+	return _area(DATA.data.art[part], part)
+
+
+## A named point of the base skeleton in rig units (feet at the origin, facing right).
+static func skeleton_anchor(name: String) -> Vector2:
+	var point: Array = DATA.data.skeleton.anchors[name]
+	return Vector2(point[0], point[1])
+
+
+## The attach rule of a part: {"bone": String, "anchor": String}. Parts are matched by their
+## slot prefix, so "hat_scout" follows the "hat" rule and "face_hurt" the "face" rule.
+static func attach_rule(part: String) -> Dictionary:
+	var rules: Dictionary = DATA.data.skeleton.slots
+	if rules.has(part):
+		return rules[part]
+	var prefix := part.get_slice("_", 0)
+	return rules.get(prefix, {})
 
 
 static func tint(part: String) -> Color:
@@ -124,7 +142,7 @@ static func local_points(part: String, key: String) -> PackedVector2Array:
 	var values: Array = definition[key]
 	var points := _points([values] if values[0] is float or values[0] is int else values)
 	for index in range(points.size()):
-		points[index] = _to_local(definition, points[index])
+		points[index] = _to_local(definition, points[index], part)
 	return points
 
 
@@ -143,7 +161,7 @@ static func anchor(part: String, key: String) -> Vector2:
 static func uvs(part: String, points: PackedVector2Array) -> PackedVector2Array:
 	var definition: Dictionary = DATA.data.art[part]
 	var region := _rect(definition.region)
-	var area := _rect(definition.bounds)
+	var area := _area(definition, part)
 	var size := Vector2(sheet(part).get_size())
 	var result := PackedVector2Array()
 	result.resize(points.size())
@@ -171,16 +189,27 @@ static func _pieces(part: String, polygons: Array[PackedVector2Array]) -> Array[
 		var points := PackedVector2Array()
 		var coords := PackedVector2Array()
 		for point in polygon:
-			points.append(_to_local(definition, point))
+			points.append(_to_local(definition, point, part))
 			coords.append(point / size)
 		result.append({"points": points, "uvs": coords})
 	return result
 
 
-static func _to_local(definition: Dictionary, point: Vector2) -> Vector2:
+static func _to_local(definition: Dictionary, point: Vector2, part: String) -> Vector2:
 	var region := _rect(definition.region)
-	var area := _rect(definition.bounds)
+	var area := _area(definition, part)
 	return area.position + (point - region.position) * area.size / region.size
+
+
+static func _area(definition: Dictionary, part := "") -> Rect2:
+	if definition.has("bounds"):
+		return _rect(definition.bounds)
+	var region := _rect(definition.region)
+	var scale: float = definition.scale
+	var target := skeleton_anchor(attach_rule(part).anchor)
+	var origin := target - (Vector2(definition.anchor[0], definition.anchor[1]) - region.position) * scale
+	return Rect2(origin, region.size * scale)
+
 
 
 static func _points(values: Array) -> PackedVector2Array:

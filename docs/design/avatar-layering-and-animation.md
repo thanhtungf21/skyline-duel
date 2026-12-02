@@ -147,7 +147,7 @@ Ngày 2026-12-02 trên nhánh `sd-11/xep-lop-hoat-anh`. [Tờ mẫu 42 ô](../..
 
 **Tách lớp không vẽ lại ảnh.** Atlas gốc giữ nguyên. Mỗi mục `art` trong [danh mục](../../equipment/catalog.json) khai báo đa giác theo pixel atlas: `back` (lòng mũ, đuôi tóc), `arm` (tay phải của thân và tay áo), `hair_cover` (vùng mũ cắt tóc), `pivot` (gốc đuôi tóc), `shoulder`/`hand` (neo tay của thân) và `joint_color` (màu khớp vai). [`Catalog.layers()`](../../equipment/catalog.gd) cắt ảnh thành mảnh có UV. Rig vẽ từng mảnh bằng tam giác có texture, nên mép cắt luôn khớp ảnh gốc. Mặt `face_hurt`, `face_ko`, `face_happy`, `face_tired` nướng sẵn vào `art/equipment/faces.png` bằng `tools/bake_avatar_faces.py`.
 
-**Thứ tự vẽ thực tế:** bóng → đuôi tóc → thân → áo → vũ khí → khớp vai → tay cầm súng → lòng mũ → đầu/mặt → kính → tóc (bị cắt theo vành) → mũ → vòng đạo cụ.
+**Thứ tự vẽ thực tế:** bóng → đuôi tóc → thân → áo → vũ khí → khớp vai → tay cầm súng → lòng mũ → đầu/mặt → tóc (bị cắt theo vành) → kính → mũ → vòng đạo cụ. Kính nằm trên tóc mái từ ngày 2026-12-02 vì mái dài của Tóc Buộc che mất kính.
 
 **Khác với đề xuất ở mục 5:**
 
@@ -227,3 +227,71 @@ Mũ Phi công nên vẽ lại với lỗ mặt rộng và tai mũ ôm má, rồi
 - Hai công tắc **Ẩn mũ** và **Ẩn kính** ở góc khung preview của màn Trang bị. Có nhãn trạng thái, dùng được bằng bàn phím. Thay đổi nằm trong bản nháp, đi qua Lưu/Hủy như đổi đồ.
 - Không cho ẩn áo và vũ khí. Khi có cánh hoặc thời trang thì thêm vào `HIDEABLE`.
 - Phòng Công bằng vẫn tôn trọng công tắc ẩn vì chỉ ảnh hưởng hình.
+
+## 11. Khung xương và luật gắn phụ kiện
+
+Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, tại một **điểm neo** có tên. Khi xương chuyển động, mọi thứ gắn vào nó đi theo. Món mới chỉ cần khai báo điểm neo trên ảnh của nó, không còn chỉnh tay tọa độ tuyệt đối (`bounds`). Dữ liệu nằm trong `skeleton` của [danh mục](../../equipment/catalog.json). Rig tính tư thế trong [`pose()`](../../equipment/avatar_rig.gd). [Dải chuyển động](../../screenshots/sd-11/phoi-do/chuyen-dong.png)
+
+### Khung xương
+
+Đơn vị là rig unit. Gốc (0, 0) ở giữa hai bàn chân, nhân vật quay sang phải, trục y hướng xuống. Nhân vật cao khoảng 60 đơn vị.
+
+| Xương | Cha | Điểm xoay | Chuyển động |
+| --- | --- | --- | --- |
+| `root` | | `feet` | Đẩy lùi, nghiêng, bẹp, nhảy, ngã, bay |
+| `body` | `root` | `feet` | Thở (co giãn dọc) |
+| `head` | `root` | `neck` | Nhấp trễ nhịp, ngẩng theo góc ngắm, lắc đầu |
+| `hat` | `head` | `brow` | Lò xo dịch chuyển (≤ 3,5 đv) và nghiêng (≤ 0,16 rad ≈ 9°) |
+| `tail` | `head` | `pivot` của kiểu tóc | Lò xo lắc quanh dây buộc |
+| `arm` | `body` | `shoulder` | Xoay về báng súng theo góc ngắm, giãn 0,85–1,45 |
+| `weapon` | `root` | `muzzle` | Đầu nòng đặt đúng `MatchRules.MUZZLE_OFFSET`, xoay theo góc, giật khi bắn, rơi khi gục |
+
+### Điểm neo
+
+Đo trên ảnh đầu và thân cơ bản.
+
+| Neo | Tọa độ | Ý nghĩa |
+| --- | --- | --- |
+| `feet` | (0, 0) | Giữa hai bàn chân |
+| `neck` | (0, −20) | Chân cổ, điểm xoay của đầu |
+| `crown` | (−0,37, −48,29) | Đỉnh sọ |
+| `brow` | (8,36, −38,58) | Giữa trán phía trước, nơi vành mũ đặt lên |
+| `eyes` | (9,46, −32,37) | Điểm giữa hai mắt |
+| `nape` | (−11,05, −25,64) | Gáy sau tai, dành cho đồ gắn sau đầu |
+| `collar` | (0,05, −23,84) | Giữa cổ áo |
+| `shoulder` | (7,93, −20,53) | Vai tay cầm súng |
+| `hand` | (9,08, −12,03) | Bàn tay khi buông |
+| `muzzle` | (0, 0) trong xương `weapon` | Đầu nòng |
+
+### Luật theo ô
+
+| Ô | Xương | Neo đích | Điểm `anchor` trên ảnh món | Tỉ lệ chuẩn (đv/px) | Khai báo thêm |
+| --- | --- | --- | --- | --- | --- |
+| Mũ | `hat` | `brow` | Giữa mép dưới băng mũ ở phía trán | 0,099 (≈ 10 px/đv) | `back` (lòng mũ, vành sau), `hair_cover` (vùng cắt tóc) |
+| Tóc | `head` | `crown` | Đỉnh khối tóc trên sọ | 0,106 | `back` + `pivot` nếu có đuôi tóc |
+| Kính | `head` | `eyes` | Giữa cầu kính | 0,063 | `tint` nếu dùng lại ảnh khác màu |
+| Áo | `body` | `collar` | Giữa cổ áo | 0,076 | `arm` (tay áo bên tay cầm súng), `joint_color` |
+| Vũ khí | `weapon` | `muzzle` | Tâm miệng nòng | 0,070 | `grip` (chỗ tay cầm) |
+| Đầu, mặt | `head` | `neck` | Chân cổ trên ảnh đầu | 0,0647 | |
+| Thân | `body` | `feet` | Giữa hai đế giày | 0,0525 | `arm`, `joint_color` |
+
+`Catalog.bounds()` tính vùng ảnh bằng cách đặt điểm `anchor` lên neo đích rồi nhân kích thước vùng ảnh với `scale`. Các đa giác cắt (`back`, `arm`, `hair_cover`) và điểm phụ (`pivot`, `grip`) vẫn khai báo theo pixel trên atlas, nên đi theo món khi món được gắn lại.
+
+### Khi tạo phụ kiện mới
+
+1. Vẽ cùng góc ba phần tư quay phải, cùng tỉ lệ chuẩn của ô (sai lệch quá ±20% thì kiểm thử báo lỗi). Tóc Buộc hiện to hơn các tóc khác 17%; lần vẽ lại sau nên kéo về chuẩn.
+2. Ghi `region` và `anchor` theo đúng định nghĩa điểm ở bảng trên. Không ghi `bounds`.
+3. Mũ: vẽ `back` bao lòng mũ và vành sau tới mép ảnh. Vẽ `hair_cover` theo mép dưới phần mũ phía trước, nhích lên vài pixel để vết cắt nằm dưới viền mũ. Mũ trùm kín chỉ dùng cắt toàn bộ khi ảnh có lỗ mặt rộng.
+4. Tóc có đuôi: `back` bao trọn đuôi và dây buộc, cắt dọc theo viền giữa đuôi và tóc chính để khi lắc không lộ khe. `pivot` đặt ở dây buộc.
+5. Vũ khí: `anchor` ở miệng nòng, `grip` ở chuôi cầm.
+6. Chạy `tests/avatar_layers.gd`. Bộ này kiểm tra luật gắn, tỉ lệ, lớp phủ đúng một lần, tóc còn hiện dưới mọi mũ, mũ ngồi trên trán khi nảy, kính bám đường mắt khi đầu quay. Riêng Kính Tròn, test đối chiếu vị trí hai tâm tròng với hai tâm mắt đo trên atlas. Sau đó chụp `tools/capture-avatar-sheet.sh` để xem bằng mắt.
+
+### Chuyển động theo xương
+
+| Chuyển động | Đồ đi theo |
+| --- | --- |
+| Lắc đầu (bắn trượt, ra ngoài sân, tự trúng đạn, Băng trượt hoặc Bay không có chỗ đáp) | Mặt, tóc, kính, mũ, lòng mũ, đường cắt tóc, đuôi tóc |
+| Mũ nghiêng và nảy (bắn, trúng, nhảy, đi, đổi đồ, gục, lắc đầu) | Lòng mũ và đường cắt tóc nghiêng cùng mũ quanh `brow` |
+| Thở | Thân và áo. Đầu nhấp trễ nhịp |
+| Ngắm | Đầu ngẩng, tay áo cùng tay xoay về `grip` |
+| Đẩy lùi, nhảy, bay | Cả người cùng vũ khí. Vũ khí không nghiêng hay bẹp theo thân để đầu nòng khớp điểm phóng đạn |

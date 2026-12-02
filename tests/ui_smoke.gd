@@ -28,6 +28,7 @@ func _run() -> void:
 	_check_skyport_rules()
 	_check_fixed_terrain_movement()
 	_check_practice_rules()
+	_check_volley_reactions()
 	root.size = Vector2i(960, 540)
 	var result := change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	if result != OK:
@@ -261,6 +262,45 @@ func _check_duel_reward(arena) -> void:
 	_check(Economy.reward_duel(arena.reward_match_id) == ERR_ALREADY_EXISTS
 		and Economy.balance(Profile.load_profile(), "gold") == Economy.balance(after, "gold"),
 		"A replayed match receipt cannot pay twice")
+
+
+func _check_volley_reactions() -> void:
+	# On Bến Mây with no wind, 45° at 70% hits the other seat and 20° at 75% hits the tower.
+	var cases := [
+		["Freeze hits", Rules.Item.FREEZE, 0, 45.0, 0.70, false, "P2 bị đóng băng"],
+		["Freeze misses", Rules.Item.FREEZE, 0, 20.0, 0.75, true, "Băng trượt"],
+		["P1 teleports", Rules.Item.TELEPORT, 0, 45.0, 0.70, false, "P1 đã bay tới chỗ mới"],
+		["P2 teleports", Rules.Item.TELEPORT, 1, 45.0, 0.70, false, "P2 đã bay tới chỗ mới"],
+		["Normal shot hits", -1, 0, 45.0, 0.70, false, "P2 mất 220 HP"],
+		["Normal shot misses", -1, 0, 20.0, 0.75, true, "Chạm tháp"],
+		["Normal shot hits self", -1, 0, 80.0, 0.0, true, "P1 mất"],
+		["Normal shot leaves the arena", -1, 0, 45.0, 1.0, true, "ra ngoài sân"],
+	]
+	for shot: Array in cases:
+		var arena = load("res://battle/skyport.tscn").instantiate()
+		root.add_child(arena)
+		arena.set_physics_process(false)
+		var shooter: int = shot[2]
+		arena.match_state.active = shooter
+		arena.match_state.wind = 0.0
+		if shot[1] >= 0:
+			arena._toggle_item(shot[1])
+		arena._start_charge(arena.ChargeSource.BUTTON)
+		arena.angle = shot[3]
+		arena.power = shot[4]
+		arena._release_charge(arena.ChargeSource.BUTTON)
+		for _step in range(400):
+			if arena.match_state.phase != Rules.Phase.FLIGHT:
+				break
+			arena._advance_shot()
+		_check(arena.match_state.phase != Rules.Phase.FLIGHT and shot[6] in arena.last_shot,
+			"%s resolves with the expected feedback" % shot[0])
+		_check((arena.rigs[shooter]._shake == 0.0) == shot[5], "%s reacts according to the outcome" % shot[0])
+		_check(arena.rigs[1 - shooter]._shake == INF, "%s never shakes the other seat" % shot[0])
+		if shot[1] == Rules.Item.TELEPORT:
+			_check(arena.rigs[shooter].is_flying() and not arena.rigs[1 - shooter].is_flying(),
+				"%s animates the shooter after the turn changes" % shot[0])
+		arena.free()
 
 
 func _check(condition: bool, message: String) -> void:

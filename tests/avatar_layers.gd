@@ -15,11 +15,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_check_attach_rules()
+	_check_round_glasses_fit()
 	_check_layers()
 	_check_hair_under_hats()
 	await _check_poses()
 	if not failed:
-		print("PASS: layer cuts, hair under every hat, joint colours, every pose draws, hide switches")
+		print("PASS: layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
 	quit(int(failed))
 
 
@@ -36,6 +38,58 @@ func _area(pieces: Array) -> float:
 		for index in range(points.size()):
 			total += points[index].cross(points[(index + 1) % points.size()]) * 0.5
 	return absf(total)
+
+
+## Every piece of art follows its slot's attach rule: an anchor pixel that lands on a named
+## skeleton anchor, a scale close to the rest of its slot, and the extra points its slot needs.
+func _check_attach_rules() -> void:
+	var art: Dictionary = Catalog.DATA.data.art
+	var scales := {}
+	for part: String in art:
+		var definition: Dictionary = art[part]
+		var rule := Catalog.attach_rule(part)
+		_check(not rule.is_empty(), "%s matches an attach rule" % part)
+		_check(definition.has("anchor") and definition.has("scale") and not definition.has("bounds"),
+			"%s declares anchor and scale instead of absolute bounds" % part)
+		if rule.is_empty() or not definition.has("anchor"):
+			continue
+		var anchor := Catalog.local_points(part, "anchor")[0]
+		_check(anchor.distance_to(Catalog.skeleton_anchor(rule.anchor)) < 0.01,
+			"%s anchor lands on skeleton %s" % [part, rule.anchor])
+		var prefix := part.get_slice("_", 0)
+		if prefix in ["base", "face"]:
+			continue
+		if not scales.has(prefix):
+			scales[prefix] = []
+		scales[prefix].append(float(definition.scale))
+		if prefix == "weapon":
+			_check(definition.has("grip"), "%s declares where the hand holds it" % part)
+		if prefix == "hat":
+			_check(definition.has("hair_cover"), "%s declares where it cuts the hair" % part)
+	for prefix: String in scales:
+		var values: Array = scales[prefix]
+		values.sort()
+		var middle: float = values[values.size() / 2]
+		# Generated art varies a little; new art should use the slot's standard scale in the design doc.
+		_check(values[0] > middle * 0.8 and values[-1] < middle * 1.2,
+			"%s art is drawn at one scale (%.4f–%.4f)" % [prefix, values[0], values[-1]])
+
+
+func _check_round_glasses_fit() -> void:
+	# Centres measured on base.png and glasses.png independently of their attach points.
+	var eye_pixels: Array[Vector2] = [Vector2(667, 400), Vector2(767, 394)]
+	var lens_pixels: Array[Vector2] = [Vector2(212, 357), Vector2(348, 341)]
+	var head := Catalog.DATA.data.art.base_head as Dictionary
+	var glasses := Catalog.DATA.data.art.glasses_round as Dictionary
+	var head_bounds := Catalog.bounds("base_head")
+	var glasses_bounds := Catalog.bounds("glasses_round")
+	var head_origin := Vector2(head.region[0], head.region[1])
+	var glasses_origin := Vector2(glasses.region[0], glasses.region[1])
+	# Allow for the stylised lens shape and perspective of the current sprite.
+	for index in range(eye_pixels.size()):
+		var eye := head_bounds.position + (eye_pixels[index] - head_origin) * float(head.scale)
+		var lens := glasses_bounds.position + (lens_pixels[index] - glasses_origin) * float(glasses.scale)
+		_check(lens.distance_to(eye) <= 4.5, "Round Glasses lens %d stays over its eye" % index)
 
 
 func _check_layers() -> void:
@@ -102,6 +156,22 @@ func _check_poses() -> void:
 			canvas.queue_redraw()
 			await process_frame
 			_check(rig.alive == pose[2], "Rig tracks life for pose %s" % str(pose))
+	# Head-bound parts follow the head bone; the hat follows its own bone pivoting on the brow.
+	var mover := Rig.new(Catalog.starter())
+	mover.advance(0.3)
+	mover.play_hit(true, 1.0, 1.0)
+	mover.play_shake()
+	mover.advance(0.05)
+	var pose: Dictionary = mover.pose(Vector2(200, 300), -1.0, 70.0, 2.0, {"aiming": true})
+	var head: Transform2D = pose.head
+	var hat: Transform2D = pose.hat
+	var brow := Catalog.skeleton_anchor("brow")
+	_check(head.get_rotation() != 0.0, "Aim and shake turn the head")
+	_check((hat * brow).distance_to(head * brow) <= 3.6, "The hat stays seated on the brow while it bounces")
+	_check(absf(hat.get_rotation() - head.get_rotation()) <= Rig.HAT_TILT_LIMIT + 0.001, "The hat tilts within its limit")
+	var eyes := Catalog.skeleton_anchor("eyes")
+	var glasses := Catalog.local_points(Catalog.visible_art(mover.loadout, "glasses"), "anchor")[0]
+	_check((head * glasses).distance_to(head * eyes) < 0.01, "Glasses sit on the eye line wherever the head turns")
 	var dressed := Rig.new(Catalog.starter())
 	dressed.hidden = PackedStringArray(["hat", "glasses", "weapon"])
 	_check(dressed.visible_art("hat").is_empty() and dressed.visible_art("glasses").is_empty(),

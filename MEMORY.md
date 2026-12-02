@@ -4,20 +4,20 @@
 
 ## Tiếp tục từ đây
 
-- **Nhánh bàn giao** — `sd-02/sanh-ben-may` chứa sảnh mới và sân Bến Mây. Nhánh nền `main` chứa SD-02 và SD-03 trước đợt đổi sảnh này. Remote `origin`: `https://github.com/thanhtungf21/skyline-duel.git`.
-- **Vừa xong** — Sảnh chọn sân 1v1 và sân Bến Mây. Smoke test hai sân đạt. Đã xem sảnh ở 960×540 và 640×360, và sân mới ở 960×540 qua Xvfb. [Thiết kế và mốc bắn thử](docs/design/characters-and-arena.md#bến-mây)
-- **Bước kế tiếp** — Thử Bến Mây từ sảnh và ghi số lượt để có phát trúng đầu tiên. Khi tiếp tục SD-04, đọc [phương án phòng tập](docs/plan/sd-04-practice.md), mở `ui/hub.gd` để xác định điểm thêm nút Phòng tập, rồi chốt hành vi đặt lại bia trước khi sửa luật. Phòng tập cần giữ trọn quỹ đạo phát trước, có công tắc tắt kỹ năng và bản export web để chơi thử.
-- **Vướng mắc** — Chưa có máy thứ hai để nghiệm thu đồng bộ SD-03. Kiểm thử giữ–thả trên điện thoại vẫn đang chờ thiết bị. Nhánh Bến Mây mới có commit cục bộ vì bộ duyệt tự động chặn push và API GitHub xác nhận `origin` là kho công khai.
+- **Nhánh bàn giao** — `sd-07/dao-cu-tran` tách từ `sd-05/dia-hinh-co-dinh` ở `24c9152`. SD-05 (`sd-05/dia-hinh-co-dinh`) vẫn là nền cho đồng hồ lượt; SD-04 (`sd-04/phong-tap-ban`) cho bản web. Remote `origin` là `https://github.com/thanhtungf21/skyline-duel.git`.
+- **Vừa xong** — SD-07 đạo cụ trận: thang 1000 HP / 240 thể lực mỗi lượt, +1, +2, x3, Băng, Bay, hàng ô đạo cụ phím 3–7. Smoke test, `tests/match_rules_items.gd` và render hai kích thước đạt. [Kế hoạch](docs/plan/sd-07-items.md) · [Luật](docs/rules/health-and-skills.md#đạo-cụ)
+- **Bước kế tiếp** — Chơi thử SD-07 bật/tắt đạo cụ và chỉnh chi phí. Trên SD-05, làm đồng hồ và phân xử hết giờ, rồi gộp SD-07 và thêm ca: lượt bỏ vì Băng không chạy đồng hồ, hết giờ không cắt loạt đang bay. Trên SD-04, export web và mốc chơi thử 1. [SD-07](docs/plan/sd-07-items.md) · [SD-05](docs/plan/sd-05-full-turn.md) · [SD-04](docs/plan/sd-04-practice.md)
+- **Vướng mắc** — Máy này không có `godot` trên PATH. Dùng Godot 4.7.2 qua `/tmp/skyline-godot`; Xvfb ở `/tmp/skyline-xvfb.PmmpYJ/pkg/usr/bin` (thêm vào PATH trước `xvfb-run`). Chưa có máy thứ hai để nghiệm thu SD-03. Kiểm thử giữ–thả trên điện thoại vẫn chờ thiết bị.
 
 ## Làm gần đây
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-02 | SD-02 | Làm sảnh chọn sân với minh họa cảng nổi. Thêm Bến Mây có hai bệ đối xứng và tháp chắn. | Smoke test hai sân đạt. Đã kiểm tra render bằng Xvfb. |
-| 2026-12-02 | SD-03 | Thêm lệnh chụp Godot trên màn hình ảo riêng. | Hai ảnh PNG 960×540 chụp thành công qua Xvfb. |
-| 2026-12-02 | Lộ trình, SD-03 | Đối chiếu lộ trình tham chiếu, thêm SD-05 Lượt và trận hoàn chỉnh, đổi PvP thành SD-06, thêm mốc chơi thử và lộ trình tới phát hành. Chốt nền tảng web, SD-06 dùng WebSocket. Thêm remote GitHub, gộp SD-03 vào `main` và đẩy lên. | Đã kiểm tra liên kết nội bộ và ref trên remote. Còn chờ chốt địa hình phá hủy trước SD-05. |
-| 2026-12-02 | SD-03 | Tách thiết kế, luật, kế hoạch và quy trình thành các thư mục. | Đã kiểm tra liên kết, mục lục và đường dẫn từ điểm bàn giao đến SD-04. |
-| 2026-12-02 | SD-03 | Mở rộng tài liệu và thêm bộ nhớ phiên có giới hạn. | Liên kết nội bộ hợp lệ. Push, clone đúng nhánh và smoke test đạt với remote Git tạm cục bộ. Còn chờ remote dùng chung. |
+| 2026-12-02 | SD-07 | Gom phím tắt và mô tả kỹ năng, đạo cụ vào menu hướng dẫn (nút ?, phím H, Esc đóng). Nút HUD chỉ còn tên và chi phí. | Smoke test đạt. Đã xem render 960×540 và 640×360. Còn thử chạm. |
+| 2026-12-02 | SD-07 | Phân tích đạo cụ theo Gunny, viết và chốt kế hoạch. Triển khai thang 1000 HP / 240 thể lực, loạt +1/+2/x3, Bay, Băng và hàng ô đạo cụ. | Smoke test và `tests/match_rules_items.gd` đạt. Đã xem render 960×540 và 640×360. Còn chơi thử. |
+| 2026-12-02 | SD-05 | Chốt địa hình cố định. Triển khai di chuyển 1v1 với quãng đường riêng, va chạm và xuống bệ. | Smoke test đạt. Đã xem render 960×540 và 640×360. Còn đồng hồ và luật kết thúc. |
+| 2026-12-02 | SD-04 | Sửa HUD phòng tập và hoàn thiện Bến Mây với thước lực, minimap báo va chạm và Nộ 1v1. | Smoke test và render 960×540, 640×360 đạt. Còn bản web và chơi thử. |
+| 2026-12-02 | SD-02 | Làm các mẫu sảnh và áp dụng cảnh đảo chibi tối giản đã duyệt. | Smoke test đạt. Đã xem ảnh render 960×540 và 640×360. |
 
 ## Duy trì bộ nhớ
 

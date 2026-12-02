@@ -9,7 +9,7 @@
 
 Bến Mây là sân thử 1v1 thứ hai. Hai người đứng ở x=172 và x=788, cùng độ cao. Hai bệ cao 48 đơn vị tính từ sàn dưới. Tháp chắn rộng 104 đơn vị ở giữa sân, cao hơn mặt bệ 96 đơn vị. Hai vị trí có khoảng cách và góc vượt tháp như nhau. Gió và thứ tự lượt vẫn ảnh hưởng đến trận.
 
-- **Cách chơi** — Bắn thấp có thể chạm mặt bên tháp. Bắn vòng qua tháp vẫn phải canh lực vì đối thủ đứng trên bệ, còn đạn thiếu lực có thể rơi xuống sàn thấp. Toàn bộ địa hình Bến Mây cố định trong bản thử này.
-- **Mốc tham khảo** — Mô phỏng Godot ở gió 0 cho thấy 20° / 75% trúng tháp, còn 45° / 70% trúng trực tiếp từ cả hai phía và gây 60 HP sát thương. Ở 45°, giảm về khoảng 65% khi gió mạnh xuôi hướng bắn. Smoke test kiểm tra cả gió ngược ở mức mạnh nhất.
+- **Cách chơi** — Bắn thấp có thể chạm mặt bên tháp. Bắn vòng qua tháp vẫn phải canh lực vì đối thủ đứng trên bệ. Đạn thiếu lực có thể chạm bục hàng hoặc sàn thấp. Hai bục hàng đối xứng rộng 72, mặt ở y=390. Viền hổ phách đánh dấu các mặt địa hình có va chạm. Toàn bộ địa hình Bến Mây cố định trong bản thử này. [Tham chiếu Fans Hawaii](references.md#sd-04--hud-chiến-đấu-và-bến-mây)
+- **Mốc tham khảo** — Mô phỏng Godot ở gió 0 cho thấy 20° / 75% trúng tháp, còn 45° / 70% trúng trực tiếp từ cả hai phía và gây 220 HP sát thương (thang 1000 HP từ SD-07). Ở 45°, giảm về khoảng 65% khi gió mạnh xuôi hướng bắn. Smoke test kiểm tra cả gió ngược ở mức mạnh nhất.
 - **Cần quan sát khi chơi thử** — Người mới có nhận ra đạn chạm tháp hay rơi thiếu lực từ quỹ đạo và điểm nổ không. Ghi số lượt để có phát trúng đầu tiên ở mỗi phía và lưu góc, lực, gió nếu một bên liên tục bắn hụt.
 - **Nguồn dữ liệu** — [Hình học bản đồ](../../battle/duel_map.gd) cấp các hình chữ nhật cho luật va chạm và bản đồ nhỏ. [Lớp vẽ Bến Mây](../../battle/skyport_art.gd) dùng đúng biên hình học đó cho bệ, sàn và tháp. [Ảnh trận](../../screenshots/ben-may.png)

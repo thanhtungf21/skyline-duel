@@ -140,6 +140,7 @@ func _ready() -> void:
 	_make_rigs()
 	$Rooftop.visible = map_id == Maps.Id.ROOFTOP
 	$Skyport.visible = map_id == Maps.Id.SKYPORT
+	$Rainbow.visible = map_id == Maps.Id.RAINBOW
 	hud.angle_adjusted.connect(_adjust_angle)
 	hud.angle_selected.connect(_set_angle)
 	hud.skill_requested.connect(_use_skill)
@@ -303,8 +304,10 @@ func _start_rules() -> void:
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	$Skyport.match_state = match_state
 	$Rooftop.match_state = match_state
+	$Rainbow.match_state = match_state
 	$Skyport.queue_redraw()
 	$Rooftop.queue_redraw()
+	$Rainbow.queue_redraw()
 
 func _make_rigs() -> void:
 	rigs.clear()
@@ -518,6 +521,7 @@ func _consume_events() -> void:
 			"terrain_changed":
 				$Skyport.queue_redraw()
 				$Rooftop.queue_redraw()
+				$Rainbow.queue_redraw()
 			"blast":
 				var crit: Array = event.get("crit", [false, false])
 				if true in crit and not "Bạo kích" in volley_notes:
@@ -578,7 +582,12 @@ func _report_damage(damage: Vector2i) -> void:
 
 func _miss_reason() -> String:
 	var point := match_state.impact
-	if map_id == Maps.Id.SKYPORT:
+	if map_id == Maps.Id.RAINBOW:
+		if point.y >= Maps.RAINBOW_FLOOR_Y - 0.1:
+			return "Chạm mây"
+		if point.y >= Maps.rainbow_column_top(point.x) - 0.1:
+			return "Chạm cầu vồng"
+	elif map_id == Maps.Id.SKYPORT:
 		if Maps.SKYPORT_TOWER.grow(0.1).has_point(point):
 			return "Chạm tháp"
 		if Maps.SKYPORT_LEFT_LOADING.grow(0.1).has_point(point) or Maps.SKYPORT_RIGHT_LOADING.grow(0.1).has_point(point):
@@ -617,6 +626,7 @@ func _restart() -> void:
 		match_state.reset_target()
 		$Skyport.queue_redraw()
 		$Rooftop.queue_redraw()
+		$Rainbow.queue_redraw()
 		ghost_path.clear()
 		ghost_label = ""
 		shot_path.clear()

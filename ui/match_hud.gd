@@ -40,6 +40,16 @@ const ANGLE_EDGE := Color("#749a87")
 const ANGLE_RING := Color("#679186")
 const RAGE_COLOR := Color("#ff9bac")
 const MAP_AREA := Rect2(8, 21, 128, 48)
+const POWER_STRIP_AT := Vector2(172, 28)
+const POWER_STRIP_SIZE := Vector2(530, 70)
+## Inside power_strip: ruler band (force mark), the strip itself, then the numbers.
+const POWER_RULER_H := 14.0
+const POWER_BAR := Rect2(0, 14, 530, 28)
+const POWER_LIGHT := Color("#ffd27a")
+const POWER_LIGHT_TOP := Color("#fff1c2")
+const POWER_HOT := Color("#ff8a3d")
+const POWER_GREY := Color("#8a9097", 0.55)
+const POWER_MARK := Color("#7fe0ff")
 const SKILL_TITLES := ["Khiên"]
 const SKILL_ARMED := ["Đã bật khiên"]
 const DAMAGE_ITEMS := [Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50]
@@ -100,12 +110,18 @@ var vane_previous := 0
 var vane_has_previous := false
 var angle_slider: HSlider
 var power_label: Label
-var power_bar: ProgressBar
 var angle_down: Button
 var angle_up: Button
-var fire: Button
 var map_panel: Panel
-var power_overlay: Control
+## Gunny 4.1 power strip: ruler on top (click sets the force mark), strip below (hold to charge), numbers under it.
+var power_strip: Control
+var power_enabled := false
+var power_value := 0.0
+var power_charging := false
+var power_hint := ""
+## Player-set force mark (0–1), or -1 when unset. Kept between turns like Gunny's ruling slider.
+var power_mark := -1.0
+var strip_held := false
 var last_power := -1.0
 var map_state: Rules
 var practice := false
@@ -272,25 +288,19 @@ func _ready() -> void:
 	angle_down.pressed.connect(func() -> void: angle_adjusted.emit(-1.0))
 	angle_up.pressed.connect(func() -> void: angle_adjusted.emit(1.0))
 
-	fire = UI.button(dock, Rect2(570, 29, 135, 43), "", true)
-	var fire_fill := Color("#ffc86d")
-	for state in ["normal", "hover", "pressed"]:
-		fire.add_theme_stylebox_override(state, UI.panel_style(fire_fill, Color("#9a6c40"), 8))
-		fire.add_theme_color_override("font_color" if state == "normal" else "font_%s_color" % state, Color("#173641"))
-		fire_fill = fire_fill.lightened(0.16) if state == "normal" else fire_fill.darkened(0.26)
-	fire.focus_mode = Control.FOCUS_NONE
-	fire.tooltip_text = "Giữ để tích lực, thả để bắn  ·  Space"
-	fire.button_down.connect(func() -> void: charge_started.emit())
-	fire.button_up.connect(func() -> void: charge_released.emit())
-	power_label = UI.label(dock, Rect2(122, 11, 153, 22), "", 16, DOCK_INK)
-	power_bar = UI.meter(dock, Rect2(124, 47, 425, 13), AMBER)
-	power_bar.add_theme_stylebox_override("background", UI.panel_style(DOCK_TRACK, DOCK_EDGE, 4))
-	power_overlay = Control.new()
-	power_overlay.position = power_bar.position
-	power_overlay.size = power_bar.size
-	power_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dock.add_child(power_overlay)
-	power_overlay.draw.connect(_draw_power_scale)
+	# Gunny 4.1 power strip: no fire button. Hold on the strip (or Space) to charge, release to fire.
+	# The ruler above the strip takes a click to set a force mark; the grey fill is the previous shot.
+	power_label = UI.label(dock, Rect2(172, 6, 200, 22), "", 16, DOCK_INK)
+	power_strip = Control.new()
+	power_strip.position = POWER_STRIP_AT
+	power_strip.size = POWER_STRIP_SIZE
+	power_strip.mouse_filter = Control.MOUSE_FILTER_STOP
+	power_strip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	power_strip.tooltip_text = "Giữ trên thanh để tích lực, thả để bắn. Bấm thước số phía trên để đặt vạch lực."
+	power_strip.set("accessibility_name", "Thanh lực")
+	dock.add_child(power_strip)
+	power_strip.draw.connect(_draw_power_strip)
+	power_strip.gui_input.connect(_power_strip_input)
 
 	var numbers := UI.panel(dock, Rect2(717, 8, 212, 90), Color("#1b1e22", 0.9))
 	numbers.add_theme_stylebox_override("panel", UI.panel_style(Color("#1b1e22", 0.9), DOCK_EDGE, 8))
@@ -465,17 +475,22 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	angle_slider.editable = aiming
 	angle_down.disabled = not aiming
 	angle_up.disabled = not aiming
-	fire.disabled = not aiming
+	power_enabled = aiming
+	if not aiming:
+		strip_held = false
 	if charging:
-		fire.text = "Thả để bắn"
+		power_hint = "Thả để bắn"
 	elif finished:
-		fire.text = "Trận đã kết thúc"
+		power_hint = "Trận đã kết thúc"
 	elif aiming:
-		fire.text = "Giữ để bắn"
+		power_hint = "Giữ để tích lực, thả để bắn"
 	else:
-		fire.text = "Đang bay"
+		power_hint = "Đang bay"
 	power_label.text = "Lực  %d%%" % roundi(power * 100.0)
-	power_bar.value = power * 100.0
+	power_value = power
+	power_charging = charging
+	power_strip.modulate.a = 1.0 if aiming else 0.6
+	power_strip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if aiming else Control.CURSOR_ARROW
 	for skill in range(skill_buttons.size()):
 		var armed: bool = state.guarding[state.active]
 		var button := skill_buttons[skill]
@@ -515,7 +530,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 			button.remove_theme_color_override("font_hover_color")
 	map_state = state
 	map_panel.queue_redraw()
-	power_overlay.queue_redraw()
+	power_strip.queue_redraw()
 
 
 func help_open() -> bool:
@@ -652,7 +667,7 @@ func _build_help(items_enabled: bool) -> void:
 	var costs := Rules.ITEM_COSTS
 	var controls := [
 		"↑ ↓  hoặc  − +    Chỉnh góc",
-		"Space / Nút bắn    Giữ rồi thả",
+		"Space / Thanh lực    Giữ rồi thả",
 		"1 / 8    Đạo cụ +30% / +50% sát thương",
 	]
 	var rules: Array[String] = []
@@ -879,25 +894,85 @@ func _neutral_button(button: Button) -> void:
 	button.add_theme_color_override("font_color", DOCK_INK)
 
 
-func _draw_power_scale() -> void:
-	for tick in range(1, 20):
-		var x := power_overlay.size.x * tick / 20.0
-		power_overlay.draw_line(Vector2(x, 2), Vector2(x, 12 if tick % 5 == 0 else 6), Color("#c3c8ce"))
+func _power_strip_input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton:
+		return
+	var button := event as InputEventMouseButton
+	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and button.position.y < POWER_RULER_H + 2.0:
+		power_mark = -1.0
+		power_strip.queue_redraw()
+		power_strip.accept_event()
+		return
+	if button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	power_strip.accept_event()
+	if button.pressed:
+		if button.position.y < POWER_RULER_H + 2.0:
+			power_mark = clampf(button.position.x / POWER_BAR.size.x, 0.0, 1.0)
+			power_strip.queue_redraw()
+		elif power_enabled:
+			strip_held = true
+			charge_started.emit()
+	elif strip_held:
+		strip_held = false
+		charge_released.emit()
+
+
+func _draw_power_strip() -> void:
 	var font := ThemeDB.fallback_font
-	var width := power_overlay.size.x
+	var bar := POWER_BAR
+	var width := bar.size.x
+	# Ruler: minor tick every 5%, long tick every 25%, sitting on the strip as in Gunny's ruling.
+	for tick in range(0, 21):
+		var x := clampf(width * tick / 20.0, 1.0, width - 1.0)
+		var long := tick % 5 == 0
+		power_strip.draw_line(Vector2(x, bar.position.y - (9.0 if long else 4.0)), Vector2(x, bar.position.y),
+			DOCK_INK if long else DOCK_MUTED, 1.0)
+	# Strip: dark track, grey previous shot, light current force with a brighter top band.
+	power_strip.draw_rect(bar, DOCK_TRACK)
+	var inner := bar.grow(-2.0)
+	if last_power > 0.0:
+		power_strip.draw_rect(Rect2(inner.position, Vector2(inner.size.x * last_power, inner.size.y)), POWER_GREY)
+	if power_value > 0.0:
+		var fill := Rect2(inner.position, Vector2(inner.size.x * power_value, inner.size.y))
+		power_strip.draw_rect(fill, POWER_LIGHT.lerp(POWER_HOT, smoothstep(0.7, 1.0, power_value)))
+		power_strip.draw_rect(Rect2(fill.position, Vector2(fill.size.x, fill.size.y * 0.38)), Color(POWER_LIGHT_TOP, 0.75))
+		power_strip.draw_line(Vector2(fill.end.x, inner.position.y), Vector2(fill.end.x, inner.end.y), Color.WHITE, 2.0)
+	for tick in range(1, 20):
+		var x := inner.position.x + inner.size.x * tick / 20.0
+		power_strip.draw_line(Vector2(x, inner.position.y), Vector2(x, inner.end.y), Color(DOCK_TRACK, 0.45), 1.0)
+	power_strip.draw_rect(bar, DOCK_EDGE, false, 1.5)
+	# Numbers under the strip.
 	for value in [0, 25, 50, 75, 100]:
 		var caption := str(value)
 		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		var x := clampf(width * value / 100.0 - text_width / 2.0, 0.0, width - text_width)
-		power_overlay.draw_string(font, Vector2(x, 26), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DOCK_MUTED)
+		power_strip.draw_string(font, Vector2(x, bar.end.y + 13.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DOCK_MUTED)
+	# Player-set force mark: cyan pointer on the ruler, thin line through the strip.
+	if power_mark >= 0.0:
+		var x := clampf(inner.position.x + inner.size.x * power_mark, 1.0, width - 1.0)
+		power_strip.draw_line(Vector2(x, bar.position.y), Vector2(x, bar.end.y), Color(POWER_MARK, 0.9), 2.0)
+		power_strip.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, 0), Vector2(x + 6, 0), Vector2(x, 9)]),
+			POWER_MARK)
+		power_strip.draw_polyline(PackedVector2Array([Vector2(x - 6, 0), Vector2(x + 6, 0), Vector2(x, 9), Vector2(x - 6, 0)]),
+			DOCK_TRACK, 1.0, true)
+	# Hint inside the strip while not charging.
+	if not power_charging and power_hint != "":
+		var size := 13
+		var text_width := font.get_string_size(power_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var at := Vector2(bar.get_center().x - text_width / 2.0, bar.get_center().y + 5.0)
+		power_strip.draw_string_outline(font, at, power_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, DOCK_TRACK)
+		power_strip.draw_string(font, at, power_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, size, DOCK_INK)
+	# Captions on the label row: previous shot and the mark.
+	var parts := PackedStringArray()
 	if last_power >= 0.0:
-		var x := clampf(last_power * width, 1.0, width - 1.0)
-		power_overlay.draw_line(Vector2(x, 0), Vector2(x, 14), DOCK_INK, 2)
-		power_overlay.draw_colored_polygon(PackedVector2Array([Vector2(x - 4, -3), Vector2(x + 4, -3), Vector2(x, 3)]), DOCK_INK)
-		var caption := "Trước: %d%%" % roundi(last_power * 100.0)
+		parts.append("Trước %d%%" % roundi(last_power * 100.0))
+	if power_mark >= 0.0:
+		parts.append("Vạch %d%%" % roundi(power_mark * 100.0))
+	if not parts.is_empty():
+		var caption := "  ·  ".join(parts)
 		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		power_overlay.draw_string(font, Vector2(width - text_width, -9), caption,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DOCK_INK)
+		power_strip.draw_string(font, Vector2(width - text_width, -8), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DOCK_INK)
 
 
 func _build_forecast() -> void:

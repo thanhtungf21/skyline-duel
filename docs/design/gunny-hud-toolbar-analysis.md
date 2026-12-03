@@ -48,6 +48,30 @@ Người dùng duyệt preview, yêu cầu thu nhỏ khối HUD trên và đổi
 - Kịch bản chụp: `tools/captures/sd12_hub_gameplay.gd`, `sd12_wind_previous.gd`, `sd12_hud_preview.gd`.
 - Chưa làm: phương án 3 (địa hình thật và khung nhìn kéo được, chờ SD-09 và sân Cầu Vồng). Chưa đo tương phản bằng số, chưa xem kỹ chữ "Trước" cỡ 11 ở 640×360. `ui_smoke.gd` đang dừng ở dòng 59 từ trước thay đổi này (kiểm tra cả trên bản chưa sửa), nên HUD mới chưa có test tự động.
 
+## Sân Cầu Vồng và thanh lực Gunny 4.1
+
+Người dùng yêu cầu lấy sân Cầu Vồng 1021 làm sân thử, làm thanh lực theo client Gunny 4.1 và bỏ nút bắn to. Hai lựa chọn đã chốt: chuột hoặc chạm giữ ngay trên thanh lực để tích, và cho leo bậc tối đa 6 px để đi được trên vòm.
+
+**Thanh lực.** Học từ `game/view/EnergyView.as` của `realShinchoku/Gunny`. Client đó dùng dải rộng 498 px với lực tối đa 2000. Phần sáng là lực đang tích, phần xám giữ độ dài phát trước khi sang lượt mới. Space giữ để tích và thả để bắn. Bấm chuột lên dải chỉ dời con trượt đánh dấu lực. Thanh lực đặt cạnh mặt số góc (`ArrowView`) và thanh máu, Nộ (`ToolStripView`). Bản Skyline Duel làm như sau:
+
+- Dải rộng 530 px nằm giữa phần góc xanh lá đậm và ô HP, Thể lực, Nộ. Dải dùng một Control (`power_strip`) tự vẽ, không có nút bắn riêng.
+- Giữ chuột hoặc chạm trên dải, hoặc giữ Space, để tích lực. Thả để bắn. Thước số phía trên nhận một cú bấm để đặt vạch lực màu xanh. Chuột phải lên thước xóa vạch. Vạch giữ nguyên qua các lượt như con trượt của Gunny.
+- Phần xám là phát trước. Phần sáng chuyển dần sang cam từ 70% lực. Dòng chữ trên dải báo trạng thái ("Giữ để tích lực, thả để bắn", "Đang bay"). Hàng nhãn ghi "Trước N% · Vạch N%".
+- Khi không đến lượt ngắm, dải mờ còn 60%, giống client Gunny đặt `alpha = 0.5`.
+
+**Sân Cầu Vồng.** Chỉ học bố cục của 1021: một vòm cầu vồng trên dải mây xoắn, nền trời pastel. Không dùng ảnh, cá voi hay họa tiết gốc. Mọi thứ vẽ bằng code trong `battle/rainbow_art.gd` và shader `battle/rainbow.gdshader`.
+
+- Địa hình là các cột rộng 4 px theo parabol, cao 270 ở đỉnh và 350 ở hai mép. Dải mây bất hoại ở y 420. Cách này giữ nguyên địa hình `Rect2` và cách khoét hố hiện có, nên không phải chờ mặt nạ SD-09. Hàm ở `battle/duel_map.gd` (`rainbow_terrain`, `rainbow_ground`).
+- Va chạm vẫn theo cột 4 px, còn hình vẽ tính theo từng pixel. Shader tô vòm theo độ sâu dưới đường cong gốc: 6 dải 12 px chuyển màu mềm, vệt bóng sáng, viền đậm, vân cọ nhẹ, lòng vòm xanh sẫm. Viền vòm và mép hố được khử răng cưa.
+- `match_rules.gd` giữ danh sách `craters` (tâm và bán kính mỗi phát đã khoét). Shader trừ từng hình tròn và vẽ mép cháy có môi sáng. Tối đa 128 hố. Quá số đó thì hố cũ nhất hiện lại, chấp nhận vì một trận hiếm khi tới mức này.
+- Lớp vẽ từ sau ra trước: trời (shader có mặt trời, tia sáng, sương, đồi xa), mây xoắn và bóng bay, vòm, dải mây đỡ. Mây xoắn có một viền ngoài, bụng tối, đỉnh sáng và nét xoáy ốc. Mây đỡ không được cao quá 43 px dưới mặt vòm để khỏi che chỗ đứng.
+- Sân được chọn mặc định trong phòng, đứng trước Bến Mây và Mái nhà hoàng hôn. Lý do trượt ghi "Chạm cầu vồng" hoặc "Chạm mây".
+- Vòm phải nằm trên hàng nút di chuyển và kỹ năng (y 384). Bản đầu đặt đỉnh vòm ở y 386 theo tỉ lệ ảnh gốc, nên toàn bộ vòm bị HUD che. Bản vẽ lại nâng vòm thêm 20 px ở đỉnh và 30 px ở mép thay vì hạ hàng nút. Hàng nút không có chỗ hạ vì dock nằm ngay dưới (y 424).
+
+**Kiểm tra.** `match_rules_items.gd` có thêm ca vị trí đứng trên vòm, leo lên và xuống dốc, bậc 6 px leo được còn bậc 8 px bị chặn. `ui_smoke.gd --fixed-fps 60` đạt, gồm cả bấm thước đặt vạch, giữ trên dải để tích và thả để bắn. Render 960×540 và 640×360 chụp bằng `tools/captures/sd12_rainbow_power.gd`. Ảnh duyệt: [phòng chọn sân](../../screenshots/sd-12/cau-vong-duyet/01-phong-chon-cau-vong-960.png) · [mở màn](../../screenshots/sd-12/cau-vong-duyet/02-cau-vong-mo-man-960.png) · [tích lực có vạch](../../screenshots/sd-12/cau-vong-duyet/03-tich-luc-co-vach-960.png) · [hố trên vòm](../../screenshots/sd-12/cau-vong-duyet/05-ho-tren-vom-960.png). Bản 640 cùng thư mục [cau-vong-duyet](../../screenshots/sd-12/cau-vong-duyet/).
+
+**Còn mở.** Mép hố va chạm vẫn theo cột 4 px, lệch hình vẽ tối đa khoảng 2 px. Dải mây đỡ phần lớn nằm sau HUD. Sân rộng 960 px, chưa có camera cuộn như bản 1500 px của Gunny. Chưa đo tương phản của HUD tối trên nền trời sáng bằng số.
+
 ## Việc còn mở
 
 - Chưa đọc `ArrowBg.as` và `ArrowSub.as` để biết đúng chuẩn màu quạt góc.

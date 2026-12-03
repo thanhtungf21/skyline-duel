@@ -47,6 +47,8 @@ const MAX_RAGE := 100
 const RAGE_HP_PER_POINT := 4
 const RAGE_DAMAGE_MULTIPLIER := 1.2
 const MOVE_PER_STEP := 1.0
+## Highest step a fighter walks up in one move (SD-09 terrain plan). Flat maps are unaffected.
+const MAX_CLIMB := 6.0
 ## Walking draws from the turn's stamina budget (SD-12 GM-7): one stamina per unit walked.
 ## Stamina spent walking never adds delay; only items and skills do.
 const MOVE_STAMINA_PER_UNIT := 1.0
@@ -79,6 +81,8 @@ const SHOT_RAGE := 10
 
 var map_id: Maps.Id
 var terrain: Array
+## Every blast that cut terrain, as Vector3(x, y, radius), oldest first. Art layers draw holes from it.
+var craters: Array[Vector3] = []
 var feet := PackedVector2Array()
 ## Distance walked this turn and the whole stamina points already charged for it.
 var walked := 0.0
@@ -214,16 +218,17 @@ func move_active(direction: int) -> void:
 	position.x = clampf(position.x + distance, half_width, WIDTH - half_width)
 	if position.x == feet[active].x:
 		return
+	# Step onto ground up to MAX_CLIMB above the feet (slopes such as the Rainbow arch); higher edges block.
+	var ground := _ground_below(position.x, position.y - MAX_CLIMB)
+	if not is_finite(ground):
+		return
+	position.y = ground
 	var body := _fighter_at(position)
 	for shape: Rect2 in terrain:
 		if body.intersects(shape):
 			return
-	var ground := _ground_below(position.x, position.y)
-	if not is_finite(ground):
-		return
-	position.y = ground
 	var opponent := fighter(1 - active)
-	if body.merge(_fighter_at(position)).intersects(opponent):
+	if _fighter_at(feet[active]).merge(body).intersects(opponent):
 		return
 	walked += absf(position.x - feet[active].x)
 	feet[active] = position
@@ -631,6 +636,7 @@ func _cut_platform(point: Vector2, radius: float) -> bool:
 	if updated == terrain:
 		return false
 	terrain = updated
+	craters.append(Vector3(point.x, point.y, radius))
 	events.append({"type": "terrain_changed"})
 	for index in 2:
 		var ground := _ground_below(feet[index].x, feet[index].y)
@@ -702,6 +708,7 @@ func reset_target() -> void:
 	if not practice:
 		return
 	terrain = Maps.terrain(map_id)
+	craters.clear()
 	for index in 2:
 		feet[index] = Maps.spawn(map_id, index)
 	health[1] = max_hp[1]

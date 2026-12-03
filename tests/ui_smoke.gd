@@ -44,7 +44,7 @@ func _run() -> void:
 	await _check_lobby()
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "The arena entry opens the room")
 	_check(current_scene.mode == 0 and current_scene.mode_buttons[0].button_pressed, "The arena entry opens the duel tab")
-	_check(current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Skyport is the featured map")
+	_check(current_scene.map_buttons[Maps.Id.RAINBOW].button_pressed, "Rainbow is the featured test map")
 	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
 	_check(current_scene.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
 	_check(not current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
@@ -142,7 +142,7 @@ func _run() -> void:
 	_check(not arena.rigs[shooter].pose(Vector2.ZERO).weapon_art.is_empty()
 		and arena.rigs[1 - shooter].pose(Vector2.ZERO).weapon_art.is_empty(),
 		"The launch plays the attack pose only for the shooter")
-	_check(arena.hud.fire.disabled and arena.hud.angle_up.disabled, "Aim controls are disabled during flight")
+	_check(not arena.hud.power_enabled and arena.hud.angle_up.disabled, "Aim controls are disabled during flight")
 	_check(not arena.hud.angle_slider.editable and arena.hud.skill_buttons[0].disabled and arena.hud.damage_buttons[0].disabled,
 		"The slider and skills are disabled during flight")
 	_check(arena.hud.movement_buttons[0].disabled and arena.hud.movement_buttons[1].disabled,
@@ -156,15 +156,21 @@ func _run() -> void:
 	_check(arena.match_state.turn == 2, "The shot resolves and passes the turn")
 	await _frames(2)
 	_check("Lượt 2  ·  P%d" % (2 - shooter) in arena.hud.status_label.text, "HUD announces the new shooter")
-	_check(not arena.hud.fire.disabled, "Aim controls are enabled for the next turn")
+	_check(arena.hud.power_enabled, "Aim controls are enabled for the next turn")
+	_check(arena.hud.get_node_or_null("fire") == null and not "fire" in arena.hud, "The HUD has no fire button")
 
-	var fire_center: Vector2 = arena.hud.fire.get_global_rect().get_center()
-	_mouse(fire_center, true)
+	var strip_origin: Vector2 = arena.hud.power_strip.get_global_rect().position
+	var ruler_point := strip_origin + Vector2(arena.hud.POWER_BAR.size.x * 0.6, 4)
+	await _mouse_click(ruler_point)
+	_check(absf(arena.hud.power_mark - 0.6) < 0.02 and arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM,
+		"Clicking the ruler sets the force mark without charging")
+	var strip_center: Vector2 = strip_origin + arena.hud.POWER_BAR.get_center()
+	_mouse(strip_center, true)
 	await _frames(6)
-	_check(arena.power > 0.0, "Holding the on-screen button charges power")
-	_mouse(fire_center, false)
+	_check(arena.power > 0.0, "Holding the power strip charges power")
+	_mouse(strip_center, false)
 	await _frames(2)
-	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing the on-screen button fires")
+	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing the power strip fires")
 
 	_key(KEY_R, true)
 	await _frames(2)
@@ -203,7 +209,7 @@ func _run() -> void:
 	shooter = arena.match_state.active
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
 	_check(not arena.hud.help_open(), "The guide starts closed")
-	_check(not ("Space" in arena.hud.fire.text) and not ("·" in arena.hud.item_buttons[0].text.left(3)),
+	_check(not ("Space" in arena.hud.power_hint) and not ("·" in arena.hud.item_buttons[0].text.left(3)),
 		"Buttons no longer carry key hints")
 	_key(KEY_SPACE, true)
 	await _frames(3)
@@ -219,7 +225,7 @@ func _run() -> void:
 	_key(KEY_UP, true)
 	_key(KEY_3, true)
 	_key(KEY_3, false)
-	await _mouse_click(arena.hud.fire.get_global_rect().get_center())
+	await _mouse_click(arena.hud.power_strip.get_global_rect().position + arena.hud.POWER_BAR.get_center())
 	_key(KEY_RIGHT, false)
 	_key(KEY_UP, false)
 	_check(arena.angle == guide_angle and arena.match_state.feet[shooter] == guide_feet,

@@ -612,6 +612,33 @@ func _check_walking_stamina() -> void:
 	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
 	_check(not drill.can_move(), "Practice keeps walking locked")
 
+	# Rainbow arch: fighters spawn on the arch, walk up its slope (steps under MAX_CLIMB) and down again.
+	var arch := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+	var half := Rules.FIGHTER_SIZE.x / 2.0
+	for seat in range(2):
+		var spot := arch.feet[seat]
+		_check(spot.y == Maps.rainbow_ground(spot.x, half) and spot.y < Maps.RAINBOW_FLOOR_Y,
+			"Rainbow seat %d stands on the arch" % (seat + 1))
+	var start := arch.feet[0]
+	for step in range(60):
+		arch.move_active(1)
+	_check(arch.feet[0].x == start.x + 60.0 and arch.feet[0].y < start.y,
+		"Walking towards the apex climbs the arch")
+	_check(arch.feet[0].y == Maps.rainbow_ground(arch.feet[0].x, half), "The climber stays on the arch surface")
+	for step in range(60):
+		arch.move_active(-1)
+	_check(arch.feet[0] == start, "Walking back down returns to the same spot")
+
+	# A ledge taller than MAX_CLIMB still blocks; one at the limit is climbed.
+	for rise in [Rules.MAX_CLIMB, Rules.MAX_CLIMB + 2.0]:
+		var ledge := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+		var feet := ledge.feet[0]
+		ledge.terrain = [Maps.ROOFTOP_FLOOR, Rect2(feet.x + half + 0.5, feet.y - rise, 40, rise)]
+		ledge.move_active(1)
+		var climbed: bool = ledge.feet[0].y == feet.y - rise
+		_check(climbed == (rise <= Rules.MAX_CLIMB),
+			"A %d px ledge is %s" % [rise, "climbed" if rise <= Rules.MAX_CLIMB else "blocked"])
+
 
 ## SD-13 LV-2: each seat starts at the max_hp of its config; a config without one uses the Fair value.
 func _check_seat_hp() -> void:

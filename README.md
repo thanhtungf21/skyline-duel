@@ -9,7 +9,7 @@ Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lện
 | Thao tác | Bàn phím | Nút trên màn hình |
 | --- | --- | --- |
 | Chỉnh góc (15°–80°) | ↑ / ↓ | Kéo thanh góc hoặc dùng + / − |
-| Tích lực và bắn | Giữ rồi thả Space | Giữ rồi thả nút bắn |
+| Tích lực và bắn | Giữ rồi thả Space | Giữ rồi thả trên thanh lực |
 | Tăng sát thương | 1 | Tăng sát thương |
 | Bật khiên | 2 | Khiên |
 | Bắt đầu lại trận | R | Chơi lại |

@@ -1,0 +1,40 @@
+# Yêu cầu tạo hoặc sửa áo, vũ khí, phụ kiện bằng một câu
+
+Người dùng chỉ cần nói ngắn, ví dụ "tạo áo phi công nữ màu xanh rêu" hay "sửa vai áo Phi công khi ngắm". Trợ lý tự đọc trang này, [skill trang bị](../skills/skyline-equipment-art/SKILL.md) và mẫu prompt tương ứng, rồi làm đủ các bước dưới đây.
+
+## Cách ra lệnh
+
+| Bạn nói | Trợ lý hiểu |
+| --- | --- |
+| "Tạo áo …", "thêm bộ …" | Loại **áo**, dùng [mẫu áo](../skills/skyline-equipment-art/prompts/outfit.md) |
+| "Tạo vũ khí …", "thêm súng …" | Loại **vũ khí**, dùng [mẫu vũ khí](../skills/skyline-equipment-art/prompts/weapon.md) |
+| "Tạo mũ, kính, tóc …" | Loại **phụ kiện**, dùng [mẫu phụ kiện](../skills/skyline-equipment-art/prompts/accessory.md) |
+| "Sửa …" kèm tên món | Cùng mẫu của loại đó, bắt đầu bằng chụp bản hiện tại để tìm nguyên nhân |
+| "Tạo đạo cụ trận …" | **Không thuộc quy trình này.** Đạo cụ trận là luật chơi, xem [SD-07](../plan/sd-07-items.md) và [SD-12](../plan/sd-12-gunny-mechanics.md) |
+
+Càng nêu rõ càng ít câu hỏi: tên món, nam hay nữ, màu chủ đạo, chi tiết nổi bật, vai trò nếu là vũ khí. Món nào thiếu thì trợ lý hỏi tối đa 3 câu một lần và đề xuất sẵn giá trị mặc định.
+
+## Quy trình trợ lý phải làm
+
+1. **Đọc.** [Skill](../skills/skyline-equipment-art/SKILL.md), [khung xương và luật gắn](../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện), [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md), mẫu của loại món, một món đang có làm chuẩn trong `equipment/catalog.json`, và [tiến độ](../STATUS.md).
+2. **Chốt brief.** Ghi lại tên, `item_id` dự kiến (chữ thường, gạch dưới, ổn định về sau), concept, chỉ số hoặc vai trò, ghế áp dụng. Hỏi phần còn thiếu.
+3. **Dựng preview, chưa đụng dữ liệu đang dùng.** Điền prompt từ mẫu, tạo ảnh và dựng thử ở `captures/`. Trình concept, bản hiện tại (nếu sửa) và bản đề xuất cạnh nhau, kèm crop điểm tiếp xúc và khung Godot 960×540.
+4. **Chờ người dùng duyệt.** Chưa duyệt thì không sửa `art/`, `catalog.json` hay rig.
+5. **Tích hợp đúng phương án đã duyệt.** Đưa ảnh vào `art/equipment/`, khai báo trong `equipment/catalog.json`, thêm mã nếu loại món cần ([mẫu từng loại](../skills/skyline-equipment-art/prompts/outfit.md) ghi rõ). Tăng `catalog_revision` khi đổi định nghĩa món.
+6. **Kiểm tra và bàn giao.**
+   - `godot --headless --path . --script res://tests/avatar_layers.gd` khi đổi rig, lớp hoặc điểm neo.
+   - `godot --headless --path . --script res://tests/ui_smoke.gd --fixed-fps 60` rồi xem render 960×540 và 640×360 ([chụp trên màn hình ảo](screen-capture.md)).
+   - Nén ảnh preview bằng `tools/compress_images.py` trước khi commit. Không nén ảnh trong `art/`.
+   - Lưu prompt đã dùng vào `<details>` trong [thiết kế xếp lớp](../design/avatar-layering-and-animation.md), như các prompt trước đó.
+   - Cập nhật [tiến độ](../STATUS.md) và [bộ nhớ](../../MEMORY.md). **Hỏi trước khi commit.**
+
+## Quyết định: ghi quy trình thay vì để người dùng tự soạn prompt
+
+- **Bối cảnh.** Làm trang bị cần nhiều quy ước rải rác: điểm neo, thứ tự lớp, vùng cắt tóc, danh mục, chỉ số, phong cách ảnh. Prompt viết lại mỗi lần dễ sót bước, nhất là bước chờ duyệt preview. Ảnh do AI sinh lệch nét nếu mỗi lần mô tả phong cách một khác.
+- **Quyết định.** Giữ quy trình ở một nơi trong repo ([trang này](asset-requests.md)), phong cách ở một khối cố định ([khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md)) và mẫu prompt riêng cho từng loại món. [AGENTS.md](../../AGENTS.md) dẫn tới trang này. Người dùng chỉ nêu yêu cầu ngắn.
+- **Hệ quả.**
+  - Đổi quy ước (đo neo, tên tệp, kiểm thử) chỉ sửa ở một chỗ.
+  - Mọi món mới đi qua cùng cổng duyệt preview và cùng kiểm thử.
+  - Mẫu prompt có thể lỗi thời khi rig hoặc danh mục đổi. Mỗi lần đổi `avatar_rig.gd` hoặc cấu trúc `catalog.json`, cập nhật mẫu liên quan trong cùng commit.
+  - Ảnh sinh ra vẫn cần người xem. Quy trình không thay bước duyệt bằng mắt.
+  - Dự án chưa có thư mục ADR riêng. Bản ghi này đặt tại đây cho đến khi có quy ước chung cho quyết định kỹ thuật.

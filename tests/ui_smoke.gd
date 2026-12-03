@@ -477,7 +477,20 @@ func _check_room_weapons(room) -> void:
 	var expected_damage := roundi(242.0 * attacker.attack_multiplier * (1.0 - defender.armor))
 	_check(defender.armor >= 275.0 / 1275.0 and attacker.attack_multiplier >= 1.044
 		and arena.match_state.health[1] == arena.match_state.max_hp[1] - expected_damage, "A hit applies enhanced damage, attack and defence")
+	# SD-12 GM-10: every bullet that takes HP floats its own number; a critical one is flagged and named in the feedback line.
+	arena._consume_events()
+	_check(arena.damage_popups.size() == 1 and arena.damage_popups[0].seat == 1
+		and arena.damage_popups[0].amount == expected_damage and not arena.damage_popups[0].crit,
+		"A plain hit floats one number with the HP lost over the target")
+	arena.match_state.weapons[0].crit = 1.0
+	arena.match_state._apply_blast(arena.match_state.fighter(1).get_center(), 1.0, Rules.Ammo.NORMAL)
+	arena._consume_events()
+	var crit_popup: Dictionary = arena.damage_popups.back()
+	_check(arena.damage_popups.size() == 2 and crit_popup.crit and crit_popup.duration == arena.CRIT_POPUP_DURATION
+		and crit_popup.anchor != arena.damage_popups[0].anchor and "Bạo kích" in arena.volley_notes,
+		"A critical hit floats a separate critical number and notes Bạo kích")
 	arena._restart()
+	_check(arena.damage_popups.is_empty(), "Restart clears floating numbers")
 	_check(arena.match_state.weapons[0].id == "fruit" and arena.match_state.weapons[0].damage == 242,
 		"Restart retains the room selection and enhanced damage")
 	arena.queue_free()
@@ -957,6 +970,7 @@ func _check_skyport_rules() -> void:
 
 func _check_rage_rules() -> void:
 	var duel := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	_no_crit(duel)
 	_check(not duel.toggle_rage(), "Rage starts empty")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.70)
@@ -1039,6 +1053,7 @@ func _check_fixed_terrain_movement() -> void:
 
 func _check_practice_rules() -> void:
 	var drill := Rules.new(1, Maps.Id.SKYPORT, true)
+	_no_crit(drill)
 	_check(not drill.skills_enabled and not drill.can_toggle_item(Rules.Item.DAMAGE_30),
 		"Practice starts with skills off")
 	drill.wind = 0.0
@@ -1113,3 +1128,9 @@ func _key(code: Key, pressed: bool) -> void:
 	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
+
+
+## Critical hits can land in every mode (GM-9.5); exact damage checks turn them off.
+func _no_crit(state: Rules) -> void:
+	for config in state.weapons:
+		config.crit = 0.0

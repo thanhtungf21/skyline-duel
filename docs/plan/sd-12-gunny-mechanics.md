@@ -1,6 +1,6 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5 và GM-7 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-6. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5, GM-7, GM-9 và GM-10 đã xong (luật, HUD, kiểm thử). GM-6 chuyển sang SD-13. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
@@ -318,6 +318,59 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 3. Đạo cụ hỗ trợ lấy từ kho Túi (SD-11, tốn vàng) hay cấp miễn phí trong 1v1 local? Đề xuất cấp miễn phí cho tới khi có kho online.
 
 **Nghiệm thu.** Bảng GM-8a có nguồn cho từng món. Đổi gió đổi gió ngay và vẫn giữ tính tái hiện theo seed. Màn chọn đạo cụ hỗ trợ không vượt giới hạn. HUD tách hai nhóm đạo cụ.
+
+---
+
+## GM-9 · Chí mạng theo May mắn kiểu Gunny
+
+**Đã xong 2026-12-03.** Thay hệ số ×1,4 cố định bằng hệ số theo May mắn, giữ cách rút ngẫu nhiên thuần của Gunny. Thay phần "Cách rút" (PRD) và "Trần hệ số ×2,0" của [Lớp 1 SD-11](sd-11-equipment.md#lớp-1-bạo-kích-theo-may-mắn).
+
+**Hiện tại.** Tỷ lệ `0,75 × May / (800 + May)`, nhân ×1,4, một luồng RNG riêng với gió. Sự kiện `blast` có một cờ `critical` cho cả vụ nổ. Phòng tập vẫn rút chí mạng.
+
+**Gunny (mã máy chủ DDTank 4.1, [C12](sd-11-equipment.md#tham-khảo-gunny-ddtank-và-các-game-khác)).** `SimpleBomb.MakeCriticalDamage` rút `Random.Next(100)` cho từng mục tiêu ở từng viên, tỷ lệ `45 × May / (800 + May)` cộng tỷ lệ của pet. Phần chí mạng cộng thêm vào sát thương đã qua Công, Hộ giáp, Thủ và hệ số đạo cụ, rồi gửi tổng cùng cờ chí mạng cho client. Không có trần May mắn, không chặn chuỗi.
+
+**Đã chốt.**
+
+| Mã | Quyết định |
+| --- | --- |
+| GM-9.1 | Rút **ngẫu nhiên thuần** như Gunny, mỗi viên trúng đối thủ rút một lần. Không dùng PRD. |
+| GM-9.2 | Trần tích hệ số `damage_multiplier × hệ số chí mạng` là **×2,5**. Trần ×2,0 cũ của SD-11 có trước GM-3 nên quá thấp. Không chí mạng thì tích lớn nhất hiện là 2,44 (Pháo, +30%, +50%, Pow), nên trần chỉ chạm khi có chí mạng. |
+| GM-9.3 | Bên bị trúng nhận Nộ theo **toàn bộ** HP mất, gồm cả phần chí mạng (SD-11). Gunny chỉ tính phần thường. |
+| GM-9.4 | Hệ số `1,5 + 0,3 × May / (800 + May)`, May mắn cắt ở **800** khi tạo cấu hình ghế. Tỷ lệ giữ `0,75 × May / (800 + May)`. |
+| GM-9.5 | Người dùng chốt cùng ngày: giữ may mắn là một yếu tố của mọi trận. **Tự trúng, phòng tập và phòng Công bằng đều có thể chí mạng.** Tự trúng dùng May mắn của người bắn. Cấu hình ghế không có `crit` (phòng Công bằng, cấu hình trống) dùng May mắn chuẩn `FAIR_LUCK = 100`: 8,3%, ×1,53. Băng không gây sát thương nên không chí mạng. Thay mục "Phòng tập không bạo kích" và "Công bằng: không bao giờ bạo kích" của Lớp 1 SD-11. |
+
+**Triển khai.**
+- `Economy.weapon_combat()` cắt `luck` ở `LUCK_CAP`, ghi `luck`, `crit` và `crit_mult`.
+- `MatchRules._apply_blast()` rút cho mỗi viên làm mất HP, kể cả tự trúng và phòng tập (GM-9.5). Nhân hệ số sau Tăng sát thương và Pow, trước Khiên, trong trần ×2,5.
+- Sự kiện `blast` mang `crit` theo ghế (`[bool, bool]`) thay cho `critical`.
+- Phòng Công bằng: cấu hình không có `crit` được gán May mắn chuẩn `FAIR_LUCK` khi tạo trận.
+
+**Nghiệm thu.**
+- Cùng seed và chuỗi lệnh cho cùng các viên chí mạng. Bật hay tắt chí mạng không đổi chuỗi gió và ghế mở trận.
+- May mắn 400 trúng thẳng mục tiêu không Thủ: 220 × 1,60 = 352 HP. Có +30%, +50% và Pow của Pháo thì chạm trần ×2,5.
+- May mắn trên 800 cho đúng tỷ lệ và hệ số của 800.
+- Tự trúng (theo May mắn người bắn) và phòng tập có thể chí mạng. Cấu hình không có `crit` dùng `FAIR_LUCK`. Băng và ghế có tỷ lệ 0 không chí mạng.
+- Khiên giảm cả phần chí mạng. Nộ của bên bị trúng tính theo HP thực mất.
+
+---
+
+## GM-10 · Số sát thương bay và hiệu ứng chí mạng
+
+**Đã xong 2026-12-03** qua `ui-flow`. Làm sau GM-9 vì HUD đọc cờ `crit` theo ghế. Số vẽ trong `battle/arena.gd` (`damage_popups`): thường 0,9 giây bay lên 34 px, chí mạng 1,15 giây phóng từ 0,5 lên 1,25 rồi về 1,0 trong 0,24 giây. Số cùng ghế xếp chồng theo chiều cao (22 px thường, 48 px chí mạng) và lệch ±24 px. Bật Giảm chuyển động thì chỉ mờ dần.
+
+**Hiện tại.** Chỉ dòng phản hồi ghi "P2 mất N HP" và nối "Chí mạng". Vụ nổ cùng một màu cho mọi viên.
+
+**Gunny (client `ShootPercentView.as`).** Trúng thường hiện số bitmap trên đầu, lệch ngẫu nhiên, cỡ 0,8–1,2, bay lên rồi mờ. Chí mạng hiện số đỏ trên nền đỏ, phóng to tại chỗ rồi mờ. Hồi máu hiện số xanh. Số là tổng phần thường và phần chí mạng.
+
+**Đã chốt.**
+
+| Mã | Quyết định |
+| --- | --- |
+| GM-10.1 | Tách số theo từng viên như Gunny, lệch nhẹ để ba tia không đè nhau. Dòng phản hồi vẫn ghi tổng cả loạt. |
+| GM-10.2 | Trúng thường: số sáng có viền tối, bay lên rồi mờ. Chí mạng: số đỏ to hơn, phóng to tại chỗ, kèm nhãn "BẠO KÍCH". Tự trúng dùng màu riêng. |
+| GM-10.3 | Dòng phản hồi ghi "Bạo kích" khi loạt có viên chí mạng. |
+
+**Nghiệm thu.** Số hiện đúng ghế và đúng HP mất của từng viên, không tràn khỏi khung ở 960×540 và 640×360. Ba tia cùng chí mạng vẫn đọc được. `ui_smoke.gd --fixed-fps 60` đạt. Render hai kích thước đã xem.
 
 ---
 

@@ -29,6 +29,36 @@ const CHARGE_SECONDS := 2.2
 const FREEZE_COLOR := Color("#9fe3ff")
 const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%"]
 const FIELD := Rect2(0, 110, MatchRules.WIDTH, Maps.ROOFTOP_Y - 110.0)
+## Floating damage numbers (SD-12 GM-10): one per bullet that takes HP, like Gunny's ShootPercentView.
+## A plain hit rises and fades; a critical hit pops larger in red with a "BẠO KÍCH" tag, so meaning never rests on colour alone.
+const POPUP_DURATION := 0.9
+const CRIT_POPUP_DURATION := 1.15
+const POPUP_FADE := 0.3
+const POPUP_RISE := 34.0
+const CRIT_POPUP_RISE := 12.0
+## Crit pop: grow from 0.5 to the peak, then settle at 1.0.
+const CRIT_POP_IN := 0.12
+const CRIT_POP_SETTLE := 0.24
+const CRIT_POP_PEAK := 1.25
+const POPUP_SIZE := 22
+const CRIT_POPUP_SIZE := 32
+const SELF_POPUP_SIZE := 18
+const CRIT_TAG_SIZE := 13
+const POPUP_COLOR := Color("#fff4da")
+const CRIT_POPUP_COLOR := Color("#ff5a4f")
+const SELF_POPUP_COLOR := Color("#d9c8ff")
+const POPUP_OUTLINE := Color("#17263c")
+const CRIT_POPUP_OUTLINE := Color("#3d0b14")
+## Numbers start above the seat badge; bullets of one volley fan out sideways and stack upward.
+const POPUP_HEAD_OFFSET := 84.0
+const POPUP_JITTER := [0.0, -24.0, 24.0]
+const POPUP_STACK := 22.0
+## A critical number plus its tag needs more room above the next one.
+const CRIT_POPUP_STACK := 48.0
+const POPUP_TOP := 26.0
+## Keep numbers clear of the item column on the right edge of the field.
+const POPUP_SIDE_MARGIN := 40.0
+const POPUP_RIGHT_MARGIN := 160.0
 
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
 
@@ -48,6 +78,7 @@ var impact_time := 0.0
 ## Recent explosions and the launch flash are derived from simulation events.
 var blasts: Array[Dictionary] = []
 var launch_flash: Dictionary = {}
+var damage_popups: Array[Dictionary] = []
 var round_pause := 0
 var volley_health := Vector2i.ZERO
 var volley_notes := PackedStringArray()
@@ -194,6 +225,9 @@ func _physics_process(_delta: float) -> void:
 	for blast in blasts:
 		blast.time -= MatchRules.STEP
 	blasts = blasts.filter(func(blast: Dictionary) -> bool: return blast.time > 0.0)
+	for popup in damage_popups:
+		popup.age += MatchRules.STEP
+	damage_popups = damage_popups.filter(func(popup: Dictionary) -> bool: return popup.age < popup.duration)
 	match match_state.phase:
 		MatchRules.Phase.AIM:
 			if not hud.help_open():
@@ -467,14 +501,16 @@ func _consume_events() -> void:
 				$Skyport.queue_redraw()
 				$Rooftop.queue_redraw()
 			"blast":
-				if event.get("critical", false) and not "Chí mạng" in volley_notes:
-					volley_notes.append("Chí mạng")
+				var crit: Array = event.get("crit", [false, false])
+				if true in crit and not "Bạo kích" in volley_notes:
+					volley_notes.append("Bạo kích")
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45),
 					"id": _volley_weapon(), "crater": event.crater, "terrain_hit": event.terrain_hit})
 				for index in range(2):
 					if event.lost[index] > 0:
 						var side := signf(_feet(index).x - event.point.x)
 						rigs[index].play_hit(event.lost[index] >= HEAVY_HIT, side, _facing(index))
+						_spawn_damage_popup(index, event.lost[index], crit[index])
 			"freeze":
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": FREEZE_COLOR})
 				volley_special_succeeded = event.hit
@@ -566,6 +602,7 @@ func _restart() -> void:
 		charge_source = ChargeSource.NONE
 		impact_time = 0.0
 		blasts.clear()
+		damage_popups.clear()
 		launch_flash.clear()
 		hud.last_power = -1.0
 		last_shot = "Đã đặt lại bia và đổi gió."
@@ -582,6 +619,7 @@ func _restart() -> void:
 	charge_source = ChargeSource.NONE
 	impact_time = 0.0
 	blasts.clear()
+	damage_popups.clear()
 	launch_flash.clear()
 	round_pause = 0
 	last_shot = "Bấm ? hoặc H để xem hướng dẫn."
@@ -710,6 +748,60 @@ func _draw() -> void:
 			var ring: Color = blast.color
 			draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40,
 				Color(ring, 1.0 - progress), 3.0, true)
+	_draw_damage_popups()
+
+
+func _spawn_damage_popup(seat: int, amount: int, crit: bool) -> void:
+	var stacked := 0
+	var lift := 0.0
+	for popup in damage_popups:
+		if popup.seat == seat and popup.age < POPUP_FADE:
+			stacked += 1
+			lift += CRIT_POPUP_STACK if popup.crit else POPUP_STACK
+	var head := _feet(seat) + Vector2(0, -POPUP_HEAD_OFFSET)
+	if practice and seat == 1:
+		head = match_state.fighter(1).position + Vector2(match_state.fighter(1).size.x / 2.0, -POPUP_HEAD_OFFSET + 42.0)
+	var anchor := head + Vector2(POPUP_JITTER[stacked % POPUP_JITTER.size()], -lift)
+	anchor.x = clampf(anchor.x, POPUP_SIDE_MARGIN, MatchRules.WIDTH - POPUP_RIGHT_MARGIN)
+	anchor.y = maxf(anchor.y, POPUP_TOP + (CRIT_POPUP_SIZE if crit else POPUP_SIZE))
+	damage_popups.append({"seat": seat, "amount": amount, "crit": crit, "own": seat == volley_shooter and not practice,
+		"anchor": anchor, "age": 0.0, "duration": CRIT_POPUP_DURATION if crit else POPUP_DURATION})
+
+
+func _draw_damage_popups() -> void:
+	var font := ThemeDB.fallback_font
+	for popup in damage_popups:
+		var age: float = popup.age
+		var crit: bool = popup.crit
+		var alpha := clampf((popup.duration - age) / POPUP_FADE, 0.0, 1.0)
+		var zoom := 1.0
+		var rise := 0.0
+		if not Rig.reduced_motion:
+			if crit:
+				if age < CRIT_POP_IN:
+					zoom = lerpf(0.5, CRIT_POP_PEAK, ease(age / CRIT_POP_IN, 0.4))
+				elif age < CRIT_POP_SETTLE:
+					zoom = lerpf(CRIT_POP_PEAK, 1.0, ease((age - CRIT_POP_IN) / (CRIT_POP_SETTLE - CRIT_POP_IN), 0.4))
+				rise = CRIT_POPUP_RISE * ease(clampf(age / popup.duration, 0.0, 1.0), 0.5)
+			else:
+				rise = POPUP_RISE * ease(clampf(age / popup.duration, 0.0, 1.0), 0.4)
+		var size := CRIT_POPUP_SIZE if crit else (SELF_POPUP_SIZE if popup.own else POPUP_SIZE)
+		var color := CRIT_POPUP_COLOR if crit else (SELF_POPUP_COLOR if popup.own else POPUP_COLOR)
+		var outline := CRIT_POPUP_OUTLINE if crit else POPUP_OUTLINE
+		var text := "-%d" % popup.amount
+		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var origin: Vector2 = popup.anchor - Vector2(0, rise)
+		draw_set_transform(origin, 0.0, Vector2(zoom, zoom))
+		var baseline := Vector2(-width / 2.0, size * 0.35)
+		draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, Color(outline, alpha))
+		draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(color, alpha))
+		if crit:
+			var tag := "BẠO KÍCH"
+			var tag_width := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, CRIT_TAG_SIZE).x
+			var tag_line := Vector2(-tag_width / 2.0, -size * 0.6)
+			draw_string_outline(font, tag_line, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, CRIT_TAG_SIZE, 4, Color(outline, alpha))
+			draw_string(font, tag_line, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, CRIT_TAG_SIZE, Color("#ffe08a", alpha))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_ghost() -> void:

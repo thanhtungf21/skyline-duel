@@ -596,6 +596,8 @@ Tham khảo, luật đề xuất, cách đưa vào Godot và kết quả mô ph�
 
 ## Bạo kích: tham khảo, triển khai và cân bằng
 
+**Cập nhật 2026-12-03:** [SD-12 GM-9](sd-12-gunny-mechanics.md#gm-9--chí-mạng-theo-may-mắn-kiểu-gunny) thay cách rút PRD bằng ngẫu nhiên thuần như Gunny, nâng trần tích hệ số lên ×2,5 và cho tự trúng, phòng tập, phòng Công bằng (May mắn chuẩn 100) đều có thể bạo kích. Phần còn lại của Lớp 1 giữ nguyên.
+
 **Đã chốt 2026-12-02:** không dùng Kháng bạo. Bạo kích triển khai theo ba lớp: Lớp 1 là luật nền theo May mắn, Lớp 2 là biến thể "ngắm chuẩn" để so trong vòng chơi thử của P6, Lớp 3 mở rộng sau khi có đủ vũ khí và dữ liệu cân bằng.
 
 ### Tham khảo Gunny, DDTank và các game khác
@@ -614,6 +616,7 @@ Nguồn về công thức đều là bài cộng đồng năm 2010 trên trang G
 | DDTank Origin, Gunny Origin | May mắn và tỷ lệ bạo kích gắn với loại vũ khí. Plunger, Laser hay Túi vũ khí có May mắn và tỷ lệ bạo kích cao. | [C8], [C9] |
 | Liên Minh Huyền Thoại | Tỷ lệ tối đa 100%. Cách rút giả ngẫu nhiên giữ một phần tỷ lệ còn thiếu nên dưới 100% không có bạo kích chắc chắn. Tỷ lệ 25% có xác suất tối đa 85%. | [C10] |
 | Dota 2 | PRD: tỷ lệ 25% bắt đầu ở khoảng 8,5% và tăng sau mỗi lần không kích hoạt. Xác suất chạm 100% sau khoảng `1/C` lần. | [C11] |
+| Mã máy chủ và client DDTank 4.1 | Tỷ lệ `45 × L / (800 + L)` cộng tỷ lệ pet, rút `Random.Next(100)` cho từng mục tiêu ở từng viên. Phần chí mạng cộng vào sát thương đã qua Công, Hộ giáp, Thủ và hệ số đạo cụ. Client hiện tổng: trúng thường bay lên, chí mạng là số đỏ trên nền đỏ, phóng to tại chỗ. May mắn người bắn trừ vào Thủ mục tiêu. | [C12] |
 | Công thức cộng đồng đã ghi ở SD-10 | Tỷ lệ `75% × L / (800 + L)`, cộng thêm `0,5 + 0,0003 × L`. Hệ số cộng tăng tuyến tính, May mắn 4.000 cho ×2,70. | [SD-10](sd-10-stats.md#may-mắn-và-chí-mạng-cxm) |
 
 Gunny dùng ngẫu nhiên thuần trong trận đông người, nhiều lượt. Skyline Duel đấu 1v1, chỉ 4–6 phát trúng là xong, nên cần chặn chuỗi may rủi, trần hệ số và việc dồn May mắn. Không có Kháng bạo, bộ May mắn bị cân bằng bằng cách đổi HP lấy chỉ số, bằng Phòng thủ và Khiên vẫn giảm sát thương bạo kích, bằng Nộ cho bên bị trúng và bằng trần ×2,0.
@@ -755,6 +758,7 @@ Nhận xét:
 - [C9] NoxPlayer, "Gunny Origin: chi tiết thuộc tính vũ khí", 11/04/2022: https://vn.bignox.com/blog/gunny-origin-chi-tiet-thuoc-tinh-vu-khi-va-cach-nhan-vu-khi-free/
 - [C10] League of Legends Wiki, "Critical strike": https://wiki.leagueoflegends.com/en-us/Critical_chance
 - [C11] Dota 2 Wiki, "Pseudo-random distribution": https://dota2.fandom.com/wiki/Pseudo-random_distribution · Liquipedia, "Random Distribution": https://liquipedia.net/dota2/Random_Number_Generation
+- [C12] SkelletonX, "DDTank4.1" (GitHub): https://github.com/SkelletonX/DDTank4.1 · `Source Server/Game.Logic/Phy/Object/SimpleBomb.cs` (`MakeCriticalDamage`, `MakeDamage`), `Source Flash/scripts/game/view/effects/ShootPercentView.as`
 
 ## Cân bằng
 

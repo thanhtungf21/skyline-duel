@@ -36,8 +36,9 @@ func _initialize() -> void:
 	_check_rage()
 	_check_walking_stamina()
 	_check_seat_hp()
+	_check_crit()
 	if not failed:
-		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, seat HP")
+		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, seat HP, critical hits")
 	quit(int(failed))
 
 
@@ -47,9 +48,12 @@ func _check(condition: bool, message: String) -> void:
 		push_error(message)
 
 
+## A plain duel on Skyport with no wind and no critical hits, so damage checks stay exact.
 func _duel() -> Rules:
 	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
 	state.wind = 0.0
+	for config in state.weapons:
+		config.crit = 0.0
 	return state
 
 
@@ -626,3 +630,90 @@ func _check_seat_hp() -> void:
 	drill.health[1] = 10
 	drill.reset_target()
 	_check(drill.health[1] == Rules.MAX_HP, "The practice target resets to its own max HP")
+
+
+## A duel on Skyport whose P1 config carries the given crit fields, with no wind.
+func _crit_duel(p1: Dictionary, practice := false) -> Rules:
+	var loadouts: Array[Dictionary] = [p1, {}]
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, practice, true, 0, 0, loadouts)
+	state.wind = 0.0
+	return state
+
+
+func _direct_blast(state: Rules, target: int) -> Dictionary:
+	state._apply_blast(state.fighter(target).get_center(), 1.0, Rules.Ammo.NORMAL)
+	var blasts := state.take_events().filter(func(event: Dictionary) -> bool: return event.type == "blast")
+	return blasts.back()
+
+
+func _check_crit() -> void:
+	# GM-9.4: chance and multiplier from luck, capped at 800.
+	_check(is_equal_approx(Rules.crit_chance(400), 0.25) and is_equal_approx(Rules.crit_multiplier(400), 1.6),
+		"Luck 400 gives 25% critical chance at x1.60")
+	_check(Rules.crit_chance(0) == 0.0 and Rules.crit_chance(5000) == Rules.crit_chance(Rules.LUCK_CAP)
+		and Rules.crit_multiplier(5000) == Rules.crit_multiplier(Rules.LUCK_CAP), "Luck above 800 counts as 800")
+	var lucky := Economy.weapon_combat({"items": [], "admin_stats": {"luck": 5000}}, {"weapon": "weapon_grenade"})
+	_check(lucky.luck == Rules.LUCK_CAP and is_equal_approx(lucky.crit, 0.375) and is_equal_approx(lucky.crit_mult, 1.65),
+		"Seat configs cap luck at 800 before the critical fields")
+
+	var always := {"crit": 1.0, "crit_mult": 1.6}
+	var hit := _crit_duel(always)
+	var event := _direct_blast(hit, 1)
+	_check(event.crit == [false, true] and hit.health[1] == Rules.MAX_HP - 352,
+		"A critical direct hit at luck 400 takes 220 x 1.60 = 352 HP and flags the target seat")
+	_check(hit.rage[1] == floori(352 / float(Rules.RAGE_HP_PER_POINT)), "The target gains rage from the whole critical damage")
+
+	var capped := _crit_duel({"crit": 1.0, "crit_mult": 1.6, "pow": 1.64})
+	capped.damage_items = [Item.DAMAGE_30, Item.DAMAGE_50]
+	capped.rage_armed = true
+	_direct_blast(capped, 1)
+	_check(capped.health[1] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * Rules.DAMAGE_MULT_CAP),
+		"+30%, +50%, Pow and a critical hit stop at the x2.5 cap")
+
+	var shielded := _crit_duel(always)
+	shielded.guarding[1] = true
+	_direct_blast(shielded, 1)
+	_check(shielded.health[1] == Rules.MAX_HP - 176, "Shield halves the critical damage too")
+
+	# GM-9.5: luck stays in play for self-hits, practice and the Fair room.
+	var own := _crit_duel(always)
+	event = _direct_blast(own, 0)
+	_check(event.crit == [true, false] and own.health[0] == Rules.MAX_HP - 352,
+		"A self-hit can land a critical hit with the shooter's luck")
+	var drill := _crit_duel(always, true)
+	event = _direct_blast(drill, 1)
+	_check(event.crit == [false, true] and drill.health[1] == Rules.MAX_HP - 352, "Practice shots can land critical hits")
+	var fair := _crit_duel({})
+	_check(is_equal_approx(fair.weapons[0].crit, Rules.crit_chance(Rules.FAIR_LUCK))
+		and is_equal_approx(fair.weapons[1].crit_mult, Rules.crit_multiplier(Rules.FAIR_LUCK)),
+		"Configs without crit (Fair room) play at the standard luck")
+	var never := _crit_duel({"crit": 0.0})
+	event = _direct_blast(never, 1)
+	_check(event.crit == [false, false], "A seat with zero critical chance never lands one")
+
+	# GM-9.1: plain random per bullet, reproducible by seed and separate from the wind stream.
+	var first := _crit_duel({"crit": 0.25, "crit_mult": 1.6})
+	var second := _crit_duel({"crit": 0.25, "crit_mult": 1.6})
+	var plain := _crit_duel({"crit": 0.0})
+	var rolls := [[], []]
+	var winds := [[], []]
+	var crits := 0
+	for pick in 400:
+		for pair in [[first, 0], [second, 1]]:
+			var state: Rules = pair[0]
+			state.health[1] = Rules.MAX_HP
+			rolls[pair[1]].append(_direct_blast(state, 1).crit[1])
+		plain.health[1] = Rules.MAX_HP
+		_direct_blast(plain, 1)
+		if pick < 20:
+			first._roll_wind()
+			plain._roll_wind()
+			winds[0].append(first.wind)
+			winds[1].append(plain.wind)
+		crits += 1 if rolls[0].back() else 0
+	_check(rolls[0] == rolls[1], "The same seed lands the same critical hits")
+	_check(winds[0] == winds[1], "Critical draws never change the wind sequence")
+	_check(crits > 70 and crits < 130, "A 25%% chance lands about one bullet in four (%d of 400)" % crits)
+	var critical_seats: Array[Dictionary] = [{"crit": 0.25}, {}]
+	var opening := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, critical_seats)
+	_check(opening.active == _duel().active, "Critical chance never changes who opens the match")

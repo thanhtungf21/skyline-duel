@@ -6,6 +6,7 @@ const Rig = preload("res://equipment/avatar_rig.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
+const Level = preload("res://equipment/character_level.gd")
 const Workshop = preload("res://ui/forge_panel.gd")
 const EQUIPMENT = preload("res://ui/equipment.tscn")
 
@@ -35,6 +36,9 @@ var toolbar_panel: Panel
 var workshop: Workshop
 var workshop_item := ""
 var guest_plate: Panel
+## Lobby name plate with level and a thin experience bar (SD-13 LV-4).
+var guest_name: Label
+var guest_xp: ProgressBar
 var service_status: Label
 var reduce_motion: Button
 
@@ -69,10 +73,11 @@ func _build_header() -> void:
 	title.add_theme_color_override("font_color", S.WHITE)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	guest_plate = S.panel(self, Rect2(59, 92, 187, 33), NAVY, BRASS, 12)
-	var guest := S.heading(guest_plate, Rect2(0, 0, 187, 33), "Khách P1", 17)
-	guest.add_theme_color_override("font_color", S.WHITE)
-	guest.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	guest.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	guest_name = S.heading(guest_plate, Rect2(0, 0, 187, 30), "Khách P1", 17)
+	guest_name.add_theme_color_override("font_color", S.WHITE)
+	guest_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	guest_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	guest_xp = UI.meter(guest_plate, Rect2(14, 27, 159, 3), BRASS)
 	identity = S.button(self, Rect2(51, 393, 204, 38), "Nhân vật", S.PAPER)
 	identity.add_theme_font_override("font", S.SERIF)
 	identity.add_theme_font_size_override("font_size", 17)
@@ -176,6 +181,12 @@ func _toggle_person() -> void:
 
 func _accept_profile(data: Dictionary) -> void:
 	profile = data
+	var xp := int(profile.get("xp", 0))
+	var progress := Level.progress(xp)
+	guest_name.text = "Khách P1 · Cấp %d" % Level.level_for_xp(xp)
+	guest_xp.max_value = maxi(1, progress.y)
+	guest_xp.value = guest_xp.max_value if progress.y == 0 else progress.x
+	guest_xp.tooltip_text = "Tối đa" if progress.y == 0 else "KN %d / %d" % [progress.x, progress.y]
 	for index in range(wallet_values.size()):
 		var currency: Array = CURRENCIES[index]
 		wallet_values[index].text = "%s %s" % [_format_balance(Economy.balance(profile, currency[0])), currency[1]]
@@ -210,7 +221,11 @@ func _build_person() -> void:
 	portrait.clip_contents = true
 	portrait.draw.connect(_draw_person)
 	S.label(content, Rect2(190, 55, 180, 28), "Khách P1", 18)
-	S.label(content, Rect2(190, 84, 180, 23), "Hồ sơ trên thiết bị", 13, S.MUTED)
+	var xp := int(profile.get("xp", 0))
+	var progress := Level.progress(xp)
+	var level_line := "Cấp %d · KN tối đa" if progress.y == 0 else "Cấp %d · KN %d / %d"
+	S.label(content, Rect2(190, 84, 180, 23),
+		level_line % ([Level.level_for_xp(xp)] if progress.y == 0 else [Level.level_for_xp(xp), progress.x, progress.y]), 13, S.MUTED)
 	S.label(content, Rect2(190, 113, 180, 22), "Bộ đang mặc", 14, S.TEAL)
 	var worn_slots := ["hat", "hair", "glasses", "shirt", "weapon", "outfit"]
 	for index in range(worn_slots.size()):
@@ -222,7 +237,8 @@ func _build_person() -> void:
 		S.label(content, Rect2(190, 133 + index * 16, 181, 16),
 			item_name, 13, S.INK)
 	var stats := Economy.gear_stats(profile, gear)
-	S.label(content, Rect2(16, 245, 354, 19), "Chỉ số cộng từ trang bị", 12, S.MUTED)
+	var max_hp := int(Economy.weapon_combat(profile, gear, Level.level_for_xp(xp)).get("max_hp", 0))
+	S.label(content, Rect2(16, 245, 354, 19), "Chỉ số cộng từ trang bị  ·  HP tối đa %d" % max_hp, 12, S.MUTED)
 	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["May", stats.luck], ["HP", stats.max_hp]]
 	for index in range(points.size()):
 		var chip := S.panel(content, Rect2(16 + index * 71, 266, 67, 30), S.SAND)

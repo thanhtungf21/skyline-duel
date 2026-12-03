@@ -69,6 +69,8 @@ var reward_match_id := ""
 var reward_bonuses: Array = []
 ## Experience P1 earned in the finished duel and the cumulative experience before it (SD-13 LV-3).
 var reward_xp := 0
+## Character level of each seat for the overhead badge (SD-13 LV-4); 0 in practice.
+var seat_levels := PackedInt32Array([0, 0])
 var reward_xp_before := 0
 var selected_reward_card := -1
 var reward_claimed := false
@@ -239,6 +241,7 @@ func _start_rules() -> void:
 	var configs: Array[Dictionary] = []
 	# SD-13 L3: the local profile is P1; P2 plays at P1's level until accounts arrive with SD-06.
 	var level := 0 if practice else Profile.character_level(_inventory_profile)
+	seat_levels = PackedInt32Array([level, level])
 	for seat in fighter_loadouts.size():
 		var profile := _inventory_profile if seat == 0 else {"items": []}
 		configs.append(Economy.weapon_combat(profile, fighter_loadouts[seat], level))
@@ -668,6 +671,12 @@ func _draw() -> void:
 			draw_arc(badge, 11, 0, TAU, 24, color, 1.5, true)
 		draw_string(ThemeDB.fallback_font, badge + Vector2(-8, 4), "P%d" % (index + 1),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
+		if seat_levels[index] > 0:
+			var level_text := "Lv%d" % seat_levels[index]
+			draw_string_outline(ThemeDB.fallback_font, badge + Vector2(14, 4), level_text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color("#17263c"))
+			draw_string(ThemeDB.fallback_font, badge + Vector2(14, 4), level_text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#fff4da"))
 		var health_bar := Rect2(badge + Vector2(-25, 13), Vector2(50, 4))
 		draw_rect(health_bar, Color("#17263c"))
 		health_bar.size.x *= float(match_state.health[index]) / match_state.max_hp[index]

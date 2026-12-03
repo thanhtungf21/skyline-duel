@@ -5,6 +5,8 @@ const Maps = preload("res://battle/duel_map.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
+const Economy = preload("res://equipment/economy.gd")
+const Rules = preload("res://battle/match_rules.gd")
 const BACKDROP = preload("res://art/lobby_deck.webp")
 const SERIF = preload("res://art/fonts/NotoSerif-Bold.ttf")
 const ARENAS := [preload("res://battle/arena.tscn"), preload("res://battle/skyport.tscn")]
@@ -30,6 +32,8 @@ var mode := Mode.DUEL
 var duel_items_enabled := true
 var selected_map := Maps.Id.SKYPORT
 var fighter_loadouts: Array[Dictionary] = []
+## Level and max HP plate on each seat card (SD-13 LV-4).
+var seat_level_labels: Array[Label] = []
 ## Pose rigs and their card images, one per seat.
 var rigs: Array[Rig] = []
 var weapon_selectors: Array[OptionButton] = []
@@ -121,7 +125,7 @@ func _ready() -> void:
 		var chip := _plate(setup, Rect2(161 + index * 81, 422, 74, 50), CREAM, 8)
 		var label := _text(chip, Rect2(0, 4, 74, 24), ["+1", "+2", "×3", "Băng", "Bay"][index], 13)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var cost := _text(chip, Rect2(0, 29, 74, 17), "%d TL" % [70, 130, 120, 150, 150][index], 12, MUTED)
+		var cost := _text(chip, Rect2(0, 29, 74, 17), "%d TL" % Rules.ITEM_COSTS[index], 12, MUTED)
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_set_duel_items(duel_items_enabled)
 
@@ -188,8 +192,11 @@ func _add_player(parent: Control, x: int, index: int) -> Panel:
 	var tag := _plate(image, Rect2(9, 9, 38, 23), accent, 6)
 	var tag_text := _text(tag, Rect2(0, 1, 38, 20), "P%d" % (index + 1), 13)
 	tag_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var name_label := _text(card, Rect2(13, 197, 179, 25), "Người chơi %d" % (index + 1), 17)
+	var name_label := _text(card, Rect2(13, 198, 100, 25), "Người chơi %d" % (index + 1), 15)
 	name_label.add_theme_font_override("font", SERIF)
+	var level_text := _text(card, Rect2(104, 201, 90, 20), "", 12, MUTED)
+	level_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	seat_level_labels.append(level_text)
 	var picker := OptionButton.new()
 	picker.position = Vector2(11, 231)
 	picker.size = Vector2(185, 30)
@@ -216,11 +223,24 @@ func _add_player(parent: Control, x: int, index: int) -> Panel:
 	picker.item_selected.connect(_choose_weapon.bind(picker, index))
 	card.add_child(picker)
 	weapon_selectors.append(picker)
+	_refresh_seat_level(index)
 	return card
+
+
+## SD-13 L3: both seats play at the profile's level; each seat's HP still follows its own weapon and gear.
+func _refresh_seat_level(seat: int) -> void:
+	if seat >= seat_level_labels.size():
+		return
+	var profile := Profile.load_profile()
+	var level := Profile.character_level(profile)
+	var owner := profile if seat == 0 else {"items": []}
+	var hp := int(Economy.weapon_combat(owner, fighter_loadouts[seat], level).get("max_hp", Rules.MAX_HP))
+	seat_level_labels[seat].text = "Lv%d · %d HP" % [level, hp]
 
 
 func _choose_weapon(option: int, picker: OptionButton, seat: int) -> void:
 	fighter_loadouts[seat]["weapon"] = picker.get_item_metadata(option)
+	_refresh_seat_level(seat)
 
 
 func _start_match() -> void:

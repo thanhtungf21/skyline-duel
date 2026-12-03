@@ -258,7 +258,33 @@ func _advance_aim() -> void:
 		power = minf(1.0, power + MatchRules.STEP / CHARGE_SECONDS)
 	else:
 		var keyboard_movement := int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT))
-		match_state.move_active(pointer_movement if pointer_movement != 0 else keyboard_movement)
+		_walk(pointer_movement if pointer_movement != 0 else keyboard_movement)
+
+
+## Walk one step and say which items or skills the walk just priced out (SD-12 GM-7).
+func _walk(direction: int) -> void:
+	if direction == 0 or not match_state.can_move():
+		return
+	var before := _affordable()
+	match_state.move_active(direction)
+	var after := _affordable()
+	var lost: Array[String] = []
+	for name: String in before:
+		if not after.has(name):
+			lost.append(name)
+	if not lost.is_empty():
+		last_shot = "Hết thể lực cho %s." % ", ".join(lost)
+
+
+## Names of the unselected items and skills the active seat could still pick.
+func _affordable() -> Array[String]:
+	var names: Array[String] = []
+	for item in range(ITEM_NAMES.size()):
+		if not match_state.item_selected(item) and match_state.can_toggle_item(item):
+			names.append(ITEM_NAMES[item])
+	if match_state.can_use_skill(MatchRules.Skill.GUARD):
+		names.append("Khiên")
+	return names
 
 
 func _adjust_angle(amount: float) -> void:

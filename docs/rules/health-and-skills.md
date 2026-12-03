@@ -6,7 +6,7 @@ Mỗi bên bắt đầu với **1000 HP**. Ống gió có sát thương gốc **
 
 ## Thể lực
 
-Người nhận lượt có đầy **`240 + floor(Nhanh / 30)` thể lực**: 240 là mức gốc của nhân vật Gunny, cộng 1 cho mỗi 30 Nhanh ([SD-12 GM-2](../plan/sd-12-gunny-mechanics.md#gm-2--chi-phí-đạo-cụ-theo-gunny-thay-giá-sd-07)). Ví dụ Phi Tiêu 275 Nhanh có 249. Thể lực không cộng dồn qua lượt. Kỹ năng và đạo cụ trừ vào cùng ngân sách, và mỗi điểm đã tiêu cộng 6 [Delay](match-flow.md). Quãng đường đi giữ riêng như [luật di chuyển](match-flow.md#di-chuyển-trên-địa-hình-cố-định). Phòng tập hồi đầy sau mỗi phát.
+Người nhận lượt có đầy **`240 + floor(Nhanh / 30)` thể lực**: 240 là mức gốc của nhân vật Gunny, cộng 1 cho mỗi 30 Nhanh ([SD-12 GM-2](../plan/sd-12-gunny-mechanics.md#gm-2--chi-phí-đạo-cụ-theo-gunny-thay-giá-sd-07)). Ví dụ Phi Tiêu 275 Nhanh có 249. Thể lực không cộng dồn qua lượt. Đi bộ, kỹ năng và đạo cụ trừ vào cùng ngân sách ([GM-7](../plan/sd-12-gunny-mechanics.md#gm-7--di-chuyển-tốn-thể-lực)). Mỗi điểm đã tiêu cho kỹ năng và đạo cụ cộng 6 [Delay](match-flow.md), còn thể lực dùng để đi không cộng Delay. Xem [luật di chuyển](match-flow.md#di-chuyển-trên-địa-hình-cố-định). Phòng tập hồi đầy sau mỗi phát.
 
 ## Kỹ năng
 

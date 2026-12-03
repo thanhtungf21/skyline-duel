@@ -34,8 +34,9 @@ func _initialize() -> void:
 	_check_basic_weapons()
 	_check_delay()
 	_check_rage()
+	_check_walking_stamina()
 	if not failed:
-		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage")
+		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina")
 	quit(int(failed))
 
 
@@ -562,3 +563,46 @@ func _shots_to_full_rage(shot: Array) -> int:
 		if state.rage[0] == Rules.MAX_RAGE:
 			return shots
 	return -1
+
+
+
+## SD-12 GM-7: walking spends 1 stamina per unit from the shared budget and never adds delay.
+func _check_walking_stamina() -> void:
+	var walker := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+	var cap := walker.stamina_cap(0)
+	_check(walker.walk_left() == cap, "A fresh turn can walk one unit per stamina point")
+	for step in range(30):
+		walker.move_active(-1)
+	_check(walker.stamina[0] == cap - 30 and walker.walk_spent == 30, "Walking 30 units costs 30 stamina")
+	_check(walker.pending_delay() == walker.turn_delay(0, 0), "Walking adds no delay")
+	_check(walker.toggle_item(Item.PLUS_ONE) and walker.walk_left() == cap - 30 - Rules.ITEM_COSTS[Item.PLUS_ONE],
+		"Items selected after walking use the stamina that is left")
+	_check(walker.pending_delay() == walker.turn_delay(0, Rules.ITEM_COSTS[Item.PLUS_ONE]),
+		"Only item stamina adds delay")
+	_check(walker.toggle_item(Item.PLUS_ONE) and walker.stamina[0] == cap - 30,
+		"Deselecting an item refunds it but not the distance walked")
+
+	var tired := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+	tired.toggle_item(Item.PLUS_ONE)
+	tired.toggle_item(Item.TRIPLE)
+	var rest := tired.stamina[0]
+	for step in range(rest + 10):
+		tired.move_active(-1 if step < 60 else 1)
+	_check(tired.stamina[0] == 0 and tired.walk_left() == 0.0 and not tired.can_move(), "Walking stops when stamina runs out")
+	_check(not tired.can_toggle_item(Item.DAMAGE_30), "No stamina left means no new item")
+	_check(tired.item_spent() == Rules.ITEM_COSTS[Item.PLUS_ONE] + Rules.ITEM_COSTS[Item.TRIPLE]
+		and tired.pending_delay() == tired.turn_delay(0, tired.item_spent()),
+		"After walking out the budget, delay still counts only the items")
+
+	var timed := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+	timed.toggle_item(Item.PLUS_ONE)
+	for step in range(20):
+		timed.move_active(-1)
+	timed.aim_ticks = 1
+	timed.advance_aim_clock()
+	_check(timed.delay[0] == timed.turn_delay(0, 0), "A timeout refunds items and ignores walking for delay")
+	_check(timed.active == 1 and timed.walk_spent == 0 and timed.walk_left() == timed.stamina_cap(1),
+		"The next seat starts with a full walking budget")
+
+	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	_check(not drill.can_move(), "Practice keeps walking locked")

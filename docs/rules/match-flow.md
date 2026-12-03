@@ -20,7 +20,7 @@ HUD hiện dải **Tiếp** dưới ô lượt với hai người sẽ ngắm k�
 
 ## Di chuyển trên địa hình cố định
 
-Trong 1v1, giữ ←/→ hoặc nút **Trái/Phải** để bò trước khi tích lực. Nhân vật nhìn theo hướng lệnh và giữ hướng khi dừng. Mỗi lượt có 180 đơn vị quãng đường riêng, với tốc độ 60 đơn vị/giây. Đi theo cả hai hướng đều trừ quãng đường đã đi. Đổi lượt cấp lại đủ quãng đường cho người kế tiếp. Đứng trước vách hoặc mép sân không tốn quãng đường.
+Trong 1v1, giữ ←/→ hoặc nút **Trái/Phải** để bò trước khi tích lực. Nhân vật nhìn theo hướng lệnh và giữ hướng khi dừng. Mỗi đơn vị đi tốn 1 thể lực từ cùng ngân sách với đạo cụ và kỹ năng ([GM-7](../plan/sd-12-gunny-mechanics.md#gm-7--di-chuyển-tốn-thể-lực)), tốc độ 60 đơn vị/giây. Không dùng đồ thì đi được 240 đơn vị, chọn +1 (110) thì còn 130. Đi theo cả hai hướng đều tốn thể lực, hết thể lực thì dừng. Thể lực dùng để đi không cộng Delay, và không được hoàn khi bỏ chọn đạo cụ, bỏ lượt hay hết giờ. Chọn đạo cụ sau khi đi chỉ được khi còn đủ thể lực. Đứng trước vách hoặc mép sân không tốn thể lực. HUD ghi **Đi còn N** đơn vị, và khi vừa đi tới mức không còn đủ cho một món, dòng phản hồi báo "Hết thể lực cho …". Tooltip ô đạo cụ bị mờ ghi thiếu bao nhiêu thể lực.
 
 Giữ ↑/↓ đổi góc 30°/giây, mỗi lần bấm nút góc trên HUD đổi 1°. Giữ Space hoặc nút bắn tích lực từ 0 đến 100% trong 2,2 giây. Hằng số nằm ở `battle/arena.gd` (`AIM_DEGREES_PER_SECOND`, `CHARGE_SECONDS`) và `battle/match_rules.gd` (`MOVE_PER_STEP`).
 

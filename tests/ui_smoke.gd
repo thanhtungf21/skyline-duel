@@ -73,8 +73,9 @@ func _run() -> void:
 	_mouse(move_inward, false)
 	await _frames(2)
 	var after_pointer: Vector2 = arena.match_state.feet[shooter]
-	_check((after_pointer.x - spawn.x) * inward > 0 and arena.hud.movement_label.text != "Di chuyển 100%",
-		"Holding a HUD button spends movement")
+	_check((after_pointer.x - spawn.x) * inward > 0 and arena.hud.movement_label.text != "Đi còn %d" % arena.match_state.stamina_cap(shooter)
+		and arena.match_state.stamina[shooter] < arena.match_state.stamina_cap(shooter),
+		"Holding a HUD button walks and spends stamina")
 	await _frames(4)
 	_check(arena.match_state.feet[shooter] == after_pointer, "Releasing the HUD button stops movement")
 	var outward_key := KEY_LEFT if shooter == 0 else KEY_RIGHT
@@ -86,7 +87,18 @@ func _run() -> void:
 	_key(KEY_R, true)
 	_key(KEY_R, false)
 	await _frames(2)
-	_check(arena.match_state.feet[shooter] == spawn and arena.hud.movement_label.text == "Di chuyển 100%", "Restart resets position and movement")
+	_check(arena.match_state.feet[shooter] == spawn
+		and arena.hud.movement_label.text == "Đi còn %d" % arena.match_state.stamina_cap(shooter), "Restart resets position and movement")
+	arena.match_state.stamina[shooter] = Rules.ITEM_COSTS[Rules.Item.PLUS_ONE]
+	arena._walk(inward)
+	await _frames(1)
+	_check("Hết thể lực cho +1, +2, x3." in arena.hud.feedback_label.text,
+		"Walking below an item's cost names the items it priced out")
+	_check("Thiếu 1 thể lực (còn 109, cần 110)" in arena.hud.item_buttons[Rules.Item.PLUS_ONE].tooltip_text,
+		"A priced-out item says how much stamina is missing")
+	_key(KEY_R, true)
+	_key(KEY_R, false)
+	await _frames(2)
 	shooter = arena.match_state.active
 	arena.match_state.wind = 30.0
 
@@ -953,13 +965,16 @@ func _check_fixed_terrain_movement() -> void:
 		var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
 		var shapes := duel.terrain.duplicate()
 		var landed_on_loading := false
-		for step in range(ceili(Rules.MOVE_PER_TURN / Rules.MOVE_PER_STEP) + 30):
+		# Spend stamina down to a 180-unit walk so the walk ends before the tower.
+		const WALK := 180
+		duel.stamina[shooter] = WALK
+		for step in range(ceili(WALK / Rules.MOVE_PER_STEP) + 30):
 			duel.move_active(inward)
 			landed_on_loading = landed_on_loading or duel.feet[shooter].y == Maps.SKYPORT_LEFT_LOADING.position.y
 		var position := duel.feet[shooter]
 		_check(landed_on_loading and position.y == Maps.SKYPORT_Y, "Walking off the deck lands on the loading block and then the floor")
-		_check(absf(position.x - spawn.x) == Rules.MOVE_PER_TURN and duel.movement_left == 0.0,
-			"A fighter cannot exceed the turn movement budget")
+		_check(absf(position.x - spawn.x) == WALK and duel.walk_left() == 0.0 and duel.stamina[shooter] == 0
+			and not duel.can_move(), "Walking spends one stamina per unit and stops when stamina runs out")
 		_check(duel.fighter(shooter).end.y == position.y and duel.muzzle() == position + Rules.MUZZLE_OFFSET * Vector2(inward, 1),
 			"Fighter collision and muzzle follow the new position")
 		duel.wind = 0.0
@@ -970,13 +985,15 @@ func _check_fixed_terrain_movement() -> void:
 			if duel.phase != Rules.Phase.FLIGHT:
 				break
 			duel.advance_shot()
-		_check(duel.terrain == shapes and duel.active != shooter and duel.movement_left == Rules.MOVE_PER_TURN,
+		_check(duel.terrain == shapes and duel.active != shooter
+			and duel.walk_left() == duel.stamina_cap(duel.active) and duel.walk_spent == 0,
 			"A shot leaves the geometry intact and refreshes movement for the next player")
 		duel.active = shooter
+		duel.stamina[shooter] = duel.stamina_cap(shooter)
 		for step in range(120):
 			duel.move_active(inward)
 		var tower_side := Maps.SKYPORT_TOWER.position.x if shooter == 0 else Maps.SKYPORT_TOWER.end.x
-		_check(absf(duel.feet[shooter].x - tower_side) >= Rules.FIGHTER_SIZE.x / 2.0 and duel.movement_left > 0.0,
+		_check(absf(duel.feet[shooter].x - tower_side) >= Rules.FIGHTER_SIZE.x / 2.0 and duel.walk_left() > 0.0,
 			"The tower blocks walking without consuming unused movement")
 
 	var rooftop := Rules.new(P1_OPENING_SEED)
@@ -988,10 +1005,11 @@ func _check_fixed_terrain_movement() -> void:
 	blocked.feet[1] = blocked.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
 	blocked.move_active(1)
 	blocked.move_active(1)
-	_check(blocked.fighter(0).end.x == blocked.fighter(1).position.x and blocked.movement_left == Rules.MOVE_PER_TURN - Rules.MOVE_PER_STEP,
+	_check(blocked.fighter(0).end.x == blocked.fighter(1).position.x
+		and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(Rules.MOVE_PER_STEP),
 		"The fighter can reach but cannot walk through the opponent")
 	blocked.move_active(-1)
-	_check(blocked.feet[0] == Maps.spawn(Maps.Id.ROOFTOP, 0) and blocked.movement_left == Rules.MOVE_PER_TURN - 2.0 * Rules.MOVE_PER_STEP,
+	_check(blocked.feet[0] == Maps.spawn(Maps.Id.ROOFTOP, 0) and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(2.0 * Rules.MOVE_PER_STEP),
 		"Backtracking counts toward the same movement budget")
 	var practice := Rules.new(1, Maps.Id.SKYPORT, true)
 	practice.move_active(1)

@@ -350,9 +350,9 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		skills_toggle.disabled = not aiming
 		wind_button.disabled = not aiming
 	else:
-		movement_label.text = "Di chuyển %d%%" % ceili(100.0 * state.movement_left / Rules.MOVE_PER_TURN)
+		movement_label.text = "Đi còn %d" % floori(state.walk_left())
 		for button in movement_buttons:
-			button.disabled = not aiming or charging or state.movement_left <= 0.0
+			button.disabled = not aiming or charging or not state.can_move()
 		rage_button.disabled = not state.can_toggle_rage()
 		rage_button.text = "Đã bật Nộ" if state.rage_armed else "Nộ"
 		pass_button.disabled = not state.can_pass_turn() or charging
@@ -427,7 +427,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 			elif not aiming:
 				blocked = "Chỉ chọn khi đang ngắm."
 			elif state.stamina[state.active] < Rules.ITEM_COSTS[item]:
-				blocked = "Thiếu thể lực hoặc đang có hỗ trợ xung đột."
+				blocked = _stamina_shortfall(state, item)
 			else:
 				blocked = "Đang có hỗ trợ xung đột."
 		button.tooltip_text = "%s · Phím %d. %s" % [ITEM_EFFECTS[item], item + 3, blocked]
@@ -558,7 +558,7 @@ func _build_help(items_enabled: bool) -> void:
 			"Bật Kỹ năng để dùng +30%, +1, +2, x3. Thể lực hồi đầy sau mỗi phát.",
 		])
 	else:
-		controls.insert(2, "← →    Di chuyển, giới hạn mỗi lượt")
+		controls.insert(2, "← →    Di chuyển, 1 thể lực mỗi bước")
 		controls.append("2    Khiên")
 		if items_enabled:
 			controls.append("3 – 7    Chọn hỗ trợ trận")
@@ -618,6 +618,13 @@ func _skill_text(skill: int) -> String:
 	return "%s · %d" % [SKILL_TITLES[skill], Rules.SKILL_COSTS[skill]]
 
 
+## Tooltip reason for an item the seat cannot afford, e.g. "Thiếu 23 thể lực (còn 87, cần 110)."
+func _stamina_shortfall(state: Rules, item: int) -> String:
+	var left: int = state.stamina[state.active]
+	var cost: int = Rules.ITEM_COSTS[item]
+	return "Thiếu %d thể lực (còn %d, cần %d)." % [cost - left, left, cost]
+
+
 func _refresh_damage_items(state: Rules) -> void:
 	var total := state.damage_multiplier(state.weapons[state.active])
 	for slot in range(damage_buttons.size()):
@@ -628,7 +635,12 @@ func _refresh_damage_items(state: Rules) -> void:
 		button.text = "%s%s · %d" % ["✓ " if chosen else "", DAMAGE_TITLES[slot], Rules.ITEM_COSTS[item]]
 		var reason := ""
 		if button.disabled and not chosen:
-			reason = " Không dùng cùng Băng hoặc Bay." if state.ammo != Rules.Ammo.NORMAL else " Thiếu thể lực hoặc chưa tới lượt ngắm."
+			if state.ammo != Rules.Ammo.NORMAL:
+				reason = " Không dùng cùng Băng hoặc Bay."
+			elif state.stamina[state.active] < Rules.ITEM_COSTS[item]:
+				reason = " " + _stamina_shortfall(state, item)
+			else:
+				reason = " Chỉ chọn khi đang ngắm."
 		button.tooltip_text = "%s sát thương lên đối thủ cho mọi viên của phát này. Cộng dồn với món còn lại và Nộ. Tốn %d thể lực. Phím %d. Hệ số hiện tại ×%s.%s" % [
 			DAMAGE_TITLES[slot], Rules.ITEM_COSTS[item], DAMAGE_KEYS[slot], String.num(total, 2), reason]
 		button.add_theme_stylebox_override("normal", item_styles[0] if chosen else item_styles[2])

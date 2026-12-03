@@ -1,6 +1,6 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4 và GM-5 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-7. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5 và GM-7 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-6. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
@@ -249,6 +249,8 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 ---
 
 ## GM-7 · Di chuyển tốn thể lực
+
+**Đã xong 2026-12-03.** Bỏ quãng 180 riêng. `MOVE_STAMINA_PER_UNIT = 1`, thể lực đi tách khỏi Delay qua `item_spent()`. Chưa leo dốc, chưa rơi vực (chờ SD-09). HUD theo phương án A kèm báo khi mất món (duyệt qua `ui-flow`): khung đi ghi "Đi còn N", dòng phản hồi báo "Hết thể lực cho …", tooltip ô mờ ghi thiếu bao nhiêu thể lực. [Luật hiện hành](../rules/match-flow.md#di-chuyển-trên-địa-hình-cố-định)
 
 **Hiện tại.** 180 đơn vị quãng đường riêng mỗi lượt, 60 đơn vị/giây, không tốn thể lực. Không leo lên mặt cao hơn, không rơi khỏi sân.
 

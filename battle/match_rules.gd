@@ -46,7 +46,9 @@ const MAX_RAGE := 100
 const RAGE_HP_PER_POINT := 4
 const RAGE_DAMAGE_MULTIPLIER := 1.2
 const MOVE_PER_STEP := 1.0
-const MOVE_PER_TURN := 180.0
+## Walking draws from the turn's stamina budget (SD-12 GM-7): one stamina per unit walked.
+## Stamina spent walking never adds delay; only items and skills do.
+const MOVE_STAMINA_PER_UNIT := 1.0
 const AIM_TICKS := 20 * 60
 const TELEPORT_SEARCH := 120.0
 const TELEPORT_SEARCH_STEP := 2.0
@@ -67,7 +69,9 @@ const SHOT_RAGE := 10
 var map_id: Maps.Id
 var terrain: Array
 var feet := PackedVector2Array()
-var movement_left := MOVE_PER_TURN
+## Distance walked this turn and the whole stamina points already charged for it.
+var walked := 0.0
+var walk_spent := 0
 var health := PackedInt32Array([MAX_HP, MAX_HP])
 var stamina := PackedInt32Array([MAX_STAMINA, MAX_STAMINA])
 var guarding := [false, false]
@@ -166,13 +170,22 @@ func take_events() -> Array[Dictionary]:
 	return taken
 
 
+## Units the active seat can still walk with the stamina left after the selected items.
+func walk_left() -> float:
+	return maxf(0.0, (stamina[active] + walk_spent) / MOVE_STAMINA_PER_UNIT - walked)
+
+
+func can_move() -> bool:
+	return not practice and phase == Phase.AIM and walk_left() > 0.0
+
+
 func move_active(direction: int) -> void:
-	if practice or phase != Phase.AIM or direction == 0 or movement_left <= 0.0:
+	if direction == 0 or not can_move():
 		return
 	facing[active] = signf(direction)
 	var position := feet[active]
 	var half_width := FIGHTER_SIZE.x / 2.0
-	var distance := minf(MOVE_PER_STEP, movement_left) * signi(direction)
+	var distance := minf(MOVE_PER_STEP, walk_left()) * signi(direction)
 	position.x = clampf(position.x + distance, half_width, WIDTH - half_width)
 	if position.x == feet[active].x:
 		return
@@ -187,8 +200,11 @@ func move_active(direction: int) -> void:
 	var opponent := fighter(1 - active)
 	if body.merge(_fighter_at(position)).intersects(opponent):
 		return
-	movement_left = maxf(0.0, movement_left - absf(position.x - feet[active].x))
+	walked += absf(position.x - feet[active].x)
 	feet[active] = position
+	var charge := ceili(walked * MOVE_STAMINA_PER_UNIT - 0.0001) - walk_spent
+	stamina[active] -= charge
+	walk_spent += charge
 
 
 ## Highest supporting surface at or below min_y under a fighter centred on x, or INF.
@@ -362,7 +378,7 @@ func fire(angle: float, power: float) -> void:
 	_volley_direction = facing[active]
 	_volley_angle = clampf(angle, min_angle(), max_angle())
 	_volley_power = clampf(power, 0.0, 1.0)
-	_volley_spent = stamina_cap(active) - stamina[active]
+	_volley_spent = item_spent()
 	_volley_ammo = ammo
 	_volley_scale = EXTRA_SHOT_SCALE[extra_shots] * (SPREAD_SCALE if spread else 1.0)
 	_volley_round = 0
@@ -688,7 +704,12 @@ func turn_delay(index: int, spent_stamina: int) -> int:
 
 ## Delay the active seat would gain by releasing the current loadout now.
 func pending_delay() -> int:
-	return turn_delay(active, stamina_cap(active) - stamina[active])
+	return turn_delay(active, item_spent())
+
+
+## Stamina the active seat has put into items and skills this turn, leaving out walking.
+func item_spent() -> int:
+	return stamina_cap(active) - stamina[active] - walk_spent
 
 
 ## Seats expected to aim after the current one, assuming the active seat fires its loadout and
@@ -733,7 +754,7 @@ func _next_turn(timed_out := false) -> void:
 	var spent := _volley_spent
 	if timed_out:
 		_refund_items()
-		spent = stamina_cap(active) - stamina[active]
+		spent = item_spent()
 	delay[active] += turn_delay(active, spent)
 	_volley_spent = 0
 	var shooter := active
@@ -784,7 +805,8 @@ func _refund_items() -> void:
 
 func _pass_turn(next: int) -> void:
 	active = next
-	movement_left = MOVE_PER_TURN
+	walked = 0.0
+	walk_spent = 0
 	rage_armed = false
 	_clear_loadout()
 	turn += 1

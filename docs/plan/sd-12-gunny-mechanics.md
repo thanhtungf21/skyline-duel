@@ -229,6 +229,8 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 
 ## GM-6 · HP theo nhân vật (thay Q1 cho chế độ Chỉ số thật)
 
+**Chuyển sang SD-13 (2026-12-03).** Người dùng muốn HP theo cấp nhân vật tới cấp 50, kèm kinh nghiệm. Phân tích, bảng HP đề xuất và câu hỏi nằm ở [SD-13](sd-13-level-and-hp.md). `floor(Thủ / 10)` và phòng Công bằng 1.000 HP giữ như dưới đây.
+
 **Hiện tại.** `MAX_HP = 1000` cho cả hai ghế. Phòng thủ chỉ giảm sát thương nhận.
 
 **Gunny.** HP gốc theo cấp, cộng HP từ trang bị và từ Phòng thủ, mỗi 7 hoặc 10 Phòng thủ ra 1 HP ([S4], [S7], CXM). Thang HP hàng nghìn (Tu luyện cấp 55 cộng 1095 máu). Chưa có số HP điển hình trong 1v1.

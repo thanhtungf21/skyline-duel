@@ -3,9 +3,10 @@ extends RefCounted
 const Catalog = preload("res://equipment/catalog.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
+const Level = preload("res://equipment/character_level.gd")
 const PATH := "user://profile.json"
 const BACKUP := PATH + ".bak"
-const VERSION := 2
+const VERSION := 3
 const ACTIVE_LOADOUT := "default"
 const STARTING_WALLET := {"gold": 300, "premium": 0, "bound": 100}
 const MAX_BALANCE := 1_000_000_000
@@ -19,6 +20,11 @@ static func load_profile() -> Dictionary:
 	if _is_supported(backup):
 		return _upgrade(backup)
 	return _starter_profile()
+
+
+## Character level derived from the stored cumulative experience (SD-13).
+static func character_level(profile: Dictionary) -> int:
+	return Level.level_for_xp(int(profile.get("xp", 0)))
 
 
 static func item_record(profile: Dictionary, item_id: String) -> Dictionary:
@@ -171,6 +177,11 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 	_share_standard_weapon_upgrades(data)
 	if not data.has("stones"):
 		data.stones = Stones.starter()
+	# v3 (SD-13): cumulative character experience; the level is derived from it.
+	if _version(data) == 2:
+		data.schema_version = VERSION
+	if not data.has("xp"):
+		data.xp = 0
 	return data
 
 
@@ -269,7 +280,9 @@ static func _is_supported(data: Dictionary) -> bool:
 		return false
 	if version == 1:
 		return true
-	if version != VERSION or data.get("wallet") is not Dictionary or data.get("ledger") is not Array:
+	if version not in [2, VERSION] or data.get("wallet") is not Dictionary or data.get("ledger") is not Array:
+		return false
+	if version == VERSION and not _is_balance(data.get("xp")):
 		return false
 	if not _is_balance(data.get("glass_shards")):
 		return false

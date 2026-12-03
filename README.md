@@ -33,3 +33,15 @@ Mỗi người bắt đầu với 100 thể lực và hồi 25 khi tới lượt
 - [Chỉ dẫn làm việc trong repo](AGENTS.md)
 
 Chạy kiểm thử luồng sảnh và trận đấu bằng `godot --headless --path . --script res://tests/ui_smoke.gd`.
+
+## Đối chiếu với Gunny 3.8
+
+Khi có yêu cầu đối chiếu hai dự án, đọc hướng dẫn Gunny 3.8 ở `../GUNNY3.8/README.md`. Trên máy hiện tại, tệp nằm ở `/home/f1/Documents/dev/GUNNY3.8/README.md`. Hướng dẫn chỉ tới từng gói RAR và đường dẫn bên trong để có thể trích riêng nội dung cần đọc.
+
+| Chủ đề | Skyline Duel | Bắt đầu tra ở Gunny 3.8 |
+| --- | --- | --- |
+| Sát thương, lượt, Delay và đạn | [Luật trận](docs/rules/README.md), `battle/match_rules.gd`, [SD-12](docs/plan/sd-12-gunny-mechanics.md) | `ServerNew.rar` → `ServerNew/road/ScriptsPVE/` cho hành vi PvE. `Request.rar` → `Request/BallList.xml` và `Request/TemplateAlllist.xml` cho thông số đạn và chỉ số. |
+| Cấp, HP và trang bị | [SD-13](docs/plan/sd-13-level-and-hp.md), [SD-11](docs/plan/sd-11-equipment.md) | `Request.rar` → `Request/TemplateAlllist.xml` và `Request/ItemStrengthenList.xml` cho mẫu trang bị và dữ liệu cường hóa. Kiểm tra riêng bằng chứng cho công thức cấp và HP. |
+| Nhân vật, HUD và hiệu ứng | [Thiết kế](docs/design/README.md), `ui/match_hud.gd`, `battle/arena.gd` | `Resource.rar` → `Resource/characterDefine.xml`, `Resource/image/equip/`, `Resource/image/bomb/` và `Resource/image/skilleffect/`. `Flash.rar` → `Flash/ui/` cho giao diện. |
+
+Khi ghi kết quả, nêu hành vi tương ứng ở Skyline Duel, gói RAR và đường dẫn hoặc tên hàm phía Gunny 3.8. Phân biệt giá trị cấu hình, hành vi thấy trong mã và kết quả đo từ bản chạy. Công thức sát thương cuối và thứ tự lượt PvP của Gunny 3.8 hiện chưa được xác minh.

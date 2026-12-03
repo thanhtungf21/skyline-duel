@@ -30,6 +30,8 @@ const ITEM_CHARGES := {Item.FREEZE: 1, Item.TELEPORT: 1}
 const EXTRA_SHOT_SCALE := [1.0, 0.9, 0.6]
 const SPREAD_SCALE := 0.5
 const SPREAD_DEGREES := 6.0
+## Largest speed change (fraction of the centre speed) a three-way side bullet may take to land with the centre one.
+const SPREAD_SPEED_BUDGET := 0.17
 const BOOST_MULTIPLIER := 1.3
 const GUARD_MULTIPLIER := 0.5
 const FREEZE_TURNS := 2
@@ -342,7 +344,7 @@ func _launch_round() -> void:
 		var radians := deg_to_rad(_volley_angle + offset)
 		flights.append({
 			"position": feet[_volley_shooter] + MUZZLE_OFFSET * Vector2(direction, 1.0),
-			"velocity": Vector2(direction * cos(radians), -sin(radians)) * speed,
+			"velocity": Vector2(direction * cos(radians), -sin(radians)) * speed * spread_speed_scale(_volley_angle, offset),
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,
 			"lane": int(signf(offset)),
@@ -350,6 +352,32 @@ func _launch_round() -> void:
 	projectile = flights[0].position
 	events.append({"type": "launch", "round": _volley_round})
 	_volley_round += 1
+
+
+## Speed multiplier for a side bullet of x3 or Pow three-way. Every bullet flies as a free projectile; the
+## side bullets keep their ±SPREAD_DEGREES offset and change speed so that, on flat ground and without wind,
+## they land where the centre bullet lands (range ∝ v²·sin 2θ). Each side bullet may move at most
+## SPREAD_SPEED_BUDGET away from the centre speed. When the fan needs more than that, both side bullets keep
+## the same share of their correction, so the fan only partly converges. The need is symmetric around 45°,
+## which gives full convergence from about 20° to 70° and a fan that opens wider towards 15° and 80°.
+static func spread_speed_scale(angle: float, offset: float) -> float:
+	if is_zero_approx(offset):
+		return 1.0
+	var centre := sin(deg_to_rad(2.0 * angle))
+	var steep := _spread_ratio(centre, angle + absf(offset))
+	var flat := _spread_ratio(centre, angle - absf(offset))
+	var need := maxf(absf(steep - 1.0), absf(flat - 1.0))
+	var share := minf(1.0, SPREAD_SPEED_BUDGET / need) if need > 0.0 else 1.0
+	var ratio := steep if offset > 0.0 else flat
+	return 1.0 + (ratio - 1.0) * share
+
+
+## Speed ratio that gives a bullet at side_angle the flat-ground range of the centre bullet.
+static func _spread_ratio(centre_sin: float, side_angle: float) -> float:
+	var side := sin(deg_to_rad(2.0 * side_angle))
+	if side <= 0.0 or centre_sin <= 0.0:
+		return 1.0 + 2.0 * SPREAD_SPEED_BUDGET
+	return sqrt(centre_sin / side)
 
 
 func advance_shot() -> void:
@@ -438,6 +466,7 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 			continue
 		var damage := float(weapon.get("damage", BASE_DAMAGE)) * scale * _falloff(point, index)
 		if index != active:
+			damage *= float(weapon.get("attack_multiplier", 1.0))
 			if boosted:
 				damage *= BOOST_MULTIPLIER
 			if rage_armed:
@@ -608,7 +637,7 @@ func advance_aim_clock() -> bool:
 
 
 func _next_turn(timed_out := false) -> void:
-	var difference := 0 if timed_out else int(weapons[active].get("agi", 0)) - int(weapons[1 - active].get("agi", 0))
+	var difference := 0 if timed_out else int(weapons[active].get("tempo", 0)) - int(weapons[1 - active].get("tempo", 0))
 	_tempo[active] = mini(TEMPO_THRESHOLD, _tempo[active] + maxi(difference, 0))
 	var keep_turn := not timed_out and _tempo[active] >= TEMPO_THRESHOLD and frozen[1 - active] == 0
 	if keep_turn:

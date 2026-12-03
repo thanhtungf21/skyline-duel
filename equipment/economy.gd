@@ -3,6 +3,7 @@ extends RefCounted
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
+const MatchRules = preload("res://battle/match_rules.gd")
 
 enum Action { CRAFT, BUY, RENEW }
 enum StoneAction { ENHANCE, COMPOSE, MERGE }
@@ -10,8 +11,9 @@ enum StoneAction { ENHANCE, COMPOSE, MERGE }
 const FORGE_ITEM := "shirt_pilot"
 const CRAFT_ITEM := "glasses_lam"
 const SHOP_ITEM := "hair_swept"
-const MAX_ENHANCE := 5
 const DEFENCE_PER_LEVEL := 2
+const WEAPON_ENHANCE_MULTIPLIER := 1.10
+const ATTRIBUTE_KEYS := ["attack", "defence", "agility", "luck"]
 const SHARDS_PER_CRAFT := 2
 const REWARD_GOLD := 40
 const REWARD_SHARDS := 1
@@ -34,6 +36,10 @@ static func gear_stats(profile: Dictionary, loadout: Dictionary) -> Dictionary:
 	var bonus := upgrade_stats(profile, loadout)
 	for stat in bonus:
 		stats[stat] = int(stats.get(stat, 0)) + bonus[stat]
+	var weapon := Catalog.item(loadout.get("weapon", ""))
+	var attributes := weapon_attributes(weapon, weapon_level(profile, weapon))
+	for stat in attributes:
+		stats[stat] += attributes[stat]
 	return stats
 
 
@@ -51,12 +57,51 @@ static func upgrade_stats(profile: Dictionary, loadout: Dictionary) -> Dictionar
 		var record := Profile.item_record(profile, Catalog.weapon_base_id(id))
 		if not Profile.is_active(record):
 			continue
-		var stat := "attack" if slot == "weapon" else "defence"
-		bonus[stat] += clampi(int(record.get("enhance_level", 0)), 0, MAX_ENHANCE) * DEFENCE_PER_LEVEL
+		if slot != "weapon":
+			bonus.defence += clampi(int(record.get("enhance_level", 0)), 0, Stones.ARMOR_MAX_LEVEL) * DEFENCE_PER_LEVEL
 		var composition: Dictionary = record.get("composition", {})
 		for attribute in bonus:
 			bonus[attribute] += clampi(int(composition.get(attribute, 0)), 0, Stones.MAX_TIER) * 2
 	return bonus
+
+
+static func weapon_damage(definition: Dictionary, enhance_level: int) -> int:
+	var base_damage := float(definition.get("combat", {}).get("damage", MatchRules.BASE_DAMAGE))
+	return roundi(base_damage * pow(WEAPON_ENHANCE_MULTIPLIER, enhance_level))
+
+
+static func weapon_level(profile: Dictionary, definition: Dictionary) -> int:
+	var id := Catalog.weapon_base_id(definition.get("item_id", ""))
+	var record := Profile.item_record(profile, id)
+	if not Profile.is_active(record):
+		return 0
+	var xp := Stones.enhancement_xp(record, Stones.WEAPON_MAX_LEVEL)
+	return Stones.level_for_xp(xp, Stones.WEAPON_MAX_LEVEL)
+
+
+static func weapon_attributes(definition: Dictionary, enhance_level: int) -> Dictionary:
+	var id := Catalog.weapon_base_id(definition.get("item_id", ""))
+	var base: Dictionary = Catalog.item(id).get("attributes", {})
+	var percent := 156 if enhance_level >= 12 else (120 if enhance_level >= 10 else 100)
+	var values := {}
+	for stat in ATTRIBUTE_KEYS:
+		values[stat] = floori(int(base.get(stat, 0)) * percent / 100.0)
+	return values
+
+
+static func weapon_combat(profile: Dictionary, loadout: Dictionary) -> Dictionary:
+	var weapon := Catalog.weapon(loadout)
+	var combat: Dictionary = weapon.get("combat", {}).duplicate()
+	var combat_loadout := loadout.duplicate()
+	combat_loadout.weapon = weapon.item_id
+	var stats := gear_stats(profile, combat_loadout)
+	combat.damage = weapon_damage(weapon, weapon_level(profile, weapon))
+	combat.attack_multiplier = 1.0 + stats.attack / 1000.0
+	combat.armor = stats.defence / (1000.0 + stats.defence)
+	combat.agi = stats.agility
+	combat.tempo = mini(4, floori(stats.agility / 60.0))
+	combat.crit = 0.75 * stats.luck / (800.0 + stats.luck)
+	return combat
 
 
 static func price(action: Action, item_id := SHOP_ITEM) -> int:
@@ -130,9 +175,8 @@ static func _transact(profile: Dictionary, action: Action, item_id: String) -> E
 	return OK
 
 
-static func forge_xp(record: Dictionary) -> int:
-	var saved_level := clampi(int(record.get("enhance_level", 0)), 0, MAX_ENHANCE)
-	return clampi(int(record.get("enhance_xp", Stones.LEVEL_XP[saved_level])), 0, Stones.LEVEL_XP[MAX_ENHANCE])
+static func enhancement_cap(definition: Dictionary) -> int:
+	return Stones.WEAPON_MAX_LEVEL if definition.get("slot_type") == "weapon" else Stones.ARMOR_MAX_LEVEL
 
 
 static func stone_fee(action: StoneAction, tier: int) -> int:
@@ -151,13 +195,15 @@ static func stone_problem(profile: Dictionary, action: StoneAction, target_id: S
 			return "Kho đá đã đầy"
 	else:
 		var record := Profile.item_record(profile, target_id)
-		if not can_forge(Catalog.item(target_id)) or not Profile.is_active(record):
+		var target := Catalog.item(target_id)
+		if not can_forge(target) or not Profile.is_active(record):
 			return "Chọn trang bị còn hiệu lực"
 		if action == StoneAction.ENHANCE:
 			if stone.family != "enhance":
 				return "Chọn đá cường hóa"
-			if forge_xp(record) >= Stones.LEVEL_XP[MAX_ENHANCE]:
-				return "Đã đạt +5"
+			var cap := enhancement_cap(target)
+			if Stones.enhancement_xp(record, cap) >= Stones.LEVEL_XP[cap]:
+				return "Đã đạt +%d" % cap
 		else:
 			if stone.family == "enhance":
 				return "Chọn đá thuộc tính"
@@ -191,8 +237,10 @@ static func _use_stone(profile: Dictionary, action: StoneAction, target_id: Stri
 	var record := Profile.item_record(profile, target_id)
 	match action:
 		StoneAction.ENHANCE:
-			record.enhance_xp = mini(Stones.LEVEL_XP[MAX_ENHANCE], forge_xp(record) + Stones.FORGE_XP[stone.tier - 1])
-			record.enhance_level = Stones.level_for_xp(record.enhance_xp)
+			var cap := enhancement_cap(Catalog.item(target_id))
+			var xp := Stones.enhancement_xp(record, cap)
+			record.enhance_xp = mini(Stones.LEVEL_XP[cap], xp + Stones.FORGE_XP[stone.tier - 1])
+			record.enhance_level = Stones.level_for_xp(record.enhance_xp, cap)
 		StoneAction.COMPOSE:
 			var chance: int = Stones.CHANCES[stone.tier - 1]
 			result = chance == 100 or roll * 100.0 < chance

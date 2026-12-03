@@ -2,7 +2,7 @@
 
 Thang số tham chiếu cấu trúc của Gunny: máu tính bằng hàng nghìn, thể lực là ngân sách mỗi lượt và đạo cụ tốn thể lực. Nguồn và cách diễn giải ở [kế hoạch SD-07](../plan/sd-07-items.md#tham-chiếu).
 
-Mỗi bên bắt đầu với **1000 HP**. Ống gió có sát thương trúng thẳng **220** (22% thanh máu). Các vũ khí cơ bản có sát thương gốc, giáp và chí mạng riêng. Chí mạng nhân 1,4 và dùng luồng ngẫu nhiên tách khỏi gió. HP thấp nhất là 0.
+Mỗi bên bắt đầu với **1000 HP**. Ống gió có sát thương gốc **220**. Sát thương trúng thẳng còn phụ thuộc Công của người bắn và Thủ của mục tiêu. Chí mạng có tỷ lệ `0,75 × May / (800 + May)`, nhân sát thương với 1,4 và dùng luồng ngẫu nhiên tách khỏi gió. HP thấp nhất là 0.
 
 ## Thể lực
 
@@ -25,7 +25,7 @@ Cấu hình trận 1v1 cho phép bật hoặc tắt cả năm đạo cụ cho ha
 | --- | --- | --- | --- |
 | +1 | 3 | 70 | Bắn 2 lượt liên tiếp cùng góc, lực, gió. Mỗi viên 90% sát thương. |
 | +2 | 4 | 130 | Bắn 3 lượt liên tiếp. Mỗi viên 60% sát thương. |
-| x3 | 5 | 120 | Mỗi lượt bắn tỏa 3 tia ở −6°, 0°, +6°. Mỗi tia 50% sát thương. |
+| x3 | 5 | 120 | Mỗi lượt bắn tỏa 3 tia ở −6°, 0°, +6°. Mỗi tia bên lệch tối đa ±17% vận tốc để rơi cùng chỗ với tia giữa, nên ba tia chụm từ khoảng 20° đến 70° và tách dần ngoài khoảng đó. Mỗi tia 50% sát thương. [Quỹ đạo ba tia](ballistics.md#đạn-ba-tia) |
 | Băng | 6 | 150 | Đạn không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt. 1 lần mỗi trận. |
 | Bay | 7 | 150 | Đạn máy bay giấy không gây sát thương. Người bắn tới chỗ đạn đáp. Góc mở rộng 0–90°. 1 lần mỗi trận. |
 

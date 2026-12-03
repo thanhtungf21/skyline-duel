@@ -4,6 +4,8 @@
 
 ## Tiếp tục từ đây
 
+- **SD-11 · Vai áo chính diện đã duyệt** — Ba Áo dùng sprite đủ hai vai. Khi thêm mẫu, tách vũ khí khỏi áo và đối chiếu cùng bộ trong Túi ở 960×540 và 640×360, rồi kiểm lúc rút và cất vũ khí theo hai hướng trong trận. [Quy tắc](docs/design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí) · [Bàn giao](docs/STATUS.md#bàn-giao)
+
 - **SD-05 · SD-11 · Trang phục từ Túi vào trận** — Giữ ba mẫu mỗi nhóm Áo, Tóc, Kính, Mũ và hai Set tương thích. Đã cân lại vai và cổ, tăng độ rõ mũi miệng, thêm chuột phải để mặc nhanh trước khi lưu. [Kế hoạch](docs/plan/sd-11-equipment.md#áo-trọn-thân-và-phụ-kiện-dùng-chung-giữa-túi-và-trận) · [Ảnh trước và sau](screenshots/sd-11/can-lai-ao-co/so-sanh-avatar.png)
 
 - **SD-05 · SD-11 · Dựng lại khung mẫu trong trận** — Bốn ảnh đã bị trả vì đầu, đổi chân và mũ/kính. Đã ghi cách dựng ba dáng Phi công, chia lớp theo tờ duyệt và kiểm điểm tì/điểm đeo trước khi thêm bộ khác. [Khung mẫu tối thiểu](docs/design/avatar-layering-and-animation.md#16-khung-mẫu-tối-thiểu-cho-trang-phục-trong-trận)
@@ -12,7 +14,11 @@
 
 - **SD-02 · SD-05 · SD-07 · SD-11 · Bản đã tích hợp** — F5 để xem Sảnh, Phòng 1v1, Túi, Cửa hàng và HUD. Cả hai ghế nằm thấp qua lượt, chỉ hơi vươn lúc bắn. Súng chuẩn dùng chung nâng cấp cho các kiểu. Ảnh bản chạy ở `%TEMP%/skyline-prone-live-*.png`. [Bàn giao](docs/STATUS.md#bàn-giao)
 
-- **SD-02 · SD-11 · Canh Sảnh và preview Xưởng** — Icon, nhãn thanh dưới và ví đã căn giữa trong Godot. Đã đối chiếu Tiệm Rèn Gunny 1 và bảng tỷ lệ 2011. Hai preview dùng đá đặt theo ô và kho bên phải. Luật XP đang chạy, phương án tỷ lệ theo đá cấp 1–5 chờ duyệt. [Preview và công thức](docs/plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1)
+- **SD-02 · SD-11 · Canh Sảnh và preview Xưởng** — Icon, nhãn thanh dưới và ví đã căn giữa trong Godot. Hai preview dùng đá đặt theo ô và kho bên phải. Luật XP đang chạy đến +5, đã kiểm tra trực tiếp với Lu Gạch. Phương án tỷ lệ trong preview đến +5 chờ duyệt. Nếu mở đến +12, cần chốt tỷ lệ và hậu quả thất bại dựa trên bảng đối chiếu Gunny PC đời đầu. [Preview](docs/plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1) · [Bảng Gunny PC](docs/plan/sd-11-equipment.md#cường-hóa-gunny-pc-đời-đầu-đến-12)
+
+- **SD-11 · Cân bằng vũ khí và Hộ giáp** — Bản local dùng sát thương gốc 220, riêng Pháo 225. Cường hóa tăng 10% lũy tiến mỗi cấp, làm tròn cuối. Có bảng +0 đến +12 và mốc đối chiếu HP. Khi thiết kế tiến trình HP, đo số phát hạ gục và tổ hợp Pow, đạo cụ trên hai sân. [Công thức](docs/plan/sd-11-equipment.md#công-thức-sát-thương-cường-hóa-theo-gunny-pc) · [Cấu hình local](docs/plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận)
+
+- **SD-11 · Bốn thuộc tính vũ khí Gunny WOW** — Túi, Xưởng và trận đã dùng bảng Công, Thủ, Nhanh, May với ×1,20 ở +10/+11 và ×1,56 ở +12. Vũ khí rèn bằng XP đến +12. Vũ khí mới theo ngân sách và công thức chung. Bước tiếp theo của cân bằng là đo kèo lệch cấp sau khi có tiến trình HP. [Bảng mốc và tiêu chí](docs/plan/sd-11-equipment.md#bốn-thuộc-tính-vũ-khí-theo-gunny-wow)
 
 - **SD-02 · SD-11 · Sảnh, Túi và Xưởng** — F5 để chạy bản đã tích hợp. Đạo cụ đọc kho, Bộ mặc đổi ba phần, Set phủ toàn thân. Bưu tá Mây nữ có góc ¾ vẽ riêng. Xưởng thử đá cấp 1–5 bằng gói cấp một lần và thưởng trận. Số về phí, XP, tỷ lệ và chỉ số chờ chơi thử cân bằng. Ảnh ở `%TEMP%/skyline-revised-live-*.png`. [Sảnh](docs/design/hub-and-hud.md#preview-sd-02--sảnh-ở-1600900) · [Xưởng](docs/plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) · [Nhân vật](docs/design/avatar-layering-and-animation.md#13-vẽ-lại-góc-nghiêng-và-nhịp-đứng)
 
@@ -42,11 +48,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-03 | SD-05 · SD-11 | Lọc mẫu tương thích, cân lại tỷ lệ áo và khuôn mặt, thêm chuột phải trong Túi. | Kiểm rig, UI, luật trận và điểm ghép đạt. Đã xác nhận vùng bỏ ống gió cắt vai chính diện của cả ba Áo và bổ sung quy tắc thiết kế. [Bàn giao](docs/STATUS.md#bàn-giao) |
+| 2026-12-03 | SD-08 | Đạn ba tia (x3 và Pow ba tia) lệch ±6°, hai viên bên bù vận tốc tối đa ±17% để chụm với viên giữa, nên chụm từ khoảng 20° đến 70° và tách dần ngoài khoảng đó. Gió vẫn tách ba viên. | `match_rules_items.gd` đạt. Ảnh ở `screenshots/sd-08/dong-bo-3-tia/`. Còn mở: từ 73° trở lên, viên giữa không tới đối thủ ở lực tối đa. [Luật](docs/rules/ballistics.md#đạn-ba-tia) |
+| 2026-12-03 | SD-11 | Tích hợp bốn thuộc tính Gunny WOW, mở vũ khí +12, ghi quy tắc cho vũ khí mới. | Kiểm thử Godot và render hai cỡ đạt. Chuột phải trang bị nhanh Áo và vũ khí vào bộ thử. [Bàn giao](docs/STATUS.md#bàn-giao) |
+| 2026-12-03 | SD-05 · SD-11 | Lọc mẫu tương thích, cân lại tỷ lệ áo và khuôn mặt, thêm chuột phải trong Túi. Tích hợp bản sửa vai đã duyệt cho Phi công, Chỉ huy và Trinh sát. | Ảnh Godot ở 960×540 và 640×360, cùng hai hướng rút và cất Ống gió Mây trong trận. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-05 · SD-11 | Gỡ góc ¾ khỏi Túi, render ba bộ phối, lưu tờ sáu tư thế đã duyệt và cách đổi Áo trên rig chung. | UI smoke và rig đạt cho phần preview chính diện. Tờ đã duyệt chờ tích hợp Godot. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-02 | SD-02 · SD-05 · SD-07 · SD-11 | Tích hợp các bố cục duyệt, dáng nằm chung, đếm giờ, Áo trọn bộ và kiểu Súng chuẩn dùng chung nâng cấp. | UI smoke, rig và luật trận đạt. Bản chạy Godot 1600×900, 960×540 và 640×360. [Bàn giao](docs/STATUS.md#bàn-giao) |
-| 2026-12-02 | SD-02 · SD-07 · SD-11 | Dựng lại Túi nhân vật và hai lượt HUD theo bố cục hai ảnh người dùng gửi. | Render Godot ba kích thước. Chờ duyệt. [Bàn giao](docs/STATUS.md#bàn-giao) |
-| 2026-12-02 | SD-02 · SD-05 · SD-07 · SD-11 | Ghi ba màn đã duyệt, dựng lại HUD, hồ sơ năm ô, Áo trọn bộ và tờ bò/nằm bắn. | Kiểm tra render Godot ở ba kích thước. Chờ duyệt. [Bàn giao](docs/STATUS.md#bàn-giao) |
 
 ## Duy trì bộ nhớ
 

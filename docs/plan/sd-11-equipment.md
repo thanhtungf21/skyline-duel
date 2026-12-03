@@ -165,27 +165,28 @@ Túi, Cửa hàng và Xưởng chỉ cho chọn các mẫu đã có hình cho ha
 
 Chuột phải vào món trong Túi để mặc nhanh vào bản thử. Bấm lại món đang mặc giữ nguyên món đó. Áo thay cùng lúc thân, quần và giày. Nút **Lưu trang bị** xác nhận bộ đang thử. Mốc duyệt hình mới gồm vai và thân áo cân với đầu, cổ áo khớp dưới cằm, mũi và miệng đọc được, và đế giày giữ đúng đường sàn khi dùng chung bộ qua Túi và trận. [Ảnh trước và sau](../../screenshots/sd-11/can-lai-ao-co/so-sanh-avatar.png) · [Cận cảnh trong trận](../../screenshots/sd-11/can-lai-ao-co/02-sau-pha.png)
 
-Đối chiếu 2026-12-03 xác nhận vùng bỏ ống gió khi vẽ chính diện cắt mất một phần vai bên trái ảnh ở cả ba Áo. Nghiệm thu bản sửa và các Áo mới theo [quy tắc vai áo và vũ khí](../design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí).
+Ba Áo Phi công, Chỉ huy và Trinh sát đã phục hồi phần vai bị ống gió che trên atlas chính diện. Áo mới dùng cùng tiêu chí đối chiếu khi ẩn vũ khí và khi rút, cất trong trận. [Quy tắc vai áo và vũ khí](../design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí) · [Ảnh duyệt](../../screenshots/sd-11/sua-vai-ao/so-sanh-vai-ao.png)
 
 ## Chín vũ khí cơ bản và cách đeo trong trận
 
 Bản thử SD-05 · SD-11 trên Bến Mây dùng bộ Phi công nam nhìn ngang đã duyệt về tư thế bò. Dây đeo phân theo hình dáng. Pháo, Phi Tiêu và Sấm Sét nằm chéo qua lưng. Lựu Đạn móc quai hông. Lu Gạch, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ nằm sát giữa lưng như kiện đeo. Các món che sau thân, dây và khóa đi qua lớp áo. Mỗi nhịp bò có vị trí đeo riêng và lật cùng hướng nhìn. Giữ nút bắn chuyển từ đeo sang thao tác cầm, thả sinh đạn hoặc tia, rồi cất lại. Bản thử dùng cơ chế giữ–thả của Gunny. Ảnh minh họa và tài liệu Gunny đã tra không công bố thông số rig hay vị trí móc, nên sơ đồ dây đeo và sprite dưới đây do Skyline Duel thiết kế. [Cách bắn Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html) · [Vũ khí Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/vu-khi.html) · [Bảng trang bị Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/vu-khi-trang-bi.html)
 
-Các trị số đã vào bản local làm mốc chơi thử, tính theo 220 sát thương trực tiếp của Ống gió Mây. Bán kính hố tính theo pixel trong hệ tọa độ sân.
+Các vũ khí local có sát thương gốc 220 ở +0, riêng Pháo là 225 theo bảng WOW Gunny. Bán kính hố tính theo pixel trong hệ tọa độ sân. [Bảng WOW](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/vu-khi-trang-bi.html)
 
-| Vũ khí | Góc | ST gốc | Hố | Giảm ST | Nhanh | Chí mạng | Pow |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Lu Gạch | 20–75° | 220 | 32 | 8% | 0 | 4% | ×1,38 |
-| Lựu Đạn | 45–78° | 169 | 47 | 19% | 0 | 3% | ×1,24 |
-| Pháo | 20–65° | 260 | 17 | 2% | 0 | 3% | ×1,64 |
-| Phi Tiêu | 15–64° | 178 | 18 | 2% | 4 | 5% | ×1,38 |
-| Tủ Thuốc | 20–63° | 237 | 22 | 3% | 3 | 4% | ×1,31 |
-| Túi Vũ Khí | 25–70° | 193 | 27 | 16% | 1 | 17% | ×1,31 |
-| Sấm Sét | 20–65° | 199 | 24 | 2% | 1 | 22% | Ba tia, ×1,49, bỏ qua 65% phần giáp |
-| Tivi Tủ Lạnh | 50–76° | 215 | 39 | 9% | 1 | 8% | ×1,32 |
-| Giỏ Đồ | 25–70° | 185 | 25 | 5% | 4 | 19% | Ba tia, ×1,40 |
+| Vũ khí | Góc | ST gốc | Hố | Pow |
+| --- | --- | ---: | ---: | --- |
+| Lu Gạch | 20–75° | 220 | 32 | ×1,38 |
+| Lựu Đạn | 45–78° | 220 | 47 | ×1,24 |
+| Pháo | 20–65° | 225 | 17 | ×1,64 |
+| Phi Tiêu | 15–64° | 220 | 18 | ×1,38 |
+| Tủ Thuốc | 20–63° | 220 | 22 | ×1,31 |
+| Túi Vũ Khí | 25–70° | 220 | 27 | ×1,31 |
+| Sấm Sét | 20–65° | 220 | 24 | Ba tia, ×1,49, bỏ qua 65% phần giáp |
+| Tivi Tủ Lạnh | 50–76° | 220 | 39 | ×1,32 |
+| Giỏ Đồ | 25–70° | 220 | 25 | Ba tia, ×1,40 |
 
-- Bản local dùng cùng điểm phóng và hướng đã khóa trong loạt. Pow lấy thanh Nộ, ba tia chia hệ số mỗi viên. Chí mạng nhân 1,4 và dùng RNG riêng với gió. Mỗi lượt của người có Nhanh cao hơn tích chênh lệch Nhanh, đủ 12 được nối một lượt nếu đối thủ đang hoạt động. Công thức thử này dùng để so vai trò. Đối chiếu Delay SD-08 và công thức chỉ số SD-10 khi chốt cân bằng cho bản PvP.
+- Bản local dùng cùng điểm phóng và hướng đã khóa trong loạt. Pow lấy thanh Nộ, ba tia chia hệ số mỗi viên. Công, Thủ, Nhanh và May lấy từ [bảng thuộc tính đã tích hợp](#bốn-thuộc-tính-vũ-khí-theo-gunny-wow). Chí mạng nhân 1,4 và dùng RNG riêng với gió.
+
 - Lựu Đạn và các món cơ bản khoét bệ, trụ của Bến Mây và vật chắn của Mái nhà hoàng hôn. Hố dùng chung dữ liệu cho va chạm, cao độ đứng và minimap. Mặt sàn chính vẫn chịu lực. Việc khoét xuyên sàn và phân xử rơi thuộc SD-09.
 - Tiêu chí nghiệm thu gồm đủ chín món chọn được cho hai ghế, duyệt vùng tiếp xúc dây/áo và tay/vũ khí ở cả hai hướng, khớp góc và hướng phóng, test theo seed cho Nhanh và chí mạng, thấy được khác biệt độ khoét giữa Pháo và Lựu Đạn. Xem lại giá trị trên cả hai kích thước HUD và nhiều bộ đồ. Danh mục v5 đã giữ ID các món cũ và cấp thêm chín mẫu vào Túi. Phòng 1v1 chốt loại vũ khí mỗi ghế khi vào trận. Phòng tập dùng lựa chọn của P1. Hai chế độ chỉ số dự kiến ở trên vẫn thuộc SD-10.
 - Nguồn sprite là ImageGen, mỗi món là một PNG trong suốt vẽ riêng cho dự án. Prompt chung yêu cầu một vật thể 2D chibi góc ngang hoặc hơi ba phần tư quay phải, viền xanh đen, đổ sáng ấm, nhìn rõ ở 24 px, nền alpha, không chữ. Mô tả hình lần lượt là lu đất nung và gạch, quả lựu hạt mầm, pháo đồ chơi tráng men, bó phi tiêu tím, túi cứu thương, túi dụng cụ khóa đồng, trượng tia sét, CRT xanh bạc hà ghép tủ lạnh và giỏ mây đựng trái cây. Các sprite đã duyệt nằm trong thư mục [arsenal](../../art/equipment/arsenal). Bộ Phi công nam dùng atlas nhìn ngang, các bộ còn lại dùng tư thế ghép lớp của rig trang phục.
@@ -289,17 +290,163 @@ Túi nhân vật đặt người mặc ở giữa cột trái, các ô **Mũ/Nó
 | 4 | 42 | 83 | 60% | +8 |
 | 5 | 70 | 153 | 45% | +10 |
 
-- Cường hóa tiêu một viên và 60 Vàng nhân cấp đá. Mũ hoặc áo được +2 Thủ mỗi cấp, vũ khí được +2 Công mỗi cấp. XP có hiệu lực qua lần lưu và chặn thao tác khi đạt +5.
+- Cường hóa tiêu một viên và 60 Vàng nhân cấp đá. Mũ hoặc áo được +2 Thủ mỗi cấp, tối đa +5. Vũ khí rèn tới +12 và tăng sát thương gốc theo [công thức lũy tiến](#công-thức-sát-thương-cường-hóa-theo-gunny-pc). XP lưu qua các phiên.
+- Ngưỡng XP tích lũy thử cho vũ khí từ +6 đến +12 lần lượt là 237, 335, 447, 573, 713, 867 và 1.035. Đá vẫn có năm cấp. Các mốc đến +5 dùng bảng trên.
 - Hợp thành tiêu một viên và 80 Vàng nhân cấp đá. Chu Tước tăng Công, Huyền Vũ tăng Thủ, Thanh Long tăng Nhanh, Bạch Hổ tăng May mắn. Thành công thay bậc thấp hơn của cùng thuộc tính. Thất bại giữ bậc đã có. Mũ, áo và vũ khí có chỉ số dùng được cả hai thao tác.
 - Dung luyện tiêu bốn viên cùng loại và cấp cùng 20 Vàng nhân cấp đá. Thành công 100% và nhận một viên cùng loại ở cấp kế. Cấp 5 là giới hạn.
 - Hồ sơ local có gói đá chơi thử khi nâng dữ liệu lần đầu. Mỗi lượt nhận thưởng trận 1v1 cấp một đá cường hóa và một đá thuộc tính cấp 1 theo mã trận. Sổ cái lưu Vàng, số lượng đá, kết quả và biên nhận cùng giao dịch. Có ca kiểm tra lặp biên nhận, thiếu đá, giữ bậc khi thất bại và giới hạn cấp.
-- Trận chụp chỉ số nâng từ bộ đã trang bị của hồ sơ P1 khi vào sân. Công cộng trực tiếp vào sát thương chuẩn, Thủ và May mắn cộng 0,5 điểm phần trăm mỗi điểm vào giảm sát thương và chí mạng, với trần lần lượt 90% và 50%. Nhanh tham gia tính thứ tự mở trận. Thiết lập chỉ số nằm ở lớp điều phối của trận.
+- Trận chụp chỉ số từ bộ đã chọn khi vào sân. Cấp cường hóa và Hợp thành của P1 lấy từ hồ sơ. Công, Thủ, Nhanh và May dùng cùng [quy tắc thuộc tính](#bốn-thuộc-tính-vũ-khí-theo-gunny-wow).
+
+### Cường hóa Gunny PC đời đầu đến +12
+
+Gunny 2.3 (Bộ Lạc Tà Thần, 2010) nâng trần từ +9 lên +12. Vũ khí đổi ngoại hình ở +10 và +12. Hướng dẫn Tiệm Rèn mô tả lượt rèn dùng đá và bùa nếu có. Thành công tăng cấp, thất bại có thể làm tụt cấp, đá và bùa đã dùng bị tiêu hao. [Gunny 2.3](https://gunnypc.vnggames.com/tin-tuc/huong-dan/hinh-anh-vu-khi-12.html) · [Hướng dẫn Tiệm Rèn](https://gunnypc.vnggames.com/thuvien/tinh-nang/cuong-hoa-vat-pham.html)
+
+Bảng dưới đây chép từ thống kê của Rest In Peace do VNG đăng ngày 12/03/2011. Mỗi ô là tỷ lệ dùng **một viên** ở rèn thường, trước thưởng Guild và bùa. Tác giả lưu ý ba hàng +10, +11 và +12 chưa chính xác. [Bài đăng VNG](https://gunnypc.vnggames.com/tin-tuc/cong-dong/tinh-ty-le-cuong-hoa-thanh-cong.html) · [Ảnh bảng gốc](https://img.zing.vn/gn/images/data/baiviet/13-03-2011/1.jpg)
+
+| Cấp muốn lên | Đá I | Đá II | Đá III | Đá IV | Đá V |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| +1 | 25% | 100% | 100% | 100% | 100% |
+| +2 | 6,25% | 25% | 100% | 100% | 100% |
+| +3 | 1,563% | 6,25% | 25% | 100% | 100% |
+| +4 | 0,391% | 1,563% | 6,25% | 25% | 100% |
+| +5 | 0,195% | 0,781% | 3,125% | 12,5% | 62,5% |
+| +6 | 0,098% | 0,391% | 1,563% | 6,25% | 31,25% |
+| +7 | 0,049% | 0,195% | 0,781% | 3,125% | 15,625% |
+| +8 | 0,024% | 0,098% | 0,391% | 1,563% | 7,813% |
+| +9 | 0,012% | 0,049% | 0,195% | 0,781% | 3,910% |
+| +10 | 0,006% | 0,024% | 0,098% | 0,391% | 1,953% |
+| +11 | 0,003% | 0,012% | 0,049% | 0,195% | 0,977% |
+| +12 | 0,0015% | 0,006% | 0,024% | 0,098% | 0,488% |
+
+Theo ghi chú trong ảnh, hai hoặc ba viên cùng cấp nhân tỷ lệ một viên với hai hoặc ba. Rèn Guild nhân tỷ lệ rèn thường với `1 + cấp Guild × 0,10`, theo cách bảng gọi cấp Guild. Bùa 15% hoặc 25% tiếp tục nhân tỷ lệ rèn Guild với 1,15 hoặc 1,25. Ví dụ ba đá V khi lên +9 có khoảng 11,73% ở rèn thường. [Ảnh bảng gốc](https://img.zing.vn/gn/images/data/baiviet/13-03-2011/1.jpg)
+
+### Công thức sát thương cường hóa theo Gunny PC
+
+Bản local dùng đường tăng lũy tiến 10% mỗi cấp cho vũ khí theo Gunny đời cũ. Dùng cấp cường hóa của món và một giá trị Sát thương gốc ở +0. Đường tăng Máu và chỉ số theo cấp nhân vật sẽ được thiết kế riêng.
+
+```text
+Sát thương(cấp) = làm tròn gần nhất(Sát thương gốc × (11/10)^cấp)
+Sát thương cộng thêm = Sát thương(cấp) − Sát thương gốc
+```
+
+Tính từ gốc và làm tròn một lần ở cuối. Với chỉ số nguyên không âm, phần lẻ đúng 0,5 làm tròn lên. Túi, Xưởng và cấu hình đầu trận dùng chung công thức. Trận local lấy cấp vũ khí từ hồ sơ P1 và gộp Công từ Hợp thành vào hệ số Tấn công. Phòng thủ, khoảng cách nổ, Pow, chí mạng và đạo cụ tiếp tục thuộc các bước tính sát thương trong trận.
+
+Hướng dẫn DDTank năm 2010 mô tả mỗi cấp tăng 10% so với sát thương đang có. Bảng theo cấp của nhà vận hành 4399 cho các mốc cộng gần đúng +61% ở +5, +135% ở +9 và +214% ở +12. Dữ liệu Gunny PC dưới đây đối chiếu hệ số và cách làm tròn với chỉ số hiển thị của từng món. [Hướng dẫn DDTank 2010](https://games.sina.com.cn/z/ddt/2010-07-08/2358378601.shtml) · [Bảng cường hóa 4399 năm 2011](https://news.4399.com/dandantang/youxiziliao/qianghua/201103-21-90098.html)
+
+| Vũ khí Gunny PC | Cấp | Sát thương gốc + phần cường hóa ghi nhận | Công thức trước → sau làm tròn | Nguồn |
+| --- | ---: | ---: | ---: | --- |
+| WOW Tivi Tủ Lạnh | +11 | 220 + 408 = 628 | 627,686 → 628 | [Ảnh hồ sơ Gà Bay 2011](https://img.zing.vn/gunnynew/images/data/19-06-2011/2.jpg) |
+| WOW Tivi Tủ Lạnh | +12 | 220 + 470 = 690 | 690,454 → 690 | [Ảnh so sánh 2012](https://img.zing.vn/gn/images/data/00Noel/sosanh.png) |
+| WOW Sấm Sét | +12 | 220 + 470 = 690 | 690,454 → 690 | [Ảnh hồ sơ Gà Bay 2011](https://img.zing.vn/gunnynew/images/data/19-06-2011/3.jpg) |
+| WOW Lu Gạch | +12 | 220 + 470 = 690 | 690,454 → 690 | [Bảng so sánh Gunny Team 2011](https://gunnypc.vnggames.com/tin-tuc/cong-dong/so-sanh-vu-khi-wow-va-vu-khi-truyen-thuyet.html) |
+| WOW Noel | +12 | 230 + 492 = 722 | 721,839 → 722 | [Ảnh so sánh 2012](https://img.zing.vn/gn/images/data/00Noel/sosanh.png) |
+| VIP Boomerang | +12 | 242 + 517 = 759 | 759,499667 → 759 | [Bảng so sánh Gunny Team 2011](https://gunnypc.vnggames.com/tin-tuc/cong-dong/so-sanh-vu-khi-wow-va-vu-khi-truyen-thuyet.html) |
+| Cuồng Long Trượng | +12 | 275 + 588 = 863 | 863,068 → 863 | [Bảng Gunny Team 2014](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/tren-tay-cuong-long-truong-vu-khi-ba-nhat-gunny.html) |
+
+Tivi +11 và Noel +12 phân biệt làm tròn gần nhất với bỏ phần lẻ. Tivi +11 cũng phân biệt làm tròn cuối (628) với làm tròn từng lần nâng (627). Boomerang trước khi làm tròn là 759,499667 nên cho 759. Bảy quan sát ở bốn mức sát thương gốc khớp công thức. Các mốc Gunny PC dưới +11 trong bảng tiếp theo được suy ra từ công thức và hướng dẫn DDTank.
+
+| Cấp | Hệ số hiển thị | Gốc 220 | Gốc 225 | Gốc 230 | Gốc 242 | Gốc 275 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| +0 | 1,000000 | 220 | 225 | 230 | 242 | 275 |
+| +1 | 1,100000 | 242 | 248 | 253 | 266 | 303 |
+| +2 | 1,210000 | 266 | 272 | 278 | 293 | 333 |
+| +3 | 1,331000 | 293 | 299 | 306 | 322 | 366 |
+| +4 | 1,464100 | 322 | 329 | 337 | 354 | 403 |
+| +5 | 1,610510 | 354 | 362 | 370 | 390 | 443 |
+| +6 | 1,771561 | 390 | 399 | 407 | 429 | 487 |
+| +7 | 1,948717 | 429 | 438 | 448 | 472 | 536 |
+| +8 | 2,143589 | 472 | 482 | 493 | 519 | 589 |
+| +9 | 2,357948 | 519 | 531 | 542 | 571 | 648 |
+| +10 | 2,593742 | 571 | 584 | 597 | 628 | 713 |
+| +11 | 2,853117 | 628 | 642 | 656 | 690 | 785 |
+| +12 | 3,138428 | 690 | 706 | 722 | 759 | 863 |
+
+Với dữ liệu local hiện tại, vũ khí gốc 220 đạt 354 ở +5. Pháo gốc 225 đạt 362. Khi xây đường tăng HP theo cấp nhân vật, dùng tỷ lệ mất máu của phát chuẩn để chọn mốc. Ví dụ mốc hiện tại là 220/1.000 ≈ 22% khi trúng thẳng. Nếu giữ tỷ lệ này, mức Sát thương 354 ở +5 hoặc 690 dự kiến ở +12 của Ống gió tương ứng khoảng 1.610 hoặc 3.140 HP trước các lớp phòng thủ. Cấp nhân vật tương ứng cần chốt khi thiết kế HP.
+
+Xưởng local dùng XP với trần +12 cho vũ khí và +5 cho nón, áo. Hồ sơ cũ giữ cấp, XP và Hợp thành. Mốc số phát hạ gục theo cấp nhân vật và kèo lệch cấp chờ thiết kế tăng HP và chơi thử.
+
+### Bốn thuộc tính vũ khí theo Gunny WOW
+
+**Đã tích hợp local.** Nguồn là bảng WOW Gunny PC cổ điển, với bốn cột theo thứ tự Công / Thủ / Nhanh / May. Mỗi vũ khí trong chín mẫu có tổng 418 điểm ở +0 và 650 điểm ở +12. Pháo thiên Công, Lựu Đạn thiên Thủ, Phi Tiêu thiên Nhanh, Sấm Sét thiên May, Tivi Tủ Lạnh chia đều bốn chỉ số. [Bảng WOW +0](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/vu-khi-trang-bi.html) · [Các mốc +10 và +12](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/vu-khi.html) · [Đối chiếu tổng +12 của Gunny Team](https://gunnypc.vnggames.com/tin-tuc/cong-dong/so-sanh-vu-khi-wow-va-vu-khi-truyen-thuyet.html)
+
+| Cấp cường hóa vũ khí | Bốn thuộc tính theo điểm gốc |
+| --- | --- |
+| +0 đến +9 | Giữ điểm gốc |
+| +10 và +11 | `floor(điểm_gốc × 120 / 100)` |
+| +12 | `floor(điểm_gốc × 156 / 100)` |
+
+Pháo +9 trong ảnh Gunny có 275 / 66 / 44 / 33 trước Hợp thành. Tivi +11 có 124 / 126 / 124 / 126, khớp hệ số 1,20. Ở +12, tính trực tiếp từ điểm gốc và bỏ phần lẻ ở cuối. Ví dụ Nhanh của Lu Gạch là `floor(33 × 1,56) = 51`, còn lấy chỉ số đã hiện ở +10 cho `floor(39 × 1,30) = 50`. Các nguồn và phiên bản khác có thể dùng bộ số khác. Riêng trong bộ mẫu này, Sát thương của vũ khí tiếp tục tăng ở từng cấp theo công thức 10% lũy tiến ở mục trên. Gunny 2.3 cũng đánh dấu +10 và +12 bằng thay đổi ngoại hình. [Ảnh Pháo +9](https://img.zing.vn/gn/images/data/baiviet/1-nam-nhin-lai-4.JPG) · [Ảnh Tivi +11](https://img.zing.vn/gunnynew/images/data/19-06-2011/2.jpg) · [Mốc đổi ngoại hình Gunny 2.3](https://gunnypc.vnggames.com/tin-tuc/huong-dan/hinh-anh-vu-khi-12.html)
+
+| Vũ khí | +0 đến +9 | +10 và +11 | +12 |
+| --- | --- | --- | --- |
+| Lu Gạch | 198 / 143 / 33 / 44 | 237 / 171 / 39 / 52 | 308 / 223 / 51 / 68 |
+| Lựu Đạn | 44 / 275 / 33 / 66 | 52 / 330 / 39 / 79 | 68 / 429 / 51 / 102 |
+| Pháo | 275 / 66 / 44 / 33 | 330 / 79 / 52 / 39 | 429 / 102 / 68 / 51 |
+| Phi Tiêu | 66 / 33 / 275 / 44 | 79 / 39 / 330 / 52 | 102 / 51 / 429 / 68 |
+| Tủ Thuốc | 143 / 33 / 198 / 44 | 171 / 39 / 237 / 52 | 223 / 51 / 308 / 68 |
+| Túi Vũ Khí | 44 / 198 / 33 / 143 | 52 / 237 / 39 / 171 | 68 / 308 / 51 / 223 |
+| Sấm Sét | 33 / 44 / 66 / 275 | 39 / 52 / 79 / 330 | 51 / 68 / 102 / 429 |
+| Tivi Tủ Lạnh | 104 / 105 / 104 / 105 | 124 / 126 / 124 / 126 | 162 / 163 / 162 / 163 |
+| Giỏ Đồ | 44 / 33 / 143 / 198 | 52 / 39 / 171 / 237 | 68 / 51 / 223 / 308 |
+| Ống gió (Súng chuẩn Skyline) | 100 / 100 / 100 / 100 | 120 / 120 / 120 / 120 | 156 / 156 / 156 / 156 |
+
+Áp hệ số mốc lên bốn dòng của riêng vũ khí, rồi cộng Hợp thành và chỉ số từ nhân vật, nón, áo. Ví dụ thêm 50 Công Hợp thành cho Pháo +12 cho 479 Công từ món. Giữ sát thương gốc đã duyệt là 220, riêng Pháo 225.
+
+Công nhân sát thương lên đối thủ với `1 + Công / 1.000` và Thủ nhân sát thương nhận với `1.000 / (1.000 + Thủ)` theo [SD-10](sd-10-stats.md#chỉ-số-và-công-thức-triển-khai). May mắn cho tỷ lệ chí mạng `0,75 × May / (800 + May)` với hệ số chí mạng local ×1,4. Hai ghế dùng cùng công thức. P1 lấy trang bị đã chọn và nâng cấp trong hồ sơ. P2 dùng bộ mẫu và vũ khí đã chọn ở +0. Bia phòng tập có 0 Thủ.
+
+Nhanh dùng điểm đầy đủ để xét người mở trận. Với luật nối lượt local, tạm quy đổi sang `min(4, floor(Nhanh / 60))` trước khi tính chênh lệch vào ngưỡng 12. Ví dụ Phi Tiêu có 275 Nhanh và Pháo có 44 Nhanh. Đưa thẳng chênh lệch 231 vào ngưỡng 12 sẽ cho lượt nối sau ngay lượt đầu. Theo quy đổi thử, chênh lệch là 4, cần ba lượt tích đủ. Mốc thể lực theo Nhanh đo riêng vì nó có thể mở tổ hợp đạo cụ mới.
+
+Đối chứng ở +0, chỉ tính điểm vũ khí, chưa có chí mạng, Pow, nón áo hoặc Hợp thành. Pháo bắn Lựu Đạn trúng thẳng gây 225 HP, chiều ngược lại gây 215 HP. Pháo bắn Phi Tiêu gây 278 HP, còn Phi Tiêu bắn Pháo gây 220 HP và có lợi thế mở trận. Qua 100 cặp vũ khí gồm Ống gió, một phát gây 178–278 HP, tương ứng 4–6 phát để hạ 1.000 HP. Các kèo với Pow, chí mạng, bộ mặc và cường hóa cao cần thêm dữ liệu chơi thử trên hai sân.
+
+Vũ khí mới khai báo bốn điểm gốc trong `attributes` của danh mục, dùng ngân sách 418 ở +0 và 650 ở +12 cho dòng cơ bản. Sát thương gốc theo mốc 220, với Pháo là ngoại lệ 225 đã duyệt. Chọn thuộc tính trội theo vai trò, dùng chung công thức mốc thay vì nhập tay chỉ số từng cấp. Kiểu dáng của Súng chuẩn dùng chung bản ghi nâng cấp. Chỉ số Túi, Xưởng và trận phải đối chiếu được ở +9, +10, +11 và +12.
+
+Trong Túi, chuột phải lên ô vũ khí hoặc trang bị để mặc vào bộ đang thử. Nhấp lại món đã mặc giữ nguyên lựa chọn. Bấm **Lưu trang bị** để ghi vào hồ sơ.
+
+### Cân bằng sát thương và hộ giáp khi cường hóa
+
+**Phương án tuyến tính trước đó để đối chiếu.** Công thức sát thương vũ khí theo định hướng hiện tại nằm ở [mục phía trên](#công-thức-sát-thương-cường-hóa-theo-gunny-pc). Với Hộ giáp, ảnh áo Cơn thịnh nộ Sulan +11 ghi 60 nền và 111 cộng thêm, cùng khớp với tăng 10% lũy tiến. Bảng Gunny cũng ghi Công, Thủ, Nhanh, May mắn tăng qua các mốc riêng. Ví dụ Lu Gạch +12 có 308 Công từ 198 ở +0, tương đương tăng 56%, trong khi Sát thương tăng 214%. [So sánh +12 của Gunny Team](https://gunnypc.vnggames.com/tin-tuc/cong-dong/so-sanh-vu-khi-wow-va-vu-khi-truyen-thuyet.html) · [Ảnh áo Sulan +11](https://img.zing.vn/gunnynew/images/data/19-06-2011/1.jpg) · [Bảng thuộc tính](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/vu-khi.html)
+
+Ở thời điểm lập phương án, vũ khí local dùng +2 Công mỗi cấp và nón hoặc áo dùng +2 Thủ mỗi cấp. Với Ống gió và ba món đều +5, phát trúng thẳng từ 230 giảm còn 207 khi đối phương có nón và áo +5. Pow ba tia dùng hệ số 0,52 cho mỗi tia khi dùng riêng, tổng 1,56 trước hệ số Pow nếu cả ba trúng thẳng. [Luồng cộng chỉ số hiện hành](../../battle/arena.gd#L198) · [Phóng đạn và tính sát thương](../../battle/match_rules.gd#L307)
+
+**Công thức của phương án tuyến tính**
+
+- Vũ khí cộng 1% Sát thương gốc mỗi cấp, tính tuyến tính trên chỉ số gốc. Phần Công từ Hợp thành cộng sau khi tính cường hóa.
+- Nón và áo mỗi món cộng 4 điểm Hộ giáp mỗi cấp. Cộng hai món, rồi nhân sát thương nhận với `800 / (800 + Hộ giáp)`. Chỉ số 800 cùng thang tham chiếu trong [SD-10](sd-10-stats.md#6-câu-hỏi-bổ-sung). Hộ giáp từ hai món +5 giảm 4,76%, hai món +12 giảm 10,71% trên phần sát thương còn lại.
+- Giảm sát thương theo vai trò vũ khí và Thủ từ Hợp thành đi chung lớp Phòng thủ. Áp Phòng thủ và Hộ giáp nối tiếp. Xuyên khi Pow của Sấm Sét bỏ qua 40% **lớp Phòng thủ** của mục tiêu. Hộ giáp vẫn giảm sát thương theo điểm. Làm tròn từng viên sau khi tính suy giảm theo khoảng cách, Pow, chí mạng và Khiên.
+- Pow ba tia chia ngân sách sát thương đều cho ba tia. Đạo cụ x3 trùng với Pow đã có ba tia nên khóa tổ hợp này ở giao diện và lớp luật. +1 hoặc +2 vẫn dùng ngân sách theo hệ số lượt bắn hiện hành.
+
+| Cấp của vũ khí, nón và áo | Ống gió đánh mục tiêu +0 | Mục tiêu nhận khi chỉ có hai món thủ cấp đó, người bắn +0 | Hai bên cùng cấp |
+| --- | ---: | ---: | ---: |
+| +0 | 220 | 220 | 220 |
+| +5 | 231 | 210 | 220 |
+| +12 | 246 | 196 | 220 |
+
+**Chỉ số vũ khí đề xuất ở +0**
+
+Các cột Gunny dùng bảng WOW của VNG theo thứ tự Sát thương / Công / Thủ / Nhanh / May mắn. Các cột Skyline dùng thang 1.000 HP và luật lượt local. Giữ góc bắn và bán kính hố trong lần cân bằng đầu để dễ đo tác động của chỉ số. [Bảng WOW](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/vu-khi-trang-bi.html) · [Vai trò và Pow của từng vũ khí](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/vu-khi.html)
+
+| Vũ khí | WOW Gunny +0 | Sát thương trước đây → đề xuất tuyến tính | Giảm từ Phòng thủ | Nhanh | Chí mạng | Pow đề xuất |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Ống gió | — | 220 → 220 | 0% | 0 | 0% | ×1,20 |
+| Lu Gạch | 220 / 198 / 143 / 33 / 44 | 220 → 220 | 8% | 0 | 4% | ×1,38 |
+| Lựu Đạn | 220 / 44 / 275 / 33 / 66 | 169 → 185 | 17% | 0 | 3% | ×1,24 |
+| Pháo | 225 / 275 / 66 / 44 / 33 | 260 → 242 | 3% | 0 | 3% | ×1,46, ba tia |
+| Phi Tiêu | 220 / 66 / 33 / 275 / 44 | 178 → 190 | 2% | 4 | 5% | ×1,38 |
+| Tủ Thuốc | 220 / 143 / 33 / 198 / 44 | 237 → 218 | 3% | 3 | 4% | ×1,31 |
+| Túi Vũ Khí | 220 / 44 / 198 / 33 / 143 | 193 → 196 | 14% | 1 | 12% | ×1,31 |
+| Sấm Sét | 220 / 33 / 44 / 66 / 275 | 199 → 198 | 3% | 1 | 16% | ×1,45, ba tia, xuyên 40% Phòng thủ |
+| Tivi Tủ Lạnh | 220 / 104 / 105 / 104 / 105 | 215 → 211 | 8% | 1 | 7% | ×1,32 |
+| Giỏ Đồ | 220 / 44 / 33 / 143 / 198 | 185 → 190 | 3% | 3 | 14% | ×1,40, ba tia |
+
+Lựu Đạn vẫn dẫn về Thủ và đào, đồng thời có thêm sát thương thường để giảm số kèo cần bảy hoặc tám phát. Pháo dẫn sát thương nhưng phải trúng đủ ba tia để đạt trần Pow. Tủ Thuốc đổi bớt sát thương để trả giá cho lợi thế đi trước và tích lượt nhờ Nhanh 3. Giỏ Đồ có Nhanh 3 để Phi Tiêu giữ vai trò nhanh nhất. Sấm Sét giữ tỷ lệ chí mạng cao nhất và dùng Pow để đối phó với lớp Phòng thủ.
+
+Tính đủ 100 cặp có thứ tự giữa 10 cấu hình vũ khí ở +0, đạn thường trúng thẳng, không chí mạng, không Khiên và không đạo cụ. Cấu hình local trước khi gom mốc cho 137–260 HP mỗi phát (4–8 phát hạ 1.000 HP). Đề xuất tuyến tính cho 154–242 HP (5–7 phát). Với mục tiêu Ống gió +0, Pow Sấm Sét đủ ba tia giảm từ 462 xuống 288 HP trước chí mạng. Pháo giảm từ 426 một tia xuống khoảng 354 đủ ba tia. Theo phương án tuyến tính, Pháo +12 dùng Pow và +2 có trần lý thuyết 999 HP với cả chín tia trúng thẳng và chí mạng, trước Hợp thành. Các số tính theo công thức và làm tròn từng viên.
+
+Tiêu chí chơi thử là giữ 5–7 phát thường ở +0, cùng cấp cường hóa giữ nhịp sát thương của cặp vũ khí, và ba tia không vượt hệ số Pow đã công bố khi dùng riêng. So thêm với +1, +2, Hợp thành tối đa, Khiên và Xuyên, đổi ghế trên Bến Mây và Mái nhà hoàng hôn. Theo dõi lượt nối của Phi Tiêu và Tủ Thuốc, tỷ lệ trúng của từng tia và khả năng đào của Lựu Đạn. Khi có hai hồ sơ, dùng chỉ số đã khóa của mỗi người ở phòng Chỉ số thật và cấu hình đồng nhất ở phòng Công bằng theo SD-10.
 
 ### Preview Xưởng rèn theo Gunny 1
 
 Gunny 1 dùng một ô trang bị và tối đa ba ô đá cường hóa. Bên phải chia kho trang bị và kho đạo cụ. Tỷ lệ gốc được đọc cùng các phần cộng từ bùa may mắn, Guild và VIP. Bản thử nghiệm giới hạn +9, giữ cấp khi thất bại ở mốc thấp và bắt đầu có rủi ro giảm cấp từ cấp 5. Hợp thành dùng một đá thuộc tính, với tỷ lệ thấp dần khi cấp đá tăng. [Ảnh và cơ chế Cường hóa Gunny 1](https://gunnypc.vnggames.com/su-kien/gunny-1-phien-ban-thu-nghiem/cuong-hoa-hen-xui-5337.html) · [Ảnh và cơ chế Hợp thành Gunny 1](https://gunnypc.vnggames.com/su-kien-2020/gunny-1-phien-ban-thu-nghiem/hop-thanh-5340.html)
-
-Bảng cộng đồng do VNG đăng năm 2011 ghi tỷ lệ lên +5 trong rèn thường với một viên cấp I đến V lần lượt là 0,195%, 0,781%, 3,125%, 12,5% và 62,5%. Cùng một viên cấp IV cho 100% khi lên +3 và 25% khi lên +4. Tác giả có lưu ý sai số ở các dòng +10 đến +12. Bảng này là số liệu cộng đồng của phiên bản thời đó. [Bài đăng của VNG](https://gunnypc.vnggames.com/tin-tuc/cong-dong/tinh-ty-le-cuong-hoa-thanh-cong.html) · [Ảnh bảng tỷ lệ](https://img.zing.vn/gn/images/data/baiviet/13-03-2011/1.jpg)
 
 **Tỷ lệ chơi thử đề xuất cho Skyline Duel, tính với một viên**
 

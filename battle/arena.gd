@@ -197,17 +197,11 @@ func _physics_process(_delta: float) -> void:
 
 func _start_rules() -> void:
 	var configs: Array[Dictionary] = []
-	for loadout in fighter_loadouts:
-		configs.append(Catalog.weapon(loadout).get("combat", {}).duplicate())
-	var bonus := Economy.upgrade_stats(_inventory_profile, fighter_loadouts[0])
-	if bonus.attack > 0:
-		configs[0].damage = float(configs[0].get("damage", MatchRules.BASE_DAMAGE)) + bonus.attack
-	if bonus.defence > 0:
-		configs[0].armor = minf(0.90, float(configs[0].get("armor", 0.0)) + bonus.defence / 200.0)
-	if bonus.agility > 0:
-		configs[0].agi = int(configs[0].get("agi", 0)) + int(bonus.agility)
-	if bonus.luck > 0:
-		configs[0].crit = minf(0.50, float(configs[0].get("crit", 0.0)) + bonus.luck / 200.0)
+	for seat in fighter_loadouts.size():
+		var profile := _inventory_profile if seat == 0 else {"items": []}
+		configs.append(Economy.weapon_combat(profile, fighter_loadouts[seat]))
+	if practice:
+		configs[1] = {}
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs)
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	$Skyport.match_state = match_state

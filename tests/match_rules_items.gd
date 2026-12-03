@@ -8,6 +8,7 @@ const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const Item = Rules.Item
 const Catalog = preload("res://equipment/catalog.gd")
+const Economy = preload("res://equipment/economy.gd")
 const P1_OPENING_SEED := 2
 const P2_OPENING_SEED := 1
 ## On Skyport with no wind, 45° at 70% hits the opponent; 20° at 75% hits the tower.
@@ -23,13 +24,14 @@ func _initialize() -> void:
 	_check_budget()
 	_check_combinations()
 	_check_volleys()
+	_check_spread_convergence()
 	_check_volley_end()
 	_check_teleport()
 	_check_freeze()
 	_check_practice()
 	_check_basic_weapons()
 	if not failed:
-		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, early finish, teleport, freeze, practice items")
+		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items")
 	quit(int(failed))
 
 
@@ -184,6 +186,90 @@ func _check_volleys() -> void:
 	_check(boosted.health[1] == Rules.MAX_HP - 2 * boosted_bullet, "Boost applies to every bullet of the volley")
 
 
+## Launch a volley in the given wind and return the blast points in order.
+func _blast_points(state: Rules, shot: Array, wind: float) -> Array:
+	state.wind = wind
+	state.fire(shot[0], shot[1])
+	var points := []
+	for step in range(2000):
+		for event: Dictionary in state.take_events():
+			if event.type == "blast":
+				points.append(event.point)
+		if state.phase != Rules.Phase.FLIGHT:
+			return points
+		state.advance_shot()
+	_check(false, "Volley should resolve within 2000 simulation steps")
+	return points
+
+
+func _x_spread(points: Array) -> float:
+	var xs := points.map(func(point: Vector2) -> float: return point.x)
+	return xs.max() - xs.min()
+
+
+func _check_spread_convergence() -> void:
+	var budget := Rules.SPREAD_SPEED_BUDGET + 0.0001
+	for angle in [15.0, 20.0, 30.0, 45.0, 65.0, 70.0, 80.0]:
+		for offset in [-Rules.SPREAD_DEGREES, Rules.SPREAD_DEGREES]:
+			_check(absf(Rules.spread_speed_scale(angle, offset) - 1.0) <= budget,
+				"x3 side bullets stay within the speed budget at %d°" % angle)
+	for angle in [20.0, 25.0, 65.0, 68.0, 70.0]:
+		var centre := sin(deg_to_rad(2.0 * angle))
+		for offset in [-Rules.SPREAD_DEGREES, Rules.SPREAD_DEGREES]:
+			var k := Rules.spread_speed_scale(angle, offset)
+			_check(absf(k * k * sin(deg_to_rad(2.0 * (angle + offset))) / centre - 1.0) < 0.01,
+				"x3 converges on flat ground at %d°" % angle)
+	_check(Rules.spread_speed_scale(22.0, -Rules.SPREAD_DEGREES) > 1.0
+		and Rules.spread_speed_scale(22.0, Rules.SPREAD_DEGREES) < 1.0,
+		"Low-angle x3 speeds up the flatter bullet and slows the steeper one")
+	_check(Rules.spread_speed_scale(65.0, Rules.SPREAD_DEGREES) > 1.0
+		and Rules.spread_speed_scale(65.0, -Rules.SPREAD_DEGREES) < 1.0,
+		"High-angle x3 speeds up the steeper bullet and slows the flatter one")
+	_check(is_equal_approx(Rules.spread_speed_scale(25.0, Rules.SPREAD_DEGREES),
+		Rules.spread_speed_scale(65.0, -Rules.SPREAD_DEGREES)), "The speed need mirrors around 45°")
+
+	# Near-vertical fans run out of budget and split: wide at high power, tight at low power.
+	var strong := _duel()
+	strong.toggle_item(Item.TRIPLE)
+	var strong_points := _blast_points(strong, [78.0, 0.95], 0.0)
+	var weak := _duel()
+	weak.toggle_item(Item.TRIPLE)
+	var weak_points := _blast_points(weak, [78.0, 0.3], 0.0)
+	_check(strong_points.size() == 3 and _x_spread(strong_points) > 120.0, "A strong near-vertical x3 fans out")
+	_check(weak_points.size() == 3 and _x_spread(weak_points) < _x_spread(strong_points) / 3.0, "A weak near-vertical x3 stays tight")
+
+	# Rooftop without the cover: a 20° x3 at full range lands its three bullets together.
+	var flat := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+	flat.terrain = [Maps.ROOFTOP_FLOOR]
+	flat.active = 0
+	flat.toggle_item(Item.TRIPLE)
+	var flat_points := _blast_points(flat, [20.0, 0.98], 0.0)
+	_check(flat_points.size() == 3 and _x_spread(flat_points) < 20.0, "Low-angle x3 converges along a flat flight")
+
+	# Skyport, no wind: 65° at 84% puts the centre bullet on P2.
+	var high := _duel()
+	high.toggle_item(Item.TRIPLE)
+	var points := _blast_points(high, [65.0, 0.84], 0.0)
+	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle x3 lands its three bullets together")
+	_check(high.health[1] == Rules.MAX_HP - 3 * roundi(Rules.BASE_DAMAGE * Rules.SPREAD_SCALE),
+		"All three high-angle x3 bullets hit for full spread damage")
+
+	var windy := _duel()
+	windy.toggle_item(Item.TRIPLE)
+	points = _blast_points(windy, [65.0, 0.75], 45.0)
+	_check(points.size() == 3 and _x_spread(points) > 40.0, "Wind pulls high-angle x3 bullets apart")
+
+	var fruit := Catalog.weapon({"weapon": "weapon_fruit"}).combat as Dictionary
+	var pow_loadout: Array[Dictionary] = [fruit, {}]
+	var pow_state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, pow_loadout)
+	_check(pow_state.active == 0, "Giỏ Đồ opens the Pow three-way test")
+	pow_state.rage[0] = Rules.MAX_RAGE
+	pow_state.toggle_rage()
+	_check(pow_state.pow_spread(), "Giỏ Đồ Pow is armed")
+	points = _blast_points(pow_state, [65.0, 0.84], 0.0)
+	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle Pow three-way lands together")
+
+
 func _check_volley_end() -> void:
 	var state := _duel()
 	state.health[1] = 100
@@ -273,9 +359,11 @@ func _check_practice() -> void:
 
 
 func _check_basic_weapons() -> void:
-	var grenade := Catalog.weapon({"weapon": "weapon_grenade"}).combat as Dictionary
-	var fruit := Catalog.weapon({"weapon": "weapon_fruit"}).combat as Dictionary
-	var cannon := Catalog.weapon({"weapon": "weapon_cannon"}).combat as Dictionary
+	var stock := {"items": []}
+	var grenade := Economy.weapon_combat(stock, {"weapon": "weapon_grenade"})
+	var fruit := Economy.weapon_combat(stock, {"weapon": "weapon_fruit"})
+	var cannon := Economy.weapon_combat(stock, {"weapon": "weapon_cannon"})
+	var dart := Economy.weapon_combat(stock, {"weapon": "weapon_dart"})
 	var weapons: Array[Dictionary] = [fruit, grenade]
 	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, weapons)
 	_check(state.active == 0 and state.min_angle() == 25, "Giỏ Đồ opens on agility with its own angle range")
@@ -309,13 +397,15 @@ func _check_basic_weapons() -> void:
 		dig.reset_target()
 		_check(dig.terrain == Maps.terrain(map), "Resetting practice restores damaged cover")
 
-	var speed := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, weapons)
+	var speed := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [dart, cannon])
+	_check(speed.active == 0 and dart.agi == 275 and cannon.agi == 44 and dart.tempo == 4 and cannon.tempo == 0,
+		"Opening uses full agility, tempo uses scaled agility")
 	for cycle in 2:
 		speed._next_turn()
 		_check(speed.active == 1, "No extra turn before enough agility credit")
 		speed._next_turn()
 	speed._next_turn()
-	_check(speed.active == 0, "Giỏ Đồ earns a consecutive turn after accumulating agility")
+	_check(speed.active == 0, "Phi Tiêu earns a consecutive turn after accumulating tempo")
 
 
 func _terrain_area(state: Rules) -> float:

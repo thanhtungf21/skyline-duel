@@ -113,11 +113,30 @@ func _build_stones() -> void:
 	var record := Profile.item_record(profile, target_id)
 	match mode:
 		Economy.StoneAction.ENHANCE:
-			var xp := Economy.forge_xp(record)
-			var next_xp := mini(Stones.LEVEL_XP[5], xp + Stones.FORGE_XP[stone.tier - 1])
-			S.label(right, Rect2(15, 57, 410, 27), "Cấp +%d  →  +%d  /  +5" % [Stones.level_for_xp(xp), Stones.level_for_xp(next_xp)], 16)
-			S.label(right, Rect2(15, 91, 410, 26), "%d → %d XP  ·  Tiêu 1 viên" % [xp, next_xp], 15)
-			S.label(right, Rect2(15, 122, 410, 24), "%s mỗi cấp" % ("+2 Công" if Catalog.item(target_id).get("slot_type") == "weapon" else "+2 Thủ"), 15)
+			var target := Catalog.item(target_id)
+			var cap := Economy.enhancement_cap(target)
+			var xp := Stones.enhancement_xp(record, cap)
+			var next_xp := mini(Stones.LEVEL_XP[cap], xp + Stones.FORGE_XP[stone.tier - 1])
+			var current_level := Stones.level_for_xp(xp, cap)
+			var next_level := Stones.level_for_xp(next_xp, cap)
+			S.label(right, Rect2(15, 52, 410, 24), "Cấp +%d  →  +%d  /  +%d" % [current_level, next_level, cap], 16)
+			S.label(right, Rect2(15, 79, 410, 24), "%d → %d XP  ·  Tiêu 1 viên" % [xp, next_xp], 15)
+			var effect := "+2 Thủ mỗi cấp"
+			if target.get("slot_type") == "weapon":
+				effect = "Sát thương %d  →  %d" % [Economy.weapon_damage(target, current_level), Economy.weapon_damage(target, next_level)]
+				var loadout := {"weapon": target_id}
+				var current := Economy.gear_stats(profile, loadout)
+				var attributes := Economy.weapon_attributes(target, current_level)
+				var next := Economy.weapon_attributes(target, next_level)
+				var labels := ["Công", "Thủ", "Nhanh", "May"]
+				var parts := PackedStringArray()
+				for index in labels.size():
+					var stat: String = Economy.ATTRIBUTE_KEYS[index]
+					var value: int = current[stat]
+					var change: int = next[stat] - attributes[stat]
+					parts.append("%s %d%s" % [labels[index], value, " → %d" % (value + change) if change != 0 else ""])
+				S.label(right, Rect2(15, 133, 424, 34), "%s  ·  %s\n%s  ·  %s" % [parts[0], parts[1], parts[2], parts[3]], 13)
+			S.label(right, Rect2(15, 104, 410, 24), effect, 15)
 		Economy.StoneAction.COMPOSE:
 			var previous := int(record.get("composition", {}).get(stone.family, 0))
 			S.label(right, Rect2(15, 57, 410, 27), "%s  →  %s" % ["Cấp %d" % previous, stone.effect], 16)
@@ -129,7 +148,7 @@ func _build_stones() -> void:
 			S.label(right, Rect2(15, 91, 410, 26), "Nhận 1 %s" % product if stone.tier < 5 else product, 15)
 			S.label(right, Rect2(15, 122, 410, 24), "Tỷ lệ 100%", 15)
 	var issue := Economy.stone_problem(profile, mode, target_id, stone_id)
-	S.label(right, Rect2(15, 163, 410, 25), issue, 14, S.MUTED)
+	S.label(right, Rect2(15, 173, 410, 25), issue, 14, S.MUTED)
 	action_button = S.button(right, Rect2(15, 201, 424, 42),
 		"%s · %d Vàng" % [MODE_NAMES[mode], Economy.stone_fee(mode, stone.tier)], S.GOLD)
 	action_button.disabled = not issue.is_empty()

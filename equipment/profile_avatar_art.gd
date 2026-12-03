@@ -83,11 +83,11 @@ const GLASSES_IDS := {"": -1, "glasses_round": 0, "glasses_lam": 1, "glasses_pur
 const HAT_IDS := {"": 0, "hat_aviator": 1, "piece_outfit_male_pilot_hat": 1,
 	"piece_outfit_male_courier_hat": 2, "hat_captain": 3, "piece_outfit_male_captain_hat": 3}
 
-# Frontal coordinates share the preview rig's neck at y=-28.8 and eye line at y=-37.8.
+# Frontal crop, collar center and supporting sole for each weapon-free outfit.
 const FRONT_BODIES := [
-	[Rect2(75, 66, 238, 257), Vector2(194, 88), 314.0, [[163, 74], [152, 107], [119, 122]]],
-	[Rect2(75, 404, 238, 257), Vector2(192, 424), 651.0, [[162, 412], [150, 444], [117, 460]]],
-	[Rect2(75, 738, 238, 257), Vector2(193, 756), 986.0, [[153, 746], [147, 779], [115, 796]]],
+	[Rect2(75, 66, 238, 257), Vector2(194, 88), 314.0],
+	[Rect2(75, 404, 238, 257), Vector2(192, 424), 651.0],
+	[Rect2(75, 738, 238, 257), Vector2(193, 756), 986.0],
 ]
 const FRONT_HAIR := [
 	[Rect2(415, 70, 310, 226), Vector2(570, 95)],
@@ -188,16 +188,7 @@ static func draw_front_body(canvas: CanvasItem, actor: Transform2D, outfit: int,
 	var source: Rect2 = body[0]
 	var collar: Vector2 = body[1]
 	var scale := Vector2(FRONT_BODY_WIDTH, -FRONT_NECK.y / (float(body[2]) - collar.y))
-	var bounds := image_bounds(source, collar, FRONT_NECK, scale)
-	# Use the body portion of the demonstration source, excluding the depicted prop.
-	var edge: Array = body[3]
-	var body_cut := PackedVector2Array([Vector2(edge[0][0], source.position.y), Vector2(edge[0][0], edge[0][1]),
-		Vector2(edge[1][0], edge[1][1]), Vector2(edge[2][0], edge[2][1]),
-		Vector2(source.position.x, edge[2][1]), Vector2(source.position.x, source.end.y), source.end,
-		Vector2(source.end.x, source.position.y)])
-	for index in range(body_cut.size()):
-		body_cut[index] = bounds.position + (body_cut[index] - source.position) * scale
-	draw_mesh(canvas, FRONT, source, bounds, body_cut, tint)
+	paint(canvas, FRONT, source, collar, FRONT_NECK, scale, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

@@ -8,7 +8,7 @@
 
 Trong 1v1, chênh lệch Nhanh từ cấu hình vũ khí quyết định ai mở trận. Nếu bằng nhau, seed trận bốc thăm người mở trận với cơ hội ngang nhau. Loạt đầu dùng sát thương bình thường. Bốc thăm dùng luồng ngẫu nhiên riêng để giữ chuỗi gió theo seed. Phòng tập luôn bắt đầu với P1.
 
-Khi loạt kết thúc, trận tăng số lượt và lấy gió mới. Mỗi lượt của bên có Nhanh cao hơn tích điểm bằng chênh lệch Nhanh. Đủ 12 điểm thì tiêu điểm để nối một lượt nếu đối thủ đang hoạt động. Các lượt còn lại chuyển cho đối thủ. Người đang bị [Băng](health-and-skills.md#đạo-cụ) bị bỏ qua. Mỗi lượt bỏ vẫn tăng số lượt và đổi gió. Chơi lại trong 1v1 khởi tạo trạng thái trận và seed mới.
+Khi loạt kết thúc, trận tăng số lượt và lấy gió mới. Để tính lượt nối, đổi Nhanh mỗi bên thành `min(4, floor(Nhanh / 60))` rồi tích phần chênh lệch có lợi. Đủ 12 điểm thì tiêu điểm để nối một lượt nếu đối thủ đang hoạt động. Các lượt còn lại chuyển cho đối thủ. Người đang bị [Băng](health-and-skills.md#đạo-cụ) bị bỏ qua. Mỗi lượt bỏ vẫn tăng số lượt và đổi gió. Chơi lại trong 1v1 khởi tạo trạng thái trận và seed mới.
 
 ## Di chuyển trên địa hình cố định
 

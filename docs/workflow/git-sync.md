@@ -39,5 +39,15 @@ Nếu đã clone, chạy `git status -sb` để nhận diện thay đổi cục 
 1. Chạy kiểm thử phù hợp với thay đổi và ghi kết quả thực tế. Khi đổi sảnh, điều khiển hoặc HUD, chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và kiểm tra bố cục trong bản render Godot.
 2. Cập nhật dòng hạng mục và phần Bàn giao trong [tiến độ](../STATUS.md). Cập nhật điểm tiếp tục và mục **Làm gần đây** trong [bộ nhớ](../../MEMORY.md). Giữ tối đa 5 dòng phiên và chuyển các quyết định còn dùng vào tài liệu tương ứng trước khi dọn.
 3. Sau khi người dùng đồng ý, commit phần đã làm cùng kiểm thử và tài liệu trên nhánh công việc. Nếu còn dở, ghi phần đang dở và cách xác minh ở đầu bộ nhớ. Stash và thay đổi chưa commit chỉ có ở máy hiện tại.
-4. Khi người dùng đồng ý push và đã cấu hình remote, đẩy nhánh với `git push -u origin HEAD` lần đầu hoặc `git push` khi đã có upstream. Kiểm tra `git status -sb`, lấy mã commit bằng `git rev-parse --short HEAD` và đối chiếu ref máy chủ bằng `git ls-remote origin "refs/heads/$(git branch --show-current)"`. Nếu thiếu remote hoặc push gặp lỗi, ghi trạng thái thực tế vào bàn giao và giữ commit cục bộ.
+4. Trước khi push, nén ảnh theo [mục bên dưới](#nén-ảnh-trước-khi-push). Khi người dùng đồng ý push và đã cấu hình remote, đẩy nhánh với `git push -u origin HEAD` lần đầu hoặc `git push` khi đã có upstream. Kiểm tra `git status -sb`, lấy mã commit bằng `git rev-parse --short HEAD` và đối chiếu ref máy chủ bằng `git ls-remote origin "refs/heads/$(git branch --show-current)"`. Nếu thiếu remote hoặc push gặp lỗi, ghi trạng thái thực tế vào bàn giao và giữ commit cục bộ.
 5. Khi đạt tiêu chí nghiệm thu và người dùng đồng ý, hợp nhất nhánh vào `main` và đồng bộ `main` theo quy trình repo. Tiếp tục trên nhánh công việc nếu hạng mục còn dở.
+
+## Nén ảnh trước khi push
+
+Ảnh chụp màn hình và ảnh preview chiếm phần lớn dung lượng repo. Git giữ mọi phiên bản của ảnh, nên ảnh lớn đã push sẽ nằm mãi trong lịch sử.
+
+- Trước khi commit ảnh trong `screenshots/` hoặc `docs/`, chạy `tools/compress_images.py <thư mục ảnh>`. Script giảm ảnh PNG về bảng 256 màu và lưu với tối ưu PNG. Tên và đường dẫn ảnh giữ nguyên, nên liên kết Markdown không đổi. Ảnh chỉ được ghi lại khi nhỏ hơn ít nhất 5%. Ảnh chụp game thường giảm khoảng 70–75%.
+- Trước khi push, chạy `tools/compress_images.py --check --since origin/main`. Lệnh xét ảnh PNG đã thêm hoặc sửa từ `origin/main` đến `HEAD`, cùng ảnh chưa commit. Lệnh trả mã 1 nếu còn ảnh nén được. Khi đó, bỏ `--check` để nén, sửa commit chưa push rồi chạy lại. Ảnh lớn đã nằm trong commit trước vẫn bị đẩy lên dù commit sau có nén, nên phải sửa chính commit chứa ảnh.
+- Không nén asset game trong `art/`, như sprite, atlas và ảnh dùng trong trận, vì cần đủ màu. Script tự bỏ qua `art/`. Chỉ dùng `--allow-art` khi người dùng đồng ý giảm màu cho asset cụ thể.
+- Script cần Python 3 và Pillow.
+

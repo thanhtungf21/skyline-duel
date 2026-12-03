@@ -746,6 +746,8 @@ func _refresh_bag() -> void:
 	if slot == "outfit":
 		worn = Catalog.matches_outfit(draft, selected_id)
 	var level := int(Profile.item_record(profile, Catalog.weapon_base_id(selected_id)).get("enhance_level", 0))
+	if slot == "weapon":
+		level = Economy.weapon_level(profile, definition)
 	var name: String = definition.get("name", "Không tìm thấy vật phẩm")
 	var standard := bag_tab == "weapons" and Catalog.is_standard_weapon(selected_id)
 	_refresh_skins(standard)
@@ -777,14 +779,16 @@ func _refresh_bag() -> void:
 	if not gender.is_empty():
 		detail_type.text += " · %s" % gender
 	var weapon: Dictionary = definition.get("combat", {})
-	if not weapon.is_empty():
-		detail_type.text = "Góc bắn %d–%d°" % [weapon.angles[0], weapon.angles[1]]
-		detail_value.text = "Sát thương %d" % weapon.damage
+	if slot == "weapon":
+		var stats := Economy.gear_stats(profile, {"weapon": selected_id})
+		detail_value.text = "Sát thương %d" % Economy.weapon_damage(definition, level)
+		detail_note.text = "Công %d  ·  Thủ %d\nNhanh %d  ·  May %d" % [stats.attack, stats.defence, stats.agility, stats.luck]
 		if worn:
 			detail_note.text += "\n" + ("Đang thử" if draft.weapon != committed.get("weapon") else "Đang trang bị")
+	if not weapon.is_empty():
+		detail_type.text = "Góc bắn %d–%d°" % [weapon.angles[0], weapon.angles[1]]
 	detail_value.tooltip_text = "" if weapon.is_empty() else (
-		"Bán kính hố %d · Giảm sát thương %d%% · Nhanh %d · Chí mạng %d%% · Pow ×%.2f" % [
-			weapon.crater, roundi(weapon.armor * 100), weapon.agi, roundi(weapon.crit * 100), weapon.pow])
+		"Bán kính hố %d · Pow ×%.2f" % [weapon.crater, weapon.pow])
 	detail_action.visible = not definition.is_empty() and not material
 	var renewable := record.has("expires_at") and Economy.price(Economy.Action.RENEW, selected_id) > 0
 	detail_action.disabled = (standard and worn) or (expired and (not renewable or not Economy.problem(profile, Economy.Action.RENEW, selected_id).is_empty()))

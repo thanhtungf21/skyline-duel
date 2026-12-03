@@ -223,10 +223,10 @@ func _build_person() -> void:
 			item_name, 13, S.INK)
 	var stats := Economy.gear_stats(profile, gear)
 	S.label(content, Rect2(16, 245, 354, 19), "Chỉ số cộng từ trang bị", 12, S.MUTED)
-	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["HP", stats.max_hp]]
+	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["May", stats.luck], ["HP", stats.max_hp]]
 	for index in range(points.size()):
-		var chip := S.panel(content, Rect2(16 + index * 91, 266, 84, 30), S.SAND)
-		S.label(chip, Rect2(8, 0, 70, 30), "%s  +%d" % points[index], 13)
+		var chip := S.panel(content, Rect2(16 + index * 71, 266, 67, 30), S.SAND)
+		S.label(chip, Rect2(5, 0, 62, 30), "%s +%d" % points[index], 12)
 	var bag := S.button(content, Rect2(16, 307, 175, 33), "Mở Túi", S.GOLD)
 	bag.pressed.connect(open.bind("bag"))
 	var settings := S.button(content, Rect2(200, 307, 174, 33), "Cài đặt")

@@ -2,7 +2,9 @@ extends RefCounted
 ## Stone IDs are stable stack keys in the local profile.
 const MAX_TIER := 5
 const FORGE_XP := [5, 12, 24, 42, 70]
-const LEVEL_XP := [0, 5, 17, 41, 83, 153]
+const ARMOR_MAX_LEVEL := 5
+const WEAPON_MAX_LEVEL := 12
+const LEVEL_XP := [0, 5, 17, 41, 83, 153, 237, 335, 447, 573, 713, 867, 1035]
 const CHANCES := [100, 90, 75, 60, 45]
 const FAMILIES := ["enhance", "attack", "defence", "agility", "luck"]
 const NAMES := ["Đá cường hóa", "Đá Chu Tước", "Đá Huyền Vũ", "Đá Thanh Long", "Đá Bạch Hổ"]
@@ -41,8 +43,13 @@ static func starter() -> Dictionary:
 	return stacks
 
 
-static func level_for_xp(xp: int) -> int:
+static func enhancement_xp(record: Dictionary, max_level: int) -> int:
+	var saved_level := clampi(int(record.get("enhance_level", 0)), 0, max_level)
+	return clampi(int(record.get("enhance_xp", LEVEL_XP[saved_level])), 0, LEVEL_XP[max_level])
+
+
+static func level_for_xp(xp: int, max_level: int) -> int:
 	var level := 0
-	while level < MAX_TIER and xp >= LEVEL_XP[level + 1]:
+	while level < max_level and xp >= LEVEL_XP[level + 1]:
 		level += 1
 	return level

@@ -247,9 +247,32 @@ func _check_complete_armor_and_standard_styles() -> void:
 	old_skin.composition = {"luck": 3}
 	var migrated := Profile._upgrade(profile)
 	var standard := Economy.upgrade_stats(migrated, {"weapon": "weapon_standard"})
-	_check(standard.attack > 0 and standard.luck == 6
-		and standard == Economy.upgrade_stats(migrated, {"weapon": "weapon_clay"}),
+	_check(standard.attack == 0 and standard.luck == 6
+		and standard == Economy.upgrade_stats(migrated, {"weapon": "weapon_clay"})
+		and Economy.weapon_combat(migrated, {"weapon": "weapon_standard"}).damage == 266
+		and Economy.weapon_combat(migrated, {"weapon": "weapon_clay"}) == Economy.weapon_combat(migrated, {"weapon": "weapon_standard"}),
 		"Standard weapon skins share migrated enhancement and composition")
+	for weapon: Dictionary in Catalog.options("weapon"):
+		var expected := 225 if weapon.item_id == "weapon_cannon" else 220
+		_check(Economy.weapon_damage(weapon, 0) == expected, "Base damage matches the Gunny baseline for %s" % weapon.name)
+		if not Catalog.is_standard_weapon(weapon.item_id):
+			var base := Economy.weapon_attributes(weapon, 0)
+			var last := Economy.weapon_attributes(weapon, 12)
+			_check(base.attack + base.defence + base.agility + base.luck == 418
+				and last.attack + last.defence + last.agility + last.luck == 650,
+				"The basic weapon has the WOW point budget at +0 and +12")
+	var cannon := Catalog.item("weapon_cannon")
+	_check(Economy.weapon_damage(cannon, 1) == 248 and Economy.weapon_damage(cannon, 5) == 362,
+		"Cannon enhancement rounds the final damage from its 225 baseline")
+	var cannon_milestones := [
+		{"attack": 275, "defence": 66, "agility": 44, "luck": 33},
+		{"attack": 330, "defence": 79, "agility": 52, "luck": 39},
+		{"attack": 330, "defence": 79, "agility": 52, "luck": 39},
+		{"attack": 429, "defence": 102, "agility": 68, "luck": 51},
+	]
+	for level in range(9, 13):
+		_check(Economy.weapon_attributes(cannon, level) == cannon_milestones[level - 9],
+			"All four Cannon attributes match the Gunny baseline at +%d" % level)
 
 
 func _check_profile_migration() -> void:
@@ -347,6 +370,37 @@ func _check_stones() -> void:
 		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).attack == 10,
 		"Successful tier 5 composition replaces the bonus and feeds equipped gear")
 	_check(Economy.use_stone(merge, "", tier_five, "cap-merge") != OK, "Tier 5 cannot be merged")
+	var standard := Catalog.item("weapon_standard")
+	var weapon_stone := Stones.key("enhance", 5)
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		var weapon := Profile.item_record(data, "weapon_standard")
+		if weapon.is_empty():
+			weapon = Profile.new_item("weapon_standard")
+			data.items.append(weapon)
+		weapon.enhance_level = 5
+		weapon.enhance_xp = 153
+		weapon.composition = {"attack": 2}
+		data.stones[weapon_stone] = 14
+		return OK) == OK, "The weapon fixture starts with a saved old +5 upgrade")
+	for attempt in 13:
+		_check(Economy.use_stone(enhance, "weapon_clay", weapon_stone, "weapon-milestone-%d" % attempt) == OK,
+			"Weapon XP advances through a real forge transaction")
+		var data := Profile.load_profile()
+		var level := Economy.weapon_level(data, standard)
+		var expected_level: int = [5, 6, 7, 7, 8, 9, 9, 10, 10, 10, 11, 11, 12][attempt]
+		_check(level == expected_level, "Weapon levels survive reloading at every milestone")
+		var expected_attack := 160 if level == 12 else (124 if level >= 10 else 104)
+		_check(Economy.gear_stats(data, {"weapon": "weapon_clay"}).attack == expected_attack,
+			"The milestone scales weapon points, then adds composition across skins")
+		if level == 12:
+			var combat := Economy.weapon_combat(data, {"weapon": "weapon_clay"})
+			_check(combat.damage == 690 and is_equal_approx(combat.attack_multiplier, 1.16)
+				and is_equal_approx(combat.armor, 156.0 / 1156.0)
+				and combat.agi == 156 and combat.tempo == 2
+				and is_equal_approx(combat.crit, 0.75 * 156.0 / 956.0),
+				"The +12 shared weapon upgrade reaches the combat config on all four attributes")
+	_check(Economy.use_stone(enhance, "weapon_standard", weapon_stone, "weapon-cap") != OK
+		and Stones.count(Profile.load_profile(), weapon_stone) == 1, "Weapon +12 rejects another stone")
 
 
 func _check_room_weapons(room) -> void:
@@ -360,14 +414,26 @@ func _check_room_weapons(room) -> void:
 				picker.item_selected.emit(index)
 				break
 		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
+	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_fruit",
+		Stones.key("enhance", 1), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
 	var arena = load("res://battle/skyport.tscn").instantiate()
 	arena.fighter_loadouts = room.fighter_loadouts.duplicate(true)
 	root.add_child(arena)
 	arena.set_physics_process(false)
 	_check(arena.match_state.weapons[0].id == "fruit" and arena.match_state.weapons[1].id == "grenade"
 		and arena.match_state.active == 0, "Selected weapons and agility reach the match")
+	_check(arena.match_state.weapons[0].damage == 242 and arena.match_state.weapons[1].damage == 220,
+		"The match uses enhanced P1 damage and the stock P2 weapon")
+	arena.match_state.weapons[0].crit = 0.0
+	arena.match_state._apply_blast(arena.match_state.fighter(1).get_center(), 1.0, Rules.Ammo.NORMAL)
+	var attacker: Dictionary = arena.match_state.weapons[0]
+	var defender: Dictionary = arena.match_state.weapons[1]
+	var expected_damage := roundi(242.0 * attacker.attack_multiplier * (1.0 - defender.armor))
+	_check(defender.armor >= 275.0 / 1275.0 and attacker.attack_multiplier >= 1.044
+		and arena.match_state.health[1] == Rules.MAX_HP - expected_damage, "A hit applies enhanced damage, attack and defence")
 	arena._restart()
-	_check(arena.match_state.weapons[0].id == "fruit", "Restart retains the room selection")
+	_check(arena.match_state.weapons[0].id == "fruit" and arena.match_state.weapons[0].damage == 242,
+		"Restart retains the room selection and enhanced damage")
 	arena.queue_free()
 	room.fighter_loadouts.assign(saved)
 
@@ -450,7 +516,7 @@ func _check_volley_reactions() -> void:
 		["Freeze misses", Rules.Item.FREEZE, 0, 20.0, 0.75, true, "Băng trượt"],
 		["P1 teleports", Rules.Item.TELEPORT, 0, 45.0, 0.70, false, "P1 đã bay tới chỗ mới"],
 		["P2 teleports", Rules.Item.TELEPORT, 1, 45.0, 0.70, false, "P2 đã bay tới chỗ mới"],
-		["Normal shot hits", -1, 0, 45.0, 0.70, false, "P2 mất 220 HP"],
+		["Normal shot hits", -1, 0, 45.0, 0.70, false, "P2 mất"],
 		["Normal shot misses", -1, 0, 20.0, 0.75, true, "Chạm tháp"],
 		["Normal shot hits self", -1, 0, 80.0, 0.0, true, "P1 mất"],
 		["Normal shot leaves the arena", -1, 0, 45.0, 1.0, true, "ra ngoài sân"],
@@ -509,7 +575,14 @@ func _check_lobby() -> void:
 		"The bag hides retired clothing even when the profile owns it")
 	var saved: Dictionary = browser.committed.duplicate()
 	browser.show_owned("weapon_cannon")
-	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.detail_value.text == "Sát thương 225", "The bag shows the balanced Cannon damage")
+	var cannon_card: Button = browser.cards[browser.visible_ids.find("weapon_cannon")]
+	browser.scroller.ensure_control_visible(cannon_card)
+	await _frames(2)
+	await _mouse_click(cannon_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await _mouse_click(cannon_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(browser.draft.weapon == "weapon_cannon" and Profile.loadout(Profile.load_profile()) == saved,
+		"Right-click equips a weapon in the draft and repeated clicks keep it equipped")
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).get("weapon") == "weapon_cannon",
 		"The bag saves a basic weapon on the active profile")
@@ -697,11 +770,13 @@ func _check_practice_flow() -> void:
 	_check(hud.status_label.text.begins_with("Phòng tập  ·  Phát 1"), "The status counts the next shot")
 
 	arena.match_state.wind = 0.0
+	arena.match_state.weapons[0].crit = 0.0
+	var practice_damage := roundi(220.0 * float(arena.match_state.weapons[0].attack_multiplier))
 	await _practice_shot(arena, 45.0, 0.70)
-	_check(arena.match_state.health[1] == Rules.MAX_HP - DIRECT_HIT and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
+	_check(arena.match_state.health[1] == Rules.MAX_HP - practice_damage and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
 	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 70%", "The previous trajectory is kept with its angle and power")
 	_check("Trúng 1 / 1 phát" in hud.stamina_labels[1].text, "The target card counts hits")
-	_check(("Bia mất %d HP" % DIRECT_HIT) in hud.feedback_label.text, "Feedback summarises the previous shot")
+	_check(("Bia mất %d HP" % practice_damage) in hud.feedback_label.text, "Feedback summarises the previous shot")
 	var first_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]
 	await _practice_shot(arena, 20.0, 0.75)
 	var second_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]

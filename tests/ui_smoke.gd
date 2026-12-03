@@ -879,7 +879,7 @@ func _check_lobby() -> void:
 	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility"), "Right-click on worn gear keeps it equipped")
 	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
-	await _mouse_click(browser.filters.back().get_global_rect().get_center())
+	await _mouse_click(browser.filters[3].get_global_rect().get_center())
 	_check(browser.visible_ids == PackedStringArray(["glass_shard"]) and browser.detail_value.text.begins_with("Số lượng"),
 		"Inventory materials have a count and a dedicated filter")
 

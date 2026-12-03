@@ -4,6 +4,10 @@
 
 ## Tiếp tục từ đây
 
+- **SD-07 · Icon đạo cụ** — Đã tích hợp 14 hình duyệt vào danh mục Túi; HUD và phòng đấu dùng hình món hiện có. UI smoke, luật và danh mục đạt. Cần xem render Godot 960×540/640×360 trên màn hình ảo; Hạt nhân phương án mới ở `captures/2026-12-03/sd-07-icon-luot-3/06-hat-nhan-phuong-an-moi.png` chờ duyệt. [Chi tiết](docs/design/dao-cu-gunny.md#sd-07--icon-trận-đã-duyệt).
+
+- **SD-07 · SD-12 · Đạo cụ** — Chờ duyệt ưu tiên; tra tiếp ID, mã và hình hai repo, nhất là Xuyên giáp/Hạt nhân. [Danh mục](docs/design/dao-cu-gunny.md).
+
 - **SD-12 · HUD bo cong, đạo cụ dọc** — Bản duyệt đã vào HUD trận. Kéo mặt số hoặc dùng ↑/↓ để chỉnh góc, Bay cạnh mặt số, cột đạo cụ dưới minimap. Ô mua kèm chờ GM-8c. Render hai kích thước trong `captures/2026-12-03/sd12-hud-doc-live/`. [Bàn giao](docs/STATUS.md#bàn-giao)
 
 - **SD-12 · Thanh điều khiển và dải buff** — Thanh đáy gom mặt số góc, thước lực, đạo cụ, HP, Thể lực và nút Nộ. Dải **Đang bật** hiện đạo cụ được chọn, Khiên và Nộ. Đã kiểm tra 1v1, phòng tập và trận tắt đạo cụ ở 960×540 và 640×360. [Bàn giao](docs/STATUS.md#bàn-giao)
@@ -69,10 +73,10 @@
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
 | 2026-12-03 | SD-03 | Thêm 22 skill Caveman cấp dự án và áp dụng `$caveman-commit` khi chuẩn bị commit. | Nguồn ghim ở `41d4d9a`. [Quy trình](docs/workflow/git-sync.md#soạn-thông-điệp-commit-bằng-caveman) |
+| 2026-12-03 | SD-07 · SD-12 | Tích hợp đủ 25 icon đã duyệt vào danh mục xem trước. | Năm hiệu ứng mới chưa có gameplay; UI smoke và kiểm thử danh mục đạt, còn render màn hình ảo. [Danh mục](docs/design/dao-cu-gunny.md) |
 | 2026-12-03 | SD-12 | Tích hợp HUD bo cong, cột đạo cụ chiến đấu và mặt số kéo được. | UI smoke và luật trận đạt. Đã xem render Godot 960×540 và 640×360. Ô mua kèm chờ GM-8c. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-03 | SD-12 · SD-14 | Đã triển khai gió, thước lực và quỹ đạo viên thường theo Gunny 4.1. Admin có tính góc và lực khi ngắm. | Luật trận, UI smoke và kiểm thử admin đạt. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-03 | SD-12 | Sân Cầu Vồng (va chạm cột 4 px, vẽ shader từng pixel, hố theo `craters`), leo bậc 6 px, thanh lực Gunny 4.1 không nút bắn. Commit `07ca93c`, đã push. | `match_rules_items.gd`, `ui_smoke.gd --fixed-fps 60` đạt trên bản commit. Ảnh duyệt ở `screenshots/sd-12/cau-vong-duyet/`. Chưa đo shader trên Web. [Ghi chú](docs/design/gunny-hud-toolbar-analysis.md#sân-cầu-vồng-và-thanh-lực-gunny-41) |
-| 2026-12-03 | SD-05 · SD-09 · SD-11 | Cho dáng bò và hộp trúng đạn dùng cùng mặt đỡ. Đã thêm đường tay ném và thu tay dùng chung cho Lựu Đạn, đối chiếu cất vũ khí và kích thước sân 1021. | `match_rules_items.gd`, `avatar_layers.gd`, `ui_smoke.gd --fixed-fps 60` đạt. Đã xem hai hướng trên Cầu Vồng bằng Xvfb. [Hoạt ảnh và tỷ lệ](docs/design/avatar-layering-and-animation.md#hoạt-ảnh-tay-ném-dùng-chung) |
 
 ## Duy trì bộ nhớ
 

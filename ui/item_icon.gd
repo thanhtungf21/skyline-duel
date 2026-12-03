@@ -4,6 +4,17 @@ extends Control
 const Rules = preload("res://battle/match_rules.gd")
 const GUARD := -1
 
+const ICONS := {
+	Rules.Item.PLUS_ONE: preload("res://art/items/illustrated/extra_one.png"),
+	Rules.Item.PLUS_TWO: preload("res://art/items/illustrated/extra_two.png"),
+	Rules.Item.TRIPLE: preload("res://art/items/illustrated/triple.png"),
+	Rules.Item.FREEZE: preload("res://art/items/illustrated/freeze.png"),
+	Rules.Item.TELEPORT: preload("res://art/items/illustrated/teleport.png"),
+	Rules.Item.DAMAGE_30: preload("res://art/items/illustrated/damage_30.png"),
+	Rules.Item.DAMAGE_50: preload("res://art/items/illustrated/damage_50.png"),
+	GUARD: preload("res://art/items/illustrated/guard.png"),
+}
+
 ## Per item: glow/base colour, then the shape drawn on top.
 const COLORS := {
 	Rules.Item.PLUS_ONE: Color("#ffd166"),
@@ -47,28 +58,7 @@ func _draw() -> void:
 	var fade := 0.58 if dimmed else 1.0
 	var base: Color = COLORS[item]
 	var tint := Color(base.lightened(0.15), fade)
-	var center := Vector2(edge, edge) * 0.5
-	match item:
-		Rules.Item.PLUS_ONE, Rules.Item.PLUS_TWO:
-			_centered_text("+1" if item == Rules.Item.PLUS_ONE else "+2", center + Vector2(0, 5), 16, tint)
-		Rules.Item.TRIPLE:
-			for direction in range(-1, 2):
-				var tip := center + Vector2(direction * 6, -10)
-				draw_line(center, tip, tint, 1.6, true)
-				draw_circle(tip, 1.6, tint, true, -1, true)
-			_centered_text("×3", center + Vector2(0, 12), 11, tint)
-		Rules.Item.FREEZE:
-			for direction in range(3):
-				var arm := Vector2.from_angle(PI * direction / 3.0) * 8.5
-				draw_line(center - arm, center + arm, tint, 1.5, true)
-		Rules.Item.TELEPORT:
-			draw_colored_polygon(PackedVector2Array([center + Vector2(-8, 1), center + Vector2(9, -8),
-				center + Vector2(4, 8), center + Vector2(0, 2)]), tint)
-		Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50:
-			_centered_text("30%" if item == Rules.Item.DAMAGE_30 else "50%", center + Vector2(0, 4), 13, tint)
-		GUARD:
-			draw_colored_polygon(PackedVector2Array([center + Vector2(-8, -7), center + Vector2(0, -10),
-				center + Vector2(8, -7), center + Vector2(7, 3), center + Vector2(0, 9), center + Vector2(-7, 3)]), tint)
+	draw_texture_rect(ICONS[item], Rect2(Vector2.ZERO, Vector2(edge, edge)), false, Color(1, 1, 1, fade))
 	if charges >= 0:
 		_centered_text(str(charges), Vector2(edge - 4, edge - 2), 10, tint)
 

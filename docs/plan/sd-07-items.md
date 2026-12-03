@@ -167,3 +167,55 @@ Smoke test giao diện: chọn ô, hủy ô, bắn loạt +1 tới khi đổi l�
 - **Trận quá dài** khi tăng máu (Q1). Đo ở mốc chơi thử 2; hệ số sát thương là núm chỉnh chính.
 - **HUD chật** ở 640×360 khi thêm 5 ô. Giải quyết trong Giai đoạn 5 qua `ui-flow`.
 - **Mạng**: loạt nhiều viên kéo dài thời gian giải quyết lượt. SD-06 gửi kết quả chính thức theo `events`, máy khách chỉ trình diễn.
+
+## Kế hoạch triển khai cơ chế và hoạt ảnh đạo cụ · SD-07 / GM-8
+
+**Trạng thái: chuẩn bị, chưa duyệt thông số mới và chưa triển khai các món mới.** Danh mục, hình và nguồn tham khảo nằm ở [đạo cụ Gunny](../design/dao-cu-gunny.md); luật đang chạy lấy từ [máu và đạo cụ](../rules/health-and-skills.md#đạo-cụ), không lấy các đề xuất dưới đây làm luật. Hình đạo cụ có trong `art/items/`; việc có hình không chứng minh món đó đã chơi được. Băng và Bay có luật, hoạt ảnh cơ bản; cần kiểm tra lại chất lượng và tính khớp của hiệu ứng.
+
+### Mục tiêu và ranh giới
+
+Người chơi hiểu được khi nào có thể chọn món, điều gì xảy ra khi dùng hoặc bắn trượt và số lần còn lại. Một món chỉ được xem là hoàn thành khi **luật, thao tác, phản hồi HUD, hoạt ảnh/hiệu ứng và kiểm thử** cùng hoạt động. Đợt đầu là 1v1 local; chưa mở rộng đội, pet hay rương. Quyết định về giá mua, số ô, thông số và ma trận kết hợp vẫn để mở, không coi bản kế hoạch là phê duyệt.
+
+| Bước | Phạm vi và phụ thuộc | Nghiệm thu |
+| --- | --- | --- |
+| **D0 · Rà Băng, Bay và bộ icon hiện có** | Trước khi đổi luật: kiểm tra `battle/match_rules.gd`, `battle/arena.gd`, rig và HUD so với luật; kiểm hình và hoạt ảnh hiện tại. | Băng trúng/trượt, đóng băng, mất lượt và vỡ băng được biểu diễn đúng sự kiện; Bay có đạn, di chuyển và đáp hoặc thất bại đúng vị trí. Xem bản render 960×540 và 640×360; ghi khoảng cách cần sửa. |
+| **D1 · Khung hỗ trợ · GM-8c** | Chốt số ô, cấp miễn phí local hay kho, Băng/Bay có chuyển vào ô hay không; chốt thời điểm giữ, tiêu và hoàn đồ khi hủy, trượt, bỏ trận, chơi lại. | Phòng cho chọn hợp lệ trong giới hạn đã chốt; cấu hình khóa khi vào trận, HUD hiện số còn lại; thiếu thể lực, hết món và sai pha bị từ chối mà không mất tài nguyên. Kiểm cả chơi lại và bỏ trận. |
+| **D2 · Kích nộ · GM-8d** | Sau D1 và GM-4. Chốt cộng thẳng bao nhiêu hay tăng tỉ lệ nhận Nộ, phí thể lực, Delay, số lần và lúc tiêu. | Nộ thay đổi theo luật đã duyệt, không vượt trần; dùng ở gần/đầy Nộ, sai pha, hết món đều đúng; biểu tượng, hiệu ứng kích hoạt và thanh Nộ khớp sự kiện. |
+| **D3 · Hồi máu** | Sau D1; chốt lượng theo HP tối đa/cấp hoặc trị số cố định, thể lực, Delay, số lần, thời điểm dùng và điều kiện HP đầy. | Chỉ hồi người hợp lệ, không vượt HP tối đa; thử HP thấp, gần đầy, đầy, hết món và hủy; số hồi, thanh HP và hiệu ứng cùng phản ánh lượng hồi thực. Đo thời lượng trận theo cấp. |
+| **D4 · Đổi gió · GM-8b** | Có thể thử luật độc lập sau GM-2, nối khung D1 trước khi phát hành. GM-8b đang đề xuất đảo dấu với 50 thể lực; còn phải chốt xử lý gió 0, số lần, hoàn tác và cách cấp món. | Gió, HUD và quỹ đạo phát kế khớp; kiểm gió âm, dương và 0, hủy nếu cho phép, đủ/thiếu thể lực; cùng seed và lệnh cho cùng kết quả. |
+| **D5 · Ẩn thân và Dẫn đường** | Sau D1–D4 và chơi thử; chốt chính xác thông tin bị ẩn, phạm vi khóa mục tiêu, phản chế, tương tác địa hình và cách đếm lượt. | Kiểm nhìn của mỗi bên, minimap, đạn và kết thúc hiệu lực; dẫn đường có/không có mục tiêu, vật cản, ra ngoài sân và tái hiện tất định. Chỉ trình diễn thông tin mà luật cho phép. |
+| **D6 · Xuyên giáp** | Sau khi chốt mô hình Thủ/Hộ giáp và [SD-11](sd-11-equipment.md); xác định nguồn nhận là đạo cụ hay hiệu ứng khác, không mặc định số của Gunny. | Đo sát thương trước/sau với nhiều mức phòng thủ, Khiên, chí mạng và tổ hợp đã cho phép; kiểm hiệu lực một viên hay cả loạt, số lần và hết hiệu lực. |
+| **D7 · Hạt nhân** | Chỉ bắt đầu sau SD-09 hoàn thành phá nền chính, mặt đỡ và xử rơi; chốt phạm vi nổ, sát thương, kích thước hố, tự trúng, cách nhận và tổ hợp. | Kiểm trúng, trượt, tự trúng, khoét và thay mặt đỡ, một/hai người rơi hoặc về 0, thứ tự phân xử, cùng seed cho cùng kết quả; hiệu ứng khớp vụ nổ và hố thực tế. |
+| **D8 · Mở rộng sau** | Hồi/ẩn nhóm đợi chế độ đội; hút máu, phong ấn, phỏng, xích, nhược hóa là ứng viên cần thiết kế riêng, chưa mặc định là vật phẩm mua. | Mỗi món được duyệt phạm vi, phản chế, thời hạn và có kiểm thử tương tác riêng trước khi thêm vào trận. |
+
+### Đặc tả trình diễn cần làm cùng từng món
+
+Các hiệu ứng dưới đây là **đề xuất để dựng và duyệt**, không khẳng định đã có:
+
+| Món | Trình tự nhìn thấy và phản hồi |
+| --- | --- |
+| Băng | Chọn đạn → người bắn thực hiện động tác dùng/bắn → đạn và vệt băng bay → trúng hiện băng quanh mục tiêu và trạng thái còn lượt → vỡ/tan khi sự kiện luật xảy ra. Trượt hoặc ra sân không được hiện đóng băng. |
+| Bay | Chọn Bay → động tác dùng/bắn và máy bay giấy bay → khi luật chấp nhận điểm đáp, nhân vật biến mất ở vị trí cũ rồi xuất hiện tại điểm mới; thất bại phải báo và giữ đúng vị trí. Không để ảnh dẫn người chơi tin đã dịch chuyển trước khi luật xác nhận. |
+| Hồi máu | Nhân vật dùng vật phẩm → hiệu ứng hồi quanh đúng nhân vật → số HP thực hồi nổi lên và thanh HP đổi theo kết quả. HP đầy hoặc lệnh bị từ chối dùng phản hồi riêng theo quyết định chốt. |
+| Kích nộ | Động tác dùng → hiệu ứng năng lượng quanh người dùng → thanh và số Nộ cập nhật đúng giá trị thực nhận, kể cả khi chạm trần. |
+| Đổi gió | Kích hoạt → chỉ báo gió chuyển về giá trị mới; nếu có hiệu ứng, giữ hướng và trị số đọc được trong suốt thay đổi. |
+| Ẩn thân | Kích hoạt → biểu diễn trạng thái ẩn khác nhau theo người xem; cần chốt trước khi vẽ silhouette, minimap hoặc vệt đạn để không lộ thông tin. |
+| Dẫn đường | Đạn cho thấy trạng thái đang khóa hoặc chuyển hướng; không để đường vẽ khác quỹ đạo va chạm của lớp luật. |
+| Xuyên giáp | Phát bắn và điểm trúng có dấu hiệu xuyên giáp dễ phân biệt; chỉ hiển thị khi hiệu ứng thực áp dụng, không dùng màu làm dấu hiệu duy nhất. |
+| Hạt nhân | Phóng đạn → dấu hiệu trên đường bay → nổ lớn ở đúng điểm va chạm → hố/mặt đứng cập nhật → trình diễn rơi và kết quả sau khi luật phân xử. Chế độ giảm chuyển động vẫn đọc được phạm vi và kết quả. |
+
+### Quyết định phải chốt trước khi bắt đầu từng bước
+
+1. **Số ô và nguồn cấp:** GM-8 ghi cả 2 và 3 ô trong các đoạn khác nhau. Chốt một mức, cách tính món trùng, cấp local miễn phí hay lấy kho; không xem hướng dẫn Gunny PC là quyết định Skyline. Chốt giao dịch và hoàn trả nếu dùng kho.
+2. **Băng/Bay:** có chiếm ô, cho mang nhiều hay giữ cấp sẵn; nếu nhiều Băng, chốt thời gian miễn Băng và thứ tự áp dụng. Giữ luật hiện tại cho đến khi thay và kiểm thử.
+3. **Kích nộ và Hồi máu:** giá, lượng, giới hạn, điều kiện HP/Nộ đầy, có tiêu món khi không có tác dụng; lựa chọn tức thời hay tác động lên phát bắn kế tiếp.
+4. **Kết hợp và hủy:** món tức thời/đạn thay thế/buff có thể dùng với +1/+2/x3, Nộ, Khiên và nhau thế nào; thời điểm trừ, hoàn thể lực và cộng Delay; trường hợp hết giờ và bỏ lượt.
+5. **Đổi gió:** ưu tiên GM-8b đang đề xuất đảo dấu, không tự chọn cách quay ngẫu nhiên; chốt gió 0, hoàn tác và số lần. **Ẩn thân:** thông tin nào từng người được thấy; **Dẫn đường:** hình học, mục tiêu và giới hạn. **Xuyên giáp/Hạt nhân:** nguồn nhận và các công thức, phạm vi, tương tác với chỉ số và địa hình.
+6. Mỗi mốc viết tiêu chí số cụ thể sau khi duyệt, rồi bổ sung luật hiện hành và cập nhật trạng thái khi có mã và bằng chứng.
+
+### Kiểm thử và phân lớp
+
+- `match_rules.gd` giữ xử lý lệnh, tài nguyên, mục tiêu, thời điểm áp dụng và kết quả tất định; không phụ thuộc animation, UI, âm thanh hoặc mạng. Sự kiện luật phải đủ thông tin về người dùng, mục tiêu, kết quả và giá trị thực để lớp `arena`/HUD dựng trình diễn; hiệu ứng không quyết định sát thương hay trạng thái.
+- Mỗi món kiểm thử ca thành công, sai pha, thiếu thể lực, hết lượt dùng, hủy/trượt, tổ hợp, kết thúc trận và chơi lại; ca cạnh biên riêng như HP/Nộ chạm trần, Băng vỡ, Bay không có điểm đáp, rơi do hố. So cùng seed và chuỗi lệnh, kể cả khi tắt hiệu ứng.
+- Lưu cấu hình khóa, số lần, trạng thái và thông tin cần phát lại trong mô hình SD-05; khi làm SD-06 xác minh khôi phục giữa trận và tránh tiêu tài nguyên hai lần. Chưa tuyên bố hỗ trợ mạng trước khi được kiểm thử.
+- Khi thay HUD/điều khiển chạy `godot --headless --path . --script res://tests/ui_smoke.gd`, chạy kiểm thử luật liên quan; xem Godot ở 960×540 và 640×360 trên [màn hình ảo riêng](../workflow/screen-capture.md), kiểm số lần, trạng thái mờ, chữ, va chạm bố cục và giảm chuyển động. Ảnh tạm lưu `captures/` theo [quy trình](../workflow/screenshots.md).

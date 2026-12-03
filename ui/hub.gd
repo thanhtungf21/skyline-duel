@@ -7,6 +7,7 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Rules = preload("res://battle/match_rules.gd")
+const ItemIcon = preload("res://ui/item_icon.gd")
 const BACKDROP = preload("res://art/lobby_deck.webp")
 const SERIF = preload("res://art/fonts/NotoSerif-Bold.ttf")
 const ARENAS := [preload("res://battle/arena.tscn"), preload("res://battle/skyport.tscn"),
@@ -125,7 +126,10 @@ func _ready() -> void:
 	items_toggle.tooltip_text = "Bật hoặc tắt +1, +2, x3, Băng và Bay cho cả hai người."
 	for index in range(5):
 		var chip := _plate(setup, Rect2(161 + index * 81, 422, 74, 50), CREAM, 8)
-		var label := _text(chip, Rect2(0, 4, 74, 24), ["+1", "+2", "×3", "Băng", "Bay"][index], 13)
+		var icon := ItemIcon.new(index, 27.0)
+		icon.position = Vector2(4, 2)
+		chip.add_child(icon)
+		var label := _text(chip, Rect2(30, 5, 43, 22), ["+1", "+2", "×3", "Băng", "Bay"][index], 12)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var cost := _text(chip, Rect2(0, 29, 74, 17), "%d TL" % Rules.ITEM_COSTS[index], 12, MUTED)
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

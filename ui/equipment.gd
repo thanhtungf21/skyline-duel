@@ -8,6 +8,7 @@ const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
+const CombatGallery = preload("res://ui/combat_item_gallery.gd")
 
 signal close_requested
 signal profile_changed(profile: Dictionary)
@@ -68,8 +69,8 @@ const BAG_EDGE := Color("#cfb893")
 const BAG_DARK := Color("#102436")
 const BAG_SLOT := Color("#23465a")
 const BAG_SLOT_EDGE := Color("#537082")
-const PROP_FILTERS := [["all", "Tất cả", 63], ["stones", "Cường hóa", 87],
-	["quest", "Nhiệm vụ", 82], ["materials", "Nguyên liệu", 93]]
+const PROP_FILTERS := [["all", "Tất cả", 51], ["stones", "Cường hóa", 76],
+	["quest", "Nhiệm vụ", 69], ["materials", "Nguyên liệu", 78], ["battle", "Trận", 45]]
 const CLOTHING_FILTERS := [["all", "Tất cả", 48], ["hat", "Mũ/Nón", 67], ["hair", "Tóc", 37],
 	["glasses", "Kính", 44], ["kit", "Áo", 49], ["outfit", "Set", 48]]
 const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit"]
@@ -551,6 +552,11 @@ func _results() -> PackedStringArray:
 			if _matches(_definition(offer.item_id)):
 				ids.append(offer.item_id)
 	elif bag_tab == "props":
+		if category == "battle":
+			for id: String in CombatGallery.ITEMS:
+				if _matches(CombatGallery.ITEMS[id]):
+					ids.append(id)
+			return ids
 		for family: String in Stones.FAMILIES:
 			for tier in range(1, Stones.MAX_TIER + 1):
 				var id := Stones.key(family, tier)
@@ -591,6 +597,8 @@ func _results() -> PackedStringArray:
 
 
 func _definition(item_id: String) -> Dictionary:
+	if CombatGallery.ITEMS.has(item_id):
+		return CombatGallery.ITEMS[item_id]
 	if item_id == MATERIAL:
 		return {"name": "Mảnh kính", "kind": "material", "slot_type": "material", "group": "materials"}
 	var stone := Stones.item(item_id)
@@ -805,6 +813,18 @@ func _refresh_bag() -> void:
 func _refresh_prop() -> void:
 	var definition := _definition(selected_id)
 	var material := selected_id == MATERIAL
+	if definition.get("kind") == "combat_preview":
+		detail_name.text = definition.name
+		detail_name.add_theme_font_size_override("font_size", 18)
+		detail_icon.texture = definition.icon
+		detail_stage.queue_redraw()
+		detail_type.text = definition.status
+		detail_value.text = "Thông tin đạo cụ trận"
+		detail_value.tooltip_text = ""
+		detail_note.text = definition.effect
+		detail_action.hide()
+		secondary_action.hide()
+		return
 	detail_name.text = definition.get("name", "Kho đạo cụ trống")
 	detail_name.add_theme_font_size_override("font_size", 18)
 	detail_icon.texture = null
@@ -1025,6 +1045,9 @@ func _draw_card(card: Button, index: int) -> void:
 		S.coin(card, Vector2(142, 108), "bound", 7.0)
 		card.draw_string(typeface, Vector2(154, 113), str(Economy.price(Economy.Action.BUY, item_id)),
 			HORIZONTAL_ALIGNMENT_LEFT, 32, 13, S.PURPLE)
+	elif definition.get("kind") == "combat_preview":
+		var icon: Texture2D = definition.icon
+		card.draw_texture_rect(icon, Rect2(Vector2(4, 3), card.size - Vector2(8, 6)), false)
 	elif definition.has("tier"):
 		S.stone(card, card.size * 0.5, minf(card.size.x, card.size.y) * 0.33, definition.color)
 		_draw_mark(card, "C%d" % definition.tier, Color("#8a663b"))

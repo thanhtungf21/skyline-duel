@@ -4,6 +4,8 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 
 ## Các chủ đề
 
+- [Danh mục đạo cụ và hiệu ứng Gunny](dao-cu-gunny.md) — Hình, công dụng, trạng thái Skyline và đề xuất 1v1.
+
 - [Sảnh và HUD](hub-and-hud.md) — Bố cục, cách hiển thị trạng thái và điều khiển.
 - [Đối chiếu luồng chơi Gunny](gunny-ux-review.md) — Sảnh, phòng, thao tác, HUD và kết quả ở Gunny PC/Mobi so với Skyline Duel.
 - [Thiết kế gameplay 1v1 đã duyệt](../plan/sd-08-gunny-core-systems.md) · [Cấu hình demo và dữ liệu](../plan/sd-05-demo-data.md).

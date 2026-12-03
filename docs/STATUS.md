@@ -41,6 +41,12 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
+- **SD-07 · Icon đạo cụ** — Đã tích hợp 25 icon được duyệt trong Túi → Đạo cụ → Trận, gồm năm hiệu ứng hút máu, phong ấn, phỏng, khóa góc và nhược hóa đang thiết kế luật; chưa xác minh chúng là đạo cụ mua riêng trong Gunny. UI smoke và kiểm thử danh mục đạt; chưa xem render do thiếu màn hình ảo.
+
+- **SD-07 · Icon đạo cụ đã duyệt:** 25 hình đã vào dự án; HUD và phòng đấu dùng hình của các món đang có, Túi → Đạo cụ → Trận cho xem cả các món đang thiết kế. Render 960×540/640×360 chưa kiểm vì máy thiếu màn hình ảo. [Chi tiết](design/dao-cu-gunny.md#sd-07--icon-trận-đã-duyệt).
+
+- **SD-07 · SD-12 — Danh mục đạo cụ:** Đã tổng hợp hình Gunny PC, đối chiếu luật và đề xuất ưu tiên; chờ duyệt. Chưa kiểm kê trực tiếp hai repo hay xác minh icon Xuyên giáp/Hạt nhân. [Danh mục](design/dao-cu-gunny.md).
+
 - **SD-03 · Caveman cho Codex** — Đã thêm 22 skill cấp dự án. Tệp trong các thư mục skill khớp bản nguồn đã ghim theo SHA-256. Đã dùng `$caveman-commit` để soạn tiêu đề Conventional Commits cho thay đổi Caveman và gameplay. [Quy trình](workflow/git-sync.md#soạn-thông-điệp-commit-bằng-caveman)
 
 - **SD-12 · HUD bo cong, đạo cụ dọc** — Đã tích hợp theo bản duyệt. Chỉnh góc bằng mặt số hoặc ↑/↓, Bay ở cạnh mặt số, bảy ô chiến đấu ở cột dưới minimap. Ba ô mua kèm trống chờ GM-8c. UI smoke và luật trận đạt. Đã xem render 960×540 và 640×360. [Bố cục và ảnh kiểm](design/gunny-hud-toolbar-analysis.md#sd-12--hud-bo-cong-đã-tích-hợp)

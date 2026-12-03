@@ -14,6 +14,7 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | Đang triển khai nền local | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) · [Cấu hình demo và dữ liệu](sd-05-demo-data.md) | Thêm đồng hồ và luật kết thúc song song SD-08. Duyệt [bò, quay hướng và nằm bắn](sd-05-full-turn.md#tư-thế-nhìn-ngang-bò-và-nằm-bắn). Khóa cấu trúc dữ liệu sau chơi thử 2. |
 | Thiết kế đã duyệt | [SD-08 đến SD-10 — Delay, địa hình bị phá, chỉ số](sd-08-gunny-core-systems.md) · [Chỉ số SD-10](sd-10-stats.md) | Làm Delay → thử hố trên Bến Mây và dựng mặt nạ → thêm khung chỉ số và bộ mẫu. |
 | Sau khi có Delay và hố nổ | [SD-07 — Đạo cụ trận](sd-07-items.md) | Đưa Băng và Nộ về luật đã duyệt. Đo lại giá từng món với cấu hình bật/tắt rồi hoàn tất chơi thử 2. |
+| Đang phân tích | [SD-12 — Chuyển cơ chế trận theo Gunny](sd-12-gunny-mechanics.md) | Chốt câu hỏi từng task GM-1 đến GM-8. Làm Delay (GM-1) trước, sau đó mới tới giá đạo cụ, tăng sát thương, Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Thay một phần quyết định của SD-07 và SD-08. |
 | Sau SD-05 bước 6 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy thấy cùng trạng thái do máy chủ quyết định, kể cả khi kết nối lại. |
 | Đã có bản local | [SD-11 — Trang bị, ngoại hình và chỉ số nâng cao](sd-11-equipment.md) · [Trang bị local](sd-11-equipment-preparation.md#bản-local) | Có Túi, Cửa hàng, Xưởng và ví ba số dư thử nghiệm. Chỉ số trang bị sau SD-10, kho đồ online sau SD-06, xuyên giáp trước bạo kích. |
 | Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |
@@ -34,6 +35,7 @@ SD-06 triển khai trận PvP sau khi SD-05 chốt cấu trúc trạng thái. C�
 | Quyết định | Hạn chốt | Ảnh hưởng |
 | --- | --- | --- |
 | Có chỉnh Delay, giá món, bán kính hố hoặc đồng hồ sau chơi thử không? | Mốc 2, trước SD-05 bước 6 | [Dữ liệu chơi thử](sd-05-demo-data.md#dữ-liệu-cần-thu-trong-mốc-chơi-thử-2). |
+| SD-12: hệ số Delay `w`, giá đạo cụ, tỷ lệ Nộ, phá Băng, HP theo Thủ, thể lực khi đi, danh mục đạo cụ. | Trước khi làm từng task GM | [Câu hỏi theo task](sd-12-gunny-mechanics.md#quyết-định-đã-duyệt-sẽ-bị-thay). |
 | Hộ giáp, May mắn và lực chiến ảnh hưởng thế nào tới chế độ có tiến trình? | Sau khi ổn định PvP cơ bản | [SD-10 G17–G20](sd-10-stats.md#6-câu-hỏi-bổ-sung). |
 | Backend ngoài trận, vai trò và giới hạn May mắn, cách rút bạo kích, bạo kích nhờ ngắm chuẩn (E4–E9). | Trước P5 cho E4, trước P4/P6 cho E5–E9 | [SD-11](sd-11-equipment.md#quyết-định-cần-chốt). |
 

@@ -367,10 +367,18 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 | Mã | Quyết định |
 | --- | --- |
 | GM-10.1 | Tách số theo từng viên như Gunny, lệch nhẹ để ba tia không đè nhau. Dòng phản hồi vẫn ghi tổng cả loạt. |
-| GM-10.2 | Trúng thường: số sáng có viền tối, bay lên rồi mờ. Chí mạng: số đỏ to hơn, phóng to tại chỗ, kèm nhãn "BẠO KÍCH". Tự trúng dùng màu riêng. |
+| GM-10.2 | Trúng thường: số sáng có viền tối, bay lên rồi mờ. Chí mạng: số đỏ tươi to hơn, viền đậm, đặt trên khung nổ hình sao vàng như khung nền `redNumberBackgoundAsset` của Gunny, phóng to tại chỗ. **Không có chữ "BẠO KÍCH"** (người dùng chốt khi review 2026-12-03). Hình khung nổ phân biệt chí mạng nên không chỉ dựa vào màu. Tự trúng dùng màu riêng. |
 | GM-10.3 | Dòng phản hồi ghi "Bạo kích" khi loạt có viên chí mạng. |
 
 **Nghiệm thu.** Số hiện đúng ghế và đúng HP mất của từng viên, không tràn khỏi khung ở 960×540 và 640×360. Ba tia cùng chí mạng vẫn đọc được. `ui_smoke.gd --fixed-fps 60` đạt. Render hai kích thước đã xem.
+
+**Review ảnh ngày 2026-12-03** ([ảnh](../../screenshots/sd-12/chi-mang-so-bay/), chụp từ phát bắn thật). Trúng thường, chí mạng và tự trúng chí mạng đạt. Ba lỗi dưới đây đã sửa cùng ngày sau khi người dùng duyệt, có kiểm thử trong `ui_smoke.gd` và ảnh chụp lại:
+
+| # | Lỗi | Ảnh | Đề xuất |
+| --- | --- | --- | --- |
+| R1 · đã sửa | Ba tia rơi lệch nhau khoảng 0,15 giây. Số thứ ba trùng đúng chỗ số thứ hai, vì xếp chồng chỉ đếm số còn dưới 0,3 giây tuổi. Nghiệm thu "ba tia cùng chí mạng vẫn đọc được" chưa đạt. | `04-ba-tia-chi-mang-*` | Đếm mọi số còn hiện của cùng ghế khi xếp chồng, hoặc gộp các viên của cùng loạt vào một số tổng như Gunny hiện tổng mỗi lần trúng. Thêm test sinh số lệch thời gian. **Đã làm:** xếp chồng trên mọi số còn hiện của cùng ghế. |
+| R2 · đã sửa | Phòng tập: thẻ thông tin "Bia" thuộc lớp HUD nằm đè lên số bay và nhãn "BẠO KÍCH" trên đầu bia. | `06-phong-tap-chi-mang-*` | Đặt số của bia sang trái thẻ, khoảng `thẻ.x − 48`, cao ngang thẻ. **Đã làm:** `thẻ.x − 62`, giữa chiều cao thẻ. |
+| R3 · đã sửa | Phòng tập: dòng phản hồi "Phát trước: 45° · 70% · Bia mất 358 HP · Bạo kích" quá 230 px nên bị cắt còn "Bia mất 358 H…". | `06-phong-tap-chi-mang-*` | Phòng tập ghi gọn "Bia mất 358 HP · Bạo kích" khi có chí mạng, góc và lực đã có ở bóng đường bay. Hoặc thêm tooltip ghi đủ. **Đã làm cả hai:** phòng tập ghi gọn khi chí mạng, dòng phản hồi có tooltip ghi đủ khi bị cắt. |
 
 ---
 

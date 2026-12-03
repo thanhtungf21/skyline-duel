@@ -489,6 +489,15 @@ func _check_room_weapons(room) -> void:
 	_check(arena.damage_popups.size() == 2 and crit_popup.crit and crit_popup.duration == arena.CRIT_POPUP_DURATION
 		and crit_popup.anchor != arena.damage_popups[0].anchor and "Bạo kích" in arena.volley_notes,
 		"A critical hit floats a separate critical number and notes Bạo kích")
+	# Review R1: bullets of one volley land frames apart; a later number never reuses a slot still on screen.
+	arena.damage_popups.clear()
+	for bullet in 3:
+		for popup in arena.damage_popups:
+			popup.age += 0.2
+		arena._spawn_damage_popup(1, 205, true)
+	var anchors: Array = arena.damage_popups.map(func(popup: Dictionary) -> Vector2: return popup.anchor)
+	_check(anchors[0] != anchors[1] and anchors[1] != anchors[2] and anchors[0] != anchors[2],
+		"Staggered bullets of one volley float at separate spots")
 	arena._restart()
 	_check(arena.damage_popups.is_empty(), "Restart clears floating numbers")
 	_check(arena.match_state.weapons[0].id == "fruit" and arena.match_state.weapons[0].damage == 242,
@@ -850,6 +859,14 @@ func _check_practice_flow() -> void:
 	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 70%", "The previous trajectory is kept with its angle and power")
 	_check("Trúng 1 / 1 phát" in hud.stamina_labels[1].text, "The target card counts hits")
 	_check(("Bia mất %d HP" % practice_damage) in hud.feedback_label.text, "Feedback summarises the previous shot")
+	# Review R2/R3: target numbers sit left of the HUD target card, and a critical practice line drops the aim to fit.
+	var target_card: Rect2 = hud.player_cards[1].get_rect()
+	_check(arena.damage_popups.size() == 1 and arena.damage_popups[0].anchor.x + 50.0 < target_card.position.x,
+		"Practice target numbers stay clear of the target card")
+	arena.volley_notes.append("Bạo kích")
+	arena._report_damage(Vector2i(0, practice_damage))
+	_check(arena.last_shot == "Bia mất %d HP  ·  Bạo kích" % practice_damage and arena.volley_notes.is_empty(),
+		"A critical practice hit keeps the feedback line short")
 	var first_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]
 	await _practice_shot(arena, 20.0, 0.75)
 	var second_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]

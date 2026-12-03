@@ -25,6 +25,9 @@ const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const Level = preload("res://equipment/character_level.gd")
 const AMBER := Color("#ffc87c")
+## Panels floating over the field let the sky and map show through; buttons keep solid fills for legible labels.
+const FIELD_PANEL := Color(UI.PANEL, 0.74)
+const DOCK_FILL := Color("#103542", 0.86)
 const RAGE_COLOR := Color("#ff9bac")
 const MAP_AREA := Rect2(10, 30, 146, 53)
 const SKILL_TITLES := ["Khiên"]
@@ -56,7 +59,7 @@ var item_panel: Panel
 var items_off_label: Label
 var item_buttons: Array[Button] = []
 var item_styles: Array[StyleBoxFlat] = []
-var neutral_style := UI.panel_style(UI.PANEL, UI.EDGE)
+var neutral_style := UI.panel_style(FIELD_PANEL, UI.EDGE)
 var previous_active := -2
 var active_plate: Panel
 var active_name: Label
@@ -98,8 +101,8 @@ var forecast_panel: Panel
 var forecast_chips: Array[Panel] = []
 var forecast_seats: Array[Label] = []
 var forecast_note: Label
-var forecast_styles: Array[StyleBoxFlat] = [UI.panel_style(Color("#142c42dc"), UI.EDGE, 6),
-	UI.panel_style(Color("#142c42dc"), AMBER, 6)]
+var forecast_styles: Array[StyleBoxFlat] = [UI.panel_style(FIELD_PANEL, UI.EDGE, 6),
+	UI.panel_style(FIELD_PANEL, AMBER, 6)]
 var target_break_label: Label
 var movement_panel: Panel
 var movement_label: Label
@@ -123,10 +126,12 @@ var reward_xp_count: Label
 func _ready() -> void:
 	_add_player_card(0, 20)
 	_add_player_card(1, 563)
-	var summary := UI.panel(self, Rect2(306, 12, 348, 85))
+	var summary := UI.panel(self, Rect2(306, 12, 348, 85), FIELD_PANEL)
 	status_label = _centered_label(summary, Rect2(60, 4, 228, 24), 13)
 	feedback_label = _centered_label(summary, Rect2(59, 61, 230, 19), 12, UI.MUTED)
 	feedback_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Hovering a trimmed line shows it in full.
+	feedback_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	wind_label = _centered_label(summary, Rect2(56, 33, 236, 25), 16, AMBER)
 	countdown = _centered_label(self, Rect2(404, 125, 152, 77), 55, AMBER)
@@ -136,7 +141,7 @@ func _ready() -> void:
 	countdown_caption = _centered_label(self, Rect2(407, 194, 146, 23), 13)
 	countdown_caption.text = "Giây còn lại"
 	_build_forecast()
-	active_plate = UI.panel(self, Rect2(12, 12, 196, 77))
+	active_plate = UI.panel(self, Rect2(12, 12, 196, 77), FIELD_PANEL)
 	active_portrait = UI.panel(active_plate, Rect2(8, 7, 55, 62), UI.EDGE)
 	active_portrait.clip_contents = true
 	active_portrait.draw.connect(func() -> void: _draw_portrait(active_portrait, active_seat))
@@ -148,7 +153,7 @@ func _ready() -> void:
 		token.draw.connect(_draw_portrait.bind(token, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 49, 53, 19), Color("#142c42dc"))
 		_centered_label(seat_tag, Rect2(0, 0, 53, 18), 11, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
-	map_panel = UI.panel(self, Rect2(774, 12, 174, 94))
+	map_panel = UI.panel(self, Rect2(774, 12, 174, 94), FIELD_PANEL)
 	UI.label(map_panel, Rect2(10, 5, 154, 20), "Bản đồ sân", 14, UI.MUTED)
 	map_panel.draw.connect(_draw_map)
 	restart_button = UI.button(self, Rect2(752, 384, 62, 32), "Chơi lại")
@@ -168,7 +173,7 @@ func _ready() -> void:
 	pass_button.focus_mode = Control.FOCUS_NONE
 	pass_button.tooltip_text = "Bỏ lượt ngay, nhận %d Nộ. Hoàn thể lực hỗ trợ đã chọn  ·  P" % Rules.PASS_RAGE
 	pass_button.pressed.connect(func() -> void: pass_requested.emit())
-	movement_panel = UI.panel(self, Rect2(128, 384, 195, 32))
+	movement_panel = UI.panel(self, Rect2(128, 384, 195, 32), FIELD_PANEL)
 	movement_label = _centered_label(movement_panel, Rect2(38, 4, 119, 24), 12)
 	for direction in [-1, 1]:
 		var x := 4 if direction == -1 else 161
@@ -179,7 +184,7 @@ func _ready() -> void:
 		button.button_up.connect(func() -> void: movement_stopped.emit(direction))
 		movement_buttons.append(button)
 
-	item_panel = UI.panel(self, Rect2(847, 112, 101, 265))
+	item_panel = UI.panel(self, Rect2(847, 112, 101, 265), FIELD_PANEL)
 	items_off_label = _centered_label(item_panel, Rect2(4, 32, 93, 51), 13, UI.MUTED)
 	items_off_label.text = "Hỗ trợ trận\nđã tắt"
 	_centered_label(item_panel, Rect2(0, 3, 101, 23), 13).text = "Hỗ trợ trận"
@@ -197,8 +202,8 @@ func _ready() -> void:
 	item_styles = [selected, UI.panel_style(Color("#5a4829"), AMBER, 8),
 		base.get_theme_stylebox("normal"), base.get_theme_stylebox("hover")]
 
-	var dock := UI.panel(self, Rect2(11, 424, 938, 106), Color("#103542"))
-	dock.add_theme_stylebox_override("panel", UI.panel_style(Color("#103542"), Color("#749a87"), 13))
+	var dock := UI.panel(self, Rect2(11, 424, 938, 106), DOCK_FILL)
+	dock.add_theme_stylebox_override("panel", UI.panel_style(DOCK_FILL, Color("#749a87"), 13))
 	var aim_panel := UI.panel(dock, Rect2(8, 8, 151, 86), Color.TRANSPARENT)
 	aim_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	angle_dial = Control.new()
@@ -243,11 +248,11 @@ func _ready() -> void:
 	dock.add_child(power_overlay)
 	power_overlay.draw.connect(_draw_power_scale)
 
-	var numbers := UI.panel(dock, Rect2(717, 8, 212, 90))
+	var numbers := UI.panel(dock, Rect2(717, 8, 212, 90), FIELD_PANEL)
 	for i in range(3):
 		dock_stats.append(UI.label(numbers, Rect2(9, 2 + i * 28, 193, 19), "", 12))
 		dock_bars.append(UI.meter(numbers, Rect2(9, 21 + i * 28, 193, 6), [UI.P1, AMBER, RAGE_COLOR][i]))
-	var skills := UI.panel(self, Rect2(328, 384, 325, 32))
+	var skills := UI.panel(self, Rect2(328, 384, 325, 32), FIELD_PANEL)
 	skills_title = UI.label(self, Rect2(133, 384, 193, 28), "", 12, UI.INK)
 	skills_title.visible = false
 	for slot in range(DAMAGE_ITEMS.size()):
@@ -387,6 +392,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	wind_label.text = _wind_text(state.wind)
 	wind_label.tooltip_text = "Giữ nguyên gió giữa các phát" if practice else ""
 	feedback_label.text = last_shot
+	feedback_label.tooltip_text = last_shot
 	angle_label.text = "%d°" % roundi(angle)
 	if not is_equal_approx(dial_angle, angle) or dial_facing != state.facing[state.active]:
 		dial_facing = state.facing[state.active]
@@ -639,7 +645,7 @@ func _help_column(bounds: Rect2, title: String, body: String) -> void:
 
 func _add_player_card(index: int, x: int) -> void:
 	var accent: Color = UI.PLAYERS[index]
-	var card := UI.panel(self, Rect2(x, 14, 161, 60))
+	var card := UI.panel(self, Rect2(x, 14, 161, 60), FIELD_PANEL)
 	player_titles.append(UI.label(card, Rect2(8, 1, 40, 20), "P%d" % (index + 1), 15, accent))
 	var hp := UI.label(card, Rect2(48, 1, 105, 20), "", 13)
 	hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -650,7 +656,7 @@ func _add_player_card(index: int, x: int) -> void:
 	rage_labels.append(UI.label(card, Rect2(8, 46, 76, 14), "", 10, RAGE_COLOR))
 	rage_bars.append(UI.meter(card, Rect2(75, 51, 78, 4), RAGE_COLOR))
 	player_cards.append(card)
-	active_styles.append(UI.panel_style(UI.PANEL, accent))
+	active_styles.append(UI.panel_style(FIELD_PANEL, accent))
 
 
 func _skill_text(skill: int) -> String:
@@ -769,7 +775,7 @@ func _draw_power_scale() -> void:
 
 
 func _build_forecast() -> void:
-	forecast_panel = UI.panel(self, Rect2(330, 101, 300, 24), Color("#142c42dc"))
+	forecast_panel = UI.panel(self, Rect2(330, 101, 300, 24), FIELD_PANEL)
 	forecast_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	UI.label(forecast_panel, Rect2(8, 3, 40, 18), "Tiếp", 12, UI.MUTED)
 	for slot in range(2):

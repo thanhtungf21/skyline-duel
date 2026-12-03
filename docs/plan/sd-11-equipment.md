@@ -670,7 +670,7 @@ Gunny dùng ngẫu nhiên thuần trong trận đông người, nhiều lượt.
 
    Khiên áp như hiện tại. Ghi các viên bạo kích vào sự kiện `blast`, ví dụ `"crit": [false, true]` theo ghế, để HUD và bản phát lại đọc.
 4. **Ảnh chụp và nối lại**: máy chủ lưu `crit_step[i]` và `_crit_rng[i].state` của từng ghế. Máy chủ quyết định bạo kích, client chỉ diễn hoạt theo sự kiện. Không gửi seed hay trạng thái RNG bạo kích cho client trong trận online, vì client sẽ đoán trước được phát nào bạo kích.
-5. **HUD**: số sát thương lớn hơn, đổi màu và nhãn "BẠO KÍCH" tại điểm trúng. Màn chỉ số hiện tỷ lệ và hệ số của hai bên trước lúc sẵn sàng. Khi làm phần này, chạy `ui-flow`, smoke test và render ở hai kích thước.
+5. **HUD**: số sát thương lớn hơn, đổi màu và có khung nổ tại điểm trúng ([GM-10](sd-12-gunny-mechanics.md#gm-10--số-sát-thương-bay-và-hiệu-ứng-chí-mạng), không dùng chữ "BẠO KÍCH"). Màn chỉ số hiện tỷ lệ và hệ số của hai bên trước lúc sẵn sàng. Khi làm phần này, chạy `ui-flow`, smoke test và render ở hai kích thước.
 6. **Mô phỏng**: `python3 -I tools/sim_crit_balance.py --matches 10000` (khoảng 80 giây). Cập nhật bảng dưới đây khi đổi hằng số.
 
 ### Kiểm thử bạo kích

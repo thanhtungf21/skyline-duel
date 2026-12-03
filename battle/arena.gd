@@ -30,7 +30,8 @@ const FREEZE_COLOR := Color("#9fe3ff")
 const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%"]
 const FIELD := Rect2(0, 110, MatchRules.WIDTH, Maps.ROOFTOP_Y - 110.0)
 ## Floating damage numbers (SD-12 GM-10): one per bullet that takes HP, like Gunny's ShootPercentView.
-## A plain hit rises and fades; a critical hit pops larger in red with a "BẠO KÍCH" tag, so meaning never rests on colour alone.
+## A plain hit rises and fades; a critical hit pops larger in red on a golden burst plate, as Gunny backs its red
+## critical digits with a frame, so the burst shape (not only colour) marks it.
 const POPUP_DURATION := 0.9
 const CRIT_POPUP_DURATION := 1.15
 const POPUP_FADE := 0.3
@@ -41,24 +42,38 @@ const CRIT_POP_IN := 0.12
 const CRIT_POP_SETTLE := 0.24
 const CRIT_POP_PEAK := 1.25
 const POPUP_SIZE := 22
-const CRIT_POPUP_SIZE := 32
+const CRIT_POPUP_SIZE := 34
 const SELF_POPUP_SIZE := 18
-const CRIT_TAG_SIZE := 13
 const POPUP_COLOR := Color("#fff4da")
-const CRIT_POPUP_COLOR := Color("#ff5a4f")
+const CRIT_POPUP_COLOR := Color("#f0141e")
 const SELF_POPUP_COLOR := Color("#d9c8ff")
 const POPUP_OUTLINE := Color("#17263c")
 const CRIT_POPUP_OUTLINE := Color("#3d0b14")
+## Burst plate behind a critical number: a squashed star in gold with a warm core and a dark rim.
+const CRIT_BURST_POINTS := 14
+const CRIT_BURST_PAD := 12.0
+const CRIT_BURST_INNER := 0.74
+const CRIT_BURST_SQUASH := 0.56
+const CRIT_BURST_FILL := Color("#ffd04d")
+const CRIT_BURST_CORE := Color("#fff1b0")
+const CRIT_BURST_RIM := Color("#7a1a10")
 ## Numbers start above the seat badge; bullets of one volley fan out sideways and stack upward.
 const POPUP_HEAD_OFFSET := 84.0
 const POPUP_JITTER := [0.0, -24.0, 24.0]
 const POPUP_STACK := 22.0
-## A critical number plus its tag needs more room above the next one.
-const CRIT_POPUP_STACK := 48.0
+## A critical number on its burst plate needs more room above the next one.
+const CRIT_POPUP_STACK := 50.0
 const POPUP_TOP := 26.0
 ## Keep numbers clear of the item column on the right edge of the field.
 const POPUP_SIDE_MARGIN := 40.0
-const POPUP_RIGHT_MARGIN := 160.0
+const POPUP_RIGHT_MARGIN := 175.0
+## Practice target info card (ui/match_hud.gd refresh): 161 × 60 at feet.x − 81, feet.y − 153, kept inside the field.
+## The HUD draws above the arena, so target numbers sit left of the card instead of under it (review R2).
+const PRACTICE_CARD_LEFT := 81.0
+const PRACTICE_CARD_TOP := 153.0
+const PRACTICE_CARD_HEIGHT := 60.0
+const PRACTICE_CARD_MAX_X := MatchRules.WIDTH - 170.0
+const PRACTICE_POPUP_GAP := 62.0
 
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
 
@@ -545,6 +560,11 @@ func _report_damage(damage: Vector2i) -> void:
 		if match_state.health[1] == 0 and match_state.shots_to_break == match_state.shots:
 			result = "Phá bia sau %d phát!" % match_state.shots
 		last_shot = "Phát trước: %s  ·  %s" % [shot_label, result]
+		# Review R3: angle and power plus "Bạo kích" overflow the feedback line; the ghost path already shows the aim.
+		var crit_note := volley_notes.find("Bạo kích")
+		if crit_note >= 0:
+			volley_notes.remove_at(crit_note)
+			last_shot = "%s  ·  Bạo kích" % result
 		return
 	var hits := PackedStringArray()
 	for index in range(2):
@@ -754,15 +774,20 @@ func _draw() -> void:
 func _spawn_damage_popup(seat: int, amount: int, crit: bool) -> void:
 	var stacked := 0
 	var lift := 0.0
+	# Review R1: bullets of one volley land a few frames apart, so stack above every number of the seat still on
+	# screen, not only the young ones, or a later bullet reuses an earlier slot.
 	for popup in damage_popups:
-		if popup.seat == seat and popup.age < POPUP_FADE:
+		if popup.seat == seat:
 			stacked += 1
 			lift += CRIT_POPUP_STACK if popup.crit else POPUP_STACK
 	var head := _feet(seat) + Vector2(0, -POPUP_HEAD_OFFSET)
 	if practice and seat == 1:
-		head = match_state.fighter(1).position + Vector2(match_state.fighter(1).size.x / 2.0, -POPUP_HEAD_OFFSET + 42.0)
+		var feet := match_state.feet[1]
+		var card_x := clampf(feet.x - PRACTICE_CARD_LEFT, 8.0, PRACTICE_CARD_MAX_X)
+		head = Vector2(card_x - PRACTICE_POPUP_GAP, feet.y - PRACTICE_CARD_TOP + PRACTICE_CARD_HEIGHT * 0.5)
 	var anchor := head + Vector2(POPUP_JITTER[stacked % POPUP_JITTER.size()], -lift)
-	anchor.x = clampf(anchor.x, POPUP_SIDE_MARGIN, MatchRules.WIDTH - POPUP_RIGHT_MARGIN)
+	if not (practice and seat == 1):
+		anchor.x = clampf(anchor.x, POPUP_SIDE_MARGIN, MatchRules.WIDTH - POPUP_RIGHT_MARGIN)
 	anchor.y = maxf(anchor.y, POPUP_TOP + (CRIT_POPUP_SIZE if crit else POPUP_SIZE))
 	damage_popups.append({"seat": seat, "amount": amount, "crit": crit, "own": seat == volley_shooter and not practice,
 		"anchor": anchor, "age": 0.0, "duration": CRIT_POPUP_DURATION if crit else POPUP_DURATION})
@@ -792,16 +817,27 @@ func _draw_damage_popups() -> void:
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		var origin: Vector2 = popup.anchor - Vector2(0, rise)
 		draw_set_transform(origin, 0.0, Vector2(zoom, zoom))
-		var baseline := Vector2(-width / 2.0, size * 0.35)
-		draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, Color(outline, alpha))
-		draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(color, alpha))
 		if crit:
-			var tag := "BẠO KÍCH"
-			var tag_width := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, CRIT_TAG_SIZE).x
-			var tag_line := Vector2(-tag_width / 2.0, -size * 0.6)
-			draw_string_outline(font, tag_line, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, CRIT_TAG_SIZE, 4, Color(outline, alpha))
-			draw_string(font, tag_line, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, CRIT_TAG_SIZE, Color("#ffe08a", alpha))
+			_draw_crit_burst(width * 0.5 + CRIT_BURST_PAD, alpha)
+		var baseline := Vector2(-width / 2.0, size * 0.35)
+		draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6 if crit else 5, Color(outline, alpha))
+		draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(color, alpha))
 	draw_set_transform(Vector2.ZERO)
+
+
+## Gunny-style frame behind a critical number, centred on the current transform origin.
+func _draw_crit_burst(radius: float, alpha: float) -> void:
+	var outer := PackedVector2Array()
+	var core := PackedVector2Array()
+	for index in CRIT_BURST_POINTS * 2:
+		var turn := TAU * index / (CRIT_BURST_POINTS * 2)
+		var reach := radius if index % 2 == 0 else radius * CRIT_BURST_INNER
+		outer.append(Vector2(cos(turn) * reach, sin(turn) * reach * CRIT_BURST_SQUASH))
+		core.append(Vector2(cos(turn), sin(turn) * CRIT_BURST_SQUASH) * radius * 0.58)
+	draw_colored_polygon(outer, Color(CRIT_BURST_FILL, alpha * 0.95))
+	draw_colored_polygon(core, Color(CRIT_BURST_CORE, alpha * 0.9))
+	outer.append(outer[0])
+	draw_polyline(outer, Color(CRIT_BURST_RIM, alpha), 2.0, true)
 
 
 func _draw_ghost() -> void:

@@ -1,6 +1,8 @@
 extends SceneTree
 
-## Capture scenario: second turn, so the wind block shows the previous wind. Run with tools/capture-script.sh.
+const Rules = preload("res://battle/match_rules.gd")
+
+## Capture scenario: third turn, so the opening seat has an earlier wind to compare.
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out_dir := args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://captures")
@@ -8,7 +10,12 @@ func _run() -> void:
 	root.add_child(arena)
 	for i in 4:
 		await process_frame
-	arena.match_state._pass_turn(1 - arena.match_state.active)
+	var state: Rules = arena.match_state
+	state.wind = -0.7
+	state.pass_turn()
+	state.wind = 0.1
+	state.pass_turn()
+	state.wind = 0.9
 	for size in [Vector2i(960, 540), Vector2i(640, 360)]:
 		root.size = size
 		for i in 8:

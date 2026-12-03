@@ -35,7 +35,6 @@ const DOCK_FILL := Color("#25282c", 0.92)
 const DOCK_EDGE := Color("#6b7178")
 const DOCK_TRACK := Color("#14161a")
 const DOCK_INK := Color("#e4e7ea")
-const DOCK_MUTED := Color("#a7adb4")
 const DOCK_BUTTON := Color("#3a3f45")
 const ANGLE_FILL := Color("#103542", 0.9)
 const ANGLE_EDGE := Color("#749a87")
@@ -47,16 +46,19 @@ const MAP_AREA := Rect2(8, 21, 144, 81)
 const MAP_SCALE := 0.1
 const MAP_COLUMNS := 10
 const MAP_FRAME := Color("#fff4da")
-const POWER_STRIP_AT := Vector2(172, 28)
-const POWER_STRIP_SIZE := Vector2(530, 70)
-## Inside power_strip: ruler band (force mark), the strip itself, then the numbers.
-const POWER_RULER_H := 14.0
-const POWER_BAR := Rect2(0, 14, 530, 28)
-const POWER_LIGHT := Color("#ffd27a")
-const POWER_LIGHT_TOP := Color("#fff1c2")
-const POWER_HOT := Color("#ff8a3d")
-const POWER_GREY := Color("#8a9097", 0.55)
-const POWER_MARK := Color("#7fe0ff")
+const POWER_STRIP_AT := Vector2(194, 14)
+const POWER_STRIP_SIZE := Vector2(486, 82)
+const POWER_BAR := Rect2(0, 28, 486, 25)
+## The 498 × 20 fill at 1000 × 600 scales to 478 × 18 at 960 × 540.
+const POWER_SCALE := Rect2(4, 31, 478, 18)
+const POWER_RULER_H := 38.0
+const POWER_LIGHT := Color("#ffc36c")
+const POWER_GREY := Color("#637686")
+const POWER_MARK := Color("#8eeaff")
+const GAUGE_BACK := Color("#12202c")
+const GAUGE_EDGE := Color("#5f8290")
+const GAUGE_INK := Color("#e3eff4")
+const GAUGE_MUTED := Color("#abcedc")
 const SKILL_TITLES := ["Khiên"]
 const SKILL_ARMED := ["Đã bật khiên"]
 const DAMAGE_ITEMS := [Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50]
@@ -112,8 +114,8 @@ var dial_angle := 45.0
 var dial_min := 15.0
 var dial_max := 80.0
 var wind_vane: Control
-var vane_wind := 0
-var vane_previous := 0
+var vane_wind := 0.0
+var vane_previous := 0.0
 var vane_has_previous := false
 var angle_slider: HSlider
 var power_label: Label
@@ -122,14 +124,13 @@ var angle_up: Button
 var map_panel: Panel
 ## Field rectangle the arena camera shows; the minimap frame and the practice card follow it.
 var view_rect := Rect2(Vector2.ZERO, Maps.VIEW_SIZE)
-## Gunny 4.1 power strip: ruler on top (click sets the force mark), strip below (hold to charge), numbers under it.
+## Click the tick row to set the mark. Hold the lower part of the strip to charge.
 var power_strip: Control
 var power_enabled := false
 var power_value := 0.0
-var power_charging := false
-var power_hint := ""
 ## Player-set force mark (0–1), or -1 when unset. Kept between turns like Gunny's ruling slider.
 var power_mark := -1.0
+var ruler_dragging := false
 var strip_held := false
 var last_power := -1.0
 var map_state: Rules
@@ -171,9 +172,9 @@ var reward_xp_count: Label
 func _ready() -> void:
 	_add_player_card(0, 20)
 	_add_player_card(1, 563)
-	var summary := UI.panel(self, Rect2(330, 10, 300, 62), FIELD_PANEL)
-	status_label = _centered_label(summary, Rect2(50, 2, 200, 19), 12)
-	feedback_label = _centered_label(summary, Rect2(50, 45, 200, 15), 11, UI.MUTED)
+	var summary := UI.panel(self, Rect2(307, 10, 346, 86), FIELD_PANEL)
+	status_label = _centered_label(summary, Rect2(50, 2, 246, 19), 12)
+	feedback_label = _centered_label(summary, Rect2(50, 69, 246, 15), 11, UI.MUTED)
 	feedback_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	# Hovering a trimmed line shows it in full.
 	feedback_label.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -182,8 +183,8 @@ func _ready() -> void:
 	wind_label = _centered_label(summary, Rect2(50, 22, 200, 22), 12, AMBER)
 	wind_label.visible = false
 	wind_vane = Control.new()
-	wind_vane.position = Vector2(50, 22)
-	wind_vane.size = Vector2(200, 22)
+	wind_vane.position = Vector2(50, 20)
+	wind_vane.size = Vector2(246, 48)
 	wind_vane.mouse_filter = Control.MOUSE_FILTER_PASS
 	summary.add_child(wind_vane)
 	wind_vane.draw.connect(_draw_wind_vane)
@@ -193,6 +194,8 @@ func _ready() -> void:
 	countdown.add_theme_constant_override("shadow_offset_y", 3)
 	countdown_caption = _centered_label(self, Rect2(407, 181, 146, 23), 13)
 	countdown_caption.text = "Giây còn lại"
+	countdown_caption.add_theme_color_override("font_outline_color", Color("#132536"))
+	countdown_caption.add_theme_constant_override("outline_size", 3)
 	_build_forecast()
 	active_plate = UI.panel(self, Rect2(12, 10, 176, 54), FIELD_PANEL)
 	active_portrait = UI.panel(active_plate, Rect2(6, 5, 38, 43), UI.EDGE)
@@ -201,7 +204,7 @@ func _ready() -> void:
 	UI.label(active_plate, Rect2(52, 5, 118, 16), "Đến lượt", 12)
 	active_name = Style.label(active_plate, Rect2(52, 23, 120, 26), "", 13)
 	for seat in range(2):
-		var token := UI.panel(summary, Rect2(6 + 244 * seat, 6, 44, 50), UI.EDGE)
+		var token := UI.panel(summary, Rect2(6 + 290 * seat, 6, 44, 50), UI.EDGE)
 		token.clip_contents = true
 		token.draw.connect(_draw_portrait.bind(token, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
@@ -289,7 +292,7 @@ func _ready() -> void:
 	angle_slider.size = Vector2(94, 20)
 	angle_slider.min_value = Rules.MIN_ANGLE
 	angle_slider.max_value = Rules.MAX_ANGLE
-	angle_slider.step = 0.0
+	angle_slider.step = 1.0
 	angle_slider.focus_mode = Control.FOCUS_NONE
 	angle_slider.tooltip_text = "Kéo để chỉnh góc từ 15° đến 80° (Bay: 0° đến 90°)"
 	angle_slider.value_changed.connect(func(value: float) -> void: angle_selected.emit(value))
@@ -302,14 +305,14 @@ func _ready() -> void:
 	angle_up.pressed.connect(func() -> void: angle_adjusted.emit(1.0))
 
 	# Gunny 4.1 power strip: no fire button. Hold on the strip (or Space) to charge, release to fire.
-	# The ruler above the strip takes a click to set a force mark; the grey fill is the previous shot.
-	power_label = UI.label(dock, Rect2(172, 6, 200, 22), "", 16, DOCK_INK)
+	# The ruler takes a click to set a force mark. The grey fill is the previous shot.
+	power_label = UI.label(dock, Rect2(194, 15, 150, 22), "", 17, GAUGE_INK)
 	power_strip = Control.new()
 	power_strip.position = POWER_STRIP_AT
 	power_strip.size = POWER_STRIP_SIZE
 	power_strip.mouse_filter = Control.MOUSE_FILTER_STOP
 	power_strip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	power_strip.tooltip_text = "Giữ trên thanh để tích lực, thả để bắn. Bấm thước số phía trên để đặt vạch lực."
+	power_strip.tooltip_text = "Bấm hoặc kéo trên hàng vạch để đặt mốc từng 1%. Chuột phải để xóa. Giữ phần dưới thanh hoặc Space để tích lực, thả để bắn."
 	power_strip.set("accessibility_name", "Thanh lực")
 	dock.add_child(power_strip)
 	power_strip.draw.connect(_draw_power_strip)
@@ -452,6 +455,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		active_name.add_theme_color_override("font_color", UI.PLAYERS[active_seat])
 	countdown.visible = aiming and not practice
 	countdown_caption.visible = countdown.visible
+	countdown_caption.text = "Tạm dừng" if charging else "Giây còn lại"
 	countdown.text = "%02d" % ceili(state.aim_ticks / 60.0)
 	dock_stats[0].text = "HP   %d / %d" % [state.health[state.active], state.max_hp[state.active]]
 	dock_stats[1].text = "Thể lực   %d / %d" % [state.stamina[state.active], state.stamina_cap(state.active)]
@@ -465,10 +469,13 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	status_label.text = _status(state, charging)
 	status_label.add_theme_color_override("font_color", UI.PLAYERS[highlighted] if highlighted >= 0 else UI.INK)
 	wind_label.text = _wind_text(state.wind)
-	vane_wind = roundi(state.wind / Rules.WIND_STEP)
-	vane_previous = roundi(state.previous_wind / Rules.WIND_STEP)
-	vane_has_previous = state.has_previous_wind and not state.practice
-	wind_vane.tooltip_text = wind_label.text + (("  ·  Lượt trước: " + _wind_text(state.previous_wind)) if vane_has_previous else "")
+	vane_wind = state.wind
+	var previous_wind := state.last_aim_wind[state.active]
+	vane_has_previous = not state.practice and not is_nan(previous_wind)
+	wind_vane.tooltip_text = wind_label.text
+	if vane_has_previous:
+		vane_previous = previous_wind
+		wind_vane.tooltip_text += "\nHiệp trước của P%d: %s" % [state.active + 1, _wind_text(previous_wind)]
 	wind_vane.queue_redraw()
 	wind_label.tooltip_text = "Giữ nguyên gió giữa các phát" if practice else ""
 	feedback_label.text = last_shot
@@ -482,7 +489,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		dial_facing = state.facing[state.active]
 		dial_angle = angle
 		angle_dial.queue_redraw()
-	angle_slider.tooltip_text = "Góc ngắm: %d–%d°" % [state.min_angle(), state.max_angle()]
+	angle_slider.tooltip_text = "Góc ngắm: %d–%d°. ↑/↓ chỉnh từng 1°." % [state.min_angle(), state.max_angle()]
 	angle_slider.min_value = state.min_angle()
 	angle_slider.max_value = state.max_angle()
 	angle_slider.set_value_no_signal(angle)
@@ -490,19 +497,10 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	angle_down.disabled = not aiming
 	angle_up.disabled = not aiming
 	power_enabled = aiming
-	if not aiming:
+	if not charging:
 		strip_held = false
-	if charging:
-		power_hint = "Thả để bắn"
-	elif finished:
-		power_hint = "Trận đã kết thúc"
-	elif aiming:
-		power_hint = "Giữ để tích lực, thả để bắn"
-	else:
-		power_hint = "Đang bay"
 	power_label.text = "Lực  %d%%" % roundi(power * 100.0)
 	power_value = power
-	power_charging = charging
 	power_strip.modulate.a = 1.0 if aiming else 0.6
 	power_strip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if aiming else Control.CURSOR_ARROW
 	for skill in range(skill_buttons.size()):
@@ -680,7 +678,7 @@ func _build_help(items_enabled: bool) -> void:
 	help_close.pressed.connect(func() -> void: set_help_open(false))
 	var costs := Rules.ITEM_COSTS
 	var controls := [
-		"↑ ↓  hoặc  − +    Chỉnh góc",
+		"↑ ↓    Chạm để chỉnh 1° · Giữ để lặp",
 		"Space / Thanh lực    Giữ rồi thả",
 		"1 / 8    Đạo cụ +30% / +50% sát thương",
 	]
@@ -888,32 +886,38 @@ func _draw_angle_dial() -> void:
 
 func _draw_wind_vane() -> void:
 	var font := ThemeDB.fallback_font
-	var edge := Color("#10202e")
-	wind_vane.draw_rect(Rect2(Vector2.ZERO, wind_vane.size), Color(edge, 0.5))
-	var side := signi(vane_wind)
-	var text := "Gió lặng" if side == 0 else ("sang phải" if side > 0 else "sang trái")
-	if side != 0:
-		_draw_chevrons(Vector2(14, 11), side, mini(absi(vane_wind), 3), 13.0, AMBER)
-	wind_vane.draw_string_outline(font, Vector2(36, 19), str(absi(vane_wind)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, edge)
-	wind_vane.draw_string(font, Vector2(36, 19), str(absi(vane_wind)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, AMBER)
-	wind_vane.draw_string(font, Vector2(54, 16), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	var center := Vector2(126, 13)
+	wind_vane.draw_string(font, Vector2(17, 18), "Lực gió", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, GAUGE_INK)
+	var direction := signf(vane_wind)
+	var outline: PackedVector2Array
+	if direction == 0.0:
+		outline = PackedVector2Array([Vector2(-35, -12), Vector2(35, -12), Vector2(44, 0),
+			Vector2(35, 12), Vector2(-35, 12), Vector2(-44, 0)])
+	else:
+		outline = PackedVector2Array([Vector2(-35, -10), Vector2(12, -10), Vector2(12, -14), Vector2(46, 0),
+			Vector2(12, 14), Vector2(12, 10), Vector2(-35, 10), Vector2(-43, 0)])
+	var mirror := Vector2(-1.0 if direction < 0.0 else 1.0, 1.0)
+	for index in outline.size():
+		outline[index] = center + outline[index] * mirror
+	var tint := GAUGE_EDGE if direction == 0.0 else Color("#8bc7d5")
+	wind_vane.draw_colored_polygon(outline, GAUGE_BACK if direction == 0.0 else Color("#193b4d"))
+	outline.append(outline[0])
+	wind_vane.draw_polyline(outline, tint, 1.5, true)
+	if direction != 0.0:
+		wind_vane.draw_line(center + Vector2(23 * direction, 0), center + Vector2(39 * direction, 0), tint, 1.0, true)
+	var value := _wind_value(vane_wind)
+	var value_width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+	wind_vane.draw_string(font, center + Vector2(-value_width * 0.5 - 5 * direction, 7), value,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 21, GAUGE_INK if direction == 0.0 else Color("#f8e0a8"))
 	if vane_has_previous:
-		wind_vane.draw_line(Vector2(122, 4), Vector2(122, 18), Color(UI.MUTED, 0.5), 1.0)
-		wind_vane.draw_string(font, Vector2(127, 15), "Trước", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
-		var previous_side := signi(vane_previous)
-		if previous_side != 0:
-			_draw_chevrons(Vector2(170, 11), previous_side, 1, 9.0, UI.MUTED)
-		wind_vane.draw_string(font, Vector2(182, 16), str(absi(vane_previous)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.MUTED)
+		wind_vane.draw_rect(Rect2(59, 29, 128, 18), GAUGE_BACK)
+		wind_vane.draw_string(font, Vector2(67, 42), "Hiệp trước", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GAUGE_MUTED)
+		var previous_arrow := "← " if vane_previous < 0 else ("→ " if vane_previous > 0 else "")
+		wind_vane.draw_string(font, Vector2(137, 42), previous_arrow + _wind_value(vane_previous), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GAUGE_INK)
 
 
-## One chevron per wind level, pointing the way the wind blows. The side is also written in words beside it.
-func _draw_chevrons(origin: Vector2, direction: int, count: int, height: float, color: Color) -> void:
-	for index in count:
-		var x := origin.x - direction * 4.0 + direction * index * height * 0.62
-		var points := PackedVector2Array([Vector2(x - direction * height * 0.1, origin.y - height * 0.5),
-			Vector2(x + direction * height * 0.42, origin.y), Vector2(x - direction * height * 0.1, origin.y + height * 0.5)])
-		wind_vane.draw_polyline(points, Color("#10202e", 0.9), 5.0, true)
-		wind_vane.draw_polyline(points, color, 2.5, true)
+func _wind_value(level: float) -> String:
+	return "0" if is_zero_approx(level) else "%.1f" % absf(level)
 
 
 func _neutral_button(button: Button) -> void:
@@ -929,11 +933,21 @@ func _neutral_button(button: Button) -> void:
 	button.add_theme_color_override("font_color", DOCK_INK)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		ruler_dragging = false
+		strip_held = false
+
+
 func _power_strip_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and ruler_dragging:
+		_set_power_mark(event.position.x)
+		power_strip.accept_event()
+		return
 	if not event is InputEventMouseButton:
 		return
 	var button := event as InputEventMouseButton
-	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and button.position.y < POWER_RULER_H + 2.0:
+	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and button.position.y < POWER_RULER_H:
 		power_mark = -1.0
 		power_strip.queue_redraw()
 		power_strip.accept_event()
@@ -942,76 +956,77 @@ func _power_strip_input(event: InputEvent) -> void:
 		return
 	power_strip.accept_event()
 	if button.pressed:
-		if button.position.y < POWER_RULER_H + 2.0:
-			power_mark = clampf(button.position.x / POWER_BAR.size.x, 0.0, 1.0)
-			power_strip.queue_redraw()
+		if button.position.y < POWER_RULER_H:
+			ruler_dragging = true
+			_set_power_mark(button.position.x)
 		elif power_enabled:
 			strip_held = true
 			charge_started.emit()
+	elif ruler_dragging:
+		ruler_dragging = false
+		_set_power_mark(button.position.x)
 	elif strip_held:
 		strip_held = false
 		charge_released.emit()
 
 
+func _set_power_mark(x: float) -> void:
+	power_mark = snappedf(clampf(inverse_lerp(POWER_SCALE.position.x, POWER_SCALE.end.x, x), 0.0, 1.0), 0.01)
+	power_strip.queue_redraw()
+
+
 func _draw_power_strip() -> void:
 	var font := ThemeDB.fallback_font
 	var bar := POWER_BAR
-	var width := bar.size.x
-	# Ruler: minor tick every 5%, long tick every 25%, sitting on the strip as in Gunny's ruling.
-	for tick in range(0, 21):
-		var x := clampf(width * tick / 20.0, 1.0, width - 1.0)
-		var long := tick % 5 == 0
-		power_strip.draw_line(Vector2(x, bar.position.y - (9.0 if long else 4.0)), Vector2(x, bar.position.y),
-			DOCK_INK if long else DOCK_MUTED, 1.0)
-	# Strip: dark track, grey previous shot, light current force with a brighter top band.
-	power_strip.draw_rect(bar, DOCK_TRACK)
-	var inner := bar.grow(-2.0)
+	var inner := POWER_SCALE
+	_draw_power_fill(bar, inner)
+	# The short tick row and the numbers share the same horizontal scale as the fills.
+	for tick in range(101):
+		var x := roundf(lerpf(inner.position.x, inner.end.x, tick / 100.0))
+		var height := 6.0 if tick % 10 == 0 else (4.0 if tick % 5 == 0 else 2.5)
+		var on_fill := power_value > 0.0 and tick <= roundi(power_value * 100.0)
+		var tint := Color("#70451e") if on_fill else Color("#c4d3df")
+		power_strip.draw_line(Vector2(x, inner.position.y), Vector2(x, inner.position.y + height),
+			Color(tint, 0.95 if tick % 5 == 0 else 0.72), 1.0)
+	for value in range(0, 101, 10):
+		var caption := str(value)
+		var caption_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		var x := clampf(lerpf(inner.position.x, inner.end.x, value / 100.0),
+			inner.position.x + 5.0, inner.end.x - 13.0)
+		# At a moving fill boundary, use outlined ink so the number stays readable on both colors.
+		var at := Vector2(x - caption_width * 0.5, 48)
+		var fill_x := inner.position.x + inner.size.x * power_value
+		if power_value > 0.0 and fill_x >= x - caption_width * 0.5 and fill_x <= x + caption_width * 0.5:
+			power_strip.draw_string_outline(font, at, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, GAUGE_BACK)
+		var tint := Color("#4e341a") if power_value > 0.0 and fill_x > x + caption_width * 0.5 else GAUGE_INK
+		power_strip.draw_string(font, at, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tint)
+	if last_power >= 0.0:
+		var x := lerpf(inner.position.x, inner.end.x, last_power)
+		power_strip.draw_dashed_line(Vector2(x, inner.position.y), Vector2(x, inner.position.y + 7), GAUGE_INK, 1.5, 2.0)
+		power_strip.draw_string(font, Vector2(316, 17), "Trước %d%%" % roundi(last_power * 100.0),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GAUGE_MUTED)
+	if power_mark >= 0.0:
+		var x := lerpf(inner.position.x, inner.end.x, power_mark)
+		power_strip.draw_line(Vector2(x, bar.position.y), Vector2(x, inner.position.y + 7), Color("#204253"), 4.0)
+		power_strip.draw_line(Vector2(x, bar.position.y), Vector2(x, inner.position.y + 7), POWER_MARK, 2.0)
+		power_strip.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, 22), Vector2(x + 6, 22), Vector2(x, 30)]), POWER_MARK)
+		power_strip.draw_string(font, Vector2(411, 17), "Vạch %d%%" % roundi(power_mark * 100.0),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, POWER_MARK)
+	power_strip.draw_rect(bar, GAUGE_EDGE, false, 1.5)
+
+
+func _draw_power_fill(bar: Rect2, inner: Rect2) -> void:
+	power_strip.draw_rect(bar, GAUGE_BACK)
 	if last_power > 0.0:
 		power_strip.draw_rect(Rect2(inner.position, Vector2(inner.size.x * last_power, inner.size.y)), POWER_GREY)
 	if power_value > 0.0:
 		var fill := Rect2(inner.position, Vector2(inner.size.x * power_value, inner.size.y))
-		power_strip.draw_rect(fill, POWER_LIGHT.lerp(POWER_HOT, smoothstep(0.7, 1.0, power_value)))
-		power_strip.draw_rect(Rect2(fill.position, Vector2(fill.size.x, fill.size.y * 0.38)), Color(POWER_LIGHT_TOP, 0.75))
-		power_strip.draw_line(Vector2(fill.end.x, inner.position.y), Vector2(fill.end.x, inner.end.y), Color.WHITE, 2.0)
-	for tick in range(1, 20):
-		var x := inner.position.x + inner.size.x * tick / 20.0
-		power_strip.draw_line(Vector2(x, inner.position.y), Vector2(x, inner.end.y), Color(DOCK_TRACK, 0.45), 1.0)
-	power_strip.draw_rect(bar, DOCK_EDGE, false, 1.5)
-	# Numbers under the strip.
-	for value in [0, 25, 50, 75, 100]:
-		var caption := str(value)
-		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var x := clampf(width * value / 100.0 - text_width / 2.0, 0.0, width - text_width)
-		power_strip.draw_string(font, Vector2(x, bar.end.y + 13.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DOCK_MUTED)
-	# Player-set force mark: cyan pointer on the ruler, thin line through the strip.
-	if power_mark >= 0.0:
-		var x := clampf(inner.position.x + inner.size.x * power_mark, 1.0, width - 1.0)
-		power_strip.draw_line(Vector2(x, bar.position.y), Vector2(x, bar.end.y), Color(POWER_MARK, 0.9), 2.0)
-		power_strip.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, 0), Vector2(x + 6, 0), Vector2(x, 9)]),
-			POWER_MARK)
-		power_strip.draw_polyline(PackedVector2Array([Vector2(x - 6, 0), Vector2(x + 6, 0), Vector2(x, 9), Vector2(x - 6, 0)]),
-			DOCK_TRACK, 1.0, true)
-	# Hint inside the strip while not charging.
-	if not power_charging and power_hint != "":
-		var size := 13
-		var text_width := font.get_string_size(power_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-		var at := Vector2(bar.get_center().x - text_width / 2.0, bar.get_center().y + 5.0)
-		power_strip.draw_string_outline(font, at, power_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, DOCK_TRACK)
-		power_strip.draw_string(font, at, power_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, size, DOCK_INK)
-	# Captions on the label row: previous shot and the mark.
-	var parts := PackedStringArray()
-	if last_power >= 0.0:
-		parts.append("Trước %d%%" % roundi(last_power * 100.0))
-	if power_mark >= 0.0:
-		parts.append("Vạch %d%%" % roundi(power_mark * 100.0))
-	if not parts.is_empty():
-		var caption := "  ·  ".join(parts)
-		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		power_strip.draw_string(font, Vector2(width - text_width, -8), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DOCK_INK)
+		power_strip.draw_rect(fill, POWER_LIGHT)
+		power_strip.draw_line(Vector2(fill.end.x, inner.position.y), Vector2(fill.end.x, inner.end.y), Color("#fff1c8"), 2.0)
 
 
 func _build_forecast() -> void:
-	forecast_panel = UI.panel(self, Rect2(330, 76, 300, 24), FIELD_PANEL)
+	forecast_panel = UI.panel(self, Rect2(330, 100, 300, 24), FIELD_PANEL)
 	forecast_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	UI.label(forecast_panel, Rect2(8, 3, 40, 18), "Tiếp", 12, UI.MUTED)
 	for slot in range(2):
@@ -1068,11 +1083,10 @@ func _status(state: Rules, charging: bool) -> String:
 
 
 func _wind_text(wind: float) -> String:
-	var strength := roundi(wind / Rules.WIND_STEP)
-	if strength == 0:
+	if is_zero_approx(wind):
 		return "Gió lặng  ·  0"
-	var direction := "→  sang phải" if strength > 0 else "←  sang trái"
-	return "Gió %s  ·  Mức %d" % [direction, absi(strength)]
+	var direction := "→  sang phải" if wind > 0.0 else "←  sang trái"
+	return "Gió %s  ·  Mức %s" % [direction, _wind_value(wind)]
 
 func _draw_portrait(panel: Control, seat: int) -> void:
 	if seat >= portraits.size():

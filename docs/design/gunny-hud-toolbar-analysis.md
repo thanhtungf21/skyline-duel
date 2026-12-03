@@ -70,7 +70,20 @@ Người dùng yêu cầu lấy sân Cầu Vồng 1021 làm sân thử, làm tha
 
 **Kiểm tra.** `match_rules_items.gd` có thêm ca vị trí đứng trên vòm, leo lên và xuống dốc, bậc 6 px leo được còn bậc 8 px bị chặn. `ui_smoke.gd --fixed-fps 60` đạt, gồm cả bấm thước đặt vạch, giữ trên dải để tích và thả để bắn. Render 960×540 và 640×360 chụp bằng `tools/captures/sd12_rainbow_power.gd`. Ảnh duyệt: [phòng chọn sân](../../screenshots/sd-12/cau-vong-duyet/01-phong-chon-cau-vong-960.png) · [mở màn](../../screenshots/sd-12/cau-vong-duyet/02-cau-vong-mo-man-960.png) · [tích lực có vạch](../../screenshots/sd-12/cau-vong-duyet/03-tich-luc-co-vach-960.png) · [hố trên vòm](../../screenshots/sd-12/cau-vong-duyet/05-ho-tren-vom-960.png). Bản 640 cùng thư mục [cau-vong-duyet](../../screenshots/sd-12/cau-vong-duyet/).
 
-**Còn mở.** Mép hố va chạm vẫn theo cột 4 px, lệch hình vẽ tối đa khoảng 2 px. Dải mây đỡ phần lớn nằm sau HUD. Sân rộng 960 px, chưa có camera cuộn như bản 1500 px của Gunny. Chưa đo tương phản của HUD tối trên nền trời sáng bằng số.
+**Kích thước hiện hành.** Sau GM-11, sân Skyline là 1440 × 810 và camera cuộn trong khung 960 × 540. Sân 1021 của Gunny đo được 1500 × 825. Skyline dùng vòm parabol đối xứng, cột va chạm và sàn mây riêng. [Dữ liệu sân Skyline](../../battle/duel_map.gd) · [Kích thước Gunny](../design/gunny-reference-sources.md#đối-chiếu-3-tia-gió-và-lực-bắn)
+
+## Căn góc, lực và gió
+
+- Góc hiện số độ nguyên. Một lần bấm chỉnh 1°, giữ 0,30 giây rồi mới bắt đầu lặp. Nhịp lặp do trận điều khiển để thao tác nhất quán giữa các bàn phím.
+- Dựa trên thước lực Gunny 4.1, Skyline giữ dải sáng cho lực đang tích, dải xám và nét đứt cho phát trước, tam giác và vạch xanh cho mục tiêu. Thước có vạch ở từng 1%, vạch trung ở 5%, vạch dài và nhãn ở 10%. Cả điểm bấm, dải lực và ba dấu dùng chung trục ngang. Vạch mục tiêu đặt bằng bấm hoặc kéo và dùng làm mốc khi giữ–thả.
+- Ô gió hiện mũi tên trên sân, mức 0–3 và chữ Thuận, Ngược hoặc Lặng. Dãy ô đi từ tâm theo hướng gió giúp đọc mức bằng hình. Nhãn Trước giữ mũi tên và số của lượt trước trong 1v1. Mức hiển thị lấy từ gia tốc ngang trong [luật đạn đạo](../rules/ballistics.md).
+
+## SD-12 · Thước trong dải lực và ô gió theo Gunny 4.1
+
+- **Thanh lực.** Đo asset Gunny 4.1 được dải màu 498×20 và thước 497×16. Quy đổi dải màu từ khung 1000×600 sang 960×540 cho phần tô 478×18 và chọn viền ngoài 486×25. Đặt cả vạch chia và số 0–100 bên trong dải. Vạch ngắn ở từng điểm, vạch trung ở 5 và vạch dài có số ở 10. Màu vàng cho lực đang tích, xám cho lực phát trước và xanh cho mốc đặt. Dùng chung trục ngang để đọc ba giá trị trên một thước. [Mã `EnergyView.as`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/EnergyView.as#L26-L108)
+- **Gió.** Đặt số trong thân mũi tên lớn, lật trái hoặc phải theo hướng gió trên sân. GM-12 hiển thị một chữ số thập phân, riêng gió lặng dùng số `0`. Dòng **Hiệp trước** nằm dưới, có hướng và số riêng, lấy từ lượt ngắm trước của cùng ghế. [Luật gió](../rules/ballistics.md)
+- **Bản tích hợp.** Đã render cả 960×540 và 640×360. Ảnh Godot local ở `captures/2026-12-03/sd12-hud-live/`. Đồ họa của Skyline Duel dùng cách bố trí theo tham chiếu 4.1.
+- **Điều khiển đã triển khai.** Dải đổi chiều ở `100%`. Thả khi dải đi xuống thì bắn ở lực hiển thị. Về `0%` khi vẫn giữ thì mất lượt và lần nhả sau không sinh đạn. Giữ tích lực tạm dừng đồng hồ, hủy tích trong cùng lượt thì đồng hồ tiếp tục. [Luật trận](../rules/match-flow.md)
 
 ## Việc còn mở
 

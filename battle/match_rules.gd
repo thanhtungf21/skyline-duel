@@ -23,8 +23,14 @@ const BLAST_RADIUS := 82.0
 ## reaches the full 1440-unit field at 90% power; flat-ground range is (MAX_SPEED × power)² × sin 2θ / GRAVITY.
 const MAX_SPEED := 1140.0
 const GRAVITY := 560.0
-## Wind acceleration per level of the seven levels −3..+3.
-const WIND_STEP := 15.0
+## DDTank41 uses integer tenths to choose the next wind and target.
+const WIND_TENTHS := 10
+const WIND_TARGET_MIN := -40
+const WIND_TARGET_MAX := 39
+const WIND_ROOKIE_MAX_LEVEL := 9
+## Map 1021 and standard shell: wind coefficient 240, mass 10, drag 2.
+const WIND_ACCELERATION := 24.0
+const WIND_DRAG := 0.2
 ## A direct hit takes 22% of a full health bar.
 ## HP of a seat whose config sets no max_hp: the Fair room value and the practice target (SD-13).
 const MAX_HP := 1000
@@ -119,7 +125,7 @@ var frozen := PackedInt32Array([0, 0])
 ## Counts the frozen player's real turns after thawing; while above 0 a freeze shot has no effect.
 var freeze_immune := PackedInt32Array([0, 0])
 var item_charges := [{}, {}]
-## Bullets in flight: {position, velocity, scale, ammo}.
+## Active bullets include their horizontal velocity gained from wind.
 var flights: Array[Dictionary] = []
 var rounds_left := 0
 var active := 0
@@ -127,10 +133,10 @@ var facing := Vector2(1.0, -1.0)
 var winner := -1
 var turn := 1
 var aim_ticks := AIM_TICKS
+## Signed field wind in HUD units, with a resolution of one tenth.
 var wind := 0.0
-## Wind of the turn before, shown beside the current wind so the next shot can be compared (HUD only).
-var previous_wind := 0.0
-var has_previous_wind := false
+## Wind from each seat's last playable turn. Frozen skips do not record a new sample.
+var last_aim_wind := PackedFloat32Array([NAN, NAN])
 var phase := Phase.AIM
 var projectile := Vector2.ZERO
 var impact := Vector2.ZERO
@@ -152,6 +158,8 @@ var _volley_ammo := Ammo.NORMAL
 var _volley_round := 0
 var _volley_hit := false
 var _rng := RandomNumberGenerator.new()
+var _wind_target := 0
+var _wind_locked := false
 var _crit_rng := RandomNumberGenerator.new()
 var weapons: Array[Dictionary] = [{}, {}]
 var delay := PackedInt32Array([0, 0])
@@ -163,12 +171,16 @@ var _volley_shooter := 0
 
 func _init(
 	seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := false, allow_items := true,
-	p1_agility := 0, p2_agility := 0, weapon_loadouts: Array[Dictionary] = []
+	p1_agility := 0, p2_agility := 0, weapon_loadouts: Array[Dictionary] = [],
+	seat_levels := PackedInt32Array()
 ) -> void:
 	map_id = selected_map
 	terrain = Maps.terrain(map_id)
 	feet = PackedVector2Array([Maps.spawn(map_id, 0), Maps.spawn(map_id, 1)])
 	practice = practice_mode
+	if not practice:
+		for level in seat_levels:
+			_wind_locked = _wind_locked or (level > 0 and level <= WIND_ROOKIE_MAX_LEVEL)
 	skills_enabled = not practice_mode
 	items_enabled = allow_items
 	for index in range(2):
@@ -525,6 +537,7 @@ func _launch_round() -> void:
 		flights.append({
 			"position": _muzzle_at(_volley_shooter, direction),
 			"velocity": Vector2(direction * cos(radians), -sin(radians)) * speed * spread_speed_scale(_volley_angle, offset),
+			"wind_velocity": 0.0,
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,
 			"lane": int(signf(offset)),
@@ -576,7 +589,10 @@ func advance_shot() -> void:
 	var index := 0
 	while index < flights.size():
 		var flight := flights[index]
-		var velocity: Vector2 = flight.velocity + Vector2(wind, GRAVITY) * STEP
+		# Apply drag to the wind-induced velocity so calm-air aiming still follows GM-11.
+		var wind_delta := (wind * WIND_ACCELERATION - WIND_DRAG * float(flight.wind_velocity)) * STEP
+		flight.wind_velocity += wind_delta
+		var velocity: Vector2 = flight.velocity + Vector2(wind_delta, GRAVITY * STEP)
 		var from: Vector2 = flight.position
 		var next := from + velocity * STEP
 		flight.velocity = velocity
@@ -825,7 +841,12 @@ func advance_aim_clock() -> bool:
 	if practice or phase != Phase.AIM:
 		return false
 	aim_ticks -= 1
-	if aim_ticks > 0:
+	return aim_ticks <= 0 and expire_aim()
+
+
+## Lose the aim phase without a shot or the rage bonus for a voluntary pass.
+func expire_aim() -> bool:
+	if not can_pass_turn():
 		return false
 	_next_turn(true)
 	return true
@@ -888,6 +909,7 @@ func pass_turn() -> bool:
 
 ## timed_out covers both a missed deadline and a voluntary pass: items return, skills already paid count.
 func _next_turn(timed_out := false) -> void:
+	last_aim_wind[active] = wind
 	var spent := _volley_spent
 	if timed_out:
 		_refund_items()
@@ -948,10 +970,20 @@ func _pass_turn(next: int) -> void:
 	_clear_loadout()
 	turn += 1
 	aim_ticks = AIM_TICKS
-	previous_wind = wind
-	has_previous_wind = true
 	_roll_wind()
 
 
 func _roll_wind() -> void:
-	wind = _rng.randi_range(-3, 3) * WIND_STEP
+	if _wind_locked:
+		wind = 0.0
+		return
+	if practice:
+		wind = float(_rng.randi_range(WIND_TARGET_MIN, WIND_TARGET_MAX)) / WIND_TENTHS
+		return
+	var current := roundi(wind * WIND_TENTHS)
+	var step := _rng.randi_range(0, WIND_TENTHS)
+	if current > _wind_target:
+		step = -step
+	elif current == _wind_target:
+		_wind_target = _rng.randi_range(WIND_TARGET_MIN, WIND_TARGET_MAX)
+	wind = float(current + step) / WIND_TENTHS

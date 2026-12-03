@@ -33,11 +33,16 @@ func _run() -> void:
 		await _save("02-cau-vong-mo-man", size)
 
 	# Charging with a previous shot (grey) and a force mark set on the ruler.
-	arena.hud.last_power = 0.62
-	arena.hud.power_mark = 0.7
-	arena.angle = 50.0
+	var state: Rules = arena.match_state
+	state.turn = 3
+	state.aim_ticks = 12 * roundi(1.0 / Rules.STEP)
+	state.wind = -1.2
+	state.last_aim_wind[state.active] = 0.4
+	arena.hud.last_power = 0.78
+	arena.hud.power_mark = 0.71
+	arena.angle = 51.0
 	arena._start_charge(arena.ChargeSource.BUTTON)
-	for i in 36:
+	for i in 78:
 		await physics_frame
 	for size in [Vector2i(960, 540), Vector2i(640, 360)]:
 		await _save("03-tich-luc-co-vach", size)
@@ -45,7 +50,6 @@ func _run() -> void:
 	await _save("04-dang-bay", Vector2i(960, 540))
 
 	# A crater on the arch apex shows the inner bands and the cloud.
-	var state: Rules = arena.match_state
 	state._cut_platform(Vector2(480, 276), 34.0)
 	state._cut_platform(Vector2(560, 286), 24.0)
 	arena.get_node("Rainbow").queue_redraw()

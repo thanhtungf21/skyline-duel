@@ -393,7 +393,7 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 | Sân · khung nhìn | 1021 Cầu Vồng nhỏ 1500 × 825 · 1000 × 600, camera cuộn (`LoadMapsItems.xml`) | 960 × 540 · thấy cả sân | 1440 × 810 · 960 × 540, camera cuộn |
 | Hộp người chơi | 30 × 30, `Player.cs` `m_rect = Rectangle(-15, -20, 30, 30)` | 28 × 42, rộng 2,9% sân | 28 × 42, rộng 1,9% sân |
 | Vận tốc đầu | `force = vị trí thanh / 498 × 2000` (`EnergyView.as`), dùng thẳng làm vận tốc trong `Living.ShootImp` | `170 + 590 × p` | `1140 × p` |
-| Mô phỏng | Euler `dt = 0,04`, `a = (F − 2v) / 10`: trọng lực 700, cản −0,2·v, gió `24 × gió` với gió −4,0…+4,0 bước 0,1 (`BombObject.cs`, `EulerVector.cs`, `BaseGame.cs`) | `dt = 1/60`, g 560, không cản, gió 7 mức × 15 | Giữ như cũ |
+| Mô phỏng | Euler `dt = 0,04`. Với sân 1021 và đạn 6, g = 700, cản −0,2·v, gia tốc riêng do gió `24 × gió`. Gió PvP thay đổi theo nấc 0,1 về phía mốc có thể vượt qua. [Mã và số đo](../design/gunny-reference-sources.md#góc-thấp-và-góc-cao-ở-gần-và-xa) | `dt = 1/60`, g 560, không cản, gió 7 mức × 15 | Giữ như cũ |
 | Bản đồ nhỏ | Cao 96, rộng tối đa 240, khung màn hình kéo được chia 10 ô (`SmallMapView.as`, `DragScreen`) | 128 × 48, vạch 21 px, không có khung | 144 × 81, khung màn hình, vạch 1/10 màn |
 
 **Đã chốt.**
@@ -426,6 +426,12 @@ Các hướng dưới đây mới là ghi chú, chưa thành task. Mỗi hướn
 - **Đạo cụ theo bản đồ:** sân nhiều vật chắn thì Bay và hố nổ có giá trị cao hơn. Đo tần suất chọn món theo từng sân.
 - **Chế độ 2v2:** Băng "trúng là vỡ" hợp với đánh đội hơn ([review P4](../design/gameplay-review-1v1.md)). Khi có 2v2 thì thử lại luật Băng nguyên bản.
 - **Pow theo vũ khí:** sau khi GM-4 làm Nộ dày hơn, cân lại hệ số Pow của chín món.
+
+## GM-12 · Lực gió theo Gunny 4.1
+
+Tiêu chí nghiệm thu: chuỗi gió 1v1 có bước tối đa 1,0 theo nấc 0,1, tái hiện theo seed và bám mốc nội bộ như DDTank41. Trận có ghế cấp 1–9 lặng gió. HUD đọc đúng gió lẻ và giữ mốc của cùng ghế. Áp hệ số gió 24 và lực cản 0,2 của mẫu Gunny 4.1 lên phần vận tốc sinh bởi gió. Bảng lực khi gió lặng của GM-11 được giữ để người chơi tiếp tục dùng các mốc ngắm đã học. Phòng tập giữ gió qua các phát và có thể lấy mẫu mới để luyện. [Nguồn và số đo trước khi triển khai](../design/gunny-reference-sources.md#góc-thấp-và-góc-cao-ở-gần-và-xa)
+
+Đã tích hợp và kiểm thử trên Godot 4.7.2. Đã xem gió lẻ và **Hiệp trước** trong bản render 960×540 và 640×360 ở Cầu Vồng và Bến Mây. [Luật hiện hành](../rules/ballistics.md)
 
 ## Dữ liệu cần đo khi chơi thử
 

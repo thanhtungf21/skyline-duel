@@ -22,8 +22,10 @@ const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Colo
 const SKILL_COLORS := [Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
 const ROUND_PAUSE_STEPS := 12
-## Angle change while ↑/↓ is held.
-const AIM_DEGREES_PER_SECOND := 30.0
+const AIM_STEP := 1.0
+const AIM_REPEAT_DELAY := 0.30
+const AIM_REPEAT_INTERVAL := 0.15
+const POWER_STEP := 0.01
 ## Time to fill the power bar from 0 to 100%.
 const CHARGE_SECONDS := 2.2
 const FREEZE_COLOR := Color("#9fe3ff")
@@ -103,8 +105,11 @@ var fighter_loadouts: Array[Dictionary] = []
 
 var match_state: MatchRules
 var angle := 45.0
+var aim_key_direction := 0
+var aim_repeat_remaining := 0.0
 var power := 0.0
 var charge_source := ChargeSource.NONE
+var charge_returning := false
 var pointer_movement := 0
 var impact_time := 0.0
 ## Recent explosions and the launch flash are derived from simulation events.
@@ -201,6 +206,15 @@ func _input(event: InputEvent) -> void:
 				_start_charge(ChargeSource.KEYBOARD)
 			else:
 				_release_charge(ChargeSource.KEYBOARD)
+	elif event.keycode in [KEY_UP, KEY_DOWN]:
+		if not event.is_echo():
+			var direction := 1 if event.keycode == KEY_UP else -1
+			if event.is_pressed() and match_state.phase == MatchRules.Phase.AIM:
+				aim_key_direction = direction
+				aim_repeat_remaining = AIM_REPEAT_DELAY
+				_adjust_angle(direction * AIM_STEP)
+			elif not event.is_pressed() and aim_key_direction == direction:
+				aim_key_direction = 0
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -255,6 +269,8 @@ func _notification(what: int) -> void:
 
 func _cancel_aim_input() -> void:
 	pointer_movement = 0
+	aim_key_direction = 0
+	charge_returning = false
 	if charge_source != ChargeSource.NONE:
 		charge_source = ChargeSource.NONE
 		power = 0.0
@@ -276,7 +292,7 @@ func _physics_process(_delta: float) -> void:
 	match match_state.phase:
 		MatchRules.Phase.AIM:
 			if not hud.help_open():
-				if match_state.advance_aim_clock():
+				if charge_source == ChargeSource.NONE and match_state.advance_aim_clock():
 					_cancel_aim_input()
 					angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 					last_shot = "Hết thời gian ngắm."
@@ -328,7 +344,7 @@ func _start_rules() -> void:
 		configs.append(Economy.weapon_combat(profile, fighter_loadouts[seat], level))
 	if practice:
 		configs[1] = {}
-	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs)
+	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, seat_levels)
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	$Skyport.match_state = match_state
 	$Rooftop.match_state = match_state
@@ -364,13 +380,35 @@ func _advance_rigs() -> void:
 
 
 func _advance_aim() -> void:
-	var adjustment := Input.get_axis("ui_down", "ui_up")
-	angle = clampf(angle + adjustment * AIM_DEGREES_PER_SECOND * MatchRules.STEP, match_state.min_angle(), match_state.max_angle())
+	if aim_key_direction != 0:
+		aim_repeat_remaining -= MatchRules.STEP
+		if aim_repeat_remaining <= 0.0:
+			aim_repeat_remaining += AIM_REPEAT_INTERVAL
+			angle = clampf(angle + aim_key_direction * AIM_STEP, match_state.min_angle(), match_state.max_angle())
 	if charge_source != ChargeSource.NONE:
-		power = minf(1.0, power + MatchRules.STEP / CHARGE_SECONDS)
+		_advance_charge()
 	else:
 		var keyboard_movement := int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT))
 		_walk(pointer_movement if pointer_movement != 0 else keyboard_movement)
+
+
+func _advance_charge() -> void:
+	var limit := 0.0 if charge_returning else 1.0
+	power = move_toward(power, limit, MatchRules.STEP / CHARGE_SECONDS)
+	if not is_equal_approx(power, limit):
+		return
+	power = limit
+	if not charge_returning:
+		charge_returning = true
+		return
+	_cancel_aim_input()
+	if match_state.expire_aim():
+		angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
+		last_shot = "Lực về 0% · Mất lượt."
+		_release_camera()
+		_consume_events()
+	else:
+		last_shot = "Lực về 0% · Thử lại."
 
 
 ## Walk one step and say which items or skills the walk just priced out (SD-12 GM-7).
@@ -445,7 +483,7 @@ func _toggle_rage() -> void:
 
 func _pass_turn() -> void:
 	var player := match_state.active
-	if hud.help_open() or not match_state.pass_turn():
+	if hud.help_open() or charge_source != ChargeSource.NONE or not match_state.pass_turn():
 		return
 	_cancel_aim_input()
 	_release_camera()
@@ -465,6 +503,7 @@ func _start_charge(source: ChargeSource) -> void:
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE:
 		pointer_movement = 0
 		charge_source = source
+		charge_returning = false
 		power = 0.0
 		_release_camera()
 		_refresh_hud()
@@ -474,6 +513,9 @@ func _release_charge(source: ChargeSource) -> void:
 	if charge_source != source:
 		return
 	charge_source = ChargeSource.NONE
+	charge_returning = false
+	aim_key_direction = 0
+	power = snappedf(power, POWER_STEP)
 	volley_health = Vector2i(match_state.health[0], match_state.health[1])
 	volley_notes.clear()
 	volley_special_succeeded = false
@@ -652,7 +694,7 @@ func _reroll_wind() -> void:
 
 
 func _restart() -> void:
-	pointer_movement = 0
+	_cancel_aim_input()
 	if practice:
 		match_state.reset_target()
 		$Skyport.queue_redraw()
@@ -711,7 +753,7 @@ func _return_to_hub() -> void:
 
 func _refresh_hud() -> void:
 	hud.view_rect = view_rect()
-	hud.refresh(match_state, angle, power, charge_source != ChargeSource.NONE, last_shot)
+	hud.refresh(match_state, angle, snappedf(power, POWER_STEP), charge_source != ChargeSource.NONE, last_shot)
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE and not rigs.is_empty():
 		if rigs[match_state.active]._walk > 0.15 and not hud.help_open():
 			var direction := "trái" if _facing(match_state.active) < 0.0 else "phải"

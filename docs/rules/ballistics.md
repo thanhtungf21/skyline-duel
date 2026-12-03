@@ -3,7 +3,8 @@
 - Ống gió dùng góc 15–80°. Chín vũ khí cơ bản có [giới hạn góc riêng](../plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận). Góc tính từ phương ngang theo hướng nhân vật nhìn. Hướng được khóa khi nhả bắn và giữ qua cả loạt.
 - Giao diện hiển thị lực 0–100%. Luật nhận lực chuẩn hóa `p` từ 0 đến 1. Vận tốc đầu là `v0 = 1.140 × p` đơn vị/giây, tính từ 0, không có sàn. Đạn xuất phát từ điểm nòng dựa trên vị trí chân của nhân vật. [Bảng lực và khoảng cách](#lực-và-khoảng-cách)
 - Sân rộng 1.440 × 810, gấp 1,5 lần khung nhìn 960 × 540, như sân Gunny rộng hơn màn hình. Nhân vật và hộp trúng 28 × 42 giữ nguyên cỡ. Camera cuộn theo lượt và theo đạn. [Camera và bản đồ nhỏ](#camera-và-bản-đồ-nhỏ)
-- Bước mô phỏng cố định 1/60 giây. Trục Y tăng theo chiều xuống với gia tốc 560 đơn vị/giây². Gió gia tốc theo trục X và lấy ngẫu nhiên theo seed từ 7 mức, −3 đến +3. Mỗi mức tương ứng 15 đơn vị/giây².
+- Bước mô phỏng cố định 1/60 giây. Trục Y tăng theo chiều xuống với gia tốc 560 đơn vị/giây². Theo GM-12, gió 1v1 dùng nấc 0,1 và dịch từng bước tối đa 1,0 về mốc theo seed. Gió riêng theo X cập nhật theo `a_gió = 24 × gió − 0,2 × v_gió`, trong đó `v_gió` là phần vận tốc ngang đã tích lũy do gió kể từ khi viên đó rời nòng.
+- Mũi tên gió chỉ hướng gia tốc trên sân. Độ lớn nằm trong thân mũi tên, riêng gió lặng hiện `0`. Trong 1v1, dòng **Hiệp trước** hiện hướng và mức gió ở lượt ngắm trước của cùng người chơi. Lượt bị Băng bỏ qua không ghi mốc gió mới.
 - Mỗi bước xét đoạn từ vị trí cũ đến vị trí mới để lấy va chạm đầu tiên với địa hình hoặc vùng va chạm hiện tại của hai người chơi. [Dữ liệu bản đồ](../../battle/duel_map.gd) cấp tọa độ xuất phát và các hình chữ nhật chung cho va chạm đạn, di chuyển và minimap. Vũ khí có bán kính hố có thể khoét vật chắn và bệ. Mặt sàn chính vẫn chịu lực. Địa hình còn lại cập nhật va chạm, mặt đứng và minimap. Đạn ra ngoài theo phương ngang hoặc qua đáy màn chơi sẽ kết thúc phát bắn.
 - Bán kính nổ là 82 đơn vị. Sát thương giảm tuyến tính về 0 theo khoảng cách đến điểm gần nhất trên vùng va chạm. Sát thương gốc là 220 ở +0, riêng Pháo là 225. Sát thương vũ khí nhân `1,10^cấp cường hóa` và làm tròn gần nhất khi tạo trận. Công nhân sát thương lên đối thủ với `1 + Công / 1.000`. Thủ giảm sát thương theo hệ số `1.000 / (1.000 + Thủ)` trước xuyên, chí mạng và Khiên. Hệ số đạo cụ, Pow và chí mạng nhân chung, tối đa ×2,5, rồi mới tới Khiên. Vụ nổ có thể gây sát thương cho cả hai bên. [Bốn thuộc tính vũ khí](../plan/sd-11-equipment.md#bốn-thuộc-tính-vũ-khí-theo-gunny-wow)
 
@@ -27,9 +28,9 @@ Gấp đôi lực thì tầm gấp bốn. Góc 65° ở 90% lực đi hết bề
 | 80% | 1.286 · 13,4 ô | 1.485 · 15,5 ô | 1.138 · 11,9 ô | 743 · 7,7 ô |
 | 90% | 1.628 · 17,0 ô | 1.880 · 19,6 ô | 1.440 · 15,0 ô | 940 · 9,8 ô |
 
-Điểm nòng cao hơn chân 17 đơn vị và bệ cao thấp khác nhau, nên số đo trong trận lệch vài phần trăm so với bảng. Ví dụ trên Bến Mây, 45° ở 62% và 65° ở 71% trúng thẳng đối thủ khi lặng gió. Gió vẫn là gia tốc ngang theo bảy mức, mỗi mức 15 đơn vị/giây². Đường bay dài hơn sân cũ nên cùng mức gió đẩy điểm rơi xa hơn. [Kiểm thử](../../tests/match_rules_items.gd)
+Điểm nòng cao hơn chân 17 đơn vị và bệ cao thấp khác nhau, nên số đo trong trận lệch vài phần trăm so với bảng. Ví dụ trên Bến Mây, 45° ở 62% và 65° ở 71% trúng thẳng đối thủ khi lặng gió. [Kiểm thử](../../tests/match_rules_items.gd)
 
-**So với Gunny 4.1.** Gunny gửi `force = vị trí thanh / 498 × 2.000` làm vận tốc đầu, cũng tính từ 0, nhưng mô phỏng có lực cản `−0,2 × v` và trọng lực 700 đơn vị/giây². Skyline bỏ lực cản để giữ công thức tầm bay dễ nhẩm. [So sánh chi tiết](../plan/sd-12-gunny-mechanics.md#gm-11--sân-rộng-camera-lực-tuyến-tính-và-bản-đồ-nhỏ-10-ô)
+**So với Gunny 4.1.** Gunny gửi `force = vị trí thanh / 498 × 2.000` làm vận tốc đầu. Với mẫu sân 1021 và đạn 6, trọng lực là 700 đơn vị/giây² và lực cản tác động lên toàn bộ vận tốc theo cả hai trục. Skyline dùng hệ số gió của mẫu này và áp lực cản lên phần vận tốc sinh bởi gió để giữ bảng lực lúc gió lặng của GM-11. [So sánh chi tiết](../plan/sd-12-gunny-mechanics.md#gm-12--lực-gió-theo-gunny-41)
 
 ## Camera và bản đồ nhỏ
 

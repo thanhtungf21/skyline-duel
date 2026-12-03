@@ -10,7 +10,7 @@ Trong 1v1, chênh lệch Nhanh từ cấu hình vũ khí quyết định ai mở
 
 Thứ tự lượt sau lượt mở dùng **Delay** ([SD-12 GM-1](../plan/sd-12-gunny-mechanics.md#gm-1--thứ-tự-lượt-theo-delay-thay-sd-08-g2g3)). Khi loạt kết thúc, người vừa bắn cộng `roundi(gốc(Nhanh) + Công / 10 + 6 × thể lực đã tiêu)` với `gốc(Nhanh) = 1600 − 1200 × Nhanh / (Nhanh + 1200)`. Thể lực đã tiêu là kỹ năng và đạo cụ còn chọn lúc nhả. Lượt kế thuộc người có Delay thấp hơn. Hòa thì người vừa được chọn nhường lượt. Sau mỗi lần chọn, trừ Delay thấp nhất khỏi cả hai. Hai người bắt đầu với Delay 0, nên khi bắn thường và bằng Nhanh thì hai bên vẫn xen kẽ. Dùng đạo cụ có thể cho đối thủ đi liền hai lượt.
 
-Mỗi lần chọn người tăng số lượt và lấy gió mới. Người đang bị [Băng](health-and-skills.md#đạo-cụ) bị bỏ qua: lượt bỏ vẫn tăng số lượt, đổi gió và đặt Delay của họ thành `max(delay + gốc(Nhanh), delay đối thủ)`, nên đối thủ luôn được ngắm giữa hai lần bỏ. Chơi lại trong 1v1 khởi tạo trạng thái trận, Delay và seed mới.
+Mỗi lần chọn người tăng số lượt và tiến một bước gió theo seed. Gió 1v1 bắt đầu từ mốc 0 và đi về phía mốc nội bộ theo nấc 0,1, có thể vượt mốc. Trận có người cấp 1–9 giữ gió lặng. Người đang bị [Băng](health-and-skills.md#đạo-cụ) bị bỏ qua: lượt bỏ vẫn tăng số lượt, tiến một bước gió và đặt Delay của họ thành `max(delay + gốc(Nhanh), delay đối thủ)`, nên đối thủ luôn được ngắm giữa hai lần bỏ. Chơi lại trong 1v1 khởi tạo trạng thái trận, Delay và seed mới.
 
 ## Bỏ lượt và hết giờ
 
@@ -22,7 +22,9 @@ HUD hiện dải **Tiếp** dưới ô lượt với hai người sẽ ngắm k�
 
 Trong 1v1, giữ ←/→ hoặc nút **Trái/Phải** để bò trước khi tích lực. Nhân vật nhìn theo hướng lệnh và giữ hướng khi dừng. Mỗi đơn vị đi tốn 1 thể lực từ cùng ngân sách với đạo cụ và kỹ năng ([GM-7](../plan/sd-12-gunny-mechanics.md#gm-7--di-chuyển-tốn-thể-lực)), tốc độ 60 đơn vị/giây. Không dùng đồ thì đi được 240 đơn vị, chọn +1 (110) thì còn 130. Đi theo cả hai hướng đều tốn thể lực, hết thể lực thì dừng. Thể lực dùng để đi không cộng Delay, và không được hoàn khi bỏ chọn đạo cụ, bỏ lượt hay hết giờ. Chọn đạo cụ sau khi đi chỉ được khi còn đủ thể lực. Đứng trước vách hoặc mép sân không tốn thể lực. HUD ghi **Đi còn N** đơn vị, và khi vừa đi tới mức không còn đủ cho một món, dòng phản hồi báo "Hết thể lực cho …". Tooltip ô đạo cụ bị mờ ghi thiếu bao nhiêu thể lực.
 
-Giữ ↑/↓ đổi góc 30°/giây, mỗi lần bấm nút góc trên HUD đổi 1°. Giữ Space, hoặc giữ chuột/chạm trên thanh lực, để tích lực từ 0 đến 100% trong 2,2 giây. HUD không còn nút bắn riêng. Bấm thước số phía trên thanh để đặt vạch lực, chuột phải lên thước để xóa vạch. Hằng số nằm ở `battle/arena.gd` (`AIM_DEGREES_PER_SECOND`, `CHARGE_SECONDS`) và `battle/match_rules.gd` (`MOVE_PER_STEP`).
+Chạm ↑/↓ hoặc bấm nút góc trên HUD đổi 1°. Giữ phím 0,30 giây thì bắt đầu lặp mỗi 0,15 giây. Giữ Space hoặc giữ chuột/chạm ở phần dưới thanh lực để tích. Dải đi từ 0 lên 100% trong 2,2 giây rồi chạy ngược về 0% trong 2,2 giây. Thả khi dải đang chạy sẽ bắn ở phần trăm nguyên hiển thị. Nếu vẫn giữ khi dải về 0%, người chơi mất lượt, không bắn và không nhận Nộ như khi chủ động bỏ lượt. Phòng tập hủy lần tích lực và cho thử lại.
+
+Đồng hồ lượt dừng trong lúc tích lực. Nếu lần tích bị hủy trong cùng lượt, đồng hồ tiếp tục từ số giây còn lại. Bấm hoặc kéo trên hàng vạch bên trong thanh để đặt mốc từng 1%, chuột phải để xóa. Vạch xanh giữ vị trí qua các lượt và việc đặt vạch không dừng đồng hồ. Hằng số điều khiển nằm ở `battle/arena.gd`, bước di chuyển nằm ở `battle/match_rules.gd` (`MOVE_PER_STEP`).
 
 Hộp di chuyển chặn khi gặp vách cao hoặc đối thủ. Khi toàn bộ bề ngang nhân vật rời mép bệ, chân cập nhật ngay xuống mặt đỡ cao nhất phía dưới. Di chuyển ngang leo được mặt cao hơn chân tối đa 6 px mỗi bước (`MAX_CLIMB`), nên đi được lên dốc vòm Cầu Vồng. Bậc cao hơn vẫn chặn. Cả ba sân có sàn kín, nên nhân vật dừng ở mép sân. Phòng tập khóa lệnh bò và đặt lại địa hình cùng vị trí xuất phát khi đặt lại bia.
 

@@ -200,6 +200,23 @@ Mô phỏng bổ sung dùng Skyline GM-11 với sân rộng 1440 và vận tốc
 | 75°, gần 25% sân | 42,2% / 55,9% | 6,7 / 6,8 |
 | 75°, xa 60% sân | 70,5% / 86,5% | 17,9 / 16,4 |
 
+Khi giữ lực vừa dò và đổi sang gió thuận +1, điểm cắt cao độ nòng dịch thêm như sau. Kết quả là mô phỏng Euler bỏ va chạm, nội suy giữa hai bước, với sân 1021 và mẫu đạn 6 của Gunny 4.1. Các số trong ngoặc là tỷ lệ theo bề ngang của từng sân.
+
+Bảng và phần đối chiếu bên dưới ghi lại Skyline **trước GM-12**. [Luật gió hiện hành](../rules/ballistics.md)
+
+| Góc và cự ly lúc lặng gió | Gunny 4.1, rộng 1500 | Skyline GM-11, rộng 1440 |
+| --- | ---: | ---: |
+| 25°, gần 25% sân | +6 px (0,40%) | +4,5 px (0,31%) |
+| 25°, xa 60% sân | +14,4 px (0,96%) | +10,8 px (0,75%) |
+| 75°, gần 25% sân | +48,2 px (3,21%) | +36,0 px (2,50%) |
+| 75°, xa 60% sân | +115,3 px (7,69%) | +86,4 px (6,00%) |
+
+Sau khi chia cho bề ngang sân tương ứng, độ lệch của Skyline bằng khoảng 78% mức Gunny trong bốn ca. `MatchRules._roll_wind()` lấy một mẫu độc lập trong bảy mức nguyên, kể cả khi `_pass_turn()` được gọi cho ghế bị Băng bỏ qua. Hai mẫu liên tiếp có xác suất 30/49 chênh từ 2 mức trở lên. [Skyline · Luật trận](../../battle/match_rules.gd#L894)
+
+`BaseGame.GetNextWind()` của DDTank41 chọn bước 0–1,0 theo nấc 0,1 về phía mốc nội bộ và có thể vượt mốc. Khoảng −4,0 đến +3,9 là của mốc được bốc, còn `Map.wind` gán giá trị trực tiếp. `PVPGame.NextTurn()` cập nhật khi `VaneOpen` bật và `FrozenWind` trả gió 0, gồm trường hợp trận có người cấp 9 trở xuống. [Gunny · Sinh gió](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/BaseGame.cs#L1463-L1488) · [Gunny · Gió trong PvP](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L98-L130) · [Gunny · Cập nhật lượt](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L605-L611) · [Gunny · Giá trị trên sân](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Maps/Map.cs#L25-L36)
+
+Đổi gió trong Gunny đảo dấu giá trị đang có. Client Flash ghi nhớ lúc bắt đầu lượt của chính người chơi và khi nhận gói Đổi gió chỉ cập nhật ô gió hiện tại. Skyline ghi gió lúc kết thúc lượt ngắm của từng ghế. Phòng tập giữ gió giữa các phát và có nút bốc mẫu mới. [Gunny · Đổi gió](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/NormalSpell/VaneSpell.cs#L7-L12) · [Gunny · Gió đầu lượt](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/GameView.as#L431-L436) · [Gunny · Lưu gió lượt trước](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/VaneView.as#L150-L169) · [Skyline · Phòng tập](../rules/practice.md)
+
 Ở 75°, mức bù vận tốc theo góc của Skyline đã chạm trần nên độ chụm giảm. Mốc 50% lực cho thấy tăng vận tốc đầu đồng thời mở sân ở GM-11 giữ tỷ lệ tầm bay gần bản cũ ở hai góc mẫu. Số liệu bỏ qua vật cản và va chạm nhân vật. [Luật đạn Skyline](../../battle/match_rules.gd) · [Kích thước sân](../../battle/duel_map.gd)
 
 ## Kết quả đọc mã client chí mạng

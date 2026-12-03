@@ -4,6 +4,10 @@
 
 ## Tiếp tục từ đây
 
+- **SD-12 · GM-12 Lực gió Gunny 4.1** — Gió 1v1 theo nấc 0,1 và khóa ở cấp 1–9. Lực cản áp lên phần vận tốc do gió để giữ mốc bắn lúc gió lặng. HUD hiện số lẻ và Hiệp trước của cùng ghế. UI smoke và luật trận đạt. Ảnh Godot ở `captures/2026-12-03/sd12-wind-41/`. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-12 · Thước lực, gió và đồng hồ** — Nhánh `sd-12/tinh-goc-luc-gio` từ `origin/main` ở `72c6558`. Đã tích hợp phần tô 478×18, thước nằm trong dải, góc 1°, mũi tên gió và Hiệp trước của cùng ghế. Giữ tích lực dừng đồng hồ, lực chạy ngược sau 100%, về 0% thì mất lượt trong 1v1 hoặc hủy tích trong phòng tập. UI smoke và luật trận đạt trên Godot 4.7.2. Ảnh bản tích hợp ở `captures/2026-12-03/sd12-hud-live/`. [Bàn giao](docs/STATUS.md#bàn-giao)
+
 - **SD-12 · GM-11 Sân rộng và camera** — Nhánh `sd-12/co-che-gunny`, đã commit và push. Sân 1440 × 810, `Maps.ART_SCALE` 1,5, lớp vẽ sân vẽ trang trí ở tọa độ cũ dưới phép nhân. Lực `MAX_SPEED × p`. HUD nằm trong `Overlay` (CanvasLayer). Camera dịch `position` của node Arena trong `_update_camera`, không dùng `Camera2D` vì nó dịch cả canvas sảnh khi test tạo trận phụ. Phát mẫu trong test: Bến Mây 45° 62%, 65° 71%. Khi cân lại gió hoặc bán kính nổ, đo trên sân mới. [GM-11](docs/plan/sd-12-gunny-mechanics.md#gm-11--sân-rộng-camera-lực-tuyến-tính-và-bản-đồ-nhỏ-10-ô)
 - **SD-04 · SD-12 · Rà đường đạn** — Có hình mô phỏng Gunny 4.1/GM-11 và bảng kết quả Gunny Java HF48 ở góc 25° và 75°, gần 25% và xa 60% sân. [Gunny Java](docs/design/gunny-reference-sources.md#cách-bắn-trong-gunny-online-main-hf48) Khi cân nhắc chỉnh, rà tầm bắn trước gió và độ xòe. [Số đo](docs/design/gunny-reference-sources.md#góc-thấp-và-góc-cao-ở-gần-và-xa) · [Kế hoạch và tiêu chí](docs/plan/sd-04-practice.md#rà-lại-3-tia-gió-và-lực-bắn)
 - **SD-05 · SD-09 · SD-11 · Bò bám dốc** — Cầu Vồng đã dùng mặt đỡ chung cho rig và hộp trúng đạn. Góc và điểm phát theo sân, nhịp bò theo quãng đi. Rig ghép được kiểm tra bằng preview riêng vì bộ lọc trang bị trận local ưu tiên các bộ nam có atlas. [Thiết kế và cách dùng lại rig](docs/design/avatar-layering-and-animation.md#18-nhân-vật-trên-dốc-cầu-vồng)
@@ -56,11 +60,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-03 | SD-12 | Đã triển khai gió 1v1 theo Gunny 4.1 cùng thước lực và HUD gió lẻ. | Luật trận và UI smoke đạt. Đã xem render 960×540, 640×360 trên Cầu Vồng và Bến Mây. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-03 | SD-12 | Sân Cầu Vồng (va chạm cột 4 px, vẽ shader từng pixel, hố theo `craters`), leo bậc 6 px, thanh lực Gunny 4.1 không nút bắn. Commit `07ca93c`, đã push. | `match_rules_items.gd`, `ui_smoke.gd --fixed-fps 60` đạt trên bản commit. Ảnh duyệt ở `screenshots/sd-12/cau-vong-duyet/`. Chưa đo shader trên Web. [Ghi chú](docs/design/gunny-hud-toolbar-analysis.md#sân-cầu-vồng-và-thanh-lực-gunny-41) |
 | 2026-12-03 | SD-05 · SD-09 · SD-11 | Cho dáng bò và hộp trúng đạn dùng cùng mặt đỡ. Đã thêm đường tay ném và thu tay dùng chung cho Lựu Đạn, đối chiếu cất vũ khí và kích thước sân 1021. | `match_rules_items.gd`, `avatar_layers.gd`, `ui_smoke.gd --fixed-fps 60` đạt. Đã xem hai hướng trên Cầu Vồng bằng Xvfb. [Hoạt ảnh và tỷ lệ](docs/design/avatar-layering-and-animation.md#hoạt-ảnh-tay-ném-dùng-chung) |
 | 2026-12-03 | SD-03 · SD-04 · SD-09 · SD-12 | Rà điểm phát sát tường, nhả ở 0%, hiệu năng Cầu Vồng và mô phỏng 3 tia, gió, lực ở 45°/50%. Bốn cơ chế mở rộng vẫn ở kế hoạch sau 1v1. | `match_rules_items.gd` đạt. Cần đo Web trước khi tối ưu va chạm. Hai bản clone có đủ Git, 9 đối tượng LFS khớp SHA-256, chờ duyệt push. [Rà đi và bắn](docs/design/gunny-reference-sources.md#đi-và-bắn-điểm-có-thể-cải-thiện) · [Bảng 3 tia, gió và lực](docs/design/gunny-reference-sources.md#đối-chiếu-3-tia-gió-và-lực-bắn) · [Kế hoạch mở rộng](docs/plan/sd-12-post-duel-expansion.md) |
 | 2026-12-03 | SD-12 | Styling HUD theo Gunny: số chí mạng, icon 7 đạo cụ, gió có gió lượt trước, quạt góc, bản đồ nhỏ, dock xám, khối trên thu nhỏ. Ghi nguồn tham khảo và phân tích HUD. | `match_rules_items.gd` đạt, render 960×540 và 640×360 đã xem. `ui_smoke.gd` lỗi dòng 59 từ trước. [Phân tích](docs/design/gunny-hud-toolbar-analysis.md) |
-| 2026-12-03 | Repo | Thêm quy trình quản lý ảnh với `captures/`, `screenshots/INDEX.md`, `tools/screenshots.py` và script chụp riêng. Dọn 64 ảnh ví dụ không có liên kết (6,5 MB), giữ ảnh thiết kế, duyệt, chi tiết và ảnh nghiệm thu được dẫn. | Quét không có link ảnh gãy. Sổ ảnh đã kiểm qua `screenshots.py check`. Ảnh cũ tra qua Git. [Quy ước](docs/workflow/screenshots.md) |
 
 ## Duy trì bộ nhớ
 

@@ -109,12 +109,28 @@ func _run() -> void:
 	_key(KEY_R, false)
 	await _frames(2)
 	shooter = arena.match_state.active
-	arena.match_state.wind = 30.0
+	arena.match_state.wind = 2.1
 
 	var angle_before: float = arena.angle
+	_key(KEY_UP, true)
+	_key(KEY_UP, false)
+	await _frames(2)
+	_check(is_equal_approx(arena.angle, angle_before + 1.0) and arena.hud.angle_label.text == "%d°" % roundi(angle_before + 1.0),
+		"Even a tap between frames adjusts and displays exactly one degree")
+	_key(KEY_DOWN, true)
+	await _frames(12)
+	_check(is_equal_approx(arena.angle, angle_before), "Holding an arrow pauses after the first step")
+	await _frames(16)
+	_key(KEY_DOWN, false)
+	var repeated_angle: float = arena.angle
+	await _frames(8)
+	_check(is_equal_approx(repeated_angle, angle_before - 2.0) and is_equal_approx(arena.angle, repeated_angle),
+		"Held aim repeats slowly and stops immediately at key release")
 	await _mouse_click(arena.hud.angle_up.get_global_rect().get_center())
-	_check(arena.angle > angle_before, "Clicking + adjusts the angle")
+	_check(is_equal_approx(arena.angle, repeated_angle + 1.0), "Clicking the HUD arrow adjusts one degree")
 	_check("sang phải" in arena.hud.wind_label.text, "HUD describes positive wind direction")
+	_check(arena.hud.vane_wind == 2.1 and not arena.hud.vane_has_previous,
+		"The wind arrow shows the signed field wind and hides history on the first turn")
 	var slider: Rect2 = arena.hud.angle_slider.get_global_rect()
 	await _mouse_click(Vector2(slider.end.x - 4, slider.get_center().y))
 	_check(arena.angle > 65.0, "The angle slider adjusts the aim")
@@ -132,11 +148,14 @@ func _run() -> void:
 	_check("Khiên" in arena.hud.stamina_labels[shooter].text, "The HUD shows a shield when armed")
 
 	arena.hud.restart_button.grab_focus()
+	var aim_ticks: int = arena.match_state.aim_ticks
 	_key(KEY_SPACE, true)
 	await _frames(6)
 	_check(arena.power > 0.0 and not arena.match_state.damage_items.is_empty(),
 		"Holding Space charges power even when Restart has focus")
 	_check("Đang tích lực" in arena.hud.status_label.text, "HUD shows charging state")
+	_check(arena.match_state.aim_ticks == aim_ticks and arena.hud.countdown_caption.text == "Tạm dừng",
+		"Keyboard charging pauses the aim clock and shows the pause on the HUD")
 	_key(KEY_SPACE, false)
 	await _frames(2)
 	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing Space launches the shot")
@@ -148,7 +167,8 @@ func _run() -> void:
 		"The slider and skills are disabled during flight")
 	_check(arena.hud.movement_buttons[0].disabled and arena.hud.movement_buttons[1].disabled,
 		"Movement buttons are disabled during flight")
-	_check(arena.hud.last_power > 0.0, "HUD remembers the released power")
+	_check(arena.hud.last_power > 0.0 and is_equal_approx(arena.hud.last_power * 100.0, roundf(arena.hud.last_power * 100.0)),
+		"The released power and its remembered value land on a whole percentage point")
 
 	for frame in range(180):
 		if arena.match_state.turn == 2:
@@ -158,17 +178,34 @@ func _run() -> void:
 	await _frames(2)
 	_check("Lượt 2  ·  P%d" % (2 - shooter) in arena.hud.status_label.text, "HUD announces the new shooter")
 	_check(arena.hud.power_enabled, "Aim controls are enabled for the next turn")
+	_check(not arena.hud.vane_has_previous and is_equal_approx(arena.match_state.last_aim_wind[shooter], 2.1),
+		"The next player's first turn hides the other player's wind history")
 	_check(arena.hud.get_node_or_null("fire") == null and not "fire" in arena.hud, "The HUD has no fire button")
 
 	var strip_origin: Vector2 = arena.hud.power_strip.get_global_rect().position
-	var ruler_point := strip_origin + Vector2(arena.hud.POWER_BAR.size.x * 0.6, 4)
-	await _mouse_click(ruler_point)
-	_check(absf(arena.hud.power_mark - 0.6) < 0.02 and arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM,
-		"Clicking the ruler sets the force mark without charging")
+	var scale_rect: Rect2 = arena.hud.POWER_SCALE
+	for mark in [0.0, 0.01, 0.63, 0.64, 1.0]:
+		var ruler_point := strip_origin + Vector2(lerpf(scale_rect.position.x, scale_rect.end.x, mark), scale_rect.position.y + 1.0)
+		await _mouse_click(ruler_point)
+		_check(is_equal_approx(arena.hud.power_mark, mark) and arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM,
+			"The ruler sets the exact force mark %s without charging" % mark)
+	var ruler_point := strip_origin + Vector2(scale_rect.position.x + scale_rect.size.x * 0.57, 4)
+	_mouse(strip_origin + Vector2(scale_rect.get_center().x, 4), true)
+	var drag := InputEventMouseMotion.new()
+	drag.position = ruler_point
+	drag.global_position = ruler_point
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(drag, true)
+	_check(is_equal_approx(arena.hud.power_mark, 0.57), "Dragging updates the exact mark before release")
+	_mouse(ruler_point, false)
+	await _mouse_click(ruler_point, MOUSE_BUTTON_RIGHT)
+	_check(arena.hud.power_mark < 0.0 and arena.power == 0.0, "Right click clears the mark without charging")
 	var strip_center: Vector2 = strip_origin + arena.hud.POWER_BAR.get_center()
+	aim_ticks = arena.match_state.aim_ticks
 	_mouse(strip_center, true)
 	await _frames(6)
 	_check(arena.power > 0.0, "Holding the power strip charges power")
+	_check(arena.match_state.aim_ticks == aim_ticks, "Pointer charging pauses the same clock")
 	_mouse(strip_center, false)
 	await _frames(2)
 	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing the power strip fires")
@@ -197,21 +234,27 @@ func _run() -> void:
 	_check(arena.hud.forecast_note.text == "+1 lượt cho P%d" % (2 - shooter),
 		"Selecting +1 warns that the opponent gains a turn")
 	arena.match_state.rage[shooter] = 0
+	arena.match_state.wind = 2.1
 	await _mouse_click(arena.hud.pass_button.get_global_rect().get_center())
 	_check(arena.match_state.active == 1 - shooter and arena.match_state.turn == 2
 		and arena.match_state.rage[shooter] == Rules.PASS_RAGE, "The pass button hands the turn over with rage")
 	_check("bỏ lượt" in arena.last_shot, "The feedback line reports the pass")
+	arena.match_state.wind = -3.4
 	_key(KEY_P, true)
 	_key(KEY_P, false)
 	await _frames(2)
 	_check(arena.match_state.active == shooter and arena.match_state.turn == 3, "P passes the turn too")
+	_check(arena.hud.vane_has_previous and is_equal_approx(arena.hud.vane_previous, 2.1),
+		"Hiệp trước compares against the same seat's previous playable turn")
+	await _check_charge_cycle(arena)
 	_key(KEY_R, true)
 	await _frames(2)
 	shooter = arena.match_state.active
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
 	_check(not arena.hud.help_open(), "The guide starts closed")
-	_check(not ("Space" in arena.hud.power_hint) and not ("·" in arena.hud.item_buttons[0].text.left(3)),
+	_check(not ("Space" in arena.hud.power_label.text) and not ("·" in arena.hud.item_buttons[0].text.left(3)),
 		"Buttons no longer carry key hints")
+	aim_ticks = arena.match_state.aim_ticks
 	_key(KEY_SPACE, true)
 	await _frames(3)
 	_check(arena.power > 0.0, "A shot was charging before opening the guide")
@@ -237,6 +280,9 @@ func _run() -> void:
 	_key(KEY_ESCAPE, false)
 	await process_frame
 	_check(not arena.hud.help_open() and current_scene == arena, "Escape closes the guide before leaving")
+	await _frames(3)
+	_check(arena.match_state.aim_ticks < aim_ticks and arena.match_state.turn == 1,
+		"Canceling the charge resumes the same turn clock")
 	await _mouse_click(arena.hud.help_button.get_global_rect().get_center())
 	_check(arena.hud.help_open(), "The ? button opens the guide")
 	await _mouse_click(arena.hud.help_close.get_global_rect().get_center())
@@ -511,6 +557,33 @@ func _check_room_weapons(room) -> void:
 		"Restart retains the room selection and enhanced damage")
 	arena.queue_free()
 	room.fighter_loadouts.assign(saved)
+
+
+func _check_charge_cycle(arena) -> void:
+	arena._restart()
+	arena.match_state.aim_ticks = 2
+	_key(KEY_SPACE, true)
+	var peak_frames := roundi(arena.CHARGE_SECONDS / Rules.STEP)
+	await _frames(peak_frames + 20)
+	_check(arena.charge_returning and arena.power > 0.0 and arena.power < 1.0 and arena.match_state.aim_ticks == 2,
+		"A held charge rebounds from full power even when the turn clock is nearly out")
+	var shown_power: float = arena.hud.power_value
+	_key(KEY_SPACE, false)
+	_check(arena.match_state.phase == Rules.Phase.FLIGHT and is_equal_approx(arena.hud.last_power, shown_power),
+		"Releasing during rebound launches at the displayed power")
+
+	arena._restart()
+	var shooter: int = arena.match_state.active
+	var center: Vector2 = arena.hud.power_strip.get_global_rect().position + arena.hud.POWER_BAR.get_center()
+	_mouse(center, true)
+	await _frames(peak_frames * 2 + 2)
+	_check(arena.match_state.turn == 2 and arena.match_state.phase == Rules.Phase.AIM and arena.power == 0.0
+		and arena.match_state.rage[shooter] == 0 and arena.match_state.flights.is_empty() and arena.hud.last_power < 0.0,
+		"Returning to zero loses exactly one duel turn without a projectile or manual-pass rage")
+	_mouse(center, false)
+	await _frames(4)
+	_check(arena.match_state.turn == 2 and arena.match_state.phase == Rules.Phase.AIM,
+		"Releasing the expired pointer charge cannot fire on the new turn")
 
 
 func _check_duel_reward(arena) -> void:
@@ -907,6 +980,11 @@ func _check_practice_flow() -> void:
 
 	arena.match_state.wind = 0.0
 	arena.match_state.weapons[0].crit = 0.0
+	_key(KEY_SPACE, true)
+	await _frames(roundi(arena.CHARGE_SECONDS / Rules.STEP) * 2 + 2)
+	_key(KEY_SPACE, false)
+	_check(arena.match_state.turn == 1 and arena.match_state.shots == 0 and arena.match_state.phase == Rules.Phase.AIM,
+		"An expired practice charge neither fires nor changes the turn")
 	var practice_damage := roundi(220.0 * float(arena.match_state.weapons[0].attack_multiplier))
 	await _practice_shot(arena, 45.0, 0.62)
 	_check(arena.match_state.health[1] == Rules.MAX_HP - practice_damage and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
@@ -987,7 +1065,7 @@ func _check_skill_rules() -> void:
 	_check(powered.use_skill(Rules.Skill.GUARD) and not powered.use_skill(Rules.Skill.GUARD),
 		"A skill cannot spend its cost twice in one turn")
 	for state: Rules in [baseline, powered, shielded]:
-		state.wind = 30.0
+		state.wind = 2.1
 		_resolve_shot(state, 42.0, 0.63)
 	_check(powered.health[1] < baseline.health[1], "Boost raises actual damage")
 	_check(shielded.health[1] > baseline.health[1], "Shield reduces actual damage")
@@ -1012,11 +1090,11 @@ func _check_skyport_rules() -> void:
 			"The tower stops shallow shots from both sides")
 		_check(low.health[1 - shooter] == Rules.MAX_HP, "The tower keeps the opponent out of blast range")
 
-		for wind in [-45.0, 0.0, 45.0]:
+		for wind in [-4.9, 0.0, 4.9]:
 			var high := Rules.new(1, Maps.Id.SKYPORT)
 			high.active = shooter
 			high.wind = wind if shooter == 0 else -wind
-			var shot_power := 0.60 if wind > 0.0 else (0.64 if wind < 0.0 else 0.62)
+			var shot_power := 0.57 if wind > 0.0 else (0.67 if wind < 0.0 else 0.62)
 			_resolve_shot(high, 45.0, shot_power)
 			_check(high.has_impact and high.health[1 - shooter] < Rules.MAX_HP,
 				"Both spawns can clear the tower and damage the opponent across the wind range")

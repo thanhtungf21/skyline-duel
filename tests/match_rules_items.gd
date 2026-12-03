@@ -22,6 +22,7 @@ var failed := false
 
 func _initialize() -> void:
 	_check_opening_turn()
+	_check_wind()
 	_check_aim_clock()
 	_check_budget()
 	_check_combinations()
@@ -40,7 +41,7 @@ func _initialize() -> void:
 	_check_crit()
 	_check_power_formula()
 	if not failed:
-		print("PASS: power formula, opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits")
 	quit(int(failed))
 
 
@@ -119,16 +120,47 @@ func _check_opening_turn() -> void:
 			"Each seat can open a tied duel, reproducibly from its seed")
 		_check(p1_faster.active == 0 and p2_faster.active == 1 and drill.active == 0,
 			"Higher agility wins initiative in a duel and practice starts with the trainee")
-		var expected_wind := RandomNumberGenerator.new()
-		expected_wind.seed = seed_value
-		var first_wind := expected_wind.randi_range(-3, 3) * 15.0
-		_check(duel.wind == first_wind and same_seed.wind == first_wind
-			and p1_faster.wind == first_wind and p2_faster.wind == first_wind and drill.wind == first_wind,
+		_check(duel.wind == same_seed.wind and p1_faster.wind == duel.wind and p2_faster.wind == duel.wind,
 			"Neither the opening draw nor agility changes the wind sequence")
 		_resolve(duel, HIT)
 		_check(duel.health[1 - seat] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE) and duel.active == 1 - seat,
 			"A direct opening shot does full damage from either seat and then passes the turn")
-		_check(duel.wind == expected_wind.randi_range(-3, 3) * 15.0, "The second turn uses the second wind sample")
+
+
+func _check_wind() -> void:
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var same_seed := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var rookie := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [], PackedInt32Array([10, 9]))
+	var ranked := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [], PackedInt32Array([10, 10]))
+	var saw_fraction := false
+	var saw_left := false
+	var saw_right := false
+	for turn_index in 80:
+		_check(state.wind == same_seed.wind and state.wind == ranked.wind, "Wind follows the match seed")
+		_check(rookie.wind == 0.0, "A seat at level 9 keeps the duel calm")
+		_check(is_equal_approx(state.wind * 10.0, roundf(state.wind * 10.0)), "Wind uses decimal tenths")
+		saw_fraction = saw_fraction or not is_equal_approx(state.wind, roundf(state.wind))
+		saw_left = saw_left or state.wind < 0.0
+		saw_right = saw_right or state.wind > 0.0
+		var previous := state.wind
+		for duel: Rules in [state, same_seed, rookie, ranked]:
+			duel.pass_turn()
+		_check(absf(state.wind - previous) <= 1.00001, "Adjacent turns change by at most one unit of wind")
+	_check(saw_fraction and saw_left and saw_right, "Seeded wind varies through fractional values in both directions")
+
+	var base := _duel()
+	var right := _duel()
+	var left := _duel()
+	right.wind = 1.2
+	left.wind = -1.2
+	for duel: Rules in [base, right, left]:
+		duel.fire(65.0, 0.65)
+		for step in 60:
+			duel.advance_shot()
+	var drift := right.projectile.x - base.projectile.x
+	_check(drift > 13.0 and drift < 14.0, "One second of fractional wind adds the expected drift with drag")
+	_check(absf(base.projectile.x - left.projectile.x - drift) < 0.01, "Opposite wind mirrors the drift")
+	_check(is_equal_approx(left.projectile.y, right.projectile.y), "Wind acts horizontally")
 
 
 func _check_budget() -> void:
@@ -301,7 +333,7 @@ func _check_spread_convergence() -> void:
 
 	var windy := _duel()
 	windy.toggle_item(Item.TRIPLE)
-	points = _blast_points(windy, [65.0, 0.64], 45.0)
+	points = _blast_points(windy, [65.0, 0.64], 3.0)
 	_check(points.size() == 3 and _x_spread(points) > 40.0, "Wind pulls high-angle x3 bullets apart")
 
 	var fruit := Catalog.weapon({"weapon": "weapon_fruit"}).combat as Dictionary

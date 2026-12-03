@@ -927,7 +927,7 @@ func _check_rage_rules() -> void:
 	_check(not duel.toggle_rage(), "Rage starts empty")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.70)
-	_check(duel.active == 1 and duel.rage[1] == DIRECT_HIT / Rules.RAGE_HP_PER_POINT and duel.rage[0] == 0,
+	_check(duel.active == 1 and duel.rage[1] == DIRECT_HIT / Rules.RAGE_HP_PER_POINT and duel.rage[0] == Rules.SHOT_RAGE,
 		"Taking opponent damage builds the receiver's rage")
 	duel.rage[1] = Rules.MAX_RAGE
 	_check(duel.toggle_rage() and duel.can_toggle_item(Rules.Item.DAMAGE_30), "Rage stacks with damage items")
@@ -936,13 +936,13 @@ func _check_rage_rules() -> void:
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.70)
 	_check(duel.health[0] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * Rules.RAGE_DAMAGE_MULTIPLIER)
-		and duel.rage[1] == 0 and not duel.rage_armed,
+		and duel.rage[1] == Rules.SHOT_RAGE and not duel.rage_armed,
 		"A rage shot consumes the charge and applies 20% bonus damage")
 	duel.rage[0] = Rules.MAX_RAGE
 	_check(duel.toggle_rage(), "A full bar arms rage")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 1.0)
-	_check(duel.rage[0] == 0 and not duel.rage_armed, "A rage shot also consumes charge when it misses")
+	_check(duel.rage[0] == Rules.SHOT_RAGE and not duel.rage_armed, "A rage shot also consumes charge when it misses")
 
 
 func _check_fixed_terrain_movement() -> void:

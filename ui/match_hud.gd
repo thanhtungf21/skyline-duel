@@ -260,7 +260,7 @@ func _ready() -> void:
 	rage_button.add_theme_color_override("font_color", RAGE_COLOR)
 	rage_button.add_theme_color_override("font_hover_color", RAGE_COLOR)
 	rage_button.focus_mode = Control.FOCUS_NONE
-	rage_button.tooltip_text = "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí, cộng dồn với +30% và +50%. Bấm lại để hủy. Phím Q."
+	rage_button.tooltip_text = "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí, cộng dồn với +30% và +50%, không dùng cùng x3. Bấm lại để hủy. Phím Q."
 	rage_button.pressed.connect(func() -> void: rage_requested.emit())
 	skills_toggle = UI.button(skills, Rect2(4, 2, 103, 28), "Kỹ năng: Tắt")
 	skills_toggle.add_theme_font_size_override("font_size", 13)
@@ -582,7 +582,7 @@ func _build_help(items_enabled: bool) -> void:
 				"Bay · %d: bay tới chỗ đạn đáp, góc 0–90°. 1 lần mỗi trận." % costs[Rules.Item.TELEPORT],
 			])
 	if not practice:
-		rules.append("Nộ đầy dần khi mất máu, +%d khi bỏ lượt. Bật Nộ: phát kế tăng sát thương theo Pow." % Rules.PASS_RAGE)
+		rules.append("Nộ: +%d mỗi phát, +%d bỏ lượt, +1 mỗi %d HP mất. Cấm x3." % [Rules.SHOT_RAGE, Rules.PASS_RAGE, Rules.RAGE_HP_PER_POINT])
 	_help_column(Rect2(22, 56, 290, 348), "Điều khiển", "\n".join(controls))
 	var rules_title := "Mẹo và hỗ trợ" if practice else "Thể lực"
 	if not practice and items_enabled:

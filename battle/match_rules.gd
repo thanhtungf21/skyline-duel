@@ -58,6 +58,8 @@ const DELAY_ATTACK_DIVISOR := 10.0
 const DELAY_STAMINA_WEIGHT := 6.0
 ## Rage granted for passing the turn on purpose.
 const PASS_RAGE := 20
+## Rage granted to the shooter for every volley released, hit or miss (SD-12 GM-4).
+const SHOT_RAGE := 10
 
 var map_id: Maps.Id
 var terrain: Array
@@ -244,8 +246,9 @@ func use_skill(skill: int) -> bool:
 	return true
 
 
+## Rage and x3 exclude each other in either order (G5, like Gunny's three-way with a Pow shot).
 func can_toggle_rage() -> bool:
-	return not practice and phase == Phase.AIM and ammo == Ammo.NORMAL and rage[active] == MAX_RAGE
+	return not practice and phase == Phase.AIM and ammo == Ammo.NORMAL and not spread and rage[active] == MAX_RAGE
 
 
 func toggle_rage() -> bool:
@@ -298,7 +301,7 @@ func can_toggle_item(item: int) -> bool:
 			if extra_shots > 0:
 				refund = ITEM_COSTS[Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO]
 		Item.TRIPLE:
-			if ammo != Ammo.NORMAL:
+			if ammo != Ammo.NORMAL or rage_armed:
 				return false
 		Item.DAMAGE_30, Item.DAMAGE_50:
 			if ammo != Ammo.NORMAL:
@@ -368,6 +371,8 @@ func fire(angle: float, power: float) -> void:
 		shots += 1
 	if rage_armed:
 		rage[active] = 0
+	if not practice:
+		rage[active] = mini(MAX_RAGE, rage[active] + SHOT_RAGE)
 	phase = Phase.FLIGHT
 	_launch_round()
 

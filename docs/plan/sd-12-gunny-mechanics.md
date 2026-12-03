@@ -1,6 +1,6 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2 và GM-3 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-4. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3 và GM-4 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-5. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
@@ -182,6 +182,8 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 ---
 
 ## GM-4 · Cách tích Nộ theo Gunny (thay G5)
+
+**Đã xong 2026-12-03.** `SHOT_RAGE = 10` cộng khi nhả (sau khi tiêu Nộ đã bật), bỏ lượt +20 từ GM-1, hết giờ và mất lượt vì Băng +0, phòng tập không có Nộ. Nộ và x3 loại trừ theo cả hai thứ tự. `match_rules_items.gd` đo: trượt liên tục đầy ở phát thứ 10 của mình, đổi phát trúng thẳng đầy trong 2 phát. HUD chỉ đổi chữ hướng dẫn và tooltip nút Nộ. [Luật hiện hành](../rules/health-and-skills.md#nộ)
 
 **Hiện tại.** Chỉ cộng khi mất HP do đối thủ: 4 HP ra 1 điểm, tối đa 100. Khoảng 2 phát trúng thẳng là đầy. Không có Nộ khi bắn hay khi bỏ lượt.
 

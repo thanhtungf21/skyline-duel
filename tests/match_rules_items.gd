@@ -14,6 +14,8 @@ const P2_OPENING_SEED := 1
 ## On Skyport with no wind, 45° at 70% hits the opponent; 20° at 75% hits the tower.
 const HIT := [45.0, 0.70]
 const TOWER := [20.0, 0.75]
+## Full power at 45° flies past the opponent and out of the field.
+const MISS := [45.0, 1.0]
 
 var failed := false
 
@@ -31,8 +33,9 @@ func _initialize() -> void:
 	_check_practice()
 	_check_basic_weapons()
 	_check_delay()
+	_check_rage()
 	if not failed:
-		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay")
+		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage")
 	quit(int(failed))
 
 
@@ -473,3 +476,70 @@ func _terrain_area(state: Rules) -> float:
 	for piece: Rect2 in state.terrain:
 		total += piece.get_area()
 	return total
+
+
+## SD-12 GM-4: +10 rage per volley (hit or miss), +20 for a voluntary pass, nothing on timeout,
+## 4 HP lost per rage point, cap 100, and rage excludes x3 in either order.
+func _check_rage() -> void:
+	var miss := _duel()
+	var events := _resolve(miss, MISS)
+	var blasts := events.filter(func(event: Dictionary) -> bool: return event.type == "blast")
+	_check(blasts.all(func(event: Dictionary) -> bool: return event.lost[1] == 0), "The miss shot leaves the opponent untouched")
+	_check(miss.rage[0] == Rules.SHOT_RAGE and miss.rage[1] == 0, "A missed shot still gives the shooter +10 rage")
+
+	var hit := _duel()
+	_resolve(hit, HIT)
+	var lost := Rules.MAX_HP - hit.health[1]
+	_check(hit.rage[0] == Rules.SHOT_RAGE and hit.rage[1] == floori(lost / float(Rules.RAGE_HP_PER_POINT)),
+		"A hit gives +10 to the shooter and 1 point per 4 HP to the target")
+
+	var volley := _duel()
+	volley.toggle_item(Item.PLUS_TWO)
+	_resolve(volley, MISS)
+	_check(volley.rage[0] == Rules.SHOT_RAGE, "A +2 volley counts as one release")
+
+	var capped := _duel()
+	capped.rage[0] = Rules.MAX_RAGE - 4
+	_resolve(capped, MISS)
+	_check(capped.rage[0] == Rules.MAX_RAGE, "Shot rage stops at 100")
+
+	var spent := _duel()
+	spent.rage[0] = Rules.MAX_RAGE
+	_check(spent.toggle_rage(), "A full bar arms rage")
+	_resolve(spent, MISS)
+	_check(spent.rage[0] == Rules.SHOT_RAGE, "A rage shot empties the bar first, then adds +10")
+
+	var timed := _duel()
+	timed.aim_ticks = 1
+	timed.advance_aim_clock()
+	_check(timed.rage[0] == 0, "A timeout gives no rage")
+
+	var practice := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	_resolve(practice, MISS)
+	_check(practice.rage[0] == 0, "Practice shots give no rage")
+
+	var exclusive := _duel()
+	exclusive.rage[0] = Rules.MAX_RAGE
+	_check(exclusive.toggle_item(Item.TRIPLE) and not exclusive.can_toggle_rage(), "x3 blocks rage")
+	_check(exclusive.toggle_item(Item.TRIPLE) and exclusive.toggle_rage(), "Dropping x3 frees rage")
+	_check(not exclusive.can_toggle_item(Item.TRIPLE), "Armed rage blocks x3")
+	_check(exclusive.can_toggle_item(Item.PLUS_ONE) and exclusive.can_toggle_item(Item.DAMAGE_30),
+		"Rage still combines with +1 and damage items")
+	_check(exclusive.toggle_rage() and exclusive.can_toggle_item(Item.TRIPLE), "Cancelling rage frees x3")
+
+	_check(_shots_to_full_rage(MISS) == 10, "Missing every shot fills rage on the 10th own shot")
+	_check(_shots_to_full_rage(HIT) <= 2, "Trading direct hits fills rage within two own shots")
+
+
+## Own shots seat 0 fires before its bar is full, with both seats repeating the same shot and HP reset each turn.
+func _shots_to_full_rage(shot: Array) -> int:
+	var state := _duel()
+	var shots := 0
+	for turn in range(40):
+		state.health = PackedInt32Array([Rules.MAX_HP, Rules.MAX_HP])
+		if state.active == 0:
+			shots += 1
+		_resolve(state, shot)
+		if state.rage[0] == Rules.MAX_RAGE:
+			return shots
+	return -1

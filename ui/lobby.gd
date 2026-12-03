@@ -7,6 +7,8 @@ const PlayerMenu = preload("res://ui/player_menu.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Catalog = preload("res://equipment/catalog.gd")
+const Admin = preload("res://equipment/admin_tools.gd")
+const AdminPanel = preload("res://ui/admin_panel.gd")
 const DECK = preload("res://art/lobby_deck.webp")
 const ENTRY_ART := [preload("res://art/lobby_duel.webp"), preload("res://art/lobby_practice.webp")]
 const GOLD := Color("#d69743")
@@ -17,6 +19,8 @@ var _rig: Rig
 var player_menu: PlayerMenu
 var character_panel: Panel
 var portrait: Panel
+## Debug-only admin panel (SD-14), created on the first Ctrl+Shift+D.
+var admin_panel: AdminPanel
 
 
 func _ready() -> void:
@@ -86,6 +90,28 @@ func _add_entry(id: String, title: String, subtitle: String, action: String, mod
 	card.pressed.connect(_open_room.bind(mode))
 	area_buttons[id] = card
 	return card
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not Admin.enabled() or not event is InputEventKey or not event.is_pressed() or event.is_echo():
+		return
+	if event.keycode == KEY_D and event.ctrl_pressed and event.shift_pressed:
+		toggle_admin()
+		get_viewport().set_input_as_handled()
+
+
+func toggle_admin() -> void:
+	if not Admin.enabled():
+		return
+	if admin_panel == null:
+		admin_panel = AdminPanel.new()
+		admin_panel.profile_edited.connect(func() -> void: player_menu._accept_profile(Profile.load_profile()))
+		add_child(admin_panel)
+		admin_panel.hide()
+	if admin_panel.visible:
+		admin_panel.close()
+	else:
+		admin_panel.open()
 
 
 func _refresh_loadout(profile: Dictionary) -> void:

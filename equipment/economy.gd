@@ -10,6 +10,9 @@ enum Action { CRAFT, BUY, RENEW }
 enum StoneAction { ENHANCE, COMPOSE, MERGE }
 
 const FORGE_ITEM := "shirt_pilot"
+## Admin stat bonus saved in the profile by the debug panel (SD-14), added on top of gear.
+const ADMIN_STAT_KEYS := ["attack", "defence", "agility", "luck", "max_hp"]
+const ADMIN_STAT_LIMIT := 9999
 const CRAFT_ITEM := "glasses_lam"
 const SHOP_ITEM := "hair_swept"
 const DEFENCE_PER_LEVEL := 2
@@ -41,7 +44,20 @@ static func gear_stats(profile: Dictionary, loadout: Dictionary) -> Dictionary:
 	var attributes := weapon_attributes(weapon, weapon_level(profile, weapon))
 	for stat in attributes:
 		stats[stat] += attributes[stat]
+	var admin := admin_stat_bonus(profile)
+	for stat in admin:
+		stats[stat] = int(stats.get(stat, 0)) + admin[stat]
 	return stats
+
+
+## Sanitised admin stat bonus of a profile; all zero when the debug panel never set one.
+static func admin_stat_bonus(profile: Dictionary) -> Dictionary:
+	var saved: Variant = profile.get("admin_stats", {})
+	var bonus := {}
+	for key: String in ADMIN_STAT_KEYS:
+		var value: Variant = saved.get(key, 0) if saved is Dictionary else 0
+		bonus[key] = clampi(int(value) if value is int or value is float else 0, 0, ADMIN_STAT_LIMIT)
+	return bonus
 
 
 static func can_forge(definition: Dictionary) -> bool:

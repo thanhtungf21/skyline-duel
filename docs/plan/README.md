@@ -16,6 +16,7 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | Sau khi có Delay và hố nổ | [SD-07 — Đạo cụ trận](sd-07-items.md) | Đưa Băng và Nộ về luật đã duyệt. Đo lại giá từng món với cấu hình bật/tắt rồi hoàn tất chơi thử 2. |
 | Đang phân tích | [SD-12 — Chuyển cơ chế trận theo Gunny](sd-12-gunny-mechanics.md) | Chốt câu hỏi từng task GM-1 đến GM-8. Làm Delay (GM-1) trước, sau đó mới tới giá đạo cụ, tăng sát thương, Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Thay một phần quyết định của SD-07 và SD-08. |
 | Đang phân tích | [SD-13 — Cấp, kinh nghiệm và HP nhân vật](sd-13-level-and-hp.md) | Cấp 1–50, kinh nghiệm sau trận 1v1 và HP gốc theo cấp chép từ bảng DDTank (500 → 5.650). Đã chốt L1–L7, làm LV-1 đến LV-5. Thay phần HP theo cấp của SD-12 GM-6. |
+| Bản local | [SD-14 — Bảng quản trị bản debug](sd-14-admin-panel.md) | Ctrl+Shift+D ở Sảnh: tiền tệ, cấp, chỉ số thêm, đá, cường hóa. Chỉ bản debug, quản trị online để phía máy chủ. |
 | Sau SD-05 bước 6 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy thấy cùng trạng thái do máy chủ quyết định, kể cả khi kết nối lại. |
 | Đã có bản local | [SD-11 — Trang bị, ngoại hình và chỉ số nâng cao](sd-11-equipment.md) · [Trang bị local](sd-11-equipment-preparation.md#bản-local) | Có Túi, Cửa hàng, Xưởng và ví ba số dư thử nghiệm. Chỉ số trang bị sau SD-10, kho đồ online sau SD-06, xuyên giáp trước bạo kích. |
 | Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |

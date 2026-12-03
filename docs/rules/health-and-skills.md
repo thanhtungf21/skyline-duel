@@ -2,7 +2,7 @@
 
 Thang số tham chiếu cấu trúc của Gunny: máu tính bằng hàng nghìn, thể lực là ngân sách mỗi lượt và đạo cụ tốn thể lực. Nguồn và cách diễn giải ở [kế hoạch SD-07](../plan/sd-07-items.md#tham-chiếu).
 
-Mỗi bên bắt đầu với **1000 HP**. Ống gió có sát thương gốc **220**. Sát thương trúng thẳng còn phụ thuộc Công của người bắn và Thủ của mục tiêu. Chí mạng có tỷ lệ `0,75 × May / (800 + May)`, nhân sát thương với 1,4 và dùng luồng ngẫu nhiên tách khỏi gió. HP thấp nhất là 0.
+Mỗi bên bắt đầu đầy HP tối đa của ghế mình ([SD-13](../plan/sd-13-level-and-hp.md)): `HP gốc theo cấp + floor(Thủ / 10) + HP từ trang bị`. HP gốc chép bảng DDTank, 500 ở cấp 1 đến 5.650 ở cấp 50. Trận 1v1 local lấy cấp của hồ sơ cho P1, P2 dùng cùng cấp với P1. Cấu hình ghế không có `max_hp` (phòng Công bằng, bia phòng tập) dùng **1000 HP**. HUD, thanh máu và ngưỡng máu thấp (25%) đọc HP tối đa theo ghế. Ống gió có sát thương gốc **220**. Sát thương trúng thẳng còn phụ thuộc Công của người bắn và Thủ của mục tiêu. Chí mạng có tỷ lệ `0,75 × May / (800 + May)`, nhân sát thương với 1,4 và dùng luồng ngẫu nhiên tách khỏi gió. HP thấp nhất là 0.
 
 ## Thể lực
 

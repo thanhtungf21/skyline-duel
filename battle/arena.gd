@@ -14,7 +14,8 @@ const LAUNCH_FLASH_DURATION := 0.085
 const TRAIL_LENGTH := 9
 ## Damage from one blast at or above this plays the heavy hit pose.
 const HEAVY_HIT := 150
-const LOW_HEALTH := MatchRules.MAX_HP / 4
+## A seat is in low health at or below this share of its own max HP.
+const LOW_HEALTH_SHARE := 0.25
 const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Color("#9fe3ff"), Color("#c3f584"),
 	Color("#ff7b6b"), Color("#ff5d5d")]
 const SKILL_COLORS := [Color("#8ecae6")]
@@ -212,9 +213,11 @@ func _physics_process(_delta: float) -> void:
 
 func _start_rules() -> void:
 	var configs: Array[Dictionary] = []
+	# SD-13 L3: the local profile is P1; P2 plays at P1's level until accounts arrive with SD-06.
+	var level := 0 if practice else Profile.character_level(_inventory_profile)
 	for seat in fighter_loadouts.size():
 		var profile := _inventory_profile if seat == 0 else {"items": []}
-		configs.append(Economy.weapon_combat(profile, fighter_loadouts[seat]))
+		configs.append(Economy.weapon_combat(profile, fighter_loadouts[seat], level))
 	if practice:
 		configs[1] = {}
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs)
@@ -629,7 +632,7 @@ func _draw() -> void:
 				and index == volley_shooter and match_state.rounds_left > 0,
 			"frozen": frozen,
 			"finished": finished,
-			"low_health": alive and match_state.health[index] <= LOW_HEALTH,
+			"low_health": alive and match_state.health[index] <= match_state.max_hp[index] * LOW_HEALTH_SHARE,
 			"winner": finished and alive and match_state.health[1 - index] == 0,
 			"muzzle": MatchRules.MUZZLE_OFFSET,
 		})
@@ -643,7 +646,7 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
 		var health_bar := Rect2(badge + Vector2(-25, 13), Vector2(50, 4))
 		draw_rect(health_bar, Color("#17263c"))
-		health_bar.size.x *= float(match_state.health[index]) / MatchRules.MAX_HP
+		health_bar.size.x *= float(match_state.health[index]) / match_state.max_hp[index]
 		draw_rect(health_bar, color)
 
 	if match_state.phase == MatchRules.Phase.AIM:
@@ -709,7 +712,7 @@ func _draw_target(body: Rect2) -> void:
 		[7.0, Color("#e2685a")], [3.0, Color("#fff4da")]]
 	for ring: Array in rings:
 		draw_circle(center, ring[0], ring[1], true, -1, true)
-	if match_state.health[1] < MatchRules.MAX_HP:
+	if match_state.health[1] < match_state.max_hp[1]:
 		draw_polyline(PackedVector2Array([center + Vector2(4, -14), center + Vector2(9, -6),
 			center + Vector2(6, 1)]), Color("#17263c"), 1.5, true)
 	if match_state.health[1] == 0:

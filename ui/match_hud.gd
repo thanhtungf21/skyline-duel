@@ -323,8 +323,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	for index in range(2):
 		var feet := state.feet[index]
 		player_cards[index].position = Vector2(clampf(feet.x - 81, 8, Maps.WIDTH - 170), feet.y - 153)
-		hp_labels[index].text = "%d / %d HP" % [state.health[index], Rules.MAX_HP]
-		hp_bars[index].max_value = Rules.MAX_HP
+		hp_labels[index].text = "%d / %d HP" % [state.health[index], state.max_hp[index]]
+		hp_bars[index].max_value = state.max_hp[index]
 		hp_bars[index].value = state.health[index]
 		var shield := "  ·  Khiên" if state.guarding[index] else ""
 		if state.frozen[index] > 0:
@@ -368,10 +368,10 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	countdown.visible = aiming and not practice
 	countdown_caption.visible = countdown.visible
 	countdown.text = "%02d" % ceili(state.aim_ticks / 60.0)
-	dock_stats[0].text = "HP   %d / %d" % [state.health[state.active], Rules.MAX_HP]
+	dock_stats[0].text = "HP   %d / %d" % [state.health[state.active], state.max_hp[state.active]]
 	dock_stats[1].text = "Thể lực   %d / %d" % [state.stamina[state.active], state.stamina_cap(state.active)]
 	dock_stats[2].text = "Nộ   %d%%" % state.rage[state.active]
-	dock_bars[0].max_value = Rules.MAX_HP
+	dock_bars[0].max_value = state.max_hp[state.active]
 	dock_bars[0].value = state.health[state.active]
 	dock_bars[1].max_value = state.stamina_cap(state.active)
 	dock_bars[1].value = state.stamina[state.active]

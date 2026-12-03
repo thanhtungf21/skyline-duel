@@ -16,6 +16,7 @@ const FIGHTER_SIZE := Vector2(28, 42)
 const MUZZLE_OFFSET := Vector2(31, -17)
 const BLAST_RADIUS := 82.0
 ## A direct hit takes 22% of a full health bar.
+## HP of a seat whose config sets no max_hp: the Fair room value and the practice target (SD-13).
 const MAX_HP := 1000
 const BASE_DAMAGE := 220.0
 const MIN_ANGLE := 15.0
@@ -72,6 +73,8 @@ var feet := PackedVector2Array()
 ## Distance walked this turn and the whole stamina points already charged for it.
 var walked := 0.0
 var walk_spent := 0
+## Max HP per seat from the seat config (level, Defence and gear, SD-13 LV-2), MAX_HP when unset.
+var max_hp := PackedInt32Array([MAX_HP, MAX_HP])
 var health := PackedInt32Array([MAX_HP, MAX_HP])
 var stamina := PackedInt32Array([MAX_STAMINA, MAX_STAMINA])
 var guarding := [false, false]
@@ -139,6 +142,9 @@ func _init(
 	if weapon_loadouts.size() == weapons.size():
 		weapons = weapon_loadouts.duplicate(true)
 	_agility = PackedInt32Array([p1_agility + int(weapons[0].get("agi", 0)), p2_agility + int(weapons[1].get("agi", 0))])
+	for index in range(2):
+		max_hp[index] = maxi(1, int(weapons[index].get("max_hp", MAX_HP)))
+	health = max_hp.duplicate()
 	stamina = PackedInt32Array([stamina_cap(0), stamina_cap(1)])
 	if not practice:
 		active = _opening_player(seed_value, _agility[0], _agility[1])
@@ -658,7 +664,7 @@ func reset_target() -> void:
 	terrain = Maps.terrain(map_id)
 	for index in 2:
 		feet[index] = Maps.spawn(map_id, index)
-	health[1] = MAX_HP
+	health[1] = max_hp[1]
 	stamina[0] = stamina_cap(0)
 	_clear_loadout()
 	shots = 0

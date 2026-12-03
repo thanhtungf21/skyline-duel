@@ -35,8 +35,9 @@ func _initialize() -> void:
 	_check_delay()
 	_check_rage()
 	_check_walking_stamina()
+	_check_seat_hp()
 	if not failed:
-		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina")
+		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, seat HP")
 	quit(int(failed))
 
 
@@ -606,3 +607,20 @@ func _check_walking_stamina() -> void:
 
 	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
 	_check(not drill.can_move(), "Practice keeps walking locked")
+
+
+## SD-13 LV-2: each seat starts at the max_hp of its config; a config without one uses the Fair value.
+func _check_seat_hp() -> void:
+	var loadouts: Array[Dictionary] = [{"max_hp": 527}, {"max_hp": 2450}]
+	var levelled := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, loadouts)
+	_check(levelled.max_hp == PackedInt32Array([527, 2450]) and levelled.health == levelled.max_hp,
+		"Seats start full at their own max HP")
+	levelled.wind = 0.0
+	_resolve(levelled, HIT)
+	_check(levelled.health[1] == 2450 - roundi(Rules.BASE_DAMAGE), "Damage comes off the seat's own max HP")
+	var fair := _duel()
+	_check(fair.max_hp == PackedInt32Array([Rules.MAX_HP, Rules.MAX_HP]), "Configs without max_hp play the Fair 1000 HP")
+	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	drill.health[1] = 10
+	drill.reset_target()
+	_check(drill.health[1] == Rules.MAX_HP, "The practice target resets to its own max HP")

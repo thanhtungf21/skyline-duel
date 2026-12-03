@@ -3,6 +3,7 @@ extends RefCounted
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
+const Level = preload("res://equipment/character_level.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 
 enum Action { CRAFT, BUY, RENEW }
@@ -89,7 +90,9 @@ static func weapon_attributes(definition: Dictionary, enhance_level: int) -> Dic
 	return values
 
 
-static func weapon_combat(profile: Dictionary, loadout: Dictionary) -> Dictionary:
+## Seat config for MatchRules. level > 0 adds max_hp from the level table, Defence and gear (SD-13);
+## level 0 leaves max_hp out so the rules use the Fair room value.
+static func weapon_combat(profile: Dictionary, loadout: Dictionary, level := 0) -> Dictionary:
 	var weapon := Catalog.weapon(loadout)
 	var combat: Dictionary = weapon.get("combat", {}).duplicate()
 	var combat_loadout := loadout.duplicate()
@@ -100,6 +103,8 @@ static func weapon_combat(profile: Dictionary, loadout: Dictionary) -> Dictionar
 	combat.armor = stats.defence / (1000.0 + stats.defence)
 	combat.agi = stats.agility
 	combat.crit = 0.75 * stats.luck / (800.0 + stats.luck)
+	if level > 0:
+		combat.max_hp = Level.max_hp(level, stats.defence) + maxi(0, int(stats.get("max_hp", 0)))
 	return combat
 
 

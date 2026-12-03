@@ -7,6 +7,7 @@ const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
+const Level = preload("res://equipment/character_level.gd")
 
 const DIRECT_HIT := 220
 const P1_OPENING_SEED := 2
@@ -63,7 +64,14 @@ func _run() -> void:
 		"Skyport selection loads matching rules and art")
 	var shooter: int = arena.match_state.active
 	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P%d" % (shooter + 1)), "HUD announces the drawn opener")
-	_check(arena.hud.hp_labels[1].text == "%d / %d HP" % [Rules.MAX_HP, Rules.MAX_HP], "HUD shows full HP")
+	var seat_hp: PackedInt32Array = arena.match_state.max_hp
+	var level := Profile.character_level(Profile.load_profile())
+	var p2_loadout: Dictionary = arena.fighter_loadouts[1].duplicate()
+	p2_loadout.weapon = Catalog.weapon(p2_loadout).item_id
+	var p2_stats := Economy.gear_stats({"items": []}, p2_loadout)
+	_check(seat_hp[1] == Level.base_hp(level) + floori(p2_stats.defence / 10.0) + int(p2_stats.max_hp)
+		and seat_hp[0] >= Level.base_hp(level), "Each seat's max HP comes from the P1 level, Defence and gear (SD-13)")
+	_check(arena.hud.hp_labels[1].text == "%d / %d HP" % [seat_hp[1], seat_hp[1]], "HUD shows full HP")
 	_check("hướng dẫn" in arena.hud.feedback_label.text, "The feedback line points new players to the guide")
 	var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
 	var inward := 1 if shooter == 0 else -1
@@ -161,7 +169,7 @@ func _run() -> void:
 	_key(KEY_R, true)
 	await _frames(2)
 	shooter = arena.match_state.active
-	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == Rules.MAX_HP, "Restart resets the match and HUD")
+	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == arena.match_state.max_hp[1], "Restart resets the match and HUD")
 	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P%d" % (shooter + 1)), "HUD shows the rematch opener")
 	_check(arena.hud.stamina_bars[shooter].value == arena.match_state.stamina_cap(shooter) and arena.hud.last_power < 0.0,
 		"Restart restores stamina and clears the previous power mark")
@@ -468,7 +476,7 @@ func _check_room_weapons(room) -> void:
 	var defender: Dictionary = arena.match_state.weapons[1]
 	var expected_damage := roundi(242.0 * attacker.attack_multiplier * (1.0 - defender.armor))
 	_check(defender.armor >= 275.0 / 1275.0 and attacker.attack_multiplier >= 1.044
-		and arena.match_state.health[1] == Rules.MAX_HP - expected_damage, "A hit applies enhanced damage, attack and defence")
+		and arena.match_state.health[1] == arena.match_state.max_hp[1] - expected_damage, "A hit applies enhanced damage, attack and defence")
 	arena._restart()
 	_check(arena.match_state.weapons[0].id == "fruit" and arena.match_state.weapons[0].damage == 242,
 		"Restart retains the room selection and enhanced damage")

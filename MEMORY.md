@@ -50,11 +50,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-03 | Repo | Dọn 64 ảnh ví dụ không được dẫn link (6,5 MB): ảnh chạy SD-01, SD-04, biến thể hướng dẫn và đạo cụ, khung lẻ 3 tia SD-08, khung lẻ avatar SD-11. Giữ ảnh thiết kế, duyệt, chi tiết và ảnh nghiệm thu đang dẫn link. | Quét link ảnh trong mọi `.md`: 0 link gãy. Ảnh cũ vẫn tra được qua lịch sử Git. |
 | 2026-12-03 | SD-13 | LV-5 mô phỏng số phát hạ gục và trần 30 lượt theo cấp, thử năm đòn bẩy L8. | `python3 -I tools/sim_level_ttk.py --matches 20000` (45 giây). L8 chờ chốt. [Kết quả](docs/plan/sd-13-level-and-hp.md#6-kết-quả-lv-5-số-phát-hạ-gục-và-trần-30-lượt) |
 | 2026-12-03 | SD-12 | GM-9 chí mạng kiểu Gunny (đối chiếu mã DDTank 4.1) và GM-10 số sát thương bay. Thêm [bảng đối chiếu Gunny 3.8](README.md#đối-chiếu-với-gunny-38) cho các yêu cầu sau. | `match_rules_items.gd` và `ui_smoke.gd --fixed-fps 60` đạt. Render 960×540 và 640×360 đã xem. Chờ chơi thử tần suất chí mạng. [Kế hoạch](docs/plan/sd-12-gunny-mechanics.md#gm-9--chí-mạng-theo-may-mắn-kiểu-gunny) |
 | 2026-12-03 | SD-12 | GM-8a, GM-1 (Delay, bỏ lượt, dải Tiếp), GM-2 (giá 110, ngân sách theo Nhanh), GM-3 (+30%/+50% trong hàng kỹ năng theo ảnh preview đã duyệt), GM-4 (+10 Nộ mỗi phát, Nộ cấm x3), GM-5 (Băng trúng là tan, bỏ miễn), GM-7 (đi tốn thể lực chung). | `match_rules_items.gd` và `ui_smoke.gd --fixed-fps 60` đạt. Render 960×540 và 640×360 đã xem. [Luật](docs/rules/health-and-skills.md) |
 | 2026-12-03 | SD-05 | Giảm nhịp điều khiển: góc 55→30°/giây, nút góc HUD 2→1°, tích lực đầy 1,4→2,2 giây, bò 90→60 đơn vị/giây (quãng 180/lượt giữ nguyên). | `match_rules_items.gd` và phần di chuyển của `ui_smoke.gd` đạt. Toàn bộ `ui_smoke.gd` dừng ở dòng 58 (Arena null sau khi bấm Chơi) cả trước khi sửa; chưa chơi thử cảm giác. [Luật](docs/rules/match-flow.md#di-chuyển-trên-địa-hình-cố-định) |
-| 2026-12-03 | SD-08 | Đạn ba tia (x3 và Pow ba tia) lệch ±6°, hai viên bên bù vận tốc tối đa ±17% để chụm với viên giữa, nên chụm từ khoảng 20° đến 70° và tách dần ngoài khoảng đó. Gió vẫn tách ba viên. | `match_rules_items.gd` đạt. Ảnh ở `screenshots/sd-08/dong-bo-3-tia/`. Còn mở: từ 73° trở lên, viên giữa không tới đối thủ ở lực tối đa. [Luật](docs/rules/ballistics.md#đạn-ba-tia) |
 
 ## Duy trì bộ nhớ
 

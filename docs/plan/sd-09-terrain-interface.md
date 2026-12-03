@@ -2,6 +2,12 @@
 
 **Trạng thái** — Kế hoạch ngày 2026-12-03, chưa đổi mã. Đây là bước chuẩn bị cho bản đích T1 (mặt nạ lưới 2 × 2) của [SD-09](sd-08-gunny-core-systems.md#5-sd-09--địa-hình-bị-phá), quyết định [G6](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt). Không đổi luật, vũ khí hay hành vi nhìn thấy được.
 
+Phần phá nền chính và xử thua khi rơi nằm ở [bước mở rộng SD-09 sau mốc 1v1](sd-12-post-duel-expansion.md#đào-hố-và-xử-thua-khi-rơi).
+
+Bản thử Cầu Vồng dùng nhiều cột va chạm hơn Bến Mây. Trước khi chọn cách tối ưu truy vấn, đo bản Web và tái hiện loạt bắn sau nhiều hố. [Phép đo headless và ca đi/bắn đề xuất](../design/gunny-reference-sources.md#đi-và-bắn-điểm-có-thể-cải-thiện)
+
+**Tiếp xúc trên dốc Cầu Vồng (SD-05 · SD-09 · SD-11).** Hai sườn và đỉnh vòm dùng cùng mặt đỡ cho tư thế và vùng trúng đạn. Kiểm tra hai hướng, hai kiểu rig, đường đạn và điểm phát, bậc/vách, mép hố và sân phẳng. Mặt đỡ đọc địa hình hiện tại sau khi khoét. Chi phí thể lực và góc bắn theo sân giữ theo luật hiện hành. [Thiết kế và nghiệm thu](../design/avatar-layering-and-animation.md#18-nhân-vật-trên-dốc-cầu-vồng)
+
 **Mục tiêu.** Mọi truy vấn và thay đổi địa hình đi qua một lớp nhỏ. Hiện lớp này cài bằng danh sách `Rect2` (nguyên mẫu T2). Khi làm T1, chỉ thay ruột lớp này bằng mặt nạ, phần đi, bắn, Bay, vẽ và minimap không phải sửa. Nhờ vậy gameplay và vũ khí đã chốt không bị kéo theo.
 
 ## Hiện trạng

@@ -322,8 +322,7 @@ func _facing(index: int) -> float:
 
 
 func _feet(index: int) -> Vector2:
-	var body := match_state.fighter(index)
-	return Vector2(body.get_center().x, body.end.y)
+	return match_state.feet[index]
 
 
 func _advance_rigs() -> void:
@@ -723,6 +722,7 @@ func _draw() -> void:
 		var aiming := current and match_state.phase == MatchRules.Phase.AIM
 		var charging := aiming and charge_source != ChargeSource.NONE
 		rig.draw(self, _feet(index), facing, angle if current else Rig.REST_ANGLE, 1.0, {
+			"ground_contact": match_state.ground_contact(index),
 			"aiming": aiming,
 			"charging": charging,
 			"charge": power if charging else 0.0,

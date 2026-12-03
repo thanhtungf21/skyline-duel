@@ -61,8 +61,8 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	var fired := can_attack and not charging and _fire < ACTION_HOLD + ACTION_RETURN
 	var volley_pending: bool = can_attack and options.get("volley_pending", false)
 	var travel := _weapon_travel(can_attack, fired, volley_pending)
-	var action := travel >= 0.26
 	var style: String = WeaponArt.ITEMS.get(id, {}).get("style", "barrel")
+	var action := travel >= 0.26 or (style == "hip" and fired)
 	var pose_options := _ground_options(options)
 	pose_options.external_weapon = true
 	pose_options.hide_battle_arm = action
@@ -79,10 +79,13 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 		p.far_palm = Vector2(20, -2.5)
 	var mount := _mount(p, style)
 	var cast_angle := -deg_to_rad(_fire_angle if fired or volley_pending else angle)
-	var direction := Vector2.from_angle(cast_angle)
 	var muzzle: Vector2 = options.get("muzzle", Vector2(31, -17))
-	# The tip and open hand meet the actual simulation origin at release.
-	var tip := muzzle
+	# The body follows the ground. Aim and release still use the field's horizontal.
+	var mirror := Vector2(facing, 1.0)
+	var aim := Vector2.from_angle(cast_angle) * mirror
+	var inverse := local.affine_inverse()
+	var direction := inverse.basis_xform(aim).normalized()
+	var tip := inverse * (visual_feet(feet) + muzzle * mirror * scale_factor)
 	var kick := sin(clampf(_fire / ACTION_HOLD, 0.0, 1.0) * PI) * 2.4 if fired else 0.0
 	var front := _front_hold(id, style, tip - direction * kick, direction)
 	var shoulder: Vector2 = p.body * p.shoulder
@@ -94,22 +97,23 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	if travel >= 0.5:
 		transfer = side.interpolate_with(front, smoothstep(0.5, 1.0, travel))
 
-	if alive and (travel < 0.26 or style == "quiver"):
-		var carrier := transfer
-		if style == "quiver":
-			carrier = mount
+	if alive and (not action or style == "quiver"):
+		var carrier := mount if style in ["hip", "quiver"] else transfer
 		_draw_carried(canvas, id, local, carrier, style, tint)
 	if look.is_empty():
 		super.draw(canvas, feet, facing, angle, scale_factor, pose_options)
 	elif not action:
-		_draw_profile_body(canvas, p, feet, facing, scale_factor, false, options)
+		_draw_profile_body(canvas, p, scale_factor, false, options)
 	if alive and look.is_empty():
 		_draw_attachment(canvas, p, style)
 	if alive and action:
 		if not look.is_empty():
-			_draw_profile_body(canvas, p, feet, facing, scale_factor, true, options)
-		_draw_action(canvas, p, local, id, style, transfer, travel, front, tip, direction,
-			charging, fired)
+			_draw_profile_body(canvas, p, scale_factor, true, options)
+		if style == "hip":
+			_draw_hand_throw(canvas, p, id, mount, travel, tip, direction, fired, volley_pending)
+		else:
+			_draw_action(canvas, p, local, id, style, transfer, travel, front, tip, direction,
+				charging, fired)
 	if not look.is_empty():
 		var tilt := -0.035 if fired else 0.0
 		ProfileArt.draw_head(canvas, ProfileArt.battle_space(local), look, tint, tilt)
@@ -117,10 +121,10 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _draw_profile_body(canvas: CanvasItem, p: Dictionary, feet: Vector2, facing: float,
-		scale_factor: float, action: bool, options: Dictionary) -> void:
+func _draw_profile_body(canvas: CanvasItem, p: Dictionary, scale_factor: float,
+		action: bool, options: Dictionary) -> void:
 	if not options.get("hide_shadow", false):
-		_draw_shadow(canvas, feet, p.drawn_feet, facing, scale_factor, 0.0)
+		_draw_shadow(canvas, p.contact, scale_factor, 0.0)
 	var key := profile_ground_frame(p.stride)
 	ProfileArt.draw_body(canvas, ProfileArt.battle_space(p.world), p.profile_look.body, key, action, p.tint)
 
@@ -215,6 +219,39 @@ func _draw_attachment(canvas: CanvasItem, p: Dictionary, style: String) -> void:
 		_draw_strap(canvas, PackedVector2Array([neck * 0.76 - Vector2(4, 0),
 			neck * 0.55 + Vector2(2, 0), neck * 0.37 + Vector2(6, 0)]), p.tint)
 
+
+func _draw_hand_throw(canvas: CanvasItem, p: Dictionary, id: String, mount: Transform2D,
+		travel: float, tip: Vector2, direction: Vector2, fired: bool, next_shot: bool) -> void:
+	var local: Transform2D = p.world
+	var rest: Vector2 = p.palm
+	var shoulder: Vector2 = p.body * p.shoulder
+	var windup := shoulder + Vector2(-12.0, -6.0 if reduced_motion else -9.0)
+	var ready := tip - direction * 6.0 + Vector2(0, 2)
+	var pickup := smoothstep(0.26, 0.52, travel)
+	var draw_back := smoothstep(0.52, 0.74, travel)
+	var aim := smoothstep(0.74, 1.0, travel)
+	var palm := rest.lerp(mount.origin, pickup).lerp(windup, draw_back).lerp(ready, aim)
+	if fired:
+		palm = _throw_recovery(tip, direction, ready if next_shot else rest)
+	_draw_prone_arm(canvas, p, p.far_palm, true, p.tint.darkened(0.15))
+	if not fired:
+		# One visible grenade, carried at the hip until the throwing hand reaches it.
+		var held := mount.origin if draw_back == 0.0 else palm
+		_weapon_sprite(canvas, id, local * Transform2D(lerpf(mount.get_rotation(), -0.35, draw_back), held),
+			Vector2(0.5, 0.55), p.tint)
+	_draw_prone_arm(canvas, p, palm, false, p.tint)
+
+
+func _throw_recovery(tip: Vector2, direction: Vector2, rest: Vector2) -> Vector2:
+	# Flight has already started at tip. Only the empty hand follows through.
+	var follow := tip + direction * (1.5 if reduced_motion else 4.0)
+	if _fire < ACTION_HOLD:
+		return tip.lerp(follow, 1.0 - pow(1.0 - _fire / ACTION_HOLD, 2.0))
+	var progress := smoothstep(ACTION_HOLD, ACTION_HOLD + ACTION_RETURN, _fire)
+	var low := follow.lerp(rest, 0.5) + Vector2(0.0, 4.0)
+	return follow.lerp(low, progress).lerp(low.lerp(rest, progress), progress)
+
+
 func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: String, style: String,
 		transfer: Transform2D, travel: float, front: Transform2D, tip: Vector2, direction: Vector2,
 		charging: bool, fired: bool) -> void:
@@ -243,23 +280,23 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 			pivot = Vector2(0.69, 0.32)
 			grip = grip.lerp(front * (size * Vector2(-0.19, -0.24)), settled)
 			support = support.lerp(front * (size * Vector2(-0.49, 0.49)), settled)
-		"hip", "quiver":
-			grip = grip.lerp(shoulder + (Vector2(-10.5, -3) if style == "hip" else Vector2(18, 0)), settled)
+		"quiver":
+			grip = grip.lerp(shoulder + Vector2(18, 0), settled)
 			support = support.lerp(Vector2(19.0, -3.0), settled)
-			payload = grip + (Vector2(0, -3.2) if style == "hip" else Vector2(2.8, -1.6))
+			payload = grip + Vector2(2.8, -1.6)
 		_:
 			pivot = Vector2(0.5, 1.0)
 			grip = grip.lerp(tip - direction * 6.0 + Vector2(-3, 4), settled)
 			support = support.lerp(front.origin + Vector2(-size.x * 0.45, -4.5), settled)
 			payload = grip + Vector2(1.8, -4.1)
-	if released and style in ["hip", "quiver", "kit"]:
+	if released and style in ["quiver", "kit"]:
 		grip = tip - direction * minf(_fire * 25.0, 2.0)
 	var far_palm: Vector2 = p.far_palm.lerp(support, smoothstep(0.48, 0.84, travel))
 	var near_palm: Vector2 = p.palm.lerp(grip, smoothstep(0.26, 0.52, travel))
 	_draw_prone_arm(canvas, p, far_palm, true, tint.darkened(0.15))
 	if style == "kit" and holding:
 		WeaponArt.opened_kit(canvas, id, local * transfer, tint)
-	elif style != "quiver" and (style != "hip" or not holding):
+	elif style != "quiver":
 		var anchor_shift := size * (pivot - Vector2(0.5, 0.55)) * (1.0 - settled)
 		var render := transfer.translated_local(anchor_shift)
 		if style == "screen" and holding:
@@ -269,7 +306,7 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 		_weapon_sprite(canvas, id, local * render, pivot, tint)
 	_draw_prone_arm(canvas, p, near_palm, false, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
-	if holding and charging and style in ["kit", "quiver", "hip"]:
+	if holding and charging and style in ["kit", "quiver"]:
 		WeaponArt.projectile(canvas, id, local * payload, local.basis_xform(direction), 0, false,
 			0.78 * local.x.length())
 	elif holding and charging and style in ["staff", "screen"]:

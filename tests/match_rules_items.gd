@@ -35,10 +35,11 @@ func _initialize() -> void:
 	_check_delay()
 	_check_rage()
 	_check_walking_stamina()
+	_check_ground_contact()
 	_check_seat_hp()
 	_check_crit()
 	if not failed:
-		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, seat HP, critical hits")
+		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits")
 	quit(int(failed))
 
 
@@ -638,6 +639,49 @@ func _check_walking_stamina() -> void:
 		var climbed: bool = ledge.feet[0].y == feet.y - rise
 		_check(climbed == (rise <= Rules.MAX_CLIMB),
 			"A %d px ledge is %s" % [rise, "climbed" if rise <= Rules.MAX_CLIMB else "blocked"])
+
+
+func _check_ground_contact() -> void:
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+	var left := state.ground_contact(0)
+	var right := state.ground_contact(1)
+	_check(left.get_rotation() < -0.15 and right.get_rotation() > 0.15,
+		"Rainbow slopes tilt the combat hitbox with opposite signs")
+	_check(absf(left.get_rotation() + right.get_rotation()) < 0.03,
+		"Mirrored Rainbow spawns have nearly equal slopes")
+	for seat in 2:
+		var contact := state.ground_contact(seat)
+		for x in range(-13, 14):
+			var bottom := contact * Vector2(x, 0)
+			var gap := Maps.rainbow_column_top(bottom.x) - bottom.y
+			_check(gap >= -0.001 and gap < 2.0, "Hitbox bottom fits above the stepped surface")
+	state.feet[1] = Vector2(Maps.WIDTH / 2.0, Maps.RAINBOW_APEX_Y)
+	_check(is_zero_approx(state.ground_contact(1).get_rotation()), "The apex is flat")
+
+	# A projectile over the downhill edge of the old upright footprint now meets the tilted body.
+	var target := left * Vector2(-12, -39)
+	_check(not state.fighter(0).has_point(target), "The shot reaches outside the upright footprint")
+	_check(is_equal_approx(state._falloff(target, 0), 1.0), "Blast falloff uses the tilted hitbox")
+	state.wind = 0.0
+	var launch := state.muzzle()
+	state.fire(40.0, 0.65)
+	_check(state.projectile.is_equal_approx(launch), "Shot launches at the world-space aim guide on a slope")
+	state.flights[0].position = target - Vector2(5.0, 0.0)
+	state.flights[0].velocity = Vector2(360, 0)
+	state.advance_shot()
+	_check(state.has_impact and state.impact.x < state.fighter(0).position.x,
+		"The projectile hits the tilted box outside the upright footprint")
+
+	# A fresh cut changes the surface even if the fighter still has the same support height.
+	state = Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+	var before := state.feet[0]
+	state.ground_contact(0)
+	_check(state._cut_platform(Vector2(before.x - 23.0, before.y), 13.0), "Cut under the downhill edge")
+	_check(state.feet[0] == before and state.ground_contact(0).is_equal_approx(Transform2D(0.0, before)),
+		"A discontinuous cut drops the cached slope without moving the feet")
+	var flat := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	_check(flat.ground_contact(0).is_equal_approx(Transform2D(0.0, flat.feet[0])),
+		"Flat ground keeps the upright box and original origin")
 
 
 ## SD-13 LV-2: each seat starts at the max_hp of its config; a config without one uses the Fair value.

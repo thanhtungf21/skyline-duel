@@ -13,6 +13,10 @@ const Maps = preload("res://battle/duel_map.gd")
 const STEP := 1.0 / 60.0
 const WIDTH := Maps.WIDTH
 const FIGHTER_SIZE := Vector2(28, 42)
+const HITBOX := Rect2(Vector2(-FIGHTER_SIZE.x / 2.0, -FIGHTER_SIZE.y), FIGHTER_SIZE)
+const SUPPORT_OFFSETS := [-24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0]
+## Tolerate the map's pixel steps while rejecting ledges, crater walls and ceiling fragments.
+const SUPPORT_TOLERANCE := 2.5
 const MUZZLE_OFFSET := Vector2(31, -17)
 const BLAST_RADIUS := 82.0
 ## A direct hit takes 22% of a full health bar.
@@ -80,7 +84,12 @@ const PASS_RAGE := 20
 const SHOT_RAGE := 10
 
 var map_id: Maps.Id
-var terrain: Array
+var terrain: Array:
+	set(value):
+		terrain = value
+		_contact_feet.fill(Vector2.INF)
+var _contact_feet := PackedVector2Array([Vector2.INF, Vector2.INF])
+var _contacts: Array[Transform2D] = [Transform2D.IDENTITY, Transform2D.IDENTITY]
 ## Every blast that cut terrain, as Vector3(x, y, radius), oldest first. Art layers draw holes from it.
 var craters: Array[Vector3] = []
 var feet := PackedVector2Array()
@@ -190,7 +199,63 @@ func fighter(index: int) -> Rect2:
 
 
 func _fighter_at(position: Vector2) -> Rect2:
-	return Rect2(position - Vector2(FIGHTER_SIZE.x / 2.0, FIGHTER_SIZE.y), FIGHTER_SIZE)
+	return Rect2(position + HITBOX.position, HITBOX.size)
+
+
+## The prone pose and the damage hitbox share the same unmirrored ground transform.
+## The upright movement footprint keeps ledge and opponent blocking predictable.
+func ground_contact(index: int) -> Transform2D:
+	var position := feet[index]
+	if _contact_feet[index] != position:
+		_contact_feet[index] = position
+		_contacts[index] = _sample_contact(position)
+	return _contacts[index]
+
+
+func _sample_contact(position: Vector2) -> Transform2D:
+	var flat := Transform2D(0.0, position)
+	var radius: float = SUPPORT_OFFSETS.back()
+	if position.x - radius < 0.0 or position.x + radius >= WIDTH:
+		return flat
+	var samples := PackedFloat32Array()
+	samples.resize(SUPPORT_OFFSETS.size())
+	samples.fill(INF)
+	var nearby: Array[Rect2] = []
+	# Look for the visible surface around the footprint, including the slightly higher uphill side.
+	for shape: Rect2 in terrain:
+		if shape.end.x <= position.x - radius or shape.position.x > position.x + radius:
+			continue
+		if absf(shape.position.y - position.y) > 2.0 * MAX_CLIMB:
+			continue
+		nearby.append(shape)
+		for i in samples.size():
+			var x: float = position.x + SUPPORT_OFFSETS[i]
+			if x >= shape.position.x and x < shape.end.x:
+				samples[i] = minf(samples[i], shape.position.y)
+	if INF in samples:
+		return flat
+	var first := samples[0]
+	var last := samples[-1]
+	var slope := (last - first) / (2.0 * radius)
+	if is_zero_approx(slope) and is_equal_approx(position.y, first):
+		return flat
+	for i in samples.size():
+		var expected: float = first + slope * (SUPPORT_OFFSETS[i] + radius)
+		if absf(samples[i] - expected) > SUPPORT_TOLERANCE:
+			return flat
+		if i > 0 and absf(samples[i] - samples[i - 1]) > MAX_CLIMB:
+			return flat
+	var rotation := atan(slope)
+	var half_width := FIGHTER_SIZE.x * 0.5 * cos(rotation)
+	var y := INF
+	for shape in nearby:
+		var left := maxf(-half_width, shape.position.x - position.x)
+		var right := minf(half_width, shape.end.x - position.x)
+		if left < right:
+			y = minf(y, shape.position.y - maxf(left * slope, right * slope))
+	if not is_finite(y):
+		return flat
+	return Transform2D(rotation, Vector2(position.x, y))
 
 
 func take_events() -> Array[Dictionary]:
@@ -248,9 +313,11 @@ func _ground_below(x: float, min_y: float) -> float:
 
 
 func muzzle() -> Vector2:
-	var direction := facing[active]
-	var bounds := fighter(active)
-	return Vector2(bounds.get_center().x, bounds.end.y) + MUZZLE_OFFSET * Vector2(direction, 1.0)
+	return _muzzle_at(active, facing[active])
+
+
+func _muzzle_at(index: int, direction: float) -> Vector2:
+	return feet[index] + MUZZLE_OFFSET * Vector2(direction, 1.0)
 
 
 func min_angle() -> float:
@@ -450,7 +517,7 @@ func _launch_round() -> void:
 	for offset: float in offsets:
 		var radians := deg_to_rad(_volley_angle + offset)
 		flights.append({
-			"position": feet[_volley_shooter] + MUZZLE_OFFSET * Vector2(direction, 1.0),
+			"position": _muzzle_at(_volley_shooter, direction),
 			"velocity": Vector2(direction * cos(radians), -sin(radians)) * speed * spread_speed_scale(_volley_angle, offset),
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,
@@ -501,7 +568,8 @@ func advance_shot() -> void:
 		for shape: Rect2 in terrain:
 			hit_distance = minf(hit_distance, _segment_entry(from, next, shape))
 		for fighter_index in range(2):
-			hit_distance = minf(hit_distance, _segment_entry(from, next, fighter(fighter_index)))
+			var inverse := ground_contact(fighter_index).inverse()
+			hit_distance = minf(hit_distance, _segment_entry(inverse * from, inverse * next, HITBOX))
 		if hit_distance <= 1.0:
 			flights.remove_at(index)
 			_apply_blast(from.lerp(next, hit_distance), flight.scale, flight.ammo)
@@ -547,9 +615,9 @@ func _segment_entry(from: Vector2, to: Vector2, shape: Rect2) -> float:
 
 
 func _falloff(point: Vector2, index: int) -> float:
-	var bounds := fighter(index)
-	var closest := point.clamp(bounds.position, bounds.end)
-	return maxf(0.0, 1.0 - point.distance_to(closest) / BLAST_RADIUS)
+	var local := ground_contact(index).inverse() * point
+	var closest := local.clamp(HITBOX.position, HITBOX.end)
+	return maxf(0.0, 1.0 - local.distance_to(closest) / BLAST_RADIUS)
 
 
 func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:

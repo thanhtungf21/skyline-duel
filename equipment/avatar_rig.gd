@@ -191,7 +191,7 @@ func visual_feet(feet: Vector2) -> Vector2:
 
 
 ## Bone transforms and draw state for one frame, in rig space (facing right) plus `world`.
-## Options: aiming, charging, frozen, low_health, finished, winner (bool), charge (0..1), muzzle (Vector2).
+## Ground contact, when supplied, sets the root for a grounded battle pose.
 func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0, options := {}) -> Dictionary:
 	var frozen: bool = options.get("frozen", false)
 	var muzzle: Vector2 = options.get("muzzle", MUZZLE)
@@ -268,7 +268,10 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	var brow := Catalog.skeleton_anchor("brow")
 	var shoulder_local := Catalog.skeleton_anchor("shoulder")
 	var drawn_feet := visual_feet(feet)
-	var world := Transform2D(0.0, Vector2(facing, 1.0) * scale_factor, 0.0, drawn_feet)
+	var contact: Transform2D = options.get("ground_contact", Transform2D(0.0, drawn_feet))
+	if is_flying():
+		contact = Transform2D(0.0, drawn_feet)
+	var world := contact.scaled_local(Vector2(facing, 1.0) * scale_factor)
 	var root := Transform2D(lean, squash, 0.0, offset + Vector2(0, lift))
 	var body := root
 	var head := root * Transform2D(0.0, Vector2(0, -0.18 * breath)) \
@@ -335,7 +338,8 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		"tint": tint, "expression": expression, "lift": lift,
 		"neck": neck, "hand": hand_local, "show_weapon": not options.get("hide_held_weapon", false),
 		"crawling": prone and not charging and not firing,
-		"drawn_feet": drawn_feet, "shoulder": shoulder_local, "outfit": outfit, "frame": frame,
+		"drawn_feet": contact.origin, "contact": contact,
+		"shoulder": shoulder_local, "outfit": outfit, "frame": frame,
 		"breath": breath,
 	}
 
@@ -381,7 +385,7 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 		scale_factor := 1.0, options := {}) -> void:
 	var p := pose(feet, facing, angle, scale_factor, options)
 	if not options.get("hide_shadow", false):
-		_draw_shadow(canvas, feet, p.drawn_feet, facing, scale_factor, p.lift)
+		_draw_shadow(canvas, p.contact, scale_factor, p.lift)
 	var look := _profile_look()
 	if not p.prone and not look.is_empty():
 		ProfileArt.draw_front(canvas, p.world * p.root, look, p.tint)
@@ -659,15 +663,14 @@ func _draw_outfit_pieces(canvas: CanvasItem, transform: Transform2D, outfit: Str
 		_draw_polygon(canvas, polygon, Catalog.uvs(outfit, polygon), Catalog.sheet(outfit), tint)
 
 
-func _draw_shadow(canvas: CanvasItem, feet: Vector2, drawn_feet: Vector2, facing: float,
-		scale_factor: float, lift: float) -> void:
-	var ground := feet
+func _draw_shadow(canvas: CanvasItem, contact: Transform2D, scale_factor: float, lift: float) -> void:
+	var ground := contact.origin
 	if is_flying():
 		var air := clampf((_fly - FLY_CROUCH) / _fly_time, 0.0, 1.0)
 		ground = _fly_from.lerp(_fly_to, air)
-	var height := ground.y - drawn_feet.y - lift * scale_factor
+	var height := ground.y - contact.origin.y - lift * scale_factor
 	var shrink := 1.0 - clampf(height / 60.0, 0.0, 0.45)
-	canvas.draw_set_transform(ground + Vector2(0, -1), 0.0, Vector2(facing, 0.2) * scale_factor * shrink)
+	canvas.draw_set_transform(ground - contact.y, contact.get_rotation(), Vector2(1.0, 0.2) * scale_factor * shrink)
 	canvas.draw_circle(Vector2.ZERO, 13.0, INK, true, -1.0, true)
 	canvas.draw_circle(Vector2.ZERO, 10.5, accent, true, -1.0, true)
 

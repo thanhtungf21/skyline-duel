@@ -40,7 +40,7 @@ Người dùng đồng ý toàn bộ phương án đề xuất ngày 2026-12-02 
 | --- | --- | --- | --- |
 | Q1 | Thang máu và sát thương | **1000 HP, trúng thẳng 220** (22% HP) | Nguồn chính thức không nêu máu gốc; Gunny dùng thang hàng nghìn (Tu luyện cấp 55 cộng 1095 máu). |
 | Q2 | Thể lực | **Đầy 240 mỗi lượt** | 240 là thể lực gốc khi tạo nhân vật theo blog cộng đồng Gunny. Chi phí Băng, Bay 150 theo Gunny Mobi. Các món khác nhân tỷ lệ từ bản nháp. |
-| Q3 | Băng trong 1v1 | **Bỏ 2 lượt, vỡ khi bị trúng sát thương** | Kèm miễn nhiễm sau khi tan. |
+| Q3 | Băng trong 1v1 | **Bỏ 2 lượt, vỡ khi bị trúng sát thương** | Kèm miễn nhiễm sau khi tan. Đã bị thay bởi [SD-12 GM-5](sd-12-gunny-mechanics.md#gm-5--băng-theo-gunny-thay-q3g4-phần-phá-băng): trúng vùng nổ là vỡ kể cả 0 HP, bỏ miễn nhiễm. |
 | Q4 | Đạo cụ hỗ trợ | **Mỗi người 1 Băng + 1 Bay mỗi trận, chưa có màn chọn** | Màn chọn tối đa 2 món khi có món thứ 3. |
 | Q5 | +2 với x3 | **Luật cho phép, ngân sách chưa đủ** (250 > 240) | |
 | Q6 | Mốc chơi thử 2 | **Chơi cả hai chế độ** bật và tắt đạo cụ | |

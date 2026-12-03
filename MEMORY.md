@@ -4,7 +4,7 @@
 
 ## Tiếp tục từ đây
 
-- **SD-12 · Cơ chế trận theo Gunny** — Nhánh `sd-12/co-che-gunny`. Xong GM-8a, GM-1 (Delay, bỏ lượt P, dải Tiếp), GM-2 (giá 110, ngân sách theo Nhanh), GM-3 (+30%/+50% thay kỹ năng Tăng, phím 1 và 8) và GM-4 (+10 Nộ mỗi phát, loại trừ Nộ và x3). Bước tiếp theo là GM-5 Băng (giữ miễn Băng, vụ nổ làm tròn 0 HP vẫn phá băng). Smoke UI cần `--fixed-fps 60`. Xvfb giải nén bằng `apt-get download xvfb xserver-common libxfont2 libfontenc1 x11-xkb-utils xkb-data` rồi `dpkg -x` vào scratchpad, thêm `-xkbdir <pkg>/usr/share/X11/xkb` cho Xvfb. Đổi tên vũ khí và bảng WOW để sau SD-12. [Kế hoạch](docs/plan/sd-12-gunny-mechanics.md)
+- **SD-12 · Cơ chế trận theo Gunny** — Nhánh `sd-12/co-che-gunny`. Xong GM-8a, GM-1 (Delay, bỏ lượt P, dải Tiếp), GM-2 (giá 110, ngân sách theo Nhanh), GM-3 (+30%/+50% thay kỹ năng Tăng, phím 1 và 8) , GM-4 (+10 Nộ mỗi phát, loại trừ Nộ và x3) và GM-5 (trúng là tan kể cả 0 HP, bỏ miễn Băng). Bước tiếp theo là GM-7: 1 thể lực mỗi đơn vị đi, chưa cộng Delay. Smoke UI cần `--fixed-fps 60`. Xvfb giải nén bằng `apt-get download xvfb xserver-common libxfont2 libfontenc1 x11-xkb-utils xkb-data` rồi `dpkg -x` vào scratchpad, thêm `-xkbdir <pkg>/usr/share/X11/xkb` cho Xvfb. Đổi tên vũ khí và bảng WOW để sau SD-12. [Kế hoạch](docs/plan/sd-12-gunny-mechanics.md)
 
 - **SD-11 · Vai áo chính diện đã duyệt** — Ba Áo dùng sprite đủ hai vai. Khi thêm mẫu, tách vũ khí khỏi áo và đối chiếu cùng bộ trong Túi ở 960×540 và 640×360, rồi kiểm lúc rút và cất vũ khí theo hai hướng trong trận. [Quy tắc](docs/design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí) · [Bàn giao](docs/STATUS.md#bàn-giao)
 
@@ -50,7 +50,7 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-03 | SD-12 | GM-8a, GM-1 (Delay, bỏ lượt, dải Tiếp), GM-2 (giá 110, ngân sách theo Nhanh), GM-3 (+30%/+50% trong hàng kỹ năng theo ảnh preview đã duyệt), GM-4 (+10 Nộ mỗi phát, Nộ cấm x3). | `match_rules_items.gd` và `ui_smoke.gd --fixed-fps 60` đạt. Render 960×540 và 640×360 đã xem. [Luật](docs/rules/health-and-skills.md) |
+| 2026-12-03 | SD-12 | GM-8a, GM-1 (Delay, bỏ lượt, dải Tiếp), GM-2 (giá 110, ngân sách theo Nhanh), GM-3 (+30%/+50% trong hàng kỹ năng theo ảnh preview đã duyệt), GM-4 (+10 Nộ mỗi phát, Nộ cấm x3), GM-5 (Băng trúng là tan, bỏ miễn). | `match_rules_items.gd` và `ui_smoke.gd --fixed-fps 60` đạt. Render 960×540 và 640×360 đã xem. [Luật](docs/rules/health-and-skills.md) |
 | 2026-12-03 | SD-05 | Giảm nhịp điều khiển: góc 55→30°/giây, nút góc HUD 2→1°, tích lực đầy 1,4→2,2 giây, bò 90→60 đơn vị/giây (quãng 180/lượt giữ nguyên). | `match_rules_items.gd` và phần di chuyển của `ui_smoke.gd` đạt. Toàn bộ `ui_smoke.gd` dừng ở dòng 58 (Arena null sau khi bấm Chơi) cả trước khi sửa; chưa chơi thử cảm giác. [Luật](docs/rules/match-flow.md#di-chuyển-trên-địa-hình-cố-định) |
 | 2026-12-03 | SD-08 | Đạn ba tia (x3 và Pow ba tia) lệch ±6°, hai viên bên bù vận tốc tối đa ±17% để chụm với viên giữa, nên chụm từ khoảng 20° đến 70° và tách dần ngoài khoảng đó. Gió vẫn tách ba viên. | `match_rules_items.gd` đạt. Ảnh ở `screenshots/sd-08/dong-bo-3-tia/`. Còn mở: từ 73° trở lên, viên giữa không tới đối thủ ở lực tối đa. [Luật](docs/rules/ballistics.md#đạn-ba-tia) |
 | 2026-12-03 | SD-11 | Tích hợp bốn thuộc tính Gunny WOW, mở vũ khí +12, ghi quy tắc cho vũ khí mới. | Kiểm thử Godot và render hai cỡ đạt. Chuột phải trang bị nhanh Áo và vũ khí vào bộ thử. [Bàn giao](docs/STATUS.md#bàn-giao) |

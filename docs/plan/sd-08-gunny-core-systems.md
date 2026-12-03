@@ -83,7 +83,7 @@ Phòng bằng mã dùng **F3**, mặc định **Công bằng** và áp bộ Cân
 | G1 | A. Lõi local SD-08–10 và cân bằng SD-07 trước khi khóa trạng thái SD-05 và làm SD-06. |
 | G2 | D1. Delay cơ bản 110, hệ số 0,5, khởi tạo 0/0. |
 | G3 | Delay từ chi phí thể lực và mức cơ bản. Hoãn khoản theo đi, ngắm hoặc Tấn công. |
-| G4 | Băng hai lần được chọn, vỡ khi mất HP. Khi bỏ, dùng `max(delay + 110, delay_đối_thủ)`. |
+| G4 | Băng hai lần được chọn, vỡ khi mất HP. Khi bỏ, dùng `max(delay + 110, delay_đối_thủ)`. Phần phá băng đã bị thay bởi [SD-12 GM-5](sd-12-gunny-mechanics.md#gm-5--băng-theo-gunny-thay-q3g4-phần-phá-băng): trúng vùng nổ là vỡ kể cả 0 HP. Delay bỏ lượt dùng gốc theo Nhanh (GM-1). |
 | G5 | +5 Nộ mỗi lần nhả, +20 khi bỏ chủ động, loại trừ Nộ và x3. |
 | G6 | T2 nguyên mẫu Bến Mây, T1 mặt nạ lưới làm bản đích. |
 | G7 | Bến Mây thử phá xuyên sàn, sân có thể khai báo đáy bất hoại. Rơi khỏi đáy thua. |

@@ -38,6 +38,9 @@ const SPREAD_DEGREES := 6.0
 const SPREAD_SPEED_BUDGET := 0.17
 const GUARD_MULTIPLIER := 0.5
 const FREEZE_TURNS := 2
+## Real turns a thawed player ignores Freeze (SD-12 GM-5.1). 0 while Freeze has one charge per match;
+## raise to 2 (the thawed turn plus the next aim) once GM-8c lets a seat carry several Freeze items.
+const FREEZE_IMMUNE_TURNS := 0
 const MAX_RAGE := 100
 ## One rage point for every 4 HP lost to the opponent: about two direct hits fill the bar.
 const RAGE_HP_PER_POINT := 4
@@ -525,9 +528,10 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 		health[index] -= lost_hp
 		if not practice and index != active:
 			rage[index] = mini(MAX_RAGE, rage[index] + floori(lost_hp / float(RAGE_HP_PER_POINT)))
-		if lost_hp > 0 and frozen[index] > 0:
+		# Any damaging blast that reaches the body breaks the ice, even when it rounds to 0 HP (GM-5.2).
+		if frozen[index] > 0 and _falloff(point, index) > 0.0:
 			frozen[index] = 0
-			freeze_immune[index] = 2
+			freeze_immune[index] = FREEZE_IMMUNE_TURNS
 			events.append({"type": "thaw", "target": index})
 	var crater := float(weapon.get("crater", 0.0)) * (0.70 if spread or pow_spread() else 1.0)
 	var terrain_hit := crater > 0.0 and _cut_platform(point, crater)
@@ -742,7 +746,7 @@ func _next_turn(timed_out := false) -> void:
 		frozen[next] -= 1
 		events.append({"type": "skip_turn", "player": next, "turn": turn})
 		if frozen[next] == 0:
-			freeze_immune[next] = 2
+			freeze_immune[next] = FREEZE_IMMUNE_TURNS
 			events.append({"type": "thaw", "target": next})
 		# A skipped turn still costs delay and never lets the frozen seat leapfrog its opponent.
 		delay[next] = maxi(delay[next] + turn_delay(next, 0), delay[1 - next])

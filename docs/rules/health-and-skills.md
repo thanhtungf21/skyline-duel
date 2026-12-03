@@ -34,7 +34,11 @@ Cấu hình trận 1v1 cho phép bật hoặc tắt năm đạo cụ +1, +2, x3,
 - **Kết hợp:** +1 và +2 loại trừ nhau. x3 dùng kèm được +1 hoặc +2, cả hai tổ hợp tốn 220. +30% và +50% cộng dồn với nhau, với +1/+2/x3 và với Nộ. Băng và Bay thay loại đạn, không đi cùng +1, +2, x3, +30%, +50% hay Nộ. Khiên dùng được với mọi đạo cụ.
 - **Bắn nhiều viên:** lượt bắn kế tiếp rời nòng khi mọi tia của lượt trước đã nổ hoặc ra ngoài sân. Mỗi vụ nổ tính sát thương và Nộ riêng. Có người về 0 HP thì hủy các viên còn lại và phân xử ngay. Lượt chỉ đổi khi cả loạt kết thúc.
 - **Bay:** thử chỗ đáp từ điểm rơi, lùi dần về phía người bắn mỗi 2 đơn vị, tối đa 120. Chỗ hợp lệ có mặt đỡ tại hoặc dưới điểm rơi, thân nhân vật không chồng địa hình hay đối thủ. Đạn trúng đỉnh vật cản thì đứng trên đỉnh đó. Không có chỗ hợp lệ hoặc đạn ra khỏi sân thì đứng nguyên.
-- **Băng:** đối thủ có thân trong vùng nổ bị đóng băng 2 lượt. Mỗi lượt bị bỏ vẫn tăng số lượt và đổi gió. Người đang bị băng nhận vụ nổ có sát thương thì chịu đủ sát thương rồi tan băng. Sau khi tan, người đó miễn nhiễm Băng đến hết lượt kế tiếp của đối thủ. Băng không tác động lên người bắn.
+- **Băng:** Băng chỉ làm đối thủ mất lượt, không gây sát thương ([GM-5](../plan/sd-12-gunny-mechanics.md#gm-5--băng-theo-gunny-thay-q3g4-phần-phá-băng)). Đối thủ có thân trong vùng nổ bị khóa 2 lượt: không đi, không bắn, không dùng đạo cụ. Băng không tác động lên người bắn.
+  - **Đếm lượt:** chỉ lượt của người bị băng mới trừ Băng. Lượt của người bắn không trừ. Mỗi lượt bị bỏ vẫn tăng số lượt, đổi gió và cộng Delay `max(delay + gốc(Nhanh), delay_đối_thủ)`, nên người bắn chỉ chen được một lượt giữa hai lần đối thủ bị bỏ.
+  - **Phá băng:** người bị băng có thân trong vùng nổ của đạn sát thương thì chịu đủ sát thương rồi tan ngay, kể cả khi sát thương làm tròn hoặc Khiên đưa về 0 HP. Vụ nổ ngoài bán kính không làm tan. Người bắn càng có nhiều lượt chen giữa thì càng nhiều cơ hội bắn trúng, và băng càng dễ tan sớm.
+  - **Diễn biến 1v1:** P1 bắn Băng trúng P2 → P2 mất lượt 1 → P1 bắn. Nếu phát này trúng P2 thì P2 tan và được chơi ngay. Nếu không trúng, P2 mất lượt 2, tan băng, rồi P1 bắn tiếp.
+  - **Miễn Băng:** không có, vì mỗi trận chỉ có 1 Băng. Khi được mang nhiều Băng (GM-8c) thì bật miễn 1 lượt qua `FREEZE_IMMUNE_TURNS`.
 - Phòng tập chỉ có +30%, +1, +2, x3, dùng được khi công tắc kỹ năng bật. Một loạt nhiều viên tính là một phát và tối đa một lần trúng.
 
 ## Nộ

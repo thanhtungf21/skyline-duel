@@ -1,6 +1,6 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3 và GM-4 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-5. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4 và GM-5 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-7. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
@@ -23,7 +23,8 @@ Người dùng đồng ý toàn bộ ngày 2026-12-03. Thứ tự: GM-8a (tra c�
 | GM-4.1 | Giữ 4 HP ra 1 Nộ. Với +10 mỗi phát, Pow đầu tiên sau khoảng 3,5 vòng. |
 | GM-4.2 | Kích nộ thuộc GM-8. |
 | GM-5.1 | Băng giữ miễn Băng cho tới khi GM-8a chốt số lần dùng. Nhiều lần thì miễn 1 lượt, 1 lần mỗi trận thì bỏ. |
-| GM-5.2 | Vụ nổ làm tròn về 0 HP vẫn phá băng. |
+| GM-5.2 | Vụ nổ làm tròn về 0 HP vẫn phá băng. Người dùng xác nhận lại ngày 2026-12-03: trúng vùng nổ của đạn sát thương là tan, không cần mất HP thật. Thay Q3 và G4 (vỡ khi mất HP). |
+| GM-5.3 | "2 lượt" đếm lượt của người bị băng, không đếm lượt của người bắn. Nguồn Gunny không nói đếm lượt của ai. Xác nhận ngày 2026-12-03. |
 | GM-6 | Thủ ra HP theo `Thủ / 10`. HP theo cấp và dòng HP trên nón, áo để sau. |
 | GM-7 | 1 thể lực mỗi đơn vị đi. Thể lực đi không cộng Delay ở bản đầu. |
 | GM-8 | Giới hạn Băng, Bay theo kết quả GM-8a. Đạo cụ hỗ trợ cấp miễn phí trong bản local. |
@@ -204,6 +205,8 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 ---
 
 ## GM-5 · Băng theo Gunny (thay Q3/G4 phần phá băng)
+
+**Đã xong 2026-12-03.** Thân trong vùng nổ của đạn sát thương (`_falloff > 0`) là tan băng, kể cả 0 HP sau làm tròn hoặc sau Khiên. Bỏ miễn Băng (`FREEZE_IMMUNE_TURNS = 0`) vì Băng còn 1 lần mỗi trận, đặt lại 2 khi GM-8c cho mang nhiều Băng. Lượt bị bỏ vẫn chặn cả đi lẫn bắn và cộng Delay theo GM-1. Chỉ lượt của người bị băng mới trừ Băng (GM-5.3). HUD không đổi. [Luật hiện hành](../rules/health-and-skills.md#đạo-cụ)
 
 **Hiện tại.** Bỏ 2 lượt. Chỉ vỡ khi mất ít nhất 1 HP sau làm tròn. Sau khi tan được miễn Băng 2 lượt. Mỗi trận dùng 1 lần, giá 150.
 

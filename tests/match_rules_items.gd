@@ -347,9 +347,9 @@ func _check_freeze() -> void:
 	state.item_charges[0][Item.FREEZE] = 1
 	state.toggle_item(Item.FREEZE)
 	events = _resolve(state, HIT)
-	_check(state.frozen[1] == 0 and state.active == 1 and not events.filter(
+	_check(state.frozen[1] == 1 and state.active == 0 and events.filter(
 		func(event: Dictionary) -> bool: return event.type == "freeze")[0].hit,
-		"A freshly thawed player is immune to the next freeze")
+		"With one Freeze per match there is no immunity after thawing (GM-5.1)")
 
 	var broken := _duel()
 	broken.toggle_item(Item.FREEZE)
@@ -359,6 +359,25 @@ func _check_freeze() -> void:
 	_check(broken.frozen[1] == 0 and broken.health[1] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE)
 		and _count(events, "thaw") == 1, "Taking damage breaks the ice and deals full damage")
 	_check(broken.active == 1 and broken.turn == 4, "A thawed player gets their turn right away")
+
+	# GM-5.2: a damaging blast that reaches the frozen body breaks the ice even when it rounds to 0 HP.
+	var graze := _duel()
+	graze.frozen[1] = Rules.FREEZE_TURNS
+	var body := graze.fighter(1)
+	var edge := Vector2(body.end.x + Rules.BLAST_RADIUS * 0.999, body.get_center().y)
+	graze._apply_blast(edge, 1.0, Rules.Ammo.NORMAL)
+	events = graze.take_events()
+	_check(graze.health[1] == Rules.MAX_HP and graze.frozen[1] == 0 and _count(events, "thaw") == 1,
+		"A grazing blast that rounds to 0 HP still breaks the ice")
+	var guarded := _duel()
+	guarded.frozen[1] = Rules.FREEZE_TURNS
+	guarded.guarding[1] = true
+	guarded._apply_blast(Vector2(body.end.x + Rules.BLAST_RADIUS * 0.998, body.get_center().y), 1.0, Rules.Ammo.NORMAL)
+	_check(guarded.health[1] == Rules.MAX_HP and guarded.frozen[1] == 0, "A shielded frozen player still thaws when hit")
+	var near := _duel()
+	near.frozen[1] = Rules.FREEZE_TURNS
+	near._apply_blast(Vector2(body.end.x + Rules.BLAST_RADIUS + 1.0, body.get_center().y), 1.0, Rules.Ammo.NORMAL)
+	_check(near.frozen[1] == Rules.FREEZE_TURNS, "A blast outside the radius leaves the ice")
 
 	var shield := _duel()
 	shield.active = 1

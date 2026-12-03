@@ -12,10 +12,12 @@ var match_state: Rules
 
 
 func _draw() -> void:
-	draw_texture_rect(SKYPORT, Rect2(0, 0, Maps.WIDTH, Maps.HEIGHT), false)
-	draw_rect(Rect2(0, 0, Maps.WIDTH, Maps.SKYPORT_Y), Color("#192c48", 0.50))
+	# Decor keeps its 960 × 540 coordinates under the map's art scale (SD-12 GM-11); terrain is divided back.
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * Maps.ART_SCALE)
+	draw_texture_rect(SKYPORT, Rect2(Vector2.ZERO, Maps.VIEW_SIZE), false)
+	draw_rect(Rect2(0, 0, Maps.VIEW_SIZE.x, Maps.SKYPORT_Y / Maps.ART_SCALE), Color("#192c48", 0.50))
 
-	_deck(Maps.SKYPORT_FLOOR, Color("#264956"))
+	_deck(_old(Maps.SKYPORT_FLOOR), Color("#264956"))
 	for x in range(24, 960, 64):
 		draw_line(Vector2(x, 422), Vector2(x, 540), STEEL, 2)
 		draw_rect(Rect2(x + 10, 427, 36, 4), Color("#63838a"))
@@ -23,9 +25,9 @@ func _draw() -> void:
 	for bounds: Rect2 in [Maps.SKYPORT_LEFT, Maps.SKYPORT_RIGHT]:
 		if not _draw_platform(bounds, STEEL):
 			continue
-		var start := bounds.get_center().x - 25.0
+		var start := bounds.get_center().x / Maps.ART_SCALE - 25.0
 		for index in range(5):
-			var stripe := Vector2(start + index * 10.0, bounds.position.y + 12.0)
+			var stripe := Vector2(start + index * 10.0, bounds.position.y / Maps.ART_SCALE + 12.0)
 			draw_line(stripe, stripe + Vector2(-5, 7), Color("#f4bc76"), 3.0, true)
 	for x in [24, 64, 104, 194, 738, 828, 868, 908]:
 		var side := Maps.SKYPORT_LEFT if x < 480 else Maps.SKYPORT_RIGHT
@@ -36,7 +38,7 @@ func _draw() -> void:
 	for bounds: Rect2 in [Maps.SKYPORT_LEFT_LOADING, Maps.SKYPORT_RIGHT_LOADING]:
 		if not _draw_platform(bounds, Color("#6e5750")):
 			continue
-		var label_plate := Rect2(bounds.get_center() - Vector2(17, 0), Vector2(34, 7))
+		var label_plate := Rect2(bounds.get_center() / Maps.ART_SCALE - Vector2(17, 0), Vector2(34, 7))
 		draw_rect(label_plate, Color("#292f3d"))
 		draw_rect(label_plate.grow(-2), Color("#deb17b"))
 	if _draw_platform(Maps.SKYPORT_TOWER, STEEL):
@@ -46,10 +48,11 @@ func _draw() -> void:
 ## Paint any uncut platform using its usual decor. The remaining collision pieces show the crater.
 func _draw_platform(bounds: Rect2, fill: Color) -> bool:
 	if match_state == null or bounds in match_state.terrain:
-		_deck(bounds, fill)
+		_deck(_old(bounds), fill)
 		return true
-	for piece: Rect2 in match_state.terrain:
-		if bounds.encloses(piece):
+	for cut: Rect2 in match_state.terrain:
+		if bounds.encloses(cut):
+			var piece := _old(cut)
 			draw_rect(piece, fill)
 			var ripped := piece.position.y > bounds.position.y
 			var trim := Color("#a37f61") if ripped else BRASS
@@ -68,7 +71,6 @@ func _deck(bounds: Rect2, fill: Color) -> void:
 
 
 func _tower() -> void:
-	var bounds := Maps.SKYPORT_TOWER
 	draw_rect(Rect2(435, 282, 90, 121), EDGE)
 	draw_rect(Rect2(443, 288, 74, 108), Color("#557e80"))
 	draw_line(Vector2(450, 398), Vector2(509, 291), Color("#355661"), 5, true)
@@ -84,3 +86,8 @@ func _tower() -> void:
 	for x in [441, 519]:
 		for y in [289, 392]:
 			draw_circle(Vector2(x, y), 3, BRASS, true, -1, true)
+
+
+## A map rectangle in the 960 × 540 decor coordinates.
+func _old(rect: Rect2) -> Rect2:
+	return Rect2(rect.position / Maps.ART_SCALE, rect.size / Maps.ART_SCALE)

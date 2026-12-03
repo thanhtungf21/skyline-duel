@@ -16,6 +16,8 @@ signal movement_started(direction: int)
 signal movement_stopped(direction: int)
 signal help_opened
 signal reward_requested(card: int)
+## Pointer on the minimap: look at this field point (SD-12 GM-11).
+signal camera_requested(point: Vector2)
 
 const UI = preload("res://ui/duel_ui.gd")
 const Style = preload("res://ui/player_ui.gd")
@@ -39,7 +41,12 @@ const ANGLE_FILL := Color("#103542", 0.9)
 const ANGLE_EDGE := Color("#749a87")
 const ANGLE_RING := Color("#679186")
 const RAGE_COLOR := Color("#ff9bac")
-const MAP_AREA := Rect2(8, 21, 128, 48)
+## Minimap (SD-12 GM-11): the whole 1440 × 810 field at one tenth, so one grid column (a tenth of the view,
+## 96 field units, as Gunny's screen frame splits into ten) is 9.6 px. The frame shows what the camera sees.
+const MAP_AREA := Rect2(8, 21, 144, 81)
+const MAP_SCALE := 0.1
+const MAP_COLUMNS := 10
+const MAP_FRAME := Color("#fff4da")
 const POWER_STRIP_AT := Vector2(172, 28)
 const POWER_STRIP_SIZE := Vector2(530, 70)
 ## Inside power_strip: ruler band (force mark), the strip itself, then the numbers.
@@ -113,6 +120,8 @@ var power_label: Label
 var angle_down: Button
 var angle_up: Button
 var map_panel: Panel
+## Field rectangle the arena camera shows; the minimap frame and the practice card follow it.
+var view_rect := Rect2(Vector2.ZERO, Maps.VIEW_SIZE)
 ## Gunny 4.1 power strip: ruler on top (click sets the force mark), strip below (hold to charge), numbers under it.
 var power_strip: Control
 var power_enabled := false
@@ -197,9 +206,13 @@ func _ready() -> void:
 		token.draw.connect(_draw_portrait.bind(token, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
 		_centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
-	map_panel = UI.panel(self, Rect2(804, 10, 144, 76), FIELD_PANEL)
-	UI.label(map_panel, Rect2(8, 2, 128, 18), "Bản đồ sân", 12, UI.MUTED)
+	map_panel = UI.panel(self, Rect2(788, 10, 160, 110), FIELD_PANEL)
+	UI.label(map_panel, Rect2(8, 2, 144, 18), "Bản đồ  ·  1 ô = 1/10 màn", 11, UI.MUTED)
 	map_panel.draw.connect(_draw_map)
+	map_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	map_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	map_panel.tooltip_text = "Bấm hoặc kéo để xem chỗ khác trên sân. V: xem đối thủ hoặc quay về."
+	map_panel.gui_input.connect(_on_map_input)
 	restart_button = UI.button(self, Rect2(752, 384, 62, 32), "Chơi lại")
 	restart_button.add_theme_font_size_override("font_size", 14)
 	restart_button.tooltip_text = "Chơi lại  ·  R"
@@ -228,7 +241,7 @@ func _ready() -> void:
 		button.button_up.connect(func() -> void: movement_stopped.emit(direction))
 		movement_buttons.append(button)
 
-	item_panel = UI.panel(self, Rect2(847, 112, 101, 265), FIELD_PANEL)
+	item_panel = UI.panel(self, Rect2(847, 126, 101, 254), FIELD_PANEL)
 	items_off_label = _centered_label(item_panel, Rect2(4, 32, 93, 51), 13, UI.MUTED)
 	items_off_label.text = "Hỗ trợ trận\nđã tắt"
 	_centered_label(item_panel, Rect2(0, 3, 101, 23), 13).text = "Hỗ trợ trận"
@@ -393,7 +406,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	var highlighted := state.active if not finished else state.winner
 	for index in range(2):
 		var feet := state.feet[index]
-		player_cards[index].position = Vector2(clampf(feet.x - 81, 8, Maps.WIDTH - 170), feet.y - 153)
+		var screen_feet := feet - view_rect.position
+		player_cards[index].position = Vector2(clampf(screen_feet.x - 81, 8, Maps.VIEW_SIZE.x - 170), screen_feet.y - 153)
 		hp_labels[index].text = "%d / %d HP" % [state.health[index], state.max_hp[index]]
 		hp_bars[index].max_value = state.max_hp[index]
 		hp_bars[index].value = state.health[index]
@@ -451,8 +465,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	status_label.text = _status(state, charging)
 	status_label.add_theme_color_override("font_color", UI.PLAYERS[highlighted] if highlighted >= 0 else UI.INK)
 	wind_label.text = _wind_text(state.wind)
-	vane_wind = roundi(state.wind / 15.0)
-	vane_previous = roundi(state.previous_wind / 15.0)
+	vane_wind = roundi(state.wind / Rules.WIND_STEP)
+	vane_previous = roundi(state.previous_wind / Rules.WIND_STEP)
 	vane_has_previous = state.has_previous_wind and not state.practice
 	wind_vane.tooltip_text = wind_label.text + (("  ·  Lượt trước: " + _wind_text(state.previous_wind)) if vane_has_previous else "")
 	wind_vane.queue_redraw()
@@ -673,7 +687,7 @@ func _build_help(items_enabled: bool) -> void:
 	var rules: Array[String] = []
 	if practice:
 		controls[2] = "1    Đạo cụ +30% sát thương"
-		controls.append_array(["3 – 5    Chọn +1, +2, x3", "W    Đổi gió", "R    Đặt lại bia", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
+		controls.append_array(["3 – 5    Chọn +1, +2, x3", "W    Đổi gió", "V    Xem bia / về chỗ mình", "R    Đặt lại bia", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append_array([
 			"Gió giữ nguyên giữa các phát. Bắn thử rồi chỉnh.",
 			"Bật Kỹ năng để dùng +30%, +1, +2, x3. Thể lực hồi đầy sau mỗi phát.",
@@ -683,7 +697,8 @@ func _build_help(items_enabled: bool) -> void:
 		controls.append("2    Khiên")
 		if items_enabled:
 			controls.append("3 – 7    Chọn hỗ trợ trận")
-		controls.append_array(["Q    Bật hoặc hủy Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE, "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
+		controls.append_array(["Q    Bật hoặc hủy Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE,
+			"V    Xem đối thủ / về chỗ mình", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append("Mỗi lượt có %d thể lực, thêm 1 cho mỗi 30 Nhanh. Thể lực đã tiêu làm lượt sau đến chậm hơn." % Rules.MAX_STAMINA)
 		if items_enabled:
 			rules.append("Kỹ năng và hỗ trợ trận dùng chung thể lực. Bỏ chọn trước khi bắn để hoàn lại.")
@@ -796,9 +811,16 @@ func _draw_map() -> void:
 	if map_state == null:
 		return
 	map_panel.draw_rect(MAP_AREA, Color("#0c1829"))
-	for x in range(0, int(MAP_AREA.size.x) + 1, 21):
-		var point := MAP_AREA.position + Vector2(x, 0)
-		map_panel.draw_line(point, point + Vector2(0, MAP_AREA.size.y), Color("#223650"))
+	# Columns of a tenth of the view, counted from the frame's left edge so distances read the same in and out of it.
+	var frame := Rect2(_map_point(view_rect.position, false), view_rect.size * MAP_SCALE)
+	var column := frame.size.x / MAP_COLUMNS
+	var first := frame.position.x - ceilf((frame.position.x - MAP_AREA.position.x) / column) * column
+	var x := first
+	while x <= MAP_AREA.end.x + 0.01:
+		var inside := x >= frame.position.x - 0.01 and x <= frame.end.x + 0.01
+		map_panel.draw_line(Vector2(x, MAP_AREA.position.y), Vector2(x, MAP_AREA.end.y),
+			Color("#3a5878") if inside else Color("#1d3048"))
+		x += column
 	for shape: Rect2 in map_state.terrain:
 		var top_left := _map_point(shape.position)
 		var bottom_right := _map_point(shape.end)
@@ -825,11 +847,24 @@ func _draw_map() -> void:
 	if map_state.phase == Rules.Phase.FLIGHT:
 		for flight in map_state.flights:
 			map_panel.draw_circle(_map_point(flight.position), 2.5, AMBER, true, -1, true)
+	map_panel.draw_rect(frame, Color(MAP_FRAME, 0.85), false, 1.0)
+	# Half-view tick on the frame's top and bottom, as the Gunny frame marks its centre.
+	for edge_y in [frame.position.y, frame.end.y]:
+		var mid := Vector2(frame.get_center().x, edge_y)
+		map_panel.draw_line(mid + Vector2(0, -2), mid + Vector2(0, 2), MAP_FRAME, 1.0)
 
 
-func _map_point(point: Vector2) -> Vector2:
-	var normalized := Vector2(point.x / Rules.WIDTH, (point.y + 150.0) / (Maps.HEIGHT + 150.0))
-	return MAP_AREA.position + normalized.clamp(Vector2(0.02, 0.06), Vector2(0.98, 0.96)) * MAP_AREA.size
+func _map_point(point: Vector2, clamped := true) -> Vector2:
+	var mapped := MAP_AREA.position + point * MAP_SCALE
+	return mapped.clamp(MAP_AREA.position + Vector2(2, 2), MAP_AREA.end - Vector2(2, 2)) if clamped else mapped
+
+
+func _on_map_input(event: InputEvent) -> void:
+	var pressed: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+	var dragged: bool = event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0
+	if (pressed or dragged) and MAP_AREA.grow(6.0).has_point(event.position):
+		camera_requested.emit((event.position - MAP_AREA.position) / MAP_SCALE)
+		map_panel.accept_event()
 
 
 func _draw_angle_dial() -> void:
@@ -1033,7 +1068,7 @@ func _status(state: Rules, charging: bool) -> String:
 
 
 func _wind_text(wind: float) -> String:
-	var strength := roundi(wind / 15.0)
+	var strength := roundi(wind / Rules.WIND_STEP)
 	if strength == 0:
 		return "Gió lặng  ·  0"
 	var direction := "→  sang phải" if strength > 0 else "←  sang trái"

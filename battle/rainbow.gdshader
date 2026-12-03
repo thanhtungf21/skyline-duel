@@ -6,11 +6,11 @@ shader_type canvas_item;
 const int MAX_CRATERS = 128;
 
 uniform int layer = 0;
-uniform vec2 map_size = vec2(960.0, 540.0);
-uniform float apex_y = 270.0;
-uniform float edge_y = 350.0;
+uniform vec2 map_size = vec2(1440.0, 810.0);
+uniform float apex_y = 405.0;
+uniform float edge_y = 525.0;
 uniform float band_depth = 12.0;
-uniform vec2 sun = vec2(118.0, 82.0);
+uniform vec2 sun = vec2(177.0, 123.0);
 uniform int crater_count = 0;
 uniform vec3 craters[128];
 
@@ -73,7 +73,7 @@ vec4 sky(vec2 pos) {
 	float mist_band = smoothstep(0.25, 0.75, y) * (1.0 - smoothstep(0.8, 0.95, y));
 	colour = mix(colour, vec3(0.97, 0.99, 1.0), smoothstep(0.48, 0.72, mist) * mist_band * 0.7);
 	// Distant hills in blue haze behind the arch ends.
-	float hill = 322.0 + 12.0 * sin(pos.x * 0.011) + 7.0 * sin(pos.x * 0.029 + 1.0);
+	float hill = map_size.y * 0.5963 + 12.0 * sin(pos.x * 0.011) + 7.0 * sin(pos.x * 0.029 + 1.0);
 	float hill_cover = smoothstep(hill - 0.8, hill + 0.8, pos.y);
 	vec3 hill_colour = mix(vec3(0.63, 0.83, 0.74), vec3(0.78, 0.9, 0.92), smoothstep(hill, hill + 40.0, pos.y));
 	colour = mix(colour, hill_colour, hill_cover * 0.85);

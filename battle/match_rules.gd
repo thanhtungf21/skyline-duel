@@ -19,6 +19,12 @@ const SUPPORT_OFFSETS := [-24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0]
 const SUPPORT_TOLERANCE := 2.5
 const MUZZLE_OFFSET := Vector2(31, -17)
 const BLAST_RADIUS := 82.0
+## Launch speed at full power (SD-12 GM-11): v0 = MAX_SPEED × power, from 0. With GRAVITY and no wind a 65° shot
+## reaches the full 1440-unit field at 90% power; flat-ground range is (MAX_SPEED × power)² × sin 2θ / GRAVITY.
+const MAX_SPEED := 1140.0
+const GRAVITY := 560.0
+## Wind acceleration per level of the seven levels −3..+3.
+const WIND_STEP := 15.0
 ## A direct hit takes 22% of a full health bar.
 ## HP of a seat whose config sets no max_hp: the Fair room value and the practice target (SD-13).
 const MAX_HP := 1000
@@ -510,7 +516,7 @@ func fire(angle: float, power: float) -> void:
 
 func _launch_round() -> void:
 	var direction := _volley_direction
-	var speed := lerpf(170.0, 760.0, _volley_power)
+	var speed := launch_speed(_volley_power)
 	var three_way := pow_spread()
 	var offsets := [-SPREAD_DEGREES, 0.0, SPREAD_DEGREES] if spread or three_way else [0.0]
 	var bullet_scale := _volley_scale * (0.52 if three_way and not spread else 1.0)
@@ -526,6 +532,16 @@ func _launch_round() -> void:
 	projectile = flights[0].position
 	events.append({"type": "launch", "round": _volley_round})
 	_volley_round += 1
+
+
+## Launch speed of the centre bullet for a normalised power 0–1 (SD-12 GM-11).
+static func launch_speed(power: float) -> float:
+	return MAX_SPEED * clampf(power, 0.0, 1.0)
+
+
+## Flat-ground range of a windless shot, for the power ↔ distance table and tests.
+static func flat_range(angle: float, power: float) -> float:
+	return pow(launch_speed(power), 2.0) * sin(deg_to_rad(2.0 * angle)) / GRAVITY
 
 
 ## Speed multiplier for a side bullet of x3 or Pow three-way. Every bullet flies as a free projectile; the
@@ -560,7 +576,7 @@ func advance_shot() -> void:
 	var index := 0
 	while index < flights.size():
 		var flight := flights[index]
-		var velocity: Vector2 = flight.velocity + Vector2(wind, 560.0) * STEP
+		var velocity: Vector2 = flight.velocity + Vector2(wind, GRAVITY) * STEP
 		var from: Vector2 = flight.position
 		var next := from + velocity * STEP
 		flight.velocity = velocity
@@ -938,4 +954,4 @@ func _pass_turn(next: int) -> void:
 
 
 func _roll_wind() -> void:
-	wind = _rng.randi_range(-3, 3) * 15.0
+	wind = _rng.randi_range(-3, 3) * WIND_STEP

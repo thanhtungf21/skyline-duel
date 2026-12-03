@@ -11,8 +11,8 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const P1_OPENING_SEED := 2
 const P2_OPENING_SEED := 1
-## On Skyport with no wind, 45° at 70% hits the opponent; 20° at 75% hits the tower.
-const HIT := [45.0, 0.70]
+## On Skyport (1440 × 810, SD-12 GM-11) with no wind, 45° at 62% hits the opponent; 20° at 75% hits the tower.
+const HIT := [45.0, 0.62]
 const TOWER := [20.0, 0.75]
 ## Full power at 45° flies past the opponent and out of the field.
 const MISS := [45.0, 1.0]
@@ -38,8 +38,9 @@ func _initialize() -> void:
 	_check_ground_contact()
 	_check_seat_hp()
 	_check_crit()
+	_check_power_formula()
 	if not failed:
-		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits")
+		print("PASS: power formula, opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits")
 	quit(int(failed))
 
 
@@ -50,6 +51,20 @@ func _check(condition: bool, message: String) -> void:
 
 
 ## A plain duel on Skyport with no wind and no critical hits, so damage checks stay exact.
+## SD-12 GM-11: launch speed grows from 0 in proportion to power, and the field is 1.5 views wide.
+func _check_power_formula() -> void:
+	_check(Rules.launch_speed(0.0) == 0.0 and is_equal_approx(Rules.launch_speed(0.5), Rules.MAX_SPEED * 0.5),
+		"Launch speed is MAX_SPEED × power from 0")
+	_check(absf(Rules.flat_range(65.0, 0.9) - Maps.WIDTH) < 15.0, "A windless 65° shot at 90% crosses the whole field")
+	_check(is_equal_approx(Rules.flat_range(45.0, 0.5), Rules.flat_range(45.0, 1.0) / 4.0), "Doubling power quadruples range")
+	_check(Maps.WIDTH == Maps.VIEW_SIZE.x * Maps.ART_SCALE and Maps.HEIGHT == Maps.VIEW_SIZE.y * Maps.ART_SCALE,
+		"The field is the view times the art scale")
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	state.wind = 0.0
+	state.fire(45.0, 0.0)
+	_check(state.flights[0].velocity.is_zero_approx(), "A 0% release has no launch speed")
+
+
 func _duel() -> Rules:
 	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
 	state.wind = 0.0
@@ -268,25 +283,25 @@ func _check_spread_convergence() -> void:
 	_check(strong_points.size() == 3 and _x_spread(strong_points) > 120.0, "A strong near-vertical x3 fans out")
 	_check(weak_points.size() == 3 and _x_spread(weak_points) < _x_spread(strong_points) / 3.0, "A weak near-vertical x3 stays tight")
 
-	# Rooftop without the cover: a 20° x3 at full range lands its three bullets together.
+	# Rooftop without the cover: a long 20° x3 (onto P2) lands its three bullets together.
 	var flat := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
 	flat.terrain = [Maps.ROOFTOP_FLOOR]
 	flat.active = 0
 	flat.toggle_item(Item.TRIPLE)
-	var flat_points := _blast_points(flat, [20.0, 0.98], 0.0)
+	var flat_points := _blast_points(flat, [20.0, 0.80], 0.0)
 	_check(flat_points.size() == 3 and _x_spread(flat_points) < 20.0, "Low-angle x3 converges along a flat flight")
 
-	# Skyport, no wind: 65° at 84% puts the centre bullet on P2.
+	# Skyport, no wind: 65° at 71% puts the centre bullet on P2.
 	var high := _duel()
 	high.toggle_item(Item.TRIPLE)
-	var points := _blast_points(high, [65.0, 0.84], 0.0)
+	var points := _blast_points(high, [65.0, 0.71], 0.0)
 	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle x3 lands its three bullets together")
 	_check(high.health[1] == Rules.MAX_HP - 3 * roundi(Rules.BASE_DAMAGE * Rules.SPREAD_SCALE),
 		"All three high-angle x3 bullets hit for full spread damage")
 
 	var windy := _duel()
 	windy.toggle_item(Item.TRIPLE)
-	points = _blast_points(windy, [65.0, 0.75], 45.0)
+	points = _blast_points(windy, [65.0, 0.64], 45.0)
 	_check(points.size() == 3 and _x_spread(points) > 40.0, "Wind pulls high-angle x3 bullets apart")
 
 	var fruit := Catalog.weapon({"weapon": "weapon_fruit"}).combat as Dictionary
@@ -296,7 +311,7 @@ func _check_spread_convergence() -> void:
 	pow_state.rage[0] = Rules.MAX_RAGE
 	pow_state.toggle_rage()
 	_check(pow_state.pow_spread(), "Giỏ Đồ Pow is armed")
-	points = _blast_points(pow_state, [65.0, 0.84], 0.0)
+	points = _blast_points(pow_state, [65.0, 0.71], 0.0)
 	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle Pow three-way lands together")
 
 

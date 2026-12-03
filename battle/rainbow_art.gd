@@ -59,6 +59,7 @@ func _add_shader_layer(layer: int) -> ShaderMaterial:
 	material.set_shader_parameter("apex_y", Maps.RAINBOW_APEX_Y)
 	material.set_shader_parameter("edge_y", Maps.RAINBOW_EDGE_Y)
 	material.set_shader_parameter("band_depth", BAND_DEPTH)
+	material.set_shader_parameter("sun", Vector2(118, 82) * Maps.ART_SCALE)
 	rect.material = material
 	add_child(rect)
 	return material
@@ -71,7 +72,8 @@ func _add_draw_layer(painter: Callable) -> void:
 
 
 func _draw_back(canvas: Node2D) -> void:
-	# Swirl clouds drifting in the sky, far (small, faded) to near.
+	# Swirl clouds drifting in the sky, far (small, faded) to near. Placed in 960 × 540 decor coordinates.
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * Maps.ART_SCALE)
 	for cloud in [[Vector2(206, 150), 15.0, 0.7], [Vector2(452, 118), 19.0, 0.8], [Vector2(770, 96), 14.0, 0.65],
 			[Vector2(612, 210), 12.0, 0.6], [Vector2(330, 232), 11.0, 0.55], [Vector2(868, 214), 16.0, 0.75]]:
 		_swirl_cloud(canvas, cloud[0], cloud[1], cloud[2])

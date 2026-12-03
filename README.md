@@ -17,10 +17,11 @@ Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lện
 | Bật Khiên | 2 | Khiên |
 | Chọn +1 / +2 / x3 / Băng / Bay | 3 / 4 / 5 / 6 / 7 | Ô đạo cụ tương ứng |
 | Bật Nộ hoặc bỏ lượt | Q hoặc P | Nộ hoặc Bỏ lượt |
+| Xem đối thủ hoặc chỗ khác trên sân | V (bấm lại để về) | Bấm hoặc kéo trên bản đồ nhỏ |
 | Bắt đầu lại trận | R | Chơi lại |
 | Về sảnh | Esc | Về sảnh |
 
-HUD hiển thị lượt, máu, thể lực và hướng gió. Bản đồ nhỏ đánh dấu hai người chơi, vật cản và vị trí hiện tại của viên đạn. Thanh lực lưu vạch của phát vừa bắn để căn phát tiếp theo. Gió tác động theo chiều chỉ trên HUD và sát thương giảm theo khoảng cách đến điểm nổ.
+HUD hiển thị lượt, máu, thể lực và hướng gió. Sân rộng gấp 1,5 màn hình và camera cuộn theo lượt và theo đạn. Bản đồ nhỏ đánh dấu hai người chơi, vật cản, viên đạn và khung màn hình chia 10 ô để đo khoảng cách. Bấm hoặc kéo bản đồ nhỏ, hoặc bấm V, để xem chỗ khác. Thanh lực lưu vạch của phát vừa bắn để căn phát tiếp theo. Gió tác động theo chiều chỉ trên HUD và sát thương giảm theo khoảng cách đến điểm nổ.
 
 [Xem sảnh chọn sân](screenshots/hub-ben-may.png) · [Xem trận ở Bến Mây](screenshots/ben-may.png) · [Xem HUD khi tích lực](screenshots/hud/02-tich-luc.png)
 

@@ -14,9 +14,11 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Xếp lớp trang bị và hoạt ảnh nhân vật](avatar-layering-and-animation.md) — Rà soát lớp trước/sau của mũ, tóc, tay, vũ khí và các trạng thái hoạt ảnh; phương án rig rãnh và đặc tả thời lượng.
 - [Đối chiếu trang phục và hoạt ảnh DDTank 4.1](avatar-layering-and-animation.md#17-đối-chiếu-trang-phục-và-hoạt-ảnh-ddtank-41) — Lớp ảnh Túi/trận, cách đi và bắn, bộ hình cần giao cho một áo Skyline Duel.
 - [Nhân vật trên dốc Cầu Vồng](avatar-layering-and-animation.md#18-nhân-vật-trên-dốc-cầu-vồng) — Điểm tì, tỷ lệ sprite, độ nghiêng khi đi và bắn, phạm vi thử sửa.
+- [Tay ném, cất vũ khí và tỷ lệ sân Cầu Vồng](avatar-layering-and-animation.md#hoạt-ảnh-tay-ném-dùng-chung) — Động tác Lựu Đạn trên rig chung, tư thế nghỉ và kích thước thực của hai sân.
 - [Skill thiết kế trang bị Skyline Duel](../skills/skyline-equipment-art/SKILL.md) — Duyệt preview, đo vị trí đeo theo concept và đối chiếu cùng bộ phối trong Godot.
 - [Áo Tù trưởng Cuồng Nộ](shirt-chieftain-brief.md) — Brief đã duyệt và prompt tạo ảnh, chờ ảnh từ người dùng.
 - [Quy trình triển khai](implementation.md) — Từ tiêu chí nghiệm thu đến smoke test và ảnh bàn giao.
 - [Tham chiếu thiết kế](references.md) — Nguồn đối chiếu đã dùng cho SD-02.
 - [Nguồn tham khảo Gunny và hướng styling](gunny-reference-sources.md) — DDTank 4.1, Gunny Java 7.9.22, bộ Gunny 3.8 và hướng dẫn tra mã bằng Codex hoặc Claude. Có đối chiếu [Xưởng rèn và đá cấp 5](gunny-reference-sources.md#cường-hóa-trang-bị), sân Cầu Vồng, số chí mạng và biểu tượng đạo cụ.
 - [Thanh công cụ, gió và bản đồ nhỏ so với Gunny](gunny-hud-toolbar-analysis.md) — Cách Gunny làm thanh lực, mặt số góc, gió, thanh dưới và bản đồ nhỏ; khoảng cách với HUD hiện tại và ba phương án.
+- [3 tia, gió và lực bắn so với Gunny 4.1](gunny-reference-sources.md#đối-chiếu-3-tia-gió-và-lực-bắn) — Mốc mô phỏng định lượng và đường dẫn tới kế hoạch đo trước khi chỉnh.

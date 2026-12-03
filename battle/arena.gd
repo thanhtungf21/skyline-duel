@@ -28,7 +28,21 @@ const AIM_DEGREES_PER_SECOND := 30.0
 const CHARGE_SECONDS := 2.2
 const FREEZE_COLOR := Color("#9fe3ff")
 const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%"]
-const FIELD := Rect2(0, 110, MatchRules.WIDTH, Maps.ROOFTOP_Y - 110.0)
+## Part of the view between the top HUD row and the bottom dock, where trails and the ghost path are drawn.
+const FIELD_TOP_INSET := 110.0
+const FIELD_BOTTOM_INSET := 112.0
+## Camera (SD-12 GM-11): the field is wider than the view. While aiming the camera frames the seat on turn, a
+## little ahead of where it faces; in flight it leads the middle bullet; after a volley it holds on the impact,
+## then moves to the next seat. The player can look elsewhere from the minimap or with V until they charge.
+## The arena node itself is offset by the camera, not a Camera2D, so the scroll never shifts other canvases (the
+## room behind a test arena, for instance); the HUD sits on its own CanvasLayer and stays still.
+const VIEW := Maps.VIEW_SIZE
+const CAMERA_AIM_RATE := 5.0
+const CAMERA_FLIGHT_RATE := 9.0
+const CAMERA_LEAD := 0.22
+const CAMERA_HOLD := 0.6
+const CAMERA_LOOK_AHEAD := 150.0
+const CAMERA_LIFT := 40.0
 ## Floating damage numbers (SD-12 GM-10): one per bullet that takes HP, like Gunny's ShootPercentView.
 ## A plain hit rises and fades; a critical hit pops larger in red on a golden burst plate, as Gunny backs its red
 ## critical digits with a frame, so the burst shape (not only colour) marks it.
@@ -75,7 +89,7 @@ const POPUP_RIGHT_MARGIN := 175.0
 const PRACTICE_CARD_LEFT := 81.0
 const PRACTICE_CARD_TOP := 153.0
 const PRACTICE_CARD_HEIGHT := 60.0
-const PRACTICE_CARD_MAX_X := MatchRules.WIDTH - 170.0
+const PRACTICE_CARD_MAX_X := Maps.VIEW_SIZE.x - 170.0
 const PRACTICE_POPUP_GAP := 62.0
 
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
@@ -85,7 +99,7 @@ enum ChargeSource { NONE, KEYBOARD, BUTTON }
 var duel_items_enabled := true
 var fighter_loadouts: Array[Dictionary] = []
 
-@onready var hud = $HUD
+@onready var hud = $Overlay/HUD
 
 var match_state: MatchRules
 var angle := 45.0
@@ -124,6 +138,13 @@ var reward_xp_before := 0
 var selected_reward_card := -1
 var reward_claimed := false
 var _inventory_profile: Dictionary
+## Centre of the field the camera shows, moved once per simulation step.
+var camera_center := VIEW / 2.0
+var camera_hold := 0.0
+## The player looks at camera_manual_center (minimap) or at the other seat (V) until they charge or the turn ends.
+var camera_manual := false
+var camera_manual_center := Vector2.ZERO
+var camera_peek := false
 
 
 func _ready() -> void:
@@ -138,6 +159,7 @@ func _ready() -> void:
 	_inventory_profile = Profile.load_profile()
 	_start_rules()
 	_make_rigs()
+	_snap_camera()
 	$Rooftop.visible = map_id == Maps.Id.ROOFTOP
 	$Skyport.visible = map_id == Maps.Id.SKYPORT
 	$Rainbow.visible = map_id == Maps.Id.RAINBOW
@@ -155,6 +177,7 @@ func _ready() -> void:
 	hud.pass_requested.connect(_pass_turn)
 	hud.help_opened.connect(_cancel_aim_input)
 	hud.reward_requested.connect(_claim_duel_reward)
+	hud.camera_requested.connect(_look_at_point)
 	hud.movement_started.connect(func(direction: int) -> void: pointer_movement = direction)
 	hud.movement_stopped.connect(_stop_pointer_movement)
 	hud.configure(practice, match_state.items_enabled, fighter_loadouts)
@@ -220,6 +243,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_P:
 			if event.is_pressed():
 				_pass_turn()
+		KEY_V:
+			if event.is_pressed():
+				_toggle_peek()
 
 
 func _notification(what: int) -> void:
@@ -254,6 +280,7 @@ func _physics_process(_delta: float) -> void:
 					_cancel_aim_input()
 					angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 					last_shot = "Hết thời gian ngắm."
+					_release_camera()
 					_consume_events()
 				else:
 					_advance_aim()
@@ -262,6 +289,7 @@ func _physics_process(_delta: float) -> void:
 				round_pause -= 1
 			else:
 				_advance_shot()
+	_update_camera(MatchRules.STEP)
 	if not practice and match_state.phase == MatchRules.Phase.FINISHED and not hud.reward_open():
 		reward_bonuses = Economy.REWARD_GOLD_BONUSES.duplicate()
 		reward_bonuses.shuffle()
@@ -420,6 +448,7 @@ func _pass_turn() -> void:
 	if hud.help_open() or not match_state.pass_turn():
 		return
 	_cancel_aim_input()
+	_release_camera()
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	last_shot = "P%d bỏ lượt  ·  +%d Nộ" % [player + 1, MatchRules.PASS_RAGE]
 	_consume_events()
@@ -437,6 +466,7 @@ func _start_charge(source: ChargeSource) -> void:
 		pointer_movement = 0
 		charge_source = source
 		power = 0.0
+		_release_camera()
 		_refresh_hud()
 
 
@@ -471,6 +501,8 @@ func _advance_shot() -> void:
 		return
 
 	power = 0.0
+	camera_hold = CAMERA_HOLD
+	_release_camera()
 	if match_state.has_impact and not shot_path.is_empty() and shot_path[shot_path.size() - 1] != match_state.impact:
 		shot_path.append(match_state.impact)
 	if practice:
@@ -638,6 +670,7 @@ func _restart() -> void:
 		launch_flash.clear()
 		hud.last_power = -1.0
 		last_shot = "Đã đặt lại bia và đổi gió."
+		_snap_camera()
 		_refresh_hud()
 		queue_redraw()
 		return
@@ -657,6 +690,7 @@ func _restart() -> void:
 	last_shot = "Bấm ? hoặc H để xem hướng dẫn."
 	hud.last_power = -1.0
 	_make_rigs()
+	_snap_camera()
 	trail.clear()
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	if focus_owner:
@@ -676,11 +710,89 @@ func _return_to_hub() -> void:
 
 
 func _refresh_hud() -> void:
+	hud.view_rect = view_rect()
 	hud.refresh(match_state, angle, power, charge_source != ChargeSource.NONE, last_shot)
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE and not rigs.is_empty():
 		if rigs[match_state.active]._walk > 0.15 and not hud.help_open():
 			var direction := "trái" if _facing(match_state.active) < 0.0 else "phải"
 			hud.status_label.text = "Lượt %d  ·  P%d  ·  Bò %s" % [match_state.turn, match_state.active + 1, direction]
+
+
+## Field rectangle the camera shows.
+func view_rect() -> Rect2:
+	return Rect2(camera_center - VIEW / 2.0, VIEW)
+
+
+func _field() -> Rect2:
+	var view := view_rect()
+	return Rect2(view.position + Vector2(0, FIELD_TOP_INSET), Vector2(VIEW.x, VIEW.y - FIELD_TOP_INSET - FIELD_BOTTOM_INSET))
+
+
+func _clamp_center(point: Vector2) -> Vector2:
+	var half := VIEW / 2.0
+	return point.clamp(half, Vector2(Maps.WIDTH, Maps.HEIGHT) - half)
+
+
+func _camera_target() -> Vector2:
+	match match_state.phase:
+		MatchRules.Phase.FLIGHT:
+			if match_state.flights.is_empty():
+				return camera_center
+			var flight: Dictionary = match_state.flights[match_state.flights.size() >> 1]
+			return flight.position + flight.velocity * CAMERA_LEAD
+		MatchRules.Phase.AIM:
+			if camera_hold > 0.0:
+				return camera_center
+			if camera_manual:
+				return camera_manual_center
+			var seat := 1 - match_state.active if camera_peek else match_state.active
+			return _feet(seat) + Vector2(_facing(seat) * CAMERA_LOOK_AHEAD, -CAMERA_LIFT)
+	return camera_center
+
+
+func _update_camera(delta: float) -> void:
+	camera_hold = maxf(0.0, camera_hold - delta)
+	var target := _clamp_center(_camera_target())
+	if Rig.reduced_motion:
+		camera_center = target
+	else:
+		var rate := CAMERA_FLIGHT_RATE if match_state.phase == MatchRules.Phase.FLIGHT else CAMERA_AIM_RATE
+		camera_center = camera_center.lerp(target, 1.0 - exp(-rate * delta))
+	_apply_camera()
+
+
+func _apply_camera() -> void:
+	position = VIEW / 2.0 - camera_center
+
+
+## Jump straight to the seat on turn, for a new match or a practice reset.
+func _snap_camera() -> void:
+	camera_hold = 0.0
+	_release_camera()
+	camera_center = _clamp_center(_camera_target())
+	_apply_camera()
+
+
+func _release_camera() -> void:
+	camera_manual = false
+	camera_peek = false
+
+
+func _look_at_point(point: Vector2) -> void:
+	if match_state.phase != MatchRules.Phase.AIM or charge_source != ChargeSource.NONE or hud.help_open():
+		return
+	camera_hold = 0.0
+	camera_peek = false
+	camera_manual = true
+	camera_manual_center = point
+
+
+func _toggle_peek() -> void:
+	if match_state.phase != MatchRules.Phase.AIM or charge_source != ChargeSource.NONE or hud.help_open():
+		return
+	camera_hold = 0.0
+	camera_peek = not camera_peek and not camera_manual
+	camera_manual = false
 
 
 func _claim_duel_reward(card: int) -> void:
@@ -794,14 +906,15 @@ func _spawn_damage_popup(seat: int, amount: int, crit: bool) -> void:
 			stacked += 1
 			lift += CRIT_POPUP_STACK if popup.crit else POPUP_STACK
 	var head := _feet(seat) + Vector2(0, -POPUP_HEAD_OFFSET)
+	var view := view_rect()
 	if practice and seat == 1:
 		var feet := match_state.feet[1]
-		var card_x := clampf(feet.x - PRACTICE_CARD_LEFT, 8.0, PRACTICE_CARD_MAX_X)
+		var card_x := clampf(feet.x - PRACTICE_CARD_LEFT, view.position.x + 8.0, view.position.x + PRACTICE_CARD_MAX_X)
 		head = Vector2(card_x - PRACTICE_POPUP_GAP, feet.y - PRACTICE_CARD_TOP + PRACTICE_CARD_HEIGHT * 0.5)
 	var anchor := head + Vector2(POPUP_JITTER[stacked % POPUP_JITTER.size()], -lift)
 	if not (practice and seat == 1):
-		anchor.x = clampf(anchor.x, POPUP_SIDE_MARGIN, MatchRules.WIDTH - POPUP_RIGHT_MARGIN)
-	anchor.y = maxf(anchor.y, POPUP_TOP + (CRIT_POPUP_SIZE if crit else POPUP_SIZE))
+		anchor.x = clampf(anchor.x, view.position.x + POPUP_SIDE_MARGIN, view.end.x - POPUP_RIGHT_MARGIN)
+	anchor.y = maxf(anchor.y, view.position.y + POPUP_TOP + (CRIT_POPUP_SIZE if crit else POPUP_SIZE))
 	damage_popups.append({"seat": seat, "amount": amount, "crit": crit, "own": seat == volley_shooter and not practice,
 		"anchor": anchor, "age": 0.0, "duration": CRIT_POPUP_DURATION if crit else POPUP_DURATION})
 
@@ -862,14 +975,15 @@ func _draw_crit_burst(radius: float, alpha: float) -> void:
 func _draw_ghost() -> void:
 	if ghost_path.size() < 2:
 		return
+	var field := _field()
 	var color := Color("#fff4da", 0.6)
 	for index in range(0, ghost_path.size() - 1, 4):
 		var a := ghost_path[index]
 		var b := ghost_path[mini(index + 2, ghost_path.size() - 1)]
-		if FIELD.has_point(a) and FIELD.has_point(b):
+		if field.has_point(a) and field.has_point(b):
 			draw_line(a, b, color, 2.0, true)
 	var end := ghost_path[ghost_path.size() - 1]
-	if not FIELD.has_point(end):
+	if not field.has_point(end):
 		return
 	var mark := Color("#fff4da", 0.9)
 	draw_line(end + Vector2(-6, -6), end + Vector2(6, 6), mark, 2.0, true)
@@ -877,7 +991,7 @@ func _draw_ghost() -> void:
 	var font := ThemeDB.fallback_font
 	var width := font.get_string_size(ghost_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 16
 	var box := Rect2(end + Vector2(-width / 2.0, -38), Vector2(width, 22))
-	box.position.x = clampf(box.position.x, 4.0, MatchRules.WIDTH - width - 4.0)
+	box.position.x = clampf(box.position.x, field.position.x + 4.0, field.end.x - width - 4.0)
 	draw_style_box(UI.panel_style(Color("#15243a", 0.88), Color("#fff4da", 0.45), 7), box)
 	draw_string(font, box.position + Vector2(8, 16), ghost_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff4da"))
 
@@ -903,16 +1017,17 @@ func _draw_target(body: Rect2) -> void:
 func _draw_projectile() -> void:
 	var id := _volley_weapon() if match_state.ammo == MatchRules.Ammo.NORMAL else ""
 	var power_shot := match_state.pow_spread()
+	var field := _field()
 	for index in range(trail.size()):
 		var alpha := float(index + 1) / trail.size()
 		for lane: int in trail[index]:
 			var point: Vector2 = trail[index][lane]
-			if not FIELD.has_point(point):
+			if not field.has_point(point):
 				continue
 			var color := Color(WeaponArt.payload_color(id, lane, power_shot), alpha * 0.70)
 			if id == "tv":
 				draw_rect(Rect2(point - Vector2.ONE, Vector2.ONE * 2.0), color)
-			elif index > 0 and trail[index - 1].has(lane) and FIELD.has_point(trail[index - 1][lane]):
+			elif index > 0 and trail[index - 1].has(lane) and field.has_point(trail[index - 1][lane]):
 				draw_line(trail[index - 1][lane], point, color, 1.8, true)
 
 	for flight in match_state.flights:
@@ -920,8 +1035,8 @@ func _draw_projectile() -> void:
 		var color := Color("#ffedba")
 		if flight.ammo == MatchRules.Ammo.FREEZE:
 			color = FREEZE_COLOR
-		if not FIELD.has_point(point):
-			var marker := point.clamp(FIELD.position + Vector2(16, 18), FIELD.end - Vector2(16, 18))
+		if not field.has_point(point):
+			var marker := point.clamp(field.position + Vector2(16, 18), field.end - Vector2(16, 18))
 			draw_circle(marker, 11.0, Color("#172938"))
 			draw_string(ThemeDB.fallback_font, marker + Vector2(-6, 5), "↑", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
 		elif flight.ammo == MatchRules.Ammo.TELEPORT:

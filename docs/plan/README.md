@@ -10,7 +10,7 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | --- | --- | --- |
 | Nền hiện tại | SD-01, SD-02 — Đấu cục bộ, sảnh, HUD, chibi | Giữ luồng 1v1, đổi lượt, chơi lại và về sảnh qua các thay đổi sau này. |
 | Song song | SD-03 — Tài liệu và đồng bộ | Máy thứ hai lấy đúng nhánh, đọc bộ nhớ và chạy dự án từ điểm bàn giao. Phụ thuộc URL remote dùng chung. |
-| Ưu tiên chơi thử | [SD-04 — Phòng tập](sd-04-practice.md) | Bản web chạy trên máy tính và điện thoại. Mốc chơi thử 1 cho thấy người mới đọc và chỉnh phát bắn ra sao. |
+| Ưu tiên chơi thử | [SD-04 — Phòng tập](sd-04-practice.md) | Bản web chạy trên máy tính và điện thoại. Mốc chơi thử 1 cho thấy người mới đọc và chỉnh phát bắn ra sao. [Ca rà 3 tia, gió và lực bắn](sd-04-practice.md#rà-lại-3-tia-gió-và-lực-bắn). |
 | Đang triển khai nền local | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) · [Cấu hình demo và dữ liệu](sd-05-demo-data.md) | Thêm đồng hồ và luật kết thúc song song SD-08. Duyệt [bò, quay hướng và nằm bắn](sd-05-full-turn.md#tư-thế-nhìn-ngang-bò-và-nằm-bắn). Khóa cấu trúc dữ liệu sau chơi thử 2. |
 | Thiết kế đã duyệt | [SD-08 đến SD-10 — Delay, địa hình bị phá, chỉ số](sd-08-gunny-core-systems.md) · [Chỉ số SD-10](sd-10-stats.md) | Làm Delay → thử hố trên Bến Mây và dựng mặt nạ → thêm khung chỉ số và bộ mẫu. Trước khi dựng mặt nạ, [bọc giao diện địa hình](sd-09-terrain-interface.md) để thay ruột mà không đụng luật. |
 | Sau khi có Delay và hố nổ | [SD-07 — Đạo cụ trận](sd-07-items.md) | Đưa Băng và Nộ về luật đã duyệt. Đo lại giá từng món với cấu hình bật/tắt rồi hoàn tất chơi thử 2. |

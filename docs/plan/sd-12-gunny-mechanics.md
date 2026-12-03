@@ -1,6 +1,6 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5, GM-7, GM-9 và GM-10 đã xong (luật, HUD, kiểm thử). GM-6 chuyển sang SD-13. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5, GM-7, GM-9 và GM-10 đã xong (luật, HUD, kiểm thử). GM-11 (sân rộng, camera, lực, bản đồ nhỏ) đã làm. GM-6 chuyển sang SD-13. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
@@ -379,6 +379,40 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 | R1 · đã sửa | Ba tia rơi lệch nhau khoảng 0,15 giây. Số thứ ba trùng đúng chỗ số thứ hai, vì xếp chồng chỉ đếm số còn dưới 0,3 giây tuổi. Nghiệm thu "ba tia cùng chí mạng vẫn đọc được" chưa đạt. | `04-ba-tia-chi-mang-*` | Đếm mọi số còn hiện của cùng ghế khi xếp chồng, hoặc gộp các viên của cùng loạt vào một số tổng như Gunny hiện tổng mỗi lần trúng. Thêm test sinh số lệch thời gian. **Đã làm:** xếp chồng trên mọi số còn hiện của cùng ghế. |
 | R2 · đã sửa | Phòng tập: thẻ thông tin "Bia" thuộc lớp HUD nằm đè lên số bay và nhãn "BẠO KÍCH" trên đầu bia. | `06-phong-tap-chi-mang-*` | Đặt số của bia sang trái thẻ, khoảng `thẻ.x − 48`, cao ngang thẻ. **Đã làm:** `thẻ.x − 62`, giữa chiều cao thẻ. |
 | R3 · đã sửa | Phòng tập: dòng phản hồi "Phát trước: 45° · 70% · Bia mất 358 HP · Bạo kích" quá 230 px nên bị cắt còn "Bia mất 358 H…". | `06-phong-tap-chi-mang-*` | Phòng tập ghi gọn "Bia mất 358 HP · Bạo kích" khi có chí mạng, góc và lực đã có ở bóng đường bay. Hoặc thêm tooltip ghi đủ. **Đã làm cả hai:** phòng tập ghi gọn khi chí mạng, dòng phản hồi có tooltip ghi đủ khi bị cắt. |
+
+---
+
+## GM-11 · Sân rộng, camera, lực tuyến tính và bản đồ nhỏ 10 ô
+
+**Đã làm 2026-12-03** qua `ui-flow`. Người dùng chọn phương án A (mở rộng sân, giữ cỡ nhân vật), đổi công thức lực và chia bản đồ nhỏ 10 ô. Camera tự động kèm kéo trên bản đồ nhỏ. Bản đồ nhỏ 144 × 81. Luật hiện hành ở [góc, lực và va chạm](../rules/ballistics.md#lực-và-khoảng-cách).
+
+**Đối chiếu Gunny 4.1** (DDTank41 tại `7fcb552`):
+
+| Mốc | Gunny 4.1 | Skyline trước GM-11 | Skyline sau GM-11 |
+| --- | --- | --- | --- |
+| Sân · khung nhìn | 1021 Cầu Vồng nhỏ 1500 × 825 · 1000 × 600, camera cuộn (`LoadMapsItems.xml`) | 960 × 540 · thấy cả sân | 1440 × 810 · 960 × 540, camera cuộn |
+| Hộp người chơi | 30 × 30, `Player.cs` `m_rect = Rectangle(-15, -20, 30, 30)` | 28 × 42, rộng 2,9% sân | 28 × 42, rộng 1,9% sân |
+| Vận tốc đầu | `force = vị trí thanh / 498 × 2000` (`EnergyView.as`), dùng thẳng làm vận tốc trong `Living.ShootImp` | `170 + 590 × p` | `1140 × p` |
+| Mô phỏng | Euler `dt = 0,04`, `a = (F − 2v) / 10`: trọng lực 700, cản −0,2·v, gió `24 × gió` với gió −4,0…+4,0 bước 0,1 (`BombObject.cs`, `EulerVector.cs`, `BaseGame.cs`) | `dt = 1/60`, g 560, không cản, gió 7 mức × 15 | Giữ như cũ |
+| Bản đồ nhỏ | Cao 96, rộng tối đa 240, khung màn hình kéo được chia 10 ô (`SmallMapView.as`, `DragScreen`) | 128 × 48, vạch 21 px, không có khung | 144 × 81, khung màn hình, vạch 1/10 màn |
+
+**Đã chốt.**
+
+| Mã | Quyết định |
+| --- | --- |
+| GM-11.1 | Sân và mọi hình học nhân 1,5 (`Maps.ART_SCALE`). Nhân vật, hộp trúng, điểm nòng, bán kính nổ 82 và bước leo 6 px giữ nguyên. Lớp vẽ sân vẽ phần trang trí trong tọa độ cũ dưới phép nhân 1,5. |
+| GM-11.2 | `v0 = MAX_SPEED × p`, `MAX_SPEED = 1140`, g 560, không thêm lực cản. 65° ở 90% đi hết sân phẳng. |
+| GM-11.3 | Camera dịch chính node trận thay vì dùng `Camera2D`, để không kéo theo canvas khác (như sảnh phía sau một trận thử). HUD nằm trên `CanvasLayer` nên đứng yên. Camera tự động: ngắm thì đưa người đang đi vào khung, đạn bay thì bám viên giữa, nổ xong dừng 0,6 giây. Bấm hoặc kéo bản đồ nhỏ hoặc phím V để xem chỗ khác lúc ngắm. Giảm chuyển động thì camera nhảy thẳng. |
+| GM-11.4 | Bản đồ nhỏ tỉ lệ 1/10, 144 × 81, vạch 96 đơn vị tính từ mép trái khung. Cột đạo cụ dời xuống 14 px. |
+
+**Nghiệm thu.**
+- Lực 0% không bắn ra vận tốc. Gấp đôi lực thì tầm phẳng gấp bốn. 65° ở 90% đi hết 1.440 đơn vị (`match_rules_items.gd`, `_check_power_formula`).
+- Mọi kiểm thử luật và smoke UI đạt với các phát mẫu đo lại trên sân mới.
+- Lúc ngắm, người đang đi luôn nằm trong khung. Lúc bay, đạn nằm trong khung. Sau khi nổ, camera chuyển sang người đi tiếp. HUD đứng yên khi camera cuộn.
+- Bản đồ nhỏ hiện khung màn hình đúng vị trí camera và 10 ô trong khung. Bấm hoặc kéo trên bản đồ nhỏ, hoặc bấm V, thì camera tới đúng chỗ. Tích lực thì camera về người đang đi.
+- Render 960 × 540 và 640 × 360 trên Cầu Vồng, Bến Mây và Mái nhà đã xem.
+
+**Còn mở.** Chưa chơi thử để cân lại gió (đường bay dài hơn nên cùng mức gió đẩy xa hơn khoảng gấp đôi), bán kính nổ 82 so với 55–65 của Gunny, và nền Bến Mây đang phóng to từ ảnh 960 × 540. Smoke test đã bấm trên bản đồ nhỏ và bấm V, nhưng chưa thử kéo liên tục bằng chuột.
 
 ---
 

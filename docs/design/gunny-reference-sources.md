@@ -9,6 +9,7 @@ Tổng hợp ngày 2026-12-03 từ các gói và repo công khai đã rà trong 
 - [Định hướng mở rộng trận](#định-hướng-mở-rộng-trận)
 - [Đi và bắn: điểm có thể cải thiện](#đi-và-bắn-điểm-có-thể-cải-thiện)
 - [DDTank 4.1 · Lượt, Delay và chí mạng](#ddtank-41-cho-skyline-duel)
+- [Đối chiếu 3 tia, gió và lực bắn](#đối-chiếu-3-tia-gió-và-lực-bắn)
 - [Gunny Java 7.9.22 · Quỹ đạo, địa hình, mạng và Bpow](#gunny-java-7922-cho-skyline-duel)
 - [Số sát thương và hiệu ứng chí mạng](#kết-quả-đọc-mã-client-chí-mạng)
 
@@ -96,6 +97,23 @@ Khi đối chiếu với Skyline Duel, xem phần XP và đá I–V trong [thi�
 
 Đã đọc mã và tài liệu tại commit `65a65c7` của `khang001108/gunny-online-main`. Ưu tiên DDTank41 cho luồng và công thức PvP của bản PC được khảo sát, Gunny 3.8 cho dữ liệu theo phiên bản, Gunny Java cho cách triển khai và kiểm thử. [DDTank41](https://github.com/pnkl1999/DDTank41/tree/main/Game.Logic) · [Gunny 3.8](../../README.md#đối-chiếu-với-gunny-38) · [Gunny Java](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/README.md)
 
+### Cách bắn trong gunny-online-main HF48
+
+- **Lực.** Thanh có 101 mốc nguyên 0–100, đảo chiều ở 100 và chuyển lượt nếu giữ đến khi trở về 0. Đạn thường lấy vận tốc từ bảng `PC_SPEED` đã hiệu chỉnh theo bảng góc 30° và các mốc góc cao, rồi hiệu chỉnh theo trọng lực của món. Bay, Băng và đạn NPC có nhánh khác. Góc thực còn cộng độ dốc theo hướng mặt. [Bảng tốc độ và gió](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L67-L88) · [Góc tính cả độ dốc](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L198-L208) · [Thanh lực](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L327-L335)
+- **Gió.** Lưu theo phần mười, bốc mới mỗi lượt và lưu cả giá trị lượt trước. Phòng online lấy trần gió thấp nhất trong số người chơi, theo `min(30, 9 + cấp)`, tức khoảng ±1,0 ở cấp 1 và trần ±3,0. Với đạn thường, gia tốc ngang tỉ lệ với trọng lực của đạn và độ lớn gió. Phần lẻ được tích lũy theo tuổi đạn để client và server cho cùng kết quả. [Bốc gió](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L148-L160) · [Trần theo cấp](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Progression.java#L13-L16) · [Trần phòng](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/GunnyServer.java#L159)
+- **3 tia.** Đạn thường của người chơi lệch −2°/0°/+2°, dùng chung trị số vận tốc từ bảng và không bù điểm rơi theo góc. x3 tiêu 110 thể lực, nhân sát thương mỗi viên với 0,60. Nếu có thêm lượt phát trong loạt thì mỗi viên còn nhân 0,82. [Phóng ba viên](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L368-L392) · [Hệ số sát thương](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/CombatBalance.java#L10)
+
+Tái hiện phép tính số nguyên của Lu Gạch trên nền ngang cao độ nòng, gió 0 và không có va chạm. Với sân rộng 600 px logic, chọn mốc lực nguyên cho viên giữa gần nhất với đích 150 hoặc 360 px. Ba điểm rơi bên dưới theo thứ tự tia góc thấp đến tia góc cao.
+
+| Góc và cự ly | Lực | Điểm rơi 3 tia (px logic) |
+| --- | ---: | ---: |
+| 25°, gần 25% sân | 34% | 145 / 153 / 162 |
+| 25°, xa 60% sân | 55% | 340 / 362 / 382 |
+| 75°, gần 25% sân | 42% | 165 / 147 / 129 |
+| 75°, xa 60% sân | 71% | 402 / 359 / 315 |
+
+Ở 45° và 50% lực, viên giữa đi 400 px (67% sân), còn gió −1/+1 cho 387/415 px. Phép tính số nguyên cho sai khác tối đa 6 px so với cự ly mục tiêu ở các mốc góc 30° đã làm tròn trong CSV của repo. Đã tái hiện bằng Python từ mã client/backend, chưa chạy bản Java ME hoặc cả trận online. Dùng bảng để so độ xòe và cảm giác canh lực với [đồ thị Skyline và Gunny 4.1](#góc-thấp-và-góc-cao-ở-gần-và-xa). [Bảng HF48](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/docs/HF48-force-table.csv) · [Ca kiểm thử gốc](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/tests/BallisticsHF48Check.java)
+
 | Hạng mục | Dùng tham khảo thế nào | Điểm bắt đầu |
 | --- | --- | --- |
 | SD-09 · Địa hình | Mô phỏng hỏi `solid`, `surface`, `crater` qua giao diện `Ground`. Máy chủ giữ mặt nạ và lịch sử hố. Tài liệu HF47 mô tả dùng chung hình học va chạm giữa hai độ phân giải và dựng lại phần hiển thị bị khoét. Áp dụng ý tưởng vào hợp đồng địa hình của Godot | [Battle.java](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L48-L53) · [Ground máy chủ](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/GunnyServer.java#L45-L49) · [MAP-SCALE](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/docs/MAP-SCALE.md) |
@@ -148,6 +166,41 @@ Rà workspace có sân thử Cầu Vồng. Đây là đề xuất cho SD-04, SD-
 | Khi đo thấy tốn · Hiệu năng | Cầu Vồng khởi đầu có 241 hình va chạm, Bến Mây có 6. Mỗi bước đạn hiện quét toàn bộ danh sách. Mẫu 350 loạt đo trên Godot headless với góc 45°, lực 75%, gió 0, sau 10 loạt làm nóng, cho khoảng **180 µs/bước** ở Cầu Vồng và **8 µs/bước** ở Bến Mây. Đây là thời gian bước mô phỏng tại máy phát triển, chưa gồm HUD, render hay Web. Đo thêm sau nhiều hố và trên bản Web trước khi chọn cách tối ưu. Ưu tiên khoanh ứng viên theo dải X cho đạn, chân và Bay. Nếu phần vẽ chiếm thời gian, học cách Gunny Java chỉ cập nhật vùng địa hình thay đổi. | So thời gian trung vị và phân vị 95 trên cùng loạt bắn trước/sau, có ca x3 và nhiều hố. Cùng seed/lệnh phải khớp điểm nổ, HP, mặt đứng và kết quả. [Địa hình Cầu Vồng](../../battle/duel_map.gd) · [Gunny Java cập nhật phần địa hình bị đổi](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/docs/MAP-SCALE.md) |
 
 `tests/match_rules_items.gd` đạt trên Godot 4.7.2 ở lần rà này. Test hiện có ca leo vòm Cầu Vồng, leo gờ đúng mức và chặn gờ cao hơn. [Kiểm thử luật trận](../../tests/match_rules_items.gd)
+
+## Đối chiếu 3 tia, gió và lực bắn
+
+| Cơ chế | Gunny 4.1 tại `7fcb552` | Skyline Duel trước GM-11 |
+| --- | --- | --- |
+| **3 tia** | Viên chính dùng góc và lực nhận được. Hai viên bên lệch ±5° trong hệ góc máy chủ, nhân vận tốc ×0,9 và ×1,1. Với phát hướng phải, viên dốc hơn trong ví dụ 45° là viên nhanh hơn. | x3 và Pow ba tia lệch ±6° quanh góc ngắm. Hai viên bên được bù vận tốc theo góc, tối đa ±17%, để chụm gần điểm rơi của viên giữa ở khoảng 20–70° khi hai điểm cùng cao độ và không gió. |
+| **Gió** | Giá trị lượt mới có thể thay đổi từ gió lượt trước theo nấc 0,1 và bước tối đa 1,0 trong luồng PvP thường khi người tới lượt có `VaneOpen`. Gia tốc ngang gồm gió nhân hệ số đạn chia khối lượng và lực cản phụ thuộc vận tốc. Đạn có thể có hệ số gió bằng 0. | Bốc độc lập 7 mức nguyên từ −3 đến +3. Mỗi mức cộng ±15 đơn vị/giây² theo hướng gió, mọi đạn dùng cùng gia tốc ngang. |
+| **Lực** | Thanh thường 0–2000, ở đỉnh đảo chiều, giữ đến khi tụt về 0 thì bỏ lượt. Giá trị lực của phát thường được dùng để tính vận tốc đầu theo góc. Trọng lực và lực cản được lấy từ sân và cấu hình đạn. | Thanh 0–100% đầy sau 2,2 giây rồi giữ ở đỉnh. Vận tốc đầu `170 + 590 × lực chuẩn hóa`. Trọng lực 560, không mô phỏng lực cản. |
+
+[Gunny · Cách phóng ba viên](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L1761-L1805) · [Gió qua lượt](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/BaseGame.cs#L1463-L1488) · [Hệ số gia tốc của đạn](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/BombObject.cs#L165-L180) · [Thanh lực](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/EnergyView.as#L212-L228) · [Skyline · Luật đạn](../rules/ballistics.md)
+
+Mô phỏng phát hướng phải, **45°, 50% thanh lực**, lấy điểm đạn trở về cao độ nòng. Mẫu Gunny dùng sân 1021 (`Weight=10`, `DragIndex=2`) và mẫu đạn 6 (`Mass=10`, `Weight=70`, `DragIndex=1`, `Wind=240`). Bước Gunny 0,04 giây, cắt phần lẻ của vận tốc đầu và áp gia tốc `(lực − cản × vận tốc)/khối lượng`. Bước Skyline 1/60 giây. Kết quả nội suy ngang từ bước trước đến bước qua cao độ nòng:
+
+| Khoảng bay từ nòng | Gunny 4.1, sân rộng 1500 | Skyline trước GM-11, sân rộng 960 |
+| --- | ---: | ---: |
+| Viên giữa không gió | ≈ 1088 (73% sân) | ≈ 381 (40% sân) |
+| Ba viên không gió, từ gần đến xa | ≈ 899 / 1088 / 1246 | ≈ 380 / 381 / 381 |
+| Viên giữa, gió thuận +1 | ≈ 1125 (thêm 37) | ≈ 391 (thêm 10) |
+
+Phép tính bỏ vật cản, nhân vật và biến thể đặc biệt của đạn. Điều kiện cùng cao độ với nòng khác điều kiện bắn từ nòng xuống mặt sân. [Dữ liệu sân 1021](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Tank.Request/LoadMapsItems.xml) · [Dữ liệu đạn](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Tank.Request/BallList.xml) · [Bước cập nhật](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Maths/EulerVector.cs#L31-L36)
+
+Dùng các số này để nhận diện cơ chế tạo chênh lệch. Các ca đo mở rộng, thứ tự thử và dấu hiệu cần chỉnh được ghi trong [kế hoạch SD-04 và SD-12](../plan/sd-04-practice.md#rà-lại-3-tia-gió-và-lực-bắn).
+
+### Góc thấp và góc cao ở gần và xa
+
+Mô phỏng bổ sung dùng Skyline GM-11 với sân rộng 1440 và vận tốc đầu `1140 × lực chuẩn hóa`. Mỗi bản chọn lực để viên giữa tới cự ly 25% hoặc 60% bề ngang sân, bắn sang phải, gió 0 và đích ngang cao độ nòng. Khoảng giữa hai điểm rơi ngoài cùng trong bảng tính theo điểm phần trăm bề ngang sân.
+
+| Góc và cự ly | Lực Gunny / GM-11 | Độ xòe Gunny / GM-11 |
+| --- | ---: | ---: |
+| 25°, gần 25% sân | 31,7% / 45,5% | 16,6 / 0,2 |
+| 25°, xa 60% sân | 49,9% / 70,2% | 37,5 / 0,2 |
+| 75°, gần 25% sân | 42,2% / 55,9% | 6,7 / 6,8 |
+| 75°, xa 60% sân | 70,5% / 86,5% | 17,9 / 16,4 |
+
+Ở 75°, mức bù vận tốc theo góc của Skyline đã chạm trần nên độ chụm giảm. Mốc 50% lực cho thấy tăng vận tốc đầu đồng thời mở sân ở GM-11 giữ tỷ lệ tầm bay gần bản cũ ở hai góc mẫu. Số liệu bỏ qua vật cản và va chạm nhân vật. [Luật đạn Skyline](../../battle/match_rules.gd) · [Kích thước sân](../../battle/duel_map.gd)
 
 ## Kết quả đọc mã client chí mạng
 

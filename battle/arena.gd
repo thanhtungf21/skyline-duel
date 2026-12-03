@@ -100,6 +100,7 @@ enum ChargeSource { NONE, KEYBOARD, BUTTON }
 @export var map_id := Maps.Id.ROOFTOP
 @export var practice := false
 var duel_items_enabled := true
+var fair_mode := true
 var fighter_loadouts: Array[Dictionary] = []
 
 @onready var hud = $Overlay/HUD
@@ -173,17 +174,22 @@ func _ready() -> void:
 	hud.item_requested.connect(_toggle_item)
 	hud.charge_started.connect(_start_charge.bind(ChargeSource.BUTTON))
 	hud.charge_released.connect(_release_charge.bind(ChargeSource.BUTTON))
-	hud.restart_requested.connect(_restart)
-	hud.hub_requested.connect(_return_to_hub)
+	hud.restart_requested.connect(_request_restart)
+	hud.hub_requested.connect(_request_return)
 	hud.skills_toggled.connect(_toggle_skills)
 	hud.wind_requested.connect(_reroll_wind)
 	hud.admin_aim_requested.connect(_admin_calculate_aim)
 	hud.rage_requested.connect(_toggle_rage)
 	hud.pass_requested.connect(_pass_turn)
+	hud.surrender_requested.connect(_surrender)
 	hud.help_opened.connect(_cancel_aim_input)
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.camera_requested.connect(_look_at_point)
-	hud.configure(practice, match_state.items_enabled, fighter_loadouts)
+	var displayed_loadouts := fighter_loadouts.duplicate(true)
+	if fair_mode and not practice:
+		for loadout in displayed_loadouts:
+			loadout["weapon"] = "weapon_standard"
+	hud.configure(practice, match_state.items_enabled, displayed_loadouts)
 	_refresh_hud()
 
 
@@ -233,10 +239,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_ESCAPE:
 			if event.is_pressed():
-				_return_to_hub()
+				_request_return()
 		KEY_R:
 			if event.is_pressed():
-				_restart()
+				_request_restart()
 		KEY_1:
 			if event.is_pressed():
 				_toggle_item(MatchRules.Item.DAMAGE_30)
@@ -311,6 +317,8 @@ func _physics_process(_delta: float) -> void:
 		reward_bonuses.shuffle()
 		_grant_duel_xp()
 		hud.show_rewards(match_state, reward_xp_before, reward_xp)
+		if match_state.finish_reason == "surrender" and match_state.winner != 0:
+			reward_claimed = true
 	_refresh_hud()
 	queue_redraw()
 
@@ -322,6 +330,9 @@ func _grant_duel_xp() -> void:
 	var level := Level.level_for_xp(reward_xp_before)
 	var won := match_state.winner == 0
 	var knockouts := 1 if won and match_state.health[1] == 0 else 0
+	if match_state.finish_reason == "surrender" and not won:
+		reward_xp = 0
+		return
 	var xp := Level.duel_xp(won, match_state.damage_dealt[0], knockouts, level, level)
 	var result := Economy.grant_duel_xp(reward_match_id, xp)
 	if result == OK:
@@ -341,7 +352,7 @@ func _start_rules() -> void:
 	seat_levels = PackedInt32Array([level, level])
 	for seat in fighter_loadouts.size():
 		var profile := _inventory_profile if seat == 0 else {"items": []}
-		configs.append(Economy.weapon_combat(profile, fighter_loadouts[seat], level))
+		configs.append({} if fair_mode and not practice else Economy.weapon_combat(profile, fighter_loadouts[seat], level))
 	if practice:
 		configs[1] = {}
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, seat_levels)
@@ -356,7 +367,10 @@ func _start_rules() -> void:
 func _make_rigs() -> void:
 	rigs.clear()
 	for index in range(2):
-		var rig := Rig.new(Catalog.fitting_look(fighter_loadouts[index]), UI.PLAYERS[index], index * 1.3)
+		var look := fighter_loadouts[index].duplicate(true)
+		if fair_mode and not practice:
+			look["weapon"] = "weapon_standard"
+		var rig := Rig.new(Catalog.fitting_look(look), UI.PLAYERS[index], index * 1.3)
 		rigs.append(rig)
 		rig_feet[index] = _feet(index)
 
@@ -499,6 +513,14 @@ func _toggle_rage() -> void:
 		if match_state.rage_armed:
 			rigs[match_state.active].play_item(RAGE_COLOR)
 		_refresh_hud()
+
+
+func _surrender(player: int) -> void:
+	if match_state.surrender(player):
+		_cancel_aim_input()
+		hud.set_help_open(false)
+		_refresh_hud()
+		queue_redraw()
 
 
 func _pass_turn() -> void:
@@ -708,6 +730,20 @@ func _reroll_wind() -> void:
 	_refresh_hud()
 
 
+func _request_restart() -> void:
+	if not practice and match_state.phase != MatchRules.Phase.FINISHED:
+		_surrender(0)
+		return
+	_restart()
+
+
+func _request_return() -> void:
+	if not practice and match_state.phase != MatchRules.Phase.FINISHED:
+		_surrender(0)
+		return
+	_return_to_hub()
+
+
 func _restart() -> void:
 	_cancel_aim_input()
 	if practice:
@@ -761,6 +797,7 @@ func _return_to_hub() -> void:
 	room.mode = 1 if practice else 0
 	room.selected_map = map_id
 	room.duel_items_enabled = duel_items_enabled
+	room.fair_mode = fair_mode
 	room.fighter_loadouts = fighter_loadouts.duplicate(true)
 	Profile.remove_expired_items(room.fighter_loadouts[0])
 	get_tree().change_scene_to_node(room)
@@ -772,7 +809,7 @@ func _refresh_hud() -> void:
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE and not rigs.is_empty():
 		if rigs[match_state.active]._walk > 0.15 and not hud.help_open():
 			var direction := "trái" if _facing(match_state.active) < 0.0 else "phải"
-			hud.status_label.text = "Lượt %d  ·  P%d  ·  Bò %s" % [match_state.turn, match_state.active + 1, direction]
+			hud.status_label.text = "Lượt %d/%d  ·  P%d  ·  Bò %s" % [match_state.turn, MatchRules.MAX_TURNS, match_state.active + 1, direction]
 
 
 ## Field rectangle the camera shows.
@@ -853,6 +890,8 @@ func _toggle_peek() -> void:
 
 
 func _claim_duel_reward(card: int) -> void:
+	if match_state.finish_reason == "surrender" and match_state.winner != 0:
+		return
 	if not hud.reward_open() or reward_claimed or card < 0 or card >= reward_bonuses.size():
 		return
 	if selected_reward_card >= 0 and card != selected_reward_card:
@@ -900,7 +939,7 @@ func _draw() -> void:
 			"frozen": frozen,
 			"finished": finished,
 			"low_health": alive and match_state.health[index] <= match_state.max_hp[index] * LOW_HEALTH_SHARE,
-			"winner": finished and alive and match_state.health[1 - index] == 0,
+			"winner": finished and alive and match_state.winner == index,
 			"muzzle": MatchRules.MUZZLE_OFFSET,
 		})
 		if frozen and alive:

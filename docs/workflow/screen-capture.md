@@ -6,6 +6,8 @@ Godot cần chạy scene để tạo khung hình. Khi chạy bằng trình hiể
 
 Lệnh dưới đây cần Godot, `xvfb-run`, `Xvfb` và `xauth` trên PATH. Trên Ubuntu, `xvfb` và `xauth` là tên các gói tương ứng. Nếu Godot nằm ngoài PATH, đặt `GODOT_BIN` bằng đường dẫn đến tệp chạy.
 
+Máy Windows có thể chạy các script trong Ubuntu trên WSL với Godot Linux cùng phiên bản dự án. Màn hình ảo dùng 1920×1080 để đủ chỗ chụp cả cửa sổ client mặc định 1600×900; kịch bản vẫn cần đặt kích thước ảnh đầu ra theo từng ca.
+
 ```sh
 tools/capture-ui.sh res://ui/hub.tscn /tmp/skyline-hub.png
 tools/capture-ui.sh res://battle/arena.tscn /tmp/skyline-arena.png

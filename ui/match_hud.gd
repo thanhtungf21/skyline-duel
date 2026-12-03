@@ -12,6 +12,7 @@ signal wind_requested
 signal admin_aim_requested
 signal rage_requested
 signal pass_requested
+signal surrender_requested(player: int)
 signal help_opened
 signal reward_requested(card: int)
 ## Pointer on the minimap: look at this field point (SD-12 GM-11).
@@ -597,6 +598,9 @@ func reward_open() -> bool:
 
 func show_rewards(state: Rules, xp_before := 0, xp_gain := 0) -> void:
 	_show_experience(xp_before, xp_gain)
+	var forfeited := state.finish_reason == "surrender" and state.winner != 0
+	if forfeited:
+		reward_xp_label.text = "Đầu hàng · Không nhận KN"
 	set_help_open(false)
 	restart_button.hide()
 	hub_button.hide()
@@ -604,13 +608,23 @@ func show_rewards(state: Rules, xp_before := 0, xp_gain := 0) -> void:
 	reward_title.text = _status(state, false)
 	reward_title.add_theme_color_override("font_color", UI.PLAYERS[state.winner] if state.winner >= 0 else UI.INK)
 	reward_message.text = "Chọn một thẻ để nhận thưởng."
+	if state.finish_reason == "turn_limit":
+		reward_message.text = "Hết 30 lượt · Chọn một thẻ để nhận thưởng."
+	elif state.finish_reason == "surrender":
+		reward_message.text = "Đầu hàng · Chọn một thẻ để nhận thưởng."
 	for card in reward_cards:
 		card.text = "✦\nLật thẻ"
-		card.disabled = false
-	reward_replay.disabled = true
-	reward_room.disabled = true
+		card.disabled = forfeited
+		card.visible = not forfeited
+	if forfeited:
+		reward_message.text = "Đầu hàng · Không nhận thưởng."
+	reward_replay.disabled = not forfeited
+	reward_room.disabled = not forfeited
 	reward_overlay.show()
-	reward_cards[0].grab_focus()
+	if forfeited:
+		reward_room.grab_focus()
+	else:
+		reward_cards[0].grab_focus()
 
 
 func show_reward_result(card_index: int, gold: int, shards: int, stones: int) -> void:
@@ -709,6 +723,11 @@ func _build_help(items_enabled: bool) -> void:
 	help_close = UI.button(help_panel, Rect2(650, 12, 110, 34), "Đóng · H")
 	help_close.add_theme_font_size_override("font_size", 15)
 	help_close.pressed.connect(func() -> void: set_help_open(false))
+	if not practice:
+		for seat in 2:
+			var surrender := UI.button(help_panel, Rect2(428 + seat * 106, 12, 100, 34), "P%d đầu hàng" % (seat + 1))
+			surrender.add_theme_font_size_override("font_size", 12)
+			surrender.pressed.connect(func() -> void: surrender_requested.emit(seat))
 	var costs := Rules.ITEM_COSTS
 	var controls := [
 		"↑ ↓ / Mặt số    Chỉnh góc, 1° mỗi nấc",
@@ -1134,7 +1153,7 @@ func _status(state: Rules, charging: bool) -> String:
 	if state.practice:
 		var shot := state.shots + (0 if state.phase == Rules.Phase.FLIGHT else 1)
 		return "Phòng tập  ·  Phát %d  ·  %s" % [shot, action]
-	return "Lượt %d  ·  P%d  ·  %s" % [state.turn, state.active + 1, action]
+	return "Lượt %d/%d  ·  P%d  ·  %s" % [state.turn, Rules.MAX_TURNS, state.active + 1, action]
 
 
 func _wind_text(wind: float) -> String:

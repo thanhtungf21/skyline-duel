@@ -23,6 +23,6 @@ project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 capture_data=$(mktemp -d)
 trap 'rm -rf -- "$capture_data"' EXIT
 XDG_DATA_HOME="$capture_data" LIBGL_ALWAYS_SOFTWARE=1 \
-    xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' \
+    xvfb-run -a -s '-screen 0 1920x1080x24 -nolisten tcp' \
     timeout 30s "$godot_bin" --display-driver x11 --audio-driver Dummy \
     --path "$project_dir" --script res://tools/capture_ui.gd -- "$@"

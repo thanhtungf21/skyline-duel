@@ -1,5 +1,7 @@
 # Tiến độ Skyline Duel
 
+**SD-05 · Đang làm:** Đã thêm luật tối đa 30 lượt, đầu hàng, HUD kết quả và chọn phòng Công bằng; P1 đầu hàng không nhận thưởng, thoát hoặc chơi lại giữa trận tính P1 đầu hàng. Kiểm thử luật và UI smoke đạt. Đã chụp render ba kích thước; còn sửa dải Tiếp ở lượt 30 và chơi thử.
+
 Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 và HUD theo bản duyệt. SD-05 và SD-11 đã kiểm tra luồng mặc trang phục trong Túi và hiển thị trong trận trên Godot 4.7.2.
 
 | Mã | Hạng mục | Trạng thái | Tiêu chí nghiệm thu |
@@ -40,6 +42,10 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 | SD-05 · SD-11 | Chín vũ khí và vị trí đeo | Đã tích hợp local, cân bằng chờ chơi thử | Chọn chín món cho hai ghế, giữ tay trống khi bò và chờ, đeo theo hình dáng. Có giới hạn góc, hố, phòng thủ, chí mạng, Pow và lợi thế Nhanh theo cấu hình thử. [Kế hoạch](plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) |
 
 ## Bàn giao
+
+- **SD-05 · Thiết lập màn hình ảo** — Ubuntu WSL 2, Xvfb, xauth và Mesa đã hoạt động; Godot Linux 4.7.2 ở `/tmp/skyline-godot-linux/`. Đã chụp phòng, lượt 30, hướng dẫn và kết quả ở 1600×900, 960×540, 640×360 tại `captures/2026-12-04/sd05-render/`. Khung 1600×900 không thấy chồng lấn; chữ 640×360 nhỏ. [Note lỗi dải Tiếp và nghiệm thu](plan/sd-05-full-turn.md#sd-05--dải-tiếp-ở-giới-hạn-lượt--chưa-sửa). Chưa kiểm web/cảm ứng thực tế.
+
+- **SD-05 · Kết thúc trận** — Đã có giới hạn 30 lượt, đầu hàng, HUD và phòng Công bằng. Kiểm thử luật, UI smoke và chụp Xvfb ba kích thước đạt; còn lỗi dải Tiếp ở lượt 30 và chơi thử. SD-09 sau mốc local.
 
 - **SD-07 · Icon đạo cụ** — Đã tích hợp 25 icon được duyệt trong Túi → Đạo cụ → Trận, gồm năm hiệu ứng hút máu, phong ấn, phỏng, khóa góc và nhược hóa đang thiết kế luật; chưa xác minh chúng là đạo cụ mua riêng trong Gunny. UI smoke và kiểm thử danh mục đạt; chưa xem render do thiếu màn hình ảo.
 

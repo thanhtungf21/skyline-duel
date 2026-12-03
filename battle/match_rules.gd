@@ -134,6 +134,8 @@ var rounds_left := 0
 var active := 0
 var facing := Vector2(1.0, -1.0)
 var winner := -1
+const MAX_TURNS := 30
+var finish_reason := ""
 var turn := 1
 var aim_ticks := AIM_TICKS
 ## Signed field wind in HUD units, with a resolution of one tenth.
@@ -922,6 +924,7 @@ func _end_volley() -> void:
 		return
 	if health[0] == 0 or health[1] == 0:
 		phase = Phase.FINISHED
+		finish_reason = "ko"
 		if health[0] != health[1]:
 			winner = 0 if health[0] > 0 else 1
 		return
@@ -1029,6 +1032,17 @@ func can_pass_turn() -> bool:
 	return not practice and phase == Phase.AIM
 
 
+## Either seat may surrender while a duel is in progress, including during flight.
+func surrender(player: int) -> bool:
+	if practice or phase == Phase.FINISHED or player < 0 or player > 1:
+		return false
+	phase = Phase.FINISHED
+	winner = 1 - player
+	finish_reason = "surrender"
+	flights.clear()
+	return true
+
+
 ## Pass on purpose: refund selected items, keep an armed Guard, gain rage and add the base delay.
 func pass_turn() -> bool:
 	if not can_pass_turn():
@@ -1048,6 +1062,9 @@ func _next_turn(timed_out := false) -> void:
 		spent = item_spent()
 	delay[active] += turn_delay(active, spent)
 	_volley_spent = 0
+	if turn >= MAX_TURNS:
+		_finish_turn_limit()
+		return
 	var shooter := active
 	var previous := active
 	var next := _lower_delay(delay, previous)
@@ -1060,6 +1077,9 @@ func _next_turn(timed_out := false) -> void:
 		if frozen[next] == 0:
 			freeze_immune[next] = FREEZE_IMMUNE_TURNS
 			events.append({"type": "thaw", "target": next})
+		if turn >= MAX_TURNS:
+			_finish_turn_limit()
+			return
 		# A skipped turn still costs delay and never lets the frozen seat leapfrog its opponent.
 		delay[next] = maxi(delay[next] + turn_delay(next, 0), delay[1 - next])
 		previous = next
@@ -1073,6 +1093,14 @@ func _next_turn(timed_out := false) -> void:
 	guarding[active] = false
 	stamina[active] = stamina_cap(active)
 	phase = Phase.AIM
+
+
+func _finish_turn_limit() -> void:
+	phase = Phase.FINISHED
+	finish_reason = "turn_limit"
+	var left: int = health[0] * max_hp[1]
+	var right: int = health[1] * max_hp[0]
+	winner = -1 if left == right else (0 if left > right else 1)
 
 
 ## Lower delay plays next; on a tie the seat picked last gives way.

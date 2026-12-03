@@ -47,6 +47,9 @@ func _run() -> void:
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "The arena entry opens the room")
 	_check(current_scene.mode == 0 and current_scene.mode_buttons[0].button_pressed, "The arena entry opens the duel tab")
 	_check(current_scene.map_buttons[Maps.Id.RAINBOW].button_pressed, "Rainbow is the featured test map")
+	_check(current_scene.fair_mode and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "Fair room starts with standard HP")
+	current_scene.fair_toggle.button_pressed = false
+	_check(not current_scene.fair_mode, "The room can switch to actual stats")
 	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
 	_check(current_scene.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
 	_check(not current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
@@ -66,7 +69,7 @@ func _run() -> void:
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT and arena.get_node("Skyport").visible,
 		"Skyport selection loads matching rules and art")
 	var shooter: int = arena.match_state.active
-	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P%d" % (shooter + 1)), "HUD announces the drawn opener")
+	_check(arena.hud.status_label.text.begins_with("Lượt 1/30  ·  P%d" % (shooter + 1)), "HUD announces the drawn opener and turn limit")
 	var seat_hp: PackedInt32Array = arena.match_state.max_hp
 	var level := Profile.character_level(Profile.load_profile())
 	var p2_loadout: Dictionary = arena.fighter_loadouts[1].duplicate()
@@ -104,8 +107,7 @@ func _run() -> void:
 	_key(outward_key, false)
 	_check((arena.match_state.feet[shooter].x - after_move.x) * inward < 0,
 		"Holding the outward direction moves the active fighter")
-	_key(KEY_R, true)
-	_key(KEY_R, false)
+	arena._restart()
 	await _frames(2)
 	_check(arena.match_state.feet[shooter] == spawn
 		and arena.hud.dock_bars[1].value == arena.match_state.stamina_cap(shooter), "Restart resets position and movement")
@@ -116,8 +118,7 @@ func _run() -> void:
 		"Walking below an item's cost names the items it priced out")
 	_check("Thiếu 1 thể lực (còn 109, cần 110)" in arena.hud.item_buttons[Rules.Item.PLUS_ONE].tooltip_text,
 		"A priced-out item says how much stamina is missing")
-	_key(KEY_R, true)
-	_key(KEY_R, false)
+	arena._restart()
 	await _frames(2)
 	shooter = arena.match_state.active
 	arena.match_state.wind = 2.1
@@ -196,7 +197,7 @@ func _run() -> void:
 		await physics_frame
 	_check(arena.match_state.turn == 2, "The shot resolves and passes the turn")
 	await _frames(2)
-	_check("Lượt 2  ·  P%d" % (2 - shooter) in arena.hud.status_label.text, "HUD announces the new shooter")
+	_check("Lượt 2/30  ·  P%d" % (2 - shooter) in arena.hud.status_label.text, "HUD announces the new shooter")
 	_check(arena.hud.power_enabled, "Aim controls are enabled for the next turn")
 	_check(not arena.hud.buff_panel.visible, "The next seat starts with an empty buff strip")
 	_check(not arena.hud.vane_has_previous and is_equal_approx(arena.match_state.last_aim_wind[shooter], 2.1),
@@ -231,11 +232,11 @@ func _run() -> void:
 	await _frames(2)
 	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing the power strip fires")
 
-	_key(KEY_R, true)
+	arena._restart()
 	await _frames(2)
 	shooter = arena.match_state.active
 	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == arena.match_state.max_hp[1], "Restart resets the match and HUD")
-	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P%d" % (shooter + 1)), "HUD shows the rematch opener")
+	_check(arena.hud.status_label.text.begins_with("Lượt 1/30  ·  P%d" % (shooter + 1)), "HUD shows the rematch opener")
 	_check(arena.hud.stamina_bars[shooter].value == arena.match_state.stamina_cap(shooter) and arena.hud.last_power < 0.0,
 		"Restart restores stamina and clears the previous power mark")
 	arena.match_state.rage[shooter] = Rules.MAX_RAGE
@@ -277,7 +278,7 @@ func _run() -> void:
 	_check(arena.hud.vane_has_previous and is_equal_approx(arena.hud.vane_previous, 2.1),
 		"Hiệp trước compares against the same seat's previous playable turn")
 	await _check_charge_cycle(arena)
-	_key(KEY_R, true)
+	arena._restart()
 	await _frames(2)
 	shooter = arena.match_state.active
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
@@ -545,7 +546,46 @@ func _check_room_weapons(room) -> void:
 		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_fruit",
 		Stones.key("enhance", 1), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
+	room._set_fair_mode(true)
+	_check(room.weapon_selectors[0].disabled and room.weapon_selectors[0].selected == 0
+		and room.fighter_loadouts[0].weapon == "weapon_fruit", "Fair room displays standard weapon without erasing selection")
+	room._set_fair_mode(false)
+	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_fruit",
+		"Actual-stats mode restores the chosen weapon")
+	var fair = load("res://battle/skyport.tscn").instantiate()
+	fair.fighter_loadouts = room.fighter_loadouts.duplicate(true)
+	root.add_child(fair)
+	fair.set_physics_process(false)
+	_check(fair.match_state.max_hp == PackedInt32Array([1000, 1000])
+		and not fair.match_state.weapons[0].has("id") and not fair.match_state.weapons[1].has("id"),
+		"Fair mode locks both seats to standard HP and weapon rules")
+	_check(fair.rigs[0].loadout.get("weapon") == "weapon_standard", "Fair mode displays the weapon used by the rules")
+	var before_forfeit := Profile.load_profile()
+	fair.hud.set_help_open(true)
+	for child in fair.hud.help_panel.get_children():
+		if child is Button and child.text == "P1 đầu hàng":
+			child.pressed.emit()
+			break
+	fair.hud.show_rewards(fair.match_state)
+	_check(fair.match_state.winner == 1 and "Đầu hàng" in fair.hud.reward_message.text,
+		"Surrender reports the winner and reason in the result")
+	fair._claim_duel_reward(0)
+	var after_forfeit := Profile.load_profile()
+	_check(fair.hud.reward_cards[0].disabled and not fair.hud.reward_room.disabled
+		and Economy.balance(after_forfeit, "gold") == Economy.balance(before_forfeit, "gold")
+		and after_forfeit.xp == before_forfeit.xp and after_forfeit.glass_shards == before_forfeit.glass_shards,
+		"Surrendering P1 cannot receive gold, shards or XP and may leave")
+	fair.queue_free()
+	for action in ["_request_restart", "_request_return"]:
+		var leaving = load("res://battle/skyport.tscn").instantiate()
+		root.add_child(leaving)
+		leaving.set_physics_process(false)
+		leaving.call(action)
+		_check(leaving.match_state.finish_reason == "surrender" and leaving.match_state.winner == 1,
+			"%s during a duel records P1 surrender" % action)
+		leaving.queue_free()
 	var arena = load("res://battle/skyport.tscn").instantiate()
+	arena.fair_mode = false
 	arena.fighter_loadouts = room.fighter_loadouts.duplicate(true)
 	root.add_child(arena)
 	arena.set_physics_process(false)

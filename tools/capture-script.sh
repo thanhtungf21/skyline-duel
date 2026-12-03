@@ -17,7 +17,7 @@ out_dir=${2:-"$project_dir/captures/$(date +%F)"}
 mkdir -p "$out_dir"
 out_dir=$(CDPATH= cd -- "$out_dir" && pwd)
 
-xvfb_server_args='-screen 0 1280x720x24 -nolisten tcp'
+xvfb_server_args='-screen 0 1920x1080x24 -nolisten tcp'
 if [ -n "${SKYLINE_XVFB:-}" ]; then
     PATH="$SKYLINE_XVFB/usr/bin:$PATH"
     xvfb_server_args="$xvfb_server_args -xkbdir $SKYLINE_XVFB/usr/share/X11/xkb"

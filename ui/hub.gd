@@ -34,6 +34,8 @@ enum Mode { DUEL, PRACTICE }
 
 var mode := Mode.DUEL
 var duel_items_enabled := true
+var fair_mode := true
+var fair_toggle: Button
 var selected_map := Maps.Id.RAINBOW
 var fighter_loadouts: Array[Dictionary] = []
 ## Level and max HP plate on each seat card (SD-13 LV-4).
@@ -75,6 +77,11 @@ func _ready() -> void:
 	back.pressed.connect(_return_to_lobby)
 	room_title = _text(room, Rect2(120, 6, 365, 43), "", 28)
 	room_title.add_theme_font_override("font", SERIF)
+	fair_toggle = _button(room, Rect2(475, 10, 172, 34), "")
+	fair_toggle.toggle_mode = true
+	fair_toggle.set_pressed_no_signal(fair_mode)
+	fair_toggle.toggled.connect(_set_fair_mode)
+	_set_fair_mode(fair_mode)
 	var modes := ButtonGroup.new()
 	for index in range(MODE_NAMES.size()):
 		var button := _button(room, Rect2(655 + 124 * index, 10, 117, 34), MODE_NAMES[index], CREAM)
@@ -164,8 +171,11 @@ func _select_mode(value: int) -> void:
 	play_button.text = "Bắt đầu" if duel else "Vào phòng tập  ›"
 	hint_label.text = HINTS[mode]
 	setup.visible = duel
+	fair_toggle.visible = duel
 	second_player.visible = duel
 	range_card.visible = not duel
+	for seat in weapon_selectors.size():
+		_refresh_weapon_display(seat)
 	_select_map(selected_map)
 
 
@@ -173,6 +183,34 @@ func _set_duel_items(enabled: bool) -> void:
 	duel_items_enabled = enabled
 	items_toggle.text = "Bật" if enabled else "Tắt"
 	items_toggle.set("accessibility_name", "Hỗ trợ trận · %s" % items_toggle.text)
+
+
+func _set_fair_mode(enabled: bool) -> void:
+	fair_mode = enabled
+	fair_toggle.text = "Công bằng" if enabled else "Chỉ số thật"
+	fair_toggle.tooltip_text = "Hai bên dùng chỉ số và vũ khí chuẩn." if enabled else "Dùng chỉ số và vũ khí đã chọn."
+	for seat in seat_level_labels.size():
+		_refresh_seat_level(seat)
+	for seat in weapon_selectors.size():
+		_refresh_weapon_display(seat)
+
+
+func _refresh_weapon_display(seat: int) -> void:
+	var picker := weapon_selectors[seat]
+	picker.disabled = fair_mode and mode == Mode.DUEL
+	var chosen: String = "weapon_standard" if picker.disabled else fighter_loadouts[seat].get("weapon", "weapon_standard")
+	var selected := 0
+	if not picker.disabled:
+		for option in picker.item_count:
+			if picker.get_item_metadata(option) == chosen:
+				selected = option
+				break
+	picker.select(selected)
+	picker.tooltip_text = "Công bằng dùng Súng chuẩn." if picker.disabled else "Chọn vũ khí cho trận này"
+	var look := fighter_loadouts[seat].duplicate(true)
+	if picker.disabled:
+		look["weapon"] = "weapon_standard"
+	rigs[seat].loadout = Catalog.fitting_look(look)
 
 
 func _select_map(map_id: Maps.Id) -> void:
@@ -229,6 +267,7 @@ func _add_player(parent: Control, x: int, index: int) -> Panel:
 	picker.item_selected.connect(_choose_weapon.bind(picker, index))
 	card.add_child(picker)
 	weapon_selectors.append(picker)
+	_refresh_weapon_display(index)
 	_refresh_seat_level(index)
 	return card
 
@@ -240,12 +279,13 @@ func _refresh_seat_level(seat: int) -> void:
 	var profile := Profile.load_profile()
 	var level := Profile.character_level(profile)
 	var owner := profile if seat == 0 else {"items": []}
-	var hp := int(Economy.weapon_combat(owner, fighter_loadouts[seat], level).get("max_hp", Rules.MAX_HP))
+	var hp := Rules.MAX_HP if fair_mode else int(Economy.weapon_combat(owner, fighter_loadouts[seat], level).get("max_hp", Rules.MAX_HP))
 	seat_level_labels[seat].text = "Lv%d · %d HP" % [level, hp]
 
 
 func _choose_weapon(option: int, picker: OptionButton, seat: int) -> void:
 	fighter_loadouts[seat]["weapon"] = picker.get_item_metadata(option)
+	_refresh_weapon_display(seat)
 	_refresh_seat_level(seat)
 
 
@@ -253,6 +293,7 @@ func _start_match() -> void:
 	var arena: Node = ARENAS[selected_map].instantiate()
 	arena.practice = mode == Mode.PRACTICE
 	arena.duel_items_enabled = duel_items_enabled
+	arena.fair_mode = fair_mode
 	arena.fighter_loadouts = fighter_loadouts.duplicate(true)
 	get_tree().change_scene_to_node(arena)
 

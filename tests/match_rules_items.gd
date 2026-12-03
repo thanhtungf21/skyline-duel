@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_check_opening_turn()
 	_check_wind()
 	_check_aim_clock()
+	_check_turn_limit()
 	_check_budget()
 	_check_combinations()
 	_check_volleys()
@@ -50,6 +51,49 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		failed = true
 		push_error(message)
+
+
+func _check_turn_limit() -> void:
+	var draw := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	draw.turn = 30
+	draw.pass_turn()
+	_check(draw.phase == Rules.Phase.FINISHED and draw.winner == -1 and draw.finish_reason == "turn_limit", "30 turns without damage draw")
+	var unequal := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	unequal.max_hp = PackedInt32Array([1000, 2000])
+	unequal.health = PackedInt32Array([500, 1200])
+	unequal.turn = 30
+	unequal.expire_aim()
+	_check(unequal.winner == 1 and unequal.turn == 30, "Compare remaining HP percentages at turn limit")
+	var equal := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	equal.health = PackedInt32Array([900, 900])
+	equal.turn = 30
+	equal.pass_turn()
+	_check(equal.winner == -1, "Equal remaining HP percentages draw after damage")
+	var frozen := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	frozen.turn = 29
+	frozen.frozen[1 - frozen.active] = 1
+	frozen.pass_turn()
+	_check(frozen.phase == Rules.Phase.FINISHED and frozen.turn == 30, "Frozen turn 30 ends the match")
+	var volley := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	volley.turn = 30
+	volley.wind = 0.0
+	volley.fire(MISS[0], MISS[1])
+	_check(volley.phase == Rules.Phase.FLIGHT, "Turn 30 resolves its projectile before deciding")
+	for step in 2000:
+		if volley.phase != Rules.Phase.FLIGHT:
+			break
+		volley.advance_shot()
+	_check(volley.phase == Rules.Phase.FINISHED and volley.winner == -1, "Turn 30 missed shot draws after flight")
+	var ko := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	ko.turn = 30
+	ko.health[1] = 0
+	ko._end_volley()
+	_check(ko.winner == 0 and ko.finish_reason == "ko", "Knockout takes priority on turn 30")
+	var surrender := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	surrender.fire(MISS[0], MISS[1])
+	_check(surrender.surrender(0) and surrender.winner == 1 and surrender.flights.is_empty()
+		and surrender.finish_reason == "surrender", "Surrender during flight cancels the volley")
+	_check(not surrender.surrender(1), "A finished match cannot surrender again")
 
 
 func _check_power_formula() -> void:

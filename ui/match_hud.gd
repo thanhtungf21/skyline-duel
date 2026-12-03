@@ -197,8 +197,8 @@ func _ready() -> void:
 	angle_up = UI.button(aim_panel, Rect2(64, 31, 33, 23), "↑")
 	angle_down.focus_mode = Control.FOCUS_NONE
 	angle_up.focus_mode = Control.FOCUS_NONE
-	angle_down.pressed.connect(func() -> void: angle_adjusted.emit(-2.0))
-	angle_up.pressed.connect(func() -> void: angle_adjusted.emit(2.0))
+	angle_down.pressed.connect(func() -> void: angle_adjusted.emit(-1.0))
+	angle_up.pressed.connect(func() -> void: angle_adjusted.emit(1.0))
 
 	fire = UI.button(dock, Rect2(570, 29, 135, 43), "", true)
 	var fire_fill := Color("#ffc86d")

@@ -922,7 +922,7 @@ func _check_fixed_terrain_movement() -> void:
 		var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
 		var shapes := duel.terrain.duplicate()
 		var landed_on_loading := false
-		for step in range(150):
+		for step in range(ceili(Rules.MOVE_PER_TURN / Rules.MOVE_PER_STEP) + 30):
 			duel.move_active(inward)
 			landed_on_loading = landed_on_loading or duel.feet[shooter].y == Maps.SKYPORT_LEFT_LOADING.position.y
 		var position := duel.feet[shooter]

@@ -19,6 +19,10 @@ const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Colo
 const SKILL_COLORS := [Color("#ff7b6b"), Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
 const ROUND_PAUSE_STEPS := 12
+## Angle change while ↑/↓ is held.
+const AIM_DEGREES_PER_SECOND := 30.0
+## Time to fill the power bar from 0 to 100%.
+const CHARGE_SECONDS := 2.2
 const FREEZE_COLOR := Color("#9fe3ff")
 const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay"]
 const FIELD := Rect2(0, 110, MatchRules.WIDTH, Maps.ROOFTOP_Y - 110.0)
@@ -238,9 +242,9 @@ func _advance_rigs() -> void:
 
 func _advance_aim() -> void:
 	var adjustment := Input.get_axis("ui_down", "ui_up")
-	angle = clampf(angle + adjustment * 55.0 * MatchRules.STEP, match_state.min_angle(), match_state.max_angle())
+	angle = clampf(angle + adjustment * AIM_DEGREES_PER_SECOND * MatchRules.STEP, match_state.min_angle(), match_state.max_angle())
 	if charge_source != ChargeSource.NONE:
-		power = minf(1.0, power + MatchRules.STEP / 1.4)
+		power = minf(1.0, power + MatchRules.STEP / CHARGE_SECONDS)
 	else:
 		var keyboard_movement := int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT))
 		match_state.move_active(pointer_movement if pointer_movement != 0 else keyboard_movement)

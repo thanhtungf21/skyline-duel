@@ -39,7 +39,7 @@ const MAX_RAGE := 100
 ## One rage point for every 4 HP lost to the opponent: about two direct hits fill the bar.
 const RAGE_HP_PER_POINT := 4
 const RAGE_DAMAGE_MULTIPLIER := 1.2
-const MOVE_PER_STEP := 1.5
+const MOVE_PER_STEP := 1.0
 const MOVE_PER_TURN := 180.0
 const AIM_TICKS := 20 * 60
 const TELEPORT_SEARCH := 120.0

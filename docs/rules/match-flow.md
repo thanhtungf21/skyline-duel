@@ -12,6 +12,8 @@ Khi loạt kết thúc, trận tăng số lượt và lấy gió mới. Để t�
 
 ## Di chuyển trên địa hình cố định
 
-Trong 1v1, giữ ←/→ hoặc nút **Trái/Phải** để bò trước khi tích lực. Nhân vật nhìn theo hướng lệnh và giữ hướng khi dừng. Mỗi lượt có 180 đơn vị quãng đường riêng, với tốc độ 90 đơn vị/giây. Đi theo cả hai hướng đều trừ quãng đường đã đi. Đổi lượt cấp lại đủ quãng đường cho người kế tiếp. Đứng trước vách hoặc mép sân không tốn quãng đường.
+Trong 1v1, giữ ←/→ hoặc nút **Trái/Phải** để bò trước khi tích lực. Nhân vật nhìn theo hướng lệnh và giữ hướng khi dừng. Mỗi lượt có 180 đơn vị quãng đường riêng, với tốc độ 60 đơn vị/giây. Đi theo cả hai hướng đều trừ quãng đường đã đi. Đổi lượt cấp lại đủ quãng đường cho người kế tiếp. Đứng trước vách hoặc mép sân không tốn quãng đường.
+
+Giữ ↑/↓ đổi góc 30°/giây, mỗi lần bấm nút góc trên HUD đổi 1°. Giữ Space hoặc nút bắn tích lực từ 0 đến 100% trong 2,2 giây. Hằng số nằm ở `battle/arena.gd` (`AIM_DEGREES_PER_SECOND`, `CHARGE_SECONDS`) và `battle/match_rules.gd` (`MOVE_PER_STEP`).
 
 Vùng va chạm nhân vật chặn khi gặp vách cao hoặc đối thủ. Khi toàn bộ bề ngang nhân vật rời mép bệ, chân cập nhật ngay xuống mặt đỡ cao nhất phía dưới. Di chuyển ngang không leo được lên mặt cao hơn. Hai sân hiện có sàn kín, nên nhân vật dừng ở mép sân. Nòng, vùng trúng đạn và minimap lấy vị trí mới từ luật trận. Phòng tập khóa lệnh bò và đặt lại địa hình cùng vị trí xuất phát khi đặt lại bia.

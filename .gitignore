@@ -1,1 +1,5 @@
 .godot/
+# Ảnh tạm và ảnh ví dụ (docs/workflow/screenshots.md): không commit, xóa lúc nào cũng được.
+captures/*
+!captures/.gdignore
+__pycache__/

@@ -1,0 +1,39 @@
+# Mẫu: tạo hoặc sửa phụ kiện (mũ, kính, tóc)
+
+Phụ kiện là sprite gắn lên đầu qua các neo như `brow`, `eyes`, `crown`. Khác áo, chúng cần **vùng che** và **thứ tự lớp** đúng. Dùng cùng [khóa phong cách](style-lock.md).
+
+## Brief cần có
+
+| Mục | Ví dụ | Mặc định nếu thiếu |
+| --- | --- | --- |
+| Loại | mũ, kính, tóc | Hỏi |
+| Tên và `appearance_id` | Mũ La bàn, `hat_compass` | Hỏi |
+| Hình dáng, màu | mũ lưỡi trai, màu xanh, viền kem | Hỏi |
+| Mũ: có trùm kín không | trùm kín thì phải ẩn tóc | Không trùm, tóc bị cắt theo vành |
+| Chỉ số | `agility: 8` | Một chỉ số, theo mốc phụ kiện cùng loại |
+
+## Prompt tạo ảnh
+
+```
+<dán khóa phong cách>
+<Mũ/Kính/Kiểu tóc> cho nhân vật chibi, đặt đúng vị trí đeo trên đầu trống, ba phần tư quay phải.
+<mô tả hình dáng và màu>. Chỉ vẽ phụ kiện, không vẽ đầu, mặt hay thân.
+Với mũ: thấy rõ vành và lòng mũ. Với kính: thấy cầu kính, hai tròng và gọng. Với tóc: thấy chân tóc, đỉnh và gáy.
+```
+
+## Điểm cần đo khi tích hợp
+
+Lấy mốc trên bản ghép đã duyệt theo [skill](../SKILL.md#đặt-món-theo-mẫu-thiết-kế): mũ lấy điểm tiếp xúc với sọ và đường vành, kính lấy cầu kính cùng tâm hai tròng, tóc lấy đường chân tóc, đỉnh sọ và gáy. Chốt phần ở trước hay sau mặt và vùng cắt tóc qua các bộ phối đại diện. Mũ trùm kín cần ẩn hẳn tóc: `hides` mới nằm trong [đề xuất thiết kế](../../../design/avatar-layering-and-animation.md), chưa có trong danh mục. Làm cách nào thì hỏi người dùng và ghi quyết định trước.
+
+## Nơi khai báo khi tích hợp
+
+1. Ảnh vào sheet tương ứng trong `art/equipment/` (`hat.png`, `glasses.png`, `hair.png`).
+2. Mục `art` trong `equipment/catalog.json`: `region`, `anchor`, `scale`, các đa giác cắt.
+3. Món `stat_gear` (mũ) hoặc `cosmetic` (kính, tóc) trong nhóm tương ứng, cùng `offers` nếu bán.
+4. Tăng `catalog_revision`.
+
+## Nghiệm thu
+
+- Thử trên bộ đang lỗi và ít nhất một bộ có kiểu tóc hoặc mũ khác, cả hai hướng.
+- Không xuyên lớp, không hở viền alpha, hai mắt đọc được khi đeo kính hoặc mũ.
+- `tests/avatar_layers.gd` và `tests/ui_smoke.gd --fixed-fps 60` đạt, render 960×540 và 640×360 đã xem.

@@ -10,15 +10,16 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | --- | --- | --- |
 | Nền hiện tại | SD-01, SD-02 — Đấu cục bộ, sảnh, HUD, chibi | Giữ luồng 1v1, đổi lượt, chơi lại và về sảnh qua các thay đổi sau này. |
 | Song song | SD-03 — Tài liệu và đồng bộ | Máy thứ hai lấy đúng nhánh, đọc bộ nhớ và chạy dự án từ điểm bàn giao. Phụ thuộc URL remote dùng chung. |
-| Ưu tiên chơi thử | [SD-04 — Phòng tập](sd-04-practice.md) | Bản web chạy trên máy tính và điện thoại. Mốc chơi thử 1 cho thấy người mới đọc và chỉnh phát bắn ra sao. |
+| Ưu tiên chơi thử | [SD-04 — Phòng tập](sd-04-practice.md) | Bản web chạy trên máy tính và điện thoại. Mốc chơi thử 1 cho thấy người mới đọc và chỉnh phát bắn ra sao. [Ca rà 3 tia, gió và lực bắn](sd-04-practice.md#rà-lại-3-tia-gió-và-lực-bắn). |
 | Đang triển khai nền local | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) · [Cấu hình demo và dữ liệu](sd-05-demo-data.md) | Thêm đồng hồ và luật kết thúc song song SD-08. Duyệt [bò, quay hướng và nằm bắn](sd-05-full-turn.md#tư-thế-nhìn-ngang-bò-và-nằm-bắn). Khóa cấu trúc dữ liệu sau chơi thử 2. |
-| Thiết kế đã duyệt | [SD-08 đến SD-10 — Delay, địa hình bị phá, chỉ số](sd-08-gunny-core-systems.md) · [Chỉ số SD-10](sd-10-stats.md) | Làm Delay → thử hố trên Bến Mây và dựng mặt nạ → thêm khung chỉ số và bộ mẫu. |
+| Thiết kế đã duyệt | [SD-08 đến SD-10 — Delay, địa hình bị phá, chỉ số](sd-08-gunny-core-systems.md) · [Chỉ số SD-10](sd-10-stats.md) | Làm Delay → thử hố trên Bến Mây và dựng mặt nạ → thêm khung chỉ số và bộ mẫu. Trước khi dựng mặt nạ, [bọc giao diện địa hình](sd-09-terrain-interface.md) để thay ruột mà không đụng luật. |
 | Sau khi có Delay và hố nổ | [SD-07 — Đạo cụ trận](sd-07-items.md) | Đưa Băng và Nộ về luật đã duyệt. Đo lại giá từng món với cấu hình bật/tắt rồi hoàn tất chơi thử 2. |
 | Đang phân tích | [SD-12 — Chuyển cơ chế trận theo Gunny](sd-12-gunny-mechanics.md) | Chốt câu hỏi từng task GM-1 đến GM-8. Làm Delay (GM-1) trước, sau đó mới tới giá đạo cụ, tăng sát thương, Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Thay một phần quyết định của SD-07 và SD-08. |
 | Đang phân tích | [SD-13 — Cấp, kinh nghiệm và HP nhân vật](sd-13-level-and-hp.md) | Cấp 1–50, kinh nghiệm sau trận 1v1 và HP gốc theo cấp chép từ bảng DDTank (500 → 5.650). Đã chốt L1–L7, làm LV-1 đến LV-5. Thay phần HP theo cấp của SD-12 GM-6. |
 | Bản local | [SD-14 — Bảng quản trị bản debug](sd-14-admin-panel.md) | Ctrl+Shift+D ở Sảnh: tiền tệ, cấp, chỉ số thêm, đá, cường hóa. Chỉ bản debug, quản trị online để phía máy chủ. |
 | Sau SD-05 bước 6 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy thấy cùng trạng thái do máy chủ quyết định, kể cả khi kết nối lại. |
 | Đã có bản local | [SD-11 — Trang bị, ngoại hình và chỉ số nâng cao](sd-11-equipment.md) · [Trang bị local](sd-11-equipment-preparation.md#bản-local) | Có Túi, Cửa hàng, Xưởng và ví ba số dư thử nghiệm. Chỉ số trang bị sau SD-10, kho đồ online sau SD-06, xuyên giáp trước bạo kích. |
+| Sau mốc 1v1 hiện tại | [Mở rộng cơ chế trận · SD-09, SD-11, SD-12](sd-12-post-duel-expansion.md) | Thứ tự đề xuất là đào hố và xử thua khi rơi, đạo cụ hỗ trợ, rương trong trận, rồi vũ khí phụ và pet. |
 | Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |
 
 SD-06 triển khai trận PvP sau khi SD-05 chốt cấu trúc trạng thái. Có thể kiểm tra riêng kết nối `wss://` trong lúc chờ phản hồi chơi thử SD-04. Địa hình, vị trí, đồng hồ lượt và điều kiện kết thúc đều ảnh hưởng đến dữ liệu đồng bộ và kết nối lại.

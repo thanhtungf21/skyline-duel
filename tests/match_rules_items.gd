@@ -11,8 +11,8 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const P1_OPENING_SEED := 2
 const P2_OPENING_SEED := 1
-## On Skyport with no wind, 45° at 70% hits the opponent; 20° at 75% hits the tower.
-const HIT := [45.0, 0.70]
+## On Skyport (1440 × 810, SD-12 GM-11) with no wind, 45° at 62% hits the opponent; 20° at 75% hits the tower.
+const HIT := [45.0, 0.62]
 const TOWER := [20.0, 0.75]
 ## Full power at 45° flies past the opponent and out of the field.
 const MISS := [45.0, 1.0]
@@ -35,10 +35,12 @@ func _initialize() -> void:
 	_check_delay()
 	_check_rage()
 	_check_walking_stamina()
+	_check_ground_contact()
 	_check_seat_hp()
 	_check_crit()
+	_check_power_formula()
 	if not failed:
-		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, seat HP, critical hits")
+		print("PASS: power formula, opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits")
 	quit(int(failed))
 
 
@@ -49,6 +51,20 @@ func _check(condition: bool, message: String) -> void:
 
 
 ## A plain duel on Skyport with no wind and no critical hits, so damage checks stay exact.
+## SD-12 GM-11: launch speed grows from 0 in proportion to power, and the field is 1.5 views wide.
+func _check_power_formula() -> void:
+	_check(Rules.launch_speed(0.0) == 0.0 and is_equal_approx(Rules.launch_speed(0.5), Rules.MAX_SPEED * 0.5),
+		"Launch speed is MAX_SPEED × power from 0")
+	_check(absf(Rules.flat_range(65.0, 0.9) - Maps.WIDTH) < 15.0, "A windless 65° shot at 90% crosses the whole field")
+	_check(is_equal_approx(Rules.flat_range(45.0, 0.5), Rules.flat_range(45.0, 1.0) / 4.0), "Doubling power quadruples range")
+	_check(Maps.WIDTH == Maps.VIEW_SIZE.x * Maps.ART_SCALE and Maps.HEIGHT == Maps.VIEW_SIZE.y * Maps.ART_SCALE,
+		"The field is the view times the art scale")
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	state.wind = 0.0
+	state.fire(45.0, 0.0)
+	_check(state.flights[0].velocity.is_zero_approx(), "A 0% release has no launch speed")
+
+
 func _duel() -> Rules:
 	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
 	state.wind = 0.0
@@ -267,25 +283,25 @@ func _check_spread_convergence() -> void:
 	_check(strong_points.size() == 3 and _x_spread(strong_points) > 120.0, "A strong near-vertical x3 fans out")
 	_check(weak_points.size() == 3 and _x_spread(weak_points) < _x_spread(strong_points) / 3.0, "A weak near-vertical x3 stays tight")
 
-	# Rooftop without the cover: a 20° x3 at full range lands its three bullets together.
+	# Rooftop without the cover: a long 20° x3 (onto P2) lands its three bullets together.
 	var flat := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
 	flat.terrain = [Maps.ROOFTOP_FLOOR]
 	flat.active = 0
 	flat.toggle_item(Item.TRIPLE)
-	var flat_points := _blast_points(flat, [20.0, 0.98], 0.0)
+	var flat_points := _blast_points(flat, [20.0, 0.80], 0.0)
 	_check(flat_points.size() == 3 and _x_spread(flat_points) < 20.0, "Low-angle x3 converges along a flat flight")
 
-	# Skyport, no wind: 65° at 84% puts the centre bullet on P2.
+	# Skyport, no wind: 65° at 71% puts the centre bullet on P2.
 	var high := _duel()
 	high.toggle_item(Item.TRIPLE)
-	var points := _blast_points(high, [65.0, 0.84], 0.0)
+	var points := _blast_points(high, [65.0, 0.71], 0.0)
 	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle x3 lands its three bullets together")
 	_check(high.health[1] == Rules.MAX_HP - 3 * roundi(Rules.BASE_DAMAGE * Rules.SPREAD_SCALE),
 		"All three high-angle x3 bullets hit for full spread damage")
 
 	var windy := _duel()
 	windy.toggle_item(Item.TRIPLE)
-	points = _blast_points(windy, [65.0, 0.75], 45.0)
+	points = _blast_points(windy, [65.0, 0.64], 45.0)
 	_check(points.size() == 3 and _x_spread(points) > 40.0, "Wind pulls high-angle x3 bullets apart")
 
 	var fruit := Catalog.weapon({"weapon": "weapon_fruit"}).combat as Dictionary
@@ -295,7 +311,7 @@ func _check_spread_convergence() -> void:
 	pow_state.rage[0] = Rules.MAX_RAGE
 	pow_state.toggle_rage()
 	_check(pow_state.pow_spread(), "Giỏ Đồ Pow is armed")
-	points = _blast_points(pow_state, [65.0, 0.84], 0.0)
+	points = _blast_points(pow_state, [65.0, 0.71], 0.0)
 	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle Pow three-way lands together")
 
 
@@ -611,6 +627,76 @@ func _check_walking_stamina() -> void:
 
 	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
 	_check(not drill.can_move(), "Practice keeps walking locked")
+
+	# Rainbow arch: fighters spawn on the arch, walk up its slope (steps under MAX_CLIMB) and down again.
+	var arch := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+	var half := Rules.FIGHTER_SIZE.x / 2.0
+	for seat in range(2):
+		var spot := arch.feet[seat]
+		_check(spot.y == Maps.rainbow_ground(spot.x, half) and spot.y < Maps.RAINBOW_FLOOR_Y,
+			"Rainbow seat %d stands on the arch" % (seat + 1))
+	var start := arch.feet[0]
+	for step in range(60):
+		arch.move_active(1)
+	_check(arch.feet[0].x == start.x + 60.0 and arch.feet[0].y < start.y,
+		"Walking towards the apex climbs the arch")
+	_check(arch.feet[0].y == Maps.rainbow_ground(arch.feet[0].x, half), "The climber stays on the arch surface")
+	for step in range(60):
+		arch.move_active(-1)
+	_check(arch.feet[0] == start, "Walking back down returns to the same spot")
+
+	# A ledge taller than MAX_CLIMB still blocks; one at the limit is climbed.
+	for rise in [Rules.MAX_CLIMB, Rules.MAX_CLIMB + 2.0]:
+		var ledge := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+		var feet := ledge.feet[0]
+		ledge.terrain = [Maps.ROOFTOP_FLOOR, Rect2(feet.x + half + 0.5, feet.y - rise, 40, rise)]
+		ledge.move_active(1)
+		var climbed: bool = ledge.feet[0].y == feet.y - rise
+		_check(climbed == (rise <= Rules.MAX_CLIMB),
+			"A %d px ledge is %s" % [rise, "climbed" if rise <= Rules.MAX_CLIMB else "blocked"])
+
+
+func _check_ground_contact() -> void:
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+	var left := state.ground_contact(0)
+	var right := state.ground_contact(1)
+	_check(left.get_rotation() < -0.15 and right.get_rotation() > 0.15,
+		"Rainbow slopes tilt the combat hitbox with opposite signs")
+	_check(absf(left.get_rotation() + right.get_rotation()) < 0.03,
+		"Mirrored Rainbow spawns have nearly equal slopes")
+	for seat in 2:
+		var contact := state.ground_contact(seat)
+		for x in range(-13, 14):
+			var bottom := contact * Vector2(x, 0)
+			var gap := Maps.rainbow_column_top(bottom.x) - bottom.y
+			_check(gap >= -0.001 and gap < 2.0, "Hitbox bottom fits above the stepped surface")
+	state.feet[1] = Vector2(Maps.WIDTH / 2.0, Maps.RAINBOW_APEX_Y)
+	_check(is_zero_approx(state.ground_contact(1).get_rotation()), "The apex is flat")
+
+	# A projectile over the downhill edge of the old upright footprint now meets the tilted body.
+	var target := left * Vector2(-12, -39)
+	_check(not state.fighter(0).has_point(target), "The shot reaches outside the upright footprint")
+	_check(is_equal_approx(state._falloff(target, 0), 1.0), "Blast falloff uses the tilted hitbox")
+	state.wind = 0.0
+	var launch := state.muzzle()
+	state.fire(40.0, 0.65)
+	_check(state.projectile.is_equal_approx(launch), "Shot launches at the world-space aim guide on a slope")
+	state.flights[0].position = target - Vector2(5.0, 0.0)
+	state.flights[0].velocity = Vector2(360, 0)
+	state.advance_shot()
+	_check(state.has_impact and state.impact.x < state.fighter(0).position.x,
+		"The projectile hits the tilted box outside the upright footprint")
+
+	# A fresh cut changes the surface even if the fighter still has the same support height.
+	state = Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+	var before := state.feet[0]
+	state.ground_contact(0)
+	_check(state._cut_platform(Vector2(before.x - 23.0, before.y), 13.0), "Cut under the downhill edge")
+	_check(state.feet[0] == before and state.ground_contact(0).is_equal_approx(Transform2D(0.0, before)),
+		"A discontinuous cut drops the cached slope without moving the feet")
+	var flat := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	_check(flat.ground_contact(0).is_equal_approx(Transform2D(0.0, flat.feet[0])),
+		"Flat ground keeps the upright box and original origin")
 
 
 ## SD-13 LV-2: each seat starts at the max_hp of its config; a config without one uses the Fair value.

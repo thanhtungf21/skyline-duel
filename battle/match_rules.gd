@@ -13,8 +13,18 @@ const Maps = preload("res://battle/duel_map.gd")
 const STEP := 1.0 / 60.0
 const WIDTH := Maps.WIDTH
 const FIGHTER_SIZE := Vector2(28, 42)
+const HITBOX := Rect2(Vector2(-FIGHTER_SIZE.x / 2.0, -FIGHTER_SIZE.y), FIGHTER_SIZE)
+const SUPPORT_OFFSETS := [-24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0]
+## Tolerate the map's pixel steps while rejecting ledges, crater walls and ceiling fragments.
+const SUPPORT_TOLERANCE := 2.5
 const MUZZLE_OFFSET := Vector2(31, -17)
 const BLAST_RADIUS := 82.0
+## Launch speed at full power (SD-12 GM-11): v0 = MAX_SPEED × power, from 0. With GRAVITY and no wind a 65° shot
+## reaches the full 1440-unit field at 90% power; flat-ground range is (MAX_SPEED × power)² × sin 2θ / GRAVITY.
+const MAX_SPEED := 1140.0
+const GRAVITY := 560.0
+## Wind acceleration per level of the seven levels −3..+3.
+const WIND_STEP := 15.0
 ## A direct hit takes 22% of a full health bar.
 ## HP of a seat whose config sets no max_hp: the Fair room value and the practice target (SD-13).
 const MAX_HP := 1000
@@ -47,6 +57,8 @@ const MAX_RAGE := 100
 const RAGE_HP_PER_POINT := 4
 const RAGE_DAMAGE_MULTIPLIER := 1.2
 const MOVE_PER_STEP := 1.0
+## Highest step a fighter walks up in one move (SD-09 terrain plan). Flat maps are unaffected.
+const MAX_CLIMB := 6.0
 ## Walking draws from the turn's stamina budget (SD-12 GM-7): one stamina per unit walked.
 ## Stamina spent walking never adds delay; only items and skills do.
 const MOVE_STAMINA_PER_UNIT := 1.0
@@ -78,7 +90,14 @@ const PASS_RAGE := 20
 const SHOT_RAGE := 10
 
 var map_id: Maps.Id
-var terrain: Array
+var terrain: Array:
+	set(value):
+		terrain = value
+		_contact_feet.fill(Vector2.INF)
+var _contact_feet := PackedVector2Array([Vector2.INF, Vector2.INF])
+var _contacts: Array[Transform2D] = [Transform2D.IDENTITY, Transform2D.IDENTITY]
+## Every blast that cut terrain, as Vector3(x, y, radius), oldest first. Art layers draw holes from it.
+var craters: Array[Vector3] = []
 var feet := PackedVector2Array()
 ## Distance walked this turn and the whole stamina points already charged for it.
 var walked := 0.0
@@ -109,6 +128,9 @@ var winner := -1
 var turn := 1
 var aim_ticks := AIM_TICKS
 var wind := 0.0
+## Wind of the turn before, shown beside the current wind so the next shot can be compared (HUD only).
+var previous_wind := 0.0
+var has_previous_wind := false
 var phase := Phase.AIM
 var projectile := Vector2.ZERO
 var impact := Vector2.ZERO
@@ -183,7 +205,63 @@ func fighter(index: int) -> Rect2:
 
 
 func _fighter_at(position: Vector2) -> Rect2:
-	return Rect2(position - Vector2(FIGHTER_SIZE.x / 2.0, FIGHTER_SIZE.y), FIGHTER_SIZE)
+	return Rect2(position + HITBOX.position, HITBOX.size)
+
+
+## The prone pose and the damage hitbox share the same unmirrored ground transform.
+## The upright movement footprint keeps ledge and opponent blocking predictable.
+func ground_contact(index: int) -> Transform2D:
+	var position := feet[index]
+	if _contact_feet[index] != position:
+		_contact_feet[index] = position
+		_contacts[index] = _sample_contact(position)
+	return _contacts[index]
+
+
+func _sample_contact(position: Vector2) -> Transform2D:
+	var flat := Transform2D(0.0, position)
+	var radius: float = SUPPORT_OFFSETS.back()
+	if position.x - radius < 0.0 or position.x + radius >= WIDTH:
+		return flat
+	var samples := PackedFloat32Array()
+	samples.resize(SUPPORT_OFFSETS.size())
+	samples.fill(INF)
+	var nearby: Array[Rect2] = []
+	# Look for the visible surface around the footprint, including the slightly higher uphill side.
+	for shape: Rect2 in terrain:
+		if shape.end.x <= position.x - radius or shape.position.x > position.x + radius:
+			continue
+		if absf(shape.position.y - position.y) > 2.0 * MAX_CLIMB:
+			continue
+		nearby.append(shape)
+		for i in samples.size():
+			var x: float = position.x + SUPPORT_OFFSETS[i]
+			if x >= shape.position.x and x < shape.end.x:
+				samples[i] = minf(samples[i], shape.position.y)
+	if INF in samples:
+		return flat
+	var first := samples[0]
+	var last := samples[-1]
+	var slope := (last - first) / (2.0 * radius)
+	if is_zero_approx(slope) and is_equal_approx(position.y, first):
+		return flat
+	for i in samples.size():
+		var expected: float = first + slope * (SUPPORT_OFFSETS[i] + radius)
+		if absf(samples[i] - expected) > SUPPORT_TOLERANCE:
+			return flat
+		if i > 0 and absf(samples[i] - samples[i - 1]) > MAX_CLIMB:
+			return flat
+	var rotation := atan(slope)
+	var half_width := FIGHTER_SIZE.x * 0.5 * cos(rotation)
+	var y := INF
+	for shape in nearby:
+		var left := maxf(-half_width, shape.position.x - position.x)
+		var right := minf(half_width, shape.end.x - position.x)
+		if left < right:
+			y = minf(y, shape.position.y - maxf(left * slope, right * slope))
+	if not is_finite(y):
+		return flat
+	return Transform2D(rotation, Vector2(position.x, y))
 
 
 func take_events() -> Array[Dictionary]:
@@ -211,16 +289,17 @@ func move_active(direction: int) -> void:
 	position.x = clampf(position.x + distance, half_width, WIDTH - half_width)
 	if position.x == feet[active].x:
 		return
+	# Step onto ground up to MAX_CLIMB above the feet (slopes such as the Rainbow arch); higher edges block.
+	var ground := _ground_below(position.x, position.y - MAX_CLIMB)
+	if not is_finite(ground):
+		return
+	position.y = ground
 	var body := _fighter_at(position)
 	for shape: Rect2 in terrain:
 		if body.intersects(shape):
 			return
-	var ground := _ground_below(position.x, position.y)
-	if not is_finite(ground):
-		return
-	position.y = ground
 	var opponent := fighter(1 - active)
-	if body.merge(_fighter_at(position)).intersects(opponent):
+	if _fighter_at(feet[active]).merge(body).intersects(opponent):
 		return
 	walked += absf(position.x - feet[active].x)
 	feet[active] = position
@@ -240,9 +319,11 @@ func _ground_below(x: float, min_y: float) -> float:
 
 
 func muzzle() -> Vector2:
-	var direction := facing[active]
-	var bounds := fighter(active)
-	return Vector2(bounds.get_center().x, bounds.end.y) + MUZZLE_OFFSET * Vector2(direction, 1.0)
+	return _muzzle_at(active, facing[active])
+
+
+func _muzzle_at(index: int, direction: float) -> Vector2:
+	return feet[index] + MUZZLE_OFFSET * Vector2(direction, 1.0)
 
 
 func min_angle() -> float:
@@ -435,14 +516,14 @@ func fire(angle: float, power: float) -> void:
 
 func _launch_round() -> void:
 	var direction := _volley_direction
-	var speed := lerpf(170.0, 760.0, _volley_power)
+	var speed := launch_speed(_volley_power)
 	var three_way := pow_spread()
 	var offsets := [-SPREAD_DEGREES, 0.0, SPREAD_DEGREES] if spread or three_way else [0.0]
 	var bullet_scale := _volley_scale * (0.52 if three_way and not spread else 1.0)
 	for offset: float in offsets:
 		var radians := deg_to_rad(_volley_angle + offset)
 		flights.append({
-			"position": feet[_volley_shooter] + MUZZLE_OFFSET * Vector2(direction, 1.0),
+			"position": _muzzle_at(_volley_shooter, direction),
 			"velocity": Vector2(direction * cos(radians), -sin(radians)) * speed * spread_speed_scale(_volley_angle, offset),
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,
@@ -451,6 +532,16 @@ func _launch_round() -> void:
 	projectile = flights[0].position
 	events.append({"type": "launch", "round": _volley_round})
 	_volley_round += 1
+
+
+## Launch speed of the centre bullet for a normalised power 0–1 (SD-12 GM-11).
+static func launch_speed(power: float) -> float:
+	return MAX_SPEED * clampf(power, 0.0, 1.0)
+
+
+## Flat-ground range of a windless shot, for the power ↔ distance table and tests.
+static func flat_range(angle: float, power: float) -> float:
+	return pow(launch_speed(power), 2.0) * sin(deg_to_rad(2.0 * angle)) / GRAVITY
 
 
 ## Speed multiplier for a side bullet of x3 or Pow three-way. Every bullet flies as a free projectile; the
@@ -485,7 +576,7 @@ func advance_shot() -> void:
 	var index := 0
 	while index < flights.size():
 		var flight := flights[index]
-		var velocity: Vector2 = flight.velocity + Vector2(wind, 560.0) * STEP
+		var velocity: Vector2 = flight.velocity + Vector2(wind, GRAVITY) * STEP
 		var from: Vector2 = flight.position
 		var next := from + velocity * STEP
 		flight.velocity = velocity
@@ -493,7 +584,8 @@ func advance_shot() -> void:
 		for shape: Rect2 in terrain:
 			hit_distance = minf(hit_distance, _segment_entry(from, next, shape))
 		for fighter_index in range(2):
-			hit_distance = minf(hit_distance, _segment_entry(from, next, fighter(fighter_index)))
+			var inverse := ground_contact(fighter_index).inverse()
+			hit_distance = minf(hit_distance, _segment_entry(inverse * from, inverse * next, HITBOX))
 		if hit_distance <= 1.0:
 			flights.remove_at(index)
 			_apply_blast(from.lerp(next, hit_distance), flight.scale, flight.ammo)
@@ -539,9 +631,9 @@ func _segment_entry(from: Vector2, to: Vector2, shape: Rect2) -> float:
 
 
 func _falloff(point: Vector2, index: int) -> float:
-	var bounds := fighter(index)
-	var closest := point.clamp(bounds.position, bounds.end)
-	return maxf(0.0, 1.0 - point.distance_to(closest) / BLAST_RADIUS)
+	var local := ground_contact(index).inverse() * point
+	var closest := local.clamp(HITBOX.position, HITBOX.end)
+	return maxf(0.0, 1.0 - local.distance_to(closest) / BLAST_RADIUS)
 
 
 func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
@@ -628,6 +720,7 @@ func _cut_platform(point: Vector2, radius: float) -> bool:
 	if updated == terrain:
 		return false
 	terrain = updated
+	craters.append(Vector3(point.x, point.y, radius))
 	events.append({"type": "terrain_changed"})
 	for index in 2:
 		var ground := _ground_below(feet[index].x, feet[index].y)
@@ -699,6 +792,7 @@ func reset_target() -> void:
 	if not practice:
 		return
 	terrain = Maps.terrain(map_id)
+	craters.clear()
 	for index in 2:
 		feet[index] = Maps.spawn(map_id, index)
 	health[1] = max_hp[1]
@@ -854,8 +948,10 @@ func _pass_turn(next: int) -> void:
 	_clear_loadout()
 	turn += 1
 	aim_ticks = AIM_TICKS
+	previous_wind = wind
+	has_previous_wind = true
 	_roll_wind()
 
 
 func _roll_wind() -> void:
-	wind = _rng.randi_range(-3, 3) * 15.0
+	wind = _rng.randi_range(-3, 3) * WIND_STEP

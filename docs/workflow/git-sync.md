@@ -47,6 +47,7 @@ Nếu đã clone, chạy `git status -sb` để nhận diện thay đổi cục 
 Ảnh chụp màn hình và ảnh preview chiếm phần lớn dung lượng repo. Git giữ mọi phiên bản của ảnh, nên ảnh lớn đã push sẽ nằm mãi trong lịch sử.
 
 - Trước khi commit ảnh trong `screenshots/` hoặc `docs/`, chạy `tools/compress_images.py <thư mục ảnh>`. Script giảm ảnh PNG về bảng 256 màu và lưu với tối ưu PNG. Tên và đường dẫn ảnh giữ nguyên, nên liên kết Markdown không đổi. Ảnh chỉ được ghi lại khi nhỏ hơn ít nhất 5%. Ảnh chụp game thường giảm khoảng 70–75%.
+- Trước khi commit ảnh vào `screenshots/`, chạy `python3 -I tools/screenshots.py check` để chắc mỗi ảnh có loại trong [sổ đăng ký](../../screenshots/INDEX.md). Xem [quản lý ảnh chụp](screenshots.md).
 - Trước khi push, chạy `tools/compress_images.py --check --since origin/main`. Lệnh xét ảnh PNG đã thêm hoặc sửa từ `origin/main` đến `HEAD`, cùng ảnh chưa commit. Lệnh trả mã 1 nếu còn ảnh nén được. Khi đó, bỏ `--check` để nén, sửa commit chưa push rồi chạy lại. Ảnh lớn đã nằm trong commit trước vẫn bị đẩy lên dù commit sau có nén, nên phải sửa chính commit chứa ảnh.
 - Không nén asset game trong `art/`, như sprite, atlas và ảnh dùng trong trận, vì cần đủ màu. Script tự bỏ qua `art/`. Chỉ dùng `--allow-art` khi người dùng đồng ý giảm màu cho asset cụ thể.
 - Script cần Python 3 và Pillow.

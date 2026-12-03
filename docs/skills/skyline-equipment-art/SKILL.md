@@ -7,6 +7,10 @@ description: Thiết kế, duyệt preview và tích hợp sprite trang phục, 
 
 Áp dụng tại repo có `project.godot`, `equipment/catalog.json` và `equipment/avatar_rig.gd`. Đọc [khung xương và luật gắn](../../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện) để lấy quy ước tọa độ, lớp atlas và tư thế đang chạy.
 
+## Yêu cầu ngắn của người dùng
+
+Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm mũ …", làm theo [quy trình yêu cầu](../../workflow/asset-requests.md). Chọn mẫu prompt theo loại món: [áo](prompts/outfit.md), [vũ khí](prompts/weapon.md), [phụ kiện](prompts/accessory.md), và luôn dán [khóa phong cách](prompts/style-lock.md) vào prompt tạo ảnh.
+
 ## Duyệt preview
 
 1. Mở concept đã duyệt, đầu/thân gốc và render Godot hiện tại nếu có. Chọn cùng nhân vật, bộ phối, hướng nhìn và tư thế để so sánh. Nếu chỉ được yêu cầu review, dùng ảnh và dữ liệu để xác định nguyên nhân.

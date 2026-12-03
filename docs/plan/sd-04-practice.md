@@ -12,3 +12,19 @@ Mục tiêu: kiểm chứng người chơi đọc được phát bắn và tự 
 6. Lưu cấu hình export web vào Git. Chạy thử bản export qua máy chủ cục bộ trước khi đưa lên link chơi thử.
 7. Kiểm tra link trên trình duyệt máy tính và điện thoại, gồm thời gian tải lần đầu, tỷ lệ khung, thao tác giữ–thả bằng cảm ứng và thời điểm bật âm thanh nếu bản thử có âm thanh. Ghi kích thước bản export và trình duyệt đã thử vào [bàn giao](../STATUS.md#bàn-giao).
 8. Tổ chức mốc chơi thử 1. Quan sát người mới tự vào Phòng tập, bắn rồi xem họ chỉnh gì sau khi trượt. Sửa lỗi cản việc chơi trước khi nghiệm thu, ghi các chỉnh sửa nhỏ vào tiêu chí SD-05 hoặc task HUD riêng.
+
+Khi rà bước 8, thử điểm phát sát tường, nhả lực ở 0% và cách người chơi đọc góc/lực/gió của phát trước. [Hiện trạng và ca kiểm tra đề xuất](../design/gunny-reference-sources.md#đi-và-bắn-điểm-có-thể-cải-thiện)
+
+## Rà lại 3 tia, gió và lực bắn
+
+Hạng mục phân tích của SD-04 và SD-12. Mốc đối chiếu hiện có là phát 45°, 50% lực, cùng cao độ với nòng. Trong ca này, viên giữa đi khoảng 40% bề ngang sân Skyline và 73% bề ngang sân Gunny 4.1. Các số là mốc tham khảo để đọc khác biệt, chưa chốt làm mục tiêu cân bằng. [Bảng số đo, cấu hình đạn và nguồn mã](../design/gunny-reference-sources.md#đối-chiếu-3-tia-gió-và-lực-bắn)
+
+| Thứ tự rà | Khi nào cân nhắc sửa | Phương án thử riêng | Số cần ghi |
+| --- | --- | --- | --- |
+| **1. Tầm bắn và thanh lực** | Nhiều cự ly thường gặp phải dùng lực gần đỉnh, hoặc tăng một ít lực đã vượt bia quá xa. Rà riêng trường hợp người chơi nhả nhầm khi chờ đầy. | Rà đường đổi phần trăm lực sang vận tốc trước. Nếu vấn đề nằm ở nhịp nhả, thử riêng cách giữ đỉnh hiện tại và cách đảo chiều ở đỉnh. Chốt riêng hành vi ở 0%. | Phần trăm bề ngang sân mà viên giữa bay được và độ dịch điểm rơi khi tăng một điểm phần trăm lực. Ghi số lần nhả quá lực khi chơi thử. |
+| **2. Gió** | Người chơi khó nhìn ra khác biệt khi đảo gió, hoặc gió nhẹ làm phát góc cao trượt quá xa. | So hệ số tác động của gió hiện tại với một phương án nhẹ hoặc mạnh hơn. Thử độ mịn và cách chuyển gió giữa lượt riêng với hệ số bẻ đường đạn. | Độ lệch ngang so với gió 0 ở cùng góc/lực, thời gian bay và mức chênh gió giữa hai lượt liên tiếp. |
+| **3. Độ xòe 3 tia** | Cần phân biệt rõ vai trò dồn sát thương của x3 và Pow, hoặc ba viên thường rơi quá sát hay quá xa so với mục tiêu. | So bản hiện tại với bản giảm mức bù vận tốc để xòe hơn. Đo x3 và Pow ba tia riêng, sau khi xác định tầm viên giữa và gió. | Ba tọa độ va chạm, khoảng cách giữa hai điểm ngoài cùng, số viên trúng và tổng sát thương trên một bia. |
+
+**Ca đối chiếu.** Lấy mốc hiện tại trước khi thử biến thể. Dùng các góc 25°, 45°, 65° và một góc gần giới hạn vũ khí. Thử lực 25%, 50%, 75%, 100% với gió 0, rồi dùng gió −1/+1 và −3/+3 ở vài mốc tiêu biểu. Đo trên mặt phẳng ngang nòng trước, sau đó thử hai hướng trên Bến Mây và Cầu Vồng với chênh cao, vật cản hoặc hố. Ghi góc, lực, gió, thời gian bay, điểm va chạm và loại kết quả: chạm đích, chạm đất, chạm vật cản hoặc ra sân.
+
+**Tiêu chí đánh giá.** Cùng seed và chuỗi thao tác phải cho kết quả lặp lại. So từng biến thể với luật hiện tại ở cùng điều kiện. Ghi rõ lợi ích và thay đổi về tầm, độ lệch do gió hoặc khả năng trúng nhiều viên. Chỉ đưa phương án vào luật trận khi đã chốt cảm giác bắn mong muốn và kiểm lại Phòng tập lẫn 1v1. [Luật đạn hiện tại](../rules/ballistics.md) · [Đạo cụ SD-12](sd-12-gunny-mechanics.md#gm-2--chi-phí-đạo-cụ-theo-gunny-thay-giá-sd-07)

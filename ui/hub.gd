@@ -9,13 +9,16 @@ const Economy = preload("res://equipment/economy.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const BACKDROP = preload("res://art/lobby_deck.webp")
 const SERIF = preload("res://art/fonts/NotoSerif-Bold.ttf")
-const ARENAS := [preload("res://battle/arena.tscn"), preload("res://battle/skyport.tscn")]
-const PREVIEWS := [preload("res://battle/rooftop_art.gd"), preload("res://battle/skyport_art.gd")]
-const NAMES := ["Mái nhà hoàng hôn", "Bến Mây"]
-const SUBTITLES := ["Sân phẳng · Chướng ngại thấp", "Hai bệ · Tháp chắn cao"]
+const ARENAS := [preload("res://battle/arena.tscn"), preload("res://battle/skyport.tscn"),
+	preload("res://battle/rainbow.tscn")]
+const PREVIEWS := [preload("res://battle/rooftop_art.gd"), preload("res://battle/skyport_art.gd"),
+	preload("res://battle/rainbow_art.gd")]
+const NAMES := ["Mái nhà hoàng hôn", "Bến Mây", "Cầu Vồng"]
+const SUBTITLES := ["Sân phẳng · Chướng ngại thấp", "Hai bệ · Tháp chắn cao", "Vòm cong · Sân thử chính"]
 const MAP_TIPS := [
 	"Canh lực để vượt qua cụm thông gió giữa sân.",
-	"Nâng góc để vượt tháp, rồi chỉnh lực theo gió."
+	"Nâng góc để vượt tháp, rồi chỉnh lực theo gió.",
+	"Đỉnh vòm che giữa sân. Đi lên dốc để đổi góc, bắn khoét vòm để mở đường."
 ]
 const MODE_NAMES := ["Đấu 1v1", "Phòng tập"]
 const HINTS := ["↑ ↓ Chỉnh góc  ·  Giữ–thả Space để bắn", "Bắn liên tiếp vào bia  ·  R đặt lại bia"]
@@ -30,7 +33,7 @@ enum Mode { DUEL, PRACTICE }
 
 var mode := Mode.DUEL
 var duel_items_enabled := true
-var selected_map := Maps.Id.SKYPORT
+var selected_map := Maps.Id.RAINBOW
 var fighter_loadouts: Array[Dictionary] = []
 ## Level and max HP plate on each seat card (SD-13 LV-4).
 var seat_level_labels: Array[Label] = []
@@ -101,10 +104,9 @@ func _ready() -> void:
 	map_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	var group := ButtonGroup.new()
-	for id in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
-		var x := 475 if id == Maps.Id.SKYPORT else 650
-		var width := 163 if id == Maps.Id.SKYPORT else 248
-		var map_button := _button(room, Rect2(x, 282, width, 35), NAMES[id])
+	for slot in range(3):
+		var id: Maps.Id = [Maps.Id.RAINBOW, Maps.Id.SKYPORT, Maps.Id.ROOFTOP][slot]
+		var map_button := _button(room, Rect2([475, 604, 723][slot], 282, [120, 110, 175][slot], 35), NAMES[id])
 		map_button.toggle_mode = true
 		map_button.button_group = group
 		map_button.tooltip_text = MAP_TIPS[id]

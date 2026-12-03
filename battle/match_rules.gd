@@ -109,6 +109,9 @@ var winner := -1
 var turn := 1
 var aim_ticks := AIM_TICKS
 var wind := 0.0
+## Wind of the turn before, shown beside the current wind so the next shot can be compared (HUD only).
+var previous_wind := 0.0
+var has_previous_wind := false
 var phase := Phase.AIM
 var projectile := Vector2.ZERO
 var impact := Vector2.ZERO
@@ -854,6 +857,8 @@ func _pass_turn(next: int) -> void:
 	_clear_loadout()
 	turn += 1
 	aim_ticks = AIM_TICKS
+	previous_wind = wind
+	has_previous_wind = true
 	_roll_wind()
 
 

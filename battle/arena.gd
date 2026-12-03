@@ -45,18 +45,21 @@ const POPUP_SIZE := 22
 const CRIT_POPUP_SIZE := 34
 const SELF_POPUP_SIZE := 18
 const POPUP_COLOR := Color("#fff4da")
-const CRIT_POPUP_COLOR := Color("#f0141e")
+## Gunny's critical digits are an orange-yellow gradient on a red plate; the font digit is stacked in three bands.
+const CRIT_POPUP_COLOR := Color("#ffb020")
+const CRIT_POPUP_TOP := Color("#fff08a")
+const CRIT_POPUP_BOTTOM := Color("#ff5a00")
 const SELF_POPUP_COLOR := Color("#d9c8ff")
 const POPUP_OUTLINE := Color("#17263c")
-const CRIT_POPUP_OUTLINE := Color("#3d0b14")
+const CRIT_POPUP_OUTLINE := Color("#2a0508")
 ## Burst plate behind a critical number: a squashed star in gold with a warm core and a dark rim.
 const CRIT_BURST_POINTS := 14
 const CRIT_BURST_PAD := 12.0
 const CRIT_BURST_INNER := 0.74
 const CRIT_BURST_SQUASH := 0.56
-const CRIT_BURST_FILL := Color("#ffd04d")
-const CRIT_BURST_CORE := Color("#fff1b0")
-const CRIT_BURST_RIM := Color("#7a1a10")
+const CRIT_BURST_FILL := Color("#d4141c")
+const CRIT_BURST_CORE := Color("#8f0c14")
+const CRIT_BURST_RIM := Color("#2a0508")
 ## Numbers start above the seat badge; bullets of one volley fan out sideways and stack upward.
 const POPUP_HEAD_OFFSET := 84.0
 const POPUP_JITTER := [0.0, -24.0, 24.0]
@@ -820,8 +823,14 @@ func _draw_damage_popups() -> void:
 		if crit:
 			_draw_crit_burst(width * 0.5 + CRIT_BURST_PAD, alpha)
 		var baseline := Vector2(-width / 2.0, size * 0.35)
-		draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6 if crit else 5, Color(outline, alpha))
-		draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(color, alpha))
+		draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8 if crit else 5, Color(outline, alpha))
+		if crit:
+			# Bottom band, middle band and top band, each lifted a little: reads as a vertical gradient.
+			draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(CRIT_POPUP_BOTTOM, alpha))
+			draw_string(font, baseline + Vector2(0, -size * 0.07), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(color, alpha))
+			draw_string(font, baseline + Vector2(0, -size * 0.14), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(CRIT_POPUP_TOP, alpha * 0.9))
+		else:
+			draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(color, alpha))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -837,7 +846,7 @@ func _draw_crit_burst(radius: float, alpha: float) -> void:
 	draw_colored_polygon(outer, Color(CRIT_BURST_FILL, alpha * 0.95))
 	draw_colored_polygon(core, Color(CRIT_BURST_CORE, alpha * 0.9))
 	outer.append(outer[0])
-	draw_polyline(outer, Color(CRIT_BURST_RIM, alpha), 2.0, true)
+	draw_polyline(outer, Color(CRIT_BURST_RIM, alpha), 3.0, true)
 
 
 func _draw_ghost() -> void:

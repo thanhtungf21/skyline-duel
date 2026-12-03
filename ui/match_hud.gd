@@ -24,12 +24,19 @@ const PortraitRig = preload("res://equipment/avatar_rig.gd")
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const Level = preload("res://equipment/character_level.gd")
+const ItemIcon = preload("res://ui/item_icon.gd")
 const AMBER := Color("#ffc87c")
 ## Panels floating over the field let the sky and map show through; buttons keep solid fills for legible labels.
 const FIELD_PANEL := Color(UI.PANEL, 0.74)
-const DOCK_FILL := Color("#103542", 0.86)
+## Neutral grey metal for the aim dock (angle and power), as in Gunny's tool strip, so the gauges read without a tint.
+const DOCK_FILL := Color("#25282c", 0.92)
+const DOCK_EDGE := Color("#6b7178")
+const DOCK_TRACK := Color("#14161a")
+const DOCK_INK := Color("#e4e7ea")
+const DOCK_MUTED := Color("#a7adb4")
+const DOCK_BUTTON := Color("#3a3f45")
 const RAGE_COLOR := Color("#ff9bac")
-const MAP_AREA := Rect2(10, 30, 146, 53)
+const MAP_AREA := Rect2(8, 21, 128, 48)
 const SKILL_TITLES := ["Khiên"]
 const SKILL_ARMED := ["Đã bật khiên"]
 const DAMAGE_ITEMS := [Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50]
@@ -58,7 +65,11 @@ var damage_buttons: Array[Button] = []
 var item_panel: Panel
 var items_off_label: Label
 var item_buttons: Array[Button] = []
+var item_icons: Array[Control] = []
+var damage_icons: Array[Control] = []
+var damage_styles: Array[StyleBoxFlat] = []
 var item_styles: Array[StyleBoxFlat] = []
+var icon_styles: Array[StyleBoxFlat] = []
 var neutral_style := UI.panel_style(FIELD_PANEL, UI.EDGE)
 var previous_active := -2
 var active_plate: Panel
@@ -78,6 +89,12 @@ var feedback_label: Label
 var angle_label: Label
 var angle_dial: Control
 var dial_angle := 45.0
+var dial_min := 15.0
+var dial_max := 80.0
+var wind_vane: Control
+var vane_wind := 0
+var vane_previous := 0
+var vane_has_previous := false
 var angle_slider: HSlider
 var power_label: Label
 var power_bar: ProgressBar
@@ -126,35 +143,43 @@ var reward_xp_count: Label
 func _ready() -> void:
 	_add_player_card(0, 20)
 	_add_player_card(1, 563)
-	var summary := UI.panel(self, Rect2(306, 12, 348, 85), FIELD_PANEL)
-	status_label = _centered_label(summary, Rect2(60, 4, 228, 24), 13)
-	feedback_label = _centered_label(summary, Rect2(59, 61, 230, 19), 12, UI.MUTED)
+	var summary := UI.panel(self, Rect2(330, 10, 300, 62), FIELD_PANEL)
+	status_label = _centered_label(summary, Rect2(50, 2, 200, 19), 12)
+	feedback_label = _centered_label(summary, Rect2(50, 45, 200, 15), 11, UI.MUTED)
 	feedback_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	# Hovering a trimmed line shows it in full.
 	feedback_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
-	wind_label = _centered_label(summary, Rect2(56, 33, 236, 25), 16, AMBER)
-	countdown = _centered_label(self, Rect2(404, 125, 152, 77), 55, AMBER)
+	# The label keeps the wind in words for tooltips and tests; the vane control draws it.
+	wind_label = _centered_label(summary, Rect2(50, 22, 200, 22), 12, AMBER)
+	wind_label.visible = false
+	wind_vane = Control.new()
+	wind_vane.position = Vector2(50, 22)
+	wind_vane.size = Vector2(200, 22)
+	wind_vane.mouse_filter = Control.MOUSE_FILTER_PASS
+	summary.add_child(wind_vane)
+	wind_vane.draw.connect(_draw_wind_vane)
+	countdown = _centered_label(self, Rect2(404, 112, 152, 77), 55, AMBER)
 	countdown.add_theme_font_override("font", Style.SERIF)
 	countdown.add_theme_color_override("font_shadow_color", Color("#132536"))
 	countdown.add_theme_constant_override("shadow_offset_y", 3)
-	countdown_caption = _centered_label(self, Rect2(407, 194, 146, 23), 13)
+	countdown_caption = _centered_label(self, Rect2(407, 181, 146, 23), 13)
 	countdown_caption.text = "Giây còn lại"
 	_build_forecast()
-	active_plate = UI.panel(self, Rect2(12, 12, 196, 77), FIELD_PANEL)
-	active_portrait = UI.panel(active_plate, Rect2(8, 7, 55, 62), UI.EDGE)
+	active_plate = UI.panel(self, Rect2(12, 10, 176, 54), FIELD_PANEL)
+	active_portrait = UI.panel(active_plate, Rect2(6, 5, 38, 43), UI.EDGE)
 	active_portrait.clip_contents = true
 	active_portrait.draw.connect(func() -> void: _draw_portrait(active_portrait, active_seat))
-	UI.label(active_plate, Rect2(73, 9, 114, 20), "Đến lượt", 13)
-	active_name = Style.label(active_plate, Rect2(73, 36, 116, 29), "", 15)
+	UI.label(active_plate, Rect2(52, 5, 118, 16), "Đến lượt", 12)
+	active_name = Style.label(active_plate, Rect2(52, 23, 120, 26), "", 13)
 	for seat in range(2):
-		var token := UI.panel(summary, Rect2(8 + 279 * seat, 8, 53, 68), UI.EDGE)
+		var token := UI.panel(summary, Rect2(6 + 244 * seat, 6, 44, 50), UI.EDGE)
 		token.clip_contents = true
 		token.draw.connect(_draw_portrait.bind(token, seat))
-		var seat_tag := UI.panel(token, Rect2(0, 49, 53, 19), Color("#142c42dc"))
-		_centered_label(seat_tag, Rect2(0, 0, 53, 18), 11, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
-	map_panel = UI.panel(self, Rect2(774, 12, 174, 94), FIELD_PANEL)
-	UI.label(map_panel, Rect2(10, 5, 154, 20), "Bản đồ sân", 14, UI.MUTED)
+		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
+		_centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
+	map_panel = UI.panel(self, Rect2(804, 10, 144, 76), FIELD_PANEL)
+	UI.label(map_panel, Rect2(8, 2, 128, 18), "Bản đồ sân", 12, UI.MUTED)
 	map_panel.draw.connect(_draw_map)
 	restart_button = UI.button(self, Rect2(752, 384, 62, 32), "Chơi lại")
 	restart_button.add_theme_font_size_override("font_size", 14)
@@ -192,18 +217,32 @@ func _ready() -> void:
 		var button := UI.button(item_panel, Rect2(7, 29 + item * 43, 87, 38), "")
 		button.focus_mode = Control.FOCUS_NONE
 		button.clip_text = true
-		button.add_theme_font_size_override("font_size", 14)
+		button.add_theme_font_size_override("font_size", 12)
 		button.tooltip_text = "%s. Tốn %d thể lực. Phím %d." % [ITEM_EFFECTS[item], Rules.ITEM_COSTS[item], item + 3]
 		button.pressed.connect(func() -> void: item_requested.emit(item))
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var icon := ItemIcon.new(item)
+		icon.position = Vector2(4, 4)
+		button.add_child(icon)
+		item_icons.append(icon)
 		item_buttons.append(button)
 	var selected := UI.panel_style(Color("#4a3b22"), AMBER, 8)
 	selected.set_border_width_all(2)
 	var base: Button = item_buttons[0]
 	item_styles = [selected, UI.panel_style(Color("#5a4829"), AMBER, 8),
 		base.get_theme_stylebox("normal"), base.get_theme_stylebox("hover")]
+	# Item-column buttons carry an icon at the left, so their label needs room; damage buttons keep the plain styles.
+	for style in item_styles:
+		var padded: StyleBoxFlat = style.duplicate()
+		padded.content_margin_left = 38.0
+		icon_styles.append(padded)
+		var compact: StyleBoxFlat = style.duplicate()
+		compact.content_margin_left = 28.0
+		compact.content_margin_right = 2.0
+		damage_styles.append(compact)
 
 	var dock := UI.panel(self, Rect2(11, 424, 938, 106), DOCK_FILL)
-	dock.add_theme_stylebox_override("panel", UI.panel_style(DOCK_FILL, Color("#749a87"), 13))
+	dock.add_theme_stylebox_override("panel", UI.panel_style(DOCK_FILL, DOCK_EDGE, 13))
 	var aim_panel := UI.panel(dock, Rect2(8, 8, 151, 86), Color.TRANSPARENT)
 	aim_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	angle_dial = Control.new()
@@ -211,7 +250,7 @@ func _ready() -> void:
 	angle_dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aim_panel.add_child(angle_dial)
 	angle_dial.draw.connect(_draw_angle_dial)
-	angle_label = _centered_label(aim_panel, Rect2(6, 27, 52, 21), 14)
+	angle_label = _centered_label(aim_panel, Rect2(6, 27, 52, 21), 14, DOCK_INK)
 	angle_slider = HSlider.new()
 	angle_slider.position = Vector2(7, 58)
 	angle_slider.size = Vector2(94, 20)
@@ -228,6 +267,8 @@ func _ready() -> void:
 	angle_up.focus_mode = Control.FOCUS_NONE
 	angle_down.pressed.connect(func() -> void: angle_adjusted.emit(-1.0))
 	angle_up.pressed.connect(func() -> void: angle_adjusted.emit(1.0))
+	_neutral_button(angle_down)
+	_neutral_button(angle_up)
 
 	fire = UI.button(dock, Rect2(570, 29, 135, 43), "", true)
 	var fire_fill := Color("#ffc86d")
@@ -239,8 +280,9 @@ func _ready() -> void:
 	fire.tooltip_text = "Giữ để tích lực, thả để bắn  ·  Space"
 	fire.button_down.connect(func() -> void: charge_started.emit())
 	fire.button_up.connect(func() -> void: charge_released.emit())
-	power_label = UI.label(dock, Rect2(122, 11, 153, 22), "", 16, AMBER)
+	power_label = UI.label(dock, Rect2(122, 11, 153, 22), "", 16, DOCK_INK)
 	power_bar = UI.meter(dock, Rect2(124, 47, 425, 13), AMBER)
+	power_bar.add_theme_stylebox_override("background", UI.panel_style(DOCK_TRACK, DOCK_EDGE, 4))
 	power_overlay = Control.new()
 	power_overlay.position = power_bar.position
 	power_overlay.size = power_bar.size
@@ -248,10 +290,12 @@ func _ready() -> void:
 	dock.add_child(power_overlay)
 	power_overlay.draw.connect(_draw_power_scale)
 
-	var numbers := UI.panel(dock, Rect2(717, 8, 212, 90), FIELD_PANEL)
+	var numbers := UI.panel(dock, Rect2(717, 8, 212, 90), Color("#1b1e22", 0.9))
+	numbers.add_theme_stylebox_override("panel", UI.panel_style(Color("#1b1e22", 0.9), DOCK_EDGE, 8))
 	for i in range(3):
 		dock_stats.append(UI.label(numbers, Rect2(9, 2 + i * 28, 193, 19), "", 12))
 		dock_bars.append(UI.meter(numbers, Rect2(9, 21 + i * 28, 193, 6), [UI.P1, AMBER, RAGE_COLOR][i]))
+		dock_bars[i].add_theme_stylebox_override("background", UI.panel_style(DOCK_TRACK, Color.TRANSPARENT, 4))
 	var skills := UI.panel(self, Rect2(328, 384, 325, 32), FIELD_PANEL)
 	skills_title = UI.label(self, Rect2(133, 384, 193, 28), "", 12, UI.INK)
 	skills_title.visible = false
@@ -262,6 +306,11 @@ func _ready() -> void:
 		damage.add_theme_font_size_override("font_size", 12)
 		damage.focus_mode = Control.FOCUS_NONE
 		damage.pressed.connect(func() -> void: item_requested.emit(item))
+		damage.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var damage_icon := ItemIcon.new(item, 24.0)
+		damage_icon.position = Vector2(2, 2)
+		damage.add_child(damage_icon)
+		damage_icons.append(damage_icon)
 		damage_buttons.append(damage)
 	_add_skill(skills, 164, Rules.Skill.GUARD,
 		"Giảm 50% sát thương nhận cho đến đầu lượt sau")
@@ -390,10 +439,19 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	status_label.text = _status(state, charging)
 	status_label.add_theme_color_override("font_color", UI.PLAYERS[highlighted] if highlighted >= 0 else UI.INK)
 	wind_label.text = _wind_text(state.wind)
+	vane_wind = roundi(state.wind / 15.0)
+	vane_previous = roundi(state.previous_wind / 15.0)
+	vane_has_previous = state.has_previous_wind and not state.practice
+	wind_vane.tooltip_text = wind_label.text + (("  ·  Lượt trước: " + _wind_text(state.previous_wind)) if vane_has_previous else "")
+	wind_vane.queue_redraw()
 	wind_label.tooltip_text = "Giữ nguyên gió giữa các phát" if practice else ""
 	feedback_label.text = last_shot
 	feedback_label.tooltip_text = last_shot
 	angle_label.text = "%d°" % roundi(angle)
+	if not is_equal_approx(dial_min, state.min_angle()) or not is_equal_approx(dial_max, state.max_angle()):
+		dial_min = state.min_angle()
+		dial_max = state.max_angle()
+		angle_dial.queue_redraw()
 	if not is_equal_approx(dial_angle, angle) or dial_facing != state.facing[state.active]:
 		dial_facing = state.facing[state.active]
 		dial_angle = angle
@@ -429,8 +487,9 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		button.disabled = not state.can_toggle_item(item)
 		var charges := state.charges_left(item)
 		var cost := "hết" if charges == 0 else str(Rules.ITEM_COSTS[item])
-		var charge_text := " %d/1" % charges if charges >= 0 else ""
-		button.text = "%s %s%s%s\n%s TL" % [str(item + 3), "✓ " if chosen else "", ITEM_TITLES[item], charge_text, cost]
+		var charge_text := " ×%d" % charges if charges >= 0 else ""
+		button.text = "%s%s%s\n%s TL" % ["✓ " if chosen else "", ITEM_TITLES[item], charge_text, cost]
+		item_icons[item].set_dimmed(button.disabled and not chosen)
 		var blocked := ""
 		if button.disabled:
 			if charges == 0:
@@ -443,13 +502,13 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 				blocked = "Đang có hỗ trợ xung đột."
 		button.tooltip_text = "%s · Phím %d. %s" % [ITEM_EFFECTS[item], item + 3, blocked]
 		if chosen:
-			button.add_theme_stylebox_override("normal", item_styles[0])
-			button.add_theme_stylebox_override("hover", item_styles[1])
+			button.add_theme_stylebox_override("normal", icon_styles[0])
+			button.add_theme_stylebox_override("hover", icon_styles[1])
 			button.add_theme_color_override("font_color", AMBER)
 			button.add_theme_color_override("font_hover_color", AMBER)
 		else:
-			button.add_theme_stylebox_override("normal", item_styles[2])
-			button.add_theme_stylebox_override("hover", item_styles[3])
+			button.add_theme_stylebox_override("normal", icon_styles[2])
+			button.add_theme_stylebox_override("hover", icon_styles[3])
 			button.remove_theme_color_override("font_color")
 			button.remove_theme_color_override("font_hover_color")
 	map_state = state
@@ -677,7 +736,8 @@ func _refresh_damage_items(state: Rules) -> void:
 		var button := damage_buttons[slot]
 		var chosen := state.item_selected(item)
 		button.disabled = not state.can_toggle_item(item)
-		button.text = "%s%s · %d" % ["✓ " if chosen else "", DAMAGE_TITLES[slot], Rules.ITEM_COSTS[item]]
+		button.text = "%s%s·%d" % ["✓" if chosen else "", DAMAGE_TITLES[slot].trim_prefix("+"), Rules.ITEM_COSTS[item]]
+		damage_icons[slot].set_dimmed(button.disabled and not chosen)
 		var reason := ""
 		if button.disabled and not chosen:
 			if state.ammo != Rules.Ammo.NORMAL:
@@ -688,8 +748,8 @@ func _refresh_damage_items(state: Rules) -> void:
 				reason = " Chỉ chọn khi đang ngắm."
 		button.tooltip_text = "%s sát thương lên đối thủ cho mọi viên của phát này. Cộng dồn với món còn lại và Nộ. Tốn %d thể lực. Phím %d. Hệ số hiện tại ×%s.%s" % [
 			DAMAGE_TITLES[slot], Rules.ITEM_COSTS[item], DAMAGE_KEYS[slot], String.num(total, 2), reason]
-		button.add_theme_stylebox_override("normal", item_styles[0] if chosen else item_styles[2])
-		button.add_theme_stylebox_override("hover", item_styles[1] if chosen else item_styles[3])
+		button.add_theme_stylebox_override("normal", damage_styles[0] if chosen else damage_styles[2])
+		button.add_theme_stylebox_override("hover", damage_styles[1] if chosen else damage_styles[3])
 		if chosen:
 			button.add_theme_color_override("font_color", AMBER)
 			button.add_theme_color_override("font_hover_color", AMBER)
@@ -709,11 +769,17 @@ func _add_skill(parent: Control, x: int, skill: int, effect: String) -> void:
 	skill_buttons.append(button)
 
 
+func _process(_delta: float) -> void:
+	# The turn marker pulses, so the minimap redraws each frame while a seat is on turn.
+	if not PortraitRig.reduced_motion and map_state != null and previous_active >= 0 and is_visible_in_tree():
+		map_panel.queue_redraw()
+
+
 func _draw_map() -> void:
 	if map_state == null:
 		return
 	map_panel.draw_rect(MAP_AREA, Color("#0c1829"))
-	for x in range(0, 147, 24):
+	for x in range(0, int(MAP_AREA.size.x) + 1, 21):
 		var point := MAP_AREA.position + Vector2(x, 0)
 		map_panel.draw_line(point, point + Vector2(0, MAP_AREA.size.y), Color("#223650"))
 	for shape: Rect2 in map_state.terrain:
@@ -727,7 +793,12 @@ func _draw_map() -> void:
 		var color: Color = UI.PLAYERS[index]
 		var marker := _map_point(map_state.fighter(index).get_center())
 		if previous_active == index:
-			map_panel.draw_arc(marker, 6, 0, TAU, 16, color, 1, true)
+			# Pulsing ring around the seat on turn, as Gunny's own marker does; still when motion is reduced.
+			var beat := 0.0 if PortraitRig.reduced_motion else 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
+			map_panel.draw_arc(marker, 5.0 + 2.5 * beat, 0, TAU, 20, Color(color, 1.0 - 0.5 * beat), 1.5, true)
+			if map_state.phase == Rules.Phase.AIM and not (practice and index == 1):
+				map_panel.draw_colored_polygon(PackedVector2Array([marker + Vector2(0, -7), marker + Vector2(3.5, -11),
+					marker + Vector2(-3.5, -11)]), color)
 		color = color if map_state.health[index] > 0 else UI.EDGE
 		if practice and index == 1:
 			map_panel.draw_colored_polygon(PackedVector2Array([marker + Vector2(0, -5), marker + Vector2(5, 0),
@@ -746,36 +817,90 @@ func _map_point(point: Vector2) -> Vector2:
 
 func _draw_angle_dial() -> void:
 	var center := Vector2(32, 27)
-	angle_dial.draw_circle(center, 24, Color("#193f4a"), true, -1, true)
-	angle_dial.draw_arc(center, 24, 0, TAU, 32, Color("#679186"), 1.0, true)
-	angle_dial.draw_arc(center, 18, PI, TAU, 24, Color("#679186"), 1.0, true)
-	var needle := Vector2.from_angle(-deg_to_rad(dial_angle)) * Vector2(dial_facing, 1.0) * 18.0
-	angle_dial.draw_line(center, center + needle, AMBER, 2.0, true)
+	var facing := Vector2(dial_facing, 1.0)
+	angle_dial.draw_circle(center, 24, Color("#1a1d21"), true, -1, true)
+	# Wedge of the angles this weapon may use, so the limits are visible before the player tries them.
+	var wedge := PackedVector2Array([center])
+	var steps := 12
+	for step in steps + 1:
+		var degree := lerpf(dial_min, dial_max, float(step) / steps)
+		wedge.append(center + Vector2.from_angle(-deg_to_rad(degree)) * facing * 22.0)
+	angle_dial.draw_colored_polygon(wedge, Color("#5d646c", 0.85))
+	angle_dial.draw_arc(center, 24, 0, TAU, 32, DOCK_EDGE, 1.0, true)
+	for degree in [dial_min, dial_max]:
+		angle_dial.draw_line(center, center + Vector2.from_angle(-deg_to_rad(degree)) * facing * 24.0, DOCK_MUTED, 1.0, true)
+	var needle := Vector2.from_angle(-deg_to_rad(dial_angle)) * facing * 20.0
+	angle_dial.draw_line(center, center + needle, Color("#10131a"), 4.0, true)
+	angle_dial.draw_line(center, center + needle, DOCK_INK, 2.0, true)
+	angle_dial.draw_circle(center, 2.5, DOCK_INK)
+
+
+func _draw_wind_vane() -> void:
+	var font := ThemeDB.fallback_font
+	var edge := Color("#10202e")
+	wind_vane.draw_rect(Rect2(Vector2.ZERO, wind_vane.size), Color(edge, 0.5))
+	var side := signi(vane_wind)
+	var text := "Gió lặng" if side == 0 else ("sang phải" if side > 0 else "sang trái")
+	if side != 0:
+		_draw_chevrons(Vector2(14, 11), side, mini(absi(vane_wind), 3), 13.0, AMBER)
+	wind_vane.draw_string_outline(font, Vector2(36, 19), str(absi(vane_wind)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, edge)
+	wind_vane.draw_string(font, Vector2(36, 19), str(absi(vane_wind)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, AMBER)
+	wind_vane.draw_string(font, Vector2(54, 16), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	if vane_has_previous:
+		wind_vane.draw_line(Vector2(122, 4), Vector2(122, 18), Color(UI.MUTED, 0.5), 1.0)
+		wind_vane.draw_string(font, Vector2(127, 15), "Trước", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		var previous_side := signi(vane_previous)
+		if previous_side != 0:
+			_draw_chevrons(Vector2(170, 11), previous_side, 1, 9.0, UI.MUTED)
+		wind_vane.draw_string(font, Vector2(182, 16), str(absi(vane_previous)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.MUTED)
+
+
+## One chevron per wind level, pointing the way the wind blows. The side is also written in words beside it.
+func _draw_chevrons(origin: Vector2, direction: int, count: int, height: float, color: Color) -> void:
+	for index in count:
+		var x := origin.x - direction * 4.0 + direction * index * height * 0.62
+		var points := PackedVector2Array([Vector2(x - direction * height * 0.1, origin.y - height * 0.5),
+			Vector2(x + direction * height * 0.42, origin.y), Vector2(x - direction * height * 0.1, origin.y + height * 0.5)])
+		wind_vane.draw_polyline(points, Color("#10202e", 0.9), 5.0, true)
+		wind_vane.draw_polyline(points, color, 2.5, true)
+
+
+func _neutral_button(button: Button) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var fill := DOCK_BUTTON
+		if state == "hover":
+			fill = fill.lightened(0.12)
+		elif state == "pressed":
+			fill = fill.darkened(0.2)
+		elif state == "disabled":
+			fill = Color("#2a2d31")
+		button.add_theme_stylebox_override(state, UI.panel_style(fill, DOCK_EDGE, 8))
+	button.add_theme_color_override("font_color", DOCK_INK)
 
 
 func _draw_power_scale() -> void:
 	for tick in range(1, 20):
 		var x := power_overlay.size.x * tick / 20.0
-		power_overlay.draw_line(Vector2(x, 2), Vector2(x, 12 if tick % 5 == 0 else 6), Color("#a9b8c9"))
+		power_overlay.draw_line(Vector2(x, 2), Vector2(x, 12 if tick % 5 == 0 else 6), Color("#c3c8ce"))
 	var font := ThemeDB.fallback_font
 	var width := power_overlay.size.x
 	for value in [0, 25, 50, 75, 100]:
 		var caption := str(value)
 		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		var x := clampf(width * value / 100.0 - text_width / 2.0, 0.0, width - text_width)
-		power_overlay.draw_string(font, Vector2(x, 26), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		power_overlay.draw_string(font, Vector2(x, 26), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DOCK_MUTED)
 	if last_power >= 0.0:
 		var x := clampf(last_power * width, 1.0, width - 1.0)
-		power_overlay.draw_line(Vector2(x, 0), Vector2(x, 14), UI.P1, 2)
-		power_overlay.draw_colored_polygon(PackedVector2Array([Vector2(x - 4, -3), Vector2(x + 4, -3), Vector2(x, 3)]), UI.P1)
+		power_overlay.draw_line(Vector2(x, 0), Vector2(x, 14), DOCK_INK, 2)
+		power_overlay.draw_colored_polygon(PackedVector2Array([Vector2(x - 4, -3), Vector2(x + 4, -3), Vector2(x, 3)]), DOCK_INK)
 		var caption := "Trước: %d%%" % roundi(last_power * 100.0)
 		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		power_overlay.draw_string(font, Vector2(width - text_width, -9), caption,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.P1)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DOCK_INK)
 
 
 func _build_forecast() -> void:
-	forecast_panel = UI.panel(self, Rect2(330, 101, 300, 24), FIELD_PANEL)
+	forecast_panel = UI.panel(self, Rect2(330, 76, 300, 24), FIELD_PANEL)
 	forecast_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	UI.label(forecast_panel, Rect2(8, 3, 40, 18), "Tiếp", 12, UI.MUTED)
 	for slot in range(2):
@@ -841,4 +966,6 @@ func _wind_text(wind: float) -> String:
 func _draw_portrait(panel: Control, seat: int) -> void:
 	if seat >= portraits.size():
 		return
-	portraits[seat].draw(panel, Vector2(panel.size.x * 0.5, 94), 1.0, 25.0, 1.65, {"hide_shadow": true})
+	# Authored for a 62 px tall portrait box; scale to the box actually given.
+	var fit := panel.size.y / 62.0
+	portraits[seat].draw(panel, Vector2(panel.size.x * 0.5, 94.0 * fit), 1.0, 25.0, 1.65 * fit, {"hide_shadow": true})

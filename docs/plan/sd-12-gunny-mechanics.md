@@ -433,6 +433,16 @@ Tiêu chí nghiệm thu: chuỗi gió 1v1 có bước tối đa 1,0 theo nấc 0
 
 Đã tích hợp và kiểm thử trên Godot 4.7.2. Đã xem gió lẻ và **Hiệp trước** trong bản render 960×540 và 640×360 ở Cầu Vồng và Bến Mây. [Luật hiện hành](../rules/ballistics.md)
 
+## GM-13 · Quỹ đạo và thang lực viên thường
+
+Tiêu chí nghiệm thu: với mẫu sân 1021 và đạn 6 của DDTank41, lực 0–100% quy đổi thành 0–2000, thành phần vận tốc đầu cắt về số nguyên, mô phỏng Euler 0,04 giây với trọng lực 700 và lực cản 0,2 trên cả hai trục. Các ca góc thấp, trung và cao, gió lặng, thuận và ngược phải khớp khoảng bay ngang cao độ nòng trong 1 px khi bỏ va chạm. Kiểm thử lại phát trúng, phát chắn ở Bến Mây, phòng tập, Bay, Băng và loạt nhiều viên. Giữ nhịp điều khiển 60 Hz, bố cục sân và quy tắc phóng ba tia của Skyline.
+
+Đã tích hợp. Sáu ca 25°, 45°, 65° và 75° với gió từ −3,2 đến +1,0 đạt sai số dưới 1 px ở cả hai hướng. Phát 45°/50% đi 1087,86 đơn vị khi lặng gió và 1125,16 khi gió thuận +1. Bến Mây trúng thẳng từ hai ghế ở 45°/45% khi lặng gió. Kiểm thử luật và UI smoke đạt. Đã xem render đạn bay và điểm nổ. [Luật và bảng lực](../rules/ballistics.md#lực-và-khoảng-cách) · [Gunny · Phóng đạn](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L1761-L1805) · [Gunny · Bước Euler](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Maths/EulerVector.cs#L31-L36)
+
+## Thanh điều khiển và dải buff
+
+HUD dưới có mặt số góc và Bay, thước lực, HP, Thể lực và Nộ. Cột đạo cụ chiến đấu nằm dưới minimap. Dải buff phản ánh lựa chọn của người đang tới lượt trong lúc ngắm và khi đạn bay. Ba ô mua kèm dành cho luồng GM-8c. [Bố cục đã tích hợp và ảnh kiểm](../design/gunny-hud-toolbar-analysis.md#sd-12--hud-bo-cong-đã-tích-hợp)
+
 ## Dữ liệu cần đo khi chơi thử
 
 - Số lượt đối thủ đi liền theo từng tổ hợp, và tỷ lệ phát dùng đồ so với phát thường (GM-1, GM-2).

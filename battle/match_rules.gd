@@ -10,7 +10,10 @@ enum Ammo { NORMAL, FREEZE, TELEPORT }
 
 const Maps = preload("res://battle/duel_map.gd")
 
-const STEP := 1.0 / 60.0
+const TICKS_PER_SECOND := 60
+const FLIGHT_STEPS_PER_SECOND := 25
+const STEP := 1.0 / TICKS_PER_SECOND
+const FLIGHT_STEP := 1.0 / FLIGHT_STEPS_PER_SECOND
 const WIDTH := Maps.WIDTH
 const FIGHTER_SIZE := Vector2(28, 42)
 const HITBOX := Rect2(Vector2(-FIGHTER_SIZE.x / 2.0, -FIGHTER_SIZE.y), FIGHTER_SIZE)
@@ -19,10 +22,9 @@ const SUPPORT_OFFSETS := [-24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0]
 const SUPPORT_TOLERANCE := 2.5
 const MUZZLE_OFFSET := Vector2(31, -17)
 const BLAST_RADIUS := 82.0
-## Launch speed at full power (SD-12 GM-11): v0 = MAX_SPEED × power, from 0. With GRAVITY and no wind a 65° shot
-## reaches the full 1440-unit field at 90% power; flat-ground range is (MAX_SPEED × power)² × sin 2θ / GRAVITY.
-const MAX_SPEED := 1140.0
-const GRAVITY := 560.0
+## DDTank41 map 1021 and standard shell: map weight 10, shell weight 70.
+const MAX_SPEED := 2000.0
+const GRAVITY := 700.0
 ## DDTank41 uses integer tenths to choose the next wind and target.
 const WIND_TENTHS := 10
 const WIND_TARGET_MIN := -40
@@ -30,7 +32,9 @@ const WIND_TARGET_MAX := 39
 const WIND_ROOKIE_MAX_LEVEL := 9
 ## Map 1021 and standard shell: wind coefficient 240, mass 10, drag 2.
 const WIND_ACCELERATION := 24.0
-const WIND_DRAG := 0.2
+const AIR_DRAG := 0.2
+## Horizontal terrain buckets for the on-demand admin aim search.
+const AIM_BUCKET_WIDTH := 64.0
 ## A direct hit takes 22% of a full health bar.
 ## HP of a seat whose config sets no max_hp: the Fair room value and the practice target (SD-13).
 const MAX_HP := 1000
@@ -125,7 +129,6 @@ var frozen := PackedInt32Array([0, 0])
 ## Counts the frozen player's real turns after thawing; while above 0 a freeze shot has no effect.
 var freeze_immune := PackedInt32Array([0, 0])
 var item_charges := [{}, {}]
-## Active bullets include their horizontal velocity gained from wind.
 var flights: Array[Dictionary] = []
 var rounds_left := 0
 var active := 0
@@ -156,6 +159,7 @@ var _volley_power := 0.0
 var _volley_scale := 1.0
 var _volley_ammo := Ammo.NORMAL
 var _volley_round := 0
+var _flight_step_progress := 0
 var _volley_hit := false
 var _rng := RandomNumberGenerator.new()
 var _wind_target := 0
@@ -512,6 +516,7 @@ func fire(angle: float, power: float) -> void:
 	_volley_ammo = ammo
 	_volley_scale = EXTRA_SHOT_SCALE[extra_shots] * (SPREAD_SCALE if spread else 1.0)
 	_volley_round = 0
+	_flight_step_progress = 0
 	rounds_left = extra_shots
 	if ammo != Ammo.NORMAL:
 		var item := Item.FREEZE if ammo == Ammo.FREEZE else Item.TELEPORT
@@ -530,78 +535,174 @@ func _launch_round() -> void:
 	var direction := _volley_direction
 	var speed := launch_speed(_volley_power)
 	var three_way := pow_spread()
-	var offsets := [-SPREAD_DEGREES, 0.0, SPREAD_DEGREES] if spread or three_way else [0.0]
+	var fan := spread or three_way
+	var lanes := [-1, 0, 1] if fan else [0]
+	var multipliers := spread_speed_scales(_volley_angle, speed) if fan else Vector3.ONE
 	var bullet_scale := _volley_scale * (0.52 if three_way and not spread else 1.0)
-	for offset: float in offsets:
-		var radians := deg_to_rad(_volley_angle + offset)
+	for lane: int in lanes:
+		var angle := _volley_angle + lane * SPREAD_DEGREES
 		flights.append({
 			"position": _muzzle_at(_volley_shooter, direction),
-			"velocity": Vector2(direction * cos(radians), -sin(radians)) * speed * spread_speed_scale(_volley_angle, offset),
-			"wind_velocity": 0.0,
+			"velocity": _launch_velocity(angle, speed * multipliers[lane + 1], direction),
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,
-			"lane": int(signf(offset)),
+			"lane": lane,
 		})
 	projectile = flights[0].position
 	events.append({"type": "launch", "round": _volley_round})
 	_volley_round += 1
 
 
-## Launch speed of the centre bullet for a normalised power 0–1 (SD-12 GM-11).
+## Launch force of the centre bullet in the same integer units as the reference.
 static func launch_speed(power: float) -> float:
-	return MAX_SPEED * clampf(power, 0.0, 1.0)
+	return roundf(MAX_SPEED * clampf(power, 0.0, 1.0))
+
+
+static func _launch_velocity(angle: float, speed: float, direction: float) -> Vector2:
+	var radians := deg_to_rad(angle)
+	return Vector2(int(direction * cos(radians) * speed), int(-sin(radians) * speed))
+
+
+static func _flight_velocity(velocity: Vector2, acceleration: Vector2) -> Vector2:
+	return velocity + (acceleration - velocity * AIR_DRAG) * FLIGHT_STEP
 
 
 ## Flat-ground range of a windless shot, for the power ↔ distance table and tests.
 static func flat_range(angle: float, power: float) -> float:
-	return pow(launch_speed(power), 2.0) * sin(deg_to_rad(2.0 * angle)) / GRAVITY
+	return _range_for_speed(angle, launch_speed(power))
 
 
-## Speed multiplier for a side bullet of x3 or Pow three-way. Every bullet flies as a free projectile; the
-## side bullets keep their ±SPREAD_DEGREES offset and change speed so that, on flat ground and without wind,
-## they land where the centre bullet lands (range ∝ v²·sin 2θ). Each side bullet may move at most
-## SPREAD_SPEED_BUDGET away from the centre speed. When the fan needs more than that, both side bullets keep
-## the same share of their correction, so the fan only partly converges. The need is symmetric around 45°,
-## which gives full convergence from about 20° to 70° and a fan that opens wider towards 15° and 80°.
-static func spread_speed_scale(angle: float, offset: float) -> float:
-	if is_zero_approx(offset):
-		return 1.0
-	var centre := sin(deg_to_rad(2.0 * angle))
-	var steep := _spread_ratio(centre, angle + absf(offset))
-	var flat := _spread_ratio(centre, angle - absf(offset))
+static func _range_for_speed(angle: float, speed: float) -> float:
+	var velocity := _launch_velocity(angle, speed, 1.0)
+	var acceleration := Vector2(0.0, GRAVITY)
+	var position := Vector2.ZERO
+	while true:
+		velocity = _flight_velocity(velocity, acceleration)
+		var next := position + velocity * FLIGHT_STEP
+		if next.y >= 0.0:
+			return lerpf(position.x, next.x, -position.y / (next.y - position.y)) if position.y < 0.0 else 0.0
+		position = next
+	return 0.0
+
+
+## Keep the Skyline three-way convergence rule with the drag-based flight model.
+## Both side bullets keep the same share of the speed correction up to the shared cap.
+static func spread_speed_scales(angle: float, speed: float) -> Vector3:
+	var centre := _range_for_speed(angle, speed)
+	if centre <= 0.0:
+		return Vector3.ONE
+	var flat := _spread_ratio(centre, angle - SPREAD_DEGREES, speed)
+	var steep := _spread_ratio(centre, angle + SPREAD_DEGREES, speed)
 	var need := maxf(absf(steep - 1.0), absf(flat - 1.0))
 	var share := minf(1.0, SPREAD_SPEED_BUDGET / need) if need > 0.0 else 1.0
-	var ratio := steep if offset > 0.0 else flat
-	return 1.0 + (ratio - 1.0) * share
+	return Vector3(1.0 + (flat - 1.0) * share, 1.0, 1.0 + (steep - 1.0) * share)
 
 
-## Speed ratio that gives a bullet at side_angle the flat-ground range of the centre bullet.
-static func _spread_ratio(centre_sin: float, side_angle: float) -> float:
-	var side := sin(deg_to_rad(2.0 * side_angle))
-	if side <= 0.0 or centre_sin <= 0.0:
-		return 1.0 + 2.0 * SPREAD_SPEED_BUDGET
-	return sqrt(centre_sin / side)
+## Solve for the speed ratio that reaches the centre bullet's range in calm air.
+static func _spread_ratio(target_range: float, side_angle: float, speed: float) -> float:
+	var lower := 0.5
+	var upper := 2.0
+	for iteration in 11:
+		var ratio := (lower + upper) * 0.5
+		if _range_for_speed(side_angle, speed * ratio) < target_range:
+			lower = ratio
+		else:
+			upper = ratio
+	return (lower + upper) * 0.5
 
 
-func advance_shot() -> void:
+## Test the aim against the current battlefield without firing or drawing from either RNG.
+func find_aim_solution(preferred_angle: float) -> Dictionary:
+	if phase != Phase.AIM or ammo != Ammo.NORMAL or spread or pow_spread():
+		return {}
+	var angle_now := clampf(preferred_angle, min_angle(), max_angle())
+	var angles: Array[float] = [angle_now]
+	for degrees in range(ceili(min_angle()), floori(max_angle()) + 1):
+		if not is_equal_approx(degrees, angle_now):
+			angles.append(float(degrees))
+	angles.sort_custom(func(a: float, b: float) -> bool:
+		var difference := absf(a - angle_now) - absf(b - angle_now)
+		return a < b if is_zero_approx(difference) else difference < 0.0)
+
+	var terrain_buckets := _aim_terrain_buckets()
+	var inverses := _fighter_inverses()
+	var origin := muzzle()
+	var direction := facing[active]
+	var acceleration := Vector2(wind * WIND_ACCELERATION, GRAVITY)
+	var best := {}
+	var best_score := 0.0
+	for degrees in angles:
+		for percent in range(101):
+			var launch := _launch_velocity(degrees, launch_speed(percent / 100.0), direction)
+			var point := _aim_impact(origin, launch, acceleration, terrain_buckets, inverses)
+			if not point.is_finite():
+				continue
+			var target_falloff := _hitbox_falloff(inverses[1 - active] * point)
+			var self_falloff := 0.0 if practice else _hitbox_falloff(inverses[active] * point)
+			if target_falloff > 0.0:
+				var score := target_falloff * (1.0 - self_falloff * 0.5)
+				if score > best_score:
+					best_score = score
+					best = {"angle": degrees, "power": percent, "point": point,
+						"direct": target_falloff == 1.0, "self_hit": self_falloff > 0.0}
+				if best_score == 1.0:
+					return best
+	return best
+
+
+func _aim_terrain_buckets() -> Array[Array]:
+	var buckets: Array[Array] = []
+	for index in ceili(WIDTH / AIM_BUCKET_WIDTH):
+		buckets.append([])
+	for shape: Rect2 in terrain:
+		var left := clampi(floori(shape.position.x / AIM_BUCKET_WIDTH), 0, buckets.size() - 1)
+		var right := clampi(floori(shape.end.x / AIM_BUCKET_WIDTH), 0, buckets.size() - 1)
+		for index in range(left, right + 1):
+			buckets[index].append(shape)
+	return buckets
+
+
+func _aim_impact(position: Vector2, velocity: Vector2, acceleration: Vector2,
+		terrain_buckets: Array[Array], inverses: Array[Transform2D]) -> Vector2:
+	while true:
+		velocity = _flight_velocity(velocity, acceleration)
+		var next_position := position + velocity * FLIGHT_STEP
+		var from := Vector2(Vector2i(position))
+		var next := Vector2(Vector2i(next_position))
+		var left := clampi(floori(minf(from.x, next.x) / AIM_BUCKET_WIDTH), 0, terrain_buckets.size() - 1)
+		var right := clampi(floori(maxf(from.x, next.x) / AIM_BUCKET_WIDTH), 0, terrain_buckets.size() - 1)
+		var hit_distance := INF
+		for index in range(left, right + 1):
+			hit_distance = minf(hit_distance, _terrain_hit_distance(from, next, terrain_buckets[index]))
+		hit_distance = minf(hit_distance, _fighter_hit_distance(from, next, inverses))
+		if hit_distance <= 1.0:
+			return from.lerp(next, hit_distance)
+		if _outside_field(next):
+			return Vector2.INF
+		position = next_position
+	return Vector2.INF
+
+
+## Advance the launch clock one gameplay tick. Returns whether the 25 Hz flight step ran.
+func advance_shot() -> bool:
 	if phase != Phase.FLIGHT:
-		return
+		return false
+	_flight_step_progress += FLIGHT_STEPS_PER_SECOND
+	if _flight_step_progress < TICKS_PER_SECOND:
+		return false
+	_flight_step_progress -= TICKS_PER_SECOND
+	var acceleration := Vector2(wind * WIND_ACCELERATION, GRAVITY)
 	var index := 0
 	while index < flights.size():
 		var flight := flights[index]
-		# Apply drag to the wind-induced velocity so calm-air aiming still follows GM-11.
-		var wind_delta := (wind * WIND_ACCELERATION - WIND_DRAG * float(flight.wind_velocity)) * STEP
-		flight.wind_velocity += wind_delta
-		var velocity: Vector2 = flight.velocity + Vector2(wind_delta, GRAVITY * STEP)
-		var from: Vector2 = flight.position
-		var next := from + velocity * STEP
+		var velocity := _flight_velocity(flight.velocity, acceleration)
+		var next_position: Vector2 = flight.position + velocity * FLIGHT_STEP
+		# Gunny keeps subpixel state for integration and samples integer points for collision.
+		var from := Vector2(Vector2i(flight.position))
+		var next := Vector2(Vector2i(next_position))
 		flight.velocity = velocity
-		var hit_distance := INF
-		for shape: Rect2 in terrain:
-			hit_distance = minf(hit_distance, _segment_entry(from, next, shape))
-		for fighter_index in range(2):
-			var inverse := ground_contact(fighter_index).inverse()
-			hit_distance = minf(hit_distance, _segment_entry(inverse * from, inverse * next, HITBOX))
+		var hit_distance := minf(_terrain_hit_distance(from, next, terrain),
+			_fighter_hit_distance(from, next, _fighter_inverses()))
 		if hit_distance <= 1.0:
 			flights.remove_at(index)
 			_apply_blast(from.lerp(next, hit_distance), flight.scale, flight.ammo)
@@ -609,19 +710,47 @@ func advance_shot() -> void:
 				flights.clear()
 				rounds_left = 0
 				break
-		elif next.x < 0.0 or next.x > WIDTH or next.y > Maps.HEIGHT:
+		elif _outside_field(next):
 			flights.remove_at(index)
 		else:
-			flight.position = next
+			flight.position = next_position
 			index += 1
 	if not flights.is_empty():
 		projectile = flights[0].position
-		return
+		return true
 	if rounds_left > 0:
 		rounds_left -= 1
 		_launch_round()
-		return
+		return true
 	_end_volley()
+	return true
+
+
+func _fighter_inverses() -> Array[Transform2D]:
+	return [ground_contact(0).inverse(), ground_contact(1).inverse()]
+
+
+func _terrain_hit_distance(from: Vector2, to: Vector2, shapes: Array) -> float:
+	var minimum := from.min(to)
+	var maximum := from.max(to)
+	var hit_distance := INF
+	for shape: Rect2 in shapes:
+		if (shape.end.x < minimum.x or shape.position.x > maximum.x
+				or shape.end.y < minimum.y or shape.position.y > maximum.y):
+			continue
+		hit_distance = minf(hit_distance, _segment_entry(from, to, shape))
+	return hit_distance
+
+
+func _fighter_hit_distance(from: Vector2, to: Vector2, inverses: Array[Transform2D]) -> float:
+	var hit_distance := INF
+	for inverse in inverses:
+		hit_distance = minf(hit_distance, _segment_entry(inverse * from, inverse * to, HITBOX))
+	return hit_distance
+
+
+static func _outside_field(point: Vector2) -> bool:
+	return point.x < 0.0 or point.x > WIDTH or point.y > Maps.HEIGHT
 
 
 func _someone_down() -> bool:
@@ -647,7 +776,10 @@ func _segment_entry(from: Vector2, to: Vector2, shape: Rect2) -> float:
 
 
 func _falloff(point: Vector2, index: int) -> float:
-	var local := ground_contact(index).inverse() * point
+	return _hitbox_falloff(ground_contact(index).inverse() * point)
+
+
+static func _hitbox_falloff(local: Vector2) -> float:
 	var closest := local.clamp(HITBOX.position, HITBOX.end)
 	return maxf(0.0, 1.0 - local.distance_to(closest) / BLAST_RADIUS)
 

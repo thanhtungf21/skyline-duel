@@ -18,6 +18,12 @@
 | Đá | Chọn loại đá, cấp 1–5 và số lượng, **Thêm đá**. | Dùng cho Xưởng. |
 | Cường hóa | Chọn món đang có trong Xưởng, đặt cấp rồi **Đặt cấp đồ**. | Vũ khí +0 đến +12, nón và áo +0 đến +5. Kinh nghiệm cường hóa đặt đúng mốc của cấp. |
 
+## Tính góc và lực trong trận
+
+- Trong 1v1 hoặc Phòng tập bản debug, bấm **Admin · Tính bắn** hoặc **Ctrl+Shift+D** khi đang ngắm đạn thường một tia. Dùng hướng nhân vật đang quay. Bộ tính ưu tiên phát trúng thẳng ở góc hiện tại, rồi thử các góc hợp lệ gần đó nếu cần. Khi không trúng thẳng, công cụ có thể gợi ý phát đưa đối thủ vào vùng nổ.
+- Khi có kết quả, HUD đặt góc và vạch lực. Giữ–thả để bắn ở vạch. Tính lại sau khi đổi vị trí, hướng hoặc gió. Tin nhắn báo nếu không có đường bắn hoặc vụ nổ có thể chạm cả người bắn.
+- Tiêu chí nghiệm thu: dùng đúng quỹ đạo, gió, hộp trúng và địa hình đã khoét. Phát thật tới đúng điểm dự đoán. Lượt, gió, HP, thể lực và RNG giữ nguyên khi tính. Bản phát hành bỏ qua phím tắt và nút này.
+
 ## Ranh giới
 
 - Logic sửa nằm ở `equipment/admin_tools.gd`, giao diện ở `ui/admin_panel.gd`, phím tắt ở `ui/lobby.gd`.
@@ -28,8 +34,11 @@
 
 `godot --headless --path . --script res://tests/admin_tools.gd` dùng thư mục hồ sơ riêng, kiểm tra cộng trừ số dư, đặt cấp và kinh nghiệm, chỉ số thêm vào tới cấu hình trận, thêm đá, giới hạn cấp cường hóa, sổ cái và nút Cộng của bảng.
 
+`tests/match_rules_items.gd` kiểm tra phát tính trước trên Bến Mây, khi đổi góc để qua tháp, khi có gió, trên Cầu Vồng đã khoét và khi mọi đường đạn bị chắn. `tests/ui_smoke.gd --fixed-fps 60` kiểm tra nút và Ctrl+Shift+D đặt vạch mà chưa bắn.
+
 ## Nghiệm thu
 
 - Ctrl+Shift+D ở Sảnh mở bảng trong bản debug. Bản phát hành không có.
 - Mỗi nhóm sửa đúng hồ sơ, thanh ví và trang Nhân vật cập nhật ngay, trận sau dùng giá trị mới.
 - Đã xem render bảng ở 960×540 và 640×360.
+- Đã xem nút **Admin · Tính bắn**, kết quả 30°/48% và vạch lực ở 960×540 và 640×360. Ảnh kiểm tra nằm trong `captures/2026-12-03/sd14-admin-aim/`.

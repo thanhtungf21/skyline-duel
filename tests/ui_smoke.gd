@@ -35,6 +35,7 @@ func _run() -> void:
 	_check_practice_rules()
 	_check_volley_reactions()
 	root.size = Vector2i(960, 540)
+	await _check_admin_aim()
 	await _check_camera_and_minimap()
 	var result := change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	if result != OK:
@@ -55,6 +56,7 @@ func _run() -> void:
 	await _frames(2)
 	_check(current_scene.map_title.text == "Bến Mây", "Keyboard selection updates the map briefing")
 	_check_room_weapons(current_scene)
+	await process_frame
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
 	var arena = current_scene
 	_check(arena.name == "Arena", "Play opens the arena")
@@ -74,30 +76,39 @@ func _run() -> void:
 		and seat_hp[0] >= Level.base_hp(level), "Each seat's max HP comes from the P1 level, Defence and gear (SD-13)")
 	_check(arena.hud.hp_labels[1].text == "%d / %d HP" % [seat_hp[1], seat_hp[1]], "HUD shows full HP")
 	_check("hướng dẫn" in arena.hud.feedback_label.text, "The feedback line points new players to the guide")
+	var toolbar: Panel = arena.hud.combat_panel
+	var items: Array[Button] = arena.hud.item_buttons
+	_check(toolbar.position.y > arena.hud.map_panel.get_rect().end.y
+		and items[Rules.Item.PLUS_TWO].position.y < items[Rules.Item.TRIPLE].position.y
+		and items[Rules.Item.TRIPLE].position.y < items[Rules.Item.PLUS_ONE].position.y,
+		"The combat column starts below the minimap in the approved order")
+	_check(arena.hud.carried_panel.get_child_count() == 3
+		and items[Rules.Item.TELEPORT].get_global_rect().position.y > toolbar.get_global_rect().end.y,
+		"Purchased-item slots and Bay sit in the bottom HUD")
 	var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
 	var inward := 1 if shooter == 0 else -1
-	var move_inward: Vector2 = arena.hud.movement_buttons[1 - shooter].get_global_rect().get_center()
-	_mouse(move_inward, true)
+	var inward_key := KEY_RIGHT if shooter == 0 else KEY_LEFT
+	_key(inward_key, true)
 	await _frames(8)
-	_mouse(move_inward, false)
+	_key(inward_key, false)
 	await _frames(2)
-	var after_pointer: Vector2 = arena.match_state.feet[shooter]
-	_check((after_pointer.x - spawn.x) * inward > 0 and arena.hud.movement_label.text != "Đi còn %d" % arena.match_state.stamina_cap(shooter)
+	var after_move: Vector2 = arena.match_state.feet[shooter]
+	_check((after_move.x - spawn.x) * inward > 0
 		and arena.match_state.stamina[shooter] < arena.match_state.stamina_cap(shooter),
-		"Holding a HUD button walks and spends stamina")
+		"Holding the inward arrow walks and spends stamina")
 	await _frames(4)
-	_check(arena.match_state.feet[shooter] == after_pointer, "Releasing the HUD button stops movement")
+	_check(arena.match_state.feet[shooter] == after_move, "Releasing the arrow stops movement")
 	var outward_key := KEY_LEFT if shooter == 0 else KEY_RIGHT
 	_key(outward_key, true)
 	await _frames(6)
 	_key(outward_key, false)
-	_check((arena.match_state.feet[shooter].x - after_pointer.x) * inward < 0,
+	_check((arena.match_state.feet[shooter].x - after_move.x) * inward < 0,
 		"Holding the outward direction moves the active fighter")
 	_key(KEY_R, true)
 	_key(KEY_R, false)
 	await _frames(2)
 	_check(arena.match_state.feet[shooter] == spawn
-		and arena.hud.movement_label.text == "Đi còn %d" % arena.match_state.stamina_cap(shooter), "Restart resets position and movement")
+		and arena.hud.dock_bars[1].value == arena.match_state.stamina_cap(shooter), "Restart resets position and movement")
 	arena.match_state.stamina[shooter] = Rules.ITEM_COSTS[Rules.Item.PLUS_ONE]
 	arena._walk(inward)
 	await _frames(1)
@@ -126,14 +137,21 @@ func _run() -> void:
 	await _frames(8)
 	_check(is_equal_approx(repeated_angle, angle_before - 2.0) and is_equal_approx(arena.angle, repeated_angle),
 		"Held aim repeats slowly and stops immediately at key release")
-	await _mouse_click(arena.hud.angle_up.get_global_rect().get_center())
-	_check(is_equal_approx(arena.angle, repeated_angle + 1.0), "Clicking the HUD arrow adjusts one degree")
+	var dial_origin: Vector2 = arena.hud.angle_dial.get_global_rect().position
+	var dial_point: Vector2 = arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-70.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
+	await _mouse_click(dial_origin + dial_point)
+	_check(is_equal_approx(arena.angle, 70.0), "Clicking the dial sets the angle in the active seat's direction")
+	_mouse(dial_origin + dial_point, true)
+	var aim_drag := InputEventMouseMotion.new()
+	aim_drag.position = dial_origin + arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-65.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
+	aim_drag.global_position = aim_drag.position
+	aim_drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(aim_drag, true)
+	_mouse(aim_drag.position, false)
+	_check(is_equal_approx(arena.angle, 65.0), "Dragging the dial updates aim in whole degrees")
 	_check("sang phải" in arena.hud.wind_label.text, "HUD describes positive wind direction")
 	_check(arena.hud.vane_wind == 2.1 and not arena.hud.vane_has_previous,
 		"The wind arrow shows the signed field wind and hides history on the first turn")
-	var slider: Rect2 = arena.hud.angle_slider.get_global_rect()
-	await _mouse_click(Vector2(slider.end.x - 4, slider.get_center().y))
-	_check(arena.angle > 65.0, "The angle slider adjusts the aim")
 	_key(KEY_1, true)
 	await _frames(2)
 	var thirty: int = Rules.ITEM_COSTS[Rules.Item.DAMAGE_30]
@@ -146,6 +164,9 @@ func _run() -> void:
 	_check(arena.hud.stamina_bars[shooter].value == arena.match_state.stamina_cap(shooter) - thirty - fifty - Rules.SKILL_COSTS[0],
 		"The shield button spends stamina")
 	_check("Khiên" in arena.hud.stamina_labels[shooter].text, "The HUD shows a shield when armed")
+	_check(arena.hud.buff_panel.visible and arena.hud.buff_guard.visible
+		and arena.hud.buff_items[Rules.Item.DAMAGE_30].visible and arena.hud.buff_items[Rules.Item.DAMAGE_50].visible,
+		"The buff strip shows both damage items and Guard")
 
 	arena.hud.restart_button.grab_focus()
 	var aim_ticks: int = arena.match_state.aim_ticks
@@ -162,11 +183,10 @@ func _run() -> void:
 	_check(not arena.rigs[shooter].pose(Vector2.ZERO).weapon_art.is_empty()
 		and arena.rigs[1 - shooter].pose(Vector2.ZERO).weapon_art.is_empty(),
 		"The launch plays the attack pose only for the shooter")
-	_check(not arena.hud.power_enabled and arena.hud.angle_up.disabled, "Aim controls are disabled during flight")
-	_check(not arena.hud.angle_slider.editable and arena.hud.skill_buttons[0].disabled and arena.hud.damage_buttons[0].disabled,
-		"The slider and skills are disabled during flight")
-	_check(arena.hud.movement_buttons[0].disabled and arena.hud.movement_buttons[1].disabled,
-		"Movement buttons are disabled during flight")
+	_check(not arena.hud.power_enabled, "Aim controls are disabled during flight")
+	_check(arena.hud.buff_panel.visible, "The buff strip remains visible during the volley")
+	_check(arena.hud.skill_buttons[0].disabled and arena.hud.damage_buttons[0].disabled,
+		"Combat skills are disabled during flight")
 	_check(arena.hud.last_power > 0.0 and is_equal_approx(arena.hud.last_power * 100.0, roundf(arena.hud.last_power * 100.0)),
 		"The released power and its remembered value land on a whole percentage point")
 
@@ -178,6 +198,7 @@ func _run() -> void:
 	await _frames(2)
 	_check("Lượt 2  ·  P%d" % (2 - shooter) in arena.hud.status_label.text, "HUD announces the new shooter")
 	_check(arena.hud.power_enabled, "Aim controls are enabled for the next turn")
+	_check(not arena.hud.buff_panel.visible, "The next seat starts with an empty buff strip")
 	_check(not arena.hud.vane_has_previous and is_equal_approx(arena.match_state.last_aim_wind[shooter], 2.1),
 		"The next player's first turn hides the other player's wind history")
 	_check(arena.hud.get_node_or_null("fire") == null and not "fire" in arena.hud, "The HUD has no fire button")
@@ -222,17 +243,26 @@ func _run() -> void:
 	_check(arena.hud.rage_bars[shooter].value == Rules.MAX_RAGE and not arena.hud.rage_button.disabled,
 		"Full rage updates the meter and enables the button")
 	await _mouse_click(arena.hud.rage_button.get_global_rect().get_center())
-	_check(arena.match_state.rage_armed, "The rage button arms the next shot")
+	_check(arena.match_state.rage_armed and arena.hud.buff_rage.visible, "The rage button arms the next shot and shows the buff")
 	_key(KEY_Q, true)
 	_key(KEY_Q, false)
 	_check(not arena.match_state.rage_armed, "Q cancels an armed rage shot")
+	_check(not arena.hud.buff_panel.visible, "Canceling rage hides the empty buff strip")
 	_check(arena.hud.forecast_panel.visible and arena.hud.forecast_seats[0].text == "P%d" % (2 - shooter)
 		and arena.hud.forecast_note.text == "", "The forecast shows the opponent next after a plain shot")
+	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
+	_check(arena.hud.forecast_note.text == "+1 lượt cho P%d" % (2 - shooter)
+		and arena.hud.buff_items[Rules.Item.PLUS_ONE].is_visible_in_tree(),
+		"Clicking +1 in the vertical toolbar updates the forecast and buff strip")
+	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
+	_check(not arena.hud.buff_panel.visible, "Clicking the selected tool again clears its buff")
+	var fly_button: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
+	await _mouse_click(fly_button.get_global_rect().get_center())
+	_check(arena.match_state.item_selected(Rules.Item.TELEPORT) and arena.hud.dial_min == 0.0 and arena.hud.dial_max == 90.0,
+		"The Bay button by the dial activates the expanded angle range")
+	await _mouse_click(fly_button.get_global_rect().get_center())
 	_key(KEY_3, true)
 	_key(KEY_3, false)
-	await _frames(2)
-	_check(arena.hud.forecast_note.text == "+1 lượt cho P%d" % (2 - shooter),
-		"Selecting +1 warns that the opponent gains a turn")
 	arena.match_state.rage[shooter] = 0
 	arena.match_state.wind = 2.1
 	await _mouse_click(arena.hud.pass_button.get_global_rect().get_center())
@@ -252,8 +282,8 @@ func _run() -> void:
 	shooter = arena.match_state.active
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
 	_check(not arena.hud.help_open(), "The guide starts closed")
-	_check(not ("Space" in arena.hud.power_label.text) and not ("·" in arena.hud.item_buttons[0].text.left(3)),
-		"Buttons no longer carry key hints")
+	_check(arena.hud.item_buttons[0].text.is_empty() and "Space" in arena.hud.power_strip.tooltip_text,
+		"The compact HUD keeps input hints in tooltips")
 	aim_ticks = arena.match_state.aim_ticks
 	_key(KEY_SPACE, true)
 	await _frames(3)
@@ -302,7 +332,7 @@ func _run() -> void:
 	arena = current_scene
 	_check(arena.match_state.map_id == Maps.Id.ROOFTOP and arena.get_node("Rooftop").visible,
 		"Rooftop selection still opens the original arena")
-	_check(not arena.practice and arena.hud.restart_button.text == "Chơi lại", "Duel matches keep the duel HUD")
+	_check(not arena.practice and "Chơi lại" in arena.hud.restart_button.tooltip_text, "Duel matches keep the duel HUD")
 	_check(not arena.hud.item_buttons[0].visible and arena.hud.items_off_label.visible,
 		"The duel HUD announces the items-off configuration")
 	_key(KEY_3, true)
@@ -593,7 +623,7 @@ func _check_duel_reward(arena) -> void:
 	arena.match_state.health[1 - arena.match_state.active] = 1
 	arena._start_charge(arena.ChargeSource.BUTTON)
 	arena.angle = 45.0
-	arena.power = 0.62
+	arena.power = 0.45
 	arena._release_charge(arena.ChargeSource.BUTTON)
 	for step in range(210):
 		if arena.match_state.phase == Rules.Phase.FINISHED:
@@ -717,14 +747,37 @@ func _check_camera_and_minimap() -> void:
 	await process_frame
 
 
+func _check_admin_aim() -> void:
+	var arena = load("res://battle/skyport.tscn").instantiate()
+	root.add_child(arena)
+	arena.match_state.wind = 0.0
+	arena._set_angle(20.0)
+	var button: Button = arena.hud.admin_aim_button
+	_check(button != null and button.visible and not button.disabled, "The debug HUD exposes the aim calculator")
+	if button != null:
+		await _mouse_click(button.get_global_rect().get_center())
+		_check(arena.angle == 30.0 and arena.hud.power_mark == 0.48 and "Trúng thẳng" in arena.last_shot
+			and arena.match_state.turn == 1 and arena.match_state.flights.is_empty(),
+			"The admin button places the recommended angle and power mark without firing")
+	arena._set_angle(45.0)
+	var shortcut := InputEventKey.new()
+	shortcut.keycode = KEY_D
+	shortcut.ctrl_pressed = true
+	shortcut.shift_pressed = true
+	shortcut.pressed = true
+	root.push_input(shortcut)
+	_check(arena.hud.power_mark == 0.45, "Ctrl+Shift+D calculates aim in a debug match")
+	arena.free()
+
+
 func _check_volley_reactions() -> void:
-	# On Bến Mây (1440 × 810) with no wind, 45° at 62% hits the other seat and 20° at 75% hits the tower.
+	# On Bến Mây with no wind, 45° at 45% hits the other seat and 20° at 75% hits the tower.
 	var cases := [
-		["Freeze hits", Rules.Item.FREEZE, 0, 45.0, 0.62, false, "P2 bị đóng băng"],
+		["Freeze hits", Rules.Item.FREEZE, 0, 45.0, 0.45, false, "P2 bị đóng băng"],
 		["Freeze misses", Rules.Item.FREEZE, 0, 20.0, 0.75, true, "Băng trượt"],
-		["P1 teleports", Rules.Item.TELEPORT, 0, 45.0, 0.62, false, "P1 đã bay tới chỗ mới"],
-		["P2 teleports", Rules.Item.TELEPORT, 1, 45.0, 0.62, false, "P2 đã bay tới chỗ mới"],
-		["Normal shot hits", -1, 0, 45.0, 0.62, false, "P2 mất"],
+		["P1 teleports", Rules.Item.TELEPORT, 0, 45.0, 0.45, false, "P1 đã bay tới chỗ mới"],
+		["P2 teleports", Rules.Item.TELEPORT, 1, 45.0, 0.45, false, "P2 đã bay tới chỗ mới"],
+		["Normal shot hits", -1, 0, 45.0, 0.45, false, "P2 mất"],
 		["Normal shot misses", -1, 0, 20.0, 0.75, true, "Chạm tháp"],
 		["Normal shot hits self", -1, 0, 80.0, 0.0, true, "P1 mất"],
 		["Normal shot leaves the arena", -1, 0, 45.0, 1.0, true, "ra ngoài sân"],
@@ -970,12 +1023,12 @@ func _check_practice_flow() -> void:
 	var arena = current_scene
 	var hud = arena.hud
 	_check(arena.practice and arena.match_state.practice, "The practice tab opens the practice range")
-	_check(hud.player_titles[1].text == "Bia" and hud.restart_button.text == "Đặt lại",
+	_check(hud.player_titles[1].text == "Bia" and "Hồi bia" in hud.restart_button.tooltip_text,
 		"The practice HUD shows the target and the reset button")
 	_check(not hud.skill_buttons[Rules.Skill.GUARD].visible and not hud.damage_buttons[1].visible
 		and hud.skills_toggle.text == "Kỹ năng: Tắt",
 		"Practice hides the shield and starts with skills off")
-	_check(not hud.movement_panel.visible, "Practice hides movement controls")
+	_check(not hud.carried_panel.visible and not hud.rage_button.visible, "Practice hides purchased items and Nộ")
 	_check(hud.status_label.text.begins_with("Phòng tập  ·  Phát 1"), "The status counts the next shot")
 
 	arena.match_state.wind = 0.0
@@ -986,9 +1039,9 @@ func _check_practice_flow() -> void:
 	_check(arena.match_state.turn == 1 and arena.match_state.shots == 0 and arena.match_state.phase == Rules.Phase.AIM,
 		"An expired practice charge neither fires nor changes the turn")
 	var practice_damage := roundi(220.0 * float(arena.match_state.weapons[0].attack_multiplier))
-	await _practice_shot(arena, 45.0, 0.62)
+	await _practice_shot(arena, 45.0, 0.45)
 	_check(arena.match_state.health[1] == Rules.MAX_HP - practice_damage and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
-	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 62%", "The previous trajectory is kept with its angle and power")
+	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 45%", "The previous trajectory is kept with its angle and power")
 	_check("Trúng 1 / 1 phát" in hud.stamina_labels[1].text, "The target card counts hits")
 	_check(("Bia mất %d HP" % practice_damage) in hud.feedback_label.text, "Feedback summarises the previous shot")
 	# Review R2/R3: target numbers sit left of the HUD target card, and a critical practice line drops the aim to fit.
@@ -1066,7 +1119,7 @@ func _check_skill_rules() -> void:
 		"A skill cannot spend its cost twice in one turn")
 	for state: Rules in [baseline, powered, shielded]:
 		state.wind = 2.1
-		_resolve_shot(state, 42.0, 0.63)
+		_resolve_shot(state, 42.0, 0.45)
 	_check(powered.health[1] < baseline.health[1], "Boost raises actual damage")
 	_check(shielded.health[1] > baseline.health[1], "Shield reduces actual damage")
 	# The shield cost raised P2's delay, so P1 may play again before P2 returns.
@@ -1094,14 +1147,14 @@ func _check_skyport_rules() -> void:
 			var high := Rules.new(1, Maps.Id.SKYPORT)
 			high.active = shooter
 			high.wind = wind if shooter == 0 else -wind
-			var shot_power := 0.57 if wind > 0.0 else (0.67 if wind < 0.0 else 0.62)
+			var shot_power := 0.41 if wind > 0.0 else (0.49 if wind < 0.0 else 0.45)
 			_resolve_shot(high, 45.0, shot_power)
 			_check(high.has_impact and high.health[1 - shooter] < Rules.MAX_HP,
 				"Both spawns can clear the tower and damage the opponent across the wind range")
 		var loading := Rules.new(1, Maps.Id.SKYPORT)
 		loading.active = shooter
 		loading.wind = 0.0
-		_resolve_shot(loading, 15.0, 0.23)
+		_resolve_shot(loading, 15.0, 0.15)
 		var platform := Maps.SKYPORT_LEFT_LOADING if shooter == 0 else Maps.SKYPORT_RIGHT_LOADING
 		_check(loading.has_impact and platform.grow(0.1).has_point(loading.impact),
 			"The loading decks catch short shots symmetrically")
@@ -1112,7 +1165,7 @@ func _check_skyport_rules() -> void:
 				break
 			finish.wind = 0.0
 			if finish.active == shooter:
-				_resolve_shot(finish, 45.0, 0.62)
+				_resolve_shot(finish, 45.0, 0.45)
 			else:
 				_resolve_shot(finish, 20.0, 0.75)
 		_check(finish.phase == Rules.Phase.FINISHED and finish.winner == shooter,
@@ -1124,7 +1177,7 @@ func _check_rage_rules() -> void:
 	_no_crit(duel)
 	_check(not duel.toggle_rage(), "Rage starts empty")
 	duel.wind = 0.0
-	_resolve_shot(duel, 45.0, 0.62)
+	_resolve_shot(duel, 45.0, 0.45)
 	_check(duel.active == 1 and duel.rage[1] == DIRECT_HIT / Rules.RAGE_HP_PER_POINT and duel.rage[0] == Rules.SHOT_RAGE,
 		"Taking opponent damage builds the receiver's rage")
 	duel.rage[1] = Rules.MAX_RAGE
@@ -1132,7 +1185,7 @@ func _check_rage_rules() -> void:
 	_check(duel.toggle_rage() and duel.rage[1] == Rules.MAX_RAGE, "Cancelling rage keeps the charge")
 	_check(duel.toggle_rage() and duel.use_skill(Rules.Skill.GUARD), "Rage can be combined with a shield")
 	duel.wind = 0.0
-	_resolve_shot(duel, 45.0, 0.62)
+	_resolve_shot(duel, 45.0, 0.45)
 	_check(duel.health[0] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * Rules.RAGE_DAMAGE_MULTIPLIER)
 		and duel.rage[1] == Rules.SHOT_RAGE and not duel.rage_armed,
 		"A rage shot consumes the charge and applies 20% bonus damage")
@@ -1208,7 +1261,7 @@ func _check_practice_rules() -> void:
 	_check(not drill.skills_enabled and not drill.can_toggle_item(Rules.Item.DAMAGE_30),
 		"Practice starts with skills off")
 	drill.wind = 0.0
-	_resolve_shot(drill, 45.0, 0.62)
+	_resolve_shot(drill, 45.0, 0.45)
 	_check(drill.active == 0 and drill.phase == Rules.Phase.AIM and drill.turn == 1,
 		"A practice shot keeps the same shooter without passing the turn")
 	_check(drill.shots == 1 and drill.hits == 1 and drill.health[1] == Rules.MAX_HP - DIRECT_HIT,
@@ -1221,7 +1274,7 @@ func _check_practice_rules() -> void:
 		"A tower hit counts as a miss on the target")
 	var hits_to_break := ceili(float(Rules.MAX_HP) / DIRECT_HIT)
 	for shot in range(hits_to_break - 1):
-		_resolve_shot(drill, 45.0, 0.62)
+		_resolve_shot(drill, 45.0, 0.45)
 	_check(drill.health[1] == 0 and drill.shots_to_break == hits_to_break + 1 and drill.phase == Rules.Phase.AIM,
 		"Breaking the target records the shot count and practice keeps going")
 	_resolve_shot(drill, 80.0, 0.10)
@@ -1229,7 +1282,7 @@ func _check_practice_rules() -> void:
 	drill.set_skills_enabled(true)
 	_check(drill.toggle_item(Rules.Item.DAMAGE_30) and not drill.can_use_skill(Rules.Skill.GUARD),
 		"Practice skills allow boost and leave out the shield")
-	_resolve_shot(drill, 45.0, 0.62)
+	_resolve_shot(drill, 45.0, 0.45)
 	_check(drill.damage_items.is_empty() and drill.stamina[0] == Rules.MAX_STAMINA,
 		"Boost expires after the practice shot and stamina refills per shot")
 	drill.reset_target()

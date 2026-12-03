@@ -95,7 +95,7 @@ func _ready() -> void:
 	status = UI.label(panel, Rect2(LABEL_X, 372, 660, 40), "", 13, UI.INK)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UI.label(panel, Rect2(LABEL_X, 420, 660, 40),
-		"Chỉ sửa hồ sơ trên máy này, mỗi lần sửa ghi sổ cái admin_adjust. Bản phát hành không có bảng này. Esc để đóng.",
+		"Sửa hồ sơ trên máy này, mỗi lần ghi sổ cái admin_adjust. Trong trận, Ctrl+Shift+D tính góc và lực. Esc để đóng.",
 		11, UI.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	refresh()
 

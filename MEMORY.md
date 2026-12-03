@@ -4,6 +4,14 @@
 
 ## Tiếp tục từ đây
 
+- **SD-12 · HUD bo cong, đạo cụ dọc** — Bản duyệt đã vào HUD trận. Kéo mặt số hoặc dùng ↑/↓ để chỉnh góc, Bay cạnh mặt số, cột đạo cụ dưới minimap. Ô mua kèm chờ GM-8c. Render hai kích thước trong `captures/2026-12-03/sd12-hud-doc-live/`. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-12 · Thanh điều khiển và dải buff** — Thanh đáy gom mặt số góc, thước lực, đạo cụ, HP, Thể lực và nút Nộ. Dải **Đang bật** hiện đạo cụ được chọn, Khiên và Nộ. Đã kiểm tra 1v1, phòng tập và trận tắt đạo cụ ở 960×540 và 640×360. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-14 · Tính góc và lực** — Ctrl+Shift+D trong trận debug tính phát một tia từ phía đang quay, ưu tiên góc đang ngắm rồi đặt góc và vạch lực. Phát thật khớp điểm dự đoán qua tháp và trên Cầu Vồng đã khoét. Luật trận, UI smoke và kiểm thử admin đạt. [Cách dùng](docs/plan/sd-14-admin-panel.md#tính-góc-và-lực-trong-trận)
+
+- **SD-12 · GM-13 Quỹ đạo và thang lực viên thường** — Thang lực 0–2000 và mô phỏng đạn 25 Hz theo mẫu Gunny 4.1. Bến Mây lặng gió dùng 45°/45% hoặc 65°/54% để trúng từ vị trí xuất phát. Sáu ca đối chiếu đạt dưới 1 px theo cả hai hướng, luật và UI smoke đạt. Bước tiếp theo khi rà cơ chế bắn là so x3 và Pow riêng. [Bàn giao](docs/STATUS.md#bàn-giao)
+
 - **SD-12 · GM-12 Lực gió Gunny 4.1** — Gió 1v1 theo nấc 0,1 và khóa ở cấp 1–9. Lực cản áp lên phần vận tốc do gió để giữ mốc bắn lúc gió lặng. HUD hiện số lẻ và Hiệp trước của cùng ghế. UI smoke và luật trận đạt. Ảnh Godot ở `captures/2026-12-03/sd12-wind-41/`. [Bàn giao](docs/STATUS.md#bàn-giao)
 
 - **SD-12 · Thước lực, gió và đồng hồ** — Nhánh `sd-12/tinh-goc-luc-gio` từ `origin/main` ở `72c6558`. Đã tích hợp phần tô 478×18, thước nằm trong dải, góc 1°, mũi tên gió và Hiệp trước của cùng ghế. Giữ tích lực dừng đồng hồ, lực chạy ngược sau 100%, về 0% thì mất lượt trong 1v1 hoặc hủy tích trong phòng tập. UI smoke và luật trận đạt trên Godot 4.7.2. Ảnh bản tích hợp ở `captures/2026-12-03/sd12-hud-live/`. [Bàn giao](docs/STATUS.md#bàn-giao)
@@ -60,11 +68,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-03 | SD-12 | Đã triển khai gió 1v1 theo Gunny 4.1 cùng thước lực và HUD gió lẻ. | Luật trận và UI smoke đạt. Đã xem render 960×540, 640×360 trên Cầu Vồng và Bến Mây. [Bàn giao](docs/STATUS.md#bàn-giao) |
+| 2026-12-03 | SD-03 | Thêm 22 skill Caveman cấp dự án và áp dụng `$caveman-commit` khi chuẩn bị commit. | Nguồn ghim ở `41d4d9a`. [Quy trình](docs/workflow/git-sync.md#soạn-thông-điệp-commit-bằng-caveman) |
+| 2026-12-03 | SD-12 | Tích hợp HUD bo cong, cột đạo cụ chiến đấu và mặt số kéo được. | UI smoke và luật trận đạt. Đã xem render Godot 960×540 và 640×360. Ô mua kèm chờ GM-8c. [Bàn giao](docs/STATUS.md#bàn-giao) |
+| 2026-12-03 | SD-12 · SD-14 | Đã triển khai gió, thước lực và quỹ đạo viên thường theo Gunny 4.1. Admin có tính góc và lực khi ngắm. | Luật trận, UI smoke và kiểm thử admin đạt. [Bàn giao](docs/STATUS.md#bàn-giao) |
 | 2026-12-03 | SD-12 | Sân Cầu Vồng (va chạm cột 4 px, vẽ shader từng pixel, hố theo `craters`), leo bậc 6 px, thanh lực Gunny 4.1 không nút bắn. Commit `07ca93c`, đã push. | `match_rules_items.gd`, `ui_smoke.gd --fixed-fps 60` đạt trên bản commit. Ảnh duyệt ở `screenshots/sd-12/cau-vong-duyet/`. Chưa đo shader trên Web. [Ghi chú](docs/design/gunny-hud-toolbar-analysis.md#sân-cầu-vồng-và-thanh-lực-gunny-41) |
 | 2026-12-03 | SD-05 · SD-09 · SD-11 | Cho dáng bò và hộp trúng đạn dùng cùng mặt đỡ. Đã thêm đường tay ném và thu tay dùng chung cho Lựu Đạn, đối chiếu cất vũ khí và kích thước sân 1021. | `match_rules_items.gd`, `avatar_layers.gd`, `ui_smoke.gd --fixed-fps 60` đạt. Đã xem hai hướng trên Cầu Vồng bằng Xvfb. [Hoạt ảnh và tỷ lệ](docs/design/avatar-layering-and-animation.md#hoạt-ảnh-tay-ném-dùng-chung) |
-| 2026-12-03 | SD-03 · SD-04 · SD-09 · SD-12 | Rà điểm phát sát tường, nhả ở 0%, hiệu năng Cầu Vồng và mô phỏng 3 tia, gió, lực ở 45°/50%. Bốn cơ chế mở rộng vẫn ở kế hoạch sau 1v1. | `match_rules_items.gd` đạt. Cần đo Web trước khi tối ưu va chạm. Hai bản clone có đủ Git, 9 đối tượng LFS khớp SHA-256, chờ duyệt push. [Rà đi và bắn](docs/design/gunny-reference-sources.md#đi-và-bắn-điểm-có-thể-cải-thiện) · [Bảng 3 tia, gió và lực](docs/design/gunny-reference-sources.md#đối-chiếu-3-tia-gió-và-lực-bắn) · [Kế hoạch mở rộng](docs/plan/sd-12-post-duel-expansion.md) |
-| 2026-12-03 | SD-12 | Styling HUD theo Gunny: số chí mạng, icon 7 đạo cụ, gió có gió lượt trước, quạt góc, bản đồ nhỏ, dock xám, khối trên thu nhỏ. Ghi nguồn tham khảo và phân tích HUD. | `match_rules_items.gd` đạt, render 960×540 và 640×360 đã xem. `ui_smoke.gd` lỗi dòng 59 từ trước. [Phân tích](docs/design/gunny-hud-toolbar-analysis.md) |
 
 ## Duy trì bộ nhớ
 

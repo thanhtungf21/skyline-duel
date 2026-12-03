@@ -17,7 +17,7 @@ Khi rà bước 8, thử điểm phát sát tường, nhả lực ở 0% và cá
 
 ## Rà lại 3 tia, gió và lực bắn
 
-Hạng mục phân tích của SD-04 và SD-12. Mốc đối chiếu hiện có là phát 45°, 50% lực, cùng cao độ với nòng. Trong ca này, viên giữa đi khoảng 40% bề ngang sân Skyline và 73% bề ngang sân Gunny 4.1. Các số là mốc tham khảo để đọc khác biệt, chưa chốt làm mục tiêu cân bằng. [Bảng số đo, cấu hình đạn và nguồn mã](../design/gunny-reference-sources.md#đối-chiếu-3-tia-gió-và-lực-bắn)
+Hạng mục phân tích của SD-04 và SD-12. GM-13 dùng mốc tuyệt đối 1088 đơn vị từ nòng cho phát 45°, 50% lực, gió lặng. Mốc này bằng khoảng 76% bề ngang Skyline và 73% bề ngang sân 1021 của Gunny 4.1. Trên Bến Mây, phát 45° ở 45% lực trúng đối thủ ở vị trí xuất phát. [Luật hiện hành](../rules/ballistics.md#lực-và-khoảng-cách) · [Bảng đối chiếu trước GM-13](../design/gunny-reference-sources.md#đối-chiếu-3-tia-gió-và-lực-bắn)
 
 | Thứ tự rà | Khi nào cân nhắc sửa | Phương án thử riêng | Số cần ghi |
 | --- | --- | --- | --- |

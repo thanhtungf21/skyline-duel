@@ -11,8 +11,8 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const P1_OPENING_SEED := 2
 const P2_OPENING_SEED := 1
-## On Skyport (1440 × 810, SD-12 GM-11) with no wind, 45° at 62% hits the opponent; 20° at 75% hits the tower.
-const HIT := [45.0, 0.62]
+## On Skyport with no wind, 45° at 45% hits the opponent; 20° at 75% hits the tower.
+const HIT := [45.0, 0.45]
 const TOWER := [20.0, 0.75]
 ## Full power at 45° flies past the opponent and out of the field.
 const MISS := [45.0, 1.0]
@@ -40,6 +40,7 @@ func _initialize() -> void:
 	_check_seat_hp()
 	_check_crit()
 	_check_power_formula()
+	_check_admin_aim()
 	if not failed:
 		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits")
 	quit(int(failed))
@@ -51,19 +52,48 @@ func _check(condition: bool, message: String) -> void:
 		push_error(message)
 
 
-## A plain duel on Skyport with no wind and no critical hits, so damage checks stay exact.
-## SD-12 GM-11: launch speed grows from 0 in proportion to power, and the field is 1.5 views wide.
 func _check_power_formula() -> void:
-	_check(Rules.launch_speed(0.0) == 0.0 and is_equal_approx(Rules.launch_speed(0.5), Rules.MAX_SPEED * 0.5),
-		"Launch speed is MAX_SPEED × power from 0")
-	_check(absf(Rules.flat_range(65.0, 0.9) - Maps.WIDTH) < 15.0, "A windless 65° shot at 90% crosses the whole field")
-	_check(is_equal_approx(Rules.flat_range(45.0, 0.5), Rules.flat_range(45.0, 1.0) / 4.0), "Doubling power quadruples range")
+	_check(Rules.launch_speed(0.0) == 0.0 and Rules.launch_speed(0.5) == 1000.0
+		and Rules.launch_speed(1.0) == 2000.0, "Launch force covers Gunny's 0–2000 scale")
 	_check(Maps.WIDTH == Maps.VIEW_SIZE.x * Maps.ART_SCALE and Maps.HEIGHT == Maps.VIEW_SIZE.y * Maps.ART_SCALE,
 		"The field is the view times the art scale")
 	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
 	state.wind = 0.0
 	state.fire(45.0, 0.0)
 	_check(state.flights[0].velocity.is_zero_approx(), "A 0% release has no launch speed")
+	# DDTank41 7fcb552, map 1021 and ball 6. Range is interpolated at muzzle height.
+	for sample in [[25.0, 0.5, 0.0, 901.03], [45.0, 0.5, -1.0, 1050.56], [45.0, 0.5, 0.0, 1087.86],
+			[45.0, 0.5, 1.0, 1125.16], [65.0, 0.44, -3.2, 479.29], [75.0, 0.5, 1.0, 567.84]]:
+		var expected: float = sample[3]
+		for seat in 2:
+			var measured := _range_at_muzzle_height(sample[0], sample[1], sample[2], seat)
+			_check(absf(measured - expected) < 1.0, "Gunny reference range %s, seat %d: got %.2f" % [str(sample), seat, measured])
+		if sample[2] == 0.0:
+			_check(absf(Rules.flat_range(sample[0], sample[1]) - expected) < 1.0, "The calm-air range table uses actual ballistics")
+
+
+func _range_at_muzzle_height(angle: float, power: float, relative_wind: float, seat: int) -> float:
+	var state := _duel()
+	var direction := state.facing[seat]
+	state.active = seat
+	state.wind = relative_wind * direction
+	state.terrain = []
+	state.feet = PackedVector2Array([Vector2(100, 500), Vector2(1340, 500)])
+	state.fire(angle, power)
+	var origin := state.projectile
+	var previous := origin
+	var step_count := 0
+	for tick in 300:
+		if state.advance_shot():
+			step_count += 1
+		if tick == 59:
+			_check(step_count == 25, "A second of gameplay integrates exactly 25 flight steps")
+		var point := state.projectile
+		if previous.y < origin.y and point.y >= origin.y:
+			var weight := inverse_lerp(previous.y, point.y, origin.y)
+			return (lerpf(previous.x, point.x, weight) - origin.x) * direction
+		previous = point
+	return INF
 
 
 func _duel() -> Rules:
@@ -158,9 +188,49 @@ func _check_wind() -> void:
 		for step in 60:
 			duel.advance_shot()
 	var drift := right.projectile.x - base.projectile.x
-	_check(drift > 13.0 and drift < 14.0, "One second of fractional wind adds the expected drift with drag")
+	_check(drift > 14.0 and drift < 14.1, "One second of fractional wind adds the expected drift with drag")
 	_check(absf(base.projectile.x - left.projectile.x - drift) < 0.01, "Opposite wind mirrors the drift")
 	_check(is_equal_approx(left.projectile.y, right.projectile.y), "Wind acts horizontally")
+
+
+func _check_admin_aim() -> void:
+	var duel := _duel()
+	var calm := duel.find_aim_solution(45.0)
+	_check(calm.get("angle") == 45.0 and calm.get("power") == 45 and calm.get("direct", false),
+		"Admin aim keeps the preferred angle when it has a direct hit")
+
+	duel.active = 1
+	duel.wind = -3.4
+	var stamina_before := duel.stamina.duplicate()
+	var winds_before := duel._rng.state
+	var criticals_before := duel._crit_rng.state
+	var around_tower := duel.find_aim_solution(20.0)
+	_check(not around_tower.is_empty() and around_tower.angle > 20.0 and around_tower.direct,
+		"Admin aim finds a higher angle past a tower from the other side in wind")
+	_check(duel.turn == 1 and duel.active == 1 and duel.wind == -3.4 and duel.flights.is_empty()
+		and duel.health[0] == Rules.MAX_HP and duel.events.is_empty() and duel.stamina == stamina_before
+		and duel._rng.state == winds_before and duel._crit_rng.state == criticals_before,
+		"Calculating a shot keeps the turn, wind, health, stamina, events and RNG intact")
+	if not around_tower.is_empty():
+		var points := _blast_points(duel, [around_tower.angle, float(around_tower.power) / 100.0], duel.wind)
+		_check(points.size() == 1 and points[0].is_equal_approx(around_tower.point)
+			and duel.health[0] < Rules.MAX_HP, "The real shot lands at the predicted point")
+
+	var rainbow := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW, true)
+	rainbow.wind = 2.3
+	_check(rainbow._cut_platform(Vector2(720.0, Maps.RAINBOW_APEX_Y), 42.0), "The aim test uses a cratered Rainbow slope")
+	var cratered := rainbow.find_aim_solution(20.0)
+	_check(not cratered.is_empty(), "Admin aim can solve a shot on cratered terrain")
+	if not cratered.is_empty():
+		var points := _blast_points(rainbow, [cratered.angle, float(cratered.power) / 100.0], rainbow.wind)
+		_check(points.size() == 1 and points[0].is_equal_approx(cratered.point)
+			and rainbow.hits == 1, "The calculation and practice shot agree on cratered terrain")
+
+	var blocked := _duel()
+	blocked.terrain = blocked.terrain + [Rect2(600, -4200, 180, 5010)]
+	_check(blocked.find_aim_solution(45.0).is_empty(), "A barrier reaching above the entire flight has no aim solution")
+	blocked.toggle_item(Item.FREEZE)
+	_check(blocked.find_aim_solution(45.0).is_empty(), "Admin aim accepts normal single bullets only")
 
 
 func _check_budget() -> void:
@@ -286,54 +356,57 @@ func _x_spread(points: Array) -> float:
 
 func _check_spread_convergence() -> void:
 	var budget := Rules.SPREAD_SPEED_BUDGET + 0.0001
+	var speed := Rules.launch_speed(0.45)
 	for angle in [15.0, 20.0, 30.0, 45.0, 65.0, 70.0, 80.0]:
-		for offset in [-Rules.SPREAD_DEGREES, Rules.SPREAD_DEGREES]:
-			_check(absf(Rules.spread_speed_scale(angle, offset) - 1.0) <= budget,
+		var scales := Rules.spread_speed_scales(angle, speed)
+		for index in [0, 2]:
+			_check(absf(scales[index] - 1.0) <= budget,
 				"x3 side bullets stay within the speed budget at %d°" % angle)
-	for angle in [20.0, 25.0, 65.0, 68.0, 70.0]:
-		var centre := sin(deg_to_rad(2.0 * angle))
-		for offset in [-Rules.SPREAD_DEGREES, Rules.SPREAD_DEGREES]:
-			var k := Rules.spread_speed_scale(angle, offset)
-			_check(absf(k * k * sin(deg_to_rad(2.0 * (angle + offset))) / centre - 1.0) < 0.01,
+	for angle in [25.0, 45.0, 65.0, 68.0]:
+		var centre := Rules._range_for_speed(angle, speed)
+		var scales := Rules.spread_speed_scales(angle, speed)
+		for lane in [-1, 1]:
+			var side := Rules._range_for_speed(angle + lane * Rules.SPREAD_DEGREES, speed * scales[lane + 1])
+			_check(absf(side - centre) < 5.0,
 				"x3 converges on flat ground at %d°" % angle)
-	_check(Rules.spread_speed_scale(22.0, -Rules.SPREAD_DEGREES) > 1.0
-		and Rules.spread_speed_scale(22.0, Rules.SPREAD_DEGREES) < 1.0,
+	var shallow := Rules.spread_speed_scales(22.0, speed)
+	var high_angle := Rules.spread_speed_scales(65.0, speed)
+	_check(shallow.x > 1.0 and shallow.z < 1.0,
 		"Low-angle x3 speeds up the flatter bullet and slows the steeper one")
-	_check(Rules.spread_speed_scale(65.0, Rules.SPREAD_DEGREES) > 1.0
-		and Rules.spread_speed_scale(65.0, -Rules.SPREAD_DEGREES) < 1.0,
+	_check(high_angle.z > 1.0 and high_angle.x < 1.0,
 		"High-angle x3 speeds up the steeper bullet and slows the flatter one")
-	_check(is_equal_approx(Rules.spread_speed_scale(25.0, Rules.SPREAD_DEGREES),
-		Rules.spread_speed_scale(65.0, -Rules.SPREAD_DEGREES)), "The speed need mirrors around 45°")
 
 	# Near-vertical fans run out of budget and split: wide at high power, tight at low power.
 	var strong := _duel()
+	strong.terrain = [Maps.SKYPORT_FLOOR]
 	strong.toggle_item(Item.TRIPLE)
-	var strong_points := _blast_points(strong, [78.0, 0.95], 0.0)
+	var strong_points := _blast_points(strong, [78.0, 0.65], 0.0)
 	var weak := _duel()
+	weak.terrain = [Maps.SKYPORT_FLOOR]
 	weak.toggle_item(Item.TRIPLE)
-	var weak_points := _blast_points(weak, [78.0, 0.3], 0.0)
+	var weak_points := _blast_points(weak, [78.0, 0.18], 0.0)
 	_check(strong_points.size() == 3 and _x_spread(strong_points) > 120.0, "A strong near-vertical x3 fans out")
 	_check(weak_points.size() == 3 and _x_spread(weak_points) < _x_spread(strong_points) / 3.0, "A weak near-vertical x3 stays tight")
 
-	# Rooftop without the cover: a long 20° x3 (onto P2) lands its three bullets together.
+	# Rooftop without the cover: a long 22° x3 onto P2 lands its three bullets together.
 	var flat := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
 	flat.terrain = [Maps.ROOFTOP_FLOOR]
 	flat.active = 0
 	flat.toggle_item(Item.TRIPLE)
-	var flat_points := _blast_points(flat, [20.0, 0.80], 0.0)
+	var flat_points := _blast_points(flat, [22.0, 0.53], 0.0)
 	_check(flat_points.size() == 3 and _x_spread(flat_points) < 20.0, "Low-angle x3 converges along a flat flight")
 
-	# Skyport, no wind: 65° at 71% puts the centre bullet on P2.
+	# Skyport, no wind: 65° at 54% puts the centre bullet on P2.
 	var high := _duel()
 	high.toggle_item(Item.TRIPLE)
-	var points := _blast_points(high, [65.0, 0.71], 0.0)
+	var points := _blast_points(high, [65.0, 0.54], 0.0)
 	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle x3 lands its three bullets together")
 	_check(high.health[1] == Rules.MAX_HP - 3 * roundi(Rules.BASE_DAMAGE * Rules.SPREAD_SCALE),
 		"All three high-angle x3 bullets hit for full spread damage")
 
 	var windy := _duel()
 	windy.toggle_item(Item.TRIPLE)
-	points = _blast_points(windy, [65.0, 0.64], 3.0)
+	points = _blast_points(windy, [65.0, 0.47], 3.0)
 	_check(points.size() == 3 and _x_spread(points) > 40.0, "Wind pulls high-angle x3 bullets apart")
 
 	var fruit := Catalog.weapon({"weapon": "weapon_fruit"}).combat as Dictionary
@@ -343,7 +416,7 @@ func _check_spread_convergence() -> void:
 	pow_state.rage[0] = Rules.MAX_RAGE
 	pow_state.toggle_rage()
 	_check(pow_state.pow_spread(), "Giỏ Đồ Pow is armed")
-	points = _blast_points(pow_state, [65.0, 0.71], 0.0)
+	points = _blast_points(pow_state, [65.0, 0.54], 0.0)
 	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle Pow three-way lands together")
 
 
@@ -715,7 +788,8 @@ func _check_ground_contact() -> void:
 	_check(state.projectile.is_equal_approx(launch), "Shot launches at the world-space aim guide on a slope")
 	state.flights[0].position = target - Vector2(5.0, 0.0)
 	state.flights[0].velocity = Vector2(360, 0)
-	state.advance_shot()
+	for tick in 3:
+		state.advance_shot()
 	_check(state.has_impact and state.impact.x < state.fighter(0).position.x,
 		"The projectile hits the tilted box outside the upright footprint")
 

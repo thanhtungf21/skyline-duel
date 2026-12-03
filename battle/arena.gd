@@ -8,6 +8,7 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Level = preload("res://equipment/character_level.gd")
+const Admin = preload("res://equipment/admin_tools.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
 const IMPACT_DURATION := 0.35
@@ -110,7 +111,6 @@ var aim_repeat_remaining := 0.0
 var power := 0.0
 var charge_source := ChargeSource.NONE
 var charge_returning := false
-var pointer_movement := 0
 var impact_time := 0.0
 ## Recent explosions and the launch flash are derived from simulation events.
 var blasts: Array[Dictionary] = []
@@ -168,7 +168,6 @@ func _ready() -> void:
 	$Rooftop.visible = map_id == Maps.Id.ROOFTOP
 	$Skyport.visible = map_id == Maps.Id.SKYPORT
 	$Rainbow.visible = map_id == Maps.Id.RAINBOW
-	hud.angle_adjusted.connect(_adjust_angle)
 	hud.angle_selected.connect(_set_angle)
 	hud.skill_requested.connect(_use_skill)
 	hud.item_requested.connect(_toggle_item)
@@ -178,13 +177,12 @@ func _ready() -> void:
 	hud.hub_requested.connect(_return_to_hub)
 	hud.skills_toggled.connect(_toggle_skills)
 	hud.wind_requested.connect(_reroll_wind)
+	hud.admin_aim_requested.connect(_admin_calculate_aim)
 	hud.rage_requested.connect(_toggle_rage)
 	hud.pass_requested.connect(_pass_turn)
 	hud.help_opened.connect(_cancel_aim_input)
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.camera_requested.connect(_look_at_point)
-	hud.movement_started.connect(func(direction: int) -> void: pointer_movement = direction)
-	hud.movement_stopped.connect(_stop_pointer_movement)
 	hud.configure(practice, match_state.items_enabled, fighter_loadouts)
 	_refresh_hud()
 
@@ -200,6 +198,9 @@ func _input(event: InputEvent) -> void:
 			hud.set_help_open(false)
 		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 			return
+	elif event.keycode == KEY_D and event.ctrl_pressed and event.shift_pressed and Admin.enabled():
+		if event.is_pressed() and not event.is_echo():
+			_admin_calculate_aim()
 	elif event.keycode == KEY_SPACE:
 		if not event.is_echo():
 			if event.is_pressed():
@@ -268,7 +269,6 @@ func _notification(what: int) -> void:
 
 
 func _cancel_aim_input() -> void:
-	pointer_movement = 0
 	aim_key_direction = 0
 	charge_returning = false
 	if charge_source != ChargeSource.NONE:
@@ -388,8 +388,7 @@ func _advance_aim() -> void:
 	if charge_source != ChargeSource.NONE:
 		_advance_charge()
 	else:
-		var keyboard_movement := int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT))
-		_walk(pointer_movement if pointer_movement != 0 else keyboard_movement)
+		_walk(int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT)))
 
 
 func _advance_charge() -> void:
@@ -448,6 +447,27 @@ func _set_angle(value: float) -> void:
 		queue_redraw()
 
 
+func _admin_calculate_aim() -> void:
+	if (not Admin.enabled() or hud.help_open() or match_state.phase != MatchRules.Phase.AIM
+			or charge_source != ChargeSource.NONE):
+		return
+	if match_state.ammo != MatchRules.Ammo.NORMAL or match_state.spread or match_state.pow_spread():
+		last_shot = "Chọn đạn thường một tia để tính bắn."
+	else:
+		var solution := match_state.find_aim_solution(angle)
+		if solution.is_empty():
+			last_shot = "Không có góc và lực trúng theo hướng này."
+		else:
+			angle = solution.angle
+			hud.power_mark = float(solution.power) / 100.0
+			var hit := "Trúng thẳng" if solution.direct else "Trúng vùng nổ"
+			last_shot = "%d° · Lực %d%% · %s" % [roundi(angle), solution.power, hit]
+			if solution.self_hit:
+				last_shot += " · Có thể tự trúng"
+	_refresh_hud()
+	queue_redraw()
+
+
 func _use_skill(skill: int) -> void:
 	if match_state.use_skill(skill):
 		rigs[match_state.active].play_item(SKILL_COLORS[skill])
@@ -494,14 +514,8 @@ func _pass_turn() -> void:
 	_refresh_hud()
 
 
-func _stop_pointer_movement(direction: int) -> void:
-	if direction == pointer_movement:
-		pointer_movement = 0
-
-
 func _start_charge(source: ChargeSource) -> void:
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE:
-		pointer_movement = 0
 		charge_source = source
 		charge_returning = false
 		power = 0.0
@@ -534,7 +548,8 @@ func _release_charge(source: ChargeSource) -> void:
 
 
 func _advance_shot() -> void:
-	match_state.advance_shot()
+	if not match_state.advance_shot():
+		return
 	_consume_events()
 	if match_state.phase == MatchRules.Phase.FLIGHT:
 		_snapshot_trail()

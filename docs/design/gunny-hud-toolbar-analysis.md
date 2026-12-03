@@ -85,6 +85,42 @@ Người dùng yêu cầu lấy sân Cầu Vồng 1021 làm sân thử, làm tha
 - **Bản tích hợp.** Đã render cả 960×540 và 640×360. Ảnh Godot local ở `captures/2026-12-03/sd12-hud-live/`. Đồ họa của Skyline Duel dùng cách bố trí theo tham chiếu 4.1.
 - **Điều khiển đã triển khai.** Dải đổi chiều ở `100%`. Thả khi dải đi xuống thì bắn ở lực hiển thị. Về `0%` khi vẫn giữ thì mất lượt và lần nhả sau không sinh đạn. Giữ tích lực tạm dừng đồng hồ, hủy tích trong cùng lượt thì đồng hồ tiếp tục. [Luật trận](../rules/match-flow.md)
 
+## Đối chiếu cụm góc, lực, máu và đạo cụ
+
+Phạm vi rà SD-12 là chỉ ra vị trí và ý nghĩa của góc, lực bắn, thể lực, máu, Nộ và các nhóm đạo cụ trên ảnh tham khảo Gunny PC và render Skyline. Ảnh tham khảo cục bộ nằm ở `captures/2026-12-03/gunny41-hud-reference/vng-gameplay.png`. Phiên bản của ảnh chưa được xác minh. Hành vi buff được đối chiếu bằng mã DDTank41 tại `7fcb552`.
+
+- **Gunny PC trong ảnh.** Mặt số góc ở trái dưới, thước lực 0–100 chạy ngang cạnh dưới, thanh Thể lực nằm trên thanh Máu ở phải dưới và POW ở sát mép phải. Các icon +2 và ×3 đã dùng nằm phía trên thước. Hàng ô đạo cụ mang theo nằm gần mặt số, phía trên phần đầu thước.
+- **DDTank41.** Trong `Source Flash/src/game/view/GameViewBase.as`, `setCurrentPlayer()` cập nhật `SelfBuffBar` theo người đang lượt và `updatePlayerState()` đặt `PlayerStateContainer` nối bên phải thanh buff. `GameView.__playerUsingItem()` đưa đạo cụ vừa dùng vào trạng thái người đang lượt khi hợp lệ. [Cập nhật HUD](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/GameViewBase.as#L644-L713) · [Cập nhật đạo cụ](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/GameView.as#L1349-L1395)
+- **Skyline Duel.** Từ trái sang phải ở đáy là mặt số góc, thước lực và cụm HP, Thể lực, Nộ. Cột **Hỗ trợ trận** dưới minimap có +1, +2, ×3, Băng và Bay. Hàng trên thước có +30%, +50%, Khiên và Nộ. Đạo cụ được đánh dấu ngay trên ô đang chọn. Render để đối chiếu ở `captures/2026-12-03/sd12-hud-live/03-tich-luc-co-vach-960.png`. [HUD hiện hành](../../ui/match_hud.gd)
+
+## SD-12 · Tích hợp thanh điều khiển và dải buff
+
+Tiêu chí nghiệm thu gồm bố cục đọc được ở 960×540 và 640×360, với góc, lực, máu, thể lực, Nộ và nút đạo cụ cùng ở đáy. Dải phía trên hiện đạo cụ đang chọn, Khiên và Nộ đã bật. Dải cập nhật khi bỏ món, đổi lượt hoặc chơi lại. Chuột, phím tắt, thước, trạng thái tắt đạo cụ và công cụ phòng tập đi qua luồng điều khiển hiện có.
+
+Đã tích hợp trên nhánh SD-12. Mặt số nằm ở trái, hàng đạo cụ nằm trên thước lực ở giữa, HP và Thể lực nằm cạnh nút Nộ ở phải. Dải **Đang bật** hiện ngay khi chọn món, giữ dấu trong loạt đạn và nhường chỗ khi trống. Phòng tập chỉ hiện các món dùng được trong chế độ đó.
+
+UI smoke và bộ kiểm thử luật trận đạt. Đã kiểm tra render Godot ở 960×540 và 640×360 cho 1v1, phòng tập và 1v1 tắt đạo cụ. Ảnh kiểm lưu trong `captures/2026-12-03/sd12-bottom-hud/`. [Kịch bản chụp](../../tools/captures/sd12_bottom_hud.gd)
+
+## SD-12 · Preview HUD ít chữ
+
+Tiêu chí duyệt gồm nhận ra góc, thước lực, máu, thể lực, Nộ và các ô đạo cụ ở 960×540 và 640×360. Các ô dùng biểu tượng và ký hiệu ngắn. Buff đang bật đọc được qua dải biểu tượng phía trên. Bản preview chỉ dùng để duyệt bố cục.
+
+Ảnh preview đã render trên sân Cầu Vồng ở hai trạng thái ngắm và tích lực. Dải đáy dùng mặt số bán cung, thước 0–100 và cặp thanh tim, tia sét cho máu và thể lực. Hai hàng ô phía trên dùng ký hiệu cho đạo cụ và buff. Ảnh và kịch bản nháp nằm trong `captures/2026-12-03/sd12-hud-minimal-duyet/`. Chờ duyệt.
+
+Bản bo cong dùng viền sáng và bóng nhẹ cho thanh đáy, cụm nút đạo cụ cùng dải buff. Thanh lực, máu và thể lực có đầu tròn với lớp sáng nhẹ, màu hổ phách báo món đang bật. Đã xem render ngắm và tích lực ở 960×540 và 640×360 trong `captures/2026-12-03/sd12-hud-bo-cong-duyet/`. Bản này chờ duyệt trước khi tích hợp.
+
+Bản sắp xếp mới tăng cỡ mặt số Góc và nút Nộ. Bay nằm ngay cạnh hai nút chỉnh góc. Ba ô đạo cụ mua kèm nằm cạnh cụm máu và thể lực, ngay dưới dải buff ở phải. Hai nút bò được bỏ khỏi bố cục. Biểu tượng trong ô mua kèm đầu tiên chỉ minh họa vị trí. Đã xem hai trạng thái ở 960×540 và 640×360 trong `captures/2026-12-03/sd12-hud-sap-xep-duyet/`.
+
+Bản cột dọc bỏ hai mũi tên trên mặt số Góc. Dưới minimap lần lượt là +2, ×3, +1, +50%, +30%, Băng và Khiên. Bay nằm cạnh mặt số. Ba ô mua kèm và dải báo buff đang bật vẫn nằm cạnh cụm máu. Ảnh ngắm và tích lực ở 960×540 và 640×360 nằm trong `captures/2026-12-03/sd12-hud-doc-duyet/`.
+
+Tiêu chí tích hợp bản đã duyệt gồm điều khiển góc bằng phím và bằng mặt số, di chuyển bằng phím, cột đạo cụ giữ đúng phím tắt và trạng thái khóa, thước giữ thao tác đặt mốc và tích lực. Phòng tập giữ công cụ riêng. Ô đạo cụ mua kèm phản ánh tính năng GM-8c khi có dữ liệu.
+
+## SD-12 · HUD bo cong đã tích hợp
+
+Đã tích hợp cột đạo cụ dưới minimap, mặt số góc có thể kéo, nút Bay bên cạnh và dải buff phía phải. Bố cục dùng biểu tượng, số và tooltip. Ba ô mua kèm hiện trống chờ luồng chọn và mang vật phẩm GM-8c. Di chuyển dùng phím trái, phải.
+
+UI smoke kiểm tra thứ tự cột, nút Bay mở góc 0–90°, bấm và kéo mặt số, các trạng thái buff và thao tác thước lực. Kiểm thử luật trận cũng đạt. Đã xem render 1v1, phòng tập và trận tắt đạo cụ ở 960×540 và 640×360 trong `captures/2026-12-03/sd12-hud-doc-live/`. [Kịch bản chụp](../../tools/captures/sd12_bottom_hud.gd)
+
 ## Việc còn mở
 
 - Chưa đọc `ArrowBg.as` và `ArrowSub.as` để biết đúng chuẩn màu quạt góc.

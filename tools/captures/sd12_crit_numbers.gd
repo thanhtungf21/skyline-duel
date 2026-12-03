@@ -64,13 +64,13 @@ func _run() -> void:
 
 	# 1. Plain hit: number rises over P2, feedback line shows the HP lost.
 	_prepare(0.0)
-	await _shoot(45.0, 0.70, 14)
+	await _shoot(45.0, 0.45, 14)
 	await _save("01-trung-thuong", [Vector2i(960, 540), Vector2i(640, 360)])
 
 	# 2. Critical hit: red number pops with BẠO KÍCH, feedback line notes Bạo kích.
 	arena.set_physics_process(true)
 	_prepare(1.0)
-	await _shoot(45.0, 0.70, 6)
+	await _shoot(45.0, 0.45, 6)
 	await _save("02-chi-mang-dang-bung")
 	arena.set_physics_process(true)
 	for step in 30:
@@ -83,7 +83,7 @@ func _run() -> void:
 	var state := _prepare(1.0)
 	state.rage[0] = Rules.MAX_RAGE
 	state.toggle_rage()
-	await _shoot(45.0, 0.70, 0)
+	await _shoot(45.0, 0.45, 0)
 	arena.set_physics_process(true)
 	while arena.match_state.phase == Rules.Phase.FLIGHT:
 		await physics_frame
@@ -119,6 +119,6 @@ func _run() -> void:
 	await process_frame
 	arena.match_state.wind = 0.0
 	arena.match_state.weapons[0].crit = 1.0
-	await _shoot(45.0, 0.70, 10)
+	await _shoot(45.0, 0.45, 10)
 	await _save("06-phong-tap-chi-mang", [Vector2i(960, 540), Vector2i(640, 360)])
 	quit()

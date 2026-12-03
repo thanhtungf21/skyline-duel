@@ -1,6 +1,6 @@
 # SD-13 — Cấp, kinh nghiệm và HP nhân vật
 
-**Trạng thái** — Phân tích ngày 2026-12-03, chưa đổi mã. Người dùng đã chốt L1–L7 cùng ngày, xem [Đã chốt](#đã-chốt). LV-1 đến LV-4 xong cùng ngày. L8 chờ số liệu LV-5. Task này thay phần "HP theo cấp để sau" của [SD-12 GM-6](sd-12-gunny-mechanics.md#gm-6--hp-theo-nhân-vật-thay-q1-cho-chế-độ-chỉ-số-thật) và nối với tiến trình cường hóa của [SD-11](sd-11-equipment.md#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
+**Trạng thái** — Phân tích ngày 2026-12-03, chưa đổi mã. Người dùng đã chốt L1–L7 cùng ngày, xem [Đã chốt](#đã-chốt). LV-1 đến LV-5 xong cùng ngày. L8 có số liệu, chờ người dùng chốt. Task này thay phần "HP theo cấp để sau" của [SD-12 GM-6](sd-12-gunny-mechanics.md#gm-6--hp-theo-nhân-vật-thay-q1-cho-chế-độ-chỉ-số-thật) và nối với tiến trình cường hóa của [SD-11](sd-11-equipment.md#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
 
 **Mục tiêu.** Nhân vật có cấp 1 đến 50, nhận kinh nghiệm sau mỗi trận và tăng HP theo cấp như Gunny. Số phát hạ gục theo cấp được đo và ghi lại, so với mốc 4–6 phát của [G12](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt). Lớp luật trận chỉ nhận `max_hp` đã tính sẵn, không đọc hồ sơ ([ranh giới kỹ thuật](../rules/architecture.md)).
 
@@ -165,12 +165,47 @@ Khoảng 590 trận để lên cấp 50, tức vài tháng nếu chơi đều m�
 
 Hồ sơ local chỉ có một nhân vật, trong khi hai ghế cùng chơi trên một máy. Cần chốt kinh nghiệm cộng cho ai và HP của ghế còn lại lấy từ đâu. Đề xuất: hồ sơ là **P1**, chỉ P1 nhận kinh nghiệm, P2 dùng cùng cấp với P1 cho tới khi có SD-06. Khi lên máy chủ, mỗi tài khoản nhận kinh nghiệm riêng và máy chủ tính `max_hp`.
 
+### 6. Kết quả LV-5: số phát hạ gục và trần 30 lượt
+
+Chạy `python3 -I tools/sim_level_ttk.py --matches 20000` (khoảng 45 giây, seed 20261203). Công cụ theo luật đang chạy trong mã: HP theo bảng L1 cộng `Thủ / 10`, chín vũ khí trong catalog với bảng WOW và cường hóa ×1,10 mỗi cấp, Delay GM-1, Nộ GM-4, chí mạng GM-9. Vũ khí đi theo tầm cấp (cấp 1 +0, 20 +5, 30 +7, 40 +10, 50 +12), chưa tính nón áo. Mỗi loạt trúng với xác suất 60%, hệ số khoảng cách ngẫu nhiên 0,6–1. Trần 30 lượt tính cả hai bên, hết trần thì xử theo % HP. Mô hình trừu tượng, không chạy quỹ đạo thật, nên số dùng để so phương án chứ không phải số chơi thử.
+
+| Cấp | Phát trúng thẳng (81 cặp vũ khí) | Loạt bắn của bên hạ gục, bắn thường | Chạm trần 30, bắn thường | Loạt bắn, luôn dùng +1 +50% |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 2,9 (2–3) | 4,2 | 0% | 1,7 |
+| 10 | 6,0 (5–7) | 9,2 | 0,8% | 3,6 |
+| 20 | 7,4 (6–9) | 10,9 | 6,4% | 4,4 |
+| 30 | 9,1 (7–11) | 12,2 | 26,5% | 5,4 |
+| 40 | 9,6 (7–12) | 12,2 | 29,4% | 5,6 |
+| 50 | 8,9 (6–12) | 11,3 | 16,4% | 5,1 |
+| Công bằng (1.000 HP) | 5,0 (4–6) | 7,7 | 0,1% | 3,0 |
+
+- **Cấp thấp ngắn hơn mốc G12:** cấp 1 cần 2–3 phát trúng thẳng. Dùng +1 +50% thì gần như hạ trong 2 loạt.
+- **Cấp 30–40 chạm trần 30 lượt trong khoảng 27–29% số trận** khi chỉ bắn thường. Với tỷ lệ trúng 45%, cấp 20 lên 43%, cấp 50 lên 59%. Với 75% thì dưới 2%.
+- **Đạo cụ rút gần một nửa số loạt** và gần như không còn trận chạm trần. Trận thật nằm giữa hai cột, vì người chơi không đủ thể lực dùng đồ mọi lượt khi đối thủ đi liền.
+- **Lệch 5 cấp:** bên cao thắng 94% ở kèo 1–6, 90% ở 15–20, 87% ở 20–25, 75% ở 45–50. Phải có ghép theo dải cấp hoặc phòng Công bằng.
+
+**Thử đòn bẩy L8** (cùng cấp, bắn thường, ô ghi "chạm trần · loạt bắn của bên hạ gục"; dòng cuối là phát trúng thẳng):
+
+| Phương án | Cấp 20 | Cấp 30 | Cấp 40 | Cấp 50 | Phát trúng thẳng cấp 10 → 50 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Hiện tại | 6,4% · 10,9 | 26,5% · 12,2 | 29,4% · 12,2 | 16,4% · 11,3 | 6,0 · 7,4 · 9,1 · 9,6 · 8,9 |
+| Công +10 mỗi cấp | 1,3% · 9,4 | 4,2% · 10,4 | 3,6% · 10,0 | 1,0% · 8,7 | 5,6 · 6,3 · 7,3 · 7,2 · 6,3 |
+| **Công +20 mỗi cấp** | 0,4% · 8,1 | 0,6% · 8,8 | 0,3% · 8,2 | 0,1% · 6,8 | **5,2 · 5,7 · 6,2 · 5,9 · 5,0** |
+| Cường hóa ×1,15 mỗi cấp | 0,6% · 8,8 | 2,2% · 9,7 | 1,0% · 8,9 | 0,2% · 7,3 | 5,4 · 6,1 · 6,9 · 6,3 · 5,3 |
+| Trần 40 lượt | 0,2% · 11,3 | 2,1% · 13,5 | 3,1% · 13,5 | 1,4% · 12,2 | không đổi |
+| Trần 50 lượt | 0% · 11,3 | 0,1% · 13,7 | 0,1% · 13,8 | 0,1% · 12,3 | không đổi |
+
+- **Công theo cấp** (cộng `20 × (cấp − 1)` Công gốc cho nhân vật) đưa cấp 10–50 về 5–6 phát trúng thẳng, khớp G12, và gần như hết trận chạm trần. Không đụng bảng HP, bảng cường hóa hay số trong Túi, Xưởng. Cái giá: Công cộng Delay `Công / 10` cho cả hai bên như nhau, và Phòng Công bằng phải bỏ phần này.
+- **Cường hóa ×1,15** cũng đủ, nhưng đổi công thức đã duyệt của SD-11, đổi mọi số trong Túi, Xưởng, và chỉ giúp người đã cường hóa, nên kèo người chưa rèn càng lệch.
+- **Nâng trần lượt** chỉ bỏ phân xử % HP, không làm trận ngắn lại. Trận cấp 40 thành khoảng 27 lượt, gần 9 phút với 20 giây mỗi lượt.
+- Không đòn bẩy nào chữa cấp 1 quá ngắn. Muốn chữa phải nâng HP cấp thấp, mà L1 đã chốt chép nguyên bảng.
+
 ## Câu hỏi cần chốt
 
 | Mã | Câu hỏi | Đề xuất |
 | --- | --- | --- |
 | L1–L7 | Đã chốt, xem [Đã chốt](#đã-chốt). | — |
-| L8 | Nếu LV-5 cho thấy trận cấp cao thường chạm trần 30 lượt: thêm Tấn công theo cấp, nâng trần lượt, hay tăng hệ số cường hóa? | Chốt sau khi có số liệu LV-5. |
+| L8 | LV-5 cho thấy cấp 30–40 chạm trần 30 lượt ở 27–29% số trận bắn thường. Chọn Công theo cấp, nâng trần lượt hay tăng hệ số cường hóa? | **Công +20 mỗi cấp** cho nhân vật, xem [kết quả LV-5](#6-kết-quả-lv-5-số-phát-hạ-gục-và-trần-30-lượt). Phòng Công bằng không cộng. Chờ người dùng chốt. |
 
 ## Chia task khi triển khai
 
@@ -180,7 +215,7 @@ Hồ sơ local chỉ có một nhân vật, trong khi hai ghế cùng chơi trê
 | LV-2 | **Xong.** `MatchRules.max_hp` theo ghế, đọc từ `max_hp` trong cấu hình ghế, thiếu thì 1.000. `Economy.weapon_combat(hồ_sơ, đồ, cấp)` tính `HP gốc + Thủ/10 + max_hp của trang bị` (catalog có sẵn vài món +18 đến +50 HP). Arena truyền cấp hồ sơ cho cả hai ghế, phòng tập truyền cấp 0 nên bia giữ 1.000. HUD, thanh máu, ngưỡng máu thấp đọc theo ghế. Chưa có luật hết 30 lượt trong mã nên chưa có chỗ so % HP. Chưa có công tắc phòng Công bằng trong sảnh. | LV-1 |
 | LV-3 | **Xong.** Lớp luật đếm `damage_dealt` theo ghế. Khi trận kết thúc, Arena tính `duel_xp` cho P1 (hạ gục khi thắng bằng KO, đối thủ cùng cấp) và `Economy.grant_duel_xp` ghi sổ cái `duel_xp` một lần theo mã trận, không chờ lật thẻ. Bỏ trận không tới bước này nên không có KN. Màn thưởng có dải kinh nghiệm theo [phương án A](../design/hub-and-hud.md). Ván chơi lại dùng HP của cấp mới. | LV-1 |
 | LV-4 | **Xong** (đủ 4 chỗ, chọn qua `ui-flow`). Sảnh ghi "Khách P1 · Cấp N" kèm thanh KN mỏng. Trang Nhân vật ghi "Cấp N · KN x / y" và HP tối đa. Phòng 1v1 ghi "LvN · HP" ở hàng tên mỗi ghế, cập nhật khi đổi vũ khí. Trong trận, huy hiệu trên đầu ghi "LvN" cạnh P1/P2. Phòng 1v1 cũng đã sửa giá đạo cụ cũ (+1/+2/x3 về 110). | LV-3 |
-| LV-5 | Mô phỏng kèo cùng cấp và lệch cấp bằng `tools/sim_stats_balance.py`: số phát hạ gục và tỷ lệ chạm trần 30 lượt. Kết quả dùng để chốt L8. | LV-2 |
+| LV-5 | **Xong.** `tools/sim_level_ttk.py` mô phỏng theo luật hiện hành (công cụ `sim_stats_balance.py` vẫn theo luật SD-10 cũ). Ghi số phát hạ gục, loạt bắn, tỷ lệ chạm trần ở cấp 1–50, cùng cấp và lệch 5 cấp, độ nhạy theo tỷ lệ trúng và năm đòn bẩy L8. [Kết quả](#6-kết-quả-lv-5-số-phát-hạ-gục-và-trần-30-lượt) | LV-2 |
 
 ## Nghiệm thu
 

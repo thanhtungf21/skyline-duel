@@ -384,6 +384,8 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 
 ## Mở rộng gameplay sau SD-12
 
+Đào hố và xử thua khi rơi, đạo cụ hỗ trợ (GM-8b–d), rương trong trận, vũ khí phụ và pet thuộc [kế hoạch mở rộng sau mốc 1v1](sd-12-post-duel-expansion.md). Chưa triển khai các hạng mục mở rộng.
+
 Các hướng dưới đây mới là ghi chú, chưa thành task. Mỗi hướng cần ít nhất GM-1 và GM-2 làm trước.
 
 - **Vũ khí khác nhau về Delay:** vũ khí nặng cộng thêm Delay cố định, đổi lại sát thương hoặc hố nổ lớn hơn.

@@ -12,3 +12,5 @@ Mục tiêu: kiểm chứng người chơi đọc được phát bắn và tự 
 6. Lưu cấu hình export web vào Git. Chạy thử bản export qua máy chủ cục bộ trước khi đưa lên link chơi thử.
 7. Kiểm tra link trên trình duyệt máy tính và điện thoại, gồm thời gian tải lần đầu, tỷ lệ khung, thao tác giữ–thả bằng cảm ứng và thời điểm bật âm thanh nếu bản thử có âm thanh. Ghi kích thước bản export và trình duyệt đã thử vào [bàn giao](../STATUS.md#bàn-giao).
 8. Tổ chức mốc chơi thử 1. Quan sát người mới tự vào Phòng tập, bắn rồi xem họ chỉnh gì sau khi trượt. Sửa lỗi cản việc chơi trước khi nghiệm thu, ghi các chỉnh sửa nhỏ vào tiêu chí SD-05 hoặc task HUD riêng.
+
+Khi rà bước 8, thử điểm phát sát tường, nhả lực ở 0% và cách người chơi đọc góc/lực/gió của phát trước. [Hiện trạng và ca kiểm tra đề xuất](../design/gunny-reference-sources.md#đi-và-bắn-điểm-có-thể-cải-thiện)

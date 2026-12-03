@@ -8,11 +8,15 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Đối chiếu luồng chơi Gunny](gunny-ux-review.md) — Sảnh, phòng, thao tác, HUD và kết quả ở Gunny PC/Mobi so với Skyline Duel.
 - [Thiết kế gameplay 1v1 đã duyệt](../plan/sd-08-gunny-core-systems.md) · [Cấu hình demo và dữ liệu](../plan/sd-05-demo-data.md).
 - [Review gameplay 1v1](gameplay-review-1v1.md) — Bản đối chiếu luật cũ với Gunny PC/DDTank và căn cứ của các quyết định cân bằng.
+- [Định hướng mở rộng trận sau mốc 1v1](gunny-reference-sources.md#định-hướng-mở-rộng-trận) — Đào hố và xử thua khi rơi, đạo cụ hỗ trợ, rương trong trận, vũ khí phụ và pet.
 - [Nhân vật và bản đồ](characters-and-arena.md) — Cấu tạo chibi, điểm đặt chân và nòng, các lớp sân.
 - [Quy tắc chỉ số vũ khí mới](../plan/sd-11-equipment.md#bốn-thuộc-tính-vũ-khí-theo-gunny-wow) — Ngân sách bốn thuộc tính, vai trò và các mốc cường hóa.
 - [Xếp lớp trang bị và hoạt ảnh nhân vật](avatar-layering-and-animation.md) — Rà soát lớp trước/sau của mũ, tóc, tay, vũ khí và các trạng thái hoạt ảnh; phương án rig rãnh và đặc tả thời lượng.
+- [Đối chiếu trang phục và hoạt ảnh DDTank 4.1](avatar-layering-and-animation.md#17-đối-chiếu-trang-phục-và-hoạt-ảnh-ddtank-41) — Lớp ảnh Túi/trận, cách đi và bắn, bộ hình cần giao cho một áo Skyline Duel.
+- [Nhân vật trên dốc Cầu Vồng](avatar-layering-and-animation.md#18-nhân-vật-trên-dốc-cầu-vồng) — Điểm tì, tỷ lệ sprite, độ nghiêng khi đi và bắn, phạm vi thử sửa.
 - [Skill thiết kế trang bị Skyline Duel](../skills/skyline-equipment-art/SKILL.md) — Duyệt preview, đo vị trí đeo theo concept và đối chiếu cùng bộ phối trong Godot.
+- [Áo Tù trưởng Cuồng Nộ](shirt-chieftain-brief.md) — Brief đã duyệt và prompt tạo ảnh, chờ ảnh từ người dùng.
 - [Quy trình triển khai](implementation.md) — Từ tiêu chí nghiệm thu đến smoke test và ảnh bàn giao.
 - [Tham chiếu thiết kế](references.md) — Nguồn đối chiếu đã dùng cho SD-02.
-- [Nguồn tham khảo Gunny và hướng styling](gunny-reference-sources.md) — DDTank41, Gunny Java, bộ Gunny 3.8 và hướng dẫn tra mã bằng Codex hoặc Claude. Có đối chiếu sân Cầu Vồng, số chí mạng và biểu tượng đạo cụ.
+- [Nguồn tham khảo Gunny và hướng styling](gunny-reference-sources.md) — DDTank 4.1, Gunny Java 7.9.22, bộ Gunny 3.8 và hướng dẫn tra mã bằng Codex hoặc Claude. Có đối chiếu [Xưởng rèn và đá cấp 5](gunny-reference-sources.md#cường-hóa-trang-bị), sân Cầu Vồng, số chí mạng và biểu tượng đạo cụ.
 - [Thanh công cụ, gió và bản đồ nhỏ so với Gunny](gunny-hud-toolbar-analysis.md) — Cách Gunny làm thanh lực, mặt số góc, gió, thanh dưới và bản đồ nhỏ; khoảng cách với HUD hiện tại và ba phương án.

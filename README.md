@@ -1,6 +1,8 @@
 # Skyline Duel
 
-Game bắn tọa độ 2D theo lượt. Hai người thay phiên trên cùng thiết bị, với hai sân có địa hình cố định.
+Game bắn tọa độ 2D theo lượt. Hai người chơi trên cùng thiết bị, với hai sân có nền chính cố định và vật cản có thể bị khoét.
+
+[Cơ chế gameplay](#cơ-chế-gameplay) · [Tra cứu các bản Gunny](#repo-tham-khảo-gunny) · [Đối chiếu cường hóa và đá cấp 5](docs/design/gunny-reference-sources.md#cường-hóa-trang-bị)
 
 ## Chạy và chơi
 
@@ -8,18 +10,33 @@ Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lện
 
 | Thao tác | Bàn phím | Nút trên màn hình |
 | --- | --- | --- |
-| Chỉnh góc (15°–80°) | ↑ / ↓ | Kéo thanh góc hoặc dùng + / − |
+| Di chuyển | ← / → | Trái / Phải |
+| Chỉnh góc (tùy vũ khí) | ↑ / ↓ | Kéo thanh góc hoặc dùng + / − |
 | Tích lực và bắn | Giữ rồi thả Space | Giữ rồi thả trên thanh lực |
-| Tăng sát thương | 1 | Tăng sát thương |
-| Bật khiên | 2 | Khiên |
+| Tăng sát thương +30% / +50% | 1 / 8 | +30% / +50% |
+| Bật Khiên | 2 | Khiên |
+| Chọn +1 / +2 / x3 / Băng / Bay | 3 / 4 / 5 / 6 / 7 | Ô đạo cụ tương ứng |
+| Bật Nộ hoặc bỏ lượt | Q hoặc P | Nộ hoặc Bỏ lượt |
 | Bắt đầu lại trận | R | Chơi lại |
 | Về sảnh | Esc | Về sảnh |
 
 HUD hiển thị lượt, máu, thể lực và hướng gió. Bản đồ nhỏ đánh dấu hai người chơi, vật cản và vị trí hiện tại của viên đạn. Thanh lực lưu vạch của phát vừa bắn để căn phát tiếp theo. Gió tác động theo chiều chỉ trên HUD và sát thương giảm theo khoảng cách đến điểm nổ.
 
-Mỗi người bắt đầu với 100 thể lực và hồi 25 khi tới lượt của mình. **Tăng sát thương** tốn 40 thể lực và tăng 30% sát thương lên đối thủ trong phát bắn đó. **Khiên** tốn 35 thể lực và giảm 50% sát thương nhận vào đến đầu lượt tiếp theo của người bật.
-
 [Xem sảnh chọn sân](screenshots/hub-ben-may.png) · [Xem trận ở Bến Mây](screenshots/ben-may.png) · [Xem HUD khi tích lực](screenshots/hud/02-tich-luc.png)
+
+## Cơ chế gameplay
+
+| Cơ chế | Skyline Duel | Nguồn đối chiếu |
+| --- | --- | --- |
+| **Lượt, Delay và đồng hồ** | Sau lượt mở, người có Delay thấp hơn đi tiếp. Dùng đạo cụ có thể cho đối thủ đi liền hai lượt. Pha ngắm có 20 giây. [Luật lượt](docs/rules/match-flow.md) | [DDTank 4.1 · Chọn lượt PvP](docs/design/gunny-reference-sources.md#ddtank-41-cho-skyline-duel) |
+| **Góc, lực, gió và va chạm** | Góc và lực quyết định quỹ đạo cùng với gió. Sát thương giảm theo khoảng cách từ mục tiêu đến vụ nổ. [Luật quỹ đạo](docs/rules/ballistics.md) · [Phòng tập](docs/rules/practice.md) | [Gunny Java · Bảng lực HF48](docs/design/gunny-reference-sources.md#gunny-java-7922-cho-skyline-duel) · [Gunny 3.8 · Dữ liệu đạn](#đối-chiếu-với-gunny-38) |
+| **Thể lực và di chuyển** | Mỗi lượt có `240 + floor(Nhanh / 30)` thể lực. Đi bộ, kỹ năng và đạo cụ dùng chung ngân sách. [Luật thể lực](docs/rules/health-and-skills.md#thể-lực) · [Luật di chuyển](docs/rules/match-flow.md#di-chuyển-trên-địa-hình-cố-định) | [Căn cứ và thiết kế SD-12](docs/plan/sd-12-gunny-mechanics.md#gm-7--di-chuyển-tốn-thể-lực) |
+| **Đạo cụ, Khiên và Băng** | +1/+2 tăng số lần bắn, x3 tỏa ba tia, Bay đổi vị trí, Băng khóa tối đa hai lượt. Khiên giảm một nửa sát thương nhận vào và tốn 85 thể lực. +30% và +50% cộng dồn. [Chi phí và tổ hợp](docs/rules/health-and-skills.md#đạo-cụ) | [Danh mục và đối chiếu SD-12](docs/plan/sd-12-gunny-mechanics.md#gm-8--danh-mục-đạo-cụ-theo-gunny) |
+| **Nộ, Pow, sát thương và chí mạng** | Bắn, mất HP do đối thủ và chủ động bỏ lượt tích Nộ. Khi đầy, Nộ kích hoạt Pow của vũ khí. Công, Thủ và May mắn tác động lên sát thương. [Luật Nộ](docs/rules/health-and-skills.md#nộ) · [Máu và chí mạng](docs/rules/health-and-skills.md) | [DDTank 4.1 · Sát thương và chí mạng](docs/design/gunny-reference-sources.md#ddtank-41-cho-skyline-duel) · [Gunny Java · Bpow và hiệu ứng nổ](docs/design/gunny-reference-sources.md#gunny-java-7922-cho-skyline-duel) |
+| **HP, kinh nghiệm, trang bị và cường hóa** | 1v1 local đọc HP theo cấp và trang bị. Cấu hình mặc định và bia tập dùng 1.000 HP. Công tắc phòng Công bằng còn trong kế hoạch. Túi, Xưởng và thưởng sau trận đã có. [Cấp và HP](docs/plan/sd-13-level-and-hp.md) · [Trang bị và Xưởng](docs/plan/sd-11-equipment.md) | [Hai Xưởng rèn và đá cấp 5](docs/design/gunny-reference-sources.md#cường-hóa-trang-bị) · [Bảng HP và kinh nghiệm DDTank](docs/plan/sd-13-level-and-hp.md#cơ-chế-gunny-ddtank) |
+| **Địa hình phá được và PvP qua mạng** | Đạn khoét vật cản và cập nhật va chạm trên hai sân. Phá nền chính, xử thua khi rơi và PvP qua mạng còn trong kế hoạch. [Địa hình SD-09](docs/plan/sd-09-terrain-interface.md) · [PvP SD-06](docs/plan/sd-06-room-pvp.md) | [Gunny Java · Hố nổ, đồng bộ phát bắn và nối lại](docs/design/gunny-reference-sources.md#gunny-java-7922-cho-skyline-duel) |
+
+[Các cơ chế Gunny còn thiếu hoặc mới có một phần](docs/design/gunny-reference-sources.md#các-cơ-chế-trận-còn-thiếu).
 
 ## Tiếp tục phát triển
 
@@ -33,6 +50,21 @@ Mỗi người bắt đầu với 100 thể lực và hồi 25 khi tới lượt
 - [Chỉ dẫn làm việc trong repo](AGENTS.md)
 
 Chạy kiểm thử luồng sảnh và trận đấu bằng `godot --headless --path . --script res://tests/ui_smoke.gd`.
+
+## Repo tham khảo Gunny
+
+| Phiên bản | Nên tra khi cần | Mã nguồn |
+| --- | --- | --- |
+| **DDTank 4.1 PC** · C# và Flash/ActionScript | Lượt PvP, Delay, sát thương, chí mạng và Xưởng rèn PC | [`pnkl1999/DDTank41` · `7fcb552`](https://github.com/pnkl1999/DDTank41/tree/7fcb55290e4c7aabd6887d3c1ccd2621b5080924) |
+| **Gunny Java 7.9.22** · Java ME cho Nokia E72/E6 | Quỹ đạo, địa hình phá được, đồng bộ phát bắn, Bpow và rèn bằng đá cấp 1–5 | [`khang001108/gunny-online-main` · `65a65c7`](https://github.com/khang001108/gunny-online-main/tree/65a65c7c599a550249f15be5bfb136cac5163145) |
+| **Gunny 3.8 PC** · Bộ RAR cục bộ | Dữ liệu theo phiên bản cho đạn, hiệu ứng, trang bị và bảng cường hóa | [Đường dẫn và gói cần mở](#đối-chiếu-với-gunny-38) |
+
+| Chủ đề | Mở nhanh |
+| --- | --- |
+| Cường hóa, đá cấp 5, bùa và tụt cấp | [Đối chiếu hai Xưởng rèn](docs/design/gunny-reference-sources.md#cường-hóa-trang-bị) · [Thiết kế Xưởng Skyline Duel](docs/plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) |
+| Lượt PvP, Delay và chí mạng | [Tệp và hàm phía DDTank 4.1](docs/design/gunny-reference-sources.md#ddtank-41-cho-skyline-duel) |
+| Góc, lực, gió, địa hình, Bpow và phát bắn qua mạng | [Mã, tài liệu và ca kiểm thử phía Gunny Java](docs/design/gunny-reference-sources.md#gunny-java-7922-cho-skyline-duel) |
+| Đọc bằng Codex hoặc Claude | [Đọc trên GitHub, clone đúng commit hoặc cấp quyền đọc repo private](docs/design/gunny-reference-sources.md#tra-hai-repo-bằng-codex-hoặc-claude) |
 
 ## Đối chiếu với Gunny 3.8
 

@@ -2,6 +2,16 @@
 
 Tổng hợp ngày 2026-12-03 từ các gói và repo công khai đã rà trong phiên. Mục tiêu: biết tra gì ở đâu khi làm sân Cầu Vồng, hiệu ứng chí mạng và biểu tượng đạo cụ. Mọi nguồn dưới đây là tài nguyên có bản quyền của bên thứ ba. Chỉ học bố cục, nhịp chuyển động và bảng màu. Không chép ảnh, mã hay nhạc vào `art/`, `screenshots/` hoặc mã dự án.
 
+- [Chọn nguồn theo chủ đề](#nên-tra-nguồn-nào)
+- [Mở repo trên GitHub, local, Codex hoặc Claude](#tra-hai-repo-bằng-codex-hoặc-claude)
+- [Cường hóa trang bị và đá cấp 5](#cường-hóa-trang-bị)
+- [Các cơ chế trận còn thiếu](#các-cơ-chế-trận-còn-thiếu)
+- [Định hướng mở rộng trận](#định-hướng-mở-rộng-trận)
+- [Đi và bắn: điểm có thể cải thiện](#đi-và-bắn-điểm-có-thể-cải-thiện)
+- [DDTank 4.1 · Lượt, Delay và chí mạng](#ddtank-41-cho-skyline-duel)
+- [Gunny Java 7.9.22 · Quỹ đạo, địa hình, mạng và Bpow](#gunny-java-7922-cho-skyline-duel)
+- [Số sát thương và hiệu ứng chí mạng](#kết-quả-đọc-mã-client-chí-mạng)
+
 ## Nên tra nguồn nào
 
 | Cần tra | Nguồn nên dùng | Cách dùng | Mức tin cậy |
@@ -12,6 +22,7 @@ Tổng hợp ngày 2026-12-03 từ các gói và repo công khai đã rà trong 
 | Cách client vẽ số sát thương | `realShinchoku/Gunny` → `Source Flash/src/game/view/effects/ShootPercentView.as`, `BloodNumberCreater.as`, `game/objects/GameLiving.as` (`__bloodChanged`) | Đọc mã ActionScript | Cao: mã thật |
 | Công thức sát thương nền, hiệu ứng đạo cụ | `GunnyII/BaseGunnyII` → `Game.Logic/Phy/Object/Living.cs` (`MakeDamage`), `Game.Logic/Effects/MakeCriticalEffect.cs` | Đọc để hiểu luật. Bản 2013, khác Gunny 3.8 | Trung bình, ghi rõ bản |
 | Bảng lực theo khoảng cách | `gunny-online-main` → `docs/HF48-ballistics.md`, `HF48-force-table.csv` | CSV được tính từ mô phỏng Java đã hiệu chỉnh theo các mốc cộng đồng đăng trên trang VNG. Dùng mốc để kiểm tra cảm giác ngắm | Cao cho mô hình HF48, tham khảo cho Gunny PC |
+| Cường hóa và đá | DDTank 4.1 → `ItemStrengthenHandler.cs`; Gunny Java → `ForgeRules.java`; Gunny 3.8 → `Request/ItemStrengthenList.xml` trong `Request.rar` | Dùng [bảng so sánh Xưởng](#cường-hóa-trang-bị) để lần từ giao diện tới luật và đối chiếu dữ liệu từng bản | Đã đọc mã và dữ liệu, chưa chạy Xưởng |
 | Ảnh trang bị | `Resource.rar` → `image/equip/`; ảnh nguồn trong `gunny-online-main` → `client/source-assets/` | Theo [skill trang bị](../skills/skyline-equipment-art/SKILL.md) | Trung bình |
 
 ## Nguồn không dùng được hoặc nên tránh
@@ -52,6 +63,35 @@ Yêu cầu mẫu cho agent
 
 > Đọc `Game.Logic/PVPGame.cs` và `Game.Logic/BaseGame.cs` của DDTank41 tại `7fcb552` để đối chiếu cách chọn lượt với `battle/match_rules.gd`. Ghi repo, commit, đường dẫn, tên hàm và kết quả đối chiếu. Nếu cần thông số đúng bản 3.8, tra thêm bảng đối chiếu Gunny 3.8 trong README.
 
+## Cường hóa trang bị
+
+| Cần tra | Gunny Java 7.9.22 | DDTank 4.1 PC |
+| --- | --- | --- |
+| Chọn trang bị và đá | Vũ khí, áo, mũ và kính, tối đa +15. Giao diện chọn một viên đá cấp 1–5 mỗi lần. Hàm tính tỉ lệ nhận số lượng từ 1 đến 3. [Luật](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/ForgeRules.java#L3-L15) · [Giao diện](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/client/src/ForgeScreen.java#L298-L305) | Rèn thường cộng trọng số từ ba ô đá. Trọng số cấp 1–6 lần lượt là 0,75 / 3 / 12 / 48 / 240 / 768. [Ô đá và cách cộng](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Server/Packets/Client/ItemStrengthenHandler.cs#L37-L57) · [Bảng trọng số](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Server/Managers/StrengthenMgr.cs#L29-L37) |
+| Tỉ lệ thành công | Tỉ lệ gốc theo cấp đích × `2^(cấp đá − 1)` × số viên × 1,25 nếu bật bùa may, tối đa 100%. Mốc +1 / +5 / +10 / +11 / +15 lần lượt là 80% / 15% / 0,6% / 0,3% / 0,02% khi dùng một đá cấp 1 và không bật bùa. [Bảng và công thức](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/ForgeRules.java#L7-L12) | Tổng trọng số đá × 100 chia ngưỡng của loại trang bị và cấp đích, rồi áp dụng các khoản cộng theo handler. Ngưỡng lấy từ cấu hình rèn. [Công thức](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Server/Packets/Client/ItemStrengthenHandler.cs#L58-L121) · [Chọn ngưỡng](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Server/Managers/StrengthenMgr.cs#L360-L379) |
+| Khi rèn trượt | Đá và bùa đã chọn bị tiêu hao mỗi lần thử. Từ cấp hiện tại +5, trượt tụt một cấp, bùa bảo vệ giữ nguyên cấp. [Tiêu hao](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/CloudStore.java#L218-L238) · [Kết quả](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/ForgeRules.java#L14-L15) | Bùa bảo vệ giữ trang bị. Với mẫu có `Template.Level == 3`, trượt khi đang ở +5 trở lên tụt một cấp nếu thiếu bùa. Các mẫu khác đi qua nhánh giảm số lượng vật phẩm. [Nhánh thất bại](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Server/Packets/Client/ItemStrengthenHandler.cs#L150-L183) |
+| Đá cấp 5 | Có trong Xưởng và cửa hàng. Rèn từ +10 lên +11 bằng một viên đạt 4,8%, hoặc 6% với bùa may. [Tên đá và bùa](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/client/src/StoneShop.java#L3-L8) · [Công thức](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/ForgeRules.java#L7-L12) | `11024` là Đá cường hóa 5. Dữ liệu shop có hai mục cho mã này. `11025` là đá cấp 6. Hai XML được lưu dưới dạng zlib. [Danh mục](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Tank.Request/TemplateAlllist.xml) · [Dữ liệu shop](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Tank.Request/ShopItemList.xml) |
+
+DDTank 4.1 còn có luồng `ITEM_ADVANCE` với đá riêng `11150`. Mỗi lần trượt ở luồng này cộng vào `StrengthenExp`, còn lên cấp thì đặt lại về 0. Khi tra, xác định tab và gói tin đang xét để lấy đúng công thức. Các kết quả trên dựa vào mã và dữ liệu trong commit, chưa kiểm tra hàng bán hoặc thao tác rèn trên máy chủ đang chạy. [Handler nâng cấp](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Server/Packets/Client/ItemAdvanceHandler.cs#L17-L99) · [Mã đá](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/SqlDataProvider/Data/EquipType.cs#L67)
+
+**Tra lại từ bản clone.** Trong Gunny Java, bắt đầu ở `ForgeScreen.java` rồi lần `forgechance` sang `Crafting.java` và `gunny_crafting` trong SQL. Với DDTank, lần `sendItemStrength` tới `ItemStrengthenHandler.cs`. Nếu cần đọc danh mục đá và shop nén, chạy lệnh sau từ thư mục gốc Skyline Duel sau khi clone theo hướng dẫn trên. [Xử lý lệnh phía Java](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Crafting.java#L10-L38) · [Hàm SQL](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/supabase/GUNNY-ALL.sql#L1501)
+
+```bash
+git -C ../DDTank41 show 7fcb55290e4c7aabd6887d3c1ccd2621b5080924:Tank.Request/TemplateAlllist.xml \
+  | python3 -c 'import sys, zlib; sys.stdout.buffer.write(zlib.decompress(sys.stdin.buffer.read()))' \
+  | rg 'TemplateID="1102[45]"'
+```
+
+Khi đối chiếu với Skyline Duel, xem phần XP và đá I–V trong [thiết kế Xưởng SD-11](../plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) và phần tỉ lệ trong [preview Xưởng rèn](../plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1). Tra [bộ Gunny 3.8](../../README.md#đối-chiếu-với-gunny-38) để lấy bảng cấu hình của bản 3.8.
+
+## DDTank 4.1 cho Skyline Duel
+
+| Chủ đề | Tệp bắt đầu |
+| --- | --- |
+| Lượt PvP và Delay | Lần `PVPGame.NextTurn` đến `BaseGame.FindNextTurnedLiving`. Đối chiếu với [luật Delay của Skyline Duel](../plan/sd-12-gunny-mechanics.md). [PVPGame.cs](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L606) · [BaseGame.cs](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/BaseGame.cs#L491) |
+| Sát thương và chí mạng | Lần nhánh xử lý nổ trong `SimpleBomb` tới `MakeCriticalDamage`. Ghi commit cùng công thức vì các fork 4.1 đã rà có biểu thức khác nhau. [SimpleBomb.cs](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L258-L289) |
+| Xưởng rèn PC | Đối chiếu tệp mẫu đá, cấu hình, mã máy chủ và hai luồng rèn. [Cường hóa trang bị](#cường-hóa-trang-bị) |
+
 ## Gunny Java 7.9.22 cho Skyline Duel
 
 Đã đọc mã và tài liệu tại commit `65a65c7` của `khang001108/gunny-online-main`. Ưu tiên DDTank41 cho luồng và công thức PvP của bản PC được khảo sát, Gunny 3.8 cho dữ liệu theo phiên bản, Gunny Java cho cách triển khai và kiểm thử. [DDTank41](https://github.com/pnkl1999/DDTank41/tree/main/Game.Logic) · [Gunny 3.8](../../README.md#đối-chiếu-với-gunny-38) · [Gunny Java](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/README.md)
@@ -66,6 +106,48 @@ Yêu cầu mẫu cho agent
 Luật riêng của bản Java gồm xoay vòng các đấu thủ còn sống trong PvP, chí mạng ×1,5 với giá trị rút băm theo dữ liệu phát bắn, và HP nền cấp 1 là 4.650 với +150 mỗi cấp đến 70. Các giá trị này chỉ mô tả bản Java. [Lượt](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L455-L458) · [Chí mạng](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/CombatBalance.java#L11-L21) · [Cấp và HP](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Progression.java#L3-L10)
 
 Hai bản `Battle.java` có khác biệt nhỏ giữa client và server. Workflow GitHub chỉ kiểm chính sách đóng gói. Các ca Java và MIDP đã đọc ở mức mã nguồn, chưa chạy lại. Tài liệu E72 ghi một số lỗi tồn tại trong bộ test chung, gồm fixture phát bắn cũ. [Workflow](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/.github/workflows/release-guard.yml) · [Tình trạng kiểm thử](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/docs/WEAPON-COMBAT-E72.md#ki%E1%BB%83m-tra-c%C5%A9-%C4%91ang-l%E1%BB%97i)
+
+## Các cơ chế trận còn thiếu
+
+Đối chiếu 1v1 local và Phòng tập của Skyline Duel với DDTank 4.1 tại `7fcb552`, Gunny Java tại `65a65c7` và tài liệu Gunny PC của VNG. Những cơ chế bên dưới thuộc các nguồn được dẫn riêng. Luật PvP trong DLL của bộ 3.8 vẫn chưa được xác minh.
+
+| Cơ chế | Hiện trạng Skyline Duel | Nguồn đối chiếu |
+| --- | --- | --- |
+| **Đào hố và rơi khỏi bản đồ · Có một phần** | `_cut_platform()` cắt vật cản theo bán kính đạn, cập nhật va chạm và hạ vị trí chân xuống mặt đỡ nếu còn. Nền chính được miễn phá. Khi hết mặt đỡ, chưa có rơi khỏi bản đồ và phân xử thắng thua do rơi. [Mã trận](../../battle/match_rules.gd) · [SD-09](../plan/sd-09-terrain-interface.md) | [DDTank · Đục bản đồ](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L108-L115) · [DDTank · Rơi khỏi bản đồ](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2942-L2963) |
+| **Đổi gió, Kích nộ, Hồi máu, Ẩn thân, Dẫn đường · Chưa có** | Phòng tập có nút bốc gió mới. 1v1 chưa có đạo cụ Đổi gió trong pha ngắm. Băng và Bay có sẵn một lượt dùng mỗi trận. Khung chọn đạo cụ hỗ trợ trước trận, trừ theo kho, và các mức +10%, +20%, +40% vẫn chưa có. [GM-8](../plan/sd-12-gunny-mechanics.md#gm-8--danh-mục-đạo-cụ-theo-gunny) | [VNG · Đạo cụ chiến đấu và hỗ trợ](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/dao-cu-99.html) |
+| **Rương xuất hiện trong trận · Chưa có** | Ba thẻ thưởng mở sau khi trận kết thúc. Chưa có rương hoặc vật phẩm có thể tương tác ngay trên sân. | [DDTank · Tạo rương khi chuyển lượt PvP](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L592-L623) · [DDTank · Điều kiện tạo rương](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/BaseGame.cs#L692-L708) |
+| **Vũ khí phụ và kỹ năng pet · Chưa có** | Đã có Khiên theo luật và Pow riêng của vũ khí chính. Chưa có ô vũ khí phụ với lượt hồi riêng, đạn hồi máu kiểu Thiên Sứ hoặc kỹ năng pet trong trận. | [VNG · Vũ khí phụ Thiên Sứ](https://gunnypc.vnggames.com/thuvien/gioi-thieu-28/vu-khi-phu.html) · [DDTank · Lệnh kỹ năng pet](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/PetKillCommand.cs#L6-L16) |
+| **Đấu đội, hỗ trợ đồng đội và PvE · Chưa có** | Lớp luật giữ hai đấu thủ, hoặc một người và bia trong Phòng tập. Chưa có lịch lượt nhiều người, hỗ trợ cả đội, hành động sau khi gục, hoặc lượt AI và mục tiêu phó bản. | [DDTank · Kết thúc trận theo đội](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L301-L321) · [DDTank · Chọn đích sau khi gục](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/SetGhostTargetCommand.cs#L6-L15) · [DDTank · PvE](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVEGame.cs) |
+| **PvP qua mạng và nối lại · Chưa có** | Sảnh mở trận local. Đồng bộ lệnh và ảnh chụp trạng thái, nối lại và xử lý bỏ trận online thuộc [SD-06](../plan/sd-06-room-pvp.md). | [Gunny Java · Ca kiểm thử phát bắn và nối lại](#gunny-java-7922-cho-skyline-duel) |
+
+Hai phần riêng của kế hoạch Skyline Duel cũng còn thiếu ở luồng chơi thực tế. Trận có đồng hồ cho từng lượt nhưng chưa áp dụng **trần 30 lượt và phân xử bằng % HP**. Cấu hình luật có HP mặc định 1.000 nhưng sảnh chưa có **công tắc phòng Công bằng**. Hai điểm này theo [tiêu chí SD-13](../plan/sd-13-level-and-hp.md#nghiệm-thu).
+
+Kiểm tra trên Godot 4.7.2 bằng `tests/match_rules_items.gd` đã đạt. Bộ kiểm thử có ca so kích thước hố của Lựu Đạn và Pháo, xác nhận nền chính còn nguyên sau phát bắn và đặt lại bia khôi phục vật cản. [Kiểm thử luật trận](../../tests/match_rules_items.gd)
+
+## Định hướng mở rộng trận
+
+Bốn hạng mục dưới đây dành cho giai đoạn sau khi hoàn thành mốc 1v1 hiện tại. Các mô tả là mục tiêu thiết kế để đưa vào chơi thử. [Thứ tự triển khai và nghiệm thu](../plan/sd-12-post-duel-expansion.md)
+
+| Hạng mục | Trải nghiệm cần đạt |
+| --- | --- |
+| **Đào hố và xử thua khi rơi** | Người chơi nhìn được mép hố và mặt còn đứng được. HUD báo rõ khi một bên thua do rơi hoặc hai bên hòa vì cùng rơi. Hố đổi đường bắn và lựa chọn di chuyển ngay ở phát kế tiếp. |
+| **Đạo cụ hỗ trợ** | Trước trận, người chơi biết mình mang món nào và có mấy lần dùng. Trong pha ngắm, HUD báo món dùng được, mức thể lực và số lần còn lại. Khi dùng Đổi gió hoặc Kích nộ, chỉ báo đổi ngay để người chơi cân nhắc phát bắn. |
+| **Rương trong trận** | Rương nhìn rõ trên sân, tạo lựa chọn có nên tốn lượt hoặc thể lực để tiếp cận. Người chơi biết khi nào rương đã được nhận và món nhận được có thể dùng ở đâu. |
+| **Vũ khí phụ và pet** | Vũ khí phụ và kỹ năng pet có chỉ báo sẵn sàng hoặc số lượt hồi dễ đọc. Khi hiệu ứng xảy ra, người chơi nhận ra nguồn và mục tiêu, nhất là khi cùng lúc có Pow, Khiên hoặc Băng. |
+
+## Đi và bắn: điểm có thể cải thiện
+
+Rà workspace có sân thử Cầu Vồng. Đây là đề xuất cho SD-04, SD-05 và SD-09. Chưa đổi cách điều khiển hoặc luật trận.
+
+| Ưu tiên | Đề xuất | Cách kiểm tra |
+| --- | --- | --- |
+| 1 · Phát sát tường | Đường ngắm hiện vẽ đủ chiều dài, ngay cả khi nòng ở trong vật cản. Tại Bến Mây, đặt chân ở `(400, 414)`, quay phải, nòng ở `(431, 397)` trong tháp và phát nổ ngay ở bước đầu. Cho ngắm và phát bắn dùng chung truy vấn vật cản đoạn đầu. Chỉ báo khi bị chắn sát nòng. Trước khi đổi điểm phát, chốt có giữ kết quả phát bị chặn hiện tại hay tính va chạm từ mặt ngoài của vật cản. | Cùng góc ở hai hướng và ba trường hợp nòng ở ngoài, ngay biên, trong tường. Điểm dừng đường ngắm ngắn khớp điểm bị chắn. Có ca vật cản mỏng giữa thân và nòng. [Đường ngắm](../../battle/arena.gd) · [Va chạm đạn](../../battle/match_rules.gd) |
+| 2 · Thao tác nhả lực | Headless xác nhận thanh 0% vẫn phóng ở 170 đơn vị/giây. Quyết định rõ bấm–nhả ngay sẽ hủy tích lực hay được coi là phát lực tối thiểu có chỉ báo. Skyline Duel lên đầy sau 2,2 giây rồi giữ 100%. DDTank 4.1 đảo chiều thanh ở đỉnh và bỏ lượt nếu về 0. Chỉ thử biến thể đảo chiều nếu có mục tiêu chơi thử về độ khó canh lực. | Đối chiếu bàn phím và cảm ứng khi bấm nhanh, giữ đến 100%, hết giờ, mất focus và nhả trùng. Mỗi lần nhả hợp lệ sinh đúng một phát. [Thước lực DDTank](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/EnergyView.as#L166-L228) |
+| 3 · Học từ phát trước | Giữ thước lực hiện có và bóng quỹ đạo trong Phòng tập. Thử hiện cùng cụm **góc, lực, gió và điểm va chạm của chính phát trước**. Bổ sung bài thử không gió ở góc 30° và một ca góc cao, rồi đảo chiều gió và đổi cao độ. Dùng cách hiệu chỉnh HF48 để đo cảm giác bắn của Skyline Duel theo khoảng cách riêng của sân. | Người mới phân biệt được lệch do lực, gió hoặc vật chắn, rồi tự chỉnh được phát tiếp. Kiểm các trường hợp đối xứng khi đổi hướng bắn và đổi dấu gió. [Bảng góc thấp của VNG](https://gunnypc.vnggames.com/tin-tuc/cong-dong/cong-thuc-ban-goc-thap.html) · [Cách đo HF48](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/docs/HF48-ballistics.md) |
+| 4 · Bò qua dốc, mép và hố | Giữ nhịp bò theo quãng đi thực và trừ thể lực theo bước hợp lệ. Skyline Duel đã leo bậc tối đa 6 px. Cần kiểm lại bậc/dốc ở nhiều đoạn chân và điểm va chạm, nhất là sau khi khoét. Đưa cách tìm mặt đỡ chung và diễn rơi ngoài mép vào SD-09 đã lên kế hoạch. | Đi hai hướng qua đỉnh vòm, dừng ở vách, thử bước vượt mép. Chân không lơ lửng, không mất thể lực khi đứng yên vì bị chặn. Bước leo và nơi Bay đáp dùng cùng dữ liệu bề mặt. [Di chuyển DDTank](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/actions/SelfPlayerWalkAction.as#L64-L120) · [Kế hoạch địa hình](../plan/sd-09-terrain-interface.md) |
+| Khi đo thấy tốn · Hiệu năng | Cầu Vồng khởi đầu có 241 hình va chạm, Bến Mây có 6. Mỗi bước đạn hiện quét toàn bộ danh sách. Mẫu 350 loạt đo trên Godot headless với góc 45°, lực 75%, gió 0, sau 10 loạt làm nóng, cho khoảng **180 µs/bước** ở Cầu Vồng và **8 µs/bước** ở Bến Mây. Đây là thời gian bước mô phỏng tại máy phát triển, chưa gồm HUD, render hay Web. Đo thêm sau nhiều hố và trên bản Web trước khi chọn cách tối ưu. Ưu tiên khoanh ứng viên theo dải X cho đạn, chân và Bay. Nếu phần vẽ chiếm thời gian, học cách Gunny Java chỉ cập nhật vùng địa hình thay đổi. | So thời gian trung vị và phân vị 95 trên cùng loạt bắn trước/sau, có ca x3 và nhiều hố. Cùng seed/lệnh phải khớp điểm nổ, HP, mặt đứng và kết quả. [Địa hình Cầu Vồng](../../battle/duel_map.gd) · [Gunny Java cập nhật phần địa hình bị đổi](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/docs/MAP-SCALE.md) |
+
+`tests/match_rules_items.gd` đạt trên Godot 4.7.2 ở lần rà này. Test hiện có ca leo vòm Cầu Vồng, leo gờ đúng mức và chặn gờ cao hơn. [Kiểm thử luật trận](../../tests/match_rules_items.gd)
 
 ## Kết quả đọc mã client chí mạng
 

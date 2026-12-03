@@ -42,6 +42,12 @@ Nếu đã clone, chạy `git status -sb` để nhận diện thay đổi cục 
 4. Trước khi push, nén ảnh theo [mục bên dưới](#nén-ảnh-trước-khi-push). Khi người dùng đồng ý push và đã cấu hình remote, đẩy nhánh với `git push -u origin HEAD` lần đầu hoặc `git push` khi đã có upstream. Kiểm tra `git status -sb`, lấy mã commit bằng `git rev-parse --short HEAD` và đối chiếu ref máy chủ bằng `git ls-remote origin "refs/heads/$(git branch --show-current)"`. Nếu thiếu remote hoặc push gặp lỗi, ghi trạng thái thực tế vào bàn giao và giữ commit cục bộ.
 5. Khi đạt tiêu chí nghiệm thu và người dùng đồng ý, hợp nhất nhánh vào `main` và đồng bộ `main` theo quy trình repo. Tiếp tục trên nhánh công việc nếu hạng mục còn dở.
 
+## Soạn thông điệp commit bằng Caveman
+
+Codex đọc các skill Caveman trong [`.agents/skills`](../../.agents/skills/). Dự án lưu bộ skill từ [JuliusBrussee/caveman tại `41d4d9a`](https://github.com/JuliusBrussee/caveman/tree/41d4d9afb04a62a4ced3285326998b44895493b1/skills) cùng [giấy phép Apache 2.0](../../.agents/skills/CAVEMAN-LICENSE).
+
+Gọi [`$caveman-commit`](../../.agents/skills/caveman-commit/SKILL.md) để soạn tiêu đề Conventional Commits từ diff. Tiêu đề dùng động từ và ưu tiên tối đa 50 ký tự. Việc ghi commit vẫn theo bước duyệt ở trên.
+
 ## Nén ảnh trước khi push
 
 Ảnh chụp màn hình và ảnh preview chiếm phần lớn dung lượng repo. Git giữ mọi phiên bản của ảnh, nên ảnh lớn đã push sẽ nằm mãi trong lịch sử.

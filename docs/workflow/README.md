@@ -4,7 +4,7 @@ Mã nguồn, tài liệu và [bộ nhớ phiên](../../MEMORY.md) đi cùng nhau
 
 ## Các chủ đề
 
-- [Đồng bộ và bàn giao qua Git](git-sync.md) — Thiết lập remote, tiếp tục trên máy khác, kết thúc phiên và nén ảnh trước khi push.
+- [Đồng bộ và bàn giao qua Git](git-sync.md) — Thiết lập remote, tiếp tục trên máy khác, kết thúc phiên, [soạn thông điệp commit bằng Caveman](git-sync.md#soạn-thông-điệp-commit-bằng-caveman) và nén ảnh trước khi push.
 - [Chụp bản render Godot trên màn hình ảo](screen-capture.md) — Xuất ảnh game mà không lấy focus trên desktop.
 - [Quản lý ảnh chụp và ảnh thiết kế](screenshots.md) — Ảnh tạm ở `captures/`, ảnh lưu ở `screenshots/` có loại đăng ký, cách đưa ảnh vào kho và dọn mà không xóa nhầm.
 - [Tạo hoặc sửa áo, vũ khí, phụ kiện bằng một câu](asset-requests.md) — Cách ra lệnh ngắn, quy trình sáu bước có cổng duyệt preview, mẫu prompt theo loại món và bản ghi quyết định.

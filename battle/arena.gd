@@ -15,8 +15,9 @@ const TRAIL_LENGTH := 9
 ## Damage from one blast at or above this plays the heavy hit pose.
 const HEAVY_HIT := 150
 const LOW_HEALTH := MatchRules.MAX_HP / 4
-const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Color("#9fe3ff"), Color("#c3f584")]
-const SKILL_COLORS := [Color("#ff7b6b"), Color("#8ecae6")]
+const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Color("#9fe3ff"), Color("#c3f584"),
+	Color("#ff7b6b"), Color("#ff5d5d")]
+const SKILL_COLORS := [Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
 const ROUND_PAUSE_STEPS := 12
 ## Angle change while ↑/↓ is held.
@@ -24,7 +25,7 @@ const AIM_DEGREES_PER_SECOND := 30.0
 ## Time to fill the power bar from 0 to 100%.
 const CHARGE_SECONDS := 2.2
 const FREEZE_COLOR := Color("#9fe3ff")
-const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay"]
+const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%"]
 const FIELD := Rect2(0, 110, MatchRules.WIDTH, Maps.ROOFTOP_Y - 110.0)
 
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
@@ -141,9 +142,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_R:
 			if event.is_pressed():
 				_restart()
-		KEY_1, KEY_2:
+		KEY_1:
 			if event.is_pressed():
-				_use_skill(event.keycode - KEY_1)
+				_toggle_item(MatchRules.Item.DAMAGE_30)
+		KEY_8:
+			if event.is_pressed():
+				_toggle_item(MatchRules.Item.DAMAGE_50)
+		KEY_2:
+			if event.is_pressed():
+				_use_skill(MatchRules.Skill.GUARD)
 		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
 			if event.is_pressed():
 				_toggle_item(event.keycode - KEY_3)
@@ -268,7 +275,7 @@ func _set_angle(value: float) -> void:
 func _use_skill(skill: int) -> void:
 	if match_state.use_skill(skill):
 		rigs[match_state.active].play_item(SKILL_COLORS[skill])
-		last_shot = "Đã bật Tăng sát thương." if skill == MatchRules.Skill.BOOST else "Đã bật Khiên."
+		last_shot = "Đã bật Khiên."
 		_refresh_hud()
 		queue_redraw()
 
@@ -281,6 +288,10 @@ func _toggle_item(item: int) -> void:
 	else:
 		last_shot = "Đã chọn %s." % ITEM_NAMES[item]
 		rigs[match_state.active].play_item(ITEM_COLORS[item])
+	if not match_state.damage_items.is_empty():
+		var names := match_state.damage_items.map(func(picked: int) -> String: return ITEM_NAMES[picked])
+		last_shot = "%s  ·  Sát thương ×%s" % [" và ".join(names),
+			String.num(match_state.damage_multiplier(match_state.weapons[match_state.active]), 2).replace(".", ",")]
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	_refresh_hud()
 	queue_redraw()

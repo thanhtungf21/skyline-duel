@@ -99,16 +99,21 @@ func _run() -> void:
 	_check(arena.angle > 65.0, "The angle slider adjusts the aim")
 	_key(KEY_1, true)
 	await _frames(2)
-	_check(arena.hud.stamina_bars[shooter].value == Rules.MAX_STAMINA - Rules.SKILL_COSTS[0], "The damage shortcut spends stamina")
+	var thirty: int = Rules.ITEM_COSTS[Rules.Item.DAMAGE_30]
+	_check(arena.hud.stamina_bars[shooter].value == arena.match_state.stamina_cap(shooter) - thirty, "The +30% shortcut spends stamina")
+	await _mouse_click(arena.hud.damage_buttons[1].get_global_rect().get_center())
+	var fifty: int = Rules.ITEM_COSTS[Rules.Item.DAMAGE_50]
+	_check(arena.match_state.damage_items.size() == 2 and "×1,8" in arena.last_shot,
+		"The +50% button stacks with +30% and reports the total multiplier")
 	await _mouse_click(arena.hud.skill_buttons[Rules.Skill.GUARD].get_global_rect().get_center())
-	_check(arena.hud.stamina_bars[shooter].value == Rules.MAX_STAMINA - Rules.SKILL_COSTS[0] - Rules.SKILL_COSTS[1],
+	_check(arena.hud.stamina_bars[shooter].value == arena.match_state.stamina_cap(shooter) - thirty - fifty - Rules.SKILL_COSTS[0],
 		"The shield button spends stamina")
 	_check("Khiên" in arena.hud.stamina_labels[shooter].text, "The HUD shows a shield when armed")
 
 	arena.hud.restart_button.grab_focus()
 	_key(KEY_SPACE, true)
 	await _frames(6)
-	_check(arena.power > 0.0 and arena.match_state.boosted,
+	_check(arena.power > 0.0 and not arena.match_state.damage_items.is_empty(),
 		"Holding Space charges power even when Restart has focus")
 	_check("Đang tích lực" in arena.hud.status_label.text, "HUD shows charging state")
 	_key(KEY_SPACE, false)
@@ -118,7 +123,7 @@ func _run() -> void:
 		and arena.rigs[1 - shooter].pose(Vector2.ZERO).weapon_art.is_empty(),
 		"The launch plays the attack pose only for the shooter")
 	_check(arena.hud.fire.disabled and arena.hud.angle_up.disabled, "Aim controls are disabled during flight")
-	_check(not arena.hud.angle_slider.editable and arena.hud.skill_buttons[0].disabled,
+	_check(not arena.hud.angle_slider.editable and arena.hud.skill_buttons[0].disabled and arena.hud.damage_buttons[0].disabled,
 		"The slider and skills are disabled during flight")
 	_check(arena.hud.movement_buttons[0].disabled and arena.hud.movement_buttons[1].disabled,
 		"Movement buttons are disabled during flight")
@@ -146,7 +151,7 @@ func _run() -> void:
 	shooter = arena.match_state.active
 	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == Rules.MAX_HP, "Restart resets the match and HUD")
 	_check(arena.hud.status_label.text.begins_with("Lượt 1  ·  P%d" % (shooter + 1)), "HUD shows the rematch opener")
-	_check(arena.hud.stamina_bars[shooter].value == Rules.MAX_STAMINA and arena.hud.last_power < 0.0,
+	_check(arena.hud.stamina_bars[shooter].value == arena.match_state.stamina_cap(shooter) and arena.hud.last_power < 0.0,
 		"Restart restores stamina and clears the previous power mark")
 	arena.match_state.rage[shooter] = Rules.MAX_RAGE
 	await _frames(2)
@@ -229,8 +234,10 @@ func _run() -> void:
 		"The duel HUD announces the items-off configuration")
 	_key(KEY_3, true)
 	_key(KEY_3, false)
-	_check(not arena.match_state.toggle_item(Rules.Item.PLUS_ONE) and arena.match_state.stamina[0] == Rules.MAX_STAMINA,
+	_check(not arena.match_state.toggle_item(Rules.Item.PLUS_ONE) and arena.match_state.stamina[0] == arena.match_state.stamina_cap(0),
 		"Disabled items cannot be selected through either the keyboard or the rules")
+	_check(arena.match_state.can_toggle_item(Rules.Item.DAMAGE_30) and arena.hud.damage_buttons[0].visible,
+		"Damage items stay available when match items are off")
 	await _mouse_click(arena.hud.restart_button.get_global_rect().get_center())
 	_check(not arena.match_state.items_enabled, "Restart preserves the duel configuration")
 	await _check_practice_flow()
@@ -783,7 +790,8 @@ func _check_practice_flow() -> void:
 	_check(arena.practice and arena.match_state.practice, "The practice tab opens the practice range")
 	_check(hud.player_titles[1].text == "Bia" and hud.restart_button.text == "Đặt lại",
 		"The practice HUD shows the target and the reset button")
-	_check(not hud.skill_buttons[1].visible and hud.skills_toggle.text == "Kỹ năng: Tắt",
+	_check(not hud.skill_buttons[Rules.Skill.GUARD].visible and not hud.damage_buttons[1].visible
+		and hud.skills_toggle.text == "Kỹ năng: Tắt",
 		"Practice hides the shield and starts with skills off")
 	_check(not hud.movement_panel.visible, "Practice hides movement controls")
 	_check(hud.status_label.text.begins_with("Phòng tập  ·  Phát 1"), "The status counts the next shot")
@@ -803,13 +811,13 @@ func _check_practice_flow() -> void:
 		"The ghost switches to the latest resolved shot")
 	_check("Chạm tháp" in hud.feedback_label.text and hud.status_label.text.contains("Phát 3"), "A tower hit is identified and counted")
 
-	var practice_controls: Array[Button] = [hud.skills_toggle, hud.skill_buttons[0], hud.wind_button]
+	var practice_controls: Array[Button] = [hud.skills_toggle, hud.damage_buttons[0], hud.wind_button]
 	for index in range(practice_controls.size() - 1):
 		_check(not practice_controls[index].get_global_rect().intersects(practice_controls[index + 1].get_global_rect()),
 			"Practice tools have separate click areas")
 	await _mouse_click(hud.skills_toggle.get_global_rect().get_center())
 	_check(arena.match_state.skills_enabled and hud.skills_toggle.text == "Kỹ năng: Bật"
-		and not hud.skill_buttons[0].disabled, "The skill switch turns the boost on")
+		and not hud.damage_buttons[0].disabled, "The skill switch turns the +30% item on")
 	await _mouse_click(hud.wind_button.get_global_rect().get_center())
 	_check(hud.feedback_label.text.begins_with("Đã đổi gió"), "The wind button rolls a new wind")
 	_key(KEY_R, true)
@@ -856,8 +864,9 @@ func _check_skill_rules() -> void:
 	_check(shielded.use_skill(Rules.Skill.GUARD), "P2 can arm a shield")
 	_resolve_shot(shielded, 55.0, 0.0)
 	_check(shielded.active == 0 and shielded.guarding[1], "Shield stays armed on the opponent's turn")
-	_check(powered.use_skill(Rules.Skill.BOOST), "P1 can boost their shot")
-	_check(not powered.use_skill(Rules.Skill.BOOST), "A skill cannot spend its cost twice in one turn")
+	_check(powered.toggle_item(Rules.Item.DAMAGE_30), "P1 can boost their shot")
+	_check(powered.use_skill(Rules.Skill.GUARD) and not powered.use_skill(Rules.Skill.GUARD),
+		"A skill cannot spend its cost twice in one turn")
 	for state: Rules in [baseline, powered, shielded]:
 		state.wind = 30.0
 		_resolve_shot(state, 42.0, 0.67)
@@ -868,7 +877,7 @@ func _check_skill_rules() -> void:
 		_resolve_shot(shielded, 80.0, 0.0)
 	_check(not shielded.guarding[1] and shielded.stamina[1] == Rules.MAX_STAMINA,
 		"Shield expires and stamina refills at the owner's next turn")
-	_check(not powered.boosted, "Boost expires when the shot resolves")
+	_check(powered.damage_items.is_empty(), "Boost expires when the shot resolves")
 	powered.stamina[powered.active] = Rules.SKILL_COSTS[Rules.Skill.GUARD] - 1
 	_check(not powered.use_skill(Rules.Skill.GUARD), "A skill requires enough stamina")
 
@@ -921,7 +930,7 @@ func _check_rage_rules() -> void:
 	_check(duel.active == 1 and duel.rage[1] == DIRECT_HIT / Rules.RAGE_HP_PER_POINT and duel.rage[0] == 0,
 		"Taking opponent damage builds the receiver's rage")
 	duel.rage[1] = Rules.MAX_RAGE
-	_check(duel.toggle_rage() and not duel.can_use_skill(Rules.Skill.BOOST), "Rage cannot stack with boost")
+	_check(duel.toggle_rage() and duel.can_toggle_item(Rules.Item.DAMAGE_30), "Rage stacks with damage items")
 	_check(duel.toggle_rage() and duel.rage[1] == Rules.MAX_RAGE, "Cancelling rage keeps the charge")
 	_check(duel.toggle_rage() and duel.use_skill(Rules.Skill.GUARD), "Rage can be combined with a shield")
 	duel.wind = 0.0
@@ -991,7 +1000,7 @@ func _check_fixed_terrain_movement() -> void:
 
 func _check_practice_rules() -> void:
 	var drill := Rules.new(1, Maps.Id.SKYPORT, true)
-	_check(not drill.skills_enabled and not drill.can_use_skill(Rules.Skill.BOOST),
+	_check(not drill.skills_enabled and not drill.can_toggle_item(Rules.Item.DAMAGE_30),
 		"Practice starts with skills off")
 	drill.wind = 0.0
 	_resolve_shot(drill, 45.0, 0.70)
@@ -1013,10 +1022,10 @@ func _check_practice_rules() -> void:
 	_resolve_shot(drill, 80.0, 0.10)
 	_check(drill.shots_to_break == hits_to_break + 1 and drill.shots == hits_to_break + 2, "Later shots keep the break record")
 	drill.set_skills_enabled(true)
-	_check(drill.use_skill(Rules.Skill.BOOST) and not drill.can_use_skill(Rules.Skill.GUARD),
+	_check(drill.toggle_item(Rules.Item.DAMAGE_30) and not drill.can_use_skill(Rules.Skill.GUARD),
 		"Practice skills allow boost and leave out the shield")
 	_resolve_shot(drill, 45.0, 0.70)
-	_check(not drill.boosted and drill.stamina[0] == Rules.MAX_STAMINA,
+	_check(drill.damage_items.is_empty() and drill.stamina[0] == Rules.MAX_STAMINA,
 		"Boost expires after the practice shot and stamina refills per shot")
 	drill.reset_target()
 	_check(drill.health[1] == Rules.MAX_HP and drill.shots == 0 and drill.hits == 0

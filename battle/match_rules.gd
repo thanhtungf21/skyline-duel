@@ -1,10 +1,11 @@
 extends RefCounted
 
 enum Phase { AIM, FLIGHT, FINISHED }
-enum Skill { BOOST, GUARD }
+enum Skill { GUARD }
 ## Battle items. PLUS_ONE / PLUS_TWO / TRIPLE change how many bullets a shot fires.
 ## FREEZE / TELEPORT replace the bullet and have limited charges per match.
-enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT }
+## DAMAGE_30 / DAMAGE_50 add to the shot's damage multiplier and can be stacked (SD-12 GM-3).
+enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50 }
 enum Ammo { NORMAL, FREEZE, TELEPORT }
 
 const Maps = preload("res://battle/duel_map.gd")
@@ -21,10 +22,13 @@ const MIN_ANGLE := 15.0
 const MAX_ANGLE := 80.0
 const TELEPORT_MIN_ANGLE := 0.0
 const TELEPORT_MAX_ANGLE := 90.0
-## Stamina refills to the maximum at the start of every turn and is the budget for skills and items.
+## Stamina refills at the start of every turn and is the budget for skills and items.
+## Base 240 plus one point per 30 agility (SD-12 GM-2).
 const MAX_STAMINA := 240
-const SKILL_COSTS := [100, 85]
-const ITEM_COSTS := [70, 130, 120, 150, 150]
+const STAMINA_AGILITY_STEP := 30
+const SKILL_COSTS := [85]
+const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85]
+const DAMAGE_BONUS := {Item.DAMAGE_30: 0.3, Item.DAMAGE_50: 0.5}
 const ITEM_CHARGES := {Item.FREEZE: 1, Item.TELEPORT: 1}
 ## Damage multiplier per bullet for +1, +2 and the three-way spread.
 const EXTRA_SHOT_SCALE := [1.0, 0.9, 0.6]
@@ -32,7 +36,6 @@ const SPREAD_SCALE := 0.5
 const SPREAD_DEGREES := 6.0
 ## Largest speed change (fraction of the centre speed) a three-way side bullet may take to land with the centre one.
 const SPREAD_SPEED_BUDGET := 0.17
-const BOOST_MULTIPLIER := 1.3
 const GUARD_MULTIPLIER := 0.5
 const FREEZE_TURNS := 2
 const MAX_RAGE := 100
@@ -63,7 +66,8 @@ var movement_left := MOVE_PER_TURN
 var health := PackedInt32Array([MAX_HP, MAX_HP])
 var stamina := PackedInt32Array([MAX_STAMINA, MAX_STAMINA])
 var guarding := [false, false]
-var boosted := false
+## Damage-percentage items selected for the shot being aimed.
+var damage_items: Array[int] = []
 var rage := PackedInt32Array([0, 0])
 var rage_armed := false
 ## Loadout of the shot being aimed: extra sequential rounds (0-2), three-way spread and ammo type.
@@ -126,6 +130,7 @@ func _init(
 	if weapon_loadouts.size() == weapons.size():
 		weapons = weapon_loadouts.duplicate(true)
 	_agility = PackedInt32Array([p1_agility + int(weapons[0].get("agi", 0)), p2_agility + int(weapons[1].get("agi", 0))])
+	stamina = PackedInt32Array([stamina_cap(0), stamina_cap(1)])
 	if not practice:
 		active = _opening_player(seed_value, _agility[0], _agility[1])
 	_rng.seed = seed_value
@@ -205,6 +210,22 @@ func max_angle() -> float:
 	return TELEPORT_MAX_ANGLE if ammo == Ammo.TELEPORT else float(weapons[active].get("angles", [MIN_ANGLE, MAX_ANGLE])[1])
 
 
+## Turn budget of a seat: 240 plus one point per 30 agility.
+func stamina_cap(index: int) -> int:
+	return MAX_STAMINA + floori(maxi(0, _agility[index]) / float(STAMINA_AGILITY_STEP))
+
+
+## Multiplier against the opponent for the active volley. Damage items and Pow add up before
+## multiplying, as Gunny sums percentage bonuses: 1 + Σ items + (Pow − 1).
+func damage_multiplier(weapon: Dictionary = {}) -> float:
+	var total := 1.0
+	for item in damage_items:
+		total += DAMAGE_BONUS[item]
+	if rage_armed:
+		total += float(weapon.get("pow", RAGE_DAMAGE_MULTIPLIER)) - 1.0
+	return total
+
+
 func can_use_skill(skill: int) -> bool:
 	if not skills_enabled or phase != Phase.AIM or skill < 0 or skill >= SKILL_COSTS.size():
 		return false
@@ -212,24 +233,19 @@ func can_use_skill(skill: int) -> bool:
 		return false
 	if stamina[active] < SKILL_COSTS[skill]:
 		return false
-	if skill == Skill.BOOST and (rage_armed or ammo != Ammo.NORMAL):
-		return false
-	return not (boosted if skill == Skill.BOOST else guarding[active])
+	return not guarding[active]
 
 
 func use_skill(skill: int) -> bool:
 	if not can_use_skill(skill):
 		return false
 	stamina[active] -= SKILL_COSTS[skill]
-	if skill == Skill.BOOST:
-		boosted = true
-	else:
-		guarding[active] = true
+	guarding[active] = true
 	return true
 
 
 func can_toggle_rage() -> bool:
-	return not practice and phase == Phase.AIM and not boosted and ammo == Ammo.NORMAL and rage[active] == MAX_RAGE
+	return not practice and phase == Phase.AIM and ammo == Ammo.NORMAL and rage[active] == MAX_RAGE
 
 
 func toggle_rage() -> bool:
@@ -251,6 +267,8 @@ func item_selected(item: int) -> bool:
 			return ammo == Ammo.FREEZE
 		Item.TELEPORT:
 			return ammo == Ammo.TELEPORT
+		Item.DAMAGE_30, Item.DAMAGE_50:
+			return item in damage_items
 	return false
 
 
@@ -261,7 +279,10 @@ func charges_left(item: int) -> int:
 ## Selecting an item spends its stamina at once; deselecting it while aiming refunds it.
 ## Picking +1 while +2 is selected (or Freeze while Teleport is) swaps them.
 func can_toggle_item(item: int) -> bool:
-	if not items_enabled or phase != Phase.AIM or item < 0 or item >= ITEM_COSTS.size():
+	if phase != Phase.AIM or item < 0 or item >= ITEM_COSTS.size():
+		return false
+	# The room switch covers +1/+2/x3/Freeze/Teleport; damage items replace the old skill and stay on.
+	if not items_enabled and not DAMAGE_BONUS.has(item):
 		return false
 	if item_selected(item):
 		return true
@@ -279,8 +300,11 @@ func can_toggle_item(item: int) -> bool:
 		Item.TRIPLE:
 			if ammo != Ammo.NORMAL:
 				return false
+		Item.DAMAGE_30, Item.DAMAGE_50:
+			if ammo != Ammo.NORMAL:
+				return false
 		Item.FREEZE, Item.TELEPORT:
-			if extra_shots > 0 or spread or boosted or rage_armed:
+			if extra_shots > 0 or spread or not damage_items.is_empty() or rage_armed:
 				return false
 			if ammo != Ammo.NORMAL:
 				refund = ITEM_COSTS[Item.FREEZE if ammo == Ammo.FREEZE else Item.TELEPORT]
@@ -297,6 +321,8 @@ func toggle_item(item: int) -> bool:
 				extra_shots = 0
 			Item.TRIPLE:
 				spread = false
+			Item.DAMAGE_30, Item.DAMAGE_50:
+				damage_items.erase(item)
 			_:
 				ammo = Ammo.NORMAL
 		return true
@@ -307,6 +333,8 @@ func toggle_item(item: int) -> bool:
 			extra_shots = 1 if item == Item.PLUS_ONE else 2
 		Item.TRIPLE:
 			spread = true
+		Item.DAMAGE_30, Item.DAMAGE_50:
+			damage_items.append(item)
 		Item.FREEZE, Item.TELEPORT:
 			if ammo != Ammo.NORMAL:
 				stamina[active] += ITEM_COSTS[Item.FREEZE if ammo == Ammo.FREEZE else Item.TELEPORT]
@@ -328,7 +356,7 @@ func fire(angle: float, power: float) -> void:
 	_volley_direction = facing[active]
 	_volley_angle = clampf(angle, min_angle(), max_angle())
 	_volley_power = clampf(power, 0.0, 1.0)
-	_volley_spent = MAX_STAMINA - stamina[active]
+	_volley_spent = stamina_cap(active) - stamina[active]
 	_volley_ammo = ammo
 	_volley_scale = EXTRA_SHOT_SCALE[extra_shots] * (SPREAD_SCALE if spread else 1.0)
 	_volley_round = 0
@@ -477,10 +505,7 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 		var damage := float(weapon.get("damage", BASE_DAMAGE)) * scale * _falloff(point, index)
 		if index != active:
 			damage *= float(weapon.get("attack_multiplier", 1.0))
-			if boosted:
-				damage *= BOOST_MULTIPLIER
-			if rage_armed:
-				damage *= float(weapon.get("pow", RAGE_DAMAGE_MULTIPLIER))
+			damage *= damage_multiplier(weapon)
 		var pierce: float = float(weapon.get("pierce", 0.0)) if rage_armed and index != active else 0.0
 		damage *= 1.0 - float(weapons[index].get("armor", 0.0)) * (1.0 - pierce)
 		if index != active and damage > 0.0 and _crit_rng.randf() < float(weapon.get("crit", 0.0)):
@@ -576,7 +601,6 @@ func _teleport_to(point: Vector2) -> void:
 
 
 func _end_volley() -> void:
-	boosted = false
 	rage_armed = false
 	_clear_loadout()
 	if practice:
@@ -584,7 +608,7 @@ func _end_volley() -> void:
 			hits += 1
 		if health[1] == 0 and shots_to_break == 0:
 			shots_to_break = shots
-		stamina[active] = MAX_STAMINA
+		stamina[active] = stamina_cap(active)
 		phase = Phase.AIM
 		return
 	if health[0] == 0 or health[1] == 0:
@@ -599,6 +623,7 @@ func _clear_loadout() -> void:
 	extra_shots = 0
 	spread = false
 	ammo = Ammo.NORMAL
+	damage_items.clear()
 
 
 ## Practice: bring the target back to full HP, clear the counters and roll a new wind.
@@ -609,8 +634,7 @@ func reset_target() -> void:
 	for index in 2:
 		feet[index] = Maps.spawn(map_id, index)
 	health[1] = MAX_HP
-	stamina[0] = MAX_STAMINA
-	boosted = false
+	stamina[0] = stamina_cap(0)
 	_clear_loadout()
 	shots = 0
 	hits = 0
@@ -631,8 +655,7 @@ func set_skills_enabled(enabled: bool) -> void:
 	if not practice or phase != Phase.AIM:
 		return
 	skills_enabled = enabled
-	stamina[0] = MAX_STAMINA
-	boosted = false
+	stamina[0] = stamina_cap(0)
 	_clear_loadout()
 
 
@@ -656,7 +679,7 @@ func turn_delay(index: int, spent_stamina: int) -> int:
 
 ## Delay the active seat would gain by releasing the current loadout now.
 func pending_delay() -> int:
-	return turn_delay(active, MAX_STAMINA - stamina[active])
+	return turn_delay(active, stamina_cap(active) - stamina[active])
 
 
 ## Seats expected to aim after the current one, assuming the active seat fires its loadout and
@@ -701,7 +724,7 @@ func _next_turn(timed_out := false) -> void:
 	var spent := _volley_spent
 	if timed_out:
 		_refund_items()
-		spent = MAX_STAMINA - stamina[active]
+		spent = stamina_cap(active) - stamina[active]
 	delay[active] += turn_delay(active, spent)
 	_volley_spent = 0
 	var shooter := active
@@ -727,7 +750,7 @@ func _next_turn(timed_out := false) -> void:
 	if freeze_immune[active] > 0:
 		freeze_immune[active] -= 1
 	guarding[active] = false
-	stamina[active] = MAX_STAMINA
+	stamina[active] = stamina_cap(active)
 	phase = Phase.AIM
 
 
@@ -745,13 +768,14 @@ func _refund_items() -> void:
 		stamina[active] += ITEM_COSTS[Item.TRIPLE]
 	if ammo != Ammo.NORMAL:
 		stamina[active] += ITEM_COSTS[Item.FREEZE if ammo == Ammo.FREEZE else Item.TELEPORT]
+	for item in damage_items:
+		stamina[active] += ITEM_COSTS[item]
 	_clear_loadout()
 
 
 func _pass_turn(next: int) -> void:
 	active = next
 	movement_left = MOVE_PER_TURN
-	boosted = false
 	rage_armed = false
 	_clear_loadout()
 	turn += 1

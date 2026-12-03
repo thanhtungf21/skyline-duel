@@ -1,6 +1,6 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a và GM-1 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-2 và GM-3. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2 và GM-3 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-4. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
@@ -122,6 +122,8 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 
 ## GM-2 · Chi phí đạo cụ theo Gunny (thay giá SD-07)
 
+**Đã xong 2026-12-03.** `ITEM_COSTS` +1/+2/x3 = 110. `stamina_cap()` cho ngân sách `240 + floor(Nhanh / 30)` theo ghế, HUD hiện thể lực trên ngân sách riêng. Delay tính thể lực đã tiêu theo ngân sách đó.
+
 **Hiện tại.** +1 giá 70, +2 giá 130, x3 giá 120, ngân sách 240. Không có Delay nên giá chỉ giới hạn tổ hợp trong một lượt. +2 cùng x3 tốn 250, không dùng được.
 
 **Gunny.** +1, +2, x3 cùng 110 ([S4], [S6], CXM). Hệ số mỗi viên: +1 là 2 × 0,9, +2 là 3 × 0,6, x3 là 3 tia × 0,5 ([S12], chính thức). Gunny Mobi cho dùng x3 cùng +2, ra 9 viên × 0,3 ([S14]). Thể lực là `240 + floor(Nhanh / 30)` ([S3]).
@@ -151,6 +153,8 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 ---
 
 ## GM-3 · Tăng sát thương thành đạo cụ % (thay kỹ năng Tăng sát thương)
+
+**Đã xong 2026-12-03.** `Item.DAMAGE_30` (70) và `Item.DAMAGE_50` (85), `damage_multiplier() = 1 + Σ% + (Pow − 1)`. Bỏ `Skill.BOOST`, chỉ còn Khiên. Công tắc đạo cụ của phòng không khóa hai món % vì chúng thay kỹ năng cũ. HUD theo phương án A đã duyệt qua ảnh preview: hàng kỹ năng `+30% · 70`, `+50% · 85`, `Khiên · 85`, `Nộ`, phím 1 và 8. Dòng phản hồi ghi hệ số tổng. Phòng tập chỉ hiện +30% ở chỗ nút Tăng cũ.
 
 **Hiện tại.** Kỹ năng phím 1, giá 100, nhân ×1,3. Loại trừ với Nộ và với đạn Băng, Bay.
 

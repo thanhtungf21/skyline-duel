@@ -14,7 +14,7 @@ Mỗi lần chọn người tăng số lượt và lấy gió mới. Người đ
 
 ## Bỏ lượt và hết giờ
 
-Trong pha ngắm, nút **Bỏ lượt** hoặc phím **P** chuyển lượt ngay, không cần xác nhận. Đạo cụ đang chọn được hoàn thể lực, Khiên đã bật vẫn giữ, Tăng sát thương đã trả bị xóa nhưng vẫn tính vào Delay. Người bỏ lượt nhận 20 Nộ. Hết 20 giây ngắm xử lý giống bỏ lượt nhưng không có Nộ. Delay cộng `gốc(Nhanh) + Công / 10 + 6 × kỹ năng đã trả`. Phòng tập không có bỏ lượt.
+Trong pha ngắm, nút **Bỏ lượt** hoặc phím **P** chuyển lượt ngay, không cần xác nhận. Đạo cụ đang chọn (kể cả +30%, +50%) được hoàn thể lực. Khiên đã bật vẫn giữ và chi phí của nó vẫn tính vào Delay. Người bỏ lượt nhận 20 Nộ. Hết 20 giây ngắm xử lý giống bỏ lượt nhưng không có Nộ. Delay cộng `gốc(Nhanh) + Công / 10 + 6 × kỹ năng đã trả`. Phòng tập không có bỏ lượt.
 
 HUD hiện dải **Tiếp** dưới ô lượt với hai người sẽ ngắm kế tiếp, giả định sau phát hiện tại hai bên bắn thường. Khi đạo cụ đang chọn làm đối thủ được thêm lượt, dải viền hổ phách và ghi `+N lượt cho Px`. Rê chuột vào dải để xem Delay hai bên và phần sẽ cộng của phát này.
 

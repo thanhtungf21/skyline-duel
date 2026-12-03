@@ -26,8 +26,11 @@ const Rules = preload("res://battle/match_rules.gd")
 const AMBER := Color("#ffc87c")
 const RAGE_COLOR := Color("#ff9bac")
 const MAP_AREA := Rect2(10, 30, 146, 53)
-const SKILL_TITLES := ["Tăng 30%", "Khiên"]
-const SKILL_ARMED := ["Đã tăng 30%", "Đã bật khiên"]
+const SKILL_TITLES := ["Khiên"]
+const SKILL_ARMED := ["Đã bật khiên"]
+const DAMAGE_ITEMS := [Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50]
+const DAMAGE_TITLES := ["+30%", "+50%"]
+const DAMAGE_KEYS := [1, 8]
 const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay"]
 const ITEM_EFFECTS := [
 	"Bắn thêm 1 lượt cùng góc và lực. Mỗi viên 90% sát thương",
@@ -46,6 +49,8 @@ var rage_bars: Array[ProgressBar] = []
 var player_cards: Array[Panel] = []
 var active_styles: Array[StyleBoxFlat] = []
 var skill_buttons: Array[Button] = []
+## +30% and +50% damage items, shown in the skill row next to Guard and Rage (SD-12 GM-3).
+var damage_buttons: Array[Button] = []
 var item_panel: Panel
 var items_off_label: Label
 var item_buttons: Array[Button] = []
@@ -240,21 +245,27 @@ func _ready() -> void:
 	var skills := UI.panel(self, Rect2(328, 384, 325, 32))
 	skills_title = UI.label(self, Rect2(133, 384, 193, 28), "", 12, UI.INK)
 	skills_title.visible = false
-	_add_skill(skills, 4, Rules.Skill.BOOST,
-		"+30% sát thương lên đối thủ trong phát bắn này")
-	_add_skill(skills, 117, Rules.Skill.GUARD,
+	for slot in range(DAMAGE_ITEMS.size()):
+		var item: int = DAMAGE_ITEMS[slot]
+		var damage := UI.button(skills, Rect2(4 + slot * 80, 2, 78, 28), "")
+		damage.clip_text = true
+		damage.add_theme_font_size_override("font_size", 12)
+		damage.focus_mode = Control.FOCUS_NONE
+		damage.pressed.connect(func() -> void: item_requested.emit(item))
+		damage_buttons.append(damage)
+	_add_skill(skills, 164, Rules.Skill.GUARD,
 		"Giảm 50% sát thương nhận cho đến đầu lượt sau")
-	rage_button = UI.button(skills, Rect2(225, 2, 96, 28), "Nộ")
-	rage_button.add_theme_font_size_override("font_size", 13)
+	rage_button = UI.button(skills, Rect2(244, 2, 77, 28), "Nộ")
+	rage_button.add_theme_font_size_override("font_size", 12)
 	rage_button.add_theme_color_override("font_color", RAGE_COLOR)
 	rage_button.add_theme_color_override("font_hover_color", RAGE_COLOR)
 	rage_button.focus_mode = Control.FOCUS_NONE
-	rage_button.tooltip_text = "Đầy Nộ để tăng 20% sát thương phát kế. Bấm lại để hủy. Chọn Nộ hoặc Tăng sát thương. Phím Q."
+	rage_button.tooltip_text = "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí, cộng dồn với +30% và +50%. Bấm lại để hủy. Phím Q."
 	rage_button.pressed.connect(func() -> void: rage_requested.emit())
 	skills_toggle = UI.button(skills, Rect2(4, 2, 103, 28), "Kỹ năng: Tắt")
 	skills_toggle.add_theme_font_size_override("font_size", 13)
 	skills_toggle.focus_mode = Control.FOCUS_NONE
-	skills_toggle.tooltip_text = "Bật hoặc tắt kỹ năng Tăng sát thương. Đổi sẽ hồi đầy thể lực."
+	skills_toggle.tooltip_text = "Bật hoặc tắt +30% và hỗ trợ trận. Đổi sẽ hồi đầy thể lực."
 	skills_toggle.pressed.connect(func() -> void: skills_toggled.emit())
 	wind_button = UI.button(skills, Rect2(227, 2, 94, 28), "Đổi gió")
 	wind_button.add_theme_font_size_override("font_size", 13)
@@ -291,10 +302,10 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 		rage_labels[index].visible = not practice
 		rage_bars[index].visible = not practice
 	if practice:
-		var boost := skill_buttons[Rules.Skill.BOOST]
+		var boost := damage_buttons[0]
 		boost.position = Vector2(112, 2)
 		boost.size = Vector2(109, 28)
-		boost.add_theme_font_size_override("font_size", 12)
+		damage_buttons[1].visible = false
 		player_titles[1].text = "Bia"
 		target_break_label = UI.label(player_cards[1], Rect2(8, 43, 147, 16), "", 13, UI.MUTED)
 		stamina_bars[1].visible = false
@@ -319,7 +330,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		if state.frozen[index] > 0:
 			shield += "  ·  Băng %d" % state.frozen[index]
 		stamina_labels[index].text = "Thể lực  %d%s" % [state.stamina[index], shield]
-		stamina_bars[index].max_value = Rules.MAX_STAMINA
+		stamina_bars[index].max_value = state.stamina_cap(index)
 		stamina_bars[index].value = state.stamina[index]
 		rage_labels[index].text = "Nộ %d%%" % state.rage[index]
 		rage_bars[index].value = state.rage[index]
@@ -358,11 +369,11 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	countdown_caption.visible = countdown.visible
 	countdown.text = "%02d" % ceili(state.aim_ticks / 60.0)
 	dock_stats[0].text = "HP   %d / %d" % [state.health[state.active], Rules.MAX_HP]
-	dock_stats[1].text = "Thể lực   %d / %d" % [state.stamina[state.active], Rules.MAX_STAMINA]
+	dock_stats[1].text = "Thể lực   %d / %d" % [state.stamina[state.active], state.stamina_cap(state.active)]
 	dock_stats[2].text = "Nộ   %d%%" % state.rage[state.active]
 	dock_bars[0].max_value = Rules.MAX_HP
 	dock_bars[0].value = state.health[state.active]
-	dock_bars[1].max_value = Rules.MAX_STAMINA
+	dock_bars[1].max_value = state.stamina_cap(state.active)
 	dock_bars[1].value = state.stamina[state.active]
 	dock_bars[2].value = state.rage[state.active]
 	previous_active = highlighted
@@ -395,14 +406,12 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	power_label.text = "Lực  %d%%" % roundi(power * 100.0)
 	power_bar.value = power * 100.0
 	for skill in range(skill_buttons.size()):
-		var armed: bool = state.boosted if skill == Rules.Skill.BOOST else state.guarding[state.active]
+		var armed: bool = state.guarding[state.active]
 		var button := skill_buttons[skill]
 		button.disabled = not state.can_use_skill(skill)
-		if practice:
-			button.text = "Đã tăng 30%" if armed else "Tăng 30%%  ·  %d" % Rules.SKILL_COSTS[skill]
-		else:
-			button.text = SKILL_ARMED[skill] if armed else _skill_text(skill)
+		button.text = SKILL_ARMED[skill] if armed else _skill_text(skill)
 		button.add_theme_color_override("font_disabled_color", AMBER if armed else UI.MUTED)
+	_refresh_damage_items(state)
 	for item in range(item_buttons.size()):
 		var button := item_buttons[item]
 		var chosen := state.item_selected(item)
@@ -538,14 +547,15 @@ func _build_help(items_enabled: bool) -> void:
 	var controls := [
 		"↑ ↓  hoặc  − +    Chỉnh góc",
 		"Space / Nút bắn    Giữ rồi thả",
-		"1    Tăng 30% sát thương",
+		"1 / 8    Đạo cụ +30% / +50% sát thương",
 	]
 	var rules: Array[String] = []
 	if practice:
+		controls[2] = "1    Đạo cụ +30% sát thương"
 		controls.append_array(["3 – 5    Chọn +1, +2, x3", "W    Đổi gió", "R    Đặt lại bia", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append_array([
 			"Gió giữ nguyên giữa các phát. Bắn thử rồi chỉnh.",
-			"Bật Kỹ năng để dùng Tăng 30%, +1, +2, x3. Thể lực hồi đầy sau mỗi phát.",
+			"Bật Kỹ năng để dùng +30%, +1, +2, x3. Thể lực hồi đầy sau mỗi phát.",
 		])
 	else:
 		controls.insert(2, "← →    Di chuyển, giới hạn mỗi lượt")
@@ -553,10 +563,11 @@ func _build_help(items_enabled: bool) -> void:
 		if items_enabled:
 			controls.append("3 – 7    Chọn hỗ trợ trận")
 		controls.append_array(["Q    Bật hoặc hủy Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE, "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
-		rules.append("Mỗi lượt có %d thể lực. Thể lực đã tiêu làm lượt sau đến chậm hơn." % Rules.MAX_STAMINA)
+		rules.append("Mỗi lượt có %d thể lực, thêm 1 cho mỗi 30 Nhanh. Thể lực đã tiêu làm lượt sau đến chậm hơn." % Rules.MAX_STAMINA)
 		if items_enabled:
 			rules.append("Kỹ năng và hỗ trợ trận dùng chung thể lực. Bỏ chọn trước khi bắn để hoàn lại.")
-	rules.append("Tăng 30%% · %d: tăng sát thương phát này." % Rules.SKILL_COSTS[Rules.Skill.BOOST])
+	rules.append("+30%% · %d, +50%% · %d: tăng sát thương phát này, cộng dồn với nhau và với Nộ." % [
+		Rules.ITEM_COSTS[Rules.Item.DAMAGE_30], Rules.ITEM_COSTS[Rules.Item.DAMAGE_50]])
 	if not practice:
 		rules.append("Khiên · %d: giảm 50%% sát thương nhận tới lượt sau." % Rules.SKILL_COSTS[Rules.Skill.GUARD])
 	if items_enabled:
@@ -571,7 +582,7 @@ func _build_help(items_enabled: bool) -> void:
 				"Bay · %d: bay tới chỗ đạn đáp, góc 0–90°. 1 lần mỗi trận." % costs[Rules.Item.TELEPORT],
 			])
 	if not practice:
-		rules.append("Nộ đầy dần khi mất máu. Bật Nộ: phát kế +20% sát thương.")
+		rules.append("Nộ đầy dần khi mất máu, +%d khi bỏ lượt. Bật Nộ: phát kế tăng sát thương theo Pow." % Rules.PASS_RAGE)
 	_help_column(Rect2(22, 56, 290, 348), "Điều khiển", "\n".join(controls))
 	var rules_title := "Mẹo và hỗ trợ" if practice else "Thể lực"
 	if not practice and items_enabled:
@@ -604,14 +615,37 @@ func _add_player_card(index: int, x: int) -> void:
 
 
 func _skill_text(skill: int) -> String:
-	return "%s  ·  %d" % [SKILL_TITLES[skill], Rules.SKILL_COSTS[skill]]
+	return "%s · %d" % [SKILL_TITLES[skill], Rules.SKILL_COSTS[skill]]
+
+
+func _refresh_damage_items(state: Rules) -> void:
+	var total := state.damage_multiplier(state.weapons[state.active])
+	for slot in range(damage_buttons.size()):
+		var item: int = DAMAGE_ITEMS[slot]
+		var button := damage_buttons[slot]
+		var chosen := state.item_selected(item)
+		button.disabled = not state.can_toggle_item(item)
+		button.text = "%s%s · %d" % ["✓ " if chosen else "", DAMAGE_TITLES[slot], Rules.ITEM_COSTS[item]]
+		var reason := ""
+		if button.disabled and not chosen:
+			reason = " Không dùng cùng Băng hoặc Bay." if state.ammo != Rules.Ammo.NORMAL else " Thiếu thể lực hoặc chưa tới lượt ngắm."
+		button.tooltip_text = "%s sát thương lên đối thủ cho mọi viên của phát này. Cộng dồn với món còn lại và Nộ. Tốn %d thể lực. Phím %d. Hệ số hiện tại ×%s.%s" % [
+			DAMAGE_TITLES[slot], Rules.ITEM_COSTS[item], DAMAGE_KEYS[slot], String.num(total, 2), reason]
+		button.add_theme_stylebox_override("normal", item_styles[0] if chosen else item_styles[2])
+		button.add_theme_stylebox_override("hover", item_styles[1] if chosen else item_styles[3])
+		if chosen:
+			button.add_theme_color_override("font_color", AMBER)
+			button.add_theme_color_override("font_hover_color", AMBER)
+		else:
+			button.remove_theme_color_override("font_color")
+			button.remove_theme_color_override("font_hover_color")
 
 
 func _add_skill(parent: Control, x: int, skill: int, effect: String) -> void:
 	var cost: int = Rules.SKILL_COSTS[skill]
-	var button := UI.button(parent, Rect2(x, 2, 109 if skill == Rules.Skill.BOOST else 104, 28), "")
+	var button := UI.button(parent, Rect2(x, 2, 78, 28), "")
 	button.clip_text = true
-	button.add_theme_font_size_override("font_size", 13)
+	button.add_theme_font_size_override("font_size", 12)
 	button.focus_mode = Control.FOCUS_NONE
 	button.tooltip_text = "%s. Tốn %d thể lực." % [effect, cost]
 	button.pressed.connect(func() -> void: skill_requested.emit(skill))

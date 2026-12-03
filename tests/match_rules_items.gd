@@ -109,13 +109,14 @@ func _check_opening_turn() -> void:
 func _check_budget() -> void:
 	var state := _duel()
 	_check(state.stamina[0] == Rules.MAX_STAMINA, "Stamina starts full")
+	_check(Rules.ITEM_COSTS.slice(0, 3) == [110, 110, 110], "+1, +2 and x3 all cost 110 like Gunny")
 	_check(state.toggle_item(Item.PLUS_TWO), "+2 fits the budget")
-	_check(not state.can_toggle_item(Item.TRIPLE), "+2 with x3 exceeds the 240 budget")
+	_check(state.can_toggle_item(Item.TRIPLE), "+2 with x3 fits the 240 budget at 220")
 	_check(state.toggle_item(Item.PLUS_TWO) and state.stamina[0] == Rules.MAX_STAMINA, "Deselecting refunds stamina")
 	_check(state.toggle_item(Item.PLUS_ONE) and state.toggle_item(Item.TRIPLE), "+1 with x3 fits the budget")
 	_check(state.stamina[0] == Rules.MAX_STAMINA - Rules.ITEM_COSTS[Item.PLUS_ONE] - Rules.ITEM_COSTS[Item.TRIPLE],
 		"Selected items spend their cost")
-	_check(not state.can_use_skill(Rules.Skill.BOOST), "Boost needs stamina left after items")
+	_check(not state.can_toggle_item(Item.DAMAGE_30), "A damage item needs stamina left after items")
 	state.toggle_item(Item.TRIPLE)
 	_check(state.toggle_item(Item.PLUS_TWO) and state.extra_shots == 2
 		and state.stamina[0] == Rules.MAX_STAMINA - Rules.ITEM_COSTS[Item.PLUS_TWO], "+2 replaces +1 and swaps the cost")
@@ -136,7 +137,8 @@ func _check_combinations() -> void:
 	_check(state.toggle_item(Item.FREEZE), "Freeze can be selected alone")
 	_check(not state.can_toggle_item(Item.PLUS_ONE) and not state.can_toggle_item(Item.TRIPLE),
 		"Freeze blocks +1 and x3")
-	_check(not state.can_use_skill(Rules.Skill.BOOST), "Freeze blocks the damage boost")
+	_check(not state.can_toggle_item(Item.DAMAGE_30) and not state.can_toggle_item(Item.DAMAGE_50),
+		"Freeze blocks damage items")
 	state.rage[0] = Rules.MAX_RAGE
 	_check(not state.can_toggle_rage(), "Freeze blocks rage")
 	_check(state.use_skill(Rules.Skill.GUARD), "Freeze can be combined with a shield")
@@ -144,8 +146,23 @@ func _check_combinations() -> void:
 		and state.stamina[0] == Rules.MAX_STAMINA - Rules.SKILL_COSTS[Rules.Skill.GUARD] - Rules.ITEM_COSTS[Item.TELEPORT],
 		"Teleport replaces Freeze and swaps the cost")
 	var boosted := _duel()
-	boosted.use_skill(Rules.Skill.BOOST)
+	boosted.toggle_item(Item.DAMAGE_30)
 	_check(not boosted.can_toggle_item(Item.FREEZE), "A boosted shot cannot switch to special ammo")
+	_check(boosted.toggle_item(Item.DAMAGE_50) and boosted.damage_items.size() == 2
+		and boosted.stamina[0] == Rules.MAX_STAMINA - 155 and is_equal_approx(boosted.damage_multiplier(), 1.8),
+		"+30% and +50% stack additively for 155 stamina")
+	boosted.rage[0] = Rules.MAX_RAGE
+	_check(boosted.toggle_rage() and is_equal_approx(boosted.damage_multiplier(), 2.0),
+		"Rage adds Pow − 1 to the same multiplier")
+	_check(boosted.toggle_item(Item.DAMAGE_30) and boosted.stamina[0] == Rules.MAX_STAMINA - 85,
+		"Deselecting a damage item refunds it")
+	var paced := _duel()
+	paced.toggle_item(Item.DAMAGE_50)
+	_check(paced.pass_turn() and paced.delay[0] == 1600, "Passing refunds damage items")
+	var quick: Array[Dictionary] = [{"agi": 275}, {}]
+	var agile := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, quick)
+	_check(agile.stamina_cap(0) == 249 and agile.stamina[0] == 249 and agile.stamina_cap(1) == 240,
+		"Agility adds one stamina per 30 points")
 
 
 func _check_volleys() -> void:
@@ -182,10 +199,11 @@ func _check_volleys() -> void:
 
 	var boosted := _duel()
 	boosted.toggle_item(Item.PLUS_ONE)
-	boosted.use_skill(Rules.Skill.BOOST)
+	boosted.toggle_item(Item.DAMAGE_50)
 	_resolve(boosted, HIT)
-	var boosted_bullet := roundi(Rules.BASE_DAMAGE * Rules.EXTRA_SHOT_SCALE[1] * Rules.BOOST_MULTIPLIER)
-	_check(boosted.health[1] == Rules.MAX_HP - 2 * boosted_bullet, "Boost applies to every bullet of the volley")
+	var boosted_bullet := roundi(Rules.BASE_DAMAGE * Rules.EXTRA_SHOT_SCALE[1] * 1.5)
+	_check(boosted.health[1] == Rules.MAX_HP - 2 * boosted_bullet, "+50% applies to every bullet of the volley")
+	_check(boosted.damage_items.is_empty(), "Damage items clear when the volley ends")
 
 
 ## Launch a volley in the given wind and return the blast points in order.
@@ -355,6 +373,7 @@ func _check_practice() -> void:
 	_check(not drill.can_toggle_item(Item.FREEZE) and not drill.can_toggle_item(Item.TELEPORT),
 		"Practice has no Freeze or Teleport")
 	_check(drill.toggle_item(Item.PLUS_ONE), "Practice allows +1 when skills are on")
+	_check(drill.can_toggle_item(Item.DAMAGE_30), "Practice allows damage items when skills are on")
 	_resolve(drill, HIT)
 	_check(drill.shots == 1 and drill.hits == 1, "A practice volley counts as one shot and one hit")
 	_check(drill.stamina[0] == Rules.MAX_STAMINA and drill.extra_shots == 0, "Practice refills stamina and clears items")

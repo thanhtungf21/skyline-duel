@@ -35,6 +35,9 @@ const DOCK_TRACK := Color("#14161a")
 const DOCK_INK := Color("#e4e7ea")
 const DOCK_MUTED := Color("#a7adb4")
 const DOCK_BUTTON := Color("#3a3f45")
+const ANGLE_FILL := Color("#103542", 0.9)
+const ANGLE_EDGE := Color("#749a87")
+const ANGLE_RING := Color("#679186")
 const RAGE_COLOR := Color("#ff9bac")
 const MAP_AREA := Rect2(8, 21, 128, 48)
 const SKILL_TITLES := ["Khiên"]
@@ -244,13 +247,14 @@ func _ready() -> void:
 	var dock := UI.panel(self, Rect2(11, 424, 938, 106), DOCK_FILL)
 	dock.add_theme_stylebox_override("panel", UI.panel_style(DOCK_FILL, DOCK_EDGE, 13))
 	var aim_panel := UI.panel(dock, Rect2(8, 8, 151, 86), Color.TRANSPARENT)
-	aim_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	# The angle section keeps the deep green of the original dock; only the power side is neutral grey.
+	aim_panel.add_theme_stylebox_override("panel", UI.panel_style(ANGLE_FILL, ANGLE_EDGE, 10))
 	angle_dial = Control.new()
 	angle_dial.size = Vector2(63, 54)
 	angle_dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aim_panel.add_child(angle_dial)
 	angle_dial.draw.connect(_draw_angle_dial)
-	angle_label = _centered_label(aim_panel, Rect2(6, 27, 52, 21), 14, DOCK_INK)
+	angle_label = _centered_label(aim_panel, Rect2(6, 27, 52, 21), 14)
 	angle_slider = HSlider.new()
 	angle_slider.position = Vector2(7, 58)
 	angle_slider.size = Vector2(94, 20)
@@ -267,8 +271,6 @@ func _ready() -> void:
 	angle_up.focus_mode = Control.FOCUS_NONE
 	angle_down.pressed.connect(func() -> void: angle_adjusted.emit(-1.0))
 	angle_up.pressed.connect(func() -> void: angle_adjusted.emit(1.0))
-	_neutral_button(angle_down)
-	_neutral_button(angle_up)
 
 	fire = UI.button(dock, Rect2(570, 29, 135, 43), "", true)
 	var fire_fill := Color("#ffc86d")
@@ -818,21 +820,20 @@ func _map_point(point: Vector2) -> Vector2:
 func _draw_angle_dial() -> void:
 	var center := Vector2(32, 27)
 	var facing := Vector2(dial_facing, 1.0)
-	angle_dial.draw_circle(center, 24, Color("#1a1d21"), true, -1, true)
+	angle_dial.draw_circle(center, 24, Color("#193f4a"), true, -1, true)
 	# Wedge of the angles this weapon may use, so the limits are visible before the player tries them.
 	var wedge := PackedVector2Array([center])
 	var steps := 12
 	for step in steps + 1:
 		var degree := lerpf(dial_min, dial_max, float(step) / steps)
 		wedge.append(center + Vector2.from_angle(-deg_to_rad(degree)) * facing * 22.0)
-	angle_dial.draw_colored_polygon(wedge, Color("#5d646c", 0.85))
-	angle_dial.draw_arc(center, 24, 0, TAU, 32, DOCK_EDGE, 1.0, true)
+	angle_dial.draw_colored_polygon(wedge, Color("#3f8f7a", 0.7))
+	angle_dial.draw_arc(center, 24, 0, TAU, 32, ANGLE_RING, 1.0, true)
 	for degree in [dial_min, dial_max]:
-		angle_dial.draw_line(center, center + Vector2.from_angle(-deg_to_rad(degree)) * facing * 24.0, DOCK_MUTED, 1.0, true)
+		angle_dial.draw_line(center, center + Vector2.from_angle(-deg_to_rad(degree)) * facing * 24.0, Color("#8fd6bf"), 1.0, true)
 	var needle := Vector2.from_angle(-deg_to_rad(dial_angle)) * facing * 20.0
-	angle_dial.draw_line(center, center + needle, Color("#10131a"), 4.0, true)
-	angle_dial.draw_line(center, center + needle, DOCK_INK, 2.0, true)
-	angle_dial.draw_circle(center, 2.5, DOCK_INK)
+	angle_dial.draw_line(center, center + needle, Color("#0c1d22"), 4.0, true)
+	angle_dial.draw_line(center, center + needle, AMBER, 2.0, true)
 
 
 func _draw_wind_vane() -> void:

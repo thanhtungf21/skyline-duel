@@ -34,3 +34,5 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-11/xep-lop/*` | nghiệm-thu | docs/STATUS.md | Rig xếp lớp trong Godot. |
 | `sd-11/*` | nghiệm-thu | docs/STATUS.md | Ảnh Godot của Túi, Cửa hàng, Nhân vật, trang bị. |
 | `sd-12/chi-mang-so-bay/*` | review | docs/plan/sd-12-gunny-mechanics.md | Review GM-9, GM-10. |
+| `sd-12/hud-gunny-thiet-ke/*` | thiết-kế | docs/design/gunny-hud-toolbar-analysis.md | Preview HUD gió, góc, bản đồ nhỏ (mô phỏng đè lên HUD). |
+| `sd-12/hud-gunny-review/*` | review | docs/design/gunny-hud-toolbar-analysis.md | Bản đã triển khai: số chí mạng, icon đạo cụ, gió, dock xám. |

@@ -39,6 +39,15 @@ Bản đồ nhỏ vẽ bóng địa hình từ mặt nạ va chạm, có khung v
 
 **Khuyến nghị: 1 ngay, 2 sau khi chơi thử, 3 cùng sân Cầu Vồng.**
 
+## Đã triển khai (phương án 2) và ảnh
+
+Người dùng duyệt preview, yêu cầu thu nhỏ khối HUD trên và đổi dock lực, góc sang màu trung tính như Gunny. Đã làm trong commit `5d59c2f`: khối gió có chevron và ô "Trước" (`Rules.previous_wind`), quạt dải góc trên mặt số, vòng xung nhịp và tam giác ngắm trên bản đồ nhỏ, dock lực xám trung tính (phần chỉnh góc giữ xanh lá đậm như bản đầu), biểu tượng cho 7 đạo cụ, số chí mạng chữ vàng-cam trên nền gai đỏ.
+
+- Preview đã duyệt: [hiện tại](../../screenshots/sd-12/hud-gunny-thiet-ke/10-hud-hien-tai-960.png) · [phương án 1](../../screenshots/sd-12/hud-gunny-thiet-ke/11-phuong-an-1-gio-960.png) · [phương án 2](../../screenshots/sd-12/hud-gunny-thiet-ke/12-phuong-an-2-goc-ban-do-960.png) · [chi tiết phóng to](../../screenshots/sd-12/hud-gunny-thiet-ke/13-chi-tiet-phong-to.png). Bản 640 cùng thư mục [hud-gunny-thiet-ke](../../screenshots/sd-12/hud-gunny-thiet-ke/).
+- Ảnh bản đã làm (960 và 640): [chí mạng](../../screenshots/sd-12/hud-gunny-review/01-chi-mang-nen-gai-do-960.png) · [đầu trận](../../screenshots/sd-12/hud-gunny-review/02-dau-tran-960.png) · [tích lực, dock xám, góc xanh lá đậm](../../screenshots/sd-12/hud-gunny-review/03-tich-luc-dock-xam-960.png) · [gió lượt trước](../../screenshots/sd-12/hud-gunny-review/04-gio-luot-truoc-960.png).
+- Kịch bản chụp: `tools/captures/sd12_hub_gameplay.gd`, `sd12_wind_previous.gd`, `sd12_hud_preview.gd`.
+- Chưa làm: phương án 3 (địa hình thật và khung nhìn kéo được, chờ SD-09 và sân Cầu Vồng). Chưa đo tương phản bằng số, chưa xem kỹ chữ "Trước" cỡ 11 ở 640×360. `ui_smoke.gd` đang dừng ở dòng 59 từ trước thay đổi này (kiểm tra cả trên bản chưa sửa), nên HUD mới chưa có test tự động.
+
 ## Việc còn mở
 
 - Chưa đọc `ArrowBg.as` và `ArrowSub.as` để biết đúng chuẩn màu quạt góc.

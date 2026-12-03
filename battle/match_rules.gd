@@ -1016,8 +1016,10 @@ func forecast(count := 2, spent_stamina := -1) -> Array[int]:
 	var ice := frozen.duplicate()
 	delays[active] += pending_delay() if spent_stamina < 0 else turn_delay(active, spent_stamina)
 	var previous := active
-	while order.size() < count:
+	var remaining := maxi(0, MAX_TURNS - turn)
+	while order.size() < count and remaining > 0:
 		var next := _lower_delay(delays, previous)
+		remaining -= 1
 		if ice[next] > 0:
 			ice[next] -= 1
 			delays[next] = maxi(delays[next] + turn_delay(next, 0), delays[1 - next])

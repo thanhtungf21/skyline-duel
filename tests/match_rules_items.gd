@@ -641,6 +641,21 @@ func _check_delay() -> void:
 		"Delays are normalised so the lower one is zero")
 	_check(state.forecast() == [1, 0], "The forecast follows the carried delay")
 
+	var limit := _duel()
+	limit.turn = 28
+	_check(limit.forecast() == [1, 0], "Turn 28 forecasts only the two remaining turns")
+	limit.turn = 29
+	_check(limit.forecast() == [1], "Turn 29 forecasts only turn 30")
+	limit.frozen[1] = 1
+	_check(limit.forecast().is_empty(), "Frozen turn 30 consumes the final turn")
+	limit.turn = 28
+	_check(limit.forecast() == [0], "A frozen turn consumes one forecast slot")
+	limit.frozen[1] = 0
+	limit.toggle_item(Item.PLUS_ONE)
+	_check(limit.forecast() == [1, 1], "Item delay remains reflected before the turn limit")
+	limit.turn = 30
+	_check(limit.forecast().is_empty(), "Turn 30 has no following turn")
+
 	var strong: Array[Dictionary] = [{"attack_multiplier": 1.275}, {}]
 	var attacker := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, strong)
 	_check(attacker.turn_delay(0, 0) == 1628 and attacker.turn_delay(1, 0) == 1600, "Attack adds attack / 10 delay")

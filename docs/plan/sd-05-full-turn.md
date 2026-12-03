@@ -38,12 +38,14 @@ Tham chiếu thao tác Gunny PC và Mobi. Trái/phải di chuyển và đổi h�
 
 1. **Xong** — Địa hình cố định và di chuyển giới hạn bằng quãng đường riêng. [Luật di chuyển](../rules/match-flow.md#di-chuyển-trên-địa-hình-cố-định)
 2. Thêm đồng hồ vào luật trận. Hết giờ ngắm thì mất lượt. Lớp luật nhận thời gian qua tham số để chạy được trên máy chủ.
-3. Đã có giới hạn 30 lượt, so tỷ lệ HP, hiển thị số lượt và lý do, cùng đầu hàng trong menu hướng dẫn. Bằng tỷ lệ thì hòa kể cả khi đã gây sát thương. Về phòng hoặc chơi lại giữa trận tính P1 đầu hàng; P1 đầu hàng không có thưởng. Đã xem render qua màn hình ảo; còn lỗi dải Tiếp bên dưới.
+3. Đã có giới hạn 30 lượt, so tỷ lệ HP, hiển thị số lượt và lý do, cùng đầu hàng trong menu hướng dẫn. Bằng tỷ lệ thì hòa kể cả khi đã gây sát thương. Về phòng hoặc chơi lại giữa trận tính P1 đầu hàng; P1 đầu hàng không có thưởng. Đã xem render qua màn hình ảo và sửa dải Tiếp ở giới hạn lượt.
 4. Kiểm tra trọn trận local với SD-08. Nghiệm thu mốc chơi thử 2 sau SD-09, SD-10 và cân lại SD-07.
 5. SD-09 thử khoét Bến Mây, dùng hình học chung cho va chạm, chỗ đứng, Bay và minimap. Kiểm tra mất chỗ đứng, rơi khỏi sân và đặt lại sân.
 6. Cố định **cấu hình trận, trạng thái và sự kiện** cho [SD-06](sd-06-room-pvp.md), gồm phiên bản luật/sân, chỉ số, Delay, hạn lượt, HP, địa hình, đạn đang bay, hiệu ứng và lý do kết quả. [Mô hình dữ liệu](sd-05-demo-data.md#mô-hình-dữ-liệu)
 
-## SD-05 · Dải Tiếp ở giới hạn lượt — chưa sửa
+## SD-05 · Dải Tiếp ở giới hạn lượt
+
+**Đã sửa 2026-12-04 · Sẵn sàng commit:** `forecast()` dừng ở giới hạn lượt, kể cả lượt Băng; HUD ẩn ô dư và ẩn cả dải nếu không còn lượt ngắm. Kiểm thử luật, UI smoke và `git diff --check` đạt; đã chụp qua Xvfb ba kích thước và xem lượt 29 ở 1600×900, lượt 30 ở 640×360. Ảnh kiểm tạm ở `captures/2026-12-04/sd05-forecast/` (không commit). Chưa chơi thử web và cảm ứng thực tế; không coi đây là nghiệm thu phát hành.
 
 **Hiện tượng:** Render lượt 30 vẫn hiện hai ghế trong dải Tiếp, dù lượt đó giải xong thì trận kết thúc. Ảnh kiểm tạm: `captures/2026-12-04/sd05-render/03-luot-30-1600.png` (không commit). `MatchRules.forecast()` hiện dự báo theo Delay mà chưa giới hạn số lượt còn lại; HUD đọc kết quả tại `_refresh_forecast()`.
 

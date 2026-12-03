@@ -29,6 +29,9 @@ func _run() -> void:
 	var arena = load("res://battle/skyport.tscn").instantiate()
 	root.add_child(arena)
 	arena.set_physics_process(false)
+	arena.match_state.turn = 29
+	arena._refresh_hud()
+	await _save("02b-luot-29")
 	arena.match_state.turn = 30
 	arena._refresh_hud()
 	await _save("03-luot-30")

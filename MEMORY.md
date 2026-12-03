@@ -4,9 +4,9 @@
 
 ## Tiếp tục từ đây
 
-- **SD-05 · Môi trường chụp trên Windows** — Ubuntu WSL 2 đã chạy; đã cài Xvfb, xauth, Mesa và tải Godot Linux 4.7.2 tại `/tmp/skyline-godot-linux/Godot_v4.7.2-stable_linux.x86_64` (tạm). Đã chụp `tools/captures/sd05_end_match.gd` ở 1600×900, 960×540, 640×360 qua Xvfb, ảnh tại `captures/2026-12-04/sd05-render/` (không commit). 1600×900 không thấy chồng lấn; chữ 640×360 nhỏ. Cần sửa [dải Tiếp dự báo sai ở lượt 30](docs/plan/sd-05-full-turn.md#sd-05--dải-tiếp-ở-giới-hạn-lượt--chưa-sửa), rồi kiểm lại. Chưa kiểm trình duyệt và cảm ứng thực tế. Kiểm thử luật và UI smoke đã đạt; thay đổi được người dùng đồng ý commit trên nhánh công việc, chưa đồng ý push.
+- **SD-05 · Dải Tiếp và màn hình ảo** — Sửa lỗi đã sẵn sàng commit: dự báo tính cả lượt Băng và dừng ở lượt 30; HUD ẩn ô dư hoặc cả dải. Luật, UI smoke và `git diff --check` đạt; đã xem render Xvfb, ảnh tạm `captures/2026-12-04/sd05-forecast/` không commit. Lượt 29 hiện một ghế, lượt 30 ẩn dải; chữ 640×360 nhỏ. Chưa kiểm trình duyệt/cảm ứng thực tế. Thay đổi sửa lỗi chưa commit. [Nghiệm thu](docs/plan/sd-05-full-turn.md#sd-05--dải-tiếp-ở-giới-hạn-lượt)
 
-- **SD-05 · Kết thúc trận và phòng Công bằng** — Luật và UI smoke đạt Godot 4.7.2. Đã chụp phòng, HUD và kết quả qua Xvfb; xem kết quả và lỗi dự báo ở mục trên. Còn chơi thử và SD-09. [Kế hoạch](docs/plan/sd-05-full-turn.md)
+- **SD-05 · Kết thúc trận và phòng Công bằng** — Đã đưa commit `f06d6a3` lên `origin/main`. Còn chơi thử và SD-09. [Kế hoạch](docs/plan/sd-05-full-turn.md)
 
 - **SD-07 · Icon đạo cụ** — Đã tích hợp 14 hình duyệt vào danh mục Túi; HUD và phòng đấu dùng hình món hiện có. UI smoke, luật và danh mục đạt. Cần xem render Godot 960×540/640×360 trên màn hình ảo; Hạt nhân phương án mới ở `captures/2026-12-03/sd-07-icon-luot-3/06-hat-nhan-phuong-an-moi.png` chờ duyệt. [Chi tiết](docs/design/dao-cu-gunny.md#sd-07--icon-trận-đã-duyệt).
 
@@ -76,7 +76,7 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-04 | SD-05 · SD-10 | Giới hạn 30 lượt, đầu hàng, thưởng, phòng Công bằng và render qua WSL/Xvfb; ghi note sửa dải Tiếp. | Luật, UI smoke và chụp ba kích thước đạt; [dải Tiếp](docs/plan/sd-05-full-turn.md#sd-05--dải-tiếp-ở-giới-hạn-lượt--chưa-sửa) còn dự báo sai, chữ 640×360 nhỏ. |
+| 2026-12-04 | SD-05 · SD-10 | Giới hạn 30 lượt, đầu hàng, phòng Công bằng và sửa dải Tiếp ở lượt cuối. | Luật, UI smoke và chụp Xvfb ba kích thước đạt; chữ 640×360 nhỏ. |
 | 2026-12-03 | SD-03 | Thêm 22 skill Caveman cấp dự án và áp dụng `$caveman-commit` khi chuẩn bị commit. | Nguồn ghim ở `41d4d9a`. [Quy trình](docs/workflow/git-sync.md#soạn-thông-điệp-commit-bằng-caveman) |
 | 2026-12-03 | SD-07 · SD-12 | Tích hợp đủ 25 icon đã duyệt vào danh mục xem trước. | Năm hiệu ứng mới chưa có gameplay; UI smoke và kiểm thử danh mục đạt, còn render màn hình ảo. [Danh mục](docs/design/dao-cu-gunny.md) |
 | 2026-12-03 | SD-12 | Tích hợp HUD bo cong, cột đạo cụ chiến đấu và mặt số kéo được. | UI smoke và luật trận đạt. Đã xem render Godot 960×540 và 640×360. Ô mua kèm chờ GM-8c. [Bàn giao](docs/STATUS.md#bàn-giao) |

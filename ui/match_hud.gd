@@ -1119,6 +1119,9 @@ func _refresh_forecast(state: Rules) -> void:
 	if upcoming.is_empty():
 		return
 	for slot in range(forecast_seats.size()):
+		forecast_chips[slot].visible = slot < upcoming.size()
+		if slot >= upcoming.size():
+			continue
 		var seat: int = upcoming[slot]
 		forecast_seats[slot].text = "P%d" % (seat + 1)
 		forecast_seats[slot].add_theme_color_override("font_color", UI.PLAYERS[seat])

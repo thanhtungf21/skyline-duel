@@ -560,6 +560,14 @@ func _check_room_weapons(room) -> void:
 		and not fair.match_state.weapons[0].has("id") and not fair.match_state.weapons[1].has("id"),
 		"Fair mode locks both seats to standard HP and weapon rules")
 	_check(fair.rigs[0].loadout.get("weapon") == "weapon_standard", "Fair mode displays the weapon used by the rules")
+	fair.match_state.turn = 29
+	fair._refresh_hud()
+	_check(fair.hud.forecast_panel.visible and fair.hud.forecast_chips[0].visible
+		and not fair.hud.forecast_chips[1].visible, "Turn 29 displays only the remaining forecast")
+	fair.match_state.turn = 30
+	fair._refresh_hud()
+	_check(not fair.hud.forecast_panel.visible, "Turn 30 hides the forecast")
+	fair.match_state.turn = 1
 	var before_forfeit := Profile.load_profile()
 	fair.hud.set_help_open(true)
 	for child in fair.hud.help_panel.get_children():

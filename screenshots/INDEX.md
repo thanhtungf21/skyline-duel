@@ -1,0 +1,36 @@
+# Sổ đăng ký ảnh
+
+Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ước đầy đủ ở [quản lý ảnh chụp và ảnh thiết kế](../docs/workflow/screenshots.md). Kiểm tra bằng `python3 -I tools/screenshots.py check`.
+
+- **Được bảo vệ, không xóa:** `thiết-kế`, `duyệt`, `chi-tiết`. Chỉ xóa khi người dùng chỉ đích danh từng tệp.
+- **Dọn được khi người dùng đồng ý:** `nghiệm-thu` (khi không còn tài liệu dẫn link), `review` (sau khi task đóng).
+- Mẫu theo kiểu glob, tính từ `screenshots/`. Khi nhiều mẫu cùng khớp, **dòng đứng trước thắng**, nên đặt mẫu cụ thể lên trên mẫu chung.
+
+| Mẫu | Loại | Tài liệu dẫn | Ghi chú |
+| --- | --- | --- | --- |
+| `ben-may.png` | nghiệm-thu | README.md | Trận ở Bến Mây. |
+| `hub-ben-may.png` | nghiệm-thu | README.md | Sảnh chọn sân. |
+| `sanh-dao-chibi*.png` | thiết-kế | docs/design/hub-and-hud.md | Demo sảnh đảo chibi và bản có ghi chú. |
+| `sanh-cach-ve/*` | thiết-kế | docs/design/hub-and-hud.md | Bốn cách vẽ sảnh. |
+| `sanh-phuong-an/*` | thiết-kế | docs/design/hub-and-hud.md | Bốn phương án sảnh. |
+| `sanh-chibi/*` | nghiệm-thu | docs/STATUS.md | Sảnh chính trong Godot. |
+| `hud/*` | nghiệm-thu | docs/STATUS.md | Ảnh HUD đợt đầu. |
+| `huong-dan/*` | nghiệm-thu | docs/design/hub-and-hud.md | Menu hướng dẫn. |
+| `sd-02-duyet/*` | duyệt | docs/design/gunny-ux-review.md | Ảnh duyệt SD-02. |
+| `sd-02/*` | thiết-kế | docs/design/hub-and-hud.md | Preview bố cục Sảnh, phòng 1v1, HUD. |
+| `sd-04/*` | nghiệm-thu | docs/STATUS.md | Bến Mây 1v1 và phòng tập. |
+| `sd-05/*` | nghiệm-thu | docs/STATUS.md | Xuống bục, xuống sàn. |
+| `sd-07/*` | nghiệm-thu | docs/STATUS.md | Đạo cụ trận. |
+| `sd-08/*/0*-tong-hop.png` | chi-tiết | docs/rules/ballistics.md | Ảnh tổng hợp đạn ba tia. |
+| `sd-11/bo-sat-nam-ban-duyet.png` | duyệt | docs/design/avatar-layering-and-animation.md | Tờ sáu khung đã duyệt. |
+| `sd-11/sua-vai-ao/*` | duyệt | docs/STATUS.md | Ảnh duyệt vai áo. |
+| `sd-11/xep-lop/to-mau-rig.png` | chi-tiết | docs/STATUS.md | Tờ mẫu rig. |
+| `sd-11/*preview*.png` | thiết-kế | docs/design/hub-and-hud.md | Preview Túi, Cửa hàng, Xưởng, Nhân vật, bộ sát nam. |
+| `sd-11/thu-ghep-tu-the/*` | chi-tiết | docs/design/avatar-layering-and-animation.md | Mốc lắp ghép, ma trận phối. |
+| `sd-11/nam-ban-godot/*` | chi-tiết | docs/design/avatar-layering-and-animation.md | Bộ nằm bắn trong Godot. |
+| `sd-11/phoi-do/*` | chi-tiết | docs/design/avatar-layering-and-animation.md | Phối đồ, ẩn mũ kính, dải chuyển động. |
+| `sd-11/can-lai-ao-co/*` | chi-tiết | MEMORY.md | So sánh trước và sau khi cân lại áo, cổ. |
+| `sd-11/trang-bi-trong-tran/*` | nghiệm-thu | docs/plan/sd-11-equipment.md | Ảnh kiểm trong Túi và trận. |
+| `sd-11/xep-lop/*` | nghiệm-thu | docs/STATUS.md | Rig xếp lớp trong Godot. |
+| `sd-11/*` | nghiệm-thu | docs/STATUS.md | Ảnh Godot của Túi, Cửa hàng, Nhân vật, trang bị. |
+| `sd-12/chi-mang-so-bay/*` | review | docs/plan/sd-12-gunny-mechanics.md | Review GM-9, GM-10. |

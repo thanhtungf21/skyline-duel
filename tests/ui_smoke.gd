@@ -157,6 +157,25 @@ func _run() -> void:
 	_key(KEY_Q, true)
 	_key(KEY_Q, false)
 	_check(not arena.match_state.rage_armed, "Q cancels an armed rage shot")
+	_check(arena.hud.forecast_panel.visible and arena.hud.forecast_seats[0].text == "P%d" % (2 - shooter)
+		and arena.hud.forecast_note.text == "", "The forecast shows the opponent next after a plain shot")
+	_key(KEY_3, true)
+	_key(KEY_3, false)
+	await _frames(2)
+	_check(arena.hud.forecast_note.text == "+1 lượt cho P%d" % (2 - shooter),
+		"Selecting +1 warns that the opponent gains a turn")
+	arena.match_state.rage[shooter] = 0
+	await _mouse_click(arena.hud.pass_button.get_global_rect().get_center())
+	_check(arena.match_state.active == 1 - shooter and arena.match_state.turn == 2
+		and arena.match_state.rage[shooter] == Rules.PASS_RAGE, "The pass button hands the turn over with rage")
+	_check("bỏ lượt" in arena.last_shot, "The feedback line reports the pass")
+	_key(KEY_P, true)
+	_key(KEY_P, false)
+	await _frames(2)
+	_check(arena.match_state.active == shooter and arena.match_state.turn == 3, "P passes the turn too")
+	_key(KEY_R, true)
+	await _frames(2)
+	shooter = arena.match_state.active
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
 	_check(not arena.hud.help_open(), "The guide starts closed")
 	_check(not ("Space" in arena.hud.fire.text) and not ("·" in arena.hud.item_buttons[0].text.left(3)),
@@ -396,7 +415,7 @@ func _check_stones() -> void:
 			var combat := Economy.weapon_combat(data, {"weapon": "weapon_clay"})
 			_check(combat.damage == 690 and is_equal_approx(combat.attack_multiplier, 1.16)
 				and is_equal_approx(combat.armor, 156.0 / 1156.0)
-				and combat.agi == 156 and combat.tempo == 2
+				and combat.agi == 156
 				and is_equal_approx(combat.crit, 0.75 * 156.0 / 956.0),
 				"The +12 shared weapon upgrade reaches the combat config on all four attributes")
 	_check(Economy.use_stone(enhance, "weapon_standard", weapon_stone, "weapon-cap") != OK
@@ -844,6 +863,9 @@ func _check_skill_rules() -> void:
 		_resolve_shot(state, 42.0, 0.67)
 	_check(powered.health[1] < baseline.health[1], "Boost raises actual damage")
 	_check(shielded.health[1] > baseline.health[1], "Shield reduces actual damage")
+	# The shield cost raised P2's delay, so P1 may play again before P2 returns.
+	while shielded.active == 0 and shielded.phase == Rules.Phase.AIM:
+		_resolve_shot(shielded, 80.0, 0.0)
 	_check(not shielded.guarding[1] and shielded.stamina[1] == Rules.MAX_STAMINA,
 		"Shield expires and stamina refills at the owner's next turn")
 	_check(not powered.boosted, "Boost expires when the shot resolves")

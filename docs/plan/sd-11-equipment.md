@@ -394,7 +394,7 @@ Pháo +9 trong ảnh Gunny có 275 / 66 / 44 / 33 trước Hợp thành. Tivi +1
 
 Công nhân sát thương lên đối thủ với `1 + Công / 1.000` và Thủ nhân sát thương nhận với `1.000 / (1.000 + Thủ)` theo [SD-10](sd-10-stats.md#chỉ-số-và-công-thức-triển-khai). May mắn cho tỷ lệ chí mạng `0,75 × May / (800 + May)` với hệ số chí mạng local ×1,4. Hai ghế dùng cùng công thức. P1 lấy trang bị đã chọn và nâng cấp trong hồ sơ. P2 dùng bộ mẫu và vũ khí đã chọn ở +0. Bia phòng tập có 0 Thủ.
 
-Nhanh dùng điểm đầy đủ để xét người mở trận. Với luật nối lượt local, tạm quy đổi sang `min(4, floor(Nhanh / 60))` trước khi tính chênh lệch vào ngưỡng 12. Ví dụ Phi Tiêu có 275 Nhanh và Pháo có 44 Nhanh. Đưa thẳng chênh lệch 231 vào ngưỡng 12 sẽ cho lượt nối sau ngay lượt đầu. Theo quy đổi thử, chênh lệch là 4, cần ba lượt tích đủ. Mốc thể lực theo Nhanh đo riêng vì nó có thể mở tổ hợp đạo cụ mới.
+Nhanh dùng điểm đầy đủ để xét người mở trận và tính Delay gốc `1600 − 1200 × Nhanh / (Nhanh + 1200)` theo [SD-12 GM-1](sd-12-gunny-mechanics.md#gm-1--thứ-tự-lượt-theo-delay-thay-sd-08-g2g3). Ví dụ Phi Tiêu có 275 Nhanh và Pháo có 44 Nhanh: sau 30 lượt bắn thường, Phi Tiêu được 16 lượt, Pháo 14. Luật lượt nối theo `min(4, floor(Nhanh / 60))` trước đây đã bỏ. Mốc thể lực theo Nhanh làm ở GM-2.
 
 Đối chứng ở +0, chỉ tính điểm vũ khí, chưa có chí mạng, Pow, nón áo hoặc Hợp thành. Pháo bắn Lựu Đạn trúng thẳng gây 225 HP, chiều ngược lại gây 215 HP. Pháo bắn Phi Tiêu gây 278 HP, còn Phi Tiêu bắn Pháo gây 220 HP và có lợi thế mở trận. Qua 100 cặp vũ khí gồm Ống gió, một phát gây 178–278 HP, tương ứng 4–6 phát để hạ 1.000 HP. Các kèo với Pow, chí mạng, bộ mặc và cường hóa cao cần thêm dữ liệu chơi thử trên hai sân.
 
@@ -442,7 +442,7 @@ Lựu Đạn vẫn dẫn về Thủ và đào, đồng thời có thêm sát th�
 
 Tính đủ 100 cặp có thứ tự giữa 10 cấu hình vũ khí ở +0, đạn thường trúng thẳng, không chí mạng, không Khiên và không đạo cụ. Cấu hình local trước khi gom mốc cho 137–260 HP mỗi phát (4–8 phát hạ 1.000 HP). Đề xuất tuyến tính cho 154–242 HP (5–7 phát). Với mục tiêu Ống gió +0, Pow Sấm Sét đủ ba tia giảm từ 462 xuống 288 HP trước chí mạng. Pháo giảm từ 426 một tia xuống khoảng 354 đủ ba tia. Theo phương án tuyến tính, Pháo +12 dùng Pow và +2 có trần lý thuyết 999 HP với cả chín tia trúng thẳng và chí mạng, trước Hợp thành. Các số tính theo công thức và làm tròn từng viên.
 
-Tiêu chí chơi thử là giữ 5–7 phát thường ở +0, cùng cấp cường hóa giữ nhịp sát thương của cặp vũ khí, và ba tia không vượt hệ số Pow đã công bố khi dùng riêng. So thêm với +1, +2, Hợp thành tối đa, Khiên và Xuyên, đổi ghế trên Bến Mây và Mái nhà hoàng hôn. Theo dõi lượt nối của Phi Tiêu và Tủ Thuốc, tỷ lệ trúng của từng tia và khả năng đào của Lựu Đạn. Khi có hai hồ sơ, dùng chỉ số đã khóa của mỗi người ở phòng Chỉ số thật và cấu hình đồng nhất ở phòng Công bằng theo SD-10.
+Tiêu chí chơi thử là giữ 5–7 phát thường ở +0, cùng cấp cường hóa giữ nhịp sát thương của cặp vũ khí, và ba tia không vượt hệ số Pow đã công bố khi dùng riêng. So thêm với +1, +2, Hợp thành tối đa, Khiên và Xuyên, đổi ghế trên Bến Mây và Mái nhà hoàng hôn. Theo dõi lượt đi liền của Phi Tiêu và Tủ Thuốc theo Delay, tỷ lệ trúng của từng tia và khả năng đào của Lựu Đạn. Khi có hai hồ sơ, dùng chỉ số đã khóa của mỗi người ở phòng Chỉ số thật và cấu hình đồng nhất ở phòng Công bằng theo SD-10.
 
 ### Preview Xưởng rèn theo Gunny 1
 

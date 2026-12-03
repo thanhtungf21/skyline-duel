@@ -30,8 +30,9 @@ func _initialize() -> void:
 	_check_freeze()
 	_check_practice()
 	_check_basic_weapons()
+	_check_delay()
 	if not failed:
-		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items")
+		print("PASS: opening turn, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay")
 	quit(int(failed))
 
 
@@ -121,7 +122,8 @@ func _check_budget() -> void:
 	_resolve(state, TOWER)
 	_check(state.active == 1 and state.stamina[1] == Rules.MAX_STAMINA and state.extra_shots == 0,
 		"The next player starts with a full budget and an empty loadout")
-	_resolve(state, TOWER)
+	while state.active == 1:
+		_resolve(state, TOWER)
 	_check(state.stamina[0] == Rules.MAX_STAMINA, "Stamina refills every turn instead of accumulating")
 
 
@@ -398,14 +400,53 @@ func _check_basic_weapons() -> void:
 		_check(dig.terrain == Maps.terrain(map), "Resetting practice restores damaged cover")
 
 	var speed := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [dart, cannon])
-	_check(speed.active == 0 and dart.agi == 275 and cannon.agi == 44 and dart.tempo == 4 and cannon.tempo == 0,
-		"Opening uses full agility, tempo uses scaled agility")
-	for cycle in 2:
+	_check(speed.active == 0 and dart.agi == 275 and cannon.agi == 44, "Opening uses full agility")
+	_check(speed.turn_delay(0, 0) < speed.turn_delay(1, 0), "Phi Tiêu gains less delay per turn than Pháo")
+	var turns := [0, 0]
+	for pick in 30:
+		turns[speed.active] += 1
 		speed._next_turn()
-		_check(speed.active == 1, "No extra turn before enough agility credit")
-		speed._next_turn()
-	speed._next_turn()
-	_check(speed.active == 0, "Phi Tiêu earns a consecutive turn after accumulating tempo")
+	_check(turns[0] == 16 and turns[1] == 14, "Over 30 turns Phi Tiêu plays 16 and Pháo 14")
+
+
+func _check_delay() -> void:
+	var state := _duel()
+	_check(state.turn_delay(0, 0) == 1600 and state.turn_delay(0, 110) == 2260,
+		"Delay is 1600 at zero agility plus 6 per stamina spent")
+	_check(state.forecast() == [1, 0], "Plain shots alternate in the forecast")
+	var cost: int = Rules.ITEM_COSTS[Item.PLUS_ONE]
+	state.toggle_item(Item.PLUS_ONE)
+	_check(state.pending_delay() == 1600 + 6 * cost and state.forecast() == [1, 1],
+		"Selecting +1 raises the pending delay and lets the opponent play twice")
+	_resolve(state, TOWER)
+	_check(state.active == 1 and state.delay[0] == 1600 + 6 * cost and state.delay[1] == 0,
+		"The item user carries the extra delay")
+	var events := _resolve(state, TOWER)
+	_check(state.active == 1 and state.turn == 3 and _count(events, "extra_turn") == 1,
+		"The lower delay keeps the turn")
+	_resolve(state, TOWER)
+	_check(state.active == 0 and state.turn == 4 and state.delay[0] == 0 and state.delay[1] == 1600 - 6 * cost,
+		"Delays are normalised so the lower one is zero")
+	_check(state.forecast() == [1, 0], "The forecast follows the carried delay")
+
+	var strong: Array[Dictionary] = [{"attack_multiplier": 1.275}, {}]
+	var attacker := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, strong)
+	_check(attacker.turn_delay(0, 0) == 1628 and attacker.turn_delay(1, 0) == 1600, "Attack adds attack / 10 delay")
+
+	var passing := _duel()
+	passing.toggle_item(Item.PLUS_ONE)
+	passing.use_skill(Rules.Skill.GUARD)
+	_check(passing.pass_turn() and passing.active == 1 and passing.turn == 2, "Passing hands the turn over")
+	_check(passing.rage[0] == Rules.PASS_RAGE and passing.guarding[0], "Passing grants rage and keeps Guard")
+	_check(passing.delay[0] == 1600 + 6 * Rules.SKILL_COSTS[Rules.Skill.GUARD],
+		"Passing refunds items but counts paid skills")
+	var timed := _duel()
+	timed.toggle_item(Item.PLUS_ONE)
+	timed.aim_ticks = 1
+	timed.advance_aim_clock()
+	_check(timed.rage[0] == 0 and timed.delay[0] == 1600, "A timeout gives no rage and refunds items")
+	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	_check(not drill.pass_turn() and drill.forecast().is_empty(), "Practice has no pass or forecast")
 
 
 func _terrain_area(state: Rules) -> float:

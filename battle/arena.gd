@@ -94,6 +94,7 @@ func _ready() -> void:
 	hud.skills_toggled.connect(_toggle_skills)
 	hud.wind_requested.connect(_reroll_wind)
 	hud.rage_requested.connect(_toggle_rage)
+	hud.pass_requested.connect(_pass_turn)
 	hud.help_opened.connect(_cancel_aim_input)
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.movement_started.connect(func(direction: int) -> void: pointer_movement = direction)
@@ -152,6 +153,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_Q:
 			if event.is_pressed():
 				_toggle_rage()
+		KEY_P:
+			if event.is_pressed():
+				_pass_turn()
 
 
 func _notification(what: int) -> void:
@@ -290,6 +294,18 @@ func _toggle_rage() -> void:
 		_refresh_hud()
 
 
+func _pass_turn() -> void:
+	var player := match_state.active
+	if hud.help_open() or not match_state.pass_turn():
+		return
+	_cancel_aim_input()
+	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
+	last_shot = "P%d bỏ lượt  ·  +%d Nộ" % [player + 1, MatchRules.PASS_RAGE]
+	_consume_events()
+	_append_notes(true)
+	_refresh_hud()
+
+
 func _stop_pointer_movement(direction: int) -> void:
 	if direction == pointer_movement:
 		pointer_movement = 0
@@ -406,7 +422,7 @@ func _consume_events() -> void:
 				else:
 					volley_notes.append("Không có chỗ đáp")
 			"extra_turn":
-				volley_notes.append("P%d nối lượt nhờ Nhanh" % (event.player + 1))
+				volley_notes.append("P%d đi liền nhờ Delay thấp" % (event.player + 1))
 			"skip_turn":
 				volley_notes.append("P%d bỏ lượt vì đóng băng" % (event.player + 1))
 

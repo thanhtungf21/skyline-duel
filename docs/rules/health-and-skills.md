@@ -6,7 +6,7 @@ Mỗi bên bắt đầu với **1000 HP**. Ống gió có sát thương gốc **
 
 ## Thể lực
 
-Người nhận lượt có đầy **240 thể lực**, mức thể lực gốc của nhân vật Gunny. Thể lực không cộng dồn qua lượt. Kỹ năng và đạo cụ trừ vào cùng ngân sách. Quãng đường đi giữ riêng như [luật di chuyển](match-flow.md#di-chuyển-trên-địa-hình-cố-định). Phòng tập hồi đầy sau mỗi phát.
+Người nhận lượt có đầy **240 thể lực**, mức thể lực gốc của nhân vật Gunny. Thể lực không cộng dồn qua lượt. Kỹ năng và đạo cụ trừ vào cùng ngân sách, và mỗi điểm đã tiêu cộng 6 [Delay](match-flow.md). Quãng đường đi giữ riêng như [luật di chuyển](match-flow.md#di-chuyển-trên-địa-hình-cố-định). Phòng tập hồi đầy sau mỗi phát.
 
 ## Kỹ năng
 
@@ -38,7 +38,7 @@ Cấu hình trận 1v1 cho phép bật hoặc tắt cả năm đạo cụ cho ha
 
 ## Nộ
 
-Trong 1v1, mỗi người bắt đầu với 0 Nộ. Cứ 4 HP thực mất do đạn của đối thủ cộng 1 điểm Nộ, tính theo từng vụ nổ, tối đa 100. Khoảng 2 phát trúng thẳng làm đầy thanh. Khiên làm giảm cả sát thương nhận và Nộ thu được. Tự bắn trúng mình không sinh Nộ.
+Trong 1v1, mỗi người bắt đầu với 0 Nộ. Cứ 4 HP thực mất do đạn của đối thủ cộng 1 điểm Nộ, tính theo từng vụ nổ, tối đa 100. [Bỏ lượt](match-flow.md#bỏ-lượt-và-hết-giờ) chủ động cộng 20 Nộ. Khoảng 2 phát trúng thẳng làm đầy thanh. Khiên làm giảm cả sát thương nhận và Nộ thu được. Tự bắn trúng mình không sinh Nộ.
 
 Khi đầy thanh, dùng nút **Nộ** hoặc phím **Q** trong lúc ngắm để bật hoặc hủy Nộ. Phát bắn đã bật Nộ tiêu hết thanh ngay khi rời nòng, kể cả nếu trượt. Ống gió nhân sát thương lên đối thủ với 1,2. Chín mẫu cơ bản dùng [hệ số Pow riêng](../plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận). Sấm Sét và Giỏ Đồ có Pow ba tia. Sấm Sét xuyên một phần giáp khi bật Pow. Nộ dùng được cùng Khiên, +1, +2, x3. Mỗi phát chỉ chọn một trong Nộ hoặc Tăng sát thương. Chơi lại đặt cả hai thanh về 0. Phòng tập không có Nộ.
 

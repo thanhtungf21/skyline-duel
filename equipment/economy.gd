@@ -99,7 +99,6 @@ static func weapon_combat(profile: Dictionary, loadout: Dictionary) -> Dictionar
 	combat.attack_multiplier = 1.0 + stats.attack / 1000.0
 	combat.armor = stats.defence / (1000.0 + stats.defence)
 	combat.agi = stats.agility
-	combat.tempo = mini(4, floori(stats.agility / 60.0))
 	combat.crit = 0.75 * stats.luck / (800.0 + stats.luck)
 	return combat
 

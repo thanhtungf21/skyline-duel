@@ -8,7 +8,15 @@
 
 Trong 1v1, chênh lệch Nhanh từ cấu hình vũ khí quyết định ai mở trận. Nếu bằng nhau, seed trận bốc thăm người mở trận với cơ hội ngang nhau. Loạt đầu dùng sát thương bình thường. Bốc thăm dùng luồng ngẫu nhiên riêng để giữ chuỗi gió theo seed. Phòng tập luôn bắt đầu với P1.
 
-Khi loạt kết thúc, trận tăng số lượt và lấy gió mới. Để tính lượt nối, đổi Nhanh mỗi bên thành `min(4, floor(Nhanh / 60))` rồi tích phần chênh lệch có lợi. Đủ 12 điểm thì tiêu điểm để nối một lượt nếu đối thủ đang hoạt động. Các lượt còn lại chuyển cho đối thủ. Người đang bị [Băng](health-and-skills.md#đạo-cụ) bị bỏ qua. Mỗi lượt bỏ vẫn tăng số lượt và đổi gió. Chơi lại trong 1v1 khởi tạo trạng thái trận và seed mới.
+Thứ tự lượt sau lượt mở dùng **Delay** ([SD-12 GM-1](../plan/sd-12-gunny-mechanics.md#gm-1--thứ-tự-lượt-theo-delay-thay-sd-08-g2g3)). Khi loạt kết thúc, người vừa bắn cộng `roundi(gốc(Nhanh) + Công / 10 + 6 × thể lực đã tiêu)` với `gốc(Nhanh) = 1600 − 1200 × Nhanh / (Nhanh + 1200)`. Thể lực đã tiêu là kỹ năng và đạo cụ còn chọn lúc nhả. Lượt kế thuộc người có Delay thấp hơn. Hòa thì người vừa được chọn nhường lượt. Sau mỗi lần chọn, trừ Delay thấp nhất khỏi cả hai. Hai người bắt đầu với Delay 0, nên khi bắn thường và bằng Nhanh thì hai bên vẫn xen kẽ. Dùng đạo cụ có thể cho đối thủ đi liền hai lượt.
+
+Mỗi lần chọn người tăng số lượt và lấy gió mới. Người đang bị [Băng](health-and-skills.md#đạo-cụ) bị bỏ qua: lượt bỏ vẫn tăng số lượt, đổi gió và đặt Delay của họ thành `max(delay + gốc(Nhanh), delay đối thủ)`, nên đối thủ luôn được ngắm giữa hai lần bỏ. Chơi lại trong 1v1 khởi tạo trạng thái trận, Delay và seed mới.
+
+## Bỏ lượt và hết giờ
+
+Trong pha ngắm, nút **Bỏ lượt** hoặc phím **P** chuyển lượt ngay, không cần xác nhận. Đạo cụ đang chọn được hoàn thể lực, Khiên đã bật vẫn giữ, Tăng sát thương đã trả bị xóa nhưng vẫn tính vào Delay. Người bỏ lượt nhận 20 Nộ. Hết 20 giây ngắm xử lý giống bỏ lượt nhưng không có Nộ. Delay cộng `gốc(Nhanh) + Công / 10 + 6 × kỹ năng đã trả`. Phòng tập không có bỏ lượt.
+
+HUD hiện dải **Tiếp** dưới ô lượt với hai người sẽ ngắm kế tiếp, giả định sau phát hiện tại hai bên bắn thường. Khi đạo cụ đang chọn làm đối thủ được thêm lượt, dải viền hổ phách và ghi `+N lượt cho Px`. Rê chuột vào dải để xem Delay hai bên và phần sẽ cộng của phát này.
 
 ## Di chuyển trên địa hình cố định
 

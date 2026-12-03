@@ -1,10 +1,32 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Đang phân tích, lập ngày 2026-12-03. Chưa đổi mã. Mỗi task nhỏ (GM-1 đến GM-8) cần người dùng chốt các câu hỏi trong mục của task trước khi làm. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a và GM-1 đã xong (luật, HUD, kiểm thử). Kế tiếp là GM-2 và GM-3. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
 **Ngoài phạm vi lúc này.** Tên chín vũ khí và bảng số WOW đang lấy nguyên từ Gunny ([SD-11](sd-11-equipment.md#bốn-thuộc-tính-vũ-khí-theo-gunny-wow)). Người dùng quyết định giữ nguyên trong lúc làm SD-12, rồi đổi tên và chỉnh số sau khi SD-12 xong.
+
+## Đã chốt
+
+Người dùng đồng ý toàn bộ ngày 2026-12-03. Thứ tự: GM-8a (tra cứu) song song GM-1 → GM-2 + GM-3 → GM-4 → GM-5 → GM-7 → GM-6 → GM-8b–d.
+
+| Mã | Quyết định |
+| --- | --- |
+| GM-1.1 | `w = 6`. Sát thương trúng thẳng trên 1.000 Delay (100 Nhanh): thường 146, +1 183, +1 × x3 210. Đạo cụ vẫn có lời nhưng không áp đảo. Tiêu 110 thể lực cho đối thủ khoảng 44% lượt nhiều hơn trong dài hạn. |
+| GM-1.2 | Tính `Công / 10` vào Delay mỗi phát. |
+| GM-1.3 | Bỏ lượt chủ động làm trong GM-1, cộng 20 Nộ (G5). |
+| GM-2.1 | Ngân sách `240 + floor(Nhanh / 30)` áp ngay. |
+| GM-2.2 | Giữ x3 hệ số 0,4 khi đi cùng +1 làm dự phòng sau chơi thử. |
+| GM-3.1 | Đạo cụ % dùng được cùng Nộ. Cộng Pow vào cùng hệ số: `1 + Σ% + (Pow − 1)`. |
+| GM-3.2 | Giữ Khiên trong SD-12. |
+| GM-3.3 | Phím chốt khi chạy `ui-flow`. |
+| GM-4.1 | Giữ 4 HP ra 1 Nộ. Với +10 mỗi phát, Pow đầu tiên sau khoảng 3,5 vòng. |
+| GM-4.2 | Kích nộ thuộc GM-8. |
+| GM-5.1 | Băng giữ miễn Băng cho tới khi GM-8a chốt số lần dùng. Nhiều lần thì miễn 1 lượt, 1 lần mỗi trận thì bỏ. |
+| GM-5.2 | Vụ nổ làm tròn về 0 HP vẫn phá băng. |
+| GM-6 | Thủ ra HP theo `Thủ / 10`. HP theo cấp và dòng HP trên nón, áo để sau. |
+| GM-7 | 1 thể lực mỗi đơn vị đi. Thể lực đi không cộng Delay ở bản đầu. |
+| GM-8 | Giới hạn Băng, Bay theo kết quả GM-8a. Đạo cụ hỗ trợ cấp miễn phí trong bản local. |
 
 ## Nguồn và độ tin cậy
 
@@ -42,6 +64,8 @@ Sau mỗi task: chạy `match_rules_items.gd` và `ui_smoke.gd`, cập nhật lu
 
 ## GM-1 · Thứ tự lượt theo Delay (thay SD-08 G2/G3)
 
+**Đã xong 2026-12-03.** Luật ở [trạng thái trận](../rules/match-flow.md). `match_rules.gd` có `delay`, `turn_delay()`, `pending_delay()`, `forecast()`, `pass_turn()`. HUD có dải Tiếp và nút Bỏ lượt (phím P), theo phương án A của `ui-flow`. `match_rules_items.gd` và `ui_smoke.gd` (`--fixed-fps 60`) đạt.
+
 **Hiện tại.** Người mở trận theo Nhanh, bằng nhau thì bốc thăm (G22). Các lượt sau xen kẽ. Bên có Nhanh cao tích `min(4, floor(Nhanh/60))` điểm mỗi lượt, đủ 12 điểm thì được thêm một lượt (`_next_turn`, `match_rules.gd`). Ví dụ Phi Tiêu (275 Nhanh) gặp Pháo (44 Nhanh) được thêm lượt sau mỗi 3 lượt của mình, tức khoảng 25%. Thể lực đã tiêu không ảnh hưởng tới thứ tự lượt.
 
 **Gunny.** Nhanh cao thì đi trước. Sau đó lượt thuộc về người có Delay tích lũy thấp hơn, nên một bên có thể đi hai lượt liền ([S2], [S6]). Mỗi phát cộng Delay theo Nhanh, theo Công và theo thể lực đã tiêu. Mã giả lập ghi phần Delay gốc là `1600 − 1200 × Nhanh / (Nhanh + 1200)` và phần theo Công là `Công / 10` (CXM, [S4], [S7]). Phím P bỏ lượt và cộng 20 Nộ.
@@ -64,6 +88,13 @@ gốc(Nhanh) = 1600 − 1200 × Nhanh / (Nhanh + 1200)
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `gốc(Nhanh)` | 1600 | 1558 | 1508 | 1430 | 1376 | 1284 |
 
+| `w` | Sát thương/1.000 Delay: thường · +1 · +1 × x3 | Đối thủ thêm lượt dài hạn khi tiêu 110 / 240 |
+| --- | --- | --- |
+| 4 | 146 · 203 · 249 | +29% / +64% |
+| **6** | 146 · 183 · 210 | +44% / +95% |
+| 8 | 146 · 166 · 182 | +58% / +127% |
+| 11 | 146 · 146 · 151 | đạo cụ hết lợi |
+
 | `w` | Đối thủ đi liền sau phát 110 thể lực | Sau phát 220 thể lực |
 | --- | ---: | ---: |
 | 1–6 | 2 | 2 |
@@ -74,7 +105,7 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 
 **Câu hỏi cần chốt.**
 
-1. Hệ số `w` cho thể lực. Đề xuất bắt đầu với **w = 4**: mọi lần dùng đồ cho đối thủ đi liền 2 lượt, mua cả ngân sách vẫn chưa tới 3. Đo rồi chỉnh.
+1. Hệ số `w` cho thể lực. **Đã chốt w = 6** (GM-1.1). Bản đầu đề xuất 4, nhưng đo theo sát thương trên Delay thì 4 làm đạo cụ quá lợi.
 2. Có tính phần `Công / 10` không? Phần này chỉ thay đổi 2–3% với chỉ số hiện có. Đề xuất có, để giữ đánh đổi giữa dồn công và đi chậm như Gunny.
 3. Có thêm phím bỏ lượt chủ động (P, +20 Nộ) trong GM-1 không? Đề xuất làm cùng GM-4.
 
@@ -155,7 +186,7 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 **Đề xuất.**
 - Mỗi lần nhả hợp lệ cộng **+10** cho người bắn, kể cả khi trượt. Phát có bật Nộ thì tiêu hết thanh trước rồi mới cộng 10.
 - Bỏ lượt chủ động cộng **+20**. Hết giờ và bị Băng bỏ lượt không được cộng.
-- Nộ do bị trúng: đổi từ 4 HP ra 1 điểm thành **8 HP ra 1 điểm** để Pow không quá dày. Mỗi phát trúng thẳng 220 HP cho khoảng 27 Nộ. Một người bị trúng mỗi lượt đối thủ và tự bắn mỗi lượt của mình tích khoảng 37 Nộ mỗi vòng, nên có Pow sau khoảng 3 vòng.
+- Nộ do bị trúng: **giữ 4 HP ra 1 điểm** (GM-4.1). Giả định mỗi vòng nhận trung bình khoảng 75 HP, người chơi tích khoảng 19 + 10 = 29 Nộ mỗi vòng, nên có Pow sau khoảng 3,5 vòng. Tỷ lệ 8 HP cần khoảng 5 vòng, chậm hơn bản hiện tại.
 - Giữ loại trừ Nộ với x3 (Gunny: 3 tia vô hiệu khi dùng cùng Tất Sát).
 
 **Câu hỏi cần chốt.**
@@ -234,12 +265,37 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 
 **Gunny.** Có hai loại đạo cụ ([SD-07 tham chiếu](sd-07-items.md#tham-chiếu)). Đạo cụ chiến đấu luôn có trên thanh và trả bằng thể lực. Đạo cụ hỗ trợ chọn trước trận, tối đa 2–3 món, dùng xong là mất. Các món đã gặp trong nguồn: Đổi gió (50 thể lực, [S12]), Kích nộ (+50% Nộ), các món % sát thương (GM-3). Danh sách đầy đủ cần đọc lại trang đạo cụ VNG và Mobi ([S12], [S14]).
 
+**Kết quả GM-8a (2026-12-03).** Nguồn: **[O1]** [Gunny PC · Giới thiệu đạo cụ](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/dao-cu-99.html) và **[O2]** [Gunny Mobi · Đạo cụ](https://gunnymobi.vn/bai-viet/huong-dan/dao-cu.html) (VNG, chính thức). **[B]** [Baidu Baike DDTank](https://baike.baidu.com/en/item/DDtank/3467170) (DDTank gốc, cộng đồng). Số thể lực của món chiến đấu chỉ có ở [B].
+
+| Món | Loại | Thể lực | Hiệu ứng | Nguồn |
+| --- | --- | ---: | --- | --- |
+| +1 | Chiến đấu | 110 | Thêm 1 phát, −10% sát thương | O1, B |
+| +2 | Chiến đấu | 110 | Thêm 2 phát, −40%. Mobi cho dùng cùng 3 tia và +50% | O1, O2, B |
+| 3 tia | Chiến đấu | 110 | −50% mỗi tia. Vô hiệu khi dùng cùng Tất sát | O1, B |
+| +10/20/30/40/50% | Chiến đấu | 50/55/70/80/85 | Tăng sát thương. Không nguồn nào nói về cộng dồn | O1, B |
+| Hồi máu | Hỗ trợ | 150 | +500 HP | O1, O2 |
+| Ẩn thân | Hỗ trợ | 50 | Ẩn 3 lượt | O1, O2 |
+| Đổi gió | Hỗ trợ | 50 | **Đảo** hướng và sức gió, không lấy gió mới | O1, B |
+| Đạn băng | Hỗ trợ | 150 | Không bắn, không đi 2 lượt. Bị trúng thì tan | O1, O2, B |
+| Chuyển đến (Bay) | Hỗ trợ | 150 | Tới điểm rơi, không bị giới hạn góc | O1, O2, B |
+| Dẫn đường | Hỗ trợ | 120 | Đạn tự tìm địch, −50% sát thương | O1, O2 |
+| Kích nộ | Hỗ trợ | 120 | +50 Nộ trên thanh 100 | O1, O2, B |
+
+Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ hỗ trợ phải mua trước trận và mất khi dùng: PC mang tối đa 3 món, Mobi 2 món và có thể nhặt thêm từ rương trong trận. Nộ: mỗi phát +10, bỏ lượt +20, bị trúng cũng tăng nhưng không rõ bao nhiêu [B]. Bản tổng hợp cộng đồng năm 2014 ghi giới hạn số lần và hồi chiêu khác (CXM), không dùng.
+
+**Hệ quả cho các task.**
+- GM-2 và GM-4 khớp nguồn: +1, +2, 3 tia đều 110. Nộ +10 mỗi phát và +20 khi bỏ lượt.
+- GM-3: Gunny có năm mức %. Bản đầu dùng +30% (70) và +50% (85) như đã chốt. Việc cộng dồn vẫn CXM nên giữ quyết định GM-3.1.
+- GM-5: Băng và Bay bị giới hạn theo số món mang vào trận, không dùng được mỗi lượt. Khi GM-8c cho mang nhiều Băng thì giữ miễn Băng 1 lượt (GM-5.1). Trong lúc còn 1 lần mỗi trận thì bỏ miễn Băng.
+- GM-8b: Đổi gió **đảo dấu** gió hiện tại (`wind = −wind`) và tốn 50 thể lực. Phòng tập vẫn giữ nút lấy gió mới riêng.
+- GM-8c: khung hỗ trợ cho mang tối đa **3 món** (theo PC). Ứng viên cho 1v1: Băng, Bay, Đổi gió, Kích nộ, Hồi máu, Dẫn đường, Ẩn thân. Ẩn thân cần thêm luật hiển thị.
+
 **Đề xuất chia nhỏ.**
 
 | Bước | Nội dung | Phụ thuộc |
 | --- | --- | --- |
-| GM-8a | Đọc lại [S12] và [S14], lập bảng đủ các món chiến đấu và hỗ trợ: giá, hiệu ứng, giới hạn. Đánh dấu món nào hợp 1v1. | Không |
-| GM-8b | Thêm **Đổi gió** (50 thể lực): lấy gió mới ngay trong pha ngắm, dùng luồng ngẫu nhiên của gió. | GM-2 |
+| GM-8a | **Xong** — bảng phía trên. | Không |
+| GM-8b | Thêm **Đổi gió** (50 thể lực): đảo dấu gió hiện tại ngay trong pha ngắm. | GM-2 |
 | GM-8c | Khung **đạo cụ hỗ trợ**: chọn tối đa 2 món trong phòng trước trận, số lần dùng theo kho. Chuyển Băng và Bay vào khung này hoặc giữ làm món chiến đấu (xem câu hỏi). | GM-2, kho đồ SD-11 |
 | GM-8d | Thêm **Kích nộ** làm đạo cụ hỗ trợ: +50 Nộ ngay, hoặc ×1,5 Nộ nhận được trong lượt. | GM-4, GM-8c |
 

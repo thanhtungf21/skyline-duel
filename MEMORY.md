@@ -4,7 +4,7 @@
 
 ## Tiếp tục từ đây
 
-- **SD-12 · Cơ chế trận theo Gunny** — Kế hoạch tám task đã ghi trên nhánh `sd-12/co-che-gunny` (tách từ `main` ở `3c465d8`), chưa đổi mã. Bước tiếp theo là người dùng chốt câu hỏi GM-1 (hệ số `w`, phần Công/10, phím bỏ lượt) rồi làm Delay trước. Đổi tên vũ khí và bảng WOW để sau khi SD-12 xong. [Kế hoạch](docs/plan/sd-12-gunny-mechanics.md)
+- **SD-12 · Cơ chế trận theo Gunny** — Nhánh `sd-12/co-che-gunny`. GM-8a và GM-1 (Delay, bỏ lượt P, dải Tiếp trên HUD) đã xong. Bước tiếp theo là GM-2 + GM-3 làm chung: giá +1/+2/x3 = 110, ngân sách `240 + Nhanh/30`, đạo cụ +30%/+50% thay kỹ năng Tăng, chạy `ui-flow` cho hàng đạo cụ. Smoke UI cần `--fixed-fps 60`. Xvfb không còn ở `/tmp`; giải nén bằng `apt-get download xvfb xserver-common libxfont2 libfontenc1 x11-xkb-utils xkb-data` rồi `dpkg -x`. Đổi tên vũ khí và bảng WOW để sau SD-12. [Kế hoạch](docs/plan/sd-12-gunny-mechanics.md)
 
 - **SD-11 · Vai áo chính diện đã duyệt** — Ba Áo dùng sprite đủ hai vai. Khi thêm mẫu, tách vũ khí khỏi áo và đối chiếu cùng bộ trong Túi ở 960×540 và 640×360, rồi kiểm lúc rút và cất vũ khí theo hai hướng trong trận. [Quy tắc](docs/design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí) · [Bàn giao](docs/STATUS.md#bàn-giao)
 
@@ -50,7 +50,7 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-03 | SD-12 | Đối chiếu docs với Gunny, lập kế hoạch GM-1 đến GM-8 (Delay, giá đạo cụ, đạo cụ %, Nộ, Băng, HP, di chuyển tốn thể lực, danh mục đạo cụ). | Đã chạy mô phỏng Delay trong phiên. Chờ chốt câu hỏi từng task. [Kế hoạch](docs/plan/sd-12-gunny-mechanics.md) |
+| 2026-12-03 | SD-12 | GM-8a tra đạo cụ VNG. GM-1: Delay thay lượt nối, `pass_turn()` +20 Nộ, dải Tiếp và nút Bỏ lượt trên HUD. | `match_rules_items.gd` và `ui_smoke.gd --fixed-fps 60` đạt. Render 960×540 và 640×360 đã xem. [Luật](docs/rules/match-flow.md) |
 | 2026-12-03 | SD-05 | Giảm nhịp điều khiển: góc 55→30°/giây, nút góc HUD 2→1°, tích lực đầy 1,4→2,2 giây, bò 90→60 đơn vị/giây (quãng 180/lượt giữ nguyên). | `match_rules_items.gd` và phần di chuyển của `ui_smoke.gd` đạt. Toàn bộ `ui_smoke.gd` dừng ở dòng 58 (Arena null sau khi bấm Chơi) cả trước khi sửa; chưa chơi thử cảm giác. [Luật](docs/rules/match-flow.md#di-chuyển-trên-địa-hình-cố-định) |
 | 2026-12-03 | SD-08 | Đạn ba tia (x3 và Pow ba tia) lệch ±6°, hai viên bên bù vận tốc tối đa ±17% để chụm với viên giữa, nên chụm từ khoảng 20° đến 70° và tách dần ngoài khoảng đó. Gió vẫn tách ba viên. | `match_rules_items.gd` đạt. Ảnh ở `screenshots/sd-08/dong-bo-3-tia/`. Còn mở: từ 73° trở lên, viên giữa không tới đối thủ ở lực tối đa. [Luật](docs/rules/ballistics.md#đạn-ba-tia) |
 | 2026-12-03 | SD-11 | Tích hợp bốn thuộc tính Gunny WOW, mở vũ khí +12, ghi quy tắc cho vũ khí mới. | Kiểm thử Godot và render hai cỡ đạt. Chuột phải trang bị nhanh Áo và vũ khí vào bộ thử. [Bàn giao](docs/STATUS.md#bàn-giao) |

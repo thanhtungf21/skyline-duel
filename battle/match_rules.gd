@@ -47,7 +47,14 @@ const TELEPORT_SEARCH_STEP := 2.0
 const OPENING_SEED_SALT := 0x5455524E
 const CRIT_SEED_SALT := 0x43524954
 const CRIT_MULTIPLIER := 1.4
-const TEMPO_THRESHOLD := 12
+## Turn order (SD-12 GM-1): every resolved volley adds delay to the shooter and the lower delay plays next.
+## Base delay falls with agility like Gunny: 1600 at 0 agility toward 400.
+const DELAY_BASE := 1600.0
+const DELAY_AGILITY_GAIN := 1200.0
+const DELAY_ATTACK_DIVISOR := 10.0
+const DELAY_STAMINA_WEIGHT := 6.0
+## Rage granted for passing the turn on purpose.
+const PASS_RAGE := 20
 
 var map_id: Maps.Id
 var terrain: Array
@@ -86,7 +93,7 @@ var items_enabled: bool
 var shots := 0
 var hits := 0
 var shots_to_break := 0
-## Things that happened since the last take_events(): blast, freeze, thaw, teleport, skip_turn, launch.
+## Things that happened since the last take_events(): blast, freeze, thaw, teleport, skip_turn, extra_turn, pass_turn, launch.
 var events: Array[Dictionary] = []
 var _volley_angle := 0.0
 var _volley_power := 0.0
@@ -97,7 +104,9 @@ var _volley_hit := false
 var _rng := RandomNumberGenerator.new()
 var _crit_rng := RandomNumberGenerator.new()
 var weapons: Array[Dictionary] = [{}, {}]
-var _tempo := Vector2i.ZERO
+var delay := PackedInt32Array([0, 0])
+var _agility := PackedInt32Array([0, 0])
+var _volley_spent := 0
 var _volley_direction := 1.0
 var _volley_shooter := 0
 
@@ -116,9 +125,9 @@ func _init(
 		item_charges[index] = ITEM_CHARGES.duplicate()
 	if weapon_loadouts.size() == weapons.size():
 		weapons = weapon_loadouts.duplicate(true)
+	_agility = PackedInt32Array([p1_agility + int(weapons[0].get("agi", 0)), p2_agility + int(weapons[1].get("agi", 0))])
 	if not practice:
-		active = _opening_player(seed_value, p1_agility + int(weapons[0].get("agi", 0)),
-			p2_agility + int(weapons[1].get("agi", 0)))
+		active = _opening_player(seed_value, _agility[0], _agility[1])
 	_rng.seed = seed_value
 	_crit_rng.seed = seed_value ^ CRIT_SEED_SALT
 	_roll_wind()
@@ -319,6 +328,7 @@ func fire(angle: float, power: float) -> void:
 	_volley_direction = facing[active]
 	_volley_angle = clampf(angle, min_angle(), max_angle())
 	_volley_power = clampf(power, 0.0, 1.0)
+	_volley_spent = MAX_STAMINA - stamina[active]
 	_volley_ammo = ammo
 	_volley_scale = EXTRA_SHOT_SCALE[extra_shots] * (SPREAD_SCALE if spread else 1.0)
 	_volley_round = 0
@@ -636,22 +646,84 @@ func advance_aim_clock() -> bool:
 	return true
 
 
+## Delay a seat gains for one turn: Gunny base from agility, plus attack / 10 and weighted stamina spent.
+func turn_delay(index: int, spent_stamina: int) -> int:
+	var agility := float(maxi(0, _agility[index]))
+	var base := DELAY_BASE - DELAY_AGILITY_GAIN * agility / (agility + DELAY_AGILITY_GAIN)
+	var attack := maxf(0.0, (float(weapons[index].get("attack_multiplier", 1.0)) - 1.0) * 1000.0)
+	return roundi(base + attack / DELAY_ATTACK_DIVISOR + DELAY_STAMINA_WEIGHT * spent_stamina)
+
+
+## Delay the active seat would gain by releasing the current loadout now.
+func pending_delay() -> int:
+	return turn_delay(active, MAX_STAMINA - stamina[active])
+
+
+## Seats expected to aim after the current one, assuming the active seat fires its loadout and
+## everyone after plays a plain shot. Frozen turns are skipped as the rules would.
+## spent_stamina < 0 uses the current loadout; 0 previews a plain shot.
+func forecast(count := 2, spent_stamina := -1) -> Array[int]:
+	var order: Array[int] = []
+	if practice or phase == Phase.FINISHED:
+		return order
+	var delays := delay.duplicate()
+	var ice := frozen.duplicate()
+	delays[active] += pending_delay() if spent_stamina < 0 else turn_delay(active, spent_stamina)
+	var previous := active
+	while order.size() < count:
+		var next := _lower_delay(delays, previous)
+		if ice[next] > 0:
+			ice[next] -= 1
+			delays[next] = maxi(delays[next] + turn_delay(next, 0), delays[1 - next])
+		else:
+			order.append(next)
+			delays[next] += turn_delay(next, 0)
+		previous = next
+	return order
+
+
+func can_pass_turn() -> bool:
+	return not practice and phase == Phase.AIM
+
+
+## Pass on purpose: refund selected items, keep an armed Guard, gain rage and add the base delay.
+func pass_turn() -> bool:
+	if not can_pass_turn():
+		return false
+	rage[active] = mini(MAX_RAGE, rage[active] + PASS_RAGE)
+	events.append({"type": "pass_turn", "player": active, "turn": turn})
+	_next_turn(true)
+	return true
+
+
+## timed_out covers both a missed deadline and a voluntary pass: items return, skills already paid count.
 func _next_turn(timed_out := false) -> void:
-	var difference := 0 if timed_out else int(weapons[active].get("tempo", 0)) - int(weapons[1 - active].get("tempo", 0))
-	_tempo[active] = mini(TEMPO_THRESHOLD, _tempo[active] + maxi(difference, 0))
-	var keep_turn := not timed_out and _tempo[active] >= TEMPO_THRESHOLD and frozen[1 - active] == 0
-	if keep_turn:
-		_tempo[active] -= TEMPO_THRESHOLD
-	if keep_turn:
-		events.append({"type": "extra_turn", "player": active})
-	_pass_turn(keep_turn)
-	while frozen[active] > 0:
-		frozen[active] -= 1
-		events.append({"type": "skip_turn", "player": active, "turn": turn})
-		if frozen[active] == 0:
-			freeze_immune[active] = 2
-			events.append({"type": "thaw", "target": active})
-		_pass_turn()
+	var spent := _volley_spent
+	if timed_out:
+		_refund_items()
+		spent = MAX_STAMINA - stamina[active]
+	delay[active] += turn_delay(active, spent)
+	_volley_spent = 0
+	var shooter := active
+	var previous := active
+	var next := _lower_delay(delay, previous)
+	_pass_turn(next)
+	if next == shooter:
+		events.append({"type": "extra_turn", "player": next})
+	while frozen[next] > 0:
+		frozen[next] -= 1
+		events.append({"type": "skip_turn", "player": next, "turn": turn})
+		if frozen[next] == 0:
+			freeze_immune[next] = 2
+			events.append({"type": "thaw", "target": next})
+		# A skipped turn still costs delay and never lets the frozen seat leapfrog its opponent.
+		delay[next] = maxi(delay[next] + turn_delay(next, 0), delay[1 - next])
+		previous = next
+		next = _lower_delay(delay, previous)
+		_pass_turn(next)
+	var floor_delay := mini(delay[0], delay[1])
+	delay[0] -= floor_delay
+	delay[1] -= floor_delay
 	if freeze_immune[active] > 0:
 		freeze_immune[active] -= 1
 	guarding[active] = false
@@ -659,9 +731,25 @@ func _next_turn(timed_out := false) -> void:
 	phase = Phase.AIM
 
 
-func _pass_turn(keep_turn := false) -> void:
-	if not keep_turn:
-		active = 1 - active
+## Lower delay plays next; on a tie the seat picked last gives way.
+func _lower_delay(delays: PackedInt32Array, previous: int) -> int:
+	if delays[0] == delays[1]:
+		return 1 - previous
+	return 0 if delays[0] < delays[1] else 1
+
+
+func _refund_items() -> void:
+	if extra_shots > 0:
+		stamina[active] += ITEM_COSTS[Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO]
+	if spread:
+		stamina[active] += ITEM_COSTS[Item.TRIPLE]
+	if ammo != Ammo.NORMAL:
+		stamina[active] += ITEM_COSTS[Item.FREEZE if ammo == Ammo.FREEZE else Item.TELEPORT]
+	_clear_loadout()
+
+
+func _pass_turn(next: int) -> void:
+	active = next
 	movement_left = MOVE_PER_TURN
 	boosted = false
 	rage_armed = false

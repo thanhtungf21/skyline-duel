@@ -11,6 +11,7 @@ signal hub_requested
 signal skills_toggled
 signal wind_requested
 signal rage_requested
+signal pass_requested
 signal movement_started(direction: int)
 signal movement_stopped(direction: int)
 signal help_opened
@@ -86,6 +87,13 @@ var skills_title: Label
 var skills_toggle: Button
 var wind_button: Button
 var rage_button: Button
+var pass_button: Button
+var forecast_panel: Panel
+var forecast_chips: Array[Panel] = []
+var forecast_seats: Array[Label] = []
+var forecast_note: Label
+var forecast_styles: Array[StyleBoxFlat] = [UI.panel_style(Color("#142c42dc"), UI.EDGE, 6),
+	UI.panel_style(Color("#142c42dc"), AMBER, 6)]
 var target_break_label: Label
 var movement_panel: Panel
 var movement_label: Label
@@ -117,6 +125,7 @@ func _ready() -> void:
 	countdown.add_theme_constant_override("shadow_offset_y", 3)
 	countdown_caption = _centered_label(self, Rect2(407, 194, 146, 23), 13)
 	countdown_caption.text = "Giây còn lại"
+	_build_forecast()
 	active_plate = UI.panel(self, Rect2(12, 12, 196, 77))
 	active_portrait = UI.panel(active_plate, Rect2(8, 7, 55, 62), UI.EDGE)
 	active_portrait.clip_contents = true
@@ -144,6 +153,11 @@ func _ready() -> void:
 	help_button.focus_mode = Control.FOCUS_NONE
 	help_button.tooltip_text = "Hướng dẫn  ·  H"
 	help_button.pressed.connect(func() -> void: set_help_open(not help_open()))
+	pass_button = UI.button(self, Rect2(657, 384, 55, 32), "Bỏ lượt")
+	pass_button.add_theme_font_size_override("font_size", 12)
+	pass_button.focus_mode = Control.FOCUS_NONE
+	pass_button.tooltip_text = "Bỏ lượt ngay, nhận %d Nộ. Hoàn thể lực hỗ trợ đã chọn  ·  P" % Rules.PASS_RAGE
+	pass_button.pressed.connect(func() -> void: pass_requested.emit())
 	movement_panel = UI.panel(self, Rect2(128, 384, 195, 32))
 	movement_label = _centered_label(movement_panel, Rect2(38, 4, 119, 24), 12)
 	for direction in [-1, 1]:
@@ -261,6 +275,8 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 		card.visible = practice_mode
 	practice = practice_mode
 	movement_panel.visible = not practice
+	pass_button.visible = not practice
+	forecast_panel.visible = not practice
 	items_off_label.visible = not items_enabled
 	for item in range(item_buttons.size()):
 		item_buttons[item].visible = items_enabled and (not practice or item < Rules.Item.FREEZE)
@@ -328,6 +344,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 			button.disabled = not aiming or charging or state.movement_left <= 0.0
 		rage_button.disabled = not state.can_toggle_rage()
 		rage_button.text = "Đã bật Nộ" if state.rage_armed else "Nộ"
+		pass_button.disabled = not state.can_pass_turn() or charging
+		_refresh_forecast(state)
 	if active_seat != state.active:
 		active_seat = state.active
 		active_portrait.queue_redraw()
@@ -534,8 +552,8 @@ func _build_help(items_enabled: bool) -> void:
 		controls.append("2    Khiên")
 		if items_enabled:
 			controls.append("3 – 7    Chọn hỗ trợ trận")
-		controls.append_array(["Q    Bật hoặc hủy Nộ", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
-		rules.append("Mỗi lượt có %d thể lực." % Rules.MAX_STAMINA)
+		controls.append_array(["Q    Bật hoặc hủy Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE, "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
+		rules.append("Mỗi lượt có %d thể lực. Thể lực đã tiêu làm lượt sau đến chậm hơn." % Rules.MAX_STAMINA)
 		if items_enabled:
 			rules.append("Kỹ năng và hỗ trợ trận dùng chung thể lực. Bỏ chọn trước khi bắn để hoàn lại.")
 	rules.append("Tăng 30%% · %d: tăng sát thương phát này." % Rules.SKILL_COSTS[Rules.Skill.BOOST])
@@ -663,6 +681,43 @@ func _draw_power_scale() -> void:
 		var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		power_overlay.draw_string(font, Vector2(width - text_width, -9), caption,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.P1)
+
+
+func _build_forecast() -> void:
+	forecast_panel = UI.panel(self, Rect2(330, 101, 300, 24), Color("#142c42dc"))
+	forecast_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	UI.label(forecast_panel, Rect2(8, 3, 40, 18), "Tiếp", 12, UI.MUTED)
+	for slot in range(2):
+		var chip := UI.panel(forecast_panel, Rect2(46 + slot * 38, 3, 34, 18), UI.EDGE)
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		forecast_chips.append(chip)
+		forecast_seats.append(_centered_label(chip, Rect2(0, 0, 34, 18), 11))
+	forecast_note = UI.label(forecast_panel, Rect2(126, 3, 168, 18), "", 12, AMBER)
+	forecast_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Next two aiming seats; amber note when the selected loadout hands the opponent extra turns.
+func _refresh_forecast(state: Rules) -> void:
+	var upcoming := state.forecast(2)
+	forecast_panel.visible = not upcoming.is_empty()
+	if upcoming.is_empty():
+		return
+	for slot in range(forecast_seats.size()):
+		var seat: int = upcoming[slot]
+		forecast_seats[slot].text = "P%d" % (seat + 1)
+		forecast_seats[slot].add_theme_color_override("font_color", UI.PLAYERS[seat])
+	var opponent := 1 - state.active
+	var gained := upcoming.count(opponent) - state.forecast(2, 0).count(opponent)
+	var aiming := state.phase == Rules.Phase.AIM
+	if aiming and gained > 0:
+		forecast_note.text = "+%d lượt cho P%d" % [gained, opponent + 1]
+	elif upcoming[0] == state.active:
+		forecast_note.text = "P%d đi liền lượt nữa" % (state.active + 1)
+	else:
+		forecast_note.text = ""
+	forecast_panel.add_theme_stylebox_override("panel", forecast_styles[1 if aiming and gained > 0 else 0])
+	forecast_panel.tooltip_text = "Delay hiện tại: P1 %d · P2 %d. Phát này cộng %d.\nDelay thấp hơn đi trước. Thể lực đã tiêu làm Delay tăng." % [
+		state.delay[0], state.delay[1], state.pending_delay()]
 
 
 func _centered_label(parent: Control, bounds: Rect2, font_size: int, color: Color = UI.INK) -> Label:

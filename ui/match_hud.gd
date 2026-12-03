@@ -23,6 +23,7 @@ const Catalog = preload("res://equipment/catalog.gd")
 const PortraitRig = preload("res://equipment/avatar_rig.gd")
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
+const Level = preload("res://equipment/character_level.gd")
 const AMBER := Color("#ffc87c")
 const RAGE_COLOR := Color("#ff9bac")
 const MAP_AREA := Rect2(10, 30, 146, 53)
@@ -113,6 +114,10 @@ var reward_message: Label
 var reward_cards: Array[Button] = []
 var reward_replay: Button
 var reward_room: Button
+## Experience strip under the reward cards (SD-13 LV-3): level and gain, progress bar, count.
+var reward_xp_label: Label
+var reward_xp_bar: ProgressBar
+var reward_xp_count: Label
 
 
 func _ready() -> void:
@@ -463,7 +468,8 @@ func reward_open() -> bool:
 	return reward_overlay != null and reward_overlay.visible
 
 
-func show_rewards(state: Rules) -> void:
+func show_rewards(state: Rules, xp_before := 0, xp_gain := 0) -> void:
+	_show_experience(xp_before, xp_gain)
 	set_help_open(false)
 	restart_button.hide()
 	hub_button.hide()
@@ -498,6 +504,32 @@ func show_reward_result(card_index: int, gold: int, shards: int, stones: int) ->
 		selected.grab_focus()
 
 
+## P1's level, the experience just earned and the progress bar. A level-up turns the strip amber and names
+## the new base HP so the next duel's HP change is not a surprise.
+func _show_experience(xp_before: int, xp_gain: int) -> void:
+	var after := xp_before + xp_gain
+	var old_level := Level.level_for_xp(xp_before)
+	var level := Level.level_for_xp(after)
+	var progress := Level.progress(after)
+	reward_xp_bar.max_value = maxi(1, progress.y)
+	reward_xp_bar.value = progress.y if progress.y == 0 else progress.x
+	reward_xp_count.text = "Tối đa" if progress.y == 0 else "%d / %d" % [progress.x, progress.y]
+	var color := AMBER if level > old_level else UI.INK
+	if xp_gain <= 0:
+		reward_xp_label.text = "Cấp %d  ·  Chưa lưu được KN" % level
+		color = UI.MUTED
+	elif level > old_level:
+		reward_xp_label.text = "Lên cấp %d!  +%d KN  ·  HP %d → %d" % [level, xp_gain, Level.base_hp(old_level), Level.base_hp(level)]
+	else:
+		reward_xp_label.text = "Cấp %d   +%d KN" % [level, xp_gain]
+	# The level-up line needs the bar's room; the count still shows progress into the new level.
+	var levelled := xp_gain > 0 and level > old_level
+	reward_xp_bar.visible = not levelled
+	reward_xp_label.size.x = 354.0 if levelled else 250.0
+	reward_xp_label.add_theme_color_override("font_color", color)
+	reward_xp_count.add_theme_color_override("font_color", color)
+
+
 func close_rewards() -> void:
 	reward_overlay.hide()
 	for card in reward_cards:
@@ -512,7 +544,7 @@ func _build_rewards() -> void:
 	reward_overlay.color = Color("#081622", 0.78)
 	reward_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(reward_overlay)
-	var panel := UI.panel(reward_overlay, Rect2(220, 105, 520, 330))
+	var panel := UI.panel(reward_overlay, Rect2(220, 85, 520, 370))
 	panel.add_theme_stylebox_override("panel", UI.panel_style(UI.PANEL, AMBER, 16))
 	reward_title = _centered_label(panel, Rect2(20, 21, 480, 45), 32)
 	reward_message = _centered_label(panel, Rect2(20, 69, 480, 28), 17, UI.MUTED)
@@ -522,9 +554,16 @@ func _build_rewards() -> void:
 		card.add_theme_stylebox_override("disabled", UI.panel_style(Color("#17283c"), UI.EDGE, 12))
 		card.pressed.connect(func() -> void: reward_requested.emit(index))
 		reward_cards.append(card)
-	reward_room = UI.button(panel, Rect2(110, 263, 140, 43), "Về phòng")
+	reward_xp_label = UI.label(panel, Rect2(46, 254, 250, 24), "", 15)
+	reward_xp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	reward_xp_label.clip_text = true
+	reward_xp_bar = UI.meter(panel, Rect2(300, 262, 100, 8), AMBER)
+	reward_xp_count = UI.label(panel, Rect2(406, 254, 70, 24), "", 13, UI.MUTED)
+	reward_xp_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	reward_xp_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	reward_room = UI.button(panel, Rect2(110, 303, 140, 43), "Về phòng")
 	reward_room.pressed.connect(func() -> void: hub_requested.emit())
-	reward_replay = UI.button(panel, Rect2(270, 263, 140, 43), "Chơi lại", true)
+	reward_replay = UI.button(panel, Rect2(270, 303, 140, 43), "Chơi lại", true)
 	reward_replay.pressed.connect(func() -> void: restart_requested.emit())
 	reward_overlay.hide()
 

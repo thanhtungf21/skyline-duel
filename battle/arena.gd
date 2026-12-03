@@ -7,6 +7,7 @@ const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Profile = preload("res://equipment/profile.gd")
+const Level = preload("res://equipment/character_level.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
 const IMPACT_DURATION := 0.35
@@ -66,6 +67,9 @@ var ghost_label := ""
 var shot_label := ""
 var reward_match_id := ""
 var reward_bonuses: Array = []
+## Experience P1 earned in the finished duel and the cumulative experience before it (SD-13 LV-3).
+var reward_xp := 0
+var reward_xp_before := 0
 var selected_reward_card := -1
 var reward_claimed := false
 var _inventory_profile: Dictionary
@@ -206,9 +210,29 @@ func _physics_process(_delta: float) -> void:
 	if not practice and match_state.phase == MatchRules.Phase.FINISHED and not hud.reward_open():
 		reward_bonuses = Economy.REWARD_GOLD_BONUSES.duplicate()
 		reward_bonuses.shuffle()
-		hud.show_rewards(match_state)
+		_grant_duel_xp()
+		hud.show_rewards(match_state, reward_xp_before, reward_xp)
 	_refresh_hud()
 	queue_redraw()
+
+
+## SD-13 L3–L5: only P1 (the local profile) earns experience, once per finished duel, and plays at its own level
+## against a P2 of the same level. Leaving early never reaches this point, so it earns nothing.
+func _grant_duel_xp() -> void:
+	reward_xp_before = int(Profile.load_profile().get("xp", 0))
+	var level := Level.level_for_xp(reward_xp_before)
+	var won := match_state.winner == 0
+	var knockouts := 1 if won and match_state.health[1] == 0 else 0
+	var xp := Level.duel_xp(won, match_state.damage_dealt[0], knockouts, level, level)
+	var result := Economy.grant_duel_xp(reward_match_id, xp)
+	if result == OK:
+		reward_xp = xp
+	elif result == ERR_ALREADY_EXISTS:
+		reward_xp = Economy.paid_duel_xp(reward_match_id)
+		reward_xp_before -= reward_xp
+	else:
+		reward_xp = 0
+	_inventory_profile = Profile.load_profile()
 
 
 func _start_rules() -> void:

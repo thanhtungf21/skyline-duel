@@ -1,6 +1,6 @@
 # SD-13 — Cấp, kinh nghiệm và HP nhân vật
 
-**Trạng thái** — Phân tích ngày 2026-12-03, chưa đổi mã. Người dùng đã chốt L1–L7 cùng ngày, xem [Đã chốt](#đã-chốt). LV-1 và LV-2 xong cùng ngày. L8 chờ số liệu LV-5. Task này thay phần "HP theo cấp để sau" của [SD-12 GM-6](sd-12-gunny-mechanics.md#gm-6--hp-theo-nhân-vật-thay-q1-cho-chế-độ-chỉ-số-thật) và nối với tiến trình cường hóa của [SD-11](sd-11-equipment.md#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
+**Trạng thái** — Phân tích ngày 2026-12-03, chưa đổi mã. Người dùng đã chốt L1–L7 cùng ngày, xem [Đã chốt](#đã-chốt). LV-1 đến LV-3 xong cùng ngày. L8 chờ số liệu LV-5. Task này thay phần "HP theo cấp để sau" của [SD-12 GM-6](sd-12-gunny-mechanics.md#gm-6--hp-theo-nhân-vật-thay-q1-cho-chế-độ-chỉ-số-thật) và nối với tiến trình cường hóa của [SD-11](sd-11-equipment.md#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
 
 **Mục tiêu.** Nhân vật có cấp 1 đến 50, nhận kinh nghiệm sau mỗi trận và tăng HP theo cấp như Gunny. Số phát hạ gục theo cấp được đo và ghi lại, so với mốc 4–6 phát của [G12](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt). Lớp luật trận chỉ nhận `max_hp` đã tính sẵn, không đọc hồ sơ ([ranh giới kỹ thuật](../rules/architecture.md)).
 
@@ -178,7 +178,7 @@ Hồ sơ local chỉ có một nhân vật, trong khi hai ghế cùng chơi trê
 | --- | --- | --- |
 | LV-1 | **Xong.** `equipment/character_level.gd` giữ bảng HP gốc 50 cấp, KN lên cấp, `max_hp(cấp, Thủ)` và `duel_xp`. Hồ sơ v3 chỉ lưu `xp` cộng dồn, cấp suy ra bằng `Profile.character_level()` để hai trường không lệch nhau. Hồ sơ v1, v2 lên v3 với 0 KN. Kiểm thử: `godot --headless --path . --script res://tests/character_level.gd`. | L1, L2 đã chốt |
 | LV-2 | **Xong.** `MatchRules.max_hp` theo ghế, đọc từ `max_hp` trong cấu hình ghế, thiếu thì 1.000. `Economy.weapon_combat(hồ_sơ, đồ, cấp)` tính `HP gốc + Thủ/10 + max_hp của trang bị` (catalog có sẵn vài món +18 đến +50 HP). Arena truyền cấp hồ sơ cho cả hai ghế, phòng tập truyền cấp 0 nên bia giữ 1.000. HUD, thanh máu, ngưỡng máu thấp đọc theo ghế. Chưa có luật hết 30 lượt trong mã nên chưa có chỗ so % HP. Chưa có công tắc phòng Công bằng trong sảnh. | LV-1 |
-| LV-3 | Tính kinh nghiệm cuối trận ngoài lớp luật, ghi sổ cái một lần mỗi trận như thưởng Vàng. Màn thưởng hiện KN nhận được và thanh tiến độ cấp. | LV-1 |
+| LV-3 | **Xong.** Lớp luật đếm `damage_dealt` theo ghế. Khi trận kết thúc, Arena tính `duel_xp` cho P1 (hạ gục khi thắng bằng KO, đối thủ cùng cấp) và `Economy.grant_duel_xp` ghi sổ cái `duel_xp` một lần theo mã trận, không chờ lật thẻ. Bỏ trận không tới bước này nên không có KN. Màn thưởng có dải kinh nghiệm theo [phương án A](../design/hub-and-hud.md). Ván chơi lại dùng HP của cấp mới. | LV-1 |
 | LV-4 | Sảnh và thẻ người chơi hiện cấp. Báo lên cấp và HP mới. Gọi skill `ui-flow` cho phần giao diện. | LV-3 |
 | LV-5 | Mô phỏng kèo cùng cấp và lệch cấp bằng `tools/sim_stats_balance.py`: số phát hạ gục và tỷ lệ chạm trần 30 lượt. Kết quả dùng để chốt L8. | LV-2 |
 

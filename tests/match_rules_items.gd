@@ -618,6 +618,8 @@ func _check_seat_hp() -> void:
 	levelled.wind = 0.0
 	_resolve(levelled, HIT)
 	_check(levelled.health[1] == 2450 - roundi(Rules.BASE_DAMAGE), "Damage comes off the seat's own max HP")
+	_check(levelled.damage_dealt[0] == roundi(Rules.BASE_DAMAGE) and levelled.damage_dealt[1] == 0,
+		"Damage dealt to the opponent is counted per seat for experience")
 	var fair := _duel()
 	_check(fair.max_hp == PackedInt32Array([Rules.MAX_HP, Rules.MAX_HP]), "Configs without max_hp play the Fair 1000 HP")
 	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)

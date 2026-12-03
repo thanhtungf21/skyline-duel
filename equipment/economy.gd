@@ -293,6 +293,27 @@ static func _reward_duel(profile: Dictionary, match_id: String, gold: int) -> Er
 	return OK
 
 
+## Adds a finished duel's experience to the profile once per match (SD-13 LV-3).
+static func grant_duel_xp(match_id: String, xp: int) -> Error:
+	if match_id.is_empty() or xp <= 0:
+		return ERR_INVALID_PARAMETER
+	return Profile.update(_grant_duel_xp.bind(match_id, xp))
+
+
+static func _grant_duel_xp(profile: Dictionary, match_id: String, xp: int) -> Error:
+	if not _duel_receipt(profile, match_id, "duel_xp").is_empty():
+		return ERR_ALREADY_EXISTS
+	var before := int(profile.get("xp", 0))
+	profile.xp = mini(Profile.MAX_BALANCE, before + xp)
+	profile.ledger.append({"operation": "duel_xp", "xp": int(profile.xp) - before,
+		"time": int(Time.get_unix_time_from_system()), "match_id": match_id})
+	return OK
+
+
+static func paid_duel_xp(match_id: String) -> int:
+	return int(_duel_receipt(Profile.load_profile(), match_id, "duel_xp").get("xp", 0))
+
+
 static func paid_duel_gold(match_id: String) -> int:
 	var receipt := _duel_receipt(Profile.load_profile(), match_id)
 	return int(receipt.get("delta", {}).get("gold", 0))
@@ -306,9 +327,9 @@ static func paid_duel_stones(match_id: String) -> int:
 	return count
 
 
-static func _duel_receipt(profile: Dictionary, match_id: String) -> Dictionary:
+static func _duel_receipt(profile: Dictionary, match_id: String, operation := "duel_reward") -> Dictionary:
 	for entry in profile.ledger:
-		if entry is Dictionary and entry.get("match_id") == match_id:
+		if entry is Dictionary and entry.get("match_id") == match_id and entry.get("operation") == operation:
 			return entry
 	return {}
 

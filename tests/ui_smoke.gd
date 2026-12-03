@@ -503,6 +503,19 @@ func _check_duel_reward(arena) -> void:
 		and hud.reward_cards.size() == 3 and hud.reward_cards[0].has_focus(),
 		"An actual finishing shot opens the reward draw and focuses the first card")
 	var unclaimed := Profile.load_profile()
+	var shooter_won: bool = arena.match_state.winner == 0
+	var level := Level.level_for_xp(int(before.get("xp", 0)))
+	var expected_xp := Level.duel_xp(shooter_won, arena.match_state.damage_dealt[0], 1 if shooter_won else 0, level, level)
+	_check(arena.reward_xp == expected_xp and int(unclaimed.xp) == int(before.get("xp", 0)) + expected_xp
+		and arena.reward_xp_before == int(before.get("xp", 0)),
+		"A finished duel credits P1's experience at once, without waiting for a card (SD-13)")
+	_check(("+%d KN" % expected_xp) in hud.reward_xp_label.text, "The reward strip shows the experience just earned")
+	hud.show_rewards(arena.match_state, Level.xp_for_level(13) - 5, 32)
+	_check(hud.reward_xp_label.text.begins_with("Lên cấp 13!") and "HP %d → %d" % [Level.base_hp(12), Level.base_hp(13)]
+		in hud.reward_xp_label.text and not hud.reward_xp_bar.visible, "A level-up names the new level and base HP")
+	hud.show_rewards(arena.match_state, arena.reward_xp_before, arena.reward_xp)
+	_check(Economy.grant_duel_xp(arena.reward_match_id, expected_xp) == ERR_ALREADY_EXISTS
+		and int(Profile.load_profile().xp) == int(unclaimed.xp), "A duel's experience is credited only once")
 	_check(Economy.balance(unclaimed, "gold") == Economy.balance(before, "gold")
 		and int(unclaimed.glass_shards) == int(before.glass_shards), "Rewards wait for a card choice")
 	for key in [KEY_ESCAPE, KEY_R, KEY_H]:

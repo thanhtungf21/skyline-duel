@@ -106,6 +106,8 @@ var has_impact := false
 var practice := false
 var skills_enabled := true
 var items_enabled: bool
+## HP each seat has taken off its opponent this match, for end-of-match experience (SD-13 LV-3).
+var damage_dealt := PackedInt32Array([0, 0])
 var shots := 0
 var hits := 0
 var shots_to_break := 0
@@ -548,6 +550,8 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 		var lost_hp := mini(health[index], roundi(damage))
 		lost[index] = lost_hp
 		health[index] -= lost_hp
+		if index != _volley_shooter:
+			damage_dealt[_volley_shooter] += lost_hp
 		if not practice and index != active:
 			rage[index] = mini(MAX_RAGE, rage[index] + floori(lost_hp / float(RAGE_HP_PER_POINT)))
 		# Any damaging blast that reaches the body breaks the ice, even when it rounds to 0 HP (GM-5.2).

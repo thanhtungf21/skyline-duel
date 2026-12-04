@@ -46,11 +46,11 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
-- **SD-11 · D1 thân chính diện** — Đã vẽ concept cổng A ở `captures/2026-12-04/phong-cach-b-demo/san-xuat/D1-than-chinh-dien.png`; Claude cần căn đầu, đo khung và ghép thử theo brief trước khi trình duyệt. Chưa làm cổng B.
+- **SD-11 · D1 thân chính diện** — Đã tích hợp 2026-12-04: thân D1 lần 2 (`art/equipment/body/chuan/body_front.png`) dưới đầu B ở mọi màn nhìn thẳng (sảnh, Nhân vật, Túi, thẻ và giới thiệu phòng, HUD), đế giày y 1714 trên khung 1705×2150; ô `body_front` trong `fit.json`. UI smoke, avatar_layers, luật, cấp, quản trị đạt; ảnh `screenshots/sd-11/than-chinh-dien/`. Chưa commit.
 
 - **SD-11 · Phi công B · đã tích hợp** — Bộ Phi công (kể cả bộ khởi đầu có kính) vẽ bằng phong cách B qua `equipment/style_b_art.gd` và `art/equipment/body/chuan/`: tỉ lệ đầu ×1,35, thân ×0,75, đầu che cổ; mặt khóc khi trúng đòn, buồn khi thấp máu, chớp mắt; tư thế cầm súng A2; kính atlas đặt theo mắt và tai đầu B. Món khác giữ atlas. `avatar_layers` (thêm ca phạm vi và chọn mặt), `ui_smoke`, `match_rules_items` đạt. Ảnh `tools/captures/sd11_phi_cong_b.gd` và chụp trận ở `captures/2026-12-04/phong-cach-b-demo/godot/`. Còn: thân chính diện B, chơi thử tay. [Cách làm](design/body-size-chuan.md#trong-game)
 
-- **SD-11 · Concept Pháo** — Bản phác cầm và đeo chờ duyệt tại `captures/2026-12-04/vu-khi-gunny41/out/phao-concept.png`; chưa kiểm ma-nơ-canh chuẩn, fit, Godot hay thiết kế đạn/Pow. Sau phản hồi mới tiếp tục brief và hai món còn lại.
+- **SD-11 · Concept Pháo** — Bản phác cầm và đeo chờ duyệt tại `captures/2026-12-04/vu-khi-gunny41/out/phao-ong-phao-hoa.png`; chưa kiểm ma-nơ-canh chuẩn, fit, Godot hay thiết kế đạn/Pow. Sau phản hồi mới tiếp tục brief và hai món còn lại.
 
 - **SD-11 · Bộ Phi công phong cách B** — Lượt 1: B3a xong sau khi căn bằng `tools/align_to_mannequin.py`; A1, A2 và B2 cần vẽ lại. Kết quả lượt 2 và các bước chờ được ghi trong bàn giao ở trên.
 

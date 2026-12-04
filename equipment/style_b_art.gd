@@ -20,12 +20,15 @@ const HAIR_FRONT_UNDER_HAT = preload("res://art/equipment/body/chuan/hair_front_
 const HAT_FRONT = preload("res://art/equipment/body/chuan/hat_front.png")
 const BODY_GROUND = preload("res://art/equipment/body/chuan/body_ground.png")
 const BODY_HOLD = preload("res://art/equipment/body/chuan/body_hold.png")
+const BODY_FRONT = preload("res://art/equipment/body/chuan/body_front.png")
 
 const TEXTURE_SCALE := 2.0
 const SIDE_ORIGIN := Vector2(217, 242)
 const FRONT_ORIGIN := Vector2(395, 301)
 const GROUND_ORIGIN := Vector2(41, 250)
 const HOLD_ORIGIN := Vector2(137, 177)
+# Front body D1 on the front head canvas, extended down to 1705×2150: crop origin of its texture.
+const FRONT_BODY_ORIGIN := Vector2(544, 1092)
 
 # Proportion chosen 2026-12-04, Gunny-like: bigger head, smaller body, head lowered over the neck.
 const HEAD_K := 1.35
@@ -43,6 +46,8 @@ const FRONT_FACE := Rect2(-12.4, -51.8, 24.8, 22.6)
 const SIDE_EYE := Vector2(922, 790)
 const SIDE_EAR := Vector2(605, 862)
 const FRONT_EYES := Vector2(852, 895)
+# Boot soles of the front body D1, on the same canvas.
+const FRONT_SOLE_Y := 1714.0
 
 # Lying sheet A1: idle, crawl A, crawl B; neck top where the head seats; sole line.
 const GROUND_FRAMES := [Rect2(40, 250, 660, 280), Rect2(735, 250, 670, 280), Rect2(1440, 250, 690, 280)]
@@ -154,25 +159,26 @@ static func _draw_side_glasses(canvas: CanvasItem, head: Transform2D, index: int
 		Vector2.ZERO, Vector2.ONE, tint)
 
 
-## Front view (bag, lobby, hub): the current front body at the B body size, the B head over it.
+## Front view (lobby, Person page, bag, room, HUD portraits): the B front body D1 under the B head,
+## both on the front head canvas at HEAD_K, boot soles on the actor's feet.
 static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary, tint: Color) -> void:
-	ProfileArt.draw_front_body(canvas, actor.scaled_local(Vector2.ONE * BODY_K), look.body, tint)
-	# Chin on the smaller body's neck, a little lower to hide it; the face grows by HEAD_K from the chin.
-	var chin := ProfileArt.FRONT_NECK * BODY_K + Vector2(0, 2.0)
-	var face_bottom := FRONT_FACE.end.y + ProfileArt.FRONT_HEAD_SHIFT.y
-	canvas.draw_set_transform_matrix(actor * Transform2D(0.0, Vector2.ONE * HEAD_K, 0.0,
-		chin - Vector2(0, face_bottom) * HEAD_K) * Transform2D(0.0, ProfileArt.FRONT_HEAD_SHIFT))
+	var k := FRONT_FACE.size.x / FRONT_BOUNDS.size.x
+	var sole := FRONT_FACE.position + (Vector2(FRONT_BOUNDS.get_center().x, FRONT_SOLE_Y)
+		- FRONT_BOUNDS.position) * k + ProfileArt.FRONT_HEAD_SHIFT
+	canvas.draw_set_transform_matrix(actor * Transform2D(0.0, Vector2.ONE * HEAD_K, 0.0, -sole * HEAD_K)
+		* Transform2D(0.0, ProfileArt.FRONT_HEAD_SHIFT))
+	var body_at := FRONT_FACE.position + (FRONT_BODY_ORIGIN - FRONT_BOUNDS.position) * k
+	canvas.draw_texture_rect(BODY_FRONT, Rect2(body_at, BODY_FRONT.get_size() * TEXTURE_SCALE * k), false, tint)
+	var at := FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k
 	var layers: Array[Texture2D] = [HEAD_FRONT]
 	if look.hat == 1:
 		layers.append_array([HAIR_FRONT_UNDER_HAT, HAT_FRONT])
 	else:
 		layers.append(HAIR_FRONT)
-	var k := FRONT_FACE.size.x / FRONT_BOUNDS.size.x
 	for texture in layers:
 		if texture == HAT_FRONT and look.glasses >= 0:
 			_draw_front_glasses(canvas, look.glasses, k, tint)
-		canvas.draw_texture_rect(texture, Rect2(FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k,
-			texture.get_size() * TEXTURE_SCALE * k), false, tint)
+		canvas.draw_texture_rect(texture, Rect2(at, texture.get_size() * TEXTURE_SCALE * k), false, tint)
 	if look.hat != 1 and look.glasses >= 0:
 		_draw_front_glasses(canvas, look.glasses, k, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)

@@ -14,6 +14,13 @@
         1625
       ],
       "mannequin": "head_front.png"
+    },
+    "body_front": {
+      "size": [
+        1705,
+        2150
+      ],
+      "mannequin": "body_front.png"
     }
   },
   "kinds": {
@@ -57,6 +64,9 @@
       "keep_clear": {
         "mặt": "zones/head_front-mặt.png"
       }
+    },
+    "outfit_front": {
+      "canvas": "body_front"
     }
   }
 }

@@ -4,11 +4,11 @@
 
 ## Tiếp tục từ đây
 
-- **SD-11 · Phi công B · đã tích hợp** — `equipment/style_b_art.gd` vẽ bộ Phi công (áo phi công, tóc ngắn, không mũ hoặc mũ phi công, kính bất kỳ, gồm bộ khởi đầu) bằng ảnh `art/equipment/body/chuan/` với tỉ lệ đầu ×1,35, thân ×0,75, đầu che cổ; mặt khóc/nhắm/buồn/chớp; tư thế cầm A2. Món khác giữ atlas. Test rig, UI smoke, luật đạt; ảnh `captures/2026-12-04/phong-cach-b-demo/godot/`. Còn: thân chính diện B, A1/A2 bỏ cổ (tuỳ chọn), vẽ lại các món khác trên ma-nơ-canh. [Cách làm](docs/design/body-size-chuan.md#trong-game)
+- **SD-11 · Phi công B · đã tích hợp** — `equipment/style_b_art.gd` vẽ bộ Phi công (áo phi công, tóc ngắn, không mũ hoặc mũ phi công, kính bất kỳ, gồm bộ khởi đầu) bằng ảnh `art/equipment/body/chuan/` với tỉ lệ đầu ×1,35, thân ×0,75, đầu che cổ; mặt khóc/nhắm/buồn/chớp; tư thế cầm A2. Món khác giữ atlas. Test rig, UI smoke, luật đạt; ảnh `captures/2026-12-04/phong-cach-b-demo/godot/`. Thân chính diện D1 đã tích hợp (chưa commit). Còn: A1/A2 bỏ cổ (tuỳ chọn), vẽ lại các món khác trên ma-nơ-canh. [Cách làm](docs/design/body-size-chuan.md#trong-game)
 
 - **Quy trình hai cổng duyệt tài sản hình** — Chốt 2026-12-04: trang phục, vũ khí, icon đạo cụ, hiệu ứng đều qua cổng A (concept đủ cơ chế, món đeo vẽ trên ma-nơ-canh, số vẽ đè bằng script) → duyệt → cổng B (sprite, `fit_check`, Godot 960×540 và 640×360 trong `captures/`) → duyệt → mới tích hợp. Brief cho Codex phải ghi rõ hai cổng và điểm dừng. Mỗi mẫu `outfit.md`, `weapon.md`, `accessory.md` có mục **Cổng A phải trình**. [Quy tắc](docs/workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau) · [Mẫu brief Codex](docs/workflow/brief-tai-san-hinh.md)
 
-- **SD-11 · Vũ khí theo Gunny 4.1** — Lượt Codex đầu chỉ ra `out/phao-concept.png` (một ảnh AI, chưa đạt: thiếu đạn, nổ, Pow, tọa độ, tỉ lệ H; báng súng lục; nền lâu đài). Đã sửa `captures/2026-12-04/vu-khi-gunny41/BRIEF-VU-KHI.md` theo hai cổng (mục 5). Bước tiếp: Codex làm cổng A cho Pháo, Claude rà, người dùng duyệt.
+- **SD-11 · Vũ khí theo Gunny 4.1** — Lượt Codex đầu chỉ ra `out/phao-ong-phao-hoa.png` (một ảnh AI, chưa đạt: thiếu đạn, nổ, Pow, tọa độ, tỉ lệ H; báng súng lục; nền lâu đài). Đã sửa `captures/2026-12-04/vu-khi-gunny41/BRIEF-VU-KHI.md` theo hai cổng (mục 5). Bước tiếp: Codex làm cổng A cho Pháo, Claude rà, người dùng duyệt.
 
 - **SD-11 · Sản xuất Phi công B** — Lượt 1: B3a xong sau khi căn `nhap/B3a-lan-1.png` về B1 bằng `tools/align_to_mannequin.py align --patch`. Lượt 2 đã tạo và chờ kiểm như ghi ở trên.
 
@@ -100,7 +100,7 @@
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
 | 2026-12-04 | SD-11 · Concept Pháo | Dựng bảng phác cầm, đeo và cảnh thu nhỏ theo phong cách B. | Chờ duyệt; chưa kiểm tỷ lệ thật, Godot hoặc thiết kế đạn và Pow. |
-| 2026-12-04 | SD-11 · Phi công B | Tích hợp bộ Phi công phong cách B trong trận (`66ff924`); Codex vẽ D1 thân chính diện cổng A. | Claude căn D1 về B2, ghép thử tóc/mũ/kính, trình duyệt theo `captures/2026-12-04/phong-cach-b-demo/BRIEF-THAN-CHINH-DIEN.md`. |
+| 2026-12-04 | SD-11 · Phi công B | Tích hợp bộ Phi công phong cách B trong trận (`66ff924`); Codex vẽ D1 thân chính diện cổng A. | D1 lần 2 tích hợp: `body_front.png`, `StyleB.draw_front` (FRONT_BODY_ORIGIN, FRONT_SOLE_Y 1714), ô `body_front` + kind `outfit_front` trong `fit.json`, tài liệu `body-size-chuan.md`. Test đạt, ảnh `screenshots/sd-11/than-chinh-dien/`. Chờ người dùng đồng ý commit. |
 | 2026-12-04 | SD-09 · SD-07 D7 | Sàn Bến Mây phá được, luật và hoạt cảnh rơi; đạo cụ Hạt nhân (luật, hiệu ứng, HUD, phòng 1v1); ghi cách làm vào `docs/rules/architecture.md`. Merge SD-15 → SD-02 → PR #5 vào `main` ở `4bb39d3`. | Luật, UI smoke, rig, cấp, quản trị, danh mục đạt trên bản merge. Chưa chơi thử tay. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) |
 | 2026-12-04 | SD-07 | Tích hợp Khiên, hoàn thiện hình nhóm phòng chờ Gunny 4.1 và họ icon +10% đến +50%. | UI smoke, danh mục, luật và render Godot 960×540/640×360 đạt. |
 | 2026-12-04 | SD-15 | Pha A (A1–A9) và Pha B: tab Nhân vật theo DDTank41 với cấp, ô Vũ khí, chỉ số tổng ▲▼ và chỉ số suy ra; thẻ Sảnh dùng chung `Economy.profile_summary`; thứ tự Tab, trạng thái rỗng, C3 nền navy. | UI smoke, luật, quản trị, cấp đạt; ảnh `screenshots/sd-15/pha-b/`, `chot/`, `pha-c/`. Chưa chơi thử tay. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md) |

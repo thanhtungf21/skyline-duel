@@ -33,6 +33,7 @@ DDTank 4.1 cho mọi lớp trang bị dùng chung khung ô và gốc tọa độ
 | Rộng sọ, trán tới gáy | Đầu | Khoảng 1,1H |
 | Đường chân mày, đường dái tai, chân gáy | Đầu | Nhìn ngang: chân mày 0,40H dưới đỉnh sọ, dái tai 0,85H; điểm cổ dưới hàm (700, 1060). Nhìn thẳng: chân mày 0,41H |
 | Cổ, vai, hông, đế giày trên từng khung nằm và khung cầm | Thân | Khung nằm A1: đỉnh cổ y 271 ở cả ba khung, đế giày y 519. Khung cầm A2: đỉnh cổ (681, 203). Vai, hông chưa đo |
+| Thân nhìn thẳng | Thân | Khung đầu nhìn thẳng nới xuống 1705×2150 (ma-nơ-canh `fit/body_front.png`, đầu B2 giữ nguyên). Đáy cằm y 1222, đế giày y 1714: cằm→đế 0,60H; rộng kể cả tay 0,67 bề ngang đầu tính cả tai. Không cổ, cổ áo nằm dưới cằm |
 | Tỉ lệ đầu : thân | Cả người | Khoảng 1 : 1,2. Trong trận đầu giữ chiều cao sọ-cổ như atlas cũ (96,6 đơn vị), thân nằm cổ-đế 81 đơn vị |
 
 ## Ô và vùng
@@ -42,6 +43,7 @@ DDTank 4.1 cho mọi lớp trang bị dùng chung khung ô và gốc tọa độ
 | Đầu nhìn ngang | `head_side` | Tóc, mũ, kính | Sọ, gáy (tóc); đỉnh và sau đầu (mũ); hai tròng (kính) | Mặt dưới chân mày; tai (tóc); ngoài dải mắt và tai (kính) |
 | Đầu nhìn thẳng | `head_front` | Tóc, mũ, kính | Như trên | Như trên |
 | Thân nằm | `body_ground` | Áo, 3 khung nằm và bò | Cổ áo, vai, hông | Vùng cổ gắn đầu |
+| Thân nhìn thẳng | `body_front` | Áo nhìn thẳng (bộ đầy đủ: áo, quần, ủng, tay) | Chưa đặt | Vùng dưới cằm mà đầu che |
 | Thân cầm | `body_hold` | Áo khi cầm vũ khí, bắp tay, cẳng tay | Cổ áo, vai, khuỷu | Vùng cổ gắn đầu |
 
 Mũ đi kèm một ảnh **vùng che** cùng khung, thay cho đường vành 5 điểm của atlas cũ. Phần tóc trong vùng che bị ẩn. Phần tóc xù ra ngoài, như hai bên và sau gáy dưới mép mũ, vẫn hiện.
@@ -50,7 +52,7 @@ Bộ mặt B3 trong brief nằm trong vùng giữ trống của tóc, nên đổ
 
 ## Tệp và công cụ
 
-- Ảnh dùng trong game ở `art/equipment/body/chuan/`: mỗi khung (đầu ngang, đầu thẳng, thân nằm, thân cầm) cắt theo một hộp chung để mọi lớp giữ cùng gốc, rồi thu một nửa. Gốc và số đo theo pixel khung gốc ghi trong [`equipment/style_b_art.gd`](../../equipment/style_b_art.gd).
+- Ảnh dùng trong game ở `art/equipment/body/chuan/`: mỗi khung (đầu ngang, đầu thẳng, thân nằm, thân cầm) cắt theo một hộp chung để mọi lớp giữ cùng gốc, rồi thu một nửa. Thân nhìn thẳng cắt sát thân với gốc riêng (`FRONT_BODY_ORIGIN`) trên khung đầu nhìn thẳng. Gốc và số đo theo pixel khung gốc ghi trong [`equipment/style_b_art.gd`](../../equipment/style_b_art.gd).
 - Bộ kiểm ở `art/equipment/body/chuan/fit/` (có `.gdignore`, Godot không nạp): ma-nơ-canh khung đầy đủ, lớp tóc và mũ, vùng che, ảnh vùng và `fit.json`. Cấu trúc `fit.json` ghi ở đầu [`tools/fit_check.py`](../../tools/fit_check.py).
 - `tools/fit_check.py` chạy các kiểm ở bảng trên và trả mã 1 khi có lỗi chặn. `--self-test` kiểm chính công cụ với dữ liệu tổng hợp.
 - `tools/align_to_mannequin.py align` đưa ảnh đã sửa bằng công cụ tạo ảnh về khung ma-nơ-canh. Công cụ tạo ảnh thường đổi cỡ khung hoặc dời đầu khi sửa. Lệnh dò tỉ lệ và vị trí trên phần không được đổi (`--ignore` khoanh vùng được đổi), chặn khi sai lệch trung bình vượt ngưỡng, và với `--patch` chỉ lấy vùng được đổi đặt lên ma-nơ-canh. `clean` xóa quầng mờ quanh hình và nới lề.
@@ -78,7 +80,12 @@ Tích hợp 2026-12-04 cho bộ Phi công ([`equipment/style_b_art.gd`](../../eq
 - **Tỉ lệ kiểu Gunny** (chốt sau khi xem bản nháp): đầu ×1,35 so với đầu atlas, thân ×0,75, đầu hạ 40 px khung thân để che cổ. Vai, chỗ đeo vũ khí và cổ của rig co theo thân.
 - **Mặt theo trạng thái** thay cho `_draw_hurt_face`: khóc khi trúng đòn, nhắm khi bị hạ, buồn khi thấp máu, chớp mắt theo nhịp chớp của rig.
 - **Kính** dùng ảnh atlas, đặt theo đường mắt và tai của đầu B, như `glasses_mount` của atlas.
-- **Chính diện** dùng thân chính diện atlas thu theo thân, chưa có thân chính diện phong cách B.
+- **Chính diện** dùng thân D1 phong cách B (`body_front.png`, chốt 2026-12-04, bản thân ngắn) dưới đầu B, cả hai cùng khung đầu nhìn thẳng và tỉ lệ ×1,35, đế giày đặt tại chân. Áp dụng ở sảnh, trang Nhân vật, khung xem trước trong Túi, thẻ và màn giới thiệu phòng, chân dung HUD; cỡ hiển thị các màn giữ nguyên. Ô áo trong Túi vẫn vẽ icon bộ đồ bằng atlas. Ảnh nghiệm thu chụp bằng `tools/captures/sd11_d1_than_chinh_dien.gd`.
+
+![D1 ở cỡ chân dung sảnh](../../screenshots/sd-11/than-chinh-dien/01-bang-d1-960.png)
+![Sảnh với thân D1](../../screenshots/sd-11/than-chinh-dien/02-sanh-d1-960.png)
+![Túi](../../screenshots/sd-11/than-chinh-dien/04-tui-trang-bi-d1-960.png)
+![Giới thiệu phòng](../../screenshots/sd-11/than-chinh-dien/06-phong-gioi-thieu-d1-960.png)
 - Rig chuyển động và luật trận không đổi. Bảng `HAIR`, `HATS`, `GLASSES`, `OUTFITS` của atlas còn dùng cho các món chưa vẽ lại.
 
 ## Mở rộng nhiều dáng người

@@ -5,12 +5,23 @@ const Catalog = preload("res://equipment/catalog.gd")
 const OUTLINE := Color("#26263b")
 const ITEMS := {
 	"brick": {"style": "kit", "size": 18.0, "color": Color("#ee996b")},
-	"grenade": {"style": "hip", "size": 12.0, "color": Color("#a8e37e")},
-	"cannon": {"style": "barrel", "size": 21.0, "color": Color("#75d6f6")},
+	# Slung across the back on a strap; the throwing hand still picks it from there.
+	"grenade": {"style": "hip", "size": 15.5, "color": Color("#a8e37e"), "carry_strap": true,
+		"mount_turn": -0.95, "mount_shift": Vector2(5.0, -4.0)},
+	# Firework tube across the back; drawn through a point in front of the chest, held like the gun.
+	"cannon": {"style": "barrel", "size": 28.0, "color": Color("#75d6f6"),
+		"mount_turn": -0.95, "mount_shift": Vector2(0.5, -0.1),
+		"side_turn": -0.25, "side_shift": Vector2(7.0, 1.0),
+		"hand": Vector2(-0.58, 0.22), "brace": Vector2(-0.24, 0.08)},
 	"dart": {"style": "quiver", "size": 18.0, "color": Color("#cf9cf8")},
 	"medicine": {"style": "kit", "size": 18.0, "color": Color("#ffc98e")},
 	"arsenal": {"style": "kit", "size": 18.0, "color": Color("#e2b5fd")},
-	"lightning": {"style": "staff", "size": 23.0, "color": Color("#ffe376")},
+	# Short gun: slung muzzle-back and mirrored along its barrel so the grip faces the body.
+	"lightning": {"style": "staff", "size": 28.0, "color": Color("#ffe376"), "carry_flip": true,
+		"mount_turn": -0.75 * PI, "mount_shift": Vector2(-6.0, -2.5),
+		# Mid-draw point: in front of the chest, below the head, so the gun stays in view.
+		"side_turn": -0.25, "side_shift": Vector2(7.0, 1.0),
+		"hand": Vector2(-0.58, 0.22), "brace": Vector2(-0.24, 0.08)},
 	"tv": {"style": "screen", "size": 20.0, "color": Color("#6deeda")},
 	"fruit": {"style": "kit", "size": 19.0, "color": Color("#ffc581")},
 }

@@ -57,15 +57,21 @@ const GAUGE_MUTED := Color("#abcedc")
 const DAMAGE_ITEMS := [Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50]
 const DAMAGE_TITLES := ["+30%", "+50%"]
 const DAMAGE_KEYS := [1, 8]
-const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay"]
+## Indexed by Rules.Item; the two damage items have their own titles and buttons, so their slots stay empty.
+const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay", "", "", "Hạt nhân"]
+## Keyboard digit for each item in ITEM_TITLES (0 for none).
+const ITEM_KEYS := [3, 4, 5, 6, 7, 0, 0, 9]
 const COMBAT_ORDER := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_ONE,
-	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_30, Rules.Item.FREEZE, ItemIcon.GUARD]
+	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_30, Rules.Item.FREEZE, Rules.Item.NUCLEAR, ItemIcon.GUARD]
 const ITEM_EFFECTS := [
 	"Bắn thêm 1 lượt cùng góc và lực. Mỗi viên 90% sát thương",
 	"Bắn thêm 2 lượt cùng góc và lực. Mỗi viên 60% sát thương",
 	"Mỗi lượt bắn tỏa 3 tia. Mỗi tia 50% sát thương. Dùng kèm +1 hoặc +2",
 	"Không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt, tan băng khi bị bắn trúng. 1 lần mỗi trận",
 	"Không gây sát thương. Bay tới chỗ đạn đáp, góc mở rộng 0–90°. 1 lần mỗi trận",
+	"",
+	"",
+	"Nổ lớn: vùng sát thương rộng gấp 1,75, khoét hố 90 px, có thể làm rơi khỏi sân. Tự trúng nếu đứng gần. 1 lần mỗi trận",
 ]
 
 var hp_labels: Array[Label] = []
@@ -316,6 +322,8 @@ func _build_combat_toolbar(dock: Panel) -> void:
 	items_off_label.add_theme_constant_override("outline_size", 3)
 	item_buttons.resize(ITEM_TITLES.size())
 	item_icons.resize(ITEM_TITLES.size())
+	item_buttons.fill(null)
+	item_icons.fill(null)
 	damage_buttons.resize(DAMAGE_ITEMS.size())
 	for slot in range(COMBAT_ORDER.size()):
 		_add_combat_button(combat_panel, Rect2(4, 5 + slot * 38, 34, 34), COMBAT_ORDER[slot])
@@ -415,7 +423,8 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 	forecast_panel.visible = not practice
 	items_off_label.visible = not items_enabled and not practice
 	for item in range(item_buttons.size()):
-		item_buttons[item].visible = items_enabled and (not practice or item < Rules.Item.FREEZE)
+		if item_buttons[item] != null:
+			item_buttons[item].visible = items_enabled and (not practice or not Rules.AMMO_ITEMS.has(item))
 	skills_toggle.visible = practice
 	wind_button.visible = practice
 	rage_button.visible = not practice
@@ -555,6 +564,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	_refresh_damage_items(state)
 	for item in range(item_buttons.size()):
 		var button := item_buttons[item]
+		if button == null:
+			continue
 		var chosen := state.item_selected(item)
 		button.disabled = not state.can_toggle_item(item)
 		var charges := state.charges_left(item)
@@ -569,7 +580,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 				blocked = _stamina_shortfall(state, item)
 			else:
 				blocked = "Đang có hỗ trợ xung đột."
-		button.tooltip_text = "%s · Phím %d · %d thể lực. %s" % [ITEM_EFFECTS[item], item + 3, Rules.ITEM_COSTS[item], blocked]
+		button.tooltip_text = "%s · Phím %d · %d thể lực. %s" % [ITEM_EFFECTS[item], ITEM_KEYS[item], Rules.ITEM_COSTS[item], blocked]
 		if charges > 0:
 			button.tooltip_text += " Còn %d lần." % charges
 		item_icons[item].set_charge_count(charges)
@@ -748,7 +759,7 @@ func _build_help(items_enabled: bool) -> void:
 		controls.insert(2, "← →    Di chuyển, 1 thể lực mỗi bước")
 		controls.append("2    Khiên")
 		if items_enabled:
-			controls.append("3 – 7    Chọn hỗ trợ trận")
+			controls.append("3 – 7, 9    Chọn hỗ trợ trận")
 		controls.append_array(["Q    Bật hoặc hủy Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE,
 			"V    Xem đối thủ / về chỗ mình", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append("Mỗi lượt có %d thể lực, thêm 1 cho mỗi 30 Nhanh. Thể lực đã tiêu làm lượt sau đến chậm hơn." % Rules.MAX_STAMINA)
@@ -768,6 +779,7 @@ func _build_help(items_enabled: bool) -> void:
 			rules.append_array([
 				"Băng · %d: đối thủ trong vùng nổ bỏ 2 lượt. 1 lần mỗi trận." % costs[Rules.Item.FREEZE],
 				"Bay · %d: bay tới chỗ đạn đáp, góc 0–90°. 1 lần mỗi trận." % costs[Rules.Item.TELEPORT],
+				"Hạt nhân · %d: nổ rộng, khoét hố sâu. 1 lần mỗi trận." % costs[Rules.Item.NUCLEAR],
 			])
 	if not practice:
 		rules.append("Nộ: +%d mỗi phát, +%d bỏ lượt, +1 mỗi %d HP mất. Cấm x3." % [Rules.SHOT_RAGE, Rules.PASS_RAGE, Rules.RAGE_HP_PER_POINT])
@@ -813,7 +825,9 @@ func _build_buff_panel() -> void:
 	buff_panel = _dock_panel(self, Rect2(701, 400, 102, 32), 15, Color("#543c33"), RAGE_COLOR)
 	buff_panel.tooltip_text = "Đang bật"
 	buff_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var names := ITEM_TITLES + DAMAGE_TITLES
+	var names := ITEM_TITLES.duplicate()
+	names[Rules.Item.DAMAGE_30] = DAMAGE_TITLES[0]
+	names[Rules.Item.DAMAGE_50] = DAMAGE_TITLES[1]
 	for item in range(names.size()):
 		var tile := Control.new()
 		tile.size = Vector2(28, 28)

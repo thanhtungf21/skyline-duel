@@ -46,6 +46,8 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
+- **SD-07 D7 · Hạt nhân** — Đã có trong 1v1: phím 9, 150 thể lực, 1 lần mỗi trận, vùng sát thương ×1,75, hố 90 px (xuyên sàn Bến Mây và làm rơi). Hiệu ứng: đạn nháy đỏ, khựng 0,08 s, chớp trắng, sóng xung kích bằng bán kính sát thương, cầu lửa, mây nấm, rung camera; giảm chuyển động chỉ hiện vòng bán kính tĩnh. Luật, UI smoke, rig, danh mục đạt. Ảnh `captures/2026-12-04/sd07-hat-nhan/`. Còn chơi thử, cân số và thêm Hạt nhân vào dải đạo cụ chỉ xem ở phòng 1v1. [Kế hoạch D7](plan/sd-07-items.md#d7--hạt-nhân-thông-số-và-hiệu-ứng-đã-chốt-2026-12-04)
+
 - **SD-09 · Phá sàn Bến Mây và xử rơi** — Trên nguyên mẫu T2 (`Rect2`): sàn chính Bến Mây khoét được trong 1v1, phòng tập và hai sân kia giữ sàn. Sau mỗi vụ nổ, luật hạ chân xuống mặt đỡ dưới (giữ HP) hoặc cho rơi khỏi sân (HP 0, `finish_reason = "fall"`). Cả hai về 0 trong một vụ nổ thì hòa. Rig có hoạt cảnh rơi, sàn vẽ hố, thẻ thưởng ghi "Rơi khỏi sân". Thêm `_check_terrain_falls` (9 ca) vào `match_rules_items.gd`. Luật, UI smoke, rig, cấp, quản trị đạt. Ảnh Xvfb 960×540/640×360 ở `captures/2026-12-04/sd09-roi/`, kịch bản `tools/captures/sd09_terrain_fall.gd`. Còn: mặt nạ lưới T1, chơi thử tay, sau đó D7 Hạt nhân. [Luật rơi](rules/match-flow.md#rơi-sau-vụ-nổ-sd-09)
 
 - **SD-07 · Năm icon theo mẫu Bay, Băng và Ẩn thân** — Đã ghi phong cách, mẫu prompt và cách kiểm trong Godot. Bộ +1, +2, ×3, Kích nộ và Hồi máu chờ duyệt. Tiêu chí gồm đếm đúng hai/ba viên, nhận ra ba tia chung gốc, đọc được tăng Nộ và hồi HP ở cỡ 19 px. Ảnh so sánh và render 960×540/640×360 ở `captures/2026-12-04/sd07-nam-icon-theo-mau/`. [Quy trình](design/dao-cu-gunny.md#phong-cách-và-quy-trình-vẽ-icon-đạo-cụ)

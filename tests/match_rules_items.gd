@@ -43,8 +43,9 @@ func _initialize() -> void:
 	_check_power_formula()
 	_check_admin_aim()
 	_check_terrain_falls()
+	_check_nuclear()
 	if not failed:
-		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear")
 	quit(int(failed))
 
 
@@ -785,6 +786,64 @@ func _check_terrain_falls() -> void:
 	for step in 40:
 		gap.move_active(1)
 	_check(gap.feet[0].x < 214.0 and _falls(gap).is_empty() and not gap.fallen[0], "Walking never steps into a bottomless gap")
+
+
+## SD-07 D7: Nuclear costs 150, loads once per match, excludes the other loadouts, reaches 1.75 × the blast
+## radius with the usual falloff and digs a 90 px crater.
+func _check_nuclear() -> void:
+	var state := _duel()
+	state.active = 0
+	var full := state.stamina[0]
+	_check(state.charges_left(Item.NUCLEAR) == 1, "Nuclear has one charge per match")
+	_check(state.toggle_item(Item.NUCLEAR) and state.ammo == Rules.Ammo.NUCLEAR and state.stamina[0] == full - 150,
+		"Choosing Nuclear loads it and spends 150 stamina")
+	for item in [Item.PLUS_ONE, Item.PLUS_TWO, Item.TRIPLE, Item.DAMAGE_30, Item.DAMAGE_50]:
+		_check(not state.can_toggle_item(item), "Nuclear excludes +1, +2, x3 and the damage items")
+	state.rage[0] = Rules.MAX_RAGE
+	_check(not state.can_toggle_rage(), "Nuclear excludes rage")
+	_check(state.toggle_item(Item.FREEZE) and state.ammo == Rules.Ammo.FREEZE and state.stamina[0] == full - 150,
+		"Picking Freeze swaps Nuclear out and refunds it")
+	state.toggle_item(Item.FREEZE)
+	_check(state.stamina[0] == full, "Deselecting refunds the stamina")
+	state.toggle_item(Item.PLUS_ONE)
+	_check(not state.can_toggle_item(Item.NUCLEAR), "+1 blocks Nuclear")
+	state.toggle_item(Item.PLUS_ONE)
+
+	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	_check(not drill.can_toggle_item(Item.NUCLEAR), "Practice has no Nuclear, like Freeze and Bay")
+	var off := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, false)
+	_check(not off.can_toggle_item(Item.NUCLEAR), "The room switch turns Nuclear off")
+
+	# 100 px from P2's hitbox: out of reach for a normal blast, about 30% damage for Nuclear.
+	var target := state.feet[1]
+	var point := target + Vector2(-Rules.FIGHTER_SIZE.x / 2.0 - 100.0, -20.0)
+	var plain := _duel()
+	plain.active = 0
+	plain._apply_blast(point, 1.0, Rules.Ammo.NORMAL)
+	_check(plain.health[1] == plain.max_hp[1], "A normal blast does not reach 100 px")
+	var nuke := _duel()
+	nuke.active = 0
+	nuke._apply_blast(point, 1.0, Rules.Ammo.NUCLEAR)
+	var expected := roundi(Rules.BASE_DAMAGE * (1.0 - 100.0 / (Rules.BLAST_RADIUS * Rules.NUCLEAR_RADIUS_SCALE)))
+	_check(nuke.max_hp[1] - nuke.health[1] == expected, "Nuclear reaches 1.75 × the blast radius with the usual falloff")
+	var blast: Dictionary = nuke.take_events().filter(func(event: Dictionary) -> bool: return event.type == "blast").back()
+	_check(blast.nuclear and blast.crater == Rules.NUCLEAR_CRATER and blast.terrain_hit
+		and is_equal_approx(blast.radius, Rules.BLAST_RADIUS * Rules.NUCLEAR_RADIUS_SCALE),
+		"The blast event carries the Nuclear radius and its 90 px crater")
+	var centre := _duel()
+	centre.active = 0
+	centre._apply_blast(target + Vector2(0, -20), 1.0, Rules.Ammo.NUCLEAR)
+	_check(centre.max_hp[1] - centre.health[1] == roundi(Rules.BASE_DAMAGE), "A direct Nuclear hit deals the weapon's full damage")
+
+	# Fired for real: the charge is spent and cannot be loaded again.
+	var shot := _duel()
+	shot.active = 0
+	shot.toggle_item(Item.NUCLEAR)
+	_resolve(shot, HIT)
+	_check(shot.item_charges[0][Item.NUCLEAR] == 0, "Firing spends the Nuclear charge")
+	shot.active = 0
+	shot.phase = Rules.Phase.AIM
+	_check(not shot.can_toggle_item(Item.NUCLEAR), "A spent Nuclear cannot be chosen again")
 
 
 func _terrain_area(state: Rules) -> float:

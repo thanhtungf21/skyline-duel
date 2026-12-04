@@ -187,8 +187,9 @@ func start_fly(from: Vector2, to: Vector2) -> void:
 
 ## SD-09: drop from `from` to `to` under gravity after the rules moved the feet (a crater or a pit).
 ## Falling out of the map uses a `to` below the field, so the fighter leaves the screen.
-func start_fall(from: Vector2, to: Vector2) -> void:
-	_fall = 0.0
+## A delay holds the fighter at `from` first, e.g. until a Nuclear flash has passed.
+func start_fall(from: Vector2, to: Vector2, delay := 0.0) -> void:
+	_fall = -delay
 	_fall_from = from
 	_fall_to = to
 	_fall_time = clampf(sqrt(2.0 * maxf(0.0, to.y - from.y) / FALL_GRAVITY), FALL_MIN_TIME, FALL_MAX_TIME)

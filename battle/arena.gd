@@ -20,7 +20,7 @@ const HEAVY_HIT := 150
 ## A seat is in low health at or below this share of its own max HP.
 const LOW_HEALTH_SHARE := 0.25
 const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Color("#9fe3ff"), Color("#c3f584"),
-	Color("#ff7b6b"), Color("#ff5d5d")]
+	Color("#ff7b6b"), Color("#ff5d5d"), Color("#ffb347")]
 const SKILL_COLORS := [Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
 const ROUND_PAUSE_STEPS := 12
@@ -31,7 +31,21 @@ const POWER_STEP := 0.01
 ## Time to fill the power bar from 0 to 100%.
 const CHARGE_SECONDS := 2.2
 const FREEZE_COLOR := Color("#9fe3ff")
-const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%"]
+const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân"]
+## SD-07 D7 Nuclear impact, in seconds from the hit: a short hit-stop, a white flash, a shockwave that grows to the
+## real damage radius, a fireball and a mushroom cloud, and a decaying camera shake. Reduced motion keeps only a
+## still ring at the damage radius over the crater, with no shake and a soft flash.
+const NUKE_HIT_STOP := 0.08
+const NUKE_FLASH := 0.09
+const NUKE_WAVE := 0.45
+const NUKE_FIREBALL := 0.6
+const NUKE_DURATION := 1.2
+const NUKE_REDUCED_RING := 0.6
+const NUKE_SHAKE := 0.35
+const NUKE_SHAKE_PIXELS := 9.0
+## Falls caused by a Nuclear blast start after the flash, so the drop reads as a result of the blast.
+const NUKE_FALL_DELAY := 0.2
+const NUKE_COLOR := Color("#ffb347")
 ## Part of the view between the top HUD row and the bottom dock, where trails and the ghost path are drawn.
 const FIELD_TOP_INSET := 110.0
 const FIELD_BOTTOM_INSET := 112.0
@@ -116,6 +130,10 @@ var charge_returning := false
 var impact_time := 0.0
 ## Recent explosions and the launch flash are derived from simulation events.
 var blasts: Array[Dictionary] = []
+## The Nuclear explosion on screen: point, radius and age in seconds. Empty when none.
+var nuke_fx := {}
+var hit_stop := 0.0
+var shake_time := 0.0
 var launch_flash: Dictionary = {}
 var damage_popups: Array[Dictionary] = []
 var round_pause := 0
@@ -257,6 +275,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
 			if event.is_pressed():
 				_toggle_item(event.keycode - KEY_3)
+		KEY_9:
+			if event.is_pressed():
+				_toggle_item(MatchRules.Item.NUCLEAR)
 		KEY_W:
 			if event.is_pressed():
 				_reroll_wind()
@@ -285,6 +306,16 @@ func _cancel_aim_input() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if not nuke_fx.is_empty():
+		nuke_fx.age += MatchRules.STEP
+		if nuke_fx.age >= (NUKE_REDUCED_RING if Rig.reduced_motion else NUKE_DURATION):
+			nuke_fx.clear()
+	if hit_stop > 0.0:
+		# Freeze the field for a beat on a Nuclear impact; the flash keeps drawing.
+		hit_stop -= MatchRules.STEP
+		queue_redraw()
+		return
+	shake_time = maxf(0.0, shake_time - MatchRules.STEP)
 	_advance_rigs()
 	impact_time = maxf(0.0, impact_time - MatchRules.STEP)
 	if not launch_flash.is_empty():
@@ -625,7 +656,9 @@ func _volley_weapon() -> String:
 
 ## Turn rule events into effects and short notes for the feedback line.
 func _consume_events() -> void:
-	for event in match_state.take_events():
+	var events := match_state.take_events()
+	var nuclear := events.any(func(event: Dictionary) -> bool: return event.type == "blast" and event.get("nuclear", false))
+	for event in events:
 		match event.type:
 			"launch":
 				round_age = 0.0
@@ -644,6 +677,11 @@ func _consume_events() -> void:
 				$Rooftop.queue_redraw()
 				$Rainbow.queue_redraw()
 			"blast":
+				if event.get("nuclear", false):
+					nuke_fx = {"point": event.point, "radius": event.radius, "age": 0.0}
+					hit_stop = NUKE_HIT_STOP
+					shake_time = NUKE_SHAKE
+					volley_notes.append("Hạt nhân")
 				var crit: Array = event.get("crit", [false, false])
 				if true in crit and not "Bạo kích" in volley_notes:
 					volley_notes.append("Bạo kích")
@@ -668,7 +706,7 @@ func _consume_events() -> void:
 				else:
 					volley_notes.append("Không có chỗ đáp")
 			"fall":
-				rigs[event.player].start_fall(event.from, event.to)
+				rigs[event.player].start_fall(event.from, event.to, NUKE_FALL_DELAY if nuclear else 0.0)
 				if event.out:
 					volley_notes.append("P%d rơi khỏi sân" % (event.player + 1))
 			"extra_turn":
@@ -774,6 +812,9 @@ func _restart() -> void:
 		charge_source = ChargeSource.NONE
 		impact_time = 0.0
 		blasts.clear()
+		nuke_fx.clear()
+		hit_stop = 0.0
+		shake_time = 0.0
 		damage_popups.clear()
 		launch_flash.clear()
 		hud.last_power = -1.0
@@ -792,6 +833,9 @@ func _restart() -> void:
 	charge_source = ChargeSource.NONE
 	impact_time = 0.0
 	blasts.clear()
+	nuke_fx.clear()
+	hit_stop = 0.0
+	shake_time = 0.0
 	damage_popups.clear()
 	launch_flash.clear()
 	round_pause = 0
@@ -871,7 +915,16 @@ func _update_camera(delta: float) -> void:
 
 
 func _apply_camera() -> void:
-	position = VIEW / 2.0 - camera_center
+	position = VIEW / 2.0 - camera_center + _shake_offset()
+
+
+## Decaying shake after a Nuclear impact. Deterministic per frame so captures repeat.
+func _shake_offset() -> Vector2:
+	if shake_time <= 0.0 or Rig.reduced_motion:
+		return Vector2.ZERO
+	var strength := NUKE_SHAKE_PIXELS * shake_time / NUKE_SHAKE
+	var phase := (NUKE_SHAKE - shake_time) * 60.0
+	return Vector2(sin(phase * 2.3), cos(phase * 1.7)) * strength
 
 
 ## Jump straight to the seat on turn, for a new match or a practice reset.
@@ -1006,7 +1059,71 @@ func _draw() -> void:
 			var ring: Color = blast.color
 			draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40,
 				Color(ring, 1.0 - progress), 3.0, true)
+	_draw_nuke()
 	_draw_damage_popups()
+
+
+## Nuclear shell in flight: dark casing, warning band and a red glow that pulses (steady with reduced motion).
+func _draw_nuke_shell(point: Vector2, velocity: Vector2) -> void:
+	var pulse := 0.5 if Rig.reduced_motion else 0.5 + 0.5 * sin(round_age * TAU * 4.0)
+	draw_circle(point, 11.0 + 4.0 * pulse, Color(1.0, 0.2, 0.15, 0.18 + 0.22 * pulse), true, -1.0, true)
+	var heading := velocity.normalized()
+	draw_set_transform(point, heading.angle(), Vector2.ONE)
+	draw_rect(Rect2(-8, -4.5, 16, 9), Color("#2b3340"))
+	draw_circle(Vector2(8, 0), 4.5, Color("#2b3340"), true, -1.0, true)
+	draw_rect(Rect2(-2, -4.5, 3, 9), Color("#ffcf4a"))
+	draw_colored_polygon(PackedVector2Array([Vector2(-8, -4.5), Vector2(-13, -7), Vector2(-13, 7), Vector2(-8, 4.5)]),
+		Color("#5b6675"))
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(point + heading * 9.0, 1.8, Color(1.0, 0.3 + 0.5 * pulse, 0.2), true, -1.0, true)
+
+
+## Nuclear impact: flash, shockwave to the damage radius, fireball and mushroom cloud.
+func _draw_nuke() -> void:
+	if nuke_fx.is_empty():
+		return
+	var point: Vector2 = nuke_fx.point
+	var radius: float = nuke_fx.radius
+	var age: float = nuke_fx.age
+	var view := view_rect()
+	if Rig.reduced_motion:
+		var fade := 1.0 - age / NUKE_REDUCED_RING
+		draw_rect(view, Color(1, 1, 1, 0.18 * fade))
+		draw_circle(point, radius, Color(NUKE_COLOR, 0.12 * fade), true, -1.0, true)
+		draw_arc(point, radius, 0.0, TAU, 64, Color(NUKE_COLOR, fade), 3.0, true)
+		return
+	# Fireball first, then the cloud and the shockwave over it, with the flash on top.
+	if age < NUKE_FIREBALL:
+		var burn := age / NUKE_FIREBALL
+		var size := radius * (0.3 + 0.3 * _ease_out(burn))
+		var core := Color("#fff3b0").lerp(Color("#ff7a1a"), burn)
+		draw_circle(point, size * 1.25, Color(Color("#ff4a1a"), 0.35 * (1.0 - burn)), true, -1.0, true)
+		draw_circle(point, size, Color(core, 1.0 - burn * 0.6), true, -1.0, true)
+		draw_circle(point, size * 0.55, Color(Color("#ffffff"), 0.9 * (1.0 - burn)), true, -1.0, true)
+	var cloud_age := age - 0.15
+	if cloud_age > 0.0:
+		var rise := _ease_out(clampf(cloud_age / (NUKE_DURATION - 0.15), 0.0, 1.0))
+		var fade := 1.0 - clampf((age - 0.7) / (NUKE_DURATION - 0.7), 0.0, 1.0)
+		var top := point + Vector2(0, -radius * (0.4 + 0.8 * rise))
+		var smoke := Color("#6d5a52")
+		var stem_width := radius * 0.18
+		draw_colored_polygon(PackedVector2Array([point + Vector2(-stem_width, 0), point + Vector2(stem_width, 0),
+			top + Vector2(stem_width * 0.6, 0), top + Vector2(-stem_width * 0.6, 0)]), Color(smoke, 0.75 * fade))
+		var cap := radius * (0.25 + 0.3 * rise)
+		for puff in [Vector2(-0.8, 0.15), Vector2(0.8, 0.15), Vector2(-0.4, -0.25), Vector2(0.4, -0.25), Vector2(0, 0)]:
+			draw_circle(top + puff * cap, cap * 0.62, Color(smoke.lerp(Color("#a8897a"), 0.3), 0.85 * fade), true, -1.0, true)
+		draw_circle(top + Vector2(0, cap * 0.1), cap * 0.4, Color(Color("#ff8a3d"), 0.5 * fade * (1.0 - rise)), true, -1.0, true)
+	if age < NUKE_WAVE:
+		var wave := _ease_out(age / NUKE_WAVE)
+		draw_arc(point, maxf(6.0, radius * wave), 0.0, TAU, 72, Color(1.0, 0.95, 0.8, 1.0 - wave * 0.8),
+			6.0 - 4.0 * wave, true)
+	if age < NUKE_FLASH + NUKE_HIT_STOP:
+		var flash := clampf((age - NUKE_HIT_STOP) / NUKE_FLASH, 0.0, 1.0)
+		draw_rect(view, Color(1, 1, 1, 0.85 * (1.0 - flash)))
+
+
+static func _ease_out(t: float) -> float:
+	return 1.0 - (1.0 - t) * (1.0 - t)
 
 
 func _spawn_damage_popup(seat: int, amount: int, crit: bool) -> void:
@@ -1158,6 +1275,8 @@ func _draw_projectile() -> void:
 			var marker := point.clamp(field.position + Vector2(16, 18), field.end - Vector2(16, 18))
 			draw_circle(marker, 11.0, Color("#172938"))
 			draw_string(ThemeDB.fallback_font, marker + Vector2(-6, 5), "↑", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+		elif flight.ammo == MatchRules.Ammo.NUCLEAR:
+			_draw_nuke_shell(point, flight.velocity)
 		elif flight.ammo == MatchRules.Ammo.TELEPORT:
 			var heading: Vector2 = flight.velocity.normalized()
 			var normal := Vector2(-heading.y, heading.x)

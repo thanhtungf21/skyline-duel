@@ -1,6 +1,6 @@
 # Skyline Duel
 
-Game bắn tọa độ 2D theo lượt. Hai người chơi trên cùng thiết bị, với hai sân có nền chính cố định và vật cản có thể bị khoét.
+Game bắn tọa độ 2D theo lượt. Hai người chơi trên cùng thiết bị, với các sân có địa hình và vật cản có thể bị khoét.
 
 [Cơ chế gameplay](#cơ-chế-gameplay) · [Tra cứu các bản Gunny](#repo-tham-khảo-gunny) · [Đối chiếu cường hóa và đá cấp 5](docs/design/gunny-reference-sources.md#cường-hóa-trang-bị)
 
@@ -39,6 +39,10 @@ HUD hiển thị lượt, máu, thể lực và hướng gió. Sân rộng gấp
 | **Địa hình phá được và PvP qua mạng** | Đạn khoét vật cản và cập nhật va chạm. Trong 1v1, sàn chính Bến Mây khoét xuyên được: hết mặt đỡ thì rơi khỏi sân và thua, hai bên cùng về 0 trong một vụ nổ thì hòa. Mặt nạ lưới và PvP qua mạng còn trong kế hoạch. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) · [Địa hình SD-09](docs/plan/sd-09-terrain-interface.md) · [PvP SD-06](docs/plan/sd-06-room-pvp.md) | [Gunny Java · Hố nổ, đồng bộ phát bắn và nối lại](docs/design/gunny-reference-sources.md#gunny-java-7922-cho-skyline-duel) |
 
 [Các cơ chế Gunny còn thiếu hoặc mới có một phần](docs/design/gunny-reference-sources.md#các-cơ-chế-trận-còn-thiếu).
+
+## Trạng thái phát triển
+
+Bản local đã có trận 1v1, phòng tập, trang bị và HUD. Model B đã áp dụng cho Phi công, Captain và Scout; các ngoại hình chưa chuyển được tạm ẩn. Pow Pháo đã chốt ba viên nhưng luật hiện tại chưa cập nhật. Còn kiểm render Băng/Lựu Đạn và chơi thử; xem [tiến độ và bàn giao](docs/STATUS.md) để biết chi tiết.
 
 ## Tiếp tục phát triển
 

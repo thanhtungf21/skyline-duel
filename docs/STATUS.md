@@ -66,6 +66,8 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
+- **Rà nhánh 2026-12-05:** `sd-11/tho-va-trung-don` tại `619fcca` đã đồng bộ với remote cùng tên. Phần chuyển model B cho Captain/Scout đã commit; các ngoại hình chưa chuyển vẫn chờ theo [kế hoạch](plan/sd-11-model-b-migration.md). Pow Pháo ba viên chưa triển khai; Băng/Lựu Đạn còn kiểm render sau tích hợp, và các hiệu ứng còn chơi thử. `tools/captures/probe_args.gd` là script thăm dò tham số chưa được Git theo dõi, chưa xác định cần giữ hay bỏ. Lượt rà tài liệu này chưa chạy lại game.
+
 - **SD-02 · HUD nổi khối:** Đã tích hợp. Theo ảnh tham chiếu Gunny, thanh Thể lực xanh mảnh có vạch, thanh Máu đỏ dày. Số nằm giữa thanh, nhãn trong ô tối bên phải. Render hai cỡ tại `captures/2026-12-04/sd02-mau-the-luc-tham-chieu/`. UI smoke kiểm Góc/Lực/Nộ, Bay/Băng mua kèm, Bỏ lượt, chơi lại và Phòng tập. Còn chơi thử tương tác.
 
 - **SD-02 · HUD:** Chờ chọn một trong ba ảnh mô phỏng theo Gunny tại `captures/2026-12-04/sd02-hud-gunny41/`; chưa tích hợp. Godot Linux trong WSL không còn ở đường dẫn tạm, nên chưa render được scene mới trên Xvfb.

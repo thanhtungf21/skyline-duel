@@ -4,9 +4,11 @@
 
 ## Tiếp tục từ đây
 
+- **Bàn giao nhánh 2026-12-05** — `sd-11/tho-va-trung-don` tại `619fcca`, đồng bộ với nhánh remote cùng tên; các commit sau PR #6 chưa có bằng chứng đã vào `main`. `tools/captures/probe_args.gd` chưa được Git theo dõi, là script in tham số để thăm dò; chưa xác định cần giữ hay bỏ. Tiếp tục SD-11 theo kế hoạch model B, xử lý Pow Pháo ba viên và kiểm render/chơi thử theo tiến độ.
+
 - **Rà trạng thái duyệt 2026-12-04** — Băng/Lựu Đạn đã duyệt và tích hợp, Bay dùng tia xanh đã duyệt; còn kiểm render sau tích hợp và chơi thử. Preview Áo Tù trưởng, Xưởng và icon Hạt nhân mới vẫn được ghi chờ quyết định nếu tiếp tục. Godot Windows 4.7.2 chạy lại `tests/ui_smoke.gd` và `tests/match_rules_items.gd` headless đều PASS, dù báo lỗi đọc kho chứng chỉ. Các ghi chú bản nháp cũ bên dưới là lịch sử. [Rà hiệu ứng](docs/plan/sd-11-review-bang-bay-luu-dan.md)
 
-- **Rà tài liệu 2026-12-04 (cuối phiên)** — Đối chiếu MEMORY/README/STATUS với mã hiện tại: README đã cập nhật bảng phím (1=+2, 2=×3, 3=+1, 4=+50%, 5=+40%, 6=+30%, 7=+20%, 8=+10%, F=Bay, Băng/Hạt nhân/Khiên bằng nút) và sân mặc định Cầu Vồng. PR #6 đã merge `sd-11/tho-va-trung-don` vào `main` tại `8802652` (hết `d2ee95a`); 2 commit sau đó (`173a258` Băng/Lựu Đạn + HUD, `c468a08` preview phân biệt tan mềm/vỡ khi hết Băng và teleport chỉ hiện khi `event.ok`) đã push, chờ PR vào `main`. Các dòng "chưa commit" cũ cho ngoại hình ba vũ khí, D1 thân chính diện và Thở khi nằm đã lỗi thời, đã chỉnh.
+- **Rà tài liệu 2026-12-04 (cuối phiên)** — Đối chiếu MEMORY/README/STATUS với mã hiện tại: README đã cập nhật bảng phím (1=+2, 2=×3, 3=+1, 4=+50%, 5=+40%, 6=+30%, 7=+20%, 8=+10%, F=Bay, Băng/Hạt nhân/Khiên bằng nút) và sân mặc định Cầu Vồng. PR #6 đã merge `sd-11/tho-va-trung-don` vào `main` tại `8802652` (hết `d2ee95a`); các commit sau đó đã push lên nhánh làm việc đến `619fcca`, chưa xác nhận đã merge vào `main`. Các dòng "chưa commit" cũ cho ngoại hình ba vũ khí, D1 thân chính diện và Thở khi nằm đã lỗi thời, đã chỉnh.
 
 - **Quyết định 2026-12-04 · Pow Pháo 3 viên** — Người dùng chốt Pow Pháo bắn **3 viên** (trước đó luật hiện 1 viên, 3 viên chỉ là đề xuất ở các bản preview). Việc nợ: đổi luật/hệ số và trình bày Pow Pháo từ 1 sang 3 viên, kèm kiểm thử; Pow Sấm Sét đã 3 tia, cần rà lại độ chồng bó và cú chạm nhỏ/nhạt đã ghi ở review trận thật.
 
@@ -163,11 +165,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-05 | SD-03 · Rà bàn giao | Cập nhật README, trạng thái nhánh và tệp thăm dò chưa theo dõi. | Đối chiếu Git và ghi chú hiện tại; chưa chạy lại game. |
 | 2026-12-04 | SD-07 · SD-11 · Bàn giao duyệt | Cập nhật trạng thái Băng, Lựu Đạn và Bay sau tích hợp; phân biệt bản nháp cũ. | UI smoke và luật PASS; còn kiểm render trận thật và chơi thử. |
 | 2026-12-04 | SD-02 · HUD trận | Tích hợp mẫu đã duyệt, chuyển đạo cụ mua kèm xuống thanh đáy và phân biệt thanh Thể lực/Máu theo ảnh Gunny. | UI smoke và render Godot hai cỡ. Còn chơi thử tương tác. |
 | 2026-12-04 | SD-02 · SD-07 · Phòng chờ icon | Sắp xếp túi từng ghế và biểu tượng chọn món theo luồng phòng DDTank41. | UI smoke, render Godot 960/640 đạt; còn chơi thử. |
 | 2026-12-04 | SD-07 · Mua đạo cụ; SD-05 · Súng | Kiểm mua ba ô, món trùng, đổi ghế, thiếu vàng, chơi lại và súng mặc định. | Luật, UI smoke và kiểm riêng đạt; cần xem render và chơi thử. |
-| 2026-12-04 | SD-07 · Teleport và đạo cụ mua kèm | Tăng gấp đôi tốc độ pha biến mất; xác định ba ô mua kèm chưa có luồng mang đồ. | Luật và UI smoke đạt; cần xem render và chốt GM-8c/D1. |
 
 ## Duy trì bộ nhớ
 

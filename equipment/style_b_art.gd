@@ -125,6 +125,14 @@ static func draw_arm(canvas: CanvasItem, world: Transform2D, shoulder_point: Vec
 	_limb(canvas, world, FOREARM, elbow, palm, width, tint)
 
 
+## The hair in use, on the head canvases (same crop and scale as the constants). Defaults to the short
+## hair; capture scenarios swap in candidate hairstyles to check them in game before integration.
+static var hair_side: Texture2D = HAIR_SIDE
+static var hair_side_under_hat: Texture2D = HAIR_SIDE_UNDER_HAT
+static var hair_front: Texture2D = HAIR_FRONT
+static var hair_front_under_hat: Texture2D = HAIR_FRONT_UNDER_HAT
+
+
 ## Face: "" (normal), "blink", "cry" (hit) or "sad" (low health).
 static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, tint: Color, tilt: float,
 		face: String) -> void:
@@ -134,9 +142,9 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 		/ (SIDE_NECK.y - SIDE_SKULL_Y) * HEAD_K
 	var layers: Array[Texture2D] = [{"blink": FACE_BLINK, "cry": FACE_CRY, "sad": FACE_SAD}.get(face, HEAD_SIDE)]
 	if look.hat == 1:
-		layers.append_array([HAIR_SIDE_UNDER_HAT, HAT_SIDE])
+		layers.append_array([hair_side_under_hat, HAT_SIDE])
 	else:
-		layers.append(HAIR_SIDE)
+		layers.append(hair_side)
 	var head := actor * Transform2D(tilt, seat) * Transform2D(0.0, -seat)
 	for texture in layers:
 		if texture == HAT_SIDE and look.glasses >= 0:
@@ -184,9 +192,9 @@ static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary,
 	var at := FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k
 	var layers: Array[Texture2D] = [HEAD_FRONT]
 	if look.hat == 1:
-		layers.append_array([HAIR_FRONT_UNDER_HAT, HAT_FRONT])
+		layers.append_array([hair_front_under_hat, HAT_FRONT])
 	else:
-		layers.append(HAIR_FRONT)
+		layers.append(hair_front)
 	for texture in layers:
 		if texture == HAT_FRONT and look.glasses >= 0:
 			_draw_front_glasses(canvas, look.glasses, k, tint)

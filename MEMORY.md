@@ -4,6 +4,10 @@
 
 ## Tiếp tục từ đây
 
+- **SD-11 · Concept Pháo** — Đã dựng hình phác đầu tiên ở `captures/2026-12-04/vu-khi-gunny41/out/phao-concept.png`, chờ người dùng duyệt hình trước khi tiếp tục brief vũ khí; chưa kiểm ma-nơ-canh chuẩn, fit hay render Godot.
+
+- **SD-11 · Sản xuất Phi công B** — Lượt 1 nghiệm thu: B3a xong (căn `nhap/B3a-lan-1.png` về B1 bằng `tools/align_to_mannequin.py align --patch`); A1, A2, B2 chưa đạt; B3b–c, C chưa làm. Brief lượt 2 bỏ yêu cầu giữ khung, Claude căn ảnh sửa về ma-nơ-canh. Chờ Codex lượt 2 trong `captures/2026-12-04/phong-cach-b-demo/san-xuat/`.
+
 - **SD-09 · Phá sàn và xử rơi** — Đã merge vào `main` ở `4bb39d3` cùng D7 Hạt nhân, SD-15 và SD-02 (PR #5). `Maps.floor_breakable` (chỉ Bến Mây, không áp ở phòng tập), `_settle` sau khi khoét, sự kiện `fall`, `fallen`, rig `start_fall`. Bước tiếp: chơi thử tay, cân số Hạt nhân, cân nhắc mặt nạ T1. [Cách làm](docs/rules/architecture.md#địa-hình-bị-phá-và-rơi-sd-09-nguyên-mẫu-rect2)
 
 - **Sảnh và Phòng theo DDTank 4.1** — Phương án A đã làm trên nhánh `sd-02/phong-1v1-gon` (tách từ SD-15): nút hai nấc Công bằng/Chỉ số thật, ô vũ khí ghi luật, dải đạo cụ chỉ xem, màn đối đầu 1,1 giây trước 1v1. UI smoke đạt, ảnh `captures/2026-12-04/phong-phuong-an-a/`. Bước tiếp: chơi thử tay; B (3 ô Mang vào trận) chờ chốt GM-8c, C (preview SD-06) khi bắt đầu SD-06. [Phân tích và nghiệm thu](docs/design/gunny-41-sanh-phong.md#đã-làm-phương-án-a-2026-12-04)
@@ -91,11 +95,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-04 | SD-11 · Concept Pháo | Dựng bảng phác cầm, đeo và cảnh thu nhỏ theo phong cách B. | Chờ duyệt; chưa kiểm tỷ lệ thật, Godot hoặc thiết kế đạn và Pow. |
+| 2026-12-04 | SD-11 · Phi công B | Nghiệm thu lượt 1; thêm `tools/align_to_mannequin.py` (căn ảnh sửa về ma-nơ-canh, xóa quầng mờ); B3a xong; brief lượt 2. Thêm skill `skyline-item-icon`. | Tự kiểm công cụ đạt, ca B2 vào B1 bị chặn đúng. A1, A2, B2 vẽ lại; B3b–c, C chưa làm. |
 | 2026-12-04 | SD-09 · SD-07 D7 | Sàn Bến Mây phá được, luật và hoạt cảnh rơi; đạo cụ Hạt nhân (luật, hiệu ứng, HUD, phòng 1v1); ghi cách làm vào `docs/rules/architecture.md`. Merge SD-15 → SD-02 → PR #5 vào `main` ở `4bb39d3`. | Luật, UI smoke, rig, cấp, quản trị, danh mục đạt trên bản merge. Chưa chơi thử tay. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) |
 | 2026-12-04 | SD-07 | Tích hợp Khiên, hoàn thiện hình nhóm phòng chờ Gunny 4.1 và họ icon +10% đến +50%. | UI smoke, danh mục, luật và render Godot 960×540/640×360 đạt. |
 | 2026-12-04 | SD-15 | Pha A (A1–A9) và Pha B: tab Nhân vật theo DDTank41 với cấp, ô Vũ khí, chỉ số tổng ▲▼ và chỉ số suy ra; thẻ Sảnh dùng chung `Economy.profile_summary`; thứ tự Tab, trạng thái rỗng, C3 nền navy. | UI smoke, luật, quản trị, cấp đạt; ảnh `screenshots/sd-15/pha-b/`, `chot/`, `pha-c/`. Chưa chơi thử tay. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md) |
-| 2026-12-04 | SD-11 | Tích hợp Pháo, Lựu Đạn và Sấm Sét, chốt ba món làm quy chuẩn trước khi mở lại danh mục. | Godot Xvfb 960×540/640×360, rig, UI smoke và luật đạt. [Phạm vi và chuẩn nghiệm thu](docs/plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
-| 2026-12-04 | SD-05 · SD-10 | Giới hạn 30 lượt, đầu hàng, phòng Công bằng và sửa dải Tiếp ở lượt cuối. | Luật, UI smoke và chụp Xvfb ba kích thước đạt; chữ 640×360 nhỏ. |
 
 ## Duy trì bộ nhớ
 

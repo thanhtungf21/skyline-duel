@@ -92,22 +92,7 @@ Bản thứ hai chọn mức chi tiết giữa hình gốc và bản tối giả
 
 Dùng bộ Bay, Băng và Ẩn thân bản thứ hai làm chuẩn cho các icon mới. Mỗi hình có một chủ thể chính và một dấu hiệu giúp đọc tác dụng. Bay thêm cung bay và điểm đáp. Băng đặt phi công trong khối băng. Ẩn thân cho nửa người chuyển thành đường viền. [Bay](../../art/items/illustrated/teleport.png) · [Băng](../../art/items/illustrated/freeze.png) · [Ẩn thân](../../art/items/illustrated/stealth.png)
 
-- **Hình và màu.** Vẽ chibi 2D, viền xanh than bo mềm, độ dày vừa khoảng 3–4% bề rộng hình. Dùng 3–4 tông chính, một mảng bóng và một cạnh sáng để thể hiện chất liệu. Giữ hình nhận ra được qua đường bao. Bỏ khung huy chương, viền vàng trang trí, cảnh nền, hào quang và hạt sáng rời.
-- **Công dụng.** Chọn chi tiết từ hành động người chơi cần hiểu. Đếm được hai viên ở +1, ba viên cùng hướng ở +2 và ba viên xòe chung gốc ở ×3. Kích nộ dùng kim đồng hồ hướng lên vùng nộ cao và ngọn lửa. Hồi máu dùng lọ hình tim cùng dấu cộng. Mức Nộ và HP phục hồi thuộc luật trận khi triển khai từng món.
-- **Tạo và duyệt.** Đưa vào ImageGen hai ảnh theo thứ tự gồm icon hiện tại để xác định công dụng và một icon đã duyệt để tham khảo nét vẽ. Xuất từng icon PNG RGBA vuông. Đặt hình hiện tại cạnh bản thử, xem ở cỡ chi tiết và khoảng 19 px trên nền xanh than. Render Godot ở 960×540 và 640×360. Xem HUD cho món có trong trận và Túi cho cả món đang thiết kế. Để ảnh và prompt thử trong `captures/` rồi duyệt trước khi thay tài nguyên dùng chung.
-- **Tích hợp.** Cắt biên trong suốt, giữ tỷ lệ và căn giữa trên ô 192×192 với khoảng 6 px mỗi bên theo chiều dài nhất. Bật mipmap cho PNG đã nhập. Dùng lại đường dẫn trong `art/items/illustrated/`. Kiểm ảnh đã nhập ở cỡ nhỏ, chạy UI smoke và kiểm thử danh mục.
-
-Mẫu prompt dùng lại. Điền một câu nêu chủ thể và cách nó thể hiện hành động.
-
-```text
-Image 1 identifies the current item. Image 2 is the approved art style reference.
-Redraw the item as a single square game sprite on genuine transparent RGBA.
-Show [subject and one cue that explains the gameplay effect].
-Use rounded deep navy ink, 3–4 main tones, one step of cel shading and a restrained
-edge highlight. Make the silhouette and the gameplay cue legible at 19 px.
-Keep clear space around the icon. Omit a badge, scene, ornament, glow and particles.
-Keep lettering only if it identifies this item's effect.
-```
+Phong cách, quy trình tạo, duyệt, tích hợp và mẫu prompt nằm ở [skill icon đạo cụ](../skills/skyline-item-icon/SKILL.md).
 
 ### Đạo cụ chọn ở phòng chờ DDTank 4.1
 

@@ -6,6 +6,7 @@
 - Khi người dùng yêu cầu đối chiếu với Gunny 3.8, bắt đầu từ [bảng đối chiếu trong README](README.md#đối-chiếu-với-gunny-38), rồi đọc hướng dẫn Gunny 3.8 và tra đúng gói, đường dẫn liên quan.
 - Khi cần tra DDTank41 hoặc Gunny Java, dùng [hướng dẫn tra hai repo](docs/design/gunny-reference-sources.md#tra-hai-repo-bằng-codex-hoặc-claude) để chọn phiên bản và tệp cần đọc. Ghi repo, commit, đường dẫn và hàm hoặc trường dữ liệu khi dẫn kết quả.
 - Khi người dùng nhờ tạo hoặc sửa áo, vũ khí, mũ, kính, tóc (kể cả chỉ nói ngắn), đọc [quy trình yêu cầu trang bị](docs/workflow/asset-requests.md) rồi làm theo: dùng mẫu prompt của loại món, dựng preview và chờ duyệt trước khi sửa `art/` hay `equipment/catalog.json`. Đạo cụ trận là luật chơi, không thuộc quy trình này.
+- Khi người dùng nhờ vẽ, vẽ lại hoặc tích hợp icon đạo cụ trận (kể cả chỉ nói ngắn), dùng [skill `skyline-item-icon`](docs/skills/skyline-item-icon/SKILL.md): điền brief, dựng preview ở 19 px và Godot, chờ duyệt trước khi thay `art/items/illustrated/`.
 - Khi thêm hoặc di chuyển tài liệu, cập nhật mục lục và liên kết theo [quy ước tổ chức tài liệu](docs/workflow/documentation.md).
 - Khi đổi sảnh, điều khiển hoặc HUD, chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và kiểm tra bố cục trong bản render Godot.
 - Khi chụp hoặc kiểm tra ảnh render, dùng [màn hình ảo riêng](docs/workflow/screen-capture.md) để tránh lấy focus. Chỉ mở game trên desktop khi người dùng yêu cầu chạy thử tương tác.

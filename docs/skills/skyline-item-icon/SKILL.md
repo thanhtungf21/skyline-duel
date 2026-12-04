@@ -31,8 +31,8 @@ Mẫu chuẩn là bộ Bay, Băng và Ẩn thân bản thứ hai: [Bay](../../..
 ## Quy trình
 
 1. **Đọc.** Trang này, [mẫu prompt](prompt.md), mục của món trong [danh mục đạo cụ](../../design/dao-cu-gunny.md), icon hiện tại (nếu có) và một icon mẫu chuẩn.
-2. **Tạo ảnh.** Đưa vào ImageGen hai ảnh theo thứ tự: icon hiện tại hoặc hình tham chiếu công dụng, rồi một icon đã duyệt làm mẫu nét. Dùng [mẫu prompt](prompt.md). Xuất từng icon PNG RGBA vuông, nền trong suốt thật. Lưu ảnh và prompt đã dùng ở `captures/<ngày>/sd07-<chủ-đề>/`.
-3. **Duyệt preview.** Trình bảng so sánh gồm hình hiện tại và bản thử, ở cỡ chi tiết và ở khoảng 19 px trên nền xanh than của HUD. Với họ icon, đặt cả họ cạnh nhau. Render Godot ở 960×540 và 640×360 qua [màn hình ảo](../../workflow/screen-capture.md): HUD cho món có luật, Túi → Đạo cụ → Trận cho mọi món. **Dừng chờ người dùng duyệt.**
+2. **Cổng A · Concept.** Theo [hai cổng duyệt](../../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Đưa vào ImageGen hai ảnh theo thứ tự: icon hiện tại hoặc hình tham chiếu công dụng, rồi một icon đã duyệt làm mẫu nét. Dùng [mẫu prompt](prompt.md). Lưu ảnh và prompt đã dùng ở `captures/<ngày>/sd07-<chủ-đề>/`. Trình bảng so sánh gồm hình hiện tại và bản thử, ở cỡ chi tiết và ở khoảng 19 px trên nền xanh than của HUD. Với họ icon, đặt cả họ cạnh nhau. **Dừng chờ người dùng duyệt chủ thể và dấu hiệu công dụng.**
+3. **Cổng B · Bản nháp ingame.** Từ concept đã duyệt, xuất PNG RGBA vuông nền trong suốt thật, cắt vào ô 192×192 (đoạn mã dưới), giữ ở `captures/`. Render Godot ở 960×540 và 640×360 qua [màn hình ảo](../../workflow/screen-capture.md): HUD cho món có luật, Túi → Đạo cụ → Trận cho mọi món. **Dừng chờ người dùng duyệt.**
 4. **Tích hợp bản đã duyệt.**
    - Cắt biên trong suốt, giữ tỷ lệ, căn giữa trên ô 192×192 với khoảng 6 px mỗi bên theo chiều dài nhất (đoạn mã dưới).
    - Ghi đè đúng đường dẫn đang dùng trong `art/items/illustrated/`. Món mới đặt tên tệp theo id món, chữ thường, gạch dưới.

@@ -13,6 +13,8 @@ Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm m
 
 ## Duyệt preview
 
+Mọi món đi qua [hai cổng duyệt](../../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau): concept được duyệt rồi mới dựng bản nháp ingame, bản nháp được duyệt rồi mới tích hợp.
+
 1. Mở concept đã duyệt, đầu/thân gốc và render Godot hiện tại nếu có. Chọn cùng nhân vật, bộ phối, hướng nhìn và tư thế để so sánh. Nếu chỉ được yêu cầu review, dùng ảnh và dữ liệu để xác định nguyên nhân.
 2. Với mẫu mới hoặc thay đổi hình dáng, tỉ lệ, vị trí đeo hay lớp che, dựng thử tách khỏi dữ liệu và scene đang dùng. Trình ảnh cạnh nhau gồm concept, bản hiện tại nếu có và bản đề xuất. Cho xem cả crop đủ lớn để đọc điểm tiếp xúc và khung Godot ở kích thước chơi. Ghi những lệch chuẩn có chủ ý và món phối kiểm tra. Dùng [Xvfb](../../workflow/screen-capture.md) để chụp ảnh.
 3. Chờ người dùng duyệt preview tương ứng trước khi cập nhật atlas, danh mục hoặc rig đang dùng cho thay đổi hình ảnh đó. Khi preview đã được duyệt, tích hợp đúng phương án đã chọn. Nếu người dùng đã giao triển khai từ mẫu đã duyệt, dùng mẫu đó làm chuẩn.

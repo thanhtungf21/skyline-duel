@@ -14,12 +14,27 @@ Người dùng chỉ cần nói ngắn, ví dụ "tạo áo phi công nữ màu 
 
 Càng nêu rõ càng ít câu hỏi: tên món, nam hay nữ, màu chủ đạo, chi tiết nổi bật, vai trò nếu là vũ khí. Món nào thiếu thì trợ lý hỏi tối đa 3 câu một lần và đề xuất sẵn giá trị mặc định.
 
+## Hai cổng duyệt: concept trước, ingame sau
+
+Áp dụng cho **mọi tài sản hình**: trang phục (áo, quần, mũ, kính, tóc), vũ khí, icon đạo cụ trận, hiệu ứng đạn và nổ. Sửa concept rẻ hơn nhiều so với sửa sprite đã cắt, đã căn và đã nối vào rig. Vì vậy mọi sai sót về hình, tỉ lệ và cơ chế phải lộ ra ở cổng A.
+
+| Cổng | Trình gì | Làm ở đâu | Chưa được làm |
+| --- | --- | --- | --- |
+| **A · Concept** | Ảnh concept thể hiện đủ những gì người chơi sẽ thấy. Món đeo vẽ trên ma-nơ-canh chuẩn. Vũ khí có cả đạn (các biến thể), nổ và hố, Pow. Icon có bản lớn và bản 19 px. Nhãn, thước, tọa độ vẽ đè bằng script, không để AI tự vẽ số. | `captures/` | Cắt sprite, căn, Godot |
+| **B · Bản nháp ingame** | Sprite nền trong suốt tách từ concept đã duyệt, `tools/fit_check.py` nếu là món đeo, chụp Godot 960×540 và 640×360 ở đúng cỡ chơi. Ghi chỗ lệch so với concept. | `captures/` | Sửa `art/`, `catalog.json`, rig, luật |
+
+- Dừng ở mỗi cổng, trình người dùng và chờ trả lời. Chỉ bắt đầu cổng B khi cổng A của **đúng món đó** đã được duyệt.
+- Nhiều món một đợt thì làm từng món. Món sau có thể bắt đầu cổng A khi món trước đã qua cổng A.
+- Sau cổng B mới tích hợp thật (bước 5 dưới).
+- Mỗi mẫu loại món có mục **Cổng A phải trình** liệt kê các tờ cần có. Giao Codex thì dùng [mẫu brief](brief-tai-san-hinh.md).
+- Lý do: đợt vũ khí Gunny 4.1 (2026-12-04), brief chỉ ghi "concept" nên chỉ nhận một ảnh AI, thiếu cơ chế và không có gì ở đúng cỡ trận. Brief mẫu hai cổng: `captures/2026-12-04/vu-khi-gunny41/BRIEF-VU-KHI.md` mục 5.
+
 ## Quy trình trợ lý phải làm
 
 1. **Đọc.** [Skill](../skills/skyline-equipment-art/SKILL.md), [khung xương và luật gắn](../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện), [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md), mẫu của loại món, một món đang có làm chuẩn trong `equipment/catalog.json`, và [tiến độ](../STATUS.md).
 2. **Chốt brief.** Ghi lại tên, `item_id` dự kiến (chữ thường, gạch dưới, ổn định về sau), concept, chỉ số hoặc vai trò, ghế áp dụng. Hỏi phần còn thiếu.
-3. **Dựng preview, chưa đụng dữ liệu đang dùng.** Điền prompt từ mẫu, tạo ảnh và dựng thử ở `captures/`. Trình concept, bản hiện tại (nếu sửa) và bản đề xuất cạnh nhau, kèm crop điểm tiếp xúc và khung Godot 960×540. Món phong cách B vẽ trên ma-nơ-canh và kèm kết quả `tools/fit_check.py` ([body size chuẩn](../design/body-size-chuan.md)).
-4. **Chờ người dùng duyệt.** Chưa duyệt thì không sửa `art/`, `catalog.json` hay rig.
+3. **Cổng A · Concept.** Điền prompt từ mẫu, tạo ảnh ở `captures/`. Trình concept, bản hiện tại (nếu sửa) cạnh nhau. Món phong cách B vẽ trên ma-nơ-canh ([body size chuẩn](../design/body-size-chuan.md)). **Dừng chờ duyệt**, sửa theo góp ý.
+4. **Cổng B · Bản nháp ingame.** Từ concept đã duyệt: tách sprite, chạy `tools/fit_check.py`, dựng thử ở `captures/`, kèm crop điểm tiếp xúc và khung Godot 960×540, 640×360. **Dừng chờ duyệt.** Chưa duyệt thì không sửa `art/`, `catalog.json` hay rig.
 5. **Tích hợp đúng phương án đã duyệt.** Đưa ảnh vào `art/equipment/`, khai báo trong `equipment/catalog.json`, thêm mã nếu loại món cần ([mẫu từng loại](../skills/skyline-equipment-art/prompts/outfit.md) ghi rõ). Tăng `catalog_revision` khi đổi định nghĩa món.
 6. **Kiểm tra và bàn giao.**
    - `godot --headless --path . --script res://tests/avatar_layers.gd` khi đổi rig, lớp hoặc điểm neo.

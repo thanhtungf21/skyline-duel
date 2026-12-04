@@ -13,6 +13,19 @@
 | Chỉ số | `defence: 12` | Chỉ cộng một chỉ số, theo mốc áo hiện có trong `catalog.json` |
 | Giá bán | 150 | Theo áo cùng bậc |
 
+## Cổng A phải trình
+
+Theo [hai cổng duyệt](../../../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Một lần trình có đủ các tờ dưới. Không trình riêng một hình áo đứng.
+
+| Tờ | Nội dung |
+| --- | --- |
+| `<id>-cam.png` | Áo trên ma-nơ-canh `body_hold`: tư thế cầm vũ khí, thấy rõ cổ, hai vai, khuỷu. Một bản có vũ khí, một bản ẩn vũ khí để xem vai. |
+| `<id>-nam-bo.png` | Áo trên ma-nơ-canh `body_ground`, đủ 3 khung nằm và bò |
+| `<id>-ghep.png` | Áo ghép cùng đầu, 2 bộ phối (một có mũ, một không), nhìn cả hai hướng. Đặt cạnh áo hiện có cùng bậc. |
+| `<id>-nho.png` | Cùng các khung trên thu về đúng cỡ 960×540 và 640×360 trên nền sân |
+
+Nhãn cổ, vai, hông, đế giày vẽ đè bằng script. Nếu là sửa áo cũ, thêm bản hiện tại cạnh bản đề xuất ở mỗi tờ.
+
 ## Prompt tạo ảnh
 
 ```

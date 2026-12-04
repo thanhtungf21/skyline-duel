@@ -12,6 +12,19 @@ Phụ kiện là sprite gắn lên đầu qua các neo như `brow`, `eyes`, `cro
 | Mũ: có trùm kín không | trùm kín thì phải ẩn tóc | Không trùm, tóc bị cắt theo vành |
 | Chỉ số | `agility: 8` | Một chỉ số, theo mốc phụ kiện cùng loại |
 
+## Cổng A phải trình
+
+Theo [hai cổng duyệt](../../../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Một lần trình có đủ các tờ dưới.
+
+| Tờ | Nội dung |
+| --- | --- |
+| `<id>-dau.png` | Món trên ma-nơ-canh `head_side`, nhìn ngang. Đánh dấu điểm tiếp xúc: sọ và vành (mũ), cầu kính và hai tròng (kính), chân tóc, đỉnh, gáy (tóc). |
+| `<id>-phoi.png` | Món ghép với 2–3 bộ khác nhau: mũ trên 2 kiểu tóc, kính dưới 1 mũ và 1 tóc, tóc dưới 1 mũ. Thấy rõ phần ở trước hay sau mặt. |
+| `<id>-vung-che.png` | Chỉ với mũ: vùng che cùng khung, và phần tóc còn lộ ra |
+| `<id>-nho.png` | Nhân vật đủ bộ ở đúng cỡ 960×540 và 640×360. Hai mắt phải đọc được khi đeo kính hoặc mũ. |
+
+Mốc và nhãn vẽ đè bằng script. Nếu là sửa món cũ, thêm bản hiện tại cạnh bản đề xuất.
+
 ## Prompt tạo ảnh
 
 ```

@@ -58,3 +58,13 @@ Gọi [`$caveman-commit`](../../.agents/skills/caveman-commit/SKILL.md) để so
 - Không nén asset game trong `art/`, như sprite, atlas và ảnh dùng trong trận, vì cần đủ màu. Script tự bỏ qua `art/`. Chỉ dùng `--allow-art` khi người dùng đồng ý giảm màu cho asset cụ thể.
 - Script cần Python 3 và Pillow.
 
+
+## Mở pull request không cần `gh`
+
+Lệnh `git` chỉ đẩy nhánh lên, không tạo được pull request vì pull request là tính năng của GitHub. Không cần cài `gh`: sau `git push -u origin <nhánh>`, mở link so sánh trên trình duyệt rồi bấm **Create pull request**.
+
+```text
+https://github.com/thanhtungf21/skyline-duel/compare/<nhánh-đích>...<nhánh-của-bạn>?expand=1
+```
+
+Ví dụ PR vào nhánh SD-15: `compare/sd-15/tui-thong-tin-nhan-vat...sd-02/phong-1v1-gon?expand=1`. Khi push nhánh mới, GitHub cũng in sẵn link `pull/new/<nhánh>` nhưng link đó đặt đích là `main`, nên đổi ô **base** nếu cần. `git request-pull` chỉ in bản tóm tắt để gửi qua thư, không tạo PR trên GitHub.

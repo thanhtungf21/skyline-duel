@@ -22,7 +22,7 @@ func _run() -> void:
 	var room = load("res://ui/hub.tscn").instantiate()
 	root.add_child(room)
 	await _save("01-phong-cong-bang")
-	room.fair_toggle.button_pressed = false
+	room._set_fair_mode(false)
 	await _save("02-phong-chi-so-that")
 	room.queue_free()
 	await process_frame

@@ -4,6 +4,10 @@
 
 ## Tiếp tục từ đây
 
+- **Sảnh và Phòng theo DDTank 4.1** — Phương án A đã làm trên nhánh `sd-02/phong-1v1-gon` (tách từ SD-15): nút hai nấc Công bằng/Chỉ số thật, ô vũ khí ghi luật, dải đạo cụ chỉ xem, màn đối đầu 1,1 giây trước 1v1. UI smoke đạt, ảnh `captures/2026-12-04/phong-phuong-an-a/`. Bước tiếp: chơi thử tay; B (3 ô Mang vào trận) chờ chốt GM-8c, C (preview SD-06) khi bắt đầu SD-06. [Phân tích và nghiệm thu](docs/design/gunny-41-sanh-phong.md#đã-làm-phương-án-a-2026-12-04)
+
+- **SD-07 · Icon đạo cụ** — Đã lấy Bay/Băng/Ẩn thân bản thứ hai làm mẫu và ghi quy trình cùng prompt. Bộ vẽ lại +1/+2/×3/Kích nộ/Hồi máu chờ duyệt ở `captures/2026-12-04/sd07-nam-icon-theo-mau/`, có bảng so sánh 19 px và ảnh Godot 960×540/640×360. [Phong cách và quy trình](docs/design/dao-cu-gunny.md#phong-cách-và-quy-trình-vẽ-icon-đạo-cụ)
+
 - **SD-15 · Túi và chỉ số cá nhân** — Pha A, B, C3 (ba tab cùng nền navy) và kiểm tra cuối (bàn phím, giảm chuyển động, trạng thái rỗng) xong trên nhánh `sd-15/tui-thong-tin-nhan-vat` (đối chiếu DDTank41 `7fcb552`, `bagAndInfo`); Q1–Q6 đã chốt. Số chỉ số ở Túi và Sảnh lấy từ `Economy.profile_summary`, đừng tính lại trong UI. Bước tiếp: chơi thử tay luồng mặc, lưu, hoàn tác; quyết C1, C2 sau chơi thử; C4 chờ giới hạn túi. Kịch bản chụp `tools/captures/sd15_bag_info.gd`. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md)
 
 - **SD-11 · Ba vũ khí chính của demo** — Đã tích hợp Pháo, Lựu Đạn, Sấm Sét vòng 2. Pháo là hình và hiệu ứng của Công bằng và là lựa chọn thay thế khi hồ sơ còn món ẩn. Dữ liệu món cũ được giữ. Ảnh Xvfb ở `captures/2026-12-04/sd11-demo-roster/`. Rig, UI smoke và luật đạt. Hoàn thiện ba món trước, dùng chuẩn đã chốt để duyệt từng món ở đợt mở lại. [Quyết định](docs/plan/README.md#đã-chốt) · [Chuẩn nghiệm thu](docs/plan/sd-11-equipment.md#chuẩn-nghiệm-thu-khi-mở-lại-vũ-khí)
@@ -80,11 +84,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-04 | SD-07 | Tích hợp icon buff và Bay/Băng/Ẩn thân. Ghi quy trình, vẽ lại +1/+2/×3/Kích nộ/Hồi máu theo mẫu. | Đã xem bản thử mới ở 960×540/640×360. Chờ duyệt. |
 | 2026-12-04 | SD-15 | Pha A (A1–A9) và Pha B: tab Nhân vật theo DDTank41 với cấp, ô Vũ khí, chỉ số tổng ▲▼ và chỉ số suy ra; thẻ Sảnh dùng chung `Economy.profile_summary`; thứ tự Tab, trạng thái rỗng, C3 nền navy. | UI smoke, luật, quản trị, cấp đạt; ảnh `screenshots/sd-15/pha-b/`, `chot/`, `pha-c/`. Chưa chơi thử tay. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md) |
 | 2026-12-04 | SD-11 | Tích hợp Pháo, Lựu Đạn và Sấm Sét, chốt ba món làm quy chuẩn trước khi mở lại danh mục. | Godot Xvfb 960×540/640×360, rig, UI smoke và luật đạt. [Phạm vi và chuẩn nghiệm thu](docs/plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 | 2026-12-04 | SD-05 · SD-10 | Giới hạn 30 lượt, đầu hàng, phòng Công bằng và sửa dải Tiếp ở lượt cuối. | Luật, UI smoke và chụp Xvfb ba kích thước đạt; chữ 640×360 nhỏ. |
 | 2026-12-03 | SD-03 | Thêm 22 skill Caveman cấp dự án và áp dụng `$caveman-commit` khi chuẩn bị commit. | Nguồn ghim ở `41d4d9a`. [Quy trình](docs/workflow/git-sync.md#soạn-thông-điệp-commit-bằng-caveman) |
-| 2026-12-03 | SD-07 · SD-12 | Tích hợp đủ 25 icon đã duyệt vào danh mục xem trước. | Năm hiệu ứng mới chưa có gameplay; UI smoke và kiểm thử danh mục đạt, còn render màn hình ảo. [Danh mục](docs/design/dao-cu-gunny.md) |
 
 ## Duy trì bộ nhớ
 

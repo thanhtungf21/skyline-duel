@@ -63,6 +63,20 @@ func _check_authored_profiles() -> void:
 		== {"body": 0, "hat": 0, "hair": 2, "glasses": 1}, "A migrated Set takes accessories from the equipped slots")
 	_check(BattleRig.profile_ground_frame(0.0) == 0 and BattleRig.profile_ground_frame(0.55) == 1
 		and BattleRig.profile_ground_frame(-0.55) == 2, "Both authored crawl keys map to their stride half")
+	var StyleB = load("res://equipment/style_b_art.gd")
+	_check(StyleB.applies(Rig.new({"outfit": "outfit_male_pilot"})._profile_look())
+		and StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hat": "hat_aviator", "hair": "hair_short"})._profile_look())
+		and StyleB.applies(Rig.new(Catalog.starter())._profile_look()),
+		"The Pilot kit with short hair, any glasses and no cap or the aviator cap (the starter) uses style B")
+	_check(not StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hair": "hair_swept"})._profile_look())
+		and not StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hat": "piece_outfit_male_captain_hat"})._profile_look())
+		and not StyleB.applies(Rig.new({"outfit": "outfit_male_scout"})._profile_look())
+		and not StyleB.applies({}), "Pieces not fitted to the style B head keep the authored atlas")
+	var face_rig := BattleRig.new({"outfit": "outfit_male_pilot", "hat": "hat_aviator"})
+	_check(face_rig._style_b_face({"expression": "hurt", "tint": Color.WHITE}, {}) == "cry"
+		and face_rig._style_b_face({"expression": "", "tint": Color.WHITE}, {"low_health": true}) == "sad"
+		and face_rig._style_b_face({"expression": "ko", "tint": Color.WHITE}, {}) == "blink",
+		"Style B picks the crying, sad and closed-eye faces from the rig state")
 
 
 func _check_prone_ground_pose() -> void:

@@ -13,6 +13,7 @@ extends RefCounted
 const Catalog = preload("res://equipment/catalog.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
+const StyleB = preload("res://equipment/style_b_art.gd")
 const PILOT_PROFILE = preload("res://art/equipment/outfit_male_pilot_battle.png")
 const INK := Color("#182338")
 const HURT_TINT := Color("#ff9d80")
@@ -445,7 +446,10 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 		_draw_shadow(canvas, p.contact, scale_factor, p.lift)
 	var look := _profile_look()
 	if not p.prone and not look.is_empty():
-		ProfileArt.draw_front(canvas, p.world * p.root, look, p.tint)
+		if StyleB.applies(look):
+			StyleB.draw_front(canvas, p.world * p.root, look, p.tint)
+		else:
+			ProfileArt.draw_front(canvas, p.world * p.root, look, p.tint)
 		return
 	if not p.frame.is_empty() or not p.outfit.is_empty():
 		if not p.outfit.is_empty():
@@ -619,13 +623,18 @@ func _draw_profile_face(canvas: CanvasItem, head: Transform2D, lashes: bool, tin
 	canvas.draw_line(Vector2(9.5, -33.6), Vector2(10.4, -33.7), Color("#a96954") * tint, 0.55, true)
 
 
-func _draw_blink(canvas: CanvasItem, p: Dictionary) -> void:
-	if reduced_motion or not alive or p.tint == FROZEN_TINT:
-		return
+## True for the short moment the eyes close, every 5.6 s at a varied offset.
+func is_blinking(tint: Color) -> bool:
+	if reduced_motion or not alive or tint == FROZEN_TINT:
+		return false
 	var timing := time + phase + 2.8
 	var cycle := floori(timing / 5.6)
 	var blink_at := 3.4 + float(posmod(cycle * 7, 9)) * 0.14
-	if absf(fposmod(timing, 5.6) - blink_at) > 0.062:
+	return absf(fposmod(timing, 5.6) - blink_at) <= 0.062
+
+
+func _draw_blink(canvas: CanvasItem, p: Dictionary) -> void:
+	if not is_blinking(p.tint):
 		return
 	var skin: Color = Color("#ffd1ad") * p.tint
 	for index in [-1, 1]:

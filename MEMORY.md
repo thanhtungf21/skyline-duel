@@ -4,9 +4,13 @@
 
 ## Tiếp tục từ đây
 
-- **SD-11 · Concept Pháo** — Đã dựng hình phác đầu tiên ở `captures/2026-12-04/vu-khi-gunny41/out/phao-concept.png`, chờ người dùng duyệt hình trước khi tiếp tục brief vũ khí; chưa kiểm ma-nơ-canh chuẩn, fit hay render Godot.
+- **SD-11 · Phi công B · đã tích hợp** — `equipment/style_b_art.gd` vẽ bộ Phi công (áo phi công, tóc ngắn, không mũ hoặc mũ phi công, kính bất kỳ, gồm bộ khởi đầu) bằng ảnh `art/equipment/body/chuan/` với tỉ lệ đầu ×1,35, thân ×0,75, đầu che cổ; mặt khóc/nhắm/buồn/chớp; tư thế cầm A2. Món khác giữ atlas. Test rig, UI smoke, luật đạt; ảnh `captures/2026-12-04/phong-cach-b-demo/godot/`. Còn: thân chính diện B, A1/A2 bỏ cổ (tuỳ chọn), vẽ lại các món khác trên ma-nơ-canh. [Cách làm](docs/design/body-size-chuan.md#trong-game)
 
-- **SD-11 · Sản xuất Phi công B** — Lượt 1 nghiệm thu: B3a xong (căn `nhap/B3a-lan-1.png` về B1 bằng `tools/align_to_mannequin.py align --patch`); A1, A2, B2 chưa đạt; B3b–c, C chưa làm. Brief lượt 2 bỏ yêu cầu giữ khung, Claude căn ảnh sửa về ma-nơ-canh. Chờ Codex lượt 2 trong `captures/2026-12-04/phong-cach-b-demo/san-xuat/`.
+- **Quy trình hai cổng duyệt tài sản hình** — Chốt 2026-12-04: trang phục, vũ khí, icon đạo cụ, hiệu ứng đều qua cổng A (concept đủ cơ chế, món đeo vẽ trên ma-nơ-canh, số vẽ đè bằng script) → duyệt → cổng B (sprite, `fit_check`, Godot 960×540 và 640×360 trong `captures/`) → duyệt → mới tích hợp. Brief cho Codex phải ghi rõ hai cổng và điểm dừng. Mỗi mẫu `outfit.md`, `weapon.md`, `accessory.md` có mục **Cổng A phải trình**. [Quy tắc](docs/workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau) · [Mẫu brief Codex](docs/workflow/brief-tai-san-hinh.md)
+
+- **SD-11 · Vũ khí theo Gunny 4.1** — Lượt Codex đầu chỉ ra `out/phao-concept.png` (một ảnh AI, chưa đạt: thiếu đạn, nổ, Pow, tọa độ, tỉ lệ H; báng súng lục; nền lâu đài). Đã sửa `captures/2026-12-04/vu-khi-gunny41/BRIEF-VU-KHI.md` theo hai cổng (mục 5). Bước tiếp: Codex làm cổng A cho Pháo, Claude rà, người dùng duyệt.
+
+- **SD-11 · Sản xuất Phi công B** — Lượt 1: B3a xong sau khi căn `nhap/B3a-lan-1.png` về B1 bằng `tools/align_to_mannequin.py align --patch`. Lượt 2 đã tạo và chờ kiểm như ghi ở trên.
 
 - **SD-09 · Phá sàn và xử rơi** — Đã merge vào `main` ở `4bb39d3` cùng D7 Hạt nhân, SD-15 và SD-02 (PR #5). `Maps.floor_breakable` (chỉ Bến Mây, không áp ở phòng tập), `_settle` sau khi khoét, sự kiện `fall`, `fallen`, rig `start_fall`. Bước tiếp: chơi thử tay, cân số Hạt nhân, cân nhắc mặt nạ T1. [Cách làm](docs/rules/architecture.md#địa-hình-bị-phá-và-rơi-sd-09-nguyên-mẫu-rect2)
 
@@ -96,7 +100,7 @@
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
 | 2026-12-04 | SD-11 · Concept Pháo | Dựng bảng phác cầm, đeo và cảnh thu nhỏ theo phong cách B. | Chờ duyệt; chưa kiểm tỷ lệ thật, Godot hoặc thiết kế đạn và Pow. |
-| 2026-12-04 | SD-11 · Phi công B | Nghiệm thu lượt 1; thêm `tools/align_to_mannequin.py` (căn ảnh sửa về ma-nơ-canh, xóa quầng mờ); B3a xong; brief lượt 2. Thêm skill `skyline-item-icon`. | Tự kiểm công cụ đạt, ca B2 vào B1 bị chặn đúng. A1, A2, B2 vẽ lại; B3b–c, C chưa làm. |
+| 2026-12-04 | SD-11 · Phi công B | Nghiệm thu lượt 1; thêm `tools/align_to_mannequin.py`; B3a xong; tạo lượt 2 A1/A2/B2, B3b–c và C1–C4. Thêm skill `skyline-item-icon`. | Tự kiểm công cụ đạt; ảnh lượt 2 có alpha, chờ căn, tách lớp và ghép thử. |
 | 2026-12-04 | SD-09 · SD-07 D7 | Sàn Bến Mây phá được, luật và hoạt cảnh rơi; đạo cụ Hạt nhân (luật, hiệu ứng, HUD, phòng 1v1); ghi cách làm vào `docs/rules/architecture.md`. Merge SD-15 → SD-02 → PR #5 vào `main` ở `4bb39d3`. | Luật, UI smoke, rig, cấp, quản trị, danh mục đạt trên bản merge. Chưa chơi thử tay. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) |
 | 2026-12-04 | SD-07 | Tích hợp Khiên, hoàn thiện hình nhóm phòng chờ Gunny 4.1 và họ icon +10% đến +50%. | UI smoke, danh mục, luật và render Godot 960×540/640×360 đạt. |
 | 2026-12-04 | SD-15 | Pha A (A1–A9) và Pha B: tab Nhân vật theo DDTank41 với cấp, ô Vũ khí, chỉ số tổng ▲▼ và chỉ số suy ra; thẻ Sảnh dùng chung `Economy.profile_summary`; thứ tự Tab, trạng thái rỗng, C3 nền navy. | UI smoke, luật, quản trị, cấp đạt; ảnh `screenshots/sd-15/pha-b/`, `chot/`, `pha-c/`. Chưa chơi thử tay. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md) |

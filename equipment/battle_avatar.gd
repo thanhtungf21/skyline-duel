@@ -119,6 +119,11 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 		p.shoulder = ProfileArt.SHOULDER
 		p.palm = Vector2(13, -3)
 		p.far_palm = Vector2(20, -2.5)
+		if StyleB.applies(look):
+			p.style_b = true
+			p.neck = StyleB.neck()
+			p.shoulder = StyleB.shoulder()
+			p.back_mount = StyleB.back_mount()
 	var mount := _mount(p, style)
 	var cast_angle := -deg_to_rad(_fire_angle if fired or volley_pending else angle)
 	var muzzle: Vector2 = options.get("muzzle", Vector2(31, -17))
@@ -138,7 +143,7 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	var side := Transform2D(-1.03 if style in ["barrel", "staff"] else 0.05,
 		shoulder + Vector2(-2.0, -9.0))
 	if not look.is_empty() and style in ["barrel", "staff"]:
-		side = Transform2D(-1.52, ProfileArt.BACK_MOUNT + Vector2(-1.0, -7.0))
+		side = Transform2D(-1.52, p.get("back_mount", ProfileArt.BACK_MOUNT) + Vector2(-1.0, -7.0))
 	if id == "lightning":
 		side = Transform2D(-0.52, shoulder + Vector2(4.0, -8.0))
 	var transfer := mount.interpolate_with(side, minf(travel * 2.0, 1.0))
@@ -168,8 +173,12 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 					_charge_age, reduced_motion)
 	if not look.is_empty():
 		var tilt: float = (-0.035 if fired else 0.0) - float(p.hit) * PRONE_HEAD_JOLT
-		ProfileArt.draw_head(canvas, ProfileArt.battle_space(p.profile_head), look, tint, tilt,
-			p.expression == "hurt")
+		if p.get("style_b", false):
+			StyleB.draw_head(canvas, ProfileArt.battle_space(p.profile_head), look, tint, tilt,
+				_style_b_face(p, options))
+		else:
+			ProfileArt.draw_head(canvas, ProfileArt.battle_space(p.profile_head), look, tint, tilt,
+				p.expression == "hurt")
 		_draw_item_glow(canvas, p.drawn_feet, scale_factor)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
@@ -179,8 +188,22 @@ func _draw_profile_body(canvas: CanvasItem, p: Dictionary, scale_factor: float,
 	if not options.get("hide_shadow", false):
 		_draw_shadow(canvas, p.contact, scale_factor, 0.0)
 	var key := profile_ground_frame(p.stride)
+	if p.get("style_b", false):
+		StyleB.draw_body(canvas, ProfileArt.battle_space(p.get("profile_world", p.world)), key, action, p.tint)
+		return
 	ProfileArt.draw_body(canvas, ProfileArt.battle_space(p.get("profile_world", p.world)),
 		p.profile_look.body, key, action, p.tint)
+
+
+## Style B face frame: crying on a hit, eyes shut when knocked out, sad at low health, else blinking.
+func _style_b_face(p: Dictionary, options: Dictionary) -> String:
+	if p.expression == "hurt":
+		return "cry"
+	if p.expression == "ko":
+		return "blink"
+	if options.get("low_health", false):
+		return "sad"
+	return "blink" if is_blinking(p.tint) else ""
 
 
 static func profile_ground_frame(stride: float) -> int:
@@ -194,6 +217,9 @@ func _draw_prone_arm(canvas: CanvasItem, p: Dictionary, palm: Vector2, far: bool
 		super._draw_prone_arm(canvas, p, palm, far, tint)
 		return
 	var shoulder: Vector2 = p.shoulder + (Vector2(5, -1) if far else Vector2.ZERO)
+	if p.get("style_b", false):
+		StyleB.draw_arm(canvas, p.world, shoulder, palm, far, tint)
+		return
 	ProfileArt.draw_arm(canvas, p.world, p.profile_look.body, shoulder, palm, far, tint)
 
 
@@ -213,7 +239,7 @@ func _mount(p: Dictionary, style: String) -> Transform2D:
 	var neck: Vector2 = p.neck
 	var point := torso * Vector2(0.0, neck.y * 0.49) + Vector2(-4.5, -5.3)
 	if p.has("profile_look"):
-		point = ProfileArt.BACK_MOUNT
+		point = p.get("back_mount", ProfileArt.BACK_MOUNT)
 	var rotation := -0.25
 	match style:
 		"hip":

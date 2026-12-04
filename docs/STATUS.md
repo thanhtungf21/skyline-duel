@@ -46,9 +46,11 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
+- **SD-11 · Phi công B · đã tích hợp** — Bộ Phi công (kể cả bộ khởi đầu có kính) vẽ bằng phong cách B qua `equipment/style_b_art.gd` và `art/equipment/body/chuan/`: tỉ lệ đầu ×1,35, thân ×0,75, đầu che cổ; mặt khóc khi trúng đòn, buồn khi thấp máu, chớp mắt; tư thế cầm súng A2; kính atlas đặt theo mắt và tai đầu B. Món khác giữ atlas. `avatar_layers` (thêm ca phạm vi và chọn mặt), `ui_smoke`, `match_rules_items` đạt. Ảnh `tools/captures/sd11_phi_cong_b.gd` và chụp trận ở `captures/2026-12-04/phong-cach-b-demo/godot/`. Còn: thân chính diện B, chơi thử tay. [Cách làm](design/body-size-chuan.md#trong-game)
+
 - **SD-11 · Concept Pháo** — Bản phác cầm và đeo chờ duyệt tại `captures/2026-12-04/vu-khi-gunny41/out/phao-concept.png`; chưa kiểm ma-nơ-canh chuẩn, fit, Godot hay thiết kế đạn/Pow. Sau phản hồi mới tiếp tục brief và hai món còn lại.
 
-- **SD-11 · Bộ Phi công phong cách B** — Lượt 1: B3a (mặt nhắm) xong sau khi căn bằng `tools/align_to_mannequin.py`. Chưa đạt: A1 (ba khung khác thân, cổ và hông lệch), A2 (thiếu cổ da, to hơn A1), B2 (mặt giận, khác B1). Chưa làm B3b–c, C1–C4. Brief lượt 2 bỏ yêu cầu giữ khung 1479×1464 vì công cụ tạo ảnh không giữ được; Claude căn về ma-nơ-canh. Ảnh và brief tại `captures/2026-12-04/phong-cach-b-demo/`; chưa tách lớp hay tích hợp.
+- **SD-11 · Bộ Phi công phong cách B** — Lượt 1: B3a xong sau khi căn bằng `tools/align_to_mannequin.py`; A1, A2 và B2 cần vẽ lại. Kết quả lượt 2 và các bước chờ được ghi trong bàn giao ở trên.
 
 - **SD-07 D7 · Hạt nhân** — Đã có trong 1v1: phím 9, 150 thể lực, 1 lần mỗi trận, vùng sát thương ×1,75, hố 90 px (xuyên sàn Bến Mây và làm rơi). Hiệu ứng: đạn nháy đỏ, khựng 0,08 s, chớp trắng, sóng xung kích bằng bán kính sát thương, cầu lửa, mây nấm, rung camera; giảm chuyển động chỉ hiện vòng bán kính tĩnh. Luật, UI smoke, rig, danh mục đạt. Ảnh `captures/2026-12-04/sd07-hat-nhan/`. Phòng 1v1 hiện Hạt nhân trong dải đạo cụ (ô rộng theo tên, vừa trước nút Bắt đầu; ảnh `captures/2026-12-04/phong-hat-nhan/`). Đã merge vào `main` ở `4bb39d3` ([PR #5](https://github.com/thanhtungf21/skyline-duel/pull/5)). Còn chơi thử và cân số. [Kế hoạch D7](plan/sd-07-items.md#d7--hạt-nhân-thông-số-và-hiệu-ứng-đã-chốt-2026-12-04)
 

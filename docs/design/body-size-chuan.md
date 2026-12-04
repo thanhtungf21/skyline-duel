@@ -1,6 +1,6 @@
 # Body size chuẩn và ma-nơ-canh trang bị
 
-Chốt 2026-12-04 cho nhân vật phong cách B (chibi đầu to). Áp dụng cho tóc, mũ, kính và áo vẽ mới. Atlas hiện tại vẫn đặt món theo điểm neo riêng của từng món ([skill trang bị](../skills/skyline-equipment-art/SKILL.md#đặt-món-theo-mẫu-thiết-kế)) cho tới khi được vẽ lại.
+Chốt 2026-12-04 cho nhân vật phong cách B (chibi đầu to). Áp dụng cho tóc, mũ, kính và áo vẽ mới. Bộ Phi công B đã tích hợp ([cách vẽ trong game](#trong-game)). Các món còn lại vẫn dùng atlas, đặt theo điểm neo riêng của từng món ([skill trang bị](../skills/skyline-equipment-art/SKILL.md#đặt-món-theo-mẫu-thiết-kế)), cho tới khi được vẽ lại.
 
 ## Vì sao cần
 
@@ -24,16 +24,16 @@ DDTank 4.1 cho mọi lớp trang bị dùng chung khung ô và gốc tọa độ
 
 ## Số đo chuẩn
 
-Đơn vị là chiều cao đầu **H**, từ đỉnh sọ tới cằm. Đo từ đầu trọc `B1`/`B2` và thân `A1`/`A2` trong brief sản xuất (`captures/2026-12-04/phong-cach-b-demo/BRIEF-SAN-XUAT.md`, tệp tạm) khi ảnh được duyệt. Ô trống là giá trị chưa đo.
+Đơn vị là chiều cao đầu **H**, từ đỉnh sọ tới cằm. Đo 2026-12-04 trên bộ Phi công B đã duyệt (đầu trọc `B1`/`B2`, thân `A1`/`A2`; bản nháp trong `captures/2026-12-04/phong-cach-b-demo/chuan/`, tệp tạm). Ô trống là giá trị chưa đo.
 
 | Số đo | Ô | Giá trị |
 | --- | --- | --- |
 | Khung đầu nhìn ngang, nhìn thẳng | Đầu | Đầu ở giữa, lề quanh đầu khoảng 0,5H mỗi phía cho tóc xù và mũ cao |
-| H (px trên khung) | Đầu | |
+| H (px trên khung) | Đầu | Nhìn ngang 732 trên khung 1479×1464 (sọ y 366, cằm y 1098); nhìn thẳng 813 trên khung 1705×1625 |
 | Rộng sọ, trán tới gáy | Đầu | Khoảng 1,1H |
-| Đường chân mày, đường dái tai, chân gáy | Đầu | |
-| Cổ, vai, hông, đế giày trên từng khung nằm và khung cầm | Thân | |
-| Tỉ lệ đầu : thân | Cả người | Khoảng 1 : 1,2 |
+| Đường chân mày, đường dái tai, chân gáy | Đầu | Nhìn ngang: chân mày 0,40H dưới đỉnh sọ, dái tai 0,85H; điểm cổ dưới hàm (700, 1060). Nhìn thẳng: chân mày 0,41H |
+| Cổ, vai, hông, đế giày trên từng khung nằm và khung cầm | Thân | Khung nằm A1: đỉnh cổ y 271 ở cả ba khung, đế giày y 519. Khung cầm A2: đỉnh cổ (681, 203). Vai, hông chưa đo |
+| Tỉ lệ đầu : thân | Cả người | Khoảng 1 : 1,2. Trong trận đầu giữ chiều cao sọ-cổ như atlas cũ (96,6 đơn vị), thân nằm cổ-đế 81 đơn vị |
 
 ## Ô và vùng
 
@@ -50,7 +50,8 @@ Bộ mặt B3 trong brief nằm trong vùng giữ trống của tóc, nên đổ
 
 ## Tệp và công cụ
 
-- Ma-nơ-canh, ảnh vùng và tệp khai báo `fit.json` đặt ở `art/equipment/body/chuan/`, tạo sau khi ảnh sản xuất được duyệt. Cấu trúc `fit.json` ghi ở đầu [`tools/fit_check.py`](../../tools/fit_check.py).
+- Ảnh dùng trong game ở `art/equipment/body/chuan/`: mỗi khung (đầu ngang, đầu thẳng, thân nằm, thân cầm) cắt theo một hộp chung để mọi lớp giữ cùng gốc, rồi thu một nửa. Gốc và số đo theo pixel khung gốc ghi trong [`equipment/style_b_art.gd`](../../equipment/style_b_art.gd).
+- Bộ kiểm ở `art/equipment/body/chuan/fit/` (có `.gdignore`, Godot không nạp): ma-nơ-canh khung đầy đủ, lớp tóc và mũ, vùng che, ảnh vùng và `fit.json`. Cấu trúc `fit.json` ghi ở đầu [`tools/fit_check.py`](../../tools/fit_check.py).
 - `tools/fit_check.py` chạy các kiểm ở bảng trên và trả mã 1 khi có lỗi chặn. `--self-test` kiểm chính công cụ với dữ liệu tổng hợp.
 - `tools/align_to_mannequin.py align` đưa ảnh đã sửa bằng công cụ tạo ảnh về khung ma-nơ-canh. Công cụ tạo ảnh thường đổi cỡ khung hoặc dời đầu khi sửa. Lệnh dò tỉ lệ và vị trí trên phần không được đổi (`--ignore` khoanh vùng được đổi), chặn khi sai lệch trung bình vượt ngưỡng, và với `--patch` chỉ lấy vùng được đổi đặt lên ma-nơ-canh. `clean` xóa quầng mờ quanh hình và nới lề.
 
@@ -68,14 +69,17 @@ tools/fit_check.py san-xuat/C1-dau-ngang-toc.png --over-mannequin \
 3. Trình preview kèm phần trăm phủ và cảnh báo. Người duyệt chốt kiểu dáng.
 4. Tích hợp: món chỉ cần tên ảnh, kèm độ lệch nhỏ nếu thật cần. Không đo điểm neo hay tỉ lệ riêng.
 
-## Thay đổi code khi chuyển atlas
+## Trong game
 
-Làm khi có ảnh sản xuất được duyệt:
+Tích hợp 2026-12-04 cho bộ Phi công ([`equipment/style_b_art.gd`](../../equipment/style_b_art.gd)), qua hai cổng duyệt; ảnh duyệt cổng B chụp bằng `tools/captures/sd11_phi_cong_b.gd`.
 
-- Bảng `HAIR`, `HATS`, `GLASSES` và `OUTFITS` trong `profile_avatar_art.gd` bỏ vùng cắt, điểm neo và tỉ lệ riêng từng món. Mỗi ô dùng chung một phép đặt khung lấy từ bảng số đo theo tên dáng.
-- Vùng cắt tóc theo vành mũ đọc từ ảnh vùng che thay cho đa giác.
-- Mặt chọn theo trạng thái từ bộ mặt B3 (thường, nhắm, khóc, buồn) thay cho `_draw_hurt_face`.
-- Rig chuyển động `avatar_rig.gd` và luật trận không đổi.
+- **Phạm vi.** Áo phi công, tóc ngắn, không mũ hoặc mũ phi công, kính bất kỳ (gồm bộ khởi đầu). Món khác, ví dụ tóc khác hay mũ đội trưởng, vẫn vẽ bằng atlas để không có món nào nằm trên đầu nó chưa được căn.
+- **Một phép đặt cho cả đầu.** Đầu trọc, bốn mặt, tóc và mũ chung khung, nên dùng chung điểm cổ dưới hàm và tỉ lệ. Tóc dưới mũ là ảnh tóc đã khoét theo vùng che.
+- **Tỉ lệ kiểu Gunny** (chốt sau khi xem bản nháp): đầu ×1,35 so với đầu atlas, thân ×0,75, đầu hạ 40 px khung thân để che cổ. Vai, chỗ đeo vũ khí và cổ của rig co theo thân.
+- **Mặt theo trạng thái** thay cho `_draw_hurt_face`: khóc khi trúng đòn, nhắm khi bị hạ, buồn khi thấp máu, chớp mắt theo nhịp chớp của rig.
+- **Kính** dùng ảnh atlas, đặt theo đường mắt và tai của đầu B, như `glasses_mount` của atlas.
+- **Chính diện** dùng thân chính diện atlas thu theo thân, chưa có thân chính diện phong cách B.
+- Rig chuyển động và luật trận không đổi. Bảng `HAIR`, `HATS`, `GLASSES`, `OUTFITS` của atlas còn dùng cho các món chưa vẽ lại.
 
 ## Mở rộng nhiều dáng người
 

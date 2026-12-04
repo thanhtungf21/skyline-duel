@@ -46,6 +46,16 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 
 ## Bàn giao
 
+- **SD-07 · Băng/Bay theo chất liệu** — Người dùng từ chối tia điện chung. Đã tạo tảng băng có tuyết và luồng gió, thử scene thật: `captures/2026-12-04/vu-khi-gunny41/out/dan/bang-chat-lieu-dang-bay-960.png`, `bay-chat-lieu-dang-bay-960.png` cùng bản 640; chờ duyệt. Script nháp `bang-bay-chat-lieu-arena.gd`, `xem-bang-bay-chat-lieu.gd`; chưa tích hợp, chưa kiểm giảm chuyển động.
+
+- **SD-07 · Băng/Bay tia mới** — Preview riêng `captures/2026-12-04/vu-khi-gunny41/out/dan/bang-tia-moi-dang-bay-960.png` và `bay-tia-moi-dang-bay-960.png`, có 640; tuyết trắng và mũi tên phân biệt. Mã mẫu `vet-bang-bay-arena.gd`, `xem-bang-bay-tia-moi.gd` chỉ thử, đang gọi script `/tmp`; chưa tích hợp, chưa kiểm giảm chuyển động hoặc bảo toàn các đạn khác.
+
+- **SD-07 · Xem đạn Băng/Bay** — Đã chụp hình hiện hành bằng scene Bến Mây: `captures/2026-12-04/vu-khi-gunny41/out/dan/bang-dang-bay-960.png`, `bay-dang-bay-960.png` và bản 640. Chỉ là hiệu ứng game hiện tại, không phải tia mới; chưa sửa/tích hợp.
+
+- **SD-11 · Vệt đạn mới** — Đã duyệt và tích hợp: Pháo và Sấm Sét vẽ đầu đạn bằng ảnh tia `art/equipment/arsenal/shots/` (thu từ `phao-tia.png`, `sam-set-tia.png`) và vệt mảnh cam/xanh; Pow đầu ×1,4 có quầng, vệt dày sáng hơn (Pháo Pow cũng nhận ra); giảm chuyển động là chấm có viền. Hiệu ứng chạm giữ bản cũ. Bảng duyệt `screenshots/sd-11/dan-tia/01-bang-so-sanh-1200.png`, kịch bản `tools/captures/sd11_dan_tia.gd`.
+
+- **SD-11 · Tia thử scene thật** — `captures/2026-12-04/vu-khi-gunny41/out/dan/kiem-tran-that.gd` gắn lớp thử trên Bến Mây, lấy vị trí đạn và va chạm từ luật thật. Đã chụp thường/Pow, thường/giảm chuyển động ở 960/640 cho Pháo và Sấm Sét: mỗi ca có va chạm; Pow Pháo hiện 1 viên, Sấm Sét 3 viên. Lớp thử chồng hình và hiệu ứng cũ, chưa thay trình bày trong game; chưa kiểm trực tiếp tương tác, Băng/Bay hay chốt đề xuất Pow Pháo. Cần duyệt bản ingame rồi Claude rà trước tích hợp.
+
 - **SD-11 · Tia đạn chuyển động nháp** — Đã dựng `captures/2026-12-04/vu-khi-gunny41/out/dan/preview-chuyen-dong.gd`, render 4 pha Pháo/Sấm Sét thường nhìn và giảm chuyển động ở 960/640 (`bay-<0|1>-<pow|giam>-<0..3>-<rộng>.png`). Quỹ đạo và va chạm mô phỏng để xem hình, nền là ảnh trận cũ có đạn/HUD cũ, không phải trận thật; chưa kiểm trong scene, luồng bắn hoặc tích hợp. Pow Pháo ba viên chỉ là đề xuất.
 
 - **SD-11 · Sprite tia mới** — Người dùng duyệt concept. Đã tạo `captures/2026-12-04/vu-khi-gunny41/out/dan/phao-tia.png`, `sam-set-tia.png`; bảng Godot tĩnh `preview-tia-960.png`, `preview-tia-640.png` chờ duyệt. Chưa thử bay, va chạm hoặc giảm chuyển động; Pow Pháo 3 viên chỉ là đề xuất, luật hiện một viên.

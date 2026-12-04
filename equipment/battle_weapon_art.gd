@@ -18,6 +18,20 @@ const ITEMS := {
 	"fruit": {"style": "kit", "size": 19.0, "color": Color("#ffc581")},
 }
 const SHOT_STYLES := ["cannon", "grenade", "lightning"]
+## Beam art drawn as the shot head (SD-11 shot effects): the glowing ball's place in the sprite
+## (0–1, lands on the flight point) and the trail colour.
+const SHOT_ART := {
+	"cannon": {"texture": preload("res://art/equipment/arsenal/shots/cannon.png"),
+		"ball": Vector2(0.683, 0.504), "trail": Color("#ff9d31")},
+	"lightning": {"texture": preload("res://art/equipment/arsenal/shots/lightning.png"),
+		"ball": Vector2(0.665, 0.503), "trail": Color("#59e9ff")},
+}
+const SHOT_LENGTH := 40.0
+## Pow reads from the first frame: bigger head with a halo, thicker and brighter trail.
+const POW_SHOT_SCALE := 1.4
+const POW_TRAIL_WIDTH := 1.7
+const SHOT_SPARK := Color("#fff5cf")
+const SHOT_INK := Color("#17284b")
 const ELECTRIC := Color("#ffd326")
 const ELECTRIC_CORE := Color("#fff5a3")
 const ELECTRIC_EDGE := Color("#60441d")
@@ -268,6 +282,39 @@ static func flight_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vect
 		"lightning":
 			var phase := _electric_phase(age, reduced, segment + (lane + 1) * 3)
 			_arc(canvas, from, to, alpha, 2.1 if reduced else 5.8, phase, is_tip and not reduced)
+
+
+## One trail segment of a beam shot; `sparkle` marks every third point with a spark.
+static func beam_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vector2, alpha: float,
+		pow_shot: bool, sparkle: bool) -> void:
+	var color: Color = SHOT_ART[id].trail
+	var width := 2.2 * alpha * (POW_TRAIL_WIDTH if pow_shot else 1.0)
+	if pow_shot:
+		canvas.draw_line(from, to, Color(color.lightened(0.35), alpha * 0.32), width * 2.4, true)
+	canvas.draw_line(from, to, Color(color, alpha * (0.85 if pow_shot else 0.60)), width, true)
+	if sparkle:
+		canvas.draw_circle(to, 1.4 * alpha * (1.5 if pow_shot else 1.0), Color(SHOT_SPARK, alpha * 0.8),
+			true, -1.0, true)
+
+
+## Beam shot head along its heading. Reduced motion draws a still outlined dot instead.
+static func beam_shot(canvas: CanvasItem, id: String, point: Vector2, heading: Vector2,
+		pow_shot: bool, reduced: bool) -> void:
+	var art: Dictionary = SHOT_ART[id]
+	var scale := POW_SHOT_SCALE if pow_shot else 1.0
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	if reduced:
+		canvas.draw_circle(point, 6.0 * scale, SHOT_INK, true, -1.0, true)
+		canvas.draw_circle(point, 4.0 * scale, art.trail, true, -1.0, true)
+		canvas.draw_circle(point, 2.0 * scale, Color.WHITE, true, -1.0, true)
+		return
+	var texture: Texture2D = art.texture
+	var size := Vector2(SHOT_LENGTH, SHOT_LENGTH * texture.get_height() / texture.get_width()) * scale
+	canvas.draw_set_transform(point, heading.angle(), Vector2.ONE)
+	if pow_shot:
+		canvas.draw_circle(Vector2.ZERO, size.y * 0.42, Color(art.trail, 0.30), true, -1.0, true)
+	canvas.draw_texture_rect(texture, Rect2(-size * art.ball, size), false)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 static func impact(canvas: CanvasItem, id: String, point: Vector2, progress: float, size: float,

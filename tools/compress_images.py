@@ -60,9 +60,12 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="report without writing")
     parser.add_argument("--allow-art", action="store_true", help="also compress files under art/")
     args = parser.parse_args()
+    if not args.since and not args.paths:
+        parser.error("give PATHs or --since REF")
     files = (changed_pngs(args.since) if args.since else []) + collect(args.paths)
     if not files:
-        parser.error("give PATHs or --since REF")
+        print("no PNG to compress")
+        return 0
     before = after = pending = 0
     for path in dict.fromkeys(files):
         if path.parts and path.parts[0] == "art" and not args.allow_art:

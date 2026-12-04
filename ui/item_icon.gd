@@ -38,6 +38,7 @@ func _init(item_id := 0, pixels := 30.0) -> void:
 	item = item_id
 	edge = pixels
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(pixels, pixels)
 	size = Vector2(pixels, pixels)
 

@@ -60,3 +60,51 @@ Người dùng duyệt 25 hình: +1, +2, x3, +10%, +20%, +30%, +40%, +50%, Băng
 Hình Khiên được duyệt có đạn lệch, nhưng luật hiện hành chỉ giảm sát thương, không phản đạn. Ba ô mua kèm và luật vật phẩm hỗ trợ vẫn thuộc GM-8c. Phương án Hạt nhân làm lại đã được duyệt để xem trước; gameplay phụ thuộc SD-09. Hai món nhóm dành cho chế độ đội chưa có.
 
 Nguồn tác dụng và khác biệt phiên bản: [luật Skyline](../rules/health-and-skills.md#đạo-cụ), [Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/dao-cu-99.html) và [Gunny Mobi](https://gunnymobi.vn/bai-viet/huong-dan/dao-cu.html). Hình là thiết kế mới của Skyline. Chưa kiểm tra render Godot ở 960×540 và 640×360 do môi trường thiếu màn hình ảo.
+
+## SD-07 · Ba bản icon buff tối giản
+
+Tiêu chí duyệt gồm năm món đang dùng trong HUD. Phân biệt bắn nối tiếp, bắn tỏa và tăng sát thương ngay khi nhìn hình. Đọc được số ở ô icon 28 px tại 960×540 và khoảng 19 px tại 640×360. Kiểm cả nút trên cột phải và dải buff sau khi chọn.
+
+Đối chiếu repo `pnkl1999/DDTank41` ở commit `7fcb55290e4c7aabd6887d3c1ccd2621b5080924`. `TemplateAlllist.xml` khai báo tên, mô tả, `Pic`, loại hiệu ứng (`Property1`), lượng hiệu ứng (`Property2`) và giá thể lực (`Property4`). Client Flash nạp bitmap theo `PropCell.info → Template.Pic` và hiển thị 35×35, còn phím tắt và tooltip hiện qua các lớp riêng. Các bản Skyline dùng hình vẽ mới và lấy công dụng làm căn cứ cho hình. [Danh mục DDTank41](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Tank.Request/TemplateAlllist.xml) · [PropCell](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/prop/PropCell.as#L305-L322)
+
+| Icon | ID / Pic | Hành vi trong mã DDTank41 | Cách vẽ |
+| --- | --- | --- | --- |
+| +1 | 10002 / 18 | `AddAttackSpell.Execute` tăng `ShootCount` thêm 1. Mỗi viên còn 90% sát thương. Giá 110. | Hai nhịp liên tiếp trên cùng một hàng. |
+| +2 | 10001 / 19 | Cùng hàm, tăng `ShootCount` thêm 2. Mỗi viên còn 60%. Giá 110. | Ba nhịp liên tiếp, chung hình dạng với +1. |
+| ×3 | 10003 / 20 | `AddBallSpell.Execute` đặt `BallCount = 3`, nhân `CurrentDamagePlus` với 0,5 và chặn khi dùng tất sát. `Living.ShootImp` cho ba viên xuất phát cùng vị trí. Giá 110. | Ba nhánh chung gốc. |
+| +30% · +50% | 10006 / 15 · 10004 / 17 | `AddWoudSpell.Execute` cộng `Property2 / 100` vào `CurrentDamagePlus`. Giá 70 và 85. | Cùng dấu va chạm, mức tăng đọc từ số. |
+
+[AddAttackSpell](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/AddAttackSpell.cs#L9-L27) · [AddBallSpell](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/AddBallSpell.cs#L9-L23) · [ShootImp](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L1779-L1805) · [AddWoudSpell](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/AddWoudSpell.cs#L9-L12)
+
+Đã chọn phong cách A · Số nổi. Bản chỉnh dùng hai viên đạn vàng cùng hướng cho +1, ba viên cùng hướng cho +2 và ba viên xòe từ một gốc cho ×3. Hai icon tăng sát thương lấy trực tiếp từ bản A đầu. Đã xem cột đạo cụ và dải buff khi bật +1 cùng ×3 ở 960×540 và 640×360.
+
+Năm hình đã được duyệt và thay tại các đường dẫn dùng chung trong `art/items/illustrated/`. HUD, phòng 1v1 và Túi hiển thị các hình theo danh sách hiện có của từng màn hình. Ảnh nghiệm thu cục bộ ở `captures/2026-12-04/sd07-buff-icons/`. Bảng `5-dao-cu-tiep-theo.png` lấy hình hiện tại theo thứ tự trong Túi → Đạo cụ → Trận gồm Băng, Bay, Khiên, Kích nộ và Ẩn thân.
+
+### Lượt duyệt Bay, Băng và Ẩn thân
+
+Bay dùng máy bay giấy và dấu tròn điểm đáp. Băng dùng khối băng và một bông tuyết. Ẩn thân dùng mắt gạch chéo. Cả ba dùng mảng màu phẳng và viền đậm để phân biệt được ở 19 px. Đối chiếu hình hiện tại và hình thử trong HUD đối với Bay/Băng, trong Túi đối với cả ba, ở 960×540 và 640×360.
+
+Bản thứ hai chọn mức chi tiết giữa hình gốc và bản tối giản. Bay thêm cung đường bay và hướng mũi máy bay xuống điểm đáp. Băng đưa khuôn mặt phi công vào trong khối băng để thể hiện trạng thái bị giữ. Ẩn thân dùng một phi công có nửa người chuyển thành đường viền. Bảng so sánh ba mức chi tiết và ảnh render Godot nằm ở `captures/2026-12-04/sd07-bay-bang-an-than-v2/`.
+
+Đã tích hợp bản thứ hai. Bay và Băng dùng icon mới trong HUD, phòng 1v1 và Túi. Icon Ẩn thân hiện trong Túi với trạng thái “Đang thiết kế”. Đã xem các màn hình ở 960×540 và 640×360 từ bản game dùng tài nguyên đã nhập.
+
+### Phong cách và quy trình vẽ icon đạo cụ
+
+Dùng bộ Bay, Băng và Ẩn thân bản thứ hai làm chuẩn cho các icon mới. Mỗi hình có một chủ thể chính và một dấu hiệu giúp đọc tác dụng. Bay thêm cung bay và điểm đáp. Băng đặt phi công trong khối băng. Ẩn thân cho nửa người chuyển thành đường viền. [Bay](../../art/items/illustrated/teleport.png) · [Băng](../../art/items/illustrated/freeze.png) · [Ẩn thân](../../art/items/illustrated/stealth.png)
+
+- **Hình và màu.** Vẽ chibi 2D, viền xanh than bo mềm, độ dày vừa khoảng 3–4% bề rộng hình. Dùng 3–4 tông chính, một mảng bóng và một cạnh sáng để thể hiện chất liệu. Giữ hình nhận ra được qua đường bao. Bỏ khung huy chương, viền vàng trang trí, cảnh nền, hào quang và hạt sáng rời.
+- **Công dụng.** Chọn chi tiết từ hành động người chơi cần hiểu. Đếm được hai viên ở +1, ba viên cùng hướng ở +2 và ba viên xòe chung gốc ở ×3. Kích nộ dùng kim đồng hồ hướng lên vùng nộ cao và ngọn lửa. Hồi máu dùng lọ hình tim cùng dấu cộng. Mức Nộ và HP phục hồi thuộc luật trận khi triển khai từng món.
+- **Tạo và duyệt.** Đưa vào ImageGen hai ảnh theo thứ tự gồm icon hiện tại để xác định công dụng và một icon đã duyệt để tham khảo nét vẽ. Xuất từng icon PNG RGBA vuông. Đặt hình hiện tại cạnh bản thử, xem ở cỡ chi tiết và khoảng 19 px trên nền xanh than. Render Godot ở 960×540 và 640×360. Xem HUD cho món có trong trận và Túi cho cả món đang thiết kế. Để ảnh và prompt thử trong `captures/` rồi duyệt trước khi thay tài nguyên dùng chung.
+- **Tích hợp.** Cắt biên trong suốt, giữ tỷ lệ và căn giữa trên ô 192×192 với khoảng 6 px mỗi bên theo chiều dài nhất. Bật mipmap cho PNG đã nhập. Dùng lại đường dẫn trong `art/items/illustrated/`. Kiểm ảnh đã nhập ở cỡ nhỏ, chạy UI smoke và kiểm thử danh mục.
+
+Mẫu prompt dùng lại. Điền một câu nêu chủ thể và cách nó thể hiện hành động.
+
+```text
+Image 1 identifies the current item. Image 2 is the approved art style reference.
+Redraw the item as a single square game sprite on genuine transparent RGBA.
+Show [subject and one cue that explains the gameplay effect].
+Use rounded deep navy ink, 3–4 main tones, one step of cel shading and a restrained
+edge highlight. Make the silhouette and the gameplay cue legible at 19 px.
+Keep clear space around the icon. Omit a badge, scene, ornament, glow and particles.
+Keep lettering only if it identifies this item's effect.
+```

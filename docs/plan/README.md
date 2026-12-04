@@ -19,7 +19,7 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | Bản local | [SD-14 — Bảng quản trị bản debug](sd-14-admin-panel.md) | Ctrl+Shift+D ở Sảnh: tiền tệ, cấp, chỉ số thêm, đá, cường hóa. Chỉ bản debug, quản trị online để phía máy chủ. |
 | Sau SD-11 bản local | [SD-15 — Túi, trang bị và chỉ số theo Gunny 4.1](sd-15-bag-info-ui.md) | Pha A sửa lỗi và hiện chênh lệch, Pha B gộp Nhân vật vào Túi theo bố cục DDTank41, Pha C tùy chọn sau chơi thử. Pha A, B, kiểm tra cuối và C3 xong; Q1–Q6 đã chốt. Còn chơi thử tay, rồi quyết C1, C2. |
 | Sau SD-05 bước 6 | [SD-06 — PvP bằng mã phòng](sd-06-room-pvp.md) | Hai máy thấy cùng trạng thái do máy chủ quyết định, kể cả khi kết nối lại. |
-| Đã có bản local | [SD-11 — Trang bị, ngoại hình và chỉ số nâng cao](sd-11-equipment.md) · [Trang bị local](sd-11-equipment-preparation.md#bản-local) | Có Túi, Cửa hàng, Xưởng và ví ba số dư thử nghiệm. Chỉ số trang bị sau SD-10, kho đồ online sau SD-06, xuyên giáp trước bạo kích. |
+| Đã có bản local | [SD-11 — Trang bị, ngoại hình và chỉ số nâng cao](sd-11-equipment.md) · [Trang bị local](sd-11-equipment-preparation.md#bản-local) · [Rà hiệu ứng Băng, Bay, Lựu Đạn](sd-11-review-bang-bay-luu-dan.md) | Có Túi, Cửa hàng, Xưởng và ví ba số dư thử nghiệm. Chỉ số trang bị sau SD-10, kho đồ online sau SD-06, xuyên giáp trước bạo kích. Bản nháp hiệu ứng Băng, Bay, Lựu Đạn còn chờ duyệt concept và viết lại trước khi tích hợp. |
 | Sau mốc 1v1 hiện tại | [Mở rộng cơ chế trận · SD-09, SD-11, SD-12](sd-12-post-duel-expansion.md) | Thứ tự đề xuất là đào hố và xử thua khi rơi, đạo cụ hỗ trợ, rương trong trận, rồi vũ khí phụ và pet. |
 | Sau SD-06 | [Lộ trình tới phát hành](#lộ-trình-tới-phát-hành) | Gán mã task khi bắt đầu từng giai đoạn. |
 

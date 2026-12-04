@@ -1,0 +1,44 @@
+# SD-07 · SD-11 — Rà bản nháp hiệu ứng Băng, Bay, Lựu Đạn
+
+Ngày rà: 2026-12-04. Đối tượng rà là biên bản Codex bàn giao kèm script thử và ảnh trong `captures/2026-12-04/vu-khi-gunny41/out/dan/`. Thư mục này không được commit nên chỉ có trên máy đã chụp. Tệp chính là `BAN-GIAO-CLAUDE.md`.
+
+Kết luận: biên bản trung thực, đã tự nêu phần lớn giới hạn và không đổi luật. Rủi ro chính là hai bản thử viết đè cả hàm vẽ đạn. Chép nguyên vào game sẽ làm hỏng hình các loại đạn khác.
+
+## Điểm đã đối chiếu, khớp mã
+
+- Băng: `FREEZE_TURNS = 2`. `_apply_blast` tạo sự kiện `freeze`. Phát có sát thương chạm người thì tạo `thaw` ([match_rules.gd](../../battle/match_rules.gd), `_apply_blast`). Hết lượt bỏ cũng tạo `thaw` (vòng `while frozen[next] > 0`). Ảnh hiện số 1 vì đã trừ một lượt bỏ, giải thích đúng.
+- Bay: `_teleport_to` không tìm được chỗ đứng thì gửi sự kiện `teleport` với `from == to`.
+- Lựu Đạn: catalog ghi `shots: 1`, nên Pow vẫn chỉ bắn 1 viên. Câu "mỗi ca một viên" trong biên bản đúng.
+- `/tmp/skyline_chat_lieu.gd` và `/tmp/skyline_grenade_arena.gd` giống hệt `bang-bay-chat-lieu-arena.gd` và `luu-dan-arena.gd` trong captures. Ảnh đúng là chụp từ code đã bàn giao.
+
+## Lỗi phải sửa trước khi tích hợp
+
+1. **Bản thử Băng/Bay viết đè cả `_draw_projectile`** (`bang-bay-chat-lieu-arena.gd`).
+   - Đạn nào không phải Băng (kể cả đạn thường và Hạt nhân) đều bị vẽ thành máy bay giấy.
+   - Mất mũi tên ↑ khi đạn bay khỏi màn hình, mất phần cắt theo khung và mất hình đạn riêng của từng vũ khí (`WeaponArt.beam_shot`, `WeaponArt.projectile`).
+   - Cách sửa: chỉ thêm nhánh cho Băng và Bay vào hàm gốc `_draw_projectile` trong [arena.gd](../../battle/arena.gd), lấy loại đạn theo từng viên (`flight.ammo`) chứ không theo `match_state.ammo`.
+2. **Bản thử Lựu Đạn cũng viết đè `_draw_projectile`** (`luu-dan-arena.gd`). Nó chỉ vẽ đạn `Ammo.NORMAL`, nên Băng, Bay và Hạt nhân bay vô hình, và cũng mất mũi tên ↑. Cách sửa giống mục 1.
+3. **Lựu Đạn trong game đã xoay sẵn.** Hàm gốc đã xoay đạn bằng đúng công thức `round_age * 12.0 * signf(velocity.x)` qua `WeaponArt.projectile`. Phần mới thật chỉ là hình cắt từ `luu-dan.png` và lớp chớp, vòng cam, mảnh bụi lúc nổ. Khi tích hợp, chỉ đưa phần chênh này vào [battle_weapon_art.gd](../../equipment/battle_weapon_art.gd).
+
+## Phần kiểm còn yếu
+
+4. **`kiem-luu-dan.gd` không có `assert`, chỉ in kết quả.** Lớp vẽ riêng `EffectLayer` bị tắt (`visible = false`) nên không có tác dụng, và còn đặt màu xanh lơ cho lựu đạn. Cần bỏ lớp đó và thêm `assert` cho số viên đạn và số vụ nổ.
+5. **Nhận biết "Bay thất bại" bằng `from != to` là đoán gián tiếp.** Nếu phát Bay thành công nhưng đáp đúng chỗ cũ (bắn sát chân), hiệu ứng sẽ báo nhầm là thất bại. Đề xuất thêm trường `"ok"` vào sự kiện `teleport`. Đây là thay đổi nhỏ ở luật, cần người dùng đồng ý.
+6. **Ca Bay thất bại chỉ thử đường "không có mặt đất".** Script xóa hết địa hình (`terrain = []`). Còn thiếu hai đường: bị tường chặn và đè lên đối thủ.
+7. **Ảnh `hoan-thien-bay-dap-thuong-960.png` có vòng đáp cạnh P2 nhưng không thấy rõ P1 đứng ở đó.** Bản đồ nhỏ chỉ hiện một chấm. Cần chụp gần hoặc in tọa độ chân của P1 so với `event.to`.
+8. **Hình khối băng thử ghi cứng cao 67 px** (`_draw_ice`), không theo khung người truyền vào. Khi đổi kích thước nhân vật, khối băng sẽ lệch.
+9. **Ca vỡ băng gọi thẳng `_apply_blast`.** Chưa kiểm vỡ băng qua một phát bắn thật, cũng chưa kiểm hình khi băng tự rã vì hết lượt. Biên bản đã tự ghi điều này.
+
+## Quy trình
+
+10. **Sai thứ tự [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).** Concept máy bay giấy (`bay-may-bay-concept.png`) và hiệu ứng nổ Lựu Đạn (`luu-dan-no-concept.png`) vẫn chờ duyệt, nhưng đã có bản nháp ingame. Câu mở đầu biên bản "Người dùng đã duyệt preview ingame" cần tách rõ: đầu đạn Băng đã duyệt; Bay và hiệu ứng nổ chưa.
+11. **Chưa kiểm được các tham chiếu DDTank41** (commit `7fcb55290e4c7aabd6887d3c1ccd2621b5080924`, `Game.Logic/Phy/Object/SimpleBomb.cs`, `BombAction.as`, `GameLiving.as`) vì repo đó không có trên máy rà. Biên bản đã tự ghi rằng đây chỉ là đối chiếu cơ chế, không phải bằng chứng về hình.
+12. **Thư mục có nhiều bộ ảnh cũ** (`bay-0-*`, `bang-tia-moi-*`, `vet-moi-*`) mà biên bản không nhắc tới. Cần ghi bộ nào là bản cuối.
+
+## Việc cần làm trước khi tích hợp
+
+- [ ] Người dùng duyệt concept máy bay giấy và hiệu ứng nổ Lựu Đạn (cổng 1).
+- [ ] Viết lại hai bản thử thành nhánh thêm vào `_draw_projectile` gốc, giữ mũi tên ↑, phần cắt theo khung và hình đạn từng vũ khí.
+- [ ] Quyết định có thêm trường `ok` vào sự kiện `teleport` không.
+- [ ] Đưa script thử khỏi `/tmp` và thêm `assert`. Bổ sung ca Bay bị tường chặn, Bay đè đối thủ, vỡ băng qua phát bắn thật và băng rã khi hết lượt.
+- [ ] Kiểm ở 960×540 và 640×360, cả hai hướng bắn, chuyển động thường và giảm. Vòng đáp phải hiện cùng lúc nhân vật đến.

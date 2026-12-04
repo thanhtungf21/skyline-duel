@@ -42,7 +42,7 @@ HUD hiển thị lượt, máu, thể lực và hướng gió. Sân rộng gấp
 
 ## Trạng thái phát triển
 
-Bản local đã có trận 1v1, phòng tập, trang bị và HUD. Model B đã áp dụng cho Phi công, Captain và Scout; các ngoại hình chưa chuyển được tạm ẩn. Pow Pháo đã chốt ba viên nhưng luật hiện tại chưa cập nhật. Còn kiểm render Băng/Lựu Đạn và chơi thử; xem [tiến độ và bàn giao](docs/STATUS.md) để biết chi tiết.
+Bản local đã có trận 1v1, phòng tập, trang bị và HUD. Model B áp dụng cho Phi công, Thuyền trưởng và Trinh sát; Tóc Nâu cúp, Vuốt xanh, Rối nâu, Mào Tù Trưởng và mũ NY đã tích hợp. NY thay Mũ Mây và giữ ID cũ; mũ Trinh sát, La bàn và Thuyền trưởng tạm ẩn để sửa vị trí đeo, vật phẩm cũ vẫn giữ trong hồ sơ. Pow Pháo đã chốt ba viên nhưng luật hiện tại chưa cập nhật. Còn kiểm render Băng/Lựu Đạn và chơi thử; xem [tiến độ và bàn giao](docs/STATUS.md) để biết chi tiết.
 
 ## Tiếp tục phát triển
 

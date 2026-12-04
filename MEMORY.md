@@ -4,6 +4,66 @@
 
 ## Tiếp tục từ đây
 
+- **SD-11 · Ẩn bốn mũ** — Đã chặn Trinh sát, La bàn, Thuyền trưởng và mũ thuộc bộ Thuyền trưởng; giữ NY (dùng ID Mây cũ); P2 mặc định không đội mũ. Món cũ vẫn giữ trong hồ sơ, chờ làm lại rig theo quy tắc tọa độ khi tiếp tục.
+
+- **SD-11 · Bốn mũ cũ, người dùng cho phép tự duyệt** — Phải tuân thủ prompt tọa độ: hai góc chung khung đầu, đo ít nhất hai mốc đầu và sai số, mặt nạ tóc cùng khung; chưa có dữ liệu ghép B đáng tin cho cả bốn. `hat_cloud_cap` hiện đã trỏ NY theo thay đổi đang làm, tránh ghi đè. Chưa sửa rig; tiếp tục dựng/đo từng bản ghép từ atlas gốc và kiểm Godot.
+
+- **SD-11 · Mũ NY đã tích hợp** — Thay Mũ Mây, giữ ID `hat_cloud_cap` và chỉ số, cấp trong Túi hồ sơ cũ/mới. Kiểm thử rig/UI PASS, xem Túi và trận 960/640. Dùng lớp tóc dưới mũ Phi công để tránh xuyên; cần xem xét cắt tóc riêng nếu muốn tóc lộ nhiều hơn. Ảnh `captures/2026-12-05/sd11-rework-bon-mu/ny-*.png`.
+
+- **SD-11 · Bốn mũ cũ** — Người dùng xác nhận Mây, Trinh sát, La bàn, Thuyền trưởng và yêu cầu chỉnh cơ chế atlas. Mây cũ đã bị thay dữ liệu bằng NY trong cây làm việc hiện tại; Trinh sát/La bàn chưa mở rig B; Thuyền trưởng dùng atlas profile khác. Cần dựng preview trên cơ sở atlas gốc, đối chiếu mốc trước khi thay vị trí trong rig.
+
+- **SD-11 · Mũ Thuyền trưởng góc ngang** — Rà theo ảnh người dùng: `_atlas_hat` trộn mốc sọ/cổ atlas cũ với tỷ lệ đầu B; chưa thể suy ra sai số 16 đơn vị trận từ hai mốc khác hệ tọa độ; cần đo trên bản ghép. Cần dựng bản so sánh và kiểm mốc, che tóc, hai hướng trên Godot; chờ duyệt trước đổi rig.
+
+- **SD-11 · Mũ NY thử Godot** — Đã tạo ảnh ghép theo hai concept và tờ Godot 960/640 trong `captures/2026-12-05/sd11-rework-bon-mu/ny-*-probe.png`; fit_check hai góc OK. Điểm căn còn ước lượng, chưa đo sai số mốc thứ ba, phối tóc hay cảnh trận thật; chưa đủ cổng B, chưa tích hợp.
+
+- **SD-11 · Mũ NY cổng B** — Người dùng duyệt concept hai góc và giao triển khai. Tách thử bằng imagegen đổi khung: ngang 1618×972 thay vì 1479×1464, thẳng 1536×1024 thay vì 1705×1625, fit_check FAIL; thẳng có quầng. Ảnh thử trong `captures/2026-12-05/sd11-rework-bon-mu/`. Cần map mốc từ concept, so bản ghép rồi render Godot và chờ duyệt cổng B trước tích hợp.
+
+- **SD-11 · Mũ NY** — Người dùng đưa ảnh tham chiếu mũ nhìn ngang: mặt bên chiếm chính, lưỡi nhô theo hướng mặt. Đã dựng `captures/2026-12-05/sd11-rework-bon-mu/ny-concept-ngang-v4.png`, chờ phản hồi; chưa đo mốc hoặc tích hợp.
+
+- **SD-11 · Mũ NY** — Góc ngang v2 bị trả: mũ phải thẳng theo góc mặt. Đã thử `captures/2026-12-05/sd11-rework-bon-mu/ny-concept-ngang-v3.png`, chờ duyệt, chưa kiểm mốc; chính diện đã được chấp nhận.
+
+- **SD-11 · Mũ NY** — Chính diện được chấp nhận; góc ngang bị báo lệch, đã dựng lại `captures/2026-12-05/sd11-rework-bon-mu/ny-concept-ngang-v2.png`, chờ phản hồi. Chưa đủ cổng A, chưa đo fit hay tích hợp.
+
+- **SD-11 · Mũ lưỡi trai NY** — Người dùng đổi hướng: bỏ Mũ Mây, thay mũ NY. Hai concept thô ở `captures/2026-12-05/sd11-rework-bon-mu/ny-concept-*.png` chờ phản hồi; chưa đủ cổng A, chưa dựng bản nháp ingame, chưa tích hợp.
+
+- **SD-11 · Mũ Mây** — Người dùng chấp nhận góc chính diện, báo góc ngang lệch. Đã dựng lại `captures/2026-12-05/sd11-rework-bon-mu/may-concept-ngang-v2.png`, chờ phản hồi; chưa duyệt đủ cổng A, chưa tách sprite hay tích hợp.
+
+- **SD-11 · Rework bốn mũ** — Mây, Trinh sát, La bàn chưa mở trong bảng rig B; Thuyền trưởng ghép atlas và từng ghi nhận tụt. Hai concept Mây thô trong `captures/2026-12-05/sd11-rework-bon-mu/`, chưa đủ cổng A, chưa duyệt; tiếp tục kiểm mốc, phối tóc, vùng che và cỡ chơi.
+
+- **SD-11 · Tóc Rối nâu** — Đã tích hợp sau duyệt, cấp trong Túi cho hồ sơ cũ và mới. Kiểm thử rig và UI đạt, ảnh Túi/trận trong `captures/2026-12-05/sd11-toc-mu-gioi-tinh/integrated-*-hair_tousled-*.png`. Mũ Bưu tá và Thuyền trưởng còn tụt trong trận.
+
+- **SD-11 · Mào Tù Trưởng** — Tích hợp sau duyệt, ID `hat_chieftain`, cấp trong Túi cho hồ sơ cũ và mới. Mũ ngoại hình không cộng chỉ số, dùng hai sprite duyệt cùng gốc đo, tắt tóc khi đội và tắt nét tai ở góc ngang Model B. Ảnh rig tích hợp hai cỡ trong `captures/2026-12-05/mao-tu-truong/`; kiểm rig đạt.
+
+- **SD-11 · Tích hợp tóc model B** — Tóc Nâu cúp (Bob) đã có trong Túi cả hồ sơ cũ và mới. Vuốt xanh mua tại Cửa hàng 100 Xu khóa. Cả hai dùng sprite B và icon từ lớp chính diện; test rig/UI đạt, ảnh Túi/trận Xvfb ở `captures/2026-12-05/sd11-toc-mu-gioi-tinh/integrated-*.png`. Rối nâu là concept kế tiếp; Tóc Buộc và Tóc Bạc xéo từ atlas cũ vẫn ẩn. Mũ Bưu tá/Thuyền trưởng tụt trong trận, ảnh mũ Phi công còn lọn nâu.
+
+- **SD-11 · Tọa độ trang bị model B** — Prompt tóc, mũ, kính dùng chung tọa độ đầu ở từng góc. Preview ngoại hình dùng cùng lớp và phép ghép với game. Prompt áo/vũ khí dùng mốc theo tư thế. Đã kiểm cấu hình và kích thước ảnh vùng. Các món atlas cũ cần chuyển khi có hình mới.
+
+- **SD-11 · Tọa độ tóc model B** — Người dùng yêu cầu tóc và đầu cùng hệ tọa độ từ khâu thiết kế. Đã ghi khung gốc, mốc, vùng cắt và phép chuyển sang texture tại [body size chuẩn](docs/design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b), cập nhật prompt. `fit_check` chỉ chứng minh khung/biên, không chứng minh tóc vừa đầu; cần dựng lại hai kiểu đã duyệt trên cùng khung và kiểm render trước khi tích hợp.
+
+- **SD-11 · Căn tóc 2026-12-05** — Nguyên nhân ảnh thử là hai lớp tách rời không chung khung/gốc ma-nơ-canh, còn script ghép áp cùng phép phóng 1,16 và độ lệch ước lượng. Đã thử biến đổi riêng và render lại `captures/2026-12-05/sd11-toc-mu-gioi-tinh/hair-fit-probe.png`; chưa kiểm mặt trước, mũ, cỡ chơi hoặc tích hợp rig. Không kết luận ma-nơ-canh lỗi.
+
+- **SD-11 · Godot WSL 2026-12-05** — `/home/gbx/.local/bin/godot` 4.7.2, Xvfb và Xauth đã hoạt động. Ảnh ghép sơ bộ `captures/2026-12-05/sd11-toc-mu-gioi-tinh/hair-fit-probe.png` cho thấy hai tóc còn hở quanh đầu; cần căn, kiểm mũ và render trước khi nối rig. `tools/capture-script.sh` lỗi CRLF khi chạy WSL; chạy trực tiếp `xvfb-run` thành công.
+
+- **SD-11 · Tích hợp tóc** — Người dùng yêu cầu tích hợp trực tiếp bob và vuốt xanh. Đã tạo lớp tóc trong suốt hai góc trong `captures/2026-12-05/sd11-toc-mu-gioi-tinh/`; `fit_check` lớp ngang FAIL sai khung 1261×1247 so với 1479×1464. Chưa nối rig hoặc mở trong Túi: cần căn ma-nơ-canh và kiểm che mũ trên Godot WSL.
+
+- **SD-11 · Quy tắc chung trang bị** — Người dùng cho phép triển khai quy tắc tóc, mũ, áo, kính và các món khác: phù hợp ma-nơ-canh đã chốt; che/lộ theo thiết kế. Prompt, body size và cấu hình kiểm vùng tóc/mũ đã cập nhật; vùng mặt/tai là thông tin, kiểm lỗi khung giữ nguyên. `fit_check --self-test` PASS.
+
+- **SD-11 · Tiêu chí tóc/tai** — Người dùng chốt tóc chỉ cần phù hợp ma-nơ-canh; che hay lộ tai không quan trọng. Prompt, thiết kế và `fit_check` đã cập nhật: tai là số liệu tham khảo, không cảnh báo. Tự kiểm công cụ PASS.
+
+- **SD-11 · Tóc che tai 2026-12-05** — Căn bob theo vùng mặt không che vẫn FAIL 9,01 > 6; cần xử lý khung trước bản nháp ingame. Quy tắc tai xem dòng trên.
+
+- **SD-11 · Tóc nam 2026-12-05** — Người dùng duyệt hướng tóc vuốt xanh; bob cũng đã duyệt hướng hình. Cả hai còn lỗi căn khung và chưa có bản nháp ingame được duyệt. Đang chuẩn bị tóc nam rối nâu `hair_tousled`.
+
+- **SD-11 · Tóc nam/nữ 2026-12-05** — Người dùng duyệt hướng tóc bob v2 và yêu cầu hai tóc nam, hai tóc nữ; cần làm rõ bob có tính trong hai tóc nữ. Bob còn sai lệch khung 20,49 > 6; tiếp tục căn, kiểm fit và trình cổng B trước tích hợp. Chuẩn bị concept tóc nam vuốt xanh. Model nữ B và đổi giới tính chưa hoàn thiện. Brief `captures/2026-12-05/sd11-toc-mu-gioi-tinh/BRIEF.md`.
+
+- **SD-11 · Icon Tóc ngắn 2026-12-05** — Đã đổi icon từ atlas cũ sang chính lớp tóc model B, giữ nguyên tóc mặc định. Cần kiểm render UI; tóc bob mới vẫn qua hai cổng duyệt.
+
+- **SD-11 · Tóc ngắn 2026-12-05** — Đã xác định tóc ngắn là mặc định của model B: cả ô tóc rỗng và `hair_short` dùng cùng hình, nên mặc/tháo không tạo khác biệt trên avatar. Các tóc khác đang ẩn chờ chuyển model B; chưa sửa hình hoặc quy tắc.
+
+- **SD-11 · Mũ, tóc, giới tính 2026-12-05** — Rà mũ: Phi công dùng khung B; Bưu tá/Thuyền trưởng chính diện còn đặt atlas độc lập, cần so render thực tế. `frame` bị ép nam và chưa có model nữ B duyệt; chưa bật đổi giới tính. Brief hai tóc, hai mũ và hai cổng tại `captures/2026-12-05/sd11-toc-mu-gioi-tinh/BRIEF.md`. Tiếp tục từ cổng A tóc bob và kiểm mũ trong Godot trên màn hình ảo.
+
+- **SD-11 · Tóc và Set 2026-12-05** — Giữ tóc ngắn và ba set nam đã chuyển model B; các mẫu chưa tương thích tiếp tục ẩn khỏi Túi/Cửa hàng và không áp từ hồ sơ cũ. Đã mở rộng kiểm thử bao quát danh mục; tiếp tục chuyển từng mẫu theo [kế hoạch](docs/plan/sd-11-model-b-migration.md) và hai cổng duyệt.
+
 - **Bàn giao nhánh 2026-12-05** — `sd-11/tho-va-trung-don` tại `619fcca`, đồng bộ với nhánh remote cùng tên; các commit sau PR #6 chưa có bằng chứng đã vào `main`. `tools/captures/probe_args.gd` chưa được Git theo dõi, là script in tham số để thăm dò; chưa xác định cần giữ hay bỏ. Tiếp tục SD-11 theo kế hoạch model B, xử lý Pow Pháo ba viên và kiểm render/chơi thử theo tiến độ.
 
 - **Rà trạng thái duyệt 2026-12-04** — Băng/Lựu Đạn đã duyệt và tích hợp, Bay dùng tia xanh đã duyệt; còn kiểm render sau tích hợp và chơi thử. Preview Áo Tù trưởng, Xưởng và icon Hạt nhân mới vẫn được ghi chờ quyết định nếu tiếp tục. Godot Windows 4.7.2 chạy lại `tests/ui_smoke.gd` và `tests/match_rules_items.gd` headless đều PASS, dù báo lỗi đọc kho chứng chỉ. Các ghi chú bản nháp cũ bên dưới là lịch sử. [Rà hiệu ứng](docs/plan/sd-11-review-bang-bay-luu-dan.md)
@@ -163,13 +223,11 @@
 
 ## Làm gần đây
 
-| Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
-| --- | --- | --- | --- |
-| 2026-12-05 | SD-03 · Rà bàn giao | Cập nhật README, trạng thái nhánh và tệp thăm dò chưa theo dõi. | Đối chiếu Git và ghi chú hiện tại; chưa chạy lại game. |
-| 2026-12-04 | SD-07 · SD-11 · Bàn giao duyệt | Cập nhật trạng thái Băng, Lựu Đạn và Bay sau tích hợp; phân biệt bản nháp cũ. | UI smoke và luật PASS; còn kiểm render trận thật và chơi thử. |
-| 2026-12-04 | SD-02 · HUD trận | Tích hợp mẫu đã duyệt, chuyển đạo cụ mua kèm xuống thanh đáy và phân biệt thanh Thể lực/Máu theo ảnh Gunny. | UI smoke và render Godot hai cỡ. Còn chơi thử tương tác. |
-| 2026-12-04 | SD-02 · SD-07 · Phòng chờ icon | Sắp xếp túi từng ghế và biểu tượng chọn món theo luồng phòng DDTank41. | UI smoke, render Godot 960/640 đạt; còn chơi thử. |
-| 2026-12-04 | SD-07 · Mua đạo cụ; SD-05 · Súng | Kiểm mua ba ô, món trùng, đổi ghế, thiếu vàng, chơi lại và súng mặc định. | Luật, UI smoke và kiểm riêng đạt; cần xem render và chơi thử. |
+- **2026-12-05 · SD-11** — Giữ mũ NY, ẩn mũ Trinh sát, La bàn và Thuyền trưởng; rig và UI smoke đạt, xem Túi/trận hai cỡ.
+- **2026-12-05 · SD-11** — Tích hợp Mào Tù Trưởng cùng ba tóc model B và quy tắc tọa độ phụ kiện.
+- **2026-12-04 · SD-07** — Tích hợp teleport tia xanh, Băng và Lựu Đạn; còn kiểm render Băng/Lựu Đạn.
+- **2026-12-04 · SD-02** — Tích hợp HUD nổi khối đã duyệt.
+- **2026-12-04 · SD-11** — Chuyển thân Thuyền trưởng, Trinh sát sang model B; cần sửa vị trí mũ atlas.
 
 ## Duy trì bộ nhớ
 

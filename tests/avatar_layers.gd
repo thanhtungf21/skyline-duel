@@ -38,8 +38,22 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _check_authored_profiles() -> void:
-	var hats := ["", "piece_outfit_male_pilot_hat", "piece_outfit_male_courier_hat", "piece_outfit_male_captain_hat"]
-	var hair := ["hair_short"]
+	var style_b = load("res://equipment/style_b_art.gd")
+	var hats := ["", "piece_outfit_male_pilot_hat", "piece_outfit_male_courier_hat",
+		"piece_outfit_male_captain_hat", "hat_chieftain", "hat_cloud_cap"]
+	for id: String in Catalog.HIDDEN_HATS:
+		_check(not Catalog.can_equip(id) and not Catalog.playable_loadout({"hat": id}).has("hat"),
+			"Hidden hats cannot appear in a playable loadout: %s" % id)
+	_check(Catalog.can_equip("hat_cloud_cap") and Catalog.playable_loadout({"hat": "hat_cloud_cap"}).get("hat") == "hat_cloud_cap",
+		"The NY cap remains available under the former cloud cap ID")
+	_check(not Catalog.starter(1).has("hat"), "The second starter does not wear a hidden captain hat")
+	_check(Catalog.can_equip("hat_chieftain") and Catalog.icon("hat_chieftain").get_size() == Vector2(1430, 1230),
+		"The Chieftain headdress can be equipped and uses its approved front sprite as an icon")
+	var hair := ["hair_short", "hair_bob", "hair_swept", "hair_tousled"]
+	for index in range(hair.size()):
+		var icon := Catalog.icon(hair[index]) as AtlasTexture
+		_check(icon != null and icon.atlas == style_b.front_hair(index) and icon.region.has_area(),
+			"The icon uses the matching registered front hair: %s" % hair[index])
 	var glasses := ["glasses_round", "glasses_lam", "glasses_purple"]
 	var shirts := ["shirt_pilot", "shirt_commander", "shirt_utility"]
 	for index in range(shirts.size()):
@@ -47,18 +61,21 @@ func _check_authored_profiles() -> void:
 		_check(Catalog.wears_clothing_parts(gear, shirts[index]), "An Áo resolves every stored body slot")
 		for hat_index in range(hats.size()):
 			for lens_index in range(glasses.size()):
-				gear.merge({"hat": hats[hat_index], "hair": "hair_short", "glasses": glasses[lens_index]}, true)
-				var expected := {"body": index, "hat": hat_index, "hair": 0, "glasses": lens_index}
-				var rig := BattleRig.new(gear)
-				_check(rig._profile_look() == expected and Rig.new(gear)._profile_look() == expected,
-					"The bag and arena resolve the same independent art slots")
-				rig.hidden.append("hat")
-				expected.hat = 0
-				_check(rig._profile_look() == expected, "Hiding the hat leaves hair and glasses alone")
+				for hair_index in range(hair.size()):
+					gear.merge({"hat": hats[hat_index], "hair": hair[hair_index], "glasses": glasses[lens_index]}, true)
+					var expected := {"body": index, "hat": hat_index, "hair": hair_index, "glasses": lens_index}
+					var rig := BattleRig.new(gear)
+					_check(style_b.applies(expected) and rig._profile_look() == expected
+						and Rig.new(gear)._profile_look() == expected,
+						"The bag and arena resolve the same independent art slots")
+					rig.hidden.append("hat")
+					expected.hat = 0
+					_check(rig._profile_look() == expected, "Hiding the hat leaves hair and glasses alone")
 		gear.erase("boots")
+		gear.hair = "hair_short"
 		_check(not Catalog.wears_clothing_parts(gear, shirts[index]) and Rig.new(gear)._profile_look().is_empty(),
 			"An incomplete saved kit falls back without replacing its loose pieces")
-	_check(Rig.new({"outfit": "outfit_male_pilot", "hair": "hair_swept", "glasses": "glasses_lam"})._profile_look()
+	_check(Rig.new({"outfit": "outfit_male_pilot", "hair": "hair_ponytail", "glasses": "glasses_lam"})._profile_look()
 		.is_empty(), "A retired hairstyle falls back instead of pairing with the B head")
 	_check(BattleRig.profile_ground_frame(0.0) == 0 and BattleRig.profile_ground_frame(0.55) == 1
 		and BattleRig.profile_ground_frame(-0.55) == 2, "Both authored crawl keys map to their stride half")
@@ -70,7 +87,7 @@ func _check_authored_profiles() -> void:
 	_check(StyleB.applies(Rig.new({"outfit": "outfit_male_captain", "hat": "piece_outfit_male_captain_hat"})._profile_look())
 		and StyleB.applies(Rig.new({"outfit": "outfit_male_scout"})._profile_look()),
 		"The captain and scout bodies with their hats now draw on the B head")
-	_check(not StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hair": "hair_swept"})._profile_look())
+	_check(not StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hair": "hair_ponytail"})._profile_look())
 		and not StyleB.applies(Rig.new({"frame": "female"})._profile_look())
 		and not StyleB.applies({}), "Retired or unfitted pieces keep the authored atlas")
 	var face_rig := BattleRig.new({"outfit": "outfit_male_pilot", "hat": "hat_aviator"})
@@ -216,9 +233,11 @@ func _check_attach_rules() -> void:
 				"%s respects its approved carry size" % part)
 			_check(definition.has("grip"), "%s declares where the hand holds it" % part)
 			continue
-		if not scales.has(prefix):
-			scales[prefix] = []
-		scales[prefix].append(float(definition.scale))
+		# The Chieftain uses full-resolution Model B pixels, unlike the shared legacy hat atlas.
+		if definition.sheet != "hat_chieftain":
+			if not scales.has(prefix):
+				scales[prefix] = []
+			scales[prefix].append(float(definition.scale))
 		if prefix == "weapon":
 			_check(definition.has("grip"), "%s declares where the hand holds it" % part)
 		if prefix == "hat":

@@ -82,10 +82,13 @@ const KITS := {
 	"piece_outfit_male_scout_shirt": ["outfit_male_scout", 2],
 }
 const SETS := {"outfit_male_pilot": 0, "outfit_male_captain": 1, "outfit_male_scout": 2}
-const HAIR_IDS := {"": 0, "hair_short": 0}
+const HAIR_IDS := {"": 0, "hair_short": 0, "hair_bob": 1, "hair_swept": 2, "hair_tousled": 3}
 const GLASSES_IDS := {"": -1, "glasses_round": 0, "glasses_lam": 1, "glasses_purple": 2}
+const HAT_CHIEFTAIN := 4
+const HAT_NY := 5
 const HAT_IDS := {"": 0, "hat_aviator": 1, "piece_outfit_male_pilot_hat": 1,
-	"piece_outfit_male_courier_hat": 2, "hat_captain": 3, "piece_outfit_male_captain_hat": 3}
+	"piece_outfit_male_courier_hat": 2, "hat_captain": 3, "piece_outfit_male_captain_hat": 3,
+	"hat_chieftain": HAT_CHIEFTAIN, "hat_cloud_cap": HAT_NY}
 
 # Frontal crop, collar center and supporting sole for each weapon-free outfit.
 const FRONT_BODIES := [
@@ -135,6 +138,8 @@ static func look(loadout: Dictionary) -> Dictionary:
 	var hat: int = HAT_IDS.get(loadout.get("hat", ""), -2)
 	if -2 in [hair, glasses, hat]:
 		return {}
+	if hat == HAT_CHIEFTAIN and body not in [0, 1, 2]:
+		return {}
 	return {"body": body, "hair": hair, "glasses": glasses, "hat": hat}
 
 
@@ -147,11 +152,9 @@ static func kit_index(loadout: Dictionary) -> int:
 
 
 static func icon_region(art: String) -> Rect2:
-	if HAIR_IDS.has(art) and not art.is_empty():
-		return FRONT_HAIR[HAIR_IDS[art]][0]
 	if GLASSES_IDS.has(art) and not art.is_empty():
 		return FRONT_GLASSES[GLASSES_IDS[art]][0]
-	if HAT_IDS.has(art) and not art.is_empty():
+	if HAT_IDS.has(art) and not art.is_empty() and HAT_IDS[art] <= FRONT_HATS.size():
 		return FRONT_HATS[HAT_IDS[art] - 1][0]
 	return Rect2()
 

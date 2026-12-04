@@ -541,13 +541,17 @@ func _check_profile_migration() -> void:
 	_check(not legacy_look.has("hat") and not legacy_look.has("outfit") and legacy_look.frame == "male"
 		and Catalog.wears_clothing_parts(legacy_look, Economy.FORGE_ITEM),
 		"A v1 profile repairs its approved kit and drops unavailable attire from the active look")
-	var unavailable := {"shirt": "shirt_quilt", "hat": "hat_scout", "hair": "hair_bob", "weapon": "weapon_cannon"}
+	var unavailable := {"shirt": "shirt_quilt", "hat": "hat_scout", "hair": "hair_ponytail", "weapon": "weapon_cannon"}
 	var base_art := ProfileArt.look(Catalog.fitting_look(unavailable))
 	_check(Catalog.playable_loadout(unavailable) == {"weapon": "weapon_cannon"} and base_art.get("body") == 0,
 		"An expired or retired outfit resolves to the compatible base art without equipping extra stats")
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, Economy.FORGE_ITEM, Stones.key("enhance", 1), "migration") == OK,
 		"A wallet transaction migrates a v1 profile")
 	var migrated := Profile.load_profile()
+	_check(Profile.owned_count(migrated, "hair_bob") == 1
+		and Profile.owned_count(migrated, "hair_tousled") == 1
+		and Profile.owned_count(migrated, "hair_swept") == 0,
+		"An existing profile receives Bob once and keeps Swept as a shop offer")
 	_check(int(migrated.schema_version) == Profile.VERSION
 		and Profile.item_record(migrated, "hat_scout").instance_id == "original-hat"
 		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold) - 60,
@@ -556,6 +560,14 @@ func _check_profile_migration() -> void:
 		and Catalog.offer("glasses_mist").is_empty() and Economy.transact(Economy.Action.BUY, "glasses_mist") != OK
 		and Profile.save_loadout(migrated, {"hat": "hat_scout"}) == ERR_INVALID_DATA,
 		"Archived items keep their instance but cannot be purchased or equipped")
+	for id: String in Catalog.HIDDEN_HATS:
+		var fixture := migrated.duplicate(true)
+		fixture.items.append({"instance_id": "hidden-hat-fixture", "item_id": id})
+		fixture.loadouts[0].slots.hat = "hidden-hat-fixture"
+		_check(not Profile.loadout(fixture).has("hat")
+			and fixture.loadouts[0].slots.hat == "hidden-hat-fixture"
+			and fixture.items.back().item_id == id,
+			"A saved hidden hat stays owned but is excluded from the active look: %s" % id)
 	var basic_weapons: Array = migrated.items.filter(func(record: Dictionary) -> bool:
 		return Catalog.item(record.item_id).has("combat"))
 	_check(basic_weapons.size() == 9, "Existing profiles receive all nine basic weapons once")
@@ -1045,7 +1057,11 @@ func _check_lobby() -> void:
 	_check(hub_attack == "Công %d" % hub_summary.stats.attack, "The Person card shows total Công from the shared summary")
 	_check(menu.content.get_global_rect().end.y <= menu.toolbar_panel.get_global_rect().position.y,
 		"The Person page stays above the toolbar")
-	var retired := ["hat_scout", "hair_bob", "glasses_mist", "shirt_quilt", "outfit_female_courier"]
+	var retired := ["hat_scout", "glasses_mist", "shirt_quilt"]
+	for slot: String in ["hair", "outfit"]:
+		for definition: Dictionary in Catalog.options(slot):
+			if not Catalog.can_equip(definition.item_id):
+				retired.append(definition.item_id)
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		for id: String in retired:
 			data.items.append(Profile.new_item(id))
@@ -1054,6 +1070,12 @@ func _check_lobby() -> void:
 	_check(menu.current_page == "bag" and browser.visible and not browser.is_shop, "The toolbar opens the owned inventory")
 	_check(retired.all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
 		"The bag hides retired clothing even when the profile owns it")
+	_check(Catalog.offers().all(func(offer: Dictionary) -> bool: return not retired.has(offer.item_id)),
+		"The shop hides every incompatible hair and set")
+	for id: String in retired:
+		var slot: String = Catalog.item(id).slot_type
+		_check(not Catalog.playable_loadout({slot: id}).has(slot),
+			"Archived item %s cannot appear on a saved look" % id)
 	var saved: Dictionary = browser.committed.duplicate()
 	browser.show_owned("weapon_cannon")
 	_check(browser.detail_value.text == "Sát thương 225", "The bag shows the balanced Cannon damage")
@@ -1195,8 +1217,14 @@ func _check_lobby() -> void:
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
-	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 2
+	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 3
+		and browser.visible_ids.has("hair_swept")
 		and not browser.visible_ids.has("weapon_brass"), "The shop hides archived weapon skins")
+	browser.search.text = Catalog.item("hair_swept").name
+	browser.search.text_changed.emit(browser.search.text)
+	_check(browser.selected_id == "hair_swept" and browser.rig.loadout.hair == "hair_swept"
+		and browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_swept,
+		"The Swept shop offer previews the registered B hair")
 	browser.search.text = "Kính Sương"
 	browser.search.text_changed.emit(browser.search.text)
 	_check(browser.visible_ids.is_empty(), "An archived cosmetic is absent from shop search")
@@ -1239,6 +1267,24 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).get("outfit") == "outfit_male_pilot",
 		"The bag saves the active outfit slot")
+	var before_hair := Profile.loadout(Profile.load_profile())
+	browser.show_owned("hair_bob")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.rig.loadout.get("hair") == "hair_bob"
+		and browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_bob,
+		"Equipping Bob updates the avatar to the registered hair")
+	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_bob",
+		"Bob persists after saving from the bag")
+	browser.show_owned("hair_tousled")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_tousled,
+		"The bag previews the registered Tousled hair")
+	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_tousled",
+		"Tousled persists after saving from the bag")
+	_check(Profile.save_loadout(Profile.load_profile(), before_hair) == OK, "Restore hair after checking the bag")
+	browser.show_page(false, Profile.load_profile())
 	await _check_wardrobe_tabs(browser)
 	await _check_bag_keyboard_and_empty(browser)
 	await _mouse_click(browser.close_button.get_global_rect().get_center())

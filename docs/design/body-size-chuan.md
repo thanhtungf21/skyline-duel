@@ -13,14 +13,14 @@ DDTank 4.1 cho mọi lớp trang bị dùng chung khung ô và gốc tọa độ
 1. **Một cỡ người chuẩn** tên `chuan`. Bảng số đo đặt theo tên dáng để sau này thêm dáng khác mà không đổi code.
 2. **Mỗi ô có khung cố định và một ma-nơ-canh.** Món luôn vẽ chồng lên ma-nơ-canh của ô, trên đúng khung đó. Điểm gắn và tỉ lệ do khung quyết định, dùng chung cho mọi món của ô.
 3. **Kiểu dáng là quyền của họa sĩ.** Tóc xù, mũ cao, áo có cánh được vẽ to tùy ý trong khung. Tóc để hói gáy có chủ ý cũng hợp lệ. Lớp da đầu lộ ra là của chính ma-nơ-canh nên vẫn khớp.
-4. **Máy chỉ chặn lỗi kỹ thuật.** Người duyệt quyết kiểu dáng từ số liệu và preview.
+4. **Máy chỉ chặn lỗi kỹ thuật.** Mũ, tóc, áo, kính và trang bị khác cần phù hợp ma-nơ-canh đã chốt; phần được che hay để lộ tùy thiết kế, không tự quyết định đạt/rớt. Người duyệt quyết kiểu dáng từ số liệu và preview.
 
 | Kiểm | Kết quả | Lý do |
 | --- | --- | --- |
 | Ảnh đúng kích thước khung | Chặn | Sai khung thì không còn đúng chỗ |
 | Nét chạm mép khung | Chặn | Món bị cắt; nới khung hoặc vẽ lại |
 | Phần trăm phủ từng vùng báo cáo, ví dụ sọ và gáy | Chỉ báo | Để người duyệt thấy nhanh chỗ hở, kể cả hở có chủ ý |
-| Vẽ vào vùng giữ trống, ví dụ mặt dưới chân mày | Cảnh báo | Mái che mắt làm mặt nhắm và mặt khóc khó đọc. Dùng được khi người duyệt chấp nhận rõ |
+| Phủ các vùng như mặt, mắt, tai | Chỉ báo | Cho thấy phần bị che theo thiết kế và khi phối đồ; không tự sinh cảnh báo |
 
 ## Số đo chuẩn
 
@@ -36,11 +36,42 @@ DDTank 4.1 cho mọi lớp trang bị dùng chung khung ô và gốc tọa độ
 | Thân nhìn thẳng | Thân | Khung đầu nhìn thẳng nới xuống 1705×2150 (ma-nơ-canh `fit/body_front.png`, đầu B2 giữ nguyên). Đáy cằm y 1222, đế giày y 1787 (D1.3): cằm→đế 0,69H; rộng kể cả tay 0,67 bề ngang đầu tính cả tai. Không cổ, cổ áo nằm dưới cằm. Khung màn hình đặt theo chiều cao đỉnh mũ y 310 tới y 1714 (D1.2), nên `StyleB` thu cả hình theo chân về chiều cao đó (`FRONT_FIT_HEIGHT`) |
 | Tỉ lệ đầu : thân | Cả người | Khoảng 1 : 1,2. Trong trận đầu giữ chiều cao sọ-cổ như atlas cũ (96,6 đơn vị), thân nằm cổ-đế 81 đơn vị |
 
+## Hợp đồng tọa độ sprite tóc model B
+
+Tóc, mũ và kính mới dùng **cùng hệ tọa độ của đầu đã chốt**. Gốc `(0, 0)` nằm ở góc trên trái, X tăng sang phải, Y tăng xuống dưới. Thiết kế riêng cho góc ngang và chính diện trên hai ảnh ma-nơ-canh tương ứng.
+
+| Dữ liệu | Nhìn ngang, quay phải | Chính diện |
+| --- | --- | --- |
+| Ma-nơ-canh gốc | `fit/head_side.png`, 1479×1464 | `fit/head_front.png`, 1705×1625 |
+| Điểm neo đầu trong khung gốc | Cổ dưới hàm `(700, 1060)`; đỉnh sọ `y=366` | Mắt `(852, 895)`; vùng mặt `(406, 406, 893, 813)` là `(x, y, rộng, cao)` |
+| Điểm tham chiếu để đối chiếu | Mắt `(922, 790)`, tai `(605, 862)` | Tâm đường mắt `(852, 895)` |
+| Vùng cắt chung khi đưa vào game | Gốc `(217, 242)`, rộng 1138, cao 1068 | Gốc `(395, 301)`, rộng 924, cao 930 |
+| Ảnh lớp trong game | 569×534, đúng một nửa vùng cắt | 462×465, đúng một nửa vùng cắt |
+
+Các số này lấy từ ma-nơ-canh, kích thước ảnh đầu/tóc hiện có và hằng số `SIDE_ORIGIN`, `FRONT_ORIGIN`, `TEXTURE_SCALE` trong `equipment/style_b_art.gd`. Điểm tham chiếu là mốc để đối chiếu, **không yêu cầu tóc phải che hoặc để lộ tai, mắt**.
+
+| Món | Mốc thiết kế và kiểm tra |
+| --- | --- |
+| Tóc | Lấy đường sọ, chân tóc và gáy trực tiếp trên ma-nơ-canh. Kiểm phần tóc còn lộ khi đội mũ. |
+| Mũ | Lấy đỉnh sọ và đường tiếp xúc của vành trên bản ghép. Xuất vùng che tóc cùng khung, gốc và phép cắt với mũ. |
+| Kính | Góc ngang đặt tâm tròng tại `(922, 790)` và điểm gọng qua tai tại `(605, 862)`. Chính diện dùng tâm đường mắt `(852, 895)` làm mốc chung. Đối chiếu cầu kính và từng tròng theo mắt thật trên ma-nơ-canh. |
+
+1. Với mỗi hướng, thiết kế chồng lên đúng ma-nơ-canh và xuất lớp phụ kiện RGBA **cùng kích thước và gốc với đầu**. Dùng mốc để vẽ vị trí và kích thước ngay trên ảnh gốc. Phần che hoặc lộ theo thiết kế.
+2. Khung đúng kích thước chưa chứng minh tóc vừa: chồng lớp tóc lên đầu ở `(0, 0)` và đối chiếu chân tóc, đỉnh, gáy với mẫu đã chọn, kể cả vùng được che. Máy báo độ phủ để tham khảo; người xem kiểm tra các khe hở, xuyên lớp và hình dáng. Nếu ảnh sinh ra dời mặt hay đổi kích thước, đưa về khung bằng căn theo các mốc **không bị tóc che**, kiểm sai lệch và xem lại, không dùng hệ số đoán từ một ảnh khác.
+3. Sau khi khung đầy đủ đạt, dùng **cùng vùng cắt** trong bảng và thu đều về nửa kích thước cho mọi lớp đầu tương ứng. Điểm `(x, y)` trong khung gốc trở thành `((x - 217) / 2, (y - 242) / 2)` cho ảnh ngang và `((x - 395) / 2, (y - 301) / 2)` cho ảnh chính diện. Không tự canh lại mỗi lớp theo biên tóc. Nếu tóc vượt vùng cắt chung, cần mở rộng vùng cắt **của mọi lớp cùng hướng và cập nhật gốc rig**, không cắt cụt hoặc tự đổi riêng một lớp.
+4. Tóc, đầu và các mặt cùng hướng phải dùng cùng `origin`, tỉ lệ, điểm cổ và chuyển động. Với mũ, chuẩn bị lớp/vùng che cùng tọa độ để chỉ che phần tóc thực sự nằm dưới mũ; kiểm tra không mũ, các mũ liên quan, hai hướng, biểu cảm và cỡ chơi. Cách che cụ thể phải đúng thiết kế của từng món, không mặc định mọi kiểu tóc dùng lớp tóc dưới mũ của tóc ngắn.
+
+Ảnh xem trước ngoại hình trên UI lấy từ bản ghép dùng cùng sprite và phép đặt như avatar. Sau khi ghép, UI có thể thu phóng **toàn bộ nhân vật** để vừa khung. Icon ô đồ có thể cắt sát để dễ nhận diện, nhưng vùng cắt của icon không dùng để đặt món lên nhân vật.
+
+Trong mã hiện tại, Tóc ngắn, Tóc Nâu cúp, Tóc Vuốt xanh và mũ Phi công dùng lớp chung khung. Kính ngang từ atlas cũ được xoay và co theo đoạn mắt–tai. Kính chính diện dùng mốc đường mắt và tỷ lệ riêng trong atlas. Mũ Bưu tá và Thuyền trưởng còn đi theo đường đặt atlas riêng. Các lớp mới dùng phép đặt chung của đầu khi được tích hợp. Căn đúng tọa độ giữ vị trí và tỷ lệ tương đối giữa các lớp. Độ ôm đầu và cách che được kiểm trên ảnh ghép.
+
+**Giới hạn kiểm tra hiện tại:** `fit_check` kiểm kích thước, biên và thống kê vùng phủ; nó **không chứng minh** vùng tóc vừa với đường đầu. `align_to_mannequin.py` cần những phần ma-nơ-canh không bị chỉnh để căn, nên không thể tự suy ra vị trí chính xác từ ảnh chỉ có tóc trên nền trong suốt. Các ảnh `bob-side-isolated.png` và `swept-side-isolated.png` tạo độc lập là ví dụ chưa có hệ tọa độ chuẩn; không dùng trực tiếp làm sprite chỉ bằng cách thu phóng ước lượng.
+
 ## Ô và vùng
 
-| Ô | Khung | Món | Vùng báo cáo | Vùng giữ trống |
+| Ô | Khung | Món | Vùng báo cáo | Lưu ý phối hợp |
 | --- | --- | --- | --- | --- |
-| Đầu nhìn ngang | `head_side` | Tóc, mũ, kính | Sọ, gáy (tóc); đỉnh và sau đầu (mũ); hai tròng (kính) | Mặt dưới chân mày; tai (tóc); ngoài dải mắt và tai (kính) |
+| Đầu nhìn ngang | `head_side` | Tóc, mũ, kính | Sọ, gáy, tai, mặt (tóc); đỉnh, tai, mặt (mũ) | Đường mắt, tai và phần che theo thiết kế |
 | Đầu nhìn thẳng | `head_front` | Tóc, mũ, kính | Như trên | Như trên |
 | Thân nằm | `body_ground` | Áo, 3 khung nằm và bò | Cổ áo, vai, hông | Vùng cổ gắn đầu |
 | Thân nhìn thẳng | `body_front` | Áo nhìn thẳng (bộ đầy đủ: áo, quần, ủng, tay) | Chưa đặt | Vùng dưới cằm mà đầu che |
@@ -48,7 +79,9 @@ DDTank 4.1 cho mọi lớp trang bị dùng chung khung ô và gốc tọa độ
 
 Mũ đi kèm một ảnh **vùng che** cùng khung, thay cho đường vành 5 điểm của atlas cũ. Phần tóc trong vùng che bị ẩn. Phần tóc xù ra ngoài, như hai bên và sau gáy dưới mép mũ, vẫn hiện.
 
-Bộ mặt B3 trong brief nằm trong vùng giữ trống của tóc, nên đổi mặt không phải vẽ lại tóc.
+Mọi món cần phù hợp ma-nơ-canh đã chốt; phần che hoặc để lộ tùy kiểu dáng. `fit_check` báo tỷ lệ phủ vùng mặt, tai và các vùng có cấu hình để tham khảo, không đánh giá đạt/rớt chỉ vì bị che. Vẫn kiểm tra thứ tự lớp và phối hợp các món.
+
+Bộ mặt B3 dùng chung khung; kiểm tra phần bị che khi đổi biểu cảm.
 
 ## Tệp và công cụ
 

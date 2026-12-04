@@ -3,9 +3,12 @@ extends RefCounted
 const DATA = preload("res://equipment/catalog.json")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
+const StyleB = preload("res://equipment/style_b_art.gd")
 const SHEETS := {
 	"base": preload("res://art/equipment/base.png"),
 	"hat": preload("res://art/equipment/hat.png"),
+	"hat_chieftain": StyleB.CHIEFTAIN_FRONT,
+	"hat_ny": StyleB.NY_FRONT,
 	"shirt": preload("res://art/equipment/shirt.png"),
 	"glasses": preload("res://art/equipment/glasses.png"),
 	"hair": preload("res://art/equipment/hair.png"),
@@ -27,6 +30,8 @@ const SHEETS := {
 }
 const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon", "outfit", "pants", "boots"]
 const DEMO_DEFAULT_WEAPON := "weapon_cannon"
+const HIDDEN_HATS := ["hat_scout", "hat_compass", "hat_captain",
+	"piece_outfit_male_captain_hat"]
 const DEMO_WEAPONS := [DEMO_DEFAULT_WEAPON, "weapon_grenade", "weapon_lightning"]
 const QUEST_ITEMS := {
 	"quest_cloud_dispatch": {"name": "Thư Bến Mây", "kind": "quest", "slot_type": "material",
@@ -91,10 +96,11 @@ static func item(item_id: String) -> Dictionary:
 
 static func starter(index := 0) -> Dictionary:
 	var loadout := clothing_parts("shirt_pilot" if index == 0 else "shirt_utility")
-	loadout.merge({"hat": "piece_outfit_male_pilot_hat" if index == 0 else "hat_captain",
-		"hair": "hair_short",
+	loadout.merge({"hair": "hair_short",
 		"glasses": "glasses_round" if index == 0 else "glasses_purple",
 		"weapon": "weapon_standard" if index == 0 else "weapon_brass"})
+	if index == 0:
+		loadout.hat = "piece_outfit_male_pilot_hat"
 	return loadout
 
 
@@ -106,6 +112,8 @@ static func visible_art(loadout: Dictionary, slot: String) -> String:
 
 
 static func can_equip(id: String) -> bool:
+	if id in HIDDEN_HATS:
+		return false
 	match item(id).get("slot_type", ""):
 		"hat": return ProfileArt.HAT_IDS.has(id)
 		"hair": return ProfileArt.HAIR_IDS.has(id)
@@ -199,6 +207,14 @@ static func texture(part: String) -> Texture2D:
 
 
 static func icon(part: String) -> Texture2D:
+	if not part.is_empty() and ProfileArt.HAIR_IDS.has(part):
+		if not _profile_icons.has(part):
+			var sprite := AtlasTexture.new()
+			sprite.atlas = StyleB.front_hair(ProfileArt.HAIR_IDS[part])
+			sprite.region = Rect2(sprite.atlas.get_image().get_used_rect())
+			sprite.filter_clip = true
+			_profile_icons[part] = sprite
+		return _profile_icons[part]
 	var region := ProfileArt.icon_region(part)
 	if not region.has_area():
 		return texture(part)
@@ -212,7 +228,9 @@ static func icon(part: String) -> Texture2D:
 
 
 static func icon_tint(part: String) -> Color:
-	return Color.WHITE if ProfileArt.icon_region(part).has_area() else tint(part)
+	if (not part.is_empty() and ProfileArt.HAIR_IDS.has(part)) or ProfileArt.icon_region(part).has_area():
+		return Color.WHITE
+	return tint(part)
 
 
 ## Where a part's image lands in its bone's space, in rig units. Derived from the attach rule:

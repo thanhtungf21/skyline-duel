@@ -4,7 +4,7 @@ Lập 2026-12-04, sau khi chốt model B (đầu ×1,35, thân ×0,75) làm hư�
 
 ## Trạng thái hiện tại
 
-`StyleB.applies()` nhận `body in [0, 1, 2]` (Phi công, Thuyền trưởng, Trinh sát), `hair == 0` (tóc ngắn), `hat in [0, 1, 2, 3]` (không mũ, Phi công, courier piece, captain). Tổ hợp khác vẫn rơi về `ProfileArt` atlas cũ.
+`StyleB.applies()` nhận `body in [0, 1, 2]` (Phi công, Thuyền trưởng, Trinh sát), `hair in [0, 1, 2]` (Tóc ngắn, Nâu cúp, Vuốt xanh), `hat in [0, 1, 2, 3]` (không mũ, Phi công, Bưu tá, Thuyền trưởng). Tổ hợp ngoài bảng này vẫn có đường vẽ atlas cũ.
 
 Danh mục theo `equipment/catalog.json`:
 
@@ -14,7 +14,7 @@ Danh mục theo `equipment/catalog.json`:
 | Áo (stat_gear) | 5 | Phi công + Chỉ huy + Dã ngoại ✓ (theo bộ); 4 áo lẻ cần thân B |
 | Mũ | 5 | Phi công ✓, captain ✓, courier ✓; Mây/La bàn/Thuyền trưởng lẻ cần vẽ |
 | Kính | 7 | Tất cả gắn lại trên đầu B (cơ chế mắt–tai) ✓ |
-| Tóc | 6 | Tóc ngắn ✓; bob chờ duyệt lại cổng 2 (giảm phồng); 4 kiểu còn ẩn |
+| Tóc | 6 | Tóc ngắn, Nâu cúp, Vuốt xanh và Rối nâu đã dùng model B. Tóc Buộc và Tóc Bạc xéo còn ẩn. |
 
 ## Việc làm bằng code (không cần art mới)
 
@@ -30,8 +30,7 @@ Mỗi món qua cổng A (concept đủ cơ chế, vẽ trên ma-nơ-canh) rồi 
 - 4 mũ: Mây, Trinh sát, La bàn, Thuyền trưởng.
 - 4 thân áo: Giáp vai (Trinh sát), Chần xanh, Dã ngoại, Chỉ huy.
 - 9 bộ outfit không phải Phi công (nam: Trinh sát, Bưu tá Mây, Thợ máy, Thuyền trưởng; nữ: Phi công, Trinh sát, Bưu tá Mây, Thợ máy, Thuyền trưởng).
-- 4 tóc: Buộc, Rối, Vuốt xanh, Bạc xéo.
-- Tóc bob: bản chỉnh giảm độ phồng ("hơi ngố") trước khi duyệt lại cổng 2.
+- 3 tóc còn ẩn: Rối, Buộc, Bạc xéo. Tiếp tục căn concept Rối nâu theo [tọa độ model B](../design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b).
 
 Lưu ý: torso B dùng `body_ground`/`body_hold`/`body_front` ba tư thế + `GROUND_FRAMES`/`HOLD_*` mốc; brief phải yêu cầu đủ ba tư thế và mốc khớp khung chuẩn.
 
@@ -43,7 +42,7 @@ Lưu ý: torso B dùng `body_ground`/`body_hold`/`body_front` ba tư thế + `GR
 
 ## Thứ tự đề xuất tiếp theo
 
-1. Chỉnh tóc bob bớt phồng rồi duyệt cổng 2 (bán hàng đầu tiên cho tóc).
-2. Brief Codex theo lượt: 4 mũ lẻ (Mây, La bàn, Trinh sát, Thuyền trưởng) → 4 thân áo nam → 4 tóc → các bộ nữ.
+1. Hoàn thiện concept Rối nâu trên mannequin B.
+2. Chuẩn bị brief các mẫu còn lại theo nhóm mũ, thân áo, tóc và bộ nữ.
 3. Mỗi lượt duyệt xong mở rộng `HAIR_IDS`/`HAT_IDS`/`SETS`, chụp render, chạy test, commit.
 4. Chỉ xóa atlas ngang cũ bằng PR riêng khi tất cả bộ đã chuyển.

@@ -39,7 +39,17 @@ Không mũ, không kính, không vũ khí.
 
 ## Phong cách B: vẽ trên ma-nơ-canh
 
-Đính kèm ma-nơ-canh thân của ô (`body_ground` ba khung nằm, `body_hold` hoặc `body_front` nhìn thẳng) và yêu cầu sửa trực tiếp trên ảnh, giữ nguyên khung, vị trí cổ, vai, hông và đế giày. Chạy `tools/fit_check.py` với `--kind` tương ứng trước khi trình preview. Chi tiết ở [body size chuẩn](../../../design/body-size-chuan.md).
+Đính kèm ma-nơ-canh thân đúng tư thế. Các mốc hiện dùng lấy từ `equipment/style_b_art.gd`, đo từ góc trên trái của tờ gốc:
+
+| Khung | Mốc cần giữ khi tạo ảnh |
+| --- | --- |
+| `body_ground` | Cổ ba tư thế lần lượt (454, 271), (1156, 271), (1863, 271). Đường đế y=519. |
+| `body_hold` | Cổ (681, 203), vai cầm (670, 395), đường đế y=520. |
+| `body_front` | Khung 1705×2150, cằm y=1222, đường đế y=1787. |
+
+Thêm vào prompt: “Paint on the supplied pose canvas. Preserve its size, top-left origin, neck, joints and sole line. Export the body layer in the same coordinate system.” Dùng cùng lớp thân để ghép bản xem trước. `fit_check.py --kind outfit_front` kiểm được khung chính diện. Với hai tờ trận, đối chiếu các mốc trên bản ghép Godot. Chi tiết ở [body size chuẩn](../../../design/body-size-chuan.md).
+
+Áo có thể che hoặc để lộ các phần của ma-nơ-canh theo thiết kế; đánh giá độ khớp và chuyển động theo ma-nơ-canh, không áp đặt phải lộ bộ phận cụ thể.
 
 ## Prompt sửa áo đang có
 

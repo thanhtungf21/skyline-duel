@@ -35,6 +35,8 @@ Màu chủ đạo <màu>, chi tiết kim loại <màu>. Đọc rõ hình dáng �
 Không có tay, không có nhân vật.
 ```
 
+Sau khi có ảnh, ghi kích thước canvas và tọa độ pixel từ góc trên trái của điểm nắm, điểm phát và điểm dùng để ghép khi đeo lưng. Giữ các mốc đi cùng ảnh khi cắt hoặc đổi cỡ. Dùng lớp vũ khí đó để ghép các tư thế trên ma-nơ-canh và làm ảnh xem trước. Vũ khí có phép đặt riêng cho tư thế cầm và đeo, dùng mốc của từng tư thế thay vì khung chung của phụ kiện đầu.
+
 ## Prompt sửa vũ khí
 
 ```
@@ -60,4 +62,4 @@ Chụp bản render hiện tại ở tư thế đứng, ngắm, bắn và bò, t
 
 - `tests/ui_smoke.gd --fixed-fps 60` đạt, trong đó kiểm tra chỉ số mọi vũ khí.
 - Chạy `tests/match_rules_items.gd` khi đổi `combat` hoặc bán kính hố.
-- Xem ngắm, bắn, bò và hai hướng ở 960×540 và 640×360. Vũ khí không che mặt, đạn ra đúng miệng nòng.
+- Xem ngắm, bắn, bò và hai hướng ở 960×540 và 640×360. Mức che mặt theo thiết kế phù hợp ma-nơ-canh; đạn ra đúng miệng nòng.

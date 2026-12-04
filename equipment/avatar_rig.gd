@@ -69,6 +69,8 @@ var loadout: Dictionary
 ## Slots the player chose to hide (see HIDEABLE). Hidden gear keeps its stats; only the look
 ## changes, and hair is no longer cut by a hidden hat.
 var hidden: PackedStringArray = []
+## Some fitted hats cover the ear in profile without extending their visible sprite.
+var show_side_ear := true
 var accent: Color
 var time := 0.0
 var phase := 0.0
@@ -495,13 +497,16 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 
 
 func _profile_look() -> Dictionary:
-	if hidden.is_empty():
-		return ProfileArt.look(loadout)
-	var visible := loadout.duplicate()
-	for slot: String in HIDEABLE:
-		if slot in hidden:
-			visible.erase(slot)
-	return ProfileArt.look(visible)
+	var visible := loadout
+	if not hidden.is_empty():
+		visible = loadout.duplicate()
+		for slot: String in HIDEABLE:
+			if slot in hidden:
+				visible.erase(slot)
+	var look := ProfileArt.look(visible)
+	if not look.is_empty() and not show_side_ear:
+		look.show_side_ear = false
+	return look
 
 
 func _draw_mixed(canvas: CanvasItem, p: Dictionary, options: Dictionary) -> void:

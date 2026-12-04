@@ -185,6 +185,15 @@ Ngày 2026-12-02 trên nhánh `sd-11/xep-lop-hoat-anh`. [Tờ mẫu 42 ô](../..
 
 Phân tích ngày 2026-12-02 theo yêu cầu "có nên ẩn tóc khi đội mũ" và "thêm cơ chế ẩn mũ, trang trí". [So sánh hiện/ẩn](../../screenshots/sd-11/phoi-do/an-mu-kinh.png) · [8 bộ phối](../../screenshots/sd-11/phoi-do/8-bo-phoi.png)
 
+Trên model B, Tóc Nâu cúp và Vuốt xanh có lớp riêng cho hai góc và hai lớp tóc dưới mũ Phi công. Icon cắt từ lớp chính diện mà avatar dùng. [Tọa độ và vùng cắt chung](body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b)
+
+<details>
+<summary>Brief tạo hình tóc model B</summary>
+
+Theo [prompt phụ kiện](../skills/skyline-equipment-art/prompts/accessory.md#phong-cách-b-vẽ-trên-ma-nơ-canh), dựng riêng từng góc trên ma-nơ-canh chuẩn, giữ điểm tham chiếu và kích thước đầu. Nâu cúp dùng nâu ấm, mái quét lệch và ôm gọn gáy. Góc ngang rút lọn phía xa lên trên mũi. Vuốt xanh có mái xanh đậm vuốt lên, gáy ngắn. Vùng che tai theo kiểu tóc. Dùng cùng gốc khi đặt lớp tóc và khi cắt theo vành mũ Phi công.
+
+</details>
+
 ### Cách ghép đang chạy
 
 | Trường hợp | Quy tắc | Món |

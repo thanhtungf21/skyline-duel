@@ -7,14 +7,22 @@ const STRAP_BRASS := Color("#ffce80")
 const DRAW_TIME := 0.20
 const ACTION_HOLD := 0.10
 const ACTION_RETURN := 0.20
+# Seconds for draw, release and return.
+const MOTION := {
+	"cannon": Vector3(0.23, 0.13, 0.25),
+	"grenade": Vector3(0.28, 0.12, 0.16),
+	"lightning": Vector3(0.18, 0.09, 0.18),
+}
 const CRAWL_STRIDE := 62.0
 var _crawl_distance := 0.0
 
 var _draw_time := 0.0
+var _charge_age := 0.0
 
 
 func advance_weapon(delta: float, charging: bool) -> void:
-	_draw_time = move_toward(_draw_time, DRAW_TIME if charging else 0.0, delta)
+	_charge_age = _charge_age + delta if charging else 0.0
+	_draw_time = move_toward(_draw_time, _timing(_weapon_id()).x if charging else 0.0, delta)
 
 
 func advance_ground(delta: float, is_alive: bool, distance: float) -> void:
@@ -26,18 +34,26 @@ func advance_ground(delta: float, is_alive: bool, distance: float) -> void:
 
 func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 		scale_factor := 1.0, options := {}) -> void:
-	var id: String = Catalog.weapon(loadout).get("combat", {}).get("id", "standard")
-	_draw_weapon_pose(canvas, feet, facing, angle, scale_factor, options, id)
+	_draw_weapon_pose(canvas, feet, facing, angle, scale_factor, options, _weapon_id())
+
+
+func _weapon_id() -> String:
+	return Catalog.weapon(loadout).get("combat", {}).get("id", "standard")
+
+
+func _timing(id: String) -> Vector3:
+	return MOTION.get(id, Vector3(DRAW_TIME, ACTION_HOLD, ACTION_RETURN))
 
 
 func _ground_options(options: Dictionary) -> Dictionary:
+	var timing := _timing(_weapon_id())
 	var ground := options.duplicate()
-	var firing: bool = alive and not options.get("frozen", false) and _fire < ACTION_HOLD
+	var firing: bool = alive and not options.get("frozen", false) and _fire < timing.y
 	var can_move: bool = (alive and not options.get("frozen", false) and not is_flying()
 		and not options.get("finished", false) and not options.get("charging", false)
-		and _fire >= ACTION_HOLD + ACTION_RETURN and _draw_time <= 0.0)
+		and _fire >= timing.y + timing.z and _draw_time <= 0.0)
 	ground.battle_pose = 1 if can_move and _walk > 0.02 else 2
-	ground.rise = sin(clampf(_fire / ACTION_HOLD, 0.0, 1.0) * PI) if firing else 0.0
+	ground.rise = sin(clampf(_fire / timing.y, 0.0, 1.0) * PI) if firing else 0.0
 	if reduced_motion:
 		ground.rise *= 0.5
 	return ground
@@ -58,7 +74,8 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 		scale_factor: float, options: Dictionary, id: String) -> void:
 	var can_attack: bool = alive and not options.get("frozen", false) and not is_flying() and not options.get("finished", false)
 	var charging: bool = can_attack and options.get("charging", false)
-	var fired := can_attack and not charging and _fire < ACTION_HOLD + ACTION_RETURN
+	var timing := _timing(id)
+	var fired := can_attack and not charging and _fire < timing.y + timing.z
 	var volley_pending: bool = can_attack and options.get("volley_pending", false)
 	var travel := _weapon_travel(can_attack, fired, volley_pending)
 	var style: String = WeaponArt.ITEMS.get(id, {}).get("style", "barrel")
@@ -86,13 +103,19 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	var inverse := local.affine_inverse()
 	var direction := inverse.basis_xform(aim).normalized()
 	var tip := inverse * (visual_feet(feet) + muzzle * mirror * scale_factor)
-	var kick := sin(clampf(_fire / ACTION_HOLD, 0.0, 1.0) * PI) * 2.4 if fired else 0.0
+	var kick := sin(clampf(_fire / timing.y, 0.0, 1.0) * PI) * 2.4 if fired else 0.0
+	if id == "cannon":
+		kick *= 1.15 if reduced_motion else 2.9
+	elif id == "lightning":
+		kick *= 0.35
 	var front := _front_hold(id, style, tip - direction * kick, direction)
 	var shoulder: Vector2 = p.body * p.shoulder
 	var side := Transform2D(-1.03 if style in ["barrel", "staff"] else 0.05,
 		shoulder + Vector2(-2.0, -9.0))
 	if not look.is_empty() and style in ["barrel", "staff"]:
 		side = Transform2D(-1.52, ProfileArt.BACK_MOUNT + Vector2(-1.0, -7.0))
+	if id == "lightning":
+		side = Transform2D(-0.52, shoulder + Vector2(4.0, -8.0))
 	var transfer := mount.interpolate_with(side, minf(travel * 2.0, 1.0))
 	if travel >= 0.5:
 		transfer = side.interpolate_with(front, smoothstep(0.5, 1.0, travel))
@@ -114,6 +137,9 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 		else:
 			_draw_action(canvas, p, local, id, style, transfer, travel, front, tip, direction,
 				charging, fired)
+			if id == "lightning" and charging and travel >= 0.86:
+				WeaponArt.staff_charge(canvas, local * tip, aim, options.get("charge", 0.0),
+					_charge_age, reduced_motion)
 	if not look.is_empty():
 		var tilt := -0.035 if fired else 0.0
 		ProfileArt.draw_head(canvas, ProfileArt.battle_space(local), look, tint, tilt)
@@ -148,9 +174,10 @@ func _weapon_travel(can_attack: bool, fired: bool, volley_pending: bool) -> floa
 		return 0.0
 	if volley_pending:
 		return 1.0
+	var timing := _timing(_weapon_id())
 	if fired:
-		return 1.0 - smoothstep(ACTION_HOLD, ACTION_HOLD + ACTION_RETURN, _fire)
-	return smoothstep(0.0, DRAW_TIME, _draw_time)
+		return 1.0 - smoothstep(timing.y, timing.y + timing.z, _fire)
+	return smoothstep(0.0, timing.x, _draw_time)
 
 
 func _mount(p: Dictionary, style: String) -> Transform2D:
@@ -226,7 +253,7 @@ func _draw_hand_throw(canvas: CanvasItem, p: Dictionary, id: String, mount: Tran
 	var rest: Vector2 = p.palm
 	var shoulder: Vector2 = p.body * p.shoulder
 	var windup := shoulder + Vector2(-12.0, -6.0 if reduced_motion else -9.0)
-	var ready := tip - direction * 6.0 + Vector2(0, 2)
+	var ready := tip
 	var pickup := smoothstep(0.26, 0.52, travel)
 	var draw_back := smoothstep(0.52, 0.74, travel)
 	var aim := smoothstep(0.74, 1.0, travel)
@@ -243,11 +270,12 @@ func _draw_hand_throw(canvas: CanvasItem, p: Dictionary, id: String, mount: Tran
 
 
 func _throw_recovery(tip: Vector2, direction: Vector2, rest: Vector2) -> Vector2:
+	var timing: Vector3 = MOTION.grenade
 	# Flight has already started at tip. Only the empty hand follows through.
 	var follow := tip + direction * (1.5 if reduced_motion else 4.0)
-	if _fire < ACTION_HOLD:
-		return tip.lerp(follow, 1.0 - pow(1.0 - _fire / ACTION_HOLD, 2.0))
-	var progress := smoothstep(ACTION_HOLD, ACTION_HOLD + ACTION_RETURN, _fire)
+	if _fire < timing.y:
+		return tip.lerp(follow, 1.0 - pow(1.0 - _fire / timing.y, 2.0))
+	var progress := smoothstep(timing.y, timing.y + timing.z, _fire)
 	var low := follow.lerp(rest, 0.5) + Vector2(0.0, 4.0)
 	return follow.lerp(low, progress).lerp(low.lerp(rest, progress), progress)
 
@@ -275,7 +303,12 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 				pivot = -Catalog.bounds(art).position / size
 				hand = Catalog.anchor(art, "grip") / size
 			grip = grip.lerp(front * (size * hand), settled)
-			support = support.lerp(front * (size * Vector2(-0.43, 0.20)), settled)
+			var brace := Vector2(-0.43, 0.20)
+			if id == "cannon":
+				brace = Vector2(-0.31, 0.27)
+			elif id == "lightning":
+				brace = Vector2(-0.74, 0.28)
+			support = support.lerp(front * (size * brace), settled)
 		"screen":
 			pivot = Vector2(0.69, 0.32)
 			grip = grip.lerp(front * (size * Vector2(-0.19, -0.24)), settled)
@@ -309,7 +342,7 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 	if holding and charging and style in ["kit", "quiver"]:
 		WeaponArt.projectile(canvas, id, local * payload, local.basis_xform(direction), 0, false,
 			0.78 * local.x.length())
-	elif holding and charging and style in ["staff", "screen"]:
+	elif holding and charging and style == "screen":
 		canvas.draw_circle(local * tip, 2.3 * local.x.length(), Color(WeaponArt.payload_color(id), 0.55), true, -1, true)
 
 

@@ -14,6 +14,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Nhân vật và bản đồ](characters-and-arena.md) — Cấu tạo chibi, điểm đặt chân và nòng, các lớp sân.
 - [Quy tắc chỉ số vũ khí mới](../plan/sd-11-equipment.md#bốn-thuộc-tính-vũ-khí-theo-gunny-wow) — Ngân sách bốn thuộc tính, vai trò và các mốc cường hóa.
 - [Xếp lớp trang bị và hoạt ảnh nhân vật](avatar-layering-and-animation.md) — Rà soát lớp trước/sau của mũ, tóc, tay, vũ khí và các trạng thái hoạt ảnh; phương án rig rãnh và đặc tả thời lượng.
+- [Ba vũ khí demo và chuẩn nghiệm thu SD-11](../plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) — Pháo, Lựu Đạn và Sấm Sét làm mẫu cho động tác cầm, nhả, vệt bay và va chạm của các món mở lại.
 - [Đối chiếu trang phục và hoạt ảnh DDTank 4.1](avatar-layering-and-animation.md#17-đối-chiếu-trang-phục-và-hoạt-ảnh-ddtank-41) — Lớp ảnh Túi/trận, cách đi và bắn, bộ hình cần giao cho một áo Skyline Duel.
 - [Nhân vật trên dốc Cầu Vồng](avatar-layering-and-animation.md#18-nhân-vật-trên-dốc-cầu-vồng) — Điểm tì, tỷ lệ sprite, độ nghiêng khi đi và bắn, phạm vi thử sửa.
 - [Tay ném, cất vũ khí và tỷ lệ sân Cầu Vồng](avatar-layering-and-animation.md#hoạt-ảnh-tay-ném-dùng-chung) — Động tác Lựu Đạn trên rig chung, tư thế nghỉ và kích thước thực của hai sân.

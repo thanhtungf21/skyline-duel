@@ -15,8 +15,6 @@ signal profile_changed(profile: Dictionary)
 
 const DESTINATIONS := [["bag", "Túi"], ["shop", "Cửa hàng"], ["forge", "Xưởng"], ["settings", "Cài đặt"]]
 const CURRENCIES := [["gold", "Vàng", 165], ["premium", "Xu", 150], ["bound", "Xu khóa", 181]]
-const SLOT_NAMES := {"hat": "Mũ", "shirt": "Bộ mặc", "glasses": "Kính", "hair": "Tóc",
-	"weapon": "Vũ khí", "outfit": "Set"}
 const NAVY := Color("#122a43")
 const BRASS := Color("#dca85c")
 
@@ -29,6 +27,8 @@ var identity: Button
 var header_plate: Panel
 var person_rig: Rig
 var portrait: Panel
+## Stat labels of the Person page, one per chip (SD-15 A1).
+var stat_chips: Array[Label] = []
 var wallet_chips: Array[Panel] = []
 var wallet_values: Array[Label] = []
 var toolbar := {}
@@ -214,38 +214,47 @@ func _make_page(bounds: Rect2, title: String) -> Button:
 
 
 func _build_person() -> void:
-	var back := _make_page(Rect2(22, 84, 390, 354), "Nhân vật")
-	var gear := Profile.loadout(profile)
+	var back := _make_page(Rect2(22, 84, 390, 382), "Nhân vật")
+	var gear := Catalog.demo_loadout(Profile.loadout(profile))
 	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
 	portrait = S.panel(content, Rect2(16, 54, 159, 185), S.MINT)
 	portrait.clip_contents = true
 	portrait.draw.connect(_draw_person)
 	S.label(content, Rect2(190, 55, 180, 28), "Khách P1", 18)
-	var xp := int(profile.get("xp", 0))
-	var progress := Level.progress(xp)
-	var level_line := "Cấp %d · KN tối đa" if progress.y == 0 else "Cấp %d · KN %d / %d"
-	S.label(content, Rect2(190, 84, 180, 23),
-		level_line % ([Level.level_for_xp(xp)] if progress.y == 0 else [Level.level_for_xp(xp), progress.x, progress.y]), 13, S.MUTED)
-	S.label(content, Rect2(190, 113, 180, 22), "Bộ đang mặc", 14, S.TEAL)
-	var worn_slots := ["hat", "hair", "glasses", "shirt", "weapon", "outfit"]
-	for index in range(worn_slots.size()):
-		var slot: String = worn_slots[index]
-		var item := Catalog.item(gear.get(slot, ""))
-		var item_name: String = item.get("name", "%s · Trống" % SLOT_NAMES[slot])
-		if not item.is_empty() and slot in ["shirt", "outfit"]:
-			item_name = "%s %s" % [SLOT_NAMES[slot], item_name.trim_prefix("Áo ")]
-		S.label(content, Rect2(190, 133 + index * 16, 181, 16),
-			item_name, 13, S.INK)
-	var stats := Economy.gear_stats(profile, gear)
-	var max_hp := int(Economy.weapon_combat(profile, gear, Level.level_for_xp(xp)).get("max_hp", 0))
-	S.label(content, Rect2(16, 245, 354, 19), "Chỉ số cộng từ trang bị  ·  HP tối đa %d" % max_hp, 12, S.MUTED)
-	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["May", stats.luck], ["HP", stats.max_hp]]
+	# SD-15 B6 (Q3): a summary card. Every number comes from Economy.profile_summary, the same
+	# call the bag's Character tab uses, so the two never disagree.
+	var summary := Economy.profile_summary(profile, gear)
+	var progress: Vector2i = summary.progress
+	var level_text := S.label(content, Rect2(190, 84, 180, 24), "Cấp %d" % summary.level, 15, S.INK)
+	level_text.text += " · KN tối đa" if progress.y == 0 else " · %d%%" % floori(100.0 * progress.x / progress.y)
+	var xp_bar := UI.meter(content, Rect2(190, 110, 180, 8), BRASS)
+	xp_bar.max_value = maxi(1, progress.y)
+	xp_bar.value = xp_bar.max_value if progress.y == 0 else progress.x
+	xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	xp_bar.tooltip_text = "KN tối đa" if progress.y == 0 else "KN %d / %d" % [progress.x, progress.y]
+	var combat: Dictionary = summary.combat
+	var derived := [["Sát thương", str(combat.damage)], ["HP tối đa", str(combat.get("max_hp", 0))],
+		["Thể lực", str(summary.stamina)], ["Chí mạng", "%d%%" % roundi(combat.crit * 100)]]
+	for index in range(derived.size()):
+		var row := Rect2(190, 128 + index * 26, 180, 24)
+		S.label(content, row, derived[index][0], 15, S.MUTED)
+		var value := S.label(content, row, derived[index][1], 15, S.INK)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var stats: Dictionary = summary.stats
+	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["May", stats.luck]]
+	stat_chips.clear()
 	for index in range(points.size()):
-		var chip := S.panel(content, Rect2(16 + index * 71, 266, 67, 30), S.SAND)
-		S.label(chip, Rect2(5, 0, 62, 30), "%s +%d" % points[index], 12)
-	var bag := S.button(content, Rect2(16, 307, 175, 33), "Mở Túi", S.GOLD)
-	bag.pressed.connect(open.bind("bag"))
-	var settings := S.button(content, Rect2(200, 307, 174, 33), "Cài đặt")
+		var at := Vector2(16 + (index % 2) * 179, 254 + floori(index / 2.0) * 38)
+		var chip := S.panel(content, Rect2(at, Vector2(173, 32)), S.SAND)
+		var value := S.label(chip, Rect2(6, 0, 161, 32), "%s %d" % points[index], 15)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		stat_chips.append(value)
+	var bag := S.button(content, Rect2(16, 334, 175, 33), "Mở Túi", S.GOLD)
+	bag.pressed.connect(func() -> void:
+		open("bag")
+		browser._set_bag_tab("clothes"))
+	var settings := S.button(content, Rect2(200, 334, 174, 33), "Cài đặt")
 	settings.pressed.connect(open.bind("settings"))
 	back.grab_focus()
 

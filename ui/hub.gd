@@ -57,7 +57,6 @@ var setup: Control
 var second_player: Panel
 var range_card: Panel
 var range_tip: Label
-var standard_styles: Array[String] = []
 
 
 func _ready() -> void:
@@ -65,10 +64,7 @@ func _ready() -> void:
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Profile.loadout(Profile.load_profile()), Catalog.starter(1)]
 	for index in range(fighter_loadouts.size()):
-		var gear := Catalog.playable_loadout(fighter_loadouts[index])
-		fighter_loadouts[index] = gear
-		var id: String = gear.get("weapon", "")
-		standard_styles.append(id if Catalog.is_standard_weapon(id) else "weapon_standard")
+		fighter_loadouts[index] = Catalog.demo_loadout(Catalog.playable_loadout(fighter_loadouts[index]))
 	var room := _plate(self, Rect2(24, 15, 912, 510), Color("#142c42"), 14)
 	_plate(room, Rect2(0, 56, 448, 331), Color("#102a3d"), 12)
 	_plate(room, Rect2(460, 56, 452, 331), Color("#102a3d"), 12)
@@ -188,7 +184,7 @@ func _set_duel_items(enabled: bool) -> void:
 func _set_fair_mode(enabled: bool) -> void:
 	fair_mode = enabled
 	fair_toggle.text = "Công bằng" if enabled else "Chỉ số thật"
-	fair_toggle.tooltip_text = "Hai bên dùng chỉ số và vũ khí chuẩn." if enabled else "Dùng chỉ số và vũ khí đã chọn."
+	fair_toggle.tooltip_text = "Hai bên dùng Pháo với chỉ số chuẩn." if enabled else "Dùng chỉ số và vũ khí đã chọn."
 	for seat in seat_level_labels.size():
 		_refresh_seat_level(seat)
 	for seat in weapon_selectors.size():
@@ -198,18 +194,14 @@ func _set_fair_mode(enabled: bool) -> void:
 func _refresh_weapon_display(seat: int) -> void:
 	var picker := weapon_selectors[seat]
 	picker.disabled = fair_mode and mode == Mode.DUEL
-	var chosen: String = "weapon_standard" if picker.disabled else fighter_loadouts[seat].get("weapon", "weapon_standard")
-	var selected := 0
-	if not picker.disabled:
-		for option in picker.item_count:
-			if picker.get_item_metadata(option) == chosen:
-				selected = option
-				break
-	picker.select(selected)
-	picker.tooltip_text = "Công bằng dùng Súng chuẩn." if picker.disabled else "Chọn vũ khí cho trận này"
+	var chosen: String = Catalog.DEMO_DEFAULT_WEAPON if picker.disabled else fighter_loadouts[seat].weapon
+	for option in picker.item_count:
+		if picker.get_item_metadata(option) == chosen:
+			picker.select(option)
+			break
+	picker.tooltip_text = "Công bằng dùng Pháo với chỉ số chuẩn." if picker.disabled else "Chọn vũ khí cho trận này"
 	var look := fighter_loadouts[seat].duplicate(true)
-	if picker.disabled:
-		look["weapon"] = "weapon_standard"
+	look.weapon = chosen
 	rigs[seat].loadout = Catalog.fitting_look(look)
 
 
@@ -250,20 +242,12 @@ func _add_player(parent: Control, x: int, index: int) -> Panel:
 	picker.add_theme_color_override("icon_normal_color", INK)
 	picker.set("accessibility_name", "Vũ khí P%d" % (index + 1))
 	picker.tooltip_text = "Chọn vũ khí cho trận này"
-	picker.add_item("Súng chuẩn")
-	picker.set_item_metadata(0, standard_styles[index])
 	var profile := Profile.load_profile() if index == 0 else {}
-	var equipped: String = fighter_loadouts[index].get("weapon", "")
-	for definition: Dictionary in Catalog.options("weapon"):
-		if Catalog.is_standard_weapon(definition.item_id):
+	for id in Catalog.DEMO_WEAPONS:
+		if index == 0 and id != Catalog.DEMO_DEFAULT_WEAPON and not Profile.is_active(Profile.item_record(profile, id)):
 			continue
-		if index == 0 and not Profile.is_active(Profile.item_record(profile, definition.item_id)):
-			continue
-		picker.add_item(definition.name)
-		var item_index := picker.item_count - 1
-		picker.set_item_metadata(item_index, definition.item_id)
-		if definition.item_id == equipped:
-			picker.select(item_index)
+		picker.add_item(Catalog.item(id).name)
+		picker.set_item_metadata(picker.item_count - 1, id)
 	picker.item_selected.connect(_choose_weapon.bind(picker, index))
 	card.add_child(picker)
 	weapon_selectors.append(picker)

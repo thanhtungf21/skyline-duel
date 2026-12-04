@@ -7,7 +7,7 @@
 | Mục | Cài đặt mặc định |
 | --- | --- |
 | Người chơi | Hai người thật dùng chung máy theo lượt. P1 và P2 là hai ghế khách của trận. Bên đang ngắm nhận điều khiển. |
-| Phòng | **Đấu 1v1 · Công bằng · Đạo cụ bật**. Cả hai dùng bộ `balanced` và vũ khí chuẩn `standard`. Người tổ chức có thể tắt đạo cụ cho cả hai để so đối chứng. |
+| Phòng | **Đấu 1v1 · Công bằng · Đạo cụ bật**. Cả hai dùng bộ `balanced` và luật vũ khí chuẩn với hình và hiệu ứng Pháo. Người tổ chức có thể tắt đạo cụ cho cả hai để so đối chứng. [Ba vũ khí demo](sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 | Sân | **Bến Mây**. P1 trái tại `(172, 366)`, P2 phải tại `(788, 366)`, quay vào giữa. Bản thử SD-08 chạy hình học cố định. Sau mốc SD-09, dùng bản sân có mặt nạ và sàn phá được. Mái nhà giữ làm sân thứ hai và đối chứng trong thời gian thử. |
 | Chỉ số ban đầu | Mỗi người HP **1.000/1.000**, thể lực **240/240**, Nộ **0/100**, Delay **0**, ATK/DEF/AGI **0**. Góc ngắm ban đầu 45°, chưa tích lực. Khiên, Băng, miễn Băng, Tăng sát thương, Nộ đã bật và lựa chọn đạn đều ở trạng thái trống. |
 | Tài nguyên | Vũ khí chuẩn **220** sát thương nền, bán kính nổ **82**, bán kính hố **34** khi bật phá địa hình. Di chuyển **180** mỗi pha ngắm. Mỗi người có **1 Băng và 1 Bay** khi đạo cụ bật. Chi phí và hệ số lấy từ luật gói cùng bản. |

@@ -18,7 +18,7 @@ Trong pha ngắm, nút **Bỏ lượt** hoặc phím **P** chuyển lượt ngay
 
 Trận 1v1 tối đa 30 lượt, tính cả lượt bị Băng bỏ. Sau khi lượt 30 kết thúc và loạt đạn đã giải xong, ưu tiên kết quả KO; nếu chưa KO, so tỷ lệ HP còn lại bằng phép nhân chéo. Tỷ lệ cao hơn thắng, bằng nhau thì hòa, kể cả khi cả hai đã gây sát thương. Không gây sát thương và cùng đầy HP cũng hòa. Phòng tập không giới hạn lượt.
 
-Trong menu hướng dẫn, mỗi ghế có nút đầu hàng. Đầu hàng kết thúc trận ngay, hủy đạn đang bay và ghế còn lại thắng. P1 đầu hàng không nhận kinh nghiệm hoặc thưởng thẻ. Trong trận local, P1 là chủ hồ sơ: bấm về phòng hoặc chơi lại khi trận chưa xong tính P1 đầu hàng và mở kết quả trước khi chọn bước tiếp theo. Phòng Công bằng mặc định khóa hai ghế vào chỉ số và vũ khí chuẩn (1.000 HP), đồng thời hiện Súng chuẩn; chuyển sang Chỉ số thật để dùng lại trang bị và cấp đã chọn. Phòng tập giữ cấu hình riêng.
+Trong menu hướng dẫn, mỗi ghế có nút đầu hàng. Đầu hàng kết thúc trận ngay, hủy đạn đang bay và ghế còn lại thắng. P1 đầu hàng không nhận kinh nghiệm hoặc thưởng thẻ. Trong trận local, P1 là chủ hồ sơ: bấm về phòng hoặc chơi lại khi trận chưa xong tính P1 đầu hàng và mở kết quả trước khi chọn bước tiếp theo. Phòng Công bằng mặc định khóa hai ghế vào luật và chỉ số chuẩn (1.000 HP), dùng hình và hiệu ứng Pháo. Chỉ số thật dùng vũ khí demo đã chọn và cấp nhân vật. Phòng tập giữ cấu hình riêng. [Danh sách vũ khí demo](../plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo)
 
 HUD hiện dải **Tiếp** dưới ô lượt với hai người sẽ ngắm kế tiếp, giả định sau phát hiện tại hai bên bắn thường. Khi đạo cụ đang chọn làm đối thủ được thêm lượt, dải viền hổ phách và ghi `+N lượt cho Px`. Rê chuột vào dải để xem Delay hai bên và phần sẽ cộng của phát này.
 

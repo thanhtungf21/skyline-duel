@@ -1,6 +1,6 @@
 # Góc, lực và va chạm
 
-- Ống gió dùng góc 15–80°. Chín vũ khí cơ bản có [giới hạn góc riêng](../plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận). Góc tính từ phương ngang theo hướng nhân vật nhìn. Hướng được khóa khi nhả bắn và giữ qua cả loạt.
+- Phòng Công bằng dùng góc chuẩn 15–80°. Pháo, Lựu Đạn và Sấm Sét có [giới hạn góc riêng](../plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) khi dùng chỉ số vũ khí. Góc tính từ phương ngang theo hướng nhân vật nhìn. Hướng được khóa khi nhả bắn và giữ qua cả loạt.
 - Giao diện hiển thị lực 0–100%. Luật nhận lực chuẩn hóa `p` từ 0 đến 1 và quy đổi thành `round(2000 × p)`. Hai thành phần vận tốc đầu theo góc ngắm được cắt phần lẻ về 0. Đạn xuất phát từ điểm nòng dựa trên vị trí chân của nhân vật. [Bảng lực và khoảng cách](#lực-và-khoảng-cách)
 - Sân rộng 1.440 × 810, gấp 1,5 lần khung nhìn 960 × 540, như sân Gunny rộng hơn màn hình. Nhân vật và hộp trúng 28 × 42 giữ nguyên cỡ. Camera cuộn theo lượt và theo đạn. [Camera và bản đồ nhỏ](#camera-và-bản-đồ-nhỏ)
 - Điều khiển và đồng hồ chạy ở 60 Hz, đạn tích phân Euler ở 25 Hz (bước 0,04 giây). Gia tốc là `a_x = 24 × gió − 0,2 × v_x` và `a_y = 700 − 0,2 × v_y`, với Y tăng xuống dưới. Mỗi bước cập nhật vận tốc rồi dùng vận tốc mới để cập nhật vị trí. Gió 1v1 dùng nấc 0,1 và dịch từng bước tối đa 1,0 về mốc theo seed.

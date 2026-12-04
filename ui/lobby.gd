@@ -25,7 +25,7 @@ var admin_panel: AdminPanel
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_rig = Rig.new(Catalog.fitting_look(Profile.loadout(Profile.load_profile())), UI.P1)
+	_rig = Rig.new(Catalog.fitting_look(Catalog.demo_loadout(Profile.loadout(Profile.load_profile()))), UI.P1)
 	character_panel = S.panel(self, Rect2(26, 80, 254, 368), NAVY, GOLD, 17)
 	portrait = S.panel(character_panel, Rect2(14, 58, 226, 237), Color("#23465a"), Color("#537082"), 12)
 	portrait.clip_contents = true
@@ -115,7 +115,7 @@ func toggle_admin() -> void:
 
 
 func _refresh_loadout(profile: Dictionary) -> void:
-	_rig.loadout = Catalog.fitting_look(Profile.loadout(profile))
+	_rig.loadout = Catalog.fitting_look(Catalog.demo_loadout(Profile.loadout(profile)))
 
 
 func _menu_page_changed(page: String) -> void:

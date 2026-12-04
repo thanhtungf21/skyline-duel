@@ -148,6 +148,8 @@ Client đã gỡ màn Nạp Xu và đổi Xu mô phỏng. Khi thiếu Xu khóa, 
 
 Đã đưa bố cục duyệt vào Godot. Túi dùng Lưu bộ đồ và Hủy khi có thay đổi. Xưởng hiện thẻ rèn và ghép, Nạp Xu hiện gói mô phỏng và tỷ lệ đổi, Cài đặt lưu lựa chọn giảm chuyển động. Đã kiểm tra bố cục ở 960×540 và 640×360 trên Xvfb cùng luồng chuột và bàn phím trong smoke test. Kiểm tra chạm trên thiết bị thật còn chờ. [Cửa hàng trong Godot](../../screenshots/sd-11/cua-hang-godot-960x540.png) · [Túi trong Godot](../../screenshots/sd-11/tui-do-godot-960x540.png) · [Nhân vật trong Godot](../../screenshots/sd-11/nhan-vat-godot-960x540.png)
 
+**SD-15 (2026-12-04):** Túi đổi tab đầu thành **Nhân vật** theo bố cục DDTank41: tên, cấp và thanh kinh nghiệm; sáu ô đeo quanh hình (thêm ô Vũ khí mở tab Vũ khí); bốn chỉ số tổng có ▲▼ khi bản nháp khác bản đã lưu; cột Sát thương, HP tối đa, Giảm sát thương, Thể lực, Chí mạng. Chọn món làm sáng ô đeo; bấm lại món đang chọn để mặc. Chân Túi có ví. Khung Nhân vật ở Sảnh thành thẻ tóm tắt cùng nguồn số `Economy.profile_summary`. [Kế hoạch và ảnh](../plan/sd-15-bag-info-ui.md#pha-b--tab-nhân-vật-theo-bố-cục-41)
+
 ## Duyệt lại Sảnh, phòng chờ và HUD Bến Mây
 
 **Đã tích hợp theo bố cục duyệt:** [Túi Vũ khí](../../screenshots/sd-11/vu-khi-chung-preview.png), [Sảnh](../../screenshots/sd-02/sanh-bo-cuc-preview.png) và [Phòng 1v1](../../screenshots/sd-02/phong-1v1-bo-cuc-preview.png). Súng chuẩn có một mục, các ống gió là kiểu dáng.

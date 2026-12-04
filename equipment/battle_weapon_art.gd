@@ -6,22 +6,14 @@ const OUTLINE := Color("#26263b")
 const ITEMS := {
 	"brick": {"style": "kit", "size": 18.0, "color": Color("#ee996b")},
 	# Slung across the back on a strap; the throwing hand still picks it from there.
-	"grenade": {"style": "hip", "size": 15.5, "color": Color("#a8e37e"), "carry_strap": true,
-		"mount_turn": -0.95, "mount_shift": Vector2(5.0, -4.0)},
+	"grenade": {"style": "hip", "size": 15.5, "color": Color("#a8e37e"), "carry_strap": true},
 	# Firework tube across the back; drawn through a point in front of the chest, held like the gun.
-	"cannon": {"style": "barrel", "size": 28.0, "color": Color("#75d6f6"),
-		"mount_turn": -0.95, "mount_shift": Vector2(0.5, -0.1),
-		"side_turn": -0.25, "side_shift": Vector2(7.0, 1.0),
-		"hand": Vector2(-0.58, 0.22), "brace": Vector2(-0.24, 0.08)},
+	"cannon": {"style": "barrel", "size": 28.0, "color": Color("#75d6f6")},
 	"dart": {"style": "quiver", "size": 18.0, "color": Color("#cf9cf8")},
 	"medicine": {"style": "kit", "size": 18.0, "color": Color("#ffc98e")},
 	"arsenal": {"style": "kit", "size": 18.0, "color": Color("#e2b5fd")},
-	# Short gun: slung muzzle-back and mirrored along its barrel so the grip faces the body.
-	"lightning": {"style": "staff", "size": 28.0, "color": Color("#ffe376"), "carry_flip": true,
-		"mount_turn": -0.75 * PI, "mount_shift": Vector2(-6.0, -2.5),
-		# Mid-draw point: in front of the chest, below the head, so the gun stays in view.
-		"side_turn": -0.25, "side_shift": Vector2(7.0, 1.0),
-		"hand": Vector2(-0.58, 0.22), "brace": Vector2(-0.24, 0.08)},
+	# Short gun: slung muzzle-back and mirrored along its barrel (carry_flip in weapon_fit.json).
+	"lightning": {"style": "staff", "size": 28.0, "color": Color("#ffe376")},
 	"tv": {"style": "screen", "size": 20.0, "color": Color("#6deeda")},
 	"fruit": {"style": "kit", "size": 19.0, "color": Color("#ffc581")},
 }
@@ -32,11 +24,57 @@ const ELECTRIC_EDGE := Color("#60441d")
 const ELECTRIC_TICKS := 12.0
 const KIT_LIDS := {"medicine": Color("#879254"), "arsenal": Color("#424e98")}
 const IMPACT_DUST := Color("#ddab79")
+## Per-weapon placement tuned by dragging in tools/weapon_fit_editor.tscn, merged over ITEMS:
+## size (when changed there); carry_flip; mount_turn, mount_shift (slung on the back);
+## side_turn, side_shift (mid-draw, from the shoulder); hand, brace (barrel and staff: both palms
+## in sprite units from the pivot).
+const FIT_PATH := "res://equipment/weapon_fit.json"
+const FIT_DATA = preload("res://equipment/weapon_fit.json")
+const FIT_VECTORS := ["mount_shift", "side_shift", "hand", "brace"]
+static var fit: Dictionary = _parse_fit(FIT_DATA.data)
+
+
+## ITEMS entry with its tuned fit on top.
+static func item(id: String) -> Dictionary:
+	var merged: Dictionary = ITEMS.get(id, {}).duplicate()
+	merged.merge(fit.get(id, {}), true)
+	return merged
+
+
+static func _parse_fit(data: Dictionary) -> Dictionary:
+	var parsed := {}
+	for id: String in data:
+		var entry: Dictionary = data[id].duplicate()
+		for key: String in FIT_VECTORS:
+			if entry.has(key):
+				entry[key] = Vector2(entry[key][0], entry[key][1])
+		parsed[id] = entry
+	return parsed
+
+
+## Writes the current fit back to FIT_PATH, vectors as [x, y] rounded to 0.001.
+static func save_fit() -> Error:
+	var out := {}
+	for id: String in fit:
+		var entry := {}
+		for key: String in fit[id]:
+			var value = fit[id][key]
+			if value is Vector2:
+				value = [snappedf(value.x, 0.001), snappedf(value.y, 0.001)]
+			elif value is float:
+				value = snappedf(value, 0.001)
+			entry[key] = value
+		out[id] = entry
+	var file := FileAccess.open(FIT_PATH, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(out, "  ", true) + "\n")
+	return OK
 
 
 static func art_size(id: String) -> Vector2:
 	var size := Catalog.texture("weapon_" + id).get_size()
-	return size * (ITEMS[id].size / maxf(size.x, size.y))
+	return size * (item(id).size / maxf(size.x, size.y))
 
 
 static func sprite(canvas: CanvasItem, id: String, transform: Transform2D,

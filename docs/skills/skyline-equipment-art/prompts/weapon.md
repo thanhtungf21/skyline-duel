@@ -53,7 +53,8 @@ Chụp bản render hiện tại ở tư thế đứng, ngắm, bắn và bò, t
    - `combat`: `id`, `angles`, `damage`, `crater`, `pow`, `shots`, `pierce`.
    - Cách đeo: `mount` (`pack`, `pouch`, `long`…), `tilt`, `carry_size`.
 4. Miệng nòng và tay nắm theo [quy tắc vai áo và vũ khí](../../../design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí). Đạn bắn ra từ miệng nòng đã duyệt.
-5. Tăng `catalog_revision`.
+5. Chỉnh điểm đeo, đường rút, tay cầm và tay đỡ trong trận bằng [công cụ kéo thả](../../../workflow/weapon-fit-editor.md); kết quả lưu ở `equipment/weapon_fit.json`. Không đoán số rồi chụp lại.
+6. Tăng `catalog_revision`.
 
 ## Nghiệm thu
 

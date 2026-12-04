@@ -1,0 +1,50 @@
+{
+  "cannon": {
+    "mount_turn": -0.95,
+    "mount_shift": [
+      0.5,
+      -0.1
+    ],
+    "side_turn": -0.25,
+    "side_shift": [
+      7.0,
+      1.0
+    ],
+    "hand": [
+      -0.58,
+      0.22
+    ],
+    "brace": [
+      -0.24,
+      0.08
+    ]
+  },
+  "grenade": {
+    "mount_turn": -0.95,
+    "mount_shift": [
+      5.0,
+      -4.0
+    ]
+  },
+  "lightning": {
+    "carry_flip": true,
+    "mount_turn": -2.35619,
+    "mount_shift": [
+      -6.0,
+      -2.5
+    ],
+    "side_turn": -0.25,
+    "side_shift": [
+      7.0,
+      1.0
+    ],
+    "hand": [
+      -0.58,
+      0.22
+    ],
+    "brace": [
+      -0.24,
+      0.08
+    ]
+  }
+}

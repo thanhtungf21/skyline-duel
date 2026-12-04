@@ -23,6 +23,8 @@ var _crawl_distance := 0.0
 
 var _draw_time := 0.0
 var _charge_age := 0.0
+## Set to a Dictionary to receive the weapon placement of the next draw (tools/weapon_fit_editor.gd).
+var fit_probe = null
 
 
 func advance_weapon(delta: float, charging: bool) -> void:
@@ -96,7 +98,7 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	var fired := can_attack and not charging and _fire < timing.y + timing.z
 	var volley_pending: bool = can_attack and options.get("volley_pending", false)
 	var travel := _weapon_travel(can_attack, fired, volley_pending)
-	var style: String = WeaponArt.ITEMS.get(id, {}).get("style", "barrel")
+	var style: String = WeaponArt.item(id).get("style", "barrel")
 	var action := travel >= 0.26 or (style == "hip" and fired)
 	var pose_options := _ground_options(options)
 	pose_options.external_weapon = true
@@ -125,7 +127,8 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 			p.shoulder = StyleB.shoulder()
 			p.back_mount = StyleB.back_mount()
 	var mount := _mount(p, style)
-	var item: Dictionary = WeaponArt.ITEMS.get(id, {})
+	var mount_default := mount
+	var item := WeaponArt.item(id)
 	if item.has("mount_turn"):
 		mount = Transform2D(item.mount_turn, mount.origin + item.get("mount_shift", Vector2.ZERO))
 	var cast_angle := -deg_to_rad(_fire_angle if fired or volley_pending else angle)
@@ -147,8 +150,13 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 		shoulder + Vector2(-2.0, -9.0))
 	if not look.is_empty() and style in ["barrel", "staff"]:
 		side = Transform2D(-1.52, p.get("back_mount", ProfileArt.BACK_MOUNT) + Vector2(-1.0, -7.0))
+	var side_default := side
 	if item.has("side_turn"):
 		side = Transform2D(item.side_turn, shoulder + item.side_shift)
+	if fit_probe != null:
+		fit_probe.merge({"style": style, "local": local, "carry_local": p.get("profile_world", local),
+			"mount": mount, "mount_default": mount_default, "side": side, "side_default": side_default,
+			"shoulder": shoulder, "front": front, "size": _weapon_size(id)}, true)
 	var transfer := mount.interpolate_with(side, minf(travel * 2.0, 1.0))
 	if travel >= 0.5:
 		transfer = side.interpolate_with(front, smoothstep(0.5, 1.0, travel))
@@ -301,7 +309,7 @@ func _draw_carried(canvas: CanvasItem, id: String, local: Transform2D, mount: Tr
 ## Vertical scale of a weapon mirrored while slung: -1 on the back, turning about the barrel to 1
 ## over the first half of the draw. The switch from slung to held lands while it is edge-on.
 func _carry_turn(id: String, travel: float) -> float:
-	if not WeaponArt.ITEMS.get(id, {}).get("carry_flip", false):
+	if not WeaponArt.item(id).get("carry_flip", false):
 		return 1.0
 	var turn := -cos(PI * smoothstep(0.0, 0.5, travel))
 	# Keep a sliver of the side visible so the gun never blinks out.
@@ -364,7 +372,7 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 	var released := fired and _fire < ACTION_HOLD
 	var payload := tip - direction * 4.0
 	var shoulder: Vector2 = p.body * p.shoulder
-	var item: Dictionary = WeaponArt.ITEMS.get(id, {})
+	var item := WeaponArt.item(id)
 
 	match style:
 		"barrel", "staff":

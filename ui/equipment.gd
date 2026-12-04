@@ -111,6 +111,8 @@ var fit_pulse := 0.0
 var detail_status: Label
 var detail_compare: RichTextLabel
 var wallet_values := {}
+## Explains an empty grid: no match for the search or filter, or nothing owned yet.
+var empty_label: Label
 
 
 func _build_bag() -> void:
@@ -132,12 +134,14 @@ func _build_bag() -> void:
 	var cloth := bag_tab == "clothes"
 	var left := 398.0 if cloth else 18.0
 	var wide := 544.0 if cloth else 703.0 - left
+	# Tab order follows tree order: build the left column first, then search above the filters.
+	if cloth:
+		_build_fitting()
 	_bag_plate(Rect2(left, 66, wide, 415))
 	if cloth:
 		S.heading(panel, Rect2(left + 12, 72, 283, 29), "Trang phục sở hữu", 19).add_theme_color_override("font_color", S.WHITE)
-		_build_filters(CLOTHING_FILTERS, Vector2(left + 12, 104), left + wide - 12)
 		_add_search(Rect2(left + 305, 75, 227, 26), "Tìm trang phục")
-		_build_fitting()
+		_build_filters(CLOTHING_FILTERS, Vector2(left + 12, 104), left + wide - 12)
 	else:
 		var props := bag_tab == "props"
 		_add_search(Rect2(left + 12, 80, 250 if props else 300, 30), "Tìm vũ khí" if bag_tab == "weapons" else "Tìm vật phẩm")
@@ -160,6 +164,14 @@ func _build_bag() -> void:
 	grid.add_theme_constant_override("h_separation", TILE_GAP)
 	grid.add_theme_constant_override("v_separation", TILE_GAP)
 	scroller.add_child(grid)
+	empty_label = S.label(panel, Rect2(scroller.position + Vector2(24, 40), Vector2(scroller.size.x - 48, 70)), "", 15,
+		S.MUTED if bag_tab == "props" else S.WHITE)
+	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	empty_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var backing := UI.panel_style(BAG_PAPER if bag_tab == "props" else BAG_DARK, BAG_EDGE if bag_tab == "props" else BAG_SLOT_EDGE, 10)
+	empty_label.add_theme_stylebox_override("normal", backing)
 
 	var detail := _bag_plate(Rect2(410, 410, 520, 64) if cloth else Rect2(708, 66, 237, 415))
 	detail_panel = detail
@@ -429,8 +441,13 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 	for key: String in derived_values:
 		derived_values[key].text = shown[key][0]
 		derived_values[key].get_meta("caption").tooltip_text = shown[key][1]
-	for tile in fit_tiles:
-		tile.queue_redraw()
+	for index in range(fit_tiles.size()):
+		var slot: String = FIT_SLOTS[index]
+		var worn_id: String = demo_gear.get("shirt" if slot == "kit" else slot, "")
+		var hint := "Mở tab Vũ khí" if slot == "weapon" else "Bấm để lọc %s trong túi" % SLOT_NAMES[slot]
+		fit_tiles[index].tooltip_text = "%s · %s\n%s" % [SLOT_NAMES[slot],
+			"Trống" if worn_id.is_empty() else Catalog.item(worn_id).get("name", worn_id), hint]
+		fit_tiles[index].queue_redraw()
 
 
 ## Slot the selected item would go into, so that slot can light up (B5).
@@ -449,6 +466,8 @@ func _draw_fit_slot(tile: Button, slot: String) -> void:
 		var corners := [inset.position, Vector2(inset.end.x, inset.position.y), inset.end, Vector2(inset.position.x, inset.end.y)]
 		for side in 4:
 			tile.draw_dashed_line(corners[side], corners[(side + 1) % 4], BAG_EDGE.darkened(0.25), 1.0, 4.0)
+		tile.draw_string(ThemeDB.fallback_font, Vector2(0, inset.get_center().y + 5), "Trống",
+			HORIZONTAL_ALIGNMENT_CENTER, tile.size.x, 13, BAG_EDGE)
 	else:
 		var definition := Catalog.item(item_id)
 		var level := Economy.weapon_level(profile, definition) if slot == "weapon" \
@@ -849,6 +868,8 @@ func _refresh() -> void:
 			selected_id = visible_ids[0] if not visible_ids.is_empty() else ""
 		if bag_tab == "weapons" and selected_id == "weapon_standard":
 			selected_id = _preferred_skin()
+		empty_label.text = _empty_text() if visible_ids.is_empty() else ""
+		empty_label.visible = visible_ids.is_empty()
 		_refresh_tiles()
 		_refresh_bag()
 		return
@@ -882,6 +903,32 @@ func _refresh() -> void:
 	preview.queue_redraw()
 
 
+func _empty_text() -> String:
+	if not query.is_empty():
+		return "Không có món nào khớp “%s”.\nXóa ô tìm để xem lại cả túi." % search.text.strip_edges()
+	if category != "all":
+		var title := category
+		for tab in filters:
+			if tab.get_meta("filter") == category:
+				title = tab.text
+		return "Chưa có món trong mục %s.\nChọn Tất cả hoặc mua thêm ở Cửa hàng." % title
+	match bag_tab:
+		"weapons":
+			return "Chưa có vũ khí.\nMua vũ khí ở Cửa hàng."
+		"props":
+			return "Kho đạo cụ trống.\nĐá cường hóa và nguyên liệu sẽ hiện ở đây."
+	return "Chưa có trang phục.\nMua trang phục ở Cửa hàng."
+
+
+## Why an expired item cannot be worn and what to do about it, or "" while it is active.
+func _expired_text(record: Dictionary) -> String:
+	if record.is_empty() or Profile.is_active(record):
+		return ""
+	if record.has("expires_at") and Economy.price(Economy.Action.RENEW, selected_id) > 0:
+		return "Hết hạn · Gia hạn để mặc lại"
+	return "Hết hạn · Món này không gia hạn được"
+
+
 func _refresh_tiles() -> void:
 	var rows := floori((scroller.size.y + TILE_GAP) / (_bag_tile_size().y + TILE_GAP))
 	var count := maxi(bag_columns * rows, ceili(float(visible_ids.size()) / bag_columns) * bag_columns)
@@ -908,6 +955,9 @@ func _refresh_tiles() -> void:
 		var definition := _definition(item_id)
 		var title: String = "Súng chuẩn" if item_id == "weapon_standard" and bag_tab == "weapons" else definition.get("name", "")
 		card.tooltip_text = title + "\nBấm lần nữa để mặc · Chuột phải: mặc nhanh" if active and bag_tab != "props" else title
+		if active and bag_tab != "props" and Catalog.can_equip(item_id) \
+				and not Profile.is_active(Profile.item_record(profile, item_id)):
+			card.tooltip_text = title + "\nHết hạn · Chọn rồi bấm Gia hạn"
 		card.set("accessibility_name", title)
 		var chosen := active and _bag_row(selected_id) == item_id
 		var fill := Color("#d4ece1") if chosen else (Color("#fff5e5") if active else BAG_PAPER)
@@ -980,7 +1030,7 @@ func _refresh_bag() -> void:
 	var level := int(Profile.item_record(profile, Catalog.weapon_base_id(selected_id)).get("enhance_level", 0))
 	if slot == "weapon":
 		level = Economy.weapon_level(profile, definition)
-	var name: String = definition.get("name", "Không tìm thấy vật phẩm")
+	var name: String = definition.get("name", "Chưa chọn món")
 	var standard := bag_tab == "weapons" and Catalog.is_standard_weapon(selected_id)
 	_refresh_skins(standard)
 	if standard:
@@ -1012,6 +1062,7 @@ func _refresh_bag() -> void:
 		detail_type.text += " · %s" % gender
 	if is_instance_valid(detail_compare):
 		detail_compare.text = _compare_bbcode(definition, worn and not expired, record)
+	var lapsed := "" if material else _expired_text(record)
 	var weapon: Dictionary = definition.get("combat", {})
 	if slot == "weapon":
 		var stats := Economy.gear_stats(profile, {"weapon": selected_id})
@@ -1034,6 +1085,14 @@ func _refresh_bag() -> void:
 	secondary_action.text = "Gia hạn · %d Xu khóa" % Economy.price(Economy.Action.RENEW, selected_id) if renewable else "Mở Xưởng"
 	if renewable and Economy.problem(profile, Economy.Action.RENEW, selected_id) == "Thiếu Xu khóa":
 		detail_note.text = "Thiếu Xu khóa"
+	if not lapsed.is_empty():
+		# Empty state for expired gear: say why it cannot be worn and whether it can be renewed.
+		if not renewable:
+			detail_action.text = "Đã hết hạn"
+		if is_instance_valid(detail_status):
+			detail_status.text = lapsed
+		elif not is_instance_valid(detail_compare):
+			detail_note.text = lapsed
 
 
 func _refresh_prop() -> void:
@@ -1051,7 +1110,7 @@ func _refresh_prop() -> void:
 		detail_action.hide()
 		secondary_action.hide()
 		return
-	detail_name.text = definition.get("name", "Kho đạo cụ trống")
+	detail_name.text = definition.get("name", "Chưa chọn món")
 	detail_name.add_theme_font_size_override("font_size", 18)
 	detail_icon.texture = null
 	detail_stage.queue_redraw()
@@ -1099,6 +1158,9 @@ func _compare(definition: Dictionary) -> String:
 func _compare_bbcode(definition: Dictionary, worn: bool, record: Dictionary) -> String:
 	if definition.is_empty():
 		return ""
+	var lapsed := _expired_text(record)
+	if not lapsed.is_empty():
+		return "[color=#%s]%s[/color]" % [BAG_DOWN.to_html(false), lapsed]
 	if worn:
 		return "[color=#%s]%s[/color]" % [BAG_GOLD.to_html(false), "Đang thử" if draft != committed else "Đang mặc"]
 	if definition.slot_type == "outfit":

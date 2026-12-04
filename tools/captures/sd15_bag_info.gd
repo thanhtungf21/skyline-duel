@@ -48,6 +48,28 @@ func _run() -> void:
 	await _save("06-tui-dang-thu", Vector2i(960, 540))
 	await _save("06-tui-dang-thu", Vector2i(640, 360))
 	browser._cancel()
+	# Final checklist: empty search and an expired item, both at the narrow size too.
+	browser.search.text = "zzz"
+	browser._set_query("zzz")
+	await _save("07-tui-tim-khong-thay", Vector2i(960, 540))
+	await _save("07-tui-tim-khong-thay", Vector2i(640, 360))
+	browser.search.text = ""
+	browser._set_query("")
+	for record in browser.profile.items:
+		if record is Dictionary and str(record.get("item_id", "")).begins_with("glasses"):
+			record.expires_at = int(Time.get_unix_time_from_system()) - 60
+			browser.show_owned(record.item_id)
+			break
+	await _save("08-tui-het-han", Vector2i(960, 540))
+	await _save("08-tui-het-han", Vector2i(640, 360))
+	browser._set_bag_tab("weapons")
+	await _save("09-vu-khi", Vector2i(960, 540))
+	browser._set_bag_tab("props")
+	browser.search.text = "zzz"
+	browser._set_query("zzz")
+	await _save("10-dao-cu-trong", Vector2i(640, 360))
+	browser.search.text = ""
+	browser._set_query("")
 	menu.open("shop")
 	await _save("04-cua-hang", Vector2i(960, 540))
 	quit()

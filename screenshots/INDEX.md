@@ -40,3 +40,4 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-15/hien-trang/*` | review | docs/plan/sd-15-bag-info-ui.md | Hiện trạng trước SD-15 |
 | `sd-15/pha-a/*` | review | docs/plan/sd-15-bag-info-ui.md | Pha A xong A1–A9 |
 | `sd-15/pha-b/*` | nghiệm-thu | docs/plan/sd-15-bag-info-ui.md | Pha B tab Nhân vật |
+| `sd-15/chot/*` | nghiệm-thu | docs/plan/sd-15-bag-info-ui.md | Tìm không thấy: ô báo rỗng giữa lưới |

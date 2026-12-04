@@ -8,6 +8,7 @@ const Economy = preload("res://equipment/economy.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Level = preload("res://equipment/character_level.gd")
+const Rig = preload("res://equipment/avatar_rig.gd")
 
 const DIRECT_HIT := 220
 const P1_OPENING_SEED := 2
@@ -1081,6 +1082,7 @@ func _check_lobby() -> void:
 	_check(Profile.loadout(Profile.load_profile()).get("outfit") == "outfit_male_pilot",
 		"The bag saves the active outfit slot")
 	await _check_wardrobe_tabs(browser)
+	await _check_bag_keyboard_and_empty(browser)
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.settings.get_global_rect().get_center())
 	var motion_before: bool = menu.profile.get("reduced_motion", false)
@@ -1204,6 +1206,118 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 		and saved.boots == "piece_outfit_male_scout_boots", "Kit and weapon persist after saving from Props")
 	_check(Profile.save_loadout(Profile.load_profile(), base) == OK, "The smoke profile restores the previous loadout")
 	browser.show_page(false, Profile.load_profile())
+
+
+## SD-15 final checklist: Tab order follows what the eye reads, the bag works without a mouse,
+## reduced motion freezes the slot glow and every empty state explains itself.
+func _check_bag_keyboard_and_empty(browser: Control) -> void:
+	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
+	await _frames(2)
+	var ring: Array[Control] = []
+	var focus: Control = browser.bag_tabs.props
+	for step in 80:
+		focus = focus.find_next_valid_focus()
+		if focus == null or ring.has(focus):
+			break
+		ring.append(focus)
+	var first_card: Control = browser.cards[0]
+	var marks := [ring.find(browser.fit_tiles[0]), ring.find(browser.fit_tiles[5]),
+		ring.find(browser.search), ring.find(browser.filters[0]), ring.find(first_card),
+		ring.find(browser.detail_action), ring.find(browser.close_button), ring.find(browser.cancel_button),
+		ring.find(browser.save_button)]
+	var ordered := not marks.has(-1)
+	for i in range(1, marks.size()):
+		ordered = ordered and marks[i] > marks[i - 1]
+	_check(ordered, "Character tab Tab order runs tabs, slots, search, filters, grid, action, footer: %s" % [marks])
+
+	var saved := Profile.loadout(Profile.load_profile())
+	var target := ""
+	for id in browser.visible_ids:
+		if browser.draft.get(Catalog.item(id).get("slot_type", "")) != id and Catalog.item(id).get("slot_type") in ["hat", "glasses"]:
+			target = id
+			break
+	var target_card: Button = browser.cards[browser.visible_ids.find(target)]
+	target_card.grab_focus()
+	for press in 2:
+		_key(KEY_ENTER, true)
+		_key(KEY_ENTER, false)
+		await _frames(2)
+	var worn: bool = browser.draft.get(Catalog.item(target).slot_type) == target
+	browser.detail_action.grab_focus()
+	for press in 2:
+		_key(KEY_TAB, true)
+		_key(KEY_TAB, false)
+		await _frames(2)
+	var reached_cancel: bool = browser.cancel_button.has_focus()
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await _frames(2)
+	_check(worn and reached_cancel and browser.draft == browser.committed
+		and Profile.loadout(Profile.load_profile()) == saved,
+		"Keyboard alone wears a %s, tabs from the action to Hoàn tác and undoes it" % target)
+	target_card.grab_focus()
+	for press in 2:
+		_key(KEY_ENTER, true)
+		_key(KEY_ENTER, false)
+		await _frames(2)
+	browser.save_button.grab_focus()
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await _frames(2)
+	_check(Profile.loadout(Profile.load_profile()).get(Catalog.item(target).slot_type) == target,
+		"Enter on Lưu trang bị saves the keyboard-staged item")
+	_check(Profile.save_loadout(Profile.load_profile(), saved) == OK, "The smoke profile restores the loadout after the keyboard save")
+	browser.show_page(false, Profile.load_profile())
+	await _frames(2)
+
+	var reduced: bool = Rig.reduced_motion
+	Rig.reduced_motion = true
+	browser.show_owned(target)
+	var before: float = browser.fit_pulse
+	await _frames(12)
+	var frozen: bool = browser.fit_pulse == before and browser._fit_target() != ""
+	Rig.reduced_motion = false
+	await _frames(12)
+	_check(frozen and browser.fit_pulse != before, "Reduced motion stops the lit-slot pulse; normal motion runs it")
+	Rig.reduced_motion = reduced
+
+	var empty_slots := 0
+	for index in browser.fit_tiles.size():
+		if browser.fit_tiles[index].tooltip_text.contains("Trống"):
+			empty_slots += 1
+	var demo: Dictionary = Catalog.demo_loadout(browser.draft)
+	var expect_empty := 0
+	for slot in browser.FIT_SLOTS:
+		if demo.get("shirt" if slot == "kit" else slot, "").is_empty():
+			expect_empty += 1
+	_check(empty_slots == expect_empty and browser.fit_tiles[0].tooltip_text.contains("Bấm để lọc"),
+		"Slot tooltips name what is worn or say Trống, and tell what a click does")
+	browser.search.text = "zzz-không-có"
+	browser._set_query(browser.search.text)
+	await _frames(2)
+	_check(browser.visible_ids.is_empty() and browser.empty_label.text.contains("zzz-không-có")
+		and browser.empty_label.is_visible_in_tree() and browser.detail_name.text == "Chưa chọn món"
+		and not browser.detail_action.visible, "A search with no match explains itself in the grid")
+	browser.search.text = ""
+	browser._set_query("")
+	await _frames(2)
+	_check(browser.empty_label.text.is_empty(), "The empty note clears once items show again")
+
+	var lapsed := ""
+	for record in browser.profile.items:
+		if record is Dictionary and Catalog.can_equip(record.get("item_id", "")) \
+				and Catalog.item(record.item_id).get("slot_type") != "weapon":
+			lapsed = record.item_id
+			record.expires_at = int(Time.get_unix_time_from_system()) - 60
+			break
+	browser.show_owned(lapsed)
+	await _frames(2)
+	var lapsed_card: Button = browser.cards[browser.visible_ids.find(browser._bag_row(lapsed))]
+	_check(browser.detail_compare.get_parsed_text().begins_with("Hết hạn")
+		and lapsed_card.tooltip_text.contains("Hết hạn") and not browser._wears_hint(),
+		"An expired item says why it cannot be worn, on the tile and in the detail strip")
+	browser.show_page(false, Profile.load_profile())
+	await _frames(2)
 
 
 func _check_practice_flow() -> void:

@@ -290,6 +290,12 @@ Mục tiêu: một chỗ duy nhất để xem bộ đồ, chỉ số và túi. �
 | --- | --- | --- | --- |
 | ![Mặc thử, Công có ▲ 960×540](../../screenshots/sd-15/pha-b/04-nhan-vat-dang-thu-960.png) | ![Mặc thử 640×360](../../screenshots/sd-15/pha-b/05-nhan-vat-dang-thu-640.png) | ![Tab Vũ khí 640×360](../../screenshots/sd-15/pha-b/06-vu-khi-640.png) | ![Tab Đạo cụ 640×360](../../screenshots/sd-15/pha-b/07-dao-cu-640.png) |
 
+Ảnh kiểm tra cuối (nghiệm thu):
+
+| Tìm không thấy 960 | Hết hạn, Set trống 640 | Đạo cụ không khớp 640 |
+| --- | --- | --- |
+| ![Ô báo rỗng khi tìm không thấy 960×540](../../screenshots/sd-15/chot/01-tim-khong-thay-960.png) | ![Món hết hạn và ô Set trống 640×360](../../screenshots/sd-15/chot/02-het-han-640.png) | ![Tab Đạo cụ không khớp tìm kiếm 640×360](../../screenshots/sd-15/chot/03-dao-cu-trong-640.png) |
+
 ## Pha C · Tùy chọn sau chơi thử
 
 Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
@@ -317,10 +323,10 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 ## Kiểm tra cuối và tài liệu cần cập nhật
 
 - [x] `godot --headless --path . --script res://tests/ui_smoke.gd` đạt.
-- [ ] Render 960×540 và 640×360 của Sảnh/Nhân vật và ba tab Túi đã xem. Không cắt chữ, không chồng.
-- [ ] Luồng mặc, lưu, hoàn tác, gia hạn, mở Xưởng chạy bằng chuột và bàn phím. Focus đi đúng thứ tự nhìn.
-- [ ] Giảm chuyển động bật thì không còn nhấp nháy.
-- [ ] Trạng thái rỗng: tab không có món, ô đeo trống, món hết hạn đều có chữ giải thích.
+- [x] Render 960×540 và 640×360 của Sảnh/Nhân vật và ba tab Túi đã xem. Không cắt chữ, không chồng.
+- [x] Luồng mặc, lưu, hoàn tác, gia hạn, mở Xưởng chạy bằng chuột và bàn phím. Focus đi đúng thứ tự nhìn. Tab Nhân vật dựng cột ô đeo trước, ô tìm trước bộ lọc, nên Tab đi: tab trên → ô đeo → ô tìm → bộ lọc → lưới → nút chi tiết → Về sảnh, Hoàn tác, Lưu. Smoke đi bằng phím: Enter hai lần để mặc, Tab tới Hoàn tác rồi Enter, Enter ở Lưu. Gia hạn và Mở Xưởng là nút thường trong vòng Tab, smoke chưa bấm riêng bằng phím.
+- [x] Giảm chuyển động bật thì không còn nhấp nháy. Smoke kiểm `fit_pulse` đứng yên khi bật và chạy lại khi tắt.
+- [x] Trạng thái rỗng: tab không có món, ô đeo trống, món hết hạn đều có chữ giải thích. Lưới rỗng có ô báo theo lý do (tìm không thấy, mục lọc trống, chưa có món). Ô đeo trống ghi "Trống" và tooltip nói bấm để lọc. Món hết hạn ghi "Hết hạn · Gia hạn để mặc lại" hoặc "không gia hạn được" trên tooltip ô và dải chi tiết; nút đổi thành "Đã hết hạn" khi không gia hạn được.
 - [x] Cập nhật [Hub và HUD](../design/hub-and-hud.md#preview-sd-11--cửa-hàng-túi-và-nhân-vật) cho bố cục Túi mới và link ảnh nghiệm thu.
 - [x] Cập nhật [SD-11 · Màn Trang bị và xem trước](sd-11-equipment.md#màn-trang-bị-và-xem-trước) bằng một dòng dẫn về SD-15.
 - [x] Cập nhật [tiến độ](../STATUS.md) và [bộ nhớ](../../MEMORY.md).

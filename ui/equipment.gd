@@ -164,19 +164,16 @@ func _build_bag() -> void:
 	grid.add_theme_constant_override("h_separation", TILE_GAP)
 	grid.add_theme_constant_override("v_separation", TILE_GAP)
 	scroller.add_child(grid)
-	empty_label = S.label(panel, Rect2(scroller.position + Vector2(24, 40), Vector2(scroller.size.x - 48, 70)), "", 15,
-		S.MUTED if bag_tab == "props" else S.WHITE)
+	empty_label = S.label(panel, Rect2(scroller.position + Vector2(24, 40), Vector2(scroller.size.x - 48, 70)), "", 15, S.WHITE)
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	empty_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var backing := UI.panel_style(BAG_PAPER if bag_tab == "props" else BAG_DARK, BAG_EDGE if bag_tab == "props" else BAG_SLOT_EDGE, 10)
+	var backing := UI.panel_style(BAG_DARK, BAG_SLOT_EDGE, 10)
 	empty_label.add_theme_stylebox_override("normal", backing)
 
 	var detail := _bag_plate(Rect2(410, 410, 520, 64) if cloth else Rect2(708, 66, 237, 415))
 	detail_panel = detail
-	if bag_tab == "props":
-		detail.draw.connect(_draw_detail_frame.bind(detail))
 	detail_stage = S.panel(detail, Rect2(12, 19, 213, 174), BAG_PAPER, BAG_PAPER)
 	detail_stage.draw.connect(_draw_detail_stage)
 	detail_stage.visible = not cloth
@@ -237,8 +234,6 @@ func _build_bag() -> void:
 		detail_action.size = Vector2(201, 30)
 		secondary_action.position = Vector2(18, 383)
 		secondary_action.size = Vector2(201, 30)
-		for label in [detail_name, detail_type, detail_value, detail_note]:
-			label.add_theme_color_override("font_color", S.WHITE)
 		skin_picker = OptionButton.new()
 		skin_picker.position = Vector2(18, 298)
 		skin_picker.size = Vector2(201, 30)
@@ -251,6 +246,11 @@ func _build_bag() -> void:
 		var style := UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 7)
 		for state in ["normal", "hover", "pressed"]:
 			skin_picker.add_theme_stylebox_override(state, style)
+
+	if not cloth:
+		# Weapons and Props read white on the shared navy detail plate (C3).
+		for label in [detail_name, detail_type, detail_value, detail_note]:
+			label.add_theme_color_override("font_color", S.WHITE)
 
 	var footer := S.panel(panel, Rect2(0, 490, 960, 50), BAG_NAVY, BAG_GOLD, 13)
 	close_button = _bag_button(footer, Rect2(19, 9, 109, 31), "Về sảnh", 15)
@@ -319,16 +319,8 @@ func _bag_tile_size() -> Vector2:
 
 
 func _bag_plate(bounds: Rect2) -> Panel:
-	if bag_tab != "props":
-		return S.panel(panel, bounds, BAG_DARK, BAG_SLOT_EDGE, 10)
-	var plate := S.panel(panel, bounds, BAG_PAPER, Color("#fff8e9"), 14)
-	var style := UI.panel_style(BAG_PAPER, Color("#fff8e9"), 14)
-	style.set_border_width_all(3)
-	style.shadow_color = Color("#101b2b88")
-	style.shadow_size = 4
-	style.shadow_offset = Vector2(0, 2)
-	plate.add_theme_stylebox_override("panel", style)
-	return plate
+	# SD-15 C3 (Q6): all three tabs share the dark navy plate of the Character tab.
+	return S.panel(panel, bounds, BAG_DARK, BAG_SLOT_EDGE, 10)
 
 
 func _bag_button(parent: Control, bounds: Rect2, title: String, points: int, primary := false) -> Button:
@@ -513,17 +505,6 @@ func _draw_hangar() -> void:
 	panel.draw_texture_rect(BAG_BACKGROUND, Rect2(Vector2.ZERO, panel.size), false)
 	panel.draw_rect(Rect2(0, 0, 960, 59), Color("#132a44da"))
 	panel.draw_line(Vector2(0, 59), Vector2(960, 59), Color("#d0974d"), 1.2, true)
-
-
-func _draw_detail_frame(detail: Panel) -> void:
-	detail.draw_line(Vector2(10, 354), Vector2(227, 354), Color("#dac6a7"), 1, true)
-	for corner in [Vector2(10, 10), Vector2(227, 10), Vector2(10, 405), Vector2(227, 405)]:
-		detail.draw_circle(corner, 3.5, Color("#a97035"), true, -1, true)
-		detail.draw_circle(corner - Vector2(0.5, 0.7), 2.6, Color("#efbf6c"), true, -1, true)
-	if bag_tab == "weapons" and not Catalog.item(selected_id).get("combat", {}).is_empty():
-		var chip := UI.panel_style(Color("#d9ebdc"), Color("#d9ebdc"), 12)
-		detail.draw_style_box(chip, Rect2(23, detail_type.position.y, 191, detail_type.size.y))
-		detail.draw_style_box(chip, Rect2(23, detail_value.position.y, 191, detail_value.size.y))
 
 
 func _ready() -> void:
@@ -960,11 +941,8 @@ func _refresh_tiles() -> void:
 			card.tooltip_text = title + "\nHết hạn · Chọn rồi bấm Gia hạn"
 		card.set("accessibility_name", title)
 		var chosen := active and _bag_row(selected_id) == item_id
-		var fill := Color("#d4ece1") if chosen else (Color("#fff5e5") if active else BAG_PAPER)
-		var edge := Color("#168777") if chosen else BAG_EDGE
-		if bag_tab != "props":
-			fill = BAG_SLOT if active else BAG_NAVY
-			edge = BAG_GOLD if chosen else BAG_SLOT_EDGE
+		var fill := BAG_SLOT if active else BAG_NAVY
+		var edge := BAG_GOLD if chosen else BAG_SLOT_EDGE
 		var style := UI.panel_style(fill, edge, 8)
 		style.set_border_width_all(2 if chosen else 1)
 		card.add_theme_stylebox_override("normal", style)

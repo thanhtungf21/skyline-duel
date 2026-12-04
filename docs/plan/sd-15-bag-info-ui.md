@@ -310,10 +310,15 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 - [ ] `_make_custom_tooltip` cho ô lưới. Thứ tự theo `GoodTip.updateView`, rút gọn: tên +N, loại, chỉ số chính (sát thương, góc bắn cho vũ khí), 4 chỉ số, chênh lệch so với món đang mặc (tăng xanh, giảm đỏ), thời hạn, mô tả, gợi ý thao tác.
 - **Nghiệm thu:** tooltip không tràn mép màn hình ở 640×360. Bàn phím: hiện cùng nội dung ở dải chi tiết khi ô có focus.
 
-### C3 · Thống nhất kiểu ba tab (L9, chờ Q6)
+### C3 · Thống nhất kiểu ba tab (L9, Q6 đã chốt)
 
-- [ ] Tab Đạo cụ dùng nền navy như tab Nhân vật (`_bag_plate`, `_refresh_tiles`, `_draw_detail_frame`). Tab Vũ khí giữ thẻ to nhưng cùng viền, cùng màu chọn.
+- [x] Tab Đạo cụ dùng nền navy như tab Nhân vật (`_bag_plate`, `_refresh_tiles`, `_draw_detail_frame`). Tab Vũ khí giữ thẻ to nhưng cùng viền, cùng màu chọn.
+  - Đã làm: `_bag_plate` chỉ còn tấm navy `BAG_DARK`, ô lưới mọi tab dùng `BAG_SLOT` với viền chọn `BAG_GOLD`. Bỏ `_draw_detail_frame` (đinh tán giấy). Chữ dải chi tiết Vũ khí và Đạo cụ cùng màu trắng, ô báo rỗng cùng nền tối. Smoke kiểm màu nền ô, tấm chi tiết và chữ tab Đạo cụ.
 - **Nghiệm thu:** chuyển qua lại ba tab không đổi tông nền và kiểu ô chọn.
+
+| Đạo cụ 960 | Đạo cụ 640 |
+| --- | --- |
+| ![Tab Đạo cụ nền navy 960×540](../../screenshots/sd-15/pha-c/01-dao-cu-navy-960.png) | ![Tab Đạo cụ nền navy 640×360](../../screenshots/sd-15/pha-c/02-dao-cu-navy-640.png) |
 
 ### C4 · Số đếm và Sắp xếp (L9)
 
@@ -340,3 +345,5 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 | 2026-12-04 | Q4 | Chữ cần đọc ≥ 15 px ở 960×540, chữ phụ ≥ 13 px, nút cao ≥ 30 px. | Làm ở A9, smoke `_bag_sizes` giữ mức này. |
 | 2026-12-04 | Q1 | Chưa hiện Lực chiến ở SD-15. | Hàng tên chừa chỗ, làm khi luật có chỉ số này. |
 | 2026-12-04 | Q3 | Giữ trang Nhân vật ở Sảnh dạng thẻ tóm tắt. | Làm ở B6, cùng nguồn số với tab Nhân vật. |
+| 2026-12-04 | Q5 | Làm C3 trước chơi thử; C1, C2 quyết sau chơi thử; C4 chờ giới hạn túi. | C3 xong. |
+| 2026-12-04 | Q6 | Ba tab dùng navy đậm của tab Nhân vật. | Làm ở C3. |

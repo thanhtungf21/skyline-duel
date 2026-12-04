@@ -980,6 +980,11 @@ func _check_lobby() -> void:
 		and not browser.detail_action.get_global_rect().intersects(browser.secondary_action.get_global_rect()),
 		"Prop filters show their whole words and the detail buttons are at least 30 px tall")
 	_check(_bag_sizes(browser).is_empty(), "Props tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
+	var prop_tile: StyleBoxFlat = browser.cards[0].get_theme_stylebox("normal")
+	var prop_plate: StyleBoxFlat = browser.detail_panel.get_theme_stylebox("panel")
+	_check(prop_tile.bg_color == browser.BAG_SLOT and prop_plate.bg_color == browser.BAG_DARK
+		and browser.detail_name.get_theme_color("font_color") == browser.S.WHITE,
+		"Props share the navy plate, slot tiles and white detail text of the other tabs (C3)")
 	var bound_chip: Label = browser.wallet_values.bound
 	var billion: String = browser.short_balance(1_000_000_000)
 	_check(bound_chip.text == browser.short_balance(Economy.balance(browser.profile, "bound"))

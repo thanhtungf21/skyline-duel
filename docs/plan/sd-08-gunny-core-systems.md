@@ -89,7 +89,7 @@ Phòng bằng mã dùng **F3**, mặc định **Công bằng** và áp bộ Cân
 | G7 | Bến Mây thử phá xuyên sàn, sân có thể khai báo đáy bất hoại. Rơi khỏi đáy thua. |
 | G8 | Tách bán kính hố và vùng sát thương theo vũ khí. Mốc 34/82. |
 | G9 | Khung chỉ số và ba bộ mẫu. |
-| G10 | Hoãn May mắn, chí mạng và xuyên Phòng thủ. |
+| G10 | Chí mạng đã làm ở [SD-12 GM-9](sd-12-gunny-mechanics.md#gm-9--chí-mạng-theo-may-mắn-kiểu-gunny). Xuyên Phòng thủ vẫn hoãn. |
 | G11 | F3, mặc định Công bằng. |
 | G12 | 4–6 phát thường trúng thẳng trong ca đối chứng. |
 | G13 | 20 giây, tối đa 30 lượt, so % HP. |

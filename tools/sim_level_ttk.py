@@ -38,7 +38,6 @@ ENHANCE_STEP = 1.10
 FALLOFF_MIN = 0.6
 MAX_TURNS = 30
 DAMAGE_MULT_CAP = 2.5
-LUCK_CAP = 800
 MAX_STAMINA = 240
 STAMINA_AGILITY_STEP = 30
 SHOT_RAGE = 10
@@ -73,7 +72,7 @@ def load_weapons():
 def seat(weapon, level, enhance, fair=False):
     percent = 156 if enhance >= 12 else (120 if enhance >= 10 else 100)
     attrs = {k: math.floor(v * percent / 100) for k, v in weapon["attributes"].items()}
-    luck = min(attrs["luck"], LUCK_CAP)
+    luck = attrs["luck"]
     share = luck / (800 + luck)
     return {
         "name": weapon["name"],
@@ -82,7 +81,7 @@ def seat(weapon, level, enhance, fair=False):
         "attack": attrs["attack"] + (0 if fair else LEVER["attack_per_level"] * (level - 1)),
         "defence": attrs["defence"],
         "agility": attrs["agility"],
-        "crit": 0.75 * share,
+        "crit": 0.08 + 0.22 * luck / (luck + max(attrs["attack"], 100)),
         "crit_mult": 1.5 + 0.3 * share,
         "hp": FAIR_HP if fair else BASE_HP[level - 1] + attrs["defence"] // DEFENCE_PER_HP,
     }

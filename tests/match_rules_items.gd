@@ -898,14 +898,27 @@ func _direct_blast(state: Rules, target: int) -> Dictionary:
 
 
 func _check_crit() -> void:
-	# GM-9.4: chance and multiplier from luck, capped at 800.
-	_check(is_equal_approx(Rules.crit_chance(400), 0.25) and is_equal_approx(Rules.crit_multiplier(400), 1.6),
-		"Luck 400 gives 25% critical chance at x1.60")
-	_check(Rules.crit_chance(0) == 0.0 and Rules.crit_chance(5000) == Rules.crit_chance(Rules.LUCK_CAP)
-		and Rules.crit_multiplier(5000) == Rules.crit_multiplier(Rules.LUCK_CAP), "Luck above 800 counts as 800")
+	# GM-9.4 (ratio model with an 8% floor, 2026-12-04): chance weighs luck against the shooter's attack, multiplier follows luck alone, no luck cap.
+	_check(is_equal_approx(Rules.crit_chance(100, 100), 0.19) and is_equal_approx(Rules.crit_chance(400, 100), 0.256)
+		and is_equal_approx(Rules.crit_multiplier(400), 1.6),
+		"Luck equal to attack gives 19%; luck 400 gives x1.60")
+	_check(Rules.crit_chance(100, 400) < Rules.crit_chance(100, 200) and Rules.crit_chance(100, 200) < Rules.crit_chance(100, 100)
+		and is_equal_approx(Rules.crit_chance(100, 400), 0.124), "More attack needs more luck for the same chance")
+	_check(is_equal_approx(Rules.crit_chance(50, 10), Rules.crit_chance(50, 100)) and is_equal_approx(Rules.crit_chance(50, 100), 0.08 + 0.22 * 50.0 / 150.0),
+		"Attack below 100 counts as 100")
+	_check(is_equal_approx(Rules.crit_chance(0, 300), Rules.CRIT_CHANCE_FLOOR) and is_equal_approx(Rules.crit_chance(-5, 300), Rules.CRIT_CHANCE_FLOOR),
+		"Zero or negative luck still crits at the floor")
+	var heavy := Economy.weapon_combat({"items": []}, {"weapon": "weapon_cannon"})
+	var light := Economy.weapon_combat({"items": []}, {"weapon": "weapon_lightning"})
+	_check(heavy.crit >= Rules.CRIT_CHANCE_FLOOR and light.crit < Rules.CRIT_CHANCE_SCALE and light.crit > heavy.crit
+		and light.crit - heavy.crit < 0.20, "Stock weapons all crit between the floor and the ceiling, the Critical line only a little higher")
+	_check(Rules.crit_chance(5000, 100) > Rules.crit_chance(800, 100) and Rules.crit_chance(5000, 100) < Rules.CRIT_CHANCE_SCALE
+		and Rules.crit_multiplier(5000) > Rules.crit_multiplier(800) and Rules.crit_multiplier(5000) < 1.8,
+		"Luck has no cap and both curves stay bounded")
 	var lucky := Economy.weapon_combat({"items": [], "admin_stats": {"luck": 5000}}, {"weapon": "weapon_grenade"})
-	_check(lucky.luck == Rules.LUCK_CAP and is_equal_approx(lucky.crit, 0.375) and is_equal_approx(lucky.crit_mult, 1.65),
-		"Seat configs cap luck at 800 before the critical fields")
+	_check(lucky.luck > 5000 and is_equal_approx(lucky.crit, Rules.crit_chance(lucky.luck, 44))
+		and is_equal_approx(lucky.crit_mult, Rules.crit_multiplier(lucky.luck)),
+		"Seat configs carry the uncapped luck into the critical fields")
 
 	var always := {"crit": 1.0, "crit_mult": 1.6}
 	var hit := _crit_duel(always)
@@ -935,7 +948,7 @@ func _check_crit() -> void:
 	event = _direct_blast(drill, 1)
 	_check(event.crit == [false, true] and drill.health[1] == Rules.MAX_HP - 352, "Practice shots can land critical hits")
 	var fair := _crit_duel({})
-	_check(is_equal_approx(fair.weapons[0].crit, Rules.crit_chance(Rules.FAIR_LUCK))
+	_check(is_equal_approx(fair.weapons[0].crit, Rules.crit_chance(Rules.FAIR_LUCK, Rules.FAIR_ATTACK))
 		and is_equal_approx(fair.weapons[1].crit_mult, Rules.crit_multiplier(Rules.FAIR_LUCK)),
 		"Configs without crit (Fair room) play at the standard luck")
 	var never := _crit_duel({"crit": 0.0})

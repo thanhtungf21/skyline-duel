@@ -15,7 +15,7 @@ Mục tiêu: người chơi sở hữu vật phẩm, mặc lên nhân vật, xem
 | Cấu hình trận đã khóa với `fighters[]` gồm ID bộ mẫu, vũ khí và chỉ số đã tra | [Mô hình dữ liệu](sd-05-demo-data.md#mô-hình-dữ-liệu) | Thay ID bộ mẫu bằng ảnh chụp bộ đồ. |
 | Client gửi ID lựa chọn, máy chủ xác thực và tra số liệu | [SD-05](sd-05-demo-data.md#mẫu-cấu-hình-trận), [SD-06](sd-06-room-pvp.md) | Áp nguyên tắc này cho kho đồ và bộ đồ. |
 | Chibi ghép ảnh theo ô trang bị | [Rig chibi](../../equipment/avatar_rig.gd) | Sảnh, phòng, màn Trang bị, trận và kết quả dùng chung bộ vẽ. |
-| G17 (Hộ giáp), G18 (May mắn, chí mạng), G10 (xuyên Phòng thủ) đang hoãn | [SD-10 §6](sd-10-stats.md#6-câu-hỏi-bổ-sung), [SD-08](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt) | Mở lại theo thứ tự ở [chỉ số nâng cao](#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích). |
+| G17 (Hộ giáp) và G10 (xuyên Phòng thủ) đang hoãn. G18 (chí mạng) đã làm ở GM-9 | [SD-10 §6](sd-10-stats.md#6-câu-hỏi-bổ-sung), [SD-08](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt) | Mở lại theo thứ tự ở [chỉ số nâng cao](#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích). |
 | Bản local không cần tài khoản, kho đồ hay cơ sở dữ liệu | [SD-05](sd-05-demo-data.md#mẫu-cấu-hình-trận) | Giai đoạn đầu lưu hồ sơ cục bộ, chỉ dùng offline. |
 
 ## Nhóm đồ và ô
@@ -223,6 +223,23 @@ Mỗi tờ có sáu khung đeo, bò trái, rút, tích lực, ra đòn và va ch
 
 Mỗi đường đạn có mã nhánh để chuỗi hình và màu đi theo đúng viên khi một viên đã chạm. Đạn Băng và Bay vẫn dùng hiệu ứng riêng. Kích thước và biên hố bám dữ liệu địa hình của luật, còn tia, bụi, mảnh văng và màu mép hố thuộc phần hiển thị. Trên Bến Mây và Mái nhà, mép khoét dùng màu vật liệu của bản đồ. Điểm va chạm và bán kính không phụ thuộc sprite.
 
+### Rà hiệu ứng bắn và đọc vũ khí ở kích thước chơi
+
+Rà ngày 2026-12-04 trên Godot 4.7.2. Đã xem Túi Vũ khí, phòng 1v1 và render chờ, rút, giữ lực, phóng, bay và chạm của Súng chuẩn cùng chín món trên Bến Mây. Kiểm thêm Pháo, Lựu Đạn, Phi Tiêu, Sấm Sét và Giỏ Đồ bắn trái trên Cầu Vồng, gồm Pow của hai món cuối. Ảnh kiểm tạm ở `captures/2026-12-04/sd11-weapon-audit/`, có tờ so sánh từ khung 640×360 và ảnh toàn màn hình ở cả hai kích thước.
+
+| Pha | Skyline hiện tại | Đề xuất SD-11 |
+| --- | --- | --- |
+| Nhìn món trong Túi và trận | Túi phân biệt tốt bằng hình, tên và khoảng góc. Chi tiết Sấm Sét hiện góc và chỉ số, còn thông tin Pow và bán kính hố nằm ở tooltip của dòng sát thương. HUD trận có tên món, minimap và trạng thái đang bay. | Đưa **Pow 3 tia** và đặc tính hố ra thẻ chi tiết khi có chỗ. Giữ HUD gọn, cải thiện khả năng theo dấu đạn trên sân trước khi thêm chỉ báo. [Chi tiết Túi](../../ui/equipment.gd#L779-L802) |
+| Rút, cầm và nhả | Lựu Đạn đã lấy ở hông và theo đà bằng tay không. Phi Tiêu giữ bao trên lưng. Pháo và trượng dùng hai tay, Tivi có chân tì, nhóm Lu/Tủ/Túi/Giỏ dùng chung động tác đưa kiện ra trước. Các nhóm dùng cùng nhịp rút 0,20 s, giữ ra đòn 0,10 s và thu 0,20 s. Phi Tiêu và vật lấy từ kiện đang hiện cạnh tay khi giữ lực rồi chuyển ngay đến điểm phát chung khi nhả. | Thử ba nhịp riêng cho bắn có độ giật, ném tay và lấy đạn từ vật đeo. Căn điểm phát nhìn thấy của Phi Tiêu và nhóm kiện tại khung nhả. Làm rõ tay đỡ nòng của Pháo trước khi tinh chỉnh từng món. [Rig](../../equipment/battle_avatar.gd#L57-L116) · [Tay ném và nhóm kiện](../../equipment/battle_avatar.gd#L223-L313) |
+| Bay | Trên khung 640×360, phần lớn đầu đạn chỉ khoảng 5–10 px. Hình phi tiêu, gạch và Tivi đã có nét riêng. Pháo, Sấm Sét, Túi Vũ Khí và Giỏ Đồ đều dùng lõi tròn. Phần lớn vệt là nét mảnh cùng cách vẽ, riêng Tivi dùng điểm vuông. Đầu đạn cập nhật theo bước luật 25 Hz. Trong ca Giỏ Đồ Pow bắn cao, ba chỉ báo giống nhau nằm sát dải Tiếp. | Ưu tiên viền tương phản và phân biệt bằng hình/chuyển động. Lựu Đạn lăn xoay, Phi Tiêu bám hướng bay, Pháo có đuôi khói ngắn, Sấm Sét có vệt gãy điện, Tivi có điểm ảnh, Giỏ Đồ Pow giữ ba hình quả riêng. Nếu cần, nội suy vị trí vẽ giữa hai mẫu hợp lệ. Dời hoặc gom chỉ báo ngoài khung của loạt x3/Pow để chừa khoảng cho HUD. [Vệt và chỉ báo](../../battle/arena.gd#L1115-L1149) · [Hình đầu đạn](../../equipment/battle_weapon_art.gd#L70-L128) |
+| Chớp và chạm | Các phát thường dùng chung hình chớp ba tia ngắn tại điểm phóng, kể cả Lựu Đạn, Phi Tiêu và các món ném từ kiện. Va chạm đã có bụi đất, hạt vuông cho Tivi và tia dấu cộng hoặc chấm tròn theo nhóm. | Pháo chớp cam và giật về vai. Vật ném dùng vệt theo đà tay ở khung nhả. Sấm Sét phóng hồ quang, Tivi nháy ở màn hình. Thử nổ khác nhau theo vật liệu, rồi mới thêm âm thanh riêng nếu làm tiếp. Băng và Bay tiếp tục đọc theo chức năng của đạn đặc biệt. [Phát sự kiện và chớp](../../battle/arena.gd#L619-L652) · [Hiệu ứng va chạm](../../equipment/battle_weapon_art.gd#L131-L165) |
+
+**Đối chiếu DDTank41 `7fcb552`.** `PrepareShootAction.doPrepareToShootAction()` lấy `ActionType` của mẫu đạn để chọn chuẩn bị ném hoặc nâng súng, đồng bộ clip qua `start`. `ShootBombAction` chọn khung bắn/ném, phát `shot`, tạo đạn và phát tiếng bắn, rồi thu theo `end`. `BallList.xml` giải nén zlib có các trường `FlyingPartical`, `BombPartical`, `SpinV`, `SpinVA`, `ShootSound` và `BombSound`. Ví dụ mẫu 73 có kiểu ném và `SpinV=90`, `SpinVA=0.96`. `SimpleBomb` tách hình đạn, clip nổ và hiệu ứng bay. `updatePosition()` xoay hình theo hướng chuyển động và cộng độ xoay của mẫu. `stopMoving()` gỡ nguồn hạt khi dừng. Đây là đối chiếu mã và cấu hình của bản ghim. [Chuẩn bị](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/actions/PrepareShootAction.as#L71-L91) · [Bắn và thu](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/actions/ShootBombAction.as#L49-L116) · [Mẫu đạn](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Tank.Request/BallList.xml) · [Hiệu ứng bay](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/SimpleBomb.as#L154-L182) · [Xoay và dừng](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/SimpleBomb.as#L356-L380)
+
+**Phạm vi prototype đề xuất.** Thử Pháo, Lựu Đạn và Sấm Sét để so độ giật, ném tay và phát điện, có một ca Giỏ Đồ Pow để so khả năng đọc ba viên. Dùng sự kiện `launch` và `blast` cho thời điểm hiển thị. Giữ luật đạn, va chạm, hố, sát thương và nhịp lượt theo cùng seed và chuỗi lệnh. Thay đổi độ xòe x3/Pow thuộc SD-12 sau GM-13, cần đo riêng.
+
+**Tiêu chí nghiệm thu nếu triển khai.** Nhận ra ba kiểu đạn bằng hình và chuyển động ở 640×360, kể cả khi giảm chuyển động. Điểm nhả ở tay, nòng hoặc trượng khớp điểm phóng của luật trong hai hướng trên sân phẳng và dốc. Nhả nhanh, hủy tích lực, +1/+2 và loạt x3/Pow đều trả vũ khí về vị trí nghỉ đúng lúc. Thử Băng và Bay để kiểm tra độ rõ của đạn đặc biệt. Dấu ngoài khung không che HUD. Duyệt preview trước khi đổi hình, điểm neo hoặc lớp. Chạy kiểm thử rig, HUD và luật trận.
+
 ## Màn Trang bị và xem trước
 
 - **Bố cục**: bên trái là nhân vật lớn, các ô đồ xếp quanh. Bên phải là túi đồ chia tab Vũ khí, Chỉ số và Trang trí, có bộ lọc. Áo và mũ nằm trong tab Chỉ số. Bên dưới là bảng chỉ số hiện tại → sau khi thay, tăng màu xanh, giảm màu đỏ.
@@ -392,7 +409,7 @@ Pháo +9 trong ảnh Gunny có 275 / 66 / 44 / 33 trước Hợp thành. Tivi +1
 
 Áp hệ số mốc lên bốn dòng của riêng vũ khí, rồi cộng Hợp thành và chỉ số từ nhân vật, nón, áo. Ví dụ thêm 50 Công Hợp thành cho Pháo +12 cho 479 Công từ món. Giữ sát thương gốc đã duyệt là 220, riêng Pháo 225.
 
-Công nhân sát thương lên đối thủ với `1 + Công / 1.000` và Thủ nhân sát thương nhận với `1.000 / (1.000 + Thủ)` theo [SD-10](sd-10-stats.md#chỉ-số-và-công-thức-triển-khai). May mắn cho tỷ lệ chí mạng `0,75 × May / (800 + May)` với hệ số chí mạng local ×1,4. Hai ghế dùng cùng công thức. P1 lấy trang bị đã chọn và nâng cấp trong hồ sơ. P2 dùng bộ mẫu và vũ khí đã chọn ở +0. Bia phòng tập có 0 Thủ.
+Công nhân sát thương lên đối thủ với `1 + Công / 1.000` và Thủ nhân sát thương nhận với `1.000 / (1.000 + Thủ)` theo [SD-10](sd-10-stats.md#chỉ-số-và-công-thức-triển-khai). May mắn cho tỷ lệ chí mạng `0,08 + 0,22 × May / (May + max(Công, 100))` với hệ số `1,5 + 0,3 × May / (800 + May)` (GM-9.4, thay công thức ×1,4 ban đầu). Hai ghế dùng cùng công thức. P1 lấy trang bị đã chọn và nâng cấp trong hồ sơ. P2 dùng bộ mẫu và vũ khí đã chọn ở +0. Bia phòng tập có 0 Thủ.
 
 Nhanh dùng điểm đầy đủ để xét người mở trận và tính Delay gốc `1600 − 1200 × Nhanh / (Nhanh + 1200)` theo [SD-12 GM-1](sd-12-gunny-mechanics.md#gm-1--thứ-tự-lượt-theo-delay-thay-sd-08-g2g3). Ví dụ Phi Tiêu có 275 Nhanh và Pháo có 44 Nhanh: sau 30 lượt bắn thường, Phi Tiêu được 16 lượt, Pháo 14. Luật lượt nối theo `min(4, floor(Nhanh / 60))` trước đây đã bỏ. Mốc thể lực theo Nhanh làm ở GM-2.
 
@@ -568,13 +585,13 @@ E4 đang ở mức đề xuất. Tiêu chí thử phương án MongoDB gồm kho
 
 | Phần | Bạo kích (chí mạng) | Xuyên giáp, xuyên Phòng thủ |
 | --- | --- | --- |
-| Lớp luật | Chưa có. | Chưa có. |
+| Lớp luật | Đã có ([GM-9](sd-12-gunny-mechanics.md#gm-9--chí-mạng-theo-may-mắn-kiểu-gunny)). | Chưa có. |
 | Tham khảo Gunny/DDTank | May mắn cho tỷ lệ `75 × L / (800 + L)` (trần 75%) và cộng thêm `(0,5 + L × 0,0003) × sát thương`. Công thức cộng đồng, chưa đối chiếu bản gốc. [Nghiên cứu](sd-10-stats.md#may-mắn-và-chí-mạng-cxm) | May mắn người bắn trừ vào Phòng thủ mục tiêu, không trừ Hộ giáp. [Công thức](sd-10-stats.md#công-thức-sát-thương-cxm) |
 | Mô phỏng | `tools/sim_stats_balance.py` có `crit_chance` và `crit_bonus`. `tools/sim_crit_balance.py` so sáu cách rút theo luật đã duyệt. [Kết quả](#cân-bằng-kết-quả-mô-phỏng) | Đã có mô hình hai lớp Hộ giáp và Phòng thủ với May mắn trừ Phòng thủ. Chưa có trường xuyên riêng. |
-| Quyết định | G18: hoãn, chọn vai trò May mắn trước. Nếu làm thì dùng RNG riêng để không đổi chuỗi gió. | G10: hoãn cùng May mắn. G17: Hộ giáp chờ có trang bị. |
+| Quyết định | G18: đã làm ở GM-9 với RNG riêng, không đổi chuỗi gió. | G10: hoãn cùng May mắn. G17: Hộ giáp chờ có trang bị. |
 | Hằng số khi mở | G21 gợi ý `CRIT_K 400`, chí mạng cộng `0,7`. SD-11 đề xuất giữ `800`, hệ số giảm dần và May mắn tối đa 800. [Lớp 1](#lớp-1-bạo-kích-theo-may-mắn) | G21: `ARMOR_K 800`, `DEFENCE_K 900`, ATK `0,0012`. |
 
-Hoãn vì trận 1v1 với 1.000 HP chỉ cần 4–6 phát. Một phát bạo kích theo [Lớp 1](#lớp-1-bạo-kích-theo-may-mắn) biến 220 thành 352 HP, gần bằng thêm một phát. Hai phát chí mạng liền có thể quyết định trận chỉ bằng may rủi. Trận cơ bản cũng chưa có dữ liệu cân bằng.
+Lý do hoãn lúc đó (GM-9 đã quyết định làm, chỉ giữ trần hệ số và RNG riêng): trận 1v1 với 1.000 HP chỉ cần 4–6 phát. Một phát bạo kích theo [Lớp 1](#lớp-1-bạo-kích-theo-may-mắn) biến 220 thành 352 HP, gần bằng thêm một phát. Hai phát chí mạng liền có thể quyết định trận chỉ bằng may rủi. Trận cơ bản cũng chưa có dữ liệu cân bằng.
 
 ### Xuyên giáp (làm trước)
 
@@ -584,7 +601,7 @@ Không dùng ngẫu nhiên, dễ cân bằng và kiểm thử.
 - Ví dụ: mục tiêu DEF 150 nhận 191 HP từ bộ chuẩn. Người bắn có xuyên 100 thì DEF còn 50 và mục tiêu nhận `roundi(220 × 1000 / 1050) = 210` HP.
 - Vai trò: khắc chế người dồn Phòng thủ, đặt ở nhẫn theo [bảng ô](#nhóm-đồ-và-ô).
 
-### Bạo kích (làm sau, giữ tất định)
+### Bạo kích (đã làm ở GM-9, giữ tất định)
 
 Tham khảo, luật đề xuất, cách đưa vào Godot và kết quả mô phỏng ghi ở [Bạo kích](#bạo-kích-tham-khảo-triển-khai-và-cân-bằng).
 
@@ -626,16 +643,16 @@ Gunny dùng ngẫu nhiên thuần trong trận đông người, nhiều lượt.
 | Mục | Quy tắc |
 | --- | --- |
 | Chỉ số | `luck` (May mắn) chỉ phục vụ bạo kích. Xuyên Phòng thủ dùng trường `penetration` riêng (E5). Không có Kháng bạo. |
-| Giới hạn | `ruleset` giới hạn May mắn sau khi cộng đồ, mặc định **800**. Nguồn bản đầu là dây chuyền. Tối đa 2 món có May mắn trong một bộ khi vũ khí cũng mang May mắn (E8). |
-| Tỷ lệ | `p = 0,75 × L / (800 + L)`. May mắn 400 cho 25%, May mắn 800 cho 37,5%. |
-| Hệ số | Bạo kích nhân `1,5 + 0,3 × L / (800 + L)`. May mắn 400 cho ×1,60, 800 cho ×1,65, không bao giờ quá ×1,80. Sát thương trung bình của May mắn 400 là ×1,150, bằng ATK 150. |
-| Khi nào rút | Mỗi viên gây sát thương lớn hơn 0 lên đối thủ rút một lần. Không rút khi tự trúng, khi viên trượt, với Băng, Bay hoặc khi `p = 0`. Phòng tập không bạo kích. |
-| Cách rút | **PRD có trần**: xác suất bậc n là `min(0,85, C × n)`, về bậc 1 sau mỗi lần bạo kích. Không bao giờ có phát bạo kích chắc chắn. Trận mở ở bậc `round(p / C)`. Với `p = 25%` thì `C ≈ 0,0847`, bậc mở là 3. Phương án dự phòng là **tích bạo** tất định (E6). |
+| Giới hạn | ~~Cắt May mắn ở 800~~ (bỏ 2026-12-04, GM-9.4). May mắn không có trần; tỷ lệ và hệ số tự bão hòa. Nguồn bản đầu là dây chuyền. Tối đa 2 món có May mắn trong một bộ khi vũ khí cũng mang May mắn (E8). |
+| Tỷ lệ | `p = 0,08 + 0,22 × L / (L + max(Công, 100))` (GM-9.4, thay `0,75 × L / (800 + L)`). Sàn 8%, tiệm cận 30%. May bằng Công cho 19%; May 100 với Công 400 cho 12,4%. |
+| Hệ số | Bạo kích nhân `1,5 + 0,3 × L / (800 + L)`. May mắn 400 cho ×1,60, 800 cho ×1,65, không bao giờ quá ×1,80 vì không còn trần May. |
+| Khi nào rút | Mỗi viên gây sát thương lớn hơn 0 rút một lần, kể cả tự trúng và phòng tập (GM-9.5). Không rút khi viên trượt, với Băng, Bay hoặc khi `p = 0`. |
+| Cách rút | **Đã thay bằng ngẫu nhiên thuần (GM-9.1).** Ghi chú cũ, không còn áp dụng: **PRD có trần**: xác suất bậc n là `min(0,85, C × n)`, về bậc 1 sau mỗi lần bạo kích. Không bao giờ có phát bạo kích chắc chắn. Trận mở ở bậc `round(p / C)`. Với `p = 25%` thì `C ≈ 0,0847`, bậc mở là 3. Phương án dự phòng là **tích bạo** tất định (E6). |
 | Phòng thủ | Bạo kích không bỏ qua Phòng thủ. Phần khắc chế Phòng thủ do xuyên giáp đảm nhận. |
-| Trần hệ số | Tích Tăng sát thương × Nộ × bạo kích tối đa ×2,0 (E7). |
+| Trần hệ số | Tích Tăng sát thương × Nộ × bạo kích tối đa **×2,5** (GM-9.2, thay ×2,0 của E7). |
 | Nộ | HP thực mất do bạo kích cộng Nộ cho bên bị trúng như thường. |
 | Làm tròn | Nhân hệ số vào công thức SD-10 trước lần làm tròn duy nhất của mỗi viên. |
-| Công bằng | `luck` bằng 0, không bao giờ bạo kích. |
+| Công bằng | Dùng May và Công chuẩn `FAIR_LUCK = FAIR_ATTACK = 100`: 19%, ×1,53 (GM-9.5, thay `luck = 0`). |
 
 ### Lớp 2: Bạo kích nhờ ngắm chuẩn (biến thể chơi thử)
 

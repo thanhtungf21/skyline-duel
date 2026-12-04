@@ -6,6 +6,7 @@ Tổng hợp ngày 2026-12-03 từ các gói và repo công khai đã rà trong 
 - [Mở repo trên GitHub, local, Codex hoặc Claude](#tra-hai-repo-bằng-codex-hoặc-claude)
 - [Cường hóa trang bị và đá cấp 5](#cường-hóa-trang-bị)
 - [Các cơ chế trận còn thiếu](#các-cơ-chế-trận-còn-thiếu)
+- [Lệch số liệu còn lại so với DDTank 4.1](#lệch-số-liệu-còn-lại-so-với-ddtank-41)
 - [Định hướng mở rộng trận](#định-hướng-mở-rộng-trận)
 - [Đi và bắn: điểm có thể cải thiện](#đi-và-bắn-điểm-có-thể-cải-thiện)
 - [DDTank 4.1 · Lượt, Delay và chí mạng](#ddtank-41-cho-skyline-duel)
@@ -138,9 +139,26 @@ Hai bản `Battle.java` có khác biệt nhỏ giữa client và server. Workflo
 | **Đấu đội, hỗ trợ đồng đội và PvE · Chưa có** | Lớp luật giữ hai đấu thủ, hoặc một người và bia trong Phòng tập. Chưa có lịch lượt nhiều người, hỗ trợ cả đội, hành động sau khi gục, hoặc lượt AI và mục tiêu phó bản. | [DDTank · Kết thúc trận theo đội](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L301-L321) · [DDTank · Chọn đích sau khi gục](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/SetGhostTargetCommand.cs#L6-L15) · [DDTank · PvE](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVEGame.cs) |
 | **PvP qua mạng và nối lại · Chưa có** | Sảnh mở trận local. Đồng bộ lệnh và ảnh chụp trạng thái, nối lại và xử lý bỏ trận online thuộc [SD-06](../plan/sd-06-room-pvp.md). | [Gunny Java · Ca kiểm thử phát bắn và nối lại](#gunny-java-7922-cho-skyline-duel) |
 
-Hai phần riêng của kế hoạch Skyline Duel cũng còn thiếu ở luồng chơi thực tế. Trận có đồng hồ cho từng lượt nhưng chưa áp dụng **trần 30 lượt và phân xử bằng % HP**. Cấu hình luật có HP mặc định 1.000 nhưng sảnh chưa có **công tắc phòng Công bằng**. Hai điểm này theo [tiêu chí SD-13](../plan/sd-13-level-and-hp.md#nghiệm-thu).
+Hai phần riêng của kế hoạch Skyline Duel cũng còn thiếu ở luồng chơi thực tế. Trận có đồng hồ cho từng lượt nhưng chưa áp dụng **trần 30 lượt và phân xử bằng % HP**. Cấu hình luật có HP mặc định 1.000. **Ghi chú cũ:** trần 30 lượt, đầu hàng và phòng Công bằng đã làm ở SD-05 ([tiến độ](../STATUS.md)); đoạn này chỉ còn là lịch sử.
 
 Kiểm tra trên Godot 4.7.2 bằng `tests/match_rules_items.gd` đã đạt. Bộ kiểm thử có ca so kích thước hố của Lựu Đạn và Pháo, xác nhận nền chính còn nguyên sau phát bắn và đặt lại bia khôi phục vật cản. [Kiểm thử luật trận](../../tests/match_rules_items.gd)
+
+## Lệch số liệu còn lại so với DDTank 4.1
+
+Rà ngày 2026-12-04 giữa mã (`battle/match_rules.gd`, `battle/duel_map.gd`, `battle/arena.gd`) và tài liệu. Cột cuối ghi quyết định hoặc đề xuất. Gió và bán kính nổ đã chốt ngày 2026-12-04; chí mạng còn chờ.
+
+| Hạng mục | Skyline Duel hiện hành | DDTank 4.1 | Đề xuất |
+| --- | --- | --- | --- |
+| **Khóa gió theo cấp** | Gió lặng khi có ghế cấp 1–9, khớp `FrozenWind`. Hồ sơ P1 cấp 1 áp cho cả hai ghế nên 1v1 mặc định không có gió. | Khóa gió ở cấp ≤ 9 | **Đã chốt và làm 2026-12-04:** phòng Công bằng (mặc định bật) không khóa gió, phòng chỉ số thật giữ luật cấp. `Arena._start_rules` truyền cấp 0 cho luật khi ở phòng Công bằng. Kiểm thử trong `ui_smoke.gd`. |
+| **Hằng số gió** | Một bộ `24 × gió`, lực cản 0,2 cho mọi đạn | Hệ số gió, khối lượng, lực cản theo từng đạn | Giữ. Chỉ khác khi có đạn riêng. |
+| **Đổi gió** | Chỉ phòng tập có nút bốc mẫu | Đạo cụ Đổi gió đảo dấu gió | Làm ở GM-8b. |
+| **Kích thước sân** | 1440 × 810, khung nhìn 960 × 540 | Sân 1021 1500 × 825, khung nhìn 1000 × 600 | Giữ. Tỉ lệ sân/khung nhìn đều 1,5. |
+| **Bán kính nổ** | 82, giữ nguyên khi sân nhân 1,5 (5,7% bề rộng sân) | 55–65 trên sân 1500 (3,7–4,3%), con số ghi ở SD-12, chưa kiểm lại với mã | **Đã chốt 2026-12-04: giữ 82 cho đợt chơi thử đầu**, đo tỷ lệ gần trượt vẫn gây sát thương. Nếu quá nhiều thì thử 65 và chạy lại `tools/sim_level_ttk.py` trước khi chốt. Trước đó đọc lại `BallList.xml` và `Bomb` của 4.1. |
+| **Tỷ lệ chí mạng** | `8 + 22 × L / (L + max(Công, 100))` %. Sàn 8%, May so với Công của người bắn đẩy lên tối đa 30%; May bằng Công cho 19% | `45 × L / (800 + L)` %, tối đa 22,5%, May 0 thì 0% | **Đã chốt và làm 2026-12-04** (sàn 8%, trần tiệm cận 30%). Lệch có chủ ý: 4.1 chỉ dùng May. Chín vũ khí chuẩn 10,4%–24,1%, cao hơn 4.1 ở mọi vũ khí chuẩn. |
+| **Hệ số chí mạng** | `1,5 + 0,3 × L / (800 + L)` nhân chung với đạo cụ và Pow, trần ×2,5 | Cộng sau Công, Hộ giáp, Thủ và đạo cụ, không trần | Giữ trần ×2,5: 1v1 chỉ 4–6 phát. Ghi rõ là lệch có chủ ý. |
+| **Trần May mắn** | Bỏ (2026-12-04), đường cong tự bão hòa | Không trần | **Đã chốt và làm.** Khớp 4.1. |
+| **Nộ từ chí mạng** | Tính toàn bộ HP mất | Chỉ phần thường | Giữ (GM-9.3). |
+| **May mắn trừ Thủ** | Chưa có | May mắn người bắn trừ vào Thủ mục tiêu | Hoãn cùng xuyên Phòng thủ (G10). |
 
 ## Định hướng mở rộng trận
 
@@ -191,7 +209,7 @@ Dùng các số này để nhận diện cơ chế tạo chênh lệch. Các ca 
 
 ### Góc thấp và góc cao ở gần và xa
 
-Mô phỏng bổ sung dùng Skyline GM-11 với sân rộng 1440 và vận tốc đầu `1140 × lực chuẩn hóa`. Mỗi bản chọn lực để viên giữa tới cự ly 25% hoặc 60% bề ngang sân, bắn sang phải, gió 0 và đích ngang cao độ nòng. Khoảng giữa hai điểm rơi ngoài cùng trong bảng tính theo điểm phần trăm bề ngang sân.
+Mô phỏng bổ sung dùng Skyline GM-11 với sân rộng 1440 và vận tốc đầu `1140 × lực chuẩn hóa` (**thang cũ**: từ GM-13 vận tốc đầu là `2000 × lực` và quỹ đạo viên thường khớp Gunny 4.1 dưới 1 px, nên cột "GM-11" bên dưới chỉ còn giá trị lịch sử). Mỗi bản chọn lực để viên giữa tới cự ly 25% hoặc 60% bề ngang sân, bắn sang phải, gió 0 và đích ngang cao độ nòng. Khoảng giữa hai điểm rơi ngoài cùng trong bảng tính theo điểm phần trăm bề ngang sân.
 
 | Góc và cự ly | Lực Gunny / GM-11 | Độ xòe Gunny / GM-11 |
 | --- | ---: | ---: |

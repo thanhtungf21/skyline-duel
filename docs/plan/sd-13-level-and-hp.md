@@ -167,33 +167,33 @@ Hồ sơ local chỉ có một nhân vật, trong khi hai ghế cùng chơi trê
 
 ### 6. Kết quả LV-5: số phát hạ gục và trần 30 lượt
 
-Chạy `python3 -I tools/sim_level_ttk.py --matches 20000` (khoảng 45 giây, seed 20261203). Công cụ theo luật đang chạy trong mã: HP theo bảng L1 cộng `Thủ / 10`, chín vũ khí trong catalog với bảng WOW và cường hóa ×1,10 mỗi cấp, Delay GM-1, Nộ GM-4, chí mạng GM-9. Vũ khí đi theo tầm cấp (cấp 1 +0, 20 +5, 30 +7, 40 +10, 50 +12), chưa tính nón áo. Mỗi loạt trúng với xác suất 60%, hệ số khoảng cách ngẫu nhiên 0,6–1. Trần 30 lượt tính cả hai bên, hết trần thì xử theo % HP. Mô hình trừu tượng, không chạy quỹ đạo thật, nên số dùng để so phương án chứ không phải số chơi thử.
+Chạy `python3 -I tools/sim_level_ttk.py --matches 20000` (khoảng 45 giây, seed 20261203). Công cụ theo luật đang chạy trong mã: HP theo bảng L1 cộng `Thủ / 10`, chín vũ khí trong catalog với bảng WOW và cường hóa ×1,10 mỗi cấp, Delay GM-1, Nộ GM-4, chí mạng GM-9 (sàn 8%, tiệm cận 30%). Bảng chạy lại sau khi đổi công thức chí mạng. Vũ khí đi theo tầm cấp (cấp 1 +0, 20 +5, 30 +7, 40 +10, 50 +12), chưa tính nón áo. Mỗi loạt trúng với xác suất 60%, hệ số khoảng cách ngẫu nhiên 0,6–1. Trần 30 lượt tính cả hai bên, hết trần thì xử theo % HP. Mô hình trừu tượng, không chạy quỹ đạo thật, nên số dùng để so phương án chứ không phải số chơi thử.
 
 | Cấp | Phát trúng thẳng (81 cặp vũ khí) | Loạt bắn của bên hạ gục, bắn thường | Chạm trần 30, bắn thường | Loạt bắn, luôn dùng +1 +50% |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 2,9 (2–3) | 4,2 | 0% | 1,7 |
-| 10 | 6,0 (5–7) | 9,2 | 0,8% | 3,6 |
-| 20 | 7,4 (6–9) | 10,9 | 6,4% | 4,4 |
-| 30 | 9,1 (7–11) | 12,2 | 26,5% | 5,4 |
-| 40 | 9,6 (7–12) | 12,2 | 29,4% | 5,6 |
-| 50 | 8,9 (6–12) | 11,3 | 16,4% | 5,1 |
-| Công bằng (1.000 HP) | 5,0 (4–6) | 7,7 | 0,1% | 3,0 |
+| 1 | 2,9 (2–3) | 4,0 | 0% | 1,6 |
+| 10 | 6,0 (5–7) | 8,8 | 0,6% | 3,5 |
+| 20 | 7,4 (6–9) | 10,5 | 4,5% | 4,3 |
+| 30 | 9,1 (7–11) | 11,9 | 20,0% | 5,2 |
+| 40 | 9,6 (7–12) | 11,9 | 23,2% | 5,5 |
+| 50 | 8,9 (6–12) | 11,1 | 13,2% | 4,9 |
+| Công bằng (1.000 HP) | 5,0 (4–6) | 7,4 | 0,1% | 2,9 |
 
 - **Cấp thấp ngắn hơn mốc G12:** cấp 1 cần 2–3 phát trúng thẳng. Dùng +1 +50% thì gần như hạ trong 2 loạt.
-- **Cấp 30–40 chạm trần 30 lượt trong khoảng 27–29% số trận** khi chỉ bắn thường. Với tỷ lệ trúng 45%, cấp 20 lên 43%, cấp 50 lên 59%. Với 75% thì dưới 2%.
+- **Cấp 30–40 chạm trần 30 lượt trong khoảng 20–23% số trận** khi chỉ bắn thường (chí mạng sàn 8% đã tính). Với tỷ lệ trúng 45%, cấp 20 lên 36%, cấp 50 lên 55%. Với 75% thì dưới 1%.
 - **Đạo cụ rút gần một nửa số loạt** và gần như không còn trận chạm trần. Trận thật nằm giữa hai cột, vì người chơi không đủ thể lực dùng đồ mọi lượt khi đối thủ đi liền.
-- **Lệch 5 cấp:** bên cao thắng 94% ở kèo 1–6, 90% ở 15–20, 87% ở 20–25, 75% ở 45–50. Phải có ghép theo dải cấp hoặc phòng Công bằng.
+- **Lệch 5 cấp:** bên cao thắng 92,5% ở kèo 1–6, 89% ở 15–20, 87% ở 20–25, 74,5% ở 45–50. **Chốt: không làm cơ chế cân bằng lệch cấp.** Chỉ ghi nhận, ghép theo dải cấp hoặc phòng Công bằng để sau.
 
 **Thử đòn bẩy L8** (cùng cấp, bắn thường, ô ghi "chạm trần · loạt bắn của bên hạ gục"; dòng cuối là phát trúng thẳng):
 
 | Phương án | Cấp 20 | Cấp 30 | Cấp 40 | Cấp 50 | Phát trúng thẳng cấp 10 → 50 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Hiện tại | 6,4% · 10,9 | 26,5% · 12,2 | 29,4% · 12,2 | 16,4% · 11,3 | 6,0 · 7,4 · 9,1 · 9,6 · 8,9 |
-| Công +10 mỗi cấp | 1,3% · 9,4 | 4,2% · 10,4 | 3,6% · 10,0 | 1,0% · 8,7 | 5,6 · 6,3 · 7,3 · 7,2 · 6,3 |
-| **Công +20 mỗi cấp** | 0,4% · 8,1 | 0,6% · 8,8 | 0,3% · 8,2 | 0,1% · 6,8 | **5,2 · 5,7 · 6,2 · 5,9 · 5,0** |
-| Cường hóa ×1,15 mỗi cấp | 0,6% · 8,8 | 2,2% · 9,7 | 1,0% · 8,9 | 0,2% · 7,3 | 5,4 · 6,1 · 6,9 · 6,3 · 5,3 |
-| Trần 40 lượt | 0,2% · 11,3 | 2,1% · 13,5 | 3,1% · 13,5 | 1,4% · 12,2 | không đổi |
-| Trần 50 lượt | 0% · 11,3 | 0,1% · 13,7 | 0,1% · 13,8 | 0,1% · 12,3 | không đổi |
+| Hiện tại | 4,5% · 10,5 | 20,0% · 11,9 | 23,2% · 11,9 | 13,2% · 11,1 | 6,0 · 7,4 · 9,1 · 9,6 · 8,9 |
+| Công +10 mỗi cấp | 0,8% · 9,0 | 2,9% · 10,0 | 2,5% · 9,7 | 0,7% · 8,4 | 5,6 · 6,3 · 7,3 · 7,2 · 6,3 |
+| **Công +20 mỗi cấp** | 0,2% · 7,8 | 0,4% · 8,4 | 0,3% · 7,9 | 0,0% · 6,6 | **5,2 · 5,7 · 6,2 · 5,9 · 5,0** |
+| Cường hóa ×1,15 mỗi cấp | 0,5% · 8,4 | 1,4% · 9,3 | 0,7% · 8,5 | 0,1% · 7,1 | 5,4 · 6,1 · 6,9 · 6,3 · 5,3 |
+| Trần 40 lượt | 0,1% · 10,8 | 1,3% · 12,9 | 2,0% · 13,1 | 0,9% · 11,8 | không đổi |
+| Trần 50 lượt | 0% · 10,8 | 0% · 13,0 | 0% · 13,2 | 0% · 11,9 | không đổi |
 
 - **Công theo cấp** (cộng `20 × (cấp − 1)` Công gốc cho nhân vật) đưa cấp 10–50 về 5–6 phát trúng thẳng, khớp G12, và gần như hết trận chạm trần. Không đụng bảng HP, bảng cường hóa hay số trong Túi, Xưởng. Cái giá: Công cộng Delay `Công / 10` cho cả hai bên như nhau, và Phòng Công bằng phải bỏ phần này.
 - **Cường hóa ×1,15** cũng đủ, nhưng đổi công thức đã duyệt của SD-11, đổi mọi số trong Túi, Xưởng, và chỉ giúp người đã cường hóa, nên kèo người chưa rèn càng lệch.
@@ -205,7 +205,7 @@ Chạy `python3 -I tools/sim_level_ttk.py --matches 20000` (khoảng 45 giây, s
 | Mã | Câu hỏi | Đề xuất |
 | --- | --- | --- |
 | L1–L7 | Đã chốt, xem [Đã chốt](#đã-chốt). | — |
-| L8 | LV-5 cho thấy cấp 30–40 chạm trần 30 lượt ở 27–29% số trận bắn thường. Chọn Công theo cấp, nâng trần lượt hay tăng hệ số cường hóa? | **Công +20 mỗi cấp** cho nhân vật, xem [kết quả LV-5](#6-kết-quả-lv-5-số-phát-hạ-gục-và-trần-30-lượt). Phòng Công bằng không cộng. Chờ người dùng chốt. |
+| L8 | LV-5 cho thấy cấp 30–40 chạm trần 30 lượt ở 20–23% số trận bắn thường. Chọn Công theo cấp, nâng trần lượt hay tăng hệ số cường hóa? | **Công +20 mỗi cấp** cho nhân vật, xem [kết quả LV-5](#6-kết-quả-lv-5-số-phát-hạ-gục-và-trần-30-lượt). Phòng Công bằng không cộng. Chờ người dùng chốt. |
 
 ## Chia task khi triển khai
 

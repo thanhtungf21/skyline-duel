@@ -325,7 +325,7 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 
 **Đã xong 2026-12-03.** Thay hệ số ×1,4 cố định bằng hệ số theo May mắn, giữ cách rút ngẫu nhiên thuần của Gunny. Thay phần "Cách rút" (PRD) và "Trần hệ số ×2,0" của [Lớp 1 SD-11](sd-11-equipment.md#lớp-1-bạo-kích-theo-may-mắn).
 
-**Hiện tại.** Tỷ lệ `0,75 × May / (800 + May)`, nhân ×1,4, một luồng RNG riêng với gió. Sự kiện `blast` có một cờ `critical` cho cả vụ nổ. Phòng tập vẫn rút chí mạng.
+**Trước GM-9 (đã thay).** Tỷ lệ `0,75 × May / (800 + May)`, nhân ×1,4, một luồng RNG riêng với gió. Sự kiện `blast` có một cờ `critical` cho cả vụ nổ. Phòng tập vẫn rút chí mạng.
 
 **Gunny (mã máy chủ DDTank 4.1, [C12](sd-11-equipment.md#tham-khảo-gunny-ddtank-và-các-game-khác)).** `SimpleBomb.MakeCriticalDamage` rút `Random.Next(100)` cho từng mục tiêu ở từng viên, tỷ lệ `45 × May / (800 + May)` cộng tỷ lệ của pet. Phần chí mạng cộng thêm vào sát thương đã qua Công, Hộ giáp, Thủ và hệ số đạo cụ, rồi gửi tổng cùng cờ chí mạng cho client. Không có trần May mắn, không chặn chuỗi.
 
@@ -336,14 +336,14 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 | GM-9.1 | Rút **ngẫu nhiên thuần** như Gunny, mỗi viên trúng đối thủ rút một lần. Không dùng PRD. |
 | GM-9.2 | Trần tích hệ số `damage_multiplier × hệ số chí mạng` là **×2,5**. Trần ×2,0 cũ của SD-11 có trước GM-3 nên quá thấp. Không chí mạng thì tích lớn nhất hiện là 2,44 (Pháo, +30%, +50%, Pow), nên trần chỉ chạm khi có chí mạng. |
 | GM-9.3 | Bên bị trúng nhận Nộ theo **toàn bộ** HP mất, gồm cả phần chí mạng (SD-11). Gunny chỉ tính phần thường. |
-| GM-9.4 | Hệ số `1,5 + 0,3 × May / (800 + May)`, May mắn cắt ở **800** khi tạo cấu hình ghế. Tỷ lệ giữ `0,75 × May / (800 + May)`. |
-| GM-9.5 | Người dùng chốt cùng ngày: giữ may mắn là một yếu tố của mọi trận. **Tự trúng, phòng tập và phòng Công bằng đều có thể chí mạng.** Tự trúng dùng May mắn của người bắn. Cấu hình ghế không có `crit` (phòng Công bằng, cấu hình trống) dùng May mắn chuẩn `FAIR_LUCK = 100`: 8,3%, ×1,53. Băng không gây sát thương nên không chí mạng. Thay mục "Phòng tập không bạo kích" và "Công bằng: không bao giờ bạo kích" của Lớp 1 SD-11. |
+| GM-9.4 | **Sửa 2026-12-04 (mô hình tỉ lệ có sàn).** Tỷ lệ `0,08 + 0,22 × May / (May + max(Công, 100))`: mọi vũ khí chí mạng ít nhất 8%, May mắn tính so với Công của chính người bắn đẩy dần lên tối đa 30%. Công cao cần May cao hơn cho cùng tỷ lệ, Công dưới 100 tính là 100. Hệ số `1,5 + 0,3 × May / (800 + May)`. **Không còn trần May mắn 800**, cả hai đường cong tự bão hòa (tỷ lệ dưới 30%, hệ số dưới ×1,8). Chín vũ khí chuẩn nằm trong 10,4%–24,1% (Pháo thấp nhất, Sấm Sét cao nhất). Gunny 4.1 chỉ dùng May: `45 × May / (800 + May)`; đây là lệch có chủ ý, xem [điểm lệch còn lại](../design/gunny-reference-sources.md#lệch-số-liệu-còn-lại-so-với-ddtank-41). Bản đầu GM-9 dùng `0,75 × May / (800 + May)` với May cắt ở 800. |
+| GM-9.5 | Người dùng chốt cùng ngày: giữ may mắn là một yếu tố của mọi trận. **Tự trúng, phòng tập và phòng Công bằng đều có thể chí mạng.** Tự trúng dùng May mắn và Công của người bắn. Cấu hình ghế không có `crit` (phòng Công bằng, cấu hình trống) dùng May và Công chuẩn `FAIR_LUCK = FAIR_ATTACK = 100`: 19%, ×1,53. Băng không gây sát thương nên không chí mạng. Thay mục "Phòng tập không bạo kích" và "Công bằng: không bao giờ bạo kích" của Lớp 1 SD-11. |
 
 **Triển khai.**
-- `Economy.weapon_combat()` cắt `luck` ở `LUCK_CAP`, ghi `luck`, `crit` và `crit_mult`.
+- `Economy.weapon_combat()` ghi `luck`, `crit` (theo May và Công) và `crit_mult`, không cắt May mắn.
 - `MatchRules._apply_blast()` rút cho mỗi viên làm mất HP, kể cả tự trúng và phòng tập (GM-9.5). Nhân hệ số sau Tăng sát thương và Pow, trước Khiên, trong trần ×2,5.
 - Sự kiện `blast` mang `crit` theo ghế (`[bool, bool]`) thay cho `critical`.
-- Phòng Công bằng: cấu hình không có `crit` được gán May mắn chuẩn `FAIR_LUCK` khi tạo trận.
+- Phòng Công bằng: cấu hình không có `crit` được gán May mắn và Công chuẩn `FAIR_LUCK`, `FAIR_ATTACK` khi tạo trận.
 
 **Nghiệm thu.**
 - Cùng seed và chuỗi lệnh cho cùng các viên chí mạng. Bật hay tắt chí mạng không đổi chuỗi gió và ghế mở trận.
@@ -406,13 +406,13 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 | GM-11.4 | Bản đồ nhỏ tỉ lệ 1/10, 144 × 81, vạch 96 đơn vị tính từ mép trái khung. Cột đạo cụ dời xuống 14 px. |
 
 **Nghiệm thu.**
-- Lực 0% không bắn ra vận tốc. Gấp đôi lực thì tầm phẳng gấp bốn. 65° ở 90% đi hết 1.440 đơn vị (`match_rules_items.gd`, `_check_power_formula`).
+- Lực 0% không bắn ra vận tốc. Gấp đôi lực thì tầm phẳng gấp bốn. 65° ở 90% đi hết 1.440 đơn vị (`match_rules_items.gd`, `_check_power_formula`). Số này theo thang GM-11 (`1140 × lực`); từ GM-13 lực là `2000 × p` và 65° vượt 1.440 từ khoảng 55%.
 - Mọi kiểm thử luật và smoke UI đạt với các phát mẫu đo lại trên sân mới.
 - Lúc ngắm, người đang đi luôn nằm trong khung. Lúc bay, đạn nằm trong khung. Sau khi nổ, camera chuyển sang người đi tiếp. HUD đứng yên khi camera cuộn.
 - Bản đồ nhỏ hiện khung màn hình đúng vị trí camera và 10 ô trong khung. Bấm hoặc kéo trên bản đồ nhỏ, hoặc bấm V, thì camera tới đúng chỗ. Tích lực thì camera về người đang đi.
 - Render 960 × 540 và 640 × 360 trên Cầu Vồng, Bến Mây và Mái nhà đã xem.
 
-**Còn mở.** Chưa chơi thử để cân lại gió (đường bay dài hơn nên cùng mức gió đẩy xa hơn khoảng gấp đôi), bán kính nổ 82 so với 55–65 của Gunny, và nền Bến Mây đang phóng to từ ảnh 960 × 540. Smoke test đã bấm trên bản đồ nhỏ và bấm V, nhưng chưa thử kéo liên tục bằng chuột.
+**Còn mở.** Chưa chơi thử để cân lại gió (nhận định "gấp đôi" lúc viết là trước GM-12 và GM-13; độ lệch gió nay theo hệ số 24 và lực cản 0,2 của Gunny 4.1, cần đo lại), bán kính nổ 82 so với 55–65 của Gunny (con số này chưa kiểm lại với mã nguồn), và nền Bến Mây đang phóng to từ ảnh 960 × 540. Smoke test đã bấm trên bản đồ nhỏ và bấm V, nhưng chưa thử kéo liên tục bằng chuột.
 
 ---
 

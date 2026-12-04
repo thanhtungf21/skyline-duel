@@ -14,6 +14,11 @@ const MOTION := {
 	"lightning": Vector3(0.18, 0.09, 0.18),
 }
 const CRAWL_STRIDE := 62.0
+const LOW_BREATH_RATE := 0.5
+const LOW_BREATH_DEPTH := 1.5
+# The authored side atlas breathes by stretching the body up from the ground line.
+const PROFILE_BREATH_LIFT := 0.015
+const PROFILE_BREATH_HEAD := 0.2
 var _crawl_distance := 0.0
 
 var _draw_time := 0.0
@@ -56,7 +61,20 @@ func _ground_options(options: Dictionary) -> Dictionary:
 	ground.rise = sin(clampf(_fire / timing.y, 0.0, 1.0) * PI) if firing else 0.0
 	if reduced_motion:
 		ground.rise *= 0.5
+	var resting: bool = (alive and not reduced_motion and not options.get("frozen", false)
+		and not is_flying() and not options.get("charging", false) and not firing
+		and _draw_time <= 0.0)
+	ground.prone_breath = prone_breath(time + phase, options.get("low_health", false), _walk) if resting else 0.0
 	return ground
+
+
+## Breath while lying, from -1.5 to 1.5. Low health breathes twice as fast and deeper;
+## crawling fades it out.
+static func prone_breath(t: float, low_health: bool, walk: float) -> float:
+	var period := BREATH_PERIOD * (LOW_BREATH_RATE if low_health else 1.0)
+	var depth := LOW_BREATH_DEPTH if low_health else 1.0
+	return sin(t * TAU / period) * depth * (1.0 - clampf(walk, 0.0, 1.0))
+
 
 func _draw_pouch_clip(canvas: CanvasItem, point: Vector2, tint: Color) -> void:
 	canvas.draw_line(point - Vector2(2, 4), point + Vector2(1, 1), STRAP_SHADOW * tint, 2.8, true)
@@ -89,6 +107,13 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	var look := _profile_look()
 	if not look.is_empty():
 		p.profile_look = look
+		# The side atlas has no bones: breath and the hit slide reach it through the body's world transform.
+		# A drawn weapon keeps the plain transform so the separate arms stay on the hands.
+		var breath: float = pose_options.get("prone_breath", 0.0)
+		var lying: Transform2D = Transform2D.IDENTITY if action else p.root
+		p.profile_world = local * lying * Transform2D(0.0, Vector2(1.0, 1.0 + PROFILE_BREATH_LIFT * breath),
+			0.0, Vector2.ZERO)
+		p.profile_head = p.profile_world.translated_local(Vector2(0.0, -PROFILE_BREATH_HEAD * breath))
 		p.body = Transform2D.IDENTITY
 		p.neck = ProfileArt.BATTLE_OFFSET + ProfileArt.TARGET_NECK * ProfileArt.BATTLE_SCALE
 		p.shoulder = ProfileArt.SHOULDER
@@ -122,7 +147,8 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 
 	if alive and (not action or style == "quiver"):
 		var carrier := mount if style in ["hip", "quiver"] else transfer
-		_draw_carried(canvas, id, local, carrier, style, tint)
+		# A slung weapon rides with the side atlas body when breath or a hit moves it.
+		_draw_carried(canvas, id, p.get("profile_world", local), carrier, style, tint)
 	if look.is_empty():
 		super.draw(canvas, feet, facing, angle, scale_factor, pose_options)
 	elif not action:
@@ -141,8 +167,9 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 				WeaponArt.staff_charge(canvas, local * tip, aim, options.get("charge", 0.0),
 					_charge_age, reduced_motion)
 	if not look.is_empty():
-		var tilt := -0.035 if fired else 0.0
-		ProfileArt.draw_head(canvas, ProfileArt.battle_space(local), look, tint, tilt)
+		var tilt: float = (-0.035 if fired else 0.0) - float(p.hit) * PRONE_HEAD_JOLT
+		ProfileArt.draw_head(canvas, ProfileArt.battle_space(p.profile_head), look, tint, tilt,
+			p.expression == "hurt")
 		_draw_item_glow(canvas, p.drawn_feet, scale_factor)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
@@ -152,7 +179,8 @@ func _draw_profile_body(canvas: CanvasItem, p: Dictionary, scale_factor: float,
 	if not options.get("hide_shadow", false):
 		_draw_shadow(canvas, p.contact, scale_factor, 0.0)
 	var key := profile_ground_frame(p.stride)
-	ProfileArt.draw_body(canvas, ProfileArt.battle_space(p.world), p.profile_look.body, key, action, p.tint)
+	ProfileArt.draw_body(canvas, ProfileArt.battle_space(p.get("profile_world", p.world)),
+		p.profile_look.body, key, action, p.tint)
 
 
 static func profile_ground_frame(stride: float) -> int:

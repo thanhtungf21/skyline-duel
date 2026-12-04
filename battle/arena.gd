@@ -690,7 +690,7 @@ func _consume_events() -> void:
 				for index in range(2):
 					if event.lost[index] > 0:
 						var side := signf(_feet(index).x - event.point.x)
-						rigs[index].play_hit(event.lost[index] >= HEAVY_HIT, side, _facing(index))
+						rigs[index].play_hit(event.lost[index] >= HEAVY_HIT, side, _facing(index), crit[index])
 						_spawn_damage_popup(index, event.lost[index], crit[index])
 			"freeze":
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": FREEZE_COLOR})

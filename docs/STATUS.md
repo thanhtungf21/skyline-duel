@@ -10,6 +10,8 @@
 
 **Kiểm lại mã hiện tại 2026-12-04:** Godot 4.7.2 trên Windows chạy `tests/ui_smoke.gd` và `tests/match_rules_items.gd` headless đều PASS, mã thoát 0. Godot báo không đọc được kho chứng chỉ hệ thống. Chưa kiểm render Băng/Lựu Đạn sau tích hợp hoặc chơi tương tác trong lượt rà này; các ghi chú cũ báo thiếu Godot phản ánh môi trường tại thời điểm đó.
 
+**Quyết định cuối phiên 2026-12-04:** Pow Pháo chốt **3 viên** (luật hiện 1 viên — cần đổi, kèm kiểm thử). Tóc bob chờ duyệt cổng 2 bởi người dùng.
+
 **Đồng bộ tài liệu cuối phiên 2026-12-04:** README cập nhật bảng phím mới (1=+2, 2=×3, 3=+1, 4=+50%, 5=+40%, 6=+30%, 7=+20%, 8=+10%, F=Bay, Băng/Hạt nhân/Khiên bằng nút) và sân mặc định Cầu Vồng. PR #6 merge nhánh `sd-11/tho-va-trung-don` vào `main` (`8802652`); sau đó nhánh có `173a258` (Băng/Lựu Đạn + HUD) và `c468a08` (preview: tan mềm khi hết Băng, vỡ khi bị trúng; teleport chỉ hiện hiệu ứng khi `event.ok`) đã push, chờ PR vào `main`.
 
 **SD-05 · SD-11 · Chọn vũ khí phòng Công bằng:** Chỉ số thật đứng đầu và mặc định; cả hai ghế Công bằng chọn được ba vũ khí demo, giữ cơ chế gốc từng món với 1.000 HP và chỉ số chuẩn không cộng cường hóa. Cần kiểm tra chọn từng ghế, đổi chế độ, vào trận và chơi lại bằng UI smoke và render hai kích thước.

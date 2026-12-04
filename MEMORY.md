@@ -8,6 +8,8 @@
 
 - **Rà tài liệu 2026-12-04 (cuối phiên)** — Đối chiếu MEMORY/README/STATUS với mã hiện tại: README đã cập nhật bảng phím (1=+2, 2=×3, 3=+1, 4=+50%, 5=+40%, 6=+30%, 7=+20%, 8=+10%, F=Bay, Băng/Hạt nhân/Khiên bằng nút) và sân mặc định Cầu Vồng. PR #6 đã merge `sd-11/tho-va-trung-don` vào `main` tại `8802652` (hết `d2ee95a`); 2 commit sau đó (`173a258` Băng/Lựu Đạn + HUD, `c468a08` preview phân biệt tan mềm/vỡ khi hết Băng và teleport chỉ hiện khi `event.ok`) đã push, chờ PR vào `main`. Các dòng "chưa commit" cũ cho ngoại hình ba vũ khí, D1 thân chính diện và Thở khi nằm đã lỗi thời, đã chỉnh.
 
+- **Quyết định 2026-12-04 · Pow Pháo 3 viên** — Người dùng chốt Pow Pháo bắn **3 viên** (trước đó luật hiện 1 viên, 3 viên chỉ là đề xuất ở các bản preview). Việc nợ: đổi luật/hệ số và trình bày Pow Pháo từ 1 sang 3 viên, kèm kiểm thử; Pow Sấm Sét đã 3 tia, cần rà lại độ chồng bó và cú chạm nhỏ/nhạt đã ghi ở review trận thật.
+
 - **SD-02 · HUD:** Đã tích hợp HUD nổi khối. Thể lực xanh mảnh có vạch, Máu đỏ dày, số giữa thanh và nhãn nằm trong ô tối bên phải. Bay cạnh Góc, Băng mua kèm vào ô đầu cụm giữa. UI smoke và render 960×540, 640×360 tại `captures/2026-12-04/sd02-mau-the-luc-tham-chieu/`. Còn chơi thử tương tác. [Chốt phiên](docs/design/gunny-hud-toolbar-analysis.md#chốt-bố-cục-hud-nổi-khối-trong-phiên-2026-12-04)
 
 - **SD-02 · SD-07 · Phòng chờ icon** — Đã đổi khu đạo cụ sang túi ba ô từng ghế và cửa hàng biểu tượng; bấm món thêm, bấm ô bỏ, có ví/tổng và báo đầy. UI smoke và render Godot qua Xvfb 960×540/640×360 đạt; còn chơi thử. [Bàn giao](docs/STATUS.md#bàn-giao)

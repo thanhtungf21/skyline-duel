@@ -4,11 +4,7 @@
 
 ## Tiếp tục từ đây
 
-- **SD-07 · Băng/Bay theo chất liệu** — Người dùng từ chối tia điện chung. Đã tạo tảng băng có tuyết và luồng gió, thử scene thật: `captures/2026-12-04/vu-khi-gunny41/out/dan/bang-chat-lieu-dang-bay-960.png`, `bay-chat-lieu-dang-bay-960.png` cùng bản 640; chờ duyệt. Script nháp `bang-bay-chat-lieu-arena.gd`, `xem-bang-bay-chat-lieu.gd`; chưa tích hợp, chưa kiểm giảm chuyển động.
-
-- **SD-07 · Băng/Bay tia mới** — Preview riêng `captures/2026-12-04/vu-khi-gunny41/out/dan/bang-tia-moi-dang-bay-960.png` và `bay-tia-moi-dang-bay-960.png`, có 640; tuyết trắng và mũi tên phân biệt. Mã mẫu `vet-bang-bay-arena.gd`, `xem-bang-bay-tia-moi.gd` chỉ thử, đang gọi script `/tmp`; chưa tích hợp, chưa kiểm giảm chuyển động hoặc bảo toàn các đạn khác.
-
-- **SD-07 · Xem đạn Băng/Bay** — Đã chụp hình hiện hành bằng scene Bến Mây: `captures/2026-12-04/vu-khi-gunny41/out/dan/bang-dang-bay-960.png`, `bay-dang-bay-960.png` và bản 640. Chỉ là hiệu ứng game hiện tại, không phải tia mới; chưa sửa/tích hợp.
+- **SD-07 · SD-11 · Băng/Bay/Lựu Đạn — làm tiếp từ đây** — Claude đã rà biên bản Codex và viết lại hai bản thử (`bang-bay-chat-lieu-arena.gd`, `luu-dan-arena.gd` trong `captures/2026-12-04/vu-khi-gunny41/out/dan/`) để chỉ vẽ đạn của mình, còn lại trả cho `_draw_projectile` gốc; kiểm `kiem-ban-thu-viet-lai.gd` 42/42, `kiem-luu-dan.gd` 16/16 PASS. Code game chưa đổi. Việc tiếp: (1) người dùng duyệt concept máy bay giấy và nổ Lựu Đạn; (2) quyết có thêm trường `ok` vào sự kiện `teleport`; (3) thêm ca Bay bị tường/đối thủ chặn, vỡ băng qua phát bắn thật, băng rã khi hết lượt; (4) xác minh P1 đứng tại vòng đáp; (5) sau duyệt mới chuyển thành nhánh trong `battle/arena.gd`. Chạy kiểm: `SKYLINE_XVFB=/tmp/skyline-xvfb-audit GODOT_BIN=/tmp/skyline-render-audit/Godot_v4.7.2-stable_linux.x86_64 tools/capture-script.sh res://captures/2026-12-04/vu-khi-gunny41/out/dan/kiem-ban-thu-viet-lai.gd`. [Review và checklist](docs/plan/sd-11-review-bang-bay-luu-dan.md)
 
 - **SD-11 · Vệt đạn mới** — Đã duyệt và tích hợp: Pháo và Sấm Sét vẽ đầu đạn bằng ảnh tia `art/equipment/arsenal/shots/` (thu từ `phao-tia.png`, `sam-set-tia.png`) và vệt mảnh cam/xanh; Pow đầu ×1,4 có quầng, vệt dày sáng hơn (Pháo Pow cũng nhận ra); giảm chuyển động là chấm có viền. Hiệu ứng chạm giữ bản cũ. Bảng duyệt `screenshots/sd-11/dan-tia/01-bang-so-sanh-1200.png`, kịch bản `tools/captures/sd11_dan_tia.gd`.
 
@@ -119,11 +115,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-04 | SD-07 · SD-11 · Băng/Bay/Lựu Đạn | Rà biên bản Codex, ghi [review](docs/plan/sd-11-review-bang-bay-luu-dan.md) (`5d7eddd`, `403f050`). Viết lại hai bản thử trong captures để không đè `_draw_projectile`; sửa `tools/compress_images.py` khi `--since` rỗng (`c0a418a`). Đã push. | Kiểm phân vai 42/42, Lựu Đạn 16/16 PASS. Còn duyệt concept Bay/nổ, trường `ok` teleport, ca Bay bị chặn. |
 | 2026-12-04 | SD-11 · Concept Pháo | Dựng bảng phác cầm, đeo và cảnh thu nhỏ theo phong cách B. | Chờ duyệt; chưa kiểm tỷ lệ thật, Godot hoặc thiết kế đạn và Pow. |
-| 2026-12-04 | SD-11 · Trang phục mặc định B | Brief bước 0 → A → B, Codex phác nam + nữ (nữ 3 lần, chốt váy ngủ lần 3). Bước 0 duyệt: nam lần 2 + viền cổ, nữ lần 3. Brief `BRIEF-BUOC-A-NAM.md`, `BRIEF-DAU-NU.md` (nữ dùng chung mặt B, chỉ thêm tóc bob). | Chờ Codex làm 2 brief, rồi Claude căn và ghép bảng cổng A. |
+| 2026-12-04 | SD-11 · Trang phục mặc định B | Đã tạo viền cổ nam, hai tờ thân nằm/cầm và bob chính diện; prompt thực tế ở `captures/2026-12-04/trang-phuc-mac-dinh/out/PROMPTS.md`. | Tờ đứng và bob ngang hai lần chưa giữ đầu/tai, lưu `out/nhap/`; cần làm lại trước khi căn, kiểm và trình duyệt. |
 | 2026-12-04 | SD-11 · Phi công B | Tích hợp bộ Phi công phong cách B trong trận (`66ff924`); Codex vẽ D1 thân chính diện cổng A. | D1.3 chốt và tích hợp (chưa commit): `body_front.png` từ `san-xuat/D1-giua.png` (kéo ống quần, `d1/keo_d1_giua.py`), FRONT_SOLE_Y 1787, thu hình về chiều cao D1.2 (`FRONT_FIT_HEIGHT`). So sánh: `tools/captures/sd11_so_sanh_than_d1.gd`. |
 | 2026-12-04 | SD-09 · SD-07 D7 | Sàn Bến Mây phá được, luật và hoạt cảnh rơi; đạo cụ Hạt nhân (luật, hiệu ứng, HUD, phòng 1v1); ghi cách làm vào `docs/rules/architecture.md`. Merge SD-15 → SD-02 → PR #5 vào `main` ở `4bb39d3`. | Luật, UI smoke, rig, cấp, quản trị, danh mục đạt trên bản merge. Chưa chơi thử tay. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) |
-| 2026-12-04 | SD-07 | Tích hợp Khiên, hoàn thiện hình nhóm phòng chờ Gunny 4.1 và họ icon +10% đến +50%. | UI smoke, danh mục, luật và render Godot 960×540/640×360 đạt. |
 
 ## Duy trì bộ nhớ
 

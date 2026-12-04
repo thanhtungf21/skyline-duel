@@ -118,19 +118,21 @@ Mục tiêu: không đổi bố cục lớn, sửa lỗi hiển thị và đưa 
 
 ### A3 · Nhãn lọc bị cắt (L5)
 
-- [ ] **Sửa:** `PROP_FILTERS`, `CLOTHING_FILTERS`, `SHOP_FILTERS` đang ghi cứng chiều rộng (vd `["materials", "Nguyên liệu", 78]`) và `_build_filters()`.
+- [x] **Sửa:** `PROP_FILTERS`, `CLOTHING_FILTERS`, `SHOP_FILTERS` đang ghi cứng chiều rộng (vd `["materials", "Nguyên liệu", 78]`) và `_build_filters()`.
 - **Cách làm:** tính rộng = `font.get_string_size(title, …, font_size).x + padding`, bỏ cột rộng cứng. Nếu tổng rộng vượt khung, giảm cỡ chữ 1 bậc hoặc rút "Nguyên liệu" thành "NL" kèm tooltip đầy đủ.
 - **Nghiệm thu:** mọi nhãn lọc ở ba danh sách hiện đủ chữ ở 960×540.
+- **Đã làm (2026-12-04):** bỏ cột rộng cứng khỏi ba danh sách lọc. `_build_filters(definitions, at, right)` đo chữ bằng font mặc định cộng 16 px, hạ cỡ 14 → 13 → 12 khi hàng vượt mép phải (tab Đạo cụ dừng trước khung chi tiết). Smoke `_filters_fit` kiểm chữ vừa nút và nút không vượt mép ở tab Đạo cụ và Trang phục.
 
 ### A4 · Nút phụ quá thấp (L11)
 
-- [ ] **Sửa:** `secondary_action` ở `Rect2(18, 395, 201, 20)` trong `_build_bag()`.
+- [x] **Sửa:** `secondary_action` ở `Rect2(18, 395, 201, 20)` trong `_build_bag()`.
 - **Cách làm:** cao ≥ 30 px. Dồn nút chính lên hoặc đặt hai nút cạnh nhau (mỗi nút ≈ 98 px) khi có cả hai.
 - **Nghiệm thu:** cả hai nút ≥ 30 px, không vượt đáy khung chi tiết (415).
+- **Đã làm (2026-12-04):** mặc định (tab Đạo cụ) nút chính 32 px ở y 346, nút phụ 30 px ở y 381, `detail_note` còn 52 px. Tab Vũ khí đã đạt từ A2, tab Trang phục sẵn 31 px. Smoke kiểm nút phụ ≥ 30 px, nằm trong khung và không giao nút chính.
 
 ### A5 · Hiện chênh lệch "Nếu mặc" ở tab trang phục (L3)
 
-- [ ] **Sửa:** `_build_bag()` nhánh `if cloth:` đang `detail_note.hide()`. `_compare()` đã trả về chuỗi "Nếu mặc: +x Công · −y Nhanh".
+- [x] **Sửa:** `_build_bag()` nhánh `if cloth:` đang `detail_note.hide()`. `_compare()` đã trả về chuỗi "Nếu mặc: +x Công · −y Nhanh".
 - **Cách làm:**
   1. Tăng dải chi tiết từ 48 lên ≈ 64 px (giảm vùng lưới, `scroller.size.y` tương ứng).
   2. Hàng 1: tên + loại, nút Mặc/Tháo và nút phụ bên phải như cũ. Hàng 2: chênh lệch.
@@ -138,22 +140,25 @@ Mục tiêu: không đổi bố cục lớn, sửa lỗi hiển thị và đưa 
   4. Món đang mặc: hiện "Đang mặc". Món trang trí: "Chỉ đổi ngoại hình".
 - **Nghiệm thu:** chọn Áo Phi công khi đang mặc áo khác hiện đúng chênh lệch theo `Economy.gear_stats`. Món trang trí không hiện số.
 - **Smoke:** chọn `Economy.FORGE_ITEM` khi chưa mặc → dòng chênh lệch không rỗng và bắt đầu bằng "Nếu mặc".
+- **Đã làm (2026-12-04):** dải chi tiết 64 px (y 410), lưới đáy 405. Hàng 2 là `detail_compare` (`RichTextLabel` 13 px): "Nếu mặc: +x Công" tăng xanh `BAG_UP`, giảm đỏ `BAG_DOWN`, có dấu +/−; món đang mặc "Đang mặc"/"Đang thử"; trang trí "Chỉ đổi ngoại hình"; Set "Đổi toàn bộ ngoại hình". `detail_type` ở tab này giữ loại và thời hạn. Tính chênh lệch tách ra `_stat_changes()`, `_compare()` dùng lại. Tên món ở dải này 17 px.
 
 ### A6 · Ví trong Túi (L7)
 
-- [ ] **Sửa:** chân Túi trong `_build_bag()` (`footer`, `status` rộng 384 px). Ví ở Sảnh là `wallet_chips` của `ui/player_menu.gd`.
+- [x] **Sửa:** chân Túi trong `_build_bag()` (`footer`, `status` rộng 384 px). Ví ở Sảnh là `wallet_chips` của `ui/player_menu.gd`.
 - **Cách làm:** thu `status` còn ≈ 150 px. Thêm 3 chip nhỏ (icon + số) cho Vàng, Xu, Xu khóa giữa `status` và "Hoàn tác". Dùng lại `PlayerMenu._format_balance` (đưa sang `S` nếu cần dùng chung). Mỗi chip có tooltip cách kiếm. Cập nhật khi `profile_changed`.
 - **Nghiệm thu:** Gia hạn xong, số Xu khóa ở chân giảm ngay. Số dư 1.000.000.000 vẫn vừa chip (dùng định dạng rút gọn như ở Sảnh).
 - **Smoke:** mở Túi, so chip Xu khóa với `PlayerMenu._format_balance(profile.wallet.bound)`.
+- **Đã làm (2026-12-04):** chân Túi: trạng thái 190 px (13 px, xuống dòng), ba chip 86 px Vàng · Xu · Xu khóa (đồng xu có chữ V/X/K, tooltip tên và cách kiếm), Hoàn tác 130, Lưu 182. Số dùng `short_balance()` trong `ui/equipment.gd`: dưới 1 triệu giữ dấu chấm như Sảnh, từ 1 triệu rút gọn "1,2 Tr", "1,2 Tỷ". Chip cập nhật trong `_refresh_bag()` (chạy lại sau Gia hạn). Smoke so chip Xu khóa với `short_balance(balance)` và đo "1 Tỷ" vừa chip.
 
 ### A7 · Dấu +N và hạn dùng trên ô (L10)
 
-- [ ] **Sửa:** `_draw_card()`, `_draw_mark()` (đã vẽ ✓), `_duration()`.
+- [x] **Sửa:** `_draw_card()`, `_draw_mark()` (đã vẽ ✓), `_duration()`.
 - **Cách làm:**
   - Góc trên trái: "+N" khi cấp cường hóa > 0 (lấy như trong `_refresh_bag`: `Economy.weapon_level` cho vũ khí, `enhance_level` của bản ghi cho mũ, áo).
   - Góc dưới trái: "3n" hoặc "5g" khi còn dưới 3 ngày, màu cam.
   - Hết hạn: phủ mờ toàn ô, icon xám, nhãn "Hết hạn".
 - **Nghiệm thu:** dùng bảng quản trị SD-14 nâng một vũ khí lên +5 và cho một món sắp hết hạn → thấy dấu trên ô. Ô vẫn đọc được ở 640×360.
+- **Đã làm (2026-12-04):** `_draw_mark(cell, mark, fill, corner)` vẽ được bốn góc. "+N" góc trên trái (vũ khí qua `Economy.weapon_level`, món khác `enhance_level`), ✓ góc trên phải, "2n"/"5g" cam `BAG_WARN` góc dưới trái khi còn dưới 3 ngày (`_short_left()`), hết hạn phủ mờ cả ô và nhãn "Hết hạn". Đã xem ảnh có +5, 2n, Hết hạn ở 960 và 640. Smoke kiểm `_short_left` với 2 ngày, 5 giờ, 4 ngày và vĩnh viễn.
 
 ### A8 · Thao tác mặc dễ phát hiện (L4, chờ Q2)
 

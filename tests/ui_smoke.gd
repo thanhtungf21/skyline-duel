@@ -945,6 +945,31 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.filters[3].get_global_rect().get_center())
 	_check(browser.visible_ids == PackedStringArray(["glass_shard"]) and browser.detail_value.text.begins_with("Số lượng"),
 		"Inventory materials have a count and a dedicated filter")
+	_check(_filters_fit(browser) and browser.secondary_action.size.y >= 30
+		and browser.detail_panel.get_global_rect().encloses(browser.secondary_action.get_global_rect())
+		and not browser.detail_action.get_global_rect().intersects(browser.secondary_action.get_global_rect()),
+		"Prop filters show their whole words and the detail buttons are at least 30 px tall")
+	var bound_chip: Label = browser.wallet_values.bound
+	var billion: String = browser.short_balance(1_000_000_000)
+	_check(bound_chip.text == browser.short_balance(Economy.balance(browser.profile, "bound"))
+		and bound_chip.get_theme_font("font").get_string_size(billion, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			bound_chip.get_theme_font_size("font_size")).x <= bound_chip.size.x
+		and not browser.status.get_global_rect().intersects(bound_chip.get_parent().get_global_rect()),
+		"The bag footer shows the bound-coin balance and a billion still fits its chip")
+	var now := int(Time.get_unix_time_from_system())
+	_check(browser._short_left({"expires_at": now + 2 * 86400 - 60}) == "2n"
+		and browser._short_left({"expires_at": now + 5 * 3600 - 60}) == "5g"
+		and browser._short_left({"expires_at": now + 4 * 86400}).is_empty() and browser._short_left({}).is_empty(),
+		"Tiles mark only items that run out within three days")
+	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
+	browser.show_owned(Economy.FORGE_ITEM)
+	await _frames(2)
+	var forge_worn := Catalog.wears_clothing_parts(browser.draft, Economy.FORGE_ITEM)
+	var compare: String = browser.detail_compare.get_parsed_text()
+	_check(_filters_fit(browser) and compare.begins_with("Đang" if forge_worn else "Nếu mặc")
+		and browser.detail_panel.get_global_rect().encloses(browser.detail_compare.get_global_rect())
+		and browser.scroller.get_global_rect().end.y <= browser.detail_panel.get_global_rect().position.y,
+		"The clothes strip shows the stat change of the selected garment below its name")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
@@ -1032,6 +1057,18 @@ func _check_lobby() -> void:
 
 	await _mouse_click(current_scene.area_buttons["duel"].get_global_rect().get_center())
 	await _wait_for_scene("Hub")
+
+
+func _filters_fit(browser: Control) -> bool:
+	var fits: bool = not browser.filters.is_empty()
+	var right: float = browser.detail_panel.get_global_rect().position.x if browser.bag_tab == "props" else INF
+	for tab: Button in browser.filters:
+		if not is_instance_valid(tab) or not tab.is_visible_in_tree():
+			continue
+		var width := tab.get_theme_font("font").get_string_size(tab.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			tab.get_theme_font_size("font_size")).x
+		fits = fits and width <= tab.size.x - 4 and tab.get_global_rect().end.x <= right
+	return fits
 
 
 func _check_wardrobe_tabs(browser: Control) -> void:

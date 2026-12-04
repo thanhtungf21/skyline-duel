@@ -16,8 +16,8 @@ signal workshop_requested(item_id: String)
 signal bag_requested(item_id: String)
 
 const MATERIAL := "glass_shard"
-const SHOP_FILTERS := [["all", "Tất cả", 63], ["hat", "Mũ/Nón", 70], ["kit", "Áo", 42], ["glasses", "Kính", 55],
-	["hair", "Tóc", 53], ["weapon", "Vũ khí", 65]]
+const SHOP_FILTERS := [["all", "Tất cả"], ["hat", "Mũ/Nón"], ["kit", "Áo"], ["glasses", "Kính"],
+	["hair", "Tóc"], ["weapon", "Vũ khí"]]
 const SLOT_NAMES := {"hat": "Mũ/Nón", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí", "outfit": "Set trang bị", "kit": "Áo"}
 const STAT_NAMES := {"attack": "Công", "defence": "Thủ", "agility": "Nhanh", "luck": "May mắn", "max_hp": "HP"}
 
@@ -69,10 +69,17 @@ const BAG_EDGE := Color("#cfb893")
 const BAG_DARK := Color("#102436")
 const BAG_SLOT := Color("#23465a")
 const BAG_SLOT_EDGE := Color("#537082")
-const PROP_FILTERS := [["all", "Tất cả", 51], ["stones", "Cường hóa", 76],
-	["quest", "Nhiệm vụ", 69], ["materials", "Nguyên liệu", 78], ["battle", "Trận", 45]]
-const CLOTHING_FILTERS := [["all", "Tất cả", 48], ["hat", "Mũ/Nón", 67], ["hair", "Tóc", 37],
-	["glasses", "Kính", 44], ["kit", "Áo", 49], ["outfit", "Set", 48]]
+const BAG_UP := Color("#8fe0a6")
+const BAG_DOWN := Color("#ff9c8a")
+const BAG_WARN := Color("#c8641e")
+const WALLET := [["gold", "Vàng", "Kiếm Vàng khi thắng trận."], ["premium", "Xu", "Xu nạp, dùng cho món cao cấp."],
+	["bound", "Xu khóa", "Nhận Xu khóa từ nhiệm vụ, dùng để mua và gia hạn."]]
+const PROP_FILTERS := [["all", "Tất cả"], ["stones", "Cường hóa"],
+	["quest", "Nhiệm vụ"], ["materials", "Nguyên liệu"], ["battle", "Trận"]]
+const CLOTHING_FILTERS := [["all", "Tất cả"], ["hat", "Mũ/Nón"], ["hair", "Tóc"],
+	["glasses", "Kính"], ["kit", "Áo"], ["outfit", "Set"]]
+const FILTER_PAD := 16
+const FILTER_GAP := 6
 const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit"]
 const BAG_TABS := [["clothes", "Thông tin cá nhân"], ["weapons", "Vũ khí"], ["props", "Đạo cụ"]]
 const TILE := Vector2(62, 52)
@@ -89,6 +96,8 @@ var skin_picker: OptionButton
 var fitting_stats: Label
 ## Worn or trying state of the selected weapon, under the stats (SD-15 A2).
 var detail_status: Label
+var detail_compare: RichTextLabel
+var wallet_values := {}
 
 
 func _build_bag() -> void:
@@ -113,13 +122,13 @@ func _build_bag() -> void:
 	_bag_plate(Rect2(left, 66, wide, 415))
 	if cloth:
 		S.heading(panel, Rect2(left + 12, 72, 283, 29), "Trang phục sở hữu", 19).add_theme_color_override("font_color", S.WHITE)
-		_build_filters(CLOTHING_FILTERS, Vector2(left + 12, 106))
+		_build_filters(CLOTHING_FILTERS, Vector2(left + 12, 106), left + wide - 12)
 		_add_search(Rect2(left + 305, 75, 227, 26), "Tìm trang phục")
 		_build_fitting()
 	else:
 		_add_search(Rect2(left + 12, 80, 300, 27), "Tìm vũ khí" if bag_tab == "weapons" else "Tìm vật phẩm")
 		if bag_tab == "props":
-			_build_filters(PROP_FILTERS, Vector2(340, 82))
+			_build_filters(PROP_FILTERS, Vector2(340, 82), left + wide - 10)
 
 	var grid_top := 140 if cloth else 124
 	bag_columns = 8 if cloth else (5 if bag_tab == "weapons" else _wide_columns())
@@ -127,7 +136,7 @@ func _build_bag() -> void:
 	var grid_width := bag_columns * (tile_size.x + TILE_GAP) - TILE_GAP
 	scroller = ScrollContainer.new()
 	scroller.position = Vector2(left + floorf((wide - grid_width - 8) * 0.5), grid_top)
-	scroller.size = Vector2(grid_width + 12, (421 if cloth else 474) - grid_top)
+	scroller.size = Vector2(grid_width + 12, (405 if cloth else 474) - grid_top)
 	scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroller.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroller.follow_focus = true
@@ -138,7 +147,7 @@ func _build_bag() -> void:
 	grid.add_theme_constant_override("v_separation", TILE_GAP)
 	scroller.add_child(grid)
 
-	var detail := _bag_plate(Rect2(410, 426, 520, 48) if cloth else Rect2(708, 66, 237, 415))
+	var detail := _bag_plate(Rect2(410, 410, 520, 64) if cloth else Rect2(708, 66, 237, 415))
 	detail_panel = detail
 	if bag_tab == "props":
 		detail.draw.connect(_draw_detail_frame.bind(detail))
@@ -151,26 +160,37 @@ func _build_bag() -> void:
 	detail_value = S.label(detail, Rect2(15, 267, 207, 25), "", 15)
 	for label in [detail_name, detail_type, detail_value]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail_note = S.label(detail, Rect2(16, 291, 205, 65), "", 12, S.MUTED)
+	detail_note = S.label(detail, Rect2(16, 291, 205, 52), "", 12, S.MUTED)
 	detail_note.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	detail_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail_action = _bag_button(detail, Rect2(18, 361, 201, 34), "", 17, true)
+	detail_action = _bag_button(detail, Rect2(18, 346, 201, 32), "", 17, true)
 	detail_action.pressed.connect(_activate)
-	secondary_action = _bag_button(detail, Rect2(18, 395, 201, 20), "", 12)
+	secondary_action = _bag_button(detail, Rect2(18, 381, 201, 30), "", 13)
 	secondary_action.pressed.connect(_secondary)
 	if cloth:
-		detail_name.position = Vector2(10, 0)
-		detail_name.size = Vector2(229, 24)
+		detail_name.position = Vector2(10, 3)
+		detail_name.size = Vector2(229, 22)
 		detail_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		detail_name.add_theme_color_override("font_color", BAG_GOLD)
 		detail_type.position = Vector2(11, 25)
-		detail_type.size = Vector2(219, 20)
+		detail_type.size = Vector2(219, 17)
 		detail_type.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		detail_type.add_theme_font_size_override("font_size", 12)
 		detail_type.add_theme_color_override("font_color", S.WHITE)
 		detail_value.hide()
 		detail_note.hide()
+		# SD-15 A5: second row shows what the item changes before it is worn.
+		detail_compare = RichTextLabel.new()
+		detail_compare.bbcode_enabled = true
+		detail_compare.scroll_active = false
+		detail_compare.autowrap_mode = TextServer.AUTOWRAP_OFF
+		detail_compare.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		detail_compare.position = Vector2(11, 43)
+		detail_compare.size = Vector2(499, 19)
+		detail_compare.add_theme_font_size_override("normal_font_size", 13)
+		detail_compare.add_theme_color_override("default_color", S.WHITE)
+		detail.add_child(detail_compare)
 		detail_action.position = Vector2(236, 9)
 		detail_action.size = Vector2(133, 31)
 		detail_action.add_theme_font_size_override("font_size", 13)
@@ -209,11 +229,48 @@ func _build_bag() -> void:
 	var footer := S.panel(panel, Rect2(0, 490, 960, 50), BAG_NAVY, BAG_GOLD, 13)
 	close_button = _bag_button(footer, Rect2(19, 9, 109, 31), "Về sảnh", 15)
 	close_button.pressed.connect(close_requested.emit)
-	status = S.label(footer, Rect2(147, 9, 384, 31), "", 14, S.WHITE)
-	cancel_button = _bag_button(footer, Rect2(585, 9, 151, 31), "Hoàn tác", 15)
+	status = S.label(footer, Rect2(140, 6, 190, 37), "", 13, S.WHITE)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_build_wallet(footer, Vector2(336, 10))
+	cancel_button = _bag_button(footer, Rect2(616, 9, 130, 31), "Hoàn tác", 15)
 	cancel_button.pressed.connect(_cancel)
-	save_button = _bag_button(footer, Rect2(748, 9, 190, 31), "Lưu trang bị", 17, true)
+	save_button = _bag_button(footer, Rect2(756, 9, 182, 31), "Lưu trang bị", 17, true)
 	save_button.pressed.connect(_save)
+
+
+func _build_wallet(footer: Control, at: Vector2) -> void:
+	# SD-15 A6: balances stay visible while renewing; the coin letter and tooltip name each currency.
+	wallet_values.clear()
+	for index in range(WALLET.size()):
+		var entry: Array = WALLET[index]
+		var chip := S.panel(footer, Rect2(at + Vector2(index * 92, 0), Vector2(86, 29)), BAG_PAPER, BAG_EDGE, 8)
+		chip.mouse_filter = Control.MOUSE_FILTER_STOP
+		chip.tooltip_text = "%s · %s" % [entry[1], entry[2]]
+		chip.draw.connect(S.coin.bind(chip, Vector2(15, 14.5), entry[0], 9.0))
+		var value := S.label(chip, Rect2(27, 0, 55, 29), "", 13, S.INK)
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wallet_values[entry[0]] = value
+
+
+func _refresh_wallet() -> void:
+	for currency in wallet_values:
+		wallet_values[currency].text = short_balance(Economy.balance(profile, currency))
+
+
+static func short_balance(value: int) -> String:
+	if value >= 1_000_000_000:
+		return ("%.1f Tỷ" % (value / 1e9)).replace(".0 ", " ").replace(".", ",")
+	if value >= 1_000_000:
+		return ("%.1f Tr" % (value / 1e6)).replace(".0 ", " ").replace(".", ",")
+	var digits := str(value)
+	var result := ""
+	while digits.length() > 3:
+		result = "." + digits.right(3) + result
+		digits = digits.left(digits.length() - 3)
+	return digits + result
 
 
 func _wide_columns() -> int:
@@ -436,7 +493,7 @@ func _build_confirmation() -> void:
 
 
 func _build_shop() -> void:
-	_build_filters(SHOP_FILTERS, Vector2(16, 71))
+	_build_filters(SHOP_FILTERS, Vector2(16, 71), 428)
 	_add_search(Rect2(436, 71, 196, 33), "Tìm vật phẩm")
 	for index in range(6):
 		_add_card(Rect2(16 + (index % 3) * 208, 113 + floori(index / 3.0) * 133, 199, 124))
@@ -455,11 +512,26 @@ func _build_shop() -> void:
 	status = S.label(detail, Rect2(12, 333, 240, 23), "", 12, S.MUTED)
 
 
-func _build_filters(definitions: Array, at: Vector2) -> void:
+func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
+	# SD-15 A3: size each filter to its words; step the font down only when the row would overflow.
+	var font := get_theme_default_font()
+	var points := 14
+	var widths: Array[float] = []
+	for size in [14, 13, 12]:
+		points = size
+		widths.clear()
+		var total := -float(FILTER_GAP)
+		for item in definitions:
+			widths.append(ceilf(font.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, points).x) + FILTER_PAD)
+			total += widths[-1] + FILTER_GAP
+		if at.x + total <= right:
+			break
 	var x := at.x
 	var group := ButtonGroup.new()
-	for item in definitions:
-		var tab := S.button(panel, Rect2(x, at.y, item[2], 33 if is_shop else 23), item[1])
+	for index in range(definitions.size()):
+		var item: Array = definitions[index]
+		var tab := S.button(panel, Rect2(x, at.y, widths[index], 33 if is_shop else 23), item[1])
+		tab.add_theme_font_size_override("font_size", points)
 		tab.toggle_mode = true
 		tab.button_group = group
 		tab.add_theme_stylebox_override("pressed", UI.panel_style(S.MINT, S.TEAL, 8))
@@ -468,7 +540,7 @@ func _build_filters(definitions: Array, at: Vector2) -> void:
 		tab.set_meta("filter", item[0])
 		tab.pressed.connect(_set_filter.bind(item[0]))
 		filters.append(tab)
-		x += item[2] + 6
+		x += widths[index] + FILTER_GAP
 
 
 func _add_search(bounds: Rect2, hint: String) -> void:
@@ -753,6 +825,7 @@ func _refresh_bag() -> void:
 	save_button.disabled = not edited
 	cancel_button.disabled = not edited
 	status.text = "Thay đổi chưa lưu" if edited else "Bộ đã lưu"
+	_refresh_wallet()
 	if is_instance_valid(preview):
 		preview.queue_redraw()
 	if bag_tab == "props":
@@ -778,7 +851,7 @@ func _refresh_bag() -> void:
 		gender = name.get_slice(" · ", 1)
 		name = name.get_slice(" · ", 0)
 	detail_name.text = name
-	detail_name.add_theme_font_size_override("font_size", 18 if name.length() >= 14 else 23)
+	detail_name.add_theme_font_size_override("font_size", 17 if bag_tab == "clothes" else (18 if name.length() >= 14 else 23))
 	if level > 0:
 		detail_name.text += " +%d" % level
 	S.show_item(detail_icon, {} if slot == "kit" else definition)
@@ -793,11 +866,13 @@ func _refresh_bag() -> void:
 	elif bag_tab == "weapons":
 		detail_type.add_theme_font_size_override("font_size", 15)
 	var expired := not Profile.is_active(record)
-	if worn and not expired:
+	if worn and not expired and bag_tab != "clothes":
 		if not standard:
 			detail_type.text = "Đang thử" if draft != committed else "Đang trang bị"
 	if not gender.is_empty():
 		detail_type.text += " · %s" % gender
+	if is_instance_valid(detail_compare):
+		detail_compare.text = _compare_bbcode(definition, worn and not expired, record)
 	var weapon: Dictionary = definition.get("combat", {})
 	if slot == "weapon":
 		var stats := Economy.gear_stats(profile, {"weapon": selected_id})
@@ -876,15 +951,38 @@ func _compare(definition: Dictionary) -> String:
 		return "Đổi toàn bộ ngoại hình."
 	if definition.kind == "cosmetic":
 		return "Trang trí"
+	var parts := PackedStringArray()
+	for change: Array in _stat_changes(definition):
+		parts.append("%+d %s" % [change[1], STAT_NAMES[change[0]]])
+	return "Nếu mặc: %s" % " · ".join(parts) if not parts.is_empty() else ""
+
+
+func _compare_bbcode(definition: Dictionary, worn: bool, record: Dictionary) -> String:
+	if definition.is_empty():
+		return ""
+	if worn:
+		return "[color=#%s]%s[/color]" % [BAG_GOLD.to_html(false), "Đang thử" if draft != committed else "Đang mặc"]
+	if definition.slot_type == "outfit":
+		return "Đổi toàn bộ ngoại hình"
+	if definition.kind == "cosmetic":
+		return "Chỉ đổi ngoại hình"
+	var parts := PackedStringArray()
+	for change: Array in _stat_changes(definition):
+		var tone: Color = BAG_UP if change[1] > 0 else BAG_DOWN
+		parts.append("[color=#%s]%+d %s[/color]" % [tone.to_html(false), change[1], STAT_NAMES[change[0]]])
+	return "Nếu mặc: %s" % ("  ·  ".join(parts) if not parts.is_empty() else "không đổi chỉ số")
+
+
+func _stat_changes(definition: Dictionary) -> Array:
 	var changed := Catalog.demo_loadout(draft)
 	changed["shirt" if definition.slot_type == "kit" else definition.slot_type] = selected_id
 	var current := Economy.gear_stats(profile, Catalog.demo_loadout(draft))
 	var next := Economy.gear_stats(profile, changed)
-	var parts := PackedStringArray()
+	var result := []
 	for key in STAT_NAMES:
 		if current[key] != next[key]:
-			parts.append("%+d %s" % [next[key] - current[key], STAT_NAMES[key]])
-	return "Nếu mặc: %s" % " · ".join(parts) if not parts.is_empty() else ""
+			result.append([key, next[key] - current[key]])
+	return result
 
 
 func _duration(record: Dictionary) -> String:
@@ -1085,12 +1183,20 @@ func _draw_card(card: Button, index: int) -> void:
 			_draw_item(card, definition, Vector2(card.size.x * 0.5, 49), Vector2(87, 77))
 		else:
 			_draw_item(card, definition, card.size * 0.5, card.size - Vector2(13, 11))
+		# SD-15 A7: +N top left, worn tick top right, short time left bottom left, expired dims the tile.
 		if not Profile.is_active(record):
+			card.draw_style_box(UI.panel_style(Color("#0b1622b8"), Color.TRANSPARENT, 6), Rect2(Vector2.ZERO, card.size))
 			_draw_mark(card, "Hết hạn", Color("#944a3a"))
-		elif draft.get("shirt" if definition.slot_type == "kit" else definition.slot_type) == item_id:
+			return
+		var level := Economy.weapon_level(profile, definition) if definition.slot_type == "weapon" \
+			else int(record.get("enhance_level", 0))
+		if level > 0:
+			_draw_mark(card, "+%d" % level, Color("#91602b"), "top_left")
+		if draft.get("shirt" if definition.slot_type == "kit" else definition.slot_type) == item_id:
 			_draw_mark(card, "✓", S.TEAL)
-		elif int(record.get("enhance_level", 0)) > 0:
-			_draw_mark(card, "+%d" % int(record.enhance_level), Color("#91602b"))
+		var short := _short_left(record)
+		if not short.is_empty():
+			_draw_mark(card, short, BAG_WARN, "bottom_left")
 
 
 func _draw_weapon_tile_name(card: Button, title: String) -> void:
@@ -1144,12 +1250,22 @@ func _draw_item(canvas: CanvasItem, definition: Dictionary, center: Vector2, bou
 	canvas.draw_texture_rect(image, Rect2(center - draw_size * 0.5, draw_size), false, Catalog.icon_tint(art))
 
 
-func _draw_mark(cell: Control, mark: String, fill: Color) -> void:
+func _draw_mark(cell: Control, mark: String, fill: Color, corner := "top_right") -> void:
 	var typeface := ThemeDB.fallback_font
 	var width := typeface.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 7
-	var x := cell.size.x - width - 4
-	cell.draw_style_box(UI.panel_style(fill, fill, 4), Rect2(x, 3, width, 14))
-	cell.draw_string(typeface, Vector2(x + 3, 14), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, S.WHITE)
+	var x := 4.0 if corner.ends_with("left") else cell.size.x - width - 4
+	var y := cell.size.y - 17 if corner.begins_with("bottom") else 3.0
+	cell.draw_style_box(UI.panel_style(fill, fill, 4), Rect2(x, y, width, 14))
+	cell.draw_string(typeface, Vector2(x + 3, y + 11), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, S.WHITE)
+
+
+func _short_left(record: Dictionary) -> String:
+	if not record.has("expires_at"):
+		return ""
+	var left := int(record.expires_at) - int(Time.get_unix_time_from_system())
+	if left <= 0 or left >= 3 * 86400:
+		return ""
+	return "%dg" % maxi(1, ceili(left / 3600.0)) if left < 86400 else "%dn" % ceili(left / 86400.0)
 
 func _bag_row(id: String) -> String:
 	return "weapon_standard" if not is_shop and bag_tab == "weapons" and Catalog.is_standard_weapon(id) else id

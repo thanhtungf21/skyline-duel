@@ -34,8 +34,11 @@ func _run() -> void:
 			await _save("02-tui-weapons-cannon", Vector2i(960, 540))
 			await _save("02-tui-weapons-cannon", Vector2i(640, 360))
 			menu.browser.show_owned("weapon_standard")
+	await _save("02-tui-props", Vector2i(640, 360))
 	menu.browser._set_bag_tab("clothes")
 	await _save("03-tui-clothes", Vector2i(640, 360))
+	menu.open("shop")
+	await _save("04-cua-hang", Vector2i(960, 540))
 	quit()
 
 

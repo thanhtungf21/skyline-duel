@@ -40,7 +40,7 @@ Trang Gunny PC mô tả mua bằng Gold ở phòng chờ, tối đa 3 món mỗi
 | Hiệu ứng | Bằng chứng | Khả năng áp dụng |
 | --- | --- | --- |
 | Xuyên giáp | [VNG](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/huong-dan-su-dung-giao-dien-quang-truong-moi.html): đạo cụ nhận khi nhặt đủ 900 điểm tinh linh, bỏ qua 100% phòng thủ. Bài cũng nói về kỹ năng thú cưỡi cùng tên với số 15% trong bảng nhưng 10% trong phần giải thích. | Thử bản giới hạn bỏ qua một phần Thủ, định rõ một viên hay một loạt và tương tác Khiên. Chưa tìm được icon riêng. |
-| Hạt nhân / nguyên tử | [Châu báu VNG](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/diem-mat-nhung-loai-chau-bau-lv5-hot.html) có khả năng phát động đạn nguyên tử; [pet Tuần Lộc](https://gunnypc.vnggames.com/su-kien-2020/gunny-ii-giang-sinh-than-bi/pet-tuan-loc-2410.html) mô tả nổ đào vực. Chưa xác minh bán kính, sát thương hay icon. | Đợi SD-09 phá nền và xử rơi; thử hố lớn với giới hạn sử dụng. |
+| Hạt nhân / nguyên tử | [Châu báu VNG](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/diem-mat-nhung-loai-chau-bau-lv5-hot.html) có khả năng phát động đạn nguyên tử; [pet Tuần Lộc](https://gunnypc.vnggames.com/su-kien-2020/gunny-ii-giang-sinh-than-bi/pet-tuan-loc-2410.html) mô tả nổ đào vực. Chưa xác minh bán kính, sát thương hay icon. | Đã làm 2026-12-04 sau SD-09: vùng sát thương ×1,75, hố 90 px, 1 lần mỗi trận. [Luật](../rules/health-and-skills.md#đạo-cụ) · [D7](../plan/sd-07-items.md#d7--hạt-nhân-thông-số-và-hiệu-ứng-đã-chốt-2026-12-04) |
 | Hút máu, phong ấn, phỏng, xích, nhược hóa | [Bảng châu báu VNG](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/diem-mat-nhung-loai-chau-bau-lv5-hot.html) mô tả hồi theo sát thương, khóa đạo cụ, sát thương theo lượt, khóa góc và giảm sát thương. Đây là hiệu ứng châu báu, chưa xác minh là đạo cụ mua ở phòng chờ. | Vòng sau chọn ít hiệu ứng dễ phản chế; tránh khóa nhiều lượt trong 1v1. Trang nguồn dùng ảnh đại diện nhóm châu báu. |
 | Khiên và Nộ/Pow | [Luật Skyline](../rules/health-and-skills.md#kỹ-năng): Khiên giảm nửa sát thương; Nộ đầy kích hoạt Pow theo vũ khí. | Đã có dạng kỹ năng/thanh tài nguyên; Kích nộ là vật phẩm khác nút Nộ. |
 
@@ -48,7 +48,7 @@ Trang Gunny PC mô tả mua bằng Gold ở phòng chờ, tối đa 3 món mỗi
 
 1. Giữ bộ hiện tại; đo tỷ lệ chọn và độ dài trận trước khi thêm các nấc +10/+20/+40.
 2. Thiết kế ô chọn, số lần, chi phí, Delay, hoàn trả và cách tắt đạo cụ trong GM-8b–d; thử Kích nộ và Hồi máu trước. Chưa chốt tiền mua hay giá.
-3. Sau phản hồi 1v1, thử Đổi gió, Ẩn thân, Xuyên giáp; Hạt nhân phụ thuộc SD-09; món nhóm đợi chế độ đội.
+3. Sau phản hồi 1v1, thử Đổi gió, Ẩn thân, Xuyên giáp; Hạt nhân đã có trong trận (D7), chờ chơi thử; món nhóm đợi chế độ đội.
 4. Tra lại trực tiếp từng repo ở commit đã khóa, ghi đường dẫn, ID, hàm và hình, nhất là Xuyên giáp/Hạt nhân. Không mặc định các con số giữa các phiên bản là giống nhau.
 
 Các đề xuất chưa được duyệt. Cần đo tổ hợp nhiều viên với Nộ, khả năng hồi kéo dài trận, Băng lặp và Delay trước khi chốt giá trị.
@@ -57,7 +57,7 @@ Các đề xuất chưa được duyệt. Cần đo tổ hợp nhiều viên v�
 
 Người dùng duyệt 25 hình: +1, +2, x3, +10%, +20%, +30%, +40%, +50%, Băng, Bay, Kích nộ, Ẩn thân, Dẫn đường, Hồi máu, Khiên, Đổi gió, Xuyên giáp, Hồi máu nhóm, Ẩn thân nhóm, Hạt nhân, Hút máu, Phong ấn, Phỏng, Khóa góc và Nhược hóa. Tệp dùng trong game nằm ở `art/items/illustrated/`. Tám món đã có luật hiện trong HUD; phòng đấu hiển thị hình năm món +1, +2, x3, Băng và Bay. Trong Túi → Đạo cụ → Trận có thể xem 25 món: các món chưa có luật được ghi “Đang thiết kế” và không phải hàng trong kho. Năm hiệu ứng cuối tham khảo châu báu; chưa xác minh là đạo cụ mua riêng trong Gunny.
 
-Hình Khiên được duyệt có đạn lệch, nhưng luật hiện hành chỉ giảm sát thương, không phản đạn. Ba ô mua kèm và luật vật phẩm hỗ trợ vẫn thuộc GM-8c. Phương án Hạt nhân làm lại đã được duyệt để xem trước; gameplay phụ thuộc SD-09. Hai món nhóm dành cho chế độ đội chưa có.
+Hình Khiên được duyệt có đạn lệch, nhưng luật hiện hành chỉ giảm sát thương, không phản đạn. Ba ô mua kèm và luật vật phẩm hỗ trợ vẫn thuộc GM-8c. Phương án Hạt nhân làm lại đã được duyệt; từ 2026-12-04 món này có luật và hiện trong HUD, phòng 1v1 (D7). Hai món nhóm dành cho chế độ đội chưa có.
 
 Nguồn tác dụng và khác biệt phiên bản: [luật Skyline](../rules/health-and-skills.md#đạo-cụ), [Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/dao-cu-99.html) và [Gunny Mobi](https://gunnymobi.vn/bai-viet/huong-dan/dao-cu.html). Hình là thiết kế mới của Skyline. Chưa kiểm tra render Godot ở 960×540 và 640×360 do môi trường thiếu màn hình ảo.
 

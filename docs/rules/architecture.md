@@ -8,6 +8,31 @@
 | [Sảnh chính](../../ui/lobby.gd) | Hiển thị các khu, khóa khu chưa có và mở phòng chọn sân với chế độ tương ứng. |
 | [Phòng chọn sân](../../ui/hub.gd) và [rig chibi](../../equipment/avatar_rig.gd) | Điều hướng vào chế độ chơi, truyền ngoại hình theo ghế và vẽ nhân vật. |
 | [Smoke test](../../tests/ui_smoke.gd) | Xác minh luồng sảnh, điều khiển, HUD và hiệu ứng kỹ năng. |
-| [Kiểm thử đạo cụ](../../tests/match_rules_items.gd) | Chỉ dùng lớp luật: ngân sách, kết hợp, loạt +1/+2/x3, Bay, Băng. Chạy `godot --headless --path . --script res://tests/match_rules_items.gd`. |
+| [Kiểm thử đạo cụ](../../tests/match_rules_items.gd) | Chỉ dùng lớp luật: ngân sách, kết hợp, loạt +1/+2/x3, Bay, Băng, Hạt nhân, rơi sau vụ nổ. Chạy `godot --headless --path . --script res://tests/match_rules_items.gd`. |
 
 Giữ lớp luật độc lập với scene, UI, âm thanh và mạng. Khi sửa logic, thêm hoặc cập nhật ca kiểm thử cho thay đổi quan sát được. Với mô phỏng, cố định seed và kiểm tra cả kết quả khi trúng, trượt hoặc không đủ điều kiện thao tác nếu nằm trong phạm vi thay đổi.
+
+## Sự kiện luật và hiệu ứng
+
+Luật không gọi giao diện. Mỗi thay đổi người chơi cần thấy được ghi vào `MatchRules.events`. `arena.gd` lấy chúng bằng `take_events()` trong `_consume_events()` rồi chạy hiệu ứng, ghi dòng thông báo. Hiệu ứng chỉ diễn lại kết quả luật đã chốt, không tự tính lại vị trí hay HP.
+
+| Sự kiện | Phát từ | Trường | Giao diện làm gì |
+| --- | --- | --- | --- |
+| `blast` | `_apply_blast` | `point`, `lost`, `crit`, `crater`, `terrain_hit`, `nuclear`, `radius` | Vụ nổ theo vũ khí, số sát thương bay. Khi `nuclear` thì bật `nuke_fx`, khựng hình và rung camera. |
+| `terrain_changed` | `_cut_platform` | — | Vẽ lại lớp sân và minimap. |
+| `fall` | `_settle`, `move_active` | `player`, `from`, `to`, `out`, `lost` khi `out` | `start_fall(from, to, delay)` trên rig. `out = true` thêm dòng "Pn rơi khỏi sân". |
+
+## Địa hình bị phá và rơi (SD-09, nguyên mẫu `Rect2`)
+
+- **Hình học.** `MatchRules.terrain` là danh sách `Rect2`. `_cut_platform(point, radius)` cắt các hình chạm hố thành cột 4 px theo phương trình đường tròn và ghi `craters`. Sàn chính chỉ bị cắt khi `_floor_breakable()` đúng: `Maps.floor_breakable(map_id)` (hiện chỉ Bến Mây) và không phải phòng tập.
+- **Phân xử.** `_apply_blast` trừ HP cả hai trước, rồi khoét hố, rồi `_settle(index)` cho từng ghế: tìm mặt đỡ bằng `_ground_below(x, chân.y)`. Có mặt đỡ thấp hơn thì hạ chân, giữ HP. Không còn gì thì đặt chân dưới đáy sân (`Maps.HEIGHT + FALL_OUT_DEPTH`), bật `fallen`, HP về 0 và cộng phần HP mất vào `damage_dealt` của người bắn nếu là đối thủ. `_end_volley` đặt `finish_reason = "fall"` khi có ghế rơi.
+- **Đi bộ.** `move_active` bỏ qua bước không có mặt đỡ (`_ground_below` trả `INF`), nên không tự bước xuống vực. Bước xuống sâu hơn `MAX_CLIMB` thì phát `fall` để rig diễn cú rơi.
+- **Hiển thị.** `avatar_rig.gd` dùng `start_fall` / `is_falling` / `visual_feet` để rơi theo trọng lực `FALL_GRAVITY` 1.800 px/s², nén nhẹ khi đáp. `arena.gd` chờ cả hai rig hết rơi mới hiện thẻ thưởng. `skyport_art.gd` vẽ sàn bằng `_draw_platform` như các bệ, `_floor_struts` chỉ vẽ thanh trang trí ở phần sàn còn lại. Minimap đọc thẳng `terrain` nên tự thấy hố.
+- **Bản đích T1** (mặt nạ lưới 2 × 2) vẫn theo [kế hoạch bọc địa hình](../plan/sd-09-terrain-interface.md). Khi làm, giữ nguyên thứ tự phân xử và các sự kiện trên.
+
+## Hạt nhân (SD-07 D7)
+
+- **Luật.** `Item.NUCLEAR` nạp `Ammo.NUCLEAR`. Ba món thay đạn khai báo trong `AMMO_ITEMS` nên chọn, đổi, hoàn thể lực và trừ số lần đi chung một đường (`ammo_item()`). `_apply_blast` dùng bán kính `BLAST_RADIUS × NUCLEAR_RADIUS_SCALE` cho `_falloff` và hố `NUCLEAR_CRATER` thay cho hố vũ khí.
+- **Hiệu ứng.** `arena.gd` giữ `nuke_fx` (điểm, bán kính, tuổi), `hit_stop` và `shake_time`. `_physics_process` dừng mọi cập nhật khác trong `NUKE_HIT_STOP`. `_draw_nuke` vẽ lần lượt cầu lửa, mây nấm, sóng xung kích, chớp trắng theo các hằng `NUKE_*`. `_apply_camera` cộng `_shake_offset()`. Cú rơi do Hạt nhân trễ `NUKE_FALL_DELAY`. Khi `reduced_motion`, chỉ vẽ vòng bán kính tĩnh và chớp nhẹ.
+- **Giao diện.** HUD thêm nút vào `COMBAT_ORDER`, phím từ `ITEM_KEYS` (Hạt nhân là 9). `item_buttons` đánh số theo `Rules.Item`, hai ô sát thương để trống. Phòng 1v1 hiện món trong `STRIP_ITEMS` của `hub.gd`, bề rộng ô theo `STRIP_WIDTHS`.
+- **Kiểm thử và ảnh.** `_check_terrain_falls`, `_check_nuclear` trong `match_rules_items.gd`. Kịch bản chụp `tools/captures/sd09_terrain_fall.gd`, `tools/captures/sd07_nuclear.gd`.

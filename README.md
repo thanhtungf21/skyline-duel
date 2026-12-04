@@ -6,16 +6,17 @@ Game bắn tọa độ 2D theo lượt. Hai người chơi trên cùng thiết b
 
 ## Chạy và chơi
 
-Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lệnh ngay sau khi clone, chạy `godot --headless --path . --editor --import` một lần để nhập tài nguyên, rồi chạy `godot --path .`. Trong sảnh, chọn **Bến Mây** hoặc **Mái nhà hoàng hôn** rồi nhấn **Vào trận**.
+Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lệnh ngay sau khi clone, chạy `godot --headless --path . --editor --import` một lần để nhập tài nguyên, rồi chạy `godot --path .`. Phòng mới và cảnh trận mở mặc định trên **Cầu Vồng**; có thể đổi sang **Bến Mây** hoặc **Mái nhà hoàng hôn** trong sảnh rồi nhấn **Vào trận**.
 
 | Thao tác | Bàn phím | Nút trên màn hình |
 | --- | --- | --- |
 | Di chuyển | ← / → | Trái / Phải |
 | Chỉnh góc (tùy vũ khí) | ↑ / ↓ | Kéo thanh góc hoặc dùng + / − |
 | Tích lực và bắn | Giữ rồi thả Space | Giữ rồi thả trên thanh lực |
-| Tăng sát thương +30% / +50% | 1 / 8 | +30% / +50% |
-| Bật Khiên | 2 | Khiên |
-| Chọn +1 / +2 / x3 / Băng / Bay / Hạt nhân | 3 / 4 / 5 / 6 / 7 / 9 | Ô đạo cụ tương ứng |
+| Tăng sát thương +30% / +40% / +50% | 6 / 5 / 4 | +30% / +40% / +50% |
+| Chọn +1 / +2 / x3 / +10% / +20% | 3 / 1 / 2 / 8 / 7 | Ô đạo cụ tương ứng |
+| Bay (teleport) | F | Bay |
+| Băng / Hạt nhân / Khiên | nút trên màn hình | Ô hỗ trợ cạnh hàng đạo cụ |
 | Bật Nộ hoặc bỏ lượt | Q hoặc P | Nộ hoặc Bỏ lượt |
 | Xem đối thủ hoặc chỗ khác trên sân | V (bấm lại để về) | Bấm hoặc kéo trên bản đồ nhỏ |
 | Bắt đầu lại trận | R | Chơi lại |

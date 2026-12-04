@@ -214,7 +214,7 @@ static func _grant_wardrobe(data: Dictionary) -> void:
 	for record in data.items:
 		if record is Dictionary:
 			owned[record.get("item_id", "")] = true
-	for id: String in ["hair_silver", "piece_outfit_male_pilot_hat", "piece_outfit_male_courier_hat"]:
+	for id: String in ["piece_outfit_male_captain_hat", "piece_outfit_male_pilot_hat", "piece_outfit_male_courier_hat"]:
 		if not owned.has(id):
 			data.items.append({"instance_id": id, "item_id": id})
 			owned[id] = true

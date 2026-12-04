@@ -1071,7 +1071,8 @@ func _check_lobby() -> void:
 	browser.show_page(false, Profile.load_profile())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _mouse_click(browser.filters.back().get_global_rect().get_center())
-	_check(browser.visible_ids.size() == 2 and "outfit_male_scout" in browser.visible_ids, "The Set tab contains only the two compatible presets")
+	_check(browser.visible_ids.size() == 3 and "outfit_male_scout" in browser.visible_ids
+		and "outfit_male_captain" in browser.visible_ids, "The Set tab contains only the compatible presets")
 	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft.get("outfit") == "outfit_male_pilot"
@@ -1194,16 +1195,16 @@ func _check_lobby() -> void:
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
-	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 3
+	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 2
 		and not browser.visible_ids.has("weapon_brass"), "The shop hides archived weapon skins")
 	browser.search.text = "Kính Sương"
 	browser.search.text_changed.emit(browser.search.text)
 	_check(browser.visible_ids.is_empty(), "An archived cosmetic is absent from shop search")
-	var shop_item := "hair_swept"
-	browser.search.text = "Tóc Vuốt xanh"
+	var shop_item := "hat_aviator"
+	browser.search.text = "Mũ Phi công"
 	browser.search.text_changed.emit(browser.search.text)
 	_check(browser.selected_id == shop_item and browser.visible_ids.size() == 1, "Shop search narrows the item cards")
-	_check(browser.rig.loadout.hair == shop_item and Profile.loadout(Profile.load_profile()) == saved,
+	_check(browser.rig.loadout.hat == shop_item and Profile.loadout(Profile.load_profile()) == saved,
 		"Trying on a shop item does not modify the saved loadout")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.confirmation.visible, "Buying opens a price confirmation")
@@ -1222,7 +1223,7 @@ func _check_lobby() -> void:
 	_check(menu.current_page == "bag" and browser.selected_id == shop_item, "Owned offers open that item in the bag")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
-	_check(Profile.loadout(Profile.load_profile()).hair == shop_item, "Saving the outfit persists the purchased cosmetic")
+	_check(Profile.loadout(Profile.load_profile()).hat == shop_item, "Saving the outfit persists the purchased cosmetic")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")

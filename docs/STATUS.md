@@ -10,7 +10,9 @@
 
 **Kiểm lại mã hiện tại 2026-12-04:** Godot 4.7.2 trên Windows chạy `tests/ui_smoke.gd` và `tests/match_rules_items.gd` headless đều PASS, mã thoát 0. Godot báo không đọc được kho chứng chỉ hệ thống. Chưa kiểm render Băng/Lựu Đạn sau tích hợp hoặc chơi tương tác trong lượt rà này; các ghi chú cũ báo thiếu Godot phản ánh môi trường tại thời điểm đó.
 
-**Quyết định cuối phiên 2026-12-04:** Pow Pháo chốt **3 viên** (luật hiện 1 viên — cần đổi, kèm kiểm thử). Tóc bob chờ duyệt cổng 2 bởi người dùng.
+**Quyết định cuối phiên 2026-12-04:** Pow Pháo chốt **3 viên** (luật hiện 1 viên — cần đổi, kèm kiểm thử). Tóc bob chờ duyệt cổng 2 bởi người dùng (feedback: giảm độ phồng).
+
+**Chuyển model B — đã làm 2026-12-04:** `outfit_male_captain` và `outfit_male_scout` nay vẽ thân atlas cũ thu về tỉ lệ B và gắn đầu B lớn; mũ captain và courier piece được neo lại trên đầu B. 7 kính dùng đường mắt–tai B như bộ Phi công. Tóc ngoài `hair_short` bị ẩn (`HAIR_IDS` chỉ còn `hair_short`). Các bộ nữ, áo lẻ, mũ lẻ chưa làm vẫn ẩn qua `can_equip`. Test `avatar_layers`, `match_rules_items`, `ui_smoke` đều PASS. Shop item đổi sang `hat_aviator`. Ảnh chụp trận ở `captures/2026-12-04/sd11-model-b/`.
 
 **Đồng bộ tài liệu cuối phiên 2026-12-04:** README cập nhật bảng phím mới (1=+2, 2=×3, 3=+1, 4=+50%, 5=+40%, 6=+30%, 7=+20%, 8=+10%, F=Bay, Băng/Hạt nhân/Khiên bằng nút) và sân mặc định Cầu Vồng. PR #6 merge nhánh `sd-11/tho-va-trung-don` vào `main` (`8802652`); sau đó nhánh có `173a258` (Băng/Lựu Đạn + HUD) và `c468a08` (preview: tan mềm khi hết Băng, vỡ khi bị trúng; teleport chỉ hiện hiệu ứng khi `event.ok`) đã push, chờ PR vào `main`.
 

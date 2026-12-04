@@ -92,7 +92,7 @@ static func item(item_id: String) -> Dictionary:
 static func starter(index := 0) -> Dictionary:
 	var loadout := clothing_parts("shirt_pilot" if index == 0 else "shirt_utility")
 	loadout.merge({"hat": "piece_outfit_male_pilot_hat" if index == 0 else "hat_captain",
-		"hair": "hair_short" if index == 0 else "hair_silver",
+		"hair": "hair_short",
 		"glasses": "glasses_round" if index == 0 else "glasses_purple",
 		"weapon": "weapon_standard" if index == 0 else "weapon_brass"})
 	return loadout

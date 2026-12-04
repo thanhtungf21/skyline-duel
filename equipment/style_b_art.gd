@@ -66,11 +66,14 @@ const UPPER_ARM := [Rect2(1100, 280, 340, 220), Vector2(1190, 390), Vector2(1390
 const FOREARM := [Rect2(1645, 330, 370, 165), Vector2(1690, 400), Vector2(1950, 415)]
 
 
-## The style B art covers the Pilot kit: the pilot outfit with the short hair, and no cap or the
-## aviator cap. Glasses are mounted on the B eye and ear like the atlas mounts them. Any other piece
-## keeps the authored atlas so nothing is drawn on a head it was not fitted to.
+## The style B art covers the Pilot kit natively: the pilot outfit with the short hair, and no cap or
+## the aviator cap. Bodies 1 (Thuyền trưởng) and 2 (Trinh sát) reuse the authored horizontal atlas
+## shrunk to the B stature; their hats (courier piece and captain) are re-anchored on the bigger B
+## head. Glasses are mounted on the B eye and ear like the atlas mounts them. Anything else keeps
+## the authored atlas so nothing is drawn on a head it was not fitted to.
 static func applies(look: Dictionary) -> bool:
-	return not look.is_empty() and look.body == 0 and look.hair == 0 and look.hat in [0, 1]
+	return not look.is_empty() and look.body in [0, 1, 2] and look.hair == 0 \
+		and look.hat in [0, 1, 2, 3]
 
 
 static func target_neck() -> Vector2:
@@ -102,7 +105,11 @@ static func back_mount() -> Vector2:
 	return ProfileArt.BACK_MOUNT * BODY_K
 
 
-static func draw_body(canvas: CanvasItem, actor: Transform2D, pose: int, action: bool, tint: Color) -> void:
+static func draw_body(canvas: CanvasItem, actor: Transform2D, pose: int, action: bool, tint: Color,
+		body := 0) -> void:
+	if body > 0:
+		_atlas_body(canvas, actor, body, pose, action, tint)
+		return
 	canvas.draw_set_transform_matrix(actor)
 	if action:
 		_paint(canvas, BODY_HOLD, HOLD_ORIGIN, HOLD_TORSO, HOLD_NECK, target_neck(), hold_scale(), tint)
@@ -112,9 +119,26 @@ static func draw_body(canvas: CanvasItem, actor: Transform2D, pose: int, action:
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+## Atlas bodies at the B stature: the collar still seats on the B neck (higher, because the body
+## is smaller) so the soles stay on the ground line and the big B head covers the collar.
+static func _atlas_body(canvas: CanvasItem, actor: Transform2D, body: int, pose: int, action: bool,
+		tint: Color) -> void:
+	canvas.draw_set_transform_matrix(actor)
+	var frame: Array = ProfileArt.ACTION_BODIES[body] if action else ProfileArt.OUTFITS[body][pose]
+	var atlas: Texture2D = ProfileArt.ACTION if action else (ProfileArt.SCOUT if body == 2 else ProfileArt.BODY)
+	var scale := Vector2(ProfileArt.BODY_SCALE_X * BODY_K,
+		-target_neck().y / (float(frame[2]) - frame[1].y))
+	ProfileArt.paint(canvas, atlas, frame[0], frame[1], target_neck(), scale, tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
 ## Upper arm and forearm of the holding pose, stretched between shoulder, elbow and palm.
+## Atlas bodies keep the authored atlas arms, narrowed to the smaller B stature.
 static func draw_arm(canvas: CanvasItem, world: Transform2D, shoulder_point: Vector2, palm: Vector2,
-		far: bool, tint: Color) -> void:
+		far: bool, tint: Color, body := 0) -> void:
+	if body > 0:
+		ProfileArt.draw_arm(canvas, world, body, shoulder_point, palm, far, tint, BODY_K)
+		return
 	var reach := palm - shoulder_point
 	var bend := Vector2(-reach.y, reach.x).normalized()
 	if bend.y < 0.0:
@@ -154,6 +178,20 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 			SIDE_NECK, seat, scale, tint)
 	if look.hat != 1 and look.glasses >= 0:
 		_draw_side_glasses(canvas, head, look.glasses, seat, scale, tint)
+	if look.hat >= 2:
+		_atlas_hat(canvas, head, look.hat, seat, scale, tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Atlas hats (courier piece, captain) re-anchored on the bigger B head: the old skull offset is
+## mapped at the B head scale, the hat sprite is enlarged by HEAD_K so it covers the crown.
+static func _atlas_hat(canvas: CanvasItem, head: Transform2D, hat: int, seat: Vector2,
+		scale: float, tint: Color) -> void:
+	var item: Array = ProfileArt.HATS[hat - 1]
+	var at: Vector2 = seat + (ProfileArt.SKULL - ProfileArt.NECK) * scale + item[3]
+	canvas.draw_set_transform_matrix(head)
+	ProfileArt.paint(canvas, ProfileArt.ACCESSORIES, item[0], item[1], at,
+		Vector2(item[2].x, item[2].y) * HEAD_K, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -181,6 +219,8 @@ static var front_sole_y := FRONT_SOLE_Y
 
 
 static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary, tint: Color) -> void:
+	if look.body > 0:
+		_atlas_front_body(canvas, actor, look.body, tint)
 	var k := FRONT_FACE.size.x / FRONT_BOUNDS.size.x
 	var sole := FRONT_FACE.position + (Vector2(FRONT_BOUNDS.get_center().x, front_sole_y)
 		- FRONT_BOUNDS.position) * k + ProfileArt.FRONT_HEAD_SHIFT
@@ -188,7 +228,8 @@ static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary,
 	canvas.draw_set_transform_matrix(actor * Transform2D(0.0, Vector2.ONE * HEAD_K * fit, 0.0,
 		-sole * HEAD_K * fit) * Transform2D(0.0, ProfileArt.FRONT_HEAD_SHIFT))
 	var body_at := FRONT_FACE.position + (front_body_origin - FRONT_BOUNDS.position) * k
-	canvas.draw_texture_rect(front_body, Rect2(body_at, front_body.get_size() * TEXTURE_SCALE * k), false, tint)
+	if look.body == 0:
+		canvas.draw_texture_rect(front_body, Rect2(body_at, front_body.get_size() * TEXTURE_SCALE * k), false, tint)
 	var at := FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k
 	var layers: Array[Texture2D] = [HEAD_FRONT]
 	if look.hat == 1:
@@ -201,6 +242,28 @@ static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary,
 		canvas.draw_texture_rect(texture, Rect2(at, texture.get_size() * TEXTURE_SCALE * k), false, tint)
 	if look.hat != 1 and look.glasses >= 0:
 		_draw_front_glasses(canvas, look.glasses, k, tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	if look.hat >= 2:
+		_atlas_front_hat(canvas, actor, look.hat, tint)
+
+
+## Atlas front bodies at the B stature: collar on the higher B neck, soles on the ground line.
+static func _atlas_front_body(canvas: CanvasItem, actor: Transform2D, body: int, tint: Color) -> void:
+	canvas.draw_set_transform_matrix(actor)
+	var entry: Array = ProfileArt.FRONT_BODIES[body]
+	var neck := Vector2(0.0, ProfileArt.FRONT_NECK.y * BODY_K)
+	var scale := Vector2(ProfileArt.FRONT_BODY_WIDTH * BODY_K,
+		-neck.y / (float(entry[2]) - entry[1].y))
+	ProfileArt.paint(canvas, ProfileArt.FRONT, entry[0], entry[1], neck, scale, tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Atlas front hats, on the same portrait slot the fitted B head fills.
+static func _atlas_front_hat(canvas: CanvasItem, actor: Transform2D, hat: int, tint: Color) -> void:
+	var item: Array = ProfileArt.FRONT_HATS[hat - 1]
+	canvas.draw_set_transform_matrix(actor)
+	ProfileArt.paint(canvas, ProfileArt.FRONT, item[0], item[1], item[3],
+		Vector2(item[2].x, item[2].y), tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

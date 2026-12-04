@@ -205,7 +205,8 @@ func _draw_profile_body(canvas: CanvasItem, p: Dictionary, scale_factor: float,
 		_draw_shadow(canvas, p.contact, scale_factor, 0.0)
 	var key := profile_ground_frame(p.stride)
 	if p.get("style_b", false):
-		StyleB.draw_body(canvas, ProfileArt.battle_space(p.get("profile_world", p.world)), key, action, p.tint)
+		StyleB.draw_body(canvas, ProfileArt.battle_space(p.get("profile_world", p.world)), key, action, p.tint,
+			p.profile_look.body)
 		return
 	ProfileArt.draw_body(canvas, ProfileArt.battle_space(p.get("profile_world", p.world)),
 		p.profile_look.body, key, action, p.tint)
@@ -234,7 +235,7 @@ func _draw_prone_arm(canvas: CanvasItem, p: Dictionary, palm: Vector2, far: bool
 		return
 	var shoulder: Vector2 = p.shoulder + (Vector2(5, -1) if far else Vector2.ZERO)
 	if p.get("style_b", false):
-		StyleB.draw_arm(canvas, p.world, shoulder, palm, far, tint)
+		StyleB.draw_arm(canvas, p.world, shoulder, palm, far, tint, p.profile_look.body)
 		return
 	ProfileArt.draw_arm(canvas, p.world, p.profile_look.body, shoulder, palm, far, tint)
 

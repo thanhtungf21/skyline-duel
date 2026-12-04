@@ -61,7 +61,7 @@
       {"item_id":"weapon_fruit","name":"Giỏ Đồ","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_fruit","weapon_id":"fruit","description":"Nhanh, chí mạng, Pow 3 tia","attributes":{"attack":44,"defence":33,"agility":143,"luck":198},"combat":{"id":"fruit","angles":[25,70],"damage":220,"crater":25,"pow":1.4,"shots":3,"pierce":0},"mount":"pack","tilt":0.02,"carry_size":20}
     ]
   },
-  "offers": [{"item_id": "glasses_mist", "price": 80, "days": 7, "renew_price": 40}, {"item_id": "hat_aviator", "price": 120}, {"item_id": "shirt_commander", "price": 150}, {"item_id": "hair_swept", "price": 100}, {"item_id": "weapon_brass", "price": 160}, {"item_id": "glasses_red", "price": 90}],
+  "offers": [{"item_id": "glasses_mist", "price": 80, "days": 7, "renew_price": 40}, {"item_id": "hat_aviator", "price": 90}, {"item_id": "shirt_commander", "price": 150}, {"item_id": "hair_swept", "price": 100}, {"item_id": "weapon_brass", "price": 160}, {"item_id": "glasses_red", "price": 90}],
   "skeleton": {
     "about": "Rig units, feet at (0,0), facing right, y down. Bones form a tree; each slot attaches one art point (its anchor, in sheet pixels) onto one named anchor of its bone. See docs/design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện",
     "bones": {"root": {"parent": "", "pivot": "feet"}, "body": {"parent": "root", "pivot": "feet"}, "head": {"parent": "root", "pivot": "neck"}, "hat": {"parent": "head", "pivot": "brow"}, "tail": {"parent": "head", "pivot": "hair.pivot"}, "arm": {"parent": "body", "pivot": "shoulder"}, "weapon": {"parent": "root", "pivot": "muzzle"}},

@@ -24,10 +24,16 @@ func _run() -> void:
 	var menu = lobby.player_menu
 	menu.open("person")
 	await _save("01-nhan-vat", Vector2i(960, 540))
+	await _save("01-nhan-vat", Vector2i(640, 360))
 	menu.open("bag")
 	for tab in ["clothes", "weapons", "props"]:
 		menu.browser._set_bag_tab(tab)
 		await _save("02-tui-%s" % tab, Vector2i(960, 540))
+		if tab == "weapons":
+			menu.browser.show_owned("weapon_cannon")
+			await _save("02-tui-weapons-cannon", Vector2i(960, 540))
+			await _save("02-tui-weapons-cannon", Vector2i(640, 360))
+			menu.browser.show_owned("weapon_standard")
 	menu.browser._set_bag_tab("clothes")
 	await _save("03-tui-clothes", Vector2i(640, 360))
 	quit()

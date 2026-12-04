@@ -1055,6 +1055,18 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 	browser.show_owned("weapon_cannon")
 	_check(browser.visible_ids == PackedStringArray(Catalog.DEMO_WEAPONS),
 		"The wide weapons tab shows only the three demo weapons")
+	browser.show_owned("weapon_standard")
+	await _frames(2)
+	var weapon_column: Array[Control] = [browser.detail_note, browser.detail_status,
+		browser.detail_action, browser.secondary_action]
+	var column_clear: bool = not browser.skin_picker.visible and browser.selected_id == Catalog.DEMO_DEFAULT_WEAPON
+	for i in weapon_column.size():
+		column_clear = column_clear and browser.detail_panel.get_global_rect().encloses(weapon_column[i].get_global_rect())
+		for j in range(i + 1, weapon_column.size()):
+			column_clear = column_clear and not weapon_column[i].get_global_rect().intersects(weapon_column[j].get_global_rect())
+	_check(column_clear and browser.secondary_action.size.y >= 30,
+		"The archived standard weapon redirects to Cannon and its detail controls stay apart")
+	browser.show_owned("weapon_cannon")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
 	_check(browser.visible_ids.has(Stones.key("enhance", 1)) and not browser.visible_ids.has("prop_0")

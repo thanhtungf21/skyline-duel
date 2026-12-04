@@ -110,10 +110,11 @@ Mục tiêu: không đổi bố cục lớn, sửa lỗi hiển thị và đưa 
 
 ### A2 · Tab Vũ khí: ô kiểu dáng đè chỉ số (L5)
 
-- [ ] **Sửa:** `ui/equipment.gd` → `_build_bag()` nhánh `bag_tab == "weapons"` (`skin_picker` ở `Vector2(18, 299)`) và `_refresh_bag()` (đặt `detail_note.text` 3 dòng ở y 291).
+- [x] **Sửa:** `ui/equipment.gd` → `_build_bag()` nhánh `bag_tab == "weapons"` (`skin_picker` ở `Vector2(18, 299)`) và `_refresh_bag()` (đặt `detail_note.text` 3 dòng ở y 291).
 - **Cách làm:** xếp lại cột chi tiết từ trên xuống: ảnh (19–193), tên (198), loại hoặc góc bắn (238), Sát thương (267), 4 chỉ số trên hai dòng (290–325), ô kiểu dáng (330–360, chỉ hiện với Súng chuẩn), nút chính, nút phụ. Khi có ô kiểu dáng, chuyển "Đang trang bị" thành nhãn trạng thái trên nút chính hoặc trong `detail_type`.
 - **Nghiệm thu:** Súng chuẩn, Pháo, Lu Gạch đều không chồng chữ. Khi Súng chuẩn đang mặc vẫn đọc được trạng thái.
 - **Smoke:** kiểm `skin_picker.get_rect()` không giao `detail_note.get_rect()` khi chọn Súng chuẩn.
+- **Đã làm (2026-12-04):** khung ảnh còn 213×150 (vòng tròn nền tính theo khung), cột tên 172 · loại 206 · Sát thương 233 · 4 chỉ số 260 · kiểu dáng 298 · nhãn trạng thái `detail_status` 330 · nút chính 350 · nút phụ 383, hai nút cao 30 px (tab Vũ khí đã đạt A4). Smoke kiểm 5 phần tử không giao nhau và nằm trong khung. Ảnh 960×540, 640×360 với Súng chuẩn và Pháo đã xem.
 
 ### A3 · Nhãn lọc bị cắt (L5)
 

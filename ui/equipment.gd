@@ -87,6 +87,8 @@ var scroller: ScrollContainer
 var grid: GridContainer
 var skin_picker: OptionButton
 var fitting_stats: Label
+## Worn or trying state of the selected weapon, under the stats (SD-15 A2).
+var detail_status: Label
 
 
 func _build_bag() -> void:
@@ -175,11 +177,25 @@ func _build_bag() -> void:
 		secondary_action.position = Vector2(378, 9)
 		secondary_action.size = Vector2(132, 31)
 	elif bag_tab == "weapons":
+		# SD-15 A2: one column from top to bottom so the skin picker never covers the stats.
+		detail_stage.size = Vector2(213, 150)
+		detail_icon.position = Vector2(24, 12)
+		detail_icon.size = Vector2(165, 126)
+		var rows := [[detail_name, 172, 32], [detail_type, 206, 24], [detail_value, 233, 24], [detail_note, 260, 36]]
+		for row: Array in rows:
+			row[0].position.y = row[1]
+			row[0].size.y = row[2]
+		detail_status = S.label(detail, Rect2(15, 330, 207, 18), "", 13, BAG_GOLD)
+		detail_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		detail_action.position = Vector2(18, 350)
+		detail_action.size = Vector2(201, 30)
+		secondary_action.position = Vector2(18, 383)
+		secondary_action.size = Vector2(201, 30)
 		for label in [detail_name, detail_type, detail_value, detail_note]:
 			label.add_theme_color_override("font_color", S.WHITE)
 		skin_picker = OptionButton.new()
-		skin_picker.position = Vector2(18, 299)
-		skin_picker.size = Vector2(201, 32)
+		skin_picker.position = Vector2(18, 298)
+		skin_picker.size = Vector2(201, 30)
 		skin_picker.fit_to_longest_item = false
 		skin_picker.item_selected.connect(func(index: int) -> void:
 			selected_id = skin_picker.get_item_metadata(index)
@@ -304,8 +320,8 @@ func _draw_detail_frame(detail: Panel) -> void:
 		detail.draw_circle(corner - Vector2(0.5, 0.7), 2.6, Color("#efbf6c"), true, -1, true)
 	if bag_tab == "weapons" and not Catalog.item(selected_id).get("combat", {}).is_empty():
 		var chip := UI.panel_style(Color("#d9ebdc"), Color("#d9ebdc"), 12)
-		detail.draw_style_box(chip, Rect2(23, 239, 191, 24))
-		detail.draw_style_box(chip, Rect2(23, 268, 191, 24))
+		detail.draw_style_box(chip, Rect2(23, detail_type.position.y, 191, detail_type.size.y))
+		detail.draw_style_box(chip, Rect2(23, detail_value.position.y, 191, detail_value.size.y))
 
 
 func _ready() -> void:
@@ -787,8 +803,8 @@ func _refresh_bag() -> void:
 		var stats := Economy.gear_stats(profile, {"weapon": selected_id})
 		detail_value.text = "Sát thương %d" % Economy.weapon_damage(definition, level)
 		detail_note.text = "Công %d  ·  Thủ %d\nNhanh %d  ·  May %d" % [stats.attack, stats.defence, stats.agility, stats.luck]
-		if worn:
-			detail_note.text += "\n" + ("Đang thử" if draft.weapon != committed.get("weapon") else "Đang trang bị")
+		if is_instance_valid(detail_status):
+			detail_status.text = "" if not worn else ("Đang thử" if draft.weapon != committed.get("weapon") else "Đang trang bị")
 	if not weapon.is_empty():
 		detail_type.text = "Góc bắn %d–%d°" % [weapon.angles[0], weapon.angles[1]]
 	detail_value.tooltip_text = "" if weapon.is_empty() else (
@@ -999,9 +1015,10 @@ func _draw_preview() -> void:
 
 func _draw_detail_stage() -> void:
 	var center := detail_stage.size * 0.5
-	detail_stage.draw_circle(center, 77, Color("#f1dfc5"), true, -1, true)
-	detail_stage.draw_arc(center, 82, 0, TAU, 64, BAG_EDGE, 1, true)
-	detail_stage.draw_arc(center, 76, 0, TAU, 64, Color("#dec9aa"), 1, true)
+	var radius := minf(detail_stage.size.x, detail_stage.size.y) * 0.5 - 5
+	detail_stage.draw_circle(center, radius - 5, Color("#f1dfc5"), true, -1, true)
+	detail_stage.draw_arc(center, radius, 0, TAU, 64, BAG_EDGE, 1, true)
+	detail_stage.draw_arc(center, radius - 6, 0, TAU, 64, Color("#dec9aa"), 1, true)
 	var definition := _definition(selected_id)
 	if definition.get("slot_type") == "kit":
 		_draw_kit(detail_stage, Catalog.clothing_parts(selected_id), center, Vector2(145, 136))

@@ -845,6 +845,7 @@ func _definition(item_id: String) -> Dictionary:
 func _refresh() -> void:
 	visible_ids = _results()
 	if not is_shop:
+		_drop_expired()
 		if not visible_ids.has(_bag_row(selected_id)):
 			selected_id = visible_ids[0] if not visible_ids.is_empty() else ""
 		if bag_tab == "weapons" and selected_id == "weapon_standard":
@@ -882,6 +883,16 @@ func _refresh() -> void:
 	page_label.text = "%d món   ·   Trang %d / %d" % [count, page + 1, pages]
 	_refresh_shop()
 	preview.queue_redraw()
+
+
+## Gear that expires while the bag is open leaves the draft and the saved set, as
+## Profile.loadout would drop it on the next load, so slots and totals never show it.
+func _drop_expired() -> void:
+	for gear: Dictionary in [draft, committed]:
+		for slot in gear.keys():
+			var record := Profile.item_record(profile, gear[slot]) if slot != "frame" else {}
+			if record.has("expires_at") and not Profile.is_active(record):
+				gear.erase(slot)
 
 
 func _empty_text() -> String:
@@ -1048,6 +1059,9 @@ func _refresh_bag() -> void:
 		detail_note.text = "Công %d  ·  Thủ %d\nNhanh %d  ·  May %d" % [stats.attack, stats.defence, stats.agility, stats.luck]
 		if is_instance_valid(detail_status):
 			detail_status.text = "" if not worn else ("Đang thử" if draft.weapon != committed.get("weapon") else "Đang trang bị")
+			# A hidden saved weapon falls back to the demo default, which the match then uses.
+			if not worn and demo_gear.weapon == selected_id:
+				detail_status.text = "Đang dùng · vũ khí mặc định"
 	if not weapon.is_empty():
 		detail_type.text = "Góc bắn %d–%d°" % [weapon.angles[0], weapon.angles[1]]
 	detail_value.tooltip_text = "" if weapon.is_empty() else (
@@ -1376,7 +1390,7 @@ func _draw_card(card: Button, index: int) -> void:
 			else int(record.get("enhance_level", 0))
 		if level > 0:
 			_draw_mark(card, "+%d" % level, Color("#91602b"), "top_left")
-		if draft.get("shirt" if definition.slot_type == "kit" else definition.slot_type) == item_id:
+		if Catalog.demo_loadout(draft).get("shirt" if definition.slot_type == "kit" else definition.slot_type) == item_id:
 			_draw_mark(card, "✓", S.TEAL)
 		var short := _short_left(record)
 		if not short.is_empty():

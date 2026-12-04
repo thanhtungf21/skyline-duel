@@ -1321,7 +1321,21 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 	_check(browser.detail_compare.get_parsed_text().begins_with("Hết hạn")
 		and lapsed_card.tooltip_text.contains("Hết hạn") and not browser._wears_hint(),
 		"An expired item says why it cannot be worn, on the tile and in the detail strip")
+	_check(not browser.draft.values().has(lapsed) and not browser.committed.values().has(lapsed)
+		and browser.draft == browser.committed, "Gear that expires while the bag is open leaves its slot without a false unsaved change")
 	browser.show_page(false, Profile.load_profile())
+	await _frames(2)
+
+	browser.draft.weapon = "weapon_standard"
+	browser.committed.weapon = "weapon_standard"
+	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
+	browser.show_owned(Catalog.DEMO_DEFAULT_WEAPON)
+	await _frames(2)
+	var fallback_tile: Button = browser.cards[browser.visible_ids.find(Catalog.DEMO_DEFAULT_WEAPON)]
+	_check(browser.detail_status.text == "Đang dùng · vũ khí mặc định" and fallback_tile.is_visible_in_tree(),
+		"A hidden saved weapon shows Cannon as the weapon in use, as the match does")
+	browser.show_page(false, Profile.load_profile())
+	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _frames(2)
 
 

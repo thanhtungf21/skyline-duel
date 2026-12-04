@@ -52,6 +52,7 @@ Bộ mặt B3 trong brief nằm trong vùng giữ trống của tóc, nên đổ
 
 - Ma-nơ-canh, ảnh vùng và tệp khai báo `fit.json` đặt ở `art/equipment/body/chuan/`, tạo sau khi ảnh sản xuất được duyệt. Cấu trúc `fit.json` ghi ở đầu [`tools/fit_check.py`](../../tools/fit_check.py).
 - `tools/fit_check.py` chạy các kiểm ở bảng trên và trả mã 1 khi có lỗi chặn. `--self-test` kiểm chính công cụ với dữ liệu tổng hợp.
+- `tools/align_to_mannequin.py align` đưa ảnh đã sửa bằng công cụ tạo ảnh về khung ma-nơ-canh. Công cụ tạo ảnh thường đổi cỡ khung hoặc dời đầu khi sửa. Lệnh dò tỉ lệ và vị trí trên phần không được đổi (`--ignore` khoanh vùng được đổi), chặn khi sai lệch trung bình vượt ngưỡng, và với `--patch` chỉ lấy vùng được đổi đặt lên ma-nơ-canh. `clean` xóa quầng mờ quanh hình và nới lề.
 
 ```sh
 tools/fit_check.py san-xuat/C1-dau-ngang-toc.png --over-mannequin \
@@ -63,7 +64,7 @@ tools/fit_check.py san-xuat/C1-dau-ngang-toc.png --over-mannequin \
 ## Quy trình một món mới
 
 1. Đưa ảnh ma-nơ-canh của ô cho người vẽ, kèm [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md). Yêu cầu sửa trực tiếp trên ảnh, giữ nguyên khung và vị trí.
-2. Chạy `fit_check`. Lỗi chặn thì sinh lại, không sửa tay.
+2. Nếu ảnh trả về khác khung, căn về ma-nơ-canh bằng `align_to_mannequin.py`. Rồi chạy `fit_check`. Lỗi chặn thì sinh lại, không sửa tay.
 3. Trình preview kèm phần trăm phủ và cảnh báo. Người duyệt chốt kiểu dáng.
 4. Tích hợp: món chỉ cần tên ảnh, kèm độ lệch nhỏ nếu thật cần. Không đo điểm neo hay tỉ lệ riêng.
 

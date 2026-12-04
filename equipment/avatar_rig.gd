@@ -39,6 +39,11 @@ const KO_TIME := 0.5
 const KO_GREY_TIME := 0.3
 const FLY_CROUCH := 0.12
 const FLY_LAND := 0.1
+## SD-09 falls: gravity in px/s² for the drawn drop, its time limits and the landing squash.
+const FALL_GRAVITY := 1800.0
+const FALL_MIN_TIME := 0.12
+const FALL_MAX_TIME := 0.8
+const FALL_LAND := 0.12
 const WIN_PERIOD := 0.8
 const HAT_SPRING := 260.0
 const HAT_DAMPING := 15.0
@@ -74,6 +79,10 @@ var _fly := INF
 var _fly_from := Vector2.ZERO
 var _fly_to := Vector2.ZERO
 var _fly_time := 0.45
+var _fall := INF
+var _fall_from := Vector2.ZERO
+var _fall_to := Vector2.ZERO
+var _fall_time := 0.3
 var _walk := 0.0
 var _walk_phase := 0.0
 var _hat_offset := Vector2.ZERO
@@ -100,6 +109,7 @@ func advance(delta: float, is_alive := true, walking := false) -> void:
 	_item += delta
 	_ko += delta
 	_fly += delta
+	_fall += delta
 	_shake += delta
 	if is_alive != alive:
 		alive = is_alive
@@ -175,12 +185,28 @@ func start_fly(from: Vector2, to: Vector2) -> void:
 	_fly_time = clampf(from.distance_to(to) / 520.0, 0.35, 0.7)
 
 
+## SD-09: drop from `from` to `to` under gravity after the rules moved the feet (a crater or a pit).
+## Falling out of the map uses a `to` below the field, so the fighter leaves the screen.
+func start_fall(from: Vector2, to: Vector2) -> void:
+	_fall = 0.0
+	_fall_from = from
+	_fall_to = to
+	_fall_time = clampf(sqrt(2.0 * maxf(0.0, to.y - from.y) / FALL_GRAVITY), FALL_MIN_TIME, FALL_MAX_TIME)
+
+
+func is_falling() -> bool:
+	return _fall < _fall_time + FALL_LAND
+
+
 func is_flying() -> bool:
 	return _fly < FLY_CROUCH + _fly_time + FLY_LAND
 
 
 ## Where the feet are drawn this frame. Differs from the rules' feet only while flying.
 func visual_feet(feet: Vector2) -> Vector2:
+	if is_falling():
+		var t := clampf(_fall / _fall_time, 0.0, 1.0)
+		return _fall_from.lerp(_fall_to, t * t)
 	if not is_flying() or _fly < FLY_CROUCH:
 		return _fly_from if is_flying() else feet
 	var air := clampf((_fly - FLY_CROUCH) / _fly_time, 0.0, 1.0)
@@ -254,6 +280,12 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		else:
 			var land := 1.0 - (_fly - FLY_CROUCH - _fly_time) / FLY_LAND
 			squash *= Vector2(1.0 + 0.1 * land, 1.0 - 0.12 * land)
+	if is_falling():
+		if _fall < _fall_time:
+			squash *= Vector2(1.0 - 0.06 * motion, 1.0 + 0.06 * motion)
+		else:
+			var landing := 1.0 - (_fall - _fall_time) / FALL_LAND
+			squash *= Vector2(1.0 + 0.1 * landing * motion, 1.0 - 0.12 * landing * motion)
 	if frozen:
 		tint = FROZEN_TINT
 		expression = ""
@@ -269,7 +301,7 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	var shoulder_local := Catalog.skeleton_anchor("shoulder")
 	var drawn_feet := visual_feet(feet)
 	var contact: Transform2D = options.get("ground_contact", Transform2D(0.0, drawn_feet))
-	if is_flying():
+	if is_flying() or (is_falling() and _fall < _fall_time):
 		contact = Transform2D(0.0, drawn_feet)
 	var world := contact.scaled_local(Vector2(facing, 1.0) * scale_factor)
 	var root := Transform2D(lean, squash, 0.0, offset + Vector2(0, lift))
@@ -668,6 +700,8 @@ func _draw_shadow(canvas: CanvasItem, contact: Transform2D, scale_factor: float,
 	if is_flying():
 		var air := clampf((_fly - FLY_CROUCH) / _fly_time, 0.0, 1.0)
 		ground = _fly_from.lerp(_fly_to, air)
+	elif is_falling():
+		ground = _fall_to
 	var height := ground.y - contact.origin.y - lift * scale_factor
 	var shrink := 1.0 - clampf(height / 60.0, 0.0, 0.45)
 	canvas.draw_set_transform(ground - contact.y, contact.get_rotation(), Vector2(1.0, 0.2) * scale_factor * shrink)

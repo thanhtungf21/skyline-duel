@@ -17,10 +17,13 @@ func _draw() -> void:
 	draw_texture_rect(SKYPORT, Rect2(Vector2.ZERO, Maps.VIEW_SIZE), false)
 	draw_rect(Rect2(0, 0, Maps.VIEW_SIZE.x, Maps.SKYPORT_Y / Maps.ART_SCALE), Color("#192c48", 0.50))
 
-	_deck(_old(Maps.SKYPORT_FLOOR), Color("#264956"))
-	for x in range(24, 960, 64):
-		draw_line(Vector2(x, 422), Vector2(x, 540), STEEL, 2)
-		draw_rect(Rect2(x + 10, 427, 36, 4), Color("#63838a"))
+	# SD-09: the main floor digs through in duels, so it draws from its remaining pieces like the platforms.
+	if _draw_platform(Maps.SKYPORT_FLOOR, Color("#264956")):
+		for x in range(24, 960, 64):
+			draw_line(Vector2(x, 422), Vector2(x, 540), STEEL, 2)
+			draw_rect(Rect2(x + 10, 427, 36, 4), Color("#63838a"))
+	else:
+		_floor_struts()
 
 	for bounds: Rect2 in [Maps.SKYPORT_LEFT, Maps.SKYPORT_RIGHT]:
 		if not _draw_platform(bounds, STEEL):
@@ -60,6 +63,22 @@ func _draw_platform(bounds: Rect2, fill: Color) -> bool:
 				draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 6.0))), EDGE)
 			draw_rect(Rect2(piece.position, Vector2(piece.size.x, minf(piece.size.y, 2.0 if ripped else 3.0))), trim)
 	return false
+
+
+## Floor struts and plates only where the cut floor still has material.
+func _floor_struts() -> void:
+	for cut: Rect2 in match_state.terrain:
+		if not Maps.SKYPORT_FLOOR.encloses(cut):
+			continue
+		var piece := _old(cut)
+		for x in range(24, 960, 64):
+			if x >= piece.position.x and x < piece.end.x:
+				var top := maxf(422.0, piece.position.y)
+				if top < piece.end.y:
+					draw_line(Vector2(x, top), Vector2(x, piece.end.y), STEEL, 2)
+			var plate := Rect2(x + 10, 427, 36, 4).intersection(piece)
+			if plate.has_area():
+				draw_rect(plate, Color("#63838a"))
 
 
 func _deck(bounds: Rect2, fill: Color) -> void:

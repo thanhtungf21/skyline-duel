@@ -42,8 +42,9 @@ func _initialize() -> void:
 	_check_crit()
 	_check_power_formula()
 	_check_admin_aim()
+	_check_terrain_falls()
 	if not failed:
-		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls")
 	quit(int(failed))
 
 
@@ -674,6 +675,116 @@ func _check_delay() -> void:
 	_check(timed.rage[0] == 0 and timed.delay[0] == 1600, "A timeout gives no rage and refunds items")
 	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
 	_check(not drill.pass_turn() and drill.forecast().is_empty(), "Practice has no pass or forecast")
+
+
+## A duel on custom terrain with both seats placed by hand, P1 to move, and a test weapon for P1.
+func _fall_duel(terrain: Array, p1: Vector2, p2: Vector2, weapon: Dictionary) -> Rules:
+	var state := _duel()
+	state.terrain = terrain
+	state.feet = PackedVector2Array([p1, p2])
+	state.active = 0
+	state._volley_shooter = 0
+	state.weapons[0] = weapon
+	return state
+
+
+func _falls(state: Rules) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for event in state.take_events():
+		if event.type == "fall":
+			found.append(event)
+	return found
+
+
+## SD-09: Bến Mây digs through its main floor in duels. Landing on a lower surface keeps HP, falling out of the
+## map takes HP to 0, both seats at 0 from one blast is a draw, and the same craters give the same result.
+func _check_terrain_falls() -> void:
+	var dig := {"damage": 0.0, "crater": 40.0}
+	var shaft := _duel()
+	shaft.active = 0
+	shaft._volley_shooter = 0
+	var start := shaft.feet[0]
+	var hp := shaft.health[0]
+	var events: Array[Dictionary] = []
+	for y in range(int(start.y), 850, 60):
+		shaft._cut_platform(Vector2(start.x, y), 40.0)
+		events.append_array(_falls(shaft))
+	_check(not Maps.SKYPORT_FLOOR in shaft.terrain, "Craters dig into the Bến Mây main floor in a duel")
+	_check(events.size() >= 2 and not events[0].out and events[0].to.y > start.y,
+		"A crater first drops the seat onto the surface below")
+	_check(events.back().out and shaft.fallen[0] and shaft.health[0] == 0 and events.back().lost == hp,
+		"With nothing left below, the seat falls out of the map and loses all HP")
+	_check(shaft.feet[0].y > Maps.HEIGHT, "A seat that fell out ends below the field")
+	_check(shaft.damage_dealt[0] == 0, "Falling by your own crater adds no damage dealt")
+	_check(is_inf(shaft._terrain_hit_distance(Vector2(start.x, 500.0), Vector2(start.x, Maps.HEIGHT - 1.0), shaft.terrain)),
+		"A bullet passes through the shaft that the craters dug")
+
+	var again := _duel()
+	again.active = 0
+	again._volley_shooter = 0
+	for y in range(int(start.y), 850, 60):
+		again._cut_platform(Vector2(start.x, y), 40.0)
+	_check(again.terrain == shaft.terrain and again.feet == shaft.feet and again.health == shaft.health,
+		"The same craters give the same terrain, positions and HP")
+
+	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	drill._cut_platform(Vector2(720.0, Maps.SKYPORT_Y + 20.0), 60.0)
+	_check(Maps.SKYPORT_FLOOR in drill.terrain, "Practice keeps the Bến Mây main floor")
+	var rainbow := _duel()
+	rainbow.map_id = Maps.Id.RAINBOW
+	rainbow.terrain = Maps.terrain(Maps.Id.RAINBOW)
+	rainbow._cut_platform(Vector2(720.0, Maps.RAINBOW_FLOOR_Y + 20.0), 60.0)
+	_check(Maps.RAINBOW_FLOOR in rainbow.terrain, "Cầu Vồng keeps its unbreakable cloud floor")
+
+	# One blast takes the floor from under P1 only: P1 falls out and P2 wins.
+	var single := _fall_duel([Rect2(180, 600, 60, 20), Rect2(900, 600, 100, 20)],
+		Vector2(210, 600), Vector2(950, 600), {"damage": 0.0, "crater": 80.0})
+	single._apply_blast(Vector2(210, 610), 1.0, Rules.Ammo.NORMAL)
+	var single_falls := _falls(single)
+	_check(single_falls.size() == 1 and single_falls[0].player == 0 and single_falls[0].out, "Only the seat over the hole falls")
+	single._end_volley()
+	_check(single.phase == Rules.Phase.FINISHED and single.winner == 1 and single.finish_reason == "fall",
+		"Falling out of the map loses the duel")
+
+	# Both seats share a ledge that one blast removes: a draw.
+	var both := _fall_duel([Rect2(180, 600, 100, 20)], Vector2(200, 600), Vector2(260, 600),
+		{"damage": 0.0, "crater": 80.0})
+	both._apply_blast(Vector2(230, 610), 1.0, Rules.Ammo.NORMAL)
+	_check(both.fallen == [true, true], "One blast can drop both seats")
+	both._end_volley()
+	_check(both.phase == Rules.Phase.FINISHED and both.winner == -1, "Both seats falling in one blast is a draw")
+
+	# P1 at 1 HP dies to the blast while P2 falls in the same blast: also a draw.
+	var mixed := _fall_duel([Rect2(180, 600, 50, 20), Rect2(250, 600, 50, 20)], Vector2(200, 600), Vector2(280, 600),
+		{"damage": 220.0, "crater": 0.0})
+	mixed.health[0] = 1
+	mixed.weapons[0] = {"damage": 220.0, "crater": 30.0}
+	mixed._apply_blast(Vector2(275, 610), 1.0, Rules.Ammo.NORMAL)
+	_check(mixed.health[0] == 0 and not mixed.fallen[0] and mixed.fallen[1], "One seat dies to damage while the other falls")
+	mixed._end_volley()
+	_check(mixed.winner == -1, "Damage KO and a fall in the same blast is a draw")
+	_check(mixed.damage_dealt[0] >= mixed.max_hp[1] - 1, "The opponent's fall counts as damage dealt for experience")
+
+	# A crater under a raised ledge lands the seat on the floor below with its HP.
+	var ledge := _fall_duel([Rect2(150, 560, 120, 20), Rect2(0, 640, 600, 40), Rect2(900, 600, 100, 20)],
+		Vector2(210, 560), Vector2(950, 600), dig)
+	ledge._apply_blast(Vector2(210, 570), 1.0, Rules.Ammo.NORMAL)
+	var landed := _falls(ledge)
+	_check(landed.size() == 1 and not landed[0].out and ledge.feet[0].y == 640.0 and ledge.health[0] == ledge.max_hp[0],
+		"Dropping onto a lower surface keeps HP")
+
+	# Walking: a pit with a bottom is walked into, a bottomless gap blocks the step.
+	var pit := _fall_duel([Rect2(0, 600, 200, 20), Rect2(200, 640, 40, 20), Rect2(240, 600, 300, 20),
+		Rect2(900, 600, 100, 20)], Vector2(186, 600), Vector2(950, 600), dig)
+	for step in 40:
+		pit.move_active(1)
+	var walked_in := _falls(pit)
+	_check(walked_in.size() == 1 and not walked_in[0].out and walked_in[0].to.y == 640.0, "Walking into a pit drops onto its bottom")
+	var gap := _fall_duel([Rect2(0, 600, 200, 20), Rect2(240, 600, 300, 20), Rect2(900, 600, 100, 20)],
+		Vector2(186, 600), Vector2(950, 600), dig)
+	for step in 40:
+		gap.move_active(1)
+	_check(gap.feet[0].x < 214.0 and _falls(gap).is_empty() and not gap.fallen[0], "Walking never steps into a bottomless gap")
 
 
 func _terrain_area(state: Rules) -> float:

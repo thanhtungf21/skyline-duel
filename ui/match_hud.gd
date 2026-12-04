@@ -612,6 +612,8 @@ func show_rewards(state: Rules, xp_before := 0, xp_gain := 0) -> void:
 		reward_message.text = "Hết 30 lượt · Chọn một thẻ để nhận thưởng."
 	elif state.finish_reason == "surrender":
 		reward_message.text = "Đầu hàng · Chọn một thẻ để nhận thưởng."
+	elif state.finish_reason == "fall":
+		reward_message.text = "Rơi khỏi sân · Chọn một thẻ để nhận thưởng."
 	for card in reward_cards:
 		card.text = "✦\nLật thẻ"
 		card.disabled = forfeited

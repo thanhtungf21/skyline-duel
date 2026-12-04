@@ -17,6 +17,7 @@ Các bản thử đầu dùng 1v1 local. Giữ mô phỏng trong lớp luật, �
 
 - Hiện tại vật cản đã khoét được. Dùng [bước bọc địa hình](sd-09-terrain-interface.md#các-bước) để giữ hành vi đó trước khi thử bản đích T1 trên Bến Mây. Đạn, chỗ đứng, Bay, bản vẽ và minimap cùng dùng một hình học.
 - Theo luật SD-09 đã chốt, mỗi vụ nổ chốt HP của cả hai, khoét hố, tìm mặt đỡ cho cả hai rồi phân xử trước viên tiếp theo. Rơi xuống mặt hợp lệ giữ HP. Rơi khỏi đáy đưa HP về 0. Cả hai cùng về 0 trong một vụ nổ thì hòa. Áp dụng ưu tiên KO hoặc rơi trước khi xét % HP ở giới hạn lượt. [Luật đã duyệt](sd-08-gunny-core-systems.md#5-sd-09--địa-hình-bị-phá)
+- **Đã làm 2026-12-04 trên nguyên mẫu T2** — Sàn Bến Mây phá được trong 1v1, luật rơi, hoạt cảnh và các ca kiểm thử dưới đây trong `_check_terrain_falls`. Chưa làm mặt nạ lưới T1. [Luật rơi](../rules/match-flow.md#rơi-sau-vụ-nổ-sd-09)
 - **Nghiệm thu** — Có ca rơi xuống bệ, rơi một bên, hai bên cùng rơi, một bên hết HP và bên kia rơi trong cùng vụ nổ, và hố đổi đường đi của viên kế tiếp. Cùng seed và lệnh cho cùng địa hình, vị trí và kết quả. Đặt lại bia trả sân về bản gốc.
 
 ## Đạo cụ hỗ trợ

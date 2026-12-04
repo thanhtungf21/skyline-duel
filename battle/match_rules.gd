@@ -69,6 +69,8 @@ const RAGE_DAMAGE_MULTIPLIER := 1.2
 const MOVE_PER_STEP := 1.0
 ## Highest step a fighter walks up in one move (SD-09 terrain plan). Flat maps are unaffected.
 const MAX_CLIMB := 6.0
+## SD-09: where a fighter who falls out of the bottom of the map ends up, below the field.
+const FALL_OUT_DEPTH := 120.0
 ## Walking draws from the turn's stamina budget (SD-12 GM-7): one stamina per unit walked.
 ## Stamina spent walking never adds delay; only items and skills do.
 const MOVE_STAMINA_PER_UNIT := 1.0
@@ -113,6 +115,8 @@ var _contacts: Array[Transform2D] = [Transform2D.IDENTITY, Transform2D.IDENTITY]
 ## Every blast that cut terrain, as Vector3(x, y, radius), oldest first. Art layers draw holes from it.
 var craters: Array[Vector3] = []
 var feet := PackedVector2Array()
+## Seats that fell out of the bottom of the map this match (SD-09). Their HP is 0.
+var fallen := [false, false]
 ## Distance walked this turn and the whole stamina points already charged for it.
 var walked := 0.0
 var walk_spent := 0
@@ -158,7 +162,8 @@ var damage_dealt := PackedInt32Array([0, 0])
 var shots := 0
 var hits := 0
 var shots_to_break := 0
-## Things that happened since the last take_events(): blast, freeze, thaw, teleport, skip_turn, extra_turn, pass_turn, launch.
+## Things that happened since the last take_events(): blast, freeze, thaw, teleport, skip_turn, extra_turn, pass_turn, launch,
+## terrain_changed and fall (a seat dropping to a lower surface, or out of the map when "out" is true).
 var events: Array[Dictionary] = []
 var _volley_angle := 0.0
 var _volley_power := 0.0
@@ -324,6 +329,8 @@ func move_active(direction: int) -> void:
 	if _fighter_at(feet[active]).merge(body).intersects(opponent):
 		return
 	walked += absf(position.x - feet[active].x)
+	if position.y > feet[active].y + MAX_CLIMB:
+		events.append({"type": "fall", "player": active, "from": feet[active], "to": position, "out": false})
 	feet[active] = position
 	var charge := ceili(walked * MOVE_STAMINA_PER_UNIT - 0.0001) - walk_spent
 	stamina[active] -= charge
@@ -854,7 +861,7 @@ func _cut_platform(point: Vector2, radius: float) -> bool:
 	var updated: Array = []
 	var floor_shape := Maps.floor_bounds(map_id)
 	for shape: Rect2 in terrain:
-		if shape == floor_shape or point.distance_to(point.clamp(shape.position, shape.end)) >= radius:
+		if (shape == floor_shape and not _floor_breakable()) or point.distance_to(point.clamp(shape.position, shape.end)) >= radius:
 			updated.append(shape)
 			continue
 		var left := maxf(shape.position.x, floorf((point.x - radius) / 4.0) * 4.0)
@@ -883,10 +890,37 @@ func _cut_platform(point: Vector2, radius: float) -> bool:
 	craters.append(Vector3(point.x, point.y, radius))
 	events.append({"type": "terrain_changed"})
 	for index in 2:
-		var ground := _ground_below(feet[index].x, feet[index].y)
-		if is_finite(ground):
-			feet[index].y = ground
+		_settle(index)
 	return true
+
+
+## SD-09 G7: the main floor of a breakable map digs through in duels. Practice keeps it, so the
+## shooter cannot drop out of a drill.
+func _floor_breakable() -> bool:
+	return Maps.floor_breakable(map_id) and not practice
+
+
+## After a crater, put a seat on the next surface below its feet. Landing keeps HP; with nothing left
+## below, the seat falls out of the map and its HP goes to 0 (SD-09, G14: falling always loses).
+func _settle(index: int) -> void:
+	if fallen[index]:
+		return
+	var from := feet[index]
+	var ground := _ground_below(from.x, from.y)
+	if is_finite(ground):
+		if ground > from.y:
+			feet[index].y = ground
+			events.append({"type": "fall", "player": index, "from": from, "to": feet[index], "out": false})
+		return
+	var to := Vector2(from.x, Maps.HEIGHT + FALL_OUT_DEPTH)
+	feet[index] = to
+	fallen[index] = true
+	var lost_hp := health[index]
+	health[index] = 0
+	if index != _volley_shooter:
+		damage_dealt[_volley_shooter] += lost_hp
+	frozen[index] = 0
+	events.append({"type": "fall", "player": index, "from": from, "to": to, "out": true, "lost": lost_hp})
 
 
 ## Move the shooter to the first valid standing spot at the landing point,
@@ -934,7 +968,7 @@ func _end_volley() -> void:
 		return
 	if health[0] == 0 or health[1] == 0:
 		phase = Phase.FINISHED
-		finish_reason = "ko"
+		finish_reason = "fall" if true in fallen else "ko"
 		if health[0] != health[1]:
 			winner = 0 if health[0] > 0 else 1
 		return

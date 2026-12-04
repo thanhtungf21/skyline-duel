@@ -315,7 +315,9 @@ func _physics_process(_delta: float) -> void:
 				round_age += MatchRules.STEP
 				_advance_shot()
 	_update_camera(MatchRules.STEP)
-	if not practice and match_state.phase == MatchRules.Phase.FINISHED and not hud.reward_open():
+	# SD-09: let a fall play out before the reward cards cover the field.
+	if (not practice and match_state.phase == MatchRules.Phase.FINISHED and not hud.reward_open()
+			and not rigs[0].is_falling() and not rigs[1].is_falling()):
 		reward_bonuses = Economy.REWARD_GOLD_BONUSES.duplicate()
 		reward_bonuses.shuffle()
 		_grant_duel_xp()
@@ -665,6 +667,10 @@ func _consume_events() -> void:
 					volley_notes.append("P%d đã bay tới chỗ mới" % (volley_shooter + 1))
 				else:
 					volley_notes.append("Không có chỗ đáp")
+			"fall":
+				rigs[event.player].start_fall(event.from, event.to)
+				if event.out:
+					volley_notes.append("P%d rơi khỏi sân" % (event.player + 1))
 			"extra_turn":
 				volley_notes.append("P%d đi liền nhờ Delay thấp" % (event.player + 1))
 			"skip_turn":

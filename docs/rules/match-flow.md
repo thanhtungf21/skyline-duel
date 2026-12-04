@@ -4,7 +4,7 @@
 | --- | --- |
 | `AIM` | Người đang lượt có thể di chuyển trong 1v1, chọn góc, chọn đạo cụ, giữ–thả để bắn và dùng kỹ năng nếu đủ thể lực. |
 | `FLIGHT` | Mô phỏng tiến từng bước mọi viên của loạt. Từ chối lệnh đi, bắn, dùng kỹ năng và đạo cụ. |
-| `FINISHED` | Chốt kết quả khi ít nhất một bên về 0 HP. Một bên còn máu thì bên đó thắng. Cả hai cùng 0 HP thì hòa. |
+| `FINISHED` | Chốt kết quả khi ít nhất một bên về 0 HP, kể cả do rơi khỏi sân (`finish_reason` là `fall`). Một bên còn máu thì bên đó thắng. Cả hai cùng 0 HP thì hòa. |
 
 Trong 1v1, chênh lệch Nhanh từ cấu hình vũ khí quyết định ai mở trận. Nếu bằng nhau, seed trận bốc thăm người mở trận với cơ hội ngang nhau. Loạt đầu dùng sát thương bình thường. Bốc thăm dùng luồng ngẫu nhiên riêng để giữ chuỗi gió theo seed. Phòng tập luôn bắt đầu với P1.
 
@@ -22,6 +22,15 @@ Trong menu hướng dẫn, mỗi ghế có nút đầu hàng. Đầu hàng kết
 
 HUD hiện dải **Tiếp** dưới ô lượt với hai người sẽ ngắm kế tiếp, giả định sau phát hiện tại hai bên bắn thường. Khi đạo cụ đang chọn làm đối thủ được thêm lượt, dải viền hổ phách và ghi `+N lượt cho Px`. Rê chuột vào dải để xem Delay hai bên và phần sẽ cộng của phát này.
 
+## Rơi sau vụ nổ (SD-09)
+
+Mỗi vụ nổ phân xử theo thứ tự: trừ HP của cả hai → khoét hố → tìm mặt đỡ mới cho cả hai → kiểm kết quả, rồi mới xét viên tiếp theo. Viên sau bay trên địa hình đã khoét.
+
+- Còn mặt đỡ bên dưới: chân xuống mặt đỡ cao nhất phía dưới và giữ nguyên HP. Luật phát sự kiện `fall` với `out = false`.
+- Không còn gì bên dưới (chỉ xảy ra khi sàn phá được): nhân vật rơi khỏi sân, HP về 0, `fallen` của ghế đó bật, sự kiện `fall` có `out = true`. Rơi luôn tính thua, không áp sàn 1 HP (G14). HP mất do đối thủ khoét hố được tính vào sát thương gây ra của người bắn để tính kinh nghiệm.
+- Cả hai về 0 trong cùng vụ nổ, dù do sát thương hay rơi, thì hòa.
+- Màn hình vẽ cú rơi theo trọng lực từ `from` tới `to` của sự kiện. Thẻ thưởng chờ cú rơi chạy xong mới hiện.
+
 ## Di chuyển trên địa hình cố định
 
 Trong 1v1, giữ ←/→ hoặc nút **Trái/Phải** để bò trước khi tích lực. Nhân vật nhìn theo hướng lệnh và giữ hướng khi dừng. Mỗi đơn vị đi tốn 1 thể lực từ cùng ngân sách với đạo cụ và kỹ năng ([GM-7](../plan/sd-12-gunny-mechanics.md#gm-7--di-chuyển-tốn-thể-lực)), tốc độ 60 đơn vị/giây. Không dùng đồ thì đi được 240 đơn vị, chọn +1 (110) thì còn 130. Đi theo cả hai hướng đều tốn thể lực, hết thể lực thì dừng. Thể lực dùng để đi không cộng Delay, và không được hoàn khi bỏ chọn đạo cụ, bỏ lượt hay hết giờ. Chọn đạo cụ sau khi đi chỉ được khi còn đủ thể lực. Đứng trước vách hoặc mép sân không tốn thể lực. HUD ghi **Đi còn N** đơn vị, và khi vừa đi tới mức không còn đủ cho một món, dòng phản hồi báo "Hết thể lực cho …". Tooltip ô đạo cụ bị mờ ghi thiếu bao nhiêu thể lực.
@@ -30,6 +39,6 @@ Chạm ↑/↓ hoặc bấm nút góc trên HUD đổi 1°. Giữ phím 0,30 gi�
 
 Đồng hồ lượt dừng trong lúc tích lực. Nếu lần tích bị hủy trong cùng lượt, đồng hồ tiếp tục từ số giây còn lại. Bấm hoặc kéo trên hàng vạch bên trong thanh để đặt mốc từng 1%, chuột phải để xóa. Vạch xanh giữ vị trí qua các lượt và việc đặt vạch không dừng đồng hồ. Hằng số điều khiển nằm ở `battle/arena.gd`, bước di chuyển nằm ở `battle/match_rules.gd` (`MOVE_PER_STEP`).
 
-Hộp di chuyển chặn khi gặp vách cao hoặc đối thủ. Khi toàn bộ bề ngang nhân vật rời mép bệ, chân cập nhật ngay xuống mặt đỡ cao nhất phía dưới. Di chuyển ngang leo được mặt cao hơn chân tối đa 6 px mỗi bước (`MAX_CLIMB`), nên đi được lên dốc vòm Cầu Vồng. Bậc cao hơn vẫn chặn. Cả ba sân có sàn kín, nên nhân vật dừng ở mép sân. Phòng tập khóa lệnh bò và đặt lại địa hình cùng vị trí xuất phát khi đặt lại bia.
+Hộp di chuyển chặn khi gặp vách cao hoặc đối thủ. Khi toàn bộ bề ngang nhân vật rời mép bệ, chân cập nhật ngay xuống mặt đỡ cao nhất phía dưới. Di chuyển ngang leo được mặt cao hơn chân tối đa 6 px mỗi bước (`MAX_CLIMB`), nên đi được lên dốc vòm Cầu Vồng. Bậc cao hơn vẫn chặn. Cả ba sân có sàn kín, nên nhân vật dừng ở mép sân. Đi vào hố có đáy thì rơi xuống đáy hố. Lệnh đi không bước vào chỗ không còn mặt đỡ nào bên dưới. Phòng tập khóa lệnh bò và đặt lại địa hình cùng vị trí xuất phát khi đặt lại bia.
 
 Trên dốc đều, luật đặt dáng bò và hộp trúng đạn 28 × 42 theo cùng mặt đỡ. Đạn, độ giảm sát thương theo khoảng cách và Băng dùng hộp trúng đạn đó. Ở chỗ mặt đỡ gián đoạn như mép hố, hộp nằm ngang và dùng vị trí chân từ luật đi. Góc bắn đo theo phương ngang của sân. Nòng và minimap lấy vị trí từ luật trận.

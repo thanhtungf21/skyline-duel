@@ -4,6 +4,8 @@
 
 ## Tiếp tục từ đây
 
+- **SD-09 · Phá sàn và xử rơi** — Đã commit trên nhánh `sd-09/pha-san-roi` (tách từ `sd-02/phong-1v1-gon`): `Maps.floor_breakable` (chỉ Bến Mây, không áp ở phòng tập), `_settle` sau khi khoét, sự kiện `fall`, `fallen`, rig `start_fall`. Test và ảnh đạt. Bước tiếp: chơi thử tay, cân nhắc mặt nạ T1, rồi D7 Hạt nhân theo thông số đã chốt. [Bàn giao](docs/STATUS.md#bàn-giao)
+
 - **Sảnh và Phòng theo DDTank 4.1** — Phương án A đã làm trên nhánh `sd-02/phong-1v1-gon` (tách từ SD-15): nút hai nấc Công bằng/Chỉ số thật, ô vũ khí ghi luật, dải đạo cụ chỉ xem, màn đối đầu 1,1 giây trước 1v1. UI smoke đạt, ảnh `captures/2026-12-04/phong-phuong-an-a/`. Bước tiếp: chơi thử tay; B (3 ô Mang vào trận) chờ chốt GM-8c, C (preview SD-06) khi bắt đầu SD-06. [Phân tích và nghiệm thu](docs/design/gunny-41-sanh-phong.md#đã-làm-phương-án-a-2026-12-04)
 
 - **SD-07 · Icon đạo cụ** — Đã lấy Bay/Băng/Ẩn thân bản thứ hai làm mẫu và ghi quy trình cùng prompt. Bộ vẽ lại +1/+2/×3/Kích nộ/Hồi máu chờ duyệt ở `captures/2026-12-04/sd07-nam-icon-theo-mau/`, có bảng so sánh 19 px và ảnh Godot 960×540/640×360. [Phong cách và quy trình](docs/design/dao-cu-gunny.md#phong-cách-và-quy-trình-vẽ-icon-đạo-cụ)
@@ -19,6 +21,7 @@
 - **SD-07 · Icon đạo cụ** — Đã tích hợp 14 hình duyệt vào danh mục Túi; HUD và phòng đấu dùng hình món hiện có. UI smoke, luật và danh mục đạt. Cần xem render Godot 960×540/640×360 trên màn hình ảo; Hạt nhân phương án mới ở `captures/2026-12-03/sd-07-icon-luot-3/06-hat-nhan-phuong-an-moi.png` chờ duyệt. [Chi tiết](docs/design/dao-cu-gunny.md#sd-07--icon-trận-đã-duyệt).
 
 - **SD-07 · SD-12 · Đạo cụ** — Chờ duyệt ưu tiên; tra tiếp ID, mã và hình hai repo, nhất là Xuyên giáp/Hạt nhân. [Danh mục](docs/design/dao-cu-gunny.md).
+- **SD-07 D7 · Hạt nhân** — 2026-12-04 đã chốt thông số (×1,75 bán kính, hố 90 px, 150 thể lực, 1 lần/trận) và trình tự hiệu ứng; người dùng chọn làm sau SD-09; SD-09 bản T2 đã có từ 2026-12-04, có thể bắt đầu D7. [Thông số](docs/plan/sd-07-items.md#d7--hạt-nhân-thông-số-và-hiệu-ứng-đã-chốt-2026-12-04)
 
 - **SD-12 · HUD bo cong, đạo cụ dọc** — Bản duyệt đã vào HUD trận. Kéo mặt số hoặc dùng ↑/↓ để chỉnh góc, Bay cạnh mặt số, cột đạo cụ dưới minimap. Ô mua kèm chờ GM-8c. Render hai kích thước trong `captures/2026-12-03/sd12-hud-doc-live/`. [Bàn giao](docs/STATUS.md#bàn-giao)
 

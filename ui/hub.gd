@@ -61,6 +61,12 @@ var range_card: Panel
 var range_tip: Label
 ## Item preview strip; dimmed when items are off. Not interactive.
 var item_strip: Control
+## Read-only strip of the room's battle items (switched by items_toggle), in HUD order of the item ids.
+const STRIP_ITEMS := [Rules.Item.PLUS_ONE, Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.FREEZE,
+	Rules.Item.TELEPORT, Rules.Item.NUCLEAR]
+const STRIP_TITLES := ["+1", "+2", "×3", "Băng", "Bay", "Hạt nhân"]
+const STRIP_WIDTHS := [56.0, 56.0, 56.0, 64.0, 60.0, 86.0]
+const STRIP_GAP := 9.0
 ## Versus card shown for about a second before a duel (option A, 2026-12-04).
 var intro: Control
 var _intro_tween: Tween
@@ -148,30 +154,36 @@ func _ready() -> void:
 	items_toggle.toggle_mode = true
 	items_toggle.set_pressed_no_signal(duel_items_enabled)
 	items_toggle.toggled.connect(_set_duel_items)
-	items_toggle.tooltip_text = "Bật hoặc tắt +1, +2, x3, Băng và Bay cho cả hai người."
+	items_toggle.tooltip_text = "Bật hoặc tắt +1, +2, x3, Băng, Bay và Hạt nhân cho cả hai người."
 	item_strip = Control.new()
 	item_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	setup.add_child(item_strip)
-	for index in range(5):
-		if index > 0:
+	# Six read-only chips must end before the Start button (x 609): each chip is as wide as its name needs.
+	var chip_x := 161.0
+	for slot in range(STRIP_ITEMS.size()):
+		var item: int = STRIP_ITEMS[slot]
+		var width: float = STRIP_WIDTHS[slot]
+		if slot > 0:
 			var divider := ColorRect.new()
 			divider.color = Color(EDGE, 0.55)
-			divider.position = Vector2(158 + index * 81, 428)
+			divider.position = Vector2(chip_x - STRIP_GAP / 2.0 - 0.5, 428)
 			divider.size = Vector2(1, 38)
 			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			item_strip.add_child(divider)
 		var chip := Control.new()
-		chip.position = Vector2(161 + index * 81, 422)
-		chip.size = Vector2(74, 50)
+		chip.position = Vector2(chip_x, 422)
+		chip.size = Vector2(width, 50)
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chip.tooltip_text = "%s · %d thể lực" % [STRIP_TITLES[slot], Rules.ITEM_COSTS[item]]
 		item_strip.add_child(chip)
-		var icon := ItemIcon.new(index, 27.0)
-		icon.position = Vector2(4, 2)
+		var icon := ItemIcon.new(item, 27.0)
+		icon.position = Vector2(2, 2)
 		chip.add_child(icon)
-		var label := _text(chip, Rect2(30, 5, 43, 22), ["+1", "+2", "×3", "Băng", "Bay"][index], 12)
+		var label := _text(chip, Rect2(29, 5, width - 29, 22), STRIP_TITLES[slot], 12)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var cost := _text(chip, Rect2(0, 29, 74, 17), "%d TL" % Rules.ITEM_COSTS[index], 12, MUTED)
+		var cost := _text(chip, Rect2(0, 29, width, 17), "%d TL" % Rules.ITEM_COSTS[item], 12, MUTED)
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chip_x += width + STRIP_GAP
 	_set_duel_items(duel_items_enabled)
 
 	play_button = _button(room, Rect2(609, 422, 284, 48), "", GOLD)

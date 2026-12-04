@@ -240,6 +240,33 @@ Rà ngày 2026-12-04 trên Godot 4.7.2. Đã xem Túi Vũ khí, phòng 1v1 và r
 
 **Tiêu chí nghiệm thu nếu triển khai.** Nhận ra ba kiểu đạn bằng hình và chuyển động ở 640×360, kể cả khi giảm chuyển động. Điểm nhả ở tay, nòng hoặc trượng khớp điểm phóng của luật trong hai hướng trên sân phẳng và dốc. Nhả nhanh, hủy tích lực, +1/+2 và loạt x3/Pow đều trả vũ khí về vị trí nghỉ đúng lúc. Thử Băng và Bay để kiểm tra độ rõ của đạn đặc biệt. Dấu ngoài khung không che HUD. Duyệt preview trước khi đổi hình, điểm neo hoặc lớp. Chạy kiểm thử rig, HUD và luật trận.
 
+### Bản thử Pháo, Lựu Đạn và Sấm Sét
+
+Rà vòng đầu ngày 2026-12-04 trên bản sao Godot. Pháo nâng bằng hai tay, giật về vai sau chớp cam và để lại khói xám. Lựu Đạn lấy ở hông, giữ quả ở điểm nhả, tay theo đà và quả xoay khi bay. Sấm Sét đưa trượng vòng ngoài tay, tụ điện ở đầu trượng, phóng hồ quang và có vệt điện cho từng viên Pow. Sau lần xem đầu ở 640×360, đã tăng độ rõ của khói và tách đường nâng trượng khỏi đường nâng Pháo.
+
+Đã xem ở 960×540 và 640×360 trên Bến Mây, bắn trái trên dốc Cầu Vồng, Pow Sấm Sét và một phát Lựu Đạn nhả nhanh ở chế độ giảm chuyển động. Ba phát đối chiếu cùng góc/lực khớp điểm chạm, HP và dữ liệu hố. `avatar_layers`, `ui_smoke` và `match_rules_items` đạt trên bản thử.
+
+Ảnh, GIF, kịch bản chụp và bản vá dùng để duyệt lưu tại `captures/2026-12-04/sd11-weapon-preview/`.
+
+**Sấm Sét · vòng chỉnh 2.** Tia vàng đậm có lõi vàng sáng và viền nâu sẫm để đọc được trên nền mây. Đường gấp và tia nhánh đổi hình 12 lần/giây khi tụ, phóng, bay và chạm. Tia bám điểm phát, mẫu quỹ đạo và điểm chạm. Giảm chuyển động dùng đường gấp cố định. Ảnh và GIF ở thư mục con `sam-set-v2/`.
+
+### Ba vũ khí chính của demo
+
+**Quyết định ngày 2026-12-04.** Hoàn thiện ba vũ khí đại diện trước để chốt mức chất lượng chung cho cả danh mục. Pháo làm mẫu bắn có độ giật, Lựu Đạn làm mẫu ném tay, Sấm Sét làm mẫu tụ và phóng điện. Bản demo tập trung vào ba món này trong suốt đợt chơi thử. Những món khác chờ đợt hoàn thiện tổng thể.
+
+Demo dùng **Pháo, Lựu Đạn và Sấm Sét** với hiệu ứng đã duyệt. Phòng Chỉ số thật và Phòng tập cho chọn các món demo. Phòng Công bằng cố định hình và hiệu ứng Pháo cho hai ghế, áp dụng chỉ số chuẩn và 1.000 HP. Hồ sơ đang lưu vũ khí ẩn hoặc ô trống dùng Pháo khi vào demo. Túi, Cửa hàng và Xưởng chỉ hiện các vũ khí trong danh sách demo. Việc ẩn giữ nguyên bản ghi sở hữu, món đã lưu, cấp cường hóa và động tác từng món trong mã.
+
+**Chờ hoàn thiện sau demo.** Súng chuẩn và các kiểu ống gió, Lu Gạch, Phi Tiêu, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ.
+
+**Nghiệm thu phạm vi demo.** Ba món xuất hiện trong Túi và cả hai ghế phòng Chỉ số thật. Hồ sơ có món ẩn vào trận bằng Pháo và vẫn giữ bản ghi cũ. Cả hai ghế Công bằng hiện Pháo với luật cân bằng. Hiệu ứng đã duyệt xuất hiện qua lối vào trận thường ở 960×540 và 640×360. [Danh sách demo](../../equipment/catalog.gd) · [Luật phòng](../rules/match-flow.md)
+
+#### Chuẩn nghiệm thu khi mở lại vũ khí
+
+- **Cầm và ra đòn.** Đối chiếu với món demo cùng kiểu. Duyệt tư thế đeo, rút, giữ lực, nhả và cất ở cả hai hướng, trên sân phẳng và dốc. Tay, nòng hoặc đầu phát khớp điểm phóng do luật trả về ngay cả khi nhả nhanh.
+- **Đạn bay và va chạm.** Nhận ra viên đạn nhờ hình, vệt và chuyển động ở 640×360 và 960×540. Vệt bám quỹ đạo, hiệu ứng chạm bám điểm va chạm. Khi tắt bớt chuyển động, vẫn đọc được viên đạn. Với Giỏ Đồ Pow, kiểm cả ba viên và dấu báo ngoài khung.
+- **Luồng trận và lưu đồ.** Kiểm hủy tích lực, +1/+2, x3/Pow, Băng và Bay theo trường hợp áp dụng. Đối chiếu điểm chạm, HP và hố với cùng seed và lệnh khi công việc chỉ sửa phần hiển thị. Chạy kiểm thử rig, UI và luật trận.
+- **Mở lại món đã đạt.** Duyệt render trước, sau đó bật món trong danh sách và kiểm luồng chọn, trang bị, rèn, vào trận và đọc hồ sơ cũ.
+
 ## Màn Trang bị và xem trước
 
 - **Bố cục**: bên trái là nhân vật lớn, các ô đồ xếp quanh. Bên phải là túi đồ chia tab Vũ khí, Chỉ số và Trang trí, có bộ lọc. Áo và mũ nằm trong tab Chỉ số. Bên dưới là bảng chỉ số hiện tại → sau khi thay, tăng màu xanh, giảm màu đỏ.

@@ -41,8 +41,14 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 | SD-05 · SD-11 | Tư thế ngang, bò và nằm bắn | Đã tích hợp local | Bò trái/phải quay theo hướng di chuyển, vũ khí sau lưng khi chờ và bò. Giữ bắn mới rút vũ khí, đường ngắm và đạn cùng hướng, hết động tác thì cất lại. [Kế hoạch](plan/sd-05-full-turn.md#tư-thế-nhìn-ngang-bò-và-nằm-bắn) |
 
 | SD-05 · SD-11 | Chín vũ khí và vị trí đeo | Đã tích hợp local, cân bằng chờ chơi thử | Chọn chín món cho hai ghế, giữ tay trống khi bò và chờ, đeo theo hình dáng. Có giới hạn góc, hố, phòng thủ, chí mạng, Pow và lợi thế Nhanh theo cấu hình thử. [Kế hoạch](plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) |
+| SD-11 | Ba vũ khí chính của demo | Đã tích hợp local | Pháo, Lựu Đạn và Sấm Sét là ba lựa chọn trong Túi và phòng Chỉ số thật. Công bằng hiện Pháo cho hai ghế với chỉ số chuẩn. Hồ sơ cũ giữ món ẩn và cấp rèn. Ba hiệu ứng đọc được ở 960×540 và 640×360. [Phạm vi demo và phần chờ](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 
 ## Bàn giao
+
+- **SD-11 · Ba vũ khí chính của demo** — Tích hợp bản duyệt Pháo, Lựu Đạn và Sấm Sét vòng 2. Túi, phòng, Cửa hàng và Xưởng lọc vũ khí ngoài danh sách demo. Đã xem Godot 960×540/640×360, kiểm thử rig, UI và luật đạt. Ảnh tạm ở `captures/2026-12-04/sd11-demo-roster/`. Đã chốt ba món làm chuẩn nghiệm thu trước khi mở lại danh mục. [Quyết định](plan/README.md#đã-chốt) · [Chuẩn nghiệm thu](plan/sd-11-equipment.md#chuẩn-nghiệm-thu-khi-mở-lại-vũ-khí)
+- **SD-11 · Sấm Sét vòng chỉnh 2** — Tia vàng rõ hơn, đường gấp và nhánh đổi nhanh theo nhịp điện. Đã dựng phát thường, Pow và chế độ giảm chuyển động tại 960×540/640×360. Ảnh và GIF tạm trong `captures/2026-12-04/sd11-weapon-preview/sam-set-v2/`. [Bản thử](plan/sd-11-equipment.md#bản-thử-pháo-lựu-đạn-và-sấm-sét)
+
+- **SD-11 · Bản thử ba hiệu ứng vũ khí** — Pháo có giật và khói, Lựu Đạn có đà tay và xoay, Sấm Sét có tụ và vệt điện Pow. Đã so trước/sau trên Godot ở 960×540 và 640×360. Rig, UI smoke và luật đạt. Bản vá tạm chờ duyệt trước khi tích hợp và mở rộng. [Bản thử](plan/sd-11-equipment.md#bản-thử-pháo-lựu-đạn-và-sấm-sét)
 
 - **SD-11 · Rà vũ khí và hiệu ứng bắn** — Đã kiểm Túi, phòng đấu và 10 loại vũ khí ở 960×540/640×360 trên Godot Xvfb. Đối chiếu trực tiếp mã và cấu hình DDTank41 `7fcb552`. Ưu tiên làm rõ vệt bay, điểm nhả và nhịp theo kiểu ra đòn. Đã ghi phạm vi prototype và nghiệm thu. Rig, UI smoke và luật trận đạt. Đây là kết quả rà, prototype chờ duyệt. [Phát hiện và đề xuất](plan/sd-11-equipment.md#rà-hiệu-ứng-bắn-và-đọc-vũ-khí-ở-kích-thước-chơi)
 

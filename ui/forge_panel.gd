@@ -33,7 +33,7 @@ func _ready() -> void:
 		if not stone.is_empty():
 			stone_id = initial_item
 			mode = Economy.StoneAction.ENHANCE if stone.family == "enhance" else Economy.StoneAction.COMPOSE
-		elif Economy.can_forge(Catalog.item(initial_item)):
+		elif Catalog.is_demo_visible(initial_item) and Economy.can_forge(Catalog.item(initial_item)):
 			target_id = Catalog.weapon_base_id(initial_item)
 	_build()
 
@@ -78,7 +78,8 @@ func _build_stones() -> void:
 		S.label(left, Rect2(12, 7, 382, 28), "Trang bị", 15)
 		var target_ids := PackedStringArray()
 		for record in profile.items:
-			if record is Dictionary and Profile.is_active(record) and Economy.can_forge(Catalog.item(record.item_id)):
+			if record is Dictionary and Profile.is_active(record) and Catalog.is_demo_visible(record.item_id) \
+					and Economy.can_forge(Catalog.item(record.item_id)):
 				var id := Catalog.weapon_base_id(record.item_id)
 				if not target_ids.has(id):
 					target_ids.append(id)

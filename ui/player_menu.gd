@@ -217,7 +217,7 @@ func _make_page(bounds: Rect2, title: String) -> Button:
 
 func _build_person() -> void:
 	var back := _make_page(Rect2(22, 84, 390, 382), "Nhân vật")
-	var gear := Profile.loadout(profile)
+	var gear := Catalog.demo_loadout(Profile.loadout(profile))
 	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
 	portrait = S.panel(content, Rect2(16, 54, 159, 185), S.MINT)
 	portrait.clip_contents = true

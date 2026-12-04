@@ -29,6 +29,7 @@ SD-06 triển khai trận PvP sau khi SD-05 chốt cấu trúc trạng thái. C�
 
 | Ngày | Quyết định | Lý do | Ảnh hưởng |
 | --- | --- | --- | --- |
+| 2026-12-04 | **Hoàn thiện ba vũ khí trước, dùng làm chuẩn cho cả danh mục (SD-11).** Demo chỉ mở Pháo, Lựu Đạn và Sấm Sét. Các món còn lại tạm ẩn và để lại cho đợt hoàn thiện tổng thể. | Ba món đại diện cho bắn có độ giật, ném tay và phát điện. Phạm vi này đủ để duyệt cách cầm, nhả, theo dấu đạn và va chạm trước khi mở rộng. | Giữ dữ liệu, quyền sở hữu và cấp rèn của món ẩn. Mỗi món mở lại phải qua [chuẩn nghiệm thu SD-11](sd-11-equipment.md#chuẩn-nghiệm-thu-khi-mở-lại-vũ-khí). |
 | 2026-12-02 | **Đạo cụ trận theo cấu trúc Gunny** (SD-07): 1000 HP, trúng thẳng 220, thể lực đầy 240 mỗi lượt, Băng bỏ 2 lượt, mỗi người 1 Băng + 1 Bay mỗi trận. | Có lựa chọn chiến thuật trong lượt mà không để một tổ hợp hạ gục từ máu đầy. Thang số theo mốc Gunny người dùng yêu cầu. | [Luật đạo cụ](../rules/health-and-skills.md#đạo-cụ). Cấu trúc trạng thái SD-05 bước 6 phải gồm trường đạo cụ. |
 | 2026-12-02 | **Phòng tập tắt kỹ năng mặc định**, có công tắc bật lại. Bia cố định ở vị trí P2, gió giữ nguyên đến khi người chơi đổi, không giới hạn số phát. | Mốc chơi thử 1 cần tách cảm nhận về góc, lực, gió khỏi ảnh hưởng của kỹ năng. Giữ bia và gió cố định để so hai phát liên tiếp. | [Luật phòng tập](../rules/practice.md) |
 | 2026-12-02 | **Gameplay 1v1 cho demo.** AGI chọn người mở trận, bằng nhau thì bốc thăm và loạt đầu giữ đủ sát thương. Delay chọn các lượt sau. 20 giây ngắm, 30 lượt tối đa, Bến Mây thử phá xuyên sàn, phòng mặc định Công bằng. | Chấp nhận lợi thế đi trước. Dùng địa hình cố định để đối chứng và đo nhịp lượt, tỷ lệ thắng của người mở trận và tần suất dùng đạo cụ. | [Quyết định gameplay](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt) · [Cấu hình demo](sd-05-demo-data.md#bản-demo-mặc-định) |
@@ -62,7 +63,7 @@ Phạm vi bản ra mắt nhỏ: phòng tập, phòng đấu bằng mã, 2 bản 
 
 | Giai đoạn | Hạng mục | Khi nào xem là xong |
 | --- | --- | --- |
-| Bản chơi thử gần ra mắt | 2 bản đồ. 3 vũ khí có vai trò khác nhau: vũ khí chuẩn, một loại sát thương tập trung, một loại khoét địa hình rộng. Hướng dẫn trận đầu, hình ảnh và âm thanh đủ đọc tình huống. Định danh khách và lịch sử đấu cơ bản. Tách tài khoản và lưu trữ phía máy chủ thành task riêng nếu cần. | Người mới tự vào phòng, chơi xong trận và hiểu góc, lực, gió, địa hình ảnh hưởng đến kết quả. |
+| Bản chơi thử gần ra mắt | 2 bản đồ. Ưu tiên hoàn thiện Pháo, Lựu Đạn và Sấm Sét theo [chuẩn demo SD-11](sd-11-equipment.md#ba-vũ-khí-chính-của-demo). Hướng dẫn trận đầu, hình ảnh và âm thanh đủ đọc tình huống. Định danh khách và lịch sử đấu cơ bản. Tách tài khoản và lưu trữ phía máy chủ thành task riêng nếu cần. | Người mới tự vào phòng, chơi xong trận và hiểu góc, lực, gió, địa hình ảnh hưởng đến kết quả. |
 | Alpha và beta | Mời người chơi ngoài nhóm. Sửa lỗi lệch trạng thái, cân bằng bản đồ và vũ khí, thử tải máy chủ. | Không còn lỗi làm kẹt trận hoặc sai kết quả. Máy chủ đã thử ở mức tải dự kiến khi ra mắt. |
 | Ra mắt giới hạn | Mở cho một nhóm người chơi, theo dõi lỗi và tải thực tế, chuẩn bị cập nhật và khôi phục phiên bản. | Người chơi tự vào trận, chơi lại và nhận kết quả ổn định. Nhóm phát hiện và xử lý được sự cố khi game đang chạy. |
 

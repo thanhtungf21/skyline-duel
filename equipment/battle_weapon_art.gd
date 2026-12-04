@@ -14,6 +14,11 @@ const ITEMS := {
 	"tv": {"style": "screen", "size": 20.0, "color": Color("#6deeda")},
 	"fruit": {"style": "kit", "size": 19.0, "color": Color("#ffc581")},
 }
+const SHOT_STYLES := ["cannon", "grenade", "lightning"]
+const ELECTRIC := Color("#ffd326")
+const ELECTRIC_CORE := Color("#fff5a3")
+const ELECTRIC_EDGE := Color("#60441d")
+const ELECTRIC_TICKS := 12.0
 const KIT_LIDS := {"medicine": Color("#879254"), "arsenal": Color("#424e98")}
 const IMPACT_DUST := Color("#ddab79")
 
@@ -67,17 +72,30 @@ static func payload_color(id: String, lane := 0, power_shot := false) -> Color:
 
 
 static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: Vector2,
-		lane := 0, power_shot := false, size := 1.0) -> void:
+		lane := 0, power_shot := false, size := 1.0, spin := 0.0) -> void:
 	var direction := heading.normalized()
 	var color := payload_color(id, lane, power_shot)
 	if id == "grenade":
 		var seed := Catalog.texture("weapon_grenade")
-		var dimensions := seed.get_size().normalized() * 14.0 * size
-		canvas.draw_set_transform(point, direction.angle() * 0.62, Vector2.ONE)
+		var dimensions := seed.get_size().normalized() * 18.0 * size
+		canvas.draw_set_transform(point, spin, Vector2.ONE)
 		canvas.draw_texture_rect(seed, Rect2(-dimensions * 0.5, dimensions), false)
 	else:
 		canvas.draw_set_transform(point, direction.angle(), Vector2.ONE * size)
 		match id:
+			"cannon":
+				var shell := PackedVector2Array([Vector2(-8, -3.5), Vector2(2, -4),
+					Vector2(8, 0), Vector2(2, 4), Vector2(-8, 3.5), Vector2(-8, -3.5)])
+				canvas.draw_colored_polygon(shell, Color("#3ba4ce"))
+				canvas.draw_polyline(shell, OUTLINE, 2.0, true)
+				canvas.draw_line(Vector2(-4, -1.4), Vector2(1, -1.4), Color("#b6f0ff"), 1.5, true)
+				canvas.draw_line(Vector2(2, -2), Vector2(5, 0), Color("#ffb766"), 2.0, true)
+			"lightning":
+				var bolt := PackedVector2Array([Vector2(-7, -4), Vector2(1, -4), Vector2(0, -1),
+					Vector2(7, -1), Vector2(0, 5), Vector2(0, 2), Vector2(-5, 2), Vector2(-7, -4)])
+				canvas.draw_colored_polygon(bolt, ELECTRIC)
+				canvas.draw_polyline(bolt, ELECTRIC_EDGE, 2.0, true)
+				canvas.draw_line(Vector2(-4, -2), Vector2(0, -2), ELECTRIC_CORE, 1.5, true)
 			"brick":
 				canvas.draw_rect(Rect2(-6, -3.5, 12, 7), OUTLINE)
 				canvas.draw_rect(Rect2(-5, -2.5, 10, 5), Color("#c86448"))
@@ -105,17 +123,12 @@ static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: 
 static func _draw_orb(canvas: CanvasItem, id: String, lane: int, power_shot: bool, color: Color) -> void:
 	var core: Color = color
 	match id:
-		"cannon": core = Color("#469dc8")
-		"lightning": core = Color("#8950cb")
 		"arsenal": core = Color("#7642ae")
 		"fruit":
 			core = [Color("#e35559"), Color("#8e53ca"), Color("#ed9147")][lane + 1] if power_shot else Color("#e35559")
 	canvas.draw_circle(Vector2.ZERO, 6.1, OUTLINE, true, -1, true)
 	canvas.draw_circle(Vector2.ZERO, 5.1, core, true, -1, true)
 	match id:
-		"lightning":
-			canvas.draw_polyline(PackedVector2Array([Vector2(-2, 3), Vector2(1, 0), Vector2(-1, 0),
-				Vector2(2, -3)]), color, 1.5, true)
 		"fruit":
 			canvas.draw_line(Vector2(-1, -3), Vector2(2, -6), Color("#a5e270"), 2.1, true)
 			if power_shot and lane == 0:
@@ -129,25 +142,102 @@ static func _draw_orb(canvas: CanvasItem, id: String, lane: int, power_shot: boo
 
 
 static func launch_flash(canvas: CanvasItem, id: String, point: Vector2, direction: Vector2,
-		opacity: float) -> void:
+		opacity: float, age: float, reduced: bool) -> void:
 	var color := payload_color(id)
-	if id == "cannon":
-		color = Color("#ffba65")
 	var axis := direction.normalized()
 	var normal := axis.orthogonal()
+	match id:
+		"cannon":
+			var muzzle := PackedVector2Array([point - axis * 3.0, point + normal * 5.0,
+				point + axis * 19.0, point - normal * 5.0])
+			canvas.draw_colored_polygon(muzzle, Color("#ffae56", opacity))
+			canvas.draw_line(point, point + axis * 10.0, Color("#fff3bb", opacity), 4.0, true)
+			return
+		"grenade":
+			var flick := PackedVector2Array([point - axis * 13.0 + normal * 5.0,
+				point - axis * 6.0 + normal * 4.0, point + axis * 4.0])
+			canvas.draw_polyline(flick, Color("#cce99d", opacity * 0.85), 2.2, true)
+			return
+		"lightning":
+			var phase := _electric_phase(age, reduced)
+			_arc(canvas, point, point + axis * 34.0, opacity, 5.0, phase, not reduced)
+			return
 	for lane in range(-1, 2):
 		var ray := axis + normal * lane * 0.48
 		canvas.draw_line(point + ray * 1.5, point + ray * (9.0 - 2.0 * absf(lane)),
 			Color(color, opacity), 2.1, true)
-	canvas.draw_circle(point, 2.4 if id == "cannon" else 1.6, Color("#fff4c8", opacity), true, -1, true)
+	canvas.draw_circle(point, 1.6, Color("#fff4c8", opacity), true, -1, true)
+
+
+static func _electric_phase(age: float, reduced: bool, offset := 0) -> int:
+	return 0 if reduced else floori(age * ELECTRIC_TICKS) + offset
+
+
+static func _arc(canvas: CanvasItem, start: Vector2, end: Vector2, alpha: float,
+		bend: float, phase: int, fork := false) -> void:
+	var delta := end - start
+	var normal := delta.normalized().orthogonal()
+	bend = minf(bend, delta.length() * 0.24)
+	var side := 1.0 if phase % 2 == 0 else -1.0
+	var elbow := start.lerp(end, 0.49) - normal * bend * side * (0.6 + 0.2 * (phase % 4))
+	var points := PackedVector2Array([start,
+		start.lerp(end, 0.24) + normal * bend * side, elbow,
+		start.lerp(end, 0.76) + normal * bend * side * 0.55, end])
+	canvas.draw_polyline(points, Color(ELECTRIC_EDGE, alpha * 0.9), 6.0, true)
+	canvas.draw_polyline(points, Color(ELECTRIC, alpha), 3.9, true)
+	canvas.draw_polyline(points, Color(ELECTRIC_CORE, alpha), 1.6, true)
+	if fork:
+		var branch := PackedVector2Array([elbow, elbow + delta * 0.15 - normal * bend * side,
+			elbow + delta * 0.27 - normal * bend * side * 2.2])
+		canvas.draw_polyline(branch, Color(ELECTRIC_EDGE, alpha * 0.65), 3.5, true)
+		canvas.draw_polyline(branch, Color(ELECTRIC, alpha * 0.86), 1.9, true)
+
+
+static func staff_charge(canvas: CanvasItem, point: Vector2, direction: Vector2,
+		power: float, age: float, reduced: bool) -> void:
+	var phase := _electric_phase(age, reduced)
+	canvas.draw_circle(point, lerpf(2.2, 4.0, power), Color(ELECTRIC_CORE, 0.90), true, -1.0, true)
+	if power >= 0.12:
+		_arc(canvas, point, point + direction * lerpf(10.0, 17.0, power),
+			lerpf(0.64, 0.86, power), 2.6, phase, not reduced)
+
+
+static func flight_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vector2,
+		alpha: float, reduced: bool, age: float, segment: int, lane: int, is_tip: bool) -> void:
+	match id:
+		"cannon":
+			canvas.draw_line(from, to, Color("#243648", alpha * 0.70), 3.0, true)
+			if not reduced:
+				for offset: float in [0.25, 0.66]:
+					var puff := from.lerp(to, offset)
+					var radius := lerpf(7.0, 3.8, alpha) + (1.0 - offset) * 1.8
+					canvas.draw_circle(puff, radius, Color("#52677b", alpha * 0.58), true, -1.0, true)
+					canvas.draw_circle(puff - Vector2(0, 1), radius * 0.72,
+						Color("#e3e4d5", alpha * 0.78), true, -1.0, true)
+		"grenade":
+			canvas.draw_line(from.lerp(to, 0.65), to, Color("#c0e28e", alpha * 0.82), 2.7, true)
+		"lightning":
+			var phase := _electric_phase(age, reduced, segment + (lane + 1) * 3)
+			_arc(canvas, from, to, alpha, 2.1 if reduced else 5.8, phase, is_tip and not reduced)
 
 
 static func impact(canvas: CanvasItem, id: String, point: Vector2, progress: float, size: float,
-		terrain_hit: bool) -> void:
+		terrain_hit: bool, age: float, reduced: bool) -> void:
 	var strength := clampf(size / 28.0, 0.45, 1.65)
 	var alpha := 1.0 - progress
 	var color := payload_color(id)
 	var spread := (5.0 + 15.0 * progress) * strength
+	match id:
+		"cannon":
+			canvas.draw_circle(point, 5.0 + progress * 14.0, Color("#ffad62", alpha * 0.33), true, -1.0, true)
+		"grenade":
+			if terrain_hit:
+				canvas.draw_arc(point, maxf(3.0, spread), PI, TAU, 18, Color(IMPACT_DUST, alpha), 2.4, true)
+		"lightning":
+			for side in [-1.0, 1.0]:
+				var phase := _electric_phase(age, reduced, 1 if side < 0 else 0)
+				_arc(canvas, point, point + Vector2(side * spread * 1.5, -spread), alpha,
+					4.4, phase, not reduced)
 	for lane in range(-2, 3):
 		var offset := Vector2(spread * lane * 0.5, -sin(progress * PI * 0.82) * (12.0 - absf(lane) * 2.0) * strength)
 		var chip := point + offset

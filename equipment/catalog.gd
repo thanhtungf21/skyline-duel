@@ -26,6 +26,8 @@ const SHEETS := {
 	"fruit": preload("res://art/equipment/arsenal/fruit.png"),
 }
 const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon", "outfit", "pants", "boots"]
+const DEMO_DEFAULT_WEAPON := "weapon_cannon"
+const DEMO_WEAPONS := [DEMO_DEFAULT_WEAPON, "weapon_grenade", "weapon_lightning"]
 const QUEST_ITEMS := {
 	"quest_cloud_dispatch": {"name": "Thư Bến Mây", "kind": "quest", "slot_type": "material",
 		"group": "quest", "effect": "Vật phẩm được giao trong nhiệm vụ Bến Mây."},
@@ -47,6 +49,18 @@ static var _layers: Dictionary = {}
 
 static func options(slot: String) -> Array:
 	return DATA.data.slots.get(slot, [])
+
+
+static func is_demo_visible(id: String) -> bool:
+	return item(id).get("slot_type") != "weapon" or id in DEMO_WEAPONS
+
+
+## Resolve the weapon for presentation and play without rewriting the saved loadout.
+static func demo_loadout(loadout: Dictionary) -> Dictionary:
+	var result := loadout.duplicate()
+	if result.get("weapon") not in DEMO_WEAPONS:
+		result.weapon = DEMO_DEFAULT_WEAPON
+	return result
 
 
 static func offers() -> Array:

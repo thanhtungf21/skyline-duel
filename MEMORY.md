@@ -6,7 +6,7 @@
 
 - **SD-15 · Túi và chỉ số cá nhân** — Đã rà với DDTank41 `7fcb552` (`bagAndInfo`) và viết kế hoạch Pha A/B/C trên nhánh `sd-15/tui-thong-tin-nhan-vat`, chưa sửa code, chưa commit. Bước tiếp: chốt Q1–Q4 rồi làm A1. Ảnh hiện trạng `screenshots/sd-15/hien-trang/`, kịch bản chụp `tools/captures/sd15_bag_info.gd`. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md)
 
-- **SD-11 · Hiệu ứng vũ khí** — Đã rà Súng chuẩn và chín món trên Godot 4.7.2/Xvfb, đối chiếu mã và `BallList.xml` DDTank41 `7fcb552`. Ảnh tạm trong `captures/2026-12-04/sd11-weapon-audit/`. Nếu chốt làm, thử Pháo, Lựu Đạn và Sấm Sét trước, thêm ca Giỏ Đồ Pow để kiểm ba viên ra ngoài khung. [Đề xuất và nghiệm thu](docs/plan/sd-11-equipment.md#rà-hiệu-ứng-bắn-và-đọc-vũ-khí-ở-kích-thước-chơi)
+- **SD-11 · Ba vũ khí chính của demo** — Đã tích hợp Pháo, Lựu Đạn, Sấm Sét vòng 2. Pháo là hình và hiệu ứng của Công bằng và là lựa chọn thay thế khi hồ sơ còn món ẩn. Dữ liệu món cũ được giữ. Ảnh Xvfb ở `captures/2026-12-04/sd11-demo-roster/`. Rig, UI smoke và luật đạt. Hoàn thiện ba món trước, dùng chuẩn đã chốt để duyệt từng món ở đợt mở lại. [Quyết định](docs/plan/README.md#đã-chốt) · [Chuẩn nghiệm thu](docs/plan/sd-11-equipment.md#chuẩn-nghiệm-thu-khi-mở-lại-vũ-khí)
 
 - **SD-05 · Dải Tiếp và màn hình ảo** — Sửa lỗi đã sẵn sàng commit: dự báo tính cả lượt Băng và dừng ở lượt 30; HUD ẩn ô dư hoặc cả dải. Luật, UI smoke và `git diff --check` đạt; đã xem render Xvfb, ảnh tạm `captures/2026-12-04/sd05-forecast/` không commit. Lượt 29 hiện một ghế, lượt 30 ẩn dải; chữ 640×360 nhỏ. Chưa kiểm trình duyệt/cảm ứng thực tế. Thay đổi sửa lỗi chưa commit. [Nghiệm thu](docs/plan/sd-05-full-turn.md#sd-05--dải-tiếp-ở-giới-hạn-lượt)
 
@@ -80,7 +80,7 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-04 | SD-11 | Rà Túi, phòng đấu, cách cầm và hiệu ứng của 10 loại vũ khí với DDTank 4.1. | Godot Xvfb 960×540/640×360, rig, UI smoke và luật đạt. Prototype chờ duyệt. [Kết quả](docs/plan/sd-11-equipment.md#rà-hiệu-ứng-bắn-và-đọc-vũ-khí-ở-kích-thước-chơi) |
+| 2026-12-04 | SD-11 | Tích hợp Pháo, Lựu Đạn và Sấm Sét, chốt ba món làm quy chuẩn trước khi mở lại danh mục. | Godot Xvfb 960×540/640×360, rig, UI smoke và luật đạt. [Phạm vi và chuẩn nghiệm thu](docs/plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 | 2026-12-04 | SD-05 · SD-10 | Giới hạn 30 lượt, đầu hàng, phòng Công bằng và sửa dải Tiếp ở lượt cuối. | Luật, UI smoke và chụp Xvfb ba kích thước đạt; chữ 640×360 nhỏ. |
 | 2026-12-03 | SD-03 | Thêm 22 skill Caveman cấp dự án và áp dụng `$caveman-commit` khi chuẩn bị commit. | Nguồn ghim ở `41d4d9a`. [Quy trình](docs/workflow/git-sync.md#soạn-thông-điệp-commit-bằng-caveman) |
 | 2026-12-03 | SD-07 · SD-12 | Tích hợp đủ 25 icon đã duyệt vào danh mục xem trước. | Năm hiệu ứng mới chưa có gameplay; UI smoke và kiểm thử danh mục đạt, còn render màn hình ảo. [Danh mục](docs/design/dao-cu-gunny.md) |

@@ -549,7 +549,7 @@ func _results() -> PackedStringArray:
 	var ids := PackedStringArray()
 	if is_shop:
 		for offer in Catalog.offers():
-			if _matches(_definition(offer.item_id)):
+			if Catalog.is_demo_visible(offer.item_id) and _matches(_definition(offer.item_id)):
 				ids.append(offer.item_id)
 	elif bag_tab == "props":
 		if category == "battle":
@@ -568,13 +568,8 @@ func _results() -> PackedStringArray:
 			if Profile.owned_count(profile, id) > 0 and _matches(_definition(id)):
 				ids.append(id)
 	elif bag_tab == "weapons":
-		var skins := _owned_skins()
-		if not skins.is_empty() and (query.is_empty() or "súng chuẩn".contains(query)
-				or skins.any(func(id: String) -> bool: return String(Catalog.item(id).name).to_lower().contains(query))):
-			ids.append("weapon_standard")
-		for definition in Catalog.options("weapon"):
-			var id: String = definition.item_id
-			if not Catalog.is_standard_weapon(id) and not Profile.item_record(profile, id).is_empty() and _matches(definition):
+		for id in Catalog.DEMO_WEAPONS:
+			if not Profile.item_record(profile, id).is_empty() and _matches(Catalog.item(id)):
 				ids.append(id)
 	else:
 		for index in range(profile.items.size() - 1, -1, -1):
@@ -702,7 +697,7 @@ func _refresh_tiles() -> void:
 func _refresh_shop() -> void:
 	var definition := _definition(selected_id)
 	var offer := Catalog.offer(selected_id)
-	rig.loadout = committed.duplicate()
+	rig.loadout = Catalog.demo_loadout(committed)
 	if not definition.is_empty():
 		if definition.slot_type == "kit":
 			rig.loadout.merge(Catalog.clothing_parts(selected_id), true)
@@ -726,7 +721,8 @@ func _refresh_shop() -> void:
 
 func _refresh_bag() -> void:
 	detail_panel.queue_redraw()
-	rig.loadout = Catalog.fitting_look(draft)
+	var demo_gear := Catalog.demo_loadout(draft)
+	rig.loadout = Catalog.fitting_look(demo_gear)
 	for index in range(slots.size()):
 		var slot: String = FIT_SLOTS[index]
 		if slot == "kit":
@@ -734,7 +730,7 @@ func _refresh_bag() -> void:
 		else:
 			S.show_item(slots[index], Catalog.item(draft.get(slot, "")))
 	if bag_tab == "clothes":
-		var stats := Economy.gear_stats(profile, draft)
+		var stats := Economy.gear_stats(profile, demo_gear)
 		fitting_stats.text = "Công +%d    Thủ +%d    Nhanh +%d\nMay mắn +%d    HP +%d" % [
 			stats.attack, stats.defence, stats.agility, stats.get("luck", 0), stats.max_hp]
 	var edited := committed != draft
@@ -864,9 +860,9 @@ func _compare(definition: Dictionary) -> String:
 		return "Đổi toàn bộ ngoại hình."
 	if definition.kind == "cosmetic":
 		return "Trang trí"
-	var changed := draft.duplicate()
+	var changed := Catalog.demo_loadout(draft)
 	changed["shirt" if definition.slot_type == "kit" else definition.slot_type] = selected_id
-	var current := Economy.gear_stats(profile, draft)
+	var current := Economy.gear_stats(profile, Catalog.demo_loadout(draft))
 	var next := Economy.gear_stats(profile, changed)
 	var parts := PackedStringArray()
 	for key in STAT_NAMES:

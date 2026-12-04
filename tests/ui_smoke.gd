@@ -139,9 +139,9 @@ func _run() -> void:
 	_check(is_equal_approx(repeated_angle, angle_before - 2.0) and is_equal_approx(arena.angle, repeated_angle),
 		"Held aim repeats slowly and stops immediately at key release")
 	var dial_origin: Vector2 = arena.hud.angle_dial.get_global_rect().position
-	var dial_point: Vector2 = arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-70.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
+	var dial_point: Vector2 = arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-58.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
 	await _mouse_click(dial_origin + dial_point)
-	_check(is_equal_approx(arena.angle, 70.0), "Clicking the dial sets the angle in the active seat's direction")
+	_check(is_equal_approx(arena.angle, 58.0), "Clicking the dial sets the angle in the active seat's direction")
 	_mouse(dial_origin + dial_point, true)
 	var aim_drag := InputEventMouseMotion.new()
 	aim_drag.position = dial_origin + arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-65.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
@@ -535,22 +535,26 @@ func _check_stones() -> void:
 
 func _check_room_weapons(room) -> void:
 	var saved: Array[Dictionary] = room.fighter_loadouts.duplicate(true)
+	var legacy := {"weapon": "weapon_fruit"}
+	_check(Catalog.demo_loadout(legacy).weapon == Catalog.DEMO_DEFAULT_WEAPON
+		and legacy.weapon == "weapon_fruit", "A legacy weapon falls back to Cannon for the demo without rewriting the loadout")
 	for seat in 2:
 		var picker: OptionButton = room.weapon_selectors[seat]
-		var wanted := ["weapon_fruit", "weapon_grenade"][seat] as String
+		_check(picker.item_count == Catalog.DEMO_WEAPONS.size(), "The room lists exactly three demo weapons")
+		var wanted := ["weapon_lightning", "weapon_grenade"][seat] as String
 		for index in picker.item_count:
 			if picker.get_item_metadata(index) == wanted:
 				picker.select(index)
 				picker.item_selected.emit(index)
 				break
 		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
-	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_fruit",
+	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_lightning",
 		Stones.key("enhance", 1), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
 	room._set_fair_mode(true)
 	_check(room.weapon_selectors[0].disabled and room.weapon_selectors[0].selected == 0
-		and room.fighter_loadouts[0].weapon == "weapon_fruit", "Fair room displays standard weapon without erasing selection")
+		and room.fighter_loadouts[0].weapon == "weapon_lightning", "Fair room displays Cannon without erasing selection")
 	room._set_fair_mode(false)
-	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_fruit",
+	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_lightning",
 		"Actual-stats mode restores the chosen weapon")
 	var fair = load("res://battle/skyport.tscn").instantiate()
 	fair.fighter_loadouts = room.fighter_loadouts.duplicate(true)
@@ -559,7 +563,8 @@ func _check_room_weapons(room) -> void:
 	_check(fair.match_state.max_hp == PackedInt32Array([1000, 1000])
 		and not fair.match_state.weapons[0].has("id") and not fair.match_state.weapons[1].has("id"),
 		"Fair mode locks both seats to standard HP and weapon rules")
-	_check(fair.rigs[0].loadout.get("weapon") == "weapon_standard", "Fair mode displays the weapon used by the rules")
+	_check(fair.rigs[0].loadout.get("weapon") == Catalog.DEMO_DEFAULT_WEAPON
+		and fair._volley_weapon() == "cannon", "Fair mode uses the demo Cannon appearance and effects")
 	fair.match_state.turn = 29
 	fair._refresh_hud()
 	_check(fair.hud.forecast_panel.visible and fair.hud.forecast_chips[0].visible
@@ -600,7 +605,7 @@ func _check_room_weapons(room) -> void:
 	arena.set_physics_process(false)
 	_check(arena.match_state._wind_locked == (arena.seat_levels[0] > 0 and arena.seat_levels[0] <= Rules.WIND_ROOKIE_MAX_LEVEL),
 		"Actual-stat rooms keep the rookie wind lock by level")
-	_check(arena.match_state.weapons[0].id == "fruit" and arena.match_state.weapons[1].id == "grenade"
+	_check(arena.match_state.weapons[0].id == "lightning" and arena.match_state.weapons[1].id == "grenade"
 		and arena.match_state.active == 0, "Selected weapons and agility reach the match")
 	_check(arena.match_state.weapons[0].damage == 242 and arena.match_state.weapons[1].damage == 220,
 		"The match uses enhanced P1 damage and the stock P2 weapon")
@@ -609,7 +614,7 @@ func _check_room_weapons(room) -> void:
 	var attacker: Dictionary = arena.match_state.weapons[0]
 	var defender: Dictionary = arena.match_state.weapons[1]
 	var expected_damage := roundi(242.0 * attacker.attack_multiplier * (1.0 - defender.armor))
-	_check(defender.armor >= 275.0 / 1275.0 and attacker.attack_multiplier >= 1.044
+	_check(defender.armor >= 275.0 / 1275.0 and attacker.attack_multiplier >= 1.033
 		and arena.match_state.health[1] == arena.match_state.max_hp[1] - expected_damage, "A hit applies enhanced damage, attack and defence")
 	# SD-12 GM-10: every bullet that takes HP floats its own number; a critical one is flagged and named in the feedback line.
 	arena._consume_events()
@@ -634,7 +639,7 @@ func _check_room_weapons(room) -> void:
 		"Staggered bullets of one volley float at separate spots")
 	arena._restart()
 	_check(arena.damage_popups.is_empty(), "Restart clears floating numbers")
-	_check(arena.match_state.weapons[0].id == "fruit" and arena.match_state.weapons[0].damage == 242,
+	_check(arena.match_state.weapons[0].id == "lightning" and arena.match_state.weapons[0].damage == 242,
 		"Restart retains the room selection and enhanced damage")
 	arena.queue_free()
 	room.fighter_loadouts.assign(saved)
@@ -906,9 +911,8 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).get("weapon") == "weapon_cannon",
 		"The bag saves a basic weapon on the active profile")
-	browser.show_owned(saved.weapon)
-	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	_check(Profile.save_loadout(Profile.load_profile(), saved) == OK, "The fixture can restore its archived weapon")
+	browser.show_page(false, Profile.load_profile())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _mouse_click(browser.filters.back().get_global_rect().get_center())
 	_check(browser.visible_ids.size() == 2 and "outfit_male_scout" in browser.visible_ids, "The Set tab contains only the two compatible presets")
@@ -944,7 +948,8 @@ func _check_lobby() -> void:
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
-	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 4, "The shop offers only compatible cosmetics and the standard weapon skin")
+	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 3
+		and not browser.visible_ids.has("weapon_brass"), "The shop hides archived weapon skins")
 	browser.search.text = "Kính Sương"
 	browser.search.text_changed.emit(browser.search.text)
 	_check(browser.visible_ids.is_empty(), "An archived cosmetic is absent from shop search")
@@ -1048,9 +1053,8 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 		"Removing the Set reveals all three kit pieces")
 	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
 	browser.show_owned("weapon_cannon")
-	_check(browser.visible_ids.size() == 10 and browser.visible_ids.slice(0, 4)
-		== PackedStringArray(["weapon_standard", "weapon_brick", "weapon_grenade", "weapon_cannon"]),
-		"The wide weapons tab groups standard skins and shows the nine other weapons")
+	_check(browser.visible_ids == PackedStringArray(Catalog.DEMO_WEAPONS),
+		"The wide weapons tab shows only the three demo weapons")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
 	_check(browser.visible_ids.has(Stones.key("enhance", 1)) and not browser.visible_ids.has("prop_0")
@@ -1097,7 +1101,8 @@ func _check_practice_flow() -> void:
 	_key(KEY_SPACE, false)
 	_check(arena.match_state.turn == 1 and arena.match_state.shots == 0 and arena.match_state.phase == Rules.Phase.AIM,
 		"An expired practice charge neither fires nor changes the turn")
-	var practice_damage := roundi(220.0 * float(arena.match_state.weapons[0].attack_multiplier))
+	var practice_weapon: Dictionary = arena.match_state.weapons[0]
+	var practice_damage := roundi(float(practice_weapon.damage) * float(practice_weapon.attack_multiplier))
 	await _practice_shot(arena, 45.0, 0.45)
 	_check(arena.match_state.health[1] == Rules.MAX_HP - practice_damage and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
 	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 45%", "The previous trajectory is kept with its angle and power")

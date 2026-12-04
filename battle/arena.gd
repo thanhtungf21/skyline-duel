@@ -13,6 +13,7 @@ const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
 const IMPACT_DURATION := 0.35
 const LAUNCH_FLASH_DURATION := 0.085
+const LIGHTNING_FLASH_DURATION := 0.16
 const TRAIL_LENGTH := 9
 ## Damage from one blast at or above this plays the heavy hit pose.
 const HEAVY_HIT := 150
@@ -127,6 +128,7 @@ var rigs: Array = []
 var rig_feet := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 ## Seat that fired the volley in flight, for the shooter's reaction when it lands.
 var volley_shooter := 0
+var round_age := 0.0
 ## Recent positions by flight lane, one snapshot per simulation step.
 var trail: Array[Dictionary] = []
 ## Practice: full path of the shot in flight, and of the previous resolved shot.
@@ -161,7 +163,7 @@ func _ready() -> void:
 		fighter_loadouts = [Catalog.starter(), Catalog.starter(1)]
 	Profile.remove_expired_items(fighter_loadouts[0])
 	for index in range(fighter_loadouts.size()):
-		fighter_loadouts[index] = Catalog.playable_loadout(fighter_loadouts[index])
+		fighter_loadouts[index] = Catalog.demo_loadout(Catalog.playable_loadout(fighter_loadouts[index]))
 	_inventory_profile = Profile.load_profile()
 	_start_rules()
 	_make_rigs()
@@ -188,7 +190,7 @@ func _ready() -> void:
 	var displayed_loadouts := fighter_loadouts.duplicate(true)
 	if fair_mode and not practice:
 		for loadout in displayed_loadouts:
-			loadout["weapon"] = "weapon_standard"
+			loadout["weapon"] = Catalog.DEMO_DEFAULT_WEAPON
 	hud.configure(practice, match_state.items_enabled, displayed_loadouts)
 	_refresh_hud()
 
@@ -310,6 +312,7 @@ func _physics_process(_delta: float) -> void:
 			if round_pause > 0:
 				round_pause -= 1
 			else:
+				round_age += MatchRules.STEP
 				_advance_shot()
 	_update_camera(MatchRules.STEP)
 	if not practice and match_state.phase == MatchRules.Phase.FINISHED and not hud.reward_open():
@@ -371,7 +374,7 @@ func _make_rigs() -> void:
 	for index in range(2):
 		var look := fighter_loadouts[index].duplicate(true)
 		if fair_mode and not practice:
-			look["weapon"] = "weapon_standard"
+			look["weapon"] = Catalog.DEMO_DEFAULT_WEAPON
 		var rig := Rig.new(Catalog.fitting_look(look), UI.PLAYERS[index], index * 1.3)
 		rigs.append(rig)
 		rig_feet[index] = _feet(index)
@@ -613,6 +616,8 @@ func _snapshot_trail() -> void:
 
 
 func _volley_weapon() -> String:
+	if fair_mode and not practice:
+		return Catalog.item(Catalog.DEMO_DEFAULT_WEAPON).weapon_id
 	return match_state.weapons[volley_shooter].get("id", "standard")
 
 
@@ -621,12 +626,14 @@ func _consume_events() -> void:
 	for event in match_state.take_events():
 		match event.type:
 			"launch":
+				round_age = 0.0
 				rigs[volley_shooter].play_fire(angle)
 				var id := _volley_weapon()
 				if (id == "standard" or WeaponArt.ITEMS.has(id)) and match_state.flights[0].ammo == MatchRules.Ammo.NORMAL:
 					var flight: Dictionary = match_state.flights[match_state.flights.size() >> 1]
+					var duration := LIGHTNING_FLASH_DURATION if id == "lightning" else LAUNCH_FLASH_DURATION
 					launch_flash = {"id": id, "point": flight.position,
-						"direction": flight.velocity, "time": LAUNCH_FLASH_DURATION}
+						"direction": flight.velocity, "time": duration, "duration": duration}
 				if event.round > 0:
 					round_pause = ROUND_PAUSE_STEPS
 					trail.clear()
@@ -982,11 +989,13 @@ func _draw() -> void:
 		_draw_projectile()
 	if not launch_flash.is_empty():
 		WeaponArt.launch_flash(self, launch_flash.id, launch_flash.point, launch_flash.direction,
-			launch_flash.time / LAUNCH_FLASH_DURATION)
+			launch_flash.time / launch_flash.duration, launch_flash.duration - launch_flash.time,
+			Rig.reduced_motion)
 	for blast in blasts:
 		var progress: float = 1.0 - blast.time / IMPACT_DURATION
 		if WeaponArt.ITEMS.has(blast.get("id", "")):
-			WeaponArt.impact(self, blast.id, blast.point, progress, blast.crater, blast.terrain_hit)
+			WeaponArt.impact(self, blast.id, blast.point, progress, blast.crater, blast.terrain_hit,
+				IMPACT_DURATION - blast.time, Rig.reduced_motion)
 		else:
 			var ring: Color = blast.color
 			draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40,
@@ -1126,7 +1135,13 @@ func _draw_projectile() -> void:
 			if id == "tv":
 				draw_rect(Rect2(point - Vector2.ONE, Vector2.ONE * 2.0), color)
 			elif index > 0 and trail[index - 1].has(lane) and field.has_point(trail[index - 1][lane]):
-				draw_line(trail[index - 1][lane], point, color, 1.8, true)
+				var previous: Vector2 = trail[index - 1][lane]
+				if id in WeaponArt.SHOT_STYLES:
+					if index >= trail.size() - (5 if id == "lightning" else 3):
+						WeaponArt.flight_trail(self, id, previous, point, alpha, Rig.reduced_motion,
+							round_age, index, lane, index == trail.size() - 1)
+				else:
+					draw_line(previous, point, color, 1.8, true)
 
 	for flight in match_state.flights:
 		var point: Vector2 = flight.position
@@ -1143,7 +1158,8 @@ func _draw_projectile() -> void:
 			draw_colored_polygon(PackedVector2Array([point + heading * 9.0, point - heading * 6.0 + normal * 6.0,
 				point - heading * 3.0, point - heading * 6.0 - normal * 6.0]), Color("#fff4da"))
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.ITEMS.has(id):
-			WeaponArt.projectile(self, id, point, flight.velocity, flight.lane, power_shot)
+			var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
+			WeaponArt.projectile(self, id, point, flight.velocity, flight.lane, power_shot, 1.0, spin)
 		else:
 			draw_circle(point, 5.0 if flight.scale >= 1.0 else 4.0, color)
 

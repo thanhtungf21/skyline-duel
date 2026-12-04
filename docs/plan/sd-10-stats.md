@@ -43,7 +43,7 @@ Công và Nhanh đổi HP tối đa lấy chỉ số để ba bộ ngang sức (
 | Mã | Áp dụng cho bản thử | Việc nghiên cứu sau |
 | --- | --- | --- |
 | G17 | Một lớp Phòng thủ. | Đánh giá Hộ giáp riêng khi có trang bị. [SD-11](sd-11-equipment.md#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích) |
-| G18 | Hoãn May mắn, chí mạng và xuyên Phòng thủ. | Chọn trước vai trò của May mắn. Nếu sau này có chí mạng, dùng RNG riêng để không đổi chuỗi gió. Đề xuất xuyên giáp trước, bạo kích sau ở [SD-11](sd-11-equipment.md#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích). |
+| G18 | Chí mạng đã làm ở [SD-12 GM-9](sd-12-gunny-mechanics.md#gm-9--chí-mạng-theo-may-mắn-kiểu-gunny). Xuyên Phòng thủ vẫn hoãn. | Chọn trước vai trò của May mắn. Nếu sau này có chí mạng, dùng RNG riêng để không đổi chuỗi gió. Đề xuất xuyên giáp trước, bạo kích sau ở [SD-11](sd-11-equipment.md#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích). |
 | G19 | Tự trúng áp Khiên và sàn 1 HP. | Đánh giá việc áp Phòng thủ/Hộ giáp với tự sát thương sau khi có dữ liệu chơi sát mặt. |
 | G20 | Tấn công không cộng Delay. Nhanh nhẹn không giảm Delay mỗi phát. | Đánh giá sau khi đo nhịp lượt và lợi thế bộ Nhanh. |
 | G21 | Hằng số theo mô phỏng (chốt 2026-12-02). Trong phạm vi bản thử giữ `1 + attack / 1000` và `1000 / (1000 + defence)`: mô phỏng với bộ tổng điểm bằng nhau cho Công, Thủ, Cân bằng thắng nhau 49–51%. | Khi mở Hộ giáp, May mắn hoặc HP theo Phòng thủ, dùng bộ chỉnh `ARMOR_K 800`, `DEFENCE_K 900`, ATK `0,0012`, `CRIT_K 400`, chí mạng cộng `0,7`. Với hằng số DDTank gốc, Phòng thủ áp đảo. Bạo kích theo đề xuất riêng của [SD-11](sd-11-equipment.md#lớp-1-bạo-kích-theo-may-mắn). |
@@ -113,6 +113,8 @@ giảm    = giảm_HG + giảm_PT − giảm_HG × giảm_PT   # gộp kiểu x�
 - **May mắn khắc Phòng thủ** nên đội hình dồn Phòng thủ bị khắc bởi đối thủ dồn May mắn.
 
 ### May mắn và chí mạng (CXM)
+
+> **Mô hình tham khảo, không phải luật đang chạy.** Luật hiện hành ở [GM-9](sd-12-gunny-mechanics.md#gm-9--chí-mạng-theo-may-mắn-kiểu-gunny): tỷ lệ `8 + 22 × L / (L + max(Công, 100))` % (sàn 8%, May so với Công của người bắn, không còn trần May 800, tỷ lệ luôn dưới 30%). Hệ số là `1,5 + 0,3 × L / (800 + L)` (May 600 cho ×1,63, bảng bên dưới ghi +68%). Hệ số nhân chung với đạo cụ và Pow, trần ×2,5. DDTank 4.1 chỉ dùng May với tỷ lệ `45 × L / (800 + L)`; xem [điểm lệch còn lại](../design/gunny-reference-sources.md#lệch-số-liệu-còn-lại-so-với-ddtank-41).
 
 ```
 tỷ_lệ_chí_mạng (%) = 75 × May_mắn / (800 + May_mắn)        # trần 75%

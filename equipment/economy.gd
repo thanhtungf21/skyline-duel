@@ -118,8 +118,8 @@ static func weapon_combat(profile: Dictionary, loadout: Dictionary, level := 0) 
 	combat.attack_multiplier = 1.0 + stats.attack / 1000.0
 	combat.armor = stats.defence / (1000.0 + stats.defence)
 	combat.agi = stats.agility
-	combat.luck = mini(int(stats.luck), MatchRules.LUCK_CAP)
-	combat.crit = MatchRules.crit_chance(combat.luck)
+	combat.luck = int(stats.luck)
+	combat.crit = MatchRules.crit_chance(combat.luck, int(stats.attack))
 	combat.crit_mult = MatchRules.crit_multiplier(combat.luck)
 	if level > 0:
 		combat.max_hp = Level.max_hp(level, stats.defence) + maxi(0, int(stats.get("max_hp", 0)))

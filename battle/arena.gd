@@ -355,7 +355,9 @@ func _start_rules() -> void:
 		configs.append({} if fair_mode and not practice else Economy.weapon_combat(profile, fighter_loadouts[seat], level))
 	if practice:
 		configs[1] = {}
-	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, seat_levels)
+	# The Fair room is a test bed: it never applies the rookie wind lock (levels 1-9 keep calm air), so wind stays testable at level 1.
+	var rule_levels := PackedInt32Array([0, 0]) if fair_mode and not practice else seat_levels
+	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, rule_levels)
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	$Skyport.match_state = match_state
 	$Rooftop.match_state = match_state

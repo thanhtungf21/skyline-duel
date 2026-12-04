@@ -527,7 +527,7 @@ func _check_stones() -> void:
 			_check(combat.damage == 690 and is_equal_approx(combat.attack_multiplier, 1.16)
 				and is_equal_approx(combat.armor, 156.0 / 1156.0)
 				and combat.agi == 156
-				and is_equal_approx(combat.crit, 0.75 * 156.0 / 956.0),
+				and is_equal_approx(combat.crit, 0.08 + 0.22 * 156.0 / (156.0 + 160.0)),
 				"The +12 shared weapon upgrade reaches the combat config on all four attributes")
 	_check(Economy.use_stone(enhance, "weapon_standard", weapon_stone, "weapon-cap") != OK
 		and Stones.count(Profile.load_profile(), weapon_stone) == 1, "Weapon +12 rejects another stone")
@@ -583,6 +583,7 @@ func _check_room_weapons(room) -> void:
 		and Economy.balance(after_forfeit, "gold") == Economy.balance(before_forfeit, "gold")
 		and after_forfeit.xp == before_forfeit.xp and after_forfeit.glass_shards == before_forfeit.glass_shards,
 		"Surrendering P1 cannot receive gold, shards or XP and may leave")
+	_check(not fair.match_state._wind_locked, "The Fair room never applies the rookie wind lock")
 	fair.queue_free()
 	for action in ["_request_restart", "_request_return"]:
 		var leaving = load("res://battle/skyport.tscn").instantiate()
@@ -597,6 +598,8 @@ func _check_room_weapons(room) -> void:
 	arena.fighter_loadouts = room.fighter_loadouts.duplicate(true)
 	root.add_child(arena)
 	arena.set_physics_process(false)
+	_check(arena.match_state._wind_locked == (arena.seat_levels[0] > 0 and arena.seat_levels[0] <= Rules.WIND_ROOKIE_MAX_LEVEL),
+		"Actual-stat rooms keep the rookie wind lock by level")
 	_check(arena.match_state.weapons[0].id == "fruit" and arena.match_state.weapons[1].id == "grenade"
 		and arena.match_state.active == 0, "Selected weapons and agility reach the match")
 	_check(arena.match_state.weapons[0].damage == 242 and arena.match_state.weapons[1].damage == 220,

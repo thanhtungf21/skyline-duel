@@ -78,16 +78,20 @@ const TELEPORT_SEARCH_STEP := 2.0
 const OPENING_SEED_SALT := 0x5455524E
 const CRIT_SEED_SALT := 0x43524954
 ## Critical hits (SD-12 GM-9): a plain random draw per bullet that hits the opponent, like Gunny.
-## Chance 0.75 × luck / (800 + luck) and multiplier 1.5 + 0.3 × luck / (800 + luck); luck above LUCK_CAP counts as LUCK_CAP.
-const LUCK_CAP := 800
+## Chance 0.08 + (0.30 - 0.08) × luck / (luck + max(attack, CRIT_ATTACK_FLOOR)): every weapon crits at least 8%, and luck weighed against
+## the shooter's own attack lifts it toward 30%, so a heavy hitter needs more luck for the same rate.
+## Multiplier 1.5 + 0.3 × luck / (800 + luck). Luck has no cap; both curves saturate.
 const CRIT_LUCK_K := 800.0
-const CRIT_CHANCE_SCALE := 0.75
+const CRIT_CHANCE_FLOOR := 0.08
+const CRIT_CHANCE_SCALE := 0.30
+const CRIT_ATTACK_FLOOR := 100
 const CRIT_BASE_MULTIPLIER := 1.5
 const CRIT_EXTRA_MULTIPLIER := 0.3
 ## Largest product of item, Pow and critical multipliers on one bullet (GM-9.2).
 const DAMAGE_MULT_CAP := 2.5
-## Luck of a seat whose config sets no crit fields (Fair room, bare configs), so luck stays part of every match (GM-9.5).
+## Luck and attack of a seat whose config sets no crit fields (Fair room, bare configs), so luck stays part of every match (GM-9.5).
 const FAIR_LUCK := 100
+const FAIR_ATTACK := 100
 ## Turn order (SD-12 GM-1): every resolved volley adds delay to the shooter and the lower delay plays next.
 ## Base delay falls with agility like Gunny: 1600 at 0 agility toward 400.
 const DELAY_BASE := 1600.0
@@ -195,7 +199,7 @@ func _init(
 		weapons = weapon_loadouts.duplicate(true)
 	for config in weapons:
 		if not config.has("crit"):
-			config.crit = crit_chance(FAIR_LUCK)
+			config.crit = crit_chance(FAIR_LUCK, FAIR_ATTACK)
 			config.crit_mult = crit_multiplier(FAIR_LUCK)
 	_agility = PackedInt32Array([p1_agility + int(weapons[0].get("agi", 0)), p2_agility + int(weapons[1].get("agi", 0))])
 	for index in range(2):
@@ -358,13 +362,14 @@ func stamina_cap(index: int) -> int:
 
 
 static func _luck_share(luck: int) -> float:
-	var capped := clampi(luck, 0, LUCK_CAP)
-	return capped / (CRIT_LUCK_K + capped)
+	var positive := maxi(luck, 0)
+	return positive / (CRIT_LUCK_K + positive)
 
 
-## Chance that a bullet from a seat with this much luck lands a critical hit.
-static func crit_chance(luck: int) -> float:
-	return CRIT_CHANCE_SCALE * _luck_share(luck)
+## Chance that a bullet from a seat with this much luck and attack lands a critical hit.
+static func crit_chance(luck: int, attack: int) -> float:
+	var positive := maxi(luck, 0)
+	return CRIT_CHANCE_FLOOR + (CRIT_CHANCE_SCALE - CRIT_CHANCE_FLOOR) * positive / (positive + maxi(attack, CRIT_ATTACK_FLOOR))
 
 
 ## Damage multiplier of a critical hit for a seat with this much luck.

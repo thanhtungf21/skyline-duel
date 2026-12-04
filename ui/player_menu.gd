@@ -29,6 +29,8 @@ var identity: Button
 var header_plate: Panel
 var person_rig: Rig
 var portrait: Panel
+## Stat labels of the Person page, one per chip (SD-15 A1).
+var stat_chips: Array[Label] = []
 var wallet_chips: Array[Panel] = []
 var wallet_values: Array[Label] = []
 var toolbar := {}
@@ -214,7 +216,7 @@ func _make_page(bounds: Rect2, title: String) -> Button:
 
 
 func _build_person() -> void:
-	var back := _make_page(Rect2(22, 84, 390, 354), "Nhân vật")
+	var back := _make_page(Rect2(22, 84, 390, 382), "Nhân vật")
 	var gear := Profile.loadout(profile)
 	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
 	portrait = S.panel(content, Rect2(16, 54, 159, 185), S.MINT)
@@ -240,12 +242,17 @@ func _build_person() -> void:
 	var max_hp := int(Economy.weapon_combat(profile, gear, Level.level_for_xp(xp)).get("max_hp", 0))
 	S.label(content, Rect2(16, 245, 354, 19), "Chỉ số cộng từ trang bị  ·  HP tối đa %d" % max_hp, 12, S.MUTED)
 	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["May", stats.luck], ["HP", stats.max_hp]]
+	stat_chips.clear()
 	for index in range(points.size()):
-		var chip := S.panel(content, Rect2(16 + index * 71, 266, 67, 30), S.SAND)
-		S.label(chip, Rect2(5, 0, 62, 30), "%s +%d" % points[index], 12)
-	var bag := S.button(content, Rect2(16, 307, 175, 33), "Mở Túi", S.GOLD)
+		var at := Vector2(16 + (index % 3) * 121, 266 + floori(index / 3.0) * 32)
+		var chip := S.panel(content, Rect2(at, Vector2(115, 28)), S.SAND)
+		var value := S.label(chip, Rect2(4, 0, 107, 28), "%s +%d" % points[index], 13)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		stat_chips.append(value)
+	var bag := S.button(content, Rect2(16, 334, 175, 33), "Mở Túi", S.GOLD)
 	bag.pressed.connect(open.bind("bag"))
-	var settings := S.button(content, Rect2(200, 307, 174, 33), "Cài đặt")
+	var settings := S.button(content, Rect2(200, 334, 174, 33), "Cài đặt")
 	settings.pressed.connect(open.bind("settings"))
 	back.grab_focus()
 

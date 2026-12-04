@@ -102,10 +102,11 @@ Mục tiêu: không đổi bố cục lớn, sửa lỗi hiển thị và đưa 
 
 ### A1 · Chip chỉ số trang Nhân vật bị cắt (L5)
 
-- [ ] **Sửa:** `ui/player_menu.gd` → `_build_person()`. Năm chip `Rect2(16 + index * 71, 266, 67, 30)` quá hẹp cho "Nhanh +100".
+- [x] **Sửa:** `ui/player_menu.gd` → `_build_person()`. Năm chip `Rect2(16 + index * 71, 266, 67, 30)` quá hẹp cho "Nhanh +100".
 - **Cách làm:** đổi thành hai hàng (3 + 2 chip, mỗi chip rộng ≈ 113 px) hoặc tính rộng chip theo `font.get_string_size`. Nếu làm B6 ngay sau thì chỉ cần không cắt chữ.
 - **Nghiệm thu:** các chip hiện đủ "Nhanh +100", "May +100" khi chỉ số đạt 4 chữ số (thử bằng bảng quản trị SD-14, Ctrl+Shift+D, đặt Nhanh 1000).
 - **Smoke:** kiểm `label.get_minimum_size().x <= chip.size.x` cho mọi chip.
+- **Đã làm (2026-12-04):** hai hàng 3 + 2 chip 115×28, chữ 13 px căn giữa, khung Nhân vật cao 382 px (vẫn trên thanh công cụ). Smoke đo "Nhanh +9999" vừa chip và khung không chạm thanh công cụ. Kèm sửa test: thêm `_scene()` chờ scene mới sau khi đổi scene, vì trên Godot 4.7.2 headless `current_scene` có thể còn null sau 4 `physics_frame` (lỗi có sẵn trên `main`).
 
 ### A2 · Tab Vũ khí: ô kiểu dáng đè chỉ số (L5)
 

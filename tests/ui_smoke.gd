@@ -61,7 +61,7 @@ func _run() -> void:
 	_check_room_weapons(current_scene)
 	await process_frame
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
-	var arena = current_scene
+	var arena = await _scene()
 	_check(arena.name == "Arena", "Play opens the arena")
 	_check(arena.rigs[0].pose(Vector2.ZERO).outfit == "outfit_male_pilot"
 		and not arena.rigs[0]._profile_look().is_empty(),
@@ -330,7 +330,7 @@ func _run() -> void:
 	await _mouse_click(current_scene.items_toggle.get_global_rect().get_center())
 	_check(not current_scene.duel_items_enabled, "The room can turn match items off")
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
-	arena = current_scene
+	arena = await _scene()
 	_check(arena.match_state.map_id == Maps.Id.ROOFTOP and arena.get_node("Rooftop").visible,
 		"Rooftop selection still opens the original arena")
 	_check(not arena.practice and "Chơi lại" in arena.hud.restart_button.tooltip_text, "Duel matches keep the duel HUD")
@@ -867,7 +867,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _check_lobby() -> void:
-	var lobby = current_scene
+	var lobby = await _scene()
 	_check(lobby.name == "Lobby", "Game opens in the lobby")
 	var menu = lobby.player_menu
 	var browser = menu.browser
@@ -876,6 +876,14 @@ func _check_lobby() -> void:
 
 	await _mouse_click(menu.identity.get_global_rect().get_center())
 	_check(menu.current_page == "person" and is_instance_valid(menu.portrait), "The player portrait opens the profile on the island")
+	_check(menu.stat_chips.size() == 5 and menu.stat_chips.all(func(chip: Label) -> bool:
+		var font := chip.get_theme_font("font")
+		var points := chip.get_theme_font_size("font_size")
+		var widest := font.get_string_size(chip.text.get_slice(" ", 0) + " +9999", HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+		return widest <= chip.size.x and menu.content.get_global_rect().encloses(chip.get_global_rect())),
+		"Person stat chips fit four-digit values without trimming")
+	_check(menu.content.get_global_rect().end.y <= menu.toolbar_panel.get_global_rect().position.y,
+		"The Person page stays above the toolbar")
 	var retired := ["hat_scout", "hair_bob", "glasses_mist", "shirt_quilt", "outfit_female_courier"]
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		for id: String in retired:
@@ -1061,7 +1069,7 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 func _check_practice_flow() -> void:
 	_key(KEY_ESCAPE, true)
 	await _wait_for_scene("Hub")
-	var room = current_scene
+	var room = await _scene()
 	_check(room.mode == 0 and room.selected_map == Maps.Id.ROOFTOP, "Leaving a duel returns to the same tab and map")
 	_check(not room.items_toggle.button_pressed and not room.duel_items_enabled, "Returning to the room preserves the duel setting")
 	await _mouse_click(room.mode_buttons[1].get_global_rect().get_center())
@@ -1071,7 +1079,7 @@ func _check_practice_flow() -> void:
 	_check(room.map_title.text == "Phòng tập  ·  Bến Mây", "The practice briefing follows the map")
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
 	await _wait_for_scene("Arena")
-	var arena = current_scene
+	var arena = await _scene()
 	var hud = arena.hud
 	_check(arena.practice and arena.match_state.practice, "The practice tab opens the practice range")
 	_check(hud.player_titles[1].text == "Bia" and "Hồi bia" in hud.restart_button.tooltip_text,
@@ -1127,7 +1135,7 @@ func _check_practice_flow() -> void:
 		"Reset restores the target, counters and ghost")
 	_key(KEY_ESCAPE, true)
 	await _wait_for_scene("Hub")
-	room = current_scene
+	room = await _scene()
 	_check(room.mode == 1 and room.selected_map == Maps.Id.SKYPORT and room.mode_buttons[1].button_pressed,
 		"Leaving practice returns to the practice tab and map")
 	_key(KEY_ESCAPE, true)
@@ -1353,6 +1361,15 @@ func _resolve_shot(state: Rules, angle: float, power: float) -> void:
 			return
 		state.advance_shot()
 	_check(false, "Shot should resolve within 240 simulation steps")
+
+
+## Current scene after a change_scene_to_file; physics frames can tick before the swap lands.
+func _scene() -> Node:
+	for frame in 120:
+		if current_scene != null and not current_scene.is_queued_for_deletion():
+			return current_scene
+		await process_frame
+	return current_scene
 
 
 func _frames(count: int) -> void:

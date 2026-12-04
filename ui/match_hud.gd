@@ -27,6 +27,7 @@ const Rules = preload("res://battle/match_rules.gd")
 const Level = preload("res://equipment/character_level.gd")
 const Admin = preload("res://equipment/admin_tools.gd")
 const ItemIcon = preload("res://ui/item_icon.gd")
+const DockArt = preload("res://ui/match_dock_art.gd")
 const AMBER := Color("#ffc87c")
 ## Panels floating over the field let the sky and map show through; buttons keep solid fills for legible labels.
 const FIELD_PANEL := Color(UI.PANEL, 0.74)
@@ -43,32 +44,31 @@ const MAP_AREA := Rect2(8, 21, 144, 81)
 const MAP_SCALE := 0.1
 const MAP_COLUMNS := 10
 const MAP_FRAME := Color("#fff4da")
-const POWER_STRIP_AT := Vector2(197, 3)
-const POWER_STRIP_SIZE := Vector2(480, 45)
-const POWER_BAR := Rect2(0, 19, 480, 18)
-const POWER_SCALE := Rect2(1, 20, 478, 16)
+const POWER_STRIP_AT := Vector2(155, 7)
+const POWER_STRIP_SIZE := Vector2(523, 45)
+const POWER_BAR := Rect2(0, 19, POWER_STRIP_SIZE.x, 18)
+const POWER_SCALE := Rect2(1, 20, POWER_STRIP_SIZE.x - 2.0, 16)
 const POWER_RULER_H := 25.0
-const POWER_GREY := Color("#637686")
-const POWER_MARK := Color("#8eeaff")
+const MOVEMENT_SHORTFALL := "Thể lực không đủ để di chuyển."
 const GAUGE_BACK := Color("#12202c")
 const GAUGE_EDGE := Color("#5f8290")
 const GAUGE_INK := Color("#e3eff4")
 const GAUGE_MUTED := Color("#abcedc")
-const DAMAGE_ITEMS := [Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50]
-const DAMAGE_TITLES := ["+30%", "+50%"]
-const DAMAGE_KEYS := [1, 8]
-## Indexed by Rules.Item; the two damage items have their own titles and buttons, so their slots stay empty.
-const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay", "", "", "Hạt nhân"]
-## Keyboard digit for each item in ITEM_TITLES (0 for none).
-const ITEM_KEYS := [3, 4, 5, 6, 7, 0, 0, 9]
+const DAMAGE_ITEMS := [Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50,
+	Rules.Item.DAMAGE_10, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_40]
+const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%"]
+## The same order drives the right-hand column and digits 1 through 8.
 const COMBAT_ORDER := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_ONE,
-	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_30, Rules.Item.FREEZE, Rules.Item.NUCLEAR, ItemIcon.GUARD]
+	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_40, Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_10]
+const SUPPORT_ORDER := [Rules.Item.FREEZE, Rules.Item.NUCLEAR, ItemIcon.GUARD]
+const COMBAT_ROW_STEP := 34.0
+const BUFF_FIRST_ICON_X := 77.0
 const ITEM_EFFECTS := [
 	"Bắn thêm 1 lượt cùng góc và lực. Mỗi viên 90% sát thương",
 	"Bắn thêm 2 lượt cùng góc và lực. Mỗi viên 60% sát thương",
 	"Mỗi lượt bắn tỏa 3 tia. Mỗi tia 50% sát thương. Dùng kèm +1 hoặc +2",
 	"Không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt, tan băng khi bị bắn trúng. 1 lần mỗi trận",
-	"Không gây sát thương. Bay tới chỗ đạn đáp, góc mở rộng 0–90°. 1 lần mỗi trận",
+	"Không gây sát thương. Bay tới chỗ đạn đáp, góc mở rộng 0–90°. Hồi sau %d lượt trận" % Rules.TELEPORT_RECHARGE_TURNS,
 	"",
 	"",
 	"Nổ lớn: vùng sát thương rộng gấp 1,75, khoét hố 90 px, có thể làm rơi khỏi sân. Tự trúng nếu đứng gần. 1 lần mỗi trận",
@@ -83,20 +83,18 @@ var rage_bars: Array[ProgressBar] = []
 var player_cards: Array[Panel] = []
 var active_styles: Array[StyleBoxFlat] = []
 var skill_buttons: Array[Button] = []
-## +30% and +50% damage items, shown in the skill row next to Guard and Rage (SD-12 GM-3).
+## Damage items use the same numbered toolbar and keep their own tooltip state.
 var damage_buttons: Array[Button] = []
 var items_off_label: Label
 var item_buttons: Array[Button] = []
 var item_icons: Array[ItemIcon] = []
 var combat_panel: Panel
-var carried_panel: Panel
+var support_panel: Panel
+var carried_loadouts: Array = []
 var selected_tool := _rounded_style(Color("#694a39"), RAGE_COLOR, 10)
 var disabled_tool := _rounded_style(DOCK_TRACK, Color(DOCK_EDGE, 0.35), 10)
-var power_track_style := _rounded_style(DOCK_TRACK, Color(DOCK_EDGE, 0.8), 9)
-var power_live_style := _meter_style(Color("#ed9e52"), 8)
-var power_live_gloss := _meter_style(Color("#ffe19bc2"), 4)
-var power_history_style := _meter_style(POWER_GREY, 8)
-var power_history_gloss := _meter_style(Color("#a3b0c0c2"), 4)
+var selected_combat_tool := _rounded_style(Color("#694a39"), Color("#f5c17c"), 3)
+var disabled_combat_tool := _rounded_style(DOCK_TRACK, Color(DOCK_EDGE, 0.35), 3)
 var buff_panel: Panel
 var buff_items: Array[Control] = []
 var buff_guard: ItemIcon
@@ -107,9 +105,10 @@ var active_plate: Panel
 var active_name: Label
 var active_portrait: Control
 var active_seat := 0
+var turn_intro: ColorRect
+var turn_intro_label: Label
 var countdown: Label
 var countdown_caption: Label
-var dock_stats: Array[Label] = []
 var dock_bars: Array[ProgressBar] = []
 var portraits: Array[PortraitRig] = []
 var seat_loadouts: Array[Dictionary] = []
@@ -117,6 +116,7 @@ var dial_facing := 1.0
 var status_label: Label
 var wind_label: Label
 var feedback_label: Label
+var movement_warning: Label
 var angle_label: Label
 var angle_dial: Control
 var dial_angle := 45.0
@@ -148,13 +148,8 @@ var skills_toggle: Button
 var wind_button: Button
 var admin_aim_button: Button
 var rage_button: Button
+var rage_face: Control
 var pass_button: Button
-var forecast_panel: Panel
-var forecast_chips: Array[Panel] = []
-var forecast_seats: Array[Label] = []
-var forecast_note: Label
-var forecast_styles: Array[StyleBoxFlat] = [UI.panel_style(FIELD_PANEL, UI.EDGE, 6),
-	UI.panel_style(FIELD_PANEL, AMBER, 6)]
 var target_break_label: Label
 var help_button: Button
 var help_panel: Panel
@@ -175,9 +170,15 @@ var reward_xp_count: Label
 func _ready() -> void:
 	_add_player_card(0, 20)
 	_add_player_card(1, 563)
-	var summary := UI.panel(self, Rect2(307, 10, 346, 86), FIELD_PANEL)
+	var summary := Control.new()
+	summary.position = Vector2(307, 10)
+	summary.size = Vector2(346, 86)
+	summary.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(summary)
 	status_label = _centered_label(summary, Rect2(50, 2, 246, 19), 12)
-	feedback_label = _centered_label(summary, Rect2(50, 69, 246, 15), 11, UI.MUTED)
+	status_label.visible = false
+	feedback_label = _centered_label(summary, Rect2(50, 167, 246, 15), 11, UI.MUTED)
+	_text_depth(feedback_label, Color("#f6e7cc"), 2)
 	feedback_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	# Hovering a trimmed line shows it in full.
 	feedback_label.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -191,15 +192,20 @@ func _ready() -> void:
 	wind_vane.mouse_filter = Control.MOUSE_FILTER_PASS
 	summary.add_child(wind_vane)
 	wind_vane.draw.connect(_draw_wind_vane)
-	countdown = _centered_label(self, Rect2(404, 112, 152, 77), 55, AMBER)
-	countdown.add_theme_font_override("font", Style.SERIF)
-	countdown.add_theme_color_override("font_shadow_color", Color("#132536"))
-	countdown.add_theme_constant_override("shadow_offset_y", 3)
-	countdown_caption = _centered_label(self, Rect2(407, 181, 146, 23), 13)
+	var wind_title := _centered_label(self, Rect2(441, 5, 78, 19), 13)
+	wind_title.text = "Lực gió"
+	_text_depth(wind_title, Color("#fff3d9"), 4)
+	countdown = _centered_label(self, Rect2(404, 53, 152, 89), 83)
+	_text_depth(countdown, Color("#ff4117"), 10)
+	countdown.add_theme_color_override("font_outline_color", Color("#ffd475"))
+	countdown_caption = _centered_label(self, Rect2(407, 170, 146, 17), 11)
 	countdown_caption.text = "Giây còn lại"
 	countdown_caption.add_theme_color_override("font_outline_color", Color("#132536"))
 	countdown_caption.add_theme_constant_override("outline_size", 3)
-	_build_forecast()
+	movement_warning = _centered_label(self, Rect2(275, 186, 410, 32), 21)
+	_text_depth(movement_warning, Color("#fff1bc"), 5)
+	movement_warning.text = "Không đủ thể lực để di chuyển"
+	movement_warning.hide()
 	active_plate = UI.panel(self, Rect2(12, 10, 176, 54), FIELD_PANEL)
 	active_portrait = UI.panel(active_plate, Rect2(6, 5, 38, 43), UI.EDGE)
 	active_portrait.clip_contents = true
@@ -218,41 +224,54 @@ func _ready() -> void:
 		token.draw.connect(_draw_portrait.bind(token, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
 		_centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
-	map_panel = UI.panel(self, Rect2(788, 10, 160, 110), FIELD_PANEL)
+	map_panel = UI.panel(self, Rect2(790, 33, 160, 110), FIELD_PANEL)
 	UI.label(map_panel, Rect2(8, 2, 144, 18), "Bản đồ  ·  1 ô = 1/10 màn", 11, UI.MUTED)
 	map_panel.draw.connect(_draw_map)
 	map_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	map_panel.tooltip_text = "Bấm hoặc kéo để xem chỗ khác trên sân. V: xem đối thủ hoặc quay về."
 	map_panel.gui_input.connect(_on_map_input)
-	restart_button = _small_button(Rect2(880, 440, 31, 33), "↻", "Chơi lại  ·  R")
+	restart_button = _small_button(Rect2(881, 9, 31, 22), "↻", "Chơi lại  ·  R")
 	restart_button.pressed.connect(func() -> void: restart_requested.emit())
-	hub_button = _small_button(Rect2(917, 440, 31, 33), "⇥", "Về phòng chọn sân  ·  Esc")
+	hub_button = _small_button(Rect2(916, 9, 31, 22), "⇥", "Về phòng chọn sân  ·  Esc")
 	hub_button.pressed.connect(func() -> void: hub_requested.emit())
-	help_button = _small_button(Rect2(843, 440, 31, 33), "?", "Hướng dẫn  ·  H")
+	help_button = _small_button(Rect2(835, 439, 31, 33), "?", "Hướng dẫn  ·  H")
 	help_button.focus_mode = Control.FOCUS_NONE
 	help_button.pressed.connect(func() -> void: set_help_open(not help_open()))
-	pass_button = _small_button(Rect2(806, 440, 31, 33), "»",
+	pass_button = _small_button(Rect2(440, 140, 80, 30), "Bỏ lượt",
 		"Bỏ lượt ngay, nhận %d Nộ. Hoàn thể lực hỗ trợ đã chọn  ·  P" % Rules.PASS_RAGE)
+	pass_button.add_theme_font_size_override("font_size", 15)
+	pass_button.add_theme_stylebox_override("normal", _rounded_style(Color("#403d29dc"), Color("#b5aa76"), 5))
+	pass_button.add_theme_stylebox_override("hover", _rounded_style(Color("#63553b"), Color("#f5d691"), 5))
+	pass_button.add_theme_color_override("font_outline_color", Color("#16110c"))
+	pass_button.add_theme_constant_override("outline_size", 4)
 	pass_button.focus_mode = Control.FOCUS_NONE
 	pass_button.pressed.connect(func() -> void: pass_requested.emit())
 
-	var dock := _dock_panel(self, Rect2(11, 480, 938, 51), 20)
-	var aim_panel := _dock_panel(dock, Rect2(6, -4, 137, 53), 18, Color("#263b50"), Color(RAGE_COLOR, 0.75))
+	var frame := Control.new()
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(frame)
+	move_child(frame, 0)
+	frame.draw.connect(DockArt.draw_frame.bind(frame))
+	var dock := _dock_panel(self, Rect2(11, 480, 938, 51), 9, Color("#263036"), DockArt.METAL_MID)
+	dock.draw.connect(DockArt.draw_dock_rim.bind(dock))
 	angle_dial = Control.new()
-	angle_dial.position = Vector2(4, 2)
-	angle_dial.size = Vector2(128, 49)
+	angle_dial.position = Vector2(-4, -29)
+	angle_dial.size = Vector2(54, 54)
+	angle_dial.scale = Vector2(1.4, 1.4)
 	angle_dial.mouse_filter = Control.MOUSE_FILTER_STOP
 	angle_dial.set("accessibility_name", "Góc ngắm")
-	aim_panel.add_child(angle_dial)
+	dock.add_child(angle_dial)
 	angle_dial.draw.connect(_draw_angle_dial)
 	angle_dial.gui_input.connect(_angle_dial_input)
-	angle_label = _centered_label(angle_dial, Rect2(54, 0, 64, 49), 29, Color("#ffebbb"))
+	angle_label = _centered_label(angle_dial, Rect2(8, 32, 38, 13), 11)
+	_text_depth(angle_label, Color("#f8e5bd"), 2)
 	angle_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	power_strip = Control.new()
 	power_strip.position = POWER_STRIP_AT
 	power_strip.size = POWER_STRIP_SIZE
+	power_strip.scale = Vector2(0.85, 0.88)
 	power_strip.mouse_filter = Control.MOUSE_FILTER_STOP
 	power_strip.set("accessibility_name", "Thanh lực")
 	dock.add_child(power_strip)
@@ -261,16 +280,11 @@ func _ready() -> void:
 
 	_build_combat_toolbar(dock)
 	_build_dock_stats(dock)
-	_build_buff_panel()
-	carried_panel = _dock_panel(self, Rect2(695, 438, 108, 37), 14)
-	for slot in range(3):
-		var empty := _dock_panel(carried_panel, Rect2(5 + slot * 34, 4, 30, 29), 8, DOCK_TRACK, Color(DOCK_EDGE, 0.55))
-		empty.mouse_filter = Control.MOUSE_FILTER_PASS
-		empty.tooltip_text = "Ô đạo cụ mua kèm chưa có vật phẩm"
+	_build_buff_panel(dock)
 	skills_toggle = UI.button(self, Rect2(12, 384, 103, 32), "Kỹ năng: Tắt")
 	skills_toggle.add_theme_font_size_override("font_size", 13)
 	skills_toggle.focus_mode = Control.FOCUS_NONE
-	skills_toggle.tooltip_text = "Bật hoặc tắt +30% và hỗ trợ trận. Đổi sẽ hồi đầy thể lực."
+	skills_toggle.tooltip_text = "Bật hoặc tắt đạo cụ ở các ô 1–8. Đổi sẽ hồi đầy thể lực."
 	skills_toggle.pressed.connect(func() -> void: skills_toggled.emit())
 	wind_button = UI.button(self, Rect2(119, 384, 91, 32), "Đổi gió")
 	wind_button.add_theme_font_size_override("font_size", 13)
@@ -290,10 +304,13 @@ func _rounded_style(fill: Color, edge: Color, radius: int) -> StyleBoxFlat:
 	return style
 
 
-func _meter_style(fill: Color, radius: int) -> StyleBoxFlat:
-	var style := UI.panel_style(fill, Color.TRANSPARENT, radius)
-	style.set_border_width_all(0)
-	return style
+func _text_depth(label: Label, ink: Color, width: int) -> void:
+	label.add_theme_color_override("font_color", ink)
+	label.add_theme_color_override("font_outline_color", Color("#111824"))
+	label.add_theme_color_override("font_shadow_color", Color("#0b101b"))
+	label.add_theme_constant_override("outline_size", width)
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 3 if width > 2 else 1)
 
 
 func _dock_panel(parent: Control, bounds: Rect2, radius: int,
@@ -315,8 +332,10 @@ func _small_button(bounds: Rect2, glyph: String, description: String) -> Button:
 
 
 func _build_combat_toolbar(dock: Panel) -> void:
-	combat_panel = _dock_panel(self, Rect2(906, 125, 42, 272), 14)
-	items_off_label = _centered_label(self, Rect2(723, 127, 177, 29), 12, UI.MUTED)
+	combat_panel = _dock_panel(self, Rect2(910, 145, 38, 0), 6)
+	selected_combat_tool.set_border_width_all(2)
+	support_panel = _dock_panel(self, Rect2(620, 490, 118, 37), 14)
+	items_off_label = _centered_label(self, Rect2(701, 127, 177, 29), 12, UI.MUTED)
 	items_off_label.text = "Hỗ trợ trận đã tắt"
 	items_off_label.add_theme_color_override("font_outline_color", DOCK_TRACK)
 	items_off_label.add_theme_constant_override("outline_size", 3)
@@ -325,80 +344,115 @@ func _build_combat_toolbar(dock: Panel) -> void:
 	item_buttons.fill(null)
 	item_icons.fill(null)
 	damage_buttons.resize(DAMAGE_ITEMS.size())
-	for slot in range(COMBAT_ORDER.size()):
-		_add_combat_button(combat_panel, Rect2(4, 5 + slot * 38, 34, 34), COMBAT_ORDER[slot])
-	_add_combat_button(dock, Rect2(152, 6, 34, 36), Rules.Item.TELEPORT)
+	for item: int in COMBAT_ORDER:
+		_add_combat_button(combat_panel, item, 30.0)
+	for slot in SUPPORT_ORDER.size():
+		var bounds := Rect2(4 + slot * 38, 4, 34, 30)
+		var placeholder := _dock_panel(support_panel, bounds, 10, DOCK_TRACK, Color(DOCK_EDGE, 0.35))
+		placeholder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var item: int = SUPPORT_ORDER[slot]
+		_add_combat_button(support_panel, item, 34.0)
+		var button := skill_buttons[Rules.Skill.GUARD] if item == ItemIcon.GUARD else item_buttons[item]
+		button.position = bounds.position
+	_add_combat_button(dock, Rules.Item.TELEPORT, 34.0)
+	item_buttons[Rules.Item.TELEPORT].position = Vector2(77, 9)
 
 
-func _add_combat_button(parent: Control, bounds: Rect2, item: int) -> void:
-	var button := UI.button(parent, bounds, "")
+func _add_combat_button(parent: Panel, item: int, width: float) -> void:
+	var button := UI.button(parent, Rect2(4, 4, width, 30), "")
 	button.focus_mode = Control.FOCUS_NONE
 	button.toggle_mode = true
-	var icon := ItemIcon.new(item, 28.0)
-	icon.position = (bounds.size - icon.size) * 0.5
+	var shortcut := _combat_shortcut(item)
+	var numbered := parent == combat_panel
+	var icon := ItemIcon.new(item, 23.0 if item == Rules.Item.TELEPORT else 26.0)
+	icon.position = Vector2((width - icon.edge) * 0.5 if numbered else width - icon.edge - 3.0, (30.0 - icon.edge) * 0.5)
 	button.add_child(icon)
+	if not shortcut.is_empty():
+		var key := _centered_label(button, Rect2(0, 0, 9, 14) if numbered else Rect2(2, 0, 9, 30), 10 if numbered else 13, Color("#fff2ce"))
+		key.text = shortcut
+		key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if numbered:
+			key.add_theme_color_override("font_outline_color", Color("#132536"))
+			key.add_theme_constant_override("outline_size", 2)
+	button.pressed.connect(_request_combat_tool.bind(item))
 	var tint: Color = ItemIcon.COLORS[item]
-	button.add_theme_stylebox_override("normal", _rounded_style(Color("#334a65"), Color(tint, 0.55), 10))
-	button.add_theme_stylebox_override("hover", _rounded_style(Color("#455e7d"), tint, 10))
-	button.add_theme_stylebox_override("pressed", selected_tool)
-	button.add_theme_stylebox_override("hover_pressed", selected_tool)
-	button.add_theme_stylebox_override("disabled", disabled_tool)
+	button.add_theme_stylebox_override("normal", _rounded_style(Color("#334a65"), Color("#bd8b59") if numbered else Color(tint, 0.55), 3 if numbered else 10))
+	button.add_theme_stylebox_override("hover", _rounded_style(Color("#455e7d"), tint, 3 if numbered else 10))
+	button.add_theme_stylebox_override("pressed", selected_combat_tool if numbered else selected_tool)
+	button.add_theme_stylebox_override("hover_pressed", selected_combat_tool if numbered else selected_tool)
+	button.add_theme_stylebox_override("disabled", disabled_combat_tool if numbered else disabled_tool)
 	if item == ItemIcon.GUARD:
 		button.set("accessibility_name", "Khiên")
-		button.pressed.connect(func() -> void: skill_requested.emit(Rules.Skill.GUARD))
 		skill_buttons.append(button)
 		return
-	button.pressed.connect(func() -> void: item_requested.emit(item))
 	var damage := DAMAGE_ITEMS.find(item)
 	if damage >= 0:
-		button.set("accessibility_name", DAMAGE_TITLES[damage] + " sát thương")
+		button.set("accessibility_name", ITEM_TITLES[item] + " sát thương · " + shortcut)
 		damage_buttons[damage] = button
 	else:
-		button.set("accessibility_name", ITEM_TITLES[item])
+		button.set("accessibility_name", ITEM_TITLES[item] if shortcut.is_empty() else ITEM_TITLES[item] + " · " + shortcut)
 		item_buttons[item] = button
 		item_icons[item] = icon
 
 
+func _combat_shortcut(item: int) -> String:
+	if item == Rules.Item.TELEPORT:
+		return "F"
+	var slot := COMBAT_ORDER.find(item)
+	return str(slot + 1) if slot >= 0 else ""
+
+
+func request_combat_slot(slot: int) -> void:
+	_request_combat_tool(COMBAT_ORDER[slot])
+
+
+func _request_combat_tool(item: int) -> void:
+	if item == ItemIcon.GUARD:
+		skill_requested.emit(Rules.Skill.GUARD)
+	else:
+		item_requested.emit(item)
+
+
+func set_carried_loadouts(loadouts: Array) -> void:
+	carried_loadouts = loadouts.duplicate(true)
+
+
 func _build_dock_stats(dock: Panel) -> void:
-	var symbols := Control.new()
-	symbols.position = Vector2(700, 11)
-	symbols.size = Vector2(18, 31)
-	symbols.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dock.add_child(symbols)
-	symbols.draw.connect(_draw_stat_symbols.bind(symbols))
 	for index in range(2):
-		var meter := UI.meter(dock, Rect2(724, 12 + index * 17, 133, 13), [HP_COLOR, STAMINA_COLOR][index])
+		var meter := UI.meter(dock, Rect2(737, 26 if index == 0 else 8, 123, 16), [HP_COLOR, STAMINA_COLOR][index])
 		meter.mouse_filter = Control.MOUSE_FILTER_PASS
-		meter.add_theme_stylebox_override("background", _rounded_style(DOCK_TRACK, Color(DOCK_EDGE, 0.65), 7))
-		meter.add_theme_stylebox_override("fill", _rounded_style([HP_COLOR, STAMINA_COLOR][index].darkened(0.32), Color.TRANSPARENT, 7))
+		meter.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+		meter.add_theme_stylebox_override("fill", StyleBoxEmpty.new())
+		meter.draw.connect(DockArt.draw_meter.bind(meter, index))
+		meter.value_changed.connect(func(_value: float) -> void: meter.queue_redraw())
 		dock_bars.append(meter)
-		var label := _centered_label(meter, Rect2(0, -2, 133, 17), 12)
-		label.add_theme_color_override("font_outline_color", DOCK_TRACK)
-		label.add_theme_constant_override("outline_size", 2)
-		dock_stats.append(label)
-	rage_button = UI.button(dock, Rect2(867, -4, 64, 51), "Nộ")
-	rage_button.add_theme_font_size_override("font_size", 15)
+
+	rage_face = Control.new()
+	rage_face.position = Vector2(862, -29)
+	rage_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dock.add_child(rage_face)
+	rage_face.draw.connect(_draw_rage_face)
+	rage_button = UI.button(dock, Rect2(862, -29, 76, 76), "Nộ")
+	rage_button.add_theme_font_size_override("font_size", 12)
 	rage_button.add_theme_color_override("font_color", Color("#fff2cf"))
 	rage_button.add_theme_color_override("font_hover_color", Color("#fff2cf"))
 	rage_button.add_theme_color_override("font_disabled_color", Color("#e3c399"))
-	rage_button.add_theme_stylebox_override("normal", _rounded_style(Color("#73472f"), RAGE_COLOR, 22))
-	rage_button.add_theme_stylebox_override("hover", _rounded_style(Color("#925b35"), Color("#ffe2a9"), 22))
-	var rage_armed_style := _rounded_style(Color("#83522f"), Color("#ffe2a9"), 22)
-	rage_armed_style.set_border_width_all(2)
-	rage_button.add_theme_stylebox_override("pressed", rage_armed_style)
-	rage_button.add_theme_stylebox_override("hover_pressed", rage_armed_style)
-	rage_button.add_theme_stylebox_override("disabled", _rounded_style(Color("#443847"), Color("#e3c399"), 22))
+	rage_button.add_theme_color_override("font_outline_color", Color("#171411"))
+	rage_button.add_theme_constant_override("outline_size", 2)
+	for key in ["normal", "hover", "disabled", "pressed", "hover_pressed"]:
+		rage_button.add_theme_stylebox_override(key, StyleBoxEmpty.new())
 	rage_button.focus_mode = Control.FOCUS_NONE
 	rage_button.toggle_mode = true
 	rage_button.tooltip_text = "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí. Bấm lại để hủy. Phím Q."
 	rage_button.pressed.connect(func() -> void: rage_requested.emit())
+	rage_button.mouse_entered.connect(rage_face.queue_redraw)
+	rage_button.mouse_exited.connect(rage_face.queue_redraw)
 
 
-func _draw_stat_symbols(control: Control) -> void:
-	control.draw_colored_polygon(PackedVector2Array([Vector2(1, 5), Vector2(4, 2), Vector2(9, 4),
-		Vector2(13, 2), Vector2(17, 5), Vector2(16, 9), Vector2(9, 15), Vector2(2, 9)]), HP_COLOR)
-	control.draw_colored_polygon(PackedVector2Array([Vector2(10, 16), Vector2(3, 25), Vector2(8, 25),
-		Vector2(7, 31), Vector2(15, 21), Vector2(10, 21)]), STAMINA_COLOR)
+func _draw_rage_face() -> void:
+	var percent := float(map_state.rage[map_state.active]) if map_state != null else 0.0
+	DockArt.draw_rage(rage_face, percent, rage_button.button_pressed,
+		rage_button.is_hovered() and not rage_button.disabled)
 
 
 func _layout_combat_toolbar() -> void:
@@ -406,7 +460,7 @@ func _layout_combat_toolbar() -> void:
 	for button: Button in combat_panel.get_children():
 		if button.visible:
 			button.position.y = y
-			y += 38.0
+			y += COMBAT_ROW_STEP
 	combat_panel.size.y = y + 1.0
 
 
@@ -420,17 +474,17 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 		card.visible = practice_mode
 	practice = practice_mode
 	pass_button.visible = not practice
-	forecast_panel.visible = not practice
 	items_off_label.visible = not items_enabled and not practice
 	for item in range(item_buttons.size()):
 		if item_buttons[item] != null:
 			item_buttons[item].visible = items_enabled and (not practice or not Rules.AMMO_ITEMS.has(item))
+	item_buttons[Rules.Item.FREEZE].hide()
+	support_panel.visible = not practice
 	skills_toggle.visible = practice
 	wind_button.visible = practice
 	rage_button.visible = not practice
-	carried_panel.visible = not practice
+	rage_face.visible = not practice
 	skill_buttons[Rules.Skill.GUARD].visible = not practice
-	damage_buttons[1].visible = not practice
 	_layout_combat_toolbar()
 	for index in range(2):
 		rage_labels[index].visible = not practice
@@ -443,10 +497,31 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 	_build_help(items_enabled)
 	if not practice:
 		_build_rewards()
+	turn_intro = ColorRect.new()
+	turn_intro.color = Color.TRANSPARENT
+	turn_intro.size = Maps.VIEW_SIZE
+	turn_intro.mouse_filter = Control.MOUSE_FILTER_STOP
+	turn_intro.visible = false
+	add_child(turn_intro)
+	turn_intro_label = _centered_label(turn_intro, Rect2(230, 210, 500, 65), 34, AMBER)
+	turn_intro_label.add_theme_color_override("font_outline_color", Color("#132536"))
+	turn_intro_label.add_theme_constant_override("outline_size", 5)
+
+
+func show_turn_intro(remaining: float, duration: float, seat: int, reduced_motion: bool) -> void:
+	turn_intro.visible = remaining > 0.0
+	if not turn_intro.visible:
+		return
+	turn_intro_label.text = "Đến lượt P%d!" % (seat + 1)
+	var elapsed := duration - remaining
+	turn_intro_label.modulate.a = minf(clampf(elapsed / 0.2, 0.0, 1.0), clampf(remaining / 0.25, 0.0, 1.0))
+	turn_intro_label.position.y = 210.0 if reduced_motion else 210.0 + 14.0 * (1.0 - clampf(elapsed / 0.25, 0.0, 1.0))
 
 
 func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot: String) -> void:
 	var aiming := state.phase == Rules.Phase.AIM
+	var freeze_carried: bool = carried_loadouts.size() == 2 and Rules.Item.FREEZE in carried_loadouts[state.active]
+	item_buttons[Rules.Item.FREEZE].visible = state.items_enabled and not practice and freeze_carried
 	if admin_aim_button != null:
 		admin_aim_button.disabled = not aiming or charging
 	var finished := state.phase == Rules.Phase.FINISHED
@@ -490,7 +565,6 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		rage_button.text = "Nộ\n%d%%" % state.rage[state.active]
 		rage_button.set_pressed_no_signal(state.rage_armed)
 		pass_button.disabled = not state.can_pass_turn() or charging
-		_refresh_forecast(state)
 	if active_seat != state.active:
 		active_seat = state.active
 		active_portrait.queue_redraw()
@@ -500,11 +574,10 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		active_name.text = "P%d · %s" % [active_seat + 1, title]
 		active_name.add_theme_color_override("font_color", UI.PLAYERS[active_seat])
 	countdown.visible = aiming and not practice
-	countdown_caption.visible = countdown.visible
+	pass_button.visible = countdown.visible
+	countdown_caption.visible = countdown.visible and charging
 	countdown_caption.text = "Tạm dừng" if charging else "Giây còn lại"
-	countdown.text = "%02d" % ceili(state.aim_ticks / 60.0)
-	dock_stats[0].text = str(state.health[state.active])
-	dock_stats[1].text = str(state.stamina[state.active])
+	countdown.text = str(ceili(state.aim_ticks / 60.0))
 	dock_bars[0].tooltip_text = "Máu %d / %d" % [state.health[state.active], state.max_hp[state.active]]
 	dock_bars[1].tooltip_text = "Thể lực %d / %d" % [state.stamina[state.active], state.stamina_cap(state.active)]
 	if not practice:
@@ -528,6 +601,9 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	wind_label.tooltip_text = "Giữ nguyên gió giữa các phát" if practice else ""
 	feedback_label.text = last_shot
 	feedback_label.tooltip_text = last_shot
+	movement_warning.visible = last_shot == MOVEMENT_SHORTFALL
+	feedback_label.visible = not movement_warning.visible
+	feedback_label.position.y = 178 if countdown_caption.visible else 167
 	angle_label.text = "%d°" % roundi(angle)
 	if not is_equal_approx(dial_min, state.min_angle()) or not is_equal_approx(dial_max, state.max_angle()):
 		dial_min = state.min_angle()
@@ -558,7 +634,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		var button := skill_buttons[skill]
 		button.disabled = not state.can_use_skill(skill)
 		_set_tool_active(button, armed)
-		button.tooltip_text = "Khiên · Phím 2 · %d thể lực. Giảm 50%% sát thương nhận đến lượt sau." % Rules.SKILL_COSTS[skill]
+		button.tooltip_text = "Khiên · %d thể lực. Giảm 50%% sát thương nhận đến lượt sau." % Rules.SKILL_COSTS[skill]
 		if armed:
 			button.tooltip_text += " Đang bật."
 	_refresh_damage_items(state)
@@ -572,7 +648,12 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		_set_tool_active(button, chosen)
 		var blocked := ""
 		if button.disabled:
-			if charges == 0:
+			if state.purchased_items and Rules.AMMO_ITEMS.has(item) and charges == 0:
+				var carried: bool = carried_loadouts.size() == 2 and item in carried_loadouts[state.active]
+				blocked = "Đã dùng hết." if carried else "Không mang theo."
+			elif item == Rules.Item.TELEPORT and charges == 0:
+				blocked = "Hồi sau %d lượt nữa." % state.teleport_turns_left(state.active)
+			elif charges == 0:
 				blocked = "Hết lượt dùng."
 			elif not aiming:
 				blocked = "Chỉ chọn khi đang ngắm."
@@ -580,7 +661,9 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 				blocked = _stamina_shortfall(state, item)
 			else:
 				blocked = "Đang có hỗ trợ xung đột."
-		button.tooltip_text = "%s · Phím %d · %d thể lực. %s" % [ITEM_EFFECTS[item], ITEM_KEYS[item], Rules.ITEM_COSTS[item], blocked]
+		var shortcut := _combat_shortcut(item)
+		var key_hint := " · Phím %s" % shortcut if not shortcut.is_empty() else ""
+		button.tooltip_text = "%s%s · %d thể lực. %s" % [ITEM_EFFECTS[item], key_hint, Rules.ITEM_COSTS[item], blocked]
 		if charges > 0:
 			button.tooltip_text += " Còn %d lần." % charges
 		item_icons[item].set_charge_count(charges)
@@ -588,6 +671,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	map_state = state
 	map_panel.queue_redraw()
 	power_strip.queue_redraw()
+	rage_face.queue_redraw()
 
 
 func help_open() -> bool:
@@ -728,7 +812,7 @@ func _build_help(items_enabled: bool) -> void:
 	help_overlay.color = Color("#081622", 0.72)
 	help_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(help_overlay)
-	help_panel = UI.panel(help_overlay, Rect2(90, 62, 780, 416))
+	help_panel = UI.panel(help_overlay, Rect2(90, 48, 780, 444))
 	var style := UI.panel_style(Color(UI.PANEL, 0.97), AMBER)
 	style.set_border_width_all(2)
 	help_panel.add_theme_stylebox_override("panel", style)
@@ -745,28 +829,26 @@ func _build_help(items_enabled: bool) -> void:
 	var controls := [
 		"↑ ↓ / Mặt số    Chỉnh góc, 1° mỗi nấc",
 		"Space / Thanh lực    Giữ rồi thả",
-		"1 / 8    Đạo cụ +30% / +50% sát thương",
+		"4–8    Tăng sát thương từ +50% tới +10%",
 	]
 	var rules: Array[String] = []
 	if practice:
-		controls[2] = "1    Đạo cụ +30% sát thương"
-		controls.append_array(["3 – 5    Chọn +1, +2, x3", "W    Đổi gió", "V    Xem bia / về chỗ mình", "R    Đặt lại bia", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
+		controls.append_array(["1–3    Chọn +2, x3, +1", "W    Đổi gió", "V    Xem bia / về chỗ mình", "R    Đặt lại bia", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append_array([
 			"Gió giữ nguyên giữa các phát. Bắn thử rồi chỉnh.",
-			"Bật Kỹ năng để dùng +30%, +1, +2, x3. Thể lực hồi đầy sau mỗi phát.",
+			"Bật Kỹ năng để dùng các ô 1–8. Thể lực hồi đầy sau mỗi phát.",
 		])
 	else:
 		controls.insert(2, "← →    Di chuyển, 1 thể lực mỗi bước")
-		controls.append("2    Khiên")
 		if items_enabled:
-			controls.append("3 – 7, 9    Chọn hỗ trợ trận")
+			controls.append("1–3    Chọn +2, x3, +1")
+			controls.append("Ô mang theo / F    Chọn đạo cụ / Bay")
 		controls.append_array(["Q    Bật hoặc hủy Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE,
 			"V    Xem đối thủ / về chỗ mình", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append("Mỗi lượt có %d thể lực, thêm 1 cho mỗi 30 Nhanh. Thể lực đã tiêu làm lượt sau đến chậm hơn." % Rules.MAX_STAMINA)
 		if items_enabled:
 			rules.append("Kỹ năng và hỗ trợ trận dùng chung thể lực. Bỏ chọn trước khi bắn để hoàn lại.")
-	rules.append("+30%% · %d, +50%% · %d: tăng sát thương phát này, cộng dồn với nhau và với Nộ." % [
-		Rules.ITEM_COSTS[Rules.Item.DAMAGE_30], Rules.ITEM_COSTS[Rules.Item.DAMAGE_50]])
+	rules.append("Các mức tăng sát thương cộng dồn với nhau và với Nộ. Rê ô để xem phí thể lực.")
 	if not practice:
 		rules.append("Khiên · %d: giảm 50%% sát thương nhận tới lượt sau." % Rules.SKILL_COSTS[Rules.Skill.GUARD])
 	if items_enabled:
@@ -777,17 +859,18 @@ func _build_help(items_enabled: bool) -> void:
 		])
 		if not practice:
 			rules.append_array([
-				"Băng · %d: đối thủ trong vùng nổ bỏ 2 lượt. 1 lần mỗi trận." % costs[Rules.Item.FREEZE],
-				"Bay · %d: bay tới chỗ đạn đáp, góc 0–90°. 1 lần mỗi trận." % costs[Rules.Item.TELEPORT],
-				"Hạt nhân · %d: nổ rộng, khoét hố sâu. 1 lần mỗi trận." % costs[Rules.Item.NUCLEAR],
+				"Băng · %d: đối thủ trong vùng nổ bỏ 2 lượt." % costs[Rules.Item.FREEZE],
+				"Bay · %d: tới chỗ đạn đáp, góc 0–90°." % costs[Rules.Item.TELEPORT],
+				"Hạt nhân · %d: nổ rộng, khoét hố sâu." % costs[Rules.Item.NUCLEAR],
+				"Mua Băng, Bay, Hạt nhân tại phòng; mỗi ô dùng một lần.",
 			])
 	if not practice:
 		rules.append("Nộ: +%d mỗi phát, +%d bỏ lượt, +1 mỗi %d HP mất. Cấm x3." % [Rules.SHOT_RAGE, Rules.PASS_RAGE, Rules.RAGE_HP_PER_POINT])
-	_help_column(Rect2(22, 56, 290, 348), "Điều khiển", "\n".join(controls))
+	_help_column(Rect2(22, 56, 290, 372), "Điều khiển", "\n".join(controls))
 	var rules_title := "Mẹo và hỗ trợ" if practice else "Thể lực"
 	if not practice and items_enabled:
 		rules_title += " và hỗ trợ"
-	_help_column(Rect2(330, 56, 430, 348), rules_title, "\n".join(rules))
+	_help_column(Rect2(330, 56, 430, 372), rules_title, "\n".join(rules))
 	help_overlay.hide()
 
 
@@ -821,22 +904,23 @@ func _stamina_shortfall(state: Rules, item: int) -> String:
 	return "Thiếu %d thể lực (còn %d, cần %d)." % [cost - left, left, cost]
 
 
-func _build_buff_panel() -> void:
-	buff_panel = _dock_panel(self, Rect2(701, 400, 102, 32), 15, Color("#543c33"), RAGE_COLOR)
-	buff_panel.tooltip_text = "Đang bật"
+func _build_buff_panel(dock: Panel) -> void:
+	buff_panel = _dock_panel(dock, Rect2(POWER_STRIP_AT.x, -40, 102, 32), 12, DOCK_FILL, RAGE_COLOR)
 	buff_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var names := ITEM_TITLES.duplicate()
-	names[Rules.Item.DAMAGE_30] = DAMAGE_TITLES[0]
-	names[Rules.Item.DAMAGE_50] = DAMAGE_TITLES[1]
-	for item in range(names.size()):
+	var caption := _centered_label(buff_panel, Rect2(7, 0, 64, 32), 13, RAGE_COLOR)
+	caption.text = "Đang bật"
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for item in range(ITEM_TITLES.size()):
 		var tile := Control.new()
 		tile.size = Vector2(28, 28)
-		tile.tooltip_text = names[item]
+		tile.tooltip_text = ITEM_TITLES[item]
 		tile.mouse_filter = Control.MOUSE_FILTER_PASS
 		buff_panel.add_child(tile)
 		tile.add_child(ItemIcon.new(item, 28.0))
 		buff_items.append(tile)
 	buff_guard = ItemIcon.new(ItemIcon.GUARD, 28.0)
+	buff_guard.mouse_filter = Control.MOUSE_FILTER_PASS
+	buff_guard.tooltip_text = "Khiên"
 	buff_panel.add_child(buff_guard)
 	buff_rage = _centered_label(buff_panel, Rect2(0, 2, 32, 28), 13, RAGE_COLOR)
 	buff_rage.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -845,8 +929,8 @@ func _build_buff_panel() -> void:
 
 
 func _refresh_buffs(state: Rules) -> void:
-	var x := 7.0
-	for item in range(buff_items.size()):
+	var x := BUFF_FIRST_ICON_X
+	for item: int in COMBAT_ORDER + [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR]:
 		var tile := buff_items[item]
 		tile.visible = state.item_selected(item)
 		if tile.visible:
@@ -860,9 +944,8 @@ func _refresh_buffs(state: Rules) -> void:
 	if buff_rage.visible:
 		buff_rage.position.x = x
 		x += buff_rage.size.x
-	buff_panel.visible = x > 7.0 and state.phase != Rules.Phase.FINISHED
+	buff_panel.visible = x > BUFF_FIRST_ICON_X and state.phase != Rules.Phase.FINISHED
 	buff_panel.size.x = x + 4.0
-	buff_panel.position.x = carried_panel.get_rect().end.x - buff_panel.size.x
 
 
 func _refresh_damage_items(state: Rules) -> void:
@@ -881,13 +964,14 @@ func _refresh_damage_items(state: Rules) -> void:
 				reason = " " + _stamina_shortfall(state, item)
 			else:
 				reason = " Chỉ chọn khi đang ngắm."
-		button.tooltip_text = "%s sát thương lên đối thủ cho mọi viên của phát này. Cộng dồn với món còn lại và Nộ. Tốn %d thể lực. Phím %d. Hệ số hiện tại ×%s.%s" % [
-			DAMAGE_TITLES[slot], Rules.ITEM_COSTS[item], DAMAGE_KEYS[slot], String.num(total, 2), reason]
+		button.tooltip_text = "%s sát thương lên đối thủ cho mọi viên của phát này. Cộng dồn với món còn lại và Nộ. Tốn %d thể lực. Phím %s. Hệ số hiện tại ×%s.%s" % [
+			ITEM_TITLES[item], Rules.ITEM_COSTS[item], _combat_shortcut(item), String.num(total, 2), reason]
 
 
 func _set_tool_active(button: Button, active: bool) -> void:
 	button.set_pressed_no_signal(active)
-	button.add_theme_stylebox_override("disabled", selected_tool if active else disabled_tool)
+	var numbered := button.get_parent() == combat_panel
+	button.add_theme_stylebox_override("disabled", (selected_combat_tool if active else disabled_combat_tool) if numbered else (selected_tool if active else disabled_tool))
 	var icon := button.get_child(0) as ItemIcon
 	icon.set_dimmed(button.disabled and not active)
 
@@ -959,18 +1043,7 @@ func _on_map_input(event: InputEvent) -> void:
 
 
 func _draw_angle_dial() -> void:
-	var center := ANGLE_CENTER
-	angle_dial.draw_circle(center, 23.0, DOCK_TRACK, true, -1, true)
-	angle_dial.draw_arc(center, 22.0, -PI, 0.0, 40, Color("#bbd8ee"), 2.0, true)
-	var first := -deg_to_rad(dial_max) if dial_facing > 0 else -PI + deg_to_rad(dial_min)
-	var last := -deg_to_rad(dial_min) if dial_facing > 0 else -PI + deg_to_rad(dial_max)
-	angle_dial.draw_arc(center, 22.0, first, last, 28, RAGE_COLOR, 2.0, true)
-	for tick in range(7):
-		var unit := Vector2.from_angle(-PI + tick * PI / 6.0)
-		angle_dial.draw_line(center + unit * 17.0, center + unit * 21.0, UI.MUTED, 1.2, true)
-	var needle := Vector2.from_angle(-deg_to_rad(dial_angle)) * Vector2(dial_facing, 1.0)
-	angle_dial.draw_line(center, center + needle * 20.0, RAGE_COLOR, 2.5, true)
-	angle_dial.draw_circle(center, 3.2, RAGE_COLOR, true, -1, true)
+	DockArt.draw_dial(angle_dial, ANGLE_CENTER, dial_angle, dial_facing, dial_min, dial_max)
 
 
 func _angle_dial_input(event: InputEvent) -> void:
@@ -999,7 +1072,6 @@ func _set_angle_from_dial(local: Vector2) -> void:
 func _draw_wind_vane() -> void:
 	var font := ThemeDB.fallback_font
 	var center := Vector2(126, 13)
-	wind_vane.draw_string(font, Vector2(17, 18), "Lực gió", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, GAUGE_INK)
 	var direction := signf(vane_wind)
 	var outline: PackedVector2Array
 	if direction == 0.0:
@@ -1078,81 +1150,7 @@ func _set_power_mark(x: float) -> void:
 
 
 func _draw_power_strip() -> void:
-	var font := ThemeDB.fallback_font
-	var bar := POWER_BAR
-	var inner := POWER_SCALE
-	power_strip.draw_style_box(power_track_style, bar)
-	_draw_power_fill(inner, last_power, power_history_style, power_history_gloss)
-	_draw_power_fill(inner, power_value, power_live_style, power_live_gloss)
-	for tick in range(1, 100):
-		var x := roundf(lerpf(inner.position.x, inner.end.x, tick / 100.0))
-		var bottom := inner.end.y - 2.0
-		var height := 6.0 if tick % 10 == 0 else (4.0 if tick % 5 == 0 else 2.0)
-		var tint := Color("#5c3b29") if tick <= roundi(power_value * 100.0) else Color(UI.MUTED, 0.82)
-		power_strip.draw_line(Vector2(x, bottom), Vector2(x, bottom - height), tint, 1.0)
-	for value in range(0, 101, 10):
-		var caption := str(value)
-		var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		var x := clampf(lerpf(inner.position.x, inner.end.x, value / 100.0),
-			inner.position.x + width * 0.5, inner.end.x - width * 0.5)
-		power_strip.draw_string(font, Vector2(x - width * 0.5, 13), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GAUGE_INK)
-	if last_power >= 0.0:
-		var x := lerpf(inner.position.x, inner.end.x, last_power)
-		power_strip.draw_dashed_line(Vector2(x, inner.position.y + 1), Vector2(x, inner.end.y - 1), GAUGE_INK, 1.0, 2.0)
-	if power_mark >= 0.0:
-		var x := lerpf(inner.position.x, inner.end.x, power_mark)
-		var tip := Vector2(x, inner.position.y + 2)
-		power_strip.draw_colored_polygon(PackedVector2Array([tip + Vector2(-5, -7), tip + Vector2(5, -7), tip]), POWER_MARK)
-		power_strip.draw_line(tip, Vector2(x, inner.end.y - 1), POWER_MARK, 1.5)
-
-
-func _draw_power_fill(bounds: Rect2, ratio: float, fill: StyleBoxFlat, gloss: StyleBoxFlat) -> void:
-	if ratio <= 0.0:
-		return
-	var width := bounds.size.x * ratio
-	power_strip.draw_style_box(fill, Rect2(bounds.position, Vector2(width, bounds.size.y)))
-	if width > 4.0:
-		power_strip.draw_style_box(gloss, Rect2(bounds.position + Vector2(2, 1), Vector2(width - 4, 6)))
-
-
-func _build_forecast() -> void:
-	forecast_panel = UI.panel(self, Rect2(330, 100, 300, 24), FIELD_PANEL)
-	forecast_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	UI.label(forecast_panel, Rect2(8, 3, 40, 18), "Tiếp", 12, UI.MUTED)
-	for slot in range(2):
-		var chip := UI.panel(forecast_panel, Rect2(46 + slot * 38, 3, 34, 18), UI.EDGE)
-		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		forecast_chips.append(chip)
-		forecast_seats.append(_centered_label(chip, Rect2(0, 0, 34, 18), 11))
-	forecast_note = UI.label(forecast_panel, Rect2(126, 3, 168, 18), "", 12, AMBER)
-	forecast_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-
-## Next two aiming seats; amber note when the selected loadout hands the opponent extra turns.
-func _refresh_forecast(state: Rules) -> void:
-	var upcoming := state.forecast(2)
-	forecast_panel.visible = not upcoming.is_empty()
-	if upcoming.is_empty():
-		return
-	for slot in range(forecast_seats.size()):
-		forecast_chips[slot].visible = slot < upcoming.size()
-		if slot >= upcoming.size():
-			continue
-		var seat: int = upcoming[slot]
-		forecast_seats[slot].text = "P%d" % (seat + 1)
-		forecast_seats[slot].add_theme_color_override("font_color", UI.PLAYERS[seat])
-	var opponent := 1 - state.active
-	var gained := upcoming.count(opponent) - state.forecast(2, 0).count(opponent)
-	var aiming := state.phase == Rules.Phase.AIM
-	if aiming and gained > 0:
-		forecast_note.text = "+%d lượt cho P%d" % [gained, opponent + 1]
-	elif upcoming[0] == state.active:
-		forecast_note.text = "P%d đi liền lượt nữa" % (state.active + 1)
-	else:
-		forecast_note.text = ""
-	forecast_panel.add_theme_stylebox_override("panel", forecast_styles[1 if aiming and gained > 0 else 0])
-	forecast_panel.tooltip_text = "Delay hiện tại: P1 %d · P2 %d. Phát này cộng %d.\nDelay thấp hơn đi trước. Thể lực đã tiêu làm Delay tăng." % [
-		state.delay[0], state.delay[1], state.pending_delay()]
+	DockArt.draw_ruler(power_strip, POWER_SCALE, last_power, power_value, power_mark)
 
 
 func _centered_label(parent: Control, bounds: Rect2, font_size: int, color: Color = UI.INK) -> Label:

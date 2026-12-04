@@ -58,7 +58,7 @@ func _run() -> void:
 	arena.queue_free()
 	await process_frame
 
-	for scene in ["res://battle/skyport.tscn", "res://battle/arena.tscn"]:
+	for scene in ["res://battle/skyport.tscn", "res://battle/rooftop.tscn"]:
 		var other = load(scene).instantiate()
 		root.add_child(other)
 		var name := "06-ben-may" if "skyport" in scene else "07-mai-nha"

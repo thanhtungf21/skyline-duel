@@ -1,5 +1,19 @@
 # Tiến độ Skyline Duel
 
+**SD-02 · HUD nổi khối:** Đã tích hợp mẫu duyệt vào HUD trận chính. Các cụm dùng chung chất liệu, Bay cạnh mặt số, Bỏ lượt dưới đồng hồ. Hàng ba ô trên đã bỏ. Đạo cụ mua kèm truy cập từ các nút đáy. [Chốt phiên](design/gunny-hud-toolbar-analysis.md#chốt-bố-cục-hud-nổi-khối-trong-phiên-2026-12-04)
+
+**SD-07 · Teleport tia xanh:** Đã tích hợp sau duyệt, thay cung bay bằng tia xanh tại điểm đi và đến, vòng 3,15 giây. UI smoke và luật đạt, kiểm tra sự kiện luật và render Godot ở hai kích thước; còn chơi thử.
+
+**SD-07 · SD-11 · Băng, Lựu Đạn và teleport:** Người dùng đã duyệt Băng/Lựu Đạn; đã ghép sprite và hiệu ứng vào trận, luật và UI smoke đạt, còn kiểm render Băng/Lựu Đạn. Teleport tia xanh đã tích hợp.
+
+**Rà bàn giao 2026-12-04:** Các ghi chú bản nháp cũ bên dưới là lịch sử; trạng thái duyệt Băng/Lựu Đạn và Bay theo các dòng đầu trang. Việc người dùng còn cần quyết định gồm preview Áo Tù trưởng, phương án Xưởng và icon Hạt nhân mới nếu tiếp tục các hạng mục đó. Kiểm thử, đối chiếu luật và xem render sau tích hợp có thể làm nội bộ; cảm nhận khi chơi vẫn cần người chơi thử.
+
+**Kiểm lại mã hiện tại 2026-12-04:** Godot 4.7.2 trên Windows chạy `tests/ui_smoke.gd` và `tests/match_rules_items.gd` headless đều PASS, mã thoát 0. Godot báo không đọc được kho chứng chỉ hệ thống. Chưa kiểm render Băng/Lựu Đạn sau tích hợp hoặc chơi tương tác trong lượt rà này; các ghi chú cũ báo thiếu Godot phản ánh môi trường tại thời điểm đó.
+
+**SD-05 · SD-11 · Chọn vũ khí phòng Công bằng:** Chỉ số thật đứng đầu và mặc định; cả hai ghế Công bằng chọn được ba vũ khí demo, giữ cơ chế gốc từng món với 1.000 HP và chỉ số chuẩn không cộng cường hóa. Cần kiểm tra chọn từng ghế, đổi chế độ, vào trận và chơi lại bằng UI smoke và render hai kích thước.
+
+**SD-05 · Chuyển lượt:** Tiêu chí nghiệm thu: thông báo ghế đến lượt xuất hiện mượt ở đầu mỗi lượt có thể chơi; camera chuyển liên tục; khóa thao tác và giữ đủ 20 giây đến khi thông báo kết thúc; bỏ lượt, hết giờ, lượt thêm, Băng, chơi lại và phòng tập hoạt động đúng. Cần chạy kiểm thử và xem render Godot trên màn hình ảo.
+
 **SD-05 · Đang làm:** Đã thêm luật tối đa 30 lượt, đầu hàng, HUD kết quả và chọn phòng Công bằng; P1 đầu hàng không nhận thưởng, thoát hoặc chơi lại giữa trận tính P1 đầu hàng. Đã sửa dải Tiếp ở giới hạn lượt; kiểm thử luật, UI smoke và render ba kích thước đạt. Còn chơi thử.
 
 Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 và HUD theo bản duyệt. SD-05 và SD-11 đã kiểm tra luồng mặc trang phục trong Túi và hiển thị trong trận trên Godot 4.7.2.
@@ -42,11 +56,53 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 | SD-05 · SD-11 | Tư thế ngang, bò và nằm bắn | Đã tích hợp local | Bò trái/phải quay theo hướng di chuyển, vũ khí sau lưng khi chờ và bò. Giữ bắn mới rút vũ khí, đường ngắm và đạn cùng hướng, hết động tác thì cất lại. [Kế hoạch](plan/sd-05-full-turn.md#tư-thế-nhìn-ngang-bò-và-nằm-bắn) |
 
 | SD-05 · SD-11 | Chín vũ khí và vị trí đeo | Đã tích hợp local, cân bằng chờ chơi thử | Chọn chín món cho hai ghế, giữ tay trống khi bò và chờ, đeo theo hình dáng. Có giới hạn góc, hố, phòng thủ, chí mạng, Pow và lợi thế Nhanh theo cấu hình thử. [Kế hoạch](plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) |
-| SD-11 | Ba vũ khí chính của demo | Đã tích hợp local | Pháo, Lựu Đạn và Sấm Sét là ba lựa chọn trong Túi và phòng Chỉ số thật. Công bằng hiện Pháo cho hai ghế với chỉ số chuẩn. Hồ sơ cũ giữ món ẩn và cấp rèn. Ba hiệu ứng đọc được ở 960×540 và 640×360. Ngoại hình chốt 2026-12-04: ống pháo hoa, lựu đạn chốt cam, súng ngắn, đeo chéo lưng; hiệu ứng đạn chờ đợt riêng. [Phạm vi demo và phần chờ](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
+| SD-11 | Ba vũ khí chính của demo | Đã tích hợp local | Pháo, Lựu Đạn và Sấm Sét có thể chọn ở cả hai ghế phòng Công bằng; Chỉ số thật tôn trọng sở hữu P1. Công bằng giữ chỉ số chuẩn và đặc tính gốc vũ khí. Hồ sơ cũ giữ món ẩn và cấp rèn. Ngoại hình chốt 2026-12-04: ống pháo hoa, lựu đạn chốt cam, súng ngắn, đeo chéo lưng; hiệu ứng Lựu Đạn đã duyệt và tích hợp, còn kiểm render. [Phạm vi demo và phần chờ](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 
 ## Bàn giao
 
-- **SD-07 · SD-11 · Băng/Bay/Lựu Đạn — làm tiếp từ đây** — Claude đã rà biên bản Codex và viết lại hai bản thử (`bang-bay-chat-lieu-arena.gd`, `luu-dan-arena.gd` trong `captures/2026-12-04/vu-khi-gunny41/out/dan/`) để chỉ vẽ đạn của mình, còn lại trả cho `_draw_projectile` gốc; kiểm `kiem-ban-thu-viet-lai.gd` 42/42, `kiem-luu-dan.gd` 16/16 PASS. Code game chưa đổi. **Người dùng đã duyệt concept máy bay giấy (Bay) và nổ Lựu Đạn ngày 2026-12-04**, giao tích hợp code; đã đọc xong chỗ nối trong `battle/arena.gd` nhưng chưa sửa: `_draw_projectile` (nhánh TELEPORT đang vẽ tam giác, FREEZE chấm tròn, Lựu Đạn qua `WeaponArt.projectile`), `_draw_ice` (khung chữ nhật → khối băng của bản thử), `_consume_events` (`thaw`, `teleport` thêm hiệu ứng vỡ băng và vòng đáp tại `event.to` khi `from != to`), `_draw` (chớp/vòng/bụi cho blast `id == "grenade"`). Asset nguồn: `bang-tang-bang.png` vùng (455,180,1340,400), `bay-may-bay-sprite.png` vùng (360,260,1050,430), `luu-dan.png`; thu nhỏ vào `art/equipment/arsenal/shots/` như ảnh tia. Ảnh nguồn, concept và script thử cần dùng **đã commit ngoại lệ** bằng `git add -f` trong `captures/2026-12-04/` (thư mục vẫn bị bỏ qua, file mới phải `add -f`); Godot/Xvfb máy mới tự cài. Việc tiếp: (1) tích hợp như trên; (2) quyết có thêm trường `ok` vào sự kiện `teleport`; (3) thêm ca Bay bị tường/đối thủ chặn, vỡ băng qua phát bắn thật, băng rã khi hết lượt; (4) xác minh P1 đứng tại vòng đáp; (5) sau duyệt mới chuyển thành nhánh trong `battle/arena.gd`. Chạy kiểm: `SKYLINE_XVFB=/tmp/skyline-xvfb-audit GODOT_BIN=/tmp/skyline-render-audit/Godot_v4.7.2-stable_linux.x86_64 tools/capture-script.sh res://captures/2026-12-04/vu-khi-gunny41/out/dan/kiem-ban-thu-viet-lai.gd`. [Review và checklist](plan/sd-11-review-bang-bay-luu-dan.md)
+- **SD-02 · HUD nổi khối:** Đã tích hợp. Theo ảnh tham chiếu Gunny, thanh Thể lực xanh mảnh có vạch, thanh Máu đỏ dày. Số nằm giữa thanh, nhãn trong ô tối bên phải. Render hai cỡ tại `captures/2026-12-04/sd02-mau-the-luc-tham-chieu/`. UI smoke kiểm Góc/Lực/Nộ, Bay/Băng mua kèm, Bỏ lượt, chơi lại và Phòng tập. Còn chơi thử tương tác.
+
+- **SD-02 · HUD:** Chờ chọn một trong ba ảnh mô phỏng theo Gunny tại `captures/2026-12-04/sd02-hud-gunny41/`; chưa tích hợp. Godot Linux trong WSL không còn ở đường dẫn tạm, nên chưa render được scene mới trên Xvfb.
+
+- **SD-02 · SD-07 · Phòng chờ và chọn đạo cụ bằng icon** — Tiêu chí: chọn P1/P2, bấm Băng/Bay/Hạt nhân để thêm vào ô trống, bấm ô đã mang để bỏ; hiển thị ví, tổng và báo túi đầy, giữ cách tính phí hiện tại. Bố cục dựa trên phân tích DDTank41 `7fcb552`, `Source Flash/src/room/view/RoomRightPropView.as` và `RoomPropCell.as`. Không mở được mã nguồn trực tiếp trong phiên này; dùng đối chiếu đã ghi. UI smoke kiểm chọn, bỏ, đổi ghế, túi đầy đạt. Đã xem Godot qua Xvfb ở 960×540 và 640×360 có món đã chọn (`captures/2026-12-04/sd02-phong-cho-icon/`); còn chơi thử.
+
+- **SD-07 · Kiểm tra mua đạo cụ** — Đã chạy lại luật, UI smoke và kịch bản `captures/check-purchased-items.gd`: kiểm tra hai Băng cùng ghế, tiêu từng lượt, đổi ghế, chơi lại, thiếu vàng và Sấm Sét mặc định đều đạt. WSL từ chối truy cập nên chưa kiểm render hoặc chơi thử tương tác.
+
+- **SD-07 · Mua ba ô đạo cụ; SD-05 · Chọn súng** — Tiêu chí: phòng chọn tối đa ba ô mỗi ghế, giá thử 50 vàng/ô từ ví P1, chặn thiếu vàng, trừ khi vào trận; Băng/Bay/Hạt nhân chỉ dùng theo số ô đã mua, mỗi phát tiêu một ô, hủy chọn giữ ô, chơi lại không cấp lại. Bỏ dải và công tắc Hỗ trợ trận. Ô chọn súng được chỉnh màu, Sấm Sét mặc định khi mở phòng mới. Kiểm thử luật và UI smoke đạt; cần xem render 960×540/640×360 trên màn hình ảo và chơi thử; WSL bị từ chối truy cập.
+
+- **SD-07 · Tốc độ teleport và đạo cụ mua kèm** — Tiêu chí: pha biến mất tại nguồn nhanh gấp đôi, pha xuất hiện tại đích giữ nhịp cũ; luật đáp và giảm chuyển động giữ nguyên. Đã chỉnh pha nguồn 0,7875 giây, pha đích 1,575 giây; luật và UI smoke đạt, cần xem render/chơi thử. Ba ô đạo cụ mua kèm trong HUD còn để trống, chưa có luồng mua hoặc mang món trong phòng; quyết định và triển khai thuộc GM-8c/D1.
+
+- **SD-05 · Báo hết thể lực di chuyển** — Tiêu chí: khi cố đi hoặc vừa đi hết ngân sách, HUD báo “Thể lực không đủ để di chuyển.”; vẫn quay hướng tại chỗ và không báo nhầm khi gặp vật cản. UI smoke đạt; cần xem render trên màn hình ảo, WSL hiện từ chối truy cập.
+
+- **SD-07 · Teleport tia xanh** — `battle/arena.gd` hiển thị tia tại nguồn/đích, không bay qua giữa; thất bại và giảm chuyển động không chạy hoạt ảnh. UI smoke, luật và render hai kích thước qua desktop riêng đạt. Cần chơi thử tương tác; động tác ném máy bay là hạng mục riêng.
+
+- **SD-07 · Ném máy bay** — Đã tích hợp tư thế cầm/ném, sprite máy bay và vệt bong bóng; giữ tia dịch chuyển. Đã xem Godot scene thật hai ghế, hai cỡ, thường/giảm và phát đáp; kiểm thử luật, avatar và UI smoke đạt. Còn kiểm ca bị chặn và chơi thử.
+
+- **SD-07 · Rà động tác Bay** — Mã hiện dùng hoạt ảnh vũ khí đang trang bị khi phóng; chưa có tư thế cầm/ném máy bay hay vệt bong bóng. Máy bay là hình đa giác đơn giản; teleport tia xanh đã tích hợp. Cần duyệt bản nháp ingame của động tác ném.
+
+- **SD-07 · Khung buff vuông** — Đã bỏ nút và phím 9 (Băng), giữ luật Băng; người dùng duyệt mẫu và yêu cầu áp dụng, tám ô buff nay vuông 30×30 với số ở góc và viền sáng khi chọn. UI smoke đạt Godot 4.7.2; cần xem render 960×540/640×360 trên màn hình ảo, WSL hiện từ chối truy cập. Concept `captures/2026-12-04/sd07-khung-vuong/index.html`.
+
+- **SD-02 · HUD gió và lượt** — Tiêu chí: bỏ dải dự báo người đi tiếp, nền bao cụm gió, dòng trạng thái trên gió và chữ “Lực gió”; giữ hướng, giá trị gió và chân dung. Đã sửa HUD và cập nhật UI smoke; cần chạy smoke và xem render Godot 960×540/640×360 khi có Godot và màn hình ảo (Godot không có trên PATH, WSL từ chối truy cập).
+
+- **SD-05 · Quay khi hết thể lực** — Tiêu chí: trong pha ngắm 1v1, hết thể lực vẫn quay được hai hướng mà không đổi vị trí hay thể lực; khóa thao tác ngoài pha ngắm và ở phòng tập giữ nguyên. Đã sửa luật và điều khiển, thêm kiểm thử; chờ chạy Godot và xem render do máy không tìm thấy Godot, WSL từ chối truy cập.
+
+- **SD-05 · Báo lượt liên tiếp** — Đồng bộ thông báo trước khi tiến đồng hồ theo số lượt, kể cả cùng ghế đi tiếp hoặc đối thủ bị Băng bỏ lượt; thêm ca UI smoke kiểm thông báo và 20 giây. Chưa chạy được Godot hay xem render trên màn hình ảo trong phiên này.
+
+- **SD-02 · SD-05 · Sân demo mặc định** — Cầu Vồng là sân mặc định của phòng mới và cảnh trận mở trực tiếp. UI smoke xác nhận vào 1v1, Phòng tập và chơi lại trên Cầu Vồng. Bến Mây và Mái nhà hoàng hôn vẫn vào đúng sân khi chọn riêng. Render Godot 960×540/640×360 ở `captures/2026-12-04/sd02-map-demo/`. [Cấu hình demo](plan/sd-05-demo-data.md#bản-demo-mặc-định)
+
+- **SD-02 · SD-07 · Phím nhanh và dải buff** — Cột 1–9 lần lượt là +2, ×3, +1, +50%, +40%, +30%, +20%, +10%, Băng. Bay (F), Hạt nhân và Khiên nằm ở thanh dưới. +40%/+20%/+10% có phí thử 80/60/50 thể lực. Dải **Đang bật** nằm ngay trên thước lực. Render Godot 960×540/640×360 ở `captures/2026-12-04/sd07-thu-tu-phim/`. [Luật và phí](rules/health-and-skills.md#đạo-cụ)
+
+- **SD-05 · SD-11 · Phòng Công bằng** — Đã cho chọn ba vũ khí demo cho hai ghế, dùng đặc tính vũ khí gốc với 1.000 HP và chỉ số chuẩn; Chỉ số thật đứng đầu và mặc định. Chưa chạy UI smoke hoặc xem render vì không tìm thấy Godot, WSL từ chối truy cập. Cần kiểm cả vũ khí P1 chưa sở hữu, đổi chế độ và chơi lại.
+
+- **SD-11 · Kiểm tra hiệu ứng và model** — Tia Pháo/Sấm Sét mới chỉ dùng cho đạn thường, chế độ giảm chuyển động thay tia bằng chấm, hiệu ứng chạm vẫn cũ. Lựu Đạn đã duyệt và tích hợp, còn kiểm render. Model B chỉ áp dụng bộ Phi công, tóc ngắn và mũ trống hoặc phi công; các tổ hợp khác dùng atlas cũ.
+
+- **SD-05 · Chuyển lượt** — Đã thêm thông báo 1,5 giây và giữ đồng hồ trong lúc camera chuyển. Chưa chạy UI smoke hoặc xem render do không tìm thấy Godot và WSL từ chối truy cập; cần kiểm các ca trong tiêu chí ở đầu trang.
+
+- **SD-02 · Nhịp thanh lực** — Giảm tốc độ còn 2/3: đi từ 0 đến 100% và về 0% mất 3,3 giây mỗi chiều. Tiêu chí: giữ–thả vẫn bắn đúng lực, đảo chiều ở 100% và xử lý về 0% như trước. Chờ UI smoke, render và chơi thử: máy không tìm thấy Godot, WSL bị từ chối truy cập. [Luật](rules/match-flow.md)
+
+- **SD-07 · Sửa Bay trên Cầu Vồng và hồi lượt dùng** — Đã tái hiện phát 45°, lực 45%, gió 0 chạm vòm nhưng không đổi vị trí. Đã sửa chỗ đứng trên dốc, thêm kết quả đáp hợp lệ và hồi từng ghế vào lượt N+2. Luật và UI smoke đạt. Ảnh Godot ở `captures/2026-12-04/sd07-bay-hoi/` tại 960×540 và 640×360. [Tiêu chí SD-07](plan/sd-07-items.md)
+
+- **SD-07 · SD-11 · Băng/Bay/Lựu Đạn — bản duyệt trước tích hợp** — Bản chạy Godot tại `captures/2026-12-04/vu-khi-gunny41/out/dan/ban-duyet/index.html` có ảnh 960×540 và 640×360, kiểm hai hướng và hai chế độ chuyển động. Băng/Lựu Đạn đã được duyệt và tích hợp; Bay sau đó chuyển sang tia xanh. Cần kiểm render Băng/Lựu Đạn từ trận thật sau tích hợp. [Checklist và cách chạy lại](plan/sd-11-review-bang-bay-luu-dan.md#bản-chạy-cổng-b)
 
 
 - **SD-11 · Vệt đạn mới** — Đã duyệt và tích hợp: Pháo và Sấm Sét vẽ đầu đạn bằng ảnh tia `art/equipment/arsenal/shots/` (thu từ `phao-tia.png`, `sam-set-tia.png`) và vệt mảnh cam/xanh; Pow đầu ×1,4 có quầng, vệt dày sáng hơn (Pháo Pow cũng nhận ra); giảm chuyển động là chấm có viền. Hiệu ứng chạm giữ bản cũ. Bảng duyệt `screenshots/sd-11/dan-tia/01-bang-so-sanh-1200.png`, kịch bản `tools/captures/sd11_dan_tia.gd`.

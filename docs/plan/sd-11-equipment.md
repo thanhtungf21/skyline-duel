@@ -38,7 +38,7 @@ Mục tiêu: người chơi sở hữu vật phẩm, mặc lên nhân vật, xem
 | Trang trí | Mặt | Mặt cười, vệt sơn má. | Mở rộng |
 | Trang trí | Cánh | Cánh vải, cánh mây. | Mở rộng |
 
-Phòng Công bằng là mặc định, dùng cùng bộ `balanced`, cấu hình đạn và vũ khí `standard` cho cả hai ghế. Giữ hình áo, mũ và đồ trang trí đã mặc. Chỉ hiện skin vũ khí tương thích với vũ khí chuẩn để người chơi vẫn đọc được loại đạn. Chỉ số thật dùng bộ đồ đã xác thực, tính một lần khi tạo trận. Đạo cụ SD-07 như Băng và Bay vẫn có ngân sách và số lần dùng riêng trong từng trận. [Cấu hình demo](sd-05-demo-data.md#bản-demo-mặc-định)
+Chỉ số thật là mặc định, dùng bộ đồ đã xác thực, tính một lần khi tạo trận. Phòng Công bằng dùng chỉ số chuẩn cho hai ghế, giữ ngoại hình và đặc tính gốc của vũ khí demo được chọn, không cộng cường hóa. Đạo cụ SD-07 như Băng và Bay vẫn có ngân sách và số lần dùng riêng trong từng trận. [Cấu hình demo](sd-05-demo-data.md#bản-demo-mặc-định)
 
 Trong Chỉ số thật, ba vũ khí nên tạo ba cách ngắm. Vũ khí chuẩn làm mốc, vũ khí tập trung đổi bán kính nổ lấy sát thương khi trúng sát tâm, còn vũ khí khoét rộng đổi sát thương trực tiếp lấy khả năng phá chỗ đứng. Cần SD-09 để đo giá trị của vũ khí khoét rộng. Đồ chỉ số nên tạo lựa chọn tương tự giữa Công, Phòng thủ, Nhanh và HP theo ngân sách SD-10. Trước khi thêm cường hóa, thử bộ hoàn chỉnh để xem mỗi cách phối thay đổi số phát cần trúng và lợi thế đi trước ra sao. [Chỉ số SD-10](sd-10-stats.md)
 
@@ -254,13 +254,13 @@ Rà vòng đầu ngày 2026-12-04 trên bản sao Godot. Pháo nâng bằng hai 
 
 **Quyết định ngày 2026-12-04.** Hoàn thiện ba vũ khí đại diện trước để chốt mức chất lượng chung cho cả danh mục. Pháo làm mẫu bắn có độ giật, Lựu Đạn làm mẫu ném tay, Sấm Sét làm mẫu tụ và phóng điện. Bản demo tập trung vào ba món này trong suốt đợt chơi thử. Những món khác chờ đợt hoàn thiện tổng thể.
 
-Demo dùng **Pháo, Lựu Đạn và Sấm Sét** với hiệu ứng đã duyệt. Phòng Chỉ số thật và Phòng tập cho chọn các món demo. Phòng Công bằng cố định hình và hiệu ứng Pháo cho hai ghế, áp dụng chỉ số chuẩn và 1.000 HP. Hồ sơ đang lưu vũ khí ẩn hoặc ô trống dùng Pháo khi vào demo. Túi, Cửa hàng và Xưởng chỉ hiện các vũ khí trong danh sách demo. Việc ẩn giữ nguyên bản ghi sở hữu, món đã lưu, cấp cường hóa và động tác từng món trong mã.
+Demo dùng **Pháo, Lựu Đạn và Sấm Sét**. Phòng Chỉ số thật và Phòng tập cho chọn các món demo đủ điều kiện sở hữu. Phòng Công bằng cho cả hai ghế chọn ba món, áp dụng chỉ số chuẩn và 1.000 HP nhưng giữ đặc tính gốc vũ khí. Hồ sơ đang lưu vũ khí ẩn hoặc ô trống dùng Pháo khi vào demo. Túi, Cửa hàng và Xưởng chỉ hiện các vũ khí trong danh sách demo. Việc ẩn giữ nguyên bản ghi sở hữu, món đã lưu, cấp cường hóa và động tác từng món trong mã.
 
-**Ngoại hình ba vũ khí demo · chốt 2026-12-04.** Pháo là ống pháo hoa đỏ, Lựu Đạn là quả xanh có chốt cam, Sấm Sét là súng ngắn. Cả ba đeo chéo lưng. Sấm Sét lật theo trục nòng khi đeo và xoay về khi rút. Pháo và Sấm Sét rút qua một điểm trước ngực để không bị đầu che, rồi cầm bằng hai tay (nắm báng, đỡ nòng). Lựu Đạn lấy từ lưng bằng tay ném. Sprite cắt từ bản preview đã duyệt vào [arsenal](../../art/equipment/arsenal), nên icon Túi, Cửa hàng và đạn Lựu Đạn cũng dùng hình mới. Thông số đeo, rút và tay nằm ở `ITEMS` trong [battle_weapon_art.gd](../../equipment/battle_weapon_art.gd). Hiệu ứng đạn, chạm và Pow chưa chốt, thuộc đợt riêng. [Đeo, rút, ngắm, bắn](../../screenshots/sd-11/ngoai-hinh-ba-vu-khi/)
+**Ngoại hình ba vũ khí demo · chốt 2026-12-04.** Pháo là ống pháo hoa đỏ, Lựu Đạn là quả xanh có chốt cam, Sấm Sét là súng ngắn. Cả ba đeo chéo lưng. Sấm Sét lật theo trục nòng khi đeo và xoay về khi rút. Pháo và Sấm Sét rút qua một điểm trước ngực để không bị đầu che, rồi cầm bằng hai tay (nắm báng, đỡ nòng). Lựu Đạn lấy từ lưng bằng tay ném. Sprite cắt từ bản preview đã duyệt vào [arsenal](../../art/equipment/arsenal), nên icon Túi, Cửa hàng và đạn Lựu Đạn cũng dùng hình mới. Thông số đeo, rút và tay nằm ở `ITEMS` trong [battle_weapon_art.gd](../../equipment/battle_weapon_art.gd). Hiệu ứng Lựu Đạn đã duyệt và tích hợp; kiểm render trận thật còn lại theo [bàn giao](../STATUS.md). [Đeo, rút, ngắm, bắn](../../screenshots/sd-11/ngoai-hinh-ba-vu-khi/)
 
 **Chờ hoàn thiện sau demo.** Súng chuẩn và các kiểu ống gió, Lu Gạch, Phi Tiêu, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ.
 
-**Nghiệm thu phạm vi demo.** Ba món xuất hiện trong Túi và cả hai ghế phòng Chỉ số thật. Hồ sơ có món ẩn vào trận bằng Pháo và vẫn giữ bản ghi cũ. Cả hai ghế Công bằng hiện Pháo với luật cân bằng. Hiệu ứng đã duyệt xuất hiện qua lối vào trận thường ở 960×540 và 640×360. [Danh sách demo](../../equipment/catalog.gd) · [Luật phòng](../rules/match-flow.md)
+**Nghiệm thu phạm vi demo.** Ba món xuất hiện trong Túi và cả hai ghế Công bằng; Chỉ số thật tôn trọng sở hữu P1. Hồ sơ có món ẩn vào trận bằng Pháo và vẫn giữ bản ghi cũ. Cả hai ghế Công bằng dùng đúng vũ khí đã chọn với chỉ số nhân vật chuẩn. Hiệu ứng đã duyệt xuất hiện qua lối vào trận thường ở 960×540 và 640×360. [Danh sách demo](../../equipment/catalog.gd) · [Luật phòng](../rules/match-flow.md)
 
 #### Chuẩn nghiệm thu khi mở lại vũ khí
 

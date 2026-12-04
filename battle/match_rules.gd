@@ -3,10 +3,10 @@ extends RefCounted
 enum Phase { AIM, FLIGHT, FINISHED }
 enum Skill { GUARD }
 ## Battle items. PLUS_ONE / PLUS_TWO / TRIPLE change how many bullets a shot fires.
-## FREEZE / TELEPORT replace the bullet and have limited charges per match.
+## FREEZE and TELEPORT replace the bullet. TELEPORT recharges during the match.
 ## DAMAGE_30 / DAMAGE_50 add to the shot's damage multiplier and can be stacked (SD-12 GM-3).
 ## NUCLEAR replaces the bullet with a wide blast and a deep crater, once per match (SD-07 D7).
-enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR }
+enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR, DAMAGE_10, DAMAGE_20, DAMAGE_40 }
 enum Ammo { NORMAL, FREEZE, TELEPORT, NUCLEAR }
 
 const Maps = preload("res://battle/duel_map.gd")
@@ -49,9 +49,11 @@ const TELEPORT_MAX_ANGLE := 90.0
 const MAX_STAMINA := 240
 const STAMINA_AGILITY_STEP := 30
 const SKILL_COSTS := [85]
-const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150]
-const DAMAGE_BONUS := {Item.DAMAGE_30: 0.3, Item.DAMAGE_50: 0.5}
-const ITEM_CHARGES := {Item.FREEZE: 1, Item.TELEPORT: 1, Item.NUCLEAR: 1}
+const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150, 50, 60, 80]
+const DAMAGE_BONUS := {Item.DAMAGE_10: 0.1, Item.DAMAGE_20: 0.2,
+	Item.DAMAGE_30: 0.3, Item.DAMAGE_40: 0.4, Item.DAMAGE_50: 0.5}
+const ITEM_CHARGES := {Item.FREEZE: 1, Item.NUCLEAR: 1}
+const TELEPORT_RECHARGE_TURNS := 2
 ## Items that replace the bullet, and the ammo each one loads.
 const AMMO_ITEMS := {Item.FREEZE: Ammo.FREEZE, Item.TELEPORT: Ammo.TELEPORT, Item.NUCLEAR: Ammo.NUCLEAR}
 ## SD-07 D7 Nuclear: damage reach is BLAST_RADIUS × 1.75 (82 → 143.5 px) with the usual falloff, the weapon's
@@ -144,6 +146,9 @@ var frozen := PackedInt32Array([0, 0])
 ## Counts the frozen player's real turns after thawing; while above 0 a freeze shot has no effect.
 var freeze_immune := PackedInt32Array([0, 0])
 var item_charges := [{}, {}]
+var purchased_items := false
+## Match turn at which each seat can fire Bay again. Skipped turns use the same turn counter.
+var teleport_ready_turn := PackedInt32Array([0, 0])
 var flights: Array[Dictionary] = []
 var rounds_left := 0
 var active := 0
@@ -314,9 +319,11 @@ func can_move() -> bool:
 
 
 func move_active(direction: int) -> void:
-	if direction == 0 or not can_move():
+	if direction == 0 or practice or phase != Phase.AIM:
 		return
 	facing[active] = signf(direction)
+	if not can_move():
+		return
 	var position := feet[active]
 	var half_width := FIGHTER_SIZE.x / 2.0
 	var distance := minf(MOVE_PER_STEP, walk_left()) * signi(direction)
@@ -445,11 +452,9 @@ func item_selected(item: int) -> bool:
 			return extra_shots == 2
 		Item.TRIPLE:
 			return spread
-		Item.DAMAGE_30, Item.DAMAGE_50:
-			return item in damage_items
 	if AMMO_ITEMS.has(item):
 		return ammo == AMMO_ITEMS[item]
-	return false
+	return item in damage_items
 
 
 ## The item that loaded the current ammo, or -1 for a normal bullet.
@@ -458,7 +463,15 @@ func ammo_item() -> int:
 
 
 func charges_left(item: int) -> int:
+	if purchased_items and AMMO_ITEMS.has(item):
+		return item_charges[active].get(item, 0)
+	if item == Item.TELEPORT:
+		return int(teleport_turns_left(active) == 0)
 	return item_charges[active].get(item, -1)
+
+
+func teleport_turns_left(seat: int) -> int:
+	return maxi(0, teleport_ready_turn[seat] - turn)
 
 
 ## Selecting an item spends its stamina at once; deselecting it while aiming refunds it.
@@ -475,6 +488,8 @@ func can_toggle_item(item: int) -> bool:
 		return false
 	if charges_left(item) == 0:
 		return false
+	if DAMAGE_BONUS.has(item):
+		return ammo == Ammo.NORMAL and stamina[active] >= ITEM_COSTS[item]
 	var refund := 0
 	match item:
 		Item.PLUS_ONE, Item.PLUS_TWO:
@@ -484,9 +499,6 @@ func can_toggle_item(item: int) -> bool:
 				refund = ITEM_COSTS[Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO]
 		Item.TRIPLE:
 			if ammo != Ammo.NORMAL or rage_armed:
-				return false
-		Item.DAMAGE_30, Item.DAMAGE_50:
-			if ammo != Ammo.NORMAL:
 				return false
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			if extra_shots > 0 or spread or not damage_items.is_empty() or rage_armed:
@@ -499,6 +511,14 @@ func can_toggle_item(item: int) -> bool:
 func toggle_item(item: int) -> bool:
 	if not can_toggle_item(item):
 		return false
+	if DAMAGE_BONUS.has(item):
+		if item_selected(item):
+			damage_items.erase(item)
+			stamina[active] += ITEM_COSTS[item]
+		else:
+			damage_items.append(item)
+			stamina[active] -= ITEM_COSTS[item]
+		return true
 	if item_selected(item):
 		stamina[active] += ITEM_COSTS[item]
 		match item:
@@ -506,8 +526,6 @@ func toggle_item(item: int) -> bool:
 				extra_shots = 0
 			Item.TRIPLE:
 				spread = false
-			Item.DAMAGE_30, Item.DAMAGE_50:
-				damage_items.erase(item)
 			_:
 				ammo = Ammo.NORMAL
 		return true
@@ -518,8 +536,6 @@ func toggle_item(item: int) -> bool:
 			extra_shots = 1 if item == Item.PLUS_ONE else 2
 		Item.TRIPLE:
 			spread = true
-		Item.DAMAGE_30, Item.DAMAGE_50:
-			damage_items.append(item)
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			if ammo != Ammo.NORMAL:
 				stamina[active] += ITEM_COSTS[ammo_item()]
@@ -547,7 +563,11 @@ func fire(angle: float, power: float) -> void:
 	_volley_round = 0
 	_flight_step_progress = 0
 	rounds_left = extra_shots
-	if ammo != Ammo.NORMAL:
+	if purchased_items and ammo != Ammo.NORMAL:
+		item_charges[active][ammo_item()] -= 1
+	elif ammo == Ammo.TELEPORT:
+		teleport_ready_turn[active] = turn + TELEPORT_RECHARGE_TURNS
+	elif ammo != Ammo.NORMAL:
 		item_charges[active][ammo_item()] -= 1
 	if practice:
 		shots += 1
@@ -940,15 +960,21 @@ func _settle(index: int) -> void:
 ## stepping back toward the shooter when the spot is inside a wall or the opponent.
 func _teleport_to(point: Vector2) -> void:
 	var half_width := FIGHTER_SIZE.x / 2.0
-	var back := signf(feet[active].x - point.x)
+	var from := feet[active]
+	var back := signf(from.x - point.x)
 	if back == 0.0:
 		back = -1.0 if active == 0 else 1.0
 	var opponent := fighter(1 - active)
+	var on_rainbow := map_id == Maps.Id.RAINBOW and point.y <= Maps.rainbow_ground(point.x, 1.0) + MAX_CLIMB
 	var offset := 0.0
 	while offset <= TELEPORT_SEARCH:
 		var x := clampf(point.x + back * offset, half_width, WIDTH - half_width)
 		offset += TELEPORT_SEARCH_STEP
-		var ground := _ground_below(x, point.y - 1.0)
+		var min_y := point.y - 1.0
+		if on_rainbow:
+			# A slope can support one edge of the fighter's feet above the projectile's impact.
+			min_y = minf(min_y, Maps.rainbow_ground(x, half_width))
+		var ground := _ground_below(x, min_y)
 		if not is_finite(ground):
 			continue
 		var spot := Vector2(x, ground)
@@ -962,10 +988,10 @@ func _teleport_to(point: Vector2) -> void:
 				break
 		if blocked:
 			continue
-		events.append({"type": "teleport", "from": feet[active], "to": spot})
+		events.append({"type": "teleport", "from": from, "to": spot, "ok": true})
 		feet[active] = spot
 		return
-	events.append({"type": "teleport", "from": feet[active], "to": feet[active]})
+	events.append({"type": "teleport", "from": from, "to": from, "ok": false})
 
 
 func _end_volley() -> void:

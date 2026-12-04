@@ -38,25 +38,28 @@ func _run() -> void:
 	root.size = Vector2i(960, 540)
 	await _check_admin_aim()
 	await _check_camera_and_minimap()
+	_check_consecutive_turn_intro()
 	var result := change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	if result != OK:
 		push_error("Could not load the game's main scene")
 		_finish(1)
 		return
 	await scene_changed
+	await process_frame
 	await _check_lobby()
+	await _check_default_demo_map()
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "The arena entry opens the room")
 	_check(current_scene.mode == 0 and current_scene.mode_buttons[0].button_pressed, "The arena entry opens the duel tab")
-	_check(current_scene.map_buttons[Maps.Id.RAINBOW].button_pressed, "Rainbow is the featured test map")
-	_check(current_scene.fair_mode and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "Fair room starts with standard HP")
+	_check(current_scene.map_buttons[Maps.Id.RAINBOW].button_pressed, "A fresh duel room selects Rainbow by default")
+	_check(not current_scene.fair_mode, "Actual stats are the default")
 	_check(current_scene.fair_buttons[0].button_pressed and not current_scene.fair_buttons[1].button_pressed,
-		"The stat rule shows Công bằng as the selected step")
-	_check(current_scene.weapon_selectors[0].text.ends_with("· Công bằng"), "A fair seat names the rule beside Cannon")
+		"The first stat rule selects actual stats")
 	await _mouse_click(current_scene.fair_buttons[1].get_global_rect().get_center())
-	_check(not current_scene.fair_mode and current_scene.fair_buttons[1].button_pressed
-		and not current_scene.fair_buttons[0].button_pressed, "The room can switch to actual stats")
+	_check(current_scene.fair_mode and current_scene.fair_buttons[1].button_pressed
+		and not current_scene.fair_buttons[0].button_pressed and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "The room can switch to fair stats")
 	_check(current_scene.mode_buttons[0].button_pressed, "The stat rule does not change the mode tab")
-	_check(not current_scene.weapon_selectors[0].text.contains("Công bằng"), "Actual stats drop the fair label from the weapon")
+	_check(not current_scene.weapon_selectors[0].disabled, "Fair mode permits weapon selection")
+	await _mouse_click(current_scene.fair_buttons[0].get_global_rect().get_center())
 	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
 	_check(current_scene.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
 	_check(not current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
@@ -94,12 +97,39 @@ func _run() -> void:
 	var toolbar: Panel = arena.hud.combat_panel
 	var items: Array[Button] = arena.hud.item_buttons
 	_check(toolbar.position.y > arena.hud.map_panel.get_rect().end.y
-		and items[Rules.Item.PLUS_TWO].position.y < items[Rules.Item.TRIPLE].position.y
-		and items[Rules.Item.TRIPLE].position.y < items[Rules.Item.PLUS_ONE].position.y,
-		"The combat column starts below the minimap in the approved order")
-	_check(arena.hud.carried_panel.get_child_count() == 3
-		and items[Rules.Item.TELEPORT].get_global_rect().position.y > toolbar.get_global_rect().end.y,
-		"Purchased-item slots and Bay sit in the bottom HUD")
+		and toolbar.get_global_rect().end.y <= arena.hud.help_button.get_global_rect().position.y,
+		"The combat column fits below the minimap and above the bottom controls")
+	var numbered_items := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_ONE, Rules.Item.DAMAGE_50,
+		Rules.Item.DAMAGE_40, Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_10]
+	var numbered_buttons: Array[Button] = [items[Rules.Item.PLUS_TWO], items[Rules.Item.TRIPLE], items[Rules.Item.PLUS_ONE],
+		arena.hud.damage_buttons[1], arena.hud.damage_buttons[4], arena.hud.damage_buttons[0],
+		arena.hud.damage_buttons[3], arena.hud.damage_buttons[2]]
+	_check(not items[Rules.Item.FREEZE].visible and items[Rules.Item.FREEZE].get_parent() == arena.hud.support_panel,
+		"Freeze only appears in the lower group when carried")
+	var last_y := -1.0
+	for slot in numbered_buttons.size():
+		var button := numbered_buttons[slot]
+		var shortcut: Label = button.get_child(1)
+		_check(button.visible and button.position.y > last_y and shortcut.text == str(slot + 1),
+			"Combat slot %d is labeled and in order" % (slot + 1))
+		_check(button.size == Vector2(30, 30), "Combat slot %d uses a square frame" % (slot + 1))
+		last_y = button.position.y
+	_check(items[Rules.Item.TELEPORT].get_child(1).text == "F"
+		and items[Rules.Item.TELEPORT].get_parent() == arena.hud.angle_dial.get_parent()
+		and not items[Rules.Item.TELEPORT].get_global_rect().intersects(arena.hud.power_strip.get_global_rect())
+		and not arena.hud.support_panel.get_global_rect().intersects(arena.hud.dock_bars[0].get_global_rect()),
+		"Bay sits by the dial and the center tools fit beside the meters")
+	var hotkeys := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8]
+	for slot in hotkeys.size():
+		_key(hotkeys[slot], true)
+		_key(hotkeys[slot], false)
+		_check(arena.match_state.item_selected(numbered_items[slot]), "Digit %d selects the labeled item" % (slot + 1))
+		_key(hotkeys[slot], true)
+		_key(hotkeys[slot], false)
+		_check(not arena.match_state.item_selected(numbered_items[slot]), "Digit %d deselects the labeled item" % (slot + 1))
+	_key(KEY_9, true)
+	_key(KEY_9, false)
+	_check(not arena.match_state.item_selected(Rules.Item.FREEZE), "Digit 9 does not select Freeze")
 	var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
 	var inward := 1 if shooter == 0 else -1
 	var inward_key := KEY_RIGHT if shooter == 0 else KEY_LEFT
@@ -119,6 +149,15 @@ func _run() -> void:
 	_key(outward_key, false)
 	_check((arena.match_state.feet[shooter].x - after_move.x) * inward < 0,
 		"Holding the outward direction moves the active fighter")
+	arena.match_state.stamina[shooter] = 0
+	var stopped: Vector2 = arena.match_state.feet[shooter]
+	arena._walk(inward)
+	_check(arena.match_state.facing[shooter] == inward and arena.match_state.feet[shooter] == stopped,
+		"Movement controls turn the fighter without walking at zero stamina")
+	await _frames(1)
+	_check(arena.hud.movement_warning.visible and not arena.hud.feedback_label.visible
+		and arena.hud.feedback_label.text == "Thể lực không đủ để di chuyển.",
+		"The HUD reports insufficient stamina when movement is attempted")
 	arena._restart()
 	await _frames(2)
 	_check(arena.match_state.feet[shooter] == spawn
@@ -131,7 +170,7 @@ func _run() -> void:
 	_check("Thiếu 1 thể lực (còn 109, cần 110)" in arena.hud.item_buttons[Rules.Item.PLUS_ONE].tooltip_text,
 		"A priced-out item says how much stamina is missing")
 	arena._restart()
-	await _frames(2)
+	await _wait_for_turn_controls(arena)
 	shooter = arena.match_state.active
 	arena.match_state.wind = 2.1
 
@@ -150,13 +189,13 @@ func _run() -> void:
 	await _frames(8)
 	_check(is_equal_approx(repeated_angle, angle_before - 2.0) and is_equal_approx(arena.angle, repeated_angle),
 		"Held aim repeats slowly and stops immediately at key release")
-	var dial_origin: Vector2 = arena.hud.angle_dial.get_global_rect().position
+	var dial_transform: Transform2D = arena.hud.angle_dial.get_global_transform()
 	var dial_point: Vector2 = arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-58.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
-	await _mouse_click(dial_origin + dial_point)
+	await _mouse_click(dial_transform * dial_point)
 	_check(is_equal_approx(arena.angle, 58.0), "Clicking the dial sets the angle in the active seat's direction")
-	_mouse(dial_origin + dial_point, true)
+	_mouse(dial_transform * dial_point, true)
 	var aim_drag := InputEventMouseMotion.new()
-	aim_drag.position = dial_origin + arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-65.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
+	aim_drag.position = dial_transform * (arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-65.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0)
 	aim_drag.global_position = aim_drag.position
 	aim_drag.button_mask = MOUSE_BUTTON_MASK_LEFT
 	root.push_input(aim_drag, true)
@@ -165,7 +204,8 @@ func _run() -> void:
 	_check("sang phải" in arena.hud.wind_label.text, "HUD describes positive wind direction")
 	_check(arena.hud.vane_wind == 2.1 and not arena.hud.vane_has_previous,
 		"The wind arrow shows the signed field wind and hides history on the first turn")
-	_key(KEY_1, true)
+	_key(KEY_6, true)
+	_key(KEY_6, false)
 	await _frames(2)
 	var thirty: int = Rules.ITEM_COSTS[Rules.Item.DAMAGE_30]
 	_check(arena.hud.stamina_bars[shooter].value == arena.match_state.stamina_cap(shooter) - thirty, "The +30% shortcut spends stamina")
@@ -180,6 +220,10 @@ func _run() -> void:
 	_check(arena.hud.buff_panel.visible and arena.hud.buff_guard.visible
 		and arena.hud.buff_items[Rules.Item.DAMAGE_30].visible and arena.hud.buff_items[Rules.Item.DAMAGE_50].visible,
 		"The buff strip shows both damage items and Guard")
+	var buffs: Rect2 = arena.hud.buff_panel.get_global_rect()
+	var ruler: Rect2 = arena.hud.power_strip.get_global_rect()
+	_check(is_equal_approx(buffs.position.x, ruler.position.x) and buffs.end.y < ruler.position.y,
+		"The active buffs are aligned above the power ruler")
 
 	arena.hud.restart_button.grab_focus()
 	var aim_ticks: int = arena.match_state.aim_ticks
@@ -208,7 +252,7 @@ func _run() -> void:
 			break
 		await physics_frame
 	_check(arena.match_state.turn == 2, "The shot resolves and passes the turn")
-	await _frames(2)
+	await _wait_for_turn_controls(arena)
 	_check("Lượt 2/30  ·  P%d" % (2 - shooter) in arena.hud.status_label.text, "HUD announces the new shooter")
 	_check(arena.hud.power_enabled, "Aim controls are enabled for the next turn")
 	_check(not arena.hud.buff_panel.visible, "The next seat starts with an empty buff strip")
@@ -216,15 +260,15 @@ func _run() -> void:
 		"The next player's first turn hides the other player's wind history")
 	_check(arena.hud.get_node_or_null("fire") == null and not "fire" in arena.hud, "The HUD has no fire button")
 
-	var strip_origin: Vector2 = arena.hud.power_strip.get_global_rect().position
+	var strip_transform: Transform2D = arena.hud.power_strip.get_global_transform()
 	var scale_rect: Rect2 = arena.hud.POWER_SCALE
 	for mark in [0.0, 0.01, 0.63, 0.64, 1.0]:
-		var ruler_point := strip_origin + Vector2(lerpf(scale_rect.position.x, scale_rect.end.x, mark), scale_rect.position.y + 1.0)
+		var ruler_point := strip_transform * Vector2(lerpf(scale_rect.position.x, scale_rect.end.x, mark), scale_rect.position.y + 1.0)
 		await _mouse_click(ruler_point)
 		_check(is_equal_approx(arena.hud.power_mark, mark) and arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM,
 			"The ruler sets the exact force mark %s without charging" % mark)
-	var ruler_point := strip_origin + Vector2(scale_rect.position.x + scale_rect.size.x * 0.57, 4)
-	_mouse(strip_origin + Vector2(scale_rect.get_center().x, 4), true)
+	var ruler_point := strip_transform * Vector2(scale_rect.position.x + scale_rect.size.x * 0.57, 4)
+	_mouse(strip_transform * Vector2(scale_rect.get_center().x, 4), true)
 	var drag := InputEventMouseMotion.new()
 	drag.position = ruler_point
 	drag.global_position = ruler_point
@@ -234,7 +278,7 @@ func _run() -> void:
 	_mouse(ruler_point, false)
 	await _mouse_click(ruler_point, MOUSE_BUTTON_RIGHT)
 	_check(arena.hud.power_mark < 0.0 and arena.power == 0.0, "Right click clears the mark without charging")
-	var strip_center: Vector2 = strip_origin + arena.hud.POWER_BAR.get_center()
+	var strip_center: Vector2 = strip_transform * arena.hud.POWER_BAR.get_center()
 	aim_ticks = arena.match_state.aim_ticks
 	_mouse(strip_center, true)
 	await _frames(6)
@@ -245,7 +289,7 @@ func _run() -> void:
 	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing the power strip fires")
 
 	arena._restart()
-	await _frames(2)
+	await _wait_for_turn_controls(arena)
 	shooter = arena.match_state.active
 	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == arena.match_state.max_hp[1], "Restart resets the match and HUD")
 	_check(arena.hud.status_label.text.begins_with("Lượt 1/30  ·  P%d" % (shooter + 1)), "HUD shows the rematch opener")
@@ -261,18 +305,37 @@ func _run() -> void:
 	_key(KEY_Q, false)
 	_check(not arena.match_state.rage_armed, "Q cancels an armed rage shot")
 	_check(not arena.hud.buff_panel.visible, "Canceling rage hides the empty buff strip")
-	_check(arena.hud.forecast_panel.visible and arena.hud.forecast_seats[0].text == "P%d" % (2 - shooter)
-		and arena.hud.forecast_note.text == "", "The forecast shows the opponent next after a plain shot")
 	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
-	_check(arena.hud.forecast_note.text == "+1 lượt cho P%d" % (2 - shooter)
-		and arena.hud.buff_items[Rules.Item.PLUS_ONE].is_visible_in_tree(),
-		"Clicking +1 in the vertical toolbar updates the forecast and buff strip")
+	_check(arena.hud.buff_items[Rules.Item.PLUS_ONE].is_visible_in_tree(),
+		"Clicking +1 in the vertical toolbar updates the buff strip")
 	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
 	_check(not arena.hud.buff_panel.visible, "Clicking the selected tool again clears its buff")
+	arena.match_state.item_charges[shooter][Rules.Item.TELEPORT] = 1
+	arena.match_state.item_charges[shooter][Rules.Item.FREEZE] = 1
+	arena.purchased_loadouts[shooter] = [Rules.Item.TELEPORT, Rules.Item.FREEZE]
+	arena.hud.set_carried_loadouts(arena.purchased_loadouts)
+	arena._refresh_hud()
 	var fly_button: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
+	var freeze_button: Button = arena.hud.item_buttons[Rules.Item.FREEZE]
+	_check(freeze_button.is_visible_in_tree() and not freeze_button.disabled, "Carried Freeze fills the spare bottom slot")
+	await _mouse_click(freeze_button.get_global_rect().get_center())
+	_check(arena.match_state.item_selected(Rules.Item.FREEZE), "The bottom slot selects carried Freeze")
+	await _mouse_click(freeze_button.get_global_rect().get_center())
+	_key(KEY_F, true)
+	_key(KEY_F, false)
+	_check(arena.match_state.item_selected(Rules.Item.TELEPORT) and arena.hud.buff_items[Rules.Item.TELEPORT].is_visible_in_tree(),
+		"F selects Bay and shows it above the power ruler")
+	arena._advance_rigs()
+	_check(arena.rigs[shooter].bay_equipped and not arena.rigs[1 - shooter].bay_equipped,
+		"Only the Bay user holds the paper plane")
+	_key(KEY_F, true)
+	_key(KEY_F, false)
+	_check(not arena.match_state.item_selected(Rules.Item.TELEPORT), "F also deselects Bay")
+	arena._advance_rigs()
+	_check(not arena.rigs[shooter].bay_equipped, "Canceling Bay restores the equipped weapon")
 	await _mouse_click(fly_button.get_global_rect().get_center())
 	_check(arena.match_state.item_selected(Rules.Item.TELEPORT) and arena.hud.dial_min == 0.0 and arena.hud.dial_max == 90.0,
-		"The Bay button by the dial activates the expanded angle range")
+		"The Bay button activates the expanded angle range")
 	await _mouse_click(fly_button.get_global_rect().get_center())
 	_key(KEY_3, true)
 	_key(KEY_3, false)
@@ -282,6 +345,7 @@ func _run() -> void:
 	_check(arena.match_state.active == 1 - shooter and arena.match_state.turn == 2
 		and arena.match_state.rage[shooter] == Rules.PASS_RAGE, "The pass button hands the turn over with rage")
 	_check("bỏ lượt" in arena.last_shot, "The feedback line reports the pass")
+	await _wait_for_turn_controls(arena)
 	arena.match_state.wind = -3.4
 	_key(KEY_P, true)
 	_key(KEY_P, false)
@@ -291,7 +355,7 @@ func _run() -> void:
 		"Hiệp trước compares against the same seat's previous playable turn")
 	await _check_charge_cycle(arena)
 	arena._restart()
-	await _frames(2)
+	await _wait_for_turn_controls(arena)
 	shooter = arena.match_state.active
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
 	_check(not arena.hud.help_open(), "The guide starts closed")
@@ -312,7 +376,7 @@ func _run() -> void:
 	_key(KEY_UP, true)
 	_key(KEY_3, true)
 	_key(KEY_3, false)
-	await _mouse_click(arena.hud.power_strip.get_global_rect().position + arena.hud.POWER_BAR.get_center())
+	await _mouse_click(arena.hud.power_strip.get_global_transform() * arena.hud.POWER_BAR.get_center())
 	_key(KEY_RIGHT, false)
 	_key(KEY_UP, false)
 	_check(arena.angle == guide_angle and arena.match_state.feet[shooter] == guide_feet,
@@ -339,26 +403,65 @@ func _run() -> void:
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "Escape returns to the hub")
 	_key(KEY_ESCAPE, false)
 	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
-	await _mouse_click(current_scene.items_toggle.get_global_rect().get_center())
-	_check(not current_scene.duel_items_enabled and current_scene.item_strip.modulate.a < 0.5,
-		"The room can turn match items off and dims the item strip")
+	await _mouse_click(current_scene.purchase_shop_buttons[0].get_global_rect().get_center())
+	_check(current_scene.purchased_loadouts[0][0] == Rules.Item.FREEZE,
+		"Clicking the Freeze icon adds it to P1's purchased slots")
+	await _mouse_click(current_scene.purchase_buttons[0].get_global_rect().get_center())
+	_check(current_scene.purchased_loadouts[0][0] == -1, "Clicking a carried icon removes it")
+	await _mouse_click(current_scene.purchase_seat_buttons[1].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[1].get_global_rect().get_center())
+	_check(current_scene.purchased_loadouts[1][0] == Rules.Item.TELEPORT, "The shop adds to the selected seat")
+	await _mouse_click(current_scene.purchase_buttons[3].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_seat_buttons[0].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[0].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[0].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[0].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[1].get_global_rect().get_center())
+	_check("đầy" in current_scene.purchase_status.text and current_scene.purchased_loadouts[0].count(Rules.Item.FREEZE) == 3,
+		"A full bag refuses another item and explains why")
+	await _mouse_click(current_scene.purchase_buttons[1].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_buttons[2].get_global_rect().get_center())
+	var empty_wallet := Profile.load_profile().duplicate(true)
+	empty_wallet.wallet.gold = 0
+	var ledger_size: int = empty_wallet.ledger.size()
+	_check(Economy._buy_battle_items(empty_wallet, 1) != OK and empty_wallet.wallet.gold == 0
+		and empty_wallet.ledger.size() == ledger_size, "Insufficient gold leaves the wallet and ledger unchanged")
+	var gold_before: int = Economy.balance(Profile.load_profile(), "gold")
 	arena = await _play_from_room()
+	_check(Economy.balance(Profile.load_profile(), "gold") == gold_before - Economy.BATTLE_ITEM_PRICE
+		and arena.match_state.item_charges[0].get(Rules.Item.FREEZE, 0) == 1,
+		"Starting the match charges the selected item and carries one use")
+	if arena.match_state.active != 0:
+		_check(not arena.hud.item_buttons[Rules.Item.FREEZE].visible, "P2 does not see P1's purchased Freeze")
+		await _mouse_click(arena.hud.pass_button.get_global_rect().get_center())
+		await _wait_for_turn_controls(arena)
+	var bought_freeze: Button = arena.hud.item_buttons[Rules.Item.FREEZE]
+	_check(arena.match_state.active == 0 and bought_freeze.is_visible_in_tree() and not bought_freeze.disabled,
+		"P1's purchased Freeze appears when P1 can use it")
+	await _mouse_click(bought_freeze.get_global_rect().get_center())
+	_check(arena.match_state.item_selected(Rules.Item.FREEZE), "The purchased Freeze button works after entering from the room")
+	await _mouse_click(bought_freeze.get_global_rect().get_center())
 	_check(arena.match_state.map_id == Maps.Id.ROOFTOP and arena.get_node("Rooftop").visible,
 		"Rooftop selection still opens the original arena")
 	_check(not arena.practice and "Chơi lại" in arena.hud.restart_button.tooltip_text, "Duel matches keep the duel HUD")
-	_check(not arena.hud.item_buttons[0].visible and arena.hud.items_off_label.visible,
-		"The duel HUD announces the items-off configuration")
+	_check(arena.hud.item_buttons[0].visible and not arena.hud.items_off_label.visible,
+		"Standard combat items remain available")
 	_key(KEY_3, true)
 	_key(KEY_3, false)
-	_check(not arena.match_state.toggle_item(Rules.Item.PLUS_ONE) and arena.match_state.stamina[0] == arena.match_state.stamina_cap(0),
-		"Disabled items cannot be selected through either the keyboard or the rules")
+	_key(KEY_F, true)
+	_key(KEY_F, false)
+	_check(not arena.match_state.item_selected(Rules.Item.TELEPORT), "F respects the room item switch")
+	_check(arena.match_state.can_toggle_item(Rules.Item.PLUS_ONE), "Standard combat items are available without purchase")
 	_check(arena.match_state.can_toggle_item(Rules.Item.DAMAGE_30) and arena.hud.damage_buttons[0].visible,
 		"Damage items stay available when match items are off")
-	await _mouse_click(arena.hud.restart_button.get_global_rect().get_center())
-	_check(not arena.match_state.items_enabled, "Restart preserves the duel configuration")
+	arena._restart()
+	_check(arena.match_state.items_enabled and arena.match_state.item_charges[0].get(Rules.Item.FREEZE, 0) == 0,
+		"Restart does not restore purchased items")
+	_check(not arena.hud.item_buttons[Rules.Item.FREEZE].visible, "Restart clears the purchased Freeze slot")
+	await _wait_for_turn_controls(arena)
 	await _check_practice_flow()
 	if not failed:
-		print("PASS: lobby, player toolbar, shop, bag, wallet, workshop, room tabs, both maps, movement, aim, fire, skills, damage, HUD, restart, practice range and return paths")
+		print("PASS: lobby, player toolbar, shop, bag, wallet, workshop, room tabs, all maps, movement, aim, fire, skills, damage, HUD, restart, practice range and return paths")
 	_finish(int(failed))
 
 
@@ -563,28 +666,22 @@ func _check_room_weapons(room) -> void:
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_lightning",
 		Stones.key("enhance", 1), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
 	room._set_fair_mode(true)
-	_check(room.weapon_selectors[0].disabled and room.weapon_selectors[0].selected == 0
-		and room.fighter_loadouts[0].weapon == "weapon_lightning", "Fair room displays Cannon without erasing selection")
+	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_lightning",
+		"Fair room keeps the selected weapon available")
 	room._set_fair_mode(false)
 	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_lightning",
 		"Actual-stats mode restores the chosen weapon")
 	var fair = load("res://battle/skyport.tscn").instantiate()
+	fair.fair_mode = true
 	fair.fighter_loadouts = room.fighter_loadouts.duplicate(true)
 	root.add_child(fair)
 	fair.set_physics_process(false)
 	_check(fair.match_state.max_hp == PackedInt32Array([1000, 1000])
-		and not fair.match_state.weapons[0].has("id") and not fair.match_state.weapons[1].has("id"),
-		"Fair mode locks both seats to standard HP and weapon rules")
-	_check(fair.rigs[0].loadout.get("weapon") == Catalog.DEMO_DEFAULT_WEAPON
-		and fair._volley_weapon() == "cannon", "Fair mode uses the demo Cannon appearance and effects")
-	fair.match_state.turn = 29
-	fair._refresh_hud()
-	_check(fair.hud.forecast_panel.visible and fair.hud.forecast_chips[0].visible
-		and not fair.hud.forecast_chips[1].visible, "Turn 29 displays only the remaining forecast")
-	fair.match_state.turn = 30
-	fair._refresh_hud()
-	_check(not fair.hud.forecast_panel.visible, "Turn 30 hides the forecast")
-	fair.match_state.turn = 1
+		and fair.match_state.weapons[0].id == "lightning" and fair.match_state.weapons[1].id == "grenade"
+		and fair.match_state.weapons[0].damage == 220 and not fair.match_state.weapons[0].has("agi"),
+		"Fair mode keeps weapon mechanics and ignores equipment upgrades")
+	_check(fair.rigs[0].loadout.get("weapon") == "weapon_lightning"
+		and fair._volley_weapon() == "lightning", "Fair mode uses the selected weapon appearance and effects")
 	var before_forfeit := Profile.load_profile()
 	fair.hud.set_help_open(true)
 	for child in fair.hud.help_panel.get_children():
@@ -659,10 +756,14 @@ func _check_room_weapons(room) -> void:
 
 func _check_charge_cycle(arena) -> void:
 	arena._restart()
+	await _wait_for_turn_controls(arena)
 	arena.match_state.aim_ticks = 2
 	_key(KEY_SPACE, true)
+	await _frames(66)
+	_check(absf(arena.power - 1.0 / 3.0) < 0.02 and not arena.charge_returning,
+		"After 1.1 seconds the power bar reaches one third at the slower speed")
 	var peak_frames := roundi(arena.CHARGE_SECONDS / Rules.STEP)
-	await _frames(peak_frames + 20)
+	await _frames(peak_frames - 66 + 20)
 	_check(arena.charge_returning and arena.power > 0.0 and arena.power < 1.0 and arena.match_state.aim_ticks == 2,
 		"A held charge rebounds from full power even when the turn clock is nearly out")
 	var shown_power: float = arena.hud.power_value
@@ -671,8 +772,9 @@ func _check_charge_cycle(arena) -> void:
 		"Releasing during rebound launches at the displayed power")
 
 	arena._restart()
+	await _wait_for_turn_controls(arena)
 	var shooter: int = arena.match_state.active
-	var center: Vector2 = arena.hud.power_strip.get_global_rect().position + arena.hud.POWER_BAR.get_center()
+	var center: Vector2 = arena.hud.power_strip.get_global_transform() * arena.hud.POWER_BAR.get_center()
 	_mouse(center, true)
 	await _frames(peak_frames * 2 + 2)
 	_check(arena.match_state.turn == 2 and arena.match_state.phase == Rules.Phase.AIM and arena.power == 0.0
@@ -818,6 +920,7 @@ func _check_camera_and_minimap() -> void:
 func _check_admin_aim() -> void:
 	var arena = load("res://battle/skyport.tscn").instantiate()
 	root.add_child(arena)
+	await _wait_for_turn_controls(arena)
 	arena.match_state.wind = 0.0
 	arena._set_angle(20.0)
 	var button: Button = arena.hud.admin_aim_button
@@ -845,6 +948,7 @@ func _check_volley_reactions() -> void:
 		["Freeze misses", Rules.Item.FREEZE, 0, 20.0, 0.75, true, "Băng trượt"],
 		["P1 teleports", Rules.Item.TELEPORT, 0, 45.0, 0.45, false, "P1 đã bay tới chỗ mới"],
 		["P2 teleports", Rules.Item.TELEPORT, 1, 45.0, 0.45, false, "P2 đã bay tới chỗ mới"],
+		["P1 teleports onto Rainbow", Rules.Item.TELEPORT, 0, 45.0, 0.45, false, "P1 đã bay tới chỗ mới", Maps.Id.RAINBOW],
 		["Normal shot hits", -1, 0, 45.0, 0.45, false, "P2 mất"],
 		["Normal shot misses", -1, 0, 20.0, 0.75, true, "Chạm tháp"],
 		["Normal shot hits self", -1, 0, 80.0, 0.0, true, "P1 mất"],
@@ -852,11 +956,16 @@ func _check_volley_reactions() -> void:
 	]
 	for shot: Array in cases:
 		var arena = load("res://battle/skyport.tscn").instantiate()
+		if shot.size() > 7:
+			arena.map_id = shot[7]
 		root.add_child(arena)
 		arena.set_physics_process(false)
 		var shooter: int = shot[2]
 		arena.match_state.active = shooter
 		arena.match_state.wind = 0.0
+		var rainbow_cooldown := shot.size() > 7
+		if rainbow_cooldown:
+			arena.match_state.delay[1 - shooter] = 10000
 		if shot[1] >= 0:
 			arena._toggle_item(shot[1])
 		arena._start_charge(arena.ChargeSource.BUTTON)
@@ -872,9 +981,41 @@ func _check_volley_reactions() -> void:
 		_check((arena.rigs[shooter]._shake == 0.0) == shot[5], "%s reacts according to the outcome" % shot[0])
 		_check(arena.rigs[1 - shooter]._shake == INF, "%s never shakes the other seat" % shot[0])
 		if shot[1] == Rules.Item.TELEPORT:
-			_check(arena.rigs[shooter].is_flying() and not arena.rigs[1 - shooter].is_flying(),
-				"%s animates the shooter after the turn changes" % shot[0])
+			_check(not arena.rigs[shooter].is_flying() and arena.teleport_visual.get("seat", -1) == shooter
+				and arena.teleport_visual.get("to", Vector2.INF) == arena.match_state.feet[shooter],
+				"%s teleports the shooter without a flight arc" % shot[0])
+			arena.teleport_visual.age = arena.TELEPORT_VISUAL_DURATION - Rules.STEP * 0.5
+			arena._physics_process(Rules.STEP)
+			_check(arena.teleport_visual.is_empty(), "%s clears the teleport visual on time" % shot[0])
+		if rainbow_cooldown:
+			arena._refresh_hud()
+			var bay: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
+			_check(bay.disabled and "Hồi sau 1 lượt nữa" in bay.tooltip_text, "Bay HUD reports the remaining cooldown")
+			arena._pass_turn()
+			_check(not bay.disabled and arena.match_state.charges_left(Rules.Item.TELEPORT) == 1,
+				"Bay HUD re-enables when the cooldown expires")
 		arena.free()
+	var teleport_arena = load("res://battle/skyport.tscn").instantiate()
+	root.add_child(teleport_arena)
+	teleport_arena.set_physics_process(false)
+	_check(is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_DEPARTURE_DURATION), 0.5)
+		and is_equal_approx(teleport_arena.TELEPORT_DEPARTURE_DURATION * 2.0, teleport_arena.TELEPORT_ARRIVAL_DURATION)
+		and is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_VISUAL_DURATION), 1.0),
+		"Teleport departure is twice as fast while arrival keeps its timing")
+	teleport_arena.volley_shooter = 0
+	var origin: Vector2 = teleport_arena.match_state.feet[0]
+	teleport_arena.match_state.events.clear()
+	teleport_arena.match_state.events.append({"type": "teleport", "from": origin, "to": origin, "ok": false})
+	teleport_arena._consume_events()
+	_check(teleport_arena.teleport_visual.is_empty(), "Blocked teleport produces no teleport visual")
+	var reduced_before := Rig.reduced_motion
+	Rig.reduced_motion = true
+	teleport_arena.match_state.events.append({"type": "teleport", "from": origin, "to": origin + Vector2(100, 0), "ok": true})
+	teleport_arena._consume_events()
+	_check(teleport_arena.teleport_visual.is_empty() and not teleport_arena.rigs[0].is_flying(),
+		"Reduced motion teleports immediately without flight or moving streaks")
+	Rig.reduced_motion = reduced_before
+	teleport_arena.free()
 
 
 func _check(condition: bool, message: String) -> void:
@@ -1351,14 +1492,14 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 
 
 func _check_practice_flow() -> void:
-	_key(KEY_ESCAPE, true)
+	current_scene._return_to_hub()
 	await _wait_for_scene("Hub")
 	var room = await _scene()
 	_check(room.mode == 0 and room.selected_map == Maps.Id.ROOFTOP, "Leaving a duel returns to the same tab and map")
-	_check(not room.items_toggle.button_pressed and not room.duel_items_enabled, "Returning to the room preserves the duel setting")
+	_check(room.duel_items_enabled, "Returning to the room keeps standard combat items available")
 	await _mouse_click(room.mode_buttons[1].get_global_rect().get_center())
 	_check(room.mode == 1 and room.play_button.text.begins_with("Vào phòng tập"), "The practice tab updates the room")
-	_check(not room.items_toggle.is_visible_in_tree(), "The duel setting is hidden in practice")
+	_check(not room.setup.is_visible_in_tree(), "Purchased items are hidden in practice")
 	await _mouse_click(room.map_buttons[Maps.Id.SKYPORT].get_global_rect().get_center())
 	_check(room.map_title.text == "Phòng tập  ·  Bến Mây", "The practice briefing follows the map")
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
@@ -1368,10 +1509,11 @@ func _check_practice_flow() -> void:
 	_check(arena.practice and arena.match_state.practice, "The practice tab opens the practice range")
 	_check(hud.player_titles[1].text == "Bia" and "Hồi bia" in hud.restart_button.tooltip_text,
 		"The practice HUD shows the target and the reset button")
-	_check(not hud.skill_buttons[Rules.Skill.GUARD].visible and not hud.damage_buttons[1].visible
+	_check(not hud.support_panel.visible and hud.damage_buttons[1].visible and hud.damage_buttons[4].visible
 		and hud.skills_toggle.text == "Kỹ năng: Tắt",
-		"Practice hides the shield and starts with skills off")
-	_check(not hud.carried_panel.visible and not hud.rage_button.visible, "Practice hides purchased items and Nộ")
+		"Practice shows the damage ladder, hides duel support, and starts with skills off")
+	_check(not hud.item_buttons[Rules.Item.FREEZE].is_visible_in_tree() and not hud.rage_button.visible,
+		"Practice hides purchased items and Nộ")
 	_check(hud.status_label.text.begins_with("Phòng tập  ·  Phát 1"), "The status counts the next shot")
 
 	arena.match_state.wind = 0.0
@@ -1428,6 +1570,32 @@ func _check_practice_flow() -> void:
 	_check(is_instance_valid(current_scene) and current_scene.name == "Lobby", "Escape in the room returns to the lobby")
 
 
+func _check_default_demo_map() -> void:
+	var direct = load("res://battle/arena.tscn").instantiate()
+	_check(direct.map_id == Maps.Id.RAINBOW, "Running the default arena scene opens Rainbow")
+	direct.free()
+	var duel = await _play_from_room()
+	_check(duel.match_state.map_id == Maps.Id.RAINBOW and duel.get_node("Rainbow").visible,
+		"Starting the demo without changing maps plays Rainbow")
+	duel._restart()
+	_check(duel.match_state.map_id == Maps.Id.RAINBOW, "Restart keeps Rainbow")
+	duel._return_to_hub()
+	await _wait_for_scene("Hub")
+	var room = await _scene()
+	await _mouse_click(room.mode_buttons[1].get_global_rect().get_center())
+	_check(room.map_buttons[Maps.Id.RAINBOW].button_pressed, "The practice room defaults to Rainbow")
+	await _mouse_click(room.play_button.get_global_rect().get_center())
+	await _wait_for_scene("Arena")
+	var drill = await _scene()
+	_check(drill.practice and drill.match_state.map_id == Maps.Id.RAINBOW
+		and drill.get_node("Rainbow").visible, "Starting practice without a map change plays Rainbow")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _wait_for_scene("Hub")
+	room = await _scene()
+	await _mouse_click(room.mode_buttons[0].get_global_rect().get_center())
+
+
 func _practice_shot(arena, angle: float, shot_power: float) -> void:
 	arena.angle = angle
 	arena.power = shot_power
@@ -1449,7 +1617,45 @@ func _play_from_room() -> Node:
 	_check(current_scene.intro_open(), "The versus card opens before the duel")
 	await _mouse_click(Vector2(480, 300))
 	await _wait_for_scene("Arena")
-	return await _scene()
+	var arena := await _scene()
+	await _wait_for_turn_controls(arena)
+	return arena
+
+
+func _check_consecutive_turn_intro() -> void:
+	var arena = load("res://battle/skyport.tscn").instantiate()
+	arena.fair_mode = true
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	var state = arena.match_state
+	var seat: int = state.active
+	var before: int = state.turn
+	state.delay[seat] = 0
+	state.delay[1 - seat] = 100000
+	_check(state.pass_turn() and state.active == seat and state.turn == before + 1,
+		"Delay can give the same player another playable turn")
+	arena._physics_process(Rules.STEP)
+	_check(arena.hud.turn_intro.visible and arena.hud.turn_intro_label.text == "Đến lượt P%d!" % (seat + 1)
+		and state.aim_ticks == Rules.AIM_TICKS and arena.intro_remaining > 0.0,
+		"The same player sees the turn announcement before the clock starts")
+	for tick in range(ceili(arena.TURN_INTRO_DURATION / Rules.STEP) + 1):
+		arena._physics_process(Rules.STEP)
+	_check(not arena.hud.turn_intro.visible and state.aim_ticks < Rules.AIM_TICKS,
+		"The clock starts after the announcement")
+	before = state.turn
+	state.delay[seat] = 100000
+	state.delay[1 - seat] = 0
+	state.frozen[1 - seat] = 1
+	_check(state.pass_turn() and state.active == seat and state.turn == before + 2,
+		"A frozen opponent is skipped before the same player acts again")
+	arena._physics_process(Rules.STEP)
+	_check(arena.hud.turn_intro.visible and state.aim_ticks == Rules.AIM_TICKS,
+		"A playable turn after a frozen skip gets an announcement and a full clock")
+	arena.queue_free()
+
+
+func _wait_for_turn_controls(arena: Node) -> void:
+	await _frames(ceili(arena.intro_remaining / Rules.STEP) + 2)
 
 
 func _wait_for_scene(scene_name: String) -> void:

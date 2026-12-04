@@ -20,6 +20,7 @@ const WEAPON_ENHANCE_MULTIPLIER := 1.10
 const ATTRIBUTE_KEYS := ["attack", "defence", "agility", "luck"]
 const SHARDS_PER_CRAFT := 2
 const REWARD_GOLD := 40
+const BATTLE_ITEM_PRICE := 50
 const REWARD_SHARDS := 1
 const REWARD_GOLD_BONUSES := [0, 10, 20]
 const CHANGES := {
@@ -29,6 +30,20 @@ const CHANGES := {
 
 static func balance(profile: Dictionary, currency: String) -> int:
 	return int(profile.wallet[currency])
+
+
+static func buy_battle_items(count: int) -> Error:
+	if count < 0 or count > 6:
+		return ERR_INVALID_PARAMETER
+	return Profile.update(_buy_battle_items.bind(count)) if count > 0 else OK
+
+
+static func _buy_battle_items(profile: Dictionary, count: int) -> Error:
+	var cost := count * BATTLE_ITEM_PRICE
+	if balance(profile, "gold") < cost:
+		return ERR_UNAVAILABLE
+	_record(profile, "battle_items", {"gold": -cost}, int(Time.get_unix_time_from_system()))
+	return OK
 
 
 static func level(profile: Dictionary) -> int:

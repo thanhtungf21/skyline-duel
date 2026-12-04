@@ -10,7 +10,7 @@ const Rules = preload("res://battle/match_rules.gd")
 const ItemIcon = preload("res://ui/item_icon.gd")
 const BACKDROP = preload("res://art/lobby_deck.webp")
 const SERIF = preload("res://art/fonts/NotoSerif-Bold.ttf")
-const ARENAS := [preload("res://battle/arena.tscn"), preload("res://battle/skyport.tscn"),
+const ARENAS := [preload("res://battle/rooftop.tscn"), preload("res://battle/skyport.tscn"),
 	preload("res://battle/rainbow.tscn")]
 const PREVIEWS := [preload("res://battle/rooftop_art.gd"), preload("res://battle/skyport_art.gd"),
 	preload("res://battle/rainbow_art.gd")]
@@ -34,11 +34,11 @@ enum Mode { DUEL, PRACTICE }
 
 var mode := Mode.DUEL
 var duel_items_enabled := true
-var fair_mode := true
-## Two-step stat rule beside the seats: [Công bằng, Chỉ số thật].
+var fair_mode := false
+## Two-step stat rule beside the seats: [Chỉ số thật, Công bằng].
 var fair_buttons: Array[Button] = []
 var fair_row: Control
-var selected_map := Maps.Id.RAINBOW
+var selected_map := Maps.DEFAULT_MAP
 var fighter_loadouts: Array[Dictionary] = []
 ## Level and max HP plate on each seat card (SD-13 LV-4).
 var seat_level_labels: Array[Label] = []
@@ -47,7 +47,12 @@ var rigs: Array[Rig] = []
 var weapon_selectors: Array[OptionButton] = []
 var rig_images: Array[Panel] = []
 var play_button: Button
-var items_toggle: Button
+var purchased_loadouts: Array = [[], []]
+var purchase_buttons: Array[Button] = []
+var purchase_status: Label
+var purchase_seat := 0
+var purchase_seat_buttons: Array[Button] = []
+var purchase_shop_buttons: Array[Button] = []
 var mode_buttons: Array[Button] = []
 var map_buttons := {}
 var map_art: Array[Node2D] = []
@@ -59,14 +64,10 @@ var setup: Control
 var second_player: Panel
 var range_card: Panel
 var range_tip: Label
-## Item preview strip; dimmed when items are off. Not interactive.
-var item_strip: Control
-## Read-only strip of the room's battle items (switched by items_toggle), in HUD order of the item ids.
+## Labels shared by the item shop and the selected slots.
 const STRIP_ITEMS := [Rules.Item.PLUS_ONE, Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.FREEZE,
 	Rules.Item.TELEPORT, Rules.Item.NUCLEAR]
 const STRIP_TITLES := ["+1", "+2", "×3", "Băng", "Bay", "Hạt nhân"]
-const STRIP_WIDTHS := [56.0, 56.0, 56.0, 64.0, 60.0, 86.0]
-const STRIP_GAP := 9.0
 ## Versus card shown for about a second before a duel (option A, 2026-12-04).
 var intro: Control
 var _intro_tween: Tween
@@ -78,11 +79,13 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Profile.loadout(Profile.load_profile()), Catalog.starter(1)]
+		for loadout in fighter_loadouts:
+			loadout.weapon = "weapon_lightning"
 	for index in range(fighter_loadouts.size()):
 		fighter_loadouts[index] = Catalog.demo_loadout(Catalog.playable_loadout(fighter_loadouts[index]))
-	var room := _plate(self, Rect2(24, 15, 912, 510), Color("#142c42"), 14)
-	_plate(room, Rect2(0, 56, 448, 331), Color("#102a3d"), 12)
-	_plate(room, Rect2(460, 56, 452, 331), Color("#102a3d"), 12)
+	var room := _plate(self, Rect2(24, 15, 912, 510), Color("#1b3040"), 14)
+	_plate(room, Rect2(0, 56, 448, 331), Color("#132d3a"), 12)
+	_plate(room, Rect2(460, 56, 452, 331), Color("#132d3a"), 12)
 	_text(room, Rect2(15, 61, 200, 33), "Người chơi", 21)
 	var back := _button(room, Rect2(13, 10, 95, 34), "‹  Sảnh")
 	back.pressed.connect(_return_to_lobby)
@@ -91,10 +94,10 @@ func _ready() -> void:
 	fair_row = Control.new()
 	room.add_child(fair_row)
 	var rules := ButtonGroup.new()
-	var rule_tips := ["Công bằng: hai bên dùng Pháo với chỉ số chuẩn.", "Chỉ số thật: dùng vũ khí và chỉ số đã chọn."]
+	var rule_tips := ["Chỉ số thật: dùng vũ khí và chỉ số đã chọn.", "Công bằng: chọn vũ khí, hai bên dùng chỉ số chuẩn."]
 	for index in 2:
 		var rule := _button(fair_row, Rect2([224, 330][index], 63, [104, 106][index], 30),
-			["Công bằng", "Chỉ số thật"][index])
+			["Chỉ số thật", "Công bằng"][index])
 		rule.add_theme_font_size_override("font_size", 14)
 		rule.toggle_mode = true
 		rule.button_group = rules
@@ -102,7 +105,7 @@ func _ready() -> void:
 		rule.set("accessibility_name", "Luật chỉ số · " + rule.text)
 		rule.toggled.connect(func(on: bool) -> void:
 			if on:
-				_set_fair_mode(index == 0)
+				_set_fair_mode(index == 1)
 		)
 		fair_buttons.append(rule)
 	var modes := ButtonGroup.new()
@@ -123,6 +126,7 @@ func _ready() -> void:
 	range_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text(room, Rect2(476, 62, 422, 28), "Chọn sân", 15)
 	var preview := _plate(room, Rect2(475, 96, 423, 174), Color("#285459"), 12)
+	preview.add_theme_stylebox_override("panel", UI.panel_style(Color("#285459"), Color("#cfa76d"), 12))
 	preview.clip_contents = true
 	for source in PREVIEWS:
 		var art: Node2D = source.new()
@@ -145,46 +149,47 @@ func _ready() -> void:
 		map_button.pressed.connect(_select_map.bind(id))
 		map_buttons[id] = map_button
 
-	_plate(room, Rect2(0, 403, 912, 94), Color("#0e2335"), 12)
+	_plate(room, Rect2(0, 403, 912, 94), Color("#102938"), 12)
 	setup = Control.new()
 	room.add_child(setup)
-	_text(setup, Rect2(17, 412, 153, 25), "Hỗ trợ trận", 18)
-	_text(setup, Rect2(17, 469, 169, 20), "Áp dụng cho cả hai người", 13, MUTED)
-	items_toggle = _button(setup, Rect2(17, 440, 123, 28), "")
-	items_toggle.toggle_mode = true
-	items_toggle.set_pressed_no_signal(duel_items_enabled)
-	items_toggle.toggled.connect(_set_duel_items)
-	items_toggle.tooltip_text = "Bật hoặc tắt +1, +2, x3, Băng, Bay và Hạt nhân cho cả hai người."
-	item_strip = Control.new()
-	item_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	setup.add_child(item_strip)
-	# Six read-only chips must end before the Start button (x 609): each chip is as wide as its name needs.
-	var chip_x := 161.0
-	for slot in range(STRIP_ITEMS.size()):
-		var item: int = STRIP_ITEMS[slot]
-		var width: float = STRIP_WIDTHS[slot]
-		if slot > 0:
-			var divider := ColorRect.new()
-			divider.color = Color(EDGE, 0.55)
-			divider.position = Vector2(chip_x - STRIP_GAP / 2.0 - 0.5, 428)
-			divider.size = Vector2(1, 38)
-			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			item_strip.add_child(divider)
-		var chip := Control.new()
-		chip.position = Vector2(chip_x, 422)
-		chip.size = Vector2(width, 50)
-		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.tooltip_text = "%s · %d thể lực" % [STRIP_TITLES[slot], Rules.ITEM_COSTS[item]]
-		item_strip.add_child(chip)
-		var icon := ItemIcon.new(item, 27.0)
-		icon.position = Vector2(2, 2)
-		chip.add_child(icon)
-		var label := _text(chip, Rect2(29, 5, width - 29, 22), STRIP_TITLES[slot], 12)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var cost := _text(chip, Rect2(0, 29, width, 17), "%d TL" % Rules.ITEM_COSTS[item], 12, MUTED)
-		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		chip_x += width + STRIP_GAP
-	_set_duel_items(duel_items_enabled)
+	_text(setup, Rect2(14, 407, 245, 20), "TÚI CHIẾN ĐẤU  ·  Chọn người", 12, MUTED)
+	for seat in 2:
+		var seat_button := _button(setup, Rect2(14 + seat * 143, 432, 35, 35), "P%d" % (seat + 1))
+		seat_button.add_theme_font_size_override("font_size", 12)
+		seat_button.pressed.connect(_select_purchase_seat.bind(seat))
+		purchase_seat_buttons.append(seat_button)
+		for slot in 3:
+			var button := _button(setup, Rect2(52 + seat * 143 + slot * 33, 432, 30, 35), "+")
+			button.add_theme_font_size_override("font_size", 16)
+			button.tooltip_text = "Ô trống · chọn người rồi bấm đạo cụ bên phải."
+			button.pressed.connect(_remove_purchase.bind(seat, slot))
+			var icon := TextureRect.new()
+			icon.name = "Icon"
+			icon.position = Vector2(2, 3)
+			icon.size = Vector2(26, 27)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			button.add_child(icon)
+			purchase_buttons.append(button)
+	_text(setup, Rect2(305, 407, 274, 20), "CHỌN ĐẠO CỤ  ·  50 vàng / món", 12, MUTED)
+	for slot in 3:
+		var item: int = [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR][slot]
+		var button := _button(setup, Rect2(305 + slot * 90, 430, 84, 39), "")
+		button.tooltip_text = "%s · 50 vàng · bấm để thêm cho người đang chọn" % STRIP_TITLES[STRIP_ITEMS.find(item)]
+		button.set("accessibility_name", "Thêm %s" % STRIP_TITLES[STRIP_ITEMS.find(item)])
+		button.pressed.connect(_add_purchase.bind(item))
+		var icon := ItemIcon.new(item, 30.0)
+		icon.position = Vector2(3, 4)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(icon)
+		var name := _text(button, Rect2(32, 1, 51, 36), STRIP_TITLES[STRIP_ITEMS.find(item)], 11, INK)
+		name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		purchase_shop_buttons.append(button)
+	purchase_status = _text(setup, Rect2(14, 474, 570, 17), "", 11, MUTED)
+	purchase_status.tooltip_text = "Ví P1 thanh toán cho cả hai ghế khi vào trận. Mỗi ô dùng một lần; không hoàn khi thoát hoặc chơi lại."
+	_refresh_purchases()
 
 	play_button = _button(room, Rect2(609, 422, 284, 48), "", GOLD)
 	play_button.add_theme_font_size_override("font_size", 20)
@@ -248,18 +253,50 @@ func _select_mode(value: int) -> void:
 	_select_map(selected_map)
 
 
-func _set_duel_items(enabled: bool) -> void:
-	duel_items_enabled = enabled
-	items_toggle.text = "Bật" if enabled else "Tắt"
-	items_toggle.set("accessibility_name", "Hỗ trợ trận · %s" % items_toggle.text)
-	if item_strip != null:
-		item_strip.modulate = Color.WHITE if enabled else Color(1, 1, 1, 0.38)
+func _select_purchase_seat(seat: int) -> void:
+	purchase_seat = seat
+	_refresh_purchases()
+
+
+func _add_purchase(item: int) -> void:
+	while purchased_loadouts[purchase_seat].size() < 3:
+		purchased_loadouts[purchase_seat].append(-1)
+	var slot: int = purchased_loadouts[purchase_seat].find(-1)
+	if slot < 0:
+		purchase_status.text = "Túi P%d đã đầy · Bấm ô đang mang để bỏ." % (purchase_seat + 1)
+		return
+	purchased_loadouts[purchase_seat][slot] = item
+	_refresh_purchases()
+
+
+func _remove_purchase(seat: int, slot: int) -> void:
+	purchase_seat = seat
+	if slot < purchased_loadouts[seat].size():
+		purchased_loadouts[seat][slot] = -1
+	_refresh_purchases()
+
+
+func _refresh_purchases() -> void:
+	var count := 0
+	for seat in 2:
+		purchase_seat_buttons[seat].add_theme_stylebox_override("normal", UI.panel_style(CHECKED if seat == purchase_seat else Color("#18384a"), UI.PLAYERS[seat], 7))
+		for slot in 3:
+			var item: int = purchased_loadouts[seat][slot] if slot < purchased_loadouts[seat].size() else -1
+			var button := purchase_buttons[seat * 3 + slot]
+			button.text = "+" if item < 0 else ""
+			var icon: TextureRect = button.get_node("Icon")
+			icon.texture = ItemIcon.ICONS.get(item) if item >= 0 else null
+			button.tooltip_text = "Ô trống · chọn người rồi bấm đạo cụ bên phải." if item < 0 else "%s · bấm để bỏ" % STRIP_TITLES[STRIP_ITEMS.find(item)]
+			if item >= 0:
+				count += 1
+	var gold := Economy.balance(Profile.load_profile(), "gold")
+	purchase_status.text = "P%d · Bấm món để thêm, bấm ô để bỏ · Ví P1: %d · Tổng: %d vàng" % [purchase_seat + 1, gold, count * Economy.BATTLE_ITEM_PRICE]
 
 
 func _set_fair_mode(enabled: bool) -> void:
 	fair_mode = enabled
 	for index in fair_buttons.size():
-		fair_buttons[index].set_pressed_no_signal(index == (0 if enabled else 1))
+		fair_buttons[index].set_pressed_no_signal(index == (1 if enabled else 0))
 	for seat in seat_level_labels.size():
 		_refresh_seat_level(seat)
 	for seat in weapon_selectors.size():
@@ -268,14 +305,27 @@ func _set_fair_mode(enabled: bool) -> void:
 
 func _refresh_weapon_display(seat: int) -> void:
 	var picker := weapon_selectors[seat]
-	picker.disabled = fair_mode and mode == Mode.DUEL
-	var chosen: String = Catalog.DEMO_DEFAULT_WEAPON if picker.disabled else fighter_loadouts[seat].weapon
+	picker.disabled = false
+	var profile := Profile.load_profile() if seat == 0 else {}
+	picker.clear()
+	for id in Catalog.DEMO_WEAPONS:
+		if seat == 0 and not fair_mode and id not in [Catalog.DEMO_DEFAULT_WEAPON, "weapon_lightning"] and not Profile.is_active(Profile.item_record(profile, id)):
+			continue
+		picker.add_item(Catalog.item(id).name)
+		picker.set_item_metadata(picker.item_count - 1, id)
+	var chosen: String = fighter_loadouts[seat].weapon
+	var available := false
 	for option in picker.item_count:
 		if picker.get_item_metadata(option) == chosen:
 			picker.select(option)
+			available = true
 			break
-	picker.text = "%s · Công bằng" % Catalog.item(chosen).name if picker.disabled else picker.get_item_text(picker.selected)
-	picker.tooltip_text = "Công bằng dùng Pháo với chỉ số chuẩn." if picker.disabled else "Chọn vũ khí cho trận này"
+	if not available:
+		chosen = Catalog.DEMO_DEFAULT_WEAPON
+		fighter_loadouts[seat].weapon = chosen
+		picker.select(0)
+	picker.text = picker.get_item_text(picker.selected)
+	picker.tooltip_text = "Chọn vũ khí cho trận này"
 	var look := fighter_loadouts[seat].duplicate(true)
 	look.weapon = chosen
 	rigs[seat].loadout = Catalog.fitting_look(look)
@@ -292,9 +342,10 @@ func _select_map(map_id: Maps.Id) -> void:
 
 
 func _add_player(parent: Control, x: int, index: int) -> Panel:
-	var card := _plate(parent, Rect2(x, 101, 207, 270), CREAM, 14)
 	var accent: Color = UI.PLAYERS[index]
-	var image := _plate(card, Rect2(11, 11, 185, 179), accent.lerp(CREAM, 0.78), 10)
+	var card := _plate(parent, Rect2(x, 101, 207, 270), Color("#203e4b"), 14)
+	card.add_theme_stylebox_override("panel", UI.panel_style(Color("#203e4b"), accent.darkened(0.25), 14))
+	var image := _plate(card, Rect2(11, 11, 185, 179), accent.lerp(Color("#285260"), 0.78), 10)
 	var rig := Rig.new(Catalog.fitting_look(fighter_loadouts[index]), accent, index * 1.3)
 	rigs.append(rig)
 	rig_images.append(image)
@@ -313,17 +364,13 @@ func _add_player(parent: Control, x: int, index: int) -> Panel:
 	picker.position = Vector2(11, 231)
 	picker.size = Vector2(185, 30)
 	picker.fit_to_longest_item = false
-	_style_button(picker, CREAM)
-	picker.add_theme_font_size_override("font_size", 13)
+	_style_button(picker, Color("#102d40"))
+	picker.add_theme_stylebox_override("normal", UI.panel_style(Color("#102d40"), accent, 7))
+	picker.add_theme_stylebox_override("hover", UI.panel_style(Color("#245065"), accent.lightened(0.2), 7))
+	picker.add_theme_font_size_override("font_size", 15)
 	picker.add_theme_color_override("icon_normal_color", INK)
 	picker.set("accessibility_name", "Vũ khí P%d" % (index + 1))
 	picker.tooltip_text = "Chọn vũ khí cho trận này"
-	var profile := Profile.load_profile() if index == 0 else {}
-	for id in Catalog.DEMO_WEAPONS:
-		if index == 0 and id != Catalog.DEMO_DEFAULT_WEAPON and not Profile.is_active(Profile.item_record(profile, id)):
-			continue
-		picker.add_item(Catalog.item(id).name)
-		picker.set_item_metadata(picker.item_count - 1, id)
 	picker.item_selected.connect(_choose_weapon.bind(picker, index))
 	card.add_child(picker)
 	weapon_selectors.append(picker)
@@ -365,12 +412,23 @@ func intro_open() -> bool:
 func _launch() -> void:
 	if _launching:
 		return
+	if mode == Mode.DUEL:
+		var count := 0
+		for slots in purchased_loadouts:
+			for item in slots:
+				if item >= 0:
+					count += 1
+		if Economy.buy_battle_items(count) != OK:
+			_close_intro()
+			purchase_status.text = "Không đủ vàng để mua đạo cụ đã chọn."
+			return
 	_launching = true
 	if _intro_tween != null:
 		_intro_tween.kill()
 	var arena: Node = ARENAS[selected_map].instantiate()
 	arena.practice = mode == Mode.PRACTICE
 	arena.duel_items_enabled = duel_items_enabled
+	arena.purchased_loadouts = purchased_loadouts.duplicate(true) if mode == Mode.DUEL else []
 	arena.fair_mode = fair_mode
 	arena.fighter_loadouts = fighter_loadouts.duplicate(true)
 	get_tree().change_scene_to_node(arena)
@@ -384,7 +442,7 @@ func _open_intro() -> void:
 		names[seat].text = "Người chơi %d  ·  %s" % [seat + 1, seat_level_labels[seat].text]
 	intro.get_meta("map").text = NAMES[selected_map]
 	intro.get_meta("tip").text = MAP_TIPS[selected_map]
-	intro.get_meta("rule").text = "Công bằng · Pháo chuẩn" if fair_mode else "Chỉ số thật"
+	intro.get_meta("rule").text = "Công bằng" if fair_mode else "Chỉ số thật"
 	play_button.release_focus()
 	intro.show()
 	intro.modulate.a = 0.0

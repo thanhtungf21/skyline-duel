@@ -2,6 +2,8 @@ extends RefCounted
 
 enum Id { ROOFTOP, SKYPORT, RAINBOW }
 
+const DEFAULT_MAP := Id.RAINBOW
+
 ## SD-12 GM-11: the field is 1.5 times the 960 × 540 view, as Gunny's maps are wider than its screen. Fighters keep
 ## their size; the camera scrolls. Every layout below is the old 960 × 540 layout times ART_SCALE, so the map art
 ## can keep drawing its decor in the old coordinates under a scale transform.

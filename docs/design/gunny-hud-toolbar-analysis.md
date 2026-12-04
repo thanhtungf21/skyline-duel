@@ -1,5 +1,33 @@
 # Thanh công cụ, góc bắn, thanh lực, bản đồ nhỏ và gió: đối chiếu với Gunny
 
+## SD-02 · Ảnh trận rừng do người dùng gửi ngày 2026-12-04
+
+Ảnh đính kèm trong cuộc trao đổi HUD ngày 2026-12-04, kích thước hiển thị 1009×633. Nhận diện ảnh bằng nền rừng, đồng hồ đỏ số 1, hai nhân vật ở giữa sân và thanh **Ma pháp** ở đáy phải. Phiên bản client chưa được xác minh từ ảnh. Ảnh này khác `vng-gameplay.png` (ảnh nền trời xanh đã lưu ở lần đối chiếu trước). Cần lưu đúng tệp gốc vào sổ ảnh loại `chi-tiết` khi có đường dẫn đến bản tải xuống.
+
+| Cụm trong ảnh | Cách đọc | Ánh xạ sang Skyline |
+| --- | --- | --- |
+| Giữa trên | Chân dung hai bên gió, gió hiệp trước ở dòng dưới. Số đếm lớn, PASS nằm ngay dưới. | Giữ gió, ghế và đồng hồ của trận. Đặt **Bỏ lượt** dưới đồng hồ, đi qua tín hiệu bỏ lượt hiện có. |
+| Trái trên | Chân dung lớn, cấp, huy hiệu và dòng chat hệ thống. | Giữ thông tin ghế Skyline. Chừa vùng chat và huy hiệu chưa có. |
+| Phải trên | Minimap với khung vùng nhìn, cột ô 1–8 chạy dọc sát mép. | Giữ minimap, điều khiển camera và cột đạo cụ thật. |
+| Trái dưới và ngang đáy | Mặt số có kim ở đầu thước. Thước 0–100 có vạch chia đậm và phần tô lực. | Giữ kéo góc, phím chỉnh góc, đặt mốc, giữ/thả bắn. Viền góc ôm trong thanh đáy. |
+| Phải dưới | Ô mang theo nằm trên chỉ số, thể lực và máu xếp tầng, POW chốt cạnh phải. | Giữ ô mang theo, HP, thể lực và Nộ Skyline. Vòng Nộ gọn trong dock. Chừa thanh Ma pháp và các ô phím chưa có. |
+| Phản hồi thao tác | Ảnh không bắt được trạng thái hết thể lực. | Dùng chữ sáng, viền sẫm và bóng lệch xuống cho cảnh báo Skyline. Đây là quyết định của bản nháp. |
+
+Bản duyệt dùng một bố cục ở 960×540 và 640×360, dựng bằng các control Skyline trên sân Cầu Vồng. Tiêu chí nghiệm thu: chữ Góc/Nộ nằm trong khung, chữ cảnh báo dễ đọc, Bỏ lượt hoạt động đúng pha ngắm và dùng chung luật với phím P.
+
+Người dùng chốt cách làm ngày 2026-12-04: tự vẽ HUD bằng code của dự án, dùng ảnh trận rừng để tham chiếu bố cục và cách tạo tương phản. Bản thử từng dùng ảnh thước lực và nhãn gió trong thư mục tham chiếu; bản hiện tại thay toàn bộ các ảnh đó bằng nét vẽ, màu và chữ Godot. Thước dùng cùng trục 0–100 cho vạch chia, lực hiện tại, lực phát trước và mốc đặt. Mặt số và vòng Nộ nhô lên khỏi hàng thước có chủ ý, nằm trọn trong khung màn hình. Cảnh báo có viền và bóng chữ. Cụm Góc, Lực, Nộ, Bỏ lượt, minimap và đạo cụ dùng control và dữ liệu trận Skyline. Chat, Ma pháp và các ô chưa có chức năng được chừa trống. Chờ duyệt bản nháp trước khi áp dụng vào HUD chính.
+
+### Chốt bố cục HUD nổi khối trong phiên 2026-12-04
+
+- Giữ bố cục bản nháp. Tự vẽ bằng GDScript. Dùng chung nền kim loại sẫm, viền sáng phía trên và bóng phía dưới để mặt số Góc, Thể lực, Máu và Nộ đọc thành một cụm. Chữ và số nằm trong khung ở 960×540 và 640×360. Nộ có vòng tiến độ chìm và mặt nút nổi.
+- Giữ thước lực 0–100 và vùng thao tác cũ. Thu nhỏ nhãn “Lực” và bo đầu thước. Đặt nút **Bay (F)** cạnh mặt số Góc.
+- Giữ hình thức và vị trí cụm ba ô giữa thước và chỉ số. Sau khi dời Bay, mẫu để trống ô cũ và giữ nguyên Hạt nhân, Khiên. Ẩn hàng ba ô phía trên trong mẫu. Khi tích hợp, đối chiếu luồng phòng có đạo cụ mua kèm để người chơi vẫn truy cập được món đã mua.
+- Giữ cảnh báo hết thể lực có bóng chữ và nút **Bỏ lượt** dưới đồng hồ.
+
+Đã tích hợp sau duyệt vào [HUD trận](../../ui/match_hud.gd). [Phần vẽ thanh đáy](../../ui/match_dock_art.gd) dùng các primitive Godot. Luồng phòng đưa số lần dùng Bay và Hạt nhân vào đúng nút của chúng. Băng mua kèm xuất hiện ở ô đầu cụm giữa trong lượt của ghế đã mua, với số lần dùng gộp theo loại. Ô trống khi ghế không mang Băng và sau khi chơi lại. Kịch bản [chụp HUD chính](../../tools/captures/sd02_hud_reference_preview.gd) render hai cỡ, trường hợp mua trùng Băng và cảnh báo hết thể lực.
+
+Hai thanh Máu và Thể lực có vỏ kim loại vát bao quanh lòng tối. Đối chiếu ảnh Gunny, Thể lực dùng thanh xanh lá mảnh với vạch nhỏ, Máu dùng thanh đỏ dày hơn và chuyển sắc liền. Số nằm giữa lòng thanh với viền tối, nhãn chuyển sang ô nền sẫm ở đầu phải nhưng vẫn bên trong khung. Giữ vệt bắt sáng, bóng đáy và đầu bo đúng mốc chỉ số. Hình và chữ vẽ bằng GDScript.
+
 Ngày 2026-12-03. Nguồn mã client: `realShinchoku/Gunny` → `Source Flash/src/game/view/` (DDTank 4.1, ActionScript). Nguồn thứ hai: `gunny-online-main` (Java ME) chỉ có logic trận (`client/src/Battle.java`) và `docs/MAP-SCALE.md`, không có mã vẽ HUD. Cả hai không có giấy phép: chỉ học bố cục và hành vi, không chép mã hay ảnh. Các giá trị là đọc từ mã, chưa đo từ bản chạy.
 
 ## Gunny làm thế nào
@@ -120,6 +148,12 @@ Tiêu chí tích hợp bản đã duyệt gồm điều khiển góc bằng phí
 Đã tích hợp cột đạo cụ dưới minimap, mặt số góc có thể kéo, nút Bay bên cạnh và dải buff phía phải. Bố cục dùng biểu tượng, số và tooltip. Ba ô mua kèm hiện trống chờ luồng chọn và mang vật phẩm GM-8c. Di chuyển dùng phím trái, phải.
 
 UI smoke kiểm tra thứ tự cột, nút Bay mở góc 0–90°, bấm và kéo mặt số, các trạng thái buff và thao tác thước lực. Kiểm thử luật trận cũng đạt. Đã xem render 1v1, phòng tập và trận tắt đạo cụ ở 960×540 và 640×360 trong `captures/2026-12-03/sd12-hud-doc-live/`. [Kịch bản chụp](../../tools/captures/sd12_bottom_hud.gd)
+
+### SD-07 · Phím tắt dọc và buff trên thước lực
+
+HUD xếp 1–9 từ trên xuống theo thứ tự +2, ×3, +1, +50%, +40%, +30%, +20%, +10%, Băng. Bay (F), Hạt nhân và Khiên có nhóm riêng cạnh ô mua kèm. Dải **Đang bật** canh trái ngay trên thước lực, hiện trong lúc ngắm, tích lực và đạn bay khi có buff. Phòng tập hoặc trận tắt đạo cụ chỉ hiện ô hợp lệ với số phím gốc.
+
+Đối chiếu DDTank41 tại `7fcb55290e4c7aabd6887d3c1ccd2621b5080924`. `Source Flash/src/game/view/GameViewBase.as` cập nhật `SelfBuffBar` trong `setCurrentPlayer()` và nối dải đạo cụ tại `updatePlayerState()`. `Source Flash/src/game/view/GameView.as` thêm trạng thái đạo cụ trong `__playerUsingItem()`. Skyline dùng bố cục dải buff trên thước lực với icon và màu hiện có. [GameViewBase.as](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/GameViewBase.as#L644-L713) · [GameView.as](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/GameView.as#L1349-L1395)
 
 ## Việc còn mở
 

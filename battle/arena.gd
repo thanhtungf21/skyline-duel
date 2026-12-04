@@ -11,6 +11,7 @@ const Level = preload("res://equipment/character_level.gd")
 const Admin = preload("res://equipment/admin_tools.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const HUB := "res://ui/hub.tscn"
+const TURN_INTRO_DURATION := 1.5
 const IMPACT_DURATION := 0.35
 const LAUNCH_FLASH_DURATION := 0.085
 const LIGHTNING_FLASH_DURATION := 0.16
@@ -20,7 +21,7 @@ const HEAVY_HIT := 150
 ## A seat is in low health at or below this share of its own max HP.
 const LOW_HEALTH_SHARE := 0.25
 const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Color("#9fe3ff"), Color("#c3f584"),
-	Color("#ff7b6b"), Color("#ff5d5d"), Color("#ffb347")]
+	Color("#ff7b6b"), Color("#ff5d5d"), Color("#ffb347"), Color("#ff9b88"), Color("#ff8b79"), Color("#ff6b64")]
 const SKILL_COLORS := [Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
 const ROUND_PAUSE_STEPS := 12
@@ -29,9 +30,15 @@ const AIM_REPEAT_DELAY := 0.30
 const AIM_REPEAT_INTERVAL := 0.15
 const POWER_STEP := 0.01
 ## Time to fill the power bar from 0 to 100%.
-const CHARGE_SECONDS := 2.2
+const CHARGE_SECONDS := 3.3
 const FREEZE_COLOR := Color("#9fe3ff")
-const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân"]
+## The approved 4.2-second preview is played at 75% duration, including its quiet holds.
+const TELEPORT_ARRIVAL_DURATION := 3.15 * 0.5
+const TELEPORT_DEPARTURE_DURATION := TELEPORT_ARRIVAL_DURATION * 0.5
+const TELEPORT_VISUAL_DURATION := TELEPORT_DEPARTURE_DURATION + TELEPORT_ARRIVAL_DURATION
+const FREEZE_PROJECTILE := preload("res://art/items/freeze_projectile.png")
+const GRENADE_PROJECTILE := preload("res://art/equipment/arsenal/shots/grenade_projectile.png")
+const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%"]
 ## SD-07 D7 Nuclear impact, in seconds from the hit: a short hit-stop, a white flash, a shockwave that grows to the
 ## real damage radius, a fireball and a mushroom cloud, and a decaying camera shake. Reduced motion keeps only a
 ## still ring at the damage radius over the crater, with no shake and a soft flash.
@@ -112,10 +119,11 @@ const PRACTICE_POPUP_GAP := 62.0
 
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
 
-@export var map_id := Maps.Id.ROOFTOP
+@export var map_id := Maps.DEFAULT_MAP
 @export var practice := false
 var duel_items_enabled := true
-var fair_mode := true
+var purchased_loadouts: Array = []
+var fair_mode := false
 var fighter_loadouts: Array[Dictionary] = []
 
 @onready var hud = $Overlay/HUD
@@ -130,6 +138,7 @@ var charge_returning := false
 var impact_time := 0.0
 ## Recent explosions and the launch flash are derived from simulation events.
 var blasts: Array[Dictionary] = []
+var teleport_visual: Dictionary = {}
 ## The Nuclear explosion on screen: point, radius and age in seconds. Empty when none.
 var nuke_fx := {}
 var hit_stop := 0.0
@@ -179,7 +188,10 @@ func _ready() -> void:
 		reward_match_id = Profile.new_id()
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Catalog.starter(), Catalog.starter(1)]
+	var fair_weapon: String = fighter_loadouts[0].get("weapon", Catalog.DEMO_DEFAULT_WEAPON)
 	Profile.remove_expired_items(fighter_loadouts[0])
+	if fair_mode and not practice:
+		fighter_loadouts[0].weapon = fair_weapon
 	for index in range(fighter_loadouts.size()):
 		fighter_loadouts[index] = Catalog.demo_loadout(Catalog.playable_loadout(fighter_loadouts[index]))
 	_inventory_profile = Profile.load_profile()
@@ -205,16 +217,21 @@ func _ready() -> void:
 	hud.help_opened.connect(_cancel_aim_input)
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.camera_requested.connect(_look_at_point)
-	var displayed_loadouts := fighter_loadouts.duplicate(true)
-	if fair_mode and not practice:
-		for loadout in displayed_loadouts:
-			loadout["weapon"] = Catalog.DEMO_DEFAULT_WEAPON
-	hud.configure(practice, match_state.items_enabled, displayed_loadouts)
+	hud.configure(practice, match_state.items_enabled, fighter_loadouts.duplicate(true))
+	if match_state.purchased_items:
+		hud.set_carried_loadouts(purchased_loadouts)
 	_refresh_hud()
+
+
+var intro_remaining := 0.0
+var intro_turn := -1
 
 
 func _input(event: InputEvent) -> void:
 	if not is_node_ready() or not event is InputEventKey or hud.reward_open():
+		return
+	if intro_remaining > 0.0:
+		get_viewport().set_input_as_handled()
 		return
 	if event.keycode == KEY_H:
 		if event.is_pressed() and not event.is_echo():
@@ -263,21 +280,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_R:
 			if event.is_pressed():
 				_request_restart()
-		KEY_1:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8:
 			if event.is_pressed():
-				_toggle_item(MatchRules.Item.DAMAGE_30)
-		KEY_8:
+				hud.request_combat_slot(event.keycode - KEY_1)
+		KEY_F:
 			if event.is_pressed():
-				_toggle_item(MatchRules.Item.DAMAGE_50)
-		KEY_2:
-			if event.is_pressed():
-				_use_skill(MatchRules.Skill.GUARD)
-		KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
-			if event.is_pressed():
-				_toggle_item(event.keycode - KEY_3)
-		KEY_9:
-			if event.is_pressed():
-				_toggle_item(MatchRules.Item.NUCLEAR)
+				_toggle_item(MatchRules.Item.TELEPORT)
 		KEY_W:
 			if event.is_pressed():
 				_reroll_wind()
@@ -306,6 +314,11 @@ func _cancel_aim_input() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	_sync_turn_intro()
+	if not teleport_visual.is_empty():
+		teleport_visual.age += MatchRules.STEP
+		if teleport_visual.age >= TELEPORT_VISUAL_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
+			teleport_visual.clear()
 	if not nuke_fx.is_empty():
 		nuke_fx.age += MatchRules.STEP
 		if nuke_fx.age >= (NUKE_REDUCED_RING if Rig.reduced_motion else NUKE_DURATION):
@@ -330,7 +343,9 @@ func _physics_process(_delta: float) -> void:
 	damage_popups = damage_popups.filter(func(popup: Dictionary) -> bool: return popup.age < popup.duration)
 	match match_state.phase:
 		MatchRules.Phase.AIM:
-			if not hud.help_open():
+			if intro_remaining > 0.0:
+				intro_remaining = maxf(0.0, intro_remaining - MatchRules.STEP)
+			elif not hud.help_open():
 				if charge_source == ChargeSource.NONE and match_state.advance_aim_clock():
 					_cancel_aim_input()
 					angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
@@ -388,12 +403,19 @@ func _start_rules() -> void:
 	seat_levels = PackedInt32Array([level, level])
 	for seat in fighter_loadouts.size():
 		var profile := _inventory_profile if seat == 0 else {"items": []}
-		configs.append({} if fair_mode and not practice else Economy.weapon_combat(profile, fighter_loadouts[seat], level))
+		configs.append(Catalog.weapon(fighter_loadouts[seat]).get("combat", {}).duplicate(true) if fair_mode and not practice else Economy.weapon_combat(profile, fighter_loadouts[seat], level))
 	if practice:
 		configs[1] = {}
 	# The Fair room is a test bed: it never applies the rookie wind lock (levels 1-9 keep calm air), so wind stays testable at level 1.
 	var rule_levels := PackedInt32Array([0, 0]) if fair_mode and not practice else seat_levels
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, rule_levels)
+	if not practice and purchased_loadouts.size() == 2:
+		match_state.purchased_items = true
+		for seat in 2:
+			match_state.item_charges[seat] = {}
+			for item: int in purchased_loadouts[seat]:
+				if MatchRules.AMMO_ITEMS.has(item):
+					match_state.item_charges[seat][item] = match_state.item_charges[seat].get(item, 0) + 1
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	$Skyport.match_state = match_state
 	$Rooftop.match_state = match_state
@@ -406,8 +428,6 @@ func _make_rigs() -> void:
 	rigs.clear()
 	for index in range(2):
 		var look := fighter_loadouts[index].duplicate(true)
-		if fair_mode and not practice:
-			look["weapon"] = Catalog.DEMO_DEFAULT_WEAPON
 		var rig := Rig.new(Catalog.fitting_look(look), UI.PLAYERS[index], index * 1.3)
 		rigs.append(rig)
 		rig_feet[index] = _feet(index)
@@ -423,6 +443,7 @@ func _feet(index: int) -> Vector2:
 
 func _advance_rigs() -> void:
 	for index in range(2):
+		rigs[index].bay_equipped = match_state.ammo == MatchRules.Ammo.TELEPORT and (index == match_state.active or (match_state.phase == MatchRules.Phase.FLIGHT and index == volley_shooter))
 		var feet := _feet(index)
 		var distance := absf(feet.x - rig_feet[index].x) if match_state.phase == MatchRules.Phase.AIM and index == match_state.active else 0.0
 		rigs[index].advance_ground(MatchRules.STEP, match_state.health[index] > 0, distance)
@@ -464,10 +485,13 @@ func _advance_charge() -> void:
 
 ## Walk one step and say which items or skills the walk just priced out (SD-12 GM-7).
 func _walk(direction: int) -> void:
-	if direction == 0 or not match_state.can_move():
+	if direction == 0:
 		return
 	var before := _affordable()
 	match_state.move_active(direction)
+	if not match_state.practice and match_state.phase == MatchRules.Phase.AIM and match_state.walk_left() <= 0.0:
+		last_shot = "Thể lực không đủ để di chuyển."
+		return
 	var after := _affordable()
 	var lost: Array[String] = []
 	for name: String in before:
@@ -535,6 +559,8 @@ func _toggle_item(item: int) -> void:
 		last_shot = "Đã bỏ %s." % ITEM_NAMES[item]
 	else:
 		last_shot = "Đã chọn %s." % ITEM_NAMES[item]
+		if item == MatchRules.Item.TELEPORT:
+			last_shot = "Đã chọn Bay. Giữ–thả Space để bắn."
 		rigs[match_state.active].play_item(ITEM_COLORS[item])
 	if not match_state.damage_items.is_empty():
 		var names := match_state.damage_items.map(func(picked: int) -> String: return ITEM_NAMES[picked])
@@ -649,8 +675,6 @@ func _snapshot_trail() -> void:
 
 
 func _volley_weapon() -> String:
-	if fair_mode and not practice:
-		return Catalog.item(Catalog.DEMO_DEFAULT_WEAPON).weapon_id
 	return match_state.weapons[volley_shooter].get("id", "standard")
 
 
@@ -697,12 +721,19 @@ func _consume_events() -> void:
 				volley_special_succeeded = event.hit
 				volley_notes.append("P%d bị đóng băng" % (event.target + 1) if event.hit else "Băng trượt")
 			"thaw":
+				var expired := events.any(func(other: Dictionary) -> bool:
+					return other.type == "skip_turn" and other.player == event.target)
+				blasts.append({"point": match_state.feet[event.target], "time": IMPACT_DURATION,
+					"ice_thaw": "melt" if expired else "shatter"})
 				volley_notes.append("P%d tan băng" % (event.target + 1))
 			"teleport":
-				volley_special_succeeded = event.from != event.to
-				if volley_special_succeeded:
-					rigs[volley_shooter].start_fly(event.from, event.to)
+				volley_special_succeeded = event.ok
+				if event.ok and event.from != event.to:
+					if not Rig.reduced_motion:
+						teleport_visual = {"seat": volley_shooter, "from": event.from, "to": event.to, "age": 0.0}
 					volley_notes.append("P%d đã bay tới chỗ mới" % (volley_shooter + 1))
+				elif event.ok:
+					volley_notes.append("Bay đáp tại chỗ")
 				else:
 					volley_notes.append("Không có chỗ đáp")
 			"fall":
@@ -799,6 +830,7 @@ func _request_return() -> void:
 
 func _restart() -> void:
 	_cancel_aim_input()
+	teleport_visual.clear()
 	if practice:
 		match_state.reset_target()
 		$Skyport.queue_redraw()
@@ -826,9 +858,15 @@ func _restart() -> void:
 	reward_match_id = Profile.new_id()
 	selected_reward_card = -1
 	reward_claimed = false
+	if purchased_loadouts.size() == 2:
+		purchased_loadouts = [[], []]
 	hud.close_rewards()
 	angle = 45.0
 	_start_rules()
+	if match_state.purchased_items:
+		hud.set_carried_loadouts(purchased_loadouts)
+	intro_turn = -1
+	intro_remaining = 0.0
 	power = 0.0
 	charge_source = ChargeSource.NONE
 	impact_time = 0.0
@@ -858,11 +896,29 @@ func _return_to_hub() -> void:
 	room.duel_items_enabled = duel_items_enabled
 	room.fair_mode = fair_mode
 	room.fighter_loadouts = fighter_loadouts.duplicate(true)
+	var fair_weapon: String = room.fighter_loadouts[0].get("weapon", Catalog.DEMO_DEFAULT_WEAPON)
 	Profile.remove_expired_items(room.fighter_loadouts[0])
+	if fair_mode and not practice:
+		room.fighter_loadouts[0].weapon = fair_weapon
 	get_tree().change_scene_to_node(room)
 
 
+## Detect playable turns by turn number, including consecutive turns for the same seat.
+func _sync_turn_intro() -> void:
+	if not practice and match_state.phase == MatchRules.Phase.AIM and intro_turn != match_state.turn:
+		intro_turn = match_state.turn
+		intro_remaining = TURN_INTRO_DURATION
+		_cancel_aim_input()
+		var focus_owner := get_viewport().gui_get_focus_owner()
+		if focus_owner:
+			focus_owner.release_focus()
+	if match_state.phase != MatchRules.Phase.AIM:
+		intro_remaining = 0.0
+
+
 func _refresh_hud() -> void:
+	_sync_turn_intro()
+	hud.show_turn_intro(intro_remaining, TURN_INTRO_DURATION, match_state.active, Rig.reduced_motion)
 	hud.view_rect = view_rect()
 	hud.refresh(match_state, angle, snappedf(power, POWER_STEP), charge_source != ChargeSource.NONE, last_shot)
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE and not rigs.is_empty():
@@ -990,6 +1046,10 @@ func _draw() -> void:
 		var facing := _facing(index)
 		var rig = rigs[index]
 		var feet: Vector2 = rig.visual_feet(_feet(index))
+		var teleporting: bool = not teleport_visual.is_empty() and teleport_visual.seat == index
+		var phase := _teleport_phase(float(teleport_visual.age)) if teleporting else 0.0
+		if teleporting:
+			feet = teleport_visual.from if phase < 0.5 else teleport_visual.to
 		if match_state.guarding[index] and alive:
 			draw_circle(feet + Vector2(0, -25), 35, Color(color, 0.16), true, -1, true)
 			draw_arc(feet + Vector2(0, -25), 35, 0, TAU, 48, color, 2, true)
@@ -997,8 +1057,12 @@ func _draw() -> void:
 		var finished := match_state.phase == MatchRules.Phase.FINISHED
 		var aiming := current and match_state.phase == MatchRules.Phase.AIM
 		var charging := aiming and charge_source != ChargeSource.NONE
-		rig.draw(self, _feet(index), facing, angle if current else Rig.REST_ANGLE, 1.0, {
-			"ground_contact": match_state.ground_contact(index),
+		var contact := match_state.ground_contact(index)
+		if teleporting:
+			contact.origin += feet - _feet(index)
+		if not teleporting or phase < 0.25 or phase > 0.65:
+			rig.draw(self, feet, facing, angle if current else Rig.REST_ANGLE, 1.0, {
+			"ground_contact": contact,
 			"aiming": aiming,
 			"charging": charging,
 			"charge": power if charging else 0.0,
@@ -1009,7 +1073,9 @@ func _draw() -> void:
 			"low_health": alive and match_state.health[index] <= match_state.max_hp[index] * LOW_HEALTH_SHARE,
 			"winner": finished and alive and match_state.winner == index,
 			"muzzle": MatchRules.MUZZLE_OFFSET,
-		})
+			})
+		if teleporting:
+			_draw_teleport_streaks(feet, phase)
 		if frozen and alive:
 			_draw_ice(Rect2(feet + Vector2(-27, -24), Vector2(54, 24)), match_state.frozen[index])
 		var badge := feet + Vector2(0, -52 if rig._profile_look().is_empty() else -64)
@@ -1052,15 +1118,59 @@ func _draw() -> void:
 			Rig.reduced_motion)
 	for blast in blasts:
 		var progress: float = 1.0 - blast.time / IMPACT_DURATION
-		if WeaponArt.ITEMS.has(blast.get("id", "")):
+		if blast.has("ice_thaw"):
+			var center: Vector2 = blast.point + Vector2(0, -25)
+			var fade := 1.0 - progress
+			if blast.ice_thaw == "melt":
+				draw_circle(center, 24, Color(0.6, 0.9, 1.0, fade * 0.16), true, -1.0, true)
+				draw_arc(center, 24, 0, TAU, 32, Color(0.6, 0.9, 1.0, fade * 0.85), 3.0, true)
+				if not Rig.reduced_motion:
+					for x in [-17, 0, 17]:
+						draw_circle(center + Vector2(x, progress * IMPACT_DURATION * 40.0), 2.0, Color(0.7, 0.95, 1.0, fade))
+			else:
+				for i in 6:
+					var direction := Vector2.from_angle(TAU * i / 6.0)
+					if Rig.reduced_motion:
+						draw_line(center + direction * 14.0, center + direction * 24.0, Color(0.7, 0.95, 1.0, fade), 2.0, true)
+					else:
+						var shard := center + direction * (15.0 + progress * IMPACT_DURATION * 55.0)
+						draw_colored_polygon(PackedVector2Array([shard + direction * 6.0,
+							shard + direction.orthogonal() * 3.0, shard - direction * 3.0]), Color(0.7, 0.95, 1.0, fade))
+		elif WeaponArt.ITEMS.has(blast.get("id", "")):
 			WeaponArt.impact(self, blast.id, blast.point, progress, blast.crater, blast.terrain_hit,
 				IMPACT_DURATION - blast.time, Rig.reduced_motion)
+			if blast.id == "grenade":
+				var alpha := 1.0 - progress
+				var radius := 12.0 if Rig.reduced_motion else 5.0 + progress * 17.0
+				if not Rig.reduced_motion:
+					draw_circle(blast.point, radius * 0.45, Color(1.0, 0.89, 0.4, alpha))
+					for j in 6:
+						var direction := Vector2.from_angle(TAU * j / 6.0)
+						draw_circle(blast.point + direction * (radius + 3), 2.0, Color(0.54, 0.36, 0.24, alpha))
+				draw_arc(blast.point, radius, 0, TAU, 24, Color(1.0, 0.55, 0.15, alpha), 2.5)
 		else:
 			var ring: Color = blast.color
 			draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40,
 				Color(ring, 1.0 - progress), 3.0, true)
 	_draw_nuke()
 	_draw_damage_popups()
+
+
+func _teleport_phase(age: float) -> float:
+	if age < TELEPORT_DEPARTURE_DURATION:
+		return 0.5 * age / TELEPORT_DEPARTURE_DURATION
+	return 0.5 + 0.5 * (age - TELEPORT_DEPARTURE_DURATION) / TELEPORT_ARRIVAL_DURATION
+
+
+func _draw_teleport_streaks(feet: Vector2, phase: float) -> void:
+	var middle := 0.24 if phase < 0.5 else 0.61
+	var intensity := clampf(1.0 - absf(phase - middle) / 0.16, 0.0, 1.0)
+	for particle in 7:
+		var x := feet.x - 24.0 + particle * 8.0
+		var travel := fposmod(phase * 190.0 + particle * 17.0, 60.0)
+		var y := feet.y - 8.0 - travel
+		var length := 10.0 + (particle % 3) * 5.0
+		draw_line(Vector2(x, y - length), Vector2(x, y + length), Color(0.55, 1.0, 0.92, intensity * 0.4), 1.5, true)
 
 
 ## Nuclear shell in flight: dark casing, warning band and a red glow that pulses (steady with reduced motion).
@@ -1255,6 +1365,17 @@ func _draw_projectile() -> void:
 			var point: Vector2 = trail[index][lane]
 			if not field.has_point(point):
 				continue
+			if match_state.ammo == MatchRules.Ammo.TELEPORT:
+				if not Rig.reduced_motion and index % 2 == 0:
+					var radius := 3.0 + alpha * 2.0
+					draw_circle(point, radius, Color(0.56, 0.91, 1.0, alpha * 0.22), true, -1.0, true)
+					draw_arc(point, radius, 0.0, TAU, 16, Color(0.64, 0.94, 1.0, alpha * 0.85), 1.3, true)
+					draw_circle(point + Vector2(-radius * 0.3, -radius * 0.35), 0.9, Color(1.0, 1.0, 1.0, alpha))
+				continue
+			if match_state.ammo == MatchRules.Ammo.FREEZE:
+				if not Rig.reduced_motion and index % 3 == 0:
+					draw_circle(point, 1.4, Color(Color("#b8efff"), alpha))
+				continue
 			var color := Color(WeaponArt.payload_color(id, lane, power_shot), alpha * 0.70)
 			if id == "tv":
 				draw_rect(Rect2(point - Vector2.ONE, Vector2.ONE * 2.0), color)
@@ -1282,10 +1403,22 @@ func _draw_projectile() -> void:
 		elif flight.ammo == MatchRules.Ammo.NUCLEAR:
 			_draw_nuke_shell(point, flight.velocity)
 		elif flight.ammo == MatchRules.Ammo.TELEPORT:
-			var heading: Vector2 = flight.velocity.normalized()
-			var normal := Vector2(-heading.y, heading.x)
-			draw_colored_polygon(PackedVector2Array([point + heading * 9.0, point - heading * 6.0 + normal * 6.0,
-				point - heading * 3.0, point - heading * 6.0 - normal * 6.0]), Color("#fff4da"))
+			draw_set_transform(point, flight.velocity.angle(), Vector2.ONE * flight.scale)
+			draw_texture_rect_region(Rig.BAY_PLANE, Rect2(-16, -9, 32, 18), Rig.BAY_PLANE_REGION)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+		elif flight.ammo == MatchRules.Ammo.FREEZE:
+			if Rig.reduced_motion:
+				draw_circle(point, 6, Color("#17284b"))
+				draw_circle(point, 4, Color("#b8efff"))
+			else:
+				draw_set_transform(point, flight.velocity.angle(), Vector2.ONE * flight.scale)
+				draw_texture_rect(FREEZE_PROJECTILE, Rect2(-32, -10, 40, 20), false)
+				draw_set_transform_matrix(Transform2D.IDENTITY)
+		elif flight.ammo == MatchRules.Ammo.NORMAL and id == "grenade":
+			var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
+			draw_set_transform(point, spin, Vector2.ONE * flight.scale)
+			draw_texture_rect(GRENADE_PROJECTILE, Rect2(-8, -9, 16, 18), false)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.SHOT_ART.has(id):
 			WeaponArt.beam_shot(self, id, point, flight.velocity, pow_shot, Rig.reduced_motion)
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.ITEMS.has(id):
@@ -1296,9 +1429,20 @@ func _draw_projectile() -> void:
 
 
 func _draw_ice(body: Rect2, turns: int) -> void:
-	var block := body.grow(5.0)
-	draw_rect(block, Color(FREEZE_COLOR, 0.32))
-	draw_rect(block, FREEZE_COLOR, false, 1.5)
-	draw_line(block.position + Vector2(5, 8), block.position + Vector2(13, 18), Color(1, 1, 1, 0.7), 1.5, true)
-	draw_string(ThemeDB.fallback_font, block.position + Vector2(block.size.x - 13, 14), str(turns),
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#17263c"))
+	var feet_y := body.end.y
+	var center := body.get_center().x
+	var half := body.size.x / 2.0
+	var height := 67.0
+	var points := PackedVector2Array([
+		Vector2(center - half + 2, feet_y), Vector2(center - half - 3, feet_y - height * 0.66),
+		Vector2(center - 15, feet_y - height), Vector2(center + 14, feet_y - height),
+		Vector2(center + half + 3, feet_y - height * 0.66), Vector2(center + half - 2, feet_y)])
+	draw_colored_polygon(points, Color(0.47, 0.85, 1.0, 0.25))
+	var border := points.duplicate()
+	border.append(points[0])
+	draw_polyline(border, Color("#a8eaff"), 2.0, true)
+	draw_line(Vector2(center - 22, feet_y - 45), Vector2(center - 13, feet_y - 60), Color(1, 1, 1, 0.8), 1.5, true)
+	draw_line(Vector2(center + 18, feet_y - 14), Vector2(center + 25, feet_y - 31), Color(1, 1, 1, 0.6), 1.5, true)
+	var badge := Vector2(body.end.x + 2.0, feet_y - height * 0.55)
+	draw_circle(badge, 9.0, Color("#17284b"))
+	draw_string(ThemeDB.fallback_font, badge + Vector2(-3.5, 4), str(turns), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)

@@ -1,6 +1,8 @@
 extends "res://equipment/avatar_rig.gd"
 
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
+const BAY_PLANE = preload("res://art/items/teleport_plane.png")
+const BAY_PLANE_REGION := Rect2(154, 52, 1548, 720)
 const STRAP_SHADOW := Color("#26282e")
 const STRAP_LEATHER := Color("#b18554")
 const STRAP_BRASS := Color("#ffce80")
@@ -23,6 +25,7 @@ var _crawl_distance := 0.0
 
 var _draw_time := 0.0
 var _charge_age := 0.0
+var bay_equipped := false
 ## Set to a Dictionary to receive the weapon placement of the next draw (tools/weapon_fit_editor.gd).
 var fit_probe = null
 
@@ -45,6 +48,8 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 
 
 func _weapon_id() -> String:
+	if bay_equipped:
+		return "grenade"
 	return Catalog.weapon(loadout).get("combat", {}).get("id", "standard")
 
 
@@ -439,6 +444,11 @@ func _weapon_size(id: String) -> Vector2:
 
 
 func _weapon_sprite(canvas: CanvasItem, id: String, transform: Transform2D, pivot: Vector2, tint: Color) -> void:
+	if bay_equipped:
+		canvas.draw_set_transform_matrix(transform)
+		canvas.draw_texture_rect_region(BAY_PLANE, Rect2(-8, -13, 32, 18), BAY_PLANE_REGION, tint)
+		canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	if WeaponArt.ITEMS.has(id):
 		WeaponArt.sprite(canvas, id, transform, pivot, tint)
 	else:

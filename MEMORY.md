@@ -4,7 +4,49 @@
 
 ## Tiếp tục từ đây
 
-- **SD-07 · SD-11 · Băng/Bay/Lựu Đạn — làm tiếp từ đây** — Claude đã rà biên bản Codex và viết lại hai bản thử (`bang-bay-chat-lieu-arena.gd`, `luu-dan-arena.gd` trong `captures/2026-12-04/vu-khi-gunny41/out/dan/`) để chỉ vẽ đạn của mình, còn lại trả cho `_draw_projectile` gốc; kiểm `kiem-ban-thu-viet-lai.gd` 42/42, `kiem-luu-dan.gd` 16/16 PASS. Code game chưa đổi. Việc tiếp: (1) người dùng duyệt concept máy bay giấy và nổ Lựu Đạn; (2) quyết có thêm trường `ok` vào sự kiện `teleport`; (3) thêm ca Bay bị tường/đối thủ chặn, vỡ băng qua phát bắn thật, băng rã khi hết lượt; (4) xác minh P1 đứng tại vòng đáp; (5) sau duyệt mới chuyển thành nhánh trong `battle/arena.gd`. Chạy kiểm: `SKYLINE_XVFB=/tmp/skyline-xvfb-audit GODOT_BIN=/tmp/skyline-render-audit/Godot_v4.7.2-stable_linux.x86_64 tools/capture-script.sh res://captures/2026-12-04/vu-khi-gunny41/out/dan/kiem-ban-thu-viet-lai.gd`. [Review và checklist](docs/plan/sd-11-review-bang-bay-luu-dan.md)
+- **Rà trạng thái duyệt 2026-12-04** — Băng/Lựu Đạn đã duyệt và tích hợp, Bay dùng tia xanh đã duyệt; còn kiểm render sau tích hợp và chơi thử. Preview Áo Tù trưởng, Xưởng và icon Hạt nhân mới vẫn được ghi chờ quyết định nếu tiếp tục. Godot Windows 4.7.2 chạy lại `tests/ui_smoke.gd` và `tests/match_rules_items.gd` headless đều PASS, dù báo lỗi đọc kho chứng chỉ. Các ghi chú bản nháp cũ bên dưới là lịch sử. [Rà hiệu ứng](docs/plan/sd-11-review-bang-bay-luu-dan.md)
+
+- **SD-02 · HUD:** Đã tích hợp HUD nổi khối. Thể lực xanh mảnh có vạch, Máu đỏ dày, số giữa thanh và nhãn nằm trong ô tối bên phải. Bay cạnh Góc, Băng mua kèm vào ô đầu cụm giữa. UI smoke và render 960×540, 640×360 tại `captures/2026-12-04/sd02-mau-the-luc-tham-chieu/`. Còn chơi thử tương tác. [Chốt phiên](docs/design/gunny-hud-toolbar-analysis.md#chốt-bố-cục-hud-nổi-khối-trong-phiên-2026-12-04)
+
+- **SD-02 · SD-07 · Phòng chờ icon** — Đã đổi khu đạo cụ sang túi ba ô từng ghế và cửa hàng biểu tượng; bấm món thêm, bấm ô bỏ, có ví/tổng và báo đầy. UI smoke và render Godot qua Xvfb 960×540/640×360 đạt; còn chơi thử. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-07 · Mua đạo cụ; SD-05 · Chọn súng** — Phòng chọn ba ô Băng/Bay/Hạt nhân mỗi ghế, 50 vàng/ô từ ví P1 khi vào trận; mỗi ô dùng một lần, chơi lại không cấp lại. Sấm Sét mặc định khi mở phòng mới. Luật, UI smoke và kiểm riêng mua trùng/đổi ghế/thiếu vàng đạt. Cần xem render 960×540/640×360 và chơi thử; WSL bị từ chối. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-07 · Tốc độ teleport** — Pha biến mất nhanh gấp đôi, pha xuất hiện giữ nhịp; cần xem render/chơi thử. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-05 · Báo hết thể lực di chuyển** — HUD báo khi lệnh đi hết ngân sách, vẫn cho quay hướng tại chỗ. Cần xem render Godot trên màn hình ảo; WSL hiện từ chối truy cập. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-07 · Ném máy bay** — Đã tích hợp máy bay trên tay, động tác ném và vệt bong bóng theo bản duyệt; giữ tia dịch chuyển. Godot scene thật kiểm hai ghế, hai kích thước, thường/giảm và phát đáp; còn kiểm trực tiếp tình huống phát bị chặn và chơi thử.
+
+- **SD-07 · Rà động tác Bay trước tích hợp** — Ghi chú cũ: bản trước dùng động tác vũ khí đang trang bị. Trạng thái mới là động tác ném máy bay đã tích hợp theo dòng phía trên.
+
+- **SD-07 · Khung buff vuông** — Người dùng duyệt mẫu và yêu cầu đồng bộ; đã áp dụng khung 30×30 cho tám ô, bỏ nút/phím 9, giữ luật Băng. UI smoke đạt với `C:/Users/gbx/Documents/dev/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe` và APPDATA `captures/godot-test-profile`. Cần xem render 960×540/640×360 trên màn hình ảo; WSL bị từ chối.
+
+- **SD-02 · HUD gió và lượt** — Đã bỏ dải người đi tiếp, nền bao cụm gió, dòng trạng thái trên gió và chữ “Lực gió”; giữ hướng, giá trị gió và chân dung. Cần chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và xem render 960×540/640×360 trên màn hình ảo; Godot không có trên PATH, WSL từ chối truy cập.
+
+- **SD-07 · Teleport tia xanh** — Đã tích hợp tia xanh và bỏ cung bay, thời lượng 3,15 giây. Bay bị chặn không tạo hiệu ứng; giảm chuyển động hiện ngay tại đích. UI smoke và kiểm thử luật đạt; đã xem render sự kiện luật ở 960×540 và 640×360 trong `captures/2026-12-04/vu-khi-gunny41/out/dan/teleport-implemented/`. Chưa chơi thử tương tác.
+
+- **SD-07 · SD-11 · Băng/Lựu Đạn và teleport** — Người dùng duyệt Băng và Lựu Đạn, yêu cầu Bay biến mất tại chỗ cũ và xuất hiện ở chỗ mới. Đã đưa sprite đạn, khối Băng, tan/vỡ và nổ Lựu Đạn vào trận; luật và UI smoke đạt Godot 4.7.2 với APPDATA riêng trong `captures/godot-test-profile`. Cần xem render Băng/Lựu Đạn qua desktop ảo; teleport đã tích hợp tia xanh.
+
+- **SD-05 · Quay khi hết thể lực** — Đã sửa để quay trái/phải tại chỗ trong pha ngắm 1v1 khi thể lực bằng 0; cần chạy kiểm thử luật, UI smoke và xem render Godot qua màn hình ảo khi có môi trường phù hợp. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-05 · Báo lượt liên tiếp** — Đã đồng bộ số lượt trước đồng hồ và thêm kiểm thử lượt thêm, bỏ lượt do Băng; cần chạy UI smoke và xem render Godot để xác nhận lỗi người chơi báo. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-02 · SD-05 · Sân demo** — Cầu Vồng mặc định trong phòng mới và cảnh trận trực tiếp. UI smoke kiểm 1v1, Phòng tập, chơi lại và chọn sân khác. Render `captures/2026-12-04/sd02-map-demo/`. [Cấu hình demo](docs/plan/sd-05-demo-data.md#bản-demo-mặc-định)
+
+- **SD-02 · SD-07 · HUD** — Cột 1–8 là +2, ×3, +1, +50%, +40%, +30%, +20%, +10%; đã bỏ ô Băng số 9. Bay dùng F, Hạt nhân và Khiên nằm cùng nhóm Bay. Ba mức mới +40%/+20%/+10% dùng phí thử 80/60/50. Render cũ `captures/2026-12-04/sd07-thu-tu-phim/`. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-05 · SD-11 · Vũ khí Công bằng** — Đã cho hai ghế chọn ba vũ khí demo, giữ cơ chế gốc và chỉ số nhân vật chuẩn; Chỉ số thật là chế độ đầu và mặc định. Chờ UI smoke, render 960×540/640×360, kiểm vũ khí mượn, đổi chế độ và chơi lại; máy không có Godot, WSL bị từ chối.
+
+- **SD-11 · Hiệu ứng và model** — Tia mới chỉ cho đạn thường Pháo/Sấm Sét, giảm chuyển động vẽ chấm, va chạm vẫn cũ; Lựu Đạn đã duyệt và tích hợp, còn kiểm render. Model B chỉ dành bộ Phi công, tóc ngắn và không mũ/mũ phi công; bộ khác dùng atlas cũ. [Bàn giao](docs/STATUS.md#bàn-giao)
+
+- **SD-05 · Chuyển lượt** — Đã thêm thông báo 1,5 giây, khóa thao tác và giữ đồng hồ 20 giây trong lúc camera chuyển; chưa kiểm thử hoặc xem render vì máy không tìm thấy Godot và WSL từ chối truy cập. Cần kiểm cả lượt đầu, bỏ lượt, hết giờ, lượt thêm, Băng, chơi lại và phòng tập.
+
+- **SD-02 · Nhịp thanh lực** — Đã giảm còn 2/3 tốc độ cũ, 3,3 giây mỗi chiều; chờ chạy `tests/ui_smoke.gd --fixed-fps 60`, kiểm render qua màn hình ảo và chơi thử. Máy hiện không tìm thấy Godot; WSL báo từ chối truy cập. [Luật](docs/rules/match-flow.md)
+
+- **SD-07 · Bay** — Đã sửa chỗ đứng trên dốc Cầu Vồng và hồi mỗi ghế vào lượt N+2 kể từ phát Bay. Luật và UI smoke đạt, ảnh `captures/2026-12-04/sd07-bay-hoi/`. [Luật](docs/rules/health-and-skills.md#đạo-cụ)
+
+- **SD-07 · SD-11 · Băng/Bay/Lựu Đạn — bản duyệt cũ** — Bản chạy ở `captures/2026-12-04/vu-khi-gunny41/out/dan/ban-duyet/index.html`. Băng/Lựu Đạn đã duyệt và tích hợp; Bay sau đó đổi sang tia xanh. Cần kiểm bản trận thật sau tích hợp. [Checklist](docs/plan/sd-11-review-bang-bay-luu-dan.md#bản-chạy-cổng-b)
 
 - **SD-11 · Vệt đạn mới** — Đã duyệt và tích hợp: Pháo và Sấm Sét vẽ đầu đạn bằng ảnh tia `art/equipment/arsenal/shots/` (thu từ `phao-tia.png`, `sam-set-tia.png`) và vệt mảnh cam/xanh; Pow đầu ×1,4 có quầng, vệt dày sáng hơn (Pháo Pow cũng nhận ra); giảm chuyển động là chấm có viền. Hiệu ứng chạm giữ bản cũ. Bảng duyệt `screenshots/sd-11/dan-tia/01-bang-so-sanh-1200.png`, kịch bản `tools/captures/sd11_dan_tia.gd`.
 
@@ -115,11 +157,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
-| 2026-12-04 | SD-07 · SD-11 · Băng/Bay/Lựu Đạn | Rà biên bản Codex, ghi [review](docs/plan/sd-11-review-bang-bay-luu-dan.md) (`5d7eddd`, `403f050`). Viết lại hai bản thử trong captures để không đè `_draw_projectile`; sửa `tools/compress_images.py` khi `--since` rỗng (`c0a418a`). Đã push. | Kiểm phân vai 42/42, Lựu Đạn 16/16 PASS. Concept Bay (máy bay giấy) và nổ Lựu Đạn **đã duyệt**; chưa sửa `battle/arena.gd`, chỗ nối và vùng cắt asset ghi ở Bàn giao. Ảnh nguồn đã commit ngoại lệ (`git add -f`) trong `captures/2026-12-04/`. |
-| 2026-12-04 | SD-11 · Concept Pháo | Dựng bảng phác cầm, đeo và cảnh thu nhỏ theo phong cách B. | Chờ duyệt; chưa kiểm tỷ lệ thật, Godot hoặc thiết kế đạn và Pow. |
-| 2026-12-04 | SD-11 · Trang phục mặc định B | Nam: viền cổ, nằm/bò, cầm đạt; tóc bob (ngang lần 1 + thẳng) duyệt concept, nháp ingame chụp xong (`out/dau-nu/bang-duyet-ingame.png`, hook `StyleB.hair_*`). | Codex làm lại tờ đứng nam với ảnh 1 `D1-giua.png`; người dùng duyệt cổng 2 tóc bob; sau đó bước A nữ (váy ngủ). |
-| 2026-12-04 | SD-11 · Phi công B | Tích hợp bộ Phi công phong cách B trong trận (`66ff924`); Codex vẽ D1 thân chính diện cổng A. | D1.3 chốt và tích hợp (chưa commit): `body_front.png` từ `san-xuat/D1-giua.png` (kéo ống quần, `d1/keo_d1_giua.py`), FRONT_SOLE_Y 1787, thu hình về chiều cao D1.2 (`FRONT_FIT_HEIGHT`). So sánh: `tools/captures/sd11_so_sanh_than_d1.gd`. |
-| 2026-12-04 | SD-09 · SD-07 D7 | Sàn Bến Mây phá được, luật và hoạt cảnh rơi; đạo cụ Hạt nhân (luật, hiệu ứng, HUD, phòng 1v1); ghi cách làm vào `docs/rules/architecture.md`. Merge SD-15 → SD-02 → PR #5 vào `main` ở `4bb39d3`. | Luật, UI smoke, rig, cấp, quản trị, danh mục đạt trên bản merge. Chưa chơi thử tay. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) |
+| 2026-12-04 | SD-07 · SD-11 · Bàn giao duyệt | Cập nhật trạng thái Băng, Lựu Đạn và Bay sau tích hợp; phân biệt bản nháp cũ. | UI smoke và luật PASS; còn kiểm render trận thật và chơi thử. |
+| 2026-12-04 | SD-02 · HUD trận | Tích hợp mẫu đã duyệt, chuyển đạo cụ mua kèm xuống thanh đáy và phân biệt thanh Thể lực/Máu theo ảnh Gunny. | UI smoke và render Godot hai cỡ. Còn chơi thử tương tác. |
+| 2026-12-04 | SD-02 · SD-07 · Phòng chờ icon | Sắp xếp túi từng ghế và biểu tượng chọn món theo luồng phòng DDTank41. | UI smoke, render Godot 960/640 đạt; còn chơi thử. |
+| 2026-12-04 | SD-07 · Mua đạo cụ; SD-05 · Súng | Kiểm mua ba ô, món trùng, đổi ghế, thiếu vàng, chơi lại và súng mặc định. | Luật, UI smoke và kiểm riêng đạt; cần xem render và chơi thử. |
+| 2026-12-04 | SD-07 · Teleport và đạo cụ mua kèm | Tăng gấp đôi tốc độ pha biến mất; xác định ba ô mua kèm chưa có luồng mang đồ. | Luật và UI smoke đạt; cần xem render và chốt GM-8c/D1. |
 
 ## Duy trì bộ nhớ
 

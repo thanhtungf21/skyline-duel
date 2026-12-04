@@ -27,10 +27,12 @@ func _initialize() -> void:
 	_check_turn_limit()
 	_check_budget()
 	_check_combinations()
+	_check_damage_ladder()
 	_check_volleys()
 	_check_spread_convergence()
 	_check_volley_end()
 	_check_teleport()
+	_check_purchased_ammo()
 	_check_freeze()
 	_check_practice()
 	_check_basic_weapons()
@@ -338,6 +340,27 @@ func _check_combinations() -> void:
 		"Agility adds one stamina per 30 points")
 
 
+func _check_damage_ladder() -> void:
+	var state := _duel()
+	var items := [Item.DAMAGE_10, Item.DAMAGE_20, Item.DAMAGE_40]
+	var costs := [50, 60, 80]
+	var total := 0
+	for index in items.size():
+		var item: int = items[index]
+		_check(state.toggle_item(item) and state.item_selected(item)
+			and state.stamina[0] == Rules.MAX_STAMINA - total - costs[index], "A new damage item charges its stamina cost")
+		_check(state.toggle_item(item) and not state.item_selected(item)
+			and state.stamina[0] == Rules.MAX_STAMINA - total, "Canceling a damage item refunds its stamina")
+		state.toggle_item(item)
+		total += costs[index]
+	_check(not state.can_toggle_item(Item.TELEPORT) and not state.can_toggle_item(Item.DAMAGE_50),
+		"Stacked boosts respect the ammo conflict and remaining stamina")
+	_check(is_equal_approx(state.damage_multiplier(state.weapons[0]), 1.7), "The new bonuses add to 70 percent")
+	_resolve(state, HIT)
+	_check(state.health[1] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * 1.7) and state.damage_items.is_empty(),
+		"The new boosts apply to the actual shot and clear afterward")
+
+
 func _check_volleys() -> void:
 	var baseline := _duel()
 	_resolve(baseline, HIT)
@@ -476,6 +499,18 @@ func _check_volley_end() -> void:
 	_check(state.flights.is_empty() and state.rounds_left == 0, "No bullets remain after a knockout")
 
 
+func _check_purchased_ammo() -> void:
+	for item in [Item.FREEZE, Item.TELEPORT, Item.NUCLEAR]:
+		var state := _duel()
+		state.purchased_items = true
+		state.item_charges = [{item: 1}, {}]
+		_check(state.toggle_item(item) and state.charges_left(item) == 1, "Choosing purchased ammo reserves no charge")
+		_check(state.toggle_item(item) and state.charges_left(item) == 1, "Canceling purchased ammo preserves its charge")
+		_check(state.toggle_item(item), "Purchased ammo can be selected again")
+		state.fire(45.0, 0.5)
+		_check(state.item_charges[0].get(item, -1) == 0, "Firing consumes exactly one purchased charge")
+
+
 func _check_teleport() -> void:
 	var state := _duel()
 	state.toggle_item(Item.TELEPORT)
@@ -486,8 +521,10 @@ func _check_teleport() -> void:
 	_check(state.health[1] == Rules.MAX_HP and state.rage[1] == 0, "Teleport deals no damage")
 	_check(not state.fighter(0).intersects(state.fighter(1)), "Teleport never lands inside the opponent")
 	_check(landed.x < state.feet[1].x, "Teleport steps back toward the shooter's side")
-	_check(state.charges_left(Item.TELEPORT) == -1 or state.item_charges[0][Item.TELEPORT] == 0,
-		"Teleport spends its only charge")
+	_check(state.teleport_turns_left(0) == 1 and state.charges_left(Item.TELEPORT) == 1,
+		"Firing starts the shooter's cooldown and leaves the other seat's charge ready")
+	_check(state.pass_turn() and state.turn == 3 and state.teleport_turns_left(0) == 0,
+		"Teleport is ready after two match turns even if the other seat plays again")
 
 	var wall := _duel()
 	wall.toggle_item(Item.TELEPORT)
@@ -497,10 +534,42 @@ func _check_teleport() -> void:
 		"Hitting the tower face lands on the floor beside it")
 	for shape: Rect2 in wall.terrain:
 		_check(not body.intersects(shape), "Teleport never lands inside terrain")
-	wall.toggle_item(Item.TELEPORT)
-	_resolve(wall, TOWER)
-	_check(not wall.can_toggle_item(Item.TELEPORT) and wall.ammo == Rules.Ammo.NORMAL,
-		"An empty Teleport charge cannot be selected")
+
+	var same_spot := _duel()
+	var feet := same_spot.feet[0]
+	same_spot._teleport_to(feet)
+	_check(same_spot.events[0].ok and same_spot.feet[0] == feet, "A valid landing on the spot is not blocked")
+	for seat in 2:
+		var slope := Rules.new(P1_OPENING_SEED if seat == 0 else P2_OPENING_SEED, Maps.Id.RAINBOW)
+		var from := slope.feet[seat]
+		slope.toggle_item(Item.TELEPORT)
+		var landed_events := _resolve(slope, HIT)
+		_check(landed_events.any(func(event: Dictionary) -> bool: return event.type == "teleport" and event.ok)
+			and slope.feet[seat].distance_to(from) > 100.0, "A real Bay shot lands on the far Rainbow slope")
+		_check(is_equal_approx(slope.feet[seat].y, Maps.rainbow_ground(slope.feet[seat].x, Rules.FIGHTER_SIZE.x / 2.0)),
+			"Feet rest on the Rainbow surface")
+		for shape: Rect2 in slope.terrain:
+			_check(not slope.fighter(seat).intersects(shape), "A Rainbow landing clears terrain")
+
+	var miss := _duel()
+	miss.toggle_item(Item.TELEPORT)
+	miss.toggle_item(Item.TELEPORT)
+	_check(miss.teleport_turns_left(0) == 0 and miss.can_toggle_item(Item.TELEPORT), "Canceling aim preserves Bay")
+	miss.toggle_item(Item.TELEPORT)
+	miss.frozen[1] = 1
+	_resolve(miss, MISS)
+	_check(not miss.has_impact and miss.feet[0] == Maps.spawn(Maps.Id.SKYPORT, 0), "A shot out of bounds does not move the shooter")
+	_check(miss.active == 0 and miss.turn == 3 and miss.can_toggle_item(Item.TELEPORT),
+		"A skipped turn counts even when Bay missed")
+
+	var repeat := _duel()
+	repeat.delay[1] = 10000
+	repeat.toggle_item(Item.TELEPORT)
+	_resolve(repeat, HIT)
+	_check(repeat.active == 0 and repeat.teleport_turns_left(0) == 1
+		and not repeat.can_toggle_item(Item.TELEPORT), "An immediate extra turn cannot reuse Bay yet")
+	_check(repeat.expire_aim() and repeat.active == 0 and repeat.can_toggle_item(Item.TELEPORT),
+		"An aim timeout advances the cooldown")
 
 
 func _check_freeze() -> void:
@@ -944,6 +1013,12 @@ func _check_walking_stamina() -> void:
 	for step in range(rest + 10):
 		tired.move_active(-1 if step < 60 else 1)
 	_check(tired.stamina[0] == 0 and tired.walk_left() == 0.0 and not tired.can_move(), "Walking stops when stamina runs out")
+	var stopped := tired.feet[0]
+	tired.move_active(-1)
+	_check(tired.facing[0] == -1.0 and tired.feet[0] == stopped and tired.stamina[0] == 0,
+		"At zero stamina the fighter can turn without walking or spending stamina")
+	tired.move_active(1)
+	_check(tired.facing[0] == 1.0 and tired.feet[0] == stopped, "The fighter can turn both ways at zero stamina")
 	_check(not tired.can_toggle_item(Item.DAMAGE_30), "No stamina left means no new item")
 	_check(tired.item_spent() == Rules.ITEM_COSTS[Item.PLUS_ONE] + Rules.ITEM_COSTS[Item.TRIPLE]
 		and tired.pending_delay() == tired.turn_delay(0, tired.item_spent()),

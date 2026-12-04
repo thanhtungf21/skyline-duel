@@ -1,6 +1,6 @@
 # Sảnh, danh sách phòng và phòng chờ DDTank 4.1 so với Skyline Duel
 
-Đối chiếu ngày 2026-12-04 theo skill `ui-flow` (loại REVIEW, chưa sửa code). Nguồn chính là mã client Flash của [DDTank41 tại `7fcb552`](https://github.com/pnkl1999/DDTank41/tree/7fcb55290e4c7aabd6887d3c1ccd2621b5080924), đọc trong `Source Flash/src/`. Chưa chạy client Flash nên phần hình nằm trong SWF chưa được xem. Ảnh Skyline hiện tại chụp bằng Xvfb ở 960×540, lưu tạm tại `captures/2026-12-04/sanh-phong-hien-tai/` (không commit).
+Đối chiếu ngày 2026-12-04 theo skill `ui-flow` (loại REVIEW, chưa sửa code). Nguồn chính là mã client Flash của [DDTank41 tại `7fcb552`](https://github.com/pnkl1999/DDTank41/tree/7fcb55290e4c7aabd6887d3c1ccd2621b5080924), đọc trong `Source Flash/src/`. Chưa chạy client Flash nên phần hình nằm trong SWF chưa được xem. Ảnh Skyline lúc đối chiếu chụp bằng Xvfb ở 960×540, là ảnh tạm và đã dọn.
 
 ## Người dùng và hành động chính
 

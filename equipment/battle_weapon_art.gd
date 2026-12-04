@@ -5,27 +5,90 @@ const Catalog = preload("res://equipment/catalog.gd")
 const OUTLINE := Color("#26263b")
 const ITEMS := {
 	"brick": {"style": "kit", "size": 18.0, "color": Color("#ee996b")},
-	"grenade": {"style": "hip", "size": 12.0, "color": Color("#a8e37e")},
-	"cannon": {"style": "barrel", "size": 21.0, "color": Color("#75d6f6")},
+	# Slung across the back on a strap; the throwing hand still picks it from there.
+	"grenade": {"style": "hip", "size": 15.5, "color": Color("#a8e37e"), "carry_strap": true},
+	# Firework tube across the back; drawn through a point in front of the chest, held like the gun.
+	"cannon": {"style": "barrel", "size": 28.0, "color": Color("#75d6f6")},
 	"dart": {"style": "quiver", "size": 18.0, "color": Color("#cf9cf8")},
 	"medicine": {"style": "kit", "size": 18.0, "color": Color("#ffc98e")},
 	"arsenal": {"style": "kit", "size": 18.0, "color": Color("#e2b5fd")},
-	"lightning": {"style": "staff", "size": 23.0, "color": Color("#ffe376")},
+	# Short gun: slung muzzle-back and mirrored along its barrel (carry_flip in weapon_fit.json).
+	"lightning": {"style": "staff", "size": 28.0, "color": Color("#ffe376")},
 	"tv": {"style": "screen", "size": 20.0, "color": Color("#6deeda")},
 	"fruit": {"style": "kit", "size": 19.0, "color": Color("#ffc581")},
 }
 const SHOT_STYLES := ["cannon", "grenade", "lightning"]
+## Beam art drawn as the shot head (SD-11 shot effects): the glowing ball's place in the sprite
+## (0–1, lands on the flight point) and the trail colour.
+const SHOT_ART := {
+	"cannon": {"texture": preload("res://art/equipment/arsenal/shots/cannon.png"),
+		"ball": Vector2(0.683, 0.504), "trail": Color("#ff9d31")},
+	"lightning": {"texture": preload("res://art/equipment/arsenal/shots/lightning.png"),
+		"ball": Vector2(0.665, 0.503), "trail": Color("#59e9ff")},
+}
+const SHOT_LENGTH := 40.0
+## Pow reads from the first frame: bigger head with a halo, thicker and brighter trail.
+const POW_SHOT_SCALE := 1.4
+const POW_TRAIL_WIDTH := 1.7
+const SHOT_SPARK := Color("#fff5cf")
+const SHOT_INK := Color("#17284b")
 const ELECTRIC := Color("#ffd326")
 const ELECTRIC_CORE := Color("#fff5a3")
 const ELECTRIC_EDGE := Color("#60441d")
 const ELECTRIC_TICKS := 12.0
 const KIT_LIDS := {"medicine": Color("#879254"), "arsenal": Color("#424e98")}
 const IMPACT_DUST := Color("#ddab79")
+## Per-weapon placement tuned by dragging in tools/weapon_fit_editor.tscn, merged over ITEMS:
+## size (when changed there); carry_flip; mount_turn, mount_shift (slung on the back);
+## side_turn, side_shift (mid-draw, from the shoulder); hand, brace (barrel and staff: both palms
+## in sprite units from the pivot).
+const FIT_PATH := "res://equipment/weapon_fit.json"
+const FIT_DATA = preload("res://equipment/weapon_fit.json")
+const FIT_VECTORS := ["mount_shift", "side_shift", "hand", "brace"]
+static var fit: Dictionary = _parse_fit(FIT_DATA.data)
+
+
+## ITEMS entry with its tuned fit on top.
+static func item(id: String) -> Dictionary:
+	var merged: Dictionary = ITEMS.get(id, {}).duplicate()
+	merged.merge(fit.get(id, {}), true)
+	return merged
+
+
+static func _parse_fit(data: Dictionary) -> Dictionary:
+	var parsed := {}
+	for id: String in data:
+		var entry: Dictionary = data[id].duplicate()
+		for key: String in FIT_VECTORS:
+			if entry.has(key):
+				entry[key] = Vector2(entry[key][0], entry[key][1])
+		parsed[id] = entry
+	return parsed
+
+
+## Writes the current fit back to FIT_PATH, vectors as [x, y] rounded to 0.001.
+static func save_fit() -> Error:
+	var out := {}
+	for id: String in fit:
+		var entry := {}
+		for key: String in fit[id]:
+			var value = fit[id][key]
+			if value is Vector2:
+				value = [snappedf(value.x, 0.001), snappedf(value.y, 0.001)]
+			elif value is float:
+				value = snappedf(value, 0.001)
+			entry[key] = value
+		out[id] = entry
+	var file := FileAccess.open(FIT_PATH, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(out, "  ", true) + "\n")
+	return OK
 
 
 static func art_size(id: String) -> Vector2:
 	var size := Catalog.texture("weapon_" + id).get_size()
-	return size * (ITEMS[id].size / maxf(size.x, size.y))
+	return size * (item(id).size / maxf(size.x, size.y))
 
 
 static func sprite(canvas: CanvasItem, id: String, transform: Transform2D,
@@ -219,6 +282,39 @@ static func flight_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vect
 		"lightning":
 			var phase := _electric_phase(age, reduced, segment + (lane + 1) * 3)
 			_arc(canvas, from, to, alpha, 2.1 if reduced else 5.8, phase, is_tip and not reduced)
+
+
+## One trail segment of a beam shot; `sparkle` marks every third point with a spark.
+static func beam_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vector2, alpha: float,
+		pow_shot: bool, sparkle: bool) -> void:
+	var color: Color = SHOT_ART[id].trail
+	var width := 2.2 * alpha * (POW_TRAIL_WIDTH if pow_shot else 1.0)
+	if pow_shot:
+		canvas.draw_line(from, to, Color(color.lightened(0.35), alpha * 0.32), width * 2.4, true)
+	canvas.draw_line(from, to, Color(color, alpha * (0.85 if pow_shot else 0.60)), width, true)
+	if sparkle:
+		canvas.draw_circle(to, 1.4 * alpha * (1.5 if pow_shot else 1.0), Color(SHOT_SPARK, alpha * 0.8),
+			true, -1.0, true)
+
+
+## Beam shot head along its heading. Reduced motion draws a still outlined dot instead.
+static func beam_shot(canvas: CanvasItem, id: String, point: Vector2, heading: Vector2,
+		pow_shot: bool, reduced: bool) -> void:
+	var art: Dictionary = SHOT_ART[id]
+	var scale := POW_SHOT_SCALE if pow_shot else 1.0
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	if reduced:
+		canvas.draw_circle(point, 6.0 * scale, SHOT_INK, true, -1.0, true)
+		canvas.draw_circle(point, 4.0 * scale, art.trail, true, -1.0, true)
+		canvas.draw_circle(point, 2.0 * scale, Color.WHITE, true, -1.0, true)
+		return
+	var texture: Texture2D = art.texture
+	var size := Vector2(SHOT_LENGTH, SHOT_LENGTH * texture.get_height() / texture.get_width()) * scale
+	canvas.draw_set_transform(point, heading.angle(), Vector2.ONE)
+	if pow_shot:
+		canvas.draw_circle(Vector2.ZERO, size.y * 0.42, Color(art.trail, 0.30), true, -1.0, true)
+	canvas.draw_texture_rect(texture, Rect2(-size * art.ball, size), false)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 static func impact(canvas: CanvasItem, id: String, point: Vector2, progress: float, size: float,

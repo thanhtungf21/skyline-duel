@@ -13,6 +13,19 @@ Vũ khí có hai phần tách bạch: **ảnh** (art) và **số liệu chiến 
 | Cách đeo khi nghỉ | sau lưng, bên hông, ống đạn | Theo `style` của vũ khí gần nhất ở `ITEMS` trong `equipment/battle_weapon_art.gd` |
 | Số liệu | `attributes`, và `combat` (góc, sát thương, `crater`, `pow`) | Từ ngân sách bốn thuộc tính và vũ khí cùng vai trò, ghi rõ nguồn từng số |
 
+## Cổng A phải trình
+
+Theo [hai cổng duyệt](../../../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Vũ khí là cả hình lẫn cơ chế, nên concept phải có cả đạn và Pow. Một lần trình có đủ bốn tờ và phần chữ.
+
+| Tờ | Nội dung |
+| --- | --- |
+| `<id>-vu-khi.png` | Vũ khí đứng riêng, khi cầm (`body_hold`) và khi đeo lưng trên ma-nơ-canh chuẩn. Đánh dấu điểm nắm, điểm phát, điểm đeo, thước chiều dài theo H (súng ≤ 2H, vật ném ≤ 0,8H). Một ô thu nhỏ 640×360. |
+| `<id>-dan.png` | Các biến thể đạn: thường, khi +ST, khi nhiều viên (+1/+2/×3), Pow. Mỗi biến thể có vệt bay và chiều xoay. Hàng thu nhỏ 640×360 (đầu đạn tối thiểu ~8 px, có viền) và hàng giảm chuyển động. |
+| `<id>-no-ho.png` | Chớp → mảnh → bụi → hố trên nền sân thật. Vòng bán kính hố và vòng bán kính sát thương đúng tỉ lệ. Có người đứng cạnh hố để thấy luật rơi. Hố thường và hố Pow. |
+| `<id>-pow.png` | Từng khung: rút → giữ lực → nhả → bay → chạm → hố. Đạn thường đặt cạnh Pow ở khung nhả. |
+
+Phần chữ: kiểu động tác (nâng súng hay ném) và nhịp (giây), bảng số `combat` trước/sau kèm nguồn, Pow (số viên, hệ số, góc xòe), câu hỏi còn mở. Nhãn, thước, vòng bán kính vẽ đè bằng script. Mẫu đầy đủ: mục 3 và 5 của `captures/2026-12-04/vu-khi-gunny41/BRIEF-VU-KHI.md`.
+
 ## Prompt tạo ảnh
 
 ```
@@ -40,7 +53,8 @@ Chụp bản render hiện tại ở tư thế đứng, ngắm, bắn và bò, t
    - `combat`: `id`, `angles`, `damage`, `crater`, `pow`, `shots`, `pierce`.
    - Cách đeo: `mount` (`pack`, `pouch`, `long`…), `tilt`, `carry_size`.
 4. Miệng nòng và tay nắm theo [quy tắc vai áo và vũ khí](../../../design/avatar-layering-and-animation.md#quy-tắc-vai-áo-và-vũ-khí). Đạn bắn ra từ miệng nòng đã duyệt.
-5. Tăng `catalog_revision`.
+5. Chỉnh điểm đeo, đường rút, tay cầm và tay đỡ trong trận bằng [công cụ kéo thả](../../../workflow/weapon-fit-editor.md); kết quả lưu ở `equipment/weapon_fit.json`. Không đoán số rồi chụp lại.
+6. Tăng `catalog_revision`.
 
 ## Nghiệm thu
 

@@ -13,6 +13,7 @@ extends RefCounted
 const Catalog = preload("res://equipment/catalog.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
+const StyleB = preload("res://equipment/style_b_art.gd")
 const PILOT_PROFILE = preload("res://art/equipment/outfit_male_pilot_battle.png")
 const INK := Color("#182338")
 const HURT_TINT := Color("#ff9d80")
@@ -32,6 +33,13 @@ const FIRE_KICK := 0.07
 const FIRE_RETURN := 0.2
 const HIT_LIGHT := 0.25
 const HIT_HEAVY := 0.4
+const HIT_CRIT_POWER := 1.4
+# Lying down, a hit slides the body along the ground, presses it flat and throws the head back.
+const PRONE_KNOCK := 0.75
+const PRONE_FLATTEN := Vector2(0.05, 0.1)
+const PRONE_HEAD_JOLT := 0.16
+# Lying breath lifts the chest by turning the torso about the hips.
+const PRONE_BREATH_PITCH := 0.018
 const FLASH_TIME := 0.06
 const HOP_TIME := 0.2
 const ITEM_TIME := 0.3
@@ -71,6 +79,7 @@ var _fire_angle := REST_ANGLE
 var _hit := INF
 var _hit_heavy := false
 var _hit_side := 1.0
+var _hit_power := 1.0
 var _hop := INF
 var _item := INF
 var _item_color := Color.WHITE
@@ -153,9 +162,11 @@ func play_fire(angle := REST_ANGLE) -> void:
 
 
 ## `side` is the world direction the blast pushes the fighter: -1 left, +1 right.
-func play_hit(heavy: bool, side: float, facing: float) -> void:
+## A critical hit pushes harder than a heavy one (SD-12 crit numbers stay in the HUD).
+func play_hit(heavy: bool, side: float, facing: float, crit := false) -> void:
 	_hit = 0.0
-	_hit_heavy = heavy
+	_hit_heavy = heavy or crit
+	_hit_power = HIT_CRIT_POWER if crit else 1.0
 	_hit_side = signf(side * facing) if side != 0.0 else -1.0
 	_kick(Vector2(_hit_side * 30.0, -90.0 if heavy else -40.0), _hit_side * (5.0 if heavy else 2.5),
 		_hit_side * (6.0 if heavy else 3.0))
@@ -266,9 +277,13 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		expression = "happy"
 		lift -= 3.0 * absf(sin(time * PI / WIN_PERIOD)) * motion
 	var hit_time := HIT_HEAVY if _hit_heavy else HIT_LIGHT
+	var hit_env := 0.0
+	var hit_x := 0.0
 	if _hit < hit_time and alive:
 		var envelope := minf(1.0, _hit / 0.03) * (1.0 - _ease_out(_hit / hit_time))
-		offset.x += _hit_side * (8.0 if _hit_heavy else 4.0) * envelope * motion
+		hit_env = envelope * _hit_power * motion
+		hit_x = _hit_side * (8.0 if _hit_heavy else 4.0) * hit_env
+		offset.x += hit_x
 		squash *= Vector2(1.0 + 0.08 * envelope, 1.0 - 0.08 * envelope)
 		lean += _hit_side * 0.12 * envelope * motion
 		tint = FLASH_TINT if _hit < FLASH_TIME else Color.WHITE.lerp(HURT_TINT, envelope)
@@ -328,15 +343,17 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	var far_palm := Vector2(14.0 - stride * 8.0, -4.5 + minf(0.0, stride) * 0.8)
 	if prone:
 		var rise: float = options.get("rise", 0.0)
-		var pitch := 1.52 - rise * 0.075 + stride * 0.022
+		var rest_breath: float = options.get("prone_breath", 0.0)
+		var pitch := 1.52 - rise * 0.075 + stride * 0.022 - rest_breath * PRONE_BREATH_PITCH
 		breath = 0.0
 		lift = 0.0
-		root = Transform2D(0.0, Vector2(offset.x * 0.35, 0.0))
+		root = prone_root(offset.x, hit_x, hit_env)
 		body = root * Transform2D(pitch, Vector2(0.64, 1.07), 0.0, Vector2(7.0, -6.1))
 		body.origin.x -= body.basis_xform(neck).x
 		var glance := maxf(0.0, sin((time + phase) * 1.25 - 1.5))
 		var idle_turn := sin(time * 3.6) * pow(glance, 9.0) * 0.045 if not still else 0.0
-		head = Transform2D(0.09 + idle_turn - rise * 0.04, Vector2(0.86, 0.83), 0.0, body * neck)
+		head = Transform2D(0.09 + idle_turn - rise * 0.04 - hit_env * PRONE_HEAD_JOLT,
+			Vector2(0.86, 0.83), 0.0, body * neck)
 		head *= Transform2D(0.0, -neck)
 	# The hat bone pivots on the brow, where the brim rests on the forehead.
 	var hat_local := Transform2D(_hat_tilt, brow + _hat_offset) * Transform2D(0.0, -brow)
@@ -373,8 +390,16 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		"crawling": prone and not charging and not firing,
 		"drawn_feet": contact.origin, "contact": contact,
 		"shoulder": shoulder_local, "outfit": outfit, "frame": frame,
-		"breath": breath,
+		"breath": breath, "hit": hit_env,
 	}
+
+
+## Ground-level body transform while lying: other motion keeps its small sway, a hit slides
+## the body along the ground and presses it flat about the contact point.
+static func prone_root(offset_x: float, hit_x: float, hit_env: float) -> Transform2D:
+	var slide := (offset_x - hit_x) * 0.35 + hit_x * PRONE_KNOCK
+	return Transform2D(0.0, Vector2.ONE + Vector2(PRONE_FLATTEN.x, -PRONE_FLATTEN.y) * hit_env,
+		0.0, Vector2(slide, 0.0))
 
 
 func _reach_arm(local: Vector2, shoulder: Vector2, rest: Vector2, reach: Vector2, min_stretch := 0.85) -> Transform2D:
@@ -421,7 +446,10 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 		_draw_shadow(canvas, p.contact, scale_factor, p.lift)
 	var look := _profile_look()
 	if not p.prone and not look.is_empty():
-		ProfileArt.draw_front(canvas, p.world * p.root, look, p.tint)
+		if StyleB.applies(look):
+			StyleB.draw_front(canvas, p.world * p.root, look, p.tint)
+		else:
+			ProfileArt.draw_front(canvas, p.world * p.root, look, p.tint)
 		return
 	if not p.frame.is_empty() or not p.outfit.is_empty():
 		if not p.outfit.is_empty():
@@ -595,13 +623,18 @@ func _draw_profile_face(canvas: CanvasItem, head: Transform2D, lashes: bool, tin
 	canvas.draw_line(Vector2(9.5, -33.6), Vector2(10.4, -33.7), Color("#a96954") * tint, 0.55, true)
 
 
-func _draw_blink(canvas: CanvasItem, p: Dictionary) -> void:
-	if reduced_motion or not alive or p.tint == FROZEN_TINT:
-		return
+## True for the short moment the eyes close, every 5.6 s at a varied offset.
+func is_blinking(tint: Color) -> bool:
+	if reduced_motion or not alive or tint == FROZEN_TINT:
+		return false
 	var timing := time + phase + 2.8
 	var cycle := floori(timing / 5.6)
 	var blink_at := 3.4 + float(posmod(cycle * 7, 9)) * 0.14
-	if absf(fposmod(timing, 5.6) - blink_at) > 0.062:
+	return absf(fposmod(timing, 5.6) - blink_at) <= 0.062
+
+
+func _draw_blink(canvas: CanvasItem, p: Dictionary) -> void:
+	if not is_blinking(p.tint):
 		return
 	var skin: Color = Color("#ffd1ad") * p.tint
 	for index in [-1, 1]:

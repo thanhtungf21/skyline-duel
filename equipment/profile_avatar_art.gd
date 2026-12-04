@@ -27,6 +27,10 @@ const EYE := Vector2(356, 338)
 const EAR := Vector2(188, 369)
 const WEAPON_MOUNT := Vector2(-55, -75)
 const FACE_DETAIL := Color("#774030")
+# Painted skin and eye ink of the side head, sampled from atlas-dau.png around EYE.
+const FACE_SKIN := Color("#fcc8a8")
+const FACE_INK := Color("#2a1812")
+const HURT_EYE := Vector2(359, 343)
 
 const HEAD := Rect2(70, 102, 372, 375)
 const HAIR := [
@@ -203,14 +207,18 @@ static func draw_body(canvas: CanvasItem, actor: Transform2D, outfit: int, pose:
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-static func draw_head(canvas: CanvasItem, actor: Transform2D, gear: Dictionary, tint: Color, tilt: float) -> void:
+static func draw_head(canvas: CanvasItem, actor: Transform2D, gear: Dictionary, tint: Color, tilt: float,
+		hurt := false) -> void:
 	var head := actor * Transform2D(tilt, TARGET_NECK) * Transform2D(0.0, -TARGET_NECK)
 	canvas.draw_set_transform_matrix(head)
 	paint(canvas, HEAD_ATLAS, HEAD, NECK, HEAD_SEAT, Vector2.ONE * HEAD_SCALE, tint)
 	canvas.draw_polyline(PackedVector2Array([head_point(Vector2(399, 356)), head_point(Vector2(395, 368)),
 		head_point(Vector2(405, 378)), head_point(Vector2(397, 384))]), FACE_DETAIL.lightened(0.22) * tint, 2.65, true)
-	canvas.draw_polyline(PackedVector2Array([head_point(Vector2(354, 424)), head_point(Vector2(365, 429)),
-		head_point(Vector2(381, 428)), head_point(Vector2(393, 422))]), FACE_DETAIL * tint, 3.2, true)
+	if hurt:
+		_draw_hurt_face(canvas, tint)
+	else:
+		canvas.draw_polyline(PackedVector2Array([head_point(Vector2(354, 424)), head_point(Vector2(365, 429)),
+			head_point(Vector2(381, 428)), head_point(Vector2(393, 422))]), FACE_DETAIL * tint, 3.2, true)
 	var hair: Array = HAIR[gear.hair]
 	var atlas := ACCESSORIES if gear.hair == 2 else HEAD_ATLAS
 	var at: Vector2 = head_point(SKULL) + hair[3]
@@ -280,6 +288,22 @@ static func paint(canvas: CanvasItem, texture: Texture2D, source: Rect2, anchor:
 
 static func image_bounds(source: Rect2, anchor: Vector2, at: Vector2, scale: Vector2) -> Rect2:
 	return Rect2(at + (source.position - anchor) * scale, source.size * scale)
+
+
+## Squeezed eye and a small open grimace over the painted side face, while a hit lands.
+static func _draw_hurt_face(canvas: CanvasItem, tint: Color) -> void:
+	var lid := PackedVector2Array()
+	for index in range(18):
+		var turn := TAU * index / 18.0
+		lid.append(head_point(HURT_EYE + Vector2(cos(turn) * 25.0, sin(turn) * 40.0)))
+	canvas.draw_colored_polygon(lid, FACE_SKIN * tint)
+	canvas.draw_polyline(PackedVector2Array([head_point(Vector2(343, 322)), head_point(Vector2(372, 342)),
+		head_point(Vector2(345, 361))]), FACE_INK * tint, 3.4, true)
+	var mouth := PackedVector2Array()
+	for index in range(12):
+		var turn := TAU * index / 12.0
+		mouth.append(head_point(Vector2(376, 428) + Vector2(cos(turn) * 9.0, sin(turn) * 7.0)))
+	canvas.draw_colored_polygon(mouth, FACE_DETAIL * tint)
 
 
 static func head_point(point: Vector2) -> Vector2:

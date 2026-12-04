@@ -13,11 +13,16 @@ Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm m
 
 ## Duyệt preview
 
+Mọi món đi qua [hai cổng duyệt](../../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau): concept được duyệt rồi mới dựng bản nháp ingame, bản nháp được duyệt rồi mới tích hợp.
+
 1. Mở concept đã duyệt, đầu/thân gốc và render Godot hiện tại nếu có. Chọn cùng nhân vật, bộ phối, hướng nhìn và tư thế để so sánh. Nếu chỉ được yêu cầu review, dùng ảnh và dữ liệu để xác định nguyên nhân.
 2. Với mẫu mới hoặc thay đổi hình dáng, tỉ lệ, vị trí đeo hay lớp che, dựng thử tách khỏi dữ liệu và scene đang dùng. Trình ảnh cạnh nhau gồm concept, bản hiện tại nếu có và bản đề xuất. Cho xem cả crop đủ lớn để đọc điểm tiếp xúc và khung Godot ở kích thước chơi. Ghi những lệch chuẩn có chủ ý và món phối kiểm tra. Dùng [Xvfb](../../workflow/screen-capture.md) để chụp ảnh.
 3. Chờ người dùng duyệt preview tương ứng trước khi cập nhật atlas, danh mục hoặc rig đang dùng cho thay đổi hình ảnh đó. Khi preview đã được duyệt, tích hợp đúng phương án đã chọn. Nếu người dùng đã giao triển khai từ mẫu đã duyệt, dùng mẫu đó làm chuẩn.
 
 ## Đặt món theo mẫu thiết kế
+
+Món phong cách B vẽ chồng lên ma-nơ-canh của ô theo [body size chuẩn](../../design/body-size-chuan.md): không đo điểm neo hay tỉ lệ riêng, chạy `tools/fit_check.py` trước khi trình preview và ghi phần trăm phủ, cảnh báo vào preview. Các mục dưới đây áp dụng cho atlas hiện tại.
+
 
 - Dùng một bản ghép có đầu/thân gốc theo góc ba phần tư quay phải. Đánh dấu trên bản ghép các mốc đủ để phân biệt vị trí, tỷ lệ và hướng. Với mũ, lấy điểm tiếp xúc với sọ hoặc tóc và đường vành. Với kính, lấy cầu kính, hai tâm tròng và chỗ gọng đi qua tai. Với tóc, lấy đường chân tóc, đỉnh sọ và gáy. Với áo, lấy cổ, vai và khớp tay. Với vũ khí, lấy miệng nòng và tay nắm.
 - Dùng neo ô như `brow`, `eyes`, `crown` để truyền chuyển động. Căn món theo vị trí tương đối trong bản ghép đã duyệt. Mũ đặt cao phải giữ khoảng hở hoặc vị trí tiếp xúc đã duyệt. Kính đeo thấp phải giữ độ chênh giữa hai tròng và hai mắt trong concept. Giữ độ lệch có chủ ý khi lật hướng hoặc đổi tư thế.

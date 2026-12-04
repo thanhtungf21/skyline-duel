@@ -21,6 +21,7 @@ func _run() -> void:
 	_check_layers()
 	_check_hair_under_hats()
 	_check_prone_ground_pose()
+	_check_prone_breath_and_hit()
 	_check_weapon_transfer()
 	_check_hand_throw()
 	_check_authored_profiles()
@@ -62,6 +63,20 @@ func _check_authored_profiles() -> void:
 		== {"body": 0, "hat": 0, "hair": 2, "glasses": 1}, "A migrated Set takes accessories from the equipped slots")
 	_check(BattleRig.profile_ground_frame(0.0) == 0 and BattleRig.profile_ground_frame(0.55) == 1
 		and BattleRig.profile_ground_frame(-0.55) == 2, "Both authored crawl keys map to their stride half")
+	var StyleB = load("res://equipment/style_b_art.gd")
+	_check(StyleB.applies(Rig.new({"outfit": "outfit_male_pilot"})._profile_look())
+		and StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hat": "hat_aviator", "hair": "hair_short"})._profile_look())
+		and StyleB.applies(Rig.new(Catalog.starter())._profile_look()),
+		"The Pilot kit with short hair, any glasses and no cap or the aviator cap (the starter) uses style B")
+	_check(not StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hair": "hair_swept"})._profile_look())
+		and not StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hat": "piece_outfit_male_captain_hat"})._profile_look())
+		and not StyleB.applies(Rig.new({"outfit": "outfit_male_scout"})._profile_look())
+		and not StyleB.applies({}), "Pieces not fitted to the style B head keep the authored atlas")
+	var face_rig := BattleRig.new({"outfit": "outfit_male_pilot", "hat": "hat_aviator"})
+	_check(face_rig._style_b_face({"expression": "hurt", "tint": Color.WHITE}, {}) == "cry"
+		and face_rig._style_b_face({"expression": "", "tint": Color.WHITE}, {"low_health": true}) == "sad"
+		and face_rig._style_b_face({"expression": "ko", "tint": Color.WHITE}, {}) == "blink",
+		"Style B picks the crying, sad and closed-eye faces from the rig state")
 
 
 func _check_prone_ground_pose() -> void:
@@ -94,6 +109,38 @@ func _check_prone_ground_pose() -> void:
 			rig.advance_ground(0.045, true, 0.0)
 			_check(rig._ground_options({}).rise > 0.0, "A shot gives a short torso lift")
 			rig.advance_ground(0.4, true, 0.0)
+
+
+func _check_prone_breath_and_hit() -> void:
+	var period := BattleRig.BREATH_PERIOD
+	_check(is_equal_approx(BattleRig.prone_breath(period / 4.0, false, 0.0), 1.0)
+		and is_equal_approx(BattleRig.prone_breath(period / 8.0, true, 0.0), BattleRig.LOW_BREATH_DEPTH),
+		"Low health breathes twice as fast and deeper while lying")
+	_check(BattleRig.prone_breath(period / 4.0, false, 1.0) == 0.0, "Crawling fades the lying breath out")
+	for gear: Dictionary in [
+		{"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"},
+		{"outfit": "outfit_female_courier", "weapon": "weapon_fruit"},
+	]:
+		var rig := BattleRig.new(gear, Color.WHITE)
+		rig.advance_ground(1.0 / 60.0, true, 0.0)
+		rig.time = period / 4.0 - rig.phase
+		_check(is_equal_approx(rig._ground_options({}).prone_breath, 1.0), "Lying idle breathes")
+		_check(rig._ground_options({"charging": true}).prone_breath == 0.0
+			and rig._ground_options({"frozen": true}).prone_breath == 0.0, "Charging or Freeze holds the breath")
+		var inhale := rig.pose(Vector2.ZERO, 1.0, 45.0, 1.0, rig._ground_options({}))
+		rig.time += period / 2.0
+		var exhale := rig.pose(Vector2.ZERO, 1.0, 45.0, 1.0, rig._ground_options({}))
+		_check(inhale.body.get_rotation() < exhale.body.get_rotation(), "Breathing in lifts the lying chest")
+		var strength := []
+		for crit in [false, true]:
+			var hurt := BattleRig.new(gear, Color.WHITE)
+			hurt.play_hit(true, -1.0, 1.0, crit)
+			hurt.advance_ground(0.03, true, 0.0)
+			var hit := hurt.pose(Vector2.ZERO, 1.0, 45.0, 1.0, hurt._ground_options({}))
+			_check(hit.prone and hit.root.origin.x < -3.0 and hit.root.get_scale().y < 1.0
+				and hit.expression == "hurt", "A heavy hit slides the lying body back, flattens it and shows pain")
+			strength.append(hit.hit)
+		_check(strength[1] > strength[0], "A critical hit lands harder than a heavy one")
 
 
 func _check_weapon_transfer() -> void:

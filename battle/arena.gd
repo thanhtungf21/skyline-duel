@@ -690,7 +690,7 @@ func _consume_events() -> void:
 				for index in range(2):
 					if event.lost[index] > 0:
 						var side := signf(_feet(index).x - event.point.x)
-						rigs[index].play_hit(event.lost[index] >= HEAVY_HIT, side, _facing(index))
+						rigs[index].play_hit(event.lost[index] >= HEAVY_HIT, side, _facing(index), crit[index])
 						_spawn_damage_popup(index, event.lost[index], crit[index])
 			"freeze":
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": FREEZE_COLOR})
@@ -1247,6 +1247,7 @@ func _draw_target(body: Rect2) -> void:
 func _draw_projectile() -> void:
 	var id := _volley_weapon() if match_state.ammo == MatchRules.Ammo.NORMAL else ""
 	var power_shot := match_state.pow_spread()
+	var pow_shot := match_state.rage_armed
 	var field := _field()
 	for index in range(trail.size()):
 		var alpha := float(index + 1) / trail.size()
@@ -1259,7 +1260,10 @@ func _draw_projectile() -> void:
 				draw_rect(Rect2(point - Vector2.ONE, Vector2.ONE * 2.0), color)
 			elif index > 0 and trail[index - 1].has(lane) and field.has_point(trail[index - 1][lane]):
 				var previous: Vector2 = trail[index - 1][lane]
-				if id in WeaponArt.SHOT_STYLES:
+				if WeaponArt.SHOT_ART.has(id):
+					if not Rig.reduced_motion:
+						WeaponArt.beam_trail(self, id, previous, point, alpha, pow_shot, index % 3 == 0)
+				elif id in WeaponArt.SHOT_STYLES:
 					if index >= trail.size() - (5 if id == "lightning" else 3):
 						WeaponArt.flight_trail(self, id, previous, point, alpha, Rig.reduced_motion,
 							round_age, index, lane, index == trail.size() - 1)
@@ -1282,6 +1286,8 @@ func _draw_projectile() -> void:
 			var normal := Vector2(-heading.y, heading.x)
 			draw_colored_polygon(PackedVector2Array([point + heading * 9.0, point - heading * 6.0 + normal * 6.0,
 				point - heading * 3.0, point - heading * 6.0 - normal * 6.0]), Color("#fff4da"))
+		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.SHOT_ART.has(id):
+			WeaponArt.beam_shot(self, id, point, flight.velocity, pow_shot, Rig.reduced_motion)
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.ITEMS.has(id):
 			var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
 			WeaponArt.projectile(self, id, point, flight.velocity, flight.lane, power_shot, 1.0, spin)

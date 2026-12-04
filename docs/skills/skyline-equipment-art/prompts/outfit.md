@@ -13,6 +13,20 @@
 | Chỉ số | `defence: 12` | Chỉ cộng một chỉ số, theo mốc áo hiện có trong `catalog.json` |
 | Giá bán | 150 | Theo áo cùng bậc |
 
+## Cổng A phải trình
+
+Theo [hai cổng duyệt](../../../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Một lần trình có đủ các tờ dưới. Không trình riêng một hình áo đứng.
+
+| Tờ | Nội dung |
+| --- | --- |
+| `<id>-cam.png` | Áo trên ma-nơ-canh `body_hold`: tư thế cầm vũ khí, thấy rõ cổ, hai vai, khuỷu. Một bản có vũ khí, một bản ẩn vũ khí để xem vai. |
+| `<id>-nam-bo.png` | Áo trên ma-nơ-canh `body_ground`, đủ 3 khung nằm và bò |
+| `<id>-dung.png` | Áo nhìn thẳng trên ma-nơ-canh `body_front` (đầu B2, khung 1705×2150): cằm đè cổ áo, đế giày y 1787 (D1.3), rộng kể cả tay ≤ 0,7 bề ngang đầu. Dùng cho sảnh, Túi, phòng, HUD |
+| `<id>-ghep.png` | Áo ghép cùng đầu, 2 bộ phối (một có mũ, một không), nhìn cả hai hướng. Đặt cạnh áo hiện có cùng bậc. |
+| `<id>-nho.png` | Cùng các khung trên thu về đúng cỡ 960×540 và 640×360 trên nền sân |
+
+Nhãn cổ, vai, hông, đế giày vẽ đè bằng script. Nếu là sửa áo cũ, thêm bản hiện tại cạnh bản đề xuất ở mỗi tờ.
+
 ## Prompt tạo ảnh
 
 ```
@@ -22,6 +36,10 @@ Màu chủ đạo <màu>, viền <màu>. Chi tiết: <liệt kê>.
 Giữ nguyên hai vai, cổ và khớp tay cùng vị trí và độ rộng như áo tham chiếu.
 Không mũ, không kính, không vũ khí.
 ```
+
+## Phong cách B: vẽ trên ma-nơ-canh
+
+Đính kèm ma-nơ-canh thân của ô (`body_ground` ba khung nằm, `body_hold` hoặc `body_front` nhìn thẳng) và yêu cầu sửa trực tiếp trên ảnh, giữ nguyên khung, vị trí cổ, vai, hông và đế giày. Chạy `tools/fit_check.py` với `--kind` tương ứng trước khi trình preview. Chi tiết ở [body size chuẩn](../../../design/body-size-chuan.md).
 
 ## Prompt sửa áo đang có
 

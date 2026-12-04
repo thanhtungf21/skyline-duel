@@ -211,11 +211,11 @@ Mỗi tờ có sáu khung đeo, bò trái, rút, tích lực, ra đòn và va ch
 | Món | Vị trí đeo và thao tác | Đạn và va chạm |
 | --- | --- | --- |
 | Lu Gạch | Đế ôm lu sát lưng dưới. Kéo dây lu qua hông, đỡ đáy rồi đặt cạnh tay. | Ném một viên gạch, bụi đất nung và vết lõm vừa. |
-| Lựu Đạn | Móc vào đai ở hông sau. Một tay lấy quả, tay kia chống đất. | Quả hạt xanh bay cung cao. Hố sâu nhất nhóm, đất văng từ mép. |
+| Lựu Đạn | Treo chéo lưng bằng dây (thay móc hông từ 2026-12-04). Một tay lấy quả, tay kia chống đất. | Quả hạt xanh bay cung cao. Hố sâu nhất nhóm, đất văng từ mép. |
 | Phi Tiêu | Bao ngắn đeo chéo, che đầu nhọn và chừa phần lông tím để rút. | Rút và ném một phi tiêu, để lại vết nhỏ hình chữ V. |
 | Tủ Thuốc | Túi ép vào lưng dưới bằng đai bản rộng. Nắm quai, đỡ đáy rồi đặt xuống mở nắp. | Viên nang màu hổ phách, chớp nhẹ và vết nông. |
 | Túi Vũ Khí | Túi xanh có khóa đồng gắn vào đai. Kéo qua hông rồi mở ở cạnh người. | Ném món nhỏ hình tròn có ngôi sao, tia tím-vàng khi chạm. |
-| Sấm Sét | Trượng nằm theo vai–hông, giữ bằng hai đai. Cầm cán tím và dùng tay kia đỡ cổ tay. | Khung Pow minh họa ba viên điện tỏa từ chạc trượng, để lại vết sẫm. |
+| Sấm Sét | Súng ngắn đeo chéo lưng, nòng hướng sau, lật theo trục nòng để báng quay vào thân (thay trượng từ 2026-12-04). Tay gần nắm báng, tay xa đỡ nòng. | Khung Pow minh họa ba viên điện tỏa từ chạc trượng, để lại vết sẫm. |
 | Tivi Tủ Lạnh | Hai đai chéo giữ máy ở lưng. Nắm quai trên, đỡ đáy rồi đặt máy trước người. | Đạn vuông cyan đi từ màn hình theo góc cao, vết khoét lớn thứ hai nhóm. |
 | Giỏ Đồ | Đế đỡ đáy giỏ ở lưng dưới. Cầm quai, đỡ đáy rồi đặt xuống để lấy trái cây. | Khung Pow minh họa táo, nho và cam tỏa ba đường, với vết nông và chớp nhiều màu. |
 
@@ -225,7 +225,7 @@ Mỗi đường đạn có mã nhánh để chuỗi hình và màu đi theo đú
 
 ### Rà hiệu ứng bắn và đọc vũ khí ở kích thước chơi
 
-Rà ngày 2026-12-04 trên Godot 4.7.2. Đã xem Túi Vũ khí, phòng 1v1 và render chờ, rút, giữ lực, phóng, bay và chạm của Súng chuẩn cùng chín món trên Bến Mây. Kiểm thêm Pháo, Lựu Đạn, Phi Tiêu, Sấm Sét và Giỏ Đồ bắn trái trên Cầu Vồng, gồm Pow của hai món cuối. Ảnh kiểm tạm ở `captures/2026-12-04/sd11-weapon-audit/`, có tờ so sánh từ khung 640×360 và ảnh toàn màn hình ở cả hai kích thước.
+Rà ngày 2026-12-04 trên Godot 4.7.2. Đã xem Túi Vũ khí, phòng 1v1 và render chờ, rút, giữ lực, phóng, bay và chạm của Súng chuẩn cùng chín món trên Bến Mây. Kiểm thêm Pháo, Lựu Đạn, Phi Tiêu, Sấm Sét và Giỏ Đồ bắn trái trên Cầu Vồng, gồm Pow của hai món cuối. Ảnh kiểm tạm ở cả hai kích thước đã dọn.
 
 | Pha | Skyline hiện tại | Đề xuất SD-11 |
 | --- | --- | --- |
@@ -246,7 +246,7 @@ Rà vòng đầu ngày 2026-12-04 trên bản sao Godot. Pháo nâng bằng hai 
 
 Đã xem ở 960×540 và 640×360 trên Bến Mây, bắn trái trên dốc Cầu Vồng, Pow Sấm Sét và một phát Lựu Đạn nhả nhanh ở chế độ giảm chuyển động. Ba phát đối chiếu cùng góc/lực khớp điểm chạm, HP và dữ liệu hố. `avatar_layers`, `ui_smoke` và `match_rules_items` đạt trên bản thử.
 
-Ảnh, GIF, kịch bản chụp và bản vá dùng để duyệt lưu tại `captures/2026-12-04/sd11-weapon-preview/`.
+Ảnh, GIF, kịch bản chụp và bản vá dùng để duyệt là tệp tạm và đã dọn.
 
 **Sấm Sét · vòng chỉnh 2.** Tia vàng đậm có lõi vàng sáng và viền nâu sẫm để đọc được trên nền mây. Đường gấp và tia nhánh đổi hình 12 lần/giây khi tụ, phóng, bay và chạm. Tia bám điểm phát, mẫu quỹ đạo và điểm chạm. Giảm chuyển động dùng đường gấp cố định. Ảnh và GIF ở thư mục con `sam-set-v2/`.
 
@@ -255,6 +255,8 @@ Rà vòng đầu ngày 2026-12-04 trên bản sao Godot. Pháo nâng bằng hai 
 **Quyết định ngày 2026-12-04.** Hoàn thiện ba vũ khí đại diện trước để chốt mức chất lượng chung cho cả danh mục. Pháo làm mẫu bắn có độ giật, Lựu Đạn làm mẫu ném tay, Sấm Sét làm mẫu tụ và phóng điện. Bản demo tập trung vào ba món này trong suốt đợt chơi thử. Những món khác chờ đợt hoàn thiện tổng thể.
 
 Demo dùng **Pháo, Lựu Đạn và Sấm Sét** với hiệu ứng đã duyệt. Phòng Chỉ số thật và Phòng tập cho chọn các món demo. Phòng Công bằng cố định hình và hiệu ứng Pháo cho hai ghế, áp dụng chỉ số chuẩn và 1.000 HP. Hồ sơ đang lưu vũ khí ẩn hoặc ô trống dùng Pháo khi vào demo. Túi, Cửa hàng và Xưởng chỉ hiện các vũ khí trong danh sách demo. Việc ẩn giữ nguyên bản ghi sở hữu, món đã lưu, cấp cường hóa và động tác từng món trong mã.
+
+**Ngoại hình ba vũ khí demo · chốt 2026-12-04.** Pháo là ống pháo hoa đỏ, Lựu Đạn là quả xanh có chốt cam, Sấm Sét là súng ngắn. Cả ba đeo chéo lưng. Sấm Sét lật theo trục nòng khi đeo và xoay về khi rút. Pháo và Sấm Sét rút qua một điểm trước ngực để không bị đầu che, rồi cầm bằng hai tay (nắm báng, đỡ nòng). Lựu Đạn lấy từ lưng bằng tay ném. Sprite cắt từ bản preview đã duyệt vào [arsenal](../../art/equipment/arsenal), nên icon Túi, Cửa hàng và đạn Lựu Đạn cũng dùng hình mới. Thông số đeo, rút và tay nằm ở `ITEMS` trong [battle_weapon_art.gd](../../equipment/battle_weapon_art.gd). Hiệu ứng đạn, chạm và Pow chưa chốt, thuộc đợt riêng. [Đeo, rút, ngắm, bắn](../../screenshots/sd-11/ngoai-hinh-ba-vu-khi/)
 
 **Chờ hoàn thiện sau demo.** Súng chuẩn và các kiểu ống gió, Lu Gạch, Phi Tiêu, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ.
 

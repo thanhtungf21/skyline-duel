@@ -4,11 +4,43 @@
 
 ## Tiếp tục từ đây
 
+- **SD-07 · Băng/Bay theo chất liệu** — Người dùng từ chối tia điện chung. Đã tạo tảng băng có tuyết và luồng gió, thử scene thật: `captures/2026-12-04/vu-khi-gunny41/out/dan/bang-chat-lieu-dang-bay-960.png`, `bay-chat-lieu-dang-bay-960.png` cùng bản 640; chờ duyệt. Script nháp `bang-bay-chat-lieu-arena.gd`, `xem-bang-bay-chat-lieu.gd`; chưa tích hợp, chưa kiểm giảm chuyển động.
+
+- **SD-07 · Băng/Bay tia mới** — Preview riêng `captures/2026-12-04/vu-khi-gunny41/out/dan/bang-tia-moi-dang-bay-960.png` và `bay-tia-moi-dang-bay-960.png`, có 640; tuyết trắng và mũi tên phân biệt. Mã mẫu `vet-bang-bay-arena.gd`, `xem-bang-bay-tia-moi.gd` chỉ thử, đang gọi script `/tmp`; chưa tích hợp, chưa kiểm giảm chuyển động hoặc bảo toàn các đạn khác.
+
+- **SD-07 · Xem đạn Băng/Bay** — Đã chụp hình hiện hành bằng scene Bến Mây: `captures/2026-12-04/vu-khi-gunny41/out/dan/bang-dang-bay-960.png`, `bay-dang-bay-960.png` và bản 640. Chỉ là hiệu ứng game hiện tại, không phải tia mới; chưa sửa/tích hợp.
+
+- **SD-11 · Vệt đạn mới** — Đã duyệt và tích hợp: Pháo và Sấm Sét vẽ đầu đạn bằng ảnh tia `art/equipment/arsenal/shots/` (thu từ `phao-tia.png`, `sam-set-tia.png`) và vệt mảnh cam/xanh; Pow đầu ×1,4 có quầng, vệt dày sáng hơn (Pháo Pow cũng nhận ra); giảm chuyển động là chấm có viền. Hiệu ứng chạm giữ bản cũ. Bảng duyệt `screenshots/sd-11/dan-tia/01-bang-so-sanh-1200.png`, kịch bản `tools/captures/sd11_dan_tia.gd`.
+
+- **SD-11 · Tia thử scene thật** — `captures/2026-12-04/vu-khi-gunny41/out/dan/kiem-tran-that.gd` gắn lớp thử trên Bến Mây, lấy vị trí đạn và va chạm từ luật thật. Đã chụp thường/Pow, thường/giảm chuyển động ở 960/640 cho Pháo và Sấm Sét: mỗi ca có va chạm; Pow Pháo hiện 1 viên, Sấm Sét 3 viên. Lớp thử chồng hình và hiệu ứng cũ, chưa thay trình bày trong game; chưa kiểm trực tiếp tương tác, Băng/Bay hay chốt đề xuất Pow Pháo. Cần duyệt bản ingame rồi Claude rà trước tích hợp.
+
+- **SD-11 · Tia đạn chuyển động nháp** — Đã dựng `captures/2026-12-04/vu-khi-gunny41/out/dan/preview-chuyen-dong.gd`, render 4 pha Pháo/Sấm Sét thường nhìn và giảm chuyển động ở 960/640 (`bay-<0|1>-<pow|giam>-<0..3>-<rộng>.png`). Quỹ đạo và va chạm mô phỏng để xem hình, nền là ảnh trận cũ có đạn/HUD cũ, không phải trận thật; chưa kiểm trong scene, luồng bắn hoặc tích hợp. Pow Pháo ba viên chỉ là đề xuất.
+
+- **SD-11 · Sprite tia mới** — Người dùng duyệt concept. Đã tạo `captures/2026-12-04/vu-khi-gunny41/out/dan/phao-tia.png`, `sam-set-tia.png`; bảng Godot tĩnh `preview-tia-960.png`, `preview-tia-640.png` chờ duyệt. Chưa thử bay, va chạm hoặc giảm chuyển động; Pow Pháo 3 viên chỉ là đề xuất, luật hiện một viên.
+
+- **SD-11 · Tia đạn theo ảnh** — Bản concept tham khảo người dùng `captures/2026-12-04/vu-khi-gunny41/out/dan/tham-khao-tia-nang-luong.png`: Pháo tông ấm, Sấm Sét tông xanh, một và ba viên. Chờ duyệt; chưa kiểm cỡ trong trận hoặc tích hợp. Ba viên Pow Pháo vẫn là đề xuất.
+
+- **SD-11 · Đạn/Pow ba món** — Có ba sprite đạn và bảng Godot tĩnh tại `captures/2026-12-04/vu-khi-gunny41/out/dan/preview-dan-960.png`, `preview-dan-640.png`. Pow Pháo ba viên là đề xuất, luật hiện là một viên; hình dùng chung sprite, chưa có hiệu ứng riêng, chuyển động, va chạm, giảm chuyển động hay thử trong scene trận. Chờ duyệt; chưa tích hợp.
+
+- **SD-11 · Ngoại hình ba vũ khí demo · đã chốt 2026-12-04** — Người dùng chốt sprint ngoại hình: Sấm Sét súng ngắn, Pháo ống pháo hoa, Lựu Đạn quả xanh chốt cam, cả ba đeo chéo lưng, thay sprite trong `art/equipment/arsenal/` và `equipment/catalog.json`. Rig: Sấm Sét lật theo trục nòng khi đeo, xoay dần khi rút (`_carry_turn`); Pháo và Sấm Sét rút qua điểm trước ngực rồi nắm báng/đỡ nòng; Lựu Đạn treo lưng bằng dây, tay ném lấy từ lưng. Thông số ở `ITEMS` của `equipment/battle_weapon_art.gd`. `avatar_layers`, `match_rules_items`, `ui_smoke` đạt. Ảnh nghiệm thu `screenshots/sd-11/ngoai-hinh-ba-vu-khi/`. Chưa commit. **Tiếp:** người dùng tự làm sprint hiệu ứng đạn; review trận thật trước đó ghi Pow Sấm Sét ba tia chồng thành bó, cú chạm nhỏ/nhạt, chưa chụp giảm chuyển động (ảnh tạm `captures/2026-12-04/vu-khi-gunny41/out/sam-set/tran-that/`).
+
+- **SD-11 · Phi công B · đã tích hợp** — `equipment/style_b_art.gd` vẽ bộ Phi công (áo phi công, tóc ngắn, không mũ hoặc mũ phi công, kính bất kỳ, gồm bộ khởi đầu) bằng ảnh `art/equipment/body/chuan/` với tỉ lệ đầu ×1,35, thân ×0,75, đầu che cổ; mặt khóc/nhắm/buồn/chớp; tư thế cầm A2. Món khác giữ atlas. Test rig, UI smoke, luật đạt; ảnh `captures/2026-12-04/phong-cach-b-demo/godot/`. Thân chính diện D1 đã tích hợp (chưa commit). Còn: A1/A2 bỏ cổ (tuỳ chọn), vẽ lại các món khác trên ma-nơ-canh. [Cách làm](docs/design/body-size-chuan.md#trong-game)
+
+- **Quy trình hai cổng duyệt tài sản hình** — Chốt 2026-12-04: trang phục, vũ khí, icon đạo cụ, hiệu ứng đều qua cổng A (concept đủ cơ chế, món đeo vẽ trên ma-nơ-canh, số vẽ đè bằng script) → duyệt → cổng B (sprite, `fit_check`, Godot 960×540 và 640×360 trong `captures/`) → duyệt → mới tích hợp. Brief cho Codex phải ghi rõ hai cổng và điểm dừng. Mỗi mẫu `outfit.md`, `weapon.md`, `accessory.md` có mục **Cổng A phải trình**. [Quy tắc](docs/workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau) · [Mẫu brief Codex](docs/workflow/brief-tai-san-hinh.md)
+
+- **SD-11 · Vũ khí theo Gunny 4.1** — Lượt Codex đầu chỉ ra `out/phao-ong-phao-hoa.png` (một ảnh AI, chưa đạt: thiếu đạn, nổ, Pow, tọa độ, tỉ lệ H; báng súng lục; nền lâu đài). Đã sửa `captures/2026-12-04/vu-khi-gunny41/BRIEF-VU-KHI.md` theo hai cổng (mục 5). Bước tiếp: Codex làm cổng A cho Pháo, Claude rà, người dùng duyệt.
+
+- **SD-11 · Sản xuất Phi công B** — Lượt 1: B3a xong sau khi căn `nhap/B3a-lan-1.png` về B1 bằng `tools/align_to_mannequin.py align --patch`. Lượt 2 đã tạo và chờ kiểm như ghi ở trên.
+
 - **SD-09 · Phá sàn và xử rơi** — Đã merge vào `main` ở `4bb39d3` cùng D7 Hạt nhân, SD-15 và SD-02 (PR #5). `Maps.floor_breakable` (chỉ Bến Mây, không áp ở phòng tập), `_settle` sau khi khoét, sự kiện `fall`, `fallen`, rig `start_fall`. Bước tiếp: chơi thử tay, cân số Hạt nhân, cân nhắc mặt nạ T1. [Cách làm](docs/rules/architecture.md#địa-hình-bị-phá-và-rơi-sd-09-nguyên-mẫu-rect2)
 
 - **Sảnh và Phòng theo DDTank 4.1** — Phương án A đã làm trên nhánh `sd-02/phong-1v1-gon` (tách từ SD-15): nút hai nấc Công bằng/Chỉ số thật, ô vũ khí ghi luật, dải đạo cụ chỉ xem, màn đối đầu 1,1 giây trước 1v1. UI smoke đạt, ảnh `captures/2026-12-04/phong-phuong-an-a/`. Bước tiếp: chơi thử tay; B (3 ô Mang vào trận) chờ chốt GM-8c, C (preview SD-06) khi bắt đầu SD-06. [Phân tích và nghiệm thu](docs/design/gunny-41-sanh-phong.md#đã-làm-phương-án-a-2026-12-04)
 
-- **SD-07 · Icon đạo cụ** — Đã lấy Bay/Băng/Ẩn thân bản thứ hai làm mẫu và ghi quy trình cùng prompt. Bộ vẽ lại +1/+2/×3/Kích nộ/Hồi máu chờ duyệt ở `captures/2026-12-04/sd07-nam-icon-theo-mau/`, có bảng so sánh 19 px và ảnh Godot 960×540/640×360. [Phong cách và quy trình](docs/design/dao-cu-gunny.md#phong-cách-và-quy-trình-vẽ-icon-đạo-cụ)
+- **Phong cách nhân vật B** — Người dùng đã duyệt demo (đầu to, mắt to, màu tươi, viền xanh than như icon SD-07). Brief `captures/2026-12-04/phong-cach-b-demo/BRIEF-SAN-XUAT.md` cho Codex, ảnh ra `san-xuat/`: thân A1/A2, đầu B1/B2, bộ mặt B3 (nhắm, khóc, buồn — thay `_draw_hurt_face`), tóc và mũ C vẽ chồng lên đầu trọc. Đã chốt [body size chuẩn](docs/design/body-size-chuan.md): một cỡ `chuan`, món vẽ trên ma-nơ-canh, `tools/fit_check.py` chỉ chặn sai khung và chạm mép, phủ gáy chỉ báo số. Bước tiếp khi có ảnh: dựng ma-nơ-canh, vùng và `fit.json` ở `art/equipment/body/chuan/`, gom bảng `HAIR/HATS/GLASSES/OUTFITS` về khung chung, cập nhật `style-lock.md`.
+
+- **Thở khi nằm và trúng đòn (T2 + H2)** — Đã làm, chưa commit: `battle_avatar.gd`, `avatar_rig.gd`, `profile_avatar_art.gd`, một dòng `play_hit` trong `arena.gd`, kiểm thử trong `tests/avatar_layers.gd`, kịch bản `tools/captures/sd11_tho_va_trung_don.gd`. Ba bộ test đạt. Ảnh ở `captures/2026-12-04/sd11-tho-va-trung-don/`. Nằm trên nhánh `sd-11/tho-va-trung-don` (xếp sau commit icon `sd-07/icon-phong-cho`). [Thiết kế](docs/design/avatar-layering-and-animation.md#thở-khi-nằm-và-phản-ứng-trúng-đòn)
+
+- **SD-07 · Icon đạo cụ** — Đã tích hợp Khiên, Dẫn đường, Hồi máu nhóm, Ẩn nhóm và +10%/+20%/+40%. Tám món tham chiếu phòng chờ Gunny 4.1 và cả năm mức tăng sát thương đã đồng bộ hình. Ảnh Godot và prompt ở `captures/2026-12-04/sd07-hoan-thien-nhom-phong-cho/`. [Phong cách](docs/design/dao-cu-gunny.md#phong-cách-và-quy-trình-vẽ-icon-đạo-cụ) · [Danh sách](docs/design/dao-cu-gunny.md#đạo-cụ-chọn-ở-phòng-chờ-ddtank-41)
 
 - **SD-15 · Túi và chỉ số cá nhân** — Pha A, B, C3 (ba tab cùng nền navy) và kiểm tra cuối (bàn phím, giảm chuyển động, trạng thái rỗng) xong trên nhánh `sd-15/tui-thong-tin-nhan-vat` (đối chiếu DDTank41 `7fcb552`, `bagAndInfo`); Q1–Q6 đã chốt. Số chỉ số ở Túi và Sảnh lấy từ `Economy.profile_summary`, đừng tính lại trong UI. Bước tiếp: chơi thử tay luồng mặc, lưu, hoàn tác; quyết C1, C2 sau chơi thử; C4 chờ giới hạn túi. Kịch bản chụp `tools/captures/sd15_bag_info.gd`. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md)
 
@@ -87,11 +119,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-04 | SD-11 · Concept Pháo | Dựng bảng phác cầm, đeo và cảnh thu nhỏ theo phong cách B. | Chờ duyệt; chưa kiểm tỷ lệ thật, Godot hoặc thiết kế đạn và Pow. |
+| 2026-12-04 | SD-11 · Trang phục mặc định B | Brief bước 0 → A → B, Codex phác nam + nữ (nữ 3 lần, chốt váy ngủ lần 3). Bước 0 duyệt: nam lần 2 + viền cổ, nữ lần 3. Brief `BRIEF-BUOC-A-NAM.md`, `BRIEF-DAU-NU.md` (nữ dùng chung mặt B, chỉ thêm tóc bob). | Chờ Codex làm 2 brief, rồi Claude căn và ghép bảng cổng A. |
+| 2026-12-04 | SD-11 · Phi công B | Tích hợp bộ Phi công phong cách B trong trận (`66ff924`); Codex vẽ D1 thân chính diện cổng A. | D1.3 chốt và tích hợp (chưa commit): `body_front.png` từ `san-xuat/D1-giua.png` (kéo ống quần, `d1/keo_d1_giua.py`), FRONT_SOLE_Y 1787, thu hình về chiều cao D1.2 (`FRONT_FIT_HEIGHT`). So sánh: `tools/captures/sd11_so_sanh_than_d1.gd`. |
 | 2026-12-04 | SD-09 · SD-07 D7 | Sàn Bến Mây phá được, luật và hoạt cảnh rơi; đạo cụ Hạt nhân (luật, hiệu ứng, HUD, phòng 1v1); ghi cách làm vào `docs/rules/architecture.md`. Merge SD-15 → SD-02 → PR #5 vào `main` ở `4bb39d3`. | Luật, UI smoke, rig, cấp, quản trị, danh mục đạt trên bản merge. Chưa chơi thử tay. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) |
-| 2026-12-04 | SD-07 | Tích hợp icon buff và Bay/Băng/Ẩn thân. Ghi quy trình, vẽ lại +1/+2/×3/Kích nộ/Hồi máu theo mẫu. | Đã xem bản thử mới ở 960×540/640×360. Chờ duyệt. |
-| 2026-12-04 | SD-15 | Pha A (A1–A9) và Pha B: tab Nhân vật theo DDTank41 với cấp, ô Vũ khí, chỉ số tổng ▲▼ và chỉ số suy ra; thẻ Sảnh dùng chung `Economy.profile_summary`; thứ tự Tab, trạng thái rỗng, C3 nền navy. | UI smoke, luật, quản trị, cấp đạt; ảnh `screenshots/sd-15/pha-b/`, `chot/`, `pha-c/`. Chưa chơi thử tay. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md) |
-| 2026-12-04 | SD-11 | Tích hợp Pháo, Lựu Đạn và Sấm Sét, chốt ba món làm quy chuẩn trước khi mở lại danh mục. | Godot Xvfb 960×540/640×360, rig, UI smoke và luật đạt. [Phạm vi và chuẩn nghiệm thu](docs/plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
-| 2026-12-04 | SD-05 · SD-10 | Giới hạn 30 lượt, đầu hàng, phòng Công bằng và sửa dải Tiếp ở lượt cuối. | Luật, UI smoke và chụp Xvfb ba kích thước đạt; chữ 640×360 nhỏ. |
+| 2026-12-04 | SD-07 | Tích hợp Khiên, hoàn thiện hình nhóm phòng chờ Gunny 4.1 và họ icon +10% đến +50%. | UI smoke, danh mục, luật và render Godot 960×540/640×360 đạt. |
 
 ## Duy trì bộ nhớ
 

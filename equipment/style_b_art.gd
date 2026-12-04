@@ -1,0 +1,221 @@
+extends RefCounted
+## Style B Pilot on the standard body "chuan" (docs/design/body-size-chuan.md).
+##
+## Every head layer (bald head, face frames, hair, cap) was drawn on one head canvas, so one placement
+## fits them all: no per-item crop, anchor or scale. Measurements below are in canvas pixels of the
+## approved art; the textures in art/equipment/body/chuan/ are those canvases cropped to a shared box
+## (ORIGIN) and halved (TEXTURE_SCALE).
+const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
+
+const HEAD_SIDE = preload("res://art/equipment/body/chuan/head_side.png")
+const FACE_BLINK = preload("res://art/equipment/body/chuan/face_side_blink.png")
+const FACE_CRY = preload("res://art/equipment/body/chuan/face_side_cry.png")
+const FACE_SAD = preload("res://art/equipment/body/chuan/face_side_sad.png")
+const HAIR_SIDE = preload("res://art/equipment/body/chuan/hair_side.png")
+const HAIR_SIDE_UNDER_HAT = preload("res://art/equipment/body/chuan/hair_side_under_hat.png")
+const HAT_SIDE = preload("res://art/equipment/body/chuan/hat_side.png")
+const HEAD_FRONT = preload("res://art/equipment/body/chuan/head_front.png")
+const HAIR_FRONT = preload("res://art/equipment/body/chuan/hair_front.png")
+const HAIR_FRONT_UNDER_HAT = preload("res://art/equipment/body/chuan/hair_front_under_hat.png")
+const HAT_FRONT = preload("res://art/equipment/body/chuan/hat_front.png")
+const BODY_GROUND = preload("res://art/equipment/body/chuan/body_ground.png")
+const BODY_HOLD = preload("res://art/equipment/body/chuan/body_hold.png")
+const BODY_FRONT = preload("res://art/equipment/body/chuan/body_front.png")
+
+const TEXTURE_SCALE := 2.0
+const SIDE_ORIGIN := Vector2(217, 242)
+const FRONT_ORIGIN := Vector2(395, 301)
+const GROUND_ORIGIN := Vector2(41, 250)
+const HOLD_ORIGIN := Vector2(137, 177)
+# Front body D1.3 on the front head canvas, extended down to 1705×2150: crop origin of its texture.
+const FRONT_BODY_ORIGIN := Vector2(544, 1092)
+
+# Proportion chosen 2026-12-04, Gunny-like: bigger head, smaller body, head lowered over the neck.
+const HEAD_K := 1.35
+const BODY_K := 0.75
+# How far the head sinks below the neck top, in body canvas pixels.
+const SINK := 40.0
+
+# Side head canvas (1479×1464): skull top and the point under the jaw that meets the neck.
+const SIDE_SKULL_Y := 366.0
+const SIDE_NECK := Vector2(700, 1060)
+# Front head canvas (1705×1625): solid bounds, mapped onto the current front face width.
+const FRONT_BOUNDS := Rect2(406, 406, 893, 813)
+const FRONT_FACE := Rect2(-12.4, -51.8, 24.8, 22.6)
+# Eye and ear centres on the side head, and the eye line on the front head, for glasses.
+const SIDE_EYE := Vector2(922, 790)
+const SIDE_EAR := Vector2(605, 862)
+const FRONT_EYES := Vector2(852, 895)
+# Boot soles of the front body D1.3, on the same canvas.
+const FRONT_SOLE_Y := 1787.0
+# Screen frames were fitted to the D1.2 figure (cap top y 310 to soles y 1714). The longer D1.3
+# figure is scaled about the feet to that same overall height so no portrait touches its frame.
+const FRONT_FIT_TOP := 310.0
+const FRONT_FIT_HEIGHT := 1714.0 - FRONT_FIT_TOP
+
+# Lying sheet A1: idle, crawl A, crawl B; neck top where the head seats; sole line.
+const GROUND_FRAMES := [Rect2(40, 250, 660, 280), Rect2(735, 250, 670, 280), Rect2(1440, 250, 690, 280)]
+const GROUND_NECKS := [Vector2(454, 271), Vector2(1156, 271), Vector2(1863, 271)]
+const GROUND_SOLE := 519.0
+# Holding sheet A2: armless torso, upper arm (shoulder → elbow), forearm (elbow → fist).
+const HOLD_TORSO := Rect2(140, 180, 660, 350)
+const HOLD_NECK := Vector2(681, 203)
+const HOLD_SHOULDER := Vector2(670, 395)
+const HOLD_SOLE := 520.0
+const UPPER_ARM := [Rect2(1100, 280, 340, 220), Vector2(1190, 390), Vector2(1390, 415)]
+const FOREARM := [Rect2(1645, 330, 370, 165), Vector2(1690, 400), Vector2(1950, 415)]
+
+
+## The style B art covers the Pilot kit: the pilot outfit with the short hair, and no cap or the
+## aviator cap. Glasses are mounted on the B eye and ear like the atlas mounts them. Any other piece
+## keeps the authored atlas so nothing is drawn on a head it was not fitted to.
+static func applies(look: Dictionary) -> bool:
+	return not look.is_empty() and look.body == 0 and look.hair == 0 and look.hat in [0, 1]
+
+
+static func target_neck() -> Vector2:
+	return ProfileArt.TARGET_NECK * BODY_K
+
+
+static func ground_scale(frame: int) -> float:
+	return -target_neck().y / (GROUND_SOLE - GROUND_NECKS[frame].y)
+
+
+static func hold_scale() -> float:
+	return -target_neck().y / (HOLD_SOLE - HOLD_NECK.y)
+
+
+## Rig points in the battle world (before battle_space), matching the smaller body.
+static func world_point(actor_point: Vector2) -> Vector2:
+	return ProfileArt.BATTLE_OFFSET + actor_point * ProfileArt.BATTLE_SCALE
+
+
+static func neck() -> Vector2:
+	return world_point(target_neck())
+
+
+static func shoulder() -> Vector2:
+	return world_point(target_neck() + (HOLD_SHOULDER - HOLD_NECK) * hold_scale())
+
+
+static func back_mount() -> Vector2:
+	return ProfileArt.BACK_MOUNT * BODY_K
+
+
+static func draw_body(canvas: CanvasItem, actor: Transform2D, pose: int, action: bool, tint: Color) -> void:
+	canvas.draw_set_transform_matrix(actor)
+	if action:
+		_paint(canvas, BODY_HOLD, HOLD_ORIGIN, HOLD_TORSO, HOLD_NECK, target_neck(), hold_scale(), tint)
+	else:
+		_paint(canvas, BODY_GROUND, GROUND_ORIGIN, GROUND_FRAMES[pose], GROUND_NECKS[pose], target_neck(),
+			ground_scale(pose), tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Upper arm and forearm of the holding pose, stretched between shoulder, elbow and palm.
+static func draw_arm(canvas: CanvasItem, world: Transform2D, shoulder_point: Vector2, palm: Vector2,
+		far: bool, tint: Color) -> void:
+	var reach := palm - shoulder_point
+	var bend := Vector2(-reach.y, reach.x).normalized()
+	if bend.y < 0.0:
+		bend = -bend
+	var elbow := shoulder_point.lerp(palm, 0.48) + bend * (1.5 if far else 2.8)
+	var width := hold_scale() * ProfileArt.BATTLE_SCALE * (0.92 if far else 1.0)
+	_limb(canvas, world, UPPER_ARM, shoulder_point, elbow, width, tint)
+	_limb(canvas, world, FOREARM, elbow, palm, width, tint)
+
+
+## Face: "" (normal), "blink", "cry" (hit) or "sad" (low health).
+static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, tint: Color, tilt: float,
+		face: String) -> void:
+	var seat := target_neck() + Vector2(-2, 2) + Vector2(0, SINK * ground_scale(0))
+	canvas.draw_set_transform_matrix(actor * Transform2D(tilt, seat) * Transform2D(0.0, -seat))
+	var scale := (ProfileArt.NECK.y - ProfileArt.SKULL.y) * ProfileArt.HEAD_SCALE \
+		/ (SIDE_NECK.y - SIDE_SKULL_Y) * HEAD_K
+	var layers: Array[Texture2D] = [{"blink": FACE_BLINK, "cry": FACE_CRY, "sad": FACE_SAD}.get(face, HEAD_SIDE)]
+	if look.hat == 1:
+		layers.append_array([HAIR_SIDE_UNDER_HAT, HAT_SIDE])
+	else:
+		layers.append(HAIR_SIDE)
+	var head := actor * Transform2D(tilt, seat) * Transform2D(0.0, -seat)
+	for texture in layers:
+		if texture == HAT_SIDE and look.glasses >= 0:
+			_draw_side_glasses(canvas, head, look.glasses, seat, scale, tint)
+			canvas.draw_set_transform_matrix(head)
+		_paint(canvas, texture, SIDE_ORIGIN, Rect2(SIDE_ORIGIN, texture.get_size() * TEXTURE_SCALE),
+			SIDE_NECK, seat, scale, tint)
+	if look.hat != 1 and look.glasses >= 0:
+		_draw_side_glasses(canvas, head, look.glasses, seat, scale, tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The atlas glasses, laid from the ear to the eye of the B head (as ProfileArt.glasses_mount does).
+static func _draw_side_glasses(canvas: CanvasItem, head: Transform2D, index: int, seat: Vector2,
+		scale: float, tint: Color) -> void:
+	var item: Array = ProfileArt.GLASSES[index]
+	var eye := seat + (SIDE_EYE - SIDE_NECK) * scale
+	var ear := seat + (SIDE_EAR - SIDE_NECK) * scale
+	var source_line: Vector2 = item[2] - item[1]
+	var target_line := ear - eye
+	canvas.draw_set_transform_matrix(head * Transform2D(source_line.angle_to(target_line),
+		Vector2.ONE * (target_line.length() / source_line.length()), 0.0, eye))
+	ProfileArt.paint(canvas, ProfileArt.ACCESSORIES if index == 2 else ProfileArt.HEAD_ATLAS, item[0], item[1],
+		Vector2.ZERO, Vector2.ONE, tint)
+
+
+## Front view (lobby, Person page, bag, room, HUD portraits): the B front body D1.3 under the B head,
+## both on the front head canvas at HEAD_K, boot soles on the actor's feet, the whole figure scaled to
+## the fitted height (FRONT_FIT_HEIGHT).
+## The front body in use. Defaults to D1.3; capture scenarios swap in candidate bodies to compare.
+static var front_body: Texture2D = BODY_FRONT
+static var front_body_origin := FRONT_BODY_ORIGIN
+static var front_sole_y := FRONT_SOLE_Y
+
+
+static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary, tint: Color) -> void:
+	var k := FRONT_FACE.size.x / FRONT_BOUNDS.size.x
+	var sole := FRONT_FACE.position + (Vector2(FRONT_BOUNDS.get_center().x, front_sole_y)
+		- FRONT_BOUNDS.position) * k + ProfileArt.FRONT_HEAD_SHIFT
+	var fit := FRONT_FIT_HEIGHT / (front_sole_y - FRONT_FIT_TOP)
+	canvas.draw_set_transform_matrix(actor * Transform2D(0.0, Vector2.ONE * HEAD_K * fit, 0.0,
+		-sole * HEAD_K * fit) * Transform2D(0.0, ProfileArt.FRONT_HEAD_SHIFT))
+	var body_at := FRONT_FACE.position + (front_body_origin - FRONT_BOUNDS.position) * k
+	canvas.draw_texture_rect(front_body, Rect2(body_at, front_body.get_size() * TEXTURE_SCALE * k), false, tint)
+	var at := FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k
+	var layers: Array[Texture2D] = [HEAD_FRONT]
+	if look.hat == 1:
+		layers.append_array([HAIR_FRONT_UNDER_HAT, HAT_FRONT])
+	else:
+		layers.append(HAIR_FRONT)
+	for texture in layers:
+		if texture == HAT_FRONT and look.glasses >= 0:
+			_draw_front_glasses(canvas, look.glasses, k, tint)
+		canvas.draw_texture_rect(texture, Rect2(at, texture.get_size() * TEXTURE_SCALE * k), false, tint)
+	if look.hat != 1 and look.glasses >= 0:
+		_draw_front_glasses(canvas, look.glasses, k, tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+static func _draw_front_glasses(canvas: CanvasItem, index: int, k: float, tint: Color) -> void:
+	var glasses: Array = ProfileArt.FRONT_GLASSES[index]
+	var at := FRONT_FACE.position + (FRONT_EYES - FRONT_BOUNDS.position) * k
+	ProfileArt.paint(canvas, ProfileArt.FRONT, glasses[0], glasses[1], at, Vector2.ONE * glasses[2], tint)
+
+
+## Draw `source` (canvas pixels) of a cropped, halved texture so that `anchor` lands on `at`.
+static func _paint(canvas: CanvasItem, texture: Texture2D, origin: Vector2, source: Rect2, anchor: Vector2,
+		at: Vector2, scale: float, tint: Color) -> void:
+	var region := Rect2((source.position - origin) / TEXTURE_SCALE, source.size / TEXTURE_SCALE)
+	canvas.draw_texture_rect_region(texture, ProfileArt.image_bounds(source, anchor, at, Vector2.ONE * scale),
+		region, tint, false, true)
+
+
+static func _limb(canvas: CanvasItem, world: Transform2D, part: Array, start: Vector2, end: Vector2,
+		width: float, tint: Color) -> void:
+	var from: Vector2 = part[1]
+	var rest: Vector2 = part[2] - from
+	var reach := end - start
+	var stretch := maxf(reach.length(), 0.8) / (rest.length() * width)
+	var xform := Transform2D(reach.angle(), Vector2(stretch, 1.0) * width, 0.0, start)
+	canvas.draw_set_transform_matrix(world * xform * Transform2D(-rest.angle(), Vector2.ZERO))
+	_paint(canvas, BODY_HOLD, HOLD_ORIGIN, part[0], from, Vector2.ZERO, 1.0, tint)

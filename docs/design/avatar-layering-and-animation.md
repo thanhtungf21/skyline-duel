@@ -498,6 +498,15 @@ Nghiệm thu SD-11 gồm Lựu Đạn với Phi công và Trinh sát, hai hướ
 
 Trong Gunny 4.1, cuối cú đánh chuyển sang `HIDEGUN` hoặc `HIDETHROWS` và gọi nhãn `end`. Bộ điều khiển ẩn clip khi rời hành động bắn, và đầu lượt cho nhân vật về `standAction` rồi gỡ clip. Skyline áp dụng cùng thứ tự ra đòn, thu tay, về tư thế nghỉ. Sau khi ném, tay trống hạ về đất và món đeo hông hiện lại ở tư thế nghỉ. Pháo giữ chuyển động thu về chốt đeo lưng của Skyline. [Pha thu vũ khí](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/actions/ShootBombAction.as#L76-L116) · [Dọn clip đầu lượt](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/GamePlayer.as#L918-L929)
 
+### Thở khi nằm và phản ứng trúng đòn
+
+DDTank 4.1 vẽ tay các khung nghỉ. `STAND` dùng 6 ô trong 91 nhịp để lắc thân và chớp mắt. Khi thấp máu, client có 33% chuyển sang `STAND_LACK_HP`, gồm 4 ô thở dồn. `HIT` đi qua 5 ô trong 20 nhịp. Skyline dựng các nhịp này bằng code trên 3 hình thân, nên đổi phong cách hình không phải vẽ thêm khung. [Dãy khung](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/GameCharacter.as#L31-L83) · [Chọn dãy khi hết vòng](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/GameCharacter.as#L293-L368)
+
+- **Thở khi nằm.** Chu kỳ 3,2 giây như lúc đứng. Rig ghép lớp nhấc ngực bằng cách xoay thân quanh hông. Atlas nhìn ngang giãn thân lên từ đường sàn, đầu và vũ khí đeo đi theo. Ở cỡ 960×540, đầu dịch khoảng 1 px mỗi phía. Khi thấp máu, nhịp nhanh gấp đôi và sâu gấp 1,5. Nhịp thở tắt dần khi bò và dừng hẳn khi giữ lực, bắn, bị Băng, bay, gục hoặc bật Giảm chuyển động.
+- **Trúng đòn khi nằm.** Thân trượt theo mặt đất về phía bị đẩy (khoảng 3 px với đòn nhẹ, 6 px với đòn nặng), dẹt xuống tại điểm tì và đầu ngửa ra sau. Mặt atlas đổi sang mắt nhắm và miệng há. Nháy trắng và màu đau giữ như cũ. Bạo kích mạnh hơn đòn nặng 1,4 lần. Khi bật Giảm chuyển động, các mức này giảm một nửa. Đang cầm vũ khí thì thân atlas không trượt, để tay rời vẫn nằm đúng trên báng.
+
+[Thở và trúng đòn](../../equipment/battle_avatar.gd) · [Gốc thân khi nằm](../../equipment/avatar_rig.gd) · [Mặt đau trên atlas](../../equipment/profile_avatar_art.gd) · [Kịch bản chụp](../../tools/captures/sd11_tho_va_trung_don.gd)
+
 ### Tỷ lệ nhân vật và sân
 
 | Mốc so | Gunny 4.1, Cầu Vồng 1021 | Skyline Duel, Cầu Vồng |

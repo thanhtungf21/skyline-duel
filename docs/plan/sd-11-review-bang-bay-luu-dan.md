@@ -38,7 +38,22 @@ Kết luận: biên bản trung thực, đã tự nêu phần lớn giới hạn
 ## Việc cần làm trước khi tích hợp
 
 - [ ] Người dùng duyệt concept máy bay giấy và hiệu ứng nổ Lựu Đạn (cổng 1).
-- [ ] Viết lại hai bản thử thành nhánh thêm vào `_draw_projectile` gốc, giữ mũi tên ↑, phần cắt theo khung và hình đạn từng vũ khí.
+- [x] Viết lại hai bản thử để chỉ vẽ phần của mình (2026-12-04, xem mục dưới). Khi tích hợp, chuyển phần này thành nhánh trong `_draw_projectile` gốc.
 - [ ] Quyết định có thêm trường `ok` vào sự kiện `teleport` không.
-- [ ] Đưa script thử khỏi `/tmp` và thêm `assert`. Bổ sung ca Bay bị tường chặn, Bay đè đối thủ, vỡ băng qua phát bắn thật và băng rã khi hết lượt.
+- [x] Đưa script thử khỏi `/tmp` và thêm kiểm `PASS/FAIL` cho Lựu Đạn và phân vai vẽ.
+- [ ] Bổ sung ca Bay bị tường chặn, Bay đè đối thủ, vỡ băng qua phát bắn thật và băng rã khi hết lượt.
 - [ ] Kiểm ở 960×540 và 640×360, cả hai hướng bắn, chuyển động thường và giảm. Vòng đáp phải hiện cùng lúc nhân vật đến.
+
+## Viết lại hai bản thử (2026-12-04)
+
+Mã game không đổi, vì concept Bay và hiệu ứng nổ Lựu Đạn chưa được duyệt. Hai bản thử trong captures được viết lại như sau:
+
+- **Cách chia việc vẽ.** Mỗi bản thử tách ra các viên đạn của mình, nằm trong khung nhìn. Các viên còn lại trả cho `super._draw_projectile()` vẽ, gồm đạn thường, Hạt nhân, đạn của vũ khí khác và mũi tên ↑ khi đạn ra khỏi khung.
+  - `bang-bay-chat-lieu-arena.gd` nhận viên Băng và Bay, kèm vệt bay của loạt đó.
+  - `luu-dan-arena.gd` chỉ nhận đạn thường của Lựu Đạn. Vệt bay vẫn do game vẽ, nên vệt cam trang trí cũ đã bỏ.
+- **Đổi nhỏ trong bản thử.** Chọn hình theo loại đạn của từng viên (`flight.ammo`), có tính cả tỉ lệ `flight.scale`. Bề ngang khối băng lấy theo khung người. Chiều cao `ICE_HEIGHT` đặt thành hằng số có ghi chú.
+- **Script kiểm** nạp bản thử từ captures, không còn dùng `/tmp`.
+  - `kiem-ban-thu-viet-lai.gd` kiểm bản thử chỉ vẽ đúng viên của mình. Chạy 7 ca × chuyển động thường/giảm, được 42/42 PASS.
+  - `kiem-luu-dan.gd` bỏ lớp `EffectLayer` không dùng, thêm kiểm 1 viên và 1 vụ nổ `grenade`. Chạy 16/16 PASS.
+  - `kiem-bang-bay-hoan-thien.gd` và `xem-bay-may-bay.gd` chạy lại, ảnh đã làm mới.
+- **Chưa làm:** trường `ok` cho sự kiện `teleport` (mục 5), các ca Bay bị chặn (mục 6), xác minh vị trí P1 tại vòng đáp (mục 7).

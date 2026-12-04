@@ -78,7 +78,7 @@ Tiêu chí duyệt gồm năm món đang dùng trong HUD. Phân biệt bắn n�
 
 Đã chọn phong cách A · Số nổi. Bản chỉnh dùng hai viên đạn vàng cùng hướng cho +1, ba viên cùng hướng cho +2 và ba viên xòe từ một gốc cho ×3. Hai icon tăng sát thương lấy trực tiếp từ bản A đầu. Đã xem cột đạo cụ và dải buff khi bật +1 cùng ×3 ở 960×540 và 640×360.
 
-Năm hình đã được duyệt và thay tại các đường dẫn dùng chung trong `art/items/illustrated/`. HUD, phòng 1v1 và Túi hiển thị các hình theo danh sách hiện có của từng màn hình. Ảnh nghiệm thu cục bộ ở `captures/2026-12-04/sd07-buff-icons/`. Bảng `5-dao-cu-tiep-theo.png` lấy hình hiện tại theo thứ tự trong Túi → Đạo cụ → Trận gồm Băng, Bay, Khiên, Kích nộ và Ẩn thân.
+Năm hình đã được duyệt và thay tại các đường dẫn dùng chung trong `art/items/illustrated/`. HUD, phòng 1v1 và Túi hiển thị các hình theo danh sách hiện có của từng màn hình.
 
 ### Lượt duyệt Bay, Băng và Ẩn thân
 
@@ -108,3 +108,35 @@ edge highlight. Make the silhouette and the gameplay cue legible at 19 px.
 Keep clear space around the icon. Omit a badge, scene, ornament, glow and particles.
 Keep lettering only if it identifies this item's effect.
 ```
+
+### Đạo cụ chọn ở phòng chờ DDTank 4.1
+
+Đối chiếu client và XML kèm repo `pnkl1999/DDTank41` tại `7fcb55290e4c7aabd6887d3c1ccd2621b5080924`. `RoomRightPropView.initView()` lấy danh mục `ShopType.ROOM_PROP = 56`. `getPropNum()` chỉ hiện 0, 2, 3, 4, 7 hoặc 8 mục đầu tùy tiến độ hướng dẫn. Phòng có ba ô `FIGHTBAG` để mang vào trận. `RoomPropCell.__mouseClick()` kiểm ô trống và vàng, rồi gửi `GoodsID`. [Phòng chờ](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/room/view/RoomRightPropView.as#L63-L132) · [Chọn món](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/room/view/RoomPropCell.as#L92-L125)
+
+`ShopItemSortAnalyzer` đọc `ShopGoodsShowList.xml` theo thứ tự, lấy `@Type` và nối `@ShopId` với `ID` trong `ShopItemList.xml`. `TemplateID` trong dòng bán nối tới tên và mô tả trong `TemplateAlllist.xml`. Tám mục đầu của loại 56 trong dữ liệu kèm repo là các món dưới đây. Kết quả theo snapshot XML này, dữ liệu shop máy chủ có thể đổi. [Bộ đọc nhóm shop](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/data/analyze/ShopItemSortAnalyzer.as#L56-L111) · [Thứ tự nhóm shop](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Tank.Request/ShopGoodsShowList.xml) · [Dòng bán](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Tank.Request/ShopItemList.xml) · [Danh mục mẫu](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Tank.Request/TemplateAlllist.xml)
+
+| Thứ tự | Đạo cụ | TemplateID | GoodsID | Icon Skyline |
+| --- | --- | --- | --- | --- |
+| 1 | Hồi máu | 10012 | 1001202 | Đã cập nhật |
+| 2 | Hồi máu nhóm | 10009 | 1000902 | Đã cập nhật |
+| 3 | Dẫn đường | 10017 | 1001702 | Đã cập nhật |
+| 4 | Kích nộ | 10018 | 1001802 | Đã cập nhật |
+| 5 | Ẩn thân | 10010 | 1001002 | Đã cập nhật |
+| 6 | Ẩn nhóm | 10011 | 1001102 | Đã cập nhật |
+| 7 | Chuyển đến (Bay) | 10016 | 1001602 | Đã cập nhật |
+| 8 | Đạn băng | 10015 | 1001502 | Đã cập nhật |
+
+`SharedManager.KEY_SET_ABLE` cấp sẵn tám món trên thanh trong trận, theo thứ tự +2, ×3, +1, +50%, +40%, +30%, +20%, +10%. **+50%, +30% và Đổi gió** (`10013`) xuất hiện lần đầu ở dòng thứ 12, 14 và 23 trong danh mục loại 56, sau phần phòng chờ hiển thị. `VaneSpell.Execute()` đảo dấu gió hiện tại. **Nguyên tử** (`10022`, đặt loại đạn 4) và **Xuyên giáp** (`10465`, bật bỏ qua giáp) có mẫu và cơ chế riêng, không xuất hiện trong loại 56 của snapshot này. [Thanh trong trận](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/manager/SharedManager.as#L14-L16) · [Đảo gió](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/NormalSpell/VaneSpell.cs#L6-L12) · [Nguyên tử](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/ABombSpell.cs#L6-L18) · [Xuyên giáp](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/BreachDefenceSpell.cs#L7-L20)
+
+### Đợt icon tiếp theo
+
+Đã duyệt và tích hợp **Khiên**, **Dẫn đường**, **Hồi máu nhóm** và **Ẩn nhóm**. Cả tám món tham chiếu từ phòng chờ Gunny 4.1 đã có hình theo cùng phong cách trong Túi Skyline. Khiên dùng hình mới trên cột đạo cụ và dải buff.
+
+| Đạo cụ | Hình đã tích hợp |
+| --- | --- |
+| Khiên | Một khiên xanh đỡ viên đạn bật lệch sang bên. Xuyên giáp giữ hình viên đạn đi qua thân giáp. |
+| Dẫn đường | Một viên đạn vàng có vệt cong về tâm ngắm. Bay dùng máy bay giấy và điểm đáp. |
+| Hồi máu nhóm | Dùng lại lọ tim xanh và đặt hai đầu đồng đội sau lọ để thể hiện phạm vi. |
+| Ẩn nhóm | Hai bóng phi công tím với mép mờ, dùng cùng mảng màu và đường viền của Ẩn thân. |
+
+Đã duyệt và đồng bộ +10%, +20% và +40% với +30%/+50%. Cả họ dùng dấu va chạm hổ phách và số kem viền xanh than. Bảng so sánh ở 19 px và render Godot ở 960×540/640×360 nằm trong `captures/2026-12-04/sd07-hoan-thien-nhom-phong-cho/`.

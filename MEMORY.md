@@ -4,6 +4,8 @@
 
 ## Tiếp tục từ đây
 
+- **Sảnh và Phòng theo DDTank 4.1** — Phương án A đã làm trên nhánh `sd-02/phong-1v1-gon` (tách từ SD-15): nút hai nấc Công bằng/Chỉ số thật, ô vũ khí ghi luật, dải đạo cụ chỉ xem, màn đối đầu 1,1 giây trước 1v1. UI smoke đạt, ảnh `captures/2026-12-04/phong-phuong-an-a/`. Bước tiếp: chơi thử tay; B (3 ô Mang vào trận) chờ chốt GM-8c, C (preview SD-06) khi bắt đầu SD-06. [Phân tích và nghiệm thu](docs/design/gunny-41-sanh-phong.md#đã-làm-phương-án-a-2026-12-04)
+
 - **SD-07 · Icon đạo cụ** — Đã lấy Bay/Băng/Ẩn thân bản thứ hai làm mẫu và ghi quy trình cùng prompt. Bộ vẽ lại +1/+2/×3/Kích nộ/Hồi máu chờ duyệt ở `captures/2026-12-04/sd07-nam-icon-theo-mau/`, có bảng so sánh 19 px và ảnh Godot 960×540/640×360. [Phong cách và quy trình](docs/design/dao-cu-gunny.md#phong-cách-và-quy-trình-vẽ-icon-đạo-cụ)
 
 - **SD-15 · Túi và chỉ số cá nhân** — Pha A, B, C3 (ba tab cùng nền navy) và kiểm tra cuối (bàn phím, giảm chuyển động, trạng thái rỗng) xong trên nhánh `sd-15/tui-thong-tin-nhan-vat` (đối chiếu DDTank41 `7fcb552`, `bagAndInfo`); Q1–Q6 đã chốt. Số chỉ số ở Túi và Sảnh lấy từ `Economy.profile_summary`, đừng tính lại trong UI. Bước tiếp: chơi thử tay luồng mặc, lưu, hoàn tác; quyết C1, C2 sau chơi thử; C4 chờ giới hạn túi. Kịch bản chụp `tools/captures/sd15_bag_info.gd`. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md)

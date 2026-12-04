@@ -49,8 +49,14 @@ func _run() -> void:
 	_check(current_scene.mode == 0 and current_scene.mode_buttons[0].button_pressed, "The arena entry opens the duel tab")
 	_check(current_scene.map_buttons[Maps.Id.RAINBOW].button_pressed, "Rainbow is the featured test map")
 	_check(current_scene.fair_mode and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "Fair room starts with standard HP")
-	current_scene.fair_toggle.button_pressed = false
-	_check(not current_scene.fair_mode, "The room can switch to actual stats")
+	_check(current_scene.fair_buttons[0].button_pressed and not current_scene.fair_buttons[1].button_pressed,
+		"The stat rule shows Công bằng as the selected step")
+	_check(current_scene.weapon_selectors[0].text.ends_with("· Công bằng"), "A fair seat names the rule beside Cannon")
+	await _mouse_click(current_scene.fair_buttons[1].get_global_rect().get_center())
+	_check(not current_scene.fair_mode and current_scene.fair_buttons[1].button_pressed
+		and not current_scene.fair_buttons[0].button_pressed, "The room can switch to actual stats")
+	_check(current_scene.mode_buttons[0].button_pressed, "The stat rule does not change the mode tab")
+	_check(not current_scene.weapon_selectors[0].text.contains("Công bằng"), "Actual stats drop the fair label from the weapon")
 	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
 	_check(current_scene.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
 	_check(not current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
@@ -62,7 +68,12 @@ func _run() -> void:
 	_check_room_weapons(current_scene)
 	await process_frame
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
-	var arena = await _scene()
+	_check(current_scene.intro_open(), "Starting a duel shows the versus card")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _frames(2)
+	_check(current_scene.name == "Hub" and not current_scene.intro_open(), "Escape on the versus card stays in the room")
+	var arena = await _play_from_room()
 	_check(arena.name == "Arena", "Play opens the arena")
 	_check(arena.rigs[0].pose(Vector2.ZERO).outfit == "outfit_male_pilot"
 		and not arena.rigs[0]._profile_look().is_empty(),
@@ -329,9 +340,9 @@ func _run() -> void:
 	_key(KEY_ESCAPE, false)
 	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
 	await _mouse_click(current_scene.items_toggle.get_global_rect().get_center())
-	_check(not current_scene.duel_items_enabled, "The room can turn match items off")
-	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
-	arena = await _scene()
+	_check(not current_scene.duel_items_enabled and current_scene.item_strip.modulate.a < 0.5,
+		"The room can turn match items off and dims the item strip")
+	arena = await _play_from_room()
 	_check(arena.match_state.map_id == Maps.Id.ROOFTOP and arena.get_node("Rooftop").visible,
 		"Rooftop selection still opens the original arena")
 	_check(not arena.practice and "Chơi lại" in arena.hud.restart_button.tooltip_text, "Duel matches keep the duel HUD")
@@ -1430,6 +1441,15 @@ func _practice_shot(arena, angle: float, shot_power: float) -> void:
 			break
 		await physics_frame
 	await _frames(2)
+
+
+## Start a duel from the room and skip the versus card with a click.
+func _play_from_room() -> Node:
+	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
+	_check(current_scene.intro_open(), "The versus card opens before the duel")
+	await _mouse_click(Vector2(480, 300))
+	await _wait_for_scene("Arena")
+	return await _scene()
 
 
 func _wait_for_scene(scene_name: String) -> void:

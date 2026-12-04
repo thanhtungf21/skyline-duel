@@ -9,6 +9,8 @@ var preview_wind: ImageTexture
 var preview_drawn := 0
 var preview_effects: Array[Dictionary] = []
 var preview_log: Array[String] = []
+var observed_events: Array[Dictionary] = []
+var fixture_shapes: Array[Rect2] = []
 
 const EFFECT_TIME := 0.4
 ## Ice block reaches the head of the chibi (the P badge sits at -52/-64 from the feet).
@@ -84,20 +86,25 @@ func _draw_ice(body: Rect2, turns: int) -> void:
 	draw_polyline(border, Color("#a8eaff"), 2.0, true)
 	draw_line(Vector2(center - 22, feet_y - 45), Vector2(center - 13, feet_y - 60), Color(1, 1, 1, 0.8), 1.5, true)
 	draw_line(Vector2(center + 18, feet_y - 14), Vector2(center + 25, feet_y - 31), Color(1, 1, 1, 0.6), 1.5, true)
-	var badge := Vector2(center, feet_y - ICE_HEIGHT - 8)
+	# The player badge and level stay above the head; show the ice count at the block's edge.
+	var badge := Vector2(body.end.x + 2.0, feet_y - ICE_HEIGHT * 0.55)
 	draw_circle(badge, 9.0, Color("#17284b"))
 	draw_string(ThemeDB.fallback_font, badge + Vector2(-3.5, 4), str(turns), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 
 
 func _consume_events() -> void:
+	observed_events.append_array(match_state.events)
 	for event in match_state.events:
 		if event.type == "thaw":
-			preview_effects.append({"type": "thaw", "point": match_state.feet[event.target], "age": 0.0})
+			var expired := match_state.events.any(func(other: Dictionary) -> bool:
+				return other.type == "skip_turn" and other.player == event.target)
+			preview_effects.append({"type": "melt" if expired else "shatter",
+				"point": match_state.feet[event.target], "age": 0.0})
 			preview_log.append("thaw:%d" % event.target)
 		elif event.type == "teleport":
-			# The rule sends from == to when no standing spot was found (see review item 5).
-			if event.from != event.to:
-				preview_effects.append({"type": "teleport", "point": event.to, "age": 0.0})
+			if event.ok:
+				preview_effects.append({"type": "teleport", "point": event.to,
+					"age": 0.0, "seat": volley_shooter, "pending": true})
 				preview_log.append("teleport:ok")
 			else:
 				preview_log.append("teleport:invalid")
@@ -105,24 +112,44 @@ func _consume_events() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
 	for effect in preview_effects:
+		if effect.get("pending", false):
+			effect.pending = not rigs[effect.seat].visual_feet(_feet(effect.seat)).is_equal_approx(effect.point)
+			continue
 		effect.age += delta
 	preview_effects = preview_effects.filter(func(effect: Dictionary) -> bool: return effect.age < EFFECT_TIME)
-	super._physics_process(delta)
 
 
 func _draw() -> void:
+	for shape in fixture_shapes:
+		draw_rect(shape, Color("#416975"))
+		draw_rect(shape, Color("#ffca83"), false, 2.0)
 	super._draw()
 	for effect in preview_effects:
+		if effect.get("pending", false):
+			continue
 		var fade: float = 1.0 - effect.age / EFFECT_TIME
-		if effect.type == "thaw":
+		var center: Vector2 = effect.point + Vector2(0, -25)
+		if effect.type == "melt":
+			draw_circle(center, 24, Color(0.6, 0.9, 1.0, fade * 0.16), true, -1.0, true)
+			draw_arc(center, 24, 0, TAU, 32, Color(0.6, 0.9, 1.0, fade * 0.85), 3.0, true)
+			if not Rig.reduced_motion:
+				for x in [-17, 0, 17]:
+					draw_circle(center + Vector2(x, effect.age * 40.0), 2.0, Color(0.7, 0.95, 1.0, fade))
+		elif effect.type == "shatter":
 			if Rig.reduced_motion:
-				draw_arc(effect.point + Vector2(0, -24), 20, 0, TAU, 24, Color(0.6, 0.9, 1.0, fade), 2.0)
+				for i in 6:
+					var direction := Vector2.from_angle(TAU * i / 6.0)
+					draw_line(center + direction * 14.0, center + direction * 24.0,
+						Color(0.7, 0.95, 1.0, fade), 2.0, true)
 			else:
 				for i in 6:
 					var direction := Vector2.from_angle(TAU * i / 6.0)
-					var center: Vector2 = effect.point + Vector2(0, -25) + direction * (8 + effect.age * 55)
-					draw_circle(center, 3.0, Color(0.7, 0.95, 1.0, fade))
+					var shard := center + direction * (15.0 + float(effect.age) * 55.0)
+					draw_colored_polygon(PackedVector2Array([shard + direction * 6.0,
+						shard + direction.orthogonal() * 3.0, shard - direction * 3.0]),
+						Color(0.7, 0.95, 1.0, fade))
 		elif effect.type == "teleport":
 			var radius: float = 16.0 if Rig.reduced_motion else 10.0 + effect.age * 30.0
 			draw_arc(effect.point, radius, 0, TAU, 32, Color(0.5, 1.0, 0.87, fade), 2.0)

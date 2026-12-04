@@ -121,6 +121,8 @@ Nguyên tắc: hoạt ảnh chỉ đọc sự kiện từ `MatchRules` và khôn
 | Bị Băng | event `freeze` trúng | Phủ xanh, co người, ngừng thở. | Chuyển động phụ dừng. | Vào 200 ms. Vỡ băng: rung 150 ms rồi về. |
 | Bay | event `teleport` | Khom 120 ms → bay theo quỹ đạo đạn → bẹp khi đáp 100 ms. | Tóc và mũ bay ngược hướng di chuyển. | Theo thời gian đạn. |
 | Gục | HP về 0 | Ngã ra sau. Mặt "gục". Màu xám dần. | Vũ khí rơi xuống đất, mũ lệch. | 500 ms ease-in, xám dần 300 ms. |
+| Rơi (SD-09) | event `fall` sau hố hoặc khi đi vào hố | Kéo dọc nhẹ khi rơi, bẹp 0,9/1,12 khi đáp. Rơi khỏi sân thì đi hết xuống dưới đáy màn. | | Trọng lực 1.800 px/s², 0,12–0,8 s, đáp 120 ms. Hạt nhân trễ 0,2 s sau chớp. |
+| Nổ Hạt nhân (SD-07 D7) | event `blast` có `nuclear` | Khựng hình 80 ms, chớp trắng 90 ms, sóng xung kích tới đúng bán kính sát thương, cầu lửa, mây nấm. | Camera rung 9 px giảm dần. | Sóng 450 ms, cầu lửa 600 ms, mây 1,2 s, rung 350 ms. Giảm chuyển động: vòng tĩnh 600 ms, không rung. |
 | Bắt đầu lượt | Đổi người ngắm | Nhảy nhẹ 4 px. | | 200 ms. |
 | Thắng / thua | Trận kết thúc | Vung vũ khí / ngồi xuống. | | Vòng lặp trên màn kết quả. |
 

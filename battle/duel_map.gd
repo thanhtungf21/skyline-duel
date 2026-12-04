@@ -51,6 +51,12 @@ static func floor_bounds(map_id: Id) -> Rect2:
 	return ROOFTOP_FLOOR
 
 
+## SD-09 G7: Bến Mây (Skyport) tries a main floor that craters can dig through; falling out of it loses.
+## Other maps keep an unbreakable bottom layer.
+static func floor_breakable(map_id: Id) -> bool:
+	return map_id == Id.SKYPORT
+
+
 static func spawn(map_id: Id, index: int) -> Vector2:
 	var left := Vector2(225, ROOFTOP_Y)
 	if map_id == Id.SKYPORT:

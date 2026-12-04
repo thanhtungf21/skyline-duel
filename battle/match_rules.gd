@@ -5,8 +5,9 @@ enum Skill { GUARD }
 ## Battle items. PLUS_ONE / PLUS_TWO / TRIPLE change how many bullets a shot fires.
 ## FREEZE / TELEPORT replace the bullet and have limited charges per match.
 ## DAMAGE_30 / DAMAGE_50 add to the shot's damage multiplier and can be stacked (SD-12 GM-3).
-enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50 }
-enum Ammo { NORMAL, FREEZE, TELEPORT }
+## NUCLEAR replaces the bullet with a wide blast and a deep crater, once per match (SD-07 D7).
+enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR }
+enum Ammo { NORMAL, FREEZE, TELEPORT, NUCLEAR }
 
 const Maps = preload("res://battle/duel_map.gd")
 
@@ -48,9 +49,15 @@ const TELEPORT_MAX_ANGLE := 90.0
 const MAX_STAMINA := 240
 const STAMINA_AGILITY_STEP := 30
 const SKILL_COSTS := [85]
-const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85]
+const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150]
 const DAMAGE_BONUS := {Item.DAMAGE_30: 0.3, Item.DAMAGE_50: 0.5}
-const ITEM_CHARGES := {Item.FREEZE: 1, Item.TELEPORT: 1}
+const ITEM_CHARGES := {Item.FREEZE: 1, Item.TELEPORT: 1, Item.NUCLEAR: 1}
+## Items that replace the bullet, and the ammo each one loads.
+const AMMO_ITEMS := {Item.FREEZE: Ammo.FREEZE, Item.TELEPORT: Ammo.TELEPORT, Item.NUCLEAR: Ammo.NUCLEAR}
+## SD-07 D7 Nuclear: damage reach is BLAST_RADIUS × 1.75 (82 → 143.5 px) with the usual falloff, the weapon's
+## full damage at the centre, and a 90 px crater that digs the main floor where the map allows it.
+const NUCLEAR_RADIUS_SCALE := 1.75
+const NUCLEAR_CRATER := 90.0
 ## Damage multiplier per bullet for +1, +2 and the three-way spread.
 const EXTRA_SHOT_SCALE := [1.0, 0.9, 0.6]
 const SPREAD_SCALE := 0.5
@@ -69,6 +76,8 @@ const RAGE_DAMAGE_MULTIPLIER := 1.2
 const MOVE_PER_STEP := 1.0
 ## Highest step a fighter walks up in one move (SD-09 terrain plan). Flat maps are unaffected.
 const MAX_CLIMB := 6.0
+## SD-09: where a fighter who falls out of the bottom of the map ends up, below the field.
+const FALL_OUT_DEPTH := 120.0
 ## Walking draws from the turn's stamina budget (SD-12 GM-7): one stamina per unit walked.
 ## Stamina spent walking never adds delay; only items and skills do.
 const MOVE_STAMINA_PER_UNIT := 1.0
@@ -113,6 +122,8 @@ var _contacts: Array[Transform2D] = [Transform2D.IDENTITY, Transform2D.IDENTITY]
 ## Every blast that cut terrain, as Vector3(x, y, radius), oldest first. Art layers draw holes from it.
 var craters: Array[Vector3] = []
 var feet := PackedVector2Array()
+## Seats that fell out of the bottom of the map this match (SD-09). Their HP is 0.
+var fallen := [false, false]
 ## Distance walked this turn and the whole stamina points already charged for it.
 var walked := 0.0
 var walk_spent := 0
@@ -158,7 +169,8 @@ var damage_dealt := PackedInt32Array([0, 0])
 var shots := 0
 var hits := 0
 var shots_to_break := 0
-## Things that happened since the last take_events(): blast, freeze, thaw, teleport, skip_turn, extra_turn, pass_turn, launch.
+## Things that happened since the last take_events(): blast, freeze, thaw, teleport, skip_turn, extra_turn, pass_turn, launch,
+## terrain_changed and fall (a seat dropping to a lower surface, or out of the map when "out" is true).
 var events: Array[Dictionary] = []
 var _volley_angle := 0.0
 var _volley_power := 0.0
@@ -324,6 +336,8 @@ func move_active(direction: int) -> void:
 	if _fighter_at(feet[active]).merge(body).intersects(opponent):
 		return
 	walked += absf(position.x - feet[active].x)
+	if position.y > feet[active].y + MAX_CLIMB:
+		events.append({"type": "fall", "player": active, "from": feet[active], "to": position, "out": false})
 	feet[active] = position
 	var charge := ceili(walked * MOVE_STAMINA_PER_UNIT - 0.0001) - walk_spent
 	stamina[active] -= charge
@@ -431,13 +445,16 @@ func item_selected(item: int) -> bool:
 			return extra_shots == 2
 		Item.TRIPLE:
 			return spread
-		Item.FREEZE:
-			return ammo == Ammo.FREEZE
-		Item.TELEPORT:
-			return ammo == Ammo.TELEPORT
 		Item.DAMAGE_30, Item.DAMAGE_50:
 			return item in damage_items
+	if AMMO_ITEMS.has(item):
+		return ammo == AMMO_ITEMS[item]
 	return false
+
+
+## The item that loaded the current ammo, or -1 for a normal bullet.
+func ammo_item() -> int:
+	return AMMO_ITEMS.find_key(ammo) if ammo != Ammo.NORMAL else -1
 
 
 func charges_left(item: int) -> int:
@@ -449,12 +466,12 @@ func charges_left(item: int) -> int:
 func can_toggle_item(item: int) -> bool:
 	if phase != Phase.AIM or item < 0 or item >= ITEM_COSTS.size():
 		return false
-	# The room switch covers +1/+2/x3/Freeze/Teleport; damage items replace the old skill and stay on.
+	# The room switch covers +1/+2/x3/Freeze/Teleport/Nuclear; damage items replace the old skill and stay on.
 	if not items_enabled and not DAMAGE_BONUS.has(item):
 		return false
 	if item_selected(item):
 		return true
-	if practice and (not skills_enabled or item == Item.FREEZE or item == Item.TELEPORT):
+	if practice and (not skills_enabled or AMMO_ITEMS.has(item)):
 		return false
 	if charges_left(item) == 0:
 		return false
@@ -471,11 +488,11 @@ func can_toggle_item(item: int) -> bool:
 		Item.DAMAGE_30, Item.DAMAGE_50:
 			if ammo != Ammo.NORMAL:
 				return false
-		Item.FREEZE, Item.TELEPORT:
+		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			if extra_shots > 0 or spread or not damage_items.is_empty() or rage_armed:
 				return false
 			if ammo != Ammo.NORMAL:
-				refund = ITEM_COSTS[Item.FREEZE if ammo == Ammo.FREEZE else Item.TELEPORT]
+				refund = ITEM_COSTS[ammo_item()]
 	return stamina[active] + refund >= ITEM_COSTS[item]
 
 
@@ -503,10 +520,10 @@ func toggle_item(item: int) -> bool:
 			spread = true
 		Item.DAMAGE_30, Item.DAMAGE_50:
 			damage_items.append(item)
-		Item.FREEZE, Item.TELEPORT:
+		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			if ammo != Ammo.NORMAL:
-				stamina[active] += ITEM_COSTS[Item.FREEZE if ammo == Ammo.FREEZE else Item.TELEPORT]
-			ammo = Ammo.FREEZE if item == Item.FREEZE else Ammo.TELEPORT
+				stamina[active] += ITEM_COSTS[ammo_item()]
+			ammo = AMMO_ITEMS[item]
 	stamina[active] -= ITEM_COSTS[item]
 	return true
 
@@ -531,8 +548,7 @@ func fire(angle: float, power: float) -> void:
 	_flight_step_progress = 0
 	rounds_left = extra_shots
 	if ammo != Ammo.NORMAL:
-		var item := Item.FREEZE if ammo == Ammo.FREEZE else Item.TELEPORT
-		item_charges[active][item] -= 1
+		item_charges[active][ammo_item()] -= 1
 	if practice:
 		shots += 1
 	if rage_armed:
@@ -787,13 +803,13 @@ func _segment_entry(from: Vector2, to: Vector2, shape: Rect2) -> float:
 	return enter
 
 
-func _falloff(point: Vector2, index: int) -> float:
-	return _hitbox_falloff(ground_contact(index).inverse() * point)
+func _falloff(point: Vector2, index: int, radius := BLAST_RADIUS) -> float:
+	return _hitbox_falloff(ground_contact(index).inverse() * point, radius)
 
 
-static func _hitbox_falloff(local: Vector2) -> float:
+static func _hitbox_falloff(local: Vector2, radius := BLAST_RADIUS) -> float:
 	var closest := local.clamp(HITBOX.position, HITBOX.end)
-	return maxf(0.0, 1.0 - local.distance_to(closest) / BLAST_RADIUS)
+	return maxf(0.0, 1.0 - local.distance_to(closest) / radius)
 
 
 func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
@@ -810,12 +826,14 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 		events.append({"type": "freeze", "point": point, "target": target, "hit": froze})
 		return
 	var weapon := weapons[_volley_shooter]
+	var nuclear := kind == Ammo.NUCLEAR
+	var radius := BLAST_RADIUS * (NUCLEAR_RADIUS_SCALE if nuclear else 1.0)
 	var lost := PackedInt32Array([0, 0])
 	var crit: Array[bool] = [false, false]
 	for index in range(health.size()):
 		if practice and index == active:
 			continue
-		var damage := float(weapon.get("damage", BASE_DAMAGE)) * scale * _falloff(point, index)
+		var damage := float(weapon.get("damage", BASE_DAMAGE)) * scale * _falloff(point, index, radius)
 		var multiplier := 1.0
 		if index != active:
 			damage *= float(weapon.get("attack_multiplier", 1.0))
@@ -840,21 +858,23 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 		if not practice and index != active:
 			rage[index] = mini(MAX_RAGE, rage[index] + floori(lost_hp / float(RAGE_HP_PER_POINT)))
 		# Any damaging blast that reaches the body breaks the ice, even when it rounds to 0 HP (GM-5.2).
-		if frozen[index] > 0 and _falloff(point, index) > 0.0:
+		if frozen[index] > 0 and _falloff(point, index, radius) > 0.0:
 			frozen[index] = 0
 			freeze_immune[index] = FREEZE_IMMUNE_TURNS
 			events.append({"type": "thaw", "target": index})
 	var crater := float(weapon.get("crater", 0.0)) * (0.70 if spread or pow_spread() else 1.0)
+	if nuclear:
+		crater = NUCLEAR_CRATER
 	var terrain_hit := crater > 0.0 and _cut_platform(point, crater)
 	events.append({"type": "blast", "point": point, "lost": lost, "crit": crit,
-		"crater": crater, "terrain_hit": terrain_hit})
+		"crater": crater, "terrain_hit": terrain_hit, "nuclear": nuclear, "radius": radius})
 
 
 func _cut_platform(point: Vector2, radius: float) -> bool:
 	var updated: Array = []
 	var floor_shape := Maps.floor_bounds(map_id)
 	for shape: Rect2 in terrain:
-		if shape == floor_shape or point.distance_to(point.clamp(shape.position, shape.end)) >= radius:
+		if (shape == floor_shape and not _floor_breakable()) or point.distance_to(point.clamp(shape.position, shape.end)) >= radius:
 			updated.append(shape)
 			continue
 		var left := maxf(shape.position.x, floorf((point.x - radius) / 4.0) * 4.0)
@@ -883,10 +903,37 @@ func _cut_platform(point: Vector2, radius: float) -> bool:
 	craters.append(Vector3(point.x, point.y, radius))
 	events.append({"type": "terrain_changed"})
 	for index in 2:
-		var ground := _ground_below(feet[index].x, feet[index].y)
-		if is_finite(ground):
-			feet[index].y = ground
+		_settle(index)
 	return true
+
+
+## SD-09 G7: the main floor of a breakable map digs through in duels. Practice keeps it, so the
+## shooter cannot drop out of a drill.
+func _floor_breakable() -> bool:
+	return Maps.floor_breakable(map_id) and not practice
+
+
+## After a crater, put a seat on the next surface below its feet. Landing keeps HP; with nothing left
+## below, the seat falls out of the map and its HP goes to 0 (SD-09, G14: falling always loses).
+func _settle(index: int) -> void:
+	if fallen[index]:
+		return
+	var from := feet[index]
+	var ground := _ground_below(from.x, from.y)
+	if is_finite(ground):
+		if ground > from.y:
+			feet[index].y = ground
+			events.append({"type": "fall", "player": index, "from": from, "to": feet[index], "out": false})
+		return
+	var to := Vector2(from.x, Maps.HEIGHT + FALL_OUT_DEPTH)
+	feet[index] = to
+	fallen[index] = true
+	var lost_hp := health[index]
+	health[index] = 0
+	if index != _volley_shooter:
+		damage_dealt[_volley_shooter] += lost_hp
+	frozen[index] = 0
+	events.append({"type": "fall", "player": index, "from": from, "to": to, "out": true, "lost": lost_hp})
 
 
 ## Move the shooter to the first valid standing spot at the landing point,
@@ -934,7 +981,7 @@ func _end_volley() -> void:
 		return
 	if health[0] == 0 or health[1] == 0:
 		phase = Phase.FINISHED
-		finish_reason = "ko"
+		finish_reason = "fall" if true in fallen else "ko"
 		if health[0] != health[1]:
 			winner = 0 if health[0] > 0 else 1
 		return
@@ -1128,7 +1175,7 @@ func _refund_items() -> void:
 	if spread:
 		stamina[active] += ITEM_COSTS[Item.TRIPLE]
 	if ammo != Ammo.NORMAL:
-		stamina[active] += ITEM_COSTS[Item.FREEZE if ammo == Ammo.FREEZE else Item.TELEPORT]
+		stamina[active] += ITEM_COSTS[ammo_item()]
 	for item in damage_items:
 		stamina[active] += ITEM_COSTS[item]
 	_clear_loadout()

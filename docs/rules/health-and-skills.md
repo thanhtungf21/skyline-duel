@@ -18,7 +18,7 @@ Khiên kích hoạt một lần trong một lượt và không hoàn lại. Kỹ
 
 ## Đạo cụ
 
-Cấu hình trận 1v1 cho phép bật hoặc tắt năm đạo cụ +1, +2, x3, Băng, Bay cho hai người. Khi tắt, luật từ chối lệnh chọn các món đó trước khi tính chi phí. +30%, +50%, Khiên và Nộ vẫn dùng được. Chơi lại dùng cùng cấu hình. Phòng tập dùng công tắc kỹ năng của riêng nó.
+Cấu hình trận 1v1 cho phép bật hoặc tắt sáu đạo cụ +1, +2, x3, Băng, Bay, Hạt nhân cho hai người. Khi tắt, luật từ chối lệnh chọn các món đó trước khi tính chi phí. +30%, +50%, Khiên và Nộ vẫn dùng được. Chơi lại dùng cùng cấu hình. Phòng tập dùng công tắc kỹ năng của riêng nó.
 
 | Đạo cụ | Phím | Thể lực | Hiệu lực |
 | --- | --- | --- | --- |
@@ -29,9 +29,10 @@ Cấu hình trận 1v1 cho phép bật hoặc tắt năm đạo cụ +1, +2, x3,
 | x3 | 5 | 110 | Mỗi lượt bắn tỏa 3 tia ở −6°, 0°, +6°. Mỗi tia bên lệch tối đa ±17% vận tốc để rơi cùng chỗ với tia giữa, nên ba tia chụm từ khoảng 20° đến 70° và tách dần ngoài khoảng đó. Mỗi tia 50% sát thương. [Quỹ đạo ba tia](ballistics.md#đạn-ba-tia) |
 | Băng | 6 | 150 | Đạn không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt. 1 lần mỗi trận. |
 | Bay | 7 | 150 | Đạn máy bay giấy không gây sát thương. Người bắn tới chỗ đạn đáp. Góc mở rộng 0–90°. 1 lần mỗi trận. |
+| Hạt nhân | 9 | 150 | Vùng sát thương rộng ×1,75 (82 → 143,5 px), giảm dần ra mép như viên thường, trúng tâm đủ sát thương vũ khí. Khoét hố 90 px, ở Bến Mây xuyên được sàn và làm [rơi khỏi sân](match-flow.md#rơi-sau-vụ-nổ-sd-09). Người bắn đứng gần cũng trúng. 1 lần mỗi trận, không có ở phòng tập. |
 
 - Chọn đạo cụ trong pha ngắm trừ thể lực ngay. Bỏ chọn trước khi bắn thì hoàn lại. Chọn +2 khi đang có +1 (hoặc Bay khi đang có Băng) sẽ đổi món và tính lại chi phí. Số lần dùng chỉ trừ khi bắn. Chơi lại cấp lại số lần.
-- **Kết hợp:** +1 và +2 loại trừ nhau. x3 dùng kèm được +1 hoặc +2, cả hai tổ hợp tốn 220. +30% và +50% cộng dồn với nhau, với +1/+2/x3 và với Nộ. Băng và Bay thay loại đạn, không đi cùng +1, +2, x3, +30%, +50% hay Nộ. Khiên dùng được với mọi đạo cụ.
+- **Kết hợp:** +1 và +2 loại trừ nhau. x3 dùng kèm được +1 hoặc +2, cả hai tổ hợp tốn 220. +30% và +50% cộng dồn với nhau, với +1/+2/x3 và với Nộ. Băng, Bay và Hạt nhân thay loại đạn, không đi cùng +1, +2, x3, +30%, +50% hay Nộ. Chọn món đạn này khi đang có món đạn khác thì đổi món và hoàn thể lực món cũ. Khiên dùng được với mọi đạo cụ.
 - **Bắn nhiều viên:** lượt bắn kế tiếp rời nòng khi mọi tia của lượt trước đã nổ hoặc ra ngoài sân. Mỗi vụ nổ tính sát thương và Nộ riêng. Có người về 0 HP thì hủy các viên còn lại và phân xử ngay. Lượt chỉ đổi khi cả loạt kết thúc.
 - **Bay:** thử chỗ đáp từ điểm rơi, lùi dần về phía người bắn mỗi 2 đơn vị, tối đa 120. Chỗ hợp lệ có mặt đỡ tại hoặc dưới điểm rơi, thân nhân vật không chồng địa hình hay đối thủ. Đạn trúng đỉnh vật cản thì đứng trên đỉnh đó. Không có chỗ hợp lệ hoặc đạn ra khỏi sân thì đứng nguyên.
 - **Băng:** Băng chỉ làm đối thủ mất lượt, không gây sát thương ([GM-5](../plan/sd-12-gunny-mechanics.md#gm-5--băng-theo-gunny-thay-q3g4-phần-phá-băng)). Đối thủ có thân trong vùng nổ bị khóa 2 lượt: không đi, không bắn, không dùng đạo cụ. Băng không tác động lên người bắn.

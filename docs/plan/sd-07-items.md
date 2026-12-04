@@ -188,6 +188,24 @@ Người chơi hiểu được khi nào có thể chọn món, điều gì xảy
 | **D7 · Hạt nhân** | Chỉ bắt đầu sau SD-09 hoàn thành phá nền chính, mặt đỡ và xử rơi; chốt phạm vi nổ, sát thương, kích thước hố, tự trúng, cách nhận và tổ hợp. | Kiểm trúng, trượt, tự trúng, khoét và thay mặt đỡ, một/hai người rơi hoặc về 0, thứ tự phân xử, cùng seed cho cùng kết quả; hiệu ứng khớp vụ nổ và hố thực tế. |
 | **D8 · Mở rộng sau** | Hồi/ẩn nhóm đợi chế độ đội; hút máu, phong ấn, phỏng, xích, nhược hóa là ứng viên cần thiết kế riêng, chưa mặc định là vật phẩm mua. | Mỗi món được duyệt phạm vi, phản chế, thời hạn và có kiểm thử tương tác riêng trước khi thêm vào trận. |
 
+### D7 · Hạt nhân: thông số và hiệu ứng đã chốt (2026-12-04)
+
+**Đã làm 2026-12-04** sau SD-09 bản T2: luật trong `match_rules.gd` (`Item.NUCLEAR`, `Ammo.NUCLEAR`), nút phím 9 trong cột đạo cụ, hiệu ứng trong `arena.gd` và `_check_nuclear` trong `match_rules_items.gd`. Ảnh Xvfb 960×540/640×360 ở `captures/2026-12-04/sd07-hat-nhan/`, kịch bản `tools/captures/sd07_nuclear.gd`. Món chỉ có ở 1v1 (phòng tập không có, như Băng và Bay). Còn chơi thử và cân lại số. [Luật](../rules/health-and-skills.md#đạo-cụ)
+
+Người dùng chọn **đợi SD-09** (phá nền chính, mặt đỡ, xử thua khi rơi) rồi mới làm, không làm bản tạm. Bộ thông số dùng làm điểm xuất phát, cân lại sau chơi thử:
+
+| Mục | Giá trị |
+| --- | --- |
+| Loại | Đạn thay thế như Băng/Bay, 1 lần mỗi trận |
+| Giá | 150 thể lực |
+| Bán kính sát thương | ×1,75 `BLAST_RADIUS` (82 → 144 px), sát thương giảm dần ra mép như viên thường |
+| Sát thương tâm | ×1,0 sát thương vũ khí |
+| Hố | 90 px, khoét cả nền chính sau SD-09 |
+| Kết hợp | Không dùng chung +1/+2/x3, +30%/+50%, Nộ, Băng, Bay (cùng quy tắc với các món thay đạn) |
+| Tự trúng | Có, như vụ nổ thường |
+
+Trình tự hiệu ứng: đạn phát sáng, nhấp nháy đỏ khi bay → khựng 0,08 s lúc chạm → chớp trắng 0,09 s → vòng sóng xung kích lan đúng bán kính sát thương → quả cầu lửa và mây nấm khoảng 1,2 s → rung camera 0,35 s giảm dần → hố và mặt đứng cập nhật → trình diễn rơi theo luật. Khi bật giảm chuyển động: không rung, không chớp gắt, hiện vòng bán kính tĩnh 0,6 s cùng hố. Thời lượng chớp và rung lấy theo kinh nghiệm game feel (chớp 50–100 ms, rung ngắn, giảm nhanh, có tùy chọn tắt).
+
 ### Đặc tả trình diễn cần làm cùng từng món
 
 Các hiệu ứng dưới đây là **đề xuất để dựng và duyệt**, không khẳng định đã có:

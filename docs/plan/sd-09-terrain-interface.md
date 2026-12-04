@@ -1,6 +1,6 @@
 # SD-09 — Bọc giao diện địa hình
 
-**Trạng thái** — Kế hoạch ngày 2026-12-03, chưa đổi mã. Đây là bước chuẩn bị cho bản đích T1 (mặt nạ lưới 2 × 2) của [SD-09](sd-08-gunny-core-systems.md#5-sd-09--địa-hình-bị-phá), quyết định [G6](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt). Không đổi luật, vũ khí hay hành vi nhìn thấy được.
+**Trạng thái** — Kế hoạch ngày 2026-12-03. TI-1 đến TI-4 chưa đổi mã. Ngày 2026-12-04 bản nguyên mẫu `Rect2` đã thêm sàn Bến Mây phá được và luật rơi ngay trong `match_rules.gd` (`_floor_breakable`, `_settle`), chưa qua lớp `Terrain`. [Cách làm hiện tại](../rules/architecture.md#địa-hình-bị-phá-và-rơi-sd-09-nguyên-mẫu-rect2) Đây là bước chuẩn bị cho bản đích T1 (mặt nạ lưới 2 × 2) của [SD-09](sd-08-gunny-core-systems.md#5-sd-09--địa-hình-bị-phá), quyết định [G6](sd-08-gunny-core-systems.md#bảng-xác-nhận-chốt). Không đổi luật, vũ khí hay hành vi nhìn thấy được.
 
 Phần phá nền chính và xử thua khi rơi nằm ở [bước mở rộng SD-09 sau mốc 1v1](sd-12-post-duel-expansion.md#đào-hố-và-xử-thua-khi-rơi).
 

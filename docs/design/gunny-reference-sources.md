@@ -132,7 +132,7 @@ Hai bản `Battle.java` có khác biệt nhỏ giữa client và server. Workflo
 
 | Cơ chế | Hiện trạng Skyline Duel | Nguồn đối chiếu |
 | --- | --- | --- |
-| **Đào hố và rơi khỏi bản đồ · Có một phần** | `_cut_platform()` cắt vật cản theo bán kính đạn, cập nhật va chạm và hạ vị trí chân xuống mặt đỡ nếu còn. Nền chính được miễn phá. Khi hết mặt đỡ, chưa có rơi khỏi bản đồ và phân xử thắng thua do rơi. [Mã trận](../../battle/match_rules.gd) · [SD-09](../plan/sd-09-terrain-interface.md) | [DDTank · Đục bản đồ](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L108-L115) · [DDTank · Rơi khỏi bản đồ](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2942-L2963) |
+| **Đào hố và rơi khỏi bản đồ · Có (nguyên mẫu `Rect2`)** | `_cut_platform()` cắt vật cản theo bán kính đạn và cập nhật va chạm. Từ SD-09 (2026-12-04), sàn chính Bến Mây cũng khoét được trong 1v1; `_settle()` hạ chân xuống mặt đỡ còn lại hoặc cho rơi khỏi bản đồ (HP 0, thua, cùng rơi thì hòa). Mái nhà, Cầu Vồng và phòng tập giữ sàn. Mặt nạ lưới T1 chưa làm. [Luật rơi](../rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) [Mã trận](../../battle/match_rules.gd) · [SD-09](../plan/sd-09-terrain-interface.md) | [DDTank · Đục bản đồ](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L108-L115) · [DDTank · Rơi khỏi bản đồ](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2942-L2963) |
 | **Đổi gió, Kích nộ, Hồi máu, Ẩn thân, Dẫn đường · Chưa có** | Phòng tập có nút bốc gió mới. 1v1 chưa có đạo cụ Đổi gió trong pha ngắm. Băng và Bay có sẵn một lượt dùng mỗi trận. Khung chọn đạo cụ hỗ trợ trước trận, trừ theo kho, và các mức +10%, +20%, +40% vẫn chưa có. [GM-8](../plan/sd-12-gunny-mechanics.md#gm-8--danh-mục-đạo-cụ-theo-gunny) | [VNG · Đạo cụ chiến đấu và hỗ trợ](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/dao-cu-99.html) |
 | **Rương xuất hiện trong trận · Chưa có** | Ba thẻ thưởng mở sau khi trận kết thúc. Chưa có rương hoặc vật phẩm có thể tương tác ngay trên sân. | [DDTank · Tạo rương khi chuyển lượt PvP](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L592-L623) · [DDTank · Điều kiện tạo rương](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/BaseGame.cs#L692-L708) |
 | **Vũ khí phụ và kỹ năng pet · Chưa có** | Đã có Khiên theo luật và Pow riêng của vũ khí chính. Chưa có ô vũ khí phụ với lượt hồi riêng, đạn hồi máu kiểu Thiên Sứ hoặc kỹ năng pet trong trận. | [VNG · Vũ khí phụ Thiên Sứ](https://gunnypc.vnggames.com/thuvien/gioi-thieu-28/vu-khi-phu.html) · [DDTank · Lệnh kỹ năng pet](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/PetKillCommand.cs#L6-L16) |
@@ -141,7 +141,7 @@ Hai bản `Battle.java` có khác biệt nhỏ giữa client và server. Workflo
 
 Hai phần riêng của kế hoạch Skyline Duel cũng còn thiếu ở luồng chơi thực tế. Trận có đồng hồ cho từng lượt nhưng chưa áp dụng **trần 30 lượt và phân xử bằng % HP**. Cấu hình luật có HP mặc định 1.000. **Ghi chú cũ:** trần 30 lượt, đầu hàng và phòng Công bằng đã làm ở SD-05 ([tiến độ](../STATUS.md)); đoạn này chỉ còn là lịch sử.
 
-Kiểm tra trên Godot 4.7.2 bằng `tests/match_rules_items.gd` đã đạt. Bộ kiểm thử có ca so kích thước hố của Lựu Đạn và Pháo, xác nhận nền chính còn nguyên sau phát bắn và đặt lại bia khôi phục vật cản. [Kiểm thử luật trận](../../tests/match_rules_items.gd)
+Kiểm tra trên Godot 4.7.2 bằng `tests/match_rules_items.gd` đã đạt. Bộ kiểm thử có ca so kích thước hố của Lựu Đạn và Pháo, xác nhận nền chính phòng tập còn nguyên sau phát bắn, đặt lại bia khôi phục vật cản, và từ SD-09 có 9 ca rơi trong `_check_terrain_falls`. [Kiểm thử luật trận](../../tests/match_rules_items.gd)
 
 ## Lệch số liệu còn lại so với DDTank 4.1
 
@@ -166,7 +166,7 @@ Bốn hạng mục dưới đây dành cho giai đoạn sau khi hoàn thành m�
 
 | Hạng mục | Trải nghiệm cần đạt |
 | --- | --- |
-| **Đào hố và xử thua khi rơi** | Người chơi nhìn được mép hố và mặt còn đứng được. HUD báo rõ khi một bên thua do rơi hoặc hai bên hòa vì cùng rơi. Hố đổi đường bắn và lựa chọn di chuyển ngay ở phát kế tiếp. |
+| **Đào hố và xử thua khi rơi · Đã có bản đầu (SD-09)** | Người chơi nhìn được mép hố và mặt còn đứng được. HUD báo rõ khi một bên thua do rơi hoặc hai bên hòa vì cùng rơi. Hố đổi đường bắn và lựa chọn di chuyển ngay ở phát kế tiếp. |
 | **Đạo cụ hỗ trợ** | Trước trận, người chơi biết mình mang món nào và có mấy lần dùng. Trong pha ngắm, HUD báo món dùng được, mức thể lực và số lần còn lại. Khi dùng Đổi gió hoặc Kích nộ, chỉ báo đổi ngay để người chơi cân nhắc phát bắn. |
 | **Rương trong trận** | Rương nhìn rõ trên sân, tạo lựa chọn có nên tốn lượt hoặc thể lực để tiếp cận. Người chơi biết khi nào rương đã được nhận và món nhận được có thể dùng ở đâu. |
 | **Vũ khí phụ và pet** | Vũ khí phụ và kỹ năng pet có chỉ báo sẵn sàng hoặc số lượt hồi dễ đọc. Khi hiệu ứng xảy ra, người chơi nhận ra nguồn và mục tiêu, nhất là khi cùng lúc có Pow, Khiên hoặc Băng. |

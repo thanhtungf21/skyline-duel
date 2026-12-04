@@ -4,7 +4,7 @@
 
 ## Tiếp tục từ đây
 
-- **SD-09 · Phá sàn và xử rơi** — Đã commit và push nhánh `sd-09/pha-san-roi` (tách từ `sd-02/phong-1v1-gon`), đang review ở PR #5 cùng D7 Hạt nhân: `Maps.floor_breakable` (chỉ Bến Mây, không áp ở phòng tập), `_settle` sau khi khoét, sự kiện `fall`, `fallen`, rig `start_fall`. Test và ảnh đạt. Bước tiếp: chơi thử tay, cân nhắc mặt nạ T1, rồi D7 Hạt nhân theo thông số đã chốt. [Bàn giao](docs/STATUS.md#bàn-giao)
+- **SD-09 · Phá sàn và xử rơi** — Đã merge vào `main` ở `4bb39d3` cùng D7 Hạt nhân, SD-15 và SD-02 (PR #5). `Maps.floor_breakable` (chỉ Bến Mây, không áp ở phòng tập), `_settle` sau khi khoét, sự kiện `fall`, `fallen`, rig `start_fall`. Bước tiếp: chơi thử tay, cân số Hạt nhân, cân nhắc mặt nạ T1. [Cách làm](docs/rules/architecture.md#địa-hình-bị-phá-và-rơi-sd-09-nguyên-mẫu-rect2)
 
 - **Sảnh và Phòng theo DDTank 4.1** — Phương án A đã làm trên nhánh `sd-02/phong-1v1-gon` (tách từ SD-15): nút hai nấc Công bằng/Chỉ số thật, ô vũ khí ghi luật, dải đạo cụ chỉ xem, màn đối đầu 1,1 giây trước 1v1. UI smoke đạt, ảnh `captures/2026-12-04/phong-phuong-an-a/`. Bước tiếp: chơi thử tay; B (3 ô Mang vào trận) chờ chốt GM-8c, C (preview SD-06) khi bắt đầu SD-06. [Phân tích và nghiệm thu](docs/design/gunny-41-sanh-phong.md#đã-làm-phương-án-a-2026-12-04)
 
@@ -21,7 +21,7 @@
 - **SD-07 · Icon đạo cụ** — Đã tích hợp 14 hình duyệt vào danh mục Túi; HUD và phòng đấu dùng hình món hiện có. UI smoke, luật và danh mục đạt. Cần xem render Godot 960×540/640×360 trên màn hình ảo; Hạt nhân phương án mới ở `captures/2026-12-03/sd-07-icon-luot-3/06-hat-nhan-phuong-an-moi.png` chờ duyệt. [Chi tiết](docs/design/dao-cu-gunny.md#sd-07--icon-trận-đã-duyệt).
 
 - **SD-07 · SD-12 · Đạo cụ** — Chờ duyệt ưu tiên; tra tiếp ID, mã và hình hai repo, nhất là Xuyên giáp/Hạt nhân. [Danh mục](docs/design/dao-cu-gunny.md).
-- **SD-07 D7 · Hạt nhân** — Đã làm 2026-12-04 trên nhánh `sd-09/pha-san-roi`: luật (×1,75 bán kính, hố 90 px, 150 thể lực, 1 lần/trận, phím 9), hiệu ứng nổ và test. Phòng 1v1 đã hiện Hạt nhân trong dải đạo cụ. Bước tiếp: chơi thử tay, cân số. [Thông số](docs/plan/sd-07-items.md#d7--hạt-nhân-thông-số-và-hiệu-ứng-đã-chốt-2026-12-04)
+- **SD-07 D7 · Hạt nhân** — Đã có trên `main`: luật (×1,75 bán kính, hố 90 px, 150 thể lực, 1 lần/trận, phím 9), hiệu ứng nổ, dải đạo cụ phòng 1v1 và test. Bước tiếp: chơi thử tay, cân số. [Cách làm](docs/rules/architecture.md#hạt-nhân-sd-07-d7)
 
 - **SD-12 · HUD bo cong, đạo cụ dọc** — Bản duyệt đã vào HUD trận. Kéo mặt số hoặc dùng ↑/↓ để chỉnh góc, Bay cạnh mặt số, cột đạo cụ dưới minimap. Ô mua kèm chờ GM-8c. Render hai kích thước trong `captures/2026-12-03/sd12-hud-doc-live/`. [Bàn giao](docs/STATUS.md#bàn-giao)
 
@@ -87,11 +87,11 @@
 
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
+| 2026-12-04 | SD-09 · SD-07 D7 | Sàn Bến Mây phá được, luật và hoạt cảnh rơi; đạo cụ Hạt nhân (luật, hiệu ứng, HUD, phòng 1v1); ghi cách làm vào `docs/rules/architecture.md`. Merge SD-15 → SD-02 → PR #5 vào `main` ở `4bb39d3`. | Luật, UI smoke, rig, cấp, quản trị, danh mục đạt trên bản merge. Chưa chơi thử tay. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) |
 | 2026-12-04 | SD-07 | Tích hợp icon buff và Bay/Băng/Ẩn thân. Ghi quy trình, vẽ lại +1/+2/×3/Kích nộ/Hồi máu theo mẫu. | Đã xem bản thử mới ở 960×540/640×360. Chờ duyệt. |
 | 2026-12-04 | SD-15 | Pha A (A1–A9) và Pha B: tab Nhân vật theo DDTank41 với cấp, ô Vũ khí, chỉ số tổng ▲▼ và chỉ số suy ra; thẻ Sảnh dùng chung `Economy.profile_summary`; thứ tự Tab, trạng thái rỗng, C3 nền navy. | UI smoke, luật, quản trị, cấp đạt; ảnh `screenshots/sd-15/pha-b/`, `chot/`, `pha-c/`. Chưa chơi thử tay. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md) |
 | 2026-12-04 | SD-11 | Tích hợp Pháo, Lựu Đạn và Sấm Sét, chốt ba món làm quy chuẩn trước khi mở lại danh mục. | Godot Xvfb 960×540/640×360, rig, UI smoke và luật đạt. [Phạm vi và chuẩn nghiệm thu](docs/plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 | 2026-12-04 | SD-05 · SD-10 | Giới hạn 30 lượt, đầu hàng, phòng Công bằng và sửa dải Tiếp ở lượt cuối. | Luật, UI smoke và chụp Xvfb ba kích thước đạt; chữ 640×360 nhỏ. |
-| 2026-12-03 | SD-03 | Thêm 22 skill Caveman cấp dự án và áp dụng `$caveman-commit` khi chuẩn bị commit. | Nguồn ghim ở `41d4d9a`. [Quy trình](docs/workflow/git-sync.md#soạn-thông-điệp-commit-bằng-caveman) |
 
 ## Duy trì bộ nhớ
 

@@ -4,6 +4,8 @@
 
 ## Tiếp tục từ đây
 
+- **SD-15 · Túi và chỉ số cá nhân** — Đã rà với DDTank41 `7fcb552` (`bagAndInfo`) và viết kế hoạch Pha A/B/C trên nhánh `sd-15/tui-thong-tin-nhan-vat`, chưa sửa code, chưa commit. Bước tiếp: chốt Q1–Q4 rồi làm A1. Ảnh hiện trạng `screenshots/sd-15/hien-trang/`, kịch bản chụp `tools/captures/sd15_bag_info.gd`. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md)
+
 - **SD-11 · Hiệu ứng vũ khí** — Đã rà Súng chuẩn và chín món trên Godot 4.7.2/Xvfb, đối chiếu mã và `BallList.xml` DDTank41 `7fcb552`. Ảnh tạm trong `captures/2026-12-04/sd11-weapon-audit/`. Nếu chốt làm, thử Pháo, Lựu Đạn và Sấm Sét trước, thêm ca Giỏ Đồ Pow để kiểm ba viên ra ngoài khung. [Đề xuất và nghiệm thu](docs/plan/sd-11-equipment.md#rà-hiệu-ứng-bắn-và-đọc-vũ-khí-ở-kích-thước-chơi)
 
 - **SD-05 · Dải Tiếp và màn hình ảo** — Sửa lỗi đã sẵn sàng commit: dự báo tính cả lượt Băng và dừng ở lượt 30; HUD ẩn ô dư hoặc cả dải. Luật, UI smoke và `git diff --check` đạt; đã xem render Xvfb, ảnh tạm `captures/2026-12-04/sd05-forecast/` không commit. Lượt 29 hiện một ghế, lượt 30 ẩn dải; chữ 640×360 nhỏ. Chưa kiểm trình duyệt/cảm ứng thực tế. Thay đổi sửa lỗi chưa commit. [Nghiệm thu](docs/plan/sd-05-full-turn.md#sd-05--dải-tiếp-ở-giới-hạn-lượt)

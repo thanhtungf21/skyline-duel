@@ -1,0 +1,37 @@
+extends SceneTree
+
+## Capture scenario (docs/workflow/screenshots.md): Bag tabs and Person page for the SD-15 review.
+## Run with tools/capture-script.sh res://tools/captures/sd15_bag_info.gd [output-dir].
+var out_dir := ""
+
+
+func _save(name: String, size: Vector2i) -> void:
+	root.size = size
+	for i in 8:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var path := "%s/%s-%d.png" % [out_dir, name, size.x]
+	root.get_texture().get_image().save_png(path)
+	print("Saved ", path)
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	out_dir = args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://captures")
+	var lobby = load("res://ui/lobby.tscn").instantiate()
+	root.add_child(lobby)
+	await process_frame
+	var menu = lobby.player_menu
+	menu.open("person")
+	await _save("01-nhan-vat", Vector2i(960, 540))
+	menu.open("bag")
+	for tab in ["clothes", "weapons", "props"]:
+		menu.browser._set_bag_tab(tab)
+		await _save("02-tui-%s" % tab, Vector2i(960, 540))
+	menu.browser._set_bag_tab("clothes")
+	await _save("03-tui-clothes", Vector2i(640, 360))
+	quit()
+
+
+func _initialize() -> void:
+	call_deferred("_run")

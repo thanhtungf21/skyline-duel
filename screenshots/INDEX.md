@@ -37,3 +37,4 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-12/hud-gunny-thiet-ke/*` | thiết-kế | docs/design/gunny-hud-toolbar-analysis.md | Preview HUD gió, góc, bản đồ nhỏ (mô phỏng đè lên HUD). |
 | `sd-12/hud-gunny-review/*` | review | docs/design/gunny-hud-toolbar-analysis.md | Bản đã triển khai: số chí mạng, icon đạo cụ, gió, dock xám. |
 | `sd-12/cau-vong-duyet/*` | duyệt | docs/design/gunny-hud-toolbar-analysis.md | Sân Cầu Vồng vẽ shader và thanh lực Gunny 4.1. |
+| `sd-15/hien-trang/*` | review | docs/plan/sd-15-bag-info-ui.md | Hiện trạng trước SD-15 |

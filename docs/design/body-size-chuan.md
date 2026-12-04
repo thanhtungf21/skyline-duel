@@ -33,7 +33,7 @@ DDTank 4.1 cho mọi lớp trang bị dùng chung khung ô và gốc tọa độ
 | Rộng sọ, trán tới gáy | Đầu | Khoảng 1,1H |
 | Đường chân mày, đường dái tai, chân gáy | Đầu | Nhìn ngang: chân mày 0,40H dưới đỉnh sọ, dái tai 0,85H; điểm cổ dưới hàm (700, 1060). Nhìn thẳng: chân mày 0,41H |
 | Cổ, vai, hông, đế giày trên từng khung nằm và khung cầm | Thân | Khung nằm A1: đỉnh cổ y 271 ở cả ba khung, đế giày y 519. Khung cầm A2: đỉnh cổ (681, 203). Vai, hông chưa đo |
-| Thân nhìn thẳng | Thân | Khung đầu nhìn thẳng nới xuống 1705×2150 (ma-nơ-canh `fit/body_front.png`, đầu B2 giữ nguyên). Đáy cằm y 1222, đế giày y 1714: cằm→đế 0,60H; rộng kể cả tay 0,67 bề ngang đầu tính cả tai. Không cổ, cổ áo nằm dưới cằm |
+| Thân nhìn thẳng | Thân | Khung đầu nhìn thẳng nới xuống 1705×2150 (ma-nơ-canh `fit/body_front.png`, đầu B2 giữ nguyên). Đáy cằm y 1222, đế giày y 1787 (D1.3): cằm→đế 0,69H; rộng kể cả tay 0,67 bề ngang đầu tính cả tai. Không cổ, cổ áo nằm dưới cằm. Khung màn hình đặt theo chiều cao đỉnh mũ y 310 tới y 1714 (D1.2), nên `StyleB` thu cả hình theo chân về chiều cao đó (`FRONT_FIT_HEIGHT`) |
 | Tỉ lệ đầu : thân | Cả người | Khoảng 1 : 1,2. Trong trận đầu giữ chiều cao sọ-cổ như atlas cũ (96,6 đơn vị), thân nằm cổ-đế 81 đơn vị |
 
 ## Ô và vùng
@@ -80,10 +80,11 @@ Tích hợp 2026-12-04 cho bộ Phi công ([`equipment/style_b_art.gd`](../../eq
 - **Tỉ lệ kiểu Gunny** (chốt sau khi xem bản nháp): đầu ×1,35 so với đầu atlas, thân ×0,75, đầu hạ 40 px khung thân để che cổ. Vai, chỗ đeo vũ khí và cổ của rig co theo thân.
 - **Mặt theo trạng thái** thay cho `_draw_hurt_face`: khóc khi trúng đòn, nhắm khi bị hạ, buồn khi thấp máu, chớp mắt theo nhịp chớp của rig.
 - **Kính** dùng ảnh atlas, đặt theo đường mắt và tai của đầu B, như `glasses_mount` của atlas.
-- **Chính diện** dùng thân D1 phong cách B (`body_front.png`, chốt 2026-12-04, bản thân ngắn) dưới đầu B, cả hai cùng khung đầu nhìn thẳng và tỉ lệ ×1,35, đế giày đặt tại chân. Áp dụng ở sảnh, trang Nhân vật, khung xem trước trong Túi, thẻ và màn giới thiệu phòng, chân dung HUD; cỡ hiển thị các màn giữ nguyên. Ô áo trong Túi vẫn vẽ icon bộ đồ bằng atlas. Ảnh nghiệm thu chụp bằng `tools/captures/sd11_d1_than_chinh_dien.gd`.
+- **Chính diện** dùng thân D1.3 phong cách B (`body_front.png`, chốt 2026-12-04: D1.2 kéo dài ống quần, giữa D1.2 thân ngắn và D1.4 thân dài) dưới đầu B, cả hai cùng khung đầu nhìn thẳng và tỉ lệ ×1,35, đế giày đặt tại chân. Cả hình thu ×0,95 theo chân để cao bằng D1.2, nên không chân dung nào chạm mép khung. Áp dụng ở sảnh, trang Nhân vật, khung xem trước trong Túi, thẻ và màn giới thiệu phòng, chân dung HUD; cỡ hiển thị các màn giữ nguyên. Ô áo trong Túi vẫn vẽ icon bộ đồ bằng atlas. Ảnh nghiệm thu chụp bằng `tools/captures/sd11_d1_than_chinh_dien.gd`; so ba độ dài thân bằng `tools/captures/sd11_so_sanh_than_d1.gd`.
 
-![D1 ở cỡ chân dung sảnh](../../screenshots/sd-11/than-chinh-dien/01-bang-d1-960.png)
-![Sảnh với thân D1](../../screenshots/sd-11/than-chinh-dien/02-sanh-d1-960.png)
+![D1.3 ở cỡ chân dung sảnh](../../screenshots/sd-11/than-chinh-dien/01-bang-d1-960.png)
+![Sảnh với thân D1.3](../../screenshots/sd-11/than-chinh-dien/02-sanh-d1-960.png)
+![So D1.2, D1.3, D1.4 trước khi thu theo chiều cao (lý do chọn D1.3 và thêm FRONT_FIT_HEIGHT)](../../screenshots/sd-11/than-chinh-dien/so-sanh-d12-d13-d14-960.png)
 ![Túi](../../screenshots/sd-11/than-chinh-dien/04-tui-trang-bi-d1-960.png)
 ![Giới thiệu phòng](../../screenshots/sd-11/than-chinh-dien/06-phong-gioi-thieu-d1-960.png)
 - Rig chuyển động và luật trận không đổi. Bảng `HAIR`, `HATS`, `GLASSES`, `OUTFITS` của atlas còn dùng cho các món chưa vẽ lại.

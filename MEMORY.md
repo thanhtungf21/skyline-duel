@@ -4,6 +4,20 @@
 
 ## Tiếp tục từ đây
 
+- **SD-11 · Sấm Sét treo/rút/cầm** — Bản thử riêng `captures/2026-12-04/vu-khi-gunny41/out/sam-set/ingame/preview-tam.gd` căn dây lưng và hai tay theo súng ngắn. Ảnh `preview-cam-deo-960.png` và `preview-cam-deo-640.png` thể hiện đeo, rút, ngắm và nhả hai hướng ở 2×. Chưa kiểm cả hoạt ảnh liên tục, đạn và va chạm, điểm nòng, cỡ trận thật hay fit; chưa sửa rig game.
+
+- **SD-11 · Sấm Sét rút ngắn** — Người dùng duyệt mẫu `captures/2026-12-04/vu-khi-gunny41/out/sam-set/ingame/sam-set-than-ngan.png`. Đã chụp preview Godot `preview-than-ngan-960.png` và `preview-than-ngan-640.png` bằng rig cũ và phóng đại 2×; chưa xác nhận tay, miệng nòng, kích cỡ chơi, fit hay đạn, chưa đủ duyệt ingame.
+
+- **SD-11 · Sấm Sét thân dài** — Người dùng yêu cầu tham khảo Sấm Sét +10 và kéo dài thân; sprite `captures/2026-12-04/vu-khi-gunny41/out/sam-set/ingame/sam-set-than-dai.png` đã duyệt. Render thử `preview-than-dai-960.png` và `preview-than-dai-640.png` dùng rig trượng; báng còn chạm/xuyên sàn, tay và điểm nòng chưa được kiểm nên cần chỉnh tiếp trước khi trình duyệt ingame. Tham khảo bảng Gunny chính thức 2010, chưa xác minh asset 4.1.
+
+- **SD-11 · Sấm Sét sprite v2** — Đã vẽ lại `captures/2026-12-04/vu-khi-gunny41/out/sam-set/ingame/sam-set-sprite-v2.png` và render Godot `preview-v2-960.png`, `preview-v2-640.png`. Súng rõ hơn nhưng báng xuyên sàn và tay chưa khớp do dùng rig trượng, cần chỉnh điểm nắm/đặt riêng trong preview, kiểm đạn và fit trước duyệt ingame.
+
+- **SD-11 · Sấm Sét cổng B** — Người dùng duyệt tiếp concept. Có sprite nháp trong `captures/2026-12-04/vu-khi-gunny41/out/sam-set/ingame/sam-set-sprite-nhap.png`; đã chuẩn bị kịch bản `preview-tam.gd` trong cùng thư mục, chưa kiểm khớp rig, fit, render Godot hoặc đạn đúng cỡ. Đã chạy Godot/Xvfb ngoài sandbox, có `preview-960.png` và `preview-640.png`; bản đầu dùng rig trượng cũ, súng quá nhỏ và hướng chưa khớp, chưa đạt duyệt. Cần căn lại tư thế, điểm nắm/nòng và cỡ, kiểm đạn, fit, rồi trình duyệt trước tích hợp.
+
+- **SD-11 · Sấm Sét cổng A** — Thêm ba bảng phác đạn, nổ/hố và Pow ở `captures/2026-12-04/vu-khi-gunny41/out/sam-set/concept/`. Chưa đủ cổng A: cần hình trên ma-nơ-canh chuẩn, mốc và thước H, cỡ 640×360, vòng bán kính đúng trên sân Bến Mây; ảnh AI hiện không đúng sân và hố chỉ minh họa. Xong mới trình duyệt cổng A, rồi dựng ingame cổng B.
+
+- **SD-11 · Ba vũ khí** — Đã duyệt cả ba concept, gồm Lựu Đạn v2 `captures/2026-12-04/vu-khi-gunny41/out/luu-dan-v2.png`. Phiên sau thay mô tả và bảng hiệu ứng Lựu Đạn hình hoa bằng v2, hoàn thiện brief và ảnh đúng cỡ; Claude rà rồi dựng preview Godot/fit để duyệt trước tích hợp.
+
 - **SD-11 · Phi công B · đã tích hợp** — `equipment/style_b_art.gd` vẽ bộ Phi công (áo phi công, tóc ngắn, không mũ hoặc mũ phi công, kính bất kỳ, gồm bộ khởi đầu) bằng ảnh `art/equipment/body/chuan/` với tỉ lệ đầu ×1,35, thân ×0,75, đầu che cổ; mặt khóc/nhắm/buồn/chớp; tư thế cầm A2. Món khác giữ atlas. Test rig, UI smoke, luật đạt; ảnh `captures/2026-12-04/phong-cach-b-demo/godot/`. Thân chính diện D1 đã tích hợp (chưa commit). Còn: A1/A2 bỏ cổ (tuỳ chọn), vẽ lại các món khác trên ma-nơ-canh. [Cách làm](docs/design/body-size-chuan.md#trong-game)
 
 - **Quy trình hai cổng duyệt tài sản hình** — Chốt 2026-12-04: trang phục, vũ khí, icon đạo cụ, hiệu ứng đều qua cổng A (concept đủ cơ chế, món đeo vẽ trên ma-nơ-canh, số vẽ đè bằng script) → duyệt → cổng B (sprite, `fit_check`, Godot 960×540 và 640×360 trong `captures/`) → duyệt → mới tích hợp. Brief cho Codex phải ghi rõ hai cổng và điểm dừng. Mỗi mẫu `outfit.md`, `weapon.md`, `accessory.md` có mục **Cổng A phải trình**. [Quy tắc](docs/workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau) · [Mẫu brief Codex](docs/workflow/brief-tai-san-hinh.md)
@@ -100,10 +114,10 @@
 | Ngày | Hạng mục | Đã làm | Xác minh hoặc việc còn lại |
 | --- | --- | --- | --- |
 | 2026-12-04 | SD-11 · Concept Pháo | Dựng bảng phác cầm, đeo và cảnh thu nhỏ theo phong cách B. | Chờ duyệt; chưa kiểm tỷ lệ thật, Godot hoặc thiết kế đạn và Pow. |
-| 2026-12-04 | SD-11 · Phi công B | Tích hợp bộ Phi công phong cách B trong trận (`66ff924`); Codex vẽ D1 thân chính diện cổng A. | D1 lần 2 tích hợp: `body_front.png`, `StyleB.draw_front` (FRONT_BODY_ORIGIN, FRONT_SOLE_Y 1714), ô `body_front` + kind `outfit_front` trong `fit.json`, tài liệu `body-size-chuan.md`. Test đạt, ảnh `screenshots/sd-11/than-chinh-dien/`. Chờ người dùng đồng ý commit. |
+| 2026-12-04 | SD-11 · Trang phục mặc định B | Brief bước 0 → A → B, Codex phác nam + nữ (nữ 3 lần, chốt váy ngủ lần 3). Bảng `trang-phuc-mac-dinh/out/bang-duyet-phac.png`. | Chờ duyệt bước 0; nam cân thêm chi tiết? Nữ cần ma-nơ-canh đầu nữ trước bước A. |
+| 2026-12-04 | SD-11 · Phi công B | Tích hợp bộ Phi công phong cách B trong trận (`66ff924`); Codex vẽ D1 thân chính diện cổng A. | D1.3 chốt và tích hợp (chưa commit): `body_front.png` từ `san-xuat/D1-giua.png` (kéo ống quần, `d1/keo_d1_giua.py`), FRONT_SOLE_Y 1787, thu hình về chiều cao D1.2 (`FRONT_FIT_HEIGHT`). So sánh: `tools/captures/sd11_so_sanh_than_d1.gd`. |
 | 2026-12-04 | SD-09 · SD-07 D7 | Sàn Bến Mây phá được, luật và hoạt cảnh rơi; đạo cụ Hạt nhân (luật, hiệu ứng, HUD, phòng 1v1); ghi cách làm vào `docs/rules/architecture.md`. Merge SD-15 → SD-02 → PR #5 vào `main` ở `4bb39d3`. | Luật, UI smoke, rig, cấp, quản trị, danh mục đạt trên bản merge. Chưa chơi thử tay. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) |
 | 2026-12-04 | SD-07 | Tích hợp Khiên, hoàn thiện hình nhóm phòng chờ Gunny 4.1 và họ icon +10% đến +50%. | UI smoke, danh mục, luật và render Godot 960×540/640×360 đạt. |
-| 2026-12-04 | SD-15 | Pha A (A1–A9) và Pha B: tab Nhân vật theo DDTank41 với cấp, ô Vũ khí, chỉ số tổng ▲▼ và chỉ số suy ra; thẻ Sảnh dùng chung `Economy.profile_summary`; thứ tự Tab, trạng thái rỗng, C3 nền navy. | UI smoke, luật, quản trị, cấp đạt; ảnh `screenshots/sd-15/pha-b/`, `chot/`, `pha-c/`. Chưa chơi thử tay. [Kế hoạch](docs/plan/sd-15-bag-info-ui.md) |
 
 ## Duy trì bộ nhớ
 

@@ -27,7 +27,7 @@ const SIDE_ORIGIN := Vector2(217, 242)
 const FRONT_ORIGIN := Vector2(395, 301)
 const GROUND_ORIGIN := Vector2(41, 250)
 const HOLD_ORIGIN := Vector2(137, 177)
-# Front body D1 on the front head canvas, extended down to 1705×2150: crop origin of its texture.
+# Front body D1.3 on the front head canvas, extended down to 1705×2150: crop origin of its texture.
 const FRONT_BODY_ORIGIN := Vector2(544, 1092)
 
 # Proportion chosen 2026-12-04, Gunny-like: bigger head, smaller body, head lowered over the neck.
@@ -46,8 +46,12 @@ const FRONT_FACE := Rect2(-12.4, -51.8, 24.8, 22.6)
 const SIDE_EYE := Vector2(922, 790)
 const SIDE_EAR := Vector2(605, 862)
 const FRONT_EYES := Vector2(852, 895)
-# Boot soles of the front body D1, on the same canvas.
-const FRONT_SOLE_Y := 1714.0
+# Boot soles of the front body D1.3, on the same canvas.
+const FRONT_SOLE_Y := 1787.0
+# Screen frames were fitted to the D1.2 figure (cap top y 310 to soles y 1714). The longer D1.3
+# figure is scaled about the feet to that same overall height so no portrait touches its frame.
+const FRONT_FIT_TOP := 310.0
+const FRONT_FIT_HEIGHT := 1714.0 - FRONT_FIT_TOP
 
 # Lying sheet A1: idle, crawl A, crawl B; neck top where the head seats; sole line.
 const GROUND_FRAMES := [Rect2(40, 250, 660, 280), Rect2(735, 250, 670, 280), Rect2(1440, 250, 690, 280)]
@@ -159,16 +163,24 @@ static func _draw_side_glasses(canvas: CanvasItem, head: Transform2D, index: int
 		Vector2.ZERO, Vector2.ONE, tint)
 
 
-## Front view (lobby, Person page, bag, room, HUD portraits): the B front body D1 under the B head,
-## both on the front head canvas at HEAD_K, boot soles on the actor's feet.
+## Front view (lobby, Person page, bag, room, HUD portraits): the B front body D1.3 under the B head,
+## both on the front head canvas at HEAD_K, boot soles on the actor's feet, the whole figure scaled to
+## the fitted height (FRONT_FIT_HEIGHT).
+## The front body in use. Defaults to D1.3; capture scenarios swap in candidate bodies to compare.
+static var front_body: Texture2D = BODY_FRONT
+static var front_body_origin := FRONT_BODY_ORIGIN
+static var front_sole_y := FRONT_SOLE_Y
+
+
 static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary, tint: Color) -> void:
 	var k := FRONT_FACE.size.x / FRONT_BOUNDS.size.x
-	var sole := FRONT_FACE.position + (Vector2(FRONT_BOUNDS.get_center().x, FRONT_SOLE_Y)
+	var sole := FRONT_FACE.position + (Vector2(FRONT_BOUNDS.get_center().x, front_sole_y)
 		- FRONT_BOUNDS.position) * k + ProfileArt.FRONT_HEAD_SHIFT
-	canvas.draw_set_transform_matrix(actor * Transform2D(0.0, Vector2.ONE * HEAD_K, 0.0, -sole * HEAD_K)
-		* Transform2D(0.0, ProfileArt.FRONT_HEAD_SHIFT))
-	var body_at := FRONT_FACE.position + (FRONT_BODY_ORIGIN - FRONT_BOUNDS.position) * k
-	canvas.draw_texture_rect(BODY_FRONT, Rect2(body_at, BODY_FRONT.get_size() * TEXTURE_SCALE * k), false, tint)
+	var fit := FRONT_FIT_HEIGHT / (front_sole_y - FRONT_FIT_TOP)
+	canvas.draw_set_transform_matrix(actor * Transform2D(0.0, Vector2.ONE * HEAD_K * fit, 0.0,
+		-sole * HEAD_K * fit) * Transform2D(0.0, ProfileArt.FRONT_HEAD_SHIFT))
+	var body_at := FRONT_FACE.position + (front_body_origin - FRONT_BOUNDS.position) * k
+	canvas.draw_texture_rect(front_body, Rect2(body_at, front_body.get_size() * TEXTURE_SCALE * k), false, tint)
 	var at := FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k
 	var layers: Array[Texture2D] = [HEAD_FRONT]
 	if look.hat == 1:

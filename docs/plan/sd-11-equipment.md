@@ -225,7 +225,7 @@ Mỗi đường đạn có mã nhánh để chuỗi hình và màu đi theo đú
 
 ### Rà hiệu ứng bắn và đọc vũ khí ở kích thước chơi
 
-Rà ngày 2026-12-04 trên Godot 4.7.2. Đã xem Túi Vũ khí, phòng 1v1 và render chờ, rút, giữ lực, phóng, bay và chạm của Súng chuẩn cùng chín món trên Bến Mây. Kiểm thêm Pháo, Lựu Đạn, Phi Tiêu, Sấm Sét và Giỏ Đồ bắn trái trên Cầu Vồng, gồm Pow của hai món cuối. Ảnh kiểm tạm ở `captures/2026-12-04/sd11-weapon-audit/`, có tờ so sánh từ khung 640×360 và ảnh toàn màn hình ở cả hai kích thước.
+Rà ngày 2026-12-04 trên Godot 4.7.2. Đã xem Túi Vũ khí, phòng 1v1 và render chờ, rút, giữ lực, phóng, bay và chạm của Súng chuẩn cùng chín món trên Bến Mây. Kiểm thêm Pháo, Lựu Đạn, Phi Tiêu, Sấm Sét và Giỏ Đồ bắn trái trên Cầu Vồng, gồm Pow của hai món cuối. Ảnh kiểm tạm ở cả hai kích thước đã dọn.
 
 | Pha | Skyline hiện tại | Đề xuất SD-11 |
 | --- | --- | --- |
@@ -246,7 +246,7 @@ Rà vòng đầu ngày 2026-12-04 trên bản sao Godot. Pháo nâng bằng hai 
 
 Đã xem ở 960×540 và 640×360 trên Bến Mây, bắn trái trên dốc Cầu Vồng, Pow Sấm Sét và một phát Lựu Đạn nhả nhanh ở chế độ giảm chuyển động. Ba phát đối chiếu cùng góc/lực khớp điểm chạm, HP và dữ liệu hố. `avatar_layers`, `ui_smoke` và `match_rules_items` đạt trên bản thử.
 
-Ảnh, GIF, kịch bản chụp và bản vá dùng để duyệt lưu tại `captures/2026-12-04/sd11-weapon-preview/`.
+Ảnh, GIF, kịch bản chụp và bản vá dùng để duyệt là tệp tạm và đã dọn.
 
 **Sấm Sét · vòng chỉnh 2.** Tia vàng đậm có lõi vàng sáng và viền nâu sẫm để đọc được trên nền mây. Đường gấp và tia nhánh đổi hình 12 lần/giây khi tụ, phóng, bay và chạm. Tia bám điểm phát, mẫu quỹ đạo và điểm chạm. Giảm chuyển động dùng đường gấp cố định. Ảnh và GIF ở thư mục con `sam-set-v2/`.
 

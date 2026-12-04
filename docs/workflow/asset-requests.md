@@ -18,7 +18,7 @@ Càng nêu rõ càng ít câu hỏi: tên món, nam hay nữ, màu chủ đạo,
 
 1. **Đọc.** [Skill](../skills/skyline-equipment-art/SKILL.md), [khung xương và luật gắn](../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện), [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md), mẫu của loại món, một món đang có làm chuẩn trong `equipment/catalog.json`, và [tiến độ](../STATUS.md).
 2. **Chốt brief.** Ghi lại tên, `item_id` dự kiến (chữ thường, gạch dưới, ổn định về sau), concept, chỉ số hoặc vai trò, ghế áp dụng. Hỏi phần còn thiếu.
-3. **Dựng preview, chưa đụng dữ liệu đang dùng.** Điền prompt từ mẫu, tạo ảnh và dựng thử ở `captures/`. Trình concept, bản hiện tại (nếu sửa) và bản đề xuất cạnh nhau, kèm crop điểm tiếp xúc và khung Godot 960×540.
+3. **Dựng preview, chưa đụng dữ liệu đang dùng.** Điền prompt từ mẫu, tạo ảnh và dựng thử ở `captures/`. Trình concept, bản hiện tại (nếu sửa) và bản đề xuất cạnh nhau, kèm crop điểm tiếp xúc và khung Godot 960×540. Món phong cách B vẽ trên ma-nơ-canh và kèm kết quả `tools/fit_check.py` ([body size chuẩn](../design/body-size-chuan.md)).
 4. **Chờ người dùng duyệt.** Chưa duyệt thì không sửa `art/`, `catalog.json` hay rig.
 5. **Tích hợp đúng phương án đã duyệt.** Đưa ảnh vào `art/equipment/`, khai báo trong `equipment/catalog.json`, thêm mã nếu loại món cần ([mẫu từng loại](../skills/skyline-equipment-art/prompts/outfit.md) ghi rõ). Tăng `catalog_revision` khi đổi định nghĩa món.
 6. **Kiểm tra và bàn giao.**

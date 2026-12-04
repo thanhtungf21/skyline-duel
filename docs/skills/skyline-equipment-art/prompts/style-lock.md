@@ -15,4 +15,5 @@ Quy ước chung:
 - Hướng nhìn: ba phần tư quay phải, như bản ghép đã duyệt trong [khung xương](../../../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện).
 - Không đưa mũ, kính, vũ khí hay tay giữ đồ vào ảnh áo. Mỗi món ở lớp riêng.
 - Ảnh phải tách nền sạch. Viền bị lem xanh thì sinh lại, không sửa tay.
+- Phong cách B: món vẽ chồng lên ma-nơ-canh của ô trên đúng khung, rồi chạy `tools/fit_check.py`. [Body size chuẩn](../../../design/body-size-chuan.md)
 - Sau khi sinh, so cạnh ảnh tham chiếu ở cùng tỉ lệ. Lệch nét viền hoặc tỉ lệ đầu–thân thì bỏ và sinh lại.

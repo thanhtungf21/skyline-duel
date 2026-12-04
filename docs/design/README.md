@@ -19,6 +19,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Đối chiếu trang phục và hoạt ảnh DDTank 4.1](avatar-layering-and-animation.md#17-đối-chiếu-trang-phục-và-hoạt-ảnh-ddtank-41) — Lớp ảnh Túi/trận, cách đi và bắn, bộ hình cần giao cho một áo Skyline Duel.
 - [Nhân vật trên dốc Cầu Vồng](avatar-layering-and-animation.md#18-nhân-vật-trên-dốc-cầu-vồng) — Điểm tì, tỷ lệ sprite, độ nghiêng khi đi và bắn, phạm vi thử sửa.
 - [Tay ném, cất vũ khí và tỷ lệ sân Cầu Vồng](avatar-layering-and-animation.md#hoạt-ảnh-tay-ném-dùng-chung) — Động tác Lựu Đạn trên rig chung, tư thế nghỉ và kích thước thực của hai sân.
+- [Body size chuẩn và ma-nơ-canh trang bị](body-size-chuan.md) — Khung cố định và ma-nơ-canh cho tóc, mũ, kính, áo phong cách B; `tools/fit_check.py` chặn lỗi khung, báo phần trăm phủ.
 - [Skill thiết kế trang bị Skyline Duel](../skills/skyline-equipment-art/SKILL.md) — Duyệt preview, đo vị trí đeo theo concept và đối chiếu cùng bộ phối trong Godot.
 - [Áo Tù trưởng Cuồng Nộ](shirt-chieftain-brief.md) — Brief đã duyệt và prompt tạo ảnh, chờ ảnh từ người dùng.
 - [Quy trình triển khai](implementation.md) — Từ tiêu chí nghiệm thu đến smoke test và ảnh bàn giao.

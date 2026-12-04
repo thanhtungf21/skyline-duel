@@ -23,6 +23,10 @@ Giữ nguyên hai vai, cổ và khớp tay cùng vị trí và độ rộng như
 Không mũ, không kính, không vũ khí.
 ```
 
+## Phong cách B: vẽ trên ma-nơ-canh
+
+Đính kèm ma-nơ-canh thân của ô (`body_ground` ba khung nằm hoặc `body_hold`) và yêu cầu sửa trực tiếp trên ảnh, giữ nguyên khung, vị trí cổ, vai, hông và đế giày. Chạy `tools/fit_check.py` với `--kind` tương ứng trước khi trình preview. Chi tiết ở [body size chuẩn](../../../design/body-size-chuan.md).
+
 ## Prompt sửa áo đang có
 
 ```

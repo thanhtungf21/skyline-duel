@@ -19,6 +19,9 @@ Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm m
 
 ## Đặt món theo mẫu thiết kế
 
+Món phong cách B vẽ chồng lên ma-nơ-canh của ô theo [body size chuẩn](../../design/body-size-chuan.md): không đo điểm neo hay tỉ lệ riêng, chạy `tools/fit_check.py` trước khi trình preview và ghi phần trăm phủ, cảnh báo vào preview. Các mục dưới đây áp dụng cho atlas hiện tại.
+
+
 - Dùng một bản ghép có đầu/thân gốc theo góc ba phần tư quay phải. Đánh dấu trên bản ghép các mốc đủ để phân biệt vị trí, tỷ lệ và hướng. Với mũ, lấy điểm tiếp xúc với sọ hoặc tóc và đường vành. Với kính, lấy cầu kính, hai tâm tròng và chỗ gọng đi qua tai. Với tóc, lấy đường chân tóc, đỉnh sọ và gáy. Với áo, lấy cổ, vai và khớp tay. Với vũ khí, lấy miệng nòng và tay nắm.
 - Dùng neo ô như `brow`, `eyes`, `crown` để truyền chuyển động. Căn món theo vị trí tương đối trong bản ghép đã duyệt. Mũ đặt cao phải giữ khoảng hở hoặc vị trí tiếp xúc đã duyệt. Kính đeo thấp phải giữ độ chênh giữa hai tròng và hai mắt trong concept. Giữ độ lệch có chủ ý khi lật hướng hoặc đổi tư thế.
 - Đo `anchor` trên atlas từ mốc tương ứng với neo đích ở **bản ghép đã duyệt**. Khi dùng một neo đích chung, điểm quy chiếu này có thể nằm trong vùng trong suốt hoặc ngoài phần ảnh thấy được. Với tỉ lệ `scale`, góc trên trái vùng atlas `region.position` và góc trên trái muốn đặt trong rig `origin`, công thức hiện tại cho `anchor = region.position + (target - origin) / scale`. Trục Y dương hướng xuống. Đối chiếu lại hình ở tỷ lệ thật trước khi chốt.

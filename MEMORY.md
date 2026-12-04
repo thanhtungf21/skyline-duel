@@ -4,7 +4,7 @@
 
 ## Tiếp tục từ đây
 
-- **SD-09 · Phá sàn và xử rơi** — Đã commit trên nhánh `sd-09/pha-san-roi` (tách từ `sd-02/phong-1v1-gon`): `Maps.floor_breakable` (chỉ Bến Mây, không áp ở phòng tập), `_settle` sau khi khoét, sự kiện `fall`, `fallen`, rig `start_fall`. Test và ảnh đạt. Bước tiếp: chơi thử tay, cân nhắc mặt nạ T1, rồi D7 Hạt nhân theo thông số đã chốt. [Bàn giao](docs/STATUS.md#bàn-giao)
+- **SD-09 · Phá sàn và xử rơi** — Đã commit và push nhánh `sd-09/pha-san-roi` (tách từ `sd-02/phong-1v1-gon`), đang review ở PR #5 cùng D7 Hạt nhân: `Maps.floor_breakable` (chỉ Bến Mây, không áp ở phòng tập), `_settle` sau khi khoét, sự kiện `fall`, `fallen`, rig `start_fall`. Test và ảnh đạt. Bước tiếp: chơi thử tay, cân nhắc mặt nạ T1, rồi D7 Hạt nhân theo thông số đã chốt. [Bàn giao](docs/STATUS.md#bàn-giao)
 
 - **Sảnh và Phòng theo DDTank 4.1** — Phương án A đã làm trên nhánh `sd-02/phong-1v1-gon` (tách từ SD-15): nút hai nấc Công bằng/Chỉ số thật, ô vũ khí ghi luật, dải đạo cụ chỉ xem, màn đối đầu 1,1 giây trước 1v1. UI smoke đạt, ảnh `captures/2026-12-04/phong-phuong-an-a/`. Bước tiếp: chơi thử tay; B (3 ô Mang vào trận) chờ chốt GM-8c, C (preview SD-06) khi bắt đầu SD-06. [Phân tích và nghiệm thu](docs/design/gunny-41-sanh-phong.md#đã-làm-phương-án-a-2026-12-04)
 

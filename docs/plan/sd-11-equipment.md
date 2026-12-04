@@ -274,6 +274,7 @@ Demo dùng **Pháo, Lựu Đạn và Sấm Sét** với hiệu ứng đã duyệ
 - **Thử đồ chưa sở hữu** trong cửa hàng chỉ để xem, không lưu.
 - **Xem trong trận**: đổi tư thế ngắm hoặc bắn thử để thấy vũ khí, có thể thêm khung trận thu nhỏ.
 - Khi làm giao diện, chạy skill `ui-flow`, `tests/ui_smoke.gd` và kiểm tra render ở 960×540 và 640×360 theo [AGENTS.md](../../AGENTS.md).
+- Bố cục Túi và tab Nhân vật hiện tại theo [SD-15](sd-15-bag-info-ui.md).
 
 ### Preview ghép từng món và Túi rộng
 

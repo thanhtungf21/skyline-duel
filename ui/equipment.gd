@@ -9,6 +9,7 @@ const Economy = preload("res://equipment/economy.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const CombatGallery = preload("res://ui/combat_item_gallery.gd")
+const MatchRules = preload("res://battle/match_rules.gd")
 
 signal close_requested
 signal profile_changed(profile: Dictionary)
@@ -80,8 +81,13 @@ const CLOTHING_FILTERS := [["all", "Tất cả"], ["hat", "Mũ/Nón"], ["hair", 
 	["glasses", "Kính"], ["kit", "Áo"], ["outfit", "Set"]]
 const FILTER_PAD := 16
 const FILTER_GAP := 6
-const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit"]
-const BAG_TABS := [["clothes", "Thông tin cá nhân"], ["weapons", "Vũ khí"], ["props", "Đạo cụ"]]
+const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit", "weapon"]
+const BAG_TABS := [["clothes", "Nhân vật"], ["weapons", "Vũ khí"], ["props", "Đạo cụ"]]
+const TOTAL_STATS := [["attack", "Công"], ["defence", "Thủ"], ["agility", "Nhanh"], ["luck", "May"]]
+const STAT_HELP := {"attack": "Tăng sát thương mỗi phát bắn.", "defence": "Giảm sát thương nhận và cộng HP tối đa.",
+	"agility": "Thêm Thể lực mỗi lượt, giúp giành lượt đầu.", "luck": "Tăng tỷ lệ và sát thương chí mạng."}
+const DERIVED := [["damage", "Sát thương"], ["max_hp", "HP tối đa"], ["armor", "Giảm sát thương"],
+	["stamina", "Thể lực"], ["crit", "Chí mạng"]]
 const TILE := Vector2(62, 52)
 const TILE_GAP := 4
 
@@ -93,7 +99,14 @@ var bag_columns := 0
 var scroller: ScrollContainer
 var grid: GridContainer
 var skin_picker: OptionButton
-var fitting_stats: Label
+var fit_tiles: Array[Button] = []
+var level_label: Label
+var xp_meter: ProgressBar
+var xp_percent: Label
+var stat_values := {}
+var stat_deltas := {}
+var derived_values := {}
+var fit_pulse := 0.0
 ## Worn or trying state of the selected weapon, under the stats (SD-15 A2).
 var detail_status: Label
 var detail_compare: RichTextLabel
@@ -321,29 +334,141 @@ func _bag_button(parent: Control, bounds: Rect2, title: String, points: int, pri
 
 
 func _build_fitting() -> void:
+	# SD-15 Pha B: one column for who the guest is, what they wear and what it adds up to (DDTank41
+	# PersonalInfoView): name and level, six slots around the figure, totals and derived stats.
 	var fitting := _bag_plate(Rect2(18, 66, 365, 415))
-	S.heading(fitting, Rect2(13, 8, 245, 33), "Khách P1", 22).add_theme_color_override("font_color", S.WHITE)
-	S.label(fitting, Rect2(13, 40, 253, 21), "Trang bị đang mặc", 13, S.WHITE)
-	preview = S.panel(fitting, Rect2(105, 67, 155, 251), S.MINT)
+	S.heading(fitting, Rect2(13, 5, 145, 32), "Khách P1", 22).add_theme_color_override("font_color", S.WHITE)
+	level_label = S.label(fitting, Rect2(158, 6, 66, 28), "", 15, BAG_GOLD)
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	xp_meter = UI.meter(fitting, Rect2(231, 15, 80, 10), BAG_GOLD)
+	xp_meter.mouse_filter = Control.MOUSE_FILTER_STOP
+	xp_percent = S.label(fitting, Rect2(315, 6, 44, 28), "", 13, S.WHITE)
+	xp_percent.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	preview = S.panel(fitting, Rect2(105, 44, 155, 188), S.MINT)
 	preview.clip_contents = true
 	preview.draw.connect(_draw_preview)
-	var positions := [Vector2(13, 67), Vector2(13, 142), Vector2(13, 217),
-		Vector2(272, 67), Vector2(272, 142)]
+	var positions := [Vector2(13, 44), Vector2(13, 114), Vector2(13, 184),
+		Vector2(272, 44), Vector2(272, 114), Vector2(142, 236)]
+	fit_tiles.clear()
 	for index in range(FIT_SLOTS.size()):
 		var slot: String = FIT_SLOTS[index]
-		var tile := _bag_button(fitting, Rect2(positions[index], Vector2(80, 65)), "", 12)
-		tile.tooltip_text = SLOT_NAMES[slot]
+		var tall := 58.0 if slot == "weapon" else 64.0
+		var tile := _bag_button(fitting, Rect2(positions[index], Vector2(80, tall)), "", 13)
+		tile.tooltip_text = SLOT_NAMES[slot] + ("\nMở tab Vũ khí" if slot == "weapon" else "")
 		tile.set("accessibility_name", SLOT_NAMES[slot])
 		tile.pressed.connect(_filter_fit_slot.bind(slot))
 		var label := S.label(tile, Rect2(1, 1, 78, 19), SLOT_NAMES[slot], 13)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		slots.append(S.item_image(tile, Rect2(12, 20, 55, 41)))
+		slots.append(S.item_image(tile, Rect2(12, 20, 55, tall - 23)))
 		if slot == "kit":
 			tile.draw.connect(_draw_worn_kit.bind(tile))
-	S.label(fitting, Rect2(12, 329, 335, 21), "Chỉ số cộng từ trang bị", 13, S.WHITE)
-	fitting_stats = S.label(fitting, Rect2(12, 354, 341, 48), "", 15, UI.P1)
+		tile.draw.connect(_draw_fit_slot.bind(tile, slot))
+		fit_tiles.append(tile)
+	stat_values.clear()
+	stat_deltas.clear()
+	derived_values.clear()
+	for index in range(TOTAL_STATS.size()):
+		var key: String = TOTAL_STATS[index][0]
+		var y := 300.0 + index * 23
+		var name := S.label(fitting, Rect2(12, y, 60, 23), TOTAL_STATS[index][1], 15, S.WHITE)
+		name.mouse_filter = Control.MOUSE_FILTER_STOP
+		var value := S.label(fitting, Rect2(72, y, 56, 23), "", 15, S.WHITE)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var delta := S.label(fitting, Rect2(132, y, 52, 23), "", 13, BAG_UP)
+		value.set_meta("caption", name)
+		stat_values[key] = value
+		stat_deltas[key] = delta
+	for index in range(DERIVED.size()):
+		var key: String = DERIVED[index][0]
+		var y := 300.0 + index * 18
+		var name := S.label(fitting, Rect2(192, y, 116, 18), DERIVED[index][1], 13, S.WHITE)
+		name.mouse_filter = Control.MOUSE_FILTER_STOP
+		var value := S.label(fitting, Rect2(306, y, 46, 18), "", 13, BAG_GOLD)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.set_meta("caption", name)
+		derived_values[key] = value
+	var fair := S.label(fitting, Rect2(12, 393, 340, 18), "Phòng Công bằng: mọi người HP %d" % MatchRules.MAX_HP, 13, BAG_EDGE)
+	fair.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func _refresh_fitting(demo_gear: Dictionary) -> void:
+	var summary := Economy.profile_summary(profile, demo_gear)
+	var saved := Economy.profile_summary(profile, Catalog.demo_loadout(committed))
+	var progress: Vector2i = summary.progress
+	level_label.text = "Cấp %d" % summary.level
+	xp_meter.max_value = maxi(1, progress.y)
+	xp_meter.value = xp_meter.max_value if progress.y == 0 else progress.x
+	xp_percent.text = "Tối đa" if progress.y == 0 else "%d%%" % floori(100.0 * progress.x / progress.y)
+	xp_meter.tooltip_text = "KN tối đa" if progress.y == 0 else "KN %d / %d" % [progress.x, progress.y]
+	var stats: Dictionary = summary.stats
+	var combat: Dictionary = summary.combat
+	for entry: Array in TOTAL_STATS:
+		var key: String = entry[0]
+		var change := int(stats[key]) - int(saved.stats[key])
+		stat_values[key].text = str(stats[key])
+		stat_deltas[key].text = "" if change == 0 else ("▲%d" % change if change > 0 else "▼%d" % -change)
+		stat_deltas[key].add_theme_color_override("font_color", BAG_UP if change > 0 else BAG_DOWN)
+		var parts := PackedStringArray()
+		for source: String in summary.sources:
+			var amount := int(summary.sources[source].get(key, 0))
+			if amount != 0:
+				parts.append("%s %+d" % [source, amount])
+		var help: String = STAT_HELP[key]
+		if key == "attack":
+			help += " Sát thương ×%.2f." % combat.attack_multiplier
+		var tip := "%s\n%s" % [help, " · ".join(parts) if not parts.is_empty() else "Chưa có nguồn cộng"]
+		stat_values[key].get_meta("caption").tooltip_text = tip
+	var shown := {
+		"damage": [str(combat.damage), "Sát thương gốc của vũ khí, nhân với Công ×%.2f khi bắn." % combat.attack_multiplier],
+		"max_hp": [str(combat.get("max_hp", MatchRules.MAX_HP)), "Theo cấp, Thủ và trang bị. Phòng Công bằng dùng HP %d." % MatchRules.MAX_HP],
+		"armor": ["%d%%" % roundi(combat.armor * 100), "Phần sát thương được Thủ chặn lại."],
+		"stamina": [str(summary.stamina), "Thể lực mỗi lượt: %d cộng 1 mỗi %d Nhanh." % [MatchRules.MAX_STAMINA, MatchRules.STAMINA_AGILITY_STEP]],
+		"crit": ["%d%%" % roundi(combat.crit * 100), "Đòn chí mạng gây ×%.2f sát thương." % combat.crit_mult],
+	}
+	for key: String in derived_values:
+		derived_values[key].text = shown[key][0]
+		derived_values[key].get_meta("caption").tooltip_text = shown[key][1]
+	for tile in fit_tiles:
+		tile.queue_redraw()
+
+
+## Slot the selected item would go into, so that slot can light up (B5).
+func _fit_target() -> String:
+	if bag_tab != "clothes" or not Catalog.can_equip(selected_id):
+		return ""
+	var slot: String = _definition(selected_id).get("slot_type", "")
+	return "kit" if slot == "shirt" else (slot if slot in FIT_SLOTS else "")
+
+
+func _draw_fit_slot(tile: Button, slot: String) -> void:
+	var gear := Catalog.demo_loadout(draft)
+	var item_id: String = gear.get("shirt" if slot == "kit" else slot, "")
+	if item_id.is_empty():
+		var inset := Rect2(Vector2(5, 21), tile.size - Vector2(10, 26))
+		var corners := [inset.position, Vector2(inset.end.x, inset.position.y), inset.end, Vector2(inset.position.x, inset.end.y)]
+		for side in 4:
+			tile.draw_dashed_line(corners[side], corners[(side + 1) % 4], BAG_EDGE.darkened(0.25), 1.0, 4.0)
+	else:
+		var definition := Catalog.item(item_id)
+		var level := Economy.weapon_level(profile, definition) if slot == "weapon" \
+			else int(Profile.item_record(profile, item_id).get("enhance_level", 0))
+		if level > 0:
+			_draw_mark(tile, "+%d" % level, Color("#91602b"), "bottom_left")
+	if _fit_target() == slot:
+		var glow := 1.0 if Rig.reduced_motion else 0.6 + 0.4 * cos(fit_pulse * TAU / 0.8)
+		var edge := StyleBoxFlat.new()
+		edge.draw_center = false
+		edge.set_border_width_all(2)
+		edge.set_corner_radius_all(8)
+		edge.border_color = Color(BAG_GOLD, glow)
+		tile.draw_style_box(edge, Rect2(Vector2.ZERO, tile.size))
+
 
 func _filter_fit_slot(slot: String) -> void:
+	if slot == "weapon":
+		show_owned(Catalog.demo_loadout(draft).weapon)
+		return
 	search.clear()
 	_set_filter(slot)
 	for index in range(CLOTHING_FILTERS.size()):
@@ -832,11 +957,9 @@ func _refresh_bag() -> void:
 		if slot == "kit":
 			slots[index].get_parent().queue_redraw()
 		else:
-			S.show_item(slots[index], Catalog.item(draft.get(slot, "")))
+			S.show_item(slots[index], Catalog.item(demo_gear.get(slot, "")))
 	if bag_tab == "clothes":
-		var stats := Economy.gear_stats(profile, demo_gear)
-		fitting_stats.text = "Công +%d    Thủ +%d    Nhanh +%d\nMay mắn +%d    HP +%d" % [
-			stats.attack, stats.defence, stats.agility, stats.get("luck", 0), stats.max_hp]
+		_refresh_fitting(demo_gear)
 	var edited := committed != draft
 	save_button.disabled = not edited
 	cancel_button.disabled = not edited
@@ -1116,6 +1239,11 @@ func _process(delta: float) -> void:
 	if is_visible_in_tree() and is_instance_valid(preview):
 		rig.advance(delta)
 		preview.queue_redraw()
+	var target := _fit_target() if not is_shop and is_visible_in_tree() else ""
+	if not target.is_empty() and not Rig.reduced_motion and fit_tiles.size() == FIT_SLOTS.size() \
+			and is_instance_valid(fit_tiles[0]):
+		fit_pulse = fmod(fit_pulse + delta, 0.8)
+		fit_tiles[FIT_SLOTS.find(target)].queue_redraw()
 
 
 func _draw_preview() -> void:

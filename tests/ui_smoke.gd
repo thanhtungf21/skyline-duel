@@ -881,12 +881,15 @@ func _check_lobby() -> void:
 
 	await _mouse_click(menu.identity.get_global_rect().get_center())
 	_check(menu.current_page == "person" and is_instance_valid(menu.portrait), "The player portrait opens the profile on the island")
-	_check(menu.stat_chips.size() == 5 and menu.stat_chips.all(func(chip: Label) -> bool:
+	_check(menu.stat_chips.size() == 4 and menu.stat_chips.all(func(chip: Label) -> bool:
 		var font := chip.get_theme_font("font")
 		var points := chip.get_theme_font_size("font_size")
-		var widest := font.get_string_size(chip.text.get_slice(" ", 0) + " +9999", HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+		var widest := font.get_string_size(chip.text.get_slice(" ", 0) + " 9999", HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
 		return widest <= chip.size.x and menu.content.get_global_rect().encloses(chip.get_global_rect())),
 		"Person stat chips fit four-digit values without trimming")
+	var hub_summary := Economy.profile_summary(Profile.load_profile(), Catalog.demo_loadout(Profile.loadout(Profile.load_profile())))
+	var hub_attack: String = menu.stat_chips[0].text
+	_check(hub_attack == "Công %d" % hub_summary.stats.attack, "The Person card shows total Công from the shared summary")
 	_check(menu.content.get_global_rect().end.y <= menu.toolbar_panel.get_global_rect().position.y,
 		"The Person page stays above the toolbar")
 	var retired := ["hat_scout", "hair_bob", "glasses_mist", "shirt_quilt", "outfit_female_courier"]
@@ -997,6 +1000,39 @@ func _check_lobby() -> void:
 		and browser.detail_panel.get_global_rect().encloses(browser.detail_compare.get_global_rect())
 		and browser.scroller.get_global_rect().end.y <= browser.detail_panel.get_global_rect().position.y,
 		"The clothes strip shows the stat change of the selected garment below its name")
+	var fitted := Economy.profile_summary(browser.profile, Catalog.demo_loadout(browser.draft))
+	var totals_match: bool = browser.bag_tabs.clothes.text == "Nhân vật" and browser.slots.size() == 6
+	for key: String in ["attack", "defence", "agility", "luck"]:
+		totals_match = totals_match and browser.stat_values[key].text == str(fitted.stats[key]) \
+			and browser.stat_deltas[key].text.is_empty()
+	totals_match = totals_match and browser.derived_values.max_hp.text == str(fitted.combat.max_hp) \
+		and browser.derived_values.stamina.text == str(Rules.stamina_for_agility(fitted.stats.agility)) \
+		and browser.derived_values.damage.text == str(fitted.combat.damage) \
+		and browser.stat_values.attack.text == hub_attack.get_slice(" ", 1)
+	for value: Label in browser.derived_values.values() + browser.stat_values.values():
+		for label: Label in [value, value.get_meta("caption")]:
+			totals_match = totals_match and label.get_theme_font("font").get_string_size(label.text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x
+	_check(totals_match, "The Character tab totals match Economy and the lobby Person card")
+	_check(_bag_sizes(browser).is_empty(), "Character tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
+	var gain := ""
+	for id: String in browser.visible_ids:
+		browser.show_owned(id)
+		if browser.detail_compare.text.contains(browser.BAG_UP.to_html(false)):
+			gain = id
+			break
+	_check(not gain.is_empty() and browser._fit_target() == ("kit" if Catalog.item(gain).slot_type == "shirt" else Catalog.item(gain).slot_type),
+		"Choosing a garment lights the slot it goes into")
+	browser._activate(true)
+	await _frames(2)
+	_check(browser.stat_deltas.values().any(func(label: Label) -> bool: return label.text.begins_with("▲")),
+		"Staging a better garment shows an up arrow beside the total")
+	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
+	_check(browser.stat_deltas.values().all(func(label: Label) -> bool: return label.text.is_empty()),
+		"Undo clears the stat arrows")
+	await _mouse_click(browser.fit_tiles[5].get_global_rect().get_center())
+	_check(browser.bag_tab == "weapons" and browser._bag_row(browser.selected_id) == browser._bag_row(Catalog.demo_loadout(browser.draft).weapon),
+		"The weapon slot opens the Weapons tab on the staged weapon")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())

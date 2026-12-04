@@ -106,6 +106,30 @@ static func weapon_attributes(definition: Dictionary, enhance_level: int) -> Dic
 	return values
 
 
+## Totals the bag and the lobby profile card show for a loadout (SD-15). Stats and combat values
+## come from the same calls the match uses, so the screens and the duel never disagree.
+static func profile_summary(profile: Dictionary, loadout: Dictionary) -> Dictionary:
+	var xp := int(profile.get("xp", 0))
+	var level := Level.level_for_xp(xp)
+	var gear := loadout.duplicate()
+	var weapon := Catalog.weapon(loadout)
+	gear.weapon = weapon.item_id
+	var stats := gear_stats(profile, gear)
+	return {
+		"level": level,
+		"progress": Level.progress(xp),
+		"stats": stats,
+		"combat": weapon_combat(profile, gear, level),
+		"stamina": MatchRules.stamina_for_agility(int(stats.agility)),
+		"sources": {
+			"Trang bị": Catalog.stats(gear),
+			"Cường hóa": upgrade_stats(profile, gear),
+			"Vũ khí": weapon_attributes(weapon, weapon_level(profile, weapon)),
+			"Quản trị": admin_stat_bonus(profile),
+		},
+	}
+
+
 ## Seat config for MatchRules. level > 0 adds max_hp from the level table, Defence and gear (SD-13);
 ## level 0 leaves max_hp out so the rules use the Fair room value.
 static func weapon_combat(profile: Dictionary, loadout: Dictionary, level := 0) -> Dictionary:

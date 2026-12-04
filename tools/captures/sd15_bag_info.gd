@@ -37,6 +37,17 @@ func _run() -> void:
 	await _save("02-tui-props", Vector2i(640, 360))
 	menu.browser._set_bag_tab("clothes")
 	await _save("03-tui-clothes", Vector2i(640, 360))
+	# Pha B: stage a garment that raises a stat so the totals show their arrows.
+	var browser = menu.browser
+	for id in browser.visible_ids:
+		browser.show_owned(id)
+		if browser.detail_compare.text.contains(browser.BAG_UP.to_html(false)):
+			break
+	await _save("05-tui-dang-chon", Vector2i(960, 540))
+	browser._activate(true)
+	await _save("06-tui-dang-thu", Vector2i(960, 540))
+	await _save("06-tui-dang-thu", Vector2i(640, 360))
+	browser._cancel()
 	menu.open("shop")
 	await _save("04-cua-hang", Vector2i(960, 540))
 	quit()

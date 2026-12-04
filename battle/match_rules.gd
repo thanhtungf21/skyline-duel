@@ -358,7 +358,12 @@ func max_angle() -> float:
 
 ## Turn budget of a seat: 240 plus one point per 30 agility.
 func stamina_cap(index: int) -> int:
-	return MAX_STAMINA + floori(maxi(0, _agility[index]) / float(STAMINA_AGILITY_STEP))
+	return stamina_for_agility(_agility[index])
+
+
+## Turn budget for this much agility; the profile screens read it too (SD-15).
+static func stamina_for_agility(agility: int) -> int:
+	return MAX_STAMINA + floori(maxi(0, agility) / float(STAMINA_AGILITY_STEP))
 
 
 static func _luck_share(luck: int) -> float:

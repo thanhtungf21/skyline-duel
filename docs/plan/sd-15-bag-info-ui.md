@@ -213,12 +213,13 @@ Mục tiêu: một chỗ duy nhất để xem bộ đồ, chỉ số và túi. �
 
 ### B1 · Đổi tên và vai trò tab đầu (L2)
 
-- [ ] **Sửa:** `BAG_TABS` → `[["clothes", "Nhân vật"], …]`. Giữ khóa `"clothes"` để không vỡ `bag_selections` và smoke.
+- [x] **Sửa:** `BAG_TABS` → `[["clothes", "Nhân vật"], …]`. Giữ khóa `"clothes"` để không vỡ `bag_selections` và smoke.
 - **Nghiệm thu:** tab đầu ghi "Nhân vật". `ui_smoke` không cần đổi khóa.
+- **Đã làm (2026-12-04):** `BAG_TABS` ghi "Nhân vật", khóa vẫn là `"clothes"`. Smoke kiểm nhãn tab.
 
 ### B2 · Ô Vũ khí trên hình nhân vật (L6)
 
-- [ ] **Sửa:** `FIT_SLOTS`, `_build_fitting()` (mảng `positions`), `_refresh_bag()` (vòng `slots`), `_filter_fit_slot()`.
+- [x] **Sửa:** `FIT_SLOTS`, `_build_fitting()` (mảng `positions`), `_refresh_bag()` (vòng `slots`), `_filter_fit_slot()`.
 - **Cách làm:**
   1. Thu hình nhân vật từ 155×251 còn ≈ 140×200 để chừa hàng dưới.
   2. Thêm ô `"weapon"` giữa dưới hình (theo 4.1, `pos7` (137,271)). Ô hiện icon vũ khí đang mặc trong bản nháp, kèm +N.
@@ -226,16 +227,18 @@ Mục tiêu: một chỗ duy nhất để xem bộ đồ, chỉ số và túi. �
   4. Ô trống: viền đứt, nhãn loại ở giữa, màu `BAG_SLOT_EDGE`. Không cần asset mới.
 - **Nghiệm thu:** đổi vũ khí ở tab Vũ khí, quay lại tab Nhân vật thấy ô Vũ khí đổi theo trước khi lưu.
 - **Smoke:** `slots.size() == 6`. Bấm ô Vũ khí mở tab Vũ khí với `selected_id` là vũ khí trong nháp.
+- **Đã làm (2026-12-04):** `FIT_SLOTS` thêm `"weapon"`; hình nhân vật 155×188, ô Vũ khí 80×58 ở (142, 236) giữa dưới hình, hiện vũ khí của bản nháp (qua `Catalog.demo_loadout`). Ô trống vẽ viền đứt, ô có món cường hóa vẽ +N góc dưới trái. Bấm ô Vũ khí gọi `show_owned()` mở tab Vũ khí trên vũ khí đang mặc. Smoke kiểm `slots.size() == 6` và luồng bấm ô.
 
-### B3 · Hàng tên, cấp và thanh kinh nghiệm (L8, chờ Q1)
+### B3 · Hàng tên, cấp và thanh kinh nghiệm (L8, Q1 đã chốt)
 
-- [ ] **Sửa:** `_build_fitting()` (hiện là `"Khách P1"` + "Trang bị đang mặc").
+- [x] **Sửa:** `_build_fitting()` (hiện là `"Khách P1"` + "Trang bị đang mặc").
 - **Cách làm:** tên bên trái. Bên phải "Cấp N" và thanh ≈ 120×12 dựng bằng `UI.meter` với `Level.progress(xp)` (như `guest_xp` ở Sảnh), chữ %. Tooltip "KN x / y". Cấp tối đa thì ghi "KN tối đa" và thanh đầy. Chừa chỗ Lực chiến nếu Q1 đồng ý sau này.
 - **Nghiệm thu:** xp 0, giữa cấp và cấp 50 đều hiện đúng. Khớp nhãn ở Sảnh.
+- **Đã làm (2026-12-04):** hàng đầu: "Khách P1" trái, "Cấp N" vàng, thanh 80×10 (`UI.meter`) và % bên phải; tooltip "KN x / y", cấp tối đa ghi "Tối đa" và thanh đầy. Chưa có Lực chiến (Q1).
 
 ### B4 · Khối chỉ số tổng và chỉ số suy ra (L1)
 
-- [ ] **Sửa:** thay `fitting_stats` ("Chỉ số cộng từ trang bị") bằng khối mới trong `_build_fitting()` và `_refresh_bag()`.
+- [x] **Sửa:** thay `fitting_stats` ("Chỉ số cộng từ trang bị") bằng khối mới trong `_build_fitting()` và `_refresh_bag()`.
 - **Cách làm:**
   1. Tính `stats := Economy.gear_stats(profile, draft)` và `combat := Economy.weapon_combat(profile, draft, level)` với `level = Level.level_for_xp(profile.xp)`.
   2. Trái, lưới 2×2 theo 4.1: Công, Thủ / Nhanh, May. Số là tổng. Nếu bản nháp khác bản đã lưu, hiện mũi tên ▲▼ và chênh lệch so với `committed`.
@@ -253,26 +256,39 @@ Mục tiêu: một chỗ duy nhất để xem bộ đồ, chỉ số và túi. �
   5. Ghi chú nhỏ dưới khối: "Phòng Công bằng dùng HP 1000" để tránh hiểu nhầm (luật [SD-05](sd-05-full-turn.md)).
 - **Nghiệm thu:** với hồ sơ mặc định, số khớp `Economy.weapon_combat` (kiểm bằng smoke). Thử đổi đồ trong nháp thì số và mũi tên đổi ngay, Hoàn tác thì trở về.
 - **Smoke:** so từng nhãn với giá trị tính từ `Economy` cho hồ sơ fixture. Đổi nháp sang Áo rèn được thì nhãn Thủ có ▲.
+- **Đã làm (2026-12-04):** thêm `Economy.profile_summary(profile, loadout)` trả cấp, tiến độ KN, `stats`, `combat` (`weapon_combat`), `stamina` (`MatchRules.stamina_for_agility`, hàm tĩnh mới mà `stamina_cap` cũng dùng) và nguồn cộng (Trang bị, Cường hóa, Vũ khí, Quản trị). Trái: Công, Thủ, Nhanh, May (15 px) kèm ▲▼ so với `committed`. Phải: Sát thương, HP tối đa, Giảm sát thương %, Thể lực, Chí mạng % (13 px). Tooltip mỗi dòng ghi tác dụng và nguồn cộng. Dòng chân "Phòng Công bằng: mọi người HP 1000". Smoke so mọi số với `profile_summary`, kiểm ▲ khi mặc thử món tăng chỉ số, Hoàn tác xóa mũi tên, và chữ không bị cắt.
 
 ### B5 · Ô đeo sáng khi chọn món (L4)
 
-- [ ] **Sửa:** `_choose()`, `_refresh_tiles()`, vẽ thêm trên các nút ô đeo trong `_build_fitting()`.
+- [x] **Sửa:** `_choose()`, `_refresh_tiles()`, vẽ thêm trên các nút ô đeo trong `_build_fitting()`.
 - **Cách làm:** khi `selected_id` là món mặc được, ô đeo cùng loại (`slot_type`, `kit` → ô Áo, `outfit` → ô Set) có viền `BAG_GOLD` 2 px và nhấp nháy nhẹ 0,8 s (tắt khi `Rig.reduced_motion`). Thêm đường nối hoặc mũi tên là không bắt buộc.
 - **Nghiệm thu:** chọn mũ thì ô Mũ sáng, chọn Set thì ô Set sáng. Giảm chuyển động bật thì chỉ có viền, không nhấp nháy.
+- **Đã làm (2026-12-04):** `_fit_target()` ánh xạ món đang chọn sang ô (`shirt`/`kit` → Áo, `outfit` → Set). Ô đó có viền `BAG_GOLD` 2 px, nhấp nháy chu kỳ 0,8 s trong `_process`; khi `Rig.reduced_motion` bật viền đứng yên. Smoke kiểm chọn món thì đúng ô sáng.
 
-### B6 · Thu gọn trang Nhân vật ở Sảnh (L2, chờ Q3)
+### B6 · Thu gọn trang Nhân vật ở Sảnh (L2, Q3 đã chốt)
 
-- [ ] **Sửa:** `ui/player_menu.gd` → `_build_person()`.
+- [x] **Sửa:** `ui/player_menu.gd` → `_build_person()`.
 - **Cách làm:** giữ chân dung, tên, cấp + thanh KN, 4 chỉ số tổng (cùng nguồn với B4, đưa phần tính vào một hàm dùng chung, vd `Economy.profile_summary(profile)`). Bỏ danh sách chữ "Bộ đang mặc". Nút "Mở Túi" mở tab Nhân vật (`browser._set_bag_tab("clothes")`).
 - **Nghiệm thu:** số ở Sảnh và trong Túi luôn giống nhau.
 - **Smoke:** giữ ca "The player portrait opens the profile on the island". Thêm ca so số Công giữa hai nơi.
+- **Đã làm (2026-12-04):** thẻ tóm tắt: chân dung, tên, "Cấp N · x%" kèm thanh KN, cột Sát thương, HP tối đa, Thể lực, Chí mạng, bốn chip tổng Công/Thủ/Nhanh/May 15 px (2×2), nút "Mở Túi" mở tab Nhân vật. Bỏ danh sách "Bộ đang mặc" và hằng `SLOT_NAMES` không còn dùng. Mọi số lấy từ `Economy.profile_summary`. Smoke so Công ở Sảnh với tab Nhân vật.
 
 ### B7 · Ảnh nghiệm thu Pha B
 
-- [ ] Mở rộng `tools/captures/sd15_bag_info.gd`: thêm ảnh khi đang thử một món (có ▲▼), ảnh tab Vũ khí sau B2, ảnh ở 640×360 của mọi tab.
-- [ ] Nén bằng `tools/compress_images.py`, đưa vào `screenshots/sd-15/pha-b/` loại `nghiệm-thu`, chạy `tools/screenshots.py check`.
+- [x] Mở rộng `tools/captures/sd15_bag_info.gd`: thêm ảnh khi đang thử một món (có ▲▼), ảnh tab Vũ khí sau B2, ảnh ở 640×360 của mọi tab.
+- [x] Nén bằng `tools/compress_images.py`, đưa vào `screenshots/sd-15/pha-b/` loại `nghiệm-thu`, chạy `tools/screenshots.py check`.
 
 **Xong Pha B khi:** B1–B7 đánh dấu, smoke đạt, render hai kích thước không cắt chữ, đã chơi thử luồng mặc, lưu, hoàn tác bằng chuột và bàn phím.
+
+**Pha B đã làm (2026-12-04).** Smoke, kiểm thử luật, quản trị và cấp đạt. Luồng mặc, lưu, hoàn tác bằng chuột và Enter chạy trong smoke; **chưa chơi thử tay trên desktop**. Ảnh nghiệm thu:
+
+| Sảnh 960 | Sảnh 640 | Đang chọn món 960 |
+| --- | --- | --- |
+| ![Thẻ Nhân vật ở Sảnh 960×540](../../screenshots/sd-15/pha-b/01-sanh-nhan-vat-960.png) | ![Thẻ Nhân vật ở Sảnh 640×360](../../screenshots/sd-15/pha-b/02-sanh-nhan-vat-640.png) | ![Chọn mũ, ô Mũ sáng 960×540](../../screenshots/sd-15/pha-b/03-nhan-vat-dang-chon-960.png) |
+
+| Đang thử 960 | Đang thử 640 | Vũ khí 640 | Đạo cụ 640 |
+| --- | --- | --- | --- |
+| ![Mặc thử, Công có ▲ 960×540](../../screenshots/sd-15/pha-b/04-nhan-vat-dang-thu-960.png) | ![Mặc thử 640×360](../../screenshots/sd-15/pha-b/05-nhan-vat-dang-thu-640.png) | ![Tab Vũ khí 640×360](../../screenshots/sd-15/pha-b/06-vu-khi-640.png) | ![Tab Đạo cụ 640×360](../../screenshots/sd-15/pha-b/07-dao-cu-640.png) |
 
 ## Pha C · Tùy chọn sau chơi thử
 
@@ -300,14 +316,14 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 
 ## Kiểm tra cuối và tài liệu cần cập nhật
 
-- [ ] `godot --headless --path . --script res://tests/ui_smoke.gd` đạt.
+- [x] `godot --headless --path . --script res://tests/ui_smoke.gd` đạt.
 - [ ] Render 960×540 và 640×360 của Sảnh/Nhân vật và ba tab Túi đã xem. Không cắt chữ, không chồng.
 - [ ] Luồng mặc, lưu, hoàn tác, gia hạn, mở Xưởng chạy bằng chuột và bàn phím. Focus đi đúng thứ tự nhìn.
 - [ ] Giảm chuyển động bật thì không còn nhấp nháy.
 - [ ] Trạng thái rỗng: tab không có món, ô đeo trống, món hết hạn đều có chữ giải thích.
-- [ ] Cập nhật [Hub và HUD](../design/hub-and-hud.md#preview-sd-11--cửa-hàng-túi-và-nhân-vật) cho bố cục Túi mới và link ảnh nghiệm thu.
-- [ ] Cập nhật [SD-11 · Màn Trang bị và xem trước](sd-11-equipment.md#màn-trang-bị-và-xem-trước) bằng một dòng dẫn về SD-15.
-- [ ] Cập nhật [tiến độ](../STATUS.md) và [bộ nhớ](../../MEMORY.md).
+- [x] Cập nhật [Hub và HUD](../design/hub-and-hud.md#preview-sd-11--cửa-hàng-túi-và-nhân-vật) cho bố cục Túi mới và link ảnh nghiệm thu.
+- [x] Cập nhật [SD-11 · Màn Trang bị và xem trước](sd-11-equipment.md#màn-trang-bị-và-xem-trước) bằng một dòng dẫn về SD-15.
+- [x] Cập nhật [tiến độ](../STATUS.md) và [bộ nhớ](../../MEMORY.md).
 - [ ] Nén ảnh, chạy `tools/compress_images.py --check --since origin/main` trước khi push.
 
 ## Quyết định đã chốt
@@ -316,3 +332,5 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 | --- | --- | --- | --- |
 | 2026-12-04 | Q2 | Bấm lần nữa vào món đang chọn để mặc (chuột, chạm, Enter). Chuột phải và bấm đúp là lối tắt. | Bấm lại chỉ mặc, không tháo. Làm ở A8. |
 | 2026-12-04 | Q4 | Chữ cần đọc ≥ 15 px ở 960×540, chữ phụ ≥ 13 px, nút cao ≥ 30 px. | Làm ở A9, smoke `_bag_sizes` giữ mức này. |
+| 2026-12-04 | Q1 | Chưa hiện Lực chiến ở SD-15. | Hàng tên chừa chỗ, làm khi luật có chỉ số này. |
+| 2026-12-04 | Q3 | Giữ trang Nhân vật ở Sảnh dạng thẻ tóm tắt. | Làm ở B6, cùng nguồn số với tab Nhân vật. |

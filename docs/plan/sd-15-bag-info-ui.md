@@ -160,9 +160,9 @@ Mục tiêu: không đổi bố cục lớn, sửa lỗi hiển thị và đưa 
 - **Nghiệm thu:** dùng bảng quản trị SD-14 nâng một vũ khí lên +5 và cho một món sắp hết hạn → thấy dấu trên ô. Ô vẫn đọc được ở 640×360.
 - **Đã làm (2026-12-04):** `_draw_mark(cell, mark, fill, corner)` vẽ được bốn góc. "+N" góc trên trái (vũ khí qua `Economy.weapon_level`, món khác `enhance_level`), ✓ góc trên phải, "2n"/"5g" cam `BAG_WARN` góc dưới trái khi còn dưới 3 ngày (`_short_left()`), hết hạn phủ mờ cả ô và nhãn "Hết hạn". Đã xem ảnh có +5, 2n, Hết hạn ở 960 và 640. Smoke kiểm `_short_left` với 2 ngày, 5 giờ, 4 ngày và vĩnh viễn.
 
-### A8 · Thao tác mặc dễ phát hiện (L4, chờ Q2)
+### A8 · Thao tác mặc dễ phát hiện (L4, Q2 đã chốt)
 
-- [ ] **Sửa:** `_choose()`, `_quick_equip()`, `_activate()`.
+- [x] **Sửa:** `_choose()`, `_quick_equip()`, `_activate()`.
 - **Cách làm:**
   1. `_choose(index)`: nếu món đã là `selected_id` thì gọi `_activate(true)` (mặc hoặc tháo). Như vậy bấm lần hai, chạm lần hai hay Enter lần hai đều mặc.
   2. `_quick_equip`: nhận thêm `event.double_click` với chuột trái. Giữ chuột phải.
@@ -170,14 +170,26 @@ Mục tiêu: không đổi bố cục lớn, sửa lỗi hiển thị và đưa 
   4. Không áp dụng cho tab Đạo cụ.
 - **Nghiệm thu:** chuột (bấm hai lần, bấm đúp, chuột phải), bàn phím (Tab tới ô, Enter hai lần) đều mặc vào bản nháp và chưa lưu hồ sơ.
 - **Smoke:** giữ các ca chuột phải hiện có. Thêm ca bấm trái hai lần và ca `ui_accept` hai lần.
+- **Đã làm (2026-12-04):** `_choose()` gọi `_activate(true)` khi chọn lại món đang chọn (tab Trang phục và Vũ khí). Chỉ mặc, không tháo, để bấm nhầm không làm mất đồ; tháo bằng nút ở dải chi tiết. Không cần bắt `double_click` riêng: bấm đúp là hai lần nhấn nên đi cùng đường. Lần chọn đầu một món mặc được thì chân Túi ghi "Bấm lần nữa để mặc"; tooltip ô là "Bấm lần nữa để mặc · Chuột phải: mặc nhanh". Smoke: bấm trái hai lần mặc Áo vào nháp mà chưa lưu, bấm thêm không tháo, Enter hai lần trên ô đang focus cũng mặc.
 
-### A9 · Cỡ chữ và vùng bấm tối thiểu (L11, chờ Q4)
+### A9 · Cỡ chữ và vùng bấm tối thiểu (L11, Q4 đã chốt)
 
-- [ ] **Sửa:** các nhãn 11–12 px trong `_build_bag()` và `_build_fitting()` (vd `detail_type` 11–12, nhãn ô đeo 12, `fitting_stats` 13).
+- [x] **Sửa:** các nhãn 11–12 px trong `_build_bag()` và `_build_fitting()` (vd `detail_type` 11–12, nhãn ô đeo 12, `fitting_stats` 13).
 - **Cách làm:** áp mức trong Q4. Khi không đủ chỗ, bỏ chữ thừa thay vì thu nhỏ (vd bỏ "Skyline Duel" cạnh "Túi đồ" ở 640×360).
 - **Nghiệm thu:** ảnh 640×360 đọc được tên món, loại, chênh lệch, chỉ số.
+- **Đã làm (2026-12-04):** nhãn lọc không xuống dưới 13 px, nút lọc cao 30 px (tab Đạo cụ thu ô tìm còn 250 px để hàng lọc vừa ở 13 px). Dải Trang phục: tên 17, loại 13, dòng "Nếu mặc" 15. Nhãn ô đeo 13, chỉ số cộng 15, `detail_note` 13, nhãn kiểu dáng Súng chuẩn 13 (rút chữ thành "Kiểu dáng · cùng chỉ số"). Dấu trên ô (+N, ✓, hạn, số lượng, Hết hạn) 13 px. Giữ "Skyline Duel" vì không thiếu chỗ. Smoke `_bag_sizes` duyệt mọi Label, RichTextLabel, Button đang hiện ở ba tab: chữ ≥ 13 px, nút có chữ ngoài lưới ≥ 30 px. Ảnh 640×360 đọc được tên, loại, chênh lệch và chỉ số.
 
 **Xong Pha A khi:** A1–A9 đánh dấu, smoke đạt, ảnh hai kích thước đã xem. Chụp ảnh `review` vào `screenshots/sd-15/pha-a/`.
+
+**Pha A đã xong (2026-12-04).** Ảnh review:
+
+| Trang phục 960 | Trang phục 640 | Vũ khí 960 |
+| --- | --- | --- |
+| ![Tab Trang phục 960×540](../../screenshots/sd-15/pha-a/01-trang-phuc-960.png) | ![Tab Trang phục 640×360](../../screenshots/sd-15/pha-a/02-trang-phuc-640.png) | ![Tab Vũ khí 960×540](../../screenshots/sd-15/pha-a/03-vu-khi-960.png) |
+
+| Đạo cụ 960 | Đạo cụ 640 | Cửa hàng 960 |
+| --- | --- | --- |
+| ![Tab Đạo cụ 960×540](../../screenshots/sd-15/pha-a/04-dao-cu-960.png) | ![Tab Đạo cụ 640×360](../../screenshots/sd-15/pha-a/05-dao-cu-640.png) | ![Cửa hàng 960×540](../../screenshots/sd-15/pha-a/06-cua-hang-960.png) |
 
 ## Pha B · Tab Nhân vật theo bố cục 4.1
 
@@ -302,4 +314,5 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 
 | Ngày | Mã | Quyết định | Ghi chú |
 | --- | --- | --- | --- |
-| | | | |
+| 2026-12-04 | Q2 | Bấm lần nữa vào món đang chọn để mặc (chuột, chạm, Enter). Chuột phải và bấm đúp là lối tắt. | Bấm lại chỉ mặc, không tháo. Làm ở A8. |
+| 2026-12-04 | Q4 | Chữ cần đọc ≥ 15 px ở 960×540, chữ phụ ≥ 13 px, nút cao ≥ 30 px. | Làm ở A9, smoke `_bag_sizes` giữ mức này. |

@@ -122,13 +122,14 @@ func _build_bag() -> void:
 	_bag_plate(Rect2(left, 66, wide, 415))
 	if cloth:
 		S.heading(panel, Rect2(left + 12, 72, 283, 29), "Trang phục sở hữu", 19).add_theme_color_override("font_color", S.WHITE)
-		_build_filters(CLOTHING_FILTERS, Vector2(left + 12, 106), left + wide - 12)
+		_build_filters(CLOTHING_FILTERS, Vector2(left + 12, 104), left + wide - 12)
 		_add_search(Rect2(left + 305, 75, 227, 26), "Tìm trang phục")
 		_build_fitting()
 	else:
-		_add_search(Rect2(left + 12, 80, 300, 27), "Tìm vũ khí" if bag_tab == "weapons" else "Tìm vật phẩm")
-		if bag_tab == "props":
-			_build_filters(PROP_FILTERS, Vector2(340, 82), left + wide - 10)
+		var props := bag_tab == "props"
+		_add_search(Rect2(left + 12, 80, 250 if props else 300, 30), "Tìm vũ khí" if bag_tab == "weapons" else "Tìm vật phẩm")
+		if props:
+			_build_filters(PROP_FILTERS, Vector2(left + 272, 80), left + wide - 10)
 
 	var grid_top := 140 if cloth else 124
 	bag_columns = 8 if cloth else (5 if bag_tab == "weapons" else _wide_columns())
@@ -160,7 +161,7 @@ func _build_bag() -> void:
 	detail_value = S.label(detail, Rect2(15, 267, 207, 25), "", 15)
 	for label in [detail_name, detail_type, detail_value]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail_note = S.label(detail, Rect2(16, 291, 205, 52), "", 12, S.MUTED)
+	detail_note = S.label(detail, Rect2(16, 291, 205, 52), "", 13, S.MUTED)
 	detail_note.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	detail_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -169,14 +170,14 @@ func _build_bag() -> void:
 	secondary_action = _bag_button(detail, Rect2(18, 381, 201, 30), "", 13)
 	secondary_action.pressed.connect(_secondary)
 	if cloth:
-		detail_name.position = Vector2(10, 3)
+		detail_name.position = Vector2(10, 2)
 		detail_name.size = Vector2(229, 22)
 		detail_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		detail_name.add_theme_color_override("font_color", BAG_GOLD)
-		detail_type.position = Vector2(11, 25)
-		detail_type.size = Vector2(219, 17)
+		detail_type.position = Vector2(11, 23)
+		detail_type.size = Vector2(219, 18)
 		detail_type.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		detail_type.add_theme_font_size_override("font_size", 12)
+		detail_type.add_theme_font_size_override("font_size", 13)
 		detail_type.add_theme_color_override("font_color", S.WHITE)
 		detail_value.hide()
 		detail_note.hide()
@@ -186,9 +187,9 @@ func _build_bag() -> void:
 		detail_compare.scroll_active = false
 		detail_compare.autowrap_mode = TextServer.AUTOWRAP_OFF
 		detail_compare.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		detail_compare.position = Vector2(11, 43)
-		detail_compare.size = Vector2(499, 19)
-		detail_compare.add_theme_font_size_override("normal_font_size", 13)
+		detail_compare.position = Vector2(11, 41)
+		detail_compare.size = Vector2(499, 22)
+		detail_compare.add_theme_font_size_override("normal_font_size", 15)
 		detail_compare.add_theme_color_override("default_color", S.WHITE)
 		detail.add_child(detail_compare)
 		detail_action.position = Vector2(236, 9)
@@ -334,13 +335,13 @@ func _build_fitting() -> void:
 		tile.tooltip_text = SLOT_NAMES[slot]
 		tile.set("accessibility_name", SLOT_NAMES[slot])
 		tile.pressed.connect(_filter_fit_slot.bind(slot))
-		var label := S.label(tile, Rect2(1, 2, 78, 18), SLOT_NAMES[slot], 12)
+		var label := S.label(tile, Rect2(1, 1, 78, 19), SLOT_NAMES[slot], 13)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slots.append(S.item_image(tile, Rect2(12, 20, 55, 41)))
 		if slot == "kit":
 			tile.draw.connect(_draw_worn_kit.bind(tile))
 	S.label(fitting, Rect2(12, 329, 335, 21), "Chỉ số cộng từ trang bị", 13, S.WHITE)
-	fitting_stats = S.label(fitting, Rect2(12, 356, 341, 46), "", 13, UI.P1)
+	fitting_stats = S.label(fitting, Rect2(12, 354, 341, 48), "", 15, UI.P1)
 
 func _filter_fit_slot(slot: String) -> void:
 	search.clear()
@@ -517,7 +518,7 @@ func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
 	var font := get_theme_default_font()
 	var points := 14
 	var widths: Array[float] = []
-	for size in [14, 13, 12]:
+	for size in [14, 13]:
 		points = size
 		widths.clear()
 		var total := -float(FILTER_GAP)
@@ -530,7 +531,7 @@ func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
 	var group := ButtonGroup.new()
 	for index in range(definitions.size()):
 		var item: Array = definitions[index]
-		var tab := S.button(panel, Rect2(x, at.y, widths[index], 33 if is_shop else 23), item[1])
+		var tab := S.button(panel, Rect2(x, at.y, widths[index], 33 if is_shop else 30), item[1])
 		tab.add_theme_font_size_override("font_size", points)
 		tab.toggle_mode = true
 		tab.button_group = group
@@ -596,14 +597,29 @@ func _choose(index: int) -> void:
 	var offset := page * cards.size() + index if is_shop else index
 	if offset >= visible_ids.size():
 		return
+	# SD-15 A8 (Q2): choosing the selected item again wears it, so a second click, tap,
+	# Enter or a double-click all equip. It never takes gear off; the detail button does.
+	var again := not is_shop and bag_tab != "props" and _bag_row(selected_id) == visible_ids[offset]
 	selected_id = visible_ids[offset]
 	if not is_shop and bag_tab == "weapons" and selected_id == "weapon_standard":
 		selected_id = _preferred_skin()
 	if is_shop:
 		_refresh()
-	else:
-		_refresh_tiles()
-		_refresh_bag()
+		return
+	_refresh_tiles()
+	_refresh_bag()
+	if again:
+		_activate(true)
+	elif bag_tab != "props" and detail_action.visible and not detail_action.disabled and _wears_hint():
+		status.text = "Bấm lần nữa để mặc"
+
+
+func _wears_hint() -> bool:
+	var slot: String = _definition(selected_id).get("slot_type", "")
+	var record := Profile.item_record(profile, selected_id)
+	if slot.is_empty() or not Catalog.can_equip(selected_id) or not Profile.is_active(record):
+		return false
+	return not (Catalog.wears_clothing_parts(draft, selected_id) if slot == "kit" else draft.get(slot) == selected_id)
 
 
 func _quick_equip(event: InputEvent, card: Button, index: int) -> void:
@@ -766,7 +782,7 @@ func _refresh_tiles() -> void:
 		card.mouse_filter = Control.MOUSE_FILTER_STOP if active else Control.MOUSE_FILTER_IGNORE
 		var definition := _definition(item_id)
 		var title: String = "Súng chuẩn" if item_id == "weapon_standard" and bag_tab == "weapons" else definition.get("name", "")
-		card.tooltip_text = title + "\nChuột phải để trang bị" if active and bag_tab != "props" else title
+		card.tooltip_text = title + "\nBấm lần nữa để mặc · Chuột phải: mặc nhanh" if active and bag_tab != "props" else title
 		card.set("accessibility_name", title)
 		var chosen := active and _bag_row(selected_id) == item_id
 		var fill := Color("#d4ece1") if chosen else (Color("#fff5e5") if active else BAG_PAPER)
@@ -860,8 +876,8 @@ func _refresh_bag() -> void:
 	detail_value.text = "Số lượng  %d" % int(profile.glass_shards) if material else _stats_text(definition)
 	detail_note.text = "Dùng để ghép Kính Lam" if material else _compare(definition)
 	if standard:
-		detail_type.text = "Kiểu dáng · Cùng chỉ số và cách bắn"
-		detail_type.add_theme_font_size_override("font_size", 11)
+		detail_type.text = "Kiểu dáng · cùng chỉ số"
+		detail_type.add_theme_font_size_override("font_size", 13)
 		detail_note.text = ""
 	elif bag_tab == "weapons":
 		detail_type.add_theme_font_size_override("font_size", 15)
@@ -1228,10 +1244,10 @@ func _draw_kit(canvas: CanvasItem, kit: Dictionary, center: Vector2, bounds: Vec
 func _draw_count(cell: Control, count: int) -> void:
 	var typeface := ThemeDB.fallback_font
 	var mark := str(count)
-	var width := typeface.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 8
-	var x := cell.size.x - width - 3
-	cell.draw_style_box(UI.panel_style(BAG_PAPER, BAG_EDGE, 4), Rect2(x, cell.size.y - 17, width, 14))
-	cell.draw_string(typeface, Vector2(x + 4, cell.size.y - 6), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, S.INK)
+	var width := typeface.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 8
+	var x := cell.size.x - width - 2
+	cell.draw_style_box(UI.panel_style(BAG_PAPER, BAG_EDGE, 4), Rect2(x, cell.size.y - 19, width, 17))
+	cell.draw_string(typeface, Vector2(x + 4, cell.size.y - 6), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, S.INK)
 
 
 func _supply_count(id: String) -> int:
@@ -1252,11 +1268,11 @@ func _draw_item(canvas: CanvasItem, definition: Dictionary, center: Vector2, bou
 
 func _draw_mark(cell: Control, mark: String, fill: Color, corner := "top_right") -> void:
 	var typeface := ThemeDB.fallback_font
-	var width := typeface.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 7
-	var x := 4.0 if corner.ends_with("left") else cell.size.x - width - 4
-	var y := cell.size.y - 17 if corner.begins_with("bottom") else 3.0
-	cell.draw_style_box(UI.panel_style(fill, fill, 4), Rect2(x, y, width, 14))
-	cell.draw_string(typeface, Vector2(x + 3, y + 11), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, S.WHITE)
+	var width := typeface.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6
+	var x := 2.0 if corner.ends_with("left") else cell.size.x - width - 2
+	var y := cell.size.y - 19 if corner.begins_with("bottom") else 2.0
+	cell.draw_style_box(UI.panel_style(fill, fill, 4), Rect2(x, y, width, 17))
+	cell.draw_string(typeface, Vector2(x + 3, y + 13), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, S.WHITE)
 
 
 func _short_left(record: Dictionary) -> String:

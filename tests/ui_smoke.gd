@@ -941,6 +941,32 @@ func _check_lobby() -> void:
 	await _mouse_click(quick_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility"), "Right-click on worn gear keeps it equipped")
 	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
+	await _frames(2)
+	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_utility" else browser.visible_ids[1])
+	quick_card = browser.cards[browser.visible_ids.find("shirt_utility")]
+	browser.scroller.ensure_control_visible(quick_card)
+	await _frames(2)
+	await _mouse_click(quick_card.get_global_rect().get_center())
+	var hinted: bool = browser.status.text == "Bấm lần nữa để mặc" \
+		and not Catalog.wears_clothing_parts(browser.draft, "shirt_utility")
+	await _mouse_click(quick_card.get_global_rect().get_center())
+	_check(hinted and Catalog.wears_clothing_parts(browser.draft, "shirt_utility")
+		and Profile.loadout(Profile.load_profile()) == saved, "A second left click wears the chosen Áo without saving")
+	await _mouse_click(quick_card.get_global_rect().get_center())
+	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility"), "Clicking worn gear again does not take it off")
+	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
+	await _frames(2)
+	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_utility" else browser.visible_ids[1])
+	quick_card = browser.cards[browser.visible_ids.find("shirt_utility")]
+	quick_card.grab_focus()
+	for press in 2:
+		_key(KEY_ENTER, true)
+		_key(KEY_ENTER, false)
+		await _frames(2)
+	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility") and Profile.loadout(Profile.load_profile()) == saved,
+		"Enter twice on a focused tile wears it into the draft")
+	_check(_bag_sizes(browser).is_empty(), "Clothes tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
+	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
 	await _mouse_click(browser.filters[3].get_global_rect().get_center())
 	_check(browser.visible_ids == PackedStringArray(["glass_shard"]) and browser.detail_value.text.begins_with("Số lượng"),
@@ -949,6 +975,7 @@ func _check_lobby() -> void:
 		and browser.detail_panel.get_global_rect().encloses(browser.secondary_action.get_global_rect())
 		and not browser.detail_action.get_global_rect().intersects(browser.secondary_action.get_global_rect()),
 		"Prop filters show their whole words and the detail buttons are at least 30 px tall")
+	_check(_bag_sizes(browser).is_empty(), "Props tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
 	var bound_chip: Label = browser.wallet_values.bound
 	var billion: String = browser.short_balance(1_000_000_000)
 	_check(bound_chip.text == browser.short_balance(Economy.balance(browser.profile, "bound"))
@@ -1059,6 +1086,29 @@ func _check_lobby() -> void:
 	await _wait_for_scene("Hub")
 
 
+func _bag_sizes(browser: Control) -> Array:
+	var small := []
+	var nodes: Array[Node] = [browser.panel]
+	while not nodes.is_empty():
+		var node: Node = nodes.pop_back()
+		nodes.append_array(node.get_children())
+		if not node is Control or not node.is_visible_in_tree():
+			continue
+		var points := 99
+		if node is RichTextLabel:
+			points = node.get_theme_font_size("normal_font_size")
+		elif node is Label and not node.text.is_empty():
+			points = node.get_theme_font_size("font_size")
+		elif node is Button:
+			if node.get_parent() != browser.grid and not node.text.is_empty() and node.size.y < 30:
+				small.append("%s %dpx tall" % [node.text, node.size.y])
+			if not node.text.is_empty():
+				points = node.get_theme_font_size("font_size")
+		if points < 13:
+			small.append("%s %dpx" % [node.get("text"), points])
+	return small
+
+
 func _filters_fit(browser: Control) -> bool:
 	var fits: bool = not browser.filters.is_empty()
 	var right: float = browser.detail_panel.get_global_rect().position.x if browser.bag_tab == "props" else INF
@@ -1103,6 +1153,7 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 			column_clear = column_clear and not weapon_column[i].get_global_rect().intersects(weapon_column[j].get_global_rect())
 	_check(column_clear and browser.secondary_action.size.y >= 30,
 		"The archived standard weapon redirects to Cannon and its detail controls stay apart")
+	_check(_bag_sizes(browser).is_empty(), "Weapons tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
 	browser.show_owned("weapon_cannon")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())

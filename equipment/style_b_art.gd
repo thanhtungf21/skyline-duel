@@ -22,6 +22,15 @@ const NY_FRONT = preload("res://art/equipment/body/chuan/hat_ny_front.png")
 const NY_SIDE = preload("res://art/equipment/body/chuan/hat_ny_side.png")
 const NY_FRONT_ORIGIN := Vector2(474, 357)
 const NY_SIDE_ORIGIN := Vector2(298, 177)
+# Captain cap, option F approved 2026-12-07: the approved atlas cap bent onto the B head canvases
+# (captures/2026-12-07/sd11-mu-thuyen-truong/). Side: band front at (905, 598) just above the brow,
+# crown 124 px over the skull, back edge meeting the nape at (366, 747). Front: visor bottom y 702–706.
+# Full canvas resolution, like the NY cap. Still hidden from players (Catalog.HIDDEN_HATS) until approved.
+const CAPTAIN_FRONT = preload("res://art/equipment/body/chuan/hat_captain_front.png")
+const CAPTAIN_SIDE = preload("res://art/equipment/body/chuan/hat_captain_side.png")
+const CAPTAIN_FRONT_ORIGIN := Vector2(402, 297)
+const CAPTAIN_SIDE_ORIGIN := Vector2(254, 242)
+const HAT_CAPTAIN := 3
 const CHIEFTAIN_FRONT = preload("res://art/equipment/body/chuan/hat_chieftain_front.png")
 const CHIEFTAIN_SIDE = preload("res://art/equipment/body/chuan/hat_chieftain_side.png")
 const CHIEFTAIN_FRONT_ORIGIN := Vector2(133, 9)
@@ -96,9 +105,10 @@ const FOREARM := [Rect2(1645, 330, 370, 165), Vector2(1690, 400), Vector2(1950, 
 
 ## Style B has three hair styles and the Pilot kit natively.
 ## Bodies 1 (Thuyền trưởng) and 2 (Trinh sát) reuse the authored horizontal atlas
-## shrunk to the B stature; their hats (courier piece and captain) are re-anchored on the bigger B
-## head. Glasses are mounted on the B eye and ear like the atlas mounts them. Anything else keeps
-## the authored atlas so nothing is drawn on a head it was not fitted to.
+## shrunk to the B stature; the courier piece is re-anchored on the bigger B head and the captain
+## cap has its own layers on the B head canvases. Glasses are mounted on the B eye and ear like the
+## atlas mounts them. Anything else keeps the authored atlas so nothing is drawn on a head it was
+## not fitted to.
 static func applies(look: Dictionary) -> bool:
 	return not look.is_empty() and look.body in [0, 1, 2] and (look.hair == 0 or HAIR_LAYERS.has(look.hair)) \
 		and look.hat in [0, 1, 2, 3, ProfileArt.HAT_CHIEFTAIN, ProfileArt.HAT_NY]
@@ -236,7 +246,7 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 	var chieftain: bool = look.hat == ProfileArt.HAT_CHIEFTAIN
 	var layers: Array[Texture2D] = [side_face_texture(face, not chieftain and look.get("show_side_ear", true))]
 	if not chieftain:
-		layers.append(_side_hair(look.hair, look.hat == 1 or look.hat == ProfileArt.HAT_NY))
+		layers.append(_side_hair(look.hair, _hair_under_hat(look.hat)))
 	if look.hat == 1:
 		layers.append(HAT_SIDE)
 	var head := actor * Transform2D(tilt, seat) * Transform2D(0.0, -seat)
@@ -256,13 +266,23 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 		canvas.draw_set_transform_matrix(head)
 		canvas.draw_texture_rect(NY_SIDE, Rect2(seat + (NY_SIDE_ORIGIN - SIDE_NECK) * scale,
 			NY_SIDE.get_size() * scale), false, tint)
+	elif look.hat == HAT_CAPTAIN:
+		canvas.draw_set_transform_matrix(head)
+		canvas.draw_texture_rect(CAPTAIN_SIDE, Rect2(seat + (CAPTAIN_SIDE_ORIGIN - SIDE_NECK) * scale,
+			CAPTAIN_SIDE.get_size() * scale), false, tint)
 	elif look.hat >= 2:
 		_atlas_hat(canvas, head, look.hat, seat, scale, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## Atlas hats (courier piece, captain) re-anchored on the bigger B head: the old skull offset is
+## Hats drawn over the cut "under hat" hair layer instead of the full hairstyle.
+static func _hair_under_hat(hat: int) -> bool:
+	return hat == 1 or hat == HAT_CAPTAIN or hat == ProfileArt.HAT_NY
+
+
+## Atlas hat (courier piece) re-anchored on the bigger B head: the old skull offset is
 ## mapped at the B head scale, the hat sprite is enlarged by HEAD_K so it covers the crown.
+## Known to sit low (old atlas offset applied in B units); the captain cap moved off this path.
 static func _atlas_hat(canvas: CanvasItem, head: Transform2D, hat: int, seat: Vector2,
 		scale: float, tint: Color) -> void:
 	var item: Array = ProfileArt.HATS[hat - 1]
@@ -312,7 +332,7 @@ static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary,
 	var chieftain: bool = look.hat == ProfileArt.HAT_CHIEFTAIN
 	var layers: Array[Texture2D] = [HEAD_FRONT]
 	if not chieftain:
-		layers.append(front_hair(look.hair, look.hat == 1 or look.hat == ProfileArt.HAT_NY))
+		layers.append(front_hair(look.hair, _hair_under_hat(look.hat)))
 	if look.hat == 1:
 		layers.append(HAT_FRONT)
 	for texture in layers:
@@ -327,8 +347,11 @@ static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary,
 	elif look.hat == ProfileArt.HAT_NY:
 		var hat_at := FRONT_FACE.position + (NY_FRONT_ORIGIN - FRONT_BOUNDS.position) * k
 		canvas.draw_texture_rect(NY_FRONT, Rect2(hat_at, NY_FRONT.get_size() * k), false, tint)
+	elif look.hat == HAT_CAPTAIN:
+		var hat_at := FRONT_FACE.position + (CAPTAIN_FRONT_ORIGIN - FRONT_BOUNDS.position) * k
+		canvas.draw_texture_rect(CAPTAIN_FRONT, Rect2(hat_at, CAPTAIN_FRONT.get_size() * k), false, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
-	if look.hat >= 2 and not chieftain and look.hat != ProfileArt.HAT_NY:
+	if look.hat == 2:
 		_atlas_front_hat(canvas, actor, look.hat, tint)
 
 

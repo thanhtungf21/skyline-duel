@@ -4,6 +4,8 @@
 
 ## Tiếp tục từ đây
 
+- **SD-11 · Mũ Thuyền trưởng 2026-12-07** — Concept F đã duyệt (bước 1), tọa độ đã phân tích (bước 2). Bước 3 đang làm: sprite `art/equipment/body/chuan/hat_captain_{side,front}.png`, `StyleB` vẽ với gốc ngang (254,242), chính diện (402,297), tóc dưới mũ; mũ **vẫn ẩn** trong `Catalog.HIDDEN_HATS`. Tiếp trên WSL: `godot --headless --path . --import`, rồi `tools/capture-script.sh res://tools/captures/sd11_captain_hat.gd` (ảnh detail, 960, 640) và trình người dùng duyệt. Sau duyệt mới sang bước 4: bỏ khỏi `HIDDEN_HATS`, test, tài liệu. Script dựng sprite: `captures/2026-12-07/sd11-mu-thuyen-truong/warp.py`, `stage2.py`.
+
 - **SD-11 · Ẩn bốn mũ** — Đã chặn Trinh sát, La bàn, Thuyền trưởng và mũ thuộc bộ Thuyền trưởng; giữ NY (dùng ID Mây cũ); P2 mặc định không đội mũ. Món cũ vẫn giữ trong hồ sơ, chờ làm lại rig theo quy tắc tọa độ khi tiếp tục.
 
 - **SD-11 · Bốn mũ cũ, người dùng cho phép tự duyệt** — Phải tuân thủ prompt tọa độ: hai góc chung khung đầu, đo ít nhất hai mốc đầu và sai số, mặt nạ tóc cùng khung; chưa có dữ liệu ghép B đáng tin cho cả bốn. `hat_cloud_cap` hiện đã trỏ NY theo thay đổi đang làm, tránh ghi đè. Chưa sửa rig; tiếp tục dựng/đo từng bản ghép từ atlas gốc và kiểm Godot.
@@ -223,11 +225,11 @@
 
 ## Làm gần đây
 
+- **2026-12-07 · SD-11** — Mũ Thuyền trưởng: concept F duyệt, đã đưa vào code (vẫn ẩn), chờ chụp Godot trên WSL.
 - **2026-12-05 · SD-11** — Giữ mũ NY, ẩn mũ Trinh sát, La bàn và Thuyền trưởng; rig và UI smoke đạt, xem Túi/trận hai cỡ.
 - **2026-12-05 · SD-11** — Tích hợp Mào Tù Trưởng cùng ba tóc model B và quy tắc tọa độ phụ kiện.
 - **2026-12-04 · SD-07** — Tích hợp teleport tia xanh, Băng và Lựu Đạn; còn kiểm render Băng/Lựu Đạn.
 - **2026-12-04 · SD-02** — Tích hợp HUD nổi khối đã duyệt.
-- **2026-12-04 · SD-11** — Chuyển thân Thuyền trưởng, Trinh sát sang model B; cần sửa vị trí mũ atlas.
 
 ## Duy trì bộ nhớ
 

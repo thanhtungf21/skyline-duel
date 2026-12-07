@@ -1,6 +1,6 @@
 # Tiến độ Skyline Duel
 
-**SD-11 · Ẩn bốn mũ:** Giữ mũ NY (dùng ID Mây cũ); chặn Trinh sát, La bàn, Thuyền trưởng và bản mũ của bộ Thuyền trưởng trong trang bị; P2 mặc định không đội mũ. Giữ vật phẩm trong hồ sơ, chờ làm lại vị trí trên rig B.
+**SD-11 · Ẩn mũ:** Giữ mũ NY (dùng ID Mây cũ); chặn Trinh sát, La bàn trong trang bị; Thuyền trưởng và bản mũ của bộ (concept F đã vào code, chờ duyệt ảnh Godot); P2 mặc định không đội mũ. Giữ vật phẩm trong hồ sơ, chờ làm lại vị trí trên rig B.
 
 **SD-11 · Bốn mũ cũ:** Người dùng cho phép tự duyệt, yêu cầu giữ quy tắc tọa độ prompt trang bị. Chưa có bản ghép đo đủ mốc trên đầu B cho cả bốn; chưa đổi rig. `hat_cloud_cap` hiện trỏ NY trong cây làm việc, cần bảo toàn thay đổi đó khi xử lý mũ Mây cũ.
 
@@ -75,6 +75,8 @@ Cập nhật 2026-12-03. SD-02 đã tích hợp bố cục sảnh, phòng 1v1 v�
 | SD-11 | Ba vũ khí chính của demo | Đã tích hợp local | Pháo, Lựu Đạn và Sấm Sét có thể chọn ở cả hai ghế phòng Công bằng; Chỉ số thật tôn trọng sở hữu P1. Công bằng giữ chỉ số chuẩn và đặc tính gốc vũ khí. Hồ sơ cũ giữ món ẩn và cấp rèn. Ngoại hình chốt 2026-12-04: ống pháo hoa, lựu đạn chốt cam, súng ngắn, đeo chéo lưng; hiệu ứng Lựu Đạn đã duyệt và tích hợp, còn kiểm render. [Phạm vi demo và phần chờ](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 
 ## Bàn giao
+
+- **2026-12-07 · SD-11 · Mũ Thuyền trưởng** — Lỗi tụt do `_atlas_hat` cộng độ lệch sọ→cổ atlas cũ vào đầu B. Bản đặt đầu bị bác (chóp cao, gáy hở). Concept F (ảnh atlas gốc uốn: chóp +124 px trên sọ, mép sau cắt gáy tại (366,747)) đã duyệt; sprite và nhánh vẽ `StyleB` đã thêm, mũ vẫn ẩn. Chờ chụp `tools/captures/sd11_captain_hat.gd` trên WSL (cần `--import` trước) để duyệt ảnh sau xử lý, rồi mới mở mũ.
 
 - **2026-12-05 · SD-11** — Giữ mũ NY; mũ Trinh sát, La bàn, Thuyền trưởng và bản thuộc bộ tạm ẩn, P2 mặc định không đội mũ. Hồ sơ giữ vật phẩm cũ. Kiểm thử `avatar_layers` và `ui_smoke` PASS, đã xem Túi và trận Godot hai cỡ. Tiếp tục sửa mũ atlas theo tọa độ model B khi được yêu cầu.
 

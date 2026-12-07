@@ -258,6 +258,8 @@ Demo dùng **Pháo, Lựu Đạn và Sấm Sét**. Phòng Chỉ số thật và 
 
 **Ngoại hình ba vũ khí demo · chốt 2026-12-04.** Pháo là ống pháo hoa đỏ, Lựu Đạn là quả xanh có chốt cam, Sấm Sét là súng ngắn. Cả ba đeo chéo lưng. Sấm Sét lật theo trục nòng khi đeo và xoay về khi rút. Pháo và Sấm Sét rút qua một điểm trước ngực để không bị đầu che, rồi cầm bằng hai tay (nắm báng, đỡ nòng). Lựu Đạn lấy từ lưng bằng tay ném. Sprite cắt từ bản preview đã duyệt vào [arsenal](../../art/equipment/arsenal), nên icon Túi, Cửa hàng và đạn Lựu Đạn cũng dùng hình mới. Thông số đeo, rút và tay nằm ở `ITEMS` trong [battle_weapon_art.gd](../../equipment/battle_weapon_art.gd). Hiệu ứng Lựu Đạn đã duyệt và tích hợp; kiểm render trận thật còn lại theo [bàn giao](../STATUS.md). [Đeo, rút, ngắm, bắn](../../screenshots/sd-11/ngoai-hinh-ba-vu-khi/)
 
+**Pow Pháo · chốt 2026-12-04.** Pow của Pháo bắn **3 viên**, thay cho 1 viên của luật hiện tại. Còn nợ: đổi luật, hệ số và phần hiển thị kèm kiểm thử. Pow Sấm Sét đã bắn 3 tia; cần rà lại độ chồng của bó tia và cú chạm nhỏ, nhạt đã ghi trong lần rà trận thật.
+
 **Chờ hoàn thiện sau demo.** Súng chuẩn và các kiểu ống gió, Lu Gạch, Phi Tiêu, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ.
 
 **Nghiệm thu phạm vi demo.** Ba món xuất hiện trong Túi và cả hai ghế Công bằng; Chỉ số thật tôn trọng sở hữu P1. Hồ sơ có món ẩn vào trận bằng Pháo và vẫn giữ bản ghi cũ. Cả hai ghế Công bằng dùng đúng vũ khí đã chọn với chỉ số nhân vật chuẩn. Hiệu ứng đã duyệt xuất hiện qua lối vào trận thường ở 960×540 và 640×360. [Danh sách demo](../../equipment/catalog.gd) · [Luật phòng](../rules/match-flow.md)

@@ -7,7 +7,8 @@
 Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEMORY.md docs/STATUS.md`.
 
 - **SD-11 · Mũ Thuyền trưởng (đang ở bước 3)** — Concept F đã duyệt; sprite `art/equipment/body/chuan/hat_captain_{side,front}.png` và nhánh vẽ `StyleB` (gốc ngang (254,242), chính diện (402,297)) đã vào commit `2261793`. Mũ **vẫn ẩn** trong `Catalog.HIDDEN_HATS`. Tiếp trên WSL: `godot --headless --path . --import`, chạy `tools/captures/sd11_captain_hat.gd`, trình ba ảnh (detail, 960, 640) cho người dùng duyệt. Sau duyệt mới sang bước 4: bỏ khỏi `HIDDEN_HATS`, chạy `avatar_layers` và `ui_smoke`, cập nhật [body size chuẩn](docs/design/body-size-chuan.md). Script dựng sprite nằm trong `captures/2026-12-07/sd11-mu-thuyen-truong/` (không commit).
-- **SD-11 · Các mũ còn lại** — Trinh sát, La bàn vẫn ẩn, chưa có lớp đầu B. Mũ Bưu tá (`piece_outfit_male_courier_hat`) còn đi qua `_atlas_hat` nên tụt trong trận. Mũ NY dùng tạm lớp tóc dưới mũ Phi công; cắt tóc riêng nếu muốn tóc lộ nhiều hơn. P2 mặc định không đội mũ.
+- **SD-11 · Mũ Bưu tá (đang ở bước 3, tạm gác)** — Concept B và tọa độ đã duyệt (gốc ngang (248,279), chính diện (418,318)). Code nằm trên **nhánh nháp `draft/sd-11-mu-buu-ta`** (commit `eb6e6c5`), chưa vào nhánh này vì mũ đang hiện cho người chơi. Làm tiếp trên WSL: `git switch draft/sd-11-mu-buu-ta`, `godot --headless --path . --import`, chạy `tools/captures/sd11_courier_hat.gd`, trình ba ảnh. Sau duyệt: hỏi rồi đưa commit sang nhánh này (dòng MEMORY trên nhánh nháp đã cũ, giữ bản ở đây), chạy `avatar_layers` và `ui_smoke`, sửa dòng atlas trong [body size chuẩn](docs/design/body-size-chuan.md). Script dựng sprite ở `captures/2026-12-07/sd11-mu-buu-ta/` (máy `/home/f1`, không commit).
+- **SD-11 · Các mũ còn lại** — Trinh sát, La bàn vẫn ẩn, chưa có lớp đầu B. Mũ NY dùng tạm lớp tóc dưới mũ Phi công; cắt tóc riêng nếu muốn tóc lộ nhiều hơn. P2 mặc định không đội mũ.
 - **SD-11 · Chuyển model B** — Còn ẩn: Tóc Buộc, Tóc Bạc xéo và các set chưa chuyển; model nữ B và đổi giới tính chưa xong; trang phục mặc định B nam còn chờ Codex làm lại tờ đứng (thân ngắn). Làm theo [kế hoạch model B](docs/plan/sd-11-model-b-migration.md) và [quy chuẩn tọa độ](docs/design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b).
 - **SD-07 · SD-11 · Vũ khí và đạo cụ** — Băng/Lựu Đạn đã tích hợp, còn kiểm render. Teleport tia xanh còn chơi thử. Pow Pháo 3 viên đã chốt nhưng luật vẫn 1 viên ([quyết định](docs/plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo)).
 - **Chờ người dùng** — Duyệt preview Áo Tù trưởng Cuồng Nộ và thiết kế Xưởng rèn; chơi thử HUD nổi khối, chuyển lượt, phòng Công bằng, Túi SD-15. Danh sách đầy đủ ở bảng [tiến độ](docs/STATUS.md).
@@ -17,7 +18,7 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
-- **2026-12-07 · SD-11** — Mũ Thuyền trưởng: concept F duyệt, đã đưa vào code (vẫn ẩn), chờ chụp Godot trên WSL.
+- **2026-12-07 · SD-11** — Mũ Thuyền trưởng: concept F duyệt, đã đưa vào code (vẫn ẩn), chờ chụp Godot trên WSL. Mũ Bưu tá: concept B duyệt, code trên nhánh nháp, chờ chụp.
 - **2026-12-05 · SD-11** — Giữ mũ NY, ẩn mũ Trinh sát, La bàn và Thuyền trưởng; rig và UI smoke đạt, xem Túi/trận hai cỡ.
 - **2026-12-05 · SD-11** — Tích hợp Mào Tù Trưởng cùng ba tóc model B và quy tắc tọa độ phụ kiện.
 - **2026-12-04 · SD-07** — Tích hợp teleport tia xanh, Băng và Lựu Đạn; còn kiểm render Băng/Lựu Đạn.

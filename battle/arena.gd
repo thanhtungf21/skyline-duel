@@ -118,6 +118,9 @@ const PRACTICE_CARD_MAX_X := Maps.VIEW_SIZE.x - 170.0
 const PRACTICE_POPUP_GAP := 62.0
 
 enum ChargeSource { NONE, KEYBOARD, BUTTON }
+const HEALTH_TRAIL_HOLD := 0.35
+const HEALTH_TRAIL_RATE := 8.0
+const HEALTH_TRAIL_COLOR := Color("#fff1d6", 0.85)
 
 @export var map_id := Maps.DEFAULT_MAP
 @export var practice := false
@@ -169,6 +172,11 @@ var admin_turn := -1
 var admin_path := PackedVector2Array()
 var admin_impact := Vector2.INF
 var _admin_key := ""
+## Overhead HP bars keep the lost part as a pale trail, like the HUD bars (ui-flow 2026-12-07):
+## per seat, the trail ratio, the hold seconds left and the last HP ratio seen.
+var health_trail := PackedFloat32Array([1.0, 1.0])
+var health_hold := PackedFloat32Array([0.0, 0.0])
+var health_seen := PackedFloat32Array([-1.0, -1.0])
 var shot_label := ""
 var reward_match_id := ""
 var reward_bonuses: Array = []
@@ -323,6 +331,7 @@ func _cancel_aim_input() -> void:
 func _physics_process(_delta: float) -> void:
 	_sync_turn_intro()
 	_update_admin_path()
+	_advance_health_trails()
 	if not teleport_visual.is_empty():
 		teleport_visual.age += MatchRules.STEP
 		if teleport_visual.age >= TELEPORT_VISUAL_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
@@ -562,7 +571,7 @@ func _update_admin_path() -> void:
 			or not Admin.enabled()):
 		admin_trace = false
 	var charging := charge_source != ChargeSource.NONE
-	var preview_power := snappedf(power, POWER_STEP) if charging else hud.power_mark
+	var preview_power: float = snappedf(power, POWER_STEP) if charging else hud.power_mark
 	if not admin_trace or preview_power < 0.0:
 		if not admin_path.is_empty():
 			admin_path = PackedVector2Array()
@@ -1130,7 +1139,12 @@ func _draw() -> void:
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#fff4da"))
 		var health_bar := Rect2(badge + Vector2(-25, 13), Vector2(50, 4))
 		draw_rect(health_bar, Color("#17263c"))
+		var full := health_bar.size.x
 		health_bar.size.x *= float(match_state.health[index]) / match_state.max_hp[index]
+		var trail_end := full * health_trail[index]
+		if trail_end > health_bar.size.x + 0.5:
+			draw_rect(Rect2(health_bar.end.x, health_bar.position.y, trail_end - health_bar.size.x, health_bar.size.y),
+				HEALTH_TRAIL_COLOR)
 		draw_rect(health_bar, color)
 
 	if match_state.phase == MatchRules.Phase.AIM:
@@ -1394,6 +1408,26 @@ func _draw_admin_path() -> void:
 		draw_line(end - offset, end + offset, shadow, 4.5, true)
 		draw_line(end - offset, end + offset, color, 2.5, true)
 	draw_arc(end, 11.0, 0.0, TAU, 24, color, 1.5, true)
+
+
+func _advance_health_trails() -> void:
+	for seat in range(2):
+		var ratio := float(match_state.health[seat]) / match_state.max_hp[seat]
+		if health_seen[seat] < 0.0 or ratio >= health_trail[seat]:
+			health_trail[seat] = ratio
+			health_hold[seat] = 0.0
+		elif ratio < health_seen[seat] - 0.0001:
+			health_hold[seat] = HEALTH_TRAIL_HOLD
+		health_seen[seat] = ratio
+		if health_trail[seat] <= ratio:
+			continue
+		if health_hold[seat] > 0.0:
+			health_hold[seat] = maxf(0.0, health_hold[seat] - MatchRules.STEP)
+		else:
+			health_trail[seat] = lerpf(health_trail[seat], ratio, 1.0 - exp(-MatchRules.STEP * HEALTH_TRAIL_RATE))
+			if health_trail[seat] - ratio < 0.002:
+				health_trail[seat] = ratio
+		queue_redraw()
 
 
 func _draw_target(body: Rect2) -> void:

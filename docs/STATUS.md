@@ -8,7 +8,7 @@ Cập nhật 2026-12-07. Bảng dưới là trạng thái từng hạng mục. V
 - **SD-11 · Mũ khác** — Trinh sát, La bàn còn ẩn; Mũ Bưu tá còn tụt trong trận (`_atlas_hat`). P2 mặc định không đội mũ.
 - **SD-11 · Chuyển model B** — Còn ẩn Tóc Buộc, Tóc Bạc xéo và các set chưa chuyển; model nữ B và đổi giới tính chưa xong. [Kế hoạch](plan/sd-11-model-b-migration.md)
 - **SD-07 · SD-11** — Băng/Lựu Đạn còn kiểm render; teleport tia xanh còn chơi thử; Pow Pháo 3 viên đã chốt nhưng chưa đổi luật. [Quyết định](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo)
-- **SD-14 · SD-02 · Tia đỏ admin và chuyển động HUD** — Code xong ngày 2026-12-07 nhưng chưa chạy test (máy `/home/f1` không có Godot). Trên WSL: chạy `match_rules_items` và `ui_smoke`, rồi chụp 960×540 và 640×360.
+- **SD-14 · SD-02 · Tia đỏ admin và chuyển động HUD** — Đã chạy test và quay video ngày 2026-12-07, chờ người dùng xem và duyệt.
 - **Chờ duyệt hoặc chơi thử** — Áo Tù trưởng Cuồng Nộ, Xưởng rèn, HUD nổi khối, chuyển lượt, phòng Công bằng, Túi SD-15 (xem cột Trạng thái).
 
 | Mã | Hạng mục | Trạng thái | Tiêu chí nghiệm thu |

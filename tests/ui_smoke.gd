@@ -1319,10 +1319,49 @@ func _check_lobby() -> void:
 	_key(KEY_ESCAPE, false)
 	await _wait_for_scene("Lobby")
 
-	_key(KEY_RIGHT, true)
-	_key(KEY_RIGHT, false)
+	var map = current_scene
+	_check(map.area_buttons.size() == 9, "The island lobby has nine buildings")
+	var locked := ["airship_dock", "hall_of_fame", "wind_academy", "team_arena", "wind_cave"]
+	_check(locked.all(func(key: String) -> bool: return not map._info[key].data.open and map._info[key].layer.visible),
+		"Five buildings are locked and drawn greyed")
+	map.area_buttons.duel.grab_focus()
+	_key(KEY_LEFT, true)
+	_key(KEY_LEFT, false)
 	await _frames(2)
-	_check(current_scene.area_buttons["practice"].has_focus(), "Right moves focus to the practice button")
+	var left_of: Button = map.get_viewport().gui_get_focus_owner()
+	_check(map.area_buttons.values().has(left_of) and left_of != map.area_buttons.duel
+		and left_of.get_global_rect().get_center().x < map.area_buttons.duel.get_global_rect().get_center().x,
+		"Left moves focus to a building west of the arena")
+	map.area_buttons.airship_dock.grab_focus()
+	await _frames(2)
+	_check(map.hint.visible and map.hint.get_node("Text").text == "Sắp có · Đấu mạng", "A focused locked building shows its Sắp có card")
+	_check(not Rect2(864, 81, 96, 351).intersects(map.hint.get_global_rect()) and not Rect2(0, 0, 960, 49).intersects(map.hint.get_global_rect()),
+		"The hover card stays clear of the HUD zones")
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await _frames(3)
+	_check(current_scene == map and map.player_menu.current_page == "home", "A locked building does not open anything")
+	var arena_tag: Rect2 = map._info.duel.tag
+	_check(map.area_buttons.duel._has_point(arena_tag.get_center() - map.area_buttons.duel.position)
+		and not map.area_buttons.duel._has_point(Vector2.ZERO), "The arena hit area follows its label and outline")
+	map.area_buttons.forge.grab_focus()
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await _frames(3)
+	_check(map.player_menu.current_page == "forge", "The forge building opens the workshop")
+	map.player_menu.open("home")
+	await _mouse_click(map.area_buttons.market.get_global_rect().position + map._info.market.tag.get_center() - map.area_buttons.market.position)
+	_check(map.player_menu.current_page == "shop", "The cloud market opens the shop")
+	map.player_menu.open("home")
+	await _frames(2)
+	_check(map.player_menu.side_buttons.size() == 4, "The right column has four coming-soon buttons")
+	await _mouse_click(map.player_menu.side_buttons.quest.get_global_rect().get_center())
+	_check(map.player_menu.current_page == "home" and map.player_menu.hint.visible, "A locked side button only shows its Sắp có card")
+	map.area_buttons.duel.grab_focus()
+	_key(KEY_TAB, true)
+	_key(KEY_TAB, false)
+	await _frames(2)
+	_check(current_scene.area_buttons["practice"].has_focus(), "Tab moves focus from the arena to the practice range")
 	_key(KEY_ENTER, true)
 	_key(KEY_ENTER, false)
 	await _wait_for_scene("Hub")
@@ -1331,7 +1370,15 @@ func _check_lobby() -> void:
 	_key(KEY_ESCAPE, false)
 	await _wait_for_scene("Lobby")
 
-	await _mouse_click(current_scene.area_buttons["duel"].get_global_rect().get_center())
+	await _mouse_click(current_scene.quick_duel.get_global_rect().get_center())
+	await _wait_for_scene("Hub")
+	_check(current_scene.name == "Hub" and current_scene.mode == 0, "Đấu ngay opens the duel tab")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _wait_for_scene("Lobby")
+
+	var arena: Button = current_scene.area_buttons["duel"]
+	await _mouse_click(arena.get_global_rect().position + current_scene._info.duel.bounds.get_center() - arena.position)
 	await _wait_for_scene("Hub")
 
 

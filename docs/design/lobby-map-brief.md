@@ -1,6 +1,6 @@
 # Sảnh bản đồ đảo nổi — brief giao Codex (SD-02)
 
-**Trạng thái** — Cổng A duyệt ngày 2026-12-07 (lượt 2, xám nhẹ). Cổng B duyệt cùng ngày (lượt 2, mục 9). Đang chờ tích hợp. Bản làm việc nằm ở `captures/2026-12-07/sanh-ban-do/BRIEF.md` cùng ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/ref/` (không commit). Gửi Codex: "Đọc `captures/2026-12-07/sanh-ban-do/BRIEF.md`, làm cổng B theo mục 4 và mục 8 rồi dừng chờ duyệt." Làm theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Khi sửa brief, sửa cả hai bản.
+**Trạng thái** — Cổng A duyệt ngày 2026-12-07 (lượt 2, xám nhẹ). Cổng B duyệt cùng ngày (lượt 2, mục 9). Đã tích hợp vào `ui/lobby.gd` ngày 2026-12-07 ([Sảnh chính](hub-and-hud.md#sảnh-chính)). Bản làm việc nằm ở `captures/2026-12-07/sanh-ban-do/BRIEF.md` cùng ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/ref/` (không commit). Gửi Codex: "Đọc `captures/2026-12-07/sanh-ban-do/BRIEF.md`, làm cổng B theo mục 4 và mục 8 rồi dừng chờ duyệt." Làm theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Khi sửa brief, sửa cả hai bản.
 
 Sảnh chính hiện chỉ có một ảnh nhân vật và hai thẻ chế độ (Đấu 1v1, Phòng tập) trên tranh boong
 `art/lobby_deck.webp`. Người dùng muốn đổi sang **sảnh dạng bản đồ**: một hòn đảo nổi nhìn từ trên
@@ -211,4 +211,4 @@ Người dùng thấy chữ nhãn chưa mượt, muốn bỏ tấm nền đen v�
 - Bố cục HUD: ảnh đại diện tròn trên trái; số dư dạng viên thuốc và nút bánh răng trên phải; cột phải bốn nút tròn có tên (Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè, đang khóa); dock đáy phải (Nhân vật, Túi, Cửa hàng, Xưởng); nút "Đấu ngay" đáy trái.
 - Biểu tượng vẽ bằng Godot cho lượt này. Biểu tượng minh họa (phương án 3) đi qua hai cổng duyệt sau khi bố cục được chốt.
 - Ảnh và ghi chú: `captures/2026-12-07/sanh-ban-do/out/ingame/GHI-CHU-INGAME.md` mục "Lượt 2".
-- **Người dùng duyệt cổng B lượt 2 ngày 2026-12-07.** Bước tiếp: Claude tích hợp vào `ui/lobby.gd` theo mục "Kiểm tra và tích hợp sau khi duyệt" trong ghi chú ingame, kèm bố cục HUD trên.
+- **Người dùng duyệt cổng B lượt 2 ngày 2026-12-07.** Đã tích hợp cùng ngày: `ui/lobby.gd`, `ui/player_menu.gd`, `ui/lobby_hud.gd`, `ui/lobby_map.json`, `art/lobby_map*`. Lớp công trình được cắt sát vùng có hình (`layer_rect` trong JSON) thay vì giữ khung 1440×810. Bỏ nút "+" ở ô Xu vì client không có lối nạp.

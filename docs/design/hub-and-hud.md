@@ -111,6 +111,20 @@ Bốn mẫu dùng cùng bố cục bảy khu và khung giờ chiếu sáng tươ
 
 ## Sảnh chính
 
+**Từ 2026-12-07, sảnh là bản đồ đảo nổi** (SD-02, Cổng B lượt 2 đã duyệt, [brief](lobby-map-brief.md)). `ui/lobby.gd` vẽ [tranh nền](../../art/lobby_map.webp), chín lớp công trình trong `art/lobby_map/` và đọc vùng bấm, vị trí nhãn từ `ui/lobby_map.json` (khung 960×540). Bộ chữ và nút dùng chung nằm ở `ui/lobby_hud.gd`.
+
+| Điều khiển | Hành vi |
+| --- | --- |
+| Công trình mở | Sân Đấu → tab Đấu 1v1, Phòng Tập → tab Phòng tập, Xưởng Rèn → Xưởng, Chợ Mây → Cửa hàng. Rê chuột hoặc focus: viền sáng quanh công trình, nhãn vàng, thẻ "<chế độ> · Vào". |
+| Công trình khóa | Bến Khí Cầu, Tháp Vinh Danh, Học Viện Gió, Đấu Trường Đội, Hang Gió: xám nhẹ (bão hòa 40%, tối 15%), ổ khóa cạnh tên, thẻ "Sắp có · <chế độ>". Bấm không mở gì. |
+| Nhãn | Baloo 2 ExtraBold 18 px, chữ kem viền nâu `#3b2414`, bóng nhẹ, không tấm nền. |
+| Bàn phím | Sân Đấu nhận focus khi mở sảnh. Tab đi vòng Sân Đấu → Phòng Tập → Xưởng Rèn → Chợ Mây → Đấu Trường Đội → Hang Gió → Bến Khí Cầu → Học Viện Gió → Tháp Vinh Danh → Đấu ngay → ảnh đại diện. Mũi tên chọn công trình gần nhất theo hướng. Enter kích hoạt. |
+| HUD | Trên trái: ảnh đại diện tròn (mở Nhân vật), huy hiệu cấp, tên, thanh kinh nghiệm. Trên phải: ba ô số dư (rê để xem tên đơn vị) và nút bánh răng Cài đặt. Cột phải: Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè đang khóa. Đáy phải: Nhân vật, Túi, Cửa hàng, Xưởng. Đáy trái: "Đấu ngay" vào Đấu 1v1. Không có lối Nạp Xu. |
+
+Biểu tượng HUD hiện do Godot vẽ để chốt bố cục; bản minh họa đi qua hai cổng duyệt khi làm. Ảnh kiểm tích hợp nằm ở `captures/2026-12-07/sanh-ban-do/out/tich-hop/` (không commit).
+
+### Sảnh chibi tối giản (đã thay)
+
 Sảnh dùng phương án chibi tối giản đã duyệt. Đảo chính có đấu trường và thác nước, cầu đá nối sang nhà tập với bia trên đảo nhỏ. Tranh dùng nét cọ mềm, mái đất nung và ánh sáng ấm. Vùng nền kem bên trái đặt tiêu đề serif và nhân vật P1 mặc bộ đã lưu.
 
 | Điều khiển | Hành vi |

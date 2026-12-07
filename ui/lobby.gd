@@ -1,95 +1,262 @@
 extends Control
+## Floating-island map lobby (SD-02, gate B round 2 approved 2026-12-07). Nine buildings sit on
+## one painted island; four are open, five show a lock and a "Sắp có" card. Data lives in
+## ui/lobby_map.json (960×540 frame), building cut-outs in art/lobby_map/.
 
-const UI = preload("res://ui/duel_ui.gd")
-const S = preload("res://ui/player_ui.gd")
 const ROOM = preload("res://ui/hub.tscn")
 const PlayerMenu = preload("res://ui/player_menu.gd")
-const Rig = preload("res://equipment/avatar_rig.gd")
-const Profile = preload("res://equipment/profile.gd")
-const Catalog = preload("res://equipment/catalog.gd")
 const Admin = preload("res://equipment/admin_tools.gd")
+const Profile = preload("res://equipment/profile.gd")
 const AdminPanel = preload("res://ui/admin_panel.gd")
-const DECK = preload("res://art/lobby_deck.webp")
-const ENTRY_ART := [preload("res://art/lobby_duel.webp"), preload("res://art/lobby_practice.webp")]
-const GOLD := Color("#d69743")
-const NAVY := Color("#142c42")
+const Hud = preload("res://ui/lobby_hud.gd")
+const MAP = preload("res://art/lobby_map.webp")
+const EFFECT = preload("res://ui/lobby_building.gdshader")
+const DATA_PATH := "res://ui/lobby_map.json"
+const FRAME := Rect2(0, 0, 960, 540)
+const LABEL_SIZE := 18
+## Brief §2 reserved zones plus the fountain; hover cards never cover them.
+const RESERVED := [Rect2(0, 0, 960, 49), Rect2(0, 49, 288, 43), Rect2(864, 81, 96, 351),
+	Rect2(0, 474, 960, 66), Rect2(394, 250, 158, 80)]
+## Map building id → area_buttons key. The arena keeps the old "duel" key.
+const KEYS := {"arena": "duel"}
+
+
+class Building extends Button:
+	var shape := PackedVector2Array()  # local to the button
+	var tag := Rect2()                 # label rect, local to the button
+
+	func _has_point(point: Vector2) -> bool:
+		return tag.has_point(point) or Geometry2D.is_point_in_polygon(point, shape)
+
 
 var area_buttons := {}
-var _rig: Rig
+var quick_duel: Button
 var player_menu: PlayerMenu
-var character_panel: Panel
-var portrait: Panel
+var hint: Panel
 ## Debug-only admin panel (SD-14), created on the first Ctrl+Shift+D.
 var admin_panel: AdminPanel
+var _info := {}   # key → {data, layer, label, bounds, shape, tag}
+var _layers: Control  # building cut-outs, all below every label
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_rig = Rig.new(Catalog.fitting_look(Catalog.demo_loadout(Profile.loadout(Profile.load_profile()))), UI.P1)
-	character_panel = S.panel(self, Rect2(26, 80, 254, 368), NAVY, GOLD, 17)
-	portrait = S.panel(character_panel, Rect2(14, 58, 226, 237), Color("#23465a"), Color("#537082"), 12)
-	portrait.clip_contents = true
-	portrait.draw.connect(_draw_avatar)
-	var duel := _add_entry("duel", "Đấu 1v1", "Hai người trên cùng máy", "Vào phòng", 0)
-	var practice := _add_entry("practice", "Phòng tập", "Tập góc và lực", "Vào tập", 1)
-	for property in ["focus_neighbor_right", "focus_neighbor_bottom", "focus_next"]:
-		duel.set(property, duel.get_path_to(practice))
-	for property in ["focus_neighbor_left", "focus_neighbor_top", "focus_previous"]:
-		practice.set(property, practice.get_path_to(duel))
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	_layers = Control.new()
+	_layers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_layers)
+	for entry: Dictionary in data.buildings:
+		_add_building(entry, data)
+	_link_focus()
+	quick_duel = _add_quick_duel()
+	hint = Hud.hint_card(self)
 	player_menu = PlayerMenu.new()
 	player_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	player_menu.profile_changed.connect(_refresh_loadout)
 	player_menu.page_changed.connect(_menu_page_changed)
 	add_child(player_menu)
+	var duel: Button = area_buttons.duel
 	duel.focus_previous = duel.get_path_to(player_menu.toolbar.settings)
-	practice.focus_next = practice.get_path_to(player_menu.identity)
-	player_menu.identity.focus_previous = player_menu.identity.get_path_to(practice)
+	var last: Button = area_buttons.hall_of_fame
+	last.focus_next = last.get_path_to(quick_duel)
+	quick_duel.focus_previous = quick_duel.get_path_to(last)
+	quick_duel.focus_next = quick_duel.get_path_to(player_menu.identity)
+	player_menu.identity.focus_previous = player_menu.identity.get_path_to(quick_duel)
 	duel.grab_focus()
 
 
-func _process(delta: float) -> void:
-	if player_menu.current_page == "home":
-		_rig.advance(delta)
-		portrait.queue_redraw()
+func _add_building(entry: Dictionary, data: Dictionary) -> void:
+	var id: String = entry.id
+	var key: String = KEYS.get(id, id)
+	var open: bool = entry.open
+	var points := PackedVector2Array()
+	for point in entry.polygon:
+		points.append(Vector2(point[0], point[1]))
+	var anchor := Vector2(entry.label_anchor[0], entry.label_anchor[1])
+	var width := Hud.text_width(entry.label, LABEL_SIZE) + (12 if open else 34)
+	var tag := Rect2((anchor - Vector2(width * 0.5, 12)).round(), Vector2(width, 24))
+	var bounds := Rect2(points[0], Vector2.ZERO)
+	for point in points:
+		bounds = bounds.expand(point)
+
+	var layer := TextureRect.new()
+	var rect: Array = entry.layer_rect
+	layer.position = Vector2(rect[0], rect[1])
+	layer.size = Vector2(rect[2], rect[3])
+	layer.texture = load("res://art/lobby_map/%s.png" % id)
+	layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var effect := ShaderMaterial.new()
+	effect.shader = EFFECT
+	if not open:
+		effect.set_shader_parameter("saturation", data.locked_saturation)
+		effect.set_shader_parameter("darken", data.locked_darken)
+	layer.material = effect
+	layer.visible = not open
+	_layers.add_child(layer)
+
+	var area := bounds.merge(tag)
+	var button := Building.new()
+	button.position = area.position
+	button.size = area.size
+	button.flat = true
+	button.name = entry.label
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	button.set("accessibility_name", "%s · %s" % [entry.label, ("%s · Vào" % entry.subtitle) if open else ("Sắp có · %s" % entry.subtitle)])
+	button.tag = Rect2(tag.position - area.position, tag.size)
+	var local := PackedVector2Array()
+	for point in points:
+		local.append(point - area.position)
+	button.shape = local
+	add_child(button)
+	var text_rect := Rect2(button.tag.position + Vector2(0 if open else 22, -2), button.tag.size - Vector2(0 if open else 22, -4))
+	var label := Hud.outlined(button, text_rect, entry.label, LABEL_SIZE, Hud.CREAM if open else Hud.MUTED)
+	if not open:
+		button.draw.connect(func() -> void: Hud.lock_badge(button, Vector2(button.tag.position.x + 11, button.tag.get_center().y), 9.5))
+	for signal_name in ["mouse_entered", "mouse_exited", "focus_entered", "focus_exited"]:
+		button.connect(signal_name, _refresh.bind(key))
+	button.pressed.connect(_activate.bind(key))
+	area_buttons[key] = button
+	_info[key] = {"data": entry, "layer": layer, "label": label, "bounds": bounds, "shape": points, "tag": tag}
 
 
-func _add_entry(id: String, title: String, subtitle: String, action: String, mode: int) -> Button:
-	var bounds := Rect2(299, 80, 370, 368) if mode == 0 else Rect2(685, 80, 249, 368)
-	var card := S.button(self, bounds, "", NAVY, S.WHITE, GOLD)
-	card.name = title
-	card.set("accessibility_name", title + " · " + action)
-	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	for state in ["normal", "hover", "pressed"]:
-		var fill := NAVY if state == "normal" else NAVY.lightened(0.13)
-		var edge := GOLD if mode == 0 else Color("#d6bf99")
-		var style := UI.panel_style(fill, edge, 18)
-		style.set_border_width_all(4)
-		style.shadow_color = Color("#192b4255")
-		style.shadow_size = 4
-		style.shadow_offset = Vector2(0, 3)
-		card.add_theme_stylebox_override(state, style)
-	var focus := UI.panel_style(Color.TRANSPARENT, S.WHITE, 18)
-	focus.set_border_width_all(2)
-	focus.set_expand_margin_all(3)
-	card.add_theme_stylebox_override("focus", focus)
-	var width := bounds.size.x
-	var image := S.item_image(card, Rect2(9, 9, width - 18, 211))
-	image.texture = ENTRY_ART[mode]
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var heading := S.heading(card, Rect2(12, 228, width - 24, 41), title, 27)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_color_override("font_color", S.WHITE)
-	var description := S.label(card, Rect2(9, 271, width - 18, 31), subtitle, 15, S.WHITE)
-	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var call_to_action := S.panel(card, Rect2(16, 315, width - 32, 37),
-		Color("#ffc55e") if mode == 0 else Color("#23465a"), GOLD if mode == 0 else Color("#537082"), 8)
-	var label := S.heading(call_to_action, Rect2(0, 0, call_to_action.size.x, 37), action, 17)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", S.INK if mode == 0 else S.WHITE)
-	card.pressed.connect(_open_room.bind(mode))
-	area_buttons[id] = card
-	return card
+## Arrow keys move to the nearest building in that direction; Tab walks the ring below.
+func _link_focus() -> void:
+	var ring := ["duel", "practice", "forge", "market", "team_arena", "wind_cave", "airship_dock", "wind_academy", "hall_of_fame"]
+	for index in ring.size():
+		var button: Button = area_buttons[ring[index]]
+		var next: Button = area_buttons[ring[(index + 1) % ring.size()]]
+		button.focus_next = button.get_path_to(next)
+		next.focus_previous = next.get_path_to(button)
+	var sides := {"focus_neighbor_left": Vector2.LEFT, "focus_neighbor_right": Vector2.RIGHT,
+		"focus_neighbor_top": Vector2.UP, "focus_neighbor_bottom": Vector2.DOWN}
+	for key in area_buttons:
+		var from: Vector2 = _info[key].bounds.get_center()
+		for property in sides:
+			var best := ""
+			var best_score := INF
+			for other in area_buttons:
+				if other == key:
+					continue
+				var offset: Vector2 = _info[other].bounds.get_center() - from
+				var along: float = offset.dot(sides[property])
+				if along <= 0.0 or absf(offset.angle_to(sides[property])) > deg_to_rad(65):
+					continue
+				var score := offset.length() * (1.0 + 2.0 * absf(sin(offset.angle_to(sides[property]))))
+				if score < best_score:
+					best = other
+					best_score = score
+			if best != "":
+				area_buttons[key].set(property, area_buttons[key].get_path_to(area_buttons[best]))
+
+
+func _add_quick_duel() -> Button:
+	var button := Hud.bare_button(self, Rect2(14, 480, 172, 50), "Đấu ngay · Đấu 1v1")
+	var label := Hud.outlined(button, Rect2(56, 2, 104, 46), "Đấu ngay", 22, Color.WHITE)
+	button.draw.connect(func() -> void:
+		var hot := Hud.is_hot(button)
+		var pill := Rect2(Vector2(0, 0 if hot else 2), Vector2(172, 46))
+		button.draw_style_box(Hud.style(Color("#ffd04d") if hot else Color("#ffc23a"), Hud.INK, 23, 3, true), pill)
+		button.draw_style_box(Hud.style(Color(1, 1, 1, 0.35), Color(1, 1, 1, 0), 6, 0),
+			Rect2(pill.position + Vector2(12, 5), Vector2(148, 12)))
+		Hud.glyph(button, "swords", pill.position + Vector2(30, 23), 1.1)
+		if button.has_focus():
+			var ring := Hud.style(Color.TRANSPARENT, Color.WHITE, 26, 2)
+			ring.draw_center = false
+			button.draw_style_box(ring, pill.grow(3))
+		label.position.y = pill.position.y)
+	for signal_name in ["mouse_entered", "mouse_exited", "focus_entered", "focus_exited"]:
+		button.connect(signal_name, button.queue_redraw)
+	button.pressed.connect(_open_room.bind(0))
+	return button
+
+
+func _is_hot(key: String) -> bool:
+	return Hud.is_hot(area_buttons[key])
+
+
+func _refresh(key: String) -> void:
+	var info: Dictionary = _info[key]
+	var open: bool = info.data.open
+	var hot := _is_hot(key)
+	info.layer.visible = hot or not open
+	info.layer.material.set_shader_parameter("outline", hot and open)
+	info.label.add_theme_color_override("font_color", Hud.GOLD if hot else (Hud.CREAM if open else Hud.MUTED))
+	var shown := ""
+	for other in area_buttons:
+		if _is_hot(other):
+			shown = other
+	if shown == "":
+		hint.hide()
+		return
+	var data: Dictionary = _info[shown].data
+	var text: String = ("%s · Vào" % data.subtitle) if data.open else ("Sắp có · %s" % data.subtitle)
+	var card := _place_hint(_info[shown].bounds, Hud.hint_width(text))
+	hint.get_node("Text").text = text
+	hint.position = card.position
+	hint.size = card.size
+	hint.visible = card.has_area()
+
+
+func _activate(key: String) -> void:
+	match key:
+		"duel":
+			_open_room(0)
+		"practice":
+			_open_room(1)
+		"forge":
+			player_menu.open("forge")
+		"market":
+			player_menu.open("shop")
+		_:
+			_refresh(key)  # Locked: keep the "Sắp có" card up, do nothing else.
+
+
+## Beside the building, on the side with the most room, inside the frame and clear of the HUD,
+## the fountain, every label and every building outline.
+func _place_hint(bounds: Rect2, width: float) -> Rect2:
+	var reserved: Array[Rect2] = []
+	reserved.assign(RESERVED)
+	for key in _info:
+		reserved.append(_info[key].tag.grow(3))
+	var best := Rect2()
+	var best_score := -INF
+	for gap: int in [3, 5, 7, 9, 12, 16, 20, 22, 26, 32, 38, 44, 50, -6, -16, -26]:
+		for step in range(-30, 31):
+			var slide := step * 0.02
+			var x: float = bounds.get_center().x + slide * bounds.size.x - width / 2.0
+			var y: float = bounds.get_center().y + slide * bounds.size.y - 12
+			for origin in [Vector2(x, bounds.position.y - 24 - gap), Vector2(x, bounds.end.y + gap),
+					Vector2(bounds.position.x - width - gap, y), Vector2(bounds.end.x + gap, y)]:
+				var card := Rect2(origin.round(), Vector2(width, 24))
+				if not FRAME.grow(-4).encloses(card):
+					continue
+				var clearance := 24.0
+				for obstacle in reserved:
+					if card.grow(2).intersects(obstacle):
+						clearance = -INF
+						break
+					clearance = minf(clearance, _rect_distance(card, obstacle))
+				if clearance == -INF:
+					continue
+				var border := PackedVector2Array([card.grow(2).position, Vector2(card.grow(2).end.x, card.grow(2).position.y),
+					card.grow(2).end, Vector2(card.grow(2).position.x, card.grow(2).end.y)])
+				for key in _info:
+					if card.grow(2).intersects(_info[key].bounds) \
+							and not Geometry2D.intersect_polygons(border, _info[key].shape).is_empty():
+						clearance = -INF
+						break
+				var score: float = clearance - absf(gap) * 0.25 - absf(slide) * 5.0
+				if score > best_score:
+					best = card
+					best_score = score
+	return best
+
+
+static func _rect_distance(a: Rect2, b: Rect2) -> float:
+	return Vector2(maxf(b.position.x - a.end.x, a.position.x - b.end.x),
+		maxf(b.position.y - a.end.y, a.position.y - b.end.y)).max(Vector2.ZERO).length()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -114,19 +281,16 @@ func toggle_admin() -> void:
 		admin_panel.open()
 
 
-func _refresh_loadout(profile: Dictionary) -> void:
-	_rig.loadout = Catalog.fitting_look(Catalog.demo_loadout(Profile.loadout(profile)))
-
-
 func _menu_page_changed(page: String) -> void:
 	var on_island := page in ["home", "person"]
-	character_panel.visible = page == "home"
-	for id in area_buttons:
-		area_buttons[id].visible = on_island
-		area_buttons[id].disabled = not on_island
+	for key in area_buttons:
+		area_buttons[key].visible = on_island
+		area_buttons[key].disabled = not on_island
+	quick_duel.visible = on_island
+	quick_duel.disabled = not on_island
+	hint.hide()
 	if page == "home":
 		area_buttons.duel.grab_focus()
-	queue_redraw()
 
 
 func _open_room(mode: int) -> void:
@@ -135,10 +299,5 @@ func _open_room(mode: int) -> void:
 	get_tree().change_scene_to_node(room)
 
 
-func _draw_avatar() -> void:
-	S.stage(portrait, Vector2(113, 157), 78)
-	_rig.draw(portrait, Vector2(113, 200), 1.0, 26.0, 3.65, {"front": true, "hide_shadow": true})
-
-
 func _draw() -> void:
-	draw_texture_rect(DECK, Rect2(Vector2.ZERO, size), false)
+	draw_texture_rect(MAP, Rect2(Vector2.ZERO, size), false)

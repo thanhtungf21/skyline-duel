@@ -53,7 +53,7 @@ Mã `L*` được dẫn trong từng bước bên dưới để kiểm không s�
 | L10 | Ô chỉ có dấu ✓. Không hiện +N, hạn dùng. | Món hết hạn có lớp phủ và xám. +N chỉ có trong tooltip. | Thấp | A7 |
 | L11 | Ở 640×360, chữ phụ khoảng 8 px. Nút "Mở Xưởng" cao 20 px. | Không áp dụng. | Vừa | A4, A9 |
 
-**Giữ nguyên:** thử đồ trong bản nháp với Lưu và Hoàn tác (4.1 mặc ngay lên máy chủ), bấm ô đeo để lọc lưới, dấu ✓ món đang mặc, hình nhân vật lớn, tìm kiếm và lọc theo loại.
+**Giữ nguyên:** ~~thử đồ trong bản nháp với Lưu và Hoàn tác~~ (bỏ ở Pha D9 2026-12-07: mặc là lưu ngay như 4.1), bấm ô đeo để lọc lưới, dấu ✓ món đang mặc, hình nhân vật lớn, tìm kiếm và lọc theo loại.
 
 ## Đối chiếu với DDTank41
 
@@ -342,7 +342,7 @@ Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: họ
 | [Thủ ]  76▲ | HP tối đa  547 | |       Chênh lệch / chỉ số   |  |  |
 | [Nhanh] 44  | Giảm ST     7% | +-----------------------------+  |Đ |
 | [May ]  33  | Thể lực 241 …  | (V)300 (X)0 (K)100    [Sắp xếp] |ạ |
-| Bộ đã lưu                              [Hoàn tác] [Lưu trang bị]    |
+| (D9: bỏ thanh này, trạng thái lên dải tiêu đề, cửa sổ thấp 488 px) |
 +-----------------------------------------------------------------------+
 ```
 
@@ -350,9 +350,11 @@ Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: họ
 - [x] **D2 · Thông tin cá nhân luôn hiện bên trái** (`_build_fitting`, `_refresh_fitting`): huy hiệu cấp, ô đeo 3 + 3 quanh nhân vật, thanh KN rộng, bảng Công/Thủ/Nhanh/May có nền nhãn, tấm màu Sát thương, HP tối đa, Giảm sát thương, Thể lực, Chí mạng (`S.STAT_TINTS`). Bấm ô Mũ/Tóc/… khi đang ở tab khác thì về tab Trang phục.
 - [x] **D3 · Lưới và tab dọc** (`BAG_AREA`, `BAG_COLUMNS`, `BAG_TILE`, `_draw_vertical_tab`): ba tab Trang phục, Vũ khí, Đạo cụ dựng đứng ở mép phải (khóa vẫn `clothes`, `weapons`, `props`; tên ở meta `title`). Mọi tab dùng lưới 7 cột ô 60×56; bỏ cột rộng theo cửa sổ (`_wide_columns`) và tên vũ khí vẽ trên ô (tên ở tooltip và hộp chi tiết).
 - [x] **D4 · Hộp chi tiết, ví, Sắp xếp** (`BAG_DETAIL`, `_sorted_ids`): hộp 459×132 dưới lưới cho cả ba tab (icon, tên vàng, loại, giá trị, ghi chú hoặc chênh lệch, trạng thái; nút chính, nút phụ, ô kiểu dáng Súng chuẩn bên phải). Ví và nút bật/tắt "Sắp xếp" (loại → cấp +N → tên) dưới hộp.
-- [x] **D5 · Thanh dưới**: trạng thái lưu bên trái, Hoàn tác và Lưu trang bị bên phải trong khung.
+- [x] **D5 · Thanh dưới**: trạng thái lưu bên trái, Hoàn tác và Lưu trang bị bên phải trong khung. *Thay bởi D9.*
 - [x] **D6 · Thẻ Nhân vật ở Sảnh** (`ui/player_menu.gd` → `_build_person`): bốn chỉ số suy ra dùng cùng tấm màu.
 - [x] **D7 · Mọi trang là modal trên sảnh** (`ui/player_menu.gd` → `open`, `open_from_dock`, `close_page`, `page_stack`): sảnh không bị dựng lại khi mở trang.
+- [x] **D8 · Theme theo concept** (`ui/equipment.gd` → hằng `BAG_*`, `_bag_button`, `_draw_window`, `_draw_gloss`, `_bag_focus`): bỏ tông navy. Khung gỗ nâu `BAG_WOOD` viền vàng `BAG_TRIM`, dải tiêu đề nâu đậm, nhãn "Thông tin cá nhân" cam; tấm giấy kem `BAG_PARCH` cho khu trái và hộp chi tiết, nền lưới be `BAG_GRID`, ô kem `BAG_SLOT`; nút chính vàng có ánh bóng, mục đang bật (tab dọc, bộ lọc, Sắp xếp) cam hoặc vàng; nút × đỏ; nhãn Công/Thủ/Nhanh/May nền nâu chữ trắng; chữ nâu đậm `BAG_INK` trên giấy; viền focus cam. Cửa hàng giữ theme cũ.
+- [x] **D9 · Mặc là lưu ngay** (`ui/equipment.gd` → `_activate`, `_save(done)`, `_try_on`, `_refresh_fitting`): bỏ nút Hoàn tác và Lưu trang bị. Mặc hoặc tháo (bấm hai lần, chuột phải, Enter hai lần, nút Mặc/Tháo) ghi hồ sơ ngay; lưu lỗi thì trả về bộ đang mặc và báo lỗi. Trạng thái ("Đã mặc …", "Đã tháo …", mặc định "Mặc hoặc tháo là lưu ngay") nằm ở dải tiêu đề; cửa sổ còn 928×488. ▲▼ cạnh Công/Thủ/Nhanh/May giờ so **món đang chọn nếu mặc** với đồ đang mặc, thấy trước khi mặc. Bỏ chữ "Đang thử". Smoke: các ca mặc kiểm hồ sơ đã lưu ngay rồi trả bộ cũ bằng `_restore_bag`; ca bàn phím chỉ cần Enter hai lần là lưu.
   - Nút ở thanh dưới và bánh răng thay trang cùng cấp. Thẻ Nhân vật (không che sảnh) vẫn nằm dưới.
   - Lối đi trong trang (Mở Túi từ thẻ Nhân vật, Mở Xưởng từ Túi) chồng trang mới lên.
   - Đóng bằng ×, Esc hoặc bấm ra vùng mờ ngoài khung chỉ đóng trang trên cùng và hiện lại trang bên dưới. Bản nháp Túi chưa lưu vẫn giữ.
@@ -383,3 +385,4 @@ Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: họ
 | 2026-12-04 | Q5 | Làm C3 trước chơi thử; C1, C2 quyết sau chơi thử; C4 chờ giới hạn túi. | C3 xong. |
 | 2026-12-04 | Q6 | Ba tab dùng navy đậm của tab Nhân vật. | Làm ở C3. |
 | 2026-12-07 | Pha D | Làm lại cả cửa sổ Túi theo bố cục concept Gunny (5 điểm), bỏ Ma công, Ma kháng. | Vòng hào quang quanh nhân vật để dành cho hiệu ứng đẳng cấp trang bị, làm sau. |
+| 2026-12-07 | D9 | Bỏ bản nháp thử đồ, Hoàn tác và Lưu: mặc là lưu ngay như Gunny. | So sánh trước khi mặc đã có ở hộp chi tiết và ▲▼ theo món đang chọn. |

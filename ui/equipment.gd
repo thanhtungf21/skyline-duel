@@ -47,8 +47,6 @@ var detail_panel: Panel
 var status: Label
 var detail_action: Button
 var secondary_action: Button
-var save_button: Button
-var cancel_button: Button
 var close_button: Button
 var preview: Panel
 var slots: Array[TextureRect] = []
@@ -62,15 +60,31 @@ var pending_item := ""
 
 
 const Stones = preload("res://equipment/forge_stones.gd")
-const BAG_NAVY := Color("#152b45")
-const BAG_GOLD := Color("#eeb65e")
+# SD-15 Pha D theme, after the Gunny bag concept: a wood frame with gold trim, parchment plates,
+# cream slots, glossy yellow actions and orange for whatever is active.
+const BAG_WOOD := Color("#6e4120")
+const BAG_TRIM := Color("#e2a63c")
+const BAG_TITLE_BAR := Color("#3f2311")
+const BAG_CREAM := Color("#fbecc8")
+const BAG_PARCH := Color("#f3e2bd")
+const BAG_PARCH_EDGE := Color("#b08048")
+const BAG_GRID := Color("#e4d3ae")
+const BAG_SLOT := Color("#fbf3e0")
+const BAG_SLOT_EMPTY := Color("#ecdfc2")
+const BAG_SLOT_EDGE := Color("#c4a372")
+const BAG_INK := Color("#4a2a12")
+const BAG_MUTED := Color("#7a5530")
+const BAG_CHIP := Color("#7a4520")
+const BAG_TAB := Color("#8c4f22")
+const BAG_GOLD := Color("#f6c443")
+const BAG_GOLD_EDGE := Color("#b97a17")
+const BAG_ORANGE := Color("#e0791f")
+const BAG_RED := Color("#cf3b26")
+const BAG_TITLE := Color("#a8410a")
 const BAG_PAPER := Color("#fbefdc")
 const BAG_EDGE := Color("#cfb893")
-const BAG_DARK := Color("#102436")
-const BAG_SLOT := Color("#23465a")
-const BAG_SLOT_EDGE := Color("#537082")
-const BAG_UP := Color("#8fe0a6")
-const BAG_DOWN := Color("#ff9c8a")
+const BAG_UP := Color("#26773a")
+const BAG_DOWN := Color("#b3301f")
 const BAG_WARN := Color("#c8641e")
 const WALLET := [["gold", "Vàng", "Kiếm Vàng khi thắng trận."], ["premium", "Xu", "Xu nạp, dùng cho món cao cấp."],
 	["bound", "Xu khóa", "Nhận Xu khóa từ nhiệm vụ, dùng để mua và gia hạn."]]
@@ -83,7 +97,7 @@ const FILTER_GAP := 6
 const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit", "weapon"]
 const BAG_TABS := [["clothes", "Trang phục"], ["weapons", "Vũ khí"], ["props", "Đạo cụ"]]
 ## Window layout at 960×540, in window coordinates (SD-15 Pha D).
-const BAG_WINDOW := Rect2(16, 10, 928, 520)
+const BAG_WINDOW := Rect2(16, 26, 928, 488)
 const BAG_AREA := Rect2(389, 46, 483, 432)
 const BAG_DETAIL := Rect2(401, 302, 459, 132)
 const BAG_TAB_X := 876.0
@@ -127,14 +141,14 @@ var bag_sorted := false
 func _build_bag() -> void:
 	# SD-15 Pha D: a window over the lobby, after the Gunny bag. Personal info on the left for every
 	# tab, the owned grid on the right with vertical tabs on its edge, the chosen item in a box under
-	# the grid, then wallet and Sort. Undo and Save close the window off at the bottom.
+	# the grid, then wallet and Sort. Wearing saves at once (D9), so there is no Undo or Save.
 	panel.draw.connect(_draw_window)
 	panel.draw.connect(S.icon.bind(panel, "bag", Vector2(26, 21), BAG_GOLD))
-	S.heading(panel, Rect2(42, 2, 60, 36), "Túi", 24).add_theme_color_override("font_color", S.WHITE)
-	var section := S.label(panel, Rect2(104, 8, 150, 26), "Thông tin cá nhân", 14, S.INK)
+	S.heading(panel, Rect2(42, 2, 60, 36), "Túi", 24).add_theme_color_override("font_color", BAG_CREAM)
+	var section := S.label(panel, Rect2(104, 8, 150, 26), "Thông tin cá nhân", 14, Color.WHITE)
 	section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	section.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	section.add_theme_stylebox_override("normal", UI.panel_style(BAG_GOLD, BAG_GOLD.darkened(0.3), 7))
+	section.add_theme_stylebox_override("normal", UI.panel_style(BAG_ORANGE, BAG_TRIM, 7))
 	var tabs := ButtonGroup.new()
 	bag_tabs.clear()
 	for index in range(BAG_TABS.size()):
@@ -149,6 +163,13 @@ func _build_bag() -> void:
 		button.pressed.connect(_set_bag_tab.bind(entry[0]))
 		button.toggled.connect(func(_on: bool) -> void: button.queue_redraw())
 		button.draw.connect(_draw_vertical_tab.bind(button))
+		var idle := UI.panel_style(BAG_TAB, BAG_TRIM, 10)
+		var lit := UI.panel_style(BAG_GOLD, BAG_GOLD_EDGE, 10)
+		lit.set_border_width_all(2)
+		button.add_theme_stylebox_override("normal", idle)
+		button.add_theme_stylebox_override("hover", UI.panel_style(BAG_TAB.lightened(0.1), BAG_TRIM, 10))
+		button.add_theme_stylebox_override("pressed", lit)
+		button.add_theme_stylebox_override("hover_pressed", lit)
 		bag_tabs[entry[0]] = button
 
 	# Tab order follows tree order: the slots on the left first, then search above the filters.
@@ -156,10 +177,10 @@ func _build_bag() -> void:
 	var cloth := bag_tab == "clothes"
 	var weapons := bag_tab == "weapons"
 	var area := BAG_AREA
-	_bag_plate(area)
+	_bag_plate(area, BAG_GRID)
 	var titles := {"clothes": "Trang phục sở hữu", "weapons": "Vũ khí sở hữu", "props": "Đạo cụ"}
 	S.heading(panel, Rect2(area.position.x + 12, area.position.y + 6, 240, 30), titles[bag_tab], 19) \
-		.add_theme_color_override("font_color", S.WHITE)
+		.add_theme_color_override("font_color", BAG_INK)
 	var hints := {"clothes": "Tìm trang phục", "weapons": "Tìm vũ khí", "props": "Tìm vật phẩm"}
 	_add_search(Rect2(area.end.x - 212, area.position.y + 6, 200, 30), hints[bag_tab])
 	if not weapons:
@@ -181,12 +202,12 @@ func _build_bag() -> void:
 	grid.add_theme_constant_override("h_separation", TILE_GAP)
 	grid.add_theme_constant_override("v_separation", TILE_GAP)
 	scroller.add_child(grid)
-	empty_label = S.label(panel, Rect2(scroller.position + Vector2(24, 30), Vector2(scroller.size.x - 48, 70)), "", 15, S.WHITE)
+	empty_label = S.label(panel, Rect2(scroller.position + Vector2(24, 30), Vector2(scroller.size.x - 48, 70)), "", 15, BAG_MUTED)
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	empty_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var backing := UI.panel_style(BAG_DARK, BAG_SLOT_EDGE, 10)
+	var backing := UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 10)
 	empty_label.add_theme_stylebox_override("normal", backing)
 
 	# The chosen item: icon, then name, kind, value and note in one column, actions on the right.
@@ -197,13 +218,13 @@ func _build_bag() -> void:
 	detail_stage.draw.connect(_draw_detail_stage)
 	detail_icon = S.item_image(detail_stage, Rect2(12, 12, 62, 62))
 	detail_name = S.heading(detail, Rect2(102, 4, text_width, 26), "", 17)
-	detail_name.add_theme_color_override("font_color", BAG_GOLD)
-	detail_type = S.label(detail, Rect2(102, 30, text_width, 20), "", 13, S.WHITE)
-	detail_value = S.label(detail, Rect2(102, 51, text_width, 20), "", 14, S.WHITE)
-	detail_note = S.label(detail, Rect2(102, 71, text_width, 39), "", 13, S.WHITE)
+	detail_name.add_theme_color_override("font_color", BAG_TITLE)
+	detail_type = S.label(detail, Rect2(102, 30, text_width, 20), "", 13, BAG_INK)
+	detail_value = S.label(detail, Rect2(102, 51, text_width, 20), "", 14, BAG_INK)
+	detail_note = S.label(detail, Rect2(102, 71, text_width, 39), "", 13, BAG_INK)
 	detail_note.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	detail_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail_status = S.label(detail, Rect2(102, 110, text_width, 18), "", 13, BAG_GOLD)
+	detail_status = S.label(detail, Rect2(102, 110, text_width, 18), "", 13, BAG_TITLE)
 	var right := BAG_DETAIL.size.x - 140
 	detail_action = _bag_button(detail, Rect2(right, 8, 132, 32), "", 15, true)
 	detail_action.pressed.connect(_activate)
@@ -221,7 +242,7 @@ func _build_bag() -> void:
 		detail_compare.position = Vector2(102, 52)
 		detail_compare.size = Vector2(text_width, 50)
 		detail_compare.add_theme_font_size_override("normal_font_size", 15)
-		detail_compare.add_theme_color_override("default_color", S.WHITE)
+		detail_compare.add_theme_color_override("default_color", BAG_INK)
 		detail.add_child(detail_compare)
 	elif weapons:
 		skin_picker = OptionButton.new()
@@ -236,10 +257,12 @@ func _build_bag() -> void:
 		var style := UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 7)
 		for state in ["normal", "hover", "pressed"]:
 			skin_picker.add_theme_stylebox_override(state, style)
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			skin_picker.add_theme_color_override(state, BAG_INK)
 
 	var under := area.end.y - 38
 	_build_wallet(panel, Vector2(area.position.x + 12, under + 1))
-	sort_button = _bag_button(panel, Rect2(area.end.x - 112, under, 100, 30), "Sắp xếp", 14)
+	sort_button = _bag_button(panel, Rect2(area.end.x - 112, under, 100, 30), "Sắp xếp", 14, true)
 	sort_button.toggle_mode = true
 	sort_button.set_pressed_no_signal(bag_sorted)
 	sort_button.tooltip_text = "Xếp theo loại, cấp cường hóa rồi tên"
@@ -247,23 +270,29 @@ func _build_bag() -> void:
 		bag_sorted = on
 		_refresh())
 
-	var bottom := panel.size.y - 38
-	status = S.label(panel, Rect2(16, bottom, 360, 32), "", 13, S.WHITE)
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# SD-15 D9: wearing saves at once, as in Gunny, so the bottom Undo and Save bar is gone and the
+	# last result reads in the title bar.
+	status = S.label(panel, Rect2(262, 6, panel.size.x - 316, 30), "", 13, BAG_CREAM)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	close_button = _bag_button(panel, Rect2(panel.size.x - 44, 5, 36, 32), "×", 18)
 	close_button.set("accessibility_name", "Đóng túi")
 	close_button.tooltip_text = "Đóng (Esc)"
 	close_button.pressed.connect(close_requested.emit)
-	cancel_button = _bag_button(panel, Rect2(BAG_AREA.end.x - 324, bottom, 130, 32), "Hoàn tác", 15)
-	cancel_button.pressed.connect(_cancel)
-	save_button = _bag_button(panel, Rect2(BAG_AREA.end.x - 186, bottom, 186, 32), "Lưu trang bị", 17, true)
-	save_button.pressed.connect(_save)
+	var shut := UI.panel_style(BAG_RED, BAG_TRIM, 8)
+	shut.set_border_width_all(2)
+	close_button.add_theme_stylebox_override("normal", shut)
+	close_button.add_theme_stylebox_override("hover", UI.panel_style(BAG_RED.lightened(0.12), BAG_TRIM, 8))
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		close_button.add_theme_color_override(state, Color.WHITE)
 
 
 func _draw_window() -> void:
-	panel.draw_style_box(UI.panel_style(BAG_DARK, Color.TRANSPARENT, 12), Rect2(3, 3, panel.size.x - 6, 37))
-	panel.draw_line(Vector2(12, 41), Vector2(panel.size.x - 12, 41), Color(BAG_GOLD, 0.7), 1.2, true)
+	panel.draw_style_box(UI.panel_style(BAG_TITLE_BAR, Color.TRANSPARENT, 10), Rect2(4, 4, panel.size.x - 8, 36))
+	panel.draw_line(Vector2(8, 41), Vector2(panel.size.x - 8, 41), BAG_TRIM, 1.5, true)
+	var inner := UI.panel_style(Color.TRANSPARENT, Color(BAG_TRIM, 0.45), 11)
+	inner.draw_center = false
+	panel.draw_style_box(inner, Rect2(4, 4, panel.size.x - 8, panel.size.y - 8))
 
 
 ## Bag tabs stand on the right edge of the grid, their words turned to read top to bottom.
@@ -274,7 +303,7 @@ func _draw_vertical_tab(button: Button) -> void:
 	var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
 	button.draw_set_transform(button.size * 0.5, PI * 0.5)
 	button.draw_string(font, Vector2(-width * 0.5, 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, points,
-		S.WHITE if button.button_pressed else S.INK)
+		BAG_INK if button.button_pressed else BAG_CREAM)
 	button.draw_set_transform(Vector2.ZERO)
 
 
@@ -316,17 +345,21 @@ func _bag_tile_size() -> Vector2:
 	return BAG_TILE
 
 
-func _bag_plate(bounds: Rect2) -> Panel:
-	# SD-15 C3 (Q6): all three tabs share the dark navy plate of the Character tab.
-	return S.panel(panel, bounds, BAG_DARK, BAG_SLOT_EDGE, 10)
+func _bag_plate(bounds: Rect2, fill := BAG_PARCH) -> Panel:
+	# SD-15 Pha D: parchment plates on the wood frame, the same on all three tabs.
+	return S.panel(panel, bounds, fill, BAG_PARCH_EDGE, 10)
 
 
 func _bag_button(parent: Control, bounds: Rect2, title: String, points: int, primary := false) -> Button:
-	var button := S.button(parent, bounds, title, Color("#ffcb66") if primary else BAG_PAPER, S.INK, BAG_EDGE)
+	var button := S.button(parent, bounds, title, BAG_GOLD if primary else BAG_SLOT, BAG_INK,
+		BAG_GOLD_EDGE if primary else BAG_SLOT_EDGE)
 	button.add_theme_font_size_override("font_size", points)
 	if points >= 17:
 		button.add_theme_font_override("font", S.SERIF)
-	var active := UI.panel_style(Color("#145f61"), BAG_GOLD, 10)
+	if primary:
+		button.draw.connect(_draw_gloss.bind(button))
+	button.add_theme_stylebox_override("focus", _bag_focus())
+	var active := UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 10)
 	active.set_border_width_all(2)
 	button.add_theme_stylebox_override("pressed", active)
 	button.add_theme_stylebox_override("hover_pressed", active)
@@ -335,11 +368,29 @@ func _bag_button(parent: Control, bounds: Rect2, title: String, points: int, pri
 	return button
 
 
+## Keyboard focus ring in the bag's orange, in place of the shop's teal.
+func _bag_focus() -> StyleBoxFlat:
+	var focus := UI.panel_style(Color.TRANSPARENT, BAG_ORANGE, 8)
+	focus.draw_center = false
+	focus.set_border_width_all(2)
+	return focus
+
+
+## The shine on the top half of a yellow action button, as on the concept's buttons.
+func _draw_gloss(button: Button) -> void:
+	if button.button_pressed or button.disabled:
+		return
+	var shine := UI.panel_style(Color(1, 1, 1, 0.3), Color.TRANSPARENT, 7)
+	shine.corner_radius_bottom_left = 2
+	shine.corner_radius_bottom_right = 2
+	button.draw_style_box(shine, Rect2(3, 2, button.size.x - 6, button.size.y * 0.42))
+
+
 func _build_fitting() -> void:
 	# SD-15 Pha D: the Gunny-style personal sheet. Level badge and name on top, the figure framed by
 	# three slots a side, a full-width experience bar, then totals in captioned rows beside coloured
 	# plaques for what they add up to. No glow ring around the figure: that is saved for gear rank.
-	var fitting := _bag_plate(Rect2(12, 46, 365, 415))
+	var fitting := _bag_plate(Rect2(12, 46, 365, 432))
 	var badge := Control.new()
 	badge.position = Vector2(10, 5)
 	badge.size = Vector2(36, 36)
@@ -350,8 +401,8 @@ func _build_fitting() -> void:
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	level_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	S.heading(fitting, Rect2(54, 5, 200, 36), "Khách P1", 22).add_theme_color_override("font_color", S.WHITE)
-	preview = S.panel(fitting, Rect2(94, 46, 177, 204), S.MINT)
+	S.heading(fitting, Rect2(54, 5, 200, 36), "Khách P1", 22).add_theme_color_override("font_color", BAG_INK)
+	preview = S.panel(fitting, Rect2(94, 46, 177, 204), BAG_SLOT, BAG_SLOT_EDGE)
 	preview.clip_contents = true
 	preview.draw.connect(_draw_preview)
 	fit_tiles.clear()
@@ -369,10 +420,11 @@ func _build_fitting() -> void:
 			tile.draw.connect(_draw_worn_kit.bind(tile))
 		tile.draw.connect(_draw_fit_slot.bind(tile, slot))
 		fit_tiles.append(tile)
-	S.label(fitting, Rect2(10, 256, 28, 20), "KN", 13, BAG_GOLD).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	S.label(fitting, Rect2(10, 256, 28, 20), "KN", 13, BAG_INK).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	xp_meter = UI.meter(fitting, Rect2(38, 260, 266, 12), BAG_GOLD)
 	xp_meter.mouse_filter = Control.MOUSE_FILTER_STOP
-	xp_percent = S.label(fitting, Rect2(306, 256, 49, 20), "", 13, S.WHITE)
+	xp_meter.add_theme_stylebox_override("background", UI.panel_style(BAG_CHIP, BAG_TITLE_BAR, 4))
+	xp_percent = S.label(fitting, Rect2(306, 256, 49, 20), "", 13, BAG_INK)
 	xp_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	xp_percent.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	stat_values.clear()
@@ -381,9 +433,9 @@ func _build_fitting() -> void:
 	for index in range(TOTAL_STATS.size()):
 		var key: String = TOTAL_STATS[index][0]
 		var row := Rect2(10, 284 + index * 27, 58, 25)
-		var name := _plaque_label(fitting, row, TOTAL_STATS[index][1], 14, UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 5))
+		var name := _plaque_label(fitting, row, TOTAL_STATS[index][1], 14, UI.panel_style(BAG_CHIP, BAG_TITLE_BAR, 5))
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var value := S.label(fitting, Rect2(70, row.position.y, 60, 25), "", 15, S.WHITE)
+		var value := S.label(fitting, Rect2(70, row.position.y, 60, 25), "", 15, BAG_INK)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		var delta := S.label(fitting, Rect2(134, row.position.y, 50, 25), "", 13, BAG_UP)
@@ -402,7 +454,7 @@ func _build_fitting() -> void:
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		value.set_meta("caption", name)
 		derived_values[key] = value
-	var fair := S.label(fitting, Rect2(12, 393, 340, 18), "Phòng Công bằng: mọi người HP %d" % MatchRules.MAX_HP, 13, BAG_EDGE)
+	var fair := S.label(fitting, Rect2(12, 404, 340, 18), "Phòng Công bằng: mọi người HP %d" % MatchRules.MAX_HP, 13, BAG_MUTED)
 	fair.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
@@ -424,7 +476,8 @@ func _draw_level_badge(badge: Control) -> void:
 
 func _refresh_fitting(demo_gear: Dictionary) -> void:
 	var summary := Economy.profile_summary(profile, demo_gear)
-	var saved := Economy.profile_summary(profile, Catalog.demo_loadout(committed))
+	var tried := _try_on(demo_gear)
+	var next := summary if tried.is_empty() else Economy.profile_summary(profile, tried)
 	var progress: Vector2i = summary.progress
 	level_label.text = str(summary.level)
 	level_label.get_parent().tooltip_text = "Cấp %d" % summary.level
@@ -436,7 +489,7 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 	var combat: Dictionary = summary.combat
 	for entry: Array in TOTAL_STATS:
 		var key: String = entry[0]
-		var change := int(stats[key]) - int(saved.stats[key])
+		var change := int(next.stats[key]) - int(stats[key])
 		stat_values[key].text = str(stats[key])
 		stat_deltas[key].text = "" if change == 0 else ("▲%d" % change if change > 0 else "▼%d" % -change)
 		stat_deltas[key].add_theme_color_override("font_color", BAG_UP if change > 0 else BAG_DOWN)
@@ -469,6 +522,22 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 		fit_tiles[index].queue_redraw()
 
 
+## The worn set with the selected item put on, for the ▲▼ beside the totals (SD-15 D9);
+## empty when the item cannot be worn now or is already worn.
+func _try_on(worn_gear: Dictionary) -> Dictionary:
+	if bag_tab == "props" or not Catalog.can_equip(selected_id):
+		return {}
+	if not Profile.is_active(Profile.item_record(profile, selected_id)):
+		return {}
+	var slot: String = _definition(selected_id).get("slot_type", "")
+	var key := "shirt" if slot == "kit" else slot
+	if key.is_empty() or worn_gear.get(key) == selected_id:
+		return {}
+	var gear := worn_gear.duplicate()
+	gear[key] = selected_id
+	return gear
+
+
 ## Slot the selected item would go into, so that slot can light up (B5).
 func _fit_target() -> String:
 	if bag_tab != "clothes" or not Catalog.can_equip(selected_id):
@@ -484,9 +553,9 @@ func _draw_fit_slot(tile: Button, slot: String) -> void:
 		var inset := Rect2(Vector2(5, 21), tile.size - Vector2(10, 26))
 		var corners := [inset.position, Vector2(inset.end.x, inset.position.y), inset.end, Vector2(inset.position.x, inset.end.y)]
 		for side in 4:
-			tile.draw_dashed_line(corners[side], corners[(side + 1) % 4], BAG_EDGE.darkened(0.25), 1.0, 4.0)
+			tile.draw_dashed_line(corners[side], corners[(side + 1) % 4], BAG_SLOT_EDGE, 1.0, 4.0)
 		tile.draw_string(ThemeDB.fallback_font, Vector2(0, inset.get_center().y + 5), "Trống",
-			HORIZONTAL_ALIGNMENT_CENTER, tile.size.x, 13, BAG_EDGE)
+			HORIZONTAL_ALIGNMENT_CENTER, tile.size.x, 13, BAG_MUTED)
 	else:
 		var definition := Catalog.item(item_id)
 		var level := Economy.weapon_level(profile, definition) if slot == "weapon" \
@@ -499,7 +568,7 @@ func _draw_fit_slot(tile: Button, slot: String) -> void:
 		edge.draw_center = false
 		edge.set_border_width_all(2)
 		edge.set_corner_radius_all(8)
-		edge.border_color = Color(BAG_GOLD, glow)
+		edge.border_color = Color(BAG_ORANGE, glow)
 		tile.draw_style_box(edge, Rect2(Vector2.ZERO, tile.size))
 
 
@@ -543,15 +612,9 @@ func _ready() -> void:
 
 
 func show_page(shop: bool, data: Dictionary) -> void:
-	var edited := draft != committed
 	profile = data
 	committed = Profile.loadout(profile)
-	if not edited:
-		draft = committed.duplicate()
-	else:
-		for slot in draft.keys():
-			if slot != "frame" and not Profile.is_active(Profile.item_record(profile, draft[slot])):
-				draft.erase(slot)
+	draft = committed.duplicate()
 	var changed_page := is_shop != shop
 	is_shop = shop
 	show()
@@ -604,7 +667,8 @@ func _build() -> void:
 	skin_picker = null
 
 	if not is_shop:
-		panel = S.panel(self, BAG_WINDOW, BAG_NAVY, BAG_GOLD, 14)
+		panel = S.panel(self, BAG_WINDOW, BAG_WOOD, BAG_TRIM, 14)
+		(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(3)
 		panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		_build_bag()
 		_build_confirmation()
@@ -675,8 +739,18 @@ func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
 		tab.add_theme_font_size_override("font_size", points)
 		tab.toggle_mode = true
 		tab.button_group = group
-		tab.add_theme_stylebox_override("pressed", UI.panel_style(S.MINT, S.TEAL, 8))
-		tab.add_theme_stylebox_override("hover_pressed", UI.panel_style(S.MINT, S.TEAL, 8))
+		if is_shop:
+			tab.add_theme_stylebox_override("pressed", UI.panel_style(S.MINT, S.TEAL, 8))
+			tab.add_theme_stylebox_override("hover_pressed", UI.panel_style(S.MINT, S.TEAL, 8))
+		else:
+			tab.add_theme_stylebox_override("normal", UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 8))
+			tab.add_theme_stylebox_override("hover", UI.panel_style(Color.WHITE, BAG_SLOT_EDGE, 8))
+			tab.add_theme_stylebox_override("pressed", UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 8))
+			tab.add_theme_stylebox_override("hover_pressed", UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 8))
+			for state in ["font_color", "font_hover_color", "font_focus_color"]:
+				tab.add_theme_color_override(state, BAG_INK)
+			tab.add_theme_color_override("font_pressed_color", Color.WHITE)
+			tab.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
 		tab.set_pressed_no_signal(item[0] == category)
 		tab.set_meta("filter", item[0])
 		tab.pressed.connect(_set_filter.bind(item[0]))
@@ -989,13 +1063,14 @@ func _refresh_tiles() -> void:
 			card.tooltip_text = title + "\nHết hạn · Chọn rồi bấm Gia hạn"
 		card.set("accessibility_name", title)
 		var chosen := active and _bag_row(selected_id) == item_id
-		var fill := BAG_SLOT if active else BAG_NAVY
-		var edge := BAG_GOLD if chosen else BAG_SLOT_EDGE
+		var fill := BAG_SLOT if active else BAG_SLOT_EMPTY
+		var edge := BAG_ORANGE if chosen else BAG_SLOT_EDGE
 		var style := UI.panel_style(fill, edge, 8)
 		style.set_border_width_all(2 if chosen else 1)
 		card.add_theme_stylebox_override("normal", style)
 		card.add_theme_stylebox_override("hover", UI.panel_style(fill.lightened(0.06), edge, 8))
 		card.add_theme_stylebox_override("disabled", style)
+		card.add_theme_stylebox_override("focus", _bag_focus())
 		card.queue_redraw()
 
 
@@ -1036,10 +1111,8 @@ func _refresh_bag() -> void:
 			S.show_item(slots[index], Catalog.item(demo_gear.get(slot, "")))
 	_refresh_fitting(demo_gear)
 	detail_status.text = ""
-	var edited := committed != draft
-	save_button.disabled = not edited
-	cancel_button.disabled = not edited
-	status.text = "Thay đổi chưa lưu" if edited else "Bộ đã lưu"
+	if status.text.is_empty():
+		status.text = "Mặc hoặc tháo là lưu ngay"
 	_refresh_wallet()
 	if is_instance_valid(preview):
 		preview.queue_redraw()
@@ -1083,7 +1156,7 @@ func _refresh_bag() -> void:
 	var expired := not Profile.is_active(record)
 	if worn and not expired and bag_tab != "clothes":
 		if not standard:
-			detail_type.text = "Đang thử" if draft != committed else "Đang trang bị"
+			detail_type.text = "Đang trang bị"
 	if not gender.is_empty():
 		detail_type.text += " · %s" % gender
 	if is_instance_valid(detail_compare):
@@ -1095,7 +1168,7 @@ func _refresh_bag() -> void:
 		detail_value.text = "Sát thương %d" % Economy.weapon_damage(definition, level)
 		detail_note.text = "Công %d  ·  Thủ %d\nNhanh %d  ·  May %d" % [stats.attack, stats.defence, stats.agility, stats.luck]
 		if bag_tab == "weapons":
-			detail_status.text = "" if not worn else ("Đang thử" if draft.weapon != committed.get("weapon") else "Đang trang bị")
+			detail_status.text = "Đang trang bị" if worn else ""
 			# A hidden saved weapon falls back to the demo default, which the match then uses.
 			if not worn and demo_gear.weapon == selected_id:
 				detail_status.text = "Đang dùng · vũ khí mặc định"
@@ -1188,7 +1261,7 @@ func _compare_bbcode(definition: Dictionary, worn: bool, record: Dictionary) -> 
 	if not lapsed.is_empty():
 		return "[color=#%s]%s[/color]" % [BAG_DOWN.to_html(false), lapsed]
 	if worn:
-		return "[color=#%s]%s[/color]" % [BAG_GOLD.to_html(false), "Đang thử" if draft != committed else "Đang mặc"]
+		return "[color=#%s]%s[/color]" % [BAG_TITLE.to_html(false), "Đang mặc"]
 	if definition.slot_type == "outfit":
 		return "Đổi toàn bộ ngoại hình"
 	if definition.kind == "cosmetic":
@@ -1267,7 +1340,8 @@ func _activate(equip_only := false) -> void:
 		draft.erase(slot)
 	else:
 		draft[slot] = selected_id
-	_refresh()
+	var title: String = "Súng chuẩn" if Catalog.is_standard_weapon(selected_id) else _definition(selected_id).get("name", "")
+	_save(("Đã tháo %s." if worn else "Đã mặc %s.") % title.get_slice(" · ", 0))
 
 
 func _secondary() -> void:
@@ -1293,9 +1367,8 @@ func _confirm(action: Economy.Action) -> void:
 func _complete_purchase() -> void:
 	var result := Economy.transact(pending_action, pending_item)
 	profile = Profile.load_profile()
-	if draft == committed:
-		committed = Profile.loadout(profile)
-		draft = committed.duplicate()
+	committed = Profile.loadout(profile)
+	draft = committed.duplicate()
 	_refresh()
 	profile_changed.emit(profile)
 	if result == OK:
@@ -1305,21 +1378,18 @@ func _complete_purchase() -> void:
 		status.text = "Giao dịch chưa được lưu." if issue.is_empty() else issue
 
 
-func _cancel() -> void:
-	draft = committed.duplicate()
-	_refresh()
-
-
-func _save() -> void:
-	var result := Profile.save_loadout(profile, draft)
-	if result != OK:
-		status.text = "Không lưu được bộ đồ."
+## SD-15 D9: every wear or take-off is written at once; a failed write puts the saved set back.
+func _save(done: String) -> void:
+	if Profile.save_loadout(profile, draft) != OK:
+		draft = committed.duplicate()
+		status.text = "Không lưu được bộ đồ. Đã trả về bộ đang mặc."
+		_refresh()
 		return
 	profile = Profile.load_profile()
 	committed = Profile.loadout(profile)
 	draft = committed.duplicate()
+	status.text = done
 	_refresh()
-	status.text = "Đã lưu bộ đồ."
 	profile_changed.emit(profile)
 
 
@@ -1340,7 +1410,9 @@ func _draw_preview() -> void:
 		S.stage(preview, center, 63)
 		rig.draw(preview, Vector2(center.x, preview.size.y - 19), 1.0, 26.0, 2.43)
 	else:
-		S.stage(preview, center + Vector2(0, 34), 60)
+		# A parchment floor instead of the shop's mint stage, to sit in the wood-and-paper window.
+		preview.draw_circle(center + Vector2(0, 34), 60, BAG_PARCH, true, -1, true)
+		preview.draw_arc(center + Vector2(0, 34), 65, 0, TAU, 64, BAG_SLOT_EDGE, 1.25, true)
 		rig.draw(preview, Vector2(center.x, center.y + 95), 1.0, 26.0, 3.3, {"hide_shadow": true})
 
 func _draw_detail_stage() -> void:

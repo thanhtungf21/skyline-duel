@@ -1165,8 +1165,9 @@ func _check_lobby() -> void:
 	var prop_tile: StyleBoxFlat = browser.cards[0].get_theme_stylebox("normal")
 	var prop_plate: StyleBoxFlat = browser.detail_panel.get_theme_stylebox("panel")
 	_check(prop_tile.bg_color == browser.BAG_SLOT and prop_plate.bg_color == browser.BAG_DARK
-		and browser.detail_name.get_theme_color("font_color") == browser.S.WHITE,
-		"Props share the navy plate, slot tiles and white detail text of the other tabs (C3)")
+		and browser.detail_name.get_theme_color("font_color") == browser.BAG_GOLD
+		and browser.detail_type.get_theme_color("font_color") == browser.S.WHITE,
+		"Props share the navy plate, slot tiles and gold-name detail box of the other tabs (C3, Pha D)")
 	var bound_chip: Label = browser.wallet_values.bound
 	var billion: String = browser.short_balance(1_000_000_000)
 	_check(bound_chip.text == browser.short_balance(Economy.balance(browser.profile, "bound"))
@@ -1189,7 +1190,7 @@ func _check_lobby() -> void:
 		and browser.scroller.get_global_rect().end.y <= browser.detail_panel.get_global_rect().position.y,
 		"The clothes strip shows the stat change of the selected garment below its name")
 	var fitted := Economy.profile_summary(browser.profile, Catalog.demo_loadout(browser.draft))
-	var totals_match: bool = browser.bag_tabs.clothes.text == "Nhân vật" and browser.slots.size() == 6
+	var totals_match: bool = browser.bag_tabs.clothes.get_meta("title") == "Trang phục" and browser.slots.size() == 6
 	for key: String in ["attack", "defence", "agility", "luck"]:
 		totals_match = totals_match and browser.stat_values[key].text == str(fitted.stats[key]) \
 			and browser.stat_deltas[key].text.is_empty()
@@ -1302,7 +1303,28 @@ func _check_lobby() -> void:
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
 	await _frames(2)
-	_check(menu.current_page == "home" and lobby.area_buttons.duel.has_focus(), "Escape closes the menu and restores lobby keyboard focus")
+	_check(menu.current_page == "person" and menu.page_stack == ["person"],
+		"Escape closes Settings and shows the Person card that was open under it")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _frames(2)
+	var focused := get_root().gui_get_focus_owner()
+	_check(menu.current_page == "home" and menu.page_stack.is_empty() and focused != null and focused.is_visible_in_tree(),
+		"A second Escape returns to the lobby with focus on a visible control")
+	menu.open_from_dock("bag")
+	await _frames(2)
+	menu.open("forge")
+	await _frames(2)
+	menu.close_page()
+	await _frames(2)
+	_check(menu.current_page == "bag" and menu.browser.visible and menu.page_stack == ["bag"],
+		"Closing the Workshop opened from the bag shows the bag again")
+	await _mouse_click(Vector2(6, 536))
+	await _frames(2)
+	_check(menu.current_page == "home" and not menu.browser.visible and lobby.area_buttons.duel.visible
+		and not lobby.area_buttons.duel.disabled and lobby.quick_duel.visible,
+		"A click outside the bag window closes it and the lobby can open a room again")
+	lobby.area_buttons.duel.grab_focus()
 
 	_key(KEY_ENTER, true)
 	_key(KEY_ENTER, false)
@@ -1407,7 +1429,7 @@ func _bag_sizes(browser: Control) -> Array:
 
 func _filters_fit(browser: Control) -> bool:
 	var fits: bool = not browser.filters.is_empty()
-	var right: float = browser.detail_panel.get_global_rect().position.x if browser.bag_tab == "props" else INF
+	var right: float = browser.scroller.get_global_rect().end.x
 	for tab: Button in browser.filters:
 		if not is_instance_valid(tab) or not tab.is_visible_in_tree():
 			continue
@@ -1502,7 +1524,10 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 		await _frames(2)
 	var worn: bool = browser.draft.get(Catalog.item(target).slot_type) == target
 	browser.detail_action.grab_focus()
-	for press in 2:
+	# Pha D: Sort and the window's × sit between the detail action and Hoàn tác.
+	for press in 5:
+		if browser.cancel_button.has_focus():
+			break
 		_key(KEY_TAB, true)
 		_key(KEY_TAB, false)
 		await _frames(2)

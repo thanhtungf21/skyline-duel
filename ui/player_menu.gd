@@ -25,6 +25,11 @@ const NAVY := Color("#122a43")
 const BRASS := Color("#dca85c")
 
 var current_page := "home"
+## Open pages, bottom first. Every page is a modal over the lobby: closing one shows the page
+## under it (Bag over Person, Workshop over Bag), and closing the last returns to the lobby as it was.
+var page_stack: Array[String] = []
+## Lobby control that had focus before the first page opened, given focus back on return.
+var return_focus: Control
 var profile: Dictionary
 var browser: Control
 var dim: ColorRect
@@ -64,12 +69,17 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color("#122f2d", 0.55)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	# A click outside a covering page closes it, like any modal.
+	dim.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			accept_event()
+			close_page())
 	add_child(dim)
 	dim.hide()
 	browser = EQUIPMENT.instantiate()
 	add_child(browser)
 	browser.hide()
-	browser.close_requested.connect(open.bind("home"))
+	browser.close_requested.connect(close_page)
 	browser.profile_changed.connect(_accept_profile)
 	browser.workshop_requested.connect(_open_workshop)
 	browser.bag_requested.connect(_show_owned)
@@ -143,7 +153,7 @@ func _build_toolbar() -> void:
 		var entry: Array = DOCK[index]
 		var button := Hud.dock_tile(hud_layer, Vector2(734 + 74 * index, 474), entry[1], entry[2], Color(entry[3]))
 		button.toggle_mode = true
-		button.pressed.connect(open.bind(entry[0]))
+		button.pressed.connect(open_from_dock.bind(entry[0]))
 		toolbar[entry[0]] = button
 	var settings := Hud.bare_button(hud_layer, Rect2(905, 6, 42, 42), "Cài đặt")
 	settings.toggle_mode = true
@@ -155,7 +165,7 @@ func _build_toolbar() -> void:
 		Hud.glyph(settings, "gear", Vector2(21, 21), 1.15))
 	for signal_name in ["mouse_entered", "mouse_exited", "focus_entered", "focus_exited", "toggled"]:
 		settings.connect(signal_name, settings.queue_redraw.unbind(1) if signal_name == "toggled" else settings.queue_redraw)
-	settings.pressed.connect(open.bind("settings"))
+	settings.pressed.connect(open_from_dock.bind("settings"))
 	toolbar["settings"] = settings
 
 
@@ -185,6 +195,36 @@ func _hide_hint(button: Control) -> void:
 
 
 func open(page: String) -> void:
+	if page == "home":
+		page_stack.clear()
+	elif page_stack.has(page):
+		page_stack.resize(page_stack.find(page) + 1)
+	else:
+		if page_stack.is_empty():
+			return_focus = get_viewport().gui_get_focus_owner()
+		page_stack.append(page)
+	_show(page)
+
+
+## Dock and gear pages are peers: one replaces another, and only the Person card, which leaves the
+## lobby in view, stays underneath. Links inside a page (Mở Túi, Mở Xưởng) stack with open().
+func open_from_dock(page: String) -> void:
+	if not page_stack.is_empty():
+		var base := page_stack.slice(0, 1) if page_stack[0] == "person" and page != "person" else []
+		if page_stack.has(page):
+			base = page_stack.slice(0, page_stack.find(page))
+		page_stack.assign(base)
+	open(page)
+
+
+## Closes the top page and shows the one under it, or the lobby when none is left.
+func close_page() -> void:
+	if not page_stack.is_empty():
+		page_stack.pop_back()
+	_show("home" if page_stack.is_empty() else page_stack[-1])
+
+
+func _show(page: String) -> void:
 	current_page = page
 	_accept_profile(Profile.load_profile())
 	for key in toolbar:
@@ -221,6 +261,11 @@ func open(page: String) -> void:
 		"forge", "settings":
 			_build_service(page)
 	page_changed.emit(page)
+	if page == "home" and is_instance_valid(return_focus) and return_focus.is_visible_in_tree() \
+			and return_focus.focus_mode != Control.FOCUS_NONE:
+		return_focus.grab_focus()
+	if page == "home":
+		return_focus = null
 
 
 func _open_workshop(item_id: String) -> void:
@@ -234,7 +279,10 @@ func _show_owned(item_id: String) -> void:
 
 
 func _toggle_person() -> void:
-	open("home" if current_page == "person" else "person")
+	if current_page == "person":
+		close_page()
+	else:
+		open("person")
 
 
 func _accept_profile(data: Dictionary) -> void:
@@ -272,7 +320,7 @@ func _make_page(bounds: Rect2, title: String) -> Button:
 	S.heading(content, Rect2(18, 8, bounds.size.x - 83, 38), title)
 	var back := S.button(content, Rect2(bounds.size.x - 48, 11, 34, 34), "×")
 	back.set("accessibility_name", "Đóng")
-	back.pressed.connect(open.bind("home"))
+	back.pressed.connect(close_page)
 	return back
 
 
@@ -296,13 +344,19 @@ func _build_person() -> void:
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	xp_bar.tooltip_text = "KN tối đa" if progress.y == 0 else "KN %d / %d" % [progress.x, progress.y]
 	var combat: Dictionary = summary.combat
-	var derived := [["Sát thương", str(combat.damage)], ["HP tối đa", str(combat.get("max_hp", 0))],
-		["Thể lực", str(summary.stamina)], ["Chí mạng", "%d%%" % roundi(combat.crit * 100)]]
+	var derived := [["damage", "Sát thương", str(combat.damage)], ["max_hp", "HP tối đa", str(combat.get("max_hp", 0))],
+		["stamina", "Thể lực", str(summary.stamina)], ["crit", "Chí mạng", "%d%%" % roundi(combat.crit * 100)]]
 	for index in range(derived.size()):
+		# Same coloured plaques as the bag's Character tab (SD-15 Pha D).
 		var row := Rect2(190, 128 + index * 26, 180, 24)
-		S.label(content, row, derived[index][0], 15, S.MUTED)
-		var value := S.label(content, row, derived[index][1], 15, S.INK)
+		var style := UI.panel_style(S.STAT_TINTS[derived[index][0]], Color.TRANSPARENT, 5)
+		style.content_margin_left = 8
+		var name := S.label(content, row, derived[index][1], 15, S.WHITE)
+		name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name.add_theme_stylebox_override("normal", style)
+		var value := S.label(content, Rect2(row.position, row.size - Vector2(8, 0)), derived[index][2], 15, S.WHITE)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var stats: Dictionary = summary.stats
 	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["May", stats.luck]]
 	stat_chips.clear()
@@ -370,4 +424,4 @@ func _draw_person() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if current_page != "home" and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
-		open("home")
+		close_page()

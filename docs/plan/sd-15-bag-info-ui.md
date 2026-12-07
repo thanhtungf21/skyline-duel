@@ -10,6 +10,7 @@ Kế hoạch sửa giao diện Túi (`ui/equipment.gd`) và trang Nhân vật (`
 - [Pha A · Sửa lỗi và hiện thông tin đã có](#pha-a--sửa-lỗi-và-hiện-thông-tin-đã-có)
 - [Pha B · Tab Nhân vật theo bố cục 4.1](#pha-b--tab-nhân-vật-theo-bố-cục-41)
 - [Pha C · Tùy chọn sau chơi thử](#pha-c--tùy-chọn-sau-chơi-thử)
+- [Pha D · Trang thông tin cá nhân theo concept Gunny](#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny)
 - [Kiểm tra cuối và tài liệu cần cập nhật](#kiểm-tra-cuối-và-tài-liệu-cần-cập-nhật)
 
 ## Mục tiêu và phạm vi
@@ -325,6 +326,40 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 - [ ] Chỉ làm khi Túi có giới hạn sức chứa (hiện chưa có). Số "N/Max" ở góc lưới, đỏ khi gần đầy. Nút Sắp xếp theo loại → cấp +N → tên.
 - **Nghiệm thu:** theo giới hạn được chốt cùng SD-11 P5.
 
+## Pha D · Trang thông tin cá nhân theo concept Gunny
+
+Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: học bố cục, **bỏ Ma công, Ma kháng**. Lượt đầu (phương án A) chỉ đổi khu trái nên nhìn vẫn như cũ; người dùng chọn làm lại cả cửa sổ theo 5 điểm. **Không làm vòng hào quang quanh nhân vật**: để dành cho hiệu ứng đẳng cấp khi nâng cấp trang bị, làm sau. Ngoài phạm vi: Lực chiến (Q1), Guild, các tab Tu luyện, Thẻ bài…, xem hồ sơ người chơi khác.
+
+```text
++- [Túi] [Thông tin cá nhân] -------------------------------------- [×] +
+| Thông tin (mọi tab)          | Trang phục sở hữu       [Tìm...]  |T |
+| (1) Khách P1                 | [Tất cả][Mũ][Tóc][Kính][Áo][Set]  |r |
+| [Mũ ]               [Kính]   | lưới 7 cột, ô 60×56, cuộn dọc     |a |
+| [Tóc]  (nhân vật)   [Set ]   |                                   |n |
+| [Áo ]               [V.khí]  | +- hộp chi tiết ---------------+  |g |
+| KN [==============---]  62%  | |(icon) Tên +N        [Mặc   ]|  |V |
+| [Công] 275  | Sát thương 225 | |       Loại · hạn    [Xưởng ]|  |ũ |
+| [Thủ ]  76▲ | HP tối đa  547 | |       Chênh lệch / chỉ số   |  |  |
+| [Nhanh] 44  | Giảm ST     7% | +-----------------------------+  |Đ |
+| [May ]  33  | Thể lực 241 …  | (V)300 (X)0 (K)100    [Sắp xếp] |ạ |
+| Bộ đã lưu                              [Hoàn tác] [Lưu trang bị]    |
++-----------------------------------------------------------------------+
+```
+
+- [x] **D1 · Cửa sổ nổi** (`ui/equipment.gd` → `_build`, `_build_bag`, `_draw_window`): khung `BAG_WINDOW` 928×520 viền vàng nằm trên sảnh (lớp mờ `dim` của `player_menu`), bỏ nền nhà kho. Tiêu đề "Túi", nhãn "Thông tin cá nhân", nút × (Esc vẫn đóng).
+- [x] **D2 · Thông tin cá nhân luôn hiện bên trái** (`_build_fitting`, `_refresh_fitting`): huy hiệu cấp, ô đeo 3 + 3 quanh nhân vật, thanh KN rộng, bảng Công/Thủ/Nhanh/May có nền nhãn, tấm màu Sát thương, HP tối đa, Giảm sát thương, Thể lực, Chí mạng (`S.STAT_TINTS`). Bấm ô Mũ/Tóc/… khi đang ở tab khác thì về tab Trang phục.
+- [x] **D3 · Lưới và tab dọc** (`BAG_AREA`, `BAG_COLUMNS`, `BAG_TILE`, `_draw_vertical_tab`): ba tab Trang phục, Vũ khí, Đạo cụ dựng đứng ở mép phải (khóa vẫn `clothes`, `weapons`, `props`; tên ở meta `title`). Mọi tab dùng lưới 7 cột ô 60×56; bỏ cột rộng theo cửa sổ (`_wide_columns`) và tên vũ khí vẽ trên ô (tên ở tooltip và hộp chi tiết).
+- [x] **D4 · Hộp chi tiết, ví, Sắp xếp** (`BAG_DETAIL`, `_sorted_ids`): hộp 459×132 dưới lưới cho cả ba tab (icon, tên vàng, loại, giá trị, ghi chú hoặc chênh lệch, trạng thái; nút chính, nút phụ, ô kiểu dáng Súng chuẩn bên phải). Ví và nút bật/tắt "Sắp xếp" (loại → cấp +N → tên) dưới hộp.
+- [x] **D5 · Thanh dưới**: trạng thái lưu bên trái, Hoàn tác và Lưu trang bị bên phải trong khung.
+- [x] **D6 · Thẻ Nhân vật ở Sảnh** (`ui/player_menu.gd` → `_build_person`): bốn chỉ số suy ra dùng cùng tấm màu.
+- [x] **D7 · Mọi trang là modal trên sảnh** (`ui/player_menu.gd` → `open`, `open_from_dock`, `close_page`, `page_stack`): sảnh không bị dựng lại khi mở trang.
+  - Nút ở thanh dưới và bánh răng thay trang cùng cấp. Thẻ Nhân vật (không che sảnh) vẫn nằm dưới.
+  - Lối đi trong trang (Mở Túi từ thẻ Nhân vật, Mở Xưởng từ Túi) chồng trang mới lên.
+  - Đóng bằng ×, Esc hoặc bấm ra vùng mờ ngoài khung chỉ đóng trang trên cùng và hiện lại trang bên dưới. Bản nháp Túi chưa lưu vẫn giữ.
+  - Đóng trang cuối thì về sảnh như trước khi mở, focus trả về nút đã mở trang. Thẻ Nhân vật không che sảnh nên vẫn bấm được công trình và Đấu ngay khi thẻ đang mở.
+- **Smoke đã sửa theo:** tên tab đọc từ meta `title`; bộ lọc chỉ cần không vượt mép lưới; tên món trong hộp chi tiết màu vàng; phím Tab từ nút chính tới Hoàn tác đi qua Sắp xếp và ×; Esc từ Cài đặt mở trên thẻ Nhân vật trở về thẻ, Esc lần nữa về sảnh. Thêm ca đóng Xưởng về Túi và bấm ngoài khung đóng Túi.
+- **Nghiệm thu:** UI smoke đạt. Ảnh 960×540 và 640×360 chụp bằng `tools/captures/sd15_bag_info.gd` trong `captures/2026-12-07/` của worktree, chờ người dùng duyệt rồi mới đưa vào `screenshots/sd-15/pha-d/`.
+
 ## Kiểm tra cuối và tài liệu cần cập nhật
 
 - [x] `godot --headless --path . --script res://tests/ui_smoke.gd` đạt.
@@ -347,3 +382,4 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 | 2026-12-04 | Q3 | Giữ trang Nhân vật ở Sảnh dạng thẻ tóm tắt. | Làm ở B6, cùng nguồn số với tab Nhân vật. |
 | 2026-12-04 | Q5 | Làm C3 trước chơi thử; C1, C2 quyết sau chơi thử; C4 chờ giới hạn túi. | C3 xong. |
 | 2026-12-04 | Q6 | Ba tab dùng navy đậm của tab Nhân vật. | Làm ở C3. |
+| 2026-12-07 | Pha D | Làm lại cả cửa sổ Túi theo bố cục concept Gunny (5 điểm), bỏ Ma công, Ma kháng. | Vòng hào quang quanh nhân vật để dành cho hiệu ứng đẳng cấp trang bị, làm sau. |

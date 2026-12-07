@@ -361,7 +361,17 @@ Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: họ
   - Đóng bằng ×, Esc hoặc bấm ra vùng mờ ngoài khung chỉ đóng trang trên cùng và hiện lại trang bên dưới. Bản nháp Túi chưa lưu vẫn giữ.
   - Đóng trang cuối thì về sảnh như trước khi mở, focus trả về nút đã mở trang. Thẻ Nhân vật không che sảnh nên vẫn bấm được công trình và Đấu ngay khi thẻ đang mở.
 - **Smoke đã sửa theo:** tên tab đọc từ meta `title`; bộ lọc chỉ cần không vượt mép lưới; tên món trong hộp chi tiết màu vàng; phím Tab từ nút chính tới Hoàn tác đi qua Sắp xếp và ×; Esc từ Cài đặt mở trên thẻ Nhân vật trở về thẻ, Esc lần nữa về sảnh. Thêm ca đóng Xưởng về Túi và bấm ngoài khung đóng Túi.
-- **Nghiệm thu:** UI smoke đạt. Ảnh 960×540 và 640×360 chụp bằng `tools/captures/sd15_bag_info.gd` trong `captures/2026-12-07/` của worktree, chờ người dùng duyệt rồi mới đưa vào `screenshots/sd-15/pha-d/`.
+- **Nghiệm thu:** UI smoke đạt. Ảnh 960×540 và 640×360 chụp bằng `tools/captures/sd15_bag_info.gd`, người dùng đã duyệt 2026-12-07:
+
+| Thẻ Nhân vật 960 | Thẻ Nhân vật 640 | Túi Trang phục 960 | Túi Trang phục 640 |
+|---|---|---|---|
+| ![Thẻ Nhân vật 960×540](../../screenshots/sd-15/pha-d/01-nhan-vat-960.png) | ![Thẻ Nhân vật 640×360](../../screenshots/sd-15/pha-d/02-nhan-vat-640.png) | ![Túi Trang phục 960×540](../../screenshots/sd-15/pha-d/03-tui-trang-phuc-960.png) | ![Túi Trang phục 640×360](../../screenshots/sd-15/pha-d/04-tui-trang-phuc-640.png) |
+| **Túi Vũ khí 960** | **Túi Đạo cụ 960** | **Đang chọn, có ▲ 960** | **Đã mặc, lưu ngay 960** |
+| ![Túi Vũ khí 960×540](../../screenshots/sd-15/pha-d/05-tui-vu-khi-960.png) | ![Túi Đạo cụ 960×540](../../screenshots/sd-15/pha-d/06-tui-dao-cu-960.png) | ![Đang chọn món, có ▲](../../screenshots/sd-15/pha-d/07-tui-dang-chon-960.png) | ![Đã mặc, lưu ngay](../../screenshots/sd-15/pha-d/08-tui-da-mac-960.png) |
+| **Đã mặc 640** | **Tìm không thấy 960** | **Món hết hạn 960** | **Cửa hàng 960** |
+| ![Đã mặc 640×360](../../screenshots/sd-15/pha-d/09-tui-da-mac-640.png) | ![Tìm không thấy](../../screenshots/sd-15/pha-d/10-tui-tim-khong-thay-960.png) | ![Món hết hạn](../../screenshots/sd-15/pha-d/11-tui-het-han-960.png) | ![Cửa hàng 960×540](../../screenshots/sd-15/pha-d/12-cua-hang-960.png) |
+| **Cửa hàng 640** | **Xưởng 960** | **Xưởng Ghép Kính Lam 960** | **Cài đặt 960** |
+| ![Cửa hàng 640×360](../../screenshots/sd-15/pha-d/13-cua-hang-640.png) | ![Xưởng 960×540](../../screenshots/sd-15/pha-d/14-xuong-960.png) | ![Xưởng Ghép Kính Lam](../../screenshots/sd-15/pha-d/15-xuong-ghep-960.png) | ![Cài đặt 960×540](../../screenshots/sd-15/pha-d/16-cai-dat-960.png) |
 
 ## Kiểm tra cuối và tài liệu cần cập nhật
 

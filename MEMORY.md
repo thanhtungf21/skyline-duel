@@ -6,10 +6,8 @@
 
 Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEMORY.md docs/STATUS.md`.
 
-- **SD-02 · Sảnh bản đồ** — Concept cổng A ở `captures/2026-12-07/sanh-ban-do/out/concept/`, chờ người dùng duyệt; ảnh kiểm chỉ ra tháp, học viện và khí cầu lấn vùng UI, nhãn còn che mái và chữ nhỏ ở 640. Chỉ làm cổng B sau khi cổng A được duyệt.
-
 - **SD-14 · SD-02 · Tia đỏ admin và chuyển động HUD** — Đã chạy test và quay video trên máy `/home/f1` ngày 2026-12-07 (`captures/2026-12-07/hud-motion/`, kịch bản `tools/captures/hud_motion_record.gd`). Chờ người dùng xem video và duyệt; sau đó chụp ảnh 960×540 và 640×360 để lưu vào `screenshots/`.
-- **SD-02 · Sảnh bản đồ đảo nổi** — Brief Codex ở `docs/design/lobby-map-brief.md` (bản làm việc và ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/`). Chờ Codex trình cổng A. Sau cổng B: thay hai thẻ trong `ui/lobby.gd` bằng công trình bấm được theo `hotspots.json`, khóa "Sắp có", sửa `_check_lobby` trong `tests/ui_smoke.gd`.
+- **SD-02 · Sảnh bản đồ đảo nổi** — Brief Codex ở `docs/design/lobby-map-brief.md` (bản làm việc và ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/`). Lượt 2 cổng A ở `captures/2026-12-07/sanh-ban-do/out/concept-v2/`, chờ người dùng duyệt. Đã sửa khung, nhãn, khán đài; còn dấu ghép trời và lớp xám/vùng bấm gần đúng. Sau cổng B: thay hai thẻ trong `ui/lobby.gd` bằng công trình bấm được theo `hotspots.json`, khóa "Sắp có", sửa `_check_lobby` trong `tests/ui_smoke.gd`.
 - **SD-11 · Mũ Thuyền trưởng (đang ở bước 3)** — Concept F đã duyệt; sprite `art/equipment/body/chuan/hat_captain_{side,front}.png` và nhánh vẽ `StyleB` (gốc ngang (254,242), chính diện (402,297)) đã vào commit `2261793`. Mũ **vẫn ẩn** trong `Catalog.HIDDEN_HATS`. Tiếp trên WSL: `godot --headless --path . --import`, chạy `tools/captures/sd11_captain_hat.gd`, trình ba ảnh (detail, 960, 640) cho người dùng duyệt. Sau duyệt mới sang bước 4: bỏ khỏi `HIDDEN_HATS`, chạy `avatar_layers` và `ui_smoke`, cập nhật [body size chuẩn](docs/design/body-size-chuan.md). Script dựng sprite nằm trong `captures/2026-12-07/sd11-mu-thuyen-truong/` (không commit).
 - **SD-11 · Mũ Bưu tá (đang ở bước 3, tạm gác)** — Concept B và tọa độ đã duyệt (gốc ngang (248,279), chính diện (418,318)). Code nằm trên **nhánh nháp `draft/sd-11-mu-buu-ta`** (commit `eb6e6c5`), chưa vào nhánh này vì mũ đang hiện cho người chơi. Làm tiếp trên WSL: `git switch draft/sd-11-mu-buu-ta`, `godot --headless --path . --import`, chạy `tools/captures/sd11_courier_hat.gd`, trình ba ảnh. Sau duyệt: hỏi rồi đưa commit sang nhánh này (dòng MEMORY trên nhánh nháp đã cũ, giữ bản ở đây), chạy `avatar_layers` và `ui_smoke`, sửa dòng atlas trong [body size chuẩn](docs/design/body-size-chuan.md). Script dựng sprite ở `captures/2026-12-07/sd11-mu-buu-ta/` (máy `/home/f1`, không commit).
 - **SD-11 · Các mũ còn lại** — Trinh sát, La bàn vẫn ẩn, chưa có lớp đầu B. Mũ NY dùng tạm lớp tóc dưới mũ Phi công; cắt tóc riêng nếu muốn tóc lộ nhiều hơn. P2 mặc định không đội mũ.
@@ -22,7 +20,7 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
-- **2026-12-07 · SD-02** — Dựng concept sảnh bản đồ chín công trình và ảnh kiểm; chờ duyệt cổng A, còn vướng vùng UI và độ đọc nhãn.
+- **2026-12-07 · SD-02** — Dựng lượt 2 concept sảnh bản đồ và ảnh kiểm; chờ duyệt cổng A, còn dấu ghép trời và nhãn, lớp xám cần xem.
 
 - **2026-12-07 · SD-14 · SD-02** — Tia đỏ admin (B) và chuyển động HUD (phương án 2) đã code, chưa chạy test/render. Gió: cắt nấc của Gunny trùng `roundi` ở mọi nấc, không cần sửa.
 - **2026-12-07 · SD-11** — Mũ Thuyền trưởng: concept F duyệt, đã đưa vào code (vẫn ẩn), chờ chụp Godot trên WSL. Mũ Bưu tá: concept B duyệt, code trên nhánh nháp, chờ chụp.

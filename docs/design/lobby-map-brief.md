@@ -1,6 +1,6 @@
 # Sảnh bản đồ đảo nổi — brief giao Codex (SD-02)
 
-**Trạng thái** — Brief viết ngày 2026-12-07, chưa giao Codex. Bản làm việc nằm ở `captures/2026-12-07/sanh-ban-do/BRIEF.md` cùng ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/ref/` (không commit). Gửi Codex: "Đọc `captures/2026-12-07/sanh-ban-do/BRIEF.md`, làm cổng A rồi dừng chờ duyệt." Làm theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Khi sửa brief, sửa cả hai bản.
+**Trạng thái** — Lượt 1 cổng A trình ngày 2026-12-07, đạt phong cách nhưng lấn vùng giao diện. Đang chờ lượt 2 (mục 7). Bản làm việc nằm ở `captures/2026-12-07/sanh-ban-do/BRIEF.md` cùng ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/ref/` (không commit). Gửi Codex: "Đọc `captures/2026-12-07/sanh-ban-do/BRIEF.md`, làm lượt 2 cổng A theo mục 7 rồi dừng chờ duyệt." Làm theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Khi sửa brief, sửa cả hai bản.
 
 Sảnh chính hiện chỉ có một ảnh nhân vật và hai thẻ chế độ (Đấu 1v1, Phòng tập) trên tranh boong
 `art/lobby_deck.webp`. Người dùng muốn đổi sang **sảnh dạng bản đồ**: một hòn đảo nổi nhìn từ trên
@@ -46,14 +46,14 @@ Nhãn do Godot vẽ, **không vẽ chữ lên tranh**.
 | 5 | **Bến Khí Cầu** · Đấu mạng | 77%, 37% | Sắp có | Cầu tàu gỗ nhô ra mép đảo, khinh khí cầu cam lớn neo dây, cột buồm và tời. |
 | 6 | **Tháp Vinh Danh** · Xếp hạng | 37%, 19% | Sắp có | Tháp cao mảnh mái chóp tím, ngôi sao vàng trên đỉnh, ban công treo cờ. |
 | 7 | **Học Viện Gió** · Nhiệm vụ | 65%, 19% | Sắp có | Tòa nhà ba tầng tường kem mái nâu, chong chóng gió và ống kính thiên văn trên mái, bảng ghim giấy trước cửa. |
-| 8 | **Đấu Trường Đội** · 2v2 | 62%, 74% | Sắp có | Sân tròn nhỏ hơn Sân Đấu, hai lá cờ hai màu đối nhau, khán đài thấp. |
+| 8 | **Đấu Trường Đội** · 2v2 | 62%, 74% | Sắp có | Sân tròn nhỏ hơn Sân Đấu, hai lá cờ hai màu đối nhau, khán đài thấp có ghế và cờ đuôi nheo trên tường, không trông như phế tích. |
 | 9 | **Hang Gió** · Phiêu lưu | 79%, 61% | Sắp có | Cổng đá vòm khoét vào vách đảo, xoáy mây xanh nhạt bên trong, rễ cây và đèn đá. |
 
 Chung:
 - Quảng trường lát đá sáng màu ở 50%, 57%, giữa có đài phun nước và tượng một khẩu pháo
   đồ chơi. Đường lát đá tỏa từ quảng trường tới cả chín công trình.
-- Mỗi công trình đứng tách bạch, có **khoảng trống khoảng 8% chiều cao** ngay phía trên mái để đặt
-  nhãn, và vùng bấm không chồng lên công trình khác.
+- Mỗi công trình đứng tách bạch, vùng bấm không chồng lên công trình khác. Cần chỗ trống khoảng 6%
+  chiều cao để đặt nhãn: ưu tiên trên mái, nếu không có thì cạnh hoặc dưới chân công trình.
 - Không vẽ nhân vật lớn. Được vẽ 3–5 người chibi nhỏ (cao dưới 4% màn) đi dạo, không đứng che cửa.
 - Đảo nổi trên biển mây, mặt dưới là vách đá nhiều lớp, rễ và dây leo. Vài đảo nhỏ xa mờ trên trời.
   Có cầu gỗ nối Bến Khí Cầu và Hang Gió nếu chúng nằm trên mỏm đảo riêng.
@@ -62,18 +62,20 @@ Chung:
 
 | Vùng | Phần trăm màn | Giao diện sẽ đặt |
 | --- | --- | --- |
-| Góc trên trái | x 0–30%, y 0–17% | Ảnh đại diện, tên, cấp, nút Nhân vật |
-| Dải trên giữa | x 35–85%, y 0–8% | Ví Vàng, Xu, Xu khóa |
+| Thanh trên | cả chiều ngang, y 0–9% | Tên game, ví Vàng, Xu, Xu khóa (cao 46 px ở khung 960×540) |
+| Góc trên trái | x 0–30%, y 9–17% | Ảnh đại diện, tên, cấp, nút Nhân vật |
 | Cột phải | x 90–100%, y 15–80% | Các nút tròn (Cài đặt, sự kiện) |
 | Đáy | y 88–100% | Thanh công cụ: Túi, Cửa hàng, Xưởng, Cài đặt |
+
+Vách đảo và mây được nằm dưới thanh đáy. Mọi công trình, kể cả chóp tháp, chong chóng và đuôi khí cầu, phải nằm ngoài bốn vùng trên.
 
 ## 3. Cổng A · Concept (`captures/2026-12-07/sanh-ban-do/out/concept/`)
 
 | Tệp | Nội dung |
 | --- | --- |
 | `sanh-1920.png` | Tranh 1920×1080 sạch, không chữ. |
-| `sanh-ghi-chu.png` | Bản trên vẽ đè bằng PIL: nhãn chín công trình theo bảng mục 2 (nền xanh đậm `#122a43`, viền đồng `#dca85c`, chữ trắng), công trình "Sắp có" có ổ khóa và dòng "Sắp có", vùng bấm dự kiến viền nét đứt. |
-| `sanh-vung-ui.png` | Bản trên phủ bốn vùng chừa giao diện màu đỏ trong mờ, để thấy không công trình nào bị che. |
+| `sanh-ghi-chu.png` | Bản trên vẽ đè bằng PIL: nhãn chín công trình theo bảng mục 2 (nền xanh đậm `#122a43`, viền đồng `#dca85c`, chữ trắng, tên cỡ 16 px ở khung 960×540, tức 32 px ở 1920). Công trình "Sắp có" bị làm xám và có ổ khóa nhỏ cạnh tên, **không** thêm dòng chữ "Sắp có" (chữ đó chỉ hiện khi rê chuột). Nhãn không che mái hay vật thể. Vùng bấm dự kiến viền nét đứt. |
+| `sanh-vung-ui.png` | Bản trên phủ bốn vùng chừa giao diện (bảng mục 2) màu đỏ trong mờ, để thấy không công trình nào bị che. |
 | `sanh-960.png`, `sanh-640.png` | `sanh-ghi-chu.png` thu về 960×540 và 640×360 để kiểm nhãn còn đọc được và công trình còn nhận ra. |
 | `PROMPTS.md` | Prompt ảnh đã dùng và các lần sửa. |
 
@@ -135,19 +137,21 @@ Coordinates are building centres as % of width, % of height:
 - 37%,19% hall of fame tower: tall slim tower, purple cone roof, golden star on top, small flags.
 - 65%,19% wind academy: three-storey cream building with brown roof, weathervane and brass
   telescope on the roof, pinboard with blank papers by the door.
-- 62%,74% team arena: small round arena, two opposing flags in teal and orange, low stands.
+- 62%,74% team arena: small round arena, two opposing flags in teal and orange, low stands with
+  benches and pennants on the wall so it reads as a lively arena, not a ruin.
 - 79%,61% wind cave: stone arch cut into the cliff, swirling pale blue cloud vortex inside, roots
   and stone lanterns.
 Centre plaza at 50%,57%: pale cobblestone circle with a small fountain and a statue of a toy cannon.
 Stone paths connect the plaza to every building. 3 to 5 tiny chibi townsfolk strolling, each under
 4% of screen height, never blocking doors.
 
-Every building stands apart with empty space about 8% of screen height directly above its roof for
-a name label, and no building overlaps another. Island underside: layered rock cliffs, hanging
+Every building stands apart with empty space about 6% of screen height above its roof (or beside
+it) for a name label, and no building overlaps another. Island underside: layered rock cliffs, hanging
 roots and vines, small waterfall at the front. A few small distant islands faint in the sky.
 
-Keep these zones as plain sky or clouds with NO buildings: top-left corner (x 0-30%, y 0-17%),
-top strip (x 35-85%, y 0-8%), right column (x 90-100%), bottom band (y 88-100%).
+Keep these zones free of buildings (sky, clouds, distant islands only): full-width top strip
+(y 0-9%), top-left corner (x 0-30%, y 0-17%), right column (x 90-100%), bottom band (y 88-100%,
+island cliffs and clouds allowed there). Tower tips, windmill blades and airship tail included.
 
 Palette: sky blue, cloud white, cream stone, teal and mint roofs, brass and copper metal, warm
 orange accents, moss greens. Gold glow only at the main arena gate, lanterns and forge.
@@ -155,3 +159,24 @@ orange accents, moss greens. Gold glow only at the main arena gate, lanterns and
 No text, letters, numbers, signs with writing, logos, UI, frames, badges, buttons, or watermarks.
 Not a reproduction of any existing game.
 ```
+
+## 7. Lượt 2 cổng A (review ngày 2026-12-07)
+
+Lượt 1 (`captures/2026-12-07/sanh-ban-do/out/concept/`) đạt phong cách và nhận diện công trình, **giữ tranh này, không vẽ lại công trình**.
+Lỗi: chóp Tháp Vinh Danh và chong chóng Học Viện Gió nằm dưới thanh trên (cao cả chiều ngang),
+đuôi khí cầu lấn cột phải, nhãn che mái (Chợ Mây, Tháp, Học Viện), dòng "Sắp có" chỉ còn khoảng 6 px ở 640×360, Đấu
+Trường Đội trông như phế tích. Bản thử thu đảo 86% của Claude:
+`captures/2026-12-07/sanh-ban-do/review/thu-thu-dao-086-vung-ui.png` (chỉ để xem bố cục, mép ghép chưa sạch).
+
+Làm trong `captures/2026-12-07/sanh-ban-do/out/concept-v2/`:
+1. **Mở rộng khung:** vẽ thêm trời, mây và đảo nhỏ xa ra bốn phía quanh `captures/2026-12-07/sanh-ban-do/out/concept/source.png`, rồi thu
+   cả đảo còn khoảng 86% và hạ xuống, để mép trên mọi công trình thấp hơn y 9% và đuôi khí cầu
+   trong x 90%. Không để lộ mép ghép. Giữ nguyên nét và màu của công trình.
+2. **Nhãn:** theo dòng `sanh-ghi-chu.png` ở mục 3 (tên 16 px ở khung 960, ổ khóa và làm xám thay dòng
+   "Sắp có", không che mái). Thêm `sanh-hover.png`: Bến Khí Cầu khi rê chuột, hiện thẻ nhỏ "Sắp có ·
+   Đấu mạng".
+3. **Đấu Trường Đội:** sửa cục bộ, thêm khán đài thấp có ghế và cờ đuôi nheo, giữ vị trí và cỡ.
+4. Trình đủ các tệp ở mục 3 (`sanh-1920.png`, `sanh-ghi-chu.png`, `sanh-vung-ui.png`,
+   `sanh-960.png`, `sanh-640.png`, `PROMPTS.md`) và ảnh so sánh lượt 1 cạnh lượt 2.
+
+Trình xong thì **dừng** chờ duyệt, chưa sang cổng B.

@@ -22,6 +22,7 @@
 
 - Trong 1v1 hoặc Phòng tập bản debug, bấm **Admin · Tính bắn** hoặc **Ctrl+Shift+D** khi đang ngắm đạn thường một tia. Dùng hướng nhân vật đang quay. Bộ tính ưu tiên phát trúng thẳng ở góc hiện tại, rồi thử các góc hợp lệ gần đó nếu cần. Khi không trúng thẳng, công cụ có thể gợi ý phát đưa đối thủ vào vùng nổ.
 - Khi có kết quả, HUD đặt góc và vạch lực. Giữ–thả để bắn ở vạch. Tính lại sau khi đổi vị trí, hướng hoặc gió. Tin nhắn báo nếu không có đường bắn hoặc vụ nổ có thể chạm cả người bắn.
+- **Tia đỏ xem trước** (thêm 2026-12-07, phương án B qua `ui-flow`): sau khi bấm Tính bắn, sân vẽ nét đứt đỏ theo đường bay viên giữa, có dấu ✕ và vòng tròn ở điểm nổ dự đoán. Tia đi theo góc hiện tại và vạch lực. Khi đang tích lực, tia đi theo lực đang tích. Tia vẽ lại khi đổi góc, lực, vị trí, hướng hoặc gió, và tắt khi hết lượt. Đạn ba tia và Pow chỉ vẽ viên giữa. Không có vạch lực thì không vẽ. Luật dùng `MatchRules.aim_path`, cùng mô phỏng với bộ tính và không đụng RNG. Chưa xem render 960×540 và 640×360.
 - Tiêu chí nghiệm thu: dùng đúng quỹ đạo, gió, hộp trúng và địa hình đã khoét. Phát thật tới đúng điểm dự đoán. Lượt, gió, HP, thể lực và RNG giữ nguyên khi tính. Bản phát hành bỏ qua phím tắt và nút này.
 
 ## Ranh giới

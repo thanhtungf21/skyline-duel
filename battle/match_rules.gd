@@ -710,8 +710,27 @@ func _aim_terrain_buckets() -> Array[Array]:
 	return buckets
 
 
+## Debug path of the centre bullet at this angle and power (0–1), for the admin preview (SD-14).
+## Uses the same flight and collision as `find_aim_solution`, and leaves the match state and RNG untouched.
+## Returns {"path": PackedVector2Array of field points, "impact": Vector2, INF when the shell leaves the field}.
+func aim_path(angle_degrees: float, power: float) -> Dictionary:
+	if phase != Phase.AIM:
+		return {}
+	var origin := muzzle()
+	var launch := _launch_velocity(clampf(angle_degrees, min_angle(), max_angle()),
+		launch_speed(power), facing[active])
+	var points: Array[Vector2] = [origin]
+	var impact := _aim_impact(origin, launch, Vector2(wind * WIND_ACCELERATION, GRAVITY),
+		_aim_terrain_buckets(), _fighter_inverses(), points)
+	if impact.is_finite():
+		points.append(impact)
+	return {"path": PackedVector2Array(points), "impact": impact}
+
+
+## `trace`, when given, collects every flight step so a preview can draw the path.
 func _aim_impact(position: Vector2, velocity: Vector2, acceleration: Vector2,
-		terrain_buckets: Array[Array], inverses: Array[Transform2D]) -> Vector2:
+		terrain_buckets: Array[Array], inverses: Array[Transform2D], trace: Array[Vector2] = []) -> Vector2:
+	var tracing := not trace.is_empty()
 	while true:
 		velocity = _flight_velocity(velocity, acceleration)
 		var next_position := position + velocity * FLIGHT_STEP
@@ -726,8 +745,12 @@ func _aim_impact(position: Vector2, velocity: Vector2, acceleration: Vector2,
 		if hit_distance <= 1.0:
 			return from.lerp(next, hit_distance)
 		if _outside_field(next):
+			if tracing:
+				trace.append(next_position)
 			return Vector2.INF
 		position = next_position
+		if tracing:
+			trace.append(position)
 	return Vector2.INF
 
 

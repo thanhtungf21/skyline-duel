@@ -12,6 +12,13 @@
 - Cấp nhân vật ([SD-13](../plan/sd-13-level-and-hp.md)) hiện ở bốn chỗ: nhãn Sảnh "Khách P1 · Cấp N" kèm thanh KN mỏng (tooltip ghi số), trang Nhân vật "Cấp N · KN x / y" và HP tối đa, hàng tên mỗi ghế trong phòng 1v1 "LvN · HP", và "LvN" cạnh huy hiệu P1/P2 trên đầu nhân vật trong trận. Phương án chọn qua `ui-flow` ngày 2026-12-03.
 - Khi trận 1v1 kết thúc, màn kết quả tự mở và cho chọn một trong ba thẻ úp bằng chuột, chạm hoặc bàn phím. Ba thẻ được xáo vị trí, mỗi thẻ có 1 mảnh kính và lần lượt 40, 50 hoặc 60 Vàng. Lật một thẻ sẽ lưu thưởng vào hồ sơ local hiện tại đúng một lần, rồi mở nút Chơi lại và Về phòng. Nếu lưu lỗi, người chơi có thể thử lưu lại cùng thẻ hoặc về phòng. Phòng tập không có phần thưởng này.
 - Dưới ba thẻ có dải kinh nghiệm của P1 ([SD-13](../plan/sd-13-level-and-hp.md)): "Cấp N +X KN", thanh tiến độ màu hổ phách và số "đã có / cần". Kinh nghiệm được lưu ngay khi trận kết thúc, không chờ lật thẻ. Khi lên cấp, dải đổi màu hổ phách, ghi "Lên cấp N! +X KN · HP cũ → mới" (HP gốc theo cấp) và ẩn thanh để đủ chỗ. Lưu lỗi thì dải ghi "Chưa lưu được KN" màu mờ. Phương án A chọn qua `ui-flow` ngày 2026-12-03, đã xem render 960×540 và 640×360.
+- **Chuyển động HUD** (phương án 2 qua `ui-flow` ngày 2026-12-07, chờ chơi thử và render):
+  - Thanh HP và Thể lực ở thanh đáy và thẻ Phòng tập đổi giá trị ngay. Phần vừa mất để lại vệt nhạt, giữ 0,35 giây rồi thu dần về giá trị mới. Mất thêm trong lúc giữ thì đếm lại thời gian giữ. Đổi ghế thì vệt xóa ngay. Thanh Nộ chưa có hiệu ứng.
+  - Đổi lượt: chữ "Đến lượt P#!" mang màu ghế. Bảng "Đến lượt" ở trái trên trượt vào 14 px và hiện rõ dần trong 0,18 giây.
+  - Dải **Đang bật**: dải hiện rõ dần khi có món đầu tiên. Mỗi món, Khiên hoặc Nộ vừa bật lớn dần từ 85% và hiện rõ dần trong 0,14 giây.
+  - Màn kết quả: nền tối dần trong 0,2 giây, tiêu đề hiện ra, rồi ba thẻ lần lượt lớn dần từ 90%, mỗi thẻ cách nhau 0,06 giây. Thẻ bấm được ngay từ đầu.
+  - Chỉ đổi vị trí, cỡ và độ trong suốt. Không có nhánh giảm hiệu ứng (chỉ làm khi người dùng yêu cầu). Mã ở [match_hud.gd](../../ui/match_hud.gd).
+  - Tham khảo: [Sacred Gambit](https://cadex.itch.io/sacred-gambit/devlog/902155/devlog-5) (băng đổi lượt mang màu đội), [thanh máu vệt trễ](https://forum.godotengine.org/t/delayed-health-reduction-with-indicator-in-textureprogressbar/27228), [Tweens & feedback](https://bjamba.github.io/teach-me-engineering/learn-godot/module-06-juice-polish/lesson-01-tweens-feedback.html) (hiệu ứng vừa phải cho game theo lượt).
 - Bản hiện tại chỉ thiết kế cho PC và desktop: kiểm phím, chuột và render 960×540, 640×360. Thao tác chạm và bản điện thoại sẽ nghiên cứu sau. [Quyết định](../plan/README.md#đã-chốt)
 
 ## Minh họa sảnh

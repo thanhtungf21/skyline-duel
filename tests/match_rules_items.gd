@@ -246,6 +246,11 @@ func _check_admin_aim() -> void:
 	var calm := duel.find_aim_solution(45.0)
 	_check(calm.get("angle") == 45.0 and calm.get("power") == 45 and calm.get("direct", false),
 		"Admin aim keeps the preferred angle when it has a direct hit")
+	var trace := duel.aim_path(45.0, 0.45)
+	var path: PackedVector2Array = trace.get("path", PackedVector2Array())
+	_check(path.size() > 2 and path[0] == duel.muzzle() and path[path.size() - 1] == trace.impact
+		and trace.impact.distance_to(calm.point) < 0.01 and duel.flights.is_empty() and duel.phase == Rules.Phase.AIM,
+		"The admin path starts at the muzzle and ends at the solver's impact without firing")
 
 	duel.active = 1
 	duel.wind = -3.4

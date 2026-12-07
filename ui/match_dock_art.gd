@@ -131,6 +131,11 @@ static func draw_meter(meter: ProgressBar, index: int) -> void:
 	meter.draw_line(Vector2(channel.position.x + 2, channel.end.y - 1),
 		Vector2(channel.end.x - 2, channel.end.y - 1), Color("#72634c"), 1, true)
 	var fill_width := channel.size.x * clampf(meter.ratio, 0.0, 1.0)
+	# The HUD keeps the lost part as a pale trail for a moment before it catches up.
+	var trail_width := channel.size.x * clampf(float(meter.get_meta("trail", meter.ratio)), 0.0, 1.0)
+	if trail_width > fill_width + 0.5:
+		meter.draw_rect(Rect2(channel.position.x + fill_width, channel.position.y + 1.0,
+			trail_width - fill_width, channel.size.y - 2.0), Color("#ffe6c2", 0.8) if health else Color("#eef6cf", 0.7))
 	_draw_meter_fill(meter, channel, fill_width, HEALTH_METER if health else STAMINA_METER)
 	if not health:
 		_draw_stamina_ticks(meter, channel, fill_width)

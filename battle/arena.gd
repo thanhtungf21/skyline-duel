@@ -162,6 +162,13 @@ var trail: Array[Dictionary] = []
 var shot_path := PackedVector2Array()
 var ghost_path := PackedVector2Array()
 var ghost_label := ""
+## Admin preview (SD-14, debug builds): after Admin · Tính bắn, a red path follows the angle and the power
+## mark (or the live charge) until the turn ends.
+var admin_trace := false
+var admin_turn := -1
+var admin_path := PackedVector2Array()
+var admin_impact := Vector2.INF
+var _admin_key := ""
 var shot_label := ""
 var reward_match_id := ""
 var reward_bonuses: Array = []
@@ -315,6 +322,7 @@ func _cancel_aim_input() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_sync_turn_intro()
+	_update_admin_path()
 	if not teleport_visual.is_empty():
 		teleport_visual.age += MatchRules.STEP
 		if teleport_visual.age >= TELEPORT_VISUAL_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
@@ -540,7 +548,36 @@ func _admin_calculate_aim() -> void:
 			last_shot = "%d° · Lực %d%% · %s" % [roundi(angle), solution.power, hit]
 			if solution.self_hit:
 				last_shot += " · Có thể tự trúng"
+	admin_trace = true
+	admin_turn = match_state.turn
+	_admin_key = ""
+	_update_admin_path()
 	_refresh_hud()
+	queue_redraw()
+
+
+## Recompute the admin path when the angle, power, position, facing or wind change; clear it once the turn moves on.
+func _update_admin_path() -> void:
+	if admin_trace and (match_state.phase != MatchRules.Phase.AIM or match_state.turn != admin_turn
+			or not Admin.enabled()):
+		admin_trace = false
+	var charging := charge_source != ChargeSource.NONE
+	var preview_power := snappedf(power, POWER_STEP) if charging else hud.power_mark
+	if not admin_trace or preview_power < 0.0:
+		if not admin_path.is_empty():
+			admin_path = PackedVector2Array()
+			admin_impact = Vector2.INF
+			_admin_key = ""
+			queue_redraw()
+		return
+	var key := "%s|%s|%s|%s|%s|%d" % [angle, preview_power, match_state.feet[match_state.active],
+		match_state.facing[match_state.active], match_state.wind, match_state.terrain.size()]
+	if key == _admin_key:
+		return
+	_admin_key = key
+	var trace := match_state.aim_path(angle, preview_power)
+	admin_path = trace.get("path", PackedVector2Array())
+	admin_impact = trace.get("impact", Vector2.INF)
 	queue_redraw()
 
 
@@ -1036,6 +1073,7 @@ func _claim_duel_reward(card: int) -> void:
 func _draw() -> void:
 	if practice:
 		_draw_ghost()
+	_draw_admin_path()
 	for index in range(2):
 		if practice and index == 1:
 			_draw_target(match_state.fighter(1))
@@ -1334,6 +1372,28 @@ func _draw_ghost() -> void:
 	box.position.x = clampf(box.position.x, field.position.x + 4.0, field.end.x - width - 4.0)
 	draw_style_box(UI.panel_style(Color("#15243a", 0.88), Color("#fff4da", 0.45), 7), box)
 	draw_string(font, box.position + Vector2(8, 16), ghost_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff4da"))
+
+
+## Red dashed path of the admin preview with a cross at the predicted impact.
+func _draw_admin_path() -> void:
+	if admin_path.size() < 2:
+		return
+	var field := _field()
+	var color := Color("#ff3b3b", 0.9)
+	var shadow := Color("#2a0608", 0.55)
+	for index in range(0, admin_path.size() - 1, 2):
+		var a := admin_path[index]
+		var b := admin_path[index + 1]
+		if field.has_point(a) or field.has_point(b):
+			draw_line(a, b, shadow, 4.0, true)
+			draw_line(a, b, color, 2.0, true)
+	if not admin_impact.is_finite() or not field.has_point(admin_impact):
+		return
+	var end := admin_impact
+	for offset: Vector2 in [Vector2(7, 7), Vector2(7, -7)]:
+		draw_line(end - offset, end + offset, shadow, 4.5, true)
+		draw_line(end - offset, end + offset, color, 2.5, true)
+	draw_arc(end, 11.0, 0.0, TAU, 24, color, 1.5, true)
 
 
 func _draw_target(body: Rect2) -> void:

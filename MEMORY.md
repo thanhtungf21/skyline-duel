@@ -6,6 +6,7 @@
 
 Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEMORY.md docs/STATUS.md`.
 
+- **SD-14 · SD-02 · Tia đỏ admin và chuyển động HUD (chưa kiểm)** — Code ở `battle/match_rules.gd` (`aim_path`, tham số `trace` của `_aim_impact`), `battle/arena.gd` (`_update_admin_path`, `_draw_admin_path`), `ui/match_hud.gd` (`_track_trail`, `_slide_in_plate`, `_pop_in`, `_animate_rewards`), `ui/match_dock_art.gd` (vệt trễ). Trên WSL: `godot --headless --path . --script res://tests/match_rules_items.gd` và `ui_smoke.gd --fixed-fps 60`, sửa lỗi phân tích cú pháp nếu có, rồi chụp trận, phòng tập và màn kết quả ở hai cỡ cho người dùng xem.
 - **SD-11 · Mũ Thuyền trưởng (đang ở bước 3)** — Concept F đã duyệt; sprite `art/equipment/body/chuan/hat_captain_{side,front}.png` và nhánh vẽ `StyleB` (gốc ngang (254,242), chính diện (402,297)) đã vào commit `2261793`. Mũ **vẫn ẩn** trong `Catalog.HIDDEN_HATS`. Tiếp trên WSL: `godot --headless --path . --import`, chạy `tools/captures/sd11_captain_hat.gd`, trình ba ảnh (detail, 960, 640) cho người dùng duyệt. Sau duyệt mới sang bước 4: bỏ khỏi `HIDDEN_HATS`, chạy `avatar_layers` và `ui_smoke`, cập nhật [body size chuẩn](docs/design/body-size-chuan.md). Script dựng sprite nằm trong `captures/2026-12-07/sd11-mu-thuyen-truong/` (không commit).
 - **SD-11 · Mũ Bưu tá (đang ở bước 3, tạm gác)** — Concept B và tọa độ đã duyệt (gốc ngang (248,279), chính diện (418,318)). Code nằm trên **nhánh nháp `draft/sd-11-mu-buu-ta`** (commit `eb6e6c5`), chưa vào nhánh này vì mũ đang hiện cho người chơi. Làm tiếp trên WSL: `git switch draft/sd-11-mu-buu-ta`, `godot --headless --path . --import`, chạy `tools/captures/sd11_courier_hat.gd`, trình ba ảnh. Sau duyệt: hỏi rồi đưa commit sang nhánh này (dòng MEMORY trên nhánh nháp đã cũ, giữ bản ở đây), chạy `avatar_layers` và `ui_smoke`, sửa dòng atlas trong [body size chuẩn](docs/design/body-size-chuan.md). Script dựng sprite ở `captures/2026-12-07/sd11-mu-buu-ta/` (máy `/home/f1`, không commit).
 - **SD-11 · Các mũ còn lại** — Trinh sát, La bàn vẫn ẩn, chưa có lớp đầu B. Mũ NY dùng tạm lớp tóc dưới mũ Phi công; cắt tóc riêng nếu muốn tóc lộ nhiều hơn. P2 mặc định không đội mũ.
@@ -18,11 +19,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-07 · SD-14 · SD-02** — Tia đỏ admin (B) và chuyển động HUD (phương án 2) đã code, chưa chạy test/render. Gió: cắt nấc của Gunny trùng `roundi` ở mọi nấc, không cần sửa.
 - **2026-12-07 · SD-11** — Mũ Thuyền trưởng: concept F duyệt, đã đưa vào code (vẫn ẩn), chờ chụp Godot trên WSL. Mũ Bưu tá: concept B duyệt, code trên nhánh nháp, chờ chụp.
 - **2026-12-05 · SD-11** — Giữ mũ NY, ẩn mũ Trinh sát, La bàn và Thuyền trưởng; rig và UI smoke đạt, xem Túi/trận hai cỡ.
 - **2026-12-05 · SD-11** — Tích hợp Mào Tù Trưởng cùng ba tóc model B và quy tắc tọa độ phụ kiện.
 - **2026-12-04 · SD-07** — Tích hợp teleport tia xanh, Băng và Lựu Đạn; còn kiểm render Băng/Lựu Đạn.
-- **2026-12-04 · SD-02** — Tích hợp HUD nổi khối đã duyệt.
 
 ## Duy trì bộ nhớ
 

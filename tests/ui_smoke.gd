@@ -942,6 +942,13 @@ func _check_admin_aim() -> void:
 		_check(arena.angle == 30.0 and arena.hud.power_mark == 0.48 and "Trúng thẳng" in arena.last_shot
 			and arena.match_state.turn == 1 and arena.match_state.flights.is_empty(),
 			"The admin button places the recommended angle and power mark without firing")
+		arena._update_admin_path()
+		_check(arena.admin_trace and arena.admin_path.size() > 2 and arena.admin_impact.is_finite(),
+			"The admin calculator draws a red preview path to the predicted impact")
+		arena._set_angle(35.0)
+		var previous_end: Vector2 = arena.admin_impact
+		arena._update_admin_path()
+		_check(arena.admin_impact != previous_end, "The admin preview follows the angle")
 	arena._set_angle(45.0)
 	var shortcut := InputEventKey.new()
 	shortcut.keycode = KEY_D

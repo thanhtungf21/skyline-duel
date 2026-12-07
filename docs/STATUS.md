@@ -8,6 +8,7 @@ Cập nhật 2026-12-07. Bảng dưới là trạng thái từng hạng mục. V
 - **SD-11 · Mũ khác** — Trinh sát, La bàn còn ẩn; Mũ Bưu tá còn tụt trong trận (`_atlas_hat`). P2 mặc định không đội mũ.
 - **SD-11 · Chuyển model B** — Còn ẩn Tóc Buộc, Tóc Bạc xéo và các set chưa chuyển; model nữ B và đổi giới tính chưa xong. [Kế hoạch](plan/sd-11-model-b-migration.md)
 - **SD-07 · SD-11** — Băng/Lựu Đạn còn kiểm render; teleport tia xanh còn chơi thử; Pow Pháo 3 viên đã chốt nhưng chưa đổi luật. [Quyết định](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo)
+- **SD-14 · SD-02 · Tia đỏ admin và chuyển động HUD** — Code xong ngày 2026-12-07 nhưng chưa chạy test (máy `/home/f1` không có Godot). Trên WSL: chạy `match_rules_items` và `ui_smoke`, rồi chụp 960×540 và 640×360.
 - **Chờ duyệt hoặc chơi thử** — Áo Tù trưởng Cuồng Nộ, Xưởng rèn, HUD nổi khối, chuyển lượt, phòng Công bằng, Túi SD-15 (xem cột Trạng thái).
 
 | Mã | Hạng mục | Trạng thái | Tiêu chí nghiệm thu |
@@ -53,6 +54,8 @@ Cập nhật 2026-12-07. Bảng dưới là trạng thái từng hạng mục. V
 ## Bàn giao
 
 Giữ các mục gần nhất. Bàn giao cũ tra bằng `git log -p -- docs/STATUS.md`.
+
+- **2026-12-07 · SD-14 · SD-02 · Tia đỏ admin và chuyển động HUD** — Qua `ui-flow`, người dùng chọn tia đỏ B và chuyển động phương án 2. Thêm `MatchRules.aim_path`, tia đỏ trong `arena.gd`, vệt trễ HP/Thể lực, bảng "Đến lượt" trượt vào, món buff lớn dần, màn kết quả hiện lần lượt. Thêm kiểm thử vào `match_rules_items` và `ui_smoke` nhưng chưa chạy, chưa xem render. [SD-14](plan/sd-14-admin-panel.md#tính-góc-và-lực-trong-trận) · [Chuyển động HUD](design/hub-and-hud.md)
 
 - **2026-12-07 · SD-11 · Mũ Thuyền trưởng** — Lỗi tụt do `_atlas_hat` cộng độ lệch sọ→cổ atlas cũ vào đầu B. Bản đặt đầu bị bác (chóp cao, gáy hở). Concept F (ảnh atlas gốc uốn: chóp +124 px trên sọ, mép sau cắt gáy tại (366,747)) đã duyệt; sprite và nhánh vẽ `StyleB` đã thêm, mũ vẫn ẩn. Chờ chụp `tools/captures/sd11_captain_hat.gd` trên WSL (cần `--import` trước) để duyệt ảnh sau xử lý, rồi mới mở mũ.
 

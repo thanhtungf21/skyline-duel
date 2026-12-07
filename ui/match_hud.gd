@@ -63,6 +63,17 @@ const COMBAT_ORDER := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_O
 const SUPPORT_ORDER := [Rules.Item.FREEZE, Rules.Item.NUCLEAR, ItemIcon.GUARD]
 const COMBAT_ROW_STEP := 34.0
 const BUFF_FIRST_ICON_X := 77.0
+## HUD motion (ui-flow 2026-12-07). Bars set their value at once; a pale trail holds the lost part, then catches up.
+const TRAIL_HOLD := 0.35
+const TRAIL_RATE := 8.0
+const TRAIL_COLOR := Color("#fff1d6", 0.8)
+const PLATE_X := 12.0
+const PLATE_SLIDE := 14.0
+const PLATE_SECONDS := 0.18
+const BUFF_POP_SECONDS := 0.14
+const REWARD_FADE_SECONDS := 0.2
+const REWARD_CARD_SECONDS := 0.16
+const REWARD_CARD_STAGGER := 0.06
 const ITEM_EFFECTS := [
 	"Bắn thêm 1 lượt cùng góc và lực. Mỗi viên 90% sát thương",
 	"Bắn thêm 2 lượt cùng góc và lực. Mỗi viên 60% sát thương",
@@ -165,6 +176,12 @@ var reward_room: Button
 var reward_xp_label: Label
 var reward_xp_bar: ProgressBar
 var reward_xp_count: Label
+## Bar → [trail ratio, hold seconds left, last ratio].
+var _trails := {}
+var _trail_rects := {}
+var _buff_shown := {}
+var _plate_tween: Tween
+var _reward_tween: Tween
 
 
 func _ready() -> void:
@@ -513,6 +530,7 @@ func show_turn_intro(remaining: float, duration: float, seat: int, reduced_motio
 	if not turn_intro.visible:
 		return
 	turn_intro_label.text = "Đến lượt P%d!" % (seat + 1)
+	turn_intro_label.add_theme_color_override("font_color", UI.PLAYERS[seat])
 	var elapsed := duration - remaining
 	turn_intro_label.modulate.a = minf(clampf(elapsed / 0.2, 0.0, 1.0), clampf(remaining / 0.25, 0.0, 1.0))
 	turn_intro_label.position.y = 210.0 if reduced_motion else 210.0 + 14.0 * (1.0 - clampf(elapsed / 0.25, 0.0, 1.0))
@@ -526,6 +544,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		admin_aim_button.disabled = not aiming or charging
 	var finished := state.phase == Rules.Phase.FINISHED
 	var highlighted := state.active if not finished else state.winner
+	var seat_switched := active_seat != state.active
 	for index in range(2):
 		var feet := state.feet[index]
 		var screen_feet := feet - view_rect.position
@@ -546,6 +565,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		stamina_bars[index].value = state.stamina[index]
 		rage_labels[index].text = "Nộ %d%%" % state.rage[index]
 		rage_bars[index].value = state.rage[index]
+		_track_trail(hp_bars[index])
+		_track_trail(stamina_bars[index])
 		if previous_active != highlighted:
 			var style := active_styles[index] if highlighted == index else neutral_style
 			player_cards[index].add_theme_stylebox_override("panel", style)
@@ -568,6 +589,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	if active_seat != state.active:
 		active_seat = state.active
 		active_portrait.queue_redraw()
+		_slide_in_plate()
 	if not practice and seat_loadouts.size() > active_seat:
 		var weapon := Catalog.weapon(seat_loadouts[active_seat])
 		var title: String = "Súng chuẩn" if weapon.get("weapon_id") == "standard" else weapon.get("name", "Súng chuẩn")
@@ -586,6 +608,9 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	dock_bars[0].value = state.health[state.active]
 	dock_bars[1].max_value = state.stamina_cap(state.active)
 	dock_bars[1].value = state.stamina[state.active]
+	# The dock follows the seat on turn, so a new seat starts without the previous seat's trail.
+	_track_trail(dock_bars[0], seat_switched)
+	_track_trail(dock_bars[1], seat_switched)
 	previous_active = highlighted
 	status_label.text = _status(state, charging)
 	status_label.add_theme_color_override("font_color", UI.PLAYERS[highlighted] if highlighted >= 0 else UI.INK)
@@ -718,10 +743,42 @@ func show_rewards(state: Rules, xp_before := 0, xp_gain := 0) -> void:
 	reward_replay.disabled = not forfeited
 	reward_room.disabled = not forfeited
 	reward_overlay.show()
+	_animate_rewards()
 	if forfeited:
 		reward_room.grab_focus()
 	else:
 		reward_cards[0].grab_focus()
+
+
+## Dim the field, bring in the title, then the cards one after another.
+func _animate_rewards() -> void:
+	_reset_reward_motion()
+	if not is_inside_tree():
+		return
+	reward_overlay.modulate.a = 0.0
+	reward_title.modulate.a = 0.0
+	_reward_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_reward_tween.tween_property(reward_overlay, "modulate:a", 1.0, REWARD_FADE_SECONDS)
+	_reward_tween.tween_property(reward_title, "modulate:a", 1.0, REWARD_CARD_SECONDS).set_delay(REWARD_FADE_SECONDS * 0.6)
+	for index in reward_cards.size():
+		var card := reward_cards[index]
+		card.pivot_offset = card.size * 0.5
+		card.scale = Vector2(0.9, 0.9)
+		card.modulate.a = 0.0
+		var delay := REWARD_FADE_SECONDS + index * REWARD_CARD_STAGGER
+		_reward_tween.tween_property(card, "scale", Vector2.ONE, REWARD_CARD_SECONDS).set_delay(delay)
+		_reward_tween.tween_property(card, "modulate:a", 1.0, REWARD_CARD_SECONDS).set_delay(delay)
+
+
+func _reset_reward_motion() -> void:
+	if _reward_tween != null:
+		_reward_tween.kill()
+		_reward_tween = null
+	reward_overlay.modulate.a = 1.0
+	reward_title.modulate.a = 1.0
+	for card in reward_cards:
+		card.scale = Vector2.ONE
+		card.modulate.a = 1.0
 
 
 func show_reward_result(card_index: int, gold: int, shards: int, stones: int) -> void:
@@ -769,6 +826,7 @@ func _show_experience(xp_before: int, xp_gain: int) -> void:
 
 
 func close_rewards() -> void:
+	_reset_reward_motion()
 	reward_overlay.hide()
 	for card in reward_cards:
 		card.remove_theme_color_override("font_disabled_color")
@@ -944,8 +1002,96 @@ func _refresh_buffs(state: Rules) -> void:
 	if buff_rage.visible:
 		buff_rage.position.x = x
 		x += buff_rage.size.x
+	var panel_was_visible := buff_panel.visible
 	buff_panel.visible = x > BUFF_FIRST_ICON_X and state.phase != Rules.Phase.FINISHED
 	buff_panel.size.x = x + 4.0
+	if buff_panel.visible and not panel_was_visible:
+		_pop_in(buff_panel, false)
+	for control: Control in buff_items + [buff_guard, buff_rage]:
+		var shown := control.visible and buff_panel.visible
+		if shown and not _buff_shown.get(control, false):
+			_pop_in(control, true)
+		_buff_shown[control] = shown
+
+
+## A buff that just turned on grows from 85% and fades in, so the change is noticed without moving the strip.
+func _pop_in(control: Control, grow: bool) -> void:
+	if control.has_meta("pop_tween"):
+		(control.get_meta("pop_tween") as Tween).kill()
+	control.scale = Vector2.ONE
+	control.modulate.a = 1.0
+	if not control.is_inside_tree():
+		return
+	var tween := control.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	control.modulate.a = 0.0
+	tween.tween_property(control, "modulate:a", 1.0, BUFF_POP_SECONDS * 0.85)
+	if grow:
+		control.pivot_offset = control.size * 0.5 if control.size != Vector2.ZERO else Vector2(14, 14)
+		control.scale = Vector2(0.85, 0.85)
+		tween.tween_property(control, "scale", Vector2.ONE, BUFF_POP_SECONDS)
+	control.set_meta("pop_tween", tween)
+
+
+## The "Đến lượt" plate slides in from the left when the seat on turn changes.
+func _slide_in_plate() -> void:
+	if _plate_tween != null:
+		_plate_tween.kill()
+		_plate_tween = null
+	active_plate.position.x = PLATE_X
+	active_plate.modulate.a = 1.0
+	if practice or not is_inside_tree():
+		return
+	active_plate.position.x = PLATE_X - PLATE_SLIDE
+	active_plate.modulate.a = 0.0
+	_plate_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_plate_tween.tween_property(active_plate, "position:x", PLATE_X, PLATE_SECONDS)
+	_plate_tween.tween_property(active_plate, "modulate:a", 1.0, PLATE_SECONDS * 0.8)
+
+
+## Keep the bar's value exact and remember where it was, so the lost part trails behind.
+func _track_trail(bar: ProgressBar, snap := false) -> void:
+	var ratio := bar.ratio
+	var entry: Array = _trails.get(bar, [ratio, 0.0, ratio])
+	if snap or ratio >= entry[0]:
+		entry = [ratio, 0.0, ratio]
+	elif ratio < entry[2] - 0.0001:
+		# New loss restarts the hold so several hits in a row read as one larger drop.
+		entry[1] = TRAIL_HOLD
+	entry[2] = ratio
+	_trails[bar] = entry
+	_show_trail(bar, entry[0])
+
+
+func _advance_trails(delta: float) -> void:
+	for bar: ProgressBar in _trails:
+		var entry: Array = _trails[bar]
+		if entry[0] <= entry[2]:
+			continue
+		if entry[1] > 0.0:
+			entry[1] = maxf(0.0, entry[1] - delta)
+			continue
+		entry[0] = lerpf(entry[0], entry[2], 1.0 - exp(-delta * TRAIL_RATE))
+		if entry[0] - entry[2] < 0.002:
+			entry[0] = entry[2]
+		_show_trail(bar, entry[0])
+
+
+func _show_trail(bar: ProgressBar, trail: float) -> void:
+	if bar in dock_bars:
+		bar.set_meta("trail", trail)
+		bar.queue_redraw()
+		return
+	var rect: ColorRect = _trail_rects.get(bar)
+	if rect == null:
+		rect = ColorRect.new()
+		rect.color = TRAIL_COLOR
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.add_child(rect)
+		_trail_rects[bar] = rect
+	var width := bar.size.x * maxf(0.0, trail - bar.ratio)
+	rect.position = Vector2(bar.size.x * bar.ratio, 0)
+	rect.size = Vector2(width, bar.size.y)
+	rect.visible = width >= 0.5
 
 
 func _refresh_damage_items(state: Rules) -> void:
@@ -976,7 +1122,8 @@ func _set_tool_active(button: Button, active: bool) -> void:
 	icon.set_dimmed(button.disabled and not active)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_advance_trails(delta)
 	# The turn marker pulses, so the minimap redraws each frame while a seat is on turn.
 	if not PortraitRig.reduced_motion and map_state != null and previous_active >= 0 and is_visible_in_tree():
 		map_panel.queue_redraw()

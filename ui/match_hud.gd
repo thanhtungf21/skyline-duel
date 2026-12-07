@@ -70,7 +70,11 @@ const TRAIL_COLOR := Color("#fff1d6", 0.8)
 const PLATE_X := 12.0
 const PLATE_SLIDE := 14.0
 const PLATE_SECONDS := 0.18
-const BUFF_POP_SECONDS := 0.14
+const BUFF_POP_SECONDS := 0.22
+const BUFF_POP_FROM := 0.7
+## Ring that spreads from a buff that just turned on, in the item's colour.
+const BUFF_RING_SECONDS := 0.45
+const BUFF_RING_RADIUS := Vector2(13.0, 26.0)
 const REWARD_FADE_SECONDS := 0.2
 const REWARD_CARD_SECONDS := 0.16
 const REWARD_CARD_STAGGER := 0.06
@@ -1011,10 +1015,42 @@ func _refresh_buffs(state: Rules) -> void:
 		var shown := control.visible and buff_panel.visible
 		if shown and not _buff_shown.get(control, false):
 			_pop_in(control, true)
+			_ring_out(control, _buff_color(control))
 		_buff_shown[control] = shown
 
 
-## A buff that just turned on grows from 85% and fades in, so the change is noticed without moving the strip.
+func _buff_color(control: Control) -> Color:
+	if control == buff_rage:
+		return RAGE_COLOR
+	if control == buff_guard:
+		return ItemIcon.COLORS[ItemIcon.GUARD]
+	return ItemIcon.COLORS.get(buff_items.find(control), RAGE_COLOR)
+
+
+## A soft disc and a thin ring spread out from the buff's centre and fade, drawn over the strip.
+func _ring_out(control: Control, color: Color) -> void:
+	if not control.is_inside_tree():
+		return
+	var ring := Control.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var half := control.size * 0.5 if control.size != Vector2.ZERO else Vector2(14, 14)
+	ring.position = control.position + half
+	ring.set_meta("t", 0.0)
+	buff_panel.add_child(ring)
+	ring.draw.connect(func() -> void:
+		var t: float = ring.get_meta("t")
+		var radius := lerpf(BUFF_RING_RADIUS.x, BUFF_RING_RADIUS.y, t)
+		var fade := 1.0 - t
+		ring.draw_circle(Vector2.ZERO, radius * 0.8, Color(color, 0.28 * fade * fade))
+		ring.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color(color, 0.95 * fade), lerpf(3.0, 1.0, t), true))
+	var tween := ring.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(t: float) -> void:
+		ring.set_meta("t", t)
+		ring.queue_redraw(), 0.0, 1.0, BUFF_RING_SECONDS)
+	tween.tween_callback(ring.queue_free)
+
+
+## A buff that just turned on grows from 70% with a slight overshoot and fades in, without moving the strip.
 func _pop_in(control: Control, grow: bool) -> void:
 	if control.has_meta("pop_tween"):
 		(control.get_meta("pop_tween") as Tween).kill()
@@ -1024,11 +1060,11 @@ func _pop_in(control: Control, grow: bool) -> void:
 		return
 	var tween := control.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	control.modulate.a = 0.0
-	tween.tween_property(control, "modulate:a", 1.0, BUFF_POP_SECONDS * 0.85)
+	tween.tween_property(control, "modulate:a", 1.0, BUFF_POP_SECONDS * 0.6)
 	if grow:
 		control.pivot_offset = control.size * 0.5 if control.size != Vector2.ZERO else Vector2(14, 14)
-		control.scale = Vector2(0.85, 0.85)
-		tween.tween_property(control, "scale", Vector2.ONE, BUFF_POP_SECONDS)
+		control.scale = Vector2(BUFF_POP_FROM, BUFF_POP_FROM)
+		tween.tween_property(control, "scale", Vector2.ONE, BUFF_POP_SECONDS).set_trans(Tween.TRANS_BACK)
 	control.set_meta("pop_tween", tween)
 
 

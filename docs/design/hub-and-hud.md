@@ -15,7 +15,7 @@
 - **Chuyển động HUD** (phương án 2 qua `ui-flow` ngày 2026-12-07, chờ chơi thử và render):
   - Thanh HP trên đầu nhân vật, thanh HP và Thể lực ở thanh đáy và thẻ Phòng tập đổi giá trị ngay. Phần vừa mất để lại vệt nhạt, giữ 0,35 giây rồi thu dần về giá trị mới. Mất thêm trong lúc giữ thì đếm lại thời gian giữ. Trong 1v1, người bị trúng thấy vệt ở thanh trên đầu, vì thanh đáy hiện ghế đang đến lượt và xóa vệt khi đổi ghế. Thanh Nộ chưa có hiệu ứng.
   - Đổi lượt: chữ "Đến lượt P#!" mang màu ghế. Bảng "Đến lượt" ở trái trên trượt vào 14 px và hiện rõ dần trong 0,18 giây.
-  - Dải **Đang bật**: dải hiện rõ dần khi có món đầu tiên. Mỗi món, Khiên hoặc Nộ vừa bật lớn dần từ 85% và hiện rõ dần trong 0,14 giây.
+  - Dải **Đang bật**: dải hiện rõ dần khi có món đầu tiên. Mỗi món, Khiên hoặc Nộ vừa bật lớn từ 70% lên, nảy nhẹ qua 100% rồi về, trong 0,22 giây. Cùng lúc, một đĩa mờ và một vòng sáng theo màu của món lan từ tâm ô, bán kính 13 → 26 px, mờ dần trong 0,45 giây (người dùng yêu cầu 2026-12-07).
   - Màn kết quả: nền tối dần trong 0,2 giây, tiêu đề hiện ra, rồi ba thẻ lần lượt lớn dần từ 90%, mỗi thẻ cách nhau 0,06 giây. Thẻ bấm được ngay từ đầu.
   - Chỉ đổi vị trí, cỡ và độ trong suốt. Không có nhánh giảm hiệu ứng (chỉ làm khi người dùng yêu cầu). Mã ở [match_hud.gd](../../ui/match_hud.gd).
   - Tham khảo: [Sacred Gambit](https://cadex.itch.io/sacred-gambit/devlog/902155/devlog-5) (băng đổi lượt mang màu đội), [thanh máu vệt trễ](https://forum.godotengine.org/t/delayed-health-reduction-with-indicator-in-textureprogressbar/27228), [Tweens & feedback](https://bjamba.github.io/teach-me-engineering/learn-godot/module-06-juice-polish/lesson-01-tweens-feedback.html) (hiệu ứng vừa phải cho game theo lượt).

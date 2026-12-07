@@ -1056,11 +1056,11 @@ func _check_lobby() -> void:
 	_check(menu.stat_chips.size() == 4 and menu.stat_chips.all(func(chip: Label) -> bool:
 		var font := chip.get_theme_font("font")
 		var points := chip.get_theme_font_size("font_size")
-		var widest := font.get_string_size(chip.text.get_slice(" ", 0) + " 9999", HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+		var widest := font.get_string_size("9999", HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
 		return widest <= chip.size.x and menu.content.get_global_rect().encloses(chip.get_global_rect())),
 		"Person stat chips fit four-digit values without trimming")
 	var hub_summary := Economy.profile_summary(Profile.load_profile(), Catalog.demo_loadout(Profile.loadout(Profile.load_profile())))
-	var hub_attack: String = menu.stat_chips[0].text
+	var hub_attack: String = "%s %s" % [menu.stat_chips[0].get_meta("caption").text, menu.stat_chips[0].text]
 	_check(hub_attack == "Công %d" % hub_summary.stats.attack, "The Person card shows total Công from the shared summary")
 	_check(menu.content.get_global_rect().end.y <= menu.toolbar_panel.get_global_rect().position.y,
 		"The Person page stays above the toolbar")

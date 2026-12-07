@@ -9,6 +9,8 @@ const Economy = preload("res://equipment/economy.gd")
 const Level = preload("res://equipment/character_level.gd")
 const Workshop = preload("res://ui/forge_panel.gd")
 const EQUIPMENT = preload("res://ui/equipment.tscn")
+## The bag script, for its SD-15 D8 palette (BAG_*) that the Person card shares.
+const Bag = preload("res://ui/equipment.gd")
 const Hud = preload("res://ui/lobby_hud.gd")
 
 signal page_changed(page: String)
@@ -313,7 +315,9 @@ static func _format_balance(value: int) -> String:
 	return digits + result
 
 
-func _make_page(bounds: Rect2, title: String) -> Button:
+func _make_page(bounds: Rect2, title: String, bag_theme := false) -> Button:
+	if bag_theme:
+		return _make_bag_page(bounds, title)
 	content = S.panel(self, bounds, S.PAPER, Color("#f5e6c7"), 14)
 	move_child(content, hud_layer.get_index())
 	content.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -324,21 +328,52 @@ func _make_page(bounds: Rect2, title: String) -> Button:
 	return back
 
 
+## SD-15: the Person card in the bag's frame: wood with gold trim, a dark title strip, a parchment
+## plate for the content and a red ×.
+func _make_bag_page(bounds: Rect2, title: String) -> Button:
+	content = S.panel(self, bounds, Bag.BAG_WOOD, Bag.BAG_TRIM, 14)
+	(content.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(3)
+	move_child(content, hud_layer.get_index())
+	content.mouse_filter = Control.MOUSE_FILTER_STOP
+	content.draw.connect(func() -> void:
+		content.draw_style_box(UI.panel_style(Bag.BAG_TITLE_BAR, Color.TRANSPARENT, 10), Rect2(4, 4, content.size.x - 8, 36))
+		content.draw_line(Vector2(8, 41), Vector2(content.size.x - 8, 41), Bag.BAG_TRIM, 1.5, true)
+		content.draw_style_box(UI.panel_style(Bag.BAG_PARCH, Bag.BAG_PARCH_EDGE, 10),
+			Rect2(8, 46, content.size.x - 16, content.size.y - 54)))
+	S.heading(content, Rect2(16, 3, bounds.size.x - 70, 36), title, 22) \
+		.add_theme_color_override("font_color", Bag.BAG_CREAM)
+	var back := S.button(content, Rect2(bounds.size.x - 44, 6, 36, 32), "×", Bag.BAG_RED, Color.WHITE, Bag.BAG_TRIM)
+	back.add_theme_font_size_override("font_size", 18)
+	back.add_theme_stylebox_override("focus", _bag_focus())
+	back.set("accessibility_name", "Đóng")
+	back.pressed.connect(close_page)
+	return back
+
+
+func _bag_focus() -> StyleBoxFlat:
+	var focus := UI.panel_style(Color.TRANSPARENT, Bag.BAG_ORANGE, 8)
+	focus.draw_center = false
+	focus.set_border_width_all(2)
+	return focus
+
+
 func _build_person() -> void:
-	var back := _make_page(Rect2(22, 84, 390, 382), "Nhân vật")
+	# SD-15: same wood, parchment and gold as the bag window, so the card reads as its summary.
+	var back := _make_page(Rect2(22, 76, 390, 398), "Nhân vật", true)
 	var gear := Catalog.demo_loadout(Profile.loadout(profile))
 	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
-	portrait = S.panel(content, Rect2(16, 54, 159, 185), S.MINT)
+	portrait = S.panel(content, Rect2(16, 56, 159, 185), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE)
 	portrait.clip_contents = true
 	portrait.draw.connect(_draw_person)
-	S.label(content, Rect2(190, 55, 180, 28), "Khách P1", 18)
+	S.heading(content, Rect2(190, 54, 180, 30), "Khách P1", 19).add_theme_color_override("font_color", Bag.BAG_INK)
 	# SD-15 B6 (Q3): a summary card. Every number comes from Economy.profile_summary, the same
 	# call the bag's Character tab uses, so the two never disagree.
 	var summary := Economy.profile_summary(profile, gear)
 	var progress: Vector2i = summary.progress
-	var level_text := S.label(content, Rect2(190, 84, 180, 24), "Cấp %d" % summary.level, 15, S.INK)
+	var level_text := S.label(content, Rect2(190, 84, 180, 24), "Cấp %d" % summary.level, 15, Bag.BAG_INK)
 	level_text.text += " · KN tối đa" if progress.y == 0 else " · %d%%" % floori(100.0 * progress.x / progress.y)
-	var xp_bar := UI.meter(content, Rect2(190, 110, 180, 8), BRASS)
+	var xp_bar := UI.meter(content, Rect2(190, 110, 180, 8), Bag.BAG_GOLD)
+	xp_bar.add_theme_stylebox_override("background", UI.panel_style(Bag.BAG_CHIP, Bag.BAG_TITLE_BAR, 4))
 	xp_bar.max_value = maxi(1, progress.y)
 	xp_bar.value = xp_bar.max_value if progress.y == 0 else progress.x
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -361,18 +396,32 @@ func _build_person() -> void:
 	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["May", stats.luck]]
 	stat_chips.clear()
 	for index in range(points.size()):
+		# Brown caption plate and the total beside it, as in the bag's totals table.
 		var at := Vector2(16 + (index % 2) * 179, 254 + floori(index / 2.0) * 38)
-		var chip := S.panel(content, Rect2(at, Vector2(173, 32)), S.SAND)
-		var value := S.label(chip, Rect2(6, 0, 161, 32), "%s %d" % points[index], 15)
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var chip := S.panel(content, Rect2(at, Vector2(173, 32)), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE, 6)
+		var caption := S.label(chip, Rect2(3, 3, 70, 26), points[index][0], 15, S.WHITE)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		caption.add_theme_stylebox_override("normal", UI.panel_style(Bag.BAG_CHIP, Bag.BAG_TITLE_BAR, 5))
+		var value := S.label(chip, Rect2(78, 0, 85, 32), str(points[index][1]), 16, Bag.BAG_INK)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		value.set_meta("caption", caption)
 		stat_chips.append(value)
-	var bag := S.button(content, Rect2(16, 334, 175, 33), "Mở Túi", S.GOLD)
+	var bag := S.button(content, Rect2(16, 342, 175, 34), "Mở Túi", Bag.BAG_GOLD, Bag.BAG_INK, Bag.BAG_GOLD_EDGE)
+	bag.draw.connect(func() -> void:
+		var shine := UI.panel_style(Color(1, 1, 1, 0.3), Color.TRANSPARENT, 7)
+		shine.corner_radius_bottom_left = 2
+		shine.corner_radius_bottom_right = 2
+		bag.draw_style_box(shine, Rect2(3, 2, bag.size.x - 6, bag.size.y * 0.42)))
 	bag.pressed.connect(func() -> void:
 		open("bag")
 		browser._set_bag_tab("clothes"))
-	var settings := S.button(content, Rect2(200, 334, 174, 33), "Cài đặt")
+	var settings := S.button(content, Rect2(200, 342, 174, 34), "Cài đặt", Bag.BAG_SLOT, Bag.BAG_INK, Bag.BAG_SLOT_EDGE)
 	settings.pressed.connect(open.bind("settings"))
+	for button: Button in [bag, settings]:
+		button.add_theme_font_size_override("font_size", 15)
+		button.add_theme_stylebox_override("focus", _bag_focus())
 	back.grab_focus()
 
 
@@ -417,7 +466,9 @@ func _process(delta: float) -> void:
 
 
 func _draw_person() -> void:
-	S.stage(portrait, portrait.size * 0.5, 58)
+	# Parchment floor as in the bag preview, not the shop's mint stage.
+	portrait.draw_circle(portrait.size * 0.5, 58, Bag.BAG_PARCH, true, -1, true)
+	portrait.draw_arc(portrait.size * 0.5, 63, 0, TAU, 64, Bag.BAG_SLOT_EDGE, 1.25, true)
 	person_rig.draw(portrait, Vector2(78, 168), 1.0, 25.0, 2.23)
 
 

@@ -71,6 +71,17 @@ func _run() -> void:
 	browser._set_query("")
 	menu.open("shop")
 	await _save("04-cua-hang", Vector2i(960, 540))
+	await _save("04-cua-hang", Vector2i(640, 360))
+	menu.close_page()
+	menu.open("forge")
+	await _save("11-xuong", Vector2i(960, 540))
+	menu.workshop._switch(menu.workshop.MODE_NAMES.size() - 1)
+	await _save("11-xuong-ghep", Vector2i(960, 540))
+	await _save("11-xuong-ghep", Vector2i(640, 360))
+	menu.close_page()
+	menu.open("settings")
+	await _save("12-cai-dat", Vector2i(960, 540))
+	await _save("12-cai-dat", Vector2i(640, 360))
 	quit()
 
 

@@ -142,9 +142,7 @@ func _build_bag() -> void:
 	# SD-15 Pha D: a window over the lobby, after the Gunny bag. Personal info on the left for every
 	# tab, the owned grid on the right with vertical tabs on its edge, the chosen item in a box under
 	# the grid, then wallet and Sort. Wearing saves at once (D9), so there is no Undo or Save.
-	panel.draw.connect(_draw_window)
-	panel.draw.connect(S.icon.bind(panel, "bag", Vector2(26, 21), BAG_GOLD))
-	S.heading(panel, Rect2(42, 2, 60, 36), "Túi", 24).add_theme_color_override("font_color", BAG_CREAM)
+	bag_title(panel, "Túi", "bag").size.x = 60
 	var section := S.label(panel, Rect2(104, 8, 150, 26), "Thông tin cá nhân", 14, Color.WHITE)
 	section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	section.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -275,24 +273,47 @@ func _build_bag() -> void:
 	status = S.label(panel, Rect2(262, 6, panel.size.x - 316, 30), "", 13, BAG_CREAM)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	close_button = _bag_button(panel, Rect2(panel.size.x - 44, 5, 36, 32), "×", 18)
-	close_button.set("accessibility_name", "Đóng túi")
+	close_button = bag_close(panel, "Đóng túi")
 	close_button.tooltip_text = "Đóng (Esc)"
 	close_button.pressed.connect(close_requested.emit)
+
+
+## SD-15 D8: the wood window with gold trim every lobby page shares (bag, shop, workshop, settings).
+static func bag_window(parent: Control, bounds: Rect2) -> Panel:
+	var window := S.panel(parent, bounds, BAG_WOOD, BAG_TRIM, 14)
+	(window.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(3)
+	window.mouse_filter = Control.MOUSE_FILTER_STOP
+	window.draw.connect(func() -> void:
+		window.draw_style_box(UI.panel_style(BAG_TITLE_BAR, Color.TRANSPARENT, 10), Rect2(4, 4, window.size.x - 8, 36))
+		window.draw_line(Vector2(8, 41), Vector2(window.size.x - 8, 41), BAG_TRIM, 1.5, true)
+		var inner := UI.panel_style(Color.TRANSPARENT, Color(BAG_TRIM, 0.45), 11)
+		inner.draw_center = false
+		window.draw_style_box(inner, Rect2(4, 4, window.size.x - 8, window.size.y - 8)))
+	return window
+
+
+## Cream title in the window's dark strip, after an optional gold icon.
+static func bag_title(window: Control, title: String, icon := "") -> Label:
+	var left := 16.0
+	if not icon.is_empty():
+		window.draw.connect(S.icon.bind(window, icon, Vector2(26, 21), BAG_GOLD))
+		left = 42.0
+	var heading := S.heading(window, Rect2(left, 2, 300, 36), title, 24)
+	heading.add_theme_color_override("font_color", BAG_CREAM)
+	return heading
+
+
+## The red × at the right end of the title strip.
+static func bag_close(window: Control, label: String) -> Button:
+	var button := bag_button(window, Rect2(window.size.x - 44, 5, 36, 32), "×", 18)
+	button.set("accessibility_name", label)
 	var shut := UI.panel_style(BAG_RED, BAG_TRIM, 8)
 	shut.set_border_width_all(2)
-	close_button.add_theme_stylebox_override("normal", shut)
-	close_button.add_theme_stylebox_override("hover", UI.panel_style(BAG_RED.lightened(0.12), BAG_TRIM, 8))
+	button.add_theme_stylebox_override("normal", shut)
+	button.add_theme_stylebox_override("hover", UI.panel_style(BAG_RED.lightened(0.12), BAG_TRIM, 8))
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		close_button.add_theme_color_override(state, Color.WHITE)
-
-
-func _draw_window() -> void:
-	panel.draw_style_box(UI.panel_style(BAG_TITLE_BAR, Color.TRANSPARENT, 10), Rect2(4, 4, panel.size.x - 8, 36))
-	panel.draw_line(Vector2(8, 41), Vector2(panel.size.x - 8, 41), BAG_TRIM, 1.5, true)
-	var inner := UI.panel_style(Color.TRANSPARENT, Color(BAG_TRIM, 0.45), 11)
-	inner.draw_center = false
-	panel.draw_style_box(inner, Rect2(4, 4, panel.size.x - 8, panel.size.y - 8))
+		button.add_theme_color_override(state, Color.WHITE)
+	return button
 
 
 ## Bag tabs stand on the right edge of the grid, their words turned to read top to bottom.
@@ -351,14 +372,19 @@ func _bag_plate(bounds: Rect2, fill := BAG_PARCH) -> Panel:
 
 
 func _bag_button(parent: Control, bounds: Rect2, title: String, points: int, primary := false) -> Button:
+	return bag_button(parent, bounds, title, points, primary)
+
+
+## Cream button, or the glossy gold one for the main action; orange when pressed (SD-15 D8).
+static func bag_button(parent: Control, bounds: Rect2, title: String, points: int, primary := false) -> Button:
 	var button := S.button(parent, bounds, title, BAG_GOLD if primary else BAG_SLOT, BAG_INK,
 		BAG_GOLD_EDGE if primary else BAG_SLOT_EDGE)
 	button.add_theme_font_size_override("font_size", points)
 	if points >= 17:
 		button.add_theme_font_override("font", S.SERIF)
 	if primary:
-		button.draw.connect(_draw_gloss.bind(button))
-	button.add_theme_stylebox_override("focus", _bag_focus())
+		button.draw.connect(func() -> void: draw_gloss(button))
+	button.add_theme_stylebox_override("focus", bag_focus())
 	var active := UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 10)
 	active.set_border_width_all(2)
 	button.add_theme_stylebox_override("pressed", active)
@@ -368,8 +394,8 @@ func _bag_button(parent: Control, bounds: Rect2, title: String, points: int, pri
 	return button
 
 
-## Keyboard focus ring in the bag's orange, in place of the shop's teal.
-func _bag_focus() -> StyleBoxFlat:
+## Keyboard focus ring in the bag's orange, on every page in the bag theme.
+static func bag_focus() -> StyleBoxFlat:
 	var focus := UI.panel_style(Color.TRANSPARENT, BAG_ORANGE, 8)
 	focus.draw_center = false
 	focus.set_border_width_all(2)
@@ -377,7 +403,7 @@ func _bag_focus() -> StyleBoxFlat:
 
 
 ## The shine on the top half of a yellow action button, as on the concept's buttons.
-func _draw_gloss(button: Button) -> void:
+static func draw_gloss(button: Button) -> void:
 	if button.button_pressed or button.disabled:
 		return
 	var shine := UI.panel_style(Color(1, 1, 1, 0.3), Color.TRANSPARENT, 7)
@@ -667,20 +693,19 @@ func _build() -> void:
 	skin_picker = null
 
 	if not is_shop:
-		panel = S.panel(self, BAG_WINDOW, BAG_WOOD, BAG_TRIM, 14)
-		(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(3)
-		panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		panel = bag_window(self, BAG_WINDOW)
 		_build_bag()
 		_build_confirmation()
 		_refresh()
 		return
 
-	panel = S.panel(self, Rect2(16, 14, 928, 447), S.PAPER, Color("#f5e6c7"), 14)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	S.heading(panel, Rect2(17, 7, 370, 34), "Cửa hàng" if is_shop else "Túi đồ", 26)
-	S.label(panel, Rect2(18, 39, 470, 21), "Thử ngoại hình trước khi mua" if is_shop else "Vật phẩm của Khách P1", 13, S.MUTED)
-	close_button = S.button(panel, Rect2(882, 11, 32, 34), "×")
-	close_button.set("accessibility_name", "Đóng")
+	# SD-15 D8: the shop wears the bag's wood frame, parchment plates and gold buttons too.
+	panel = bag_window(self, Rect2(16, 14, 928, 447))
+	bag_title(panel, "Cửa hàng", "shop").size.x = 130
+	var hint := S.label(panel, Rect2(180, 8, 300, 26), "Thử ngoại hình trước khi mua", 13, BAG_CREAM)
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	close_button = bag_close(panel, "Đóng")
+	close_button.tooltip_text = "Đóng (Esc)"
 	close_button.pressed.connect(close_requested.emit)
 
 	_build_shop()
@@ -698,23 +723,25 @@ func _build_confirmation() -> void:
 
 
 func _build_shop() -> void:
-	_build_filters(SHOP_FILTERS, Vector2(16, 71), 428)
-	_add_search(Rect2(436, 71, 196, 33), "Tìm vật phẩm")
+	_bag_plate(Rect2(8, 48, 632, 391), BAG_GRID)
+	_build_filters(SHOP_FILTERS, Vector2(16, 58), 428)
+	_add_search(Rect2(436, 58, 196, 33), "Tìm vật phẩm")
 	for index in range(6):
-		_add_card(Rect2(16 + (index % 3) * 208, 113 + floori(index / 3.0) * 133, 199, 124))
-	_add_pages(16, 632, 387)
+		_add_card(Rect2(16 + (index % 3) * 208, 100 + floori(index / 3.0) * 135, 199, 126))
+	_add_pages(16, 632, 401)
 
-	var detail := S.panel(panel, Rect2(648, 71, 264, 359), S.SAND)
-	S.label(detail, Rect2(12, 5, 238, 27), "Thử trên nhân vật", 15)
-	preview = S.panel(detail, Rect2(12, 34, 240, 174), S.MINT)
+	var detail := _bag_plate(Rect2(648, 48, 272, 391))
+	S.label(detail, Rect2(16, 8, 238, 27), "Thử trên nhân vật", 15, BAG_INK)
+	preview = S.panel(detail, Rect2(16, 38, 240, 178), BAG_SLOT, BAG_SLOT_EDGE)
 	preview.clip_contents = true
 	preview.draw.connect(_draw_preview)
-	detail_name = S.heading(detail, Rect2(12, 212, 242, 35), "", 21)
-	detail_type = S.label(detail, Rect2(12, 247, 242, 23), "", 13, S.MUTED)
-	detail_note = S.label(detail, Rect2(12, 270, 242, 25), "", 13, S.MUTED)
-	detail_action = S.button(detail, Rect2(12, 297, 240, 35), "", S.GOLD)
+	detail_name = S.heading(detail, Rect2(16, 222, 242, 35), "", 21)
+	detail_name.add_theme_color_override("font_color", BAG_TITLE)
+	detail_type = S.label(detail, Rect2(16, 257, 242, 23), "", 13, BAG_MUTED)
+	detail_note = S.label(detail, Rect2(16, 280, 242, 25), "", 13, BAG_MUTED)
+	detail_action = bag_button(detail, Rect2(16, 310, 240, 38), "", 16, true)
 	detail_action.pressed.connect(_activate)
-	status = S.label(detail, Rect2(12, 333, 240, 23), "", 12, S.MUTED)
+	status = S.label(detail, Rect2(16, 354, 240, 26), "", 12, BAG_MUTED)
 
 
 func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
@@ -739,18 +766,15 @@ func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
 		tab.add_theme_font_size_override("font_size", points)
 		tab.toggle_mode = true
 		tab.button_group = group
-		if is_shop:
-			tab.add_theme_stylebox_override("pressed", UI.panel_style(S.MINT, S.TEAL, 8))
-			tab.add_theme_stylebox_override("hover_pressed", UI.panel_style(S.MINT, S.TEAL, 8))
-		else:
-			tab.add_theme_stylebox_override("normal", UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 8))
-			tab.add_theme_stylebox_override("hover", UI.panel_style(Color.WHITE, BAG_SLOT_EDGE, 8))
-			tab.add_theme_stylebox_override("pressed", UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 8))
-			tab.add_theme_stylebox_override("hover_pressed", UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 8))
-			for state in ["font_color", "font_hover_color", "font_focus_color"]:
-				tab.add_theme_color_override(state, BAG_INK)
-			tab.add_theme_color_override("font_pressed_color", Color.WHITE)
-			tab.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
+		tab.add_theme_stylebox_override("normal", UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 8))
+		tab.add_theme_stylebox_override("hover", UI.panel_style(Color.WHITE, BAG_SLOT_EDGE, 8))
+		tab.add_theme_stylebox_override("pressed", UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 8))
+		tab.add_theme_stylebox_override("hover_pressed", UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 8))
+		tab.add_theme_stylebox_override("focus", bag_focus())
+		for state in ["font_color", "font_hover_color", "font_focus_color"]:
+			tab.add_theme_color_override(state, BAG_INK)
+		tab.add_theme_color_override("font_pressed_color", Color.WHITE)
+		tab.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
 		tab.set_pressed_no_signal(item[0] == category)
 		tab.set_meta("filter", item[0])
 		tab.pressed.connect(_set_filter.bind(item[0]))
@@ -765,9 +789,9 @@ func _add_search(bounds: Rect2, hint: String) -> void:
 
 
 func _add_pages(left: float, right: float, y: float) -> void:
-	page_label = S.label(panel, Rect2(left, y, right - left - 80, 32), "", 13, S.MUTED)
-	previous_page = S.button(panel, Rect2(right - 74, y, 32, 32), "‹")
-	next_page = S.button(panel, Rect2(right - 32, y, 32, 32), "›")
+	page_label = S.label(panel, Rect2(left, y, right - left - 80, 32), "", 13, BAG_MUTED)
+	previous_page = bag_button(panel, Rect2(right - 74, y, 32, 32), "‹", 16)
+	next_page = bag_button(panel, Rect2(right - 32, y, 32, 32), "›", 16)
 	previous_page.set("accessibility_name", "Trang trước")
 	next_page.set("accessibility_name", "Trang sau")
 	previous_page.pressed.connect(_change_page.bind(-1))
@@ -775,7 +799,8 @@ func _add_pages(left: float, right: float, y: float) -> void:
 
 
 func _add_card(bounds: Rect2) -> void:
-	var card := S.button(panel, bounds, "", S.CARD)
+	var card := S.button(panel, bounds, "", BAG_SLOT, BAG_INK, BAG_SLOT_EDGE)
+	card.add_theme_stylebox_override("focus", bag_focus())
 	var index := cards.size()
 	card.draw.connect(_draw_card.bind(card, index))
 	card.pressed.connect(_choose.bind(index))
@@ -983,8 +1008,8 @@ func _refresh() -> void:
 			var definition := _definition(item_id)
 			card.set("accessibility_name", definition.name)
 			card.tooltip_text = definition.name
-			var style := UI.panel_style(S.MINT if item_id == selected_id else S.CARD,
-				S.TEAL if item_id == selected_id else S.EDGE, 8)
+			var style := UI.panel_style(Color.WHITE if item_id == selected_id else BAG_SLOT,
+				BAG_ORANGE if item_id == selected_id else BAG_SLOT_EDGE, 8)
 			style.set_border_width_all(2 if item_id == selected_id else 1)
 			card.add_theme_stylebox_override("normal", style)
 			card.add_theme_stylebox_override("hover", style)
@@ -1070,7 +1095,7 @@ func _refresh_tiles() -> void:
 		card.add_theme_stylebox_override("normal", style)
 		card.add_theme_stylebox_override("hover", UI.panel_style(fill.lightened(0.06), edge, 8))
 		card.add_theme_stylebox_override("disabled", style)
-		card.add_theme_stylebox_override("focus", _bag_focus())
+		card.add_theme_stylebox_override("focus", bag_focus())
 		card.queue_redraw()
 
 
@@ -1407,10 +1432,11 @@ func _process(delta: float) -> void:
 func _draw_preview() -> void:
 	var center := preview.size * 0.5
 	if is_shop:
-		S.stage(preview, center, 63)
-		rig.draw(preview, Vector2(center.x, preview.size.y - 19), 1.0, 26.0, 2.43)
+		preview.draw_circle(center, 63, BAG_PARCH, true, -1, true)
+		preview.draw_arc(center, 68, 0, TAU, 64, BAG_SLOT_EDGE, 1.25, true)
+		rig.draw(preview, Vector2(center.x, preview.size.y - 19), 1.0, 26.0, 2.43, {"hide_shadow": true})
 	else:
-		# A parchment floor instead of the shop's mint stage, to sit in the wood-and-paper window.
+		# A parchment floor to sit in the wood-and-paper window.
 		preview.draw_circle(center + Vector2(0, 34), 60, BAG_PARCH, true, -1, true)
 		preview.draw_arc(center + Vector2(0, 34), 65, 0, TAU, 64, BAG_SLOT_EDGE, 1.25, true)
 		rig.draw(preview, Vector2(center.x, center.y + 95), 1.0, 26.0, 3.3, {"hide_shadow": true})
@@ -1438,13 +1464,11 @@ func _draw_card(card: Button, index: int) -> void:
 		return
 	var item_id := visible_ids[offset]
 	var definition := _definition(item_id)
-	var color := S.INK
+	var color := BAG_INK
 	if is_shop:
-		var fills := [Color("#dbece1"), Color("#f1dfbd"), Color("#ecd7cb"), Color("#cfe4e5"),
-			Color("#edddc0"), Color("#f0d6d7")]
 		var plate := Rect2(6, 6, card.size.x - 12, 69)
-		card.draw_style_box(UI.panel_style(fills[index], fills[index], 8), plate)
-		card.draw_arc(plate.get_center(), 30, 0, TAU, 32, S.CARD, 1, true)
+		card.draw_style_box(UI.panel_style(BAG_SLOT_EMPTY, BAG_SLOT_EMPTY, 8), plate)
+		card.draw_arc(plate.get_center(), 30, 0, TAU, 32, BAG_SLOT, 1.5, true)
 		if definition.slot_type == "kit":
 			_draw_kit(card, Catalog.clothing_parts(item_id), plate.get_center(), Vector2(105, 59))
 		else:
@@ -1455,7 +1479,7 @@ func _draw_card(card: Button, index: int) -> void:
 		var duration := "%d ngày" % days if days > 0 else "Vĩnh viễn"
 		if not Profile.item_record(profile, item_id).is_empty():
 			duration = "Đã sở hữu"
-		card.draw_string(typeface, Vector2(10, 115), duration, HORIZONTAL_ALIGNMENT_LEFT, 105, 12, S.MUTED)
+		card.draw_string(typeface, Vector2(10, 115), duration, HORIZONTAL_ALIGNMENT_LEFT, 105, 12, BAG_MUTED)
 		card.draw_style_box(UI.panel_style(Color("#f1e7f9"), Color("#f1e7f9"), 6), Rect2(131, 98, 58, 21))
 		S.coin(card, Vector2(142, 108), "bound", 7.0)
 		card.draw_string(typeface, Vector2(154, 113), str(Economy.price(Economy.Action.BUY, item_id)),

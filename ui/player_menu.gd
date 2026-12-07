@@ -328,33 +328,18 @@ func _make_page(bounds: Rect2, title: String, bag_theme := false) -> Button:
 	return back
 
 
-## SD-15: the Person card in the bag's frame: wood with gold trim, a dark title strip, a parchment
-## plate for the content and a red ×.
+## SD-15: Person, Workshop and Settings in the bag's frame: wood with gold trim, a dark title strip,
+## a parchment plate for the content and a red ×.
 func _make_bag_page(bounds: Rect2, title: String) -> Button:
-	content = S.panel(self, bounds, Bag.BAG_WOOD, Bag.BAG_TRIM, 14)
-	(content.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(3)
+	content = Bag.bag_window(self, bounds)
 	move_child(content, hud_layer.get_index())
-	content.mouse_filter = Control.MOUSE_FILTER_STOP
 	content.draw.connect(func() -> void:
-		content.draw_style_box(UI.panel_style(Bag.BAG_TITLE_BAR, Color.TRANSPARENT, 10), Rect2(4, 4, content.size.x - 8, 36))
-		content.draw_line(Vector2(8, 41), Vector2(content.size.x - 8, 41), Bag.BAG_TRIM, 1.5, true)
 		content.draw_style_box(UI.panel_style(Bag.BAG_PARCH, Bag.BAG_PARCH_EDGE, 10),
 			Rect2(8, 46, content.size.x - 16, content.size.y - 54)))
-	S.heading(content, Rect2(16, 3, bounds.size.x - 70, 36), title, 22) \
-		.add_theme_color_override("font_color", Bag.BAG_CREAM)
-	var back := S.button(content, Rect2(bounds.size.x - 44, 6, 36, 32), "×", Bag.BAG_RED, Color.WHITE, Bag.BAG_TRIM)
-	back.add_theme_font_size_override("font_size", 18)
-	back.add_theme_stylebox_override("focus", _bag_focus())
-	back.set("accessibility_name", "Đóng")
+	Bag.bag_title(content, title).add_theme_font_size_override("font_size", 22)
+	var back := Bag.bag_close(content, "Đóng")
 	back.pressed.connect(close_page)
 	return back
-
-
-func _bag_focus() -> StyleBoxFlat:
-	var focus := UI.panel_style(Color.TRANSPARENT, Bag.BAG_ORANGE, 8)
-	focus.draw_center = false
-	focus.set_border_width_all(2)
-	return focus
 
 
 func _build_person() -> void:
@@ -408,39 +393,31 @@ func _build_person() -> void:
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		value.set_meta("caption", caption)
 		stat_chips.append(value)
-	var bag := S.button(content, Rect2(16, 342, 175, 34), "Mở Túi", Bag.BAG_GOLD, Bag.BAG_INK, Bag.BAG_GOLD_EDGE)
-	bag.draw.connect(func() -> void:
-		var shine := UI.panel_style(Color(1, 1, 1, 0.3), Color.TRANSPARENT, 7)
-		shine.corner_radius_bottom_left = 2
-		shine.corner_radius_bottom_right = 2
-		bag.draw_style_box(shine, Rect2(3, 2, bag.size.x - 6, bag.size.y * 0.42)))
+	var bag := Bag.bag_button(content, Rect2(16, 342, 175, 34), "Mở Túi", 15, true)
 	bag.pressed.connect(func() -> void:
 		open("bag")
 		browser._set_bag_tab("clothes"))
-	var settings := S.button(content, Rect2(200, 342, 174, 34), "Cài đặt", Bag.BAG_SLOT, Bag.BAG_INK, Bag.BAG_SLOT_EDGE)
+	var settings := Bag.bag_button(content, Rect2(200, 342, 174, 34), "Cài đặt", 15)
 	settings.pressed.connect(open.bind("settings"))
-	for button: Button in [bag, settings]:
-		button.add_theme_font_size_override("font_size", 15)
-		button.add_theme_stylebox_override("focus", _bag_focus())
 	back.grab_focus()
 
 
 func _build_service(page: String) -> void:
-	var back := _make_page(Rect2(16, 48, 928, 419), "Xưởng" if page == "forge" else "Cài đặt")
+	var back := _make_page(Rect2(16, 48, 928, 419), "Xưởng" if page == "forge" else "Cài đặt", true)
 	if page == "forge":
 		workshop = Workshop.new()
-		workshop.position = Vector2(16, 46)
+		workshop.position = Vector2(16, 50)
 		workshop.initial_item = workshop_item
 		workshop_item = ""
 		workshop.changed.connect(_accept_profile)
 		content.add_child(workshop)
 	else:
-		var card := S.panel(content, Rect2(20, 82, 888, 112), S.SAND)
-		S.heading(card, Rect2(18, 12, 585, 35), "Giảm chuyển động", 21)
-		S.label(card, Rect2(18, 48, 610, 38), "Giữ dáng đứng tĩnh và giảm rung, giật, chớp sáng.", 15, S.MUTED)
-		reduce_motion = S.button(card, Rect2(662, 34, 198, 44), _motion_label(), S.MINT)
+		var card := S.panel(content, Rect2(20, 62, 888, 112), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE)
+		S.heading(card, Rect2(18, 12, 585, 35), "Giảm chuyển động", 21).add_theme_color_override("font_color", Bag.BAG_INK)
+		S.label(card, Rect2(18, 48, 610, 38), "Giữ dáng đứng tĩnh và giảm rung, giật, chớp sáng.", 15, Bag.BAG_MUTED)
+		reduce_motion = Bag.bag_button(card, Rect2(662, 34, 198, 44), _motion_label(), 15, true)
 		reduce_motion.pressed.connect(_toggle_motion)
-		service_status = S.label(content, Rect2(20, 219, 880, 32), "", 14, S.MUTED)
+		service_status = S.label(content, Rect2(20, 190, 880, 32), "", 14, Bag.BAG_MUTED)
 	back.grab_focus()
 
 

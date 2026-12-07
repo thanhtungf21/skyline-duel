@@ -9,7 +9,7 @@ Cập nhật 2026-12-07. Bảng dưới là trạng thái từng hạng mục. V
 - **SD-11 · Chuyển model B** — Còn ẩn Tóc Buộc, Tóc Bạc xéo và các set chưa chuyển; model nữ B và đổi giới tính chưa xong. [Kế hoạch](plan/sd-11-model-b-migration.md)
 - **SD-07 · SD-11** — Băng/Lựu Đạn còn kiểm render; teleport tia xanh còn chơi thử; Pow Pháo 3 viên đã chốt nhưng chưa đổi luật. [Quyết định](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo)
 - **SD-14 · SD-02 · Tia đỏ admin và chuyển động HUD** — Đã chạy test và quay video ngày 2026-12-07, chờ người dùng xem và duyệt.
-- **SD-02 · Sảnh bản đồ đảo nổi** — Brief ở [lobby-map-brief](design/lobby-map-brief.md), lượt 2 cổng A đã dựng, chờ duyệt; còn dấu ghép trời và lớp xám gần đúng.
+- **SD-02 · Sảnh bản đồ đảo nổi** — Brief ở [lobby-map-brief](design/lobby-map-brief.md), cổng A đã duyệt (lượt 2, xám nhẹ), chờ Codex làm cổng B theo mục 8.
 - **Chờ duyệt hoặc chơi thử** — Áo Tù trưởng Cuồng Nộ, Xưởng rèn, HUD nổi khối, chuyển lượt, phòng Công bằng, Túi SD-15 (xem cột Trạng thái).
 
 | Mã | Hạng mục | Trạng thái | Tiêu chí nghiệm thu |
@@ -19,7 +19,7 @@ Cập nhật 2026-12-07. Bảng dưới là trạng thái từng hạng mục. V
 | SD-02 | Sảnh chọn sân và bản đồ Bến Mây | Hoàn thành | Sảnh cho phép xem trước và chọn hai sân bằng chuột hoặc bàn phím. Bến Mây chơi được từ sảnh, có bệ đối xứng và vật cản khớp với va chạm lẫn bản đồ nhỏ. Chơi lại đúng sân đã chọn và trở về được sảnh. |
 | SD-02 | Demo sảnh đảo chibi | Đã có mẫu tham khảo | Có từ 3 đến 5 phương án 16:9 với kỹ thuật dựng hình phân biệt ngay khi thu nhỏ. Bảy khu và trạng thái mở hoặc khóa đọc được. Giữ tỷ lệ chibi và dùng nét, khối, chất liệu cùng cách đổ bóng đặc trưng của từng kỹ thuật. |
 | SD-02 | Sảnh chibi tối giản | Hoàn thành | Sảnh Godot khớp phương án đã duyệt ở 960×540 và 640×360. Sân đấu và Phòng tập mở đúng tab bằng chuột và bàn phím. Năm mục ở chân màn hình hiển thị trạng thái khóa. |
-| SD-02 | Sảnh bản đồ đảo nổi | Cổng A lượt 2 | Tranh mới chín công trình qua hai cổng duyệt. Sân Đấu, Phòng Tập, Xưởng Rèn và Chợ Mây vào được bằng chuột và bàn phím. Năm công trình còn lại hiện ổ khóa, "Sắp có" và không vào được. Nhãn và vùng bấm không chồng nhau, đọc được ở 960×540 và 640×360. UI smoke đạt. [Brief](design/lobby-map-brief.md) |
+| SD-02 | Sảnh bản đồ đảo nổi | Cổng A đã duyệt, chờ cổng B | Tranh mới chín công trình qua hai cổng duyệt. Sân Đấu, Phòng Tập, Xưởng Rèn và Chợ Mây vào được bằng chuột và bàn phím. Năm công trình còn lại hiện ổ khóa, "Sắp có" và không vào được. Nhãn và vùng bấm không chồng nhau, đọc được ở 960×540 và 640×360. UI smoke đạt. [Brief](design/lobby-map-brief.md) |
 | SD-02 | Sảnh boong khí cầu | Đã tích hợp local | Sảnh hiển thị nhân vật mặc đồ đã lưu, hai thẻ mở đúng tab phòng, thanh dưới có bốn lối vào, ví đọc được sáu chữ số ở 640×360. [Thiết kế](design/hub-and-hud.md#preview-sd-02--sảnh-ở-1600900) |
 | SD-11 | Bộ mặc, Set và Xưởng cấp 1–5 | Đã tích hợp local | Áo thay trọn thân. Túi, Cửa hàng và Xưởng nhận các mẫu có hình cho cả avatar và gameplay. Đá dùng đúng loại và giữ số dư khi giao dịch bị chặn hoặc phát lại biên nhận. [Trang phục](plan/sd-11-equipment.md#áo-trọn-thân-và-phụ-kiện-dùng-chung-giữa-túi-và-trận) · [Công thức](plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) |
 | SD-11 | Áo Tù trưởng Cuồng Nộ | Preview chờ duyệt | Bốn tư thế trong atlas RGBA 2172×724, có ảnh so sánh cổ, vai và khớp tay với Phi công và render trận 960×540. Sau khi duyệt, kiểm lại điểm ghép với rig và khai báo áo nam `shirt_chieftain`, Công +20, giá 150. [Brief](design/shirt-chieftain-brief.md) |
@@ -57,7 +57,7 @@ Cập nhật 2026-12-07. Bảng dưới là trạng thái từng hạng mục. V
 
 Giữ các mục gần nhất. Bàn giao cũ tra bằng `git log -p -- docs/STATUS.md`.
 
-- **2026-12-07 · SD-02 · Sảnh bản đồ** — Đã dựng lượt 2 cổng A tại `captures/2026-12-07/sanh-ban-do/out/concept-v2/`, chờ duyệt. Đã thu đảo, sửa khán đài và nhãn; còn dấu ghép trời và lớp xám gần đúng. Chỉ tiếp tục cổng B sau khi duyệt concept.
+- **2026-12-07 · SD-02 · Sảnh bản đồ** — Lượt 2 cổng A (`captures/2026-12-07/sanh-ban-do/out/concept-v2/`) được duyệt với mức xám nhẹ. Bốn ghi chú cho cổng B nằm ở mục 8 của [brief](design/lobby-map-brief.md).
 
 - **2026-12-07 · SD-14 · SD-02 · Tia đỏ admin và chuyển động HUD** — Qua `ui-flow`, người dùng chọn tia đỏ B và chuyển động phương án 2. Thêm `MatchRules.aim_path`, tia đỏ trong `arena.gd`, vệt trễ HP/Thể lực, bảng "Đến lượt" trượt vào, món buff lớn dần, màn kết quả hiện lần lượt. Thêm kiểm thử vào `match_rules_items` và `ui_smoke` nhưng chưa chạy, chưa xem render. [SD-14](plan/sd-14-admin-panel.md#tính-góc-và-lực-trong-trận) · [Chuyển động HUD](design/hub-and-hud.md)
 

@@ -1,6 +1,6 @@
 # Sảnh bản đồ đảo nổi — brief giao Codex (SD-02)
 
-**Trạng thái** — Lượt 1 cổng A trình ngày 2026-12-07, đạt phong cách nhưng lấn vùng giao diện. Đang chờ lượt 2 (mục 7). Bản làm việc nằm ở `captures/2026-12-07/sanh-ban-do/BRIEF.md` cùng ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/ref/` (không commit). Gửi Codex: "Đọc `captures/2026-12-07/sanh-ban-do/BRIEF.md`, làm lượt 2 cổng A theo mục 7 rồi dừng chờ duyệt." Làm theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Khi sửa brief, sửa cả hai bản.
+**Trạng thái** — Cổng A duyệt ngày 2026-12-07 (lượt 2, xám nhẹ). Đang chờ Codex làm cổng B (mục 8). Bản làm việc nằm ở `captures/2026-12-07/sanh-ban-do/BRIEF.md` cùng ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/ref/` (không commit). Gửi Codex: "Đọc `captures/2026-12-07/sanh-ban-do/BRIEF.md`, làm cổng B theo mục 4 và mục 8 rồi dừng chờ duyệt." Làm theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Khi sửa brief, sửa cả hai bản.
 
 Sảnh chính hiện chỉ có một ảnh nhân vật và hai thẻ chế độ (Đấu 1v1, Phòng tập) trên tranh boong
 `art/lobby_deck.webp`. Người dùng muốn đổi sang **sảnh dạng bản đồ**: một hòn đảo nổi nhìn từ trên
@@ -94,7 +94,7 @@ Chỉ làm khi cổng A đã duyệt. Vẫn không ghi vào `art/`, `ui/`.
 | `lobby_map.png`, `lobby_map.webp` | Tranh nền đã duyệt, WebP 1440×810 chất lượng 85 như các tranh sảnh khác. |
 | `buildings/<id>.png` | Mỗi công trình tách riêng, nền trong suốt, **cùng khung 1440×810** với tranh nền (đặt chồng là khớp). Dùng để sáng viền khi rê chuột và làm xám khi "Sắp có". |
 | `hotspots.json` | Mỗi công trình: `id`, `label`, `subtitle`, `open` (true/false), `polygon` vùng bấm và `label_anchor`, tọa độ theo khung 960×540. `id` dùng: `arena`, `practice`, `forge`, `market`, `airship_dock`, `hall_of_fame`, `wind_academy`, `team_arena`, `wind_cave`. |
-| `chup-960.png`, `chup-640.png` | Chụp Godot từ một cảnh preview tạm trong `captures/` (không sửa `ui/lobby.gd`): tranh nền, nhãn, ba trạng thái thường / rê chuột (Sân Đấu) / "Sắp có" (Bến Khí Cầu, làm xám và có ổ khóa), kèm thanh trên và thanh dưới giả. Chụp trên màn hình ảo theo `docs/workflow/screen-capture.md`. |
+| `chup-960.png`, `chup-640.png` | Chụp Godot từ một cảnh preview tạm trong `captures/` (không sửa `ui/lobby.gd`): tranh nền, nhãn, ba trạng thái thường / rê chuột (Sân Đấu) / "Sắp có" (Bến Khí Cầu, xám nhẹ theo mục 8 và có ổ khóa), kèm thanh trên và thanh dưới giả. Chụp trên màn hình ảo theo `docs/workflow/screen-capture.md`. |
 | `GHI-CHU-INGAME.md` | Chỗ lệch so với concept, công trình nào khó đọc ở 640×360, việc cần làm khi tích hợp. |
 
 Trình xong thì **dừng** chờ duyệt. Sau đó Claude tích hợp vào `ui/lobby.gd`.
@@ -180,3 +180,25 @@ Làm trong `captures/2026-12-07/sanh-ban-do/out/concept-v2/`:
    `sanh-960.png`, `sanh-640.png`, `PROMPTS.md`) và ảnh so sánh lượt 1 cạnh lượt 2.
 
 Trình xong thì **dừng** chờ duyệt, chưa sang cổng B.
+
+## 8. Cổng A đã duyệt, làm cổng B (2026-12-07)
+
+Người dùng duyệt cổng A lượt 2 (`captures/2026-12-07/sanh-ban-do/out/concept-v2/`) với **mức xám nhẹ**. Làm cổng B theo mục 4,
+dùng tranh lượt 2 làm gốc, kèm các ghi chú sau:
+
+1. **Mép ghép:** làm sạch tranh nền trước khi xuất `lobby_map.webp`. Bên phải còn đường mây cắt dọc
+   ở x khoảng 1780 (khung 1920). Bên trái còn đảo xa trong mờ chồng nhau, lâu đài bị nhân đôi. Mỗi
+   đảo xa chỉ một lớp, rõ nét, không lặp. Ảnh soi: `captures/2026-12-07/sanh-ban-do/review/v2-mep-ghep.png`.
+2. **Xám nhẹ cho "Sắp có":** chỉ áp trên ảnh tách riêng của công trình (`buildings/<id>.png`),
+   không dùng khối gần đúng tràn ra cỏ, nước, đường. Giảm khoảng 60% độ bão hòa và tối khoảng 15%,
+   vẫn còn chút màu gốc, kèm ổ khóa cạnh tên. Ghi hai tham số này vào `hotspots.json` (`locked_saturation`,
+   `locked_darken`) để Godot dùng chung.
+3. **Thẻ hover:** nằm sát công trình đang rê chuột, phía có nhiều chỗ trống nhất, luôn nằm trong
+   khung màn và ngoài bốn vùng giao diện. Khung tự rộng theo chữ, không để chữ tràn. Nội dung
+   "Sắp có · <chế độ>" cho công trình khóa, "<chế độ> · Vào" cho công trình mở.
+4. **Vị trí nhãn (`label_anchor`):** Bến Khí Cầu đặt nhãn dưới khí cầu, tách khỏi nhãn Học Viện Gió.
+   Phòng Tập đặt nhãn trên mái, không đè khói lò rèn. Các nhãn khác giữ như lượt 2 nếu không che
+   mái. Nhãn dùng phông `art/fonts/NotoSerif-Bold.ttf` cỡ 16 ở khung 960×540.
+
+Ảnh chụp Godot (`chup-960.png`, `chup-640.png`) phải có: Sân Đấu khi rê chuột, Bến Khí Cầu khi rê
+chuột (thẻ "Sắp có · Đấu mạng"), năm công trình xám nhẹ. Trình xong thì **dừng** chờ duyệt.

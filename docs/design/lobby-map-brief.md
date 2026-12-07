@@ -1,6 +1,6 @@
 # Sảnh bản đồ đảo nổi — brief giao Codex (SD-02)
 
-**Trạng thái** — Cổng A duyệt ngày 2026-12-07 (lượt 2, xám nhẹ). Đang chờ Codex làm cổng B (mục 8). Bản làm việc nằm ở `captures/2026-12-07/sanh-ban-do/BRIEF.md` cùng ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/ref/` (không commit). Gửi Codex: "Đọc `captures/2026-12-07/sanh-ban-do/BRIEF.md`, làm cổng B theo mục 4 và mục 8 rồi dừng chờ duyệt." Làm theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Khi sửa brief, sửa cả hai bản.
+**Trạng thái** — Cổng A duyệt ngày 2026-12-07 (lượt 2, xám nhẹ). Cổng B duyệt cùng ngày (lượt 2, mục 9). Đang chờ tích hợp. Bản làm việc nằm ở `captures/2026-12-07/sanh-ban-do/BRIEF.md` cùng ảnh tham khảo trong `captures/2026-12-07/sanh-ban-do/ref/` (không commit). Gửi Codex: "Đọc `captures/2026-12-07/sanh-ban-do/BRIEF.md`, làm cổng B theo mục 4 và mục 8 rồi dừng chờ duyệt." Làm theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Khi sửa brief, sửa cả hai bản.
 
 Sảnh chính hiện chỉ có một ảnh nhân vật và hai thẻ chế độ (Đấu 1v1, Phòng tập) trên tranh boong
 `art/lobby_deck.webp`. Người dùng muốn đổi sang **sảnh dạng bản đồ**: một hòn đảo nổi nhìn từ trên
@@ -202,3 +202,13 @@ dùng tranh lượt 2 làm gốc, kèm các ghi chú sau:
 
 Ảnh chụp Godot (`chup-960.png`, `chup-640.png`) phải có: Sân Đấu khi rê chuột, Bến Khí Cầu khi rê
 chuột (thẻ "Sắp có · Đấu mạng"), năm công trình xám nhẹ. Trình xong thì **dừng** chờ duyệt.
+
+## 9. Review cổng B lượt 1 và lượt 2 (2026-12-07)
+
+Người dùng thấy chữ nhãn chưa mượt, muốn bỏ tấm nền đen và làm lại nút theo dạng biểu tượng như ảnh tham khảo (cột nút tròn bên phải, dock đáy). Nguyên nhân chữ rỗ: Noto Serif Bold có nét mảnh ở cỡ 13–16 px, hinting mức 3, không viền. Người dùng chọn **phương án 2** và đồng ý thêm Baloo 2.
+
+- Phông nhãn và HUD sảnh bản đồ: Baloo 2 ExtraBold (`art/fonts/Baloo2-Variable.ttf`, OFL), hinting Light. Chữ kem viền nâu `#3b2414`, bóng nhẹ, không tấm nền.
+- Bố cục HUD: ảnh đại diện tròn trên trái; số dư dạng viên thuốc và nút bánh răng trên phải; cột phải bốn nút tròn có tên (Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè, đang khóa); dock đáy phải (Nhân vật, Túi, Cửa hàng, Xưởng); nút "Đấu ngay" đáy trái.
+- Biểu tượng vẽ bằng Godot cho lượt này. Biểu tượng minh họa (phương án 3) đi qua hai cổng duyệt sau khi bố cục được chốt.
+- Ảnh và ghi chú: `captures/2026-12-07/sanh-ban-do/out/ingame/GHI-CHU-INGAME.md` mục "Lượt 2".
+- **Người dùng duyệt cổng B lượt 2 ngày 2026-12-07.** Bước tiếp: Claude tích hợp vào `ui/lobby.gd` theo mục "Kiểm tra và tích hợp sau khi duyệt" trong ghi chú ingame, kèm bố cục HUD trên.

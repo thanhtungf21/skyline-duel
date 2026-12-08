@@ -87,6 +87,7 @@ func _ready() -> void:
 	browser.close_requested.connect(close_page)
 	browser.profile_changed.connect(_accept_profile)
 	browser.workshop_requested.connect(_open_workshop)
+	browser.shop_requested.connect(_open_shop_item)
 	shop = ShopPanel.new()
 	add_child(shop)
 	shop.hide()
@@ -285,6 +286,11 @@ func _show(page: String) -> void:
 func _open_workshop(item_id: String) -> void:
 	workshop_item = item_id
 	open("forge")
+
+
+func _open_shop_item(item_id: String) -> void:
+	open("shop")
+	shop.open_supply(item_id)
 
 
 func _show_owned(item_id: String) -> void:

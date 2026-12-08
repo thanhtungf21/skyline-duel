@@ -132,7 +132,7 @@ Sảnh dùng phương án chibi tối giản đã duyệt. Đảo chính có đ�
 | Sân đấu | Nút nền hổ phách, nhận focus mặc định và mở tab Đấu 1v1. |
 | Phòng tập | Nút viền xanh, mở tab Phòng tập. Nhấn Tab hoặc ↓ từ Sân đấu để chuyển focus. |
 | Cụm người chơi | Chân dung mở Nhân vật. Vàng, Xu và Xu khóa hiện bên phải tên game. |
-| Thanh công cụ | Mở Sảnh, Nhân vật, Túi, Cửa hàng, Xưởng, Nạp Xu và Cài đặt. Esc từ các màn này về Sảnh. |
+| Thanh công cụ | Mở Sảnh, Nhân vật, Túi, Cửa hàng, Xưởng, Nạp Xu và Cài đặt. Esc đóng trang trên cùng và về màn bên dưới (SD-15 Pha D). |
 
 Godot vẽ chữ, nút, viền focus và các biểu tượng phía trên [tranh nền WebP 1440×810](../../art/lobby_chibi.webp). Noto Serif Bold được đóng gói cùng [giấy phép OFL](../../art/fonts/OFL-Noto.txt) để giữ kiểu tiêu đề tiếng Việt trên các thiết bị. [Ảnh Godot 960×540](../../screenshots/sanh-chibi/sanh-960x540.png) · [Ảnh 640×360](../../screenshots/sanh-chibi/sanh-640x360.png)
 
@@ -164,6 +164,8 @@ Client đã gỡ màn Nạp Xu và đổi Xu mô phỏng. Khi thiếu Xu khóa, 
 
 ## Preview SD-11 · Cửa hàng, Túi và Nhân vật
 
+> **Đã thay.** Cửa hàng nay là [SD-16](../plan/sd-16-shop.md) (`ui/shop_panel.gd`). Túi, thẻ Nhân vật, Xưởng và Cài đặt theo [SD-15 Pha D](../plan/sd-15-bag-info-ui.md#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny). Nạp Xu đã bỏ khỏi client. Phần dưới chỉ là lịch sử; màn đang dùng ở [bảng Màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành).
+
 - **Cửa hàng** đặt ảnh, tên, thời hạn và giá ngay trên thẻ món. Chọn thẻ để mặc thử trên chibi ở khung bên phải, rồi xác nhận mua bằng đơn vị đã ghi. Có bộ lọc theo loại món và tìm theo tên. [Preview Cửa hàng](../../screenshots/sd-11/cua-hang-preview.png) · [Tham chiếu Shop Gunny PC 3.0](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/gunny-3-0-cua-hang-khoac-ao-moi.html)
 - **Túi** đặt nhân vật và các ô đang mặc cạnh lưới vật phẩm sở hữu. Chọn một ô để xem chỉ số, chênh lệch, thời hạn và thao tác phù hợp. Tab Trang bị, Thời trang và Nguyên liệu dùng cùng lưới. Món hết hạn mở Gia hạn từ khung chi tiết. [Preview Túi](../../screenshots/sd-11/tui-do-preview.png) · [Tham chiếu Túi Gunny PC](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/mot-so-thay-doi-giao-dien-trong-phien-ban-suc-manh-thoi-trang.html)
 - **Nhân vật và thanh công cụ** đặt chân dung, tên và trạng thái hồ sơ bên trái thanh trên. Ba số dư nằm bên phải. Thanh dưới dùng biểu tượng kèm nhãn cho Sảnh, Nhân vật, Túi, Cửa hàng, Xưởng, Nạp Xu và Cài đặt. Khung Nhân vật mở ngay trên đảo, hiện bộ đang mặc và phần chỉ số cộng từ đồ. [Preview Nhân vật](../../screenshots/sd-11/thanh-nguoi-choi-preview.png) · [Thanh menu Gunny PC](https://gunnypc.vnggames.com/thuvien/huong-dan-29/giao-dien-game.html) · [Thông tin nhân vật Gunny Mobi](https://gunnymobi.vn/bai-viet/huong-dan/giao-dien-tro-choi.html)
@@ -171,6 +173,8 @@ Client đã gỡ màn Nạp Xu và đổi Xu mô phỏng. Khi thiếu Xu khóa, 
 Đã đưa bố cục duyệt vào Godot. Túi dùng Lưu bộ đồ và Hủy khi có thay đổi. Xưởng hiện thẻ rèn và ghép, Nạp Xu hiện gói mô phỏng và tỷ lệ đổi, Cài đặt lưu lựa chọn giảm chuyển động. Đã kiểm tra bố cục ở 960×540 và 640×360 trên Xvfb cùng luồng chuột và bàn phím trong smoke test. Kiểm tra chạm trên thiết bị thật còn chờ. [Cửa hàng trong Godot](../../screenshots/sd-11/cua-hang-godot-960x540.png) · [Túi trong Godot](../../screenshots/sd-11/tui-do-godot-960x540.png) · [Nhân vật trong Godot](../../screenshots/sd-11/nhan-vat-godot-960x540.png)
 
 **SD-15 (2026-12-04):** Túi đổi tab đầu thành **Nhân vật** theo bố cục DDTank41: tên, cấp và thanh kinh nghiệm; sáu ô đeo quanh hình (thêm ô Vũ khí mở tab Vũ khí); bốn chỉ số tổng có ▲▼ khi bản nháp khác bản đã lưu; cột Sát thương, HP tối đa, Giảm sát thương, Thể lực, Chí mạng. Chọn món làm sáng ô đeo; bấm lại món đang chọn để mặc. Chân Túi có ví. Khung Nhân vật ở Sảnh thành thẻ tóm tắt cùng nguồn số `Economy.profile_summary`. [Kế hoạch và ảnh](../plan/sd-15-bag-info-ui.md#pha-b--tab-nhân-vật-theo-bố-cục-41)
+
+**SD-15 Pha D (2026-12-07):** Túi thành cửa sổ nổi trên sảnh theo bố cục concept Gunny: thông tin cá nhân (huy hiệu cấp, ô đeo 3 + 3, thanh KN, bảng chỉ số và tấm màu chỉ số suy ra) luôn ở bên trái, lưới 7 cột với tab dọc Trang phục, Vũ khí, Đạo cụ ở mép phải, hộp chi tiết dưới lưới, ví và Sắp xếp. Mặc hoặc tháo là lưu ngay, không có Hoàn tác hay Lưu; ▲▼ cạnh chỉ số cho thấy món đang chọn đổi gì nếu mặc. Không có Ma công, Ma kháng, Lực chiến; vòng hào quang quanh nhân vật để dành cho đẳng cấp trang bị. Theme theo concept: khung gỗ nâu viền vàng, tấm giấy kem, ô kem, nút chính vàng bóng, mục đang bật màu cam, nút đóng đỏ; Nhân vật, Cửa hàng, Xưởng và Cài đặt dùng chung khung này. Mọi trang mở từ sảnh (Nhân vật, Túi, Cửa hàng, Xưởng, Cài đặt) là modal: đóng bằng ×, Esc hoặc bấm ngoài khung thì về đúng màn bên dưới, sảnh giữ nguyên. [Pha D](../plan/sd-15-bag-info-ui.md#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny)
 
 ## Duyệt lại Sảnh, phòng chờ và HUD Bến Mây
 

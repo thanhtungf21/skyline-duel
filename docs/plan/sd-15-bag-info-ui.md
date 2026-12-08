@@ -10,6 +10,7 @@ Kế hoạch sửa giao diện Túi (`ui/equipment.gd`) và trang Nhân vật (`
 - [Pha A · Sửa lỗi và hiện thông tin đã có](#pha-a--sửa-lỗi-và-hiện-thông-tin-đã-có)
 - [Pha B · Tab Nhân vật theo bố cục 4.1](#pha-b--tab-nhân-vật-theo-bố-cục-41)
 - [Pha C · Tùy chọn sau chơi thử](#pha-c--tùy-chọn-sau-chơi-thử)
+- [Pha D · Trang thông tin cá nhân theo concept Gunny](#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny)
 - [Kiểm tra cuối và tài liệu cần cập nhật](#kiểm-tra-cuối-và-tài-liệu-cần-cập-nhật)
 
 ## Mục tiêu và phạm vi
@@ -52,7 +53,7 @@ Mã `L*` được dẫn trong từng bước bên dưới để kiểm không s�
 | L10 | Ô chỉ có dấu ✓. Không hiện +N, hạn dùng. | Món hết hạn có lớp phủ và xám. +N chỉ có trong tooltip. | Thấp | A7 |
 | L11 | Ở 640×360, chữ phụ khoảng 8 px. Nút "Mở Xưởng" cao 20 px. | Không áp dụng. | Vừa | A4, A9 |
 
-**Giữ nguyên:** thử đồ trong bản nháp với Lưu và Hoàn tác (4.1 mặc ngay lên máy chủ), bấm ô đeo để lọc lưới, dấu ✓ món đang mặc, hình nhân vật lớn, tìm kiếm và lọc theo loại.
+**Giữ nguyên:** ~~thử đồ trong bản nháp với Lưu và Hoàn tác~~ (bỏ ở Pha D9 2026-12-07: mặc là lưu ngay như 4.1), bấm ô đeo để lọc lưới, dấu ✓ món đang mặc, hình nhân vật lớn, tìm kiếm và lọc theo loại.
 
 ## Đối chiếu với DDTank41
 
@@ -69,13 +70,13 @@ Repo `pnkl1999/DDTank41`, commit `7fcb552`. Đường dẫn tính từ `Source F
 | Tooltip món | `src/ddt/view/tips/GoodTip.as` → `updateView` | Thứ tự: tên (+N) theo màu chất lượng, loại, chỉ số chính, 4 chỉ số, yêu cầu, mô tả, khóa, thời hạn. |
 | Tiền | `BagView.initMoneyTexts` | Ví ở chân túi, mỗi loại có tooltip cách kiếm. |
 
-**Lệch có chủ ý:** không phân trang 48 ô (web cuộn dọc tiện hơn), không có Lực chiến cho đến khi chốt Q1, giữ bản nháp thử đồ.
+**Lệch có chủ ý:** không phân trang 48 ô (web cuộn dọc tiện hơn), Lực chiến chỉ để khoe (Q1), bỏ bản nháp thử đồ từ Pha D (D9).
 
 ## Quyết định cần chốt trước khi làm
 
 | Mã | Câu hỏi | Đề xuất | Chặn bước |
 | --- | --- | --- | --- |
-| Q1 | Có hiện **Lực chiến** không? Luật chưa có chỉ số này ([SD-10 G17–G20](sd-10-stats.md#6-câu-hỏi-bổ-sung)). | **Đã chốt 2026-12-08:** công thức DDTank, chỉ để khoe ([SD-10](sd-10-stats.md#lực-chiến)). Chờ chọn chỗ hiển thị. | B3 |
+| Q1 | Có hiện **Lực chiến** không? Luật chưa có chỉ số này ([SD-10 G17–G20](sd-10-stats.md#6-câu-hỏi-bổ-sung)). | **Đã chốt 2026-12-08:** công thức DDTank, chỉ để khoe ([SD-10](sd-10-stats.md#lực-chiến)). Hiện ở hàng tên của Túi (B3). | B3 |
 | Q2 | Thao tác mặc chính là gì? | **Bấm lần nữa vào món đang chọn** để mặc (chạy được với chuột, chạm, Enter). Giữ chuột phải và bấm đúp làm lối tắt. | A8 |
 | Q3 | Trang Nhân vật ở Sảnh giữ hay bỏ? | Giữ dạng thẻ tóm tắt: chân dung, tên, cấp + thanh KN, 4 chỉ số tổng, nút "Mở Túi" mở tab Nhân vật. | B6 |
 | Q4 | Cỡ chữ tối thiểu? Dự án dùng `canvas_items` 960×540, nên ở 640×360 chữ thu còn 2/3. | Chữ cần đọc ≥ 15 px ở 960 (≈ 10 px ở 640). Chữ phụ ≥ 13 px. Nút cao ≥ 30 px. | A9 |
@@ -235,6 +236,7 @@ Mục tiêu: một chỗ duy nhất để xem bộ đồ, chỉ số và túi. �
 - **Cách làm:** tên bên trái. Bên phải "Cấp N" và thanh ≈ 120×12 dựng bằng `UI.meter` với `Level.progress(xp)` (như `guest_xp` ở Sảnh), chữ %. Tooltip "KN x / y". Cấp tối đa thì ghi "KN tối đa" và thanh đầy. Chừa chỗ Lực chiến nếu Q1 đồng ý sau này.
 - **Nghiệm thu:** xp 0, giữa cấp và cấp 50 đều hiện đúng. Khớp nhãn ở Sảnh.
 - **Đã làm (2026-12-04):** hàng đầu: "Khách P1" trái, "Cấp N" vàng, thanh 80×10 (`UI.meter`) và % bên phải; tooltip "KN x / y", cấp tối đa ghi "Tối đa" và thanh đầy. Chưa có Lực chiến (Q1).
+- **Đã làm (2026-12-08):** "Lực chiến N" ở bên phải hàng tên, số màu tiêu đề cỡ 22, tooltip ghi nguồn và việc Phòng Công bằng không dùng. Mũi tên ▲/▼ theo món đang chọn, cùng `_try_on` với ▲▼ của bốn chỉ số. Không thêm vào dòng "Nếu mặc" vì dòng đó đã đầy với bốn chỉ số. Ảnh `captures/2026-12-08/sd15-luc-chien/`.
 
 ### B4 · Khối chỉ số tổng và chỉ số suy ra (L1)
 
@@ -325,6 +327,53 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 - [ ] Chỉ làm khi Túi có giới hạn sức chứa (hiện chưa có). Số "N/Max" ở góc lưới, đỏ khi gần đầy. Nút Sắp xếp theo loại → cấp +N → tên.
 - **Nghiệm thu:** theo giới hạn được chốt cùng SD-11 P5.
 
+## Pha D · Trang thông tin cá nhân theo concept Gunny
+
+Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: học bố cục, **bỏ Ma công, Ma kháng**. Lượt đầu (phương án A) chỉ đổi khu trái nên nhìn vẫn như cũ; người dùng chọn làm lại cả cửa sổ theo 5 điểm. **Không làm vòng hào quang quanh nhân vật**: để dành cho hiệu ứng đẳng cấp khi nâng cấp trang bị, làm sau. Ngoài phạm vi: Lực chiến (Q1), Guild, các tab Tu luyện, Thẻ bài…, xem hồ sơ người chơi khác.
+
+```text
++- [Túi] [Thông tin cá nhân] -------------------------------------- [×] +
+| Thông tin (mọi tab)          | Trang phục sở hữu       [Tìm...]  |T |
+| (1) Khách P1                 | [Tất cả][Mũ][Tóc][Kính][Áo][Set]  |r |
+| [Mũ ]               [Kính]   | lưới 7 cột, ô 60×56, cuộn dọc     |a |
+| [Tóc]  (nhân vật)   [Set ]   |                                   |n |
+| [Áo ]               [V.khí]  | +- hộp chi tiết ---------------+  |g |
+| KN [==============---]  62%  | |(icon) Tên +N        [Mặc   ]|  |V |
+| [Công] 275  | Sát thương 225 | |       Loại · hạn    [Xưởng ]|  |ũ |
+| [Thủ ]  76▲ | HP tối đa  547 | |       Chênh lệch / chỉ số   |  |  |
+| [Nhanh] 44  | Giảm ST     7% | +-----------------------------+  |Đ |
+| [May ]  33  | Thể lực 241 …  | (V)300 (X)0 (K)100    [Sắp xếp] |ạ |
+| (D9: bỏ thanh này, trạng thái lên dải tiêu đề, cửa sổ thấp 488 px) |
++-----------------------------------------------------------------------+
+```
+
+- [x] **D1 · Cửa sổ nổi** (`ui/equipment.gd` → `_build`, `_build_bag`, `_draw_window`): khung `BAG_WINDOW` 928×520 viền vàng nằm trên sảnh (lớp mờ `dim` của `player_menu`), bỏ nền nhà kho. Tiêu đề "Túi", nhãn "Thông tin cá nhân", nút × (Esc vẫn đóng).
+- [x] **D2 · Thông tin cá nhân luôn hiện bên trái** (`_build_fitting`, `_refresh_fitting`): huy hiệu cấp, ô đeo 3 + 3 quanh nhân vật, thanh KN rộng, bảng Công/Thủ/Nhanh/May có nền nhãn, tấm màu Sát thương, HP tối đa, Giảm sát thương, Thể lực, Chí mạng (`S.STAT_TINTS`). Bấm ô Mũ/Tóc/… khi đang ở tab khác thì về tab Trang phục.
+- [x] **D3 · Lưới và tab dọc** (`BAG_AREA`, `BAG_COLUMNS`, `BAG_TILE`, `_draw_vertical_tab`): ba tab Trang phục, Vũ khí, Đạo cụ dựng đứng ở mép phải (khóa vẫn `clothes`, `weapons`, `props`; tên ở meta `title`). Mọi tab dùng lưới 7 cột ô 60×56; bỏ cột rộng theo cửa sổ (`_wide_columns`) và tên vũ khí vẽ trên ô (tên ở tooltip và hộp chi tiết).
+- [x] **D4 · Hộp chi tiết, ví, Sắp xếp** (`BAG_DETAIL`, `_sorted_ids`): hộp 459×132 dưới lưới cho cả ba tab (icon, tên vàng, loại, giá trị, ghi chú hoặc chênh lệch, trạng thái; nút chính, nút phụ, ô kiểu dáng Súng chuẩn bên phải). Ví và nút bật/tắt "Sắp xếp" (loại → cấp +N → tên) dưới hộp.
+- [x] **D5 · Thanh dưới**: trạng thái lưu bên trái, Hoàn tác và Lưu trang bị bên phải trong khung. *Thay bởi D9.*
+- [x] **D6 · Thẻ Nhân vật ở Sảnh** (`ui/player_menu.gd` → `_build_person`): bốn chỉ số suy ra dùng cùng tấm màu. Sau D8 (2026-12-07): thẻ dùng chung theme Túi qua `_make_page(..., bag_theme)` → `_make_bag_page` (khung gỗ, dải tiêu đề, tấm giấy kem, × đỏ, hằng `BAG_*` lấy từ `ui/equipment.gd`); Công/Thủ/Nhanh/May thành nhãn nâu + số; nút Mở Túi vàng bóng. Xưởng và Cài đặt cũng dùng `_make_bag_page` (xem D10).
+- [x] **D7 · Mọi trang là modal trên sảnh** (`ui/player_menu.gd` → `open`, `open_from_dock`, `close_page`, `page_stack`): sảnh không bị dựng lại khi mở trang.
+- [x] **D8 · Theme theo concept** (`ui/equipment.gd` → hằng `BAG_*`, `_bag_button`, `_draw_window`, `_draw_gloss`, `_bag_focus`): bỏ tông navy. Khung gỗ nâu `BAG_WOOD` viền vàng `BAG_TRIM`, dải tiêu đề nâu đậm, nhãn "Thông tin cá nhân" cam; tấm giấy kem `BAG_PARCH` cho khu trái và hộp chi tiết, nền lưới be `BAG_GRID`, ô kem `BAG_SLOT`; nút chính vàng có ánh bóng, mục đang bật (tab dọc, bộ lọc, Sắp xếp) cam hoặc vàng; nút × đỏ; nhãn Công/Thủ/Nhanh/May nền nâu chữ trắng; chữ nâu đậm `BAG_INK` trên giấy; viền focus cam. Cửa hàng xem D10.
+- [x] **D10 · Cửa hàng, Xưởng, Cài đặt cùng theme Túi** (2026-12-07): hàm dựng chung thành `static` trong `ui/equipment.gd` (`bag_window`, `bag_title`, `bag_close`, `bag_button`, `bag_focus`, `draw_gloss`) để `ui/player_menu.gd` và `ui/forge_panel.gd` gọi qua `preload`. Cửa hàng: khung gỗ, tiêu đề và gợi ý trên dải nâu, nền lưới be, thẻ món kem (chọn thì viền cam), bộ lọc và nút trang như Túi, hộp xem thử giấy kem với sàn giấy, nút Mua vàng bóng; giữ chip giá tím của Xu khóa. Xưởng: bốn chế độ là nút kem, đang chọn cam; hai khung ô kem, tên chế độ màu `BAG_TITLE`, nút làm vàng bóng, danh sách chọn kem viền focus cam. Cài đặt: thẻ kem, nút Giảm chuyển động vàng.
+- [x] **D9 · Mặc là lưu ngay** (`ui/equipment.gd` → `_activate`, `_save(done)`, `_try_on`, `_refresh_fitting`): bỏ nút Hoàn tác và Lưu trang bị. Mặc hoặc tháo (bấm hai lần, chuột phải, Enter hai lần, nút Mặc/Tháo) ghi hồ sơ ngay; lưu lỗi thì trả về bộ đang mặc và báo lỗi. Trạng thái ("Đã mặc …", "Đã tháo …", mặc định "Mặc hoặc tháo là lưu ngay") nằm ở dải tiêu đề; cửa sổ còn 928×488. ▲▼ cạnh Công/Thủ/Nhanh/May giờ so **món đang chọn nếu mặc** với đồ đang mặc, thấy trước khi mặc. Bỏ chữ "Đang thử". Smoke: các ca mặc kiểm hồ sơ đã lưu ngay rồi trả bộ cũ bằng `_restore_bag`; ca bàn phím chỉ cần Enter hai lần là lưu.
+  - Nút ở thanh dưới và bánh răng thay trang cùng cấp. Thẻ Nhân vật (không che sảnh) vẫn nằm dưới.
+  - Lối đi trong trang (Mở Túi từ thẻ Nhân vật, Mở Xưởng từ Túi) chồng trang mới lên.
+  - Đóng bằng ×, Esc hoặc bấm ra vùng mờ ngoài khung chỉ đóng trang trên cùng và hiện lại trang bên dưới. Bản nháp Túi chưa lưu vẫn giữ.
+  - Đóng trang cuối thì về sảnh như trước khi mở, focus trả về nút đã mở trang. Thẻ Nhân vật không che sảnh nên vẫn bấm được công trình và Đấu ngay khi thẻ đang mở.
+- **Smoke đã sửa theo:** tên tab đọc từ meta `title`; bộ lọc chỉ cần không vượt mép lưới; tên món trong hộp chi tiết màu vàng; phím Tab từ nút chính tới Hoàn tác đi qua Sắp xếp và ×; Esc từ Cài đặt mở trên thẻ Nhân vật trở về thẻ, Esc lần nữa về sảnh. Thêm ca đóng Xưởng về Túi và bấm ngoài khung đóng Túi.
+- **Nghiệm thu:** UI smoke đạt. Ảnh 960×540 và 640×360 chụp bằng `tools/captures/sd15_bag_info.gd`, người dùng đã duyệt 2026-12-07:
+
+| Thẻ Nhân vật 960 | Thẻ Nhân vật 640 | Túi Trang phục 960 | Túi Trang phục 640 |
+|---|---|---|---|
+| ![Thẻ Nhân vật 960×540](../../screenshots/sd-15/pha-d/01-nhan-vat-960.png) | ![Thẻ Nhân vật 640×360](../../screenshots/sd-15/pha-d/02-nhan-vat-640.png) | ![Túi Trang phục 960×540](../../screenshots/sd-15/pha-d/03-tui-trang-phuc-960.png) | ![Túi Trang phục 640×360](../../screenshots/sd-15/pha-d/04-tui-trang-phuc-640.png) |
+| **Túi Vũ khí 960** | **Túi Đạo cụ 960** | **Đang chọn, có ▲ 960** | **Đã mặc, lưu ngay 960** |
+| ![Túi Vũ khí 960×540](../../screenshots/sd-15/pha-d/05-tui-vu-khi-960.png) | ![Túi Đạo cụ 960×540](../../screenshots/sd-15/pha-d/06-tui-dao-cu-960.png) | ![Đang chọn món, có ▲](../../screenshots/sd-15/pha-d/07-tui-dang-chon-960.png) | ![Đã mặc, lưu ngay](../../screenshots/sd-15/pha-d/08-tui-da-mac-960.png) |
+| **Đã mặc 640** | **Tìm không thấy 960** | **Món hết hạn 960** | **Cửa hàng 960** |
+| ![Đã mặc 640×360](../../screenshots/sd-15/pha-d/09-tui-da-mac-640.png) | ![Tìm không thấy](../../screenshots/sd-15/pha-d/10-tui-tim-khong-thay-960.png) | ![Món hết hạn](../../screenshots/sd-15/pha-d/11-tui-het-han-960.png) | ![Cửa hàng 960×540](../../screenshots/sd-15/pha-d/12-cua-hang-960.png) |
+| **Cửa hàng 640** | **Xưởng 960** | **Xưởng Ghép Kính Lam 960** | **Cài đặt 960** |
+| ![Cửa hàng 640×360](../../screenshots/sd-15/pha-d/13-cua-hang-640.png) | ![Xưởng 960×540](../../screenshots/sd-15/pha-d/14-xuong-960.png) | ![Xưởng Ghép Kính Lam](../../screenshots/sd-15/pha-d/15-xuong-ghep-960.png) | ![Cài đặt 960×540](../../screenshots/sd-15/pha-d/16-cai-dat-960.png) |
+
 ## Kiểm tra cuối và tài liệu cần cập nhật
 
 - [x] `godot --headless --path . --script res://tests/ui_smoke.gd` đạt.
@@ -344,7 +393,10 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 | 2026-12-04 | Q2 | Bấm lần nữa vào món đang chọn để mặc (chuột, chạm, Enter). Chuột phải và bấm đúp là lối tắt. | Bấm lại chỉ mặc, không tháo. Làm ở A8. |
 | 2026-12-04 | Q4 | Chữ cần đọc ≥ 15 px ở 960×540, chữ phụ ≥ 13 px, nút cao ≥ 30 px. | Làm ở A9, smoke `_bag_sizes` giữ mức này. |
 | 2026-12-04 | Q1 | Chưa hiện Lực chiến ở SD-15. | Hàng tên chừa chỗ, làm khi luật có chỉ số này. |
-| 2026-12-08 | Q1 | Dùng Lực chiến theo công thức DDTank, chỉ để khoe. | Luật ở [SD-10](sd-10-stats.md#lực-chiến). Chỗ hiển thị chờ chốt qua `ui-flow`. |
+| 2026-12-08 | Q1 | Dùng Lực chiến theo công thức DDTank, chỉ để khoe. | Luật ở [SD-10](sd-10-stats.md#lực-chiến). Hiện ở hàng tên Túi kèm ▲/▼ (B3). |
+| 2026-12-08 | Merge | Nhánh SD-11 (Xưởng, icon đá và bùa, SD-16 Cửa hàng, SD-17, SD-18) merge vào nhánh này. | Xưởng và Túi giữ theme Pha D. Cửa hàng SD-16 đóng bằng `close_page` như Túi. |
 | 2026-12-04 | Q3 | Giữ trang Nhân vật ở Sảnh dạng thẻ tóm tắt. | Làm ở B6, cùng nguồn số với tab Nhân vật. |
 | 2026-12-04 | Q5 | Làm C3 trước chơi thử; C1, C2 quyết sau chơi thử; C4 chờ giới hạn túi. | C3 xong. |
 | 2026-12-04 | Q6 | Ba tab dùng navy đậm của tab Nhân vật. | Làm ở C3. |
+| 2026-12-07 | Pha D | Làm lại cả cửa sổ Túi theo bố cục concept Gunny (5 điểm), bỏ Ma công, Ma kháng. | Vòng hào quang quanh nhân vật để dành cho hiệu ứng đẳng cấp trang bị, làm sau. |
+| 2026-12-07 | D9 | Bỏ bản nháp thử đồ, Hoàn tác và Lưu: mặc là lưu ngay như Gunny. | So sánh trước khi mặc đã có ở hộp chi tiết và ▲▼ theo món đang chọn. |

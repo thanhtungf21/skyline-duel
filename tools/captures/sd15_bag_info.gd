@@ -37,7 +37,7 @@ func _run() -> void:
 	await _save("02-tui-props", Vector2i(640, 360))
 	menu.browser._set_bag_tab("clothes")
 	await _save("03-tui-clothes", Vector2i(640, 360))
-	# Pha B: stage a garment that raises a stat so the totals show their arrows.
+	# D9: choosing a garment that raises a stat shows the arrows before wearing; wearing saves it.
 	var browser = menu.browser
 	for id in browser.visible_ids:
 		browser.show_owned(id)
@@ -45,9 +45,8 @@ func _run() -> void:
 			break
 	await _save("05-tui-dang-chon", Vector2i(960, 540))
 	browser._activate(true)
-	await _save("06-tui-dang-thu", Vector2i(960, 540))
-	await _save("06-tui-dang-thu", Vector2i(640, 360))
-	browser._cancel()
+	await _save("06-tui-da-mac", Vector2i(960, 540))
+	await _save("06-tui-da-mac", Vector2i(640, 360))
 	# Final checklist: empty search and an expired item, both at the narrow size too.
 	browser.search.text = "zzz"
 	browser._set_query("zzz")
@@ -72,6 +71,17 @@ func _run() -> void:
 	browser._set_query("")
 	menu.open("shop")
 	await _save("04-cua-hang", Vector2i(960, 540))
+	await _save("04-cua-hang", Vector2i(640, 360))
+	menu.close_page()
+	menu.open("forge")
+	await _save("11-xuong", Vector2i(960, 540))
+	menu.workshop._switch(menu.workshop.MODE_NAMES.size() - 1)
+	await _save("11-xuong-ghep", Vector2i(960, 540))
+	await _save("11-xuong-ghep", Vector2i(640, 360))
+	menu.close_page()
+	menu.open("settings")
+	await _save("12-cai-dat", Vector2i(960, 540))
+	await _save("12-cai-dat", Vector2i(640, 360))
 	quit()
 
 

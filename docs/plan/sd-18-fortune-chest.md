@@ -181,10 +181,10 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
 
 - Túi › Đạo cụ thêm bộ lọc **Hòm** (sau Cường hóa). Hòm may mắn, Rương Thần Tài và Chìa Thần Tài hiện ở Tất cả và Hòm khi có ít nhất 1. Ô chi tiết ghi loại "Hòm", số lượng, công dụng.
 - Nút chi tiết: **Mở hòm**, **Mở rương**, **Dùng ở rương**. Bấm thì mở Cửa hàng › Đạo cụ › Hòm ở đúng màn (chìa mở màn rương), không mở thẳng trong Túi, để tỉ lệ luôn hiện trước khi tiêu.
-- Ô tìm kiếm của tab Đạo cụ thu từ 250 xuống 222 px để sáu bộ lọc vừa hàng ở cỡ 13.
+- Bộ lọc nằm ở hàng riêng dưới ô tìm của Túi mới (SD-15); sáu bộ lọc vừa một hàng. Lần đầu làm trên Túi cũ (`86d4fe7`, ô tìm thu còn 222 px), cùng ngày chuyển sang Túi mới khi merge.
 - Hòm may mắn trong Túi từng dùng ô đỏ "?" giữ chỗ (`S.box_mark`, nay chỉ còn làm dự phòng khi thiếu ảnh). Từ FC-3, cả ba món dùng hình đã duyệt; `S.material` canh giữa theo vùng có hình nên hòm và rương đóng nằm giữa ô.
 - Sửa kèm: Cửa hàng đã ẩn mà màn hòm còn mở thì không nuốt phím Escape nữa.
-- Kiểm thử: `tests/ui_smoke.gd` (lọc Hòm đủ ba món, bộ lọc vừa hàng, chìa mở màn rương, hòm mở màn hòm). Ảnh `captures/2026-12-08/sd18-tui-hom/` (kịch bản `tools/captures/sd18_bag_boxes.gd`).
+- Kiểm thử: `tests/ui_smoke.gd` (lọc Hòm đủ ba món, bộ lọc vừa hàng, chìa mở màn rương, hòm mở màn hòm). Ảnh Túi mới `captures/2026-12-08/sd18-hom-tui-moi/` (kịch bản `tools/captures/sd18_bag_boxes.gd`).
 
 ## Đồ còn thiếu so với bảng DDTank
 

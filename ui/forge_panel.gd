@@ -6,6 +6,8 @@ const Economy = preload("res://equipment/economy.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
+## SD-15 D8 palette and buttons, shared with the bag.
+const Bag = preload("res://ui/equipment.gd")
 const MODE_NAMES := ["Cường hóa", "Hợp thành", "Dung luyện", "Ghép Kính Lam"]
 const GLASS := "glass_shard"
 ## Result word after gunny-online forge789: red with a white rim on a hit, pale grey with a dark rim on a miss.
@@ -72,13 +74,13 @@ func _build() -> void:
 	if is_instance_valid(surface):
 		remove_child(surface)
 		surface.queue_free()
-	surface = S.panel(self, Rect2(0, 0, 896, 365), S.PAPER)
+	# Sits on the page's parchment plate, so the surface itself has no fill.
+	surface = S.panel(self, Rect2(0, 0, 896, 357), Color.TRANSPARENT, Color.TRANSPARENT)
 	var group := ButtonGroup.new()
 	for index in range(MODE_NAMES.size()):
-		var button := S.button(surface, Rect2(12 + index * 218, 8, 211, 32), MODE_NAMES[index])
+		var button := Bag.bag_button(surface, Rect2(12 + index * 218, 4, 211, 32), MODE_NAMES[index], 15)
 		button.toggle_mode = true
 		button.button_group = group
-		button.add_theme_stylebox_override("pressed", UI.panel_style(S.MINT, S.TEAL, 8))
 		button.set_pressed_no_signal(mode == index)
 		button.pressed.connect(_switch.bind(index))
 	if mode == MODE_NAMES.size() - 1:
@@ -87,7 +89,7 @@ func _build() -> void:
 		_build_enhance()
 	else:
 		_build_stones()
-	status = S.label(surface, Rect2(17, 323, 860, 30), _result, 14, S.MUTED)
+	status = S.label(surface, Rect2(17, 320, 860, 30), _result, 14, Bag.BAG_MUTED)
 
 
 func _switch(index: int) -> void:
@@ -729,14 +731,14 @@ func _show_banner(success: bool) -> void:
 	tween.tween_property(banner, "modulate:a", 0.0, 0.3)
 
 func _build_glass() -> void:
-	var card := S.panel(surface, Rect2(12, 53, 872, 262), S.SAND)
+	var card := S.panel(surface, Rect2(12, 48, 872, 266), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE)
 	var image := S.item_image(card, Rect2(36, 44, 244, 169))
 	S.show_item(image, Catalog.item(Economy.CRAFT_ITEM))
-	S.heading(card, Rect2(306, 28, 480, 41), "Ghép Kính Lam", 25)
+	S.heading(card, Rect2(306, 28, 480, 41), "Ghép Kính Lam", 25).add_theme_color_override("font_color", Bag.BAG_TITLE)
 	S.label(card, Rect2(309, 82, 470, 31), "Mảnh kính %d / %d" % [profile.glass_shards, Economy.SHARDS_PER_CRAFT], 17)
 	var issue := Economy.problem(profile, Economy.Action.CRAFT)
-	S.label(card, Rect2(309, 125, 470, 31), issue, 15, S.MUTED)
-	action_button = S.button(card, Rect2(309, 175, 482, 44), "Ghép · %d Vàng" % -Economy.CHANGES[Economy.Action.CRAFT].gold, S.GOLD)
+	S.label(card, Rect2(309, 125, 470, 31), issue, 15, Bag.BAG_MUTED)
+	action_button = Bag.bag_button(card, Rect2(309, 175, 482, 44), "Ghép · %d Vàng" % -Economy.CHANGES[Economy.Action.CRAFT].gold, 17, true)
 	action_button.disabled = not issue.is_empty()
 	action_button.pressed.connect(_craft)
 

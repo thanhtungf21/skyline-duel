@@ -156,7 +156,6 @@ static func _meshes(data: Dictionary, polygons: Array[PackedVector2Array]) -> Ar
 const MALE = preload("res://art/equipment/outfits_male.png")
 const FEMALE = preload("res://art/equipment/outfits_female.png")
 const KINDS := ["shirt", "pants", "boots"]
-const CLOTHES := ["hat", "hair", "glasses", "shirt", "pants", "boots"]
 const MODELS := ["male", "female"]
 const NECK := Vector2(0, -28.9)
 const SHOULDER := Vector2(8.0, -24.9)

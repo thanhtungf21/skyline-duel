@@ -1229,11 +1229,11 @@ func _check_lobby() -> void:
 	_check(menu.stat_chips.size() == 4 and menu.stat_chips.all(func(chip: Label) -> bool:
 		var font := chip.get_theme_font("font")
 		var points := chip.get_theme_font_size("font_size")
-		var widest := font.get_string_size(chip.text.get_slice(" ", 0) + " 9999", HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+		var widest := font.get_string_size("9999", HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
 		return widest <= chip.size.x and menu.content.get_global_rect().encloses(chip.get_global_rect())),
 		"Person stat chips fit four-digit values without trimming")
 	var hub_summary := Economy.profile_summary(Profile.load_profile(), Catalog.demo_loadout(Profile.loadout(Profile.load_profile())))
-	var hub_attack: String = menu.stat_chips[0].text
+	var hub_attack: String = "%s %s" % [menu.stat_chips[0].get_meta("caption").text, menu.stat_chips[0].text]
 	_check(hub_attack == "Công %d" % hub_summary.stats.attack, "The Person card shows total Công from the shared summary")
 	_check(menu.content.get_global_rect().end.y <= menu.toolbar_panel.get_global_rect().position.y,
 		"The Person page stays above the toolbar")
@@ -1251,7 +1251,7 @@ func _check_lobby() -> void:
 				data.items.append(Profile.new_item(id))
 		return OK) == OK, "The fixture owns archived clothes and the two shop Sets")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
-	_check(menu.current_page == "bag" and browser.visible and not browser.is_shop, "The toolbar opens the owned inventory")
+	_check(menu.current_page == "bag" and browser.visible, "The toolbar opens the owned inventory")
 	_check(retired.all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
 		"The bag hides retired clothing even when the profile owns it")
 	_check(Catalog.offers().all(func(offer: Dictionary) -> bool: return not retired.has(offer.item_id)),
@@ -1268,13 +1268,11 @@ func _check_lobby() -> void:
 	await _frames(2)
 	await _mouse_click(cannon_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	await _mouse_click(cannon_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
-	_check(browser.draft.weapon == "weapon_cannon" and Profile.loadout(Profile.load_profile()) == saved,
-		"Right-click equips a weapon in the draft and repeated clicks keep it equipped")
-	await _mouse_click(browser.save_button.get_global_rect().get_center())
-	_check(Profile.loadout(Profile.load_profile()).get("weapon") == "weapon_cannon",
-		"The bag saves a basic weapon on the active profile")
+	_check(browser.draft.weapon == "weapon_cannon" and Profile.loadout(Profile.load_profile()).get("weapon") == "weapon_cannon"
+		and browser.get("save_button") == null and browser.get("cancel_button") == null,
+		"Right-click wears a weapon and saves it at once, with no Undo or Save button (D9)")
 	_check(Profile.save_loadout(Profile.load_profile(), saved) == OK, "The fixture can restore its archived weapon")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _mouse_click(browser.filters.back().get_global_rect().get_center())
 	_check(browser.visible_ids.size() == 3 and "outfit_male_scout" in browser.visible_ids
@@ -1285,25 +1283,24 @@ func _check_lobby() -> void:
 		and browser.rig.pose(Vector2.ZERO).outfit == "outfit_male_pilot",
 		"Wearing a set updates the shared rig")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.draft == saved, "Taking off a set restores the original outfit")
+	_check(browser.draft == saved and Profile.loadout(Profile.load_profile()) == saved, "Taking off a set restores and saves the original outfit")
 	browser.show_owned(Economy.FORGE_ITEM)
 	_check(browser.selected_id == Economy.FORGE_ITEM and browser.detail_name.text.begins_with("Áo Phi công"),
 		"Selecting the forgeable Áo shows its detail")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.draft != saved and browser.committed == saved and not browser.save_button.disabled,
-		"Equipping updates the preview before saving")
-	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
-	_check(browser.draft == saved and browser.save_button.disabled, "Cancel restores the saved equipment")
+	_check(browser.draft != saved and browser.committed == browser.draft and Profile.loadout(Profile.load_profile()) == browser.draft
+		and browser.status.text.begins_with("Đã "), "Wearing or taking off saves at once and says so in the title bar")
+	await _restore_bag(browser, saved)
 	browser._set_filter("kit")
 	var quick_card: Button = browser.cards[browser.visible_ids.find("shirt_utility")]
 	browser.scroller.ensure_control_visible(quick_card)
 	await _frames(2)
 	await _mouse_click(quick_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility") and browser.selected_id == "shirt_utility"
-		and Profile.loadout(Profile.load_profile()) == saved, "Right-click stages all parts of an Áo without saving")
+		and Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_utility"), "Right-click wears and saves all parts of an Áo")
 	await _mouse_click(quick_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility"), "Right-click on worn gear keeps it equipped")
-	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
+	await _restore_bag(browser, saved)
 	await _frames(2)
 	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_utility" else browser.visible_ids[1])
 	quick_card = browser.cards[browser.visible_ids.find("shirt_utility")]
@@ -1314,10 +1311,10 @@ func _check_lobby() -> void:
 		and not Catalog.wears_clothing_parts(browser.draft, "shirt_utility")
 	await _mouse_click(quick_card.get_global_rect().get_center())
 	_check(hinted and Catalog.wears_clothing_parts(browser.draft, "shirt_utility")
-		and Profile.loadout(Profile.load_profile()) == saved, "A second left click wears the chosen Áo without saving")
+		and Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_utility"), "A second left click wears and saves the chosen Áo")
 	await _mouse_click(quick_card.get_global_rect().get_center())
 	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility"), "Clicking worn gear again does not take it off")
-	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
+	await _restore_bag(browser, saved)
 	await _frames(2)
 	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_utility" else browser.visible_ids[1])
 	quick_card = browser.cards[browser.visible_ids.find("shirt_utility")]
@@ -1326,10 +1323,9 @@ func _check_lobby() -> void:
 		_key(KEY_ENTER, true)
 		_key(KEY_ENTER, false)
 		await _frames(2)
-	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility") and Profile.loadout(Profile.load_profile()) == saved,
-		"Enter twice on a focused tile wears it into the draft")
+	_check(Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_utility"), "Enter twice on a focused tile wears and saves it")
 	_check(_bag_sizes(browser).is_empty(), "Clothes tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
-	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
+	await _restore_bag(browser, saved)
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
 	var materials_filter: Button = browser.filters.filter(func(tab: Button) -> bool: return tab.get_meta("filter") == "materials")[0]
 	await _mouse_click(materials_filter.get_global_rect().get_center())
@@ -1342,9 +1338,10 @@ func _check_lobby() -> void:
 	_check(_bag_sizes(browser).is_empty(), "Props tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
 	var prop_tile: StyleBoxFlat = browser.cards[0].get_theme_stylebox("normal")
 	var prop_plate: StyleBoxFlat = browser.detail_panel.get_theme_stylebox("panel")
-	_check(prop_tile.bg_color == browser.BAG_SLOT and prop_plate.bg_color == browser.BAG_DARK
-		and browser.detail_name.get_theme_color("font_color") == browser.S.WHITE,
-		"Props share the navy plate, slot tiles and white detail text of the other tabs (C3)")
+	_check(prop_tile.bg_color == browser.BAG_SLOT and prop_plate.bg_color == browser.BAG_PARCH
+		and browser.detail_name.get_theme_color("font_color") == browser.BAG_TITLE
+		and browser.detail_type.get_theme_color("font_color") == browser.BAG_INK,
+		"Props share the parchment plate, slot tiles and brown-name detail box of the other tabs (C3, Pha D)")
 	var bound_chip: Label = browser.wallet_values.bound
 	var billion: String = browser.short_balance(1_000_000_000)
 	_check(bound_chip.text == browser.short_balance(Economy.balance(browser.profile, "bound"))
@@ -1367,19 +1364,25 @@ func _check_lobby() -> void:
 		and browser.scroller.get_global_rect().end.y <= browser.detail_panel.get_global_rect().position.y,
 		"The clothes strip shows the stat change of the selected garment below its name")
 	var fitted := Economy.profile_summary(browser.profile, Catalog.demo_loadout(browser.draft))
-	var totals_match: bool = browser.bag_tabs.clothes.text == "Nhân vật" and browser.slots.size() == 6
+	var totals_match: bool = browser.bag_tabs.clothes.get_meta("title") == "Trang phục" and browser.slots.size() == 6
 	for key: String in ["attack", "defence", "agility", "luck"]:
-		totals_match = totals_match and browser.stat_values[key].text == str(fitted.stats[key]) \
-			and browser.stat_deltas[key].text.is_empty()
+		totals_match = totals_match and browser.stat_values[key].text == str(fitted.stats[key])
 	totals_match = totals_match and browser.derived_values.max_hp.text == str(fitted.combat.max_hp) \
 		and browser.derived_values.stamina.text == str(Rules.stamina_for_agility(fitted.stats.agility)) \
 		and browser.derived_values.damage.text == str(fitted.combat.damage) \
-		and browser.stat_values.attack.text == hub_attack.get_slice(" ", 1)
-	for value: Label in browser.derived_values.values() + browser.stat_values.values():
+		and browser.stat_values.attack.text == hub_attack.get_slice(" ", 1) \
+		and browser.power_label.text == str(fitted.power)
+	for value: Label in browser.derived_values.values() + browser.stat_values.values() + [browser.power_label]:
 		for label: Label in [value, value.get_meta("caption")]:
 			totals_match = totals_match and label.get_theme_font("font").get_string_size(label.text,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x
 	_check(totals_match, "The Character tab totals match Economy and the lobby Person card")
+	# Lực chiến previews the selected garment: the arrow and the Nếu mặc line agree with Economy.
+	var power_gear: Dictionary = browser._try_on(Catalog.demo_loadout(browser.draft))
+	var power_step := 0 if power_gear.is_empty() else \
+		Economy.combat_power(browser.profile, power_gear) - int(fitted.power)
+	_check(browser.power_delta.text == ("" if power_step == 0 else ("▲%d" % power_step if power_step > 0 else "▼%d" % -power_step)),
+		"The Lực chiến arrow previews the selected garment (%s, want %d)" % [browser.power_delta.text, power_step])
 	_check(_bag_sizes(browser).is_empty(), "Character tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
 	var gain := ""
 	for id: String in browser.visible_ids:
@@ -1389,13 +1392,14 @@ func _check_lobby() -> void:
 			break
 	_check(not gain.is_empty() and browser._fit_target() == ("kit" if Catalog.item(gain).slot_type == "shirt" else Catalog.item(gain).slot_type),
 		"Choosing a garment lights the slot it goes into")
-	browser._activate(true)
 	await _frames(2)
 	_check(browser.stat_deltas.values().any(func(label: Label) -> bool: return label.text.begins_with("▲")),
-		"Staging a better garment shows an up arrow beside the total")
-	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
+		"Choosing a better garment shows an up arrow beside the total before wearing it")
+	browser._activate(true)
+	await _frames(2)
 	_check(browser.stat_deltas.values().all(func(label: Label) -> bool: return label.text.is_empty()),
-		"Undo clears the stat arrows")
+		"Once worn (and saved) the stat arrows clear")
+	await _restore_bag(browser, saved)
 	await _mouse_click(browser.fit_tiles[5].get_global_rect().get_center())
 	_check(browser.bag_tab == "weapons" and browser._bag_row(browser.selected_id) == browser._bag_row(Catalog.demo_loadout(browser.draft).weapon),
 		"The weapon slot opens the Weapons tab on the staged weapon")
@@ -1553,8 +1557,7 @@ func _check_lobby() -> void:
 	await _mouse_click(shop.bag_link.get_global_rect().get_center())
 	_check(menu.current_page == "bag" and browser.selected_id == shop_item, "The bag link opens the bought item")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	await _mouse_click(browser.save_button.get_global_rect().get_center())
-	_check(Profile.loadout(Profile.load_profile()).hat == shop_item, "Saving the outfit persists the purchased cosmetic")
+	_check(Profile.loadout(Profile.load_profile()).hat == shop_item, "Wearing the purchased cosmetic saves it")
 	# SD-17/SD-18: the box, the chest and its key sit in the bag's Props tab and open their shop screen.
 	Profile.update(func(d: Dictionary) -> Error:
 		d.stones.box_lucky = 1
@@ -1580,6 +1583,8 @@ func _check_lobby() -> void:
 	menu.open("bag")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
+	_check(menu.current_page == "shop" and shop.visible, "Closing a bag opened from the shop returns to the shop")
+	await _mouse_click(shop.close_button.get_global_rect().get_center())
 	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
 	var workshop = menu.workshop
@@ -1717,7 +1722,6 @@ func _check_lobby() -> void:
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).get("outfit") == "outfit_male_pilot",
 		"The bag saves the active outfit slot")
 	var before_hair := Profile.loadout(Profile.load_profile())
@@ -1726,18 +1730,16 @@ func _check_lobby() -> void:
 	_check(browser.rig.loadout.get("hair") == "hair_bob"
 		and browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_bob,
 		"Equipping Bob updates the avatar to the registered hair")
-	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_bob",
 		"Bob persists after saving from the bag")
 	browser.show_owned("hair_tousled")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_tousled,
 		"The bag previews the registered Tousled hair")
-	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_tousled",
 		"Tousled persists after saving from the bag")
 	_check(Profile.save_loadout(Profile.load_profile(), before_hair) == OK, "Restore hair after checking the bag")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _check_wardrobe_tabs(browser)
 	await _check_bag_keyboard_and_empty(browser)
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
@@ -1748,7 +1750,28 @@ func _check_lobby() -> void:
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
 	await _frames(2)
-	_check(menu.current_page == "home" and lobby.area_buttons.duel.has_focus(), "Escape closes the menu and restores lobby keyboard focus")
+	_check(menu.current_page == "person" and menu.page_stack == ["person"],
+		"Escape closes Settings and shows the Person card that was open under it")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _frames(2)
+	var focused := get_root().gui_get_focus_owner()
+	_check(menu.current_page == "home" and menu.page_stack.is_empty() and focused != null and focused.is_visible_in_tree(),
+		"A second Escape returns to the lobby with focus on a visible control")
+	menu.open_from_dock("bag")
+	await _frames(2)
+	menu.open("forge")
+	await _frames(2)
+	menu.close_page()
+	await _frames(2)
+	_check(menu.current_page == "bag" and menu.browser.visible and menu.page_stack == ["bag"],
+		"Closing the Workshop opened from the bag shows the bag again")
+	await _mouse_click(Vector2(6, 536))
+	await _frames(2)
+	_check(menu.current_page == "home" and not menu.browser.visible and lobby.area_buttons.duel.visible
+		and not lobby.area_buttons.duel.disabled and lobby.quick_duel.visible,
+		"A click outside the bag window closes it and the lobby can open a room again")
+	lobby.area_buttons.duel.grab_focus()
 
 	_key(KEY_ENTER, true)
 	_key(KEY_ENTER, false)
@@ -1853,7 +1876,7 @@ func _bag_sizes(browser: Control) -> Array:
 
 func _filters_fit(browser: Control) -> bool:
 	var fits: bool = not browser.filters.is_empty()
-	var right: float = browser.detail_panel.get_global_rect().position.x if browser.bag_tab == "props" else INF
+	var right: float = browser.scroller.get_global_rect().end.x
 	for tab: Button in browser.filters:
 		if not is_instance_valid(tab) or not tab.is_visible_in_tree():
 			continue
@@ -1904,12 +1927,11 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 	browser.show_owned(Stones.key("enhance", 1))
 	_check(browser.detail_name.text == "Đá cường hóa cấp 1" and browser.detail_action.text == "Mở Xưởng",
 		"Stone details open the correct service")
-	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	var saved := Profile.loadout(Profile.load_profile())
 	_check(saved.weapon == "weapon_cannon" and saved.shirt == "shirt_utility"
 		and saved.boots == "piece_outfit_male_scout_boots", "Kit and weapon persist after saving from Props")
 	_check(Profile.save_loadout(Profile.load_profile(), base) == OK, "The smoke profile restores the previous loadout")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 
 
 ## SD-15 final checklist: Tab order follows what the eye reads, the bag works without a mouse,
@@ -1927,12 +1949,11 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 	var first_card: Control = browser.cards[0]
 	var marks := [ring.find(browser.fit_tiles[0]), ring.find(browser.fit_tiles[5]),
 		ring.find(browser.search), ring.find(browser.filters[0]), ring.find(first_card),
-		ring.find(browser.detail_action), ring.find(browser.close_button), ring.find(browser.cancel_button),
-		ring.find(browser.save_button)]
+		ring.find(browser.detail_action), ring.find(browser.sort_button), ring.find(browser.close_button)]
 	var ordered := not marks.has(-1)
 	for i in range(1, marks.size()):
 		ordered = ordered and marks[i] > marks[i - 1]
-	_check(ordered, "Character tab Tab order runs tabs, slots, search, filters, grid, action, footer: %s" % [marks])
+	_check(ordered, "Character tab Tab order runs tabs, slots, search, filters, grid, action, Sort, ×: %s" % [marks])
 
 	var saved := Profile.loadout(Profile.load_profile())
 	var target := ""
@@ -1947,31 +1968,10 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 		_key(KEY_ENTER, false)
 		await _frames(2)
 	var worn: bool = browser.draft.get(Catalog.item(target).slot_type) == target
-	browser.detail_action.grab_focus()
-	for press in 2:
-		_key(KEY_TAB, true)
-		_key(KEY_TAB, false)
-		await _frames(2)
-	var reached_cancel: bool = browser.cancel_button.has_focus()
-	_key(KEY_ENTER, true)
-	_key(KEY_ENTER, false)
-	await _frames(2)
-	_check(worn and reached_cancel and browser.draft == browser.committed
-		and Profile.loadout(Profile.load_profile()) == saved,
-		"Keyboard alone wears a %s, tabs from the action to Hoàn tác and undoes it" % target)
-	target_card.grab_focus()
-	for press in 2:
-		_key(KEY_ENTER, true)
-		_key(KEY_ENTER, false)
-		await _frames(2)
-	browser.save_button.grab_focus()
-	_key(KEY_ENTER, true)
-	_key(KEY_ENTER, false)
-	await _frames(2)
-	_check(Profile.loadout(Profile.load_profile()).get(Catalog.item(target).slot_type) == target,
-		"Enter on Lưu trang bị saves the keyboard-staged item")
+	_check(worn and Profile.loadout(Profile.load_profile()).get(Catalog.item(target).slot_type) == target,
+		"Keyboard alone wears a %s and saves it at once" % target)
 	_check(Profile.save_loadout(Profile.load_profile(), saved) == OK, "The smoke profile restores the loadout after the keyboard save")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _frames(2)
 
 	var reduced: bool = Rig.reduced_motion
@@ -2022,7 +2022,7 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 		"An expired item says why it cannot be worn, on the tile and in the detail strip")
 	_check(not browser.draft.values().has(lapsed) and not browser.committed.values().has(lapsed)
 		and browser.draft == browser.committed, "Gear that expires while the bag is open leaves its slot without a false unsaved change")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _frames(2)
 
 	browser.draft.weapon = "weapon_standard"
@@ -2033,7 +2033,7 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 	var fallback_tile: Button = browser.cards[browser.visible_ids.find(Catalog.DEMO_DEFAULT_WEAPON)]
 	_check(browser.detail_status.text == "Đang dùng · vũ khí mặc định" and fallback_tile.is_visible_in_tree(),
 		"A hidden saved weapon shows Cannon as the weapon in use, as the match does")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _frames(2)
 
@@ -2453,3 +2453,10 @@ func _key(code: Key, pressed: bool) -> void:
 func _no_crit(state: Rules) -> void:
 	for config in state.weapons:
 		config.crit = 0.0
+
+
+## SD-15 D9: wearing saves at once, so a check that wore something puts the earlier set back.
+func _restore_bag(browser: Control, loadout: Dictionary) -> void:
+	Profile.save_loadout(Profile.load_profile(), loadout)
+	browser.show_page(Profile.load_profile())
+	await _frames(2)

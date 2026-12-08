@@ -238,7 +238,7 @@ Mũ Phi công nên vẽ lại với lỗ mặt rộng và tai mũ ôm má, rồi
 **Chưa làm, chờ duyệt** vì đụng màn Trang bị và hồ sơ mà phiên khác đang sửa:
 
 - Lưu `hidden_slots` trong từng bộ đồ của hồ sơ. Cấu hình trận mang theo cờ này để đối thủ và màn kết quả thấy đúng.
-- Hai công tắc **Ẩn mũ** và **Ẩn kính** ở góc khung preview của màn Trang bị. Có nhãn trạng thái, dùng được bằng bàn phím. Thay đổi nằm trong bản nháp, đi qua Lưu/Hủy như đổi đồ.
+- Hai công tắc **Ẩn mũ** và **Ẩn kính** ở góc khung preview của màn Trang bị. Có nhãn trạng thái, dùng được bằng bàn phím. Thay đổi lưu ngay như đổi đồ (SD-15 D9 bỏ bản nháp Lưu/Hủy).
 - Không cho ẩn áo và vũ khí. Khi có cánh hoặc thời trang thì thêm vào `HIDEABLE`.
 - Phòng Công bằng vẫn tôn trọng công tắc ẩn vì chỉ ảnh hưởng hình.
 

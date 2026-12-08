@@ -1099,8 +1099,10 @@ func _details(id: String) -> String:
 
 func _kind(id: String) -> String:
 	if Shop.is_stack(id):
-		var kind: String = {"enhance": "Đá cường hóa", "charm": "Bùa", "box": "Hòm"}.get(Stones.item(id).family, "Đá thuộc tính")
-		return kind + " · cộng dồn"
+		var stone := Stones.item(id)
+		var kind: String = {"enhance": "Đá cường hóa", "charm": "Bùa", "box": "Hòm"}.get(stone.family, "Đá thuộc tính")
+		# The icon shows the tier by shape and colour; the text line names it.
+		return "%s · cấp %d" % [kind, stone.tier] if int(stone.tier) > 0 else kind + " · cộng dồn"
 	var days := int(Shop.offer(id).get("days", 0))
 	var kind: String = SLOT_NAMES.get(_slot(id), "Vật phẩm")
 	if _slot(id) == "outfit" and _name(id).contains(" · "):
@@ -1284,10 +1286,6 @@ func _draw_art(canvas: CanvasItem, id: String, center: Vector2, bounds: Vector2)
 	if Shop.is_stack(id):
 		var stone := Stones.item(id)
 		S.material(canvas, center, minf(bounds.x, bounds.y) * 0.36, id, stone.color)
-		if int(stone.tier) > 0:
-			var font := ThemeDB.fallback_font
-			canvas.draw_string(font, center + Vector2(-10, bounds.y * 0.5), "C%d" % stone.tier,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#6b4a22"))
 		return
 	var definition := Catalog.item(id)
 	match definition.get("slot_type"):
@@ -1374,11 +1372,14 @@ func _name(id: String) -> String:
 	return definition.get("name", id)
 
 
-## Shorter title for a 140 px card: the stone tier is on the art, the Set model in the hover card.
+## Shorter title for a 140 px card: the stone tier is in the kind line, the Set model in the hover card.
+## "Bùa may mắn 15%" is cut on the card, so luck charms read "Bùa may 15%".
 func _card_name(id: String) -> String:
 	if Shop.is_stack(id):
 		var stone := Stones.item(id)
-		return stone.name if stone.family in ["charm", "box"] else Stones.NAMES[Stones.FAMILIES.find(stone.family)]
+		if stone.family in ["charm", "box"]:
+			return String(stone.name).replace("Bùa may mắn", "Bùa may")
+		return Stones.NAMES[Stones.FAMILIES.find(stone.family)]
 	# The kind line already says "Set trang phục", so the card drops the word Set.
 	return _name(id).get_slice(" · ", 0).trim_prefix("Set ")
 

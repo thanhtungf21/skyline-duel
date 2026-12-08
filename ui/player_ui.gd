@@ -131,8 +131,44 @@ static func stone(canvas: CanvasItem, center: Vector2, radius: float, color: Col
 		outline[5], outline[4] + Vector2(0, -bevel)]), Color("#b78951"), bevel, true)
 
 
-## Forge material icon: charms get their own picture, every other stack is drawn as a stone.
+## Approved forge material icons (SD-11 gate B), one 192×192 PNG per stack id. A missing file falls back
+## to the code drawing below.
+const MATERIAL_ICON_DIR := "res://art/items/stones"
+## Capture scripts set this to a captures/ folder to preview icons before they are copied into art/.
+static var material_preview_dir := "":
+	set(value):
+		material_preview_dir = value
+		_material_icons.clear()
+static var _material_icons := {}
+
+
+static func material_icon(id: String) -> Texture2D:
+	if _material_icons.has(id):
+		return _material_icons[id]
+	var texture: Texture2D = null
+	if not material_preview_dir.is_empty():
+		var file := "%s/%s.png" % [material_preview_dir, id]
+		if FileAccess.file_exists(file):
+			var image := Image.load_from_file(file)
+			image.generate_mipmaps()
+			texture = ImageTexture.create_from_image(image)
+	else:
+		var path := "%s/%s.png" % [MATERIAL_ICON_DIR, id]
+		if ResourceLoader.exists(path):
+			texture = load(path)
+	_material_icons[id] = texture
+	return texture
+
+
+## Forge material icon: the approved picture when there is one, else a charm or a stone drawn in code.
+## `radius` keeps the code drawing's scale; the picture fills a square of 2.4 × radius.
 static func material(canvas: CanvasItem, center: Vector2, radius: float, id: String, color: Color, dim := false) -> void:
+	var texture := material_icon(id)
+	if texture:
+		var side := Vector2.ONE * radius * 2.4
+		canvas.draw_texture_rect(texture, Rect2(center - side * 0.5, side), false,
+			Color(1, 1, 1, 0.4) if dim else Color.WHITE)
+		return
 	if id.begins_with("charm_"):
 		charm(canvas, center, radius, id, dim)
 	else:

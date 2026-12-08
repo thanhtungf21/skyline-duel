@@ -139,7 +139,7 @@ func _build_stones() -> void:
 	stone_choice.item_selected.connect(_select_stone)
 	var stone := Stones.item(stone_id)
 	var stage := S.panel(left, Rect2(12, stone_top + 77, 381, 78), S.PAPER)
-	stage.draw.connect(func() -> void: S.stone(stage, stage.size * 0.5, 30, stone.color))
+	stage.draw.connect(func() -> void: S.material(stage, stage.size * 0.5, 30, stone_id, stone.color))
 	S.heading(right, Rect2(15, 9, 421, 34), MODE_NAMES[mode], 22)
 	var record := Profile.item_record(profile, target_id)
 	match mode:
@@ -244,12 +244,10 @@ func _build_enhance() -> void:
 		cell.tooltip_text = ("%s · bấm để bỏ bớt" % stone.name) if filled \
 			else ("Bấm để thêm 1 viên" if addable else "Cần thêm %s" % stone.name)
 		var color: Color = stone.color
-		var tier: int = stone.tier
+		var shown := stone_id
 		cell.draw.connect(func() -> void:
 			if filled:
-				S.stone(cell, cell.size * 0.5 + Vector2(0, 2), 20, color)
-				cell.draw_string(cell.get_theme_default_font(), Vector2(5, 16), "C%d" % tier,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 13, S.MUTED)
+				S.material(cell, cell.size * 0.5 + Vector2(0, 2), 20, shown, color)
 			elif addable:
 				cell.draw_string(cell.get_theme_default_font(), Vector2(0, 44), "+",
 					HORIZONTAL_ALIGNMENT_CENTER, cell.size.x, 26, S.MUTED))
@@ -332,13 +330,10 @@ func _build_enhance() -> void:
 		cell.disabled = running
 		cell.tooltip_text = definition.name if definition.tier > 0 else "%s: %s" % [definition.name, definition.effect]
 		var color: Color = definition.color
-		var tier: int = definition.tier
 		var stock := Stones.count(profile, id)
 		cell.draw.connect(func() -> void:
 			S.material(cell, cell.size * 0.5 + Vector2(0, -1), 15, id, color)
 			var typeface := cell.get_theme_default_font()
-			if tier > 0:
-				cell.draw_string(typeface, Vector2(4, 14), "C%d" % tier, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, S.MUTED)
 			cell.draw_string(typeface, Vector2(3, 44), str(stock), HORIZONTAL_ALIGNMENT_RIGHT, 42, 12, S.INK))
 		prop_cells.append(cell)
 	if props.is_empty():
@@ -372,7 +367,7 @@ func _charm_slot(parent: Control, bounds: Rect2, charm_id: String, on: bool) -> 
 		var typeface := cell.get_theme_default_font()
 		cell.draw_string(typeface, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, cell.size.x, 13,
 			S.INK if on else S.MUTED)
-		S.charm(cell, Vector2(cell.size.x * 0.5, 46), 18, charm_id, stock == 0)
+		S.material(cell, Vector2(cell.size.x * 0.5, 46), 18, charm_id, charm.color, stock == 0)
 		cell.draw_string(typeface, Vector2(4, cell.size.y - 6), str(stock), HORIZONTAL_ALIGNMENT_RIGHT,
 			cell.size.x - 8, 13, S.INK)
 		if on:

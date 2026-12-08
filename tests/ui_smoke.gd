@@ -665,6 +665,32 @@ func _check_stones() -> void:
 	_check(not Economy.stone_receipt(after, "miss").success and Stones.count(after, tier_five) == 1
 		and Profile.item_record(after, target).composition.attack == 1,
 		"A miss consumes the stone but preserves the old attribute")
+	# XR-N1: luck charms multiply the Hợp thành chance, capped at 100%, and are spent either way.
+	_check(Stones.compose_chance(5, Stones.LUCKY_50) == 67.5 and Stones.compose_chance(4, Stones.LUCKY) == 75.0
+		and Stones.compose_chance(1, Stones.LUCKY_50) == 100.0 and Stones.compose_chance(3) == 75.0,
+		"Luck charms multiply the Hợp thành chance up to 100%")
+	var luck_five := Stones.key("luck", 5)
+	var agility_five := Stones.key("agility", 5)
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[luck_five] = 1
+		data.stones[agility_five] = 1
+		data.stones[Stones.LUCKY_50] = 1
+		data.stones[Stones.LUCKY_15] = 1
+		data.stones.erase(Stones.LUCKY)
+		data.wallet.gold = maxi(Economy.balance(data, "gold"), 2000)
+		return OK)
+	_check(Economy.stone_problem(Profile.load_profile(), compose, target, luck_five, Stones.LUCKY).begins_with("Đã hết"),
+		"Hợp thành refuses a luck charm the player does not have")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._use_stone(data, compose, target, luck_five, "charm-hit", 0.6, Stones.LUCKY_50)) == OK
+		and Economy.stone_receipt(Profile.load_profile(), "charm-hit").success
+		and Stones.count(Profile.load_profile(), Stones.LUCKY_50) == 0,
+		"A 50% luck charm turns a 60 roll into a tier 5 hit and is spent")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._use_stone(data, compose, target, agility_five, "charm-miss", 0.9, Stones.LUCKY_15)) == OK
+		and not Economy.stone_receipt(Profile.load_profile(), "charm-miss").success
+		and Stones.count(Profile.load_profile(), Stones.LUCKY_15) == 0,
+		"A luck charm is spent on a Hợp thành miss too")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		return Economy._use_stone(data, compose, target, tier_five, "hit", 0.0)) == OK
 		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).attack == 10,
@@ -1617,6 +1643,20 @@ func _check_lobby() -> void:
 	_check(int(Profile.item_record(Profile.load_profile(), compose_target).get("composition", {}).get("attack", 0)) == 1
 		and workshop.banner.visible and workshop.status.text.begins_with("Thành công"),
 		"Hợp thành raises the attribute rank and shows the result")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("attack", 3)] = 1
+		data.stones[Stones.LUCKY_15] = 1
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop.lucky = ""
+	workshop.shown_luck = Stones.LUCKY_15
+	workshop._choose_stone(Stones.key("attack", 3))
+	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	_check(workshop.lucky == Stones.LUCKY_15 and workshop._compose_luck() == Stones.LUCKY_15
+		and not workshop.action_button.disabled, "The Hợp thành bench takes a luck charm")
+	await _mouse_click(workshop.action_button.get_global_rect().get_center())
+	_check(Stones.count(Profile.load_profile(), Stones.LUCKY_15) == 0 and workshop.banner.visible,
+		"Hợp thành spends the luck charm on the attempt")
 	# Dung luyện: four level 1 stones become one level 2, and the bench follows the new stone.
 	var level_two := Stones.count(Profile.load_profile(), Stones.key("enhance", 2))
 	workshop._switch(2)

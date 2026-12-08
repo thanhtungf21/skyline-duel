@@ -298,7 +298,9 @@ static func stone_fee(action: StoneAction, tier: int) -> int:
 	return [60, 80, 20][action] * tier
 
 
-static func stone_problem(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String) -> String:
+## `lucky` is the luck charm id for a Hợp thành attempt, "" for none; other actions ignore it.
+static func stone_problem(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String,
+		lucky := "") -> String:
 	target_id = Catalog.weapon_base_id(target_id)
 	var stone := Stones.item(stone_id)
 	if stone.is_empty():
@@ -320,6 +322,9 @@ static func stone_problem(profile: Dictionary, action: StoneAction, target_id: S
 				return "Chọn đá thuộc tính"
 			if int(record.get("composition", {}).get(stone.family, 0)) >= stone.tier:
 				return "Cần đá cấp cao hơn cho thuộc tính này"
+			var luck := Stones.luck_charm(lucky)
+			if not luck.is_empty() and Stones.count(profile, luck) < 1:
+				return "Đã hết %s" % Stones.CHARMS[luck].name
 	var count := Stones.MERGE_COUNT if action == StoneAction.MERGE else 1
 	if Stones.count(profile, stone_id) < count:
 		return "Cần %d viên cùng loại và cấp" % count
@@ -328,12 +333,12 @@ static func stone_problem(profile: Dictionary, action: StoneAction, target_id: S
 	return ""
 
 
-static func use_stone(action: StoneAction, target_id: String, stone_id: String, receipt: String) -> Error:
+static func use_stone(action: StoneAction, target_id: String, stone_id: String, receipt: String, lucky := "") -> Error:
 	if action not in StoneAction.values() or receipt.is_empty():
 		return ERR_INVALID_PARAMETER
 	if action == StoneAction.ENHANCE:
 		return enhance(target_id, enhance_request(stone_id), receipt)
-	return Profile.update(_use_stone.bind(action, target_id, stone_id, receipt, randf()))
+	return Profile.update(_use_stone.bind(action, target_id, stone_id, receipt, randf(), lucky))
 
 
 ## One enhancement attempt as the forge screen sets it up: 1–3 stones of one tier, at most one luck charm
@@ -416,13 +421,13 @@ static func _enhance(profile: Dictionary, target_id: String, request: Dictionary
 
 
 static func _use_stone(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String,
-		receipt: String, roll: float) -> Error:
+		receipt: String, roll: float, lucky := "") -> Error:
 	target_id = Catalog.weapon_base_id(target_id)
 	if not stone_receipt(profile, receipt).is_empty():
 		return ERR_ALREADY_EXISTS
 	if action == StoneAction.ENHANCE:
 		return _enhance(profile, target_id, enhance_request(stone_id), receipt, roll)
-	if not stone_problem(profile, action, target_id, stone_id).is_empty():
+	if not stone_problem(profile, action, target_id, stone_id, lucky).is_empty():
 		return ERR_CANT_ACQUIRE_RESOURCE
 	var stone := Stones.item(stone_id)
 	var result := true
@@ -431,8 +436,12 @@ static func _use_stone(profile: Dictionary, action: StoneAction, target_id: Stri
 	var record := Profile.item_record(profile, target_id)
 	match action:
 		StoneAction.COMPOSE:
-			var chance: int = Stones.CHANCES[stone.tier - 1]
-			result = chance == 100 or roll * 100.0 < chance
+			# XR-N1: a luck charm multiplies the chance like Cường hóa and is spent on a miss too.
+			var luck := Stones.luck_charm(lucky)
+			var chance := Stones.compose_chance(stone.tier, luck)
+			result = chance >= 100.0 or roll * 100.0 < chance
+			if not luck.is_empty():
+				changes[luck] = -1
 			if result:
 				var ranks: Dictionary = record.get("composition", {})
 				ranks[stone.family] = stone.tier

@@ -28,11 +28,11 @@ const LUCKY_50 := "charm_lucky_50"
 const LUCKY_CHARMS := [LUCKY_15, LUCKY, LUCKY_50]
 const PROTECT := "charm_protect"
 const CHARMS := {
-	LUCKY_15: {"name": "Bùa may mắn 15%", "effect": "Tỷ lệ cường hóa ×1,15", "color": Color("#d9473a"),
+	LUCKY_15: {"name": "Bùa may mắn 15%", "effect": "Tỷ lệ cường hóa, hợp thành ×1,15", "color": Color("#d9473a"),
 		"price": 120, "multiplier": 1.15, "caption": "May 15%"},
-	LUCKY: {"name": "Bùa may mắn 25%", "effect": "Tỷ lệ cường hóa ×1,25", "color": Color("#d9a42c"),
+	LUCKY: {"name": "Bùa may mắn 25%", "effect": "Tỷ lệ cường hóa, hợp thành ×1,25", "color": Color("#d9a42c"),
 		"price": 200, "multiplier": 1.25, "caption": "May 25%"},
-	LUCKY_50: {"name": "Bùa may mắn 50%", "effect": "Tỷ lệ cường hóa ×1,5", "color": Color("#8a5cd6"),
+	LUCKY_50: {"name": "Bùa may mắn 50%", "effect": "Tỷ lệ cường hóa, hợp thành ×1,5", "color": Color("#8a5cd6"),
 		"price": 600, "multiplier": 1.5, "caption": "May 50%"},
 	PROTECT: {"name": "Bùa bảo vệ", "effect": "Thất bại không tụt cấp", "color": Color("#4f86c6"), "price": 300,
 		"caption": "Bảo vệ"},
@@ -121,6 +121,15 @@ static func enhance_chance(next_level: int, tier: int, quantity: int, lucky: Var
 			or quantity < 1 or quantity > MAX_ENHANCE_STONES:
 		return 0.0
 	var chance: float = BASE_CHANCE[next_level - 1] * pow(2, tier - 1) * quantity
+	var charm := luck_charm(lucky)
+	return minf(100.0, chance * float(CHARMS[charm].multiplier) if not charm.is_empty() else chance)
+
+
+## Hợp thành chance in percent for a stone of `tier`, times the luck charm `lucky` names, capped at 100% (XR-N1).
+static func compose_chance(tier: int, lucky: Variant = "") -> float:
+	if tier < 1 or tier > MAX_TIER:
+		return 0.0
+	var chance := float(CHANCES[tier - 1])
 	var charm := luck_charm(lucky)
 	return minf(100.0, chance * float(CHARMS[charm].multiplier) if not charm.is_empty() else chance)
 

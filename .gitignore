@@ -3,3 +3,7 @@
 captures/*
 !captures/.gdignore
 __pycache__/
+# Ảnh người dùng gửi làm concept hoặc tham chiếu (tham-chieu/README.md): giữ lâu, không dọn.
+# Không commit ảnh vì nhiều ảnh là ảnh chụp game khác; chỉ commit sổ đăng ký.
+tham-chieu/*
+!tham-chieu/README.md

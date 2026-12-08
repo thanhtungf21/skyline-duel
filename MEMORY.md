@@ -30,10 +30,10 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 ## Làm gần đây
 
 - **2026-12-08 · SD-11 · Thao tác đá Cường hóa** — Thêm/bỏ bằng chuột phải, trộn cấp, kiểm kho và trừ đúng từng chồng. Rèn liên tục dừng khi thiếu đá cho tổ hợp đã chọn. [Bàn giao](docs/STATUS.md#bàn-giao)
+- **2026-12-08 · SD-03 · Khởi động Debug** — Tái hiện lỗi thiếu cache import, tạo lại bằng `godot --headless --path . --editor --import` và xác nhận Sảnh khởi động headless. [Bàn giao](docs/STATUS.md#bàn-giao)
 - **2026-12-08 · SD-15 · Merge và dọn bản cũ** — Lực chiến ở hàng tên Túi mới, lọc Hòm chuyển sang Túi mới, gỡ chế độ Cửa hàng cũ (`is_shop`), `play_hop`, `CLOTHES` khỏi code. Thêm [quy tắc thay giao diện](docs/workflow/ui-refactor.md) với bảng Màn hiện hành, `AGENTS.md` sửa đường dẫn Sảnh/Phòng. Merge SD-15 và mọi commit `sd-11` vào `main` (tới `e666d9c`), xóa nhánh và worktree SD-15. Test `ui_smoke`, `loot_box`, `fortune_chest`, `combat_power` đạt.
 - **2026-12-08 · SD-11 · Thumbnail áo** — `Catalog.icon` cho Xưởng, Túi, Cửa hàng chung hình áo; ảnh duyệt `screenshots/sd-11/thumbnail-ao/`. Còn thừa, chờ người dùng quyết: `lobby_chibi.webp`, `lobby_island.webp`, `courier_turn.png`, đường vẽ trước model B trong `profile_avatar_art.gd`, `hub-ben-may.png`, `ben-may.png`.
 - **2026-12-08 · SD-17, SD-18 · Hình hòm, rương, chìa** — Người dùng chọn Hòm may mắn A, rương C′, chìa K1 và duyệt cổng B. Đã chép vào `art/items/stones/`, vẽ sân khấu bằng `S.box_sprite`, `S.material` canh giữa theo vùng có hình (`1f6ba7d`). Nắp bật phương án A (`0197415`): `S.lid_scale`, `S.lid_open`, `_box_pop` ở `shop_panel.gd`, `_pop` ở `fortune_panel.gd`; ảnh `captures/2026-12-08/nap-bat/`. 9 bộ kiểm thử đạt. Prompt Codex người dùng tự gửi. Tiếp: chờ chơi thử, chỉnh EV, quyết hạn 7 ngày.
-- **2026-12-08 · SD-16** — Làm lại Cửa hàng theo phương án B (phòng thử, giỏ nhiều món, Nổi bật xoay ngày, đá và bùa bán bằng Vàng). Đổi chỉ số trang phục thành +5 đồng loạt, Hộ giáp 60 cho Mũ/Áo. Hai Set Thuyền trưởng, Trinh sát thành hàng bán, hồ sơ mới không còn được tặng.
 
 ## Duy trì bộ nhớ
 

@@ -16,6 +16,10 @@ const MINT := Color("#dceee2")
 const GOLD := Color("#ffd586")
 const WHITE := Color("#eff8ed")
 const PURPLE := Color("#604583")
+## Plaque colours of the derived stats (bag Character tab, lobby Person card), dark enough for
+## white 13 px text (≥ 4.5:1).
+const STAT_TINTS := {"damage": Color("#a5531f"), "armor": Color("#2f6fa3"), "max_hp": Color("#a83a3a"),
+	"stamina": Color("#357a3f"), "crit": PURPLE}
 
 const ICONS := {
 	"home": [[[-8, 0], [0, -7], [8, 0]], [[-6, -1], [-6, 7], [6, 7], [6, -1]], [[0, 7], [0, 3]]],

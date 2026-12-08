@@ -16,6 +16,8 @@ const Rig = preload("res://equipment/avatar_rig.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const Shop = preload("res://equipment/shop.gd")
 const LootBox = preload("res://equipment/loot_box.gd")
+const FortuneChest = preload("res://equipment/fortune_chest.gd")
+const FortunePanel = preload("res://ui/fortune_panel.gd")
 
 signal close_requested
 signal profile_changed(profile: Dictionary)
@@ -136,6 +138,8 @@ var box_result_title: Label
 var box_tiles: Array[Panel] = []
 var box_drops: Array = []
 var _box_shake := 0.0
+## Rương Thần Tài view (SD-18), ui/fortune_panel.gd.
+var fortune: FortunePanel
 
 
 func _ready() -> void:
@@ -168,6 +172,7 @@ func show_page(data: Dictionary) -> void:
 	_hide_info()
 	dialog.hide()
 	box_view.hide()
+	fortune.hide()
 	_build_chips()
 	_refresh()
 	section_tabs[section].grab_focus()
@@ -187,6 +192,7 @@ func _build() -> void:
 	_build_deals()
 	_build_info()
 	_build_box_view()
+	_build_fortune()
 	_build_dialog()
 
 
@@ -493,6 +499,24 @@ func _build_box_view() -> void:
 	box_view.hide()
 
 
+func _build_fortune() -> void:
+	fortune = FortunePanel.new()
+	panel.add_child(fortune)
+	fortune.setup(self)
+	fortune.buy_requested.connect(_confirm)
+	fortune.profile_changed.connect(func(data: Dictionary) -> void:
+		profile = data
+		committed = Profile.loadout(profile)
+		_refresh()
+		profile_changed.emit(profile))
+
+
+## Called by the fortune view when it closes.
+func fortune_closed() -> void:
+	if not cards.is_empty():
+		cards[0].grab_focus()
+
+
 func _show_box(id: String) -> void:
 	box_id = id
 	box_drops = []
@@ -703,6 +727,10 @@ func _pick(id: String) -> void:
 	if LootBox.is_box(id):
 		_show_box(id)
 		return
+	if FortuneChest.is_chest(id):
+		_hide_info()
+		fortune.open_view(profile)
+		return
 	if Shop.is_stack(id):
 		cart[id] = mini(int(cart.get(id, 0)) + 1, Shop.MAX_STACK)
 		status.text = "Đã thêm %s vào giỏ" % _name(id)
@@ -794,6 +822,9 @@ func _confirm(order: Dictionary) -> void:
 
 func _close_dialog() -> void:
 	dialog.hide()
+	if fortune.visible:
+		fortune._focus_main()
+		return
 	(box_buy if box_view.visible else buy_button).grab_focus()
 
 
@@ -820,6 +851,8 @@ func _complete_purchase() -> void:
 		var where := "Món mới nằm trong Túi." if not wearable.is_empty() else "Đá và bùa dùng ở Xưởng."
 		if bought.keys().any(LootBox.is_box):
 			where = "Bấm thẻ hòm để mở."
+		if bought.keys().any(func(id: String) -> bool: return Stones.BOXES.has(id) and not LootBox.is_box(id)):
+			where = "Bấm thẻ Rương Thần Tài để mở và quay."
 		status.text = "Đã mua %d món. %s" % [count, where]
 	elif result == ERR_INVALID_DATA:
 		day = Shop.day_index(Shop.now())
@@ -830,6 +863,10 @@ func _complete_purchase() -> void:
 	_pending.clear()
 	_refresh()
 	profile_changed.emit(profile)
+	if fortune.visible:
+		fortune.refresh(profile)
+		fortune._focus_main()
+		return
 	if box_view.visible:
 		_refresh_box()
 		(box_open_one if not box_open_one.disabled else box_close).grab_focus()
@@ -844,6 +881,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if dialog.visible:
 		get_viewport().set_input_as_handled()
 		_close_dialog()
+	elif fortune.visible:
+		get_viewport().set_input_as_handled()
+		fortune.escape()
 	elif box_view.visible:
 		get_viewport().set_input_as_handled()
 		_close_box()
@@ -1076,6 +1116,10 @@ func _details(id: String) -> String:
 		var stone := Stones.item(id)
 		if LootBox.is_box(id):
 			return "%s. Đang có %d hòm.\nBấm để xem tỉ lệ và mở." % [stone.effect, LootBox.count(profile, id)]
+		if FortuneChest.is_chest(id):
+			return "%s. Đang có %d rương.\nBấm để mở và quay." % [stone.effect, Stones.count(profile, id)]
+		if Stones.BOXES.has(id):
+			return "%s. Đang có %d chìa.\nDùng ở màn Rương Thần Tài." % [stone.effect, Stones.count(profile, id)]
 		return "%s\nDùng ở Xưởng." % stone.effect
 	var definition := Catalog.item(id)
 	if definition.slot_type == "weapon":

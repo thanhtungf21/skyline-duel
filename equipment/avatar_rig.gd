@@ -41,7 +41,6 @@ const PRONE_HEAD_JOLT := 0.16
 # Lying breath lifts the chest by turning the torso about the hips.
 const PRONE_BREATH_PITCH := 0.018
 const FLASH_TIME := 0.06
-const HOP_TIME := 0.2
 const ITEM_TIME := 0.3
 const KO_TIME := 0.5
 const KO_GREY_TIME := 0.3
@@ -82,7 +81,6 @@ var _hit := INF
 var _hit_heavy := false
 var _hit_side := 1.0
 var _hit_power := 1.0
-var _hop := INF
 var _item := INF
 var _item_color := Color.WHITE
 var _ko := INF
@@ -116,7 +114,6 @@ func advance(delta: float, is_alive := true, walking := false) -> void:
 	time += delta
 	_fire += delta
 	_hit += delta
-	_hop += delta
 	_item += delta
 	_ko += delta
 	_fly += delta
@@ -178,11 +175,6 @@ func play_hit(heavy: bool, side: float, facing: float, crit := false) -> void:
 func play_shake() -> void:
 	_shake = 0.0
 	_kick(Vector2.ZERO, 1.0, 2.0)
-
-
-func play_hop() -> void:
-	_hop = 0.0
-	_kick(Vector2(0, 35), 1.5, 1.0)
 
 
 func play_item(color: Color) -> void:
@@ -269,8 +261,6 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		var kick := _fire / FIRE_KICK if _fire < FIRE_KICK else 1.0 - _ease_out((_fire - FIRE_KICK) / FIRE_RETURN)
 		offset.x -= 2.5 * kick * motion
 		recoil = 4.0 * kick
-	if _hop < HOP_TIME:
-		lift -= 4.0 * sin(PI * _hop / HOP_TIME) * motion
 	if _item < ITEM_TIME:
 		lift -= 2.0 * sin(PI * _item / ITEM_TIME) * motion
 	if options.get("low_health", false):

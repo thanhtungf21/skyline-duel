@@ -10,6 +10,8 @@ const Level = preload("res://equipment/character_level.gd")
 const Workshop = preload("res://ui/forge_panel.gd")
 const ShopPanel = preload("res://ui/shop_panel.gd")
 const EQUIPMENT = preload("res://ui/equipment.tscn")
+## The bag script, for its SD-15 D8 palette (BAG_*) that the Person card shares.
+const Bag = preload("res://ui/equipment.gd")
 const Hud = preload("res://ui/lobby_hud.gd")
 
 signal page_changed(page: String)
@@ -26,6 +28,11 @@ const NAVY := Color("#122a43")
 const BRASS := Color("#dca85c")
 
 var current_page := "home"
+## Open pages, bottom first. Every page is a modal over the lobby: closing one shows the page
+## under it (Bag over Person, Workshop over Bag), and closing the last returns to the lobby as it was.
+var page_stack: Array[String] = []
+## Lobby control that had focus before the first page opened, given focus back on return.
+var return_focus: Control
 var profile: Dictionary
 var browser: Control
 ## SD-16 shop, full screen like the bag.
@@ -67,19 +74,23 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color("#122f2d", 0.55)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	# A click outside a covering page closes it, like any modal.
+	dim.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			accept_event()
+			close_page())
 	add_child(dim)
 	dim.hide()
 	browser = EQUIPMENT.instantiate()
 	add_child(browser)
 	browser.hide()
-	browser.close_requested.connect(open.bind("home"))
+	browser.close_requested.connect(close_page)
 	browser.profile_changed.connect(_accept_profile)
 	browser.workshop_requested.connect(_open_workshop)
-	browser.bag_requested.connect(_show_owned)
 	shop = ShopPanel.new()
 	add_child(shop)
 	shop.hide()
-	shop.close_requested.connect(open.bind("home"))
+	shop.close_requested.connect(close_page)
 	shop.profile_changed.connect(_accept_profile)
 	shop.bag_requested.connect(_show_owned)
 	_build_header()
@@ -152,7 +163,7 @@ func _build_toolbar() -> void:
 		var entry: Array = DOCK[index]
 		var button := Hud.dock_tile(hud_layer, Vector2(734 + 74 * index, 474), entry[1], entry[2], Color(entry[3]))
 		button.toggle_mode = true
-		button.pressed.connect(open.bind(entry[0]))
+		button.pressed.connect(open_from_dock.bind(entry[0]))
 		toolbar[entry[0]] = button
 	var settings := Hud.bare_button(hud_layer, Rect2(905, 6, 42, 42), "Cài đặt")
 	settings.toggle_mode = true
@@ -164,7 +175,7 @@ func _build_toolbar() -> void:
 		Hud.glyph(settings, "gear", Vector2(21, 21), 1.15))
 	for signal_name in ["mouse_entered", "mouse_exited", "focus_entered", "focus_exited", "toggled"]:
 		settings.connect(signal_name, settings.queue_redraw.unbind(1) if signal_name == "toggled" else settings.queue_redraw)
-	settings.pressed.connect(open.bind("settings"))
+	settings.pressed.connect(open_from_dock.bind("settings"))
 	toolbar["settings"] = settings
 
 
@@ -194,6 +205,36 @@ func _hide_hint(button: Control) -> void:
 
 
 func open(page: String) -> void:
+	if page == "home":
+		page_stack.clear()
+	elif page_stack.has(page):
+		page_stack.resize(page_stack.find(page) + 1)
+	else:
+		if page_stack.is_empty():
+			return_focus = get_viewport().gui_get_focus_owner()
+		page_stack.append(page)
+	_show(page)
+
+
+## Dock and gear pages are peers: one replaces another, and only the Person card, which leaves the
+## lobby in view, stays underneath. Links inside a page (Mở Túi, Mở Xưởng) stack with open().
+func open_from_dock(page: String) -> void:
+	if not page_stack.is_empty():
+		var base := page_stack.slice(0, 1) if page_stack[0] == "person" and page != "person" else []
+		if page_stack.has(page):
+			base = page_stack.slice(0, page_stack.find(page))
+		page_stack.assign(base)
+	open(page)
+
+
+## Closes the top page and shows the one under it, or the lobby when none is left.
+func close_page() -> void:
+	if not page_stack.is_empty():
+		page_stack.pop_back()
+	_show("home" if page_stack.is_empty() else page_stack[-1])
+
+
+func _show(page: String) -> void:
 	current_page = page
 	_accept_profile(Profile.load_profile())
 	for key in toolbar:
@@ -226,7 +267,7 @@ func open(page: String) -> void:
 		content = null
 	match page:
 		"bag":
-			browser.show_page(false, profile)
+			browser.show_page(profile)
 		"shop":
 			shop.show_page(profile)
 		"person":
@@ -234,6 +275,11 @@ func open(page: String) -> void:
 		"forge", "settings":
 			_build_service(page)
 	page_changed.emit(page)
+	if page == "home" and is_instance_valid(return_focus) and return_focus.is_visible_in_tree() \
+			and return_focus.focus_mode != Control.FOCUS_NONE:
+		return_focus.grab_focus()
+	if page == "home":
+		return_focus = null
 
 
 func _open_workshop(item_id: String) -> void:
@@ -247,7 +293,10 @@ func _show_owned(item_id: String) -> void:
 
 
 func _toggle_person() -> void:
-	open("home" if current_page == "person" else "person")
+	if current_page == "person":
+		close_page()
+	else:
+		open("person")
 
 
 func _accept_profile(data: Dictionary) -> void:
@@ -278,79 +327,109 @@ static func _format_balance(value: int) -> String:
 	return digits + result
 
 
-func _make_page(bounds: Rect2, title: String) -> Button:
+func _make_page(bounds: Rect2, title: String, bag_theme := false) -> Button:
+	if bag_theme:
+		return _make_bag_page(bounds, title)
 	content = S.panel(self, bounds, S.PAPER, Color("#f5e6c7"), 14)
 	move_child(content, hud_layer.get_index())
 	content.mouse_filter = Control.MOUSE_FILTER_STOP
 	S.heading(content, Rect2(18, 8, bounds.size.x - 83, 38), title)
 	var back := S.button(content, Rect2(bounds.size.x - 48, 11, 34, 34), "×")
 	back.set("accessibility_name", "Đóng")
-	back.pressed.connect(open.bind("home"))
+	back.pressed.connect(close_page)
+	return back
+
+
+## SD-15: Person, Workshop and Settings in the bag's frame: wood with gold trim, a dark title strip,
+## a parchment plate for the content and a red ×.
+func _make_bag_page(bounds: Rect2, title: String) -> Button:
+	content = Bag.bag_window(self, bounds)
+	move_child(content, hud_layer.get_index())
+	content.draw.connect(func() -> void:
+		content.draw_style_box(UI.panel_style(Bag.BAG_PARCH, Bag.BAG_PARCH_EDGE, 10),
+			Rect2(8, 46, content.size.x - 16, content.size.y - 54)))
+	Bag.bag_title(content, title).add_theme_font_size_override("font_size", 22)
+	var back := Bag.bag_close(content, "Đóng")
+	back.pressed.connect(close_page)
 	return back
 
 
 func _build_person() -> void:
-	var back := _make_page(Rect2(22, 84, 390, 382), "Nhân vật")
+	# SD-15: same wood, parchment and gold as the bag window, so the card reads as its summary.
+	var back := _make_page(Rect2(22, 76, 390, 398), "Nhân vật", true)
 	var gear := Catalog.demo_loadout(Profile.loadout(profile))
 	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
-	portrait = S.panel(content, Rect2(16, 54, 159, 185), S.MINT)
+	portrait = S.panel(content, Rect2(16, 56, 159, 185), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE)
 	portrait.clip_contents = true
 	portrait.draw.connect(_draw_person)
-	S.label(content, Rect2(190, 55, 180, 28), "Khách P1", 18)
+	S.heading(content, Rect2(190, 54, 180, 30), "Khách P1", 19).add_theme_color_override("font_color", Bag.BAG_INK)
 	# SD-15 B6 (Q3): a summary card. Every number comes from Economy.profile_summary, the same
 	# call the bag's Character tab uses, so the two never disagree.
 	var summary := Economy.profile_summary(profile, gear)
 	var progress: Vector2i = summary.progress
-	var level_text := S.label(content, Rect2(190, 84, 180, 24), "Cấp %d" % summary.level, 15, S.INK)
+	var level_text := S.label(content, Rect2(190, 84, 180, 24), "Cấp %d" % summary.level, 15, Bag.BAG_INK)
 	level_text.text += " · KN tối đa" if progress.y == 0 else " · %d%%" % floori(100.0 * progress.x / progress.y)
-	var xp_bar := UI.meter(content, Rect2(190, 110, 180, 8), BRASS)
+	var xp_bar := UI.meter(content, Rect2(190, 110, 180, 8), Bag.BAG_GOLD)
+	xp_bar.add_theme_stylebox_override("background", UI.panel_style(Bag.BAG_CHIP, Bag.BAG_TITLE_BAR, 4))
 	xp_bar.max_value = maxi(1, progress.y)
 	xp_bar.value = xp_bar.max_value if progress.y == 0 else progress.x
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	xp_bar.tooltip_text = "KN tối đa" if progress.y == 0 else "KN %d / %d" % [progress.x, progress.y]
 	var combat: Dictionary = summary.combat
-	var derived := [["Sát thương", str(combat.damage)], ["HP tối đa", str(combat.get("max_hp", 0))],
-		["Thể lực", str(summary.stamina)], ["Chí mạng", "%d%%" % roundi(combat.crit * 100)]]
+	var derived := [["damage", "Sát thương", str(combat.damage)], ["max_hp", "HP tối đa", str(combat.get("max_hp", 0))],
+		["stamina", "Thể lực", str(summary.stamina)], ["crit", "Chí mạng", "%d%%" % roundi(combat.crit * 100)]]
 	for index in range(derived.size()):
+		# Same coloured plaques as the bag's Character tab (SD-15 Pha D).
 		var row := Rect2(190, 128 + index * 26, 180, 24)
-		S.label(content, row, derived[index][0], 15, S.MUTED)
-		var value := S.label(content, row, derived[index][1], 15, S.INK)
+		var style := UI.panel_style(S.STAT_TINTS[derived[index][0]], Color.TRANSPARENT, 5)
+		style.content_margin_left = 8
+		var name := S.label(content, row, derived[index][1], 15, S.WHITE)
+		name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name.add_theme_stylebox_override("normal", style)
+		var value := S.label(content, Rect2(row.position, row.size - Vector2(8, 0)), derived[index][2], 15, S.WHITE)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var stats: Dictionary = summary.stats
 	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["May", stats.luck]]
 	stat_chips.clear()
 	for index in range(points.size()):
+		# Brown caption plate and the total beside it, as in the bag's totals table.
 		var at := Vector2(16 + (index % 2) * 179, 254 + floori(index / 2.0) * 38)
-		var chip := S.panel(content, Rect2(at, Vector2(173, 32)), S.SAND)
-		var value := S.label(chip, Rect2(6, 0, 161, 32), "%s %d" % points[index], 15)
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var chip := S.panel(content, Rect2(at, Vector2(173, 32)), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE, 6)
+		var caption := S.label(chip, Rect2(3, 3, 70, 26), points[index][0], 15, S.WHITE)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		caption.add_theme_stylebox_override("normal", UI.panel_style(Bag.BAG_CHIP, Bag.BAG_TITLE_BAR, 5))
+		var value := S.label(chip, Rect2(78, 0, 85, 32), str(points[index][1]), 16, Bag.BAG_INK)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		value.set_meta("caption", caption)
 		stat_chips.append(value)
-	var bag := S.button(content, Rect2(16, 334, 175, 33), "Mở Túi", S.GOLD)
+	var bag := Bag.bag_button(content, Rect2(16, 342, 175, 34), "Mở Túi", 15, true)
 	bag.pressed.connect(func() -> void:
 		open("bag")
 		browser._set_bag_tab("clothes"))
-	var settings := S.button(content, Rect2(200, 334, 174, 33), "Cài đặt")
+	var settings := Bag.bag_button(content, Rect2(200, 342, 174, 34), "Cài đặt", 15)
 	settings.pressed.connect(open.bind("settings"))
 	back.grab_focus()
 
 
 func _build_service(page: String) -> void:
-	var back := _make_page(Rect2(16, 48, 928, 419), "Xưởng" if page == "forge" else "Cài đặt")
+	var back := _make_page(Rect2(16, 48, 928, 419), "Xưởng" if page == "forge" else "Cài đặt", true)
 	if page == "forge":
 		workshop = Workshop.new()
-		workshop.position = Vector2(16, 46)
+		workshop.position = Vector2(16, 50)
 		workshop.initial_item = workshop_item
 		workshop_item = ""
 		workshop.changed.connect(_accept_profile)
 		content.add_child(workshop)
 	else:
-		var card := S.panel(content, Rect2(20, 82, 888, 112), S.SAND)
-		S.heading(card, Rect2(18, 12, 585, 35), "Giảm chuyển động", 21)
-		S.label(card, Rect2(18, 48, 610, 38), "Giữ dáng đứng tĩnh và giảm rung, giật, chớp sáng.", 15, S.MUTED)
-		reduce_motion = S.button(card, Rect2(662, 34, 198, 44), _motion_label(), S.MINT)
+		var card := S.panel(content, Rect2(20, 62, 888, 112), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE)
+		S.heading(card, Rect2(18, 12, 585, 35), "Giảm chuyển động", 21).add_theme_color_override("font_color", Bag.BAG_INK)
+		S.label(card, Rect2(18, 48, 610, 38), "Giữ dáng đứng tĩnh và giảm rung, giật, chớp sáng.", 15, Bag.BAG_MUTED)
+		reduce_motion = Bag.bag_button(card, Rect2(662, 34, 198, 44), _motion_label(), 15, true)
 		reduce_motion.pressed.connect(_toggle_motion)
-		service_status = S.label(content, Rect2(20, 219, 880, 32), "", 14, S.MUTED)
+		service_status = S.label(content, Rect2(20, 190, 880, 32), "", 14, Bag.BAG_MUTED)
 	back.grab_focus()
 
 
@@ -376,11 +455,13 @@ func _process(delta: float) -> void:
 
 
 func _draw_person() -> void:
-	S.stage(portrait, portrait.size * 0.5, 58)
+	# Parchment floor as in the bag preview, not the shop's mint stage.
+	portrait.draw_circle(portrait.size * 0.5, 58, Bag.BAG_PARCH, true, -1, true)
+	portrait.draw_arc(portrait.size * 0.5, 63, 0, TAU, 64, Bag.BAG_SLOT_EDGE, 1.25, true)
 	person_rig.draw(portrait, Vector2(78, 168), 1.0, 25.0, 2.23)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if current_page != "home" and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
-		open("home")
+		close_page()

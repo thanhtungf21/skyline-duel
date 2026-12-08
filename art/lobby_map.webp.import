@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d168m12715l8e"
-path="res://.godot/imported/lobby_practice.webp-078ccb3710709bb716936a54421198a1.ctex"
+uid="uid://di5x78ue4inhy"
+path="res://.godot/imported/lobby_map.webp-ca06d98c9de9c680e947b9a1a991ff7b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/lobby_practice.webp"
-dest_files=["res://.godot/imported/lobby_practice.webp-078ccb3710709bb716936a54421198a1.ctex"]
+source_file="res://art/lobby_map.webp"
+dest_files=["res://.godot/imported/lobby_map.webp-ca06d98c9de9c680e947b9a1a991ff7b.ctex"]
 
 [params]
 

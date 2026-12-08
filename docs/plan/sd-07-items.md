@@ -8,6 +8,7 @@ Phần luật đang chạy hoàn tất giai đoạn 1–5. Phần điều chỉn
 
 ## Cập nhật đã duyệt cho bản demo
 
+- Bay: sau khi duyệt tư thế cầm và bản chạy, nhân vật dùng động tác ném máy bay giấy; đạn bay có vệt bong bóng, giảm chuyển động ẩn vệt. Tia dịch chuyển vẫn do kết quả luật quyết định.
 - Giữ chi phí hiện hành làm đối chứng và giữ +2 ở 3 viên × 0,6. Thể lực thực tiêu cộng Delay. Bỏ chọn trước khi nhả hoàn chi phí.
 - Khóa Nộ với x3 ở cả hai thứ tự chọn. Nộ cộng 5 sau lần nhả hợp lệ và 20 khi bỏ lượt chủ động. Lượt hết giờ hoặc bị Băng bỏ không thưởng Nộ.
 - Băng vẫn vỡ khi HP thực mất lớn hơn 0. Lượt Băng bỏ dùng quy tắc nhường lượt của SD-08. Khiên giữ đến lần chủ nhân thật sự được ngắm. Băng và Bay tiêu lần kể cả trượt.
@@ -41,7 +42,7 @@ Người dùng đồng ý toàn bộ phương án đề xuất ngày 2026-12-02 
 | Q1 | Thang máu và sát thương | **1000 HP, trúng thẳng 220** (22% HP) | Nguồn chính thức không nêu máu gốc; Gunny dùng thang hàng nghìn (Tu luyện cấp 55 cộng 1095 máu). |
 | Q2 | Thể lực | **Đầy 240 mỗi lượt** | 240 là thể lực gốc khi tạo nhân vật theo blog cộng đồng Gunny. Chi phí Băng, Bay 150 theo Gunny Mobi. Các món khác nhân tỷ lệ từ bản nháp. |
 | Q3 | Băng trong 1v1 | **Bỏ 2 lượt, vỡ khi bị trúng sát thương** | Kèm miễn nhiễm sau khi tan. Đã bị thay bởi [SD-12 GM-5](sd-12-gunny-mechanics.md#gm-5--băng-theo-gunny-thay-q3g4-phần-phá-băng): trúng vùng nổ là vỡ kể cả 0 HP, bỏ miễn nhiễm. |
-| Q4 | Đạo cụ hỗ trợ | **Mỗi người 1 Băng + 1 Bay mỗi trận, chưa có màn chọn** | Màn chọn tối đa 2 món khi có món thứ 3. |
+| Q4 | Đạo cụ hỗ trợ | **Mỗi người 1 Băng mỗi trận và tối đa 1 lần Bay sẵn dùng. Bay hồi sau 2 lượt trận.** | Màn chọn tối đa 2 món khi có món thứ 3. |
 | Q5 | +2 với x3 | **Luật cho phép, ngân sách chưa đủ** (250 > 240) | |
 | Q6 | Mốc chơi thử 2 | **Chơi cả hai chế độ** bật và tắt đạo cụ | |
 
@@ -77,6 +78,7 @@ Các trường sau vào cấu trúc trạng thái ở SD-05 bước 6:
 | `frozen` | `PackedInt32Array[2]` | Số lượt còn bị băng |
 | `freeze_immune` | `PackedInt32Array[2]` | Miễn nhiễm băng |
 | `item_charges` | `[Dictionary, Dictionary]` | Số lần còn lại theo món hỗ trợ, khóa là `Item` |
+| `teleport_ready_turn` | `PackedInt32Array[2]` | Lượt trận mỗi ghế được dùng Bay lại. Cập nhật khi nhả phát Bay, kể cả trượt. |
 | `events` | mảng | Hiện có `launch`, `blast`, `freeze`, `thaw`, `teleport`, `skip_turn`. Kết thúc loạt xác định qua pha. SD-06 dùng [mô hình sự kiện đã lên kế hoạch](sd-05-demo-data.md#mô-hình-dữ-liệu). |
 
 `projectile`, `impact`, `has_impact` giữ làm thuộc tính đọc (viên đầu tiên, vụ nổ gần nhất) để code cũ và smoke test chạy qua giai đoạn chuyển đổi.
@@ -154,9 +156,10 @@ godot --headless --path . --script res://tests/match_rules_items.gd
 | x3 | Ba điểm nổ khác nhau ở gió 0; thứ tự xử lý cố định |
 | Kết thúc | Đối thủ về 0 ở viên đầu thì hủy viên còn lại; tự trúng trong loạt làm cả hai về 0 thì hòa |
 | Nộ / Tăng sát thương | Áp cho mọi viên; Nộ bên nhận tích theo từng vụ nổ |
-| Bay | Đáp trên bục, sát vách, sát đối thủ, ra ngoài sân; không gây sát thương; góc 0° và 90° được chấp nhận |
+| Bay | Đáp trên bục, sát vách, sát đối thủ và trên dốc Cầu Vồng ở cả hai hướng. Ra ngoài sân hoặc bị chặn thì đứng nguyên. Không gây sát thương. Góc 0° và 90° được chấp nhận. |
 | Băng | Bỏ đúng 2 lượt; trúng sát thương thì tan; miễn nhiễm; không đóng băng người bắn; lượt bỏ đếm vào giới hạn lượt |
-| Số lần | Băng, Bay dùng 1 lần rồi khóa; chơi lại cấp lại |
+| Số lần | Băng và Hạt nhân có một lần mỗi trận. Bay khóa sau khi bắn ở lượt N, dùng lại từ N+2, kể cả khi có lượt bị bỏ hoặc một ghế đi liền. Hủy chọn giữ lần dùng, chơi lại cấp lại. |
+| Phím tắt và buff | Cột 1–8 lần lượt là +2, ×3, +1, +50%, +40%, +30%, +20%, +10%; Băng chưa có nút. F chọn hoặc bỏ Bay, Hạt nhân và Khiên có nút ở thanh dưới. Cả năm mức tăng sát thương cộng dồn và hoàn phí theo GM-3. Kiểm vị trí buff và thao tác ở 960×540 và 640×360. |
 | Hồi quy | Phát thường trước và sau refactor cho cùng điểm nổ và máu |
 
 Smoke test giao diện: chọn ô, hủy ô, bắn loạt +1 tới khi đổi lượt, render nhiều viên, thông báo bỏ lượt, chơi lại reset mọi đạo cụ.

@@ -12,34 +12,38 @@ Người nhận lượt có đầy **`240 + floor(Nhanh / 30)` thể lực**: 24
 
 | Kỹ năng | Phím | Thể lực | Hiệu lực |
 | --- | --- | --- | --- |
-| Khiên | 2 | 85 | Nhân sát thương nhận với 0,5. Hết khi người bật khiên thật sự nhận lượt tiếp theo, kể cả khi lượt bị bỏ vì đóng băng. |
+| Khiên | Bấm ô Khiên | 85 | Nhân sát thương nhận với 0,5. Hết khi người bật khiên thật sự nhận lượt tiếp theo, kể cả khi lượt bị bỏ vì đóng băng. |
 
-Khiên kích hoạt một lần trong một lượt và không hoàn lại. Kỹ năng Tăng sát thương cũ đã thành hai đạo cụ +30% và +50% ([GM-3](../plan/sd-12-gunny-mechanics.md#gm-3--tăng-sát-thương-thành-đạo-cụ--thay-kỹ-năng-tăng-sát-thương)). Khi cùng áp dụng, nhân hệ số của viên với `1 + Σ% đạo cụ + (Pow − 1 nếu bật Nộ)`, rồi Khiên, sau đó làm tròn sát thương của từng vụ nổ.
+Khiên kích hoạt một lần trong một lượt và không hoàn lại. Năm đạo cụ tăng sát thương dùng quy tắc [GM-3](../plan/sd-12-gunny-mechanics.md#gm-3--tăng-sát-thương-thành-đạo-cụ--thay-kỹ-năng-tăng-sát-thương). Khi cùng áp dụng, nhân hệ số của viên với `1 + Σ% đạo cụ + (Pow − 1 nếu bật Nộ)`, rồi Khiên, sau đó làm tròn sát thương của từng vụ nổ.
 
 ## Đạo cụ
 
-Cấu hình trận 1v1 cho phép bật hoặc tắt sáu đạo cụ +1, +2, x3, Băng, Bay, Hạt nhân cho hai người. Khi tắt, luật từ chối lệnh chọn các món đó trước khi tính chi phí. +30%, +50%, Khiên và Nộ vẫn dùng được. Chơi lại dùng cùng cấu hình. Phòng tập dùng công tắc kỹ năng của riêng nó.
+Trong phòng 1v1, mỗi ghế chọn tối đa ba ô Băng, Bay hoặc Hạt nhân; có thể chọn trùng. Giá thử 50 vàng mỗi ô, trừ ví P1 cho cả hai ghế khi bắt đầu trận. Không đủ vàng thì trận không bắt đầu. Mỗi ô dùng một lần khi bắn; hủy chọn trước khi bắn không mất ô. Món không dùng hết không hoàn vàng khi thoát, đầu hàng hay chơi lại; chơi lại không cấp lại món đã mua. +1, +2, x3 và các mức tăng sát thương có sẵn trong trận, cùng Khiên và Nộ. Trong Phòng tập, bật Kỹ năng để dùng các ô 1–8.
 
 | Đạo cụ | Phím | Thể lực | Hiệu lực |
 | --- | --- | --- | --- |
-| +30% | 1 | 70 | Cộng 0,3 vào hệ số sát thương lên đối thủ cho mọi viên của phát này. |
-| +50% | 8 | 85 | Cộng 0,5. Dùng cùng +30% thành ×1,8, tốn 155. |
-| +1 | 3 | 110 | Bắn 2 lượt liên tiếp cùng góc, lực, gió. Mỗi viên 90% sát thương. |
-| +2 | 4 | 110 | Bắn 3 lượt liên tiếp. Mỗi viên 60% sát thương. |
-| x3 | 5 | 110 | Mỗi lượt bắn tỏa 3 tia ở −6°, 0°, +6°. Mỗi tia bên lệch tối đa ±17% vận tốc để rơi cùng chỗ với tia giữa, nên ba tia chụm từ khoảng 20° đến 70° và tách dần ngoài khoảng đó. Mỗi tia 50% sát thương. [Quỹ đạo ba tia](ballistics.md#đạn-ba-tia) |
-| Băng | 6 | 150 | Đạn không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt. 1 lần mỗi trận. |
-| Bay | 7 | 150 | Đạn máy bay giấy không gây sát thương. Người bắn tới chỗ đạn đáp. Góc mở rộng 0–90°. 1 lần mỗi trận. |
-| Hạt nhân | 9 | 150 | Vùng sát thương rộng ×1,75 (82 → 143,5 px), giảm dần ra mép như viên thường, trúng tâm đủ sát thương vũ khí. Khoét hố 90 px, ở Bến Mây xuyên được sàn và làm [rơi khỏi sân](match-flow.md#rơi-sau-vụ-nổ-sd-09). Người bắn đứng gần cũng trúng. 1 lần mỗi trận, không có ở phòng tập. |
+| +2 | 1 | 110 | Bắn 3 lượt cách nhau 1 giây, cùng lực và hướng. Góc từng viên chỉnh được (GM-14). Mỗi viên 60% sát thương. |
+| x3 | 2 | 110 | Mỗi lượt bắn tỏa 3 tia ở −6°, 0°, +6°. Mỗi tia bên lệch tối đa ±17% vận tốc để rơi cùng chỗ với tia giữa, nên ba tia chụm từ khoảng 20° đến 70° và tách dần ngoài khoảng đó. Mỗi tia 50% sát thương. [Quỹ đạo ba tia](ballistics.md#đạn-ba-tia) |
+| +1 | 3 | 110 | Bắn 2 lượt cách nhau 1 giây, cùng lực, hướng và gió. Góc viên 2 chỉnh được (GM-14). Mỗi viên 90% sát thương. |
+| +50% | 4 | 85 | Cộng 0,5 vào hệ số sát thương lên đối thủ cho mọi viên của loạt này. |
+| +40% | 5 | 80 | Cộng 0,4 vào hệ số. |
+| +30% | 6 | 70 | Cộng 0,3 vào hệ số. |
+| +20% | 7 | 60 | Cộng 0,2 vào hệ số. |
+| +10% | 8 | 50 | Cộng 0,1 vào hệ số. |
+| Băng | Ô mua kèm | 150 | Đạn không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt. |
+| Bay | Ô mua kèm hoặc F | 150 | Đạn máy bay giấy không gây sát thương. Người bắn tới chỗ đạn đáp. Góc mở rộng 0–90°. |
+| Hạt nhân | Ô mua kèm | 150 | Vùng sát thương rộng ×1,75 (82 → 143,5 px), giảm dần ra mép như viên thường, trúng tâm đủ sát thương vũ khí. Khoét hố 90 px, ở Bến Mây xuyên được sàn và làm [rơi khỏi sân](match-flow.md#rơi-sau-vụ-nổ-sd-09). Người bắn đứng gần cũng trúng. |
 
-- Chọn đạo cụ trong pha ngắm trừ thể lực ngay. Bỏ chọn trước khi bắn thì hoàn lại. Chọn +2 khi đang có +1 (hoặc Bay khi đang có Băng) sẽ đổi món và tính lại chi phí. Số lần dùng chỉ trừ khi bắn. Chơi lại cấp lại số lần.
-- **Kết hợp:** +1 và +2 loại trừ nhau. x3 dùng kèm được +1 hoặc +2, cả hai tổ hợp tốn 220. +30% và +50% cộng dồn với nhau, với +1/+2/x3 và với Nộ. Băng, Bay và Hạt nhân thay loại đạn, không đi cùng +1, +2, x3, +30%, +50% hay Nộ. Chọn món đạn này khi đang có món đạn khác thì đổi món và hoàn thể lực món cũ. Khiên dùng được với mọi đạo cụ.
-- **Bắn nhiều viên:** lượt bắn kế tiếp rời nòng khi mọi tia của lượt trước đã nổ hoặc ra ngoài sân. Mỗi vụ nổ tính sát thương và Nộ riêng. Có người về 0 HP thì hủy các viên còn lại và phân xử ngay. Lượt chỉ đổi khi cả loạt kết thúc.
-- **Bay:** thử chỗ đáp từ điểm rơi, lùi dần về phía người bắn mỗi 2 đơn vị, tối đa 120. Chỗ hợp lệ có mặt đỡ tại hoặc dưới điểm rơi, thân nhân vật không chồng địa hình hay đối thủ. Đạn trúng đỉnh vật cản thì đứng trên đỉnh đó. Không có chỗ hợp lệ hoặc đạn ra khỏi sân thì đứng nguyên.
+- Chọn đạo cụ trong pha ngắm trừ thể lực ngay. Bỏ chọn trước khi bắn thì hoàn lại. Chọn +2 khi đang có +1 (hoặc Bay khi đang có Băng) sẽ đổi món và tính lại chi phí. Ô mua kèm chỉ trừ khi bắn và không được cấp lại khi chơi lại.
+- **Kết hợp:** +1 và +2 loại trừ nhau. x3 dùng kèm được +1 hoặc +2, cả hai tổ hợp tốn 220. Các mức tăng sát thương cộng dồn với nhau, với +1/+2/x3 và với Nộ trong ngân sách thể lực. Băng, Bay và Hạt nhân thay loại đạn, không đi cùng +1, +2, x3, các mức tăng sát thương hay Nộ. Chọn món đạn này khi đang có món đạn khác thì đổi món và hoàn thể lực món cũ. Khiên dùng được với mọi đạo cụ.
+- **Bắn nhiều viên ([SD-12 GM-14](../plan/sd-12-gunny-mechanics.md#gm-14--chỉnh-góc-giữa-các-viên-của-1-và-2)):** lượt bắn kế tiếp của +1/+2 rời nòng đúng 1,0 giây (25 bước bay) sau lần phóng trước, kể cả khi viên trước còn bay, như bộ đếm 1.000 ms của Gunny 4.1. Lực, hướng, gió, loại đạn, hệ số sát thương và thể lực đã tiêu khóa từ lúc nhả. Trong lúc còn viên chờ, người bắn chỉnh góc viên kế bằng ↑/↓ hoặc mặt số góc, không giới hạn số độ, kẹp trong giới hạn của vũ khí. x3 tỏa ba tia quanh góc của từng lượt. Mỗi vụ nổ tính sát thương và Nộ riêng. Có người về 0 HP thì hủy các viên còn lại và phân xử ngay. Lượt chỉ đổi khi mọi viên của loạt đã giải xong.
+- **Bay:** chọn bằng F hoặc ô Bay tại thanh dưới, rồi giữ–thả để bắn. Luật thử chỗ đáp từ điểm rơi, lùi dần về phía người bắn mỗi 2 đơn vị, tối đa 120. Chỗ đáp phải có mặt đỡ và thân nhân vật không chồng địa hình hay đối thủ. Trên vòm Cầu Vồng, chân lấy độ cao của mặt dốc dưới cả bề ngang nhân vật. Đạn trúng đỉnh vật cản thì có thể đứng trên đỉnh. Không có chỗ hợp lệ hoặc đạn ra khỏi sân thì đứng nguyên. Nếu đáp đúng điểm xuất phát, HUD báo đáp tại chỗ.
+- **Bay mua kèm:** mỗi ô là một lần bắn, kể cả khi bắn trượt. Bỏ chọn trước khi bắn giữ ô; Bay mua kèm không hồi theo lượt.
 - **Băng:** Băng chỉ làm đối thủ mất lượt, không gây sát thương ([GM-5](../plan/sd-12-gunny-mechanics.md#gm-5--băng-theo-gunny-thay-q3g4-phần-phá-băng)). Đối thủ có thân trong vùng nổ bị khóa 2 lượt: không đi, không bắn, không dùng đạo cụ. Băng không tác động lên người bắn.
   - **Đếm lượt:** chỉ lượt của người bị băng mới trừ Băng. Lượt của người bắn không trừ. Mỗi lượt bị bỏ vẫn tăng số lượt, đổi gió và cộng Delay `max(delay + gốc(Nhanh), delay_đối_thủ)`, nên người bắn chỉ chen được một lượt giữa hai lần đối thủ bị bỏ.
   - **Phá băng:** người bị băng có thân trong vùng nổ của đạn sát thương thì chịu đủ sát thương rồi tan ngay, kể cả khi sát thương làm tròn hoặc Khiên đưa về 0 HP. Vụ nổ ngoài bán kính không làm tan. Người bắn càng có nhiều lượt chen giữa thì càng nhiều cơ hội bắn trúng, và băng càng dễ tan sớm.
   - **Diễn biến 1v1:** P1 bắn Băng trúng P2 → P2 mất lượt 1 → P1 bắn. Nếu phát này trúng P2 thì P2 tan và được chơi ngay. Nếu không trúng, P2 mất lượt 2, tan băng, rồi P1 bắn tiếp.
-  - **Miễn Băng:** không có, vì mỗi trận chỉ có 1 Băng. Khi được mang nhiều Băng (GM-8c) thì bật miễn 1 lượt qua `FREEZE_IMMUNE_TURNS`.
+  - **Miễn Băng:** hiện không có miễn nhiễm (`FREEZE_IMMUNE_TURNS` bằng 0), kể cả khi mua nhiều ô Băng; cần đánh giá cân bằng khi chơi thử.
 - Phòng tập chỉ có +30%, +1, +2, x3, dùng được khi công tắc kỹ năng bật. Một loạt nhiều viên tính là một phát và tối đa một lần trúng.
 
 ## Nộ

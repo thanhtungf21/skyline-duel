@@ -38,7 +38,7 @@ Mục tiêu: người chơi sở hữu vật phẩm, mặc lên nhân vật, xem
 | Trang trí | Mặt | Mặt cười, vệt sơn má. | Mở rộng |
 | Trang trí | Cánh | Cánh vải, cánh mây. | Mở rộng |
 
-Phòng Công bằng là mặc định, dùng cùng bộ `balanced`, cấu hình đạn và vũ khí `standard` cho cả hai ghế. Giữ hình áo, mũ và đồ trang trí đã mặc. Chỉ hiện skin vũ khí tương thích với vũ khí chuẩn để người chơi vẫn đọc được loại đạn. Chỉ số thật dùng bộ đồ đã xác thực, tính một lần khi tạo trận. Đạo cụ SD-07 như Băng và Bay vẫn có ngân sách và số lần dùng riêng trong từng trận. [Cấu hình demo](sd-05-demo-data.md#bản-demo-mặc-định)
+Chỉ số thật là mặc định, dùng bộ đồ đã xác thực, tính một lần khi tạo trận. Phòng Công bằng dùng chỉ số chuẩn cho hai ghế, giữ ngoại hình và đặc tính gốc của vũ khí demo được chọn, không cộng cường hóa. Đạo cụ SD-07 như Băng và Bay vẫn có ngân sách và số lần dùng riêng trong từng trận. [Cấu hình demo](sd-05-demo-data.md#bản-demo-mặc-định)
 
 Trong Chỉ số thật, ba vũ khí nên tạo ba cách ngắm. Vũ khí chuẩn làm mốc, vũ khí tập trung đổi bán kính nổ lấy sát thương khi trúng sát tâm, còn vũ khí khoét rộng đổi sát thương trực tiếp lấy khả năng phá chỗ đứng. Cần SD-09 để đo giá trị của vũ khí khoét rộng. Đồ chỉ số nên tạo lựa chọn tương tự giữa Công, Phòng thủ, Nhanh và HP theo ngân sách SD-10. Trước khi thêm cường hóa, thử bộ hoàn chỉnh để xem mỗi cách phối thay đổi số phát cần trúng và lợi thế đi trước ra sao. [Chỉ số SD-10](sd-10-stats.md)
 
@@ -254,13 +254,15 @@ Rà vòng đầu ngày 2026-12-04 trên bản sao Godot. Pháo nâng bằng hai 
 
 **Quyết định ngày 2026-12-04.** Hoàn thiện ba vũ khí đại diện trước để chốt mức chất lượng chung cho cả danh mục. Pháo làm mẫu bắn có độ giật, Lựu Đạn làm mẫu ném tay, Sấm Sét làm mẫu tụ và phóng điện. Bản demo tập trung vào ba món này trong suốt đợt chơi thử. Những món khác chờ đợt hoàn thiện tổng thể.
 
-Demo dùng **Pháo, Lựu Đạn và Sấm Sét** với hiệu ứng đã duyệt. Phòng Chỉ số thật và Phòng tập cho chọn các món demo. Phòng Công bằng cố định hình và hiệu ứng Pháo cho hai ghế, áp dụng chỉ số chuẩn và 1.000 HP. Hồ sơ đang lưu vũ khí ẩn hoặc ô trống dùng Pháo khi vào demo. Túi, Cửa hàng và Xưởng chỉ hiện các vũ khí trong danh sách demo. Việc ẩn giữ nguyên bản ghi sở hữu, món đã lưu, cấp cường hóa và động tác từng món trong mã.
+Demo dùng **Pháo, Lựu Đạn và Sấm Sét**. Phòng Chỉ số thật và Phòng tập cho chọn các món demo đủ điều kiện sở hữu. Phòng Công bằng cho cả hai ghế chọn ba món, áp dụng chỉ số chuẩn và 1.000 HP nhưng giữ đặc tính gốc vũ khí. Hồ sơ đang lưu vũ khí ẩn hoặc ô trống dùng Pháo khi vào demo. Túi, Cửa hàng và Xưởng chỉ hiện các vũ khí trong danh sách demo. Việc ẩn giữ nguyên bản ghi sở hữu, món đã lưu, cấp cường hóa và động tác từng món trong mã.
 
-**Ngoại hình ba vũ khí demo · chốt 2026-12-04.** Pháo là ống pháo hoa đỏ, Lựu Đạn là quả xanh có chốt cam, Sấm Sét là súng ngắn. Cả ba đeo chéo lưng. Sấm Sét lật theo trục nòng khi đeo và xoay về khi rút. Pháo và Sấm Sét rút qua một điểm trước ngực để không bị đầu che, rồi cầm bằng hai tay (nắm báng, đỡ nòng). Lựu Đạn lấy từ lưng bằng tay ném. Sprite cắt từ bản preview đã duyệt vào [arsenal](../../art/equipment/arsenal), nên icon Túi, Cửa hàng và đạn Lựu Đạn cũng dùng hình mới. Thông số đeo, rút và tay nằm ở `ITEMS` trong [battle_weapon_art.gd](../../equipment/battle_weapon_art.gd). Hiệu ứng đạn, chạm và Pow chưa chốt, thuộc đợt riêng. [Đeo, rút, ngắm, bắn](../../screenshots/sd-11/ngoai-hinh-ba-vu-khi/)
+**Ngoại hình ba vũ khí demo · chốt 2026-12-04.** Pháo là ống pháo hoa đỏ, Lựu Đạn là quả xanh có chốt cam, Sấm Sét là súng ngắn. Cả ba đeo chéo lưng. Sấm Sét lật theo trục nòng khi đeo và xoay về khi rút. Pháo và Sấm Sét rút qua một điểm trước ngực để không bị đầu che, rồi cầm bằng hai tay (nắm báng, đỡ nòng). Lựu Đạn lấy từ lưng bằng tay ném. Sprite cắt từ bản preview đã duyệt vào [arsenal](../../art/equipment/arsenal), nên icon Túi, Cửa hàng và đạn Lựu Đạn cũng dùng hình mới. Thông số đeo, rút và tay nằm ở `ITEMS` trong [battle_weapon_art.gd](../../equipment/battle_weapon_art.gd). Hiệu ứng Lựu Đạn đã duyệt và tích hợp; kiểm render trận thật còn lại theo [bàn giao](../STATUS.md). [Đeo, rút, ngắm, bắn](../../screenshots/sd-11/ngoai-hinh-ba-vu-khi/)
+
+**Pow Pháo · chốt 2026-12-04.** Pow của Pháo bắn **3 viên**, thay cho 1 viên của luật hiện tại. Còn nợ: đổi luật, hệ số và phần hiển thị kèm kiểm thử. Pow Sấm Sét đã bắn 3 tia; cần rà lại độ chồng của bó tia và cú chạm nhỏ, nhạt đã ghi trong lần rà trận thật.
 
 **Chờ hoàn thiện sau demo.** Súng chuẩn và các kiểu ống gió, Lu Gạch, Phi Tiêu, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ.
 
-**Nghiệm thu phạm vi demo.** Ba món xuất hiện trong Túi và cả hai ghế phòng Chỉ số thật. Hồ sơ có món ẩn vào trận bằng Pháo và vẫn giữ bản ghi cũ. Cả hai ghế Công bằng hiện Pháo với luật cân bằng. Hiệu ứng đã duyệt xuất hiện qua lối vào trận thường ở 960×540 và 640×360. [Danh sách demo](../../equipment/catalog.gd) · [Luật phòng](../rules/match-flow.md)
+**Nghiệm thu phạm vi demo.** Ba món xuất hiện trong Túi và cả hai ghế Công bằng; Chỉ số thật tôn trọng sở hữu P1. Hồ sơ có món ẩn vào trận bằng Pháo và vẫn giữ bản ghi cũ. Cả hai ghế Công bằng dùng đúng vũ khí đã chọn với chỉ số nhân vật chuẩn. Hiệu ứng đã duyệt xuất hiện qua lối vào trận thường ở 960×540 và 640×360. [Danh sách demo](../../equipment/catalog.gd) · [Luật phòng](../rules/match-flow.md)
 
 #### Chuẩn nghiệm thu khi mở lại vũ khí
 
@@ -329,22 +331,40 @@ Túi nhân vật đặt người mặc ở giữa cột trái, các ô **Mũ/Nó
 
 Đã triển khai Xưởng local. Tham chiếu cách dùng đá để tích điểm cường hóa, bốn đá thuộc tính, cấp đá cao thay cấp cũ cùng thuộc tính và dung luyện bốn viên giống nhau. Các mức XP, tỷ lệ, phí và chỉ số dưới đây là cấu hình chơi thử của Skyline Duel. [Cường hóa Gunny PC](https://gunnypc.vnggames.com/huong-dan/cap-2/cuong-hoa.html) · [Hợp thành Gunny 1](https://gunnypc.vnggames.com/su-kien-2020/gunny-1-phien-ban-thu-nghiem/hop-thanh-5340.html)
 
-| Cấp đá | XP khi cường hóa | XP tích lũy để đạt cấp trang bị tương ứng | Hợp thành | Điểm thuộc tính sau khi hợp thành |
-| --- | --- | --- | --- | --- |
-| 1 | 5 | 5 | 100% | +2 |
-| 2 | 12 | 17 | 90% | +4 |
-| 3 | 24 | 41 | 75% | +6 |
-| 4 | 42 | 83 | 60% | +8 |
-| 5 | 70 | 153 | 45% | +10 |
+| Cấp đá | Hợp thành | Điểm thuộc tính sau khi hợp thành |
+| --- | --- | --- |
+| 1 | 100% | +2 |
+| 2 | 90% | +4 |
+| 3 | 75% | +6 |
+| 4 | 60% | +8 |
+| 5 | 45% | +10 |
 
-- Cường hóa tiêu một viên và 60 Vàng nhân cấp đá. Mũ hoặc áo được +2 Thủ mỗi cấp, tối đa +5. Vũ khí rèn tới +12 và tăng sát thương gốc theo [công thức lũy tiến](#công-thức-sát-thương-cường-hóa-theo-gunny-pc). XP lưu qua các phiên.
-- Ngưỡng XP tích lũy thử cho vũ khí từ +6 đến +12 lần lượt là 237, 335, 447, 573, 713, 867 và 1.035. Đá vẫn có năm cấp. Các mốc đến +5 dùng bảng trên.
+- **Cường hóa theo gunny-online (thay luật XP và bảng Gunny PC từ 2026-12-08).** Luật, màn Xưởng và nguồn ở [mục riêng](#cường-hóa-theo-gunny-online). Mũ hoặc áo được +2 Thủ mỗi cấp, tối đa +5. Vũ khí rèn tới +12 và tăng sát thương gốc theo [công thức lũy tiến](#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
+- Hồ sơ từ luật XP giữ cấp đã đạt. Phần XP lẻ giữa hai cấp bị bỏ. `LEVEL_XP` chỉ còn dùng để đọc hồ sơ cũ.
 - Hợp thành tiêu một viên và 80 Vàng nhân cấp đá. Chu Tước tăng Công, Huyền Vũ tăng Thủ, Thanh Long tăng Nhanh, Bạch Hổ tăng May mắn. Thành công thay bậc thấp hơn của cùng thuộc tính. Thất bại giữ bậc đã có. Mũ, áo và vũ khí có chỉ số dùng được cả hai thao tác.
 - Dung luyện tiêu bốn viên cùng loại và cấp cùng 20 Vàng nhân cấp đá. Thành công 100% và nhận một viên cùng loại ở cấp kế. Cấp 5 là giới hạn.
 - Hồ sơ local có gói đá chơi thử khi nâng dữ liệu lần đầu. Mỗi lượt nhận thưởng trận 1v1 cấp một đá cường hóa và một đá thuộc tính cấp 1 theo mã trận. Sổ cái lưu Vàng, số lượng đá, kết quả và biên nhận cùng giao dịch. Có ca kiểm tra lặp biên nhận, thiếu đá, giữ bậc khi thất bại và giới hạn cấp.
 - Trận chụp chỉ số từ bộ đã chọn khi vào sân. Cấp cường hóa và Hợp thành của P1 lấy từ hồ sơ. Công, Thủ, Nhanh và May dùng cùng [quy tắc thuộc tính](#bốn-thuộc-tính-vũ-khí-theo-gunny-wow).
 
+### Cường hóa theo gunny-online
+
+Người dùng chọn cơ chế, bố cục và cách triển khai của gunny-online ngày 2026-12-08, thay bảng Gunny PC bên dưới. Nguồn: `gunny-online-main` (Gunny Java 7.9.22) commit `65a65c7`, `client/src/ForgeRules.java` (`BASE_CHANCE`, `chance`, `result`) và `client/src/ForgeScreen.java` (`draw`, `upgrade`, `tick`). Ảnh giao diện lấy từ gói `public/downloads/e6.zip` của repo đó, chỉ để tham khảo.
+
+| Cấp muốn lên | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Một đá cấp 1 | 80% | 60% | 40% | 25% | 15% | 9% | 5% | 2,5% | 1,2% | 0,6% | 0,3% | 0,15% |
+
+- **Tỷ lệ** = ô trong bảng × 2^(cấp đá − 1) × số viên, tối đa 100%. Mỗi lượt đặt 1–3 viên **cùng cấp**. Bùa may mắn nhân thêm 1,25. Ví dụ ba đá cấp 5 lên +9: 1,2% × 16 × 3 = 57,6%. Lên +12 với ba đá cấp 5 và bùa may: 9%.
+- **Thất bại** giữ cấp khi trang bị đang dưới +5. Từ +5 trở lên tụt một cấp, trừ khi dùng Bùa bảo vệ. Đá và bùa đã chọn bị tiêu cả khi thành công lẫn thất bại. Cường hóa **không thu Vàng**.
+- **Bùa** là hai vật phẩm mới trong kho đá: `charm_lucky` (Bùa may mắn 25%) và `charm_protect` (Bùa bảo vệ). Hồ sơ mới nhận 2 viên mỗi loại. Chốt 2026-12-08: mua bằng Vàng ngay trong tab Cường hóa, nút "Mua" cạnh mỗi ô tích bùa, mỗi lần một viên. Bùa may 200 Vàng, Bùa bảo vệ 300 Vàng (`Stones.CHARMS.price`, cùng giá khu Rèn của Cửa hàng SD-16). Giữ tối đa 99 viên mỗi loại. Code: `Economy.charm_price`, `charm_problem`, `buy_charm`; sổ giao dịch ghi `buy_charm` kèm `item_id`.
+- **Trần cấp giữ theo Skyline**: vũ khí +12, mũ và áo +5 (gunny-online lên +15). Vì vậy luật tụt cấp hiện chỉ áp cho vũ khí.
+- **Màn Xưởng, tab Cường hóa** theo bố cục `ForgeScreen`: bên trái có ô trang bị (cấp hiện tại → kế), ô đá với nút − xN +, tỷ lệ kèm thanh, hậu quả khi thất bại, ba ô tích Bùa may mắn, Bùa bảo vệ và Liên tục, cùng nút búa Cường hóa. Bên phải là lưới kho 7×4. Chọn trang bị xong, lưới chuyển sang đá. Bấm ô trang bị hoặc ô đá để đổi lưới. Liên tục rèn lại sau 0,7 giây cho tới khi bấm Dừng, hết đá hoặc bùa, hoặc chạm trần. Kết quả hiện chữ "Thành công!" hoặc "Thất bại" nổi lên trên ô trang bị, như `forge789`.
+- **Code:** `Stones.BASE_CHANCE`, `Stones.enhance_chance`, `Stones.enhance_result`, `Economy.enhance_request`, `Economy.enhance`, `ui/forge_panel.gd` (`_build_enhance`). Kiểm thử trong `tests/ui_smoke.gd` (`_check_stones` và mục Xưởng). Kịch bản chụp: `tools/captures/sd11_forge_enhance.gd`.
+- **Icon đá:** đá cấp 1–4 đổi màu cả viên như gunny-online. Đá cấp 5 làm lại thành đá cầu vồng bảy màu. Brief giao Codex: `captures/2026-12-08/sd11-da-cuong-hoa/BRIEF.md`, qua hai cổng duyệt.
+
 ### Cường hóa Gunny PC đời đầu đến +12
+
+Bảng dưới đây chỉ còn để tham khảo, không còn dùng trong game.
 
 Gunny 2.3 (Bộ Lạc Tà Thần, 2010) nâng trần từ +9 lên +12. Vũ khí đổi ngoại hình ở +10 và +12. Hướng dẫn Tiệm Rèn mô tả lượt rèn dùng đá và bùa nếu có. Thành công tăng cấp, thất bại có thể làm tụt cấp, đá và bùa đã dùng bị tiêu hao. [Gunny 2.3](https://gunnypc.vnggames.com/tin-tuc/huong-dan/hinh-anh-vu-khi-12.html) · [Hướng dẫn Tiệm Rèn](https://gunnypc.vnggames.com/thuvien/tinh-nang/cuong-hoa-vat-pham.html)
 
@@ -492,6 +512,8 @@ Tính đủ 100 cặp có thứ tự giữa 10 cấu hình vũ khí ở +0, đ�
 Tiêu chí chơi thử là giữ 5–7 phát thường ở +0, cùng cấp cường hóa giữ nhịp sát thương của cặp vũ khí, và ba tia không vượt hệ số Pow đã công bố khi dùng riêng. So thêm với +1, +2, Hợp thành tối đa, Khiên và Xuyên, đổi ghế trên Bến Mây và Mái nhà hoàng hôn. Theo dõi lượt đi liền của Phi Tiêu và Tủ Thuốc theo Delay, tỷ lệ trúng của từng tia và khả năng đào của Lựu Đạn. Khi có hai hồ sơ, dùng chỉ số đã khóa của mỗi người ở phòng Chỉ số thật và cấu hình đồng nhất ở phòng Công bằng theo SD-10.
 
 ### Preview Xưởng rèn theo Gunny 1
+
+Bố cục và tỷ lệ trong mục này đã được thay bằng [bản gunny-online](#cường-hóa-theo-gunny-online) ngày 2026-12-08. Giữ lại làm lịch sử.
 
 Gunny 1 dùng một ô trang bị và tối đa ba ô đá cường hóa. Bên phải chia kho trang bị và kho đạo cụ. Tỷ lệ gốc được đọc cùng các phần cộng từ bùa may mắn, Guild và VIP. Bản thử nghiệm giới hạn +9, giữ cấp khi thất bại ở mốc thấp và bắt đầu có rủi ro giảm cấp từ cấp 5. Hợp thành dùng một đá thuộc tính, với tỷ lệ thấp dần khi cấp đá tăng. [Ảnh và cơ chế Cường hóa Gunny 1](https://gunnypc.vnggames.com/su-kien/gunny-1-phien-ban-thu-nghiem/cuong-hoa-hen-xui-5337.html) · [Ảnh và cơ chế Hợp thành Gunny 1](https://gunnypc.vnggames.com/su-kien-2020/gunny-1-phien-ban-thu-nghiem/hop-thanh-5340.html)
 

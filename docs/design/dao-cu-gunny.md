@@ -14,10 +14,10 @@ Theo bảng Gunny PC, đây là đạo cụ dùng trong chiến đấu. Mô tả
 | ![+2](../../art/items/extra_two.svg) | +2 | Thêm 2 lần tấn công, giảm 40% | Đã có, 3 lượt × 60%, 110 thể lực |
 | ![3 tia](../../art/items/triple.svg) | 3 tia | Ba nhánh, giảm 50%; không dùng cùng Tất Sát | Đã có, mỗi tia 50%, 110 thể lực; loại trừ Nộ |
 | ![50%](../../art/items/damage_50.svg) | +50% | Tăng 50% sát thương | Đã có, 85 thể lực |
-| ![40%](../../art/items/damage_40.svg) | +40% | Tăng 40% | Chưa có |
+| ![40%](../../art/items/damage_40.svg) | +40% | Tăng 40% | Có trong trận |
 | ![30%](../../art/items/damage_30.svg) | +30% | Tăng 30% | Đã có, 70 thể lực |
-| ![20%](../../art/items/damage_20.svg) | +20% | Tăng 20% | Chưa có |
-| ![10%](../../art/items/damage_10.svg) | +10% | Tăng 10% | Chưa có |
+| ![20%](../../art/items/damage_20.svg) | +20% | Tăng 20% | Có trong trận |
+| ![10%](../../art/items/damage_10.svg) | +10% | Tăng 10% | Có trong trận |
 
 ## Đạo cụ hỗ trợ mua/chọn trước trận
 

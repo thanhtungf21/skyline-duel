@@ -16,6 +16,10 @@ const HIT := [45.0, 0.45]
 const TOWER := [20.0, 0.75]
 ## Full power at 45° flies past the opponent and out of the field.
 const MISS := [45.0, 1.0]
+## Flight steps `_steps_to_next_launch` reports for a +1/+2 round on the 1.0 s clock. `fire()` launches
+## the first round before any step, so the second round leaves on step 26; later rounds 25 steps apart.
+const FIRST_ROUND_GAP := Rules.ROUND_INTERVAL_STEPS + 1
+const ROUND_GAP := Rules.ROUND_INTERVAL_STEPS
 
 var failed := false
 
@@ -27,10 +31,13 @@ func _initialize() -> void:
 	_check_turn_limit()
 	_check_budget()
 	_check_combinations()
+	_check_damage_ladder()
 	_check_volleys()
 	_check_spread_convergence()
 	_check_volley_end()
+	_check_round_aim()
 	_check_teleport()
+	_check_purchased_ammo()
 	_check_freeze()
 	_check_practice()
 	_check_basic_weapons()
@@ -45,7 +52,7 @@ func _initialize() -> void:
 	_check_terrain_falls()
 	_check_nuclear()
 	if not failed:
-		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear")
 	quit(int(failed))
 
 
@@ -244,6 +251,11 @@ func _check_admin_aim() -> void:
 	var calm := duel.find_aim_solution(45.0)
 	_check(calm.get("angle") == 45.0 and calm.get("power") == 45 and calm.get("direct", false),
 		"Admin aim keeps the preferred angle when it has a direct hit")
+	var trace := duel.aim_path(45.0, 0.45)
+	var path: PackedVector2Array = trace.get("path", PackedVector2Array())
+	_check(path.size() > 2 and path[0] == duel.muzzle() and path[path.size() - 1] == trace.impact
+		and trace.impact.distance_to(calm.point) < 0.01 and duel.flights.is_empty() and duel.phase == Rules.Phase.AIM,
+		"The admin path starts at the muzzle and ends at the solver's impact without firing")
 
 	duel.active = 1
 	duel.wind = -3.4
@@ -336,6 +348,27 @@ func _check_combinations() -> void:
 	var agile := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, quick)
 	_check(agile.stamina_cap(0) == 249 and agile.stamina[0] == 249 and agile.stamina_cap(1) == 240,
 		"Agility adds one stamina per 30 points")
+
+
+func _check_damage_ladder() -> void:
+	var state := _duel()
+	var items := [Item.DAMAGE_10, Item.DAMAGE_20, Item.DAMAGE_40]
+	var costs := [50, 60, 80]
+	var total := 0
+	for index in items.size():
+		var item: int = items[index]
+		_check(state.toggle_item(item) and state.item_selected(item)
+			and state.stamina[0] == Rules.MAX_STAMINA - total - costs[index], "A new damage item charges its stamina cost")
+		_check(state.toggle_item(item) and not state.item_selected(item)
+			and state.stamina[0] == Rules.MAX_STAMINA - total, "Canceling a damage item refunds its stamina")
+		state.toggle_item(item)
+		total += costs[index]
+	_check(not state.can_toggle_item(Item.TELEPORT) and not state.can_toggle_item(Item.DAMAGE_50),
+		"Stacked boosts respect the ammo conflict and remaining stamina")
+	_check(is_equal_approx(state.damage_multiplier(state.weapons[0]), 1.7), "The new bonuses add to 70 percent")
+	_resolve(state, HIT)
+	_check(state.health[1] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * 1.7) and state.damage_items.is_empty(),
+		"The new boosts apply to the actual shot and clear afterward")
 
 
 func _check_volleys() -> void:
@@ -476,6 +509,125 @@ func _check_volley_end() -> void:
 	_check(state.flights.is_empty() and state.rounds_left == 0, "No bullets remain after a knockout")
 
 
+## Step a volley until its next round leaves the muzzle. Returns the number of flight steps taken,
+## counting the step that launches the round, or -1 when the volley ended first.
+func _steps_to_next_launch(state: Rules) -> int:
+	state.take_events()
+	var steps := 0
+	while state.phase == Rules.Phase.FLIGHT and steps < 2000:
+		if state.advance_shot():
+			steps += 1
+		for event: Dictionary in state.take_events():
+			if event.type == "launch":
+				return steps
+	return -1
+
+
+## Velocity of a fresh bullet after its first 25 Hz step, matching what advance_shot leaves behind.
+func _first_step_velocity(state: Rules, angle: float, speed: float) -> Vector2:
+	var launch := Rules._launch_velocity(angle, speed, state.facing[state.active])
+	return Rules._flight_velocity(launch, Vector2(state.wind * Rules.WIND_ACCELERATION, Rules.GRAVITY))
+
+
+## SD-12 GM-14: +1/+2 rounds keep power and facing but read the angle again, on a 1.0 s clock.
+func _check_round_aim() -> void:
+	var state := _duel()
+	var shooter := state.active
+	_check(not state.aim_next_round(shooter, 40.0), "Re-aiming is refused while aiming")
+	state.toggle_item(Item.PLUS_TWO)
+	state.fire(30.0, 0.5)
+	var speed := Rules.launch_speed(0.5)
+	var opening := state.take_events().filter(func(event: Dictionary) -> bool: return event.type == "launch")
+	_check(opening.size() == 1 and is_equal_approx(opening[0].angle, 30.0), "The first round records its angle")
+	_check(state.next_round_pending() and state.next_round_number() == 2, "+2 has a round waiting after the release")
+	_check(not state.aim_next_round(1 - shooter, 40.0), "Only the shooter can re-aim the volley")
+	_check(state.aim_next_round(shooter, 32.0), "The shooter re-aims the second round")
+	var feet_before := state.feet[shooter]
+	var facing := state.facing[shooter]
+	state.move_active(-int(facing))
+	_check(state.feet[shooter] == feet_before and state.facing[shooter] == facing,
+		"Walking and turning stay locked while rounds wait")
+	var power_before := state._volley_power
+	var facing_before := state._volley_direction
+	_check(_steps_to_next_launch(state) == FIRST_ROUND_GAP, "The second round leaves 1.0 s after the first")
+	_check(state.flights[-1].velocity.is_equal_approx(_first_step_velocity(state, 32.0, speed)),
+		"The second round flies at the new angle with the locked power")
+	_check(state.aim_next_round(shooter, 34.0), "The third round can be re-aimed again")
+	_check(_steps_to_next_launch(state) == ROUND_GAP, "The third round keeps the 1.0 s clock")
+	_check(state.flights[-1].velocity.is_equal_approx(_first_step_velocity(state, 34.0, speed)),
+		"The third round flies at its own angle")
+	_check(state._volley_power == power_before and state._volley_direction == facing_before,
+		"Re-aiming leaves power and facing locked")
+	_check(not state.next_round_pending() and not state.aim_next_round(shooter, 40.0),
+		"Nothing is left to re-aim after the last round")
+
+
+	var lob := _duel()
+	lob.toggle_item(Item.PLUS_ONE)
+	lob.fire(75.0, 0.6)
+	_check(_steps_to_next_launch(lob) == FIRST_ROUND_GAP and lob.flights.size() == 2,
+		"The next round launches while the previous one is still airborne")
+	var events: Array[Dictionary] = []
+	for step in range(2000):
+		events.append_array(lob.take_events())
+		if lob.phase != Rules.Phase.FLIGHT:
+			break
+		lob.advance_shot()
+	events.append_array(lob.take_events())
+	_check(lob.phase == Rules.Phase.AIM and lob.turn == 2 and _count(events, "launch") == 0,
+		"Overlapping rounds end the volley once, after every round has resolved")
+
+	var steady := _duel()
+	steady.toggle_item(Item.PLUS_TWO)
+	var launches := _resolve(steady, MISS).filter(func(event: Dictionary) -> bool: return event.type == "launch")
+	_check(launches.size() == 3 and launches.all(func(event: Dictionary) -> bool: return is_equal_approx(event.angle, MISS[0])),
+		"Without re-aiming every round keeps the release angle")
+
+	var fan := _duel()
+	fan.toggle_item(Item.PLUS_ONE)
+	fan.toggle_item(Item.TRIPLE)
+	fan.fire(40.0, 0.5)
+	fan.aim_next_round(fan.active, 45.0)
+	_check(_steps_to_next_launch(fan) == FIRST_ROUND_GAP, "+1 with x3 keeps the 1.0 s clock")
+	var scales := Rules.spread_speed_scales(45.0, speed)
+	var fanned := fan.flights.slice(fan.flights.size() - 3)
+	for lane in [-1, 0, 1]:
+		var expected := _first_step_velocity(fan, 45.0 + lane * Rules.SPREAD_DEGREES, speed * scales[lane + 1])
+		_check(fanned[lane + 1].lane == lane and fanned[lane + 1].velocity.is_equal_approx(expected),
+			"+1 with x3 fans the re-aimed round at 39°, 45° and 51°")
+
+	var clamp := _duel()
+	clamp.toggle_item(Item.PLUS_ONE)
+	clamp.fire(45.0, 0.5)
+	clamp.aim_next_round(clamp.active, 5.0)
+	_check(clamp.next_round_angle() == clamp.min_angle(), "Re-aiming clamps to the weapon's lowest angle")
+	clamp.aim_next_round(clamp.active, 95.0)
+	_check(clamp.next_round_angle() == clamp.max_angle(), "Re-aiming clamps to the weapon's highest angle")
+
+	var single := _duel()
+	single.fire(45.0, 0.5)
+	_check(not single.aim_next_round(single.active, 50.0), "A single-round shot cannot be re-aimed")
+
+	var knockout := _duel()
+	knockout.health[1] = 100
+	knockout.toggle_item(Item.PLUS_TWO)
+	_resolve(knockout, HIT)
+	_check(knockout.phase == Rules.Phase.FINISHED and not knockout.aim_next_round(0, 50.0),
+		"Re-aiming is refused once a knockout cancels the volley")
+
+
+func _check_purchased_ammo() -> void:
+	for item in [Item.FREEZE, Item.TELEPORT, Item.NUCLEAR]:
+		var state := _duel()
+		state.purchased_items = true
+		state.item_charges = [{item: 1}, {}]
+		_check(state.toggle_item(item) and state.charges_left(item) == 1, "Choosing purchased ammo reserves no charge")
+		_check(state.toggle_item(item) and state.charges_left(item) == 1, "Canceling purchased ammo preserves its charge")
+		_check(state.toggle_item(item), "Purchased ammo can be selected again")
+		state.fire(45.0, 0.5)
+		_check(state.item_charges[0].get(item, -1) == 0, "Firing consumes exactly one purchased charge")
+
+
 func _check_teleport() -> void:
 	var state := _duel()
 	state.toggle_item(Item.TELEPORT)
@@ -486,8 +638,10 @@ func _check_teleport() -> void:
 	_check(state.health[1] == Rules.MAX_HP and state.rage[1] == 0, "Teleport deals no damage")
 	_check(not state.fighter(0).intersects(state.fighter(1)), "Teleport never lands inside the opponent")
 	_check(landed.x < state.feet[1].x, "Teleport steps back toward the shooter's side")
-	_check(state.charges_left(Item.TELEPORT) == -1 or state.item_charges[0][Item.TELEPORT] == 0,
-		"Teleport spends its only charge")
+	_check(state.teleport_turns_left(0) == 1 and state.charges_left(Item.TELEPORT) == 1,
+		"Firing starts the shooter's cooldown and leaves the other seat's charge ready")
+	_check(state.pass_turn() and state.turn == 3 and state.teleport_turns_left(0) == 0,
+		"Teleport is ready after two match turns even if the other seat plays again")
 
 	var wall := _duel()
 	wall.toggle_item(Item.TELEPORT)
@@ -497,10 +651,42 @@ func _check_teleport() -> void:
 		"Hitting the tower face lands on the floor beside it")
 	for shape: Rect2 in wall.terrain:
 		_check(not body.intersects(shape), "Teleport never lands inside terrain")
-	wall.toggle_item(Item.TELEPORT)
-	_resolve(wall, TOWER)
-	_check(not wall.can_toggle_item(Item.TELEPORT) and wall.ammo == Rules.Ammo.NORMAL,
-		"An empty Teleport charge cannot be selected")
+
+	var same_spot := _duel()
+	var feet := same_spot.feet[0]
+	same_spot._teleport_to(feet)
+	_check(same_spot.events[0].ok and same_spot.feet[0] == feet, "A valid landing on the spot is not blocked")
+	for seat in 2:
+		var slope := Rules.new(P1_OPENING_SEED if seat == 0 else P2_OPENING_SEED, Maps.Id.RAINBOW)
+		var from := slope.feet[seat]
+		slope.toggle_item(Item.TELEPORT)
+		var landed_events := _resolve(slope, HIT)
+		_check(landed_events.any(func(event: Dictionary) -> bool: return event.type == "teleport" and event.ok)
+			and slope.feet[seat].distance_to(from) > 100.0, "A real Bay shot lands on the far Rainbow slope")
+		_check(is_equal_approx(slope.feet[seat].y, Maps.rainbow_ground(slope.feet[seat].x, Rules.FIGHTER_SIZE.x / 2.0)),
+			"Feet rest on the Rainbow surface")
+		for shape: Rect2 in slope.terrain:
+			_check(not slope.fighter(seat).intersects(shape), "A Rainbow landing clears terrain")
+
+	var miss := _duel()
+	miss.toggle_item(Item.TELEPORT)
+	miss.toggle_item(Item.TELEPORT)
+	_check(miss.teleport_turns_left(0) == 0 and miss.can_toggle_item(Item.TELEPORT), "Canceling aim preserves Bay")
+	miss.toggle_item(Item.TELEPORT)
+	miss.frozen[1] = 1
+	_resolve(miss, MISS)
+	_check(not miss.has_impact and miss.feet[0] == Maps.spawn(Maps.Id.SKYPORT, 0), "A shot out of bounds does not move the shooter")
+	_check(miss.active == 0 and miss.turn == 3 and miss.can_toggle_item(Item.TELEPORT),
+		"A skipped turn counts even when Bay missed")
+
+	var repeat := _duel()
+	repeat.delay[1] = 10000
+	repeat.toggle_item(Item.TELEPORT)
+	_resolve(repeat, HIT)
+	_check(repeat.active == 0 and repeat.teleport_turns_left(0) == 1
+		and not repeat.can_toggle_item(Item.TELEPORT), "An immediate extra turn cannot reuse Bay yet")
+	_check(repeat.expire_aim() and repeat.active == 0 and repeat.can_toggle_item(Item.TELEPORT),
+		"An aim timeout advances the cooldown")
 
 
 func _check_freeze() -> void:
@@ -944,6 +1130,12 @@ func _check_walking_stamina() -> void:
 	for step in range(rest + 10):
 		tired.move_active(-1 if step < 60 else 1)
 	_check(tired.stamina[0] == 0 and tired.walk_left() == 0.0 and not tired.can_move(), "Walking stops when stamina runs out")
+	var stopped := tired.feet[0]
+	tired.move_active(-1)
+	_check(tired.facing[0] == -1.0 and tired.feet[0] == stopped and tired.stamina[0] == 0,
+		"At zero stamina the fighter can turn without walking or spending stamina")
+	tired.move_active(1)
+	_check(tired.facing[0] == 1.0 and tired.feet[0] == stopped, "The fighter can turn both ways at zero stamina")
 	_check(not tired.can_toggle_item(Item.DAMAGE_30), "No stamina left means no new item")
 	_check(tired.item_spent() == Rules.ITEM_COSTS[Item.PLUS_ONE] + Rules.ITEM_COSTS[Item.TRIPLE]
 		and tired.pending_delay() == tired.turn_delay(0, tired.item_spent()),

@@ -28,40 +28,46 @@
       "canvas": "head_side",
       "report": {
         "sọ": "zones/head_side-sọ.png",
-        "gáy": "zones/head_side-gáy.png"
-      },
-      "keep_clear": {
-        "mặt": "zones/head_side-mặt.png",
-        "tai": "zones/head_side-tai.png"
+        "gáy": "zones/head_side-gáy.png",
+        "tai": "zones/head_side-tai.png",
+        "mặt": "zones/head_side-mặt.png"
       }
     },
     "hat_side": {
       "canvas": "head_side",
       "report": {
         "đỉnh": "zones/head_side-đỉnh.png",
-        "tai": "zones/head_side-tai.png"
-      },
-      "keep_clear": {
+        "tai": "zones/head_side-tai.png",
         "mặt": "zones/head_side-mặt.png"
       }
     },
     "hair_front": {
       "canvas": "head_front",
       "report": {
-        "sọ": "zones/head_front-sọ.png"
-      },
-      "keep_clear": {
-        "mặt": "zones/head_front-mặt.png",
-        "tai": "zones/head_front-tai.png"
+        "sọ": "zones/head_front-sọ.png",
+        "tai": "zones/head_front-tai.png",
+        "mặt": "zones/head_front-mặt.png"
       }
     },
     "hat_front": {
       "canvas": "head_front",
       "report": {
         "đỉnh": "zones/head_front-đỉnh.png",
-        "tai": "zones/head_front-tai.png"
-      },
-      "keep_clear": {
+        "tai": "zones/head_front-tai.png",
+        "mặt": "zones/head_front-mặt.png"
+      }
+    },
+    "glasses_side": {
+      "canvas": "head_side",
+      "report": {
+        "tai": "zones/head_side-tai.png",
+        "mặt": "zones/head_side-mặt.png"
+      }
+    },
+    "glasses_front": {
+      "canvas": "head_front",
+      "report": {
+        "tai": "zones/head_front-tai.png",
         "mặt": "zones/head_front-mặt.png"
       }
     },

@@ -35,28 +35,32 @@ func _run() -> void:
 	_check_fixed_terrain_movement()
 	_check_practice_rules()
 	_check_volley_reactions()
+	_check_round_aim()
 	root.size = Vector2i(960, 540)
 	await _check_admin_aim()
 	await _check_camera_and_minimap()
+	_check_consecutive_turn_intro()
 	var result := change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	if result != OK:
 		push_error("Could not load the game's main scene")
 		_finish(1)
 		return
 	await scene_changed
+	await process_frame
 	await _check_lobby()
+	await _check_default_demo_map()
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "The arena entry opens the room")
 	_check(current_scene.mode == 0 and current_scene.mode_buttons[0].button_pressed, "The arena entry opens the duel tab")
-	_check(current_scene.map_buttons[Maps.Id.RAINBOW].button_pressed, "Rainbow is the featured test map")
-	_check(current_scene.fair_mode and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "Fair room starts with standard HP")
+	_check(current_scene.map_buttons[Maps.Id.RAINBOW].button_pressed, "A fresh duel room selects Rainbow by default")
+	_check(not current_scene.fair_mode, "Actual stats are the default")
 	_check(current_scene.fair_buttons[0].button_pressed and not current_scene.fair_buttons[1].button_pressed,
-		"The stat rule shows Công bằng as the selected step")
-	_check(current_scene.weapon_selectors[0].text.ends_with("· Công bằng"), "A fair seat names the rule beside Cannon")
+		"The first stat rule selects actual stats")
 	await _mouse_click(current_scene.fair_buttons[1].get_global_rect().get_center())
-	_check(not current_scene.fair_mode and current_scene.fair_buttons[1].button_pressed
-		and not current_scene.fair_buttons[0].button_pressed, "The room can switch to actual stats")
+	_check(current_scene.fair_mode and current_scene.fair_buttons[1].button_pressed
+		and not current_scene.fair_buttons[0].button_pressed and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "The room can switch to fair stats")
 	_check(current_scene.mode_buttons[0].button_pressed, "The stat rule does not change the mode tab")
-	_check(not current_scene.weapon_selectors[0].text.contains("Công bằng"), "Actual stats drop the fair label from the weapon")
+	_check(not current_scene.weapon_selectors[0].disabled, "Fair mode permits weapon selection")
+	await _mouse_click(current_scene.fair_buttons[0].get_global_rect().get_center())
 	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
 	_check(current_scene.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
 	_check(not current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
@@ -94,12 +98,39 @@ func _run() -> void:
 	var toolbar: Panel = arena.hud.combat_panel
 	var items: Array[Button] = arena.hud.item_buttons
 	_check(toolbar.position.y > arena.hud.map_panel.get_rect().end.y
-		and items[Rules.Item.PLUS_TWO].position.y < items[Rules.Item.TRIPLE].position.y
-		and items[Rules.Item.TRIPLE].position.y < items[Rules.Item.PLUS_ONE].position.y,
-		"The combat column starts below the minimap in the approved order")
-	_check(arena.hud.carried_panel.get_child_count() == 3
-		and items[Rules.Item.TELEPORT].get_global_rect().position.y > toolbar.get_global_rect().end.y,
-		"Purchased-item slots and Bay sit in the bottom HUD")
+		and toolbar.get_global_rect().end.y <= arena.hud.help_button.get_global_rect().position.y,
+		"The combat column fits below the minimap and above the bottom controls")
+	var numbered_items := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_ONE, Rules.Item.DAMAGE_50,
+		Rules.Item.DAMAGE_40, Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_10]
+	var numbered_buttons: Array[Button] = [items[Rules.Item.PLUS_TWO], items[Rules.Item.TRIPLE], items[Rules.Item.PLUS_ONE],
+		arena.hud.damage_buttons[1], arena.hud.damage_buttons[4], arena.hud.damage_buttons[0],
+		arena.hud.damage_buttons[3], arena.hud.damage_buttons[2]]
+	_check(not items[Rules.Item.FREEZE].visible and items[Rules.Item.FREEZE].get_parent() == arena.hud.support_panel,
+		"Freeze only appears in the lower group when carried")
+	var last_y := -1.0
+	for slot in numbered_buttons.size():
+		var button := numbered_buttons[slot]
+		var shortcut: Label = button.get_child(1)
+		_check(button.visible and button.position.y > last_y and shortcut.text == str(slot + 1),
+			"Combat slot %d is labeled and in order" % (slot + 1))
+		_check(button.size == Vector2(30, 30), "Combat slot %d uses a square frame" % (slot + 1))
+		last_y = button.position.y
+	_check(items[Rules.Item.TELEPORT].get_child(1).text == "F"
+		and items[Rules.Item.TELEPORT].get_parent() == arena.hud.angle_dial.get_parent()
+		and not items[Rules.Item.TELEPORT].get_global_rect().intersects(arena.hud.power_strip.get_global_rect())
+		and not arena.hud.support_panel.get_global_rect().intersects(arena.hud.dock_bars[0].get_global_rect()),
+		"Bay sits by the dial and the center tools fit beside the meters")
+	var hotkeys := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8]
+	for slot in hotkeys.size():
+		_key(hotkeys[slot], true)
+		_key(hotkeys[slot], false)
+		_check(arena.match_state.item_selected(numbered_items[slot]), "Digit %d selects the labeled item" % (slot + 1))
+		_key(hotkeys[slot], true)
+		_key(hotkeys[slot], false)
+		_check(not arena.match_state.item_selected(numbered_items[slot]), "Digit %d deselects the labeled item" % (slot + 1))
+	_key(KEY_9, true)
+	_key(KEY_9, false)
+	_check(not arena.match_state.item_selected(Rules.Item.FREEZE), "Digit 9 does not select Freeze")
 	var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
 	var inward := 1 if shooter == 0 else -1
 	var inward_key := KEY_RIGHT if shooter == 0 else KEY_LEFT
@@ -119,6 +150,15 @@ func _run() -> void:
 	_key(outward_key, false)
 	_check((arena.match_state.feet[shooter].x - after_move.x) * inward < 0,
 		"Holding the outward direction moves the active fighter")
+	arena.match_state.stamina[shooter] = 0
+	var stopped: Vector2 = arena.match_state.feet[shooter]
+	arena._walk(inward)
+	_check(arena.match_state.facing[shooter] == inward and arena.match_state.feet[shooter] == stopped,
+		"Movement controls turn the fighter without walking at zero stamina")
+	await _frames(1)
+	_check(arena.hud.movement_warning.visible and not arena.hud.feedback_label.visible
+		and arena.hud.feedback_label.text == "Thể lực không đủ để di chuyển.",
+		"The HUD reports insufficient stamina when movement is attempted")
 	arena._restart()
 	await _frames(2)
 	_check(arena.match_state.feet[shooter] == spawn
@@ -131,7 +171,7 @@ func _run() -> void:
 	_check("Thiếu 1 thể lực (còn 109, cần 110)" in arena.hud.item_buttons[Rules.Item.PLUS_ONE].tooltip_text,
 		"A priced-out item says how much stamina is missing")
 	arena._restart()
-	await _frames(2)
+	await _wait_for_turn_controls(arena)
 	shooter = arena.match_state.active
 	arena.match_state.wind = 2.1
 
@@ -150,13 +190,13 @@ func _run() -> void:
 	await _frames(8)
 	_check(is_equal_approx(repeated_angle, angle_before - 2.0) and is_equal_approx(arena.angle, repeated_angle),
 		"Held aim repeats slowly and stops immediately at key release")
-	var dial_origin: Vector2 = arena.hud.angle_dial.get_global_rect().position
+	var dial_transform: Transform2D = arena.hud.angle_dial.get_global_transform()
 	var dial_point: Vector2 = arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-58.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
-	await _mouse_click(dial_origin + dial_point)
+	await _mouse_click(dial_transform * dial_point)
 	_check(is_equal_approx(arena.angle, 58.0), "Clicking the dial sets the angle in the active seat's direction")
-	_mouse(dial_origin + dial_point, true)
+	_mouse(dial_transform * dial_point, true)
 	var aim_drag := InputEventMouseMotion.new()
-	aim_drag.position = dial_origin + arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-65.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
+	aim_drag.position = dial_transform * (arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-65.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0)
 	aim_drag.global_position = aim_drag.position
 	aim_drag.button_mask = MOUSE_BUTTON_MASK_LEFT
 	root.push_input(aim_drag, true)
@@ -165,7 +205,8 @@ func _run() -> void:
 	_check("sang phải" in arena.hud.wind_label.text, "HUD describes positive wind direction")
 	_check(arena.hud.vane_wind == 2.1 and not arena.hud.vane_has_previous,
 		"The wind arrow shows the signed field wind and hides history on the first turn")
-	_key(KEY_1, true)
+	_key(KEY_6, true)
+	_key(KEY_6, false)
 	await _frames(2)
 	var thirty: int = Rules.ITEM_COSTS[Rules.Item.DAMAGE_30]
 	_check(arena.hud.stamina_bars[shooter].value == arena.match_state.stamina_cap(shooter) - thirty, "The +30% shortcut spends stamina")
@@ -180,6 +221,10 @@ func _run() -> void:
 	_check(arena.hud.buff_panel.visible and arena.hud.buff_guard.visible
 		and arena.hud.buff_items[Rules.Item.DAMAGE_30].visible and arena.hud.buff_items[Rules.Item.DAMAGE_50].visible,
 		"The buff strip shows both damage items and Guard")
+	var buffs: Rect2 = arena.hud.buff_panel.get_global_rect()
+	var ruler: Rect2 = arena.hud.power_strip.get_global_rect()
+	_check(is_equal_approx(buffs.position.x, ruler.position.x) and buffs.end.y < ruler.position.y,
+		"The active buffs are aligned above the power ruler")
 
 	arena.hud.restart_button.grab_focus()
 	var aim_ticks: int = arena.match_state.aim_ticks
@@ -208,7 +253,7 @@ func _run() -> void:
 			break
 		await physics_frame
 	_check(arena.match_state.turn == 2, "The shot resolves and passes the turn")
-	await _frames(2)
+	await _wait_for_turn_controls(arena)
 	_check("Lượt 2/30  ·  P%d" % (2 - shooter) in arena.hud.status_label.text, "HUD announces the new shooter")
 	_check(arena.hud.power_enabled, "Aim controls are enabled for the next turn")
 	_check(not arena.hud.buff_panel.visible, "The next seat starts with an empty buff strip")
@@ -216,15 +261,15 @@ func _run() -> void:
 		"The next player's first turn hides the other player's wind history")
 	_check(arena.hud.get_node_or_null("fire") == null and not "fire" in arena.hud, "The HUD has no fire button")
 
-	var strip_origin: Vector2 = arena.hud.power_strip.get_global_rect().position
+	var strip_transform: Transform2D = arena.hud.power_strip.get_global_transform()
 	var scale_rect: Rect2 = arena.hud.POWER_SCALE
 	for mark in [0.0, 0.01, 0.63, 0.64, 1.0]:
-		var ruler_point := strip_origin + Vector2(lerpf(scale_rect.position.x, scale_rect.end.x, mark), scale_rect.position.y + 1.0)
+		var ruler_point := strip_transform * Vector2(lerpf(scale_rect.position.x, scale_rect.end.x, mark), scale_rect.position.y + 1.0)
 		await _mouse_click(ruler_point)
 		_check(is_equal_approx(arena.hud.power_mark, mark) and arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM,
 			"The ruler sets the exact force mark %s without charging" % mark)
-	var ruler_point := strip_origin + Vector2(scale_rect.position.x + scale_rect.size.x * 0.57, 4)
-	_mouse(strip_origin + Vector2(scale_rect.get_center().x, 4), true)
+	var ruler_point := strip_transform * Vector2(scale_rect.position.x + scale_rect.size.x * 0.57, 4)
+	_mouse(strip_transform * Vector2(scale_rect.get_center().x, 4), true)
 	var drag := InputEventMouseMotion.new()
 	drag.position = ruler_point
 	drag.global_position = ruler_point
@@ -234,7 +279,7 @@ func _run() -> void:
 	_mouse(ruler_point, false)
 	await _mouse_click(ruler_point, MOUSE_BUTTON_RIGHT)
 	_check(arena.hud.power_mark < 0.0 and arena.power == 0.0, "Right click clears the mark without charging")
-	var strip_center: Vector2 = strip_origin + arena.hud.POWER_BAR.get_center()
+	var strip_center: Vector2 = strip_transform * arena.hud.POWER_BAR.get_center()
 	aim_ticks = arena.match_state.aim_ticks
 	_mouse(strip_center, true)
 	await _frames(6)
@@ -245,7 +290,7 @@ func _run() -> void:
 	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing the power strip fires")
 
 	arena._restart()
-	await _frames(2)
+	await _wait_for_turn_controls(arena)
 	shooter = arena.match_state.active
 	_check(arena.match_state.turn == 1 and arena.hud.hp_bars[1].value == arena.match_state.max_hp[1], "Restart resets the match and HUD")
 	_check(arena.hud.status_label.text.begins_with("Lượt 1/30  ·  P%d" % (shooter + 1)), "HUD shows the rematch opener")
@@ -261,18 +306,37 @@ func _run() -> void:
 	_key(KEY_Q, false)
 	_check(not arena.match_state.rage_armed, "Q cancels an armed rage shot")
 	_check(not arena.hud.buff_panel.visible, "Canceling rage hides the empty buff strip")
-	_check(arena.hud.forecast_panel.visible and arena.hud.forecast_seats[0].text == "P%d" % (2 - shooter)
-		and arena.hud.forecast_note.text == "", "The forecast shows the opponent next after a plain shot")
 	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
-	_check(arena.hud.forecast_note.text == "+1 lượt cho P%d" % (2 - shooter)
-		and arena.hud.buff_items[Rules.Item.PLUS_ONE].is_visible_in_tree(),
-		"Clicking +1 in the vertical toolbar updates the forecast and buff strip")
+	_check(arena.hud.buff_items[Rules.Item.PLUS_ONE].is_visible_in_tree(),
+		"Clicking +1 in the vertical toolbar updates the buff strip")
 	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
 	_check(not arena.hud.buff_panel.visible, "Clicking the selected tool again clears its buff")
+	arena.match_state.item_charges[shooter][Rules.Item.TELEPORT] = 1
+	arena.match_state.item_charges[shooter][Rules.Item.FREEZE] = 1
+	arena.purchased_loadouts[shooter] = [Rules.Item.TELEPORT, Rules.Item.FREEZE]
+	arena.hud.set_carried_loadouts(arena.purchased_loadouts)
+	arena._refresh_hud()
 	var fly_button: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
+	var freeze_button: Button = arena.hud.item_buttons[Rules.Item.FREEZE]
+	_check(freeze_button.is_visible_in_tree() and not freeze_button.disabled, "Carried Freeze fills the spare bottom slot")
+	await _mouse_click(freeze_button.get_global_rect().get_center())
+	_check(arena.match_state.item_selected(Rules.Item.FREEZE), "The bottom slot selects carried Freeze")
+	await _mouse_click(freeze_button.get_global_rect().get_center())
+	_key(KEY_F, true)
+	_key(KEY_F, false)
+	_check(arena.match_state.item_selected(Rules.Item.TELEPORT) and arena.hud.buff_items[Rules.Item.TELEPORT].is_visible_in_tree(),
+		"F selects Bay and shows it above the power ruler")
+	arena._advance_rigs()
+	_check(arena.rigs[shooter].bay_equipped and not arena.rigs[1 - shooter].bay_equipped,
+		"Only the Bay user holds the paper plane")
+	_key(KEY_F, true)
+	_key(KEY_F, false)
+	_check(not arena.match_state.item_selected(Rules.Item.TELEPORT), "F also deselects Bay")
+	arena._advance_rigs()
+	_check(not arena.rigs[shooter].bay_equipped, "Canceling Bay restores the equipped weapon")
 	await _mouse_click(fly_button.get_global_rect().get_center())
 	_check(arena.match_state.item_selected(Rules.Item.TELEPORT) and arena.hud.dial_min == 0.0 and arena.hud.dial_max == 90.0,
-		"The Bay button by the dial activates the expanded angle range")
+		"The Bay button activates the expanded angle range")
 	await _mouse_click(fly_button.get_global_rect().get_center())
 	_key(KEY_3, true)
 	_key(KEY_3, false)
@@ -282,6 +346,7 @@ func _run() -> void:
 	_check(arena.match_state.active == 1 - shooter and arena.match_state.turn == 2
 		and arena.match_state.rage[shooter] == Rules.PASS_RAGE, "The pass button hands the turn over with rage")
 	_check("bỏ lượt" in arena.last_shot, "The feedback line reports the pass")
+	await _wait_for_turn_controls(arena)
 	arena.match_state.wind = -3.4
 	_key(KEY_P, true)
 	_key(KEY_P, false)
@@ -291,7 +356,7 @@ func _run() -> void:
 		"Hiệp trước compares against the same seat's previous playable turn")
 	await _check_charge_cycle(arena)
 	arena._restart()
-	await _frames(2)
+	await _wait_for_turn_controls(arena)
 	shooter = arena.match_state.active
 	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
 	_check(not arena.hud.help_open(), "The guide starts closed")
@@ -312,7 +377,7 @@ func _run() -> void:
 	_key(KEY_UP, true)
 	_key(KEY_3, true)
 	_key(KEY_3, false)
-	await _mouse_click(arena.hud.power_strip.get_global_rect().position + arena.hud.POWER_BAR.get_center())
+	await _mouse_click(arena.hud.power_strip.get_global_transform() * arena.hud.POWER_BAR.get_center())
 	_key(KEY_RIGHT, false)
 	_key(KEY_UP, false)
 	_check(arena.angle == guide_angle and arena.match_state.feet[shooter] == guide_feet,
@@ -339,26 +404,65 @@ func _run() -> void:
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "Escape returns to the hub")
 	_key(KEY_ESCAPE, false)
 	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
-	await _mouse_click(current_scene.items_toggle.get_global_rect().get_center())
-	_check(not current_scene.duel_items_enabled and current_scene.item_strip.modulate.a < 0.5,
-		"The room can turn match items off and dims the item strip")
+	await _mouse_click(current_scene.purchase_shop_buttons[0].get_global_rect().get_center())
+	_check(current_scene.purchased_loadouts[0][0] == Rules.Item.FREEZE,
+		"Clicking the Freeze icon adds it to P1's purchased slots")
+	await _mouse_click(current_scene.purchase_buttons[0].get_global_rect().get_center())
+	_check(current_scene.purchased_loadouts[0][0] == -1, "Clicking a carried icon removes it")
+	await _mouse_click(current_scene.purchase_seat_buttons[1].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[1].get_global_rect().get_center())
+	_check(current_scene.purchased_loadouts[1][0] == Rules.Item.TELEPORT, "The shop adds to the selected seat")
+	await _mouse_click(current_scene.purchase_buttons[3].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_seat_buttons[0].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[0].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[0].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[0].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_shop_buttons[1].get_global_rect().get_center())
+	_check("đầy" in current_scene.purchase_status.text and current_scene.purchased_loadouts[0].count(Rules.Item.FREEZE) == 3,
+		"A full bag refuses another item and explains why")
+	await _mouse_click(current_scene.purchase_buttons[1].get_global_rect().get_center())
+	await _mouse_click(current_scene.purchase_buttons[2].get_global_rect().get_center())
+	var empty_wallet := Profile.load_profile().duplicate(true)
+	empty_wallet.wallet.gold = 0
+	var ledger_size: int = empty_wallet.ledger.size()
+	_check(Economy._buy_battle_items(empty_wallet, 1) != OK and empty_wallet.wallet.gold == 0
+		and empty_wallet.ledger.size() == ledger_size, "Insufficient gold leaves the wallet and ledger unchanged")
+	var gold_before: int = Economy.balance(Profile.load_profile(), "gold")
 	arena = await _play_from_room()
+	_check(Economy.balance(Profile.load_profile(), "gold") == gold_before - Economy.BATTLE_ITEM_PRICE
+		and arena.match_state.item_charges[0].get(Rules.Item.FREEZE, 0) == 1,
+		"Starting the match charges the selected item and carries one use")
+	if arena.match_state.active != 0:
+		_check(not arena.hud.item_buttons[Rules.Item.FREEZE].visible, "P2 does not see P1's purchased Freeze")
+		await _mouse_click(arena.hud.pass_button.get_global_rect().get_center())
+		await _wait_for_turn_controls(arena)
+	var bought_freeze: Button = arena.hud.item_buttons[Rules.Item.FREEZE]
+	_check(arena.match_state.active == 0 and bought_freeze.is_visible_in_tree() and not bought_freeze.disabled,
+		"P1's purchased Freeze appears when P1 can use it")
+	await _mouse_click(bought_freeze.get_global_rect().get_center())
+	_check(arena.match_state.item_selected(Rules.Item.FREEZE), "The purchased Freeze button works after entering from the room")
+	await _mouse_click(bought_freeze.get_global_rect().get_center())
 	_check(arena.match_state.map_id == Maps.Id.ROOFTOP and arena.get_node("Rooftop").visible,
 		"Rooftop selection still opens the original arena")
 	_check(not arena.practice and "Chơi lại" in arena.hud.restart_button.tooltip_text, "Duel matches keep the duel HUD")
-	_check(not arena.hud.item_buttons[0].visible and arena.hud.items_off_label.visible,
-		"The duel HUD announces the items-off configuration")
+	_check(arena.hud.item_buttons[0].visible and not arena.hud.items_off_label.visible,
+		"Standard combat items remain available")
 	_key(KEY_3, true)
 	_key(KEY_3, false)
-	_check(not arena.match_state.toggle_item(Rules.Item.PLUS_ONE) and arena.match_state.stamina[0] == arena.match_state.stamina_cap(0),
-		"Disabled items cannot be selected through either the keyboard or the rules")
+	_key(KEY_F, true)
+	_key(KEY_F, false)
+	_check(not arena.match_state.item_selected(Rules.Item.TELEPORT), "F respects the room item switch")
+	_check(arena.match_state.can_toggle_item(Rules.Item.PLUS_ONE), "Standard combat items are available without purchase")
 	_check(arena.match_state.can_toggle_item(Rules.Item.DAMAGE_30) and arena.hud.damage_buttons[0].visible,
 		"Damage items stay available when match items are off")
-	await _mouse_click(arena.hud.restart_button.get_global_rect().get_center())
-	_check(not arena.match_state.items_enabled, "Restart preserves the duel configuration")
+	arena._restart()
+	_check(arena.match_state.items_enabled and arena.match_state.item_charges[0].get(Rules.Item.FREEZE, 0) == 0,
+		"Restart does not restore purchased items")
+	_check(not arena.hud.item_buttons[Rules.Item.FREEZE].visible, "Restart clears the purchased Freeze slot")
+	await _wait_for_turn_controls(arena)
 	await _check_practice_flow()
 	if not failed:
-		print("PASS: lobby, player toolbar, shop, bag, wallet, workshop, room tabs, both maps, movement, aim, fire, skills, damage, HUD, restart, practice range and return paths")
+		print("PASS: lobby, player toolbar, shop, bag, wallet, workshop, room tabs, all maps, movement, aim, fire, skills, damage, HUD, restart, practice range and return paths")
 	_finish(int(failed))
 
 
@@ -438,21 +542,33 @@ func _check_profile_migration() -> void:
 	_check(not legacy_look.has("hat") and not legacy_look.has("outfit") and legacy_look.frame == "male"
 		and Catalog.wears_clothing_parts(legacy_look, Economy.FORGE_ITEM),
 		"A v1 profile repairs its approved kit and drops unavailable attire from the active look")
-	var unavailable := {"shirt": "shirt_quilt", "hat": "hat_scout", "hair": "hair_bob", "weapon": "weapon_cannon"}
+	var unavailable := {"shirt": "shirt_quilt", "hat": "hat_scout", "hair": "hair_ponytail", "weapon": "weapon_cannon"}
 	var base_art := ProfileArt.look(Catalog.fitting_look(unavailable))
 	_check(Catalog.playable_loadout(unavailable) == {"weapon": "weapon_cannon"} and base_art.get("body") == 0,
 		"An expired or retired outfit resolves to the compatible base art without equipping extra stats")
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, Economy.FORGE_ITEM, Stones.key("enhance", 1), "migration") == OK,
 		"A wallet transaction migrates a v1 profile")
 	var migrated := Profile.load_profile()
+	_check(Profile.owned_count(migrated, "hair_bob") == 1
+		and Profile.owned_count(migrated, "hair_tousled") == 1
+		and Profile.owned_count(migrated, "hair_swept") == 0,
+		"An existing profile receives Bob once and keeps Swept as a shop offer")
 	_check(int(migrated.schema_version) == Profile.VERSION
 		and Profile.item_record(migrated, "hat_scout").instance_id == "original-hat"
-		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold) - 60,
-		"Migration preserves archived item IDs and charges the expected Gold")
+		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold),
+		"Migration preserves archived item IDs and enhancement costs no Gold")
 	_check(Profile.item_record(migrated, "outfit_female_courier").instance_id == "original-set"
 		and Catalog.offer("glasses_mist").is_empty() and Economy.transact(Economy.Action.BUY, "glasses_mist") != OK
 		and Profile.save_loadout(migrated, {"hat": "hat_scout"}) == ERR_INVALID_DATA,
 		"Archived items keep their instance but cannot be purchased or equipped")
+	for id: String in Catalog.HIDDEN_HATS:
+		var fixture := migrated.duplicate(true)
+		fixture.items.append({"instance_id": "hidden-hat-fixture", "item_id": id})
+		fixture.loadouts[0].slots.hat = "hidden-hat-fixture"
+		_check(not Profile.loadout(fixture).has("hat")
+			and fixture.loadouts[0].slots.hat == "hidden-hat-fixture"
+			and fixture.items.back().item_id == id,
+			"A saved hidden hat stays owned but is excluded from the active look: %s" % id)
 	var basic_weapons: Array = migrated.items.filter(func(record: Dictionary) -> bool:
 		return Catalog.item(record.item_id).has("combat"))
 	_check(basic_weapons.size() == 9, "Existing profiles receive all nine basic weapons once")
@@ -478,10 +594,35 @@ func _check_stones() -> void:
 	var target := Economy.FORGE_ITEM
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.wallet.gold = 100_000
-		return OK) == OK, "The stone fixture can fund tiers 1–5")
+		var armour := Profile.item_record(data, target)
+		armour.enhance_level = 0
+		armour.enhance_xp = 0
+		return OK) == OK, "The stone fixture starts the armour at +0")
 	for tier in range(2, 6):
 		_check(Economy.use_stone(enhance, target, Stones.key("enhance", tier), "enhance-%d" % tier) == OK
-			and Economy.level(Profile.load_profile()) == tier, "Enhancement reaches +%d from the matching tier" % tier)
+			and Economy.level(Profile.load_profile()) == tier - 1, "A tier %d stone reaches +%d for sure" % [tier, tier - 1])
+	var tier_five_enhance := Stones.key("enhance", 5)
+	var tier_one_enhance := Stones.key("enhance", 1)
+	_check(is_equal_approx(Stones.enhance_chance(9, 5, 3), 57.6) and Stones.enhance_chance(5, 5, 2) == 100.0
+		and is_equal_approx(Stones.enhance_chance(1, 1, 1), 80.0)
+		and is_equal_approx(Stones.enhance_chance(12, 5, 3, true), 9.0)
+		and Stones.enhance_chance(1, 1, 4) == 0.0,
+		"Enhancement chance follows gunny-online: base × 2^(tier−1) × stones, ×1.25 with luck, 1–3 stones")
+	var request := Economy.enhance_request(tier_one_enhance)
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[tier_one_enhance] = 4
+		return Economy._enhance(data, target, request, "enhance-miss", 0.99)) == OK,
+		"A missed enhancement records its transaction")
+	var missed := Profile.load_profile()
+	_check(not Economy.stone_receipt(missed, "enhance-miss").success and Economy.level(missed) == 4
+		and Stones.count(missed, tier_one_enhance) == 3 and int(missed.wallet.gold) == 100_000,
+		"A miss below +5 keeps the level, spends the stone and costs no Gold")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._enhance(data, target, request, "enhance-hit", 0.0)) == OK
+		and Economy.level(Profile.load_profile()) == 5, "A hit raises the armour to its +5 cap")
+	_check(Economy.enhance(target, Economy.enhance_request(""), "empty") != OK
+		and Economy.enhance_problem(Profile.load_profile(), target, Economy.enhance_request(tier_five_enhance, 4)) != "",
+		"Enhancement needs one to three stones")
 	var previous := Profile.load_profile()
 	var level_one := Stones.key("enhance", 1)
 	_check(Economy.use_stone(enhance, target, level_one, "capped") != OK
@@ -522,15 +663,15 @@ func _check_stones() -> void:
 		weapon.enhance_level = 5
 		weapon.enhance_xp = 153
 		weapon.composition = {"attack": 2}
-		data.stones[weapon_stone] = 14
+		data.stones[weapon_stone] = 8
 		return OK) == OK, "The weapon fixture starts with a saved old +5 upgrade")
-	for attempt in 13:
-		_check(Economy.use_stone(enhance, "weapon_clay", weapon_stone, "weapon-milestone-%d" % attempt) == OK,
-			"Weapon XP advances through a real forge transaction")
+	for attempt in 7:
+		_check(Profile.update(func(data: Dictionary) -> Error:
+			return Economy._enhance(data, "weapon_clay", Economy.enhance_request(weapon_stone), "weapon-milestone-%d" % attempt, 0.0)) == OK,
+			"A weapon enhancement goes through a real forge transaction")
 		var data := Profile.load_profile()
 		var level := Economy.weapon_level(data, standard)
-		var expected_level: int = [5, 6, 7, 7, 8, 9, 9, 10, 10, 10, 11, 11, 12][attempt]
-		_check(level == expected_level, "Weapon levels survive reloading at every milestone")
+		_check(level == 6 + attempt, "Weapon levels survive reloading at every milestone")
 		var expected_attack := 160 if level == 12 else (124 if level >= 10 else 104)
 		_check(Economy.gear_stats(data, {"weapon": "weapon_clay"}).attack == expected_attack,
 			"The milestone scales weapon points, then adds composition across skins")
@@ -543,6 +684,39 @@ func _check_stones() -> void:
 				"The +12 shared weapon upgrade reaches the combat config on all four attributes")
 	_check(Economy.use_stone(enhance, "weapon_standard", weapon_stone, "weapon-cap") != OK
 		and Stones.count(Profile.load_profile(), weapon_stone) == 1, "Weapon +12 rejects another stone")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		var weapon := Profile.item_record(data, "weapon_standard")
+		weapon.enhance_level = 6
+		weapon.enhance_xp = Stones.LEVEL_XP[6]
+		data.stones[Stones.key("enhance", 1)] = 3
+		data.stones[Stones.LUCKY] = 1
+		data.stones[Stones.PROTECT] = 1
+		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true, true),
+			"weapon-protected", 0.99)) == OK, "A protected attempt records its transaction")
+	var guarded := Profile.load_profile()
+	_check(Economy.weapon_level(guarded, standard) == 6 and Stones.count(guarded, Stones.LUCKY) == 0
+		and Stones.count(guarded, Stones.PROTECT) == 0, "Protection keeps +6 on a miss and both charms are spent")
+	_check(Economy.enhance_problem(guarded, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true)) != "",
+		"A charm cannot be used without stock")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = Economy.charm_price(Stones.PROTECT) + 50
+		return Economy._buy_charm(data, Stones.PROTECT)) == OK
+		and Stones.count(Profile.load_profile(), Stones.PROTECT) == 1
+		and Economy.balance(Profile.load_profile(), "gold") == 50
+		and Profile.load_profile().ledger[-1].operation == "buy_charm",
+		"A protection charm is bought for gold at the forge")
+	_check(Economy.charm_problem(Profile.load_profile(), Stones.LUCKY) == "Thiếu Vàng"
+		and Profile.update(func(data: Dictionary) -> Error: return Economy._buy_charm(data, Stones.LUCKY)) != OK,
+		"A charm purchase is refused without enough gold")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.PROTECT] = 0
+		return OK)
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 2),
+			"weapon-drop", 0.99)) == OK
+		and Economy.weapon_level(Profile.load_profile(), standard) == 5
+		and Stones.count(Profile.load_profile(), Stones.key("enhance", 1)) == 0,
+		"An unprotected miss from +5 or higher drops one level")
 
 
 func _check_room_weapons(room) -> void:
@@ -560,31 +734,28 @@ func _check_room_weapons(room) -> void:
 				picker.item_selected.emit(index)
 				break
 		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("enhance", 2)] = Stones.count(data, Stones.key("enhance", 2)) + 1
+		return OK) == OK, "The room fixture holds a sure-hit enhancement stone")
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_lightning",
-		Stones.key("enhance", 1), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
+		Stones.key("enhance", 2), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
 	room._set_fair_mode(true)
-	_check(room.weapon_selectors[0].disabled and room.weapon_selectors[0].selected == 0
-		and room.fighter_loadouts[0].weapon == "weapon_lightning", "Fair room displays Cannon without erasing selection")
+	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_lightning",
+		"Fair room keeps the selected weapon available")
 	room._set_fair_mode(false)
 	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_lightning",
 		"Actual-stats mode restores the chosen weapon")
 	var fair = load("res://battle/skyport.tscn").instantiate()
+	fair.fair_mode = true
 	fair.fighter_loadouts = room.fighter_loadouts.duplicate(true)
 	root.add_child(fair)
 	fair.set_physics_process(false)
 	_check(fair.match_state.max_hp == PackedInt32Array([1000, 1000])
-		and not fair.match_state.weapons[0].has("id") and not fair.match_state.weapons[1].has("id"),
-		"Fair mode locks both seats to standard HP and weapon rules")
-	_check(fair.rigs[0].loadout.get("weapon") == Catalog.DEMO_DEFAULT_WEAPON
-		and fair._volley_weapon() == "cannon", "Fair mode uses the demo Cannon appearance and effects")
-	fair.match_state.turn = 29
-	fair._refresh_hud()
-	_check(fair.hud.forecast_panel.visible and fair.hud.forecast_chips[0].visible
-		and not fair.hud.forecast_chips[1].visible, "Turn 29 displays only the remaining forecast")
-	fair.match_state.turn = 30
-	fair._refresh_hud()
-	_check(not fair.hud.forecast_panel.visible, "Turn 30 hides the forecast")
-	fair.match_state.turn = 1
+		and fair.match_state.weapons[0].id == "lightning" and fair.match_state.weapons[1].id == "grenade"
+		and fair.match_state.weapons[0].damage == 220 and not fair.match_state.weapons[0].has("agi"),
+		"Fair mode keeps weapon mechanics and ignores equipment upgrades")
+	_check(fair.rigs[0].loadout.get("weapon") == "weapon_lightning"
+		and fair._volley_weapon() == "lightning", "Fair mode uses the selected weapon appearance and effects")
 	var before_forfeit := Profile.load_profile()
 	fair.hud.set_help_open(true)
 	for child in fair.hud.help_panel.get_children():
@@ -659,10 +830,14 @@ func _check_room_weapons(room) -> void:
 
 func _check_charge_cycle(arena) -> void:
 	arena._restart()
+	await _wait_for_turn_controls(arena)
 	arena.match_state.aim_ticks = 2
 	_key(KEY_SPACE, true)
+	await _frames(66)
+	_check(absf(arena.power - 1.0 / 3.0) < 0.02 and not arena.charge_returning,
+		"After 1.1 seconds the power bar reaches one third at the slower speed")
 	var peak_frames := roundi(arena.CHARGE_SECONDS / Rules.STEP)
-	await _frames(peak_frames + 20)
+	await _frames(peak_frames - 66 + 20)
 	_check(arena.charge_returning and arena.power > 0.0 and arena.power < 1.0 and arena.match_state.aim_ticks == 2,
 		"A held charge rebounds from full power even when the turn clock is nearly out")
 	var shown_power: float = arena.hud.power_value
@@ -671,8 +846,9 @@ func _check_charge_cycle(arena) -> void:
 		"Releasing during rebound launches at the displayed power")
 
 	arena._restart()
+	await _wait_for_turn_controls(arena)
 	var shooter: int = arena.match_state.active
-	var center: Vector2 = arena.hud.power_strip.get_global_rect().position + arena.hud.POWER_BAR.get_center()
+	var center: Vector2 = arena.hud.power_strip.get_global_transform() * arena.hud.POWER_BAR.get_center()
 	_mouse(center, true)
 	await _frames(peak_frames * 2 + 2)
 	_check(arena.match_state.turn == 2 and arena.match_state.phase == Rules.Phase.AIM and arena.power == 0.0
@@ -818,6 +994,7 @@ func _check_camera_and_minimap() -> void:
 func _check_admin_aim() -> void:
 	var arena = load("res://battle/skyport.tscn").instantiate()
 	root.add_child(arena)
+	await _wait_for_turn_controls(arena)
 	arena.match_state.wind = 0.0
 	arena._set_angle(20.0)
 	var button: Button = arena.hud.admin_aim_button
@@ -827,6 +1004,13 @@ func _check_admin_aim() -> void:
 		_check(arena.angle == 30.0 and arena.hud.power_mark == 0.48 and "Trúng thẳng" in arena.last_shot
 			and arena.match_state.turn == 1 and arena.match_state.flights.is_empty(),
 			"The admin button places the recommended angle and power mark without firing")
+		arena._update_admin_path()
+		_check(arena.admin_trace and arena.admin_path.size() > 2 and arena.admin_impact.is_finite(),
+			"The admin calculator draws a red preview path to the predicted impact")
+		arena._set_angle(35.0)
+		var previous_end: Vector2 = arena.admin_impact
+		arena._update_admin_path()
+		_check(arena.admin_impact != previous_end, "The admin preview follows the angle")
 	arena._set_angle(45.0)
 	var shortcut := InputEventKey.new()
 	shortcut.keycode = KEY_D
@@ -845,6 +1029,7 @@ func _check_volley_reactions() -> void:
 		["Freeze misses", Rules.Item.FREEZE, 0, 20.0, 0.75, true, "Băng trượt"],
 		["P1 teleports", Rules.Item.TELEPORT, 0, 45.0, 0.45, false, "P1 đã bay tới chỗ mới"],
 		["P2 teleports", Rules.Item.TELEPORT, 1, 45.0, 0.45, false, "P2 đã bay tới chỗ mới"],
+		["P1 teleports onto Rainbow", Rules.Item.TELEPORT, 0, 45.0, 0.45, false, "P1 đã bay tới chỗ mới", Maps.Id.RAINBOW],
 		["Normal shot hits", -1, 0, 45.0, 0.45, false, "P2 mất"],
 		["Normal shot misses", -1, 0, 20.0, 0.75, true, "Chạm tháp"],
 		["Normal shot hits self", -1, 0, 80.0, 0.0, true, "P1 mất"],
@@ -852,11 +1037,16 @@ func _check_volley_reactions() -> void:
 	]
 	for shot: Array in cases:
 		var arena = load("res://battle/skyport.tscn").instantiate()
+		if shot.size() > 7:
+			arena.map_id = shot[7]
 		root.add_child(arena)
 		arena.set_physics_process(false)
 		var shooter: int = shot[2]
 		arena.match_state.active = shooter
 		arena.match_state.wind = 0.0
+		var rainbow_cooldown := shot.size() > 7
+		if rainbow_cooldown:
+			arena.match_state.delay[1 - shooter] = 10000
 		if shot[1] >= 0:
 			arena._toggle_item(shot[1])
 		arena._start_charge(arena.ChargeSource.BUTTON)
@@ -872,9 +1062,82 @@ func _check_volley_reactions() -> void:
 		_check((arena.rigs[shooter]._shake == 0.0) == shot[5], "%s reacts according to the outcome" % shot[0])
 		_check(arena.rigs[1 - shooter]._shake == INF, "%s never shakes the other seat" % shot[0])
 		if shot[1] == Rules.Item.TELEPORT:
-			_check(arena.rigs[shooter].is_flying() and not arena.rigs[1 - shooter].is_flying(),
-				"%s animates the shooter after the turn changes" % shot[0])
+			_check(not arena.rigs[shooter].is_flying() and arena.teleport_visual.get("seat", -1) == shooter
+				and arena.teleport_visual.get("to", Vector2.INF) == arena.match_state.feet[shooter],
+				"%s teleports the shooter without a flight arc" % shot[0])
+			arena.teleport_visual.age = arena.TELEPORT_VISUAL_DURATION - Rules.STEP * 0.5
+			arena._physics_process(Rules.STEP)
+			_check(arena.teleport_visual.is_empty(), "%s clears the teleport visual on time" % shot[0])
+		if rainbow_cooldown:
+			arena._refresh_hud()
+			var bay: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
+			_check(bay.disabled and "Hồi sau 1 lượt nữa" in bay.tooltip_text, "Bay HUD reports the remaining cooldown")
+			arena._pass_turn()
+			_check(not bay.disabled and arena.match_state.charges_left(Rules.Item.TELEPORT) == 1,
+				"Bay HUD re-enables when the cooldown expires")
 		arena.free()
+	var teleport_arena = load("res://battle/skyport.tscn").instantiate()
+	root.add_child(teleport_arena)
+	teleport_arena.set_physics_process(false)
+	_check(is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_DEPARTURE_DURATION), 0.5)
+		and is_equal_approx(teleport_arena.TELEPORT_DEPARTURE_DURATION * 2.0, teleport_arena.TELEPORT_ARRIVAL_DURATION)
+		and is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_VISUAL_DURATION), 1.0),
+		"Teleport departure is twice as fast while arrival keeps its timing")
+	teleport_arena.volley_shooter = 0
+	var origin: Vector2 = teleport_arena.match_state.feet[0]
+	teleport_arena.match_state.events.clear()
+	teleport_arena.match_state.events.append({"type": "teleport", "from": origin, "to": origin, "ok": false})
+	teleport_arena._consume_events()
+	_check(teleport_arena.teleport_visual.is_empty(), "Blocked teleport produces no teleport visual")
+	var reduced_before := Rig.reduced_motion
+	Rig.reduced_motion = true
+	teleport_arena.match_state.events.append({"type": "teleport", "from": origin, "to": origin + Vector2(100, 0), "ok": true})
+	teleport_arena._consume_events()
+	_check(teleport_arena.teleport_visual.is_empty() and not teleport_arena.rigs[0].is_flying(),
+		"Reduced motion teleports immediately without flight or moving streaks")
+	Rig.reduced_motion = reduced_before
+	teleport_arena.free()
+
+
+## SD-12 GM-14: ↑/↓ and the angle dial re-aim the rounds still waiting in a +1/+2 volley.
+func _check_round_aim() -> void:
+	var arena = load("res://battle/skyport.tscn").instantiate()
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	arena.intro_remaining = 0.0
+	var state: Rules = arena.match_state
+	state.wind = 0.0
+	arena._toggle_item(Rules.Item.PLUS_TWO)
+	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena.angle = 50.0
+	arena.power = 0.6
+	arena._release_charge(arena.ChargeSource.BUTTON)
+	_check(state.next_round_pending() and "Viên 2/3" in arena.last_shot and arena.hud.dial_enabled,
+		"A +2 volley announces the second round and keeps the angle dial live")
+	var up := InputEventKey.new()
+	up.keycode = KEY_UP
+	up.pressed = true
+	arena._input(up)
+	up = up.duplicate()
+	up.pressed = false
+	arena._input(up)
+	_check(is_equal_approx(state.next_round_angle(), 51.0) and is_equal_approx(arena.angle, 51.0)
+		and "51°" in arena.last_shot, "↑ during the volley re-aims the next round by one degree")
+	arena.hud.angle_selected.emit(55.0)
+	_check(is_equal_approx(state.next_round_angle(), 55.0), "The angle dial re-aims the next round")
+	var second_round_angle := NAN
+	for _step in range(600):
+		if state.phase != Rules.Phase.FLIGHT:
+			break
+		arena._physics_process(Rules.STEP)
+		if is_nan(second_round_angle) and state.flights.any(func(flight: Dictionary) -> bool: return flight.round == 1):
+			second_round_angle = state.next_round_angle()
+			_check(state.flights.any(func(flight: Dictionary) -> bool: return flight.round == 0),
+				"The second round leaves while the first is still airborne")
+	_check(second_round_angle == 55.0, "The second round leaves at the re-aimed angle")
+	_check(state.phase == Rules.Phase.AIM and arena.hud.dial_enabled and not state.next_round_pending(),
+		"After the volley the dial belongs to the next aim phase")
+	arena.queue_free()
 
 
 func _check(condition: bool, message: String) -> void:
@@ -904,7 +1167,11 @@ func _check_lobby() -> void:
 	_check(hub_attack == "Công %d" % hub_summary.stats.attack, "The Person card shows total Công from the shared summary")
 	_check(menu.content.get_global_rect().end.y <= menu.toolbar_panel.get_global_rect().position.y,
 		"The Person page stays above the toolbar")
-	var retired := ["hat_scout", "hair_bob", "glasses_mist", "shirt_quilt", "outfit_female_courier"]
+	var retired := ["hat_scout", "glasses_mist", "shirt_quilt"]
+	for slot: String in ["hair", "outfit"]:
+		for definition: Dictionary in Catalog.options(slot):
+			if not Catalog.can_equip(definition.item_id):
+				retired.append(definition.item_id)
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		for id: String in retired:
 			data.items.append(Profile.new_item(id))
@@ -913,6 +1180,12 @@ func _check_lobby() -> void:
 	_check(menu.current_page == "bag" and browser.visible and not browser.is_shop, "The toolbar opens the owned inventory")
 	_check(retired.all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
 		"The bag hides retired clothing even when the profile owns it")
+	_check(Catalog.offers().all(func(offer: Dictionary) -> bool: return not retired.has(offer.item_id)),
+		"The shop hides every incompatible hair and set")
+	for id: String in retired:
+		var slot: String = Catalog.item(id).slot_type
+		_check(not Catalog.playable_loadout({slot: id}).has(slot),
+			"Archived item %s cannot appear on a saved look" % id)
 	var saved: Dictionary = browser.committed.duplicate()
 	browser.show_owned("weapon_cannon")
 	_check(browser.detail_value.text == "Sát thương 225", "The bag shows the balanced Cannon damage")
@@ -930,7 +1203,8 @@ func _check_lobby() -> void:
 	browser.show_page(false, Profile.load_profile())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _mouse_click(browser.filters.back().get_global_rect().get_center())
-	_check(browser.visible_ids.size() == 2 and "outfit_male_scout" in browser.visible_ids, "The Set tab contains only the two compatible presets")
+	_check(browser.visible_ids.size() == 3 and "outfit_male_scout" in browser.visible_ids
+		and "outfit_male_captain" in browser.visible_ids, "The Set tab contains only the compatible presets")
 	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft.get("outfit") == "outfit_male_pilot"
@@ -1054,15 +1328,21 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
 	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 3
+		and browser.visible_ids.has("hair_swept")
 		and not browser.visible_ids.has("weapon_brass"), "The shop hides archived weapon skins")
+	browser.search.text = Catalog.item("hair_swept").name
+	browser.search.text_changed.emit(browser.search.text)
+	_check(browser.selected_id == "hair_swept" and browser.rig.loadout.hair == "hair_swept"
+		and browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_swept,
+		"The Swept shop offer previews the registered B hair")
 	browser.search.text = "Kính Sương"
 	browser.search.text_changed.emit(browser.search.text)
 	_check(browser.visible_ids.is_empty(), "An archived cosmetic is absent from shop search")
-	var shop_item := "hair_swept"
-	browser.search.text = "Tóc Vuốt xanh"
+	var shop_item := "hat_aviator"
+	browser.search.text = "Mũ Phi công"
 	browser.search.text_changed.emit(browser.search.text)
 	_check(browser.selected_id == shop_item and browser.visible_ids.size() == 1, "Shop search narrows the item cards")
-	_check(browser.rig.loadout.hair == shop_item and Profile.loadout(Profile.load_profile()) == saved,
+	_check(browser.rig.loadout.hat == shop_item and Profile.loadout(Profile.load_profile()) == saved,
 		"Trying on a shop item does not modify the saved loadout")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.confirmation.visible, "Buying opens a price confirmation")
@@ -1081,22 +1361,63 @@ func _check_lobby() -> void:
 	_check(menu.current_page == "bag" and browser.selected_id == shop_item, "Owned offers open that item in the bag")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
-	_check(Profile.loadout(Profile.load_profile()).hair == shop_item, "Saving the outfit persists the purchased cosmetic")
+	_check(Profile.loadout(Profile.load_profile()).hat == shop_item, "Saving the outfit persists the purchased cosmetic")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
-	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
+	var workshop = menu.workshop
+	_check(workshop.grid_cells.size() > 0 and not workshop.picking_stone, "The forge opens on the equipment grid")
+	await _mouse_click(workshop.grid_cells[0].get_global_rect().get_center())
+	_check(workshop.picking_stone, "Choosing equipment moves the grid to enhancement stones")
+	workshop.stone_id = Stones.key("enhance", 2)
+	workshop._build()
+	await _mouse_click(workshop.quantity_buttons[1].get_global_rect().get_center())
+	_check(workshop.quantity == 1, "Quantity stays within the stones owned")
+	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	_check(workshop.lucky, "The luck charm toggles from the forge panel")
+	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = maxi(Economy.balance(data, "gold"), 1000)
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop._build()
+	var charms_before := Stones.count(workshop.profile, Stones.LUCKY)
+	var gold_before := Economy.balance(workshop.profile, "gold")
+	await _mouse_click(workshop.buy_buttons[0].get_global_rect().get_center())
+	_check(Stones.count(Profile.load_profile(), Stones.LUCKY) == charms_before + 1
+		and Economy.balance(Profile.load_profile(), "gold") == gold_before - Economy.charm_price(Stones.LUCKY)
+		and workshop.status.text.begins_with("Đã mua"), "The forge buy button sells a luck charm for gold")
+	await _mouse_click(workshop.action_button.get_global_rect().get_center())
+	_check(workshop.banner.visible and workshop.status.text.begins_with("Thành công"), "A forge shows the result banner")
 	menu.workshop._switch(3)
 	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
-	_check(Economy.level(Profile.load_profile()) == 1 and Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
-		"The workshop forges and crafts through the gold wallet")
+	_check(Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
+		"The workshop crafts Kính Lam through the gold wallet")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).get("outfit") == "outfit_male_pilot",
 		"The bag saves the active outfit slot")
+	var before_hair := Profile.loadout(Profile.load_profile())
+	browser.show_owned("hair_bob")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.rig.loadout.get("hair") == "hair_bob"
+		and browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_bob,
+		"Equipping Bob updates the avatar to the registered hair")
+	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_bob",
+		"Bob persists after saving from the bag")
+	browser.show_owned("hair_tousled")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_tousled,
+		"The bag previews the registered Tousled hair")
+	await _mouse_click(browser.save_button.get_global_rect().get_center())
+	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_tousled",
+		"Tousled persists after saving from the bag")
+	_check(Profile.save_loadout(Profile.load_profile(), before_hair) == OK, "Restore hair after checking the bag")
+	browser.show_page(false, Profile.load_profile())
 	await _check_wardrobe_tabs(browser)
 	await _check_bag_keyboard_and_empty(browser)
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
@@ -1124,10 +1445,49 @@ func _check_lobby() -> void:
 	_key(KEY_ESCAPE, false)
 	await _wait_for_scene("Lobby")
 
-	_key(KEY_RIGHT, true)
-	_key(KEY_RIGHT, false)
+	var map = current_scene
+	_check(map.area_buttons.size() == 9, "The island lobby has nine buildings")
+	var locked := ["airship_dock", "hall_of_fame", "wind_academy", "team_arena", "wind_cave"]
+	_check(locked.all(func(key: String) -> bool: return not map._info[key].data.open and map._info[key].layer.visible),
+		"Five buildings are locked and drawn greyed")
+	map.area_buttons.duel.grab_focus()
+	_key(KEY_LEFT, true)
+	_key(KEY_LEFT, false)
 	await _frames(2)
-	_check(current_scene.area_buttons["practice"].has_focus(), "Right moves focus to the practice button")
+	var left_of: Button = map.get_viewport().gui_get_focus_owner()
+	_check(map.area_buttons.values().has(left_of) and left_of != map.area_buttons.duel
+		and left_of.get_global_rect().get_center().x < map.area_buttons.duel.get_global_rect().get_center().x,
+		"Left moves focus to a building west of the arena")
+	map.area_buttons.airship_dock.grab_focus()
+	await _frames(2)
+	_check(map.hint.visible and map.hint.get_node("Text").text == "Sắp có · Đấu mạng", "A focused locked building shows its Sắp có card")
+	_check(not Rect2(864, 81, 96, 351).intersects(map.hint.get_global_rect()) and not Rect2(0, 0, 960, 49).intersects(map.hint.get_global_rect()),
+		"The hover card stays clear of the HUD zones")
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await _frames(3)
+	_check(current_scene == map and map.player_menu.current_page == "home", "A locked building does not open anything")
+	var arena_tag: Rect2 = map._info.duel.tag
+	_check(map.area_buttons.duel._has_point(arena_tag.get_center() - map.area_buttons.duel.position)
+		and not map.area_buttons.duel._has_point(Vector2.ZERO), "The arena hit area follows its label and outline")
+	map.area_buttons.forge.grab_focus()
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await _frames(3)
+	_check(map.player_menu.current_page == "forge", "The forge building opens the workshop")
+	map.player_menu.open("home")
+	await _mouse_click(map.area_buttons.market.get_global_rect().position + map._info.market.tag.get_center() - map.area_buttons.market.position)
+	_check(map.player_menu.current_page == "shop", "The cloud market opens the shop")
+	map.player_menu.open("home")
+	await _frames(2)
+	_check(map.player_menu.side_buttons.size() == 4, "The right column has four coming-soon buttons")
+	await _mouse_click(map.player_menu.side_buttons.quest.get_global_rect().get_center())
+	_check(map.player_menu.current_page == "home" and map.player_menu.hint.visible, "A locked side button only shows its Sắp có card")
+	map.area_buttons.duel.grab_focus()
+	_key(KEY_TAB, true)
+	_key(KEY_TAB, false)
+	await _frames(2)
+	_check(current_scene.area_buttons["practice"].has_focus(), "Tab moves focus from the arena to the practice range")
 	_key(KEY_ENTER, true)
 	_key(KEY_ENTER, false)
 	await _wait_for_scene("Hub")
@@ -1136,7 +1496,15 @@ func _check_lobby() -> void:
 	_key(KEY_ESCAPE, false)
 	await _wait_for_scene("Lobby")
 
-	await _mouse_click(current_scene.area_buttons["duel"].get_global_rect().get_center())
+	await _mouse_click(current_scene.quick_duel.get_global_rect().get_center())
+	await _wait_for_scene("Hub")
+	_check(current_scene.name == "Hub" and current_scene.mode == 0, "Đấu ngay opens the duel tab")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _wait_for_scene("Lobby")
+
+	var arena: Button = current_scene.area_buttons["duel"]
+	await _mouse_click(arena.get_global_rect().position + current_scene._info.duel.bounds.get_center() - arena.position)
 	await _wait_for_scene("Hub")
 
 
@@ -1351,14 +1719,14 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 
 
 func _check_practice_flow() -> void:
-	_key(KEY_ESCAPE, true)
+	current_scene._return_to_hub()
 	await _wait_for_scene("Hub")
 	var room = await _scene()
 	_check(room.mode == 0 and room.selected_map == Maps.Id.ROOFTOP, "Leaving a duel returns to the same tab and map")
-	_check(not room.items_toggle.button_pressed and not room.duel_items_enabled, "Returning to the room preserves the duel setting")
+	_check(room.duel_items_enabled, "Returning to the room keeps standard combat items available")
 	await _mouse_click(room.mode_buttons[1].get_global_rect().get_center())
 	_check(room.mode == 1 and room.play_button.text.begins_with("Vào phòng tập"), "The practice tab updates the room")
-	_check(not room.items_toggle.is_visible_in_tree(), "The duel setting is hidden in practice")
+	_check(not room.setup.is_visible_in_tree(), "Purchased items are hidden in practice")
 	await _mouse_click(room.map_buttons[Maps.Id.SKYPORT].get_global_rect().get_center())
 	_check(room.map_title.text == "Phòng tập  ·  Bến Mây", "The practice briefing follows the map")
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
@@ -1368,10 +1736,11 @@ func _check_practice_flow() -> void:
 	_check(arena.practice and arena.match_state.practice, "The practice tab opens the practice range")
 	_check(hud.player_titles[1].text == "Bia" and "Hồi bia" in hud.restart_button.tooltip_text,
 		"The practice HUD shows the target and the reset button")
-	_check(not hud.skill_buttons[Rules.Skill.GUARD].visible and not hud.damage_buttons[1].visible
+	_check(not hud.support_panel.visible and hud.damage_buttons[1].visible and hud.damage_buttons[4].visible
 		and hud.skills_toggle.text == "Kỹ năng: Tắt",
-		"Practice hides the shield and starts with skills off")
-	_check(not hud.carried_panel.visible and not hud.rage_button.visible, "Practice hides purchased items and Nộ")
+		"Practice shows the damage ladder, hides duel support, and starts with skills off")
+	_check(not hud.item_buttons[Rules.Item.FREEZE].is_visible_in_tree() and not hud.rage_button.visible,
+		"Practice hides purchased items and Nộ")
 	_check(hud.status_label.text.begins_with("Phòng tập  ·  Phát 1"), "The status counts the next shot")
 
 	arena.match_state.wind = 0.0
@@ -1428,6 +1797,32 @@ func _check_practice_flow() -> void:
 	_check(is_instance_valid(current_scene) and current_scene.name == "Lobby", "Escape in the room returns to the lobby")
 
 
+func _check_default_demo_map() -> void:
+	var direct = load("res://battle/arena.tscn").instantiate()
+	_check(direct.map_id == Maps.Id.RAINBOW, "Running the default arena scene opens Rainbow")
+	direct.free()
+	var duel = await _play_from_room()
+	_check(duel.match_state.map_id == Maps.Id.RAINBOW and duel.get_node("Rainbow").visible,
+		"Starting the demo without changing maps plays Rainbow")
+	duel._restart()
+	_check(duel.match_state.map_id == Maps.Id.RAINBOW, "Restart keeps Rainbow")
+	duel._return_to_hub()
+	await _wait_for_scene("Hub")
+	var room = await _scene()
+	await _mouse_click(room.mode_buttons[1].get_global_rect().get_center())
+	_check(room.map_buttons[Maps.Id.RAINBOW].button_pressed, "The practice room defaults to Rainbow")
+	await _mouse_click(room.play_button.get_global_rect().get_center())
+	await _wait_for_scene("Arena")
+	var drill = await _scene()
+	_check(drill.practice and drill.match_state.map_id == Maps.Id.RAINBOW
+		and drill.get_node("Rainbow").visible, "Starting practice without a map change plays Rainbow")
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	await _wait_for_scene("Hub")
+	room = await _scene()
+	await _mouse_click(room.mode_buttons[0].get_global_rect().get_center())
+
+
 func _practice_shot(arena, angle: float, shot_power: float) -> void:
 	arena.angle = angle
 	arena.power = shot_power
@@ -1449,7 +1844,45 @@ func _play_from_room() -> Node:
 	_check(current_scene.intro_open(), "The versus card opens before the duel")
 	await _mouse_click(Vector2(480, 300))
 	await _wait_for_scene("Arena")
-	return await _scene()
+	var arena := await _scene()
+	await _wait_for_turn_controls(arena)
+	return arena
+
+
+func _check_consecutive_turn_intro() -> void:
+	var arena = load("res://battle/skyport.tscn").instantiate()
+	arena.fair_mode = true
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	var state = arena.match_state
+	var seat: int = state.active
+	var before: int = state.turn
+	state.delay[seat] = 0
+	state.delay[1 - seat] = 100000
+	_check(state.pass_turn() and state.active == seat and state.turn == before + 1,
+		"Delay can give the same player another playable turn")
+	arena._physics_process(Rules.STEP)
+	_check(arena.hud.turn_intro.visible and arena.hud.turn_intro_label.text == "Đến lượt P%d!" % (seat + 1)
+		and state.aim_ticks == Rules.AIM_TICKS and arena.intro_remaining > 0.0,
+		"The same player sees the turn announcement before the clock starts")
+	for tick in range(ceili(arena.TURN_INTRO_DURATION / Rules.STEP) + 1):
+		arena._physics_process(Rules.STEP)
+	_check(not arena.hud.turn_intro.visible and state.aim_ticks < Rules.AIM_TICKS,
+		"The clock starts after the announcement")
+	before = state.turn
+	state.delay[seat] = 100000
+	state.delay[1 - seat] = 0
+	state.frozen[1 - seat] = 1
+	_check(state.pass_turn() and state.active == seat and state.turn == before + 2,
+		"A frozen opponent is skipped before the same player acts again")
+	arena._physics_process(Rules.STEP)
+	_check(arena.hud.turn_intro.visible and state.aim_ticks == Rules.AIM_TICKS,
+		"A playable turn after a frozen skip gets an announcement and a full clock")
+	arena.queue_free()
+
+
+func _wait_for_turn_controls(arena: Node) -> void:
+	await _frames(ceili(arena.intro_remaining / Rules.STEP) + 2)
 
 
 func _wait_for_scene(scene_name: String) -> void:

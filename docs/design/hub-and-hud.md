@@ -2,16 +2,23 @@
 
 - Game mở vào **sảnh chính** [`ui/lobby.tscn`](../../ui/lobby.tscn). Sân đấu và Phòng tập nằm cạnh hai công trình trên đảo bay. Người chơi có thể vào bằng chuột hoặc chuyển focus qua hai lối bằng phím.
 - Phòng chọn sân [`ui/hub.tscn`](../../ui/hub.tscn) có tab **Đấu 1v1 · 2 người** và **Phòng tập**, nút **Sảnh chính** cạnh logo. Esc về sảnh chính. Rời trận bằng nút Về phòng hoặc Esc sẽ quay lại đúng tab và sân vừa chơi.
-- Phòng 1v1 đặt thẻ P1/P2 hai bên ảnh sân đã chọn. Dùng ba nút dưới ảnh để đổi sân. Dải cuối phòng đặt công tắc đạo cụ và nút Vào trận. Cầu Vồng (sân thử chính) được chọn mặc định.
-- Hàng trên phòng chỉ còn hai tab Đấu 1v1 và Phòng tập. Luật chỉ số là nút hai nấc **Công bằng · Chỉ số thật** cạnh tiêu đề Người chơi. Khi Công bằng, ô vũ khí ghi "Pháo · Công bằng". Dải đạo cụ chỉ để xem, không có viền nút và mờ đi khi tắt. Bắt đầu 1v1 mở màn đối đầu khoảng 1,1 giây với P1, P2, luật, sân và mẹo sân. Phím bất kỳ hoặc nhấp chuột vào ngay, Esc ở lại phòng. Phím được xử lý khi nhả để Space không bắt đầu tích lực trong trận. Giảm chuyển động bỏ trượt vào, chỉ giữ hiện dần. Phòng tập vào thẳng. [Phân tích](gunny-41-sanh-phong.md)
+- Phòng 1v1 đặt thẻ P1/P2 hai bên ảnh sân đã chọn. Dùng ba nút dưới ảnh để đổi sân. Dải cuối phòng đặt công tắc đạo cụ và nút Vào trận. Cầu Vồng là sân demo mặc định khi mở phòng 1v1 hoặc Phòng tập mới từ sảnh.
+- Phòng 1v1 có hai tab Đấu 1v1 và Phòng tập, lựa chọn Chỉ số thật/Công bằng và ô chọn vũ khí mỗi ghế; Sấm Sét mặc định khi mở phòng mới. Khu đạo cụ có túi ba ô cho từng ghế và ba biểu tượng Băng, Bay, Hạt nhân: chọn P1/P2, bấm món để thêm vào ô trống, bấm ô đã mang để bỏ. Giá thử 50 vàng/ô, tổng và ví P1 hiện tại chỗ, thanh toán khi bắt đầu. Bắt đầu 1v1 mở màn đối đầu khoảng 1,1 giây; Esc ở lại phòng. Phòng tập vào thẳng. [Luật mua](../rules/health-and-skills.md#đạo-cụ) · [Đối chiếu DDTank41](gunny-41-sanh-phong.md#phòng-chờ-và-tìm-trận)
 - Tab 1v1 có nút bật/tắt đạo cụ cho cả hai người. Chơi lại và về phòng giữ lựa chọn của trận. HUD ghi trạng thái khi đạo cụ tắt.
-- HUD đặt gió, lượt và bản đồ nhỏ ở trên. Thanh đáy đặt mặt số góc và Bay ở trái, thước lực ở giữa, HP, Thể lực và Nộ ở phải. Chỉnh bằng ↑/↓ hoặc kéo kim. Di chuyển bằng ←/→. Giữ phần dưới thước lực hoặc Space để tích lực. [Đối chiếu và render](gunny-hud-toolbar-analysis.md#sd-12--hud-bo-cong-đã-tích-hợp)
-- Cột dưới minimap xếp +2, ×3, +1, +50%, +30%, Băng, Khiên. Tooltip ghi chi phí, phím tắt và lý do khóa. Dải buff cạnh máu hiện đạo cụ đã chọn, Khiên và Nộ trong lúc ngắm và khi đạn bay. Ba ô mua kèm hiện trống đến khi có luồng GM-8c. Phòng tập giữ công tắc kỹ năng và nút đổi gió.
+- HUD đặt gió, lượt và bản đồ nhỏ ở trên. Thanh đáy có mặt số góc bên trái, thước lực ở giữa, HP, Thể lực và Nộ bên phải. Chỉnh góc bằng ↑/↓ hoặc kéo kim. Di chuyển bằng ←/→. Giữ phần dưới thước lực hoặc Space để tích lực. [Đối chiếu và render](gunny-hud-toolbar-analysis.md#sd-12--hud-bo-cong-đã-tích-hợp)
+- Cột dưới minimap đánh số 1–8 theo thứ tự +2, ×3, +1, +50%, +40%, +30%, +20%, +10%. Khiên nằm bên trái ba ô mua kèm; ba ô hiện món đã mua của ghế đang chơi và mờ khi đã dùng. Dải **Đang bật** hiện đạo cụ đã chọn, Khiên và Nộ. Phòng tập giữ công tắc kỹ năng và nút đổi gió.
 - Dùng màu nhận diện đi kèm nhãn P1/P2. Dùng cả mũi tên và số để đọc gió. Giữ chữ số góc/lực dễ thấy trong lúc thao tác và dùng trạng thái vô hiệu khi lệnh không hợp lệ.
 - Space luôn giữ–thả để bắn trong trận, kể cả khi một nút điều hướng đang có focus. Menu hướng dẫn làm mờ HUD, hủy lần tích lực đang giữ và khóa thao tác trận tới khi đóng. Đạn đã bắn tiếp tục bay.
 - Cấp nhân vật ([SD-13](../plan/sd-13-level-and-hp.md)) hiện ở bốn chỗ: nhãn Sảnh "Khách P1 · Cấp N" kèm thanh KN mỏng (tooltip ghi số), trang Nhân vật "Cấp N · KN x / y" và HP tối đa, hàng tên mỗi ghế trong phòng 1v1 "LvN · HP", và "LvN" cạnh huy hiệu P1/P2 trên đầu nhân vật trong trận. Phương án chọn qua `ui-flow` ngày 2026-12-03.
 - Khi trận 1v1 kết thúc, màn kết quả tự mở và cho chọn một trong ba thẻ úp bằng chuột, chạm hoặc bàn phím. Ba thẻ được xáo vị trí, mỗi thẻ có 1 mảnh kính và lần lượt 40, 50 hoặc 60 Vàng. Lật một thẻ sẽ lưu thưởng vào hồ sơ local hiện tại đúng một lần, rồi mở nút Chơi lại và Về phòng. Nếu lưu lỗi, người chơi có thể thử lưu lại cùng thẻ hoặc về phòng. Phòng tập không có phần thưởng này.
 - Dưới ba thẻ có dải kinh nghiệm của P1 ([SD-13](../plan/sd-13-level-and-hp.md)): "Cấp N +X KN", thanh tiến độ màu hổ phách và số "đã có / cần". Kinh nghiệm được lưu ngay khi trận kết thúc, không chờ lật thẻ. Khi lên cấp, dải đổi màu hổ phách, ghi "Lên cấp N! +X KN · HP cũ → mới" (HP gốc theo cấp) và ẩn thanh để đủ chỗ. Lưu lỗi thì dải ghi "Chưa lưu được KN" màu mờ. Phương án A chọn qua `ui-flow` ngày 2026-12-03, đã xem render 960×540 và 640×360.
+- **Chuyển động HUD** (phương án 2 qua `ui-flow` ngày 2026-12-07, chờ chơi thử và render):
+  - Thanh HP trên đầu nhân vật, thanh HP và Thể lực ở thanh đáy và thẻ Phòng tập đổi giá trị ngay. Phần vừa mất để lại vệt nhạt, giữ 0,35 giây rồi thu dần về giá trị mới. Mất thêm trong lúc giữ thì đếm lại thời gian giữ. Trong 1v1, người bị trúng thấy vệt ở thanh trên đầu, vì thanh đáy hiện ghế đang đến lượt và xóa vệt khi đổi ghế. Thanh Nộ chưa có hiệu ứng.
+  - Đổi lượt: chữ "Đến lượt P#!" mang màu ghế. Bảng "Đến lượt" ở trái trên trượt vào 14 px và hiện rõ dần trong 0,18 giây.
+  - Dải **Đang bật**: dải hiện rõ dần khi có món đầu tiên. Mỗi món, Khiên hoặc Nộ vừa bật lớn từ 70% lên, nảy nhẹ qua 100% rồi về, trong 0,22 giây. Cùng lúc, một đĩa mờ và một vòng sáng theo màu của món lan từ tâm ô, bán kính 13 → 26 px, mờ dần trong 0,45 giây (người dùng yêu cầu 2026-12-07).
+  - Màn kết quả: nền tối dần trong 0,2 giây, tiêu đề hiện ra, rồi ba thẻ lần lượt lớn dần từ 90%, mỗi thẻ cách nhau 0,06 giây. Thẻ bấm được ngay từ đầu.
+  - Chỉ đổi vị trí, cỡ và độ trong suốt. Không có nhánh giảm hiệu ứng (chỉ làm khi người dùng yêu cầu). Mã ở [match_hud.gd](../../ui/match_hud.gd).
+  - Tham khảo: [Sacred Gambit](https://cadex.itch.io/sacred-gambit/devlog/902155/devlog-5) (băng đổi lượt mang màu đội), [thanh máu vệt trễ](https://forum.godotengine.org/t/delayed-health-reduction-with-indicator-in-textureprogressbar/27228), [Tweens & feedback](https://bjamba.github.io/teach-me-engineering/learn-godot/module-06-juice-polish/lesson-01-tweens-feedback.html) (hiệu ứng vừa phải cho game theo lượt).
 - Bản hiện tại chỉ thiết kế cho PC và desktop: kiểm phím, chuột và render 960×540, 640×360. Thao tác chạm và bản điện thoại sẽ nghiên cứu sau. [Quyết định](../plan/README.md#đã-chốt)
 
 ## Minh họa sảnh
@@ -103,6 +110,20 @@ Bốn mẫu dùng cùng bố cục bảy khu và khung giờ chiếu sáng tươ
 </details>
 
 ## Sảnh chính
+
+**Từ 2026-12-07, sảnh là bản đồ đảo nổi** (SD-02, Cổng B lượt 2 đã duyệt, [brief](lobby-map-brief.md)). `ui/lobby.gd` vẽ [tranh nền](../../art/lobby_map.webp), chín lớp công trình trong `art/lobby_map/` và đọc vùng bấm, vị trí nhãn từ `ui/lobby_map.json` (khung 960×540). Bộ chữ và nút dùng chung nằm ở `ui/lobby_hud.gd`.
+
+| Điều khiển | Hành vi |
+| --- | --- |
+| Công trình mở | Sân Đấu → tab Đấu 1v1, Phòng Tập → tab Phòng tập, Xưởng Rèn → Xưởng, Chợ Mây → Cửa hàng. Rê chuột hoặc focus: viền sáng quanh công trình, nhãn vàng, thẻ "<chế độ> · Vào". |
+| Công trình khóa | Bến Khí Cầu, Tháp Vinh Danh, Học Viện Gió, Đấu Trường Đội, Hang Gió: xám nhẹ (bão hòa 40%, tối 15%), ổ khóa cạnh tên, thẻ "Sắp có · <chế độ>". Bấm không mở gì. |
+| Nhãn | Baloo 2 ExtraBold 18 px, chữ kem viền nâu `#3b2414`, bóng nhẹ, không tấm nền. |
+| Bàn phím | Sân Đấu nhận focus khi mở sảnh. Tab đi vòng Sân Đấu → Phòng Tập → Xưởng Rèn → Chợ Mây → Đấu Trường Đội → Hang Gió → Bến Khí Cầu → Học Viện Gió → Tháp Vinh Danh → Đấu ngay → ảnh đại diện. Mũi tên chọn công trình gần nhất theo hướng. Enter kích hoạt. |
+| HUD | Trên trái: ảnh đại diện tròn (mở Nhân vật), huy hiệu cấp, tên, thanh kinh nghiệm. Trên phải: ba ô số dư (rê để xem tên đơn vị) và nút bánh răng Cài đặt. Cột phải: Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè đang khóa. Đáy phải: Nhân vật, Túi, Cửa hàng, Xưởng. Đáy trái: "Đấu ngay" vào Đấu 1v1. Không có lối Nạp Xu. |
+
+Biểu tượng HUD hiện do Godot vẽ để chốt bố cục; bản minh họa đi qua hai cổng duyệt khi làm. Ảnh kiểm tích hợp nằm ở `captures/2026-12-07/sanh-ban-do/out/tich-hop/` (không commit).
+
+### Sảnh chibi tối giản (đã thay)
 
 Sảnh dùng phương án chibi tối giản đã duyệt. Đảo chính có đấu trường và thác nước, cầu đá nối sang nhà tập với bia trên đảo nhỏ. Tranh dùng nét cọ mềm, mái đất nung và ánh sáng ấm. Vùng nền kem bên trái đặt tiêu đề serif và nhân vật P1 mặc bộ đã lưu.
 

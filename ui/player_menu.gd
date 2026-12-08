@@ -9,12 +9,18 @@ const Economy = preload("res://equipment/economy.gd")
 const Level = preload("res://equipment/character_level.gd")
 const Workshop = preload("res://ui/forge_panel.gd")
 const EQUIPMENT = preload("res://ui/equipment.tscn")
+const Hud = preload("res://ui/lobby_hud.gd")
 
 signal page_changed(page: String)
 signal profile_changed(profile: Dictionary)
 
-const DESTINATIONS := [["bag", "Túi"], ["shop", "Cửa hàng"], ["forge", "Xưởng"], ["settings", "Cài đặt"]]
-const CURRENCIES := [["gold", "Vàng", 165], ["premium", "Xu", 150], ["bound", "Xu khóa", 181]]
+## Bottom-right dock (SD-02 gate B round 2). Settings sits in the top-right gear instead.
+const DOCK := [["bag", "bag", "Túi", "#e0913a"], ["shop", "shop", "Cửa hàng", "#d9574a"],
+	["forge", "anvil", "Xưởng", "#3fa39a"]]
+const CURRENCIES := [["gold", "Vàng"], ["premium", "Xu"], ["bound", "Xu khóa"]]
+## Right column: modes that are not built yet. Each shows a "Sắp có" card and does nothing else.
+const SIDE := [["quest", "scroll", "Nhiệm vụ", "#4f8fd8"], ["event", "gift", "Sự kiện", "#e0607a"],
+	["ranking", "trophy", "Xếp hạng", "#9b6bd6"], ["friends", "friends", "Bạn bè", "#4fae5c"]]
 const NAVY := Color("#122a43")
 const BRASS := Color("#dca85c")
 
@@ -24,7 +30,12 @@ var browser: Control
 var dim: ColorRect
 var content: Panel
 var identity: Button
-var header_plate: Panel
+## Every HUD control lives here; pages are inserted just below it.
+var hud_layer: Control
+var person_tile: Button
+var side_buttons := {}
+var hint: Panel
+var level_badge: Label
 var person_rig: Rig
 var portrait: Panel
 ## Stat labels of the Person page, one per chip (SD-15 A1).
@@ -35,7 +46,7 @@ var toolbar := {}
 var toolbar_panel: Panel
 var workshop: Workshop
 var workshop_item := ""
-var guest_plate: Panel
+var guest_plate: Control
 ## Lobby name plate with level and a thin experience bar (SD-13 LV-4).
 var guest_name: Label
 var guest_xp: ProgressBar
@@ -68,73 +79,109 @@ func _ready() -> void:
 
 
 func _build_header() -> void:
-	header_plate = S.panel(self, Rect2(0, 0, 960, 46), NAVY, BRASS, 8)
-	var title := S.heading(header_plate, Rect2(26, 0, 360, 46), "Skyline Duel", 28)
-	title.add_theme_color_override("font_color", S.WHITE)
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	guest_plate = S.panel(self, Rect2(59, 92, 187, 33), NAVY, BRASS, 12)
-	guest_name = S.heading(guest_plate, Rect2(0, 0, 187, 30), "Khách P1", 17)
-	guest_name.add_theme_color_override("font_color", S.WHITE)
-	guest_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	guest_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	guest_xp = UI.meter(guest_plate, Rect2(14, 27, 159, 3), BRASS)
-	identity = S.button(self, Rect2(51, 393, 204, 38), "Nhân vật", S.PAPER)
-	identity.add_theme_font_override("font", S.SERIF)
-	identity.add_theme_font_size_override("font_size", 17)
+	hud_layer = Control.new()
+	hud_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hud_layer)
+	identity = Hud.bare_button(hud_layer, Rect2(10, 12, 64, 64), "Nhân vật")
+	identity.tooltip_text = "Nhân vật"
+	identity.draw.connect(_draw_identity)
 	identity.pressed.connect(_toggle_person)
-	var x := 424
-	for currency in CURRENCIES:
-		var chip := S.panel(self, Rect2(x, 8, currency[2], 30), S.PAPER, BRASS, 9)
+	for signal_name in ["mouse_entered", "mouse_exited", "focus_entered", "focus_exited"]:
+		identity.connect(signal_name, identity.queue_redraw)
+	level_badge = Hud.outlined(identity, Rect2(-4, 44, 24, 22), "1", 14, Hud.CREAM, 5)
+	guest_plate = Control.new()
+	guest_plate.position = Vector2(74, 14)
+	guest_plate.size = Vector2(150, 44)
+	guest_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_layer.add_child(guest_plate)
+	guest_name = Hud.outlined(guest_plate, Rect2(0, 0, 150, 28), "Khách P1", 18)
+	guest_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	guest_xp = UI.meter(guest_plate, Rect2(0, 32, 120, 10), Color("#7ad46a"))
+	guest_xp.add_theme_stylebox_override("background", Hud.style(Hud.GLASS, Hud.INK, 5))
+	guest_xp.add_theme_stylebox_override("fill", Hud.style(Color("#7ad46a"), Color("#7ad46a"), 3, 2))
+	guest_xp.mouse_filter = Control.MOUSE_FILTER_STOP
+	for index in range(CURRENCIES.size()):
+		var currency: Array = CURRENCIES[index]
+		var chip := Panel.new()
+		chip.position = Vector2(468 + 142 * index, 13)
+		chip.size = Vector2(128, 26)
+		chip.add_theme_stylebox_override("panel", Hud.style(Hud.GLASS, Color(1, 0.96, 0.86, 0.55), 13, 2, true))
+		hud_layer.add_child(chip)
 		wallet_chips.append(chip)
-		var row := _centered_row(chip, 5)
-		var icon := _icon_slot(row, 19)
-		icon.draw.connect(S.coin.bind(icon, Vector2(9.5, 9.5), currency[0]))
-		wallet_values.append(_row_label(row, "", 14, S.INK))
-		x += currency[2] + 8
+		var coin := Control.new()
+		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		coin.draw.connect(S.coin.bind(coin, Vector2(6, 13), currency[0], 14.0))
+		chip.add_child(coin)
+		var value := Hud.outlined(chip, Rect2(24, 0, 94, 26), "", 16, Hud.CREAM, 6)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		wallet_values.append(value)
+	for index in range(SIDE.size()):
+		var entry: Array = SIDE[index]
+		var button := Hud.round_button(hud_layer, Vector2(918, 120 + 68 * index), entry[1], entry[2], Color(entry[3]), true)
+		button.set("accessibility_name", "%s · Sắp có" % entry[2])
+		for signal_name in ["mouse_entered", "focus_entered", "pressed"]:
+			button.connect(signal_name, _show_hint.bind(button, entry[2]))
+		for signal_name in ["mouse_exited", "focus_exited"]:
+			button.connect(signal_name, _hide_hint.bind(button))
+		side_buttons[entry[0]] = button
+	hint = Hud.hint_card(hud_layer)
 
 
 func _build_toolbar() -> void:
-	toolbar_panel = S.panel(self, Rect2(0, 474, 960, 66), NAVY, BRASS, 10)
-	for index in range(DESTINATIONS.size()):
-		var entry: Array = DESTINATIONS[index]
-		var button := S.button(toolbar_panel, Rect2(10 + 236 * index, 8, 232, 50), "", NAVY, S.WHITE, Color("#42627a"))
+	toolbar_panel = Panel.new()
+	toolbar_panel.position = Vector2(646, 492)
+	toolbar_panel.size = Vector2(308, 44)
+	toolbar_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toolbar_panel.add_theme_stylebox_override("panel", Hud.style(Color(0.08, 0.13, 0.2, 0.45), Color(1, 0.96, 0.86, 0.35), 14))
+	hud_layer.add_child(toolbar_panel)
+	hud_layer.move_child(toolbar_panel, 0)
+	person_tile = Hud.dock_tile(hud_layer, Vector2(660, 474), "person", "Nhân vật", Color("#4f8fd8"))
+	person_tile.toggle_mode = true
+	person_tile.pressed.connect(_toggle_person)
+	for index in range(DOCK.size()):
+		var entry: Array = DOCK[index]
+		var button := Hud.dock_tile(hud_layer, Vector2(734 + 74 * index, 474), entry[1], entry[2], Color(entry[3]))
 		button.toggle_mode = true
-		button.set("accessibility_name", entry[1])
-		button.add_theme_stylebox_override("pressed", UI.panel_style(Color("#23615d"), BRASS, 8))
-		var row := _centered_row(button, 9)
-		var icon := _icon_slot(row, 20)
-		icon.draw.connect(S.icon.bind(icon, entry[0], Vector2(10, 10), BRASS))
-		_row_label(row, entry[1], 20, S.WHITE).add_theme_font_override("font", S.SERIF)
 		button.pressed.connect(open.bind(entry[0]))
 		toolbar[entry[0]] = button
+	var settings := Hud.bare_button(hud_layer, Rect2(905, 6, 42, 42), "Cài đặt")
+	settings.toggle_mode = true
+	settings.tooltip_text = "Cài đặt"
+	settings.draw.connect(func() -> void:
+		var hot := Hud.is_hot(settings) or settings.button_pressed
+		Hud.disc(settings, Vector2(21, 21), 20, Hud.GOLD if hot else Hud.BRASS, 2.0)
+		Hud.disc(settings, Vector2(21, 21), 16, Color("#35536b"), 1.4)
+		Hud.glyph(settings, "gear", Vector2(21, 21), 1.15))
+	for signal_name in ["mouse_entered", "mouse_exited", "focus_entered", "focus_exited", "toggled"]:
+		settings.connect(signal_name, settings.queue_redraw.unbind(1) if signal_name == "toggled" else settings.queue_redraw)
+	settings.pressed.connect(open.bind("settings"))
+	toolbar["settings"] = settings
 
 
-func _centered_row(parent: Control, separation: int) -> HBoxContainer:
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(center)
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", separation)
-	center.add_child(row)
-	return row
+func _draw_identity() -> void:
+	var center := Vector2(32, 32)
+	var hot := Hud.is_hot(identity) or current_page == "person"
+	identity.draw_circle(center + Vector2(0, 2), 29, Hud.SHADOW, true, -1, true)
+	Hud.disc(identity, center, 28, Hud.GOLD if hot else Hud.BRASS, 2.0)
+	Hud.disc(identity, center, 23, Color("#9fd7ef"), 1.6)
+	Hud.glyph(identity, "person", center + Vector2(0, 3), 1.7)
+	Hud.disc(identity, Vector2(8, 54), 11, Color("#2f6fb5"), 2.0)
 
 
-func _icon_slot(row: HBoxContainer, side: int) -> Control:
-	var icon := Control.new()
-	icon.custom_minimum_size = Vector2(side, side)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(icon)
-	return icon
+func _show_hint(button: Control, mode: String) -> void:
+	var text := "Sắp có · %s" % mode
+	var width := Hud.hint_width(text)
+	var anchor := button.get_global_rect()
+	hint.size = Vector2(width, 24)
+	hint.global_position = Vector2(anchor.position.x - width - 2, anchor.position.y + 20).round()
+	hint.get_node("Text").text = text
+	hint.show()
 
 
-func _row_label(row: HBoxContainer, value: String, points: int, color: Color) -> Label:
-	var title := S.label(row, Rect2(), value, points, color)
-	title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	return title
+func _hide_hint(button: Control) -> void:
+	if not button.has_focus() and not button.is_hovered():
+		hint.hide()
 
 
 func open(page: String) -> void:
@@ -142,13 +189,24 @@ func open(page: String) -> void:
 	_accept_profile(Profile.load_profile())
 	for key in toolbar:
 		toolbar[key].set_pressed_no_signal(key == page)
+		toolbar[key].queue_redraw()
 	var on_island := page in ["home", "person"]
 	identity.visible = page == "home"
 	guest_plate.visible = page == "home"
-	header_plate.visible = on_island
 	for chip in wallet_chips:
 		chip.visible = page != "bag"
-	toolbar_panel.visible = page != "bag"
+	for key in side_buttons:
+		side_buttons[key].visible = on_island
+	hint.hide()
+	var dock_visible := page != "bag"
+	toolbar_panel.visible = dock_visible
+	person_tile.visible = dock_visible
+	person_tile.set_pressed_no_signal(page == "person")
+	person_tile.queue_redraw()
+	for key in toolbar:
+		toolbar[key].visible = dock_visible
+	# The shop panel reaches the top edge; its × would sit under the gear.
+	toolbar.settings.visible = page not in ["bag", "shop"]
 	dim.visible = not on_island
 	browser.hide()
 	if is_instance_valid(content):
@@ -183,13 +241,18 @@ func _accept_profile(data: Dictionary) -> void:
 	profile = data
 	var xp := int(profile.get("xp", 0))
 	var progress := Level.progress(xp)
-	guest_name.text = "Khách P1 · Cấp %d" % Level.level_for_xp(xp)
+	guest_name.text = "Khách P1"
+	level_badge.text = str(Level.level_for_xp(xp))
+	identity.set("accessibility_name", "Nhân vật · Khách P1 · Cấp %d" % Level.level_for_xp(xp))
 	guest_xp.max_value = maxi(1, progress.y)
 	guest_xp.value = guest_xp.max_value if progress.y == 0 else progress.x
 	guest_xp.tooltip_text = "Tối đa" if progress.y == 0 else "KN %d / %d" % [progress.x, progress.y]
 	for index in range(wallet_values.size()):
 		var currency: Array = CURRENCIES[index]
-		wallet_values[index].text = "%s %s" % [_format_balance(Economy.balance(profile, currency[0])), currency[1]]
+		var amount := _format_balance(Economy.balance(profile, currency[0]))
+		wallet_values[index].text = amount
+		wallet_chips[index].tooltip_text = "%s %s" % [currency[1], amount]
+		wallet_chips[index].set("accessibility_name", "%s %s" % [currency[1], amount])
 	profile_changed.emit(data)
 
 
@@ -204,7 +267,7 @@ static func _format_balance(value: int) -> String:
 
 func _make_page(bounds: Rect2, title: String) -> Button:
 	content = S.panel(self, bounds, S.PAPER, Color("#f5e6c7"), 14)
-	move_child(content, header_plate.get_index())
+	move_child(content, hud_layer.get_index())
 	content.mouse_filter = Control.MOUSE_FILTER_STOP
 	S.heading(content, Rect2(18, 8, bounds.size.x - 83, 38), title)
 	var back := S.button(content, Rect2(bounds.size.x - 48, 11, 34, 34), "×")

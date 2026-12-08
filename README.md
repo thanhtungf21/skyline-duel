@@ -1,21 +1,22 @@
 # Skyline Duel
 
-Game bắn tọa độ 2D theo lượt. Hai người chơi trên cùng thiết bị, với hai sân có nền chính cố định và vật cản có thể bị khoét.
+Game bắn tọa độ 2D theo lượt. Hai người chơi trên cùng thiết bị, với các sân có địa hình và vật cản có thể bị khoét.
 
 [Cơ chế gameplay](#cơ-chế-gameplay) · [Tra cứu các bản Gunny](#repo-tham-khảo-gunny) · [Đối chiếu cường hóa và đá cấp 5](docs/design/gunny-reference-sources.md#cường-hóa-trang-bị)
 
 ## Chạy và chơi
 
-Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lệnh ngay sau khi clone, chạy `godot --headless --path . --editor --import` một lần để nhập tài nguyên, rồi chạy `godot --path .`. Trong sảnh, chọn **Bến Mây** hoặc **Mái nhà hoàng hôn** rồi nhấn **Vào trận**.
+Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lệnh ngay sau khi clone, chạy `godot --headless --path . --editor --import` một lần để nhập tài nguyên, rồi chạy `godot --path .`. Phòng mới và cảnh trận mở mặc định trên **Cầu Vồng**; có thể đổi sang **Bến Mây** hoặc **Mái nhà hoàng hôn** trong sảnh rồi nhấn **Vào trận**.
 
 | Thao tác | Bàn phím | Nút trên màn hình |
 | --- | --- | --- |
 | Di chuyển | ← / → | Trái / Phải |
 | Chỉnh góc (tùy vũ khí) | ↑ / ↓ | Kéo thanh góc hoặc dùng + / − |
 | Tích lực và bắn | Giữ rồi thả Space | Giữ rồi thả trên thanh lực |
-| Tăng sát thương +30% / +50% | 1 / 8 | +30% / +50% |
-| Bật Khiên | 2 | Khiên |
-| Chọn +1 / +2 / x3 / Băng / Bay / Hạt nhân | 3 / 4 / 5 / 6 / 7 / 9 | Ô đạo cụ tương ứng |
+| Tăng sát thương +30% / +40% / +50% | 6 / 5 / 4 | +30% / +40% / +50% |
+| Chọn +1 / +2 / x3 / +10% / +20% | 3 / 1 / 2 / 8 / 7 | Ô đạo cụ tương ứng |
+| Bay (teleport) | F | Bay |
+| Băng / Hạt nhân / Khiên | nút trên màn hình | Ô hỗ trợ cạnh hàng đạo cụ |
 | Bật Nộ hoặc bỏ lượt | Q hoặc P | Nộ hoặc Bỏ lượt |
 | Xem đối thủ hoặc chỗ khác trên sân | V (bấm lại để về) | Bấm hoặc kéo trên bản đồ nhỏ |
 | Bắt đầu lại trận | R | Chơi lại |
@@ -38,6 +39,10 @@ HUD hiển thị lượt, máu, thể lực và hướng gió. Sân rộng gấp
 | **Địa hình phá được và PvP qua mạng** | Đạn khoét vật cản và cập nhật va chạm. Trong 1v1, sàn chính Bến Mây khoét xuyên được: hết mặt đỡ thì rơi khỏi sân và thua, hai bên cùng về 0 trong một vụ nổ thì hòa. Mặt nạ lưới và PvP qua mạng còn trong kế hoạch. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) · [Địa hình SD-09](docs/plan/sd-09-terrain-interface.md) · [PvP SD-06](docs/plan/sd-06-room-pvp.md) | [Gunny Java · Hố nổ, đồng bộ phát bắn và nối lại](docs/design/gunny-reference-sources.md#gunny-java-7922-cho-skyline-duel) |
 
 [Các cơ chế Gunny còn thiếu hoặc mới có một phần](docs/design/gunny-reference-sources.md#các-cơ-chế-trận-còn-thiếu).
+
+## Trạng thái phát triển
+
+Bản local đã có trận 1v1, phòng tập, trang bị và HUD. Model B áp dụng cho Phi công, Thuyền trưởng và Trinh sát; Tóc Nâu cúp, Vuốt xanh, Rối nâu, Mào Tù Trưởng và mũ NY đã tích hợp. NY thay Mũ Mây và giữ ID cũ; mũ Trinh sát, La bàn và Thuyền trưởng tạm ẩn để sửa vị trí đeo, vật phẩm cũ vẫn giữ trong hồ sơ. Pow Pháo đã chốt ba viên nhưng luật hiện tại chưa cập nhật. Còn kiểm render Băng/Lựu Đạn và chơi thử; xem [tiến độ và bàn giao](docs/STATUS.md) để biết chi tiết.
 
 ## Tiếp tục phát triển
 

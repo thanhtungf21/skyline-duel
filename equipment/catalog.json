@@ -1,12 +1,13 @@
 {
-  "catalog_revision": 6,
+  "catalog_revision": 10,
   "slots": {
     "hat": [
-      {"item_id": "hat_cloud_cap", "name": "Mũ Mây", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap", "stats": {"defence": 10}},
+      {"item_id": "hat_cloud_cap", "name": "Mũ lưỡi trai NY", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap", "stats": {"defence": 10}},
       {"item_id": "hat_scout", "name": "Mũ Trinh sát", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_scout", "stats": {"defence": 18}},
       {"item_id": "hat_compass", "name": "Mũ La bàn", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_compass", "stats": {"agility": 8}},
       {"item_id": "hat_aviator", "name": "Mũ Phi công", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_aviator", "stats": {"max_hp": 25}},
-      {"item_id": "hat_captain", "name": "Mũ Thuyền trưởng", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_captain", "stats": {"attack": 12}}
+      {"item_id": "hat_captain", "name": "Mũ Thuyền trưởng", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_captain", "stats": {"attack": 12}},
+      {"item_id": "hat_chieftain", "name": "Mào Tù Trưởng", "kind": "cosmetic", "slot_type": "hat", "appearance_id": "hat_chieftain"}
     ],
     "shirt": [
       {"item_id": "shirt_pilot", "name": "Áo Phi công", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_pilot", "stats": {"max_hp": 40}},
@@ -61,7 +62,7 @@
       {"item_id":"weapon_fruit","name":"Giỏ Đồ","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_fruit","weapon_id":"fruit","description":"Nhanh, chí mạng, Pow 3 tia","attributes":{"attack":44,"defence":33,"agility":143,"luck":198},"combat":{"id":"fruit","angles":[25,70],"damage":220,"crater":25,"pow":1.4,"shots":3,"pierce":0},"mount":"pack","tilt":0.02,"carry_size":20}
     ]
   },
-  "offers": [{"item_id": "glasses_mist", "price": 80, "days": 7, "renew_price": 40}, {"item_id": "hat_aviator", "price": 120}, {"item_id": "shirt_commander", "price": 150}, {"item_id": "hair_swept", "price": 100}, {"item_id": "weapon_brass", "price": 160}, {"item_id": "glasses_red", "price": 90}],
+  "offers": [{"item_id": "glasses_mist", "price": 80, "days": 7, "renew_price": 40}, {"item_id": "hat_aviator", "price": 90}, {"item_id": "shirt_commander", "price": 150}, {"item_id": "hair_swept", "price": 100}, {"item_id": "weapon_brass", "price": 160}, {"item_id": "glasses_red", "price": 90}],
   "skeleton": {
     "about": "Rig units, feet at (0,0), facing right, y down. Bones form a tree; each slot attaches one art point (its anchor, in sheet pixels) onto one named anchor of its bone. See docs/design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện",
     "bones": {"root": {"parent": "", "pivot": "feet"}, "body": {"parent": "root", "pivot": "feet"}, "head": {"parent": "root", "pivot": "neck"}, "hat": {"parent": "head", "pivot": "brow"}, "tail": {"parent": "head", "pivot": "hair.pivot"}, "arm": {"parent": "body", "pivot": "shoulder"}, "weapon": {"parent": "root", "pivot": "muzzle"}},
@@ -85,10 +86,11 @@
     "outfit_female_courier": {"sheet":"outfits_female","region":[932,16,298,653],"anchor":[1081,666],"scale":0.078125,"neck":[1081,282],"shoulder":[1150,327],"hand":[1197,449],"joint_color":"#e8d8aa","head":[[928,12],[1234,12],[1234,274],[1122,274],[1102,282],[1060,282],[1039,274],[928,274]],"arm":[[1146,321],[1168,314],[1234,313],[1234,497],[1181,497],[1177,466],[1166,447],[1154,366],[1148,341]]},
     "outfit_female_mechanic": {"sheet":"outfits_female","region":[1327,34,293,635],"anchor":[1475,666],"scale":0.078329,"neck":[1475,283],"shoulder":[1536,331],"hand":[1587,445],"joint_color":"#313544","head":[[1323,30],[1624,30],[1624,275],[1516,275],[1496,283],[1454,283],[1433,275],[1323,275]],"arm":[[1532,325],[1554,318],[1624,317],[1624,493],[1571,493],[1567,462],[1556,443],[1540,370],[1534,345]]},
     "outfit_female_captain": {"sheet":"outfits_female","region":[1722,8,308,661],"anchor":[1878,666],"scale":0.078329,"neck":[1878,283],"shoulder":[1944,329],"hand":[1993,446],"joint_color":"#292b49","head":[[1718,4],[2034,4],[2034,275],[1919,275],[1899,283],[1857,283],[1836,275],[1718,275]],"arm":[[1940,323],[1962,316],[2034,315],[2034,494],[1977,494],[1973,463],[1962,444],[1948,368],[1942,343]]},
-    "hat_cloud_cap": {"sheet": "hat", "region": [61, 256, 354, 260], "anchor": [339.9, 456.8], "scale": 0.101695, "back": [[150,482],[175,463],[270,438],[362,407],[405,388],[440,378],[440,540],[150,540]], "hair_cover": [[-400,-300],[-400,476],[150,476],[175,457],[270,432],[362,401],[405,382],[440,372],[900,372],[900,-300]]},
+    "hat_cloud_cap": {"sheet": "hat_ny", "region": [0, 0, 745, 447], "anchor": [371, 405], "scale": 0.09887, "hair_cover": [[0,0],[745,0],[745,447],[0,447]]},
     "hat_scout": {"sheet": "hat", "region": [449, 244, 422, 272], "anchor": [747.0, 454.2], "scale": 0.101896, "back": [[545,500],[560,476],[650,450],[760,420],[860,400],[900,400],[900,540],[545,540]], "hair_cover": [[-400,-300],[-400,520],[470,520],[545,494],[560,470],[650,444],[760,414],[860,394],[1300,394],[1300,-300]]},
     "hat_compass": {"sheet": "hat", "region": [912, 200, 346, 323], "anchor": [1180.3, 468.9], "scale": 0.098266, "hair_cover": [[-400,-300],[-400,470],[930,470],[990,500],[1160,485],[1230,440],[1260,380],[1700,380],[1700,-300]]},
     "hat_aviator": {"sheet": "hat", "region": [1316, 213, 354, 334], "anchor": [1592.7, 409.4], "scale": 0.09887, "back": [[1472,404],[1500,384],[1556,372],[1612,368],[1610,430],[1604,560],[1472,560]], "hair_cover": [[-400,-300],[-400,540],[1320,540],[1345,528],[1650,528],[1680,450],[1700,380],[2100,380],[2100,-300]]},
+    "hat_chieftain": {"sheet": "hat_chieftain", "region": [0, 0, 1430, 1230], "anchor": [719, 659], "scale": 0.036, "hair_cover": [[315,0],[1120,0],[1120,535],[970,615],[720,575],[470,615],[315,535]]},
     "hat_captain": {"sheet": "hat", "region": [1717, 226, 404, 280], "anchor": [2021.1, 468.6], "scale": 0.096535, "hair_cover": [[-400,-300],[-400,440],[1720,440],[1810,485],[2030,472],[2110,430],[2130,380],[2600,380],[2600,-300]]},
     "shirt_pilot": {"sheet": "shirt", "region": [44, 202, 354, 302], "anchor": [221.7, 190.6], "scale": 0.073446, "arm": [[300,262],[306,300],[316,372],[405,380],[405,250],[345,245]], "joint_color": "#3f7d7f"},
     "shirt_scout": {"sheet": "shirt", "region": [473, 201, 369, 302], "anchor": [664.5, 203.0], "scale": 0.078591, "arm": [[725,250],[722,320],[762,342],[778,402],[850,402],[850,240],[780,236]], "joint_color": "#f7c67d"},

@@ -21,7 +21,7 @@ Mọi món đi qua [hai cổng duyệt](../../workflow/asset-requests.md#hai-c�
 
 ## Đặt món theo mẫu thiết kế
 
-Món phong cách B vẽ chồng lên ma-nơ-canh của ô theo [body size chuẩn](../../design/body-size-chuan.md): không đo điểm neo hay tỉ lệ riêng, chạy `tools/fit_check.py` trước khi trình preview và ghi phần trăm phủ, cảnh báo vào preview. Các mục dưới đây áp dụng cho atlas hiện tại.
+Món phong cách B vẽ chồng lên ma-nơ-canh của ô theo [quy chuẩn tọa độ sprite](../../design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b). Dùng mốc và vùng cắt chung cho tóc, mũ, kính ở từng góc. Chạy `tools/fit_check.py` và xem bản ghép bằng sprite ở đúng vị trí. Các mục dưới đây áp dụng cho atlas hiện tại.
 
 
 - Dùng một bản ghép có đầu/thân gốc theo góc ba phần tư quay phải. Đánh dấu trên bản ghép các mốc đủ để phân biệt vị trí, tỷ lệ và hướng. Với mũ, lấy điểm tiếp xúc với sọ hoặc tóc và đường vành. Với kính, lấy cầu kính, hai tâm tròng và chỗ gọng đi qua tai. Với tóc, lấy đường chân tóc, đỉnh sọ và gáy. Với áo, lấy cổ, vai và khớp tay. Với vũ khí, lấy miệng nòng và tay nắm.

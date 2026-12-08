@@ -12,6 +12,9 @@ const ICONS := {
 	Rules.Item.TELEPORT: preload("res://art/items/illustrated/teleport.png"),
 	Rules.Item.DAMAGE_30: preload("res://art/items/illustrated/damage_30.png"),
 	Rules.Item.DAMAGE_50: preload("res://art/items/illustrated/damage_50.png"),
+	Rules.Item.DAMAGE_10: preload("res://art/items/illustrated/damage_10.png"),
+	Rules.Item.DAMAGE_20: preload("res://art/items/illustrated/damage_20.png"),
+	Rules.Item.DAMAGE_40: preload("res://art/items/illustrated/damage_40.png"),
 	Rules.Item.NUCLEAR: preload("res://art/items/illustrated/nuclear.png"),
 	GUARD: preload("res://art/items/illustrated/guard.png"),
 }
@@ -25,6 +28,9 @@ const COLORS := {
 	Rules.Item.TELEPORT: Color("#c3f584"),
 	Rules.Item.DAMAGE_30: Color("#ffa997"),
 	Rules.Item.DAMAGE_50: Color("#ffc1b5"),
+	Rules.Item.DAMAGE_10: Color("#ffa997"),
+	Rules.Item.DAMAGE_20: Color("#ffa997"),
+	Rules.Item.DAMAGE_40: Color("#ffc1b5"),
 	Rules.Item.NUCLEAR: Color("#ffb347"),
 	GUARD: Color("#d0c0ff"),
 }

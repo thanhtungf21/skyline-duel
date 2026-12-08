@@ -3,10 +3,10 @@ extends RefCounted
 enum Phase { AIM, FLIGHT, FINISHED }
 enum Skill { GUARD }
 ## Battle items. PLUS_ONE / PLUS_TWO / TRIPLE change how many bullets a shot fires.
-## FREEZE / TELEPORT replace the bullet and have limited charges per match.
+## FREEZE and TELEPORT replace the bullet. TELEPORT recharges during the match.
 ## DAMAGE_30 / DAMAGE_50 add to the shot's damage multiplier and can be stacked (SD-12 GM-3).
 ## NUCLEAR replaces the bullet with a wide blast and a deep crater, once per match (SD-07 D7).
-enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR }
+enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR, DAMAGE_10, DAMAGE_20, DAMAGE_40 }
 enum Ammo { NORMAL, FREEZE, TELEPORT, NUCLEAR }
 
 const Maps = preload("res://battle/duel_map.gd")
@@ -49,9 +49,11 @@ const TELEPORT_MAX_ANGLE := 90.0
 const MAX_STAMINA := 240
 const STAMINA_AGILITY_STEP := 30
 const SKILL_COSTS := [85]
-const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150]
-const DAMAGE_BONUS := {Item.DAMAGE_30: 0.3, Item.DAMAGE_50: 0.5}
-const ITEM_CHARGES := {Item.FREEZE: 1, Item.TELEPORT: 1, Item.NUCLEAR: 1}
+const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150, 50, 60, 80]
+const DAMAGE_BONUS := {Item.DAMAGE_10: 0.1, Item.DAMAGE_20: 0.2,
+	Item.DAMAGE_30: 0.3, Item.DAMAGE_40: 0.4, Item.DAMAGE_50: 0.5}
+const ITEM_CHARGES := {Item.FREEZE: 1, Item.NUCLEAR: 1}
+const TELEPORT_RECHARGE_TURNS := 2
 ## Items that replace the bullet, and the ammo each one loads.
 const AMMO_ITEMS := {Item.FREEZE: Ammo.FREEZE, Item.TELEPORT: Ammo.TELEPORT, Item.NUCLEAR: Ammo.NUCLEAR}
 ## SD-07 D7 Nuclear: damage reach is BLAST_RADIUS × 1.75 (82 → 143.5 px) with the usual falloff, the weapon's
@@ -60,6 +62,9 @@ const NUCLEAR_RADIUS_SCALE := 1.75
 const NUCLEAR_CRATER := 90.0
 ## Damage multiplier per bullet for +1, +2 and the three-way spread.
 const EXTRA_SHOT_SCALE := [1.0, 0.9, 0.6]
+## +1/+2 rounds leave the muzzle on a fixed 1.0 s clock from the previous launch, even while
+## earlier rounds are still flying, like Gunny 4.1's 1000 ms shoot timer (SD-12 GM-14).
+const ROUND_INTERVAL_STEPS := FLIGHT_STEPS_PER_SECOND
 const SPREAD_SCALE := 0.5
 const SPREAD_DEGREES := 6.0
 ## Largest speed change (fraction of the centre speed) a three-way side bullet may take to land with the centre one.
@@ -144,6 +149,9 @@ var frozen := PackedInt32Array([0, 0])
 ## Counts the frozen player's real turns after thawing; while above 0 a freeze shot has no effect.
 var freeze_immune := PackedInt32Array([0, 0])
 var item_charges := [{}, {}]
+var purchased_items := false
+## Match turn at which each seat can fire Bay again. Skipped turns use the same turn counter.
+var teleport_ready_turn := PackedInt32Array([0, 0])
 var flights: Array[Dictionary] = []
 var rounds_left := 0
 var active := 0
@@ -177,6 +185,8 @@ var _volley_power := 0.0
 var _volley_scale := 1.0
 var _volley_ammo := Ammo.NORMAL
 var _volley_round := 0
+## Flight steps since the last round left the muzzle.
+var _round_steps := 0
 var _flight_step_progress := 0
 var _volley_hit := false
 var _rng := RandomNumberGenerator.new()
@@ -314,9 +324,11 @@ func can_move() -> bool:
 
 
 func move_active(direction: int) -> void:
-	if direction == 0 or not can_move():
+	if direction == 0 or practice or phase != Phase.AIM:
 		return
 	facing[active] = signf(direction)
+	if not can_move():
+		return
 	var position := feet[active]
 	var half_width := FIGHTER_SIZE.x / 2.0
 	var distance := minf(MOVE_PER_STEP, walk_left()) * signi(direction)
@@ -445,11 +457,9 @@ func item_selected(item: int) -> bool:
 			return extra_shots == 2
 		Item.TRIPLE:
 			return spread
-		Item.DAMAGE_30, Item.DAMAGE_50:
-			return item in damage_items
 	if AMMO_ITEMS.has(item):
 		return ammo == AMMO_ITEMS[item]
-	return false
+	return item in damage_items
 
 
 ## The item that loaded the current ammo, or -1 for a normal bullet.
@@ -458,7 +468,15 @@ func ammo_item() -> int:
 
 
 func charges_left(item: int) -> int:
+	if purchased_items and AMMO_ITEMS.has(item):
+		return item_charges[active].get(item, 0)
+	if item == Item.TELEPORT:
+		return int(teleport_turns_left(active) == 0)
 	return item_charges[active].get(item, -1)
+
+
+func teleport_turns_left(seat: int) -> int:
+	return maxi(0, teleport_ready_turn[seat] - turn)
 
 
 ## Selecting an item spends its stamina at once; deselecting it while aiming refunds it.
@@ -475,6 +493,8 @@ func can_toggle_item(item: int) -> bool:
 		return false
 	if charges_left(item) == 0:
 		return false
+	if DAMAGE_BONUS.has(item):
+		return ammo == Ammo.NORMAL and stamina[active] >= ITEM_COSTS[item]
 	var refund := 0
 	match item:
 		Item.PLUS_ONE, Item.PLUS_TWO:
@@ -484,9 +504,6 @@ func can_toggle_item(item: int) -> bool:
 				refund = ITEM_COSTS[Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO]
 		Item.TRIPLE:
 			if ammo != Ammo.NORMAL or rage_armed:
-				return false
-		Item.DAMAGE_30, Item.DAMAGE_50:
-			if ammo != Ammo.NORMAL:
 				return false
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			if extra_shots > 0 or spread or not damage_items.is_empty() or rage_armed:
@@ -499,6 +516,14 @@ func can_toggle_item(item: int) -> bool:
 func toggle_item(item: int) -> bool:
 	if not can_toggle_item(item):
 		return false
+	if DAMAGE_BONUS.has(item):
+		if item_selected(item):
+			damage_items.erase(item)
+			stamina[active] += ITEM_COSTS[item]
+		else:
+			damage_items.append(item)
+			stamina[active] -= ITEM_COSTS[item]
+		return true
 	if item_selected(item):
 		stamina[active] += ITEM_COSTS[item]
 		match item:
@@ -506,8 +531,6 @@ func toggle_item(item: int) -> bool:
 				extra_shots = 0
 			Item.TRIPLE:
 				spread = false
-			Item.DAMAGE_30, Item.DAMAGE_50:
-				damage_items.erase(item)
 			_:
 				ammo = Ammo.NORMAL
 		return true
@@ -518,8 +541,6 @@ func toggle_item(item: int) -> bool:
 			extra_shots = 1 if item == Item.PLUS_ONE else 2
 		Item.TRIPLE:
 			spread = true
-		Item.DAMAGE_30, Item.DAMAGE_50:
-			damage_items.append(item)
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			if ammo != Ammo.NORMAL:
 				stamina[active] += ITEM_COSTS[ammo_item()]
@@ -545,9 +566,14 @@ func fire(angle: float, power: float) -> void:
 	_volley_ammo = ammo
 	_volley_scale = EXTRA_SHOT_SCALE[extra_shots] * (SPREAD_SCALE if spread else 1.0)
 	_volley_round = 0
+	_round_steps = 0
 	_flight_step_progress = 0
 	rounds_left = extra_shots
-	if ammo != Ammo.NORMAL:
+	if purchased_items and ammo != Ammo.NORMAL:
+		item_charges[active][ammo_item()] -= 1
+	elif ammo == Ammo.TELEPORT:
+		teleport_ready_turn[active] = turn + TELEPORT_RECHARGE_TURNS
+	elif ammo != Ammo.NORMAL:
 		item_charges[active][ammo_item()] -= 1
 	if practice:
 		shots += 1
@@ -575,10 +601,36 @@ func _launch_round() -> void:
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,
 			"lane": lane,
+			"round": _volley_round,
 		})
 	projectile = flights[0].position
-	events.append({"type": "launch", "round": _volley_round})
+	events.append({"type": "launch", "round": _volley_round, "angle": _volley_angle})
 	_volley_round += 1
+
+
+## Whether the shooter can still re-aim a round of this volley (SD-12 GM-14).
+func next_round_pending() -> bool:
+	return phase == Phase.FLIGHT and rounds_left > 0
+
+
+## Seat number of the round that leaves the muzzle next, counted from 1.
+func next_round_number() -> int:
+	return _volley_round + 1
+
+
+## Angle the next +1/+2 round will use.
+func next_round_angle() -> float:
+	return _volley_angle
+
+
+## Re-aim the rounds still waiting in a +1/+2 volley (SD-12 GM-14). Power, facing, ammo and
+## damage stay locked from the release, as in Gunny 4.1 where each timer tick reads the gun
+## angle again but reuses the stored force. Returns whether the angle was accepted.
+func aim_next_round(seat: int, angle: float) -> bool:
+	if not next_round_pending() or seat != _volley_shooter:
+		return false
+	_volley_angle = clampf(angle, min_angle(), max_angle())
+	return true
 
 
 ## Launch force of the centre bullet in the same integer units as the reference.
@@ -690,8 +742,27 @@ func _aim_terrain_buckets() -> Array[Array]:
 	return buckets
 
 
+## Debug path of the centre bullet at this angle and power (0–1), for the admin preview (SD-14).
+## Uses the same flight and collision as `find_aim_solution`, and leaves the match state and RNG untouched.
+## Returns {"path": PackedVector2Array of field points, "impact": Vector2, INF when the shell leaves the field}.
+func aim_path(angle_degrees: float, power: float) -> Dictionary:
+	if phase != Phase.AIM:
+		return {}
+	var origin := muzzle()
+	var launch := _launch_velocity(clampf(angle_degrees, min_angle(), max_angle()),
+		launch_speed(power), facing[active])
+	var points: Array[Vector2] = [origin]
+	var impact := _aim_impact(origin, launch, Vector2(wind * WIND_ACCELERATION, GRAVITY),
+		_aim_terrain_buckets(), _fighter_inverses(), points)
+	if impact.is_finite():
+		points.append(impact)
+	return {"path": PackedVector2Array(points), "impact": impact}
+
+
+## `trace`, when given, collects every flight step so a preview can draw the path.
 func _aim_impact(position: Vector2, velocity: Vector2, acceleration: Vector2,
-		terrain_buckets: Array[Array], inverses: Array[Transform2D]) -> Vector2:
+		terrain_buckets: Array[Array], inverses: Array[Transform2D], trace: Array[Vector2] = []) -> Vector2:
+	var tracing := not trace.is_empty()
 	while true:
 		velocity = _flight_velocity(velocity, acceleration)
 		var next_position := position + velocity * FLIGHT_STEP
@@ -706,8 +777,12 @@ func _aim_impact(position: Vector2, velocity: Vector2, acceleration: Vector2,
 		if hit_distance <= 1.0:
 			return from.lerp(next, hit_distance)
 		if _outside_field(next):
+			if tracing:
+				trace.append(next_position)
 			return Vector2.INF
 		position = next_position
+		if tracing:
+			trace.append(position)
 	return Vector2.INF
 
 
@@ -719,6 +794,11 @@ func advance_shot() -> bool:
 	if _flight_step_progress < TICKS_PER_SECOND:
 		return false
 	_flight_step_progress -= TICKS_PER_SECOND
+	if rounds_left > 0 and _round_steps >= ROUND_INTERVAL_STEPS:
+		rounds_left -= 1
+		_round_steps = 0
+		_launch_round()
+	_round_steps += 1
 	var acceleration := Vector2(wind * WIND_ACCELERATION, GRAVITY)
 	var index := 0
 	while index < flights.size():
@@ -747,8 +827,6 @@ func advance_shot() -> bool:
 		projectile = flights[0].position
 		return true
 	if rounds_left > 0:
-		rounds_left -= 1
-		_launch_round()
 		return true
 	_end_volley()
 	return true
@@ -940,15 +1018,21 @@ func _settle(index: int) -> void:
 ## stepping back toward the shooter when the spot is inside a wall or the opponent.
 func _teleport_to(point: Vector2) -> void:
 	var half_width := FIGHTER_SIZE.x / 2.0
-	var back := signf(feet[active].x - point.x)
+	var from := feet[active]
+	var back := signf(from.x - point.x)
 	if back == 0.0:
 		back = -1.0 if active == 0 else 1.0
 	var opponent := fighter(1 - active)
+	var on_rainbow := map_id == Maps.Id.RAINBOW and point.y <= Maps.rainbow_ground(point.x, 1.0) + MAX_CLIMB
 	var offset := 0.0
 	while offset <= TELEPORT_SEARCH:
 		var x := clampf(point.x + back * offset, half_width, WIDTH - half_width)
 		offset += TELEPORT_SEARCH_STEP
-		var ground := _ground_below(x, point.y - 1.0)
+		var min_y := point.y - 1.0
+		if on_rainbow:
+			# A slope can support one edge of the fighter's feet above the projectile's impact.
+			min_y = minf(min_y, Maps.rainbow_ground(x, half_width))
+		var ground := _ground_below(x, min_y)
 		if not is_finite(ground):
 			continue
 		var spot := Vector2(x, ground)
@@ -962,10 +1046,10 @@ func _teleport_to(point: Vector2) -> void:
 				break
 		if blocked:
 			continue
-		events.append({"type": "teleport", "from": feet[active], "to": spot})
+		events.append({"type": "teleport", "from": from, "to": spot, "ok": true})
 		feet[active] = spot
 		return
-	events.append({"type": "teleport", "from": feet[active], "to": feet[active]})
+	events.append({"type": "teleport", "from": from, "to": from, "ok": false})
 
 
 func _end_volley() -> void:

@@ -2,6 +2,8 @@
 
 Ngày rà: 2026-12-04. Đối tượng rà là biên bản Codex bàn giao kèm script thử và ảnh trong `captures/2026-12-04/vu-khi-gunny41/out/dan/`. Thư mục này không được commit nên chỉ có trên máy đã chụp. Tệp chính là `BAN-GIAO-CLAUDE.md`.
 
+**Trạng thái sau lần rà:** Theo bàn giao hiện tại, người dùng đã duyệt Băng và Lựu Đạn; sprite và hiệu ứng đã tích hợp vào `battle/arena.gd`. Bay đã chuyển sang tia xanh và động tác ném máy bay theo bàn giao riêng. Cần kiểm render Băng/Lựu Đạn trong trận thật sau tích hợp và chơi thử; các ghi chú bên dưới mô tả thời điểm rà bản nháp, không phải trạng thái duyệt hiện tại.
+
 Kết luận: biên bản trung thực, đã tự nêu phần lớn giới hạn và không đổi luật. Rủi ro chính là hai bản thử viết đè cả hàm vẽ đạn. Chép nguyên vào game sẽ làm hỏng hình các loại đạn khác.
 
 ## Điểm đã đối chiếu, khớp mã
@@ -37,12 +39,14 @@ Kết luận: biên bản trung thực, đã tự nêu phần lớn giới hạn
 
 ## Việc cần làm trước khi tích hợp
 
-- [ ] Người dùng duyệt concept máy bay giấy và hiệu ứng nổ Lựu Đạn (cổng 1).
+- [x] Người dùng duyệt concept máy bay giấy và hiệu ứng nổ Lựu Đạn (cổng A, 2026-12-04).
 - [x] Viết lại hai bản thử để chỉ vẽ phần của mình (2026-12-04, xem mục dưới). Khi tích hợp, chuyển phần này thành nhánh trong `_draw_projectile` gốc.
-- [ ] Quyết định có thêm trường `ok` vào sự kiện `teleport` không.
+- [x] Sự kiện `teleport` có trường `ok` sau khi sửa luật Bay trên Cầu Vồng. Bản nháp dùng trường này để xử lý cả ca đáp tại chỗ.
 - [x] Đưa script thử khỏi `/tmp` và thêm kiểm `PASS/FAIL` cho Lựu Đạn và phân vai vẽ.
-- [ ] Bổ sung ca Bay bị tường chặn, Bay đè đối thủ, vỡ băng qua phát bắn thật và băng rã khi hết lượt.
-- [ ] Kiểm ở 960×540 và 640×360, cả hai hướng bắn, chuyển động thường và giảm. Vòng đáp phải hiện cùng lúc nhân vật đến.
+- [x] Bổ sung ca Bay bị tường chặn, Bay bị đối thủ chặn, Băng vỡ qua phát bắn thật và tự rã khi hết lượt.
+- [x] Kiểm ở 960×540 và 640×360, cả hai hướng bắn, chuyển động thường và giảm. Vòng đáp hiện cùng lúc chân nhân vật tới.
+- [x] Người dùng duyệt bản chạy Băng và Lựu Đạn (cổng B), theo bàn giao hiện tại. Bay được duyệt và tích hợp theo phương án tia xanh riêng.
+- [ ] Kiểm render Băng và Lựu Đạn trong trận thật sau tích hợp ở 960×540 và 640×360; chơi thử.
 
 ## Viết lại hai bản thử (2026-12-04)
 
@@ -57,3 +61,13 @@ Mã game không đổi, vì concept Bay và hiệu ứng nổ Lựu Đạn chưa
   - `kiem-luu-dan.gd` bỏ lớp `EffectLayer` không dùng, thêm kiểm 1 viên và 1 vụ nổ `grenade`. Chạy 16/16 PASS.
   - `kiem-bang-bay-hoan-thien.gd` và `xem-bay-may-bay.gd` chạy lại, ảnh đã làm mới.
 - **Chưa làm:** trường `ok` cho sự kiện `teleport` (mục 5), các ca Bay bị chặn (mục 6), xác minh vị trí P1 tại vòng đáp (mục 7).
+
+## Bản chạy cổng B
+
+`captures/2026-12-04/vu-khi-gunny41/out/dan/ban-duyet/index.html` phát các khung hình Godot lấy từ `ban-chay-duyet.gd`. Có 28 đoạn, gồm 7 ca × 2 hướng bắn × 2 chế độ chuyển động. Mỗi ca có ảnh ở hai kích thước. Hai ca chặn dùng bệ hẹp với hình chữ nhật va chạm thử trên nền Bến Mây. Phát Bay chạy qua luật thật. Bản sao luật bỏ riêng vật cản xác nhận cùng điểm chạm có chỗ đáp.
+
+- **Bay đáp.** Hiện vòng tại `event.to` khi `visual_feet` tới đó. Điểm đáp P1 là (931,56, 621), P2 là (534,22, 621) trong bộ ca này. Bay thất bại giữ nguyên vị trí và không hiện vòng.
+- **Băng.** Cùng một phát Băng bỏ lượt thứ nhất của đối thủ. Số lượt còn lại nằm ở cạnh khối băng để dễ đọc cùng nhãn người chơi. Phát thường trúng thực sự tạo `thaw`, trừ HP và hiện mảnh văng. Bỏ lượt để qua lượt bị bỏ thứ hai tạo `thaw` cùng `skip_turn`, hiện vòng tan và giữ HP. Giảm chuyển động dùng vệt mảnh tĩnh hoặc vòng tan tĩnh.
+- **Lựu Đạn.** Một quả bay và một vụ nổ, kể cả Pow. Chớp, vòng cam và bụi nằm tại điểm nổ trên sàn. Giảm chuyển động chỉ thêm vòng tĩnh.
+
+Windows chạy `render-review.ps1` cùng thư mục bản thử. Script mở desktop riêng, xuất vào `ban-duyet/`. Godot 4.7.2 đạt 276/276 kiểm tra trong bản chạy, 42/42 phân vai vẽ và 16/16 Lựu Đạn. `match_rules_items` và `ui_smoke` đạt. Đây là kết quả bản nháp trước khi duyệt và tích hợp; trạng thái hiện tại ở đầu trang.

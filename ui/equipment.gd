@@ -791,6 +791,9 @@ func _results() -> PackedStringArray:
 				var id := Stones.key(family, tier)
 				if Stones.count(profile, id) > 0 and _matches(_definition(id)):
 					ids.append(id)
+		for id: String in Stones.CHARMS:
+			if Stones.count(profile, id) > 0 and _matches(_definition(id)):
+				ids.append(id)
 		if int(profile.glass_shards) > 0 and _matches(_definition(MATERIAL)):
 			ids.append(MATERIAL)
 		for id: String in Catalog.QUEST_ITEMS:
@@ -1359,7 +1362,8 @@ func _draw_card(card: Button, index: int) -> void:
 		card.draw_texture_rect(icon, Rect2(Vector2(4, 3), card.size - Vector2(8, 6)), false)
 	elif definition.has("tier"):
 		S.stone(card, card.size * 0.5, minf(card.size.x, card.size.y) * 0.33, definition.color)
-		_draw_mark(card, "C%d" % definition.tier, Color("#8a663b"))
+		if definition.tier > 0:
+			_draw_mark(card, "C%d" % definition.tier, Color("#8a663b"))
 		_draw_count(card, Stones.count(profile, item_id))
 	elif item_id == MATERIAL:
 		S.shard(card, card.size * 0.5 - Vector2(5, 0))

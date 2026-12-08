@@ -29,7 +29,7 @@ Giá nằm ở `offers` trong `catalog.json`. Món không có hình model B (`Ca
 
 Hai Set đem bán không còn nằm trong gói khởi đầu: hồ sơ mới chỉ có Set Phi công. Hồ sơ cũ giữ mọi Set đã nhận.
 
-**Khu Đạo cụ** (đổi tên từ Cường hóa ngày 2026-12-08) gom mọi món tiêu hao: đá, bùa, sau này thêm hòm quay. Hòm quay chưa có: cần bảng rơi, cách mở hòm và hình qua hai cổng duyệt.
+**Khu Đạo cụ** (đổi tên từ Cường hóa ngày 2026-12-08) gom mọi món tiêu hao: đá, bùa, và Hòm may mắn ([SD-17](sd-17-loot-box.md)).
 
 **Chưa làm:** đạo cụ trận (đang mua 50 Vàng ở phòng 1v1), món bán bằng Xu, quà miễn phí hằng ngày và tặng bạn (phương án C, cần SD-06).
 

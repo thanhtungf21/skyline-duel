@@ -26,6 +26,11 @@ const CHARMS := {
 	LUCKY: {"name": "Bùa may mắn 25%", "effect": "Tỷ lệ cường hóa ×1,25", "color": Color("#d9a42c"), "price": 200},
 	PROTECT: {"name": "Bùa bảo vệ", "effect": "Thất bại không tụt cấp", "color": Color("#4f86c6"), "price": 300},
 }
+## Loot boxes (SD-17) stack beside stones so the shop cart, the profile check and the ledger
+## treat them like any other consumable. Their drop tables live in catalog.json "loot_boxes".
+const BOXES := {
+	"box_lucky": {"name": "Hòm may mắn", "effect": "Mở ra 1 món ngẫu nhiên", "color": Color("#c4411b")},
+}
 ## Most charms of one kind a player may hold, the same as one shop cart line (SD-16).
 const MAX_CHARMS := 99
 
@@ -38,6 +43,10 @@ static func item(id: String) -> Dictionary:
 	if CHARMS.has(id):
 		var charm: Dictionary = CHARMS[id]
 		return {"name": charm.name, "family": "charm", "tier": 0, "effect": charm.effect, "color": charm.color,
+			"kind": "material", "slot_type": "material"}
+	if BOXES.has(id):
+		var box: Dictionary = BOXES[id]
+		return {"name": box.name, "family": "box", "tier": 0, "effect": box.effect, "color": box.color,
 			"kind": "material", "slot_type": "material"}
 	if not id.begins_with("stone_"):
 		return {}

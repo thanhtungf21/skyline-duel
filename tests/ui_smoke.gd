@@ -7,6 +7,7 @@ const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const Shop = preload("res://equipment/shop.gd")
+const LootBox = preload("res://equipment/loot_box.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Level = preload("res://equipment/character_level.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
@@ -1430,6 +1431,22 @@ func _check_lobby() -> void:
 	_check(Shop.buy({stone_id: 1}, {"gold": 1}) == ERR_INVALID_DATA
 		and Stones.count(Profile.load_profile(), stone_id) == Stones.count(after_buy, stone_id),
 		"A stale price is rejected without charging")
+	# SD-17: the lucky box opens its own view with public odds; buy one there, then open it.
+	shop._show_box("box_lucky")
+	_check(shop.box_view.visible and shop.box_open_one.disabled and not shop.box_buy.disabled
+		and shop.box_view.get_child(1).get_node("Odds/Rows").get_child_count() == LootBox.rewards("box_lucky").size(),
+		"The box view lists every reward line and waits for a box")
+	await _mouse_click(shop.box_buy.get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_ok.text == "Mua 1 món", "Buying a box confirms one box")
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	_check(shop.box_view.visible and not shop.box_open_one.disabled and LootBox.count(Profile.load_profile(), "box_lucky") == 1,
+		"The bought box shows in the view, ready to open")
+	await _mouse_click(shop.box_open_one.get_global_rect().get_center())
+	var opened := Profile.load_profile()
+	_check(LootBox.count(opened, "box_lucky") == 0 and shop.box_drops.size() == 1 and shop.box_tiles[0].visible
+		and opened.ledger.back().operation == "box_open", "Mở 1 spends the box and shows its drop")
+	shop._close_box()
+	_check(not shop.box_view.visible, "The box view closes")
 	var owner := {"items": [Profile.new_item("outfit_male_captain")], "stones": {},
 		"wallet": {"gold": 0, "premium": 0, "bound": 9999}}
 	_check(Shop.problem(owner, {"outfit_male_captain": 1}, shop.day).begins_with("Đã có")

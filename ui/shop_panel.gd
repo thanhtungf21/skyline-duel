@@ -15,6 +15,7 @@ const Economy = preload("res://equipment/economy.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const Shop = preload("res://equipment/shop.gd")
+const LootBox = preload("res://equipment/loot_box.gd")
 
 signal close_requested
 signal profile_changed(profile: Dictionary)
@@ -25,7 +26,7 @@ const CHIPS := {
 	"featured": [["all", "Hot"], ["deal", "Ưu đãi"]],
 	"apparel": [["all", "Tất cả"], ["hat", "Mũ"], ["hair", "Tóc"], ["glasses", "Kính"], ["shirt", "Áo"], ["outfit", "Set"]],
 	"weapon": [["all", "Tất cả"]],
-	"items": [["all", "Tất cả"], ["enhance", "Đá cường hóa"], ["attribute", "Đá thuộc tính"], ["charm", "Bùa"]],
+	"items": [["all", "Tất cả"], ["enhance", "Đá cường hóa"], ["attribute", "Đá thuộc tính"], ["charm", "Bùa"], ["box", "Hòm"]],
 }
 ## Fitting slots stand around the figure: left column, then right column. Only looks are tried
 ## on; weapons and items go straight to the cart.
@@ -120,6 +121,21 @@ var dialog_cancel: Button
 var _pending := {}
 var _quoted := {}
 var _tick := 0.0
+## Hòm may mắn view (SD-17): the box, pity and Mở buttons on the left, the odds on the right.
+var box_view: Control
+var box_id := ""
+var box_count: Label
+var box_pity: Panel
+var box_art: Panel
+var box_open_one: Button
+var box_open_many: Button
+var box_buy: Button
+var box_close: Button
+var box_results: Panel
+var box_result_title: Label
+var box_tiles: Array[Panel] = []
+var box_drops: Array = []
+var _box_shake := 0.0
 
 
 func _ready() -> void:
@@ -151,6 +167,7 @@ func show_page(data: Dictionary) -> void:
 	show()
 	_hide_info()
 	dialog.hide()
+	box_view.hide()
 	_build_chips()
 	_refresh()
 	section_tabs[section].grab_focus()
@@ -169,6 +186,7 @@ func _build() -> void:
 	_build_center()
 	_build_deals()
 	_build_info()
+	_build_box_view()
 	_build_dialog()
 
 
@@ -409,6 +427,239 @@ func _watch(card: Button) -> void:
 	card.focus_exited.connect(_hide_info)
 
 
+# --- Hòm may mắn (SD-17) --------------------------------------------------------------------------
+
+## Same wood dialog as the order sheet. Left: the box, how many the player has, the pity track,
+## Mở 1 / Mở 10 and the last drops. Right: every reward line with its public chance.
+func _build_box_view() -> void:
+	box_view = Control.new()
+	box_view.size = Vector2(960, 540)
+	box_view.z_index = 15
+	panel.add_child(box_view)
+	var dim := ColorRect.new()
+	dim.size = box_view.size
+	dim.color = Color("#160b03", 0.6)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	box_view.add_child(dim)
+	var box := _panel(box_view, Rect2(150, 40, 660, 460), WOOD, WOOD_EDGE, 10)
+	box.add_theme_stylebox_override("panel", _box(WOOD, WOOD_EDGE, 10, 3))
+	box.draw.connect(func() -> void:
+		box.draw_style_box(_box(Color("#7a4218"), WOOD_EDGE, 8, 0), Rect2(3, 3, box.size.x - 6, 36))
+		box.draw_line(Vector2(3, 39), Vector2(box.size.x - 3, 39), WOOD_EDGE, 2.0))
+	var title := _label(box, Rect2(16, 4, 300, 34), "Hòm may mắn", 20, ORANGE)
+	title.add_theme_font_override("font", S.SERIF)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box_close = _button(box, Rect2(546, 7, 100, 28), "Đóng", 14)
+	box_close.pressed.connect(_close_box)
+	box_art = _panel(box, Rect2(14, 50, 300, 166), Color("#3a1f0c"), CARD_EDGE, 8)
+	box_art.draw.connect(_draw_box_stage)
+	box_count = _label(box, Rect2(14, 220, 300, 22), "", 14, CREAM)
+	box_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box_pity = _panel(box, Rect2(14, 244, 300, 44), WOOD_DARK, CARD_EDGE, 6)
+	box_pity.draw.connect(_draw_box_pity)
+	box_open_one = _button(box, Rect2(14, 296, 144, 36), "Mở 1", 17, ORANGE)
+	box_open_many = _button(box, Rect2(170, 296, 144, 36), "Mở 10", 17, ORANGE)
+	for button in [box_open_one, box_open_many]:
+		button.add_theme_font_override("font", S.SERIF)
+	box_open_one.pressed.connect(_open_boxes.bind(1))
+	box_open_many.pressed.connect(func() -> void: _open_boxes(mini(LootBox.MAX_OPEN, LootBox.count(profile, box_id))))
+	box_results = _panel(box, Rect2(14, 340, 300, 108), PAPER, PAPER_EDGE, 8)
+	box_result_title = _label(box_results, Rect2(8, 2, 284, 20), "", 12, PAPER_MUTED)
+	for index in LootBox.MAX_OPEN:
+		var tile := _panel(box_results, Rect2(6 + index % 5 * 58, 24 + floori(index / 5.0) * 42, 54, 40),
+			ICON_PLATE, PAPER_EDGE, 6)
+		tile.mouse_filter = Control.MOUSE_FILTER_PASS
+		tile.pivot_offset = tile.size * 0.5
+		tile.draw.connect(_draw_drop.bind(tile, index))
+		tile.hide()
+		box_tiles.append(tile)
+	var odds := _panel(box, Rect2(326, 50, 320, 352), PAPER, PAPER_EDGE, 8)
+	odds.name = "Odds"
+	var heading := _label(odds, Rect2(10, 2, 300, 22), "Có thể nhận", 14, PAPER_INK)
+	heading.add_theme_font_override("font", S.SERIF)
+	odds.draw.connect(func() -> void:
+		odds.draw_string(ThemeDB.fallback_font, Vector2(210, 17), "Tỉ lệ", HORIZONTAL_ALIGNMENT_RIGHT, 100, 12, PAPER_MUTED)
+		odds.draw_line(Vector2(8, 24), Vector2(312, 24), PAPER_EDGE, 1.0))
+	var rows := VBoxContainer.new()
+	rows.name = "Rows"
+	rows.position = Vector2(4, 27)
+	rows.size = Vector2(312, 300)
+	rows.add_theme_constant_override("separation", 0)
+	odds.add_child(rows)
+	var note := _label(odds, Rect2(10, 328, 300, 20), "", 12, PAPER_MUTED)
+	note.name = "Note"
+	box_buy = _button(box, Rect2(326, 412, 320, 36), "Mua 1 hòm", 15)
+	box_buy.pressed.connect(func() -> void: _ask_buy_one(box_id))
+	box_view.hide()
+
+
+func _show_box(id: String) -> void:
+	box_id = id
+	box_drops = []
+	var odds := box_view.get_child(1).get_node("Odds")
+	var rows: VBoxContainer = odds.get_node("Rows")
+	for row in rows.get_children():
+		rows.remove_child(row)
+		row.queue_free()
+	var lines := LootBox.rewards(id)
+	for index in range(lines.size()):
+		rows.add_child(_odds_row(lines[index], LootBox.chance(id, index)))
+	(odds.get_node("Note") as Label).text = "Trang phục đã có đổi thành %d Vàng." % int(LootBox.table(id).get("refund_gold", 0))
+	_hide_info()
+	_refresh_box()
+	box_view.show()
+	(box_open_one if not box_open_one.disabled else box_buy).grab_focus()
+
+
+func _close_box() -> void:
+	box_view.hide()
+	for tile in box_tiles:
+		tile.hide()
+	if not cards.is_empty():
+		cards[0].grab_focus()
+
+
+func _refresh_box() -> void:
+	var owned := LootBox.count(profile, box_id)
+	box_count.text = "Đang có %d hòm" % owned if owned > 0 else "Chưa có hòm. Mua thêm ở bên phải."
+	box_open_one.disabled = owned < 1
+	var many := mini(LootBox.MAX_OPEN, owned)
+	box_open_many.text = "Mở %d" % (many if many >= 2 else LootBox.MAX_OPEN)
+	box_open_many.disabled = many < 2
+	var issue := Shop.problem(profile, {box_id: 1}, day)
+	box_buy.text = "Mua 1 hòm · %d %s" % [Shop.price(box_id, day), Shop.CURRENCY_NAMES[Shop.currency(box_id)]]
+	box_buy.disabled = not issue.is_empty()
+	box_buy.tooltip_text = issue
+	if box_drops.is_empty():
+		box_result_title.text = "Món mở được hiện ở đây."
+	for tile in box_tiles:
+		tile.visible = box_tiles.find(tile) < box_drops.size()
+	box_pity.queue_redraw()
+	box_art.queue_redraw()
+
+
+## One press opens `amount` boxes in a single profile write, then the box shakes and the drops pop
+## in one after another; rare drops glow.
+func _open_boxes(amount: int) -> void:
+	var issue := LootBox.problem(profile, box_id, amount)
+	if not issue.is_empty():
+		box_result_title.text = issue
+		return
+	var receipt := Profile.new_id()
+	var result := LootBox.open(box_id, amount, receipt)
+	profile = Profile.load_profile()
+	committed = Profile.loadout(profile)
+	if result != OK:
+		box_drops = []
+		_refresh_box()
+		box_result_title.text = "Chưa mở được hòm. Thử lại."
+		return
+	box_drops = LootBox.opened(profile, receipt)
+	var rare := box_drops.filter(func(drop: Dictionary) -> bool: return drop.rare).size()
+	box_result_title.text = "Mở %d hòm%s" % [amount, " · %d món hiếm" % rare if rare > 0 else ""]
+	status.text = "Đã mở %d hòm. Món đã vào kho." % amount
+	_refresh()
+	_refresh_box()
+	_box_shake = 0.3
+	for index in range(box_drops.size()):
+		var drop: Dictionary = box_drops[index]
+		var tile := box_tiles[index]
+		var label := "%s ×%d" % [_name(drop.id), int(drop.count)]
+		if drop.has("refund"):
+			label += " · đã có, đổi %d Vàng" % int(drop.refund)
+		tile.tooltip_text = label
+		tile.set("accessibility_name", label)
+		tile.queue_redraw()
+		tile.scale = Vector2(0.4, 0.4)
+		tile.modulate.a = 0.0
+		var tween := tile.create_tween().set_parallel()
+		tween.tween_property(tile, "scale", Vector2.ONE, 0.22).set_delay(0.25 + index * 0.06) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(tile, "modulate:a", 1.0, 0.14).set_delay(0.25 + index * 0.06)
+	profile_changed.emit(profile)
+	(box_open_one if not box_open_one.disabled else box_buy).grab_focus()
+
+
+func _odds_row(line: Dictionary, chance: float) -> Control:
+	var row := Panel.new()
+	row.custom_minimum_size = Vector2(312, 20)
+	row.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var id: String = line.id
+	var rare: bool = line.get("rare", false)
+	var title := "%d Vàng" % int(line.count) if id == LootBox.GOLD else "%s ×%d" % [_name(id), int(line.count)]
+	var percent := ("%.1f" % chance).trim_suffix(".0").replace(".", ",") + "%"
+	row.draw.connect(func() -> void:
+		var font := ThemeDB.fallback_font
+		if rare:
+			row.draw_style_box(_box(Color("#ffe2a0"), Color.TRANSPARENT, 4, 0), Rect2(0, 1, 312, 18))
+		_draw_art(row, id, Vector2(14, 10), Vector2(18, 18))
+		row.draw_string(font, Vector2(28, 15), title, HORIZONTAL_ALIGNMENT_LEFT, 200, 13, PAPER_INK)
+		if rare:
+			_draw_badge(row, "Hiếm", SALE, Vector2(230, 1), font)
+		row.draw_string(font, Vector2(206, 15), percent, HORIZONTAL_ALIGNMENT_RIGHT, 100, 13,
+			SALE if rare else PAPER_MUTED))
+	return row
+
+
+# --- Box drawing ----------------------------------------------------------------------------------
+
+## PLACEHOLDER until the box icon passes both approval gates (docs/workflow/asset-requests.md):
+## a plain red plate with a question mark, so nothing unapproved ships as the box's look.
+func _draw_box_art(canvas: CanvasItem, center: Vector2, size: float, dim := false) -> void:
+	var plate := Rect2(center - Vector2(size * 0.32, size * 0.28), Vector2(size * 0.64, size * 0.56))
+	var fill: Color = Stones.BOXES.box_lucky.color
+	canvas.draw_style_box(_box(fill.lerp(PAPER, 0.5) if dim else fill, ORANGE, maxi(3, roundi(size * 0.06)), 2), plate)
+	var points := maxi(10, roundi(size * 0.36))
+	canvas.draw_string(S.SERIF, Vector2(plate.position.x, center.y + points * 0.36), "?",
+		HORIZONTAL_ALIGNMENT_CENTER, plate.size.x, points, CREAM)
+
+
+func _draw_box_stage() -> void:
+	var middle := box_art.size * 0.5
+	box_art.draw_circle(middle + Vector2(0, 8), 62, Color("#5a3112"))
+	box_art.draw_circle(middle + Vector2(0, 8), 44, Color("#7a4218"))
+	var shake := Vector2(sin(_box_shake * 70.0) * 5.0 * _box_shake / 0.3, 0)
+	_draw_box_art(box_art, middle + shake, 130, LootBox.count(profile, box_id) == 0 and box_drops.is_empty())
+
+
+## Pity track: one notch per open without a rare; the last notch is the guaranteed one.
+func _draw_box_pity() -> void:
+	var font := ThemeDB.fallback_font
+	var limit := LootBox.pity(box_id)
+	if limit <= 0:
+		return
+	var misses := LootBox.misses(profile, box_id)
+	var left := limit - misses
+	var text := "Lần mở tới chắc chắn ra món hiếm" if left <= 1 else "Còn %d lần mở chắc chắn ra món hiếm" % left
+	box_pity.draw_string(font, Vector2(10, 17), text, HORIZONTAL_ALIGNMENT_LEFT, 280, 13, CREAM)
+	var gap := 3.0
+	var width := (280.0 - gap * (limit - 1)) / limit
+	for index in limit:
+		var notch := Rect2(10 + index * (width + gap), 24, width, 12)
+		var fill := ORANGE if index < misses else Color("#4a2a14")
+		if index == limit - 1:
+			fill = SALE if misses >= limit - 1 else Color("#6b2a14")
+		box_pity.draw_style_box(_box(fill, CARD_EDGE, 3, 1), notch)
+
+
+func _draw_drop(tile: Panel, index: int) -> void:
+	if index >= box_drops.size():
+		return
+	var drop: Dictionary = box_drops[index]
+	if drop.rare:
+		tile.draw_style_box(_box(Color("#ffe2a0"), SALE, 6, 2), Rect2(Vector2.ZERO, tile.size))
+	_draw_art(tile, drop.id, Vector2(18, 20), Vector2(30, 30))
+	var font := ThemeDB.fallback_font
+	if drop.has("refund"):
+		# Already owned: the drop paid Gold instead.
+		S.coin(tile, Vector2(34, 31), "gold", 4.5)
+		tile.draw_string(font, Vector2(30, 36), str(int(drop.refund)), HORIZONTAL_ALIGNMENT_RIGHT, 22, 11, SALE)
+	else:
+		tile.draw_string(font, Vector2(30, 36), "×%d" % int(drop.count), HORIZONTAL_ALIGNMENT_RIGHT, 22, 12,
+			SALE if drop.rare else PAPER_INK)
+
+
 # --- State changes ----------------------------------------------------------------------------
 
 func _set_section(value: String) -> void:
@@ -449,6 +700,9 @@ func _pick(id: String) -> void:
 	if id.is_empty():
 		return
 	bag_link.hide()
+	if LootBox.is_box(id):
+		_show_box(id)
+		return
 	if Shop.is_stack(id):
 		cart[id] = mini(int(cart.get(id, 0)) + 1, Shop.MAX_STACK)
 		status.text = "Đã thêm %s vào giỏ" % _name(id)
@@ -540,7 +794,7 @@ func _confirm(order: Dictionary) -> void:
 
 func _close_dialog() -> void:
 	dialog.hide()
-	buy_button.grab_focus()
+	(box_buy if box_view.visible else buy_button).grab_focus()
 
 
 func _complete_purchase() -> void:
@@ -563,7 +817,10 @@ func _complete_purchase() -> void:
 		if not wearable.is_empty():
 			bag_link_item = wearable
 			bag_link.show()
-		status.text = "Đã mua %d món. %s" % [count, "Món mới nằm trong Túi." if not wearable.is_empty() else "Đá và bùa dùng ở Xưởng."]
+		var where := "Món mới nằm trong Túi." if not wearable.is_empty() else "Đá và bùa dùng ở Xưởng."
+		if bought.keys().any(LootBox.is_box):
+			where = "Bấm thẻ hòm để mở."
+		status.text = "Đã mua %d món. %s" % [count, where]
 	elif result == ERR_INVALID_DATA:
 		day = Shop.day_index(Shop.now())
 		status.text = "Giá vừa đổi theo ngày mới. Xem lại rồi mua lại."
@@ -573,20 +830,31 @@ func _complete_purchase() -> void:
 	_pending.clear()
 	_refresh()
 	profile_changed.emit(profile)
+	if box_view.visible:
+		_refresh_box()
+		(box_open_one if not box_open_one.disabled else box_close).grab_focus()
+		return
 	(bag_link if bag_link.visible else buy_button).grab_focus()
 
 
 ## Escape closes the dialog before the menu sees it and leaves the shop.
 func _unhandled_key_input(event: InputEvent) -> void:
-	if dialog.visible and event is InputEventKey and event.pressed and not event.echo \
-			and event.keycode == KEY_ESCAPE:
+	if event is not InputEventKey or not event.pressed or event.echo or event.keycode != KEY_ESCAPE:
+		return
+	if dialog.visible:
 		get_viewport().set_input_as_handled()
 		_close_dialog()
+	elif box_view.visible:
+		get_viewport().set_input_as_handled()
+		_close_box()
 
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	if _box_shake > 0.0:
+		_box_shake = maxf(0.0, _box_shake - delta)
+		box_art.queue_redraw()
 	rig.advance(delta)
 	preview.queue_redraw()
 	_tick += delta
@@ -679,7 +947,7 @@ func _results() -> PackedStringArray:
 func _chip_of(id: String) -> String:
 	if Shop.is_stack(id):
 		var family: String = Stones.item(id).family
-		return family if family in ["enhance", "charm"] else "attribute"
+		return family if family in ["enhance", "charm", "box"] else "attribute"
 	return _slot(id)
 
 
@@ -806,6 +1074,8 @@ func _hide_info() -> void:
 func _details(id: String) -> String:
 	if Shop.is_stack(id):
 		var stone := Stones.item(id)
+		if LootBox.is_box(id):
+			return "%s. Đang có %d hòm.\nBấm để xem tỉ lệ và mở." % [stone.effect, LootBox.count(profile, id)]
 		return "%s\nDùng ở Xưởng." % stone.effect
 	var definition := Catalog.item(id)
 	if definition.slot_type == "weapon":
@@ -829,7 +1099,7 @@ func _details(id: String) -> String:
 
 func _kind(id: String) -> String:
 	if Shop.is_stack(id):
-		var kind: String = {"enhance": "Đá cường hóa", "charm": "Bùa"}.get(Stones.item(id).family, "Đá thuộc tính")
+		var kind: String = {"enhance": "Đá cường hóa", "charm": "Bùa", "box": "Hòm"}.get(Stones.item(id).family, "Đá thuộc tính")
 		return kind + " · cộng dồn"
 	var days := int(Shop.offer(id).get("days", 0))
 	var kind: String = SLOT_NAMES.get(_slot(id), "Vật phẩm")
@@ -939,12 +1209,14 @@ func _draw_tags(card: Button, id: String) -> void:
 		mark = "Trong giỏ"
 	elif trial.values().has(id):
 		mark = "Đang thử"
+	elif LootBox.is_box(id) and LootBox.count(profile, id) > 0:
+		mark = "Có %d" % LootBox.count(profile, id)
 	if not mark.is_empty():
 		var width := font.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 10
 		_draw_badge(card, mark, Color("#2f6b3e"), Vector2(4, card.size.y - 22), font)
 
 
-func _draw_badge(card: Button, text: String, fill: Color, at: Vector2, font: Font) -> void:
+func _draw_badge(card: CanvasItem, text: String, fill: Color, at: Vector2, font: Font) -> void:
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 10
 	card.draw_style_box(_box(fill, fill.lightened(0.3), 4, 1), Rect2(at, Vector2(width, 18)))
 	card.draw_string(font, at + Vector2(5, 13), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
@@ -1003,6 +1275,12 @@ func _draw_fit_tile(tile: Button, slot: String, caption: String) -> void:
 
 
 func _draw_art(canvas: CanvasItem, id: String, center: Vector2, bounds: Vector2) -> void:
+	if id == LootBox.GOLD:
+		S.coin(canvas, center, "gold", minf(bounds.x, bounds.y) * 0.3)
+		return
+	if LootBox.is_box(id):
+		_draw_box_art(canvas, center, minf(bounds.x, bounds.y))
+		return
 	if Shop.is_stack(id):
 		var stone := Stones.item(id)
 		S.stone(canvas, center, minf(bounds.x, bounds.y) * 0.36, stone.color)
@@ -1083,6 +1361,8 @@ func _slot(id: String) -> String:
 
 
 func _name(id: String) -> String:
+	if id == LootBox.GOLD:
+		return "Vàng"
 	if Shop.is_stack(id):
 		return Stones.item(id).name
 	var definition := Catalog.item(id)
@@ -1098,7 +1378,7 @@ func _name(id: String) -> String:
 func _card_name(id: String) -> String:
 	if Shop.is_stack(id):
 		var stone := Stones.item(id)
-		return stone.name if stone.family == "charm" else Stones.NAMES[Stones.FAMILIES.find(stone.family)]
+		return stone.name if stone.family in ["charm", "box"] else Stones.NAMES[Stones.FAMILIES.find(stone.family)]
 	# The kind line already says "Set trang phục", so the card drops the word Set.
 	return _name(id).get_slice(" · ", 0).trim_prefix("Set ")
 

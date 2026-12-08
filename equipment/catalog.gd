@@ -40,7 +40,8 @@ const QUEST_ITEMS := {
 const ARMOR_KITS := {"shirt_pilot": "outfit_male_pilot", "shirt_scout": "outfit_male_captain",
 	"shirt_quilt": "outfit_male_mechanic", "shirt_utility": "outfit_male_scout",
 	"shirt_commander": "outfit_male_captain"}
-const STAT_KEYS := ["attack", "defence", "agility", "max_hp"]
+## Gear stats a loadout can add up. guard is Hộ giáp (SD-16): shown and counted in Lực chiến only.
+const STAT_KEYS := ["attack", "defence", "agility", "luck", "max_hp", "guard"]
 ## Cut keys an art entry may declare, as polygons in sheet pixels. Each cut becomes its own
 ## layer and is removed from the part's "main" layer.
 const CUTS := ["back", "head", "arm", "far_arm"]
@@ -185,12 +186,21 @@ static func weapon_base_id(id: String) -> String:
 
 
 static func stats(loadout: Dictionary) -> Dictionary:
-	var total := {"attack": 0, "defence": 0, "agility": 0, "max_hp": 0}
+	var total := {}
+	for key in STAT_KEYS:
+		total[key] = 0
 	for item_id: String in loadout.values():
-		var bonuses: Dictionary = item(item_id).get("stats", {})
+		var bonuses := item_stats(item_id)
 		for key in STAT_KEYS:
 			total[key] += int(bonuses.get(key, 0))
 	return total
+
+
+## Stats one wearable adds (SD-16): the same table for every item of a slot, from
+## catalog.json `slot_stats`. Pants, boots and weapons add none here.
+static func item_stats(item_id: String) -> Dictionary:
+	var table: Variant = DATA.data.get("slot_stats", {}).get(item(item_id).get("slot_type", ""), {})
+	return table if table is Dictionary else {}
 
 
 static func texture(part: String) -> Texture2D:

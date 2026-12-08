@@ -8,6 +8,7 @@ const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Level = preload("res://equipment/character_level.gd")
 const Workshop = preload("res://ui/forge_panel.gd")
+const ShopPanel = preload("res://ui/shop_panel.gd")
 const EQUIPMENT = preload("res://ui/equipment.tscn")
 const Hud = preload("res://ui/lobby_hud.gd")
 
@@ -27,6 +28,8 @@ const BRASS := Color("#dca85c")
 var current_page := "home"
 var profile: Dictionary
 var browser: Control
+## SD-16 shop, full screen like the bag.
+var shop: ShopPanel
 var dim: ColorRect
 var content: Panel
 var identity: Button
@@ -73,6 +76,12 @@ func _ready() -> void:
 	browser.profile_changed.connect(_accept_profile)
 	browser.workshop_requested.connect(_open_workshop)
 	browser.bag_requested.connect(_show_owned)
+	shop = ShopPanel.new()
+	add_child(shop)
+	shop.hide()
+	shop.close_requested.connect(open.bind("home"))
+	shop.profile_changed.connect(_accept_profile)
+	shop.bag_requested.connect(_show_owned)
 	_build_header()
 	_build_toolbar()
 	_accept_profile(profile)
@@ -193,12 +202,13 @@ func open(page: String) -> void:
 	var on_island := page in ["home", "person"]
 	identity.visible = page == "home"
 	guest_plate.visible = page == "home"
+	var full_screen := page in ["bag", "shop"]
 	for chip in wallet_chips:
-		chip.visible = page != "bag"
+		chip.visible = not full_screen
 	for key in side_buttons:
 		side_buttons[key].visible = on_island
 	hint.hide()
-	var dock_visible := page != "bag"
+	var dock_visible := not full_screen
 	toolbar_panel.visible = dock_visible
 	person_tile.visible = dock_visible
 	person_tile.set_pressed_no_signal(page == "person")
@@ -209,13 +219,16 @@ func open(page: String) -> void:
 	toolbar.settings.visible = page not in ["bag", "shop"]
 	dim.visible = not on_island
 	browser.hide()
+	shop.hide()
 	if is_instance_valid(content):
 		remove_child(content)
 		content.queue_free()
 		content = null
 	match page:
-		"bag", "shop":
-			browser.show_page(page == "shop", profile)
+		"bag":
+			browser.show_page(false, profile)
+		"shop":
+			shop.show_page(profile)
 		"person":
 			_build_person()
 		"forge", "settings":

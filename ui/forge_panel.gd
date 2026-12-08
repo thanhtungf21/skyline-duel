@@ -324,7 +324,7 @@ func _build_enhance() -> void:
 		var tier: int = definition.tier
 		var stock := Stones.count(profile, id)
 		cell.draw.connect(func() -> void:
-			S.stone(cell, cell.size * 0.5 + Vector2(0, -1), 14, color)
+			S.material(cell, cell.size * 0.5 + Vector2(0, -1), 15, id, color)
 			var typeface := cell.get_theme_default_font()
 			if tier > 0:
 				cell.draw_string(typeface, Vector2(4, 14), "C%d" % tier, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, S.MUTED)
@@ -355,12 +355,11 @@ func _charm_slot(parent: Control, bounds: Rect2, charm_id: String, on: bool) -> 
 	cell.disabled = running or stock == 0
 	cell.tooltip_text = "%s: %s · còn %d" % [charm.name, charm.effect, stock]
 	var caption := "May 25%" if charm_id == Stones.LUCKY else "Bảo vệ"
-	var color: Color = charm.color if stock > 0 else charm.color.lerp(S.PAPER, 0.6)
 	cell.draw.connect(func() -> void:
 		var typeface := cell.get_theme_default_font()
 		cell.draw_string(typeface, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, cell.size.x, 13,
 			S.INK if on else S.MUTED)
-		S.stone(cell, Vector2(cell.size.x * 0.5, 46), 16, color)
+		S.charm(cell, Vector2(cell.size.x * 0.5, 46), 18, charm_id, stock == 0)
 		cell.draw_string(typeface, Vector2(4, cell.size.y - 6), str(stock), HORIZONTAL_ALIGNMENT_RIGHT,
 			cell.size.x - 8, 13, S.INK)
 		if on:

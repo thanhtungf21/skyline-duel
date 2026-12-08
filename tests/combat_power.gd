@@ -22,8 +22,21 @@ func _initialize() -> void:
 	_check(strong == 5824, "Standard tube +12 raises the number to 5824 (got %d)" % strong)
 	_check(Economy.profile_summary(forged, {"weapon": "weapon_standard"}).power == strong,
 		"The bag summary shows the same power")
+	# SD-16: every hat and shirt gives Hộ giáp 60 and each wearable +5 to the four stats.
+	const Catalog = preload("res://equipment/catalog.gd")
+	var dressed := {"weapon": "weapon_standard", "hat": "hat_aviator", "shirt": "shirt_commander", "hair": "hair_swept"}
+	var gear := Catalog.stats(dressed)
+	_check(gear.guard == 120 and gear.attack == 15 and gear.luck == 15 and gear.max_hp == 0,
+		"Hat and shirt add 60 Hộ giáp each; three wearables add +5 to each stat")
+	var summary := Economy.profile_summary(fresh, dressed)
+	var expected := Economy.fight_power(400 + 60, 220.0, 120.0, summary.combat.max_hp)
+	_check(summary.power == expected and summary.power > base,
+		"Hộ giáp raises Lực chiến (got %d, want %d)" % [summary.power, expected])
+	var defence := int(summary.stats.defence)
+	_check(is_equal_approx(summary.combat.armor, defence / (1000.0 + defence)),
+		"Hộ giáp stays out of the match: armour comes from Thủ alone")
 	if not failed:
-		print("PASS: fight power formula, profile power, bag summary")
+		print("PASS: fight power formula, profile power, bag summary, Hộ giáp")
 	quit(int(failed))
 
 

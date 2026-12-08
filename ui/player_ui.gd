@@ -131,6 +131,59 @@ static func stone(canvas: CanvasItem, center: Vector2, radius: float, color: Col
 		outline[5], outline[4] + Vector2(0, -bevel)]), Color("#b78951"), bevel, true)
 
 
+## Forge material icon: charms get their own picture, every other stack is drawn as a stone.
+static func material(canvas: CanvasItem, center: Vector2, radius: float, id: String, color: Color, dim := false) -> void:
+	if id in ["charm_lucky", "charm_protect"]:
+		charm(canvas, center, radius, id, dim)
+	else:
+		stone(canvas, center, radius, color.lerp(PAPER, 0.6) if dim else color)
+
+
+## Forge charm after gunny-online craft-material-5/6: a golden four-point star (luck) or a blue shield
+## (protection) standing on a small wooden stand, so a charm never reads as a stone.
+static func charm(canvas: CanvasItem, center: Vector2, radius: float, id: String, dim := false) -> void:
+	var fade := func(tone: Color) -> Color: return tone.lerp(PAPER, 0.6) if dim else tone
+	var line: Color = fade.call(Color("#263d46"))
+	var width := maxf(1.0, radius * 0.07)
+	var r := radius
+	var top := PackedVector2Array([center + Vector2(-0.72, 0.5) * r, center + Vector2(0.72, 0.5) * r,
+		center + Vector2(0.9, 0.66) * r, center + Vector2(-0.9, 0.66) * r])
+	var front := PackedVector2Array([center + Vector2(-0.9, 0.66) * r, center + Vector2(0.9, 0.66) * r,
+		center + Vector2(0.9, 0.9) * r, center + Vector2(-0.9, 0.9) * r])
+	canvas.draw_colored_polygon(front, fade.call(Color("#a8743f")))
+	canvas.draw_colored_polygon(top, fade.call(Color("#e2b478")))
+	var stand := PackedVector2Array([top[0], top[1], top[2], front[2], front[3], top[3], top[0]])
+	canvas.draw_polyline(stand, line, width, true)
+	canvas.draw_line(top[3], top[2], fade.call(Color("#835631")), width * 0.6, true)
+	var body := center + Vector2(0, -0.2) * r
+	if id == "charm_lucky":
+		var tips := PackedVector2Array()
+		for index in 8:
+			var reach := 0.8 if index % 2 == 0 else 0.32
+			tips.append(body + Vector2.from_angle(-PI / 2 + index * PI / 4) * reach * r)
+		canvas.draw_colored_polygon(tips, fade.call(Color("#d9a42c")))
+		for lit in [[7, 0, 1], [5, 6, 7]]:
+			canvas.draw_colored_polygon(PackedVector2Array([body, tips[lit[0]], tips[lit[1]], tips[lit[2]]]),
+				fade.call(Color("#ffe08a")))
+		tips.append(tips[0])
+		canvas.draw_polyline(tips, line, width, true)
+		canvas.draw_line(body, tips[0], fade.call(Color("#fff6d6")), width * 0.8, true)
+	else:
+		var shape := PackedVector2Array()
+		for point: Vector2 in [Vector2(0, -0.66), Vector2(0.5, -0.52), Vector2(0.5, -0.05), Vector2(0.34, 0.24),
+				Vector2(0, 0.46), Vector2(-0.34, 0.24), Vector2(-0.5, -0.05), Vector2(-0.5, -0.52)]:
+			shape.append(body + point * r)
+		canvas.draw_colored_polygon(shape, fade.call(Color("#3f6fae")))
+		canvas.draw_colored_polygon(PackedVector2Array([shape[0], shape[4], shape[5], shape[6], shape[7]]),
+			fade.call(Color("#6fa0dc")))
+		var rim := PackedVector2Array(shape)
+		rim.append(shape[0])
+		canvas.draw_polyline(rim, line, width, true)
+		canvas.draw_line(shape[0], shape[4], fade.call(Color("#dcebfb")), width * 0.8, true)
+		canvas.draw_line(body + Vector2(-0.24, -0.18) * r, body + Vector2(0.24, -0.18) * r,
+			fade.call(Color("#dcebfb")), width * 0.8, true)
+
+
 static func quest_letter(canvas: CanvasItem, center: Vector2, radius: float) -> void:
 	var size := Vector2(1.8, 1.12) * radius
 	var box := Rect2(center - size * 0.5, size)

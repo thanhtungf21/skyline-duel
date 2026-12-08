@@ -40,7 +40,7 @@ Công và Nhanh đổi HP tối đa lấy chỉ số để ba bộ ngang sức (
 
 ## Lực chiến
 
-Chốt 2026-12-08: Lực chiến chỉ để khoe, không tham gia luật trận và chưa dùng để ghép trận. Công thức chép từ DDTank41 `7fcb552`, `Game.Server/GamePlayer.cs`, hàm `UpdateFightPower()`. `SátThươngVK` là sát thương vũ khí sau cường hóa (`GetBaseAttack`), `HộGiáp` là giáp mũ và áo (`GetBaseDefence`). Skyline chưa có Hộ giáp riêng (G17) nên `HộGiáp = 0`. Không có vũ khí phụ.
+Chốt 2026-12-08: Lực chiến chỉ để khoe, không tham gia luật trận và chưa dùng để ghép trận. Công thức chép từ DDTank41 `7fcb552`, `Game.Server/GamePlayer.cs`, hàm `UpdateFightPower()`. `SátThươngVK` là sát thương vũ khí sau cường hóa (`GetBaseAttack`), `HộGiáp` là giáp mũ và áo (`GetBaseDefence`). Từ [SD-16](sd-16-shop.md), `HộGiáp` là tổng Hộ giáp của mũ và áo đang mặc, mỗi món 60. Trận vẫn chưa giảm sát thương theo Hộ giáp (G17 hoãn). Không có vũ khí phụ.
 
 ```text
 Lực chiến = floor((Công + Thủ + Nhanh + May + 1000) × (SátThươngVK³ + 3,5 × HộGiáp³) / 10⁸ + HP × 0,95)

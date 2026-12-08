@@ -20,7 +20,7 @@ const MATERIAL := "glass_shard"
 const SHOP_FILTERS := [["all", "Tất cả"], ["hat", "Mũ/Nón"], ["kit", "Áo"], ["glasses", "Kính"],
 	["hair", "Tóc"], ["weapon", "Vũ khí"]]
 const SLOT_NAMES := {"hat": "Mũ/Nón", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí", "outfit": "Set trang bị", "kit": "Áo"}
-const STAT_NAMES := {"attack": "Công", "defence": "Thủ", "agility": "Nhanh", "luck": "May mắn", "max_hp": "HP"}
+const STAT_NAMES := {"attack": "Công", "defence": "Thủ", "agility": "Nhanh", "luck": "May mắn", "max_hp": "HP", "guard": "Hộ giáp"}
 
 var is_shop := false
 var profile: Dictionary
@@ -905,6 +905,9 @@ func _results() -> PackedStringArray:
 				var id := Stones.key(family, tier)
 				if Stones.count(profile, id) > 0 and _matches(_definition(id)):
 					ids.append(id)
+		for id: String in Stones.CHARMS:
+			if Stones.count(profile, id) > 0 and _matches(_definition(id)):
+				ids.append(id)
 		if int(profile.glass_shards) > 0 and _matches(_definition(MATERIAL)):
 			ids.append(MATERIAL)
 		for id: String in Catalog.QUEST_ITEMS:
@@ -1252,9 +1255,9 @@ func _refresh_prop() -> void:
 
 
 func _stats_text(definition: Dictionary) -> String:
-	if definition.is_empty() or definition.get("kind") == "cosmetic":
+	if definition.is_empty() or definition.has("combat"):
 		return ""
-	if definition.has("combat"):
+	if definition.get("kind") == "cosmetic" and Catalog.item_stats(selected_id).is_empty():
 		return ""
 	var stats := Economy.gear_stats(profile, {("shirt" if definition.slot_type == "kit" else definition.slot_type): selected_id})
 	var parts := PackedStringArray()
@@ -1269,10 +1272,8 @@ func _compare(definition: Dictionary) -> String:
 		return ""
 	if definition.has("combat"):
 		return definition.description
-	if definition.slot_type == "outfit":
-		return "Đổi toàn bộ ngoại hình."
-	if definition.kind == "cosmetic":
-		return "Trang trí"
+	if Catalog.item_stats(selected_id).is_empty() and definition.slot_type != "kit":
+		return "Đổi toàn bộ ngoại hình." if definition.slot_type == "outfit" else "Trang trí"
 	var parts := PackedStringArray()
 	for change: Array in _stat_changes(definition):
 		parts.append("%+d %s" % [change[1], STAT_NAMES[change[0]]])
@@ -1287,10 +1288,8 @@ func _compare_bbcode(definition: Dictionary, worn: bool, record: Dictionary) -> 
 		return "[color=#%s]%s[/color]" % [BAG_DOWN.to_html(false), lapsed]
 	if worn:
 		return "[color=#%s]%s[/color]" % [BAG_TITLE.to_html(false), "Đang mặc"]
-	if definition.slot_type == "outfit":
-		return "Đổi toàn bộ ngoại hình"
-	if definition.kind == "cosmetic":
-		return "Chỉ đổi ngoại hình"
+	if Catalog.item_stats(selected_id).is_empty() and definition.slot_type != "kit":
+		return "Đổi toàn bộ ngoại hình" if definition.slot_type == "outfit" else "Chỉ đổi ngoại hình"
 	var parts := PackedStringArray()
 	for change: Array in _stat_changes(definition):
 		var tone: Color = BAG_UP if change[1] > 0 else BAG_DOWN
@@ -1453,7 +1452,7 @@ func _draw_detail_stage() -> void:
 	elif selected_id == MATERIAL:
 		S.shard(detail_stage, center)
 	elif definition.has("tier"):
-		S.stone(detail_stage, center, radius * 0.6, definition.color)
+		S.material(detail_stage, center, radius * 0.6, selected_id, definition.color)
 	elif definition.get("kind") == "quest":
 		S.quest_letter(detail_stage, center, radius * 0.55)
 
@@ -1488,8 +1487,7 @@ func _draw_card(card: Button, index: int) -> void:
 		var icon: Texture2D = definition.icon
 		card.draw_texture_rect(icon, Rect2(Vector2(4, 3), card.size - Vector2(8, 6)), false)
 	elif definition.has("tier"):
-		S.stone(card, card.size * 0.5, minf(card.size.x, card.size.y) * 0.33, definition.color)
-		_draw_mark(card, "C%d" % definition.tier, Color("#8a663b"))
+		S.material(card, card.size * 0.5, minf(card.size.x, card.size.y) * 0.33, item_id, definition.color)
 		_draw_count(card, Stones.count(profile, item_id))
 	elif item_id == MATERIAL:
 		S.shard(card, card.size * 0.5 - Vector2(5, 0))

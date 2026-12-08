@@ -76,7 +76,7 @@ Repo `pnkl1999/DDTank41`, commit `7fcb552`. Đường dẫn tính từ `Source F
 
 | Mã | Câu hỏi | Đề xuất | Chặn bước |
 | --- | --- | --- | --- |
-| Q1 | Có hiện **Lực chiến** không? Luật chưa có chỉ số này ([SD-10 G17–G20](sd-10-stats.md#6-câu-hỏi-bổ-sung)). | Chưa hiện ở SD-15. Để chỗ trống ở hàng tên. | B3 |
+| Q1 | Có hiện **Lực chiến** không? Luật chưa có chỉ số này ([SD-10 G17–G20](sd-10-stats.md#6-câu-hỏi-bổ-sung)). | **Đã chốt 2026-12-08:** công thức DDTank, chỉ để khoe ([SD-10](sd-10-stats.md#lực-chiến)). Chờ chọn chỗ hiển thị. | B3 |
 | Q2 | Thao tác mặc chính là gì? | **Bấm lần nữa vào món đang chọn** để mặc (chạy được với chuột, chạm, Enter). Giữ chuột phải và bấm đúp làm lối tắt. | A8 |
 | Q3 | Trang Nhân vật ở Sảnh giữ hay bỏ? | Giữ dạng thẻ tóm tắt: chân dung, tên, cấp + thanh KN, 4 chỉ số tổng, nút "Mở Túi" mở tab Nhân vật. | B6 |
 | Q4 | Cỡ chữ tối thiểu? Dự án dùng `canvas_items` 960×540, nên ở 640×360 chữ thu còn 2/3. | Chữ cần đọc ≥ 15 px ở 960 (≈ 10 px ở 640). Chữ phụ ≥ 13 px. Nút cao ≥ 30 px. | A9 |
@@ -392,6 +392,7 @@ Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: họ
 | 2026-12-04 | Q2 | Bấm lần nữa vào món đang chọn để mặc (chuột, chạm, Enter). Chuột phải và bấm đúp là lối tắt. | Bấm lại chỉ mặc, không tháo. Làm ở A8. |
 | 2026-12-04 | Q4 | Chữ cần đọc ≥ 15 px ở 960×540, chữ phụ ≥ 13 px, nút cao ≥ 30 px. | Làm ở A9, smoke `_bag_sizes` giữ mức này. |
 | 2026-12-04 | Q1 | Chưa hiện Lực chiến ở SD-15. | Hàng tên chừa chỗ, làm khi luật có chỉ số này. |
+| 2026-12-08 | Q1 | Dùng Lực chiến theo công thức DDTank, chỉ để khoe. | Luật ở [SD-10](sd-10-stats.md#lực-chiến). Chỗ hiển thị chờ chốt qua `ui-flow`. |
 | 2026-12-04 | Q3 | Giữ trang Nhân vật ở Sảnh dạng thẻ tóm tắt. | Làm ở B6, cùng nguồn số với tab Nhân vật. |
 | 2026-12-04 | Q5 | Làm C3 trước chơi thử; C1, C2 quyết sau chơi thử; C4 chờ giới hạn túi. | C3 xong. |
 | 2026-12-04 | Q6 | Ba tab dùng navy đậm của tab Nhân vật. | Làm ở C3. |

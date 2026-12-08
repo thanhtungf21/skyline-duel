@@ -92,6 +92,7 @@ Khi đối chiếu với Skyline Duel, xem phần XP và đá I–V trong [thi�
 | --- | --- |
 | Lượt PvP và Delay | Lần `PVPGame.NextTurn` đến `BaseGame.FindNextTurnedLiving`. Đối chiếu với [luật Delay của Skyline Duel](../plan/sd-12-gunny-mechanics.md). [PVPGame.cs](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L606) · [BaseGame.cs](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/BaseGame.cs#L491) |
 | Sát thương và chí mạng | Lần nhánh xử lý nổ trong `SimpleBomb` tới `MakeCriticalDamage`. Ghi commit cùng công thức vì các fork 4.1 đã rà có biểu thức khác nhau. [SimpleBomb.cs](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L258-L289) |
+| +1/+2 nhiều lượt bắn | Client lưu lực một lần, mỗi nhịp `SHOOT_TIMER` 1.000 ms đọc lại góc nòng và gửi một gói bắn riêng. Server nhận góc từng gói. Skyline làm theo ở [GM-14](../plan/sd-12-gunny-mechanics.md#gm-14--chỉnh-góc-giữa-các-viên-của-1-và-2). [GameLocalPlayer.as](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/GameLocalPlayer.as#L371-L404) · [Player.Shoot](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2414-L2492) |
 | Xưởng rèn PC | Đối chiếu tệp mẫu đá, cấu hình, mã máy chủ và hai luồng rèn. [Cường hóa trang bị](#cường-hóa-trang-bị) |
 
 ## Gunny Java 7.9.22 cho Skyline Duel

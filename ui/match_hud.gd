@@ -148,6 +148,8 @@ var view_rect := Rect2(Vector2.ZERO, Maps.VIEW_SIZE)
 ## Click the tick row to set the mark. Hold the lower part of the strip to charge.
 var power_strip: Control
 var power_enabled := false
+## Whether the angle dial takes drags: while aiming, and while +1/+2 rounds wait (GM-14).
+var dial_enabled := false
 var power_value := 0.0
 ## Player-set force mark (0–1), or -1 when unset. Kept between turns like Gunny's ruling slider.
 var power_mark := -1.0
@@ -643,9 +645,12 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		dial_angle = angle
 		angle_dial.queue_redraw()
 	angle_dial.tooltip_text = "Góc %d°. Kéo kim hoặc dùng ↑/↓. Giới hạn %d–%d°." % [roundi(angle), dial_min, dial_max]
-	angle_dial.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if aiming else Control.CURSOR_ARROW
-	if not aiming:
+	# SD-12 GM-14: the dial stays live while +1/+2 rounds wait to be re-aimed.
+	var dial_live := aiming or state.next_round_pending()
+	angle_dial.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if dial_live else Control.CURSOR_ARROW
+	if not dial_live:
 		angle_dragging = false
+	dial_enabled = dial_live
 	power_enabled = aiming
 	if not charging:
 		strip_held = false
@@ -1230,7 +1235,7 @@ func _draw_angle_dial() -> void:
 
 
 func _angle_dial_input(event: InputEvent) -> void:
-	if not power_enabled or help_open():
+	if not dial_enabled or help_open():
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:

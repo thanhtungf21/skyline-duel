@@ -1,6 +1,6 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5, GM-7, GM-9 và GM-10 đã xong (luật, HUD, kiểm thử). GM-11 (sân rộng, camera, lực, bản đồ nhỏ) đã làm. GM-6 chuyển sang SD-13. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5, GM-7, GM-9 và GM-10 đã xong (luật, HUD, kiểm thử). GM-11 (sân rộng, camera, lực, bản đồ nhỏ) đã làm. GM-6 chuyển sang SD-13. GM-14 (chỉnh góc giữa các viên +1/+2) đã làm 2026-12-08. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
@@ -438,6 +438,56 @@ Tiêu chí nghiệm thu: chuỗi gió 1v1 có bước tối đa 1,0 theo nấc 0
 Tiêu chí nghiệm thu: với mẫu sân 1021 và đạn 6 của DDTank41, lực 0–100% quy đổi thành 0–2000, thành phần vận tốc đầu cắt về số nguyên, mô phỏng Euler 0,04 giây với trọng lực 700 và lực cản 0,2 trên cả hai trục. Các ca góc thấp, trung và cao, gió lặng, thuận và ngược phải khớp khoảng bay ngang cao độ nòng trong 1 px khi bỏ va chạm. Kiểm thử lại phát trúng, phát chắn ở Bến Mây, phòng tập, Bay, Băng và loạt nhiều viên. Giữ nhịp điều khiển 60 Hz, bố cục sân và quy tắc phóng ba tia của Skyline.
 
 Đã tích hợp. Sáu ca 25°, 45°, 65° và 75° với gió từ −3,2 đến +1,0 đạt sai số dưới 1 px ở cả hai hướng. Phát 45°/50% đi 1087,86 đơn vị khi lặng gió và 1125,16 khi gió thuận +1. Bến Mây trúng thẳng từ hai ghế ở 45°/45% khi lặng gió. Kiểm thử luật và UI smoke đạt. Đã xem render đạn bay và điểm nổ. [Luật và bảng lực](../rules/ballistics.md#lực-và-khoảng-cách) · [Gunny · Phóng đạn](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L1761-L1805) · [Gunny · Bước Euler](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Maths/EulerVector.cs#L31-L36)
+
+## GM-14 · Chỉnh góc giữa các viên của +1 và +2
+
+**Đã làm 2026-12-08.** Người dùng chốt GM-14.1 = A, GM-14.2 và GM-14.3 theo đề xuất cùng ngày. HUD chọn phương án A của `ui-flow` (tối thiểu): ↑/↓ và mặt số góc chạy khi còn viên chờ, dòng phản hồi ghi `Viên 2/3 · ↑/↓ chỉnh góc · 55°`. Arena bỏ khoảng dừng 0,2 giây giữa các viên và tách vệt đạn theo từng viên. Luật: `ROUND_INTERVAL_STEPS`, `aim_next_round()` trong `battle/match_rules.gd`. Kiểm thử `_check_round_aim` trong `match_rules_items.gd` và `ui_smoke.gd` đạt. Đã xem render 960×540 và 640×360 (`tools/captures/sd12_gm14_round_aim.gd`). [Luật hiện hành](../rules/health-and-skills.md#đạo-cụ)
+
+**Hiện tại.** `MatchRules.fire()` lưu một góc và một lực vào `_volley_angle` và `_volley_power`. `_launch_round()` phóng mọi viên của +1/+2 bằng đúng hai giá trị đó, và pha `FLIGHT` từ chối mọi lệnh. Ví dụ +2 ở góc 30, lực 50: cả ba viên đều ra 30/50.
+
+**Gunny 4.1** (DDTank41 tại `7fcb552`, mới đọc mã, chưa chạy client hay server):
+
+| Bước | Hành vi | Nguồn |
+| --- | --- | --- |
+| Nhả lực | Client lưu `force` một lần, gửi viên 1 ngay và bật `_shootTimer` | [`GameLocalPlayer.__sendShoot`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/GameLocalPlayer.as#L371-L391) |
+| Mỗi viên | Mỗi nhịp gọi lại `calcBombAngle()` để **đọc góc nòng hiện tại**. Lực vẫn là `force` đã lưu. Mỗi viên là một gói bắn riêng | [`GameLocalPlayer.__shootTimer`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/GameLocalPlayer.as#L393-L404) |
+| Nhịp | 1.000 ms kể từ lần gửi trước, không chờ viên trước nổ, nên các viên có thể bay cùng lúc | [`Player.SHOOT_TIMER`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/model/Player.as#L52) |
+| Phím góc | W/S/↑/↓ không bị khóa khi đang bắn, chỉ bị khóa khi có `isLockAngle`. Mỗi lần nhấn đổi 1°, giữ phím thì lặp mỗi 100 ms | [`ArrowView.__enterFrame`, `__inputKeyDown`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/arrow/ArrowView.as#L374-L435) |
+| Hướng | `_isShooting` chặn quay trái/phải | [`GameLocalPlayer.__turnLeft`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/GameLocalPlayer.as#L200-L227) |
+| Server | Đọc `force` và `angle` từ từng gói, không so với viên trước. `m_shootCount--`, về 0 mới kết thúc lượt | [`FireCommand`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/FireCommand.cs#L19-L79) · [`Player.Shoot`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2414-L2492) |
+
+Như vậy trong Gunny, **lực và hướng bị khóa, còn góc thì từng viên đọc lại**. Vì nhịp là 1 giây và đạn thường bay lâu hơn, người chơi thường chỉnh viên 2 trước khi thấy viên 1 rơi. Đây là chỉnh "mù" theo cảm giác, không phải sửa theo kết quả.
+
+**Đề xuất.**
+
+- Khóa lực, hướng, gió của loạt, loại đạn, hệ số sát thương và thể lực đã tiêu từ lúc nhả, như hiện tại.
+- Mở góc cho các viên còn chờ: lớp luật nhận lệnh đặt góc viên kế (tên tạm `aim_next_round(angle)`) chỉ khi pha là `FLIGHT`, `rounds_left > 0` và lệnh từ người bắn của loạt. Kẹp trong `min_angle()..max_angle()` của vũ khí. Mỗi viên đọc góc hiện tại lúc rời nòng.
+- x3 đi kèm +1/+2: mỗi lượt tỏa ba tia quanh góc của lượt đó, vẫn ±6° và bù vận tốc như [đạn ba tia](../rules/ballistics.md#đạn-ba-tia).
+- Pow ba tia không có +1/+2, Băng, Bay và Hạt nhân không đi cùng +1/+2, nên không bị ảnh hưởng.
+- Sự kiện `launch` ghi thêm góc thật của lượt, để phát lại và đồng bộ mạng sau này dùng lại được.
+- Không chỉnh góc thì mọi viên dùng góc lúc nhả. Vì GM-14.1 = A cho viên sau rời nòng sau đúng 1 giây thay vì chờ viên trước nổ, điểm nổ có thể khác bản trước GM-14 khi viên trước còn bay hoặc vừa khoét hố trên đường bay.
+
+**Câu hỏi cần chốt.**
+
+| Mã | Câu hỏi | Đề xuất |
+| --- | --- | --- |
+| GM-14.1 | Nhịp giữa các viên: **(A)** theo Gunny, viên kế rời nòng 1,0 giây sau lần phóng trước, không chờ nổ và cho phép nhiều viên bay cùng lúc; hay **(B)** giữ luật Skyline, viên kế rời nòng khi viên trước đã giải xong, thêm một khoảng chỉnh ngắn sau vụ nổ? | **Đã chốt A (2026-12-08).** Khớp Gunny và giữ +2 ở mức "chỉnh mù". B cho người chơi thấy viên 1 rơi rồi mới sửa, nên viên 1 thành viên dò và +2 mạnh hơn rõ. A đổi luật [bắn nhiều viên](../rules/health-and-skills.md#đạo-cụ): Delay, Nộ và việc hủy viên còn lại khi có người về 0 HP phải kiểm lại khi nhiều viên cùng bay. |
+| GM-14.2 | Có giới hạn số độ chỉnh mỗi viên không? | **Đã chốt: không.** Gunny chỉ giới hạn bằng tốc độ xoay 1° mỗi 100 ms trong khoảng 1 giây, tức khoảng 10°. Nếu chọn B thì cần trần riêng. |
+| GM-14.3 | Hệ số sát thương mỗi viên (+1 90%, +2 60%) có đổi không? | **Đã chốt: giữ.** Khớp `CurrentShootMinus` của 4.1 ([`AddAttackSpell`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/AddAttackSpell.cs#L15-L23)). Xem lại sau chơi thử nếu +2 quá mạnh. |
+
+**Tiêu chí nghiệm thu.**
+
+1. **Lớp luật.** Lệnh đặt góc viên kế chỉ được nhận khi pha là `FLIGHT`, còn viên chờ và đúng người bắn. Lệnh bị từ chối trong pha ngắm, sau viên cuối, khi trận đã kết thúc và với loạt chỉ một viên. Góc được kẹp theo vũ khí.
+2. **Khóa phần còn lại.** Lực, hướng, gió, loại đạn, hệ số sát thương, Nộ đã tiêu và Delay của loạt không đổi khi chỉnh góc. Trong lúc chờ viên kế, không đi, quay người, tích lực, chọn đạo cụ hay bỏ lượt được.
+3. **Kiểm thử `match_rules_items.gd`.**
+   - +2 ở lực 50% với góc 30°, 32° và 34°: vận tốc đầu ba viên bằng `_launch_velocity(30/32/34, launch_speed(0,5))`, sự kiện `launch` ghi đúng ba góc.
+   - +1 kèm x3, chỉnh 40° → 45°: lượt hai tỏa ở 39°, 45° và 51°.
+   - Không chỉnh: mọi sự kiện `launch` của loạt ghi cùng góc lúc nhả.
+   - Viên 1 hạ đối thủ về 0 HP: các viên còn lại bị hủy, lệnh chỉnh sau đó bị từ chối.
+   - Góc vượt giới hạn vũ khí (Pháo, Lựu Đạn, Sấm Sét) bị kẹp.
+   - Nhịp GM-14.1 (A): viên kế rời nòng đúng 1,0 giây sau lần phóng trước dù viên trước còn bay. Nhiều viên bay cùng lúc vẫn tính nổ, Nộ và Delay đúng, loạt chỉ kết thúc khi mọi viên đã giải xong.
+4. **Điều khiển và HUD** (chạy `ui-flow`). Phím góc của người bắn có tác dụng khi còn viên chờ. Mặt số góc và nòng súng cập nhật ngay. HUD báo đang chỉnh viên thứ mấy và còn bao nhiêu viên. Ngoài lúc đó, phím góc trong `FLIGHT` không có tác dụng như hiện tại. `ui_smoke.gd` bấm chỉnh góc giữa loạt +2 và kiểm góc của viên 2. Đã xem render 960×540 và 640×360.
+5. **Tài liệu.** Cập nhật dòng +1, +2 và mục "Bắn nhiều viên" trong [luật đạo cụ](../rules/health-and-skills.md#đạo-cụ), [điều khiển](../rules/README.md) nếu có phím mới, và thêm dòng nguồn trong [tra cứu Gunny](../design/gunny-reference-sources.md#ddtank-41-cho-skyline-duel).
 
 ## Thanh điều khiển và dải buff
 

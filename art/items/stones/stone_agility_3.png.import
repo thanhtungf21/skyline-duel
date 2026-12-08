@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cugcauqpxy5oc"
-path="res://.godot/imported/lobby_duel.webp-337e55b4f8a7080830c0529d7c9ac03f.ctex"
+uid="uid://y8rvmjh7wbfp"
+path="res://.godot/imported/stone_agility_3.png-167b94640034b7c8c7de4923a87e350d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/lobby_duel.webp"
-dest_files=["res://.godot/imported/lobby_duel.webp-337e55b4f8a7080830c0529d7c9ac03f.ctex"]
+source_file="res://art/items/stones/stone_agility_3.png"
+dest_files=["res://.godot/imported/stone_agility_3.png-167b94640034b7c8c7de4923a87e350d.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

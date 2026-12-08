@@ -46,6 +46,36 @@ static func _buy_battle_items(profile: Dictionary, count: int) -> Error:
 	return OK
 
 
+## Gold price of one forge charm, sold at the Workshop like gunny-online's forge shop.
+static func charm_price(charm_id: String) -> int:
+	return int(Stones.CHARMS.get(charm_id, {}).get("price", 0))
+
+
+static func charm_problem(profile: Dictionary, charm_id: String) -> String:
+	if not Stones.CHARMS.has(charm_id):
+		return "Không bán món này"
+	if Stones.count(profile, charm_id) >= Stones.MAX_CHARMS:
+		return "Đã đủ %d bùa" % Stones.MAX_CHARMS
+	if balance(profile, "gold") < charm_price(charm_id):
+		return "Thiếu Vàng"
+	return ""
+
+
+static func buy_charm(charm_id: String) -> Error:
+	return Profile.update(_buy_charm.bind(charm_id))
+
+
+static func _buy_charm(profile: Dictionary, charm_id: String) -> Error:
+	if not charm_problem(profile, charm_id).is_empty():
+		return ERR_UNAVAILABLE
+	if not profile.has("stones"):
+		profile.stones = {}
+	profile.stones[charm_id] = Stones.count(profile, charm_id) + 1
+	_record(profile, "buy_charm", {"gold": -charm_price(charm_id)}, int(Time.get_unix_time_from_system()))
+	profile.ledger[-1].item_id = charm_id
+	return OK
+
+
 static func level(profile: Dictionary) -> int:
 	return int(Profile.item_record(profile, FORGE_ITEM).get("enhance_level", 0))
 
@@ -135,6 +165,7 @@ static func profile_summary(profile: Dictionary, loadout: Dictionary) -> Diction
 		"progress": Level.progress(xp),
 		"stats": stats,
 		"combat": weapon_combat(profile, gear, level),
+		"power": combat_power(profile, gear, level),
 		"stamina": MatchRules.stamina_for_agility(int(stats.agility)),
 		"sources": {
 			"Trang bị": Catalog.stats(gear),
@@ -143,6 +174,29 @@ static func profile_summary(profile: Dictionary, loadout: Dictionary) -> Diction
 			"Quản trị": admin_stat_bonus(profile),
 		},
 	}
+
+
+## DDTank41 `GamePlayer.UpdateFightPower()` (commit 7fcb552): a show-off number, not a match rule.
+## armor is the hat and shirt guard (Hộ giáp, SD-16). It only raises this number: the match has no
+## guard layer until G17 opens one.
+static func fight_power(stat_total: int, weapon_damage: float, armor: float, hp: int) -> int:
+	var power := (stat_total + 1000) * (pow(weapon_damage, 3) + 3.5 * pow(armor, 3)) / 100_000_000.0 + hp * 0.95
+	return maxi(0, int(power))
+
+
+## Lực chiến of a loadout at the profile's level, from the same stats, weapon damage and HP the match uses.
+static func combat_power(profile: Dictionary, loadout: Dictionary, level := 0) -> int:
+	if level <= 0:
+		level = Level.level_for_xp(int(profile.get("xp", 0)))
+	var weapon := Catalog.weapon(loadout)
+	var gear := loadout.duplicate()
+	gear.weapon = weapon.item_id
+	var stats := gear_stats(profile, gear)
+	var total := 0
+	for stat in ATTRIBUTE_KEYS:
+		total += int(stats.get(stat, 0))
+	var hp := Level.max_hp(level, int(stats.defence)) + maxi(0, int(stats.get("max_hp", 0)))
+	return fight_power(total, weapon_damage(weapon, weapon_level(profile, weapon)), float(stats.get("guard", 0)), hp)
 
 
 ## Seat config for MatchRules. level > 0 adds max_hp from the level table, Defence and gear (SD-13);
@@ -260,11 +314,7 @@ static func stone_problem(profile: Dictionary, action: StoneAction, target_id: S
 		if not can_forge(target) or not Profile.is_active(record):
 			return "Chọn trang bị còn hiệu lực"
 		if action == StoneAction.ENHANCE:
-			if stone.family != "enhance":
-				return "Chọn đá cường hóa"
-			var cap := enhancement_cap(target)
-			if Stones.enhancement_xp(record, cap) >= Stones.LEVEL_XP[cap]:
-				return "Đã đạt +%d" % cap
+			return enhance_problem(profile, target_id, enhance_request(stone_id))
 		else:
 			if stone.family == "enhance":
 				return "Chọn đá thuộc tính"
@@ -281,7 +331,88 @@ static func stone_problem(profile: Dictionary, action: StoneAction, target_id: S
 static func use_stone(action: StoneAction, target_id: String, stone_id: String, receipt: String) -> Error:
 	if action not in StoneAction.values() or receipt.is_empty():
 		return ERR_INVALID_PARAMETER
+	if action == StoneAction.ENHANCE:
+		return enhance(target_id, enhance_request(stone_id), receipt)
 	return Profile.update(_use_stone.bind(action, target_id, stone_id, receipt, randf()))
+
+
+## One enhancement attempt as the forge screen sets it up: 1–3 stones of one tier, at most one luck charm
+## (its id, "" for none, or true for the 25% charm) and the optional protection charm.
+static func enhance_request(stone_id: String, quantity := 1, lucky: Variant = "", protect := false) -> Dictionary:
+	return {"stone": stone_id, "quantity": quantity, "lucky": Stones.luck_charm(lucky), "protect": protect}
+
+
+## Current level, the chance of the next attempt and the level after a miss; the forge screen and the
+## transaction read the same numbers.
+static func enhance_preview(profile: Dictionary, target_id: String, request: Dictionary) -> Dictionary:
+	target_id = Catalog.weapon_base_id(target_id)
+	var cap := enhancement_cap(Catalog.item(target_id))
+	var level := Stones.enhance_level(Profile.item_record(profile, target_id), cap)
+	var stone := Stones.item(str(request.get("stone", "")))
+	var chance := 0.0
+	if level < cap and stone.get("family") == "enhance":
+		chance = Stones.enhance_chance(level + 1, stone.tier, int(request.get("quantity", 1)), request.get("lucky", ""))
+	return {"level": level, "next": mini(level + 1, cap), "cap": cap, "chance": chance,
+		"miss": Stones.enhance_result(level, false, bool(request.get("protect", false)))}
+
+
+static func enhance_problem(profile: Dictionary, target_id: String, request: Dictionary) -> String:
+	target_id = Catalog.weapon_base_id(target_id)
+	var record := Profile.item_record(profile, target_id)
+	var target := Catalog.item(target_id)
+	if not can_forge(target) or not Profile.is_active(record):
+		return "Chọn trang bị còn hiệu lực"
+	var cap := enhancement_cap(target)
+	if Stones.enhance_level(record, cap) >= cap:
+		return "Đã đạt +%d" % cap
+	var stone_id := str(request.get("stone", ""))
+	if Stones.item(stone_id).get("family") != "enhance":
+		return "Chọn đá cường hóa"
+	var quantity := int(request.get("quantity", 1))
+	if quantity < 1 or quantity > Stones.MAX_ENHANCE_STONES:
+		return "Đặt 1–%d viên mỗi lần" % Stones.MAX_ENHANCE_STONES
+	if Stones.count(profile, stone_id) < quantity:
+		return "Không đủ %s" % Stones.item(stone_id).name
+	var luck := Stones.luck_charm(request.get("lucky", ""))
+	if not luck.is_empty() and Stones.count(profile, luck) < 1:
+		return "Đã hết %s" % Stones.CHARMS[luck].name
+	if request.get("protect", false) and Stones.count(profile, Stones.PROTECT) < 1:
+		return "Đã hết Bùa bảo vệ"
+	return ""
+
+
+## One enhancement attempt (gunny-online ForgeRules.result): success raises the item one level; a miss
+## from +5 drops one level unless protected. Stones and the chosen charms are spent either way; no Gold.
+static func enhance(target_id: String, request: Dictionary, receipt: String) -> Error:
+	if receipt.is_empty():
+		return ERR_INVALID_PARAMETER
+	return Profile.update(_enhance.bind(target_id, request, receipt, randf()))
+
+
+static func _enhance(profile: Dictionary, target_id: String, request: Dictionary, receipt: String, roll: float) -> Error:
+	target_id = Catalog.weapon_base_id(target_id)
+	if not stone_receipt(profile, receipt).is_empty():
+		return ERR_ALREADY_EXISTS
+	if not enhance_problem(profile, target_id, request).is_empty():
+		return ERR_CANT_ACQUIRE_RESOURCE
+	var preview := enhance_preview(profile, target_id, request)
+	var result: bool = preview.chance >= 100.0 or roll * 100.0 < preview.chance
+	var level := Stones.enhance_result(preview.level, result, bool(request.get("protect", false)))
+	var record := Profile.item_record(profile, target_id)
+	record.enhance_level = level
+	record.enhance_xp = Stones.LEVEL_XP[level]
+	var changes := {str(request.stone): -int(request.get("quantity", 1))}
+	var luck := Stones.luck_charm(request.get("lucky", ""))
+	if not luck.is_empty():
+		changes[luck] = -1
+	if request.get("protect", false):
+		changes[Stones.PROTECT] = -1
+	for id: String in changes:
+		profile.stones[id] = Stones.count(profile, id) + changes[id]
+	_record(profile, "enhance", {}, int(Time.get_unix_time_from_system()))
+	profile.ledger.back().merge({"receipt": receipt, "item_id": target_id, "stones": changes, "success": result,
+		"chance": preview.chance, "level": level})
+	return OK
 
 
 static func _use_stone(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String,
@@ -289,6 +420,8 @@ static func _use_stone(profile: Dictionary, action: StoneAction, target_id: Stri
 	target_id = Catalog.weapon_base_id(target_id)
 	if not stone_receipt(profile, receipt).is_empty():
 		return ERR_ALREADY_EXISTS
+	if action == StoneAction.ENHANCE:
+		return _enhance(profile, target_id, enhance_request(stone_id), receipt, roll)
 	if not stone_problem(profile, action, target_id, stone_id).is_empty():
 		return ERR_CANT_ACQUIRE_RESOURCE
 	var stone := Stones.item(stone_id)
@@ -297,11 +430,6 @@ static func _use_stone(profile: Dictionary, action: StoneAction, target_id: Stri
 	var changes := {stone_id: -count}
 	var record := Profile.item_record(profile, target_id)
 	match action:
-		StoneAction.ENHANCE:
-			var cap := enhancement_cap(Catalog.item(target_id))
-			var xp := Stones.enhancement_xp(record, cap)
-			record.enhance_xp = mini(Stones.LEVEL_XP[cap], xp + Stones.FORGE_XP[stone.tier - 1])
-			record.enhance_level = Stones.level_for_xp(record.enhance_xp, cap)
 		StoneAction.COMPOSE:
 			var chance: int = Stones.CHANCES[stone.tier - 1]
 			result = chance == 100 or roll * 100.0 < chance

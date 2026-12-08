@@ -96,8 +96,8 @@ func _check_stones_and_enhance() -> void:
 	_check(Admin.set_enhance_level("weapon_standard", 13) != OK, "Weapons stop at +12")
 	var armor := items.filter(func(item: String) -> bool: return Catalog.item(item).get("slot_type") != "weapon")
 	if not armor.is_empty():
-		_check(Admin.set_enhance_level(armor[0], 6) != OK and Admin.set_enhance_level(armor[0], 5) == OK,
-			"Hats and shirts stop at +5")
+		_check(Admin.set_enhance_level(armor[0], 13) != OK and Admin.set_enhance_level(armor[0], 12) == OK,
+			"Hats and shirts stop at +12")
 
 
 func _check_panel() -> void:

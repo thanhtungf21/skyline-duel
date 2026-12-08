@@ -16,6 +16,10 @@ const HIT := [45.0, 0.45]
 const TOWER := [20.0, 0.75]
 ## Full power at 45° flies past the opponent and out of the field.
 const MISS := [45.0, 1.0]
+## Flight steps `_steps_to_next_launch` reports for a +1/+2 round on the 1.0 s clock. `fire()` launches
+## the first round before any step, so the second round leaves on step 26; later rounds 25 steps apart.
+const FIRST_ROUND_GAP := Rules.ROUND_INTERVAL_STEPS + 1
+const ROUND_GAP := Rules.ROUND_INTERVAL_STEPS
 
 var failed := false
 
@@ -31,6 +35,7 @@ func _initialize() -> void:
 	_check_volleys()
 	_check_spread_convergence()
 	_check_volley_end()
+	_check_round_aim()
 	_check_teleport()
 	_check_purchased_ammo()
 	_check_freeze()
@@ -47,7 +52,7 @@ func _initialize() -> void:
 	_check_terrain_falls()
 	_check_nuclear()
 	if not failed:
-		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear")
 	quit(int(failed))
 
 
@@ -502,6 +507,113 @@ func _check_volley_end() -> void:
 	_check(_count(events, "blast") == 1 and state.phase == Rules.Phase.FINISHED and state.winner == 0,
 		"A knockout cancels the rest of the volley")
 	_check(state.flights.is_empty() and state.rounds_left == 0, "No bullets remain after a knockout")
+
+
+## Step a volley until its next round leaves the muzzle. Returns the number of flight steps taken,
+## counting the step that launches the round, or -1 when the volley ended first.
+func _steps_to_next_launch(state: Rules) -> int:
+	state.take_events()
+	var steps := 0
+	while state.phase == Rules.Phase.FLIGHT and steps < 2000:
+		if state.advance_shot():
+			steps += 1
+		for event: Dictionary in state.take_events():
+			if event.type == "launch":
+				return steps
+	return -1
+
+
+## Velocity of a fresh bullet after its first 25 Hz step, matching what advance_shot leaves behind.
+func _first_step_velocity(state: Rules, angle: float, speed: float) -> Vector2:
+	var launch := Rules._launch_velocity(angle, speed, state.facing[state.active])
+	return Rules._flight_velocity(launch, Vector2(state.wind * Rules.WIND_ACCELERATION, Rules.GRAVITY))
+
+
+## SD-12 GM-14: +1/+2 rounds keep power and facing but read the angle again, on a 1.0 s clock.
+func _check_round_aim() -> void:
+	var state := _duel()
+	var shooter := state.active
+	_check(not state.aim_next_round(shooter, 40.0), "Re-aiming is refused while aiming")
+	state.toggle_item(Item.PLUS_TWO)
+	state.fire(30.0, 0.5)
+	var speed := Rules.launch_speed(0.5)
+	var opening := state.take_events().filter(func(event: Dictionary) -> bool: return event.type == "launch")
+	_check(opening.size() == 1 and is_equal_approx(opening[0].angle, 30.0), "The first round records its angle")
+	_check(state.next_round_pending() and state.next_round_number() == 2, "+2 has a round waiting after the release")
+	_check(not state.aim_next_round(1 - shooter, 40.0), "Only the shooter can re-aim the volley")
+	_check(state.aim_next_round(shooter, 32.0), "The shooter re-aims the second round")
+	var feet_before := state.feet[shooter]
+	var facing := state.facing[shooter]
+	state.move_active(-int(facing))
+	_check(state.feet[shooter] == feet_before and state.facing[shooter] == facing,
+		"Walking and turning stay locked while rounds wait")
+	var power_before := state._volley_power
+	var facing_before := state._volley_direction
+	_check(_steps_to_next_launch(state) == FIRST_ROUND_GAP, "The second round leaves 1.0 s after the first")
+	_check(state.flights[-1].velocity.is_equal_approx(_first_step_velocity(state, 32.0, speed)),
+		"The second round flies at the new angle with the locked power")
+	_check(state.aim_next_round(shooter, 34.0), "The third round can be re-aimed again")
+	_check(_steps_to_next_launch(state) == ROUND_GAP, "The third round keeps the 1.0 s clock")
+	_check(state.flights[-1].velocity.is_equal_approx(_first_step_velocity(state, 34.0, speed)),
+		"The third round flies at its own angle")
+	_check(state._volley_power == power_before and state._volley_direction == facing_before,
+		"Re-aiming leaves power and facing locked")
+	_check(not state.next_round_pending() and not state.aim_next_round(shooter, 40.0),
+		"Nothing is left to re-aim after the last round")
+
+
+	var lob := _duel()
+	lob.toggle_item(Item.PLUS_ONE)
+	lob.fire(75.0, 0.6)
+	_check(_steps_to_next_launch(lob) == FIRST_ROUND_GAP and lob.flights.size() == 2,
+		"The next round launches while the previous one is still airborne")
+	var events: Array[Dictionary] = []
+	for step in range(2000):
+		events.append_array(lob.take_events())
+		if lob.phase != Rules.Phase.FLIGHT:
+			break
+		lob.advance_shot()
+	events.append_array(lob.take_events())
+	_check(lob.phase == Rules.Phase.AIM and lob.turn == 2 and _count(events, "launch") == 0,
+		"Overlapping rounds end the volley once, after every round has resolved")
+
+	var steady := _duel()
+	steady.toggle_item(Item.PLUS_TWO)
+	var launches := _resolve(steady, MISS).filter(func(event: Dictionary) -> bool: return event.type == "launch")
+	_check(launches.size() == 3 and launches.all(func(event: Dictionary) -> bool: return is_equal_approx(event.angle, MISS[0])),
+		"Without re-aiming every round keeps the release angle")
+
+	var fan := _duel()
+	fan.toggle_item(Item.PLUS_ONE)
+	fan.toggle_item(Item.TRIPLE)
+	fan.fire(40.0, 0.5)
+	fan.aim_next_round(fan.active, 45.0)
+	_check(_steps_to_next_launch(fan) == FIRST_ROUND_GAP, "+1 with x3 keeps the 1.0 s clock")
+	var scales := Rules.spread_speed_scales(45.0, speed)
+	var fanned := fan.flights.slice(fan.flights.size() - 3)
+	for lane in [-1, 0, 1]:
+		var expected := _first_step_velocity(fan, 45.0 + lane * Rules.SPREAD_DEGREES, speed * scales[lane + 1])
+		_check(fanned[lane + 1].lane == lane and fanned[lane + 1].velocity.is_equal_approx(expected),
+			"+1 with x3 fans the re-aimed round at 39°, 45° and 51°")
+
+	var clamp := _duel()
+	clamp.toggle_item(Item.PLUS_ONE)
+	clamp.fire(45.0, 0.5)
+	clamp.aim_next_round(clamp.active, 5.0)
+	_check(clamp.next_round_angle() == clamp.min_angle(), "Re-aiming clamps to the weapon's lowest angle")
+	clamp.aim_next_round(clamp.active, 95.0)
+	_check(clamp.next_round_angle() == clamp.max_angle(), "Re-aiming clamps to the weapon's highest angle")
+
+	var single := _duel()
+	single.fire(45.0, 0.5)
+	_check(not single.aim_next_round(single.active, 50.0), "A single-round shot cannot be re-aimed")
+
+	var knockout := _duel()
+	knockout.health[1] = 100
+	knockout.toggle_item(Item.PLUS_TWO)
+	_resolve(knockout, HIT)
+	_check(knockout.phase == Rules.Phase.FINISHED and not knockout.aim_next_round(0, 50.0),
+		"Re-aiming is refused once a knockout cancels the volley")
 
 
 func _check_purchased_ammo() -> void:

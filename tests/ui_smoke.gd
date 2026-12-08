@@ -6,6 +6,8 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
+const Shop = preload("res://equipment/shop.gd")
+const LootBox = preload("res://equipment/loot_box.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Level = preload("res://equipment/character_level.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
@@ -35,6 +37,7 @@ func _run() -> void:
 	_check_fixed_terrain_movement()
 	_check_practice_rules()
 	_check_volley_reactions()
+	_check_round_aim()
 	root.size = Vector2i(960, 540)
 	await _check_admin_aim()
 	await _check_camera_and_minimap()
@@ -554,8 +557,8 @@ func _check_profile_migration() -> void:
 		"An existing profile receives Bob once and keeps Swept as a shop offer")
 	_check(int(migrated.schema_version) == Profile.VERSION
 		and Profile.item_record(migrated, "hat_scout").instance_id == "original-hat"
-		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold) - 60,
-		"Migration preserves archived item IDs and charges the expected Gold")
+		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold),
+		"Migration preserves archived item IDs and enhancement costs no Gold")
 	_check(Profile.item_record(migrated, "outfit_female_courier").instance_id == "original-set"
 		and Catalog.offer("glasses_mist").is_empty() and Economy.transact(Economy.Action.BUY, "glasses_mist") != OK
 		and Profile.save_loadout(migrated, {"hat": "hat_scout"}) == ERR_INVALID_DATA,
@@ -593,10 +596,50 @@ func _check_stones() -> void:
 	var target := Economy.FORGE_ITEM
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.wallet.gold = 100_000
-		return OK) == OK, "The stone fixture can fund tiers 1–5")
+		var armour := Profile.item_record(data, target)
+		armour.enhance_level = 0
+		armour.enhance_xp = 0
+		return OK) == OK, "The stone fixture starts the armour at +0")
 	for tier in range(2, 6):
 		_check(Economy.use_stone(enhance, target, Stones.key("enhance", tier), "enhance-%d" % tier) == OK
-			and Economy.level(Profile.load_profile()) == tier, "Enhancement reaches +%d from the matching tier" % tier)
+			and Economy.level(Profile.load_profile()) == tier - 1, "A tier %d stone reaches +%d for sure" % [tier, tier - 1])
+	var tier_five_enhance := Stones.key("enhance", 5)
+	var tier_one_enhance := Stones.key("enhance", 1)
+	_check(is_equal_approx(Stones.enhance_chance(9, 5, 3), 57.6) and Stones.enhance_chance(5, 5, 2) == 100.0
+		and is_equal_approx(Stones.enhance_chance(1, 1, 1), 80.0)
+		and is_equal_approx(Stones.enhance_chance(12, 5, 3, true), 9.0)
+		and Stones.enhance_chance(1, 1, 4) == 0.0,
+		"Enhancement chance follows gunny-online: base × 2^(tier−1) × stones, ×1.25 with luck, 1–3 stones")
+	_check(is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.LUCKY_15), 1.2 * 1.15)
+		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.LUCKY), 1.5)
+		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.LUCKY_50), 1.8)
+		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.PROTECT), 1.2)
+		and Economy.charm_price(Stones.LUCKY_15) == 120 and Economy.charm_price(Stones.LUCKY_50) == 600,
+		"Luck charms multiply by 1.15, 1.25 and 1.5 and cost 120, 200 and 600 Gold")
+	var request := Economy.enhance_request(tier_one_enhance)
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[tier_one_enhance] = 4
+		return Economy._enhance(data, target, request, "enhance-miss", 0.99)) == OK,
+		"A missed enhancement records its transaction")
+	var missed := Profile.load_profile()
+	_check(not Economy.stone_receipt(missed, "enhance-miss").success and Economy.level(missed) == 4
+		and Stones.count(missed, tier_one_enhance) == 3 and int(missed.wallet.gold) == 100_000,
+		"A miss below +5 keeps the level, spends the stone and costs no Gold")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._enhance(data, target, request, "enhance-hit", 0.0)) == OK
+		and Economy.level(Profile.load_profile()) == 5, "A hit raises the armour to +5")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		var armour := Profile.item_record(data, target)
+		armour.enhance_level = 11
+		armour.enhance_xp = Stones.LEVEL_XP[11]
+		data.stones[tier_one_enhance] = 4
+		return Economy._enhance(data, target, request, "enhance-cap", 0.0)) == OK
+		and Economy.level(Profile.load_profile()) == 12
+		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).defence == 12 * Economy.DEFENCE_PER_LEVEL,
+		"Armour reaches the same +12 cap as weapons and adds Thủ for every level")
+	_check(Economy.enhance(target, Economy.enhance_request(""), "empty") != OK
+		and Economy.enhance_problem(Profile.load_profile(), target, Economy.enhance_request(tier_five_enhance, 4)) != "",
+		"Enhancement needs one to three stones")
 	var previous := Profile.load_profile()
 	var level_one := Stones.key("enhance", 1)
 	_check(Economy.use_stone(enhance, target, level_one, "capped") != OK
@@ -637,15 +680,15 @@ func _check_stones() -> void:
 		weapon.enhance_level = 5
 		weapon.enhance_xp = 153
 		weapon.composition = {"attack": 2}
-		data.stones[weapon_stone] = 14
+		data.stones[weapon_stone] = 8
 		return OK) == OK, "The weapon fixture starts with a saved old +5 upgrade")
-	for attempt in 13:
-		_check(Economy.use_stone(enhance, "weapon_clay", weapon_stone, "weapon-milestone-%d" % attempt) == OK,
-			"Weapon XP advances through a real forge transaction")
+	for attempt in 7:
+		_check(Profile.update(func(data: Dictionary) -> Error:
+			return Economy._enhance(data, "weapon_clay", Economy.enhance_request(weapon_stone), "weapon-milestone-%d" % attempt, 0.0)) == OK,
+			"A weapon enhancement goes through a real forge transaction")
 		var data := Profile.load_profile()
 		var level := Economy.weapon_level(data, standard)
-		var expected_level: int = [5, 6, 7, 7, 8, 9, 9, 10, 10, 10, 11, 11, 12][attempt]
-		_check(level == expected_level, "Weapon levels survive reloading at every milestone")
+		_check(level == 6 + attempt, "Weapon levels survive reloading at every milestone")
 		var expected_attack := 160 if level == 12 else (124 if level >= 10 else 104)
 		_check(Economy.gear_stats(data, {"weapon": "weapon_clay"}).attack == expected_attack,
 			"The milestone scales weapon points, then adds composition across skins")
@@ -658,6 +701,50 @@ func _check_stones() -> void:
 				"The +12 shared weapon upgrade reaches the combat config on all four attributes")
 	_check(Economy.use_stone(enhance, "weapon_standard", weapon_stone, "weapon-cap") != OK
 		and Stones.count(Profile.load_profile(), weapon_stone) == 1, "Weapon +12 rejects another stone")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		var weapon := Profile.item_record(data, "weapon_standard")
+		weapon.enhance_level = 6
+		weapon.enhance_xp = Stones.LEVEL_XP[6]
+		data.stones[Stones.key("enhance", 1)] = 3
+		data.stones[Stones.LUCKY] = 1
+		data.stones[Stones.PROTECT] = 1
+		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true, true),
+			"weapon-protected", 0.99)) == OK, "A protected attempt records its transaction")
+	var guarded := Profile.load_profile()
+	_check(Economy.weapon_level(guarded, standard) == 6 and Stones.count(guarded, Stones.LUCKY) == 0
+		and Stones.count(guarded, Stones.PROTECT) == 0, "Protection keeps +6 on a miss and both charms are spent")
+	_check(Economy.enhance_problem(guarded, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true)) != "",
+		"A charm cannot be used without stock")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("enhance", 1)] = 3
+		data.stones[Stones.LUCKY_15] = 2
+		data.stones[Stones.LUCKY_50] = 2
+		data.stones[Stones.PROTECT] = 1
+		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, Stones.LUCKY_50, true),
+			"weapon-luck-50", 0.99)) == OK, "An attempt with the 50% luck charm records its transaction")
+	var one_charm := Profile.load_profile()
+	_check(Stones.count(one_charm, Stones.LUCKY_50) == 1 and Stones.count(one_charm, Stones.LUCKY_15) == 2
+		and one_charm.ledger[-1].stones.get(Stones.LUCKY_50) == -1 and not one_charm.ledger[-1].stones.has(Stones.LUCKY_15),
+		"An attempt spends only the one luck charm it names")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = Economy.charm_price(Stones.PROTECT) + 50
+		return Economy._buy_charm(data, Stones.PROTECT)) == OK
+		and Stones.count(Profile.load_profile(), Stones.PROTECT) == 1
+		and Economy.balance(Profile.load_profile(), "gold") == 50
+		and Profile.load_profile().ledger[-1].operation == "buy_charm",
+		"A protection charm is bought for gold at the forge")
+	_check(Economy.charm_problem(Profile.load_profile(), Stones.LUCKY) == "Thiếu Vàng"
+		and Profile.update(func(data: Dictionary) -> Error: return Economy._buy_charm(data, Stones.LUCKY)) != OK,
+		"A charm purchase is refused without enough gold")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.PROTECT] = 0
+		return OK)
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 2),
+			"weapon-drop", 0.99)) == OK
+		and Economy.weapon_level(Profile.load_profile(), standard) == 5
+		and Stones.count(Profile.load_profile(), Stones.key("enhance", 1)) == 0,
+		"An unprotected miss from +5 or higher drops one level")
 
 
 func _check_room_weapons(room) -> void:
@@ -675,8 +762,11 @@ func _check_room_weapons(room) -> void:
 				picker.item_selected.emit(index)
 				break
 		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("enhance", 2)] = Stones.count(data, Stones.key("enhance", 2)) + 1
+		return OK) == OK, "The room fixture holds a sure-hit enhancement stone")
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_lightning",
-		Stones.key("enhance", 1), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
+		Stones.key("enhance", 2), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
 	room._set_fair_mode(true)
 	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_lightning",
 		"Fair room keeps the selected weapon available")
@@ -1037,6 +1127,47 @@ func _check_volley_reactions() -> void:
 	teleport_arena.free()
 
 
+## SD-12 GM-14: ↑/↓ and the angle dial re-aim the rounds still waiting in a +1/+2 volley.
+func _check_round_aim() -> void:
+	var arena = load("res://battle/skyport.tscn").instantiate()
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	arena.intro_remaining = 0.0
+	var state: Rules = arena.match_state
+	state.wind = 0.0
+	arena._toggle_item(Rules.Item.PLUS_TWO)
+	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena.angle = 50.0
+	arena.power = 0.6
+	arena._release_charge(arena.ChargeSource.BUTTON)
+	_check(state.next_round_pending() and "Viên 2/3" in arena.last_shot and arena.hud.dial_enabled,
+		"A +2 volley announces the second round and keeps the angle dial live")
+	var up := InputEventKey.new()
+	up.keycode = KEY_UP
+	up.pressed = true
+	arena._input(up)
+	up = up.duplicate()
+	up.pressed = false
+	arena._input(up)
+	_check(is_equal_approx(state.next_round_angle(), 51.0) and is_equal_approx(arena.angle, 51.0)
+		and "51°" in arena.last_shot, "↑ during the volley re-aims the next round by one degree")
+	arena.hud.angle_selected.emit(55.0)
+	_check(is_equal_approx(state.next_round_angle(), 55.0), "The angle dial re-aims the next round")
+	var second_round_angle := NAN
+	for _step in range(600):
+		if state.phase != Rules.Phase.FLIGHT:
+			break
+		arena._physics_process(Rules.STEP)
+		if is_nan(second_round_angle) and state.flights.any(func(flight: Dictionary) -> bool: return flight.round == 1):
+			second_round_angle = state.next_round_angle()
+			_check(state.flights.any(func(flight: Dictionary) -> bool: return flight.round == 0),
+				"The second round leaves while the first is still airborne")
+	_check(second_round_angle == 55.0, "The second round leaves at the re-aimed angle")
+	_check(state.phase == Rules.Phase.AIM and arena.hud.dial_enabled and not state.next_round_pending(),
+		"After the volley the dial belongs to the next aim phase")
+	arena.queue_free()
+
+
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		failed = true
@@ -1072,7 +1203,11 @@ func _check_lobby() -> void:
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		for id: String in retired:
 			data.items.append(Profile.new_item(id))
-		return OK) == OK, "The fixture owns archived clothes")
+		# SD-16: the shop sells these two Sets, so a new guest starts without them.
+		for id: String in ["outfit_male_captain", "outfit_male_scout"]:
+			if Profile.item_record(data, id).is_empty():
+				data.items.append(Profile.new_item(id))
+		return OK) == OK, "The fixture owns archived clothes and the two shop Sets")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	_check(menu.current_page == "bag" and browser.visible and not browser.is_shop, "The toolbar opens the owned inventory")
 	_check(retired.all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
@@ -1220,50 +1355,219 @@ func _check_lobby() -> void:
 		"The weapon slot opens the Weapons tab on the staged weapon")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
+	# SD-16: the shop is its own full-screen panel with a fitting room and a cart.
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.bound = int(data.wallet.bound) + 1000
+		return OK) == OK, "The fixture tops up Xu khóa for the cart")
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
-	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 3
-		and browser.visible_ids.has("hair_swept")
-		and not browser.visible_ids.has("weapon_brass"), "The shop hides archived weapon skins")
-	browser.search.text = Catalog.item("hair_swept").name
-	browser.search.text_changed.emit(browser.search.text)
-	_check(browser.selected_id == "hair_swept" and browser.rig.loadout.hair == "hair_swept"
-		and browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_swept,
-		"The Swept shop offer previews the registered B hair")
-	browser.search.text = "Kính Sương"
-	browser.search.text_changed.emit(browser.search.text)
-	_check(browser.visible_ids.is_empty(), "An archived cosmetic is absent from shop search")
+	var shop = menu.shop
+	_check(menu.current_page == "shop" and shop.visible and not browser.visible and shop.section == "featured"
+		and not menu.toolbar_panel.visible, "The toolbar opens the full-screen shop on Featured")
+	var today := Shop.featured(shop.day)
+	var today_ids := PackedStringArray([today.hero]) + PackedStringArray(today.deals)
+	_check(shop.deal_rows[0].visible and shop.deal_ids == today_ids and Catalog.item(today.hero).slot_type == "outfit"
+		and shop.card_ids.slice(0, today_ids.size()) == today_ids and shop.card_ids.has("weapon_cannon"),
+		"The deals column shows today's set and deals; Hot lists them first, then the rest")
+	_check(Array(today.deals).all(func(id: String) -> bool: return Shop.price(id, shop.day) < Shop.list_price(id)),
+		"Featured deals cost less for the day")
+	_check(Shop.featured(shop.day) == today and Shop.featured(shop.day + 1).hero != today.hero,
+		"The featured rotation repeats within a day and turns the next day")
+	await _mouse_click(shop.section_tabs.apparel.get_global_rect().get_center())
+	_check(shop.section == "apparel" and shop.card_ids.has("hair_swept") and shop.card_ids.has("outfit_male_captain")
+		and not shop.card_ids.has("weapon_brass") and not shop.card_ids.has("glasses_mist"),
+		"Apparel lists compatible cosmetics and sets, never archived ones")
+	shop.search.text = "Kính Sương"
+	shop.search.text_changed.emit(shop.search.text)
+	_check(shop.card_ids.is_empty() and shop.empty_label.visible, "An archived cosmetic is absent from shop search")
 	var shop_item := "hat_aviator"
-	browser.search.text = "Mũ Phi công"
-	browser.search.text_changed.emit(browser.search.text)
-	_check(browser.selected_id == shop_item and browser.visible_ids.size() == 1, "Shop search narrows the item cards")
-	_check(browser.rig.loadout.hat == shop_item and Profile.loadout(Profile.load_profile()) == saved,
-		"Trying on a shop item does not modify the saved loadout")
-	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.confirmation.visible, "Buying opens a price confirmation")
-	browser.confirmation.hide()
-	var initial_gold := Economy.balance(Profile.load_profile(), "gold")
-	var initial_bound := Economy.balance(Profile.load_profile(), "bound")
-	browser.confirmation.confirmed.emit()
-	_check(Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY, shop_item)
-		and Economy.balance(Profile.load_profile(), "gold") == initial_gold
-		and Profile.is_active(Profile.item_record(Profile.load_profile(), shop_item)),
-		"Buying grants the compatible cosmetic and charges only bound currency")
-	_check(Economy.transact(Economy.Action.BUY, shop_item) != OK
-		and Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY, shop_item),
+	shop.search.text = "Mũ Phi công"
+	shop.search.text_changed.emit(shop.search.text)
+	_check(shop.card_ids == PackedStringArray([shop_item]), "Shop search narrows the item cards")
+	shop.cards[0].mouse_entered.emit()
+	_check(shop.info.visible and shop.info_body.text.contains("Công +5") and shop.info_body.text.contains("Hộ giáp 60"),
+		"Hovering a hat shows its four stats and Hộ giáp")
+	shop.cards[0].mouse_exited.emit()
+	await _mouse_click(shop.cards[0].get_global_rect().get_center())
+	shop.search.text = Catalog.item("hair_swept").name
+	shop.search.text_changed.emit(shop.search.text)
+	await _mouse_click(shop.cards[0].get_global_rect().get_center())
+	_check(shop.trial.get("hat") == shop_item and shop.trial.get("hair") == "hair_swept"
+		and shop.rig.loadout.hat == shop_item and shop.rig.loadout.hair == "hair_swept"
+		and shop.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_swept,
+		"The fitting room keeps several items on the figure at once")
+	_check(shop.cart.has(shop_item) and shop.cart.has("hair_swept") and Profile.loadout(Profile.load_profile()) == saved,
+		"Trying on unowned items fills the cart without touching the saved loadout")
+	shop.cards[0].focus_entered.emit()
+	_check(shop.info.visible and shop.info_body.text.contains("May +5") and not shop.info_body.text.contains("Hộ giáp"),
+		"Keyboard focus shows hair stats without Hộ giáp")
+	shop.cards[0].focus_exited.emit()
+	await _mouse_click(shop.section_tabs.items.get_global_rect().get_center())
+	var stone_id := Stones.key("enhance", 1)
+	_check(shop.card_ids[0] == stone_id and Shop.currency(stone_id) == "gold", "Forge sells stones for Gold")
+	await _mouse_click(shop.cards[0].get_global_rect().get_center())
+	await _mouse_click(shop.cards[0].get_global_rect().get_center())
+	_check(int(shop.cart.get(stone_id, 0)) == 2 and shop.trial.size() == 2, "Clicking a stone twice puts two in the cart")
+	shop._change_count(stone_id, 1)
+	shop._change_count(stone_id, -1)
+	_check(int(shop.cart.get(stone_id, 0)) == 2 and shop.cart_list.get_child_count() == shop.cart.size()
+		and not shop.cart_empty.visible, "The cart stepper changes a stone line and each line has a row")
+	shop._pick("weapon_cannon")
+	_check(not shop.trial.has("weapon") and not shop.fit_tiles.has("weapon") and not shop.rig.loadout.has("weapon")
+		and shop.section_tabs.items.text == "Đạo cụ", "Weapons skip the fitting room, which shows looks only")
+	var before_buy := Profile.load_profile()
+	var quoted := Shop.quote(shop.cart, shop.day)
+	_check(not shop.buy_button.disabled and shop.buy_button.text == "Mua 4 món", "The buy button counts every line")
+	await _mouse_click(shop.buy_button.get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_text.text.contains("Tổng"), "Buying opens a confirmation with the total")
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	var after_buy := Profile.load_profile()
+	_check(Economy.balance(after_buy, "bound") == Economy.balance(before_buy, "bound") - int(quoted.bound)
+		and Economy.balance(after_buy, "gold") == Economy.balance(before_buy, "gold") - int(quoted.gold)
+		and Profile.is_active(Profile.item_record(after_buy, shop_item))
+		and Profile.is_active(Profile.item_record(after_buy, "hair_swept"))
+		and Stones.count(after_buy, stone_id) == Stones.count(before_buy, stone_id) + 2
+		and after_buy.ledger.size() == before_buy.ledger.size() + 1,
+		"One purchase charges each currency once, grants every line and writes one ledger entry")
+	_check(shop.cart.is_empty() and shop.bag_link.visible and shop.status.text.begins_with("Đã mua 4 món"),
+		"A finished purchase empties the cart and links to the bag")
+	var gold_before_one := Economy.balance(after_buy, "gold")
+	await _mouse_click(shop.card_buys[0].get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_ok.text == "Mua 1 món" and shop.cart.is_empty(),
+		"A card's own Mua confirms just that item, outside the cart")
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	after_buy = Profile.load_profile()
+	_check(Stones.count(after_buy, stone_id) == Stones.count(before_buy, stone_id) + 3
+		and Economy.balance(after_buy, "gold") == gold_before_one - Shop.price(stone_id, shop.day),
+		"Mua on a card buys one stone at once")
+	_check(Shop.buy({shop_item: 1}, Shop.quote({shop_item: 1}, shop.day)) != OK
+		and Economy.balance(Profile.load_profile(), "bound") == Economy.balance(after_buy, "bound"),
 		"A purchase cannot charge again for an owned item")
-	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(menu.current_page == "bag" and browser.selected_id == shop_item, "Owned offers open that item in the bag")
+	_check(Shop.buy({stone_id: 1}, {"gold": 1}) == ERR_INVALID_DATA
+		and Stones.count(Profile.load_profile(), stone_id) == Stones.count(after_buy, stone_id),
+		"A stale price is rejected without charging")
+	# SD-17: the lucky box opens its own view with public odds; buy one there, then open it.
+	shop._show_box("box_lucky")
+	_check(shop.box_view.visible and shop.box_open_one.disabled and not shop.box_buy.disabled
+		and shop.box_view.get_child(1).get_node("Odds/Rows").get_child_count() == LootBox.rewards("box_lucky").size(),
+		"The box view lists every reward line and waits for a box")
+	await _mouse_click(shop.box_buy.get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_ok.text == "Mua 1 món", "Buying a box confirms one box")
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	_check(shop.box_view.visible and not shop.box_open_one.disabled and LootBox.count(Profile.load_profile(), "box_lucky") == 1,
+		"The bought box shows in the view, ready to open")
+	await _mouse_click(shop.box_open_one.get_global_rect().get_center())
+	var opened := Profile.load_profile()
+	_check(LootBox.count(opened, "box_lucky") == 0 and shop.box_drops.size() == 1 and shop.box_tiles[0].visible
+		and opened.ledger.back().operation == "box_open", "Mở 1 spends the box and shows its drop")
+	shop._close_box()
+	_check(not shop.box_view.visible, "The box view closes")
+	# SD-18: the fortune chest view buys a chest and a key, opens the ring and spins once.
+	Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = maxi(int(data.wallet.gold), 1000)
+		data.stones.erase("chest_fortune")
+		data.stones.erase("key_fortune")
+		data.erase("fortune")
+		return OK)
+	shop.profile = Profile.load_profile()
+	# Picking a card hides the bag link; the bag-link checks below still need it.
+	var bag_link_shown: bool = shop.bag_link.visible
+	shop._pick("chest_fortune")
+	var fortune = shop.fortune
+	_check(fortune.visible and fortune.tiles.size() == 18 and fortune.open_button.text.begins_with("Mua rương")
+		and fortune.spin_button.disabled, "The fortune view shows a sample ring and offers a chest")
+	await _mouse_click(fortune.open_button.get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_ok.text == "Mua 1 món", "Buying a chest confirms one chest")
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	_check(fortune.visible and fortune.open_button.text == "Mở rương"
+		and Stones.count(Profile.load_profile(), "chest_fortune") == 1, "The bought chest is ready to open")
+	await _mouse_click(fortune.open_button.get_global_rect().get_center())
+	_check(not fortune.open_button.visible and fortune.spin_button.disabled and fortune.issue_label.text.contains("cần 1")
+		and fortune.buy_keys.text.begins_with("Mua 1 chìa"), "An open ring waits for one key and says so")
+	await _mouse_click(fortune.buy_keys.get_global_rect().get_center())
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	_check(not fortune.spin_button.disabled and fortune.spin_button.text == "Quay · 1 chìa", "One key unlocks the first spin")
+	await _mouse_click(fortune.spin_button.get_global_rect().get_center())
+	var spun := Profile.load_profile()
+	_check(fortune.is_spinning() and fortune.spin_button.text == "Bỏ qua" and Stones.count(spun, "key_fortune") == 0
+		and spun.ledger.back().operation == "fortune_spin", "Quay saves the spin, then the light runs")
+	await _mouse_click(fortune.spin_button.get_global_rect().get_center())
+	var shown := 0.0
+	for slot: int in fortune._chances:
+		shown += fortune._chances[slot]
+	_check(not fortune.is_spinning() and fortune._won.size() == 1 and fortune.won_tiles[0].visible
+		and fortune._chances.size() == 17 and is_equal_approx(shown, 100.0), "Bỏ qua lands the light; 17 chances add up to 100%")
+	fortune.escape()
+	_check(not fortune.visible, "Escape closes the fortune view")
+	shop.bag_link.visible = bag_link_shown
+	var owner := {"items": [Profile.new_item("outfit_male_captain")], "stones": {},
+		"wallet": {"gold": 0, "premium": 0, "bound": 9999}}
+	_check(Shop.problem(owner, {"outfit_male_captain": 1}, shop.day).begins_with("Đã có")
+		and Shop.problem(owner, {Stones.key("luck", 3): 1}, shop.day) == "Thiếu 750 Vàng",
+		"Owned sets cannot be bought twice and missing Gold names the shortfall")
+	await _mouse_click(shop.bag_link.get_global_rect().get_center())
+	_check(menu.current_page == "bag" and browser.selected_id == shop_item, "The bag link opens the bought item")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).hat == shop_item, "Wearing the purchased cosmetic saves it")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
+	_check(menu.current_page == "shop" and shop.visible, "Closing a bag opened from the shop returns to the shop")
+	await _mouse_click(shop.close_button.get_global_rect().get_center())
 	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
-	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
+	var workshop = menu.workshop
+	_check(workshop.item_cells.size() > 1 and workshop.prop_cells.size() > 0 and workshop.stone_slots.size() == 3,
+		"The forge shows the bench, the equipment grid and the prop grid together")
+	await _mouse_click(workshop.item_cells[1].get_global_rect().get_center())
+	_check(workshop.target_id == workshop._forgeable_ids()[1], "Clicking an equipment cell puts it on the bench")
+	await _mouse_click(workshop.item_cells[0].get_global_rect().get_center())
+	workshop.stone_id = Stones.key("enhance", 1)
+	workshop._build()
+	await _mouse_click(workshop.stone_slots[2].get_global_rect().get_center())
+	_check(workshop.quantity == 3, "An empty bench stone slot fills the stones up to it")
+	await _mouse_click(workshop.stone_slots[1].get_global_rect().get_center())
+	_check(workshop.quantity == 1, "A filled bench stone slot gives stones back")
+	# The lucky box above can drop a level 2 stone, so pin the stock to one before checking the cap.
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("enhance", 2)] = 1
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop.stone_id = Stones.key("enhance", 2)
+	workshop._build()
+	_check(workshop.stone_slots[1].disabled, "Quantity stays within the stones owned")
+	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	_check(workshop.lucky == workshop.shown_luck and not workshop.lucky.is_empty(),
+		"The luck charm toggles from the forge panel")
+	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	_check(workshop.lucky.is_empty(), "The luck charm slot turns off again")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.LUCKY_15] = 1
+		data.stones[Stones.LUCKY_50] = 1
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop._choose_prop(Stones.LUCKY_50)
+	workshop._choose_prop(Stones.LUCKY_15)
+	_check(workshop.lucky == Stones.LUCKY_15 and workshop.shown_luck == Stones.LUCKY_15
+		and workshop._enhance_request().lucky == Stones.LUCKY_15,
+		"Picking another luck charm in the prop grid replaces the one in use")
+	workshop._choose_prop(Stones.LUCKY_15)
+	workshop.shown_luck = Stones.LUCKY
+	Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = maxi(Economy.balance(data, "gold"), 1000)
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop._build()
+	var charms_before := Stones.count(workshop.profile, Stones.LUCKY)
+	var gold_before := Economy.balance(workshop.profile, "gold")
+	await _mouse_click(workshop.buy_buttons[0].get_global_rect().get_center())
+	_check(Stones.count(Profile.load_profile(), Stones.LUCKY) == charms_before + 1
+		and Economy.balance(Profile.load_profile(), "gold") == gold_before - Economy.charm_price(Stones.LUCKY)
+		and workshop.status.text.begins_with("Đã mua"), "The forge buy button sells a luck charm for gold")
+	await _mouse_click(workshop.action_button.get_global_rect().get_center())
+	_check(workshop.banner.visible and workshop.status.text.begins_with("Thành công"), "A forge shows the result banner")
 	menu.workshop._switch(3)
 	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
-	_check(Economy.level(Profile.load_profile()) == 1 and Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
-		"The workshop forges and crafts through the gold wallet")
+	_check(Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
+		"The workshop crafts Kính Lam through the gold wallet")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())

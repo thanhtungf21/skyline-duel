@@ -6,6 +6,7 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
+const Shop = preload("res://equipment/shop.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Level = preload("res://equipment/character_level.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
@@ -1184,7 +1185,11 @@ func _check_lobby() -> void:
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		for id: String in retired:
 			data.items.append(Profile.new_item(id))
-		return OK) == OK, "The fixture owns archived clothes")
+		# SD-16: the shop sells these two Sets, so a new guest starts without them.
+		for id: String in ["outfit_male_captain", "outfit_male_scout"]:
+			if Profile.item_record(data, id).is_empty():
+				data.items.append(Profile.new_item(id))
+		return OK) == OK, "The fixture owns archived clothes and the two shop Sets")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	_check(menu.current_page == "bag" and browser.visible and not browser.is_shop, "The toolbar opens the owned inventory")
 	_check(retired.all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
@@ -1335,39 +1340,103 @@ func _check_lobby() -> void:
 		"The weapon slot opens the Weapons tab on the staged weapon")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
+	# SD-16: the shop is its own full-screen panel with a fitting room and a cart.
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.bound = int(data.wallet.bound) + 1000
+		return OK) == OK, "The fixture tops up Xu khóa for the cart")
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
-	_check(menu.current_page == "shop" and browser.is_shop and browser.visible_ids.size() == 3
-		and browser.visible_ids.has("hair_swept")
-		and not browser.visible_ids.has("weapon_brass"), "The shop hides archived weapon skins")
-	browser.search.text = Catalog.item("hair_swept").name
-	browser.search.text_changed.emit(browser.search.text)
-	_check(browser.selected_id == "hair_swept" and browser.rig.loadout.hair == "hair_swept"
-		and browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_swept,
-		"The Swept shop offer previews the registered B hair")
-	browser.search.text = "Kính Sương"
-	browser.search.text_changed.emit(browser.search.text)
-	_check(browser.visible_ids.is_empty(), "An archived cosmetic is absent from shop search")
+	var shop = menu.shop
+	_check(menu.current_page == "shop" and shop.visible and not browser.visible and shop.section == "featured"
+		and not menu.toolbar_panel.visible, "The toolbar opens the full-screen shop on Featured")
+	var today := Shop.featured(shop.day)
+	var today_ids := PackedStringArray([today.hero]) + PackedStringArray(today.deals)
+	_check(shop.deal_rows[0].visible and shop.deal_ids == today_ids and Catalog.item(today.hero).slot_type == "outfit"
+		and shop.card_ids.slice(0, today_ids.size()) == today_ids and shop.card_ids.has("weapon_cannon"),
+		"The deals column shows today's set and deals; Hot lists them first, then the rest")
+	_check(Array(today.deals).all(func(id: String) -> bool: return Shop.price(id, shop.day) < Shop.list_price(id)),
+		"Featured deals cost less for the day")
+	_check(Shop.featured(shop.day) == today and Shop.featured(shop.day + 1).hero != today.hero,
+		"The featured rotation repeats within a day and turns the next day")
+	await _mouse_click(shop.section_tabs.apparel.get_global_rect().get_center())
+	_check(shop.section == "apparel" and shop.card_ids.has("hair_swept") and shop.card_ids.has("outfit_male_captain")
+		and not shop.card_ids.has("weapon_brass") and not shop.card_ids.has("glasses_mist"),
+		"Apparel lists compatible cosmetics and sets, never archived ones")
+	shop.search.text = "Kính Sương"
+	shop.search.text_changed.emit(shop.search.text)
+	_check(shop.card_ids.is_empty() and shop.empty_label.visible, "An archived cosmetic is absent from shop search")
 	var shop_item := "hat_aviator"
-	browser.search.text = "Mũ Phi công"
-	browser.search.text_changed.emit(browser.search.text)
-	_check(browser.selected_id == shop_item and browser.visible_ids.size() == 1, "Shop search narrows the item cards")
-	_check(browser.rig.loadout.hat == shop_item and Profile.loadout(Profile.load_profile()) == saved,
-		"Trying on a shop item does not modify the saved loadout")
-	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.confirmation.visible, "Buying opens a price confirmation")
-	browser.confirmation.hide()
-	var initial_gold := Economy.balance(Profile.load_profile(), "gold")
-	var initial_bound := Economy.balance(Profile.load_profile(), "bound")
-	browser.confirmation.confirmed.emit()
-	_check(Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY, shop_item)
-		and Economy.balance(Profile.load_profile(), "gold") == initial_gold
-		and Profile.is_active(Profile.item_record(Profile.load_profile(), shop_item)),
-		"Buying grants the compatible cosmetic and charges only bound currency")
-	_check(Economy.transact(Economy.Action.BUY, shop_item) != OK
-		and Economy.balance(Profile.load_profile(), "bound") == initial_bound - Economy.price(Economy.Action.BUY, shop_item),
+	shop.search.text = "Mũ Phi công"
+	shop.search.text_changed.emit(shop.search.text)
+	_check(shop.card_ids == PackedStringArray([shop_item]), "Shop search narrows the item cards")
+	shop.cards[0].mouse_entered.emit()
+	_check(shop.info.visible and shop.info_body.text.contains("Công +5") and shop.info_body.text.contains("Hộ giáp 60"),
+		"Hovering a hat shows its four stats and Hộ giáp")
+	shop.cards[0].mouse_exited.emit()
+	await _mouse_click(shop.cards[0].get_global_rect().get_center())
+	shop.search.text = Catalog.item("hair_swept").name
+	shop.search.text_changed.emit(shop.search.text)
+	await _mouse_click(shop.cards[0].get_global_rect().get_center())
+	_check(shop.trial.get("hat") == shop_item and shop.trial.get("hair") == "hair_swept"
+		and shop.rig.loadout.hat == shop_item and shop.rig.loadout.hair == "hair_swept"
+		and shop.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_swept,
+		"The fitting room keeps several items on the figure at once")
+	_check(shop.cart.has(shop_item) and shop.cart.has("hair_swept") and Profile.loadout(Profile.load_profile()) == saved,
+		"Trying on unowned items fills the cart without touching the saved loadout")
+	shop.cards[0].focus_entered.emit()
+	_check(shop.info.visible and shop.info_body.text.contains("May +5") and not shop.info_body.text.contains("Hộ giáp"),
+		"Keyboard focus shows hair stats without Hộ giáp")
+	shop.cards[0].focus_exited.emit()
+	await _mouse_click(shop.section_tabs.items.get_global_rect().get_center())
+	var stone_id := Stones.key("enhance", 1)
+	_check(shop.card_ids[0] == stone_id and Shop.currency(stone_id) == "gold", "Forge sells stones for Gold")
+	await _mouse_click(shop.cards[0].get_global_rect().get_center())
+	await _mouse_click(shop.cards[0].get_global_rect().get_center())
+	_check(int(shop.cart.get(stone_id, 0)) == 2 and shop.trial.size() == 2, "Clicking a stone twice puts two in the cart")
+	shop._change_count(stone_id, 1)
+	shop._change_count(stone_id, -1)
+	_check(int(shop.cart.get(stone_id, 0)) == 2 and shop.cart_list.get_child_count() == shop.cart.size()
+		and not shop.cart_empty.visible, "The cart stepper changes a stone line and each line has a row")
+	shop._pick("weapon_cannon")
+	_check(not shop.trial.has("weapon") and not shop.fit_tiles.has("weapon") and not shop.rig.loadout.has("weapon")
+		and shop.section_tabs.items.text == "Đạo cụ", "Weapons skip the fitting room, which shows looks only")
+	var before_buy := Profile.load_profile()
+	var quoted := Shop.quote(shop.cart, shop.day)
+	_check(not shop.buy_button.disabled and shop.buy_button.text == "Mua 4 món", "The buy button counts every line")
+	await _mouse_click(shop.buy_button.get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_text.text.contains("Tổng"), "Buying opens a confirmation with the total")
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	var after_buy := Profile.load_profile()
+	_check(Economy.balance(after_buy, "bound") == Economy.balance(before_buy, "bound") - int(quoted.bound)
+		and Economy.balance(after_buy, "gold") == Economy.balance(before_buy, "gold") - int(quoted.gold)
+		and Profile.is_active(Profile.item_record(after_buy, shop_item))
+		and Profile.is_active(Profile.item_record(after_buy, "hair_swept"))
+		and Stones.count(after_buy, stone_id) == Stones.count(before_buy, stone_id) + 2
+		and after_buy.ledger.size() == before_buy.ledger.size() + 1,
+		"One purchase charges each currency once, grants every line and writes one ledger entry")
+	_check(shop.cart.is_empty() and shop.bag_link.visible and shop.status.text.begins_with("Đã mua 4 món"),
+		"A finished purchase empties the cart and links to the bag")
+	var gold_before_one := Economy.balance(after_buy, "gold")
+	await _mouse_click(shop.card_buys[0].get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_ok.text == "Mua 1 món" and shop.cart.is_empty(),
+		"A card's own Mua confirms just that item, outside the cart")
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	after_buy = Profile.load_profile()
+	_check(Stones.count(after_buy, stone_id) == Stones.count(before_buy, stone_id) + 3
+		and Economy.balance(after_buy, "gold") == gold_before_one - Shop.price(stone_id, shop.day),
+		"Mua on a card buys one stone at once")
+	_check(Shop.buy({shop_item: 1}, Shop.quote({shop_item: 1}, shop.day)) != OK
+		and Economy.balance(Profile.load_profile(), "bound") == Economy.balance(after_buy, "bound"),
 		"A purchase cannot charge again for an owned item")
-	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(menu.current_page == "bag" and browser.selected_id == shop_item, "Owned offers open that item in the bag")
+	_check(Shop.buy({stone_id: 1}, {"gold": 1}) == ERR_INVALID_DATA
+		and Stones.count(Profile.load_profile(), stone_id) == Stones.count(after_buy, stone_id),
+		"A stale price is rejected without charging")
+	var owner := {"items": [Profile.new_item("outfit_male_captain")], "stones": {},
+		"wallet": {"gold": 0, "premium": 0, "bound": 9999}}
+	_check(Shop.problem(owner, {"outfit_male_captain": 1}, shop.day).begins_with("Đã có")
+		and Shop.problem(owner, {Stones.key("luck", 3): 1}, shop.day) == "Thiếu 750 Vàng",
+		"Owned sets cannot be bought twice and missing Gold names the shortfall")
+	await _mouse_click(shop.bag_link.get_global_rect().get_center())
+	_check(menu.current_page == "bag" and browser.selected_id == shop_item, "The bag link opens the bought item")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).hat == shop_item, "Saving the outfit persists the purchased cosmetic")

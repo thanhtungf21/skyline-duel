@@ -141,8 +141,10 @@ static func _starter_profile() -> Dictionary:
 	var items: Array[Dictionary] = []
 	for slot in Catalog.SLOTS:
 		for definition: Dictionary in Catalog.options(slot):
+			var offer := Catalog.offer(definition.item_id)
+			# Shop offers start unowned, except the demo weapons (SD-16) that every guest keeps.
 			if not Catalog.can_equip(definition.item_id) or definition.has("acquisition") \
-					or not Catalog.offer(definition.item_id).is_empty():
+					or not (offer.is_empty() or offer.get("starter", false)):
 				continue
 			items.append(new_item(definition.item_id))
 	var data := _upgrade({

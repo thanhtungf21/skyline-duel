@@ -1,20 +1,20 @@
 {
-  "catalog_revision": 10,
+  "catalog_revision": 11,
   "slots": {
     "hat": [
-      {"item_id": "hat_cloud_cap", "name": "Mũ lưỡi trai NY", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap", "stats": {"defence": 10}},
-      {"item_id": "hat_scout", "name": "Mũ Trinh sát", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_scout", "stats": {"defence": 18}},
-      {"item_id": "hat_compass", "name": "Mũ La bàn", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_compass", "stats": {"agility": 8}},
-      {"item_id": "hat_aviator", "name": "Mũ Phi công", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_aviator", "stats": {"max_hp": 25}},
-      {"item_id": "hat_captain", "name": "Mũ Thuyền trưởng", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_captain", "stats": {"attack": 12}},
+      {"item_id": "hat_cloud_cap", "name": "Mũ lưỡi trai NY", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap"},
+      {"item_id": "hat_scout", "name": "Mũ Trinh sát", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_scout"},
+      {"item_id": "hat_compass", "name": "Mũ La bàn", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_compass"},
+      {"item_id": "hat_aviator", "name": "Mũ Phi công", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_aviator"},
+      {"item_id": "hat_captain", "name": "Mũ Thuyền trưởng", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_captain"},
       {"item_id": "hat_chieftain", "name": "Mào Tù Trưởng", "kind": "cosmetic", "slot_type": "hat", "appearance_id": "hat_chieftain"}
     ],
     "shirt": [
-      {"item_id": "shirt_pilot", "name": "Áo Phi công", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_pilot", "stats": {"max_hp": 40}},
-      {"item_id": "shirt_scout", "name": "Áo Giáp vai", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_scout", "stats": {"defence": 18, "max_hp": 18}},
-      {"item_id": "shirt_quilt", "name": "Áo Chần xanh", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_quilt", "stats": {"max_hp": 50}},
-      {"item_id": "shirt_utility", "name": "Áo Dã ngoại", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_utility", "stats": {"agility": 12}},
-      {"item_id": "shirt_commander", "name": "Áo Chỉ huy", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_commander", "stats": {"attack": 20}}
+      {"item_id": "shirt_pilot", "name": "Áo Phi công", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_pilot"},
+      {"item_id": "shirt_scout", "name": "Áo Giáp vai", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_scout"},
+      {"item_id": "shirt_quilt", "name": "Áo Chần xanh", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_quilt"},
+      {"item_id": "shirt_utility", "name": "Áo Dã ngoại", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_utility"},
+      {"item_id": "shirt_commander", "name": "Áo Chỉ huy", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_commander"}
     ],
     "glasses": [
       {"item_id": "glasses_round", "name": "Kính Tròn", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_round"},
@@ -62,7 +62,8 @@
       {"item_id":"weapon_fruit","name":"Giỏ Đồ","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_fruit","weapon_id":"fruit","description":"Nhanh, chí mạng, Pow 3 tia","attributes":{"attack":44,"defence":33,"agility":143,"luck":198},"combat":{"id":"fruit","angles":[25,70],"damage":220,"crater":25,"pow":1.4,"shots":3,"pierce":0},"mount":"pack","tilt":0.02,"carry_size":20}
     ]
   },
-  "offers": [{"item_id": "glasses_mist", "price": 80, "days": 7, "renew_price": 40}, {"item_id": "hat_aviator", "price": 90}, {"item_id": "shirt_commander", "price": 150}, {"item_id": "hair_swept", "price": 100}, {"item_id": "weapon_brass", "price": 160}, {"item_id": "glasses_red", "price": 90}],
+  "slot_stats": {"about": "SD-16: every wearable of a slot gives the same stats. guard is Hộ giáp (hat and shirt); it feeds Lực chiến only until G17 opens it in the match. Weapons keep their own attributes.", "hat": {"attack": 5, "defence": 5, "agility": 5, "luck": 5, "guard": 60}, "shirt": {"attack": 5, "defence": 5, "agility": 5, "luck": 5, "guard": 60}, "glasses": {"attack": 5, "defence": 5, "agility": 5, "luck": 5}, "hair": {"attack": 5, "defence": 5, "agility": 5, "luck": 5}, "outfit": {"attack": 5, "defence": 5, "agility": 5, "luck": 5}},
+  "offers": [{"item_id": "glasses_mist", "price": 80, "days": 7, "renew_price": 40}, {"item_id": "hat_aviator", "price": 90}, {"item_id": "shirt_commander", "price": 150}, {"item_id": "hair_swept", "price": 100}, {"item_id": "weapon_brass", "price": 160}, {"item_id": "glasses_red", "price": 90}, {"item_id": "outfit_male_captain", "price": 300, "section": "apparel"}, {"item_id": "outfit_male_scout", "price": 260, "section": "apparel"}, {"item_id": "weapon_cannon", "price": 400, "section": "weapon", "starter": true}, {"item_id": "weapon_grenade", "price": 400, "section": "weapon", "starter": true}, {"item_id": "weapon_lightning", "price": 400, "section": "weapon", "starter": true}, {"item_id": "stone_enhance_1", "price": 30, "currency": "gold", "section": "items"}, {"item_id": "stone_enhance_2", "price": 150, "currency": "gold", "section": "items"}, {"item_id": "stone_enhance_3", "price": 600, "currency": "gold", "section": "items"}, {"item_id": "stone_attack_1", "price": 40, "currency": "gold", "section": "items"}, {"item_id": "stone_attack_2", "price": 180, "currency": "gold", "section": "items"}, {"item_id": "stone_attack_3", "price": 750, "currency": "gold", "section": "items"}, {"item_id": "stone_defence_1", "price": 40, "currency": "gold", "section": "items"}, {"item_id": "stone_defence_2", "price": 180, "currency": "gold", "section": "items"}, {"item_id": "stone_defence_3", "price": 750, "currency": "gold", "section": "items"}, {"item_id": "stone_agility_1", "price": 40, "currency": "gold", "section": "items"}, {"item_id": "stone_agility_2", "price": 180, "currency": "gold", "section": "items"}, {"item_id": "stone_agility_3", "price": 750, "currency": "gold", "section": "items"}, {"item_id": "stone_luck_1", "price": 40, "currency": "gold", "section": "items"}, {"item_id": "stone_luck_2", "price": 180, "currency": "gold", "section": "items"}, {"item_id": "stone_luck_3", "price": 750, "currency": "gold", "section": "items"}, {"item_id": "charm_lucky", "price": 200, "currency": "gold", "section": "items"}, {"item_id": "charm_protect", "price": 300, "currency": "gold", "section": "items"}],
   "skeleton": {
     "about": "Rig units, feet at (0,0), facing right, y down. Bones form a tree; each slot attaches one art point (its anchor, in sheet pixels) onto one named anchor of its bone. See docs/design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện",
     "bones": {"root": {"parent": "", "pivot": "feet"}, "body": {"parent": "root", "pivot": "feet"}, "head": {"parent": "root", "pivot": "neck"}, "hat": {"parent": "head", "pivot": "brow"}, "tail": {"parent": "head", "pivot": "hair.pivot"}, "arm": {"parent": "body", "pivot": "shoulder"}, "weapon": {"parent": "root", "pivot": "muzzle"}},

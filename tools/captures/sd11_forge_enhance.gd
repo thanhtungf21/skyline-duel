@@ -27,6 +27,8 @@ func _run() -> void:
 		data.stones[Stones.key("enhance", 1)] = 12
 		data.stones[Stones.key("enhance", 3)] = 4
 		data.stones[Stones.key("enhance", 5)] = 2
+		data.stones[Stones.LUCKY_15] = 3
+		data.stones[Stones.LUCKY_50] = 1
 		var armour := Profile.item_record(data, "shirt_pilot")
 		if not armour.is_empty():
 			armour.enhance_level = 3
@@ -46,11 +48,11 @@ func _run() -> void:
 		await _shot("1-trang-bi", size)
 		workshop.stone_id = Stones.key("enhance", 3)
 		workshop.quantity = 2
-		workshop.lucky = true
+		workshop.lucky = Stones.LUCKY_50
 		workshop.protect = true
 		workshop._build()
 		await _shot("2-da-va-bua", size)
-		workshop.lucky = false
+		workshop.lucky = ""
 		workshop.protect = false
 		workshop.quantity = 1
 		workshop.stone_id = Stones.key("enhance", 5)

@@ -7,6 +7,7 @@ const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const Shop = preload("res://equipment/shop.gd")
+const LootBox = preload("res://equipment/loot_box.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Level = preload("res://equipment/character_level.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
@@ -609,6 +610,12 @@ func _check_stones() -> void:
 		and is_equal_approx(Stones.enhance_chance(12, 5, 3, true), 9.0)
 		and Stones.enhance_chance(1, 1, 4) == 0.0,
 		"Enhancement chance follows gunny-online: base × 2^(tier−1) × stones, ×1.25 with luck, 1–3 stones")
+	_check(is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.LUCKY_15), 1.2 * 1.15)
+		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.LUCKY), 1.5)
+		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.LUCKY_50), 1.8)
+		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.PROTECT), 1.2)
+		and Economy.charm_price(Stones.LUCKY_15) == 120 and Economy.charm_price(Stones.LUCKY_50) == 600,
+		"Luck charms multiply by 1.15, 1.25 and 1.5 and cost 120, 200 and 600 Gold")
 	var request := Economy.enhance_request(tier_one_enhance)
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.stones[tier_one_enhance] = 4
@@ -708,6 +715,17 @@ func _check_stones() -> void:
 		and Stones.count(guarded, Stones.PROTECT) == 0, "Protection keeps +6 on a miss and both charms are spent")
 	_check(Economy.enhance_problem(guarded, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true)) != "",
 		"A charm cannot be used without stock")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("enhance", 1)] = 3
+		data.stones[Stones.LUCKY_15] = 2
+		data.stones[Stones.LUCKY_50] = 2
+		data.stones[Stones.PROTECT] = 1
+		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, Stones.LUCKY_50, true),
+			"weapon-luck-50", 0.99)) == OK, "An attempt with the 50% luck charm records its transaction")
+	var one_charm := Profile.load_profile()
+	_check(Stones.count(one_charm, Stones.LUCKY_50) == 1 and Stones.count(one_charm, Stones.LUCKY_15) == 2
+		and one_charm.ledger[-1].stones.get(Stones.LUCKY_50) == -1 and not one_charm.ledger[-1].stones.has(Stones.LUCKY_15),
+		"An attempt spends only the one luck charm it names")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.wallet.gold = Economy.charm_price(Stones.PROTECT) + 50
 		return Economy._buy_charm(data, Stones.PROTECT)) == OK
@@ -1430,6 +1448,22 @@ func _check_lobby() -> void:
 	_check(Shop.buy({stone_id: 1}, {"gold": 1}) == ERR_INVALID_DATA
 		and Stones.count(Profile.load_profile(), stone_id) == Stones.count(after_buy, stone_id),
 		"A stale price is rejected without charging")
+	# SD-17: the lucky box opens its own view with public odds; buy one there, then open it.
+	shop._show_box("box_lucky")
+	_check(shop.box_view.visible and shop.box_open_one.disabled and not shop.box_buy.disabled
+		and shop.box_view.get_child(1).get_node("Odds/Rows").get_child_count() == LootBox.rewards("box_lucky").size(),
+		"The box view lists every reward line and waits for a box")
+	await _mouse_click(shop.box_buy.get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_ok.text == "Mua 1 món", "Buying a box confirms one box")
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	_check(shop.box_view.visible and not shop.box_open_one.disabled and LootBox.count(Profile.load_profile(), "box_lucky") == 1,
+		"The bought box shows in the view, ready to open")
+	await _mouse_click(shop.box_open_one.get_global_rect().get_center())
+	var opened := Profile.load_profile()
+	_check(LootBox.count(opened, "box_lucky") == 0 and shop.box_drops.size() == 1 and shop.box_tiles[0].visible
+		and opened.ledger.back().operation == "box_open", "Mở 1 spends the box and shows its drop")
+	shop._close_box()
+	_check(not shop.box_view.visible, "The box view closes")
 	var owner := {"items": [Profile.new_item("outfit_male_captain")], "stones": {},
 		"wallet": {"gold": 0, "premium": 0, "bound": 9999}}
 	_check(Shop.problem(owner, {"outfit_male_captain": 1}, shop.day).begins_with("Đã có")
@@ -1460,8 +1494,22 @@ func _check_lobby() -> void:
 	workshop._build()
 	_check(workshop.stone_slots[1].disabled, "Quantity stays within the stones owned")
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
-	_check(workshop.lucky, "The luck charm toggles from the forge panel")
+	_check(workshop.lucky == workshop.shown_luck and not workshop.lucky.is_empty(),
+		"The luck charm toggles from the forge panel")
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	_check(workshop.lucky.is_empty(), "The luck charm slot turns off again")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.LUCKY_15] = 1
+		data.stones[Stones.LUCKY_50] = 1
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop._choose_prop(Stones.LUCKY_50)
+	workshop._choose_prop(Stones.LUCKY_15)
+	_check(workshop.lucky == Stones.LUCKY_15 and workshop.shown_luck == Stones.LUCKY_15
+		and workshop._enhance_request().lucky == Stones.LUCKY_15,
+		"Picking another luck charm in the prop grid replaces the one in use")
+	workshop._choose_prop(Stones.LUCKY_15)
+	workshop.shown_luck = Stones.LUCKY
 	Profile.update(func(data: Dictionary) -> Error:
 		data.wallet.gold = maxi(Economy.balance(data, "gold"), 1000)
 		return OK)

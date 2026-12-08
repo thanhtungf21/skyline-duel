@@ -30,7 +30,10 @@ var _result := ""
 ## Cường hóa tab after the Gunny PC Tiệm rèn: charm slots with buy buttons, stones in a cross around the item,
 ## chance split by source, hammer, and equipment and prop grids.
 var quantity := 1
-var lucky := false
+## Luck charm id used by the next attempt, "" for none; one attempt takes at most one luck charm.
+var lucky := ""
+## Luck charm the bench slot shows and buys: the one in use, else the last one picked.
+var shown_luck: String = Stones.LUCKY
 var protect := false
 var continuous := false
 var running := false
@@ -191,11 +194,19 @@ func _build_enhance() -> void:
 	var owned := Stones.count(profile, stone_id)
 	var most := maxi(1, mini(owned, Stones.MAX_ENHANCE_STONES))
 	quantity = clampi(quantity, 1, most)
-	lucky = lucky and Stones.count(profile, Stones.LUCKY) > 0
+	if Stones.count(profile, lucky) == 0:
+		lucky = ""
+	if not lucky.is_empty():
+		shown_luck = lucky
+	elif Stones.count(profile, shown_luck) == 0:
+		for charm_id: String in Stones.LUCKY_CHARMS:
+			if Stones.count(profile, charm_id) > 0:
+				shown_luck = charm_id
+				break
 	protect = protect and Stones.count(profile, Stones.PROTECT) > 0
 	var preview := Economy.enhance_preview(profile, target_id, _enhance_request())
 	var base: float = Economy.enhance_preview(profile, target_id,
-		Economy.enhance_request(stone_id, quantity, false, protect)).chance
+		Economy.enhance_request(stone_id, quantity, "", protect)).chance
 	var stone: Dictionary = Stones.item(stone_id)
 
 	# Forge bench: charms on the left with their buy buttons, stones in a cross around the item.
@@ -203,7 +214,7 @@ func _build_enhance() -> void:
 	charm_buttons.clear()
 	buy_buttons.clear()
 	for row in 2:
-		var charm_id: String = [Stones.LUCKY, Stones.PROTECT][row]
+		var charm_id: String = [shown_luck, Stones.PROTECT][row]
 		var price := Economy.charm_price(charm_id)
 		var buy := S.button(left, Rect2(22, 10 if row == 0 else 226, 92, 26), "Mua · %d" % price, S.GOLD)
 		buy.add_theme_font_size_override("font_size", 13)
@@ -213,7 +224,7 @@ func _build_enhance() -> void:
 		buy.pressed.connect(_buy_charm.bind(charm_id, row))
 		buy_buttons.append(buy)
 		charm_buttons.append(_charm_slot(left, Rect2(30, 42 if row == 0 else 136, 76, 82), charm_id,
-			lucky if row == 0 else protect))
+			lucky == charm_id if row == 0 else protect))
 
 	var item_slot := _slot(left, Rect2(170, 84, 88, 88), true, _focus_items)
 	item_slot.tooltip_text = "%s · đổi món ở lưới Trang bị" % _target_name(target_id)
@@ -316,7 +327,7 @@ func _build_enhance() -> void:
 			continue
 		var id := props[index]
 		var definition := Stones.item(id)
-		var chosen: bool = id == stone_id or (id == Stones.LUCKY and lucky) or (id == Stones.PROTECT and protect)
+		var chosen: bool = id == stone_id or id == lucky or (id == Stones.PROTECT and protect)
 		var cell := _slot(right, bounds, chosen, _choose_prop.bind(id))
 		cell.disabled = running
 		cell.tooltip_text = definition.name if definition.tier > 0 else "%s: %s" % [definition.name, definition.effect]
@@ -354,7 +365,9 @@ func _charm_slot(parent: Control, bounds: Rect2, charm_id: String, on: bool) -> 
 	var cell := _slot(parent, bounds, on, _toggle_charm.bind(charm_id))
 	cell.disabled = running or stock == 0
 	cell.tooltip_text = "%s: %s · còn %d" % [charm.name, charm.effect, stock]
-	var caption := "May 25%" if charm_id == Stones.LUCKY else "Bảo vệ"
+	if charm_id in Stones.LUCKY_CHARMS:
+		cell.tooltip_text += "\nMỗi lượt một bùa may; đổi loại ở lưới Đạo cụ"
+	var caption: String = charm.caption
 	cell.draw.connect(func() -> void:
 		var typeface := cell.get_theme_default_font()
 		cell.draw_string(typeface, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, cell.size.x, 13,
@@ -432,14 +445,17 @@ func _set_stone_slot(index: int) -> void:
 	(stone_slots[index] if not stone_slots[index].disabled else action_button).grab_focus()
 
 
+## A luck charm replaces the one in use, or clears it when picked again; protection toggles.
 func _toggle_charm(charm_id: String) -> void:
-	if charm_id == Stones.LUCKY:
-		lucky = not lucky
+	var luck: bool = charm_id in Stones.LUCKY_CHARMS
+	if luck:
+		lucky = "" if lucky == charm_id else charm_id
+		shown_luck = charm_id
 	else:
 		protect = not protect
 	_result = ""
 	_build()
-	charm_buttons[0 if charm_id == Stones.LUCKY else 1].grab_focus()
+	charm_buttons[0 if luck else 1].grab_focus()
 
 
 func _buy_charm(charm_id: String, row: int) -> void:

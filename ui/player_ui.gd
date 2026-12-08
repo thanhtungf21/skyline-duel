@@ -133,7 +133,7 @@ static func stone(canvas: CanvasItem, center: Vector2, radius: float, color: Col
 
 ## Forge material icon: charms get their own picture, every other stack is drawn as a stone.
 static func material(canvas: CanvasItem, center: Vector2, radius: float, id: String, color: Color, dim := false) -> void:
-	if id in ["charm_lucky", "charm_protect"]:
+	if id.begins_with("charm_"):
 		charm(canvas, center, radius, id, dim)
 	else:
 		stone(canvas, center, radius, color.lerp(PAPER, 0.6) if dim else color)
@@ -156,15 +156,17 @@ static func charm(canvas: CanvasItem, center: Vector2, radius: float, id: String
 	canvas.draw_polyline(stand, line, width, true)
 	canvas.draw_line(top[3], top[2], fade.call(Color("#835631")), width * 0.6, true)
 	var body := center + Vector2(0, -0.2) * r
-	if id == "charm_lucky":
+	if id != "charm_protect":
+		# Luck charms share the star; the tier shows in its colour (15% red, 25% gold, 50% violet).
+		var tone: Color = {"charm_lucky_15": Color("#d9473a"), "charm_lucky_50": Color("#8a5cd6")}.get(id, Color("#d9a42c"))
 		var tips := PackedVector2Array()
 		for index in 8:
 			var reach := 0.8 if index % 2 == 0 else 0.32
 			tips.append(body + Vector2.from_angle(-PI / 2 + index * PI / 4) * reach * r)
-		canvas.draw_colored_polygon(tips, fade.call(Color("#d9a42c")))
+		canvas.draw_colored_polygon(tips, fade.call(tone))
 		for lit in [[7, 0, 1], [5, 6, 7]]:
 			canvas.draw_colored_polygon(PackedVector2Array([body, tips[lit[0]], tips[lit[1]], tips[lit[2]]]),
-				fade.call(Color("#ffe08a")))
+				fade.call(tone.lightened(0.45)))
 		tips.append(tips[0])
 		canvas.draw_polyline(tips, line, width, true)
 		canvas.draw_line(body, tips[0], fade.call(Color("#fff6d6")), width * 0.8, true)

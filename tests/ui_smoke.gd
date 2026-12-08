@@ -610,6 +610,12 @@ func _check_stones() -> void:
 		and is_equal_approx(Stones.enhance_chance(12, 5, 3, true), 9.0)
 		and Stones.enhance_chance(1, 1, 4) == 0.0,
 		"Enhancement chance follows gunny-online: base × 2^(tier−1) × stones, ×1.25 with luck, 1–3 stones")
+	_check(is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.LUCKY_15), 1.2 * 1.15)
+		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.LUCKY), 1.5)
+		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.LUCKY_50), 1.8)
+		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.PROTECT), 1.2)
+		and Economy.charm_price(Stones.LUCKY_15) == 120 and Economy.charm_price(Stones.LUCKY_50) == 600,
+		"Luck charms multiply by 1.15, 1.25 and 1.5 and cost 120, 200 and 600 Gold")
 	var request := Economy.enhance_request(tier_one_enhance)
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.stones[tier_one_enhance] = 4
@@ -709,6 +715,17 @@ func _check_stones() -> void:
 		and Stones.count(guarded, Stones.PROTECT) == 0, "Protection keeps +6 on a miss and both charms are spent")
 	_check(Economy.enhance_problem(guarded, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true)) != "",
 		"A charm cannot be used without stock")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("enhance", 1)] = 3
+		data.stones[Stones.LUCKY_15] = 2
+		data.stones[Stones.LUCKY_50] = 2
+		data.stones[Stones.PROTECT] = 1
+		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, Stones.LUCKY_50, true),
+			"weapon-luck-50", 0.99)) == OK, "An attempt with the 50% luck charm records its transaction")
+	var one_charm := Profile.load_profile()
+	_check(Stones.count(one_charm, Stones.LUCKY_50) == 1 and Stones.count(one_charm, Stones.LUCKY_15) == 2
+		and one_charm.ledger[-1].stones.get(Stones.LUCKY_50) == -1 and not one_charm.ledger[-1].stones.has(Stones.LUCKY_15),
+		"An attempt spends only the one luck charm it names")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.wallet.gold = Economy.charm_price(Stones.PROTECT) + 50
 		return Economy._buy_charm(data, Stones.PROTECT)) == OK
@@ -1477,8 +1494,22 @@ func _check_lobby() -> void:
 	workshop._build()
 	_check(workshop.stone_slots[1].disabled, "Quantity stays within the stones owned")
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
-	_check(workshop.lucky, "The luck charm toggles from the forge panel")
+	_check(workshop.lucky == workshop.shown_luck and not workshop.lucky.is_empty(),
+		"The luck charm toggles from the forge panel")
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	_check(workshop.lucky.is_empty(), "The luck charm slot turns off again")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.LUCKY_15] = 1
+		data.stones[Stones.LUCKY_50] = 1
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop._choose_prop(Stones.LUCKY_50)
+	workshop._choose_prop(Stones.LUCKY_15)
+	_check(workshop.lucky == Stones.LUCKY_15 and workshop.shown_luck == Stones.LUCKY_15
+		and workshop._enhance_request().lucky == Stones.LUCKY_15,
+		"Picking another luck charm in the prop grid replaces the one in use")
+	workshop._choose_prop(Stones.LUCKY_15)
+	workshop.shown_luck = Stones.LUCKY
 	Profile.update(func(data: Dictionary) -> Error:
 		data.wallet.gold = maxi(Economy.balance(data, "gold"), 1000)
 		return OK)

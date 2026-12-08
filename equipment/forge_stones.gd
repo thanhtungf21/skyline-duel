@@ -10,21 +10,32 @@ const CHANCES := [100, 90, 75, 60, 45]
 const FAMILIES := ["enhance", "attack", "defence", "agility", "luck"]
 const NAMES := ["Đá cường hóa", "Đá Chu Tước", "Đá Huyền Vũ", "Đá Thanh Long", "Đá Bạch Hổ"]
 const EFFECTS := ["Kinh nghiệm cường hóa", "Công", "Thủ", "Nhanh", "May mắn"]
-const COLORS := [Color("#159d8b"), Color("#d96752"), Color("#6885c5"), Color("#6b9b45"), Color("#9d69b6")]
+## Bạch Hổ is yellow as in Gunny (user, 2026-12-08), matching the approved Hợp thành concept.
+const COLORS := [Color("#159d8b"), Color("#d96752"), Color("#6885c5"), Color("#6b9b45"), Color("#f2d582")]
 const MERGE_COUNT := 4
 const MAX_ENHANCE_STONES := 3
 ## Enhancement follows gunny-online-main (Gunny Java 7.9.22, commit 65a65c7) client/src/ForgeRules.java:
-## chance = BASE_CHANCE[current level] × 2^(tier − 1) × stones, ×1.25 with the luck charm, capped at 100%.
+## chance = BASE_CHANCE[current level] × 2^(tier − 1) × stones, × the luck charm's multiplier, capped at 100%.
 ## Values are percent for reaching +1…+12 with one tier-I stone.
 const BASE_CHANCE := [80.0, 60.0, 40.0, 25.0, 15.0, 9.0, 5.0, 2.5, 1.2, 0.6, 0.3, 0.15]
-const LUCKY_MULTIPLIER := 1.25
 ## A miss from this level or higher drops the item one level unless the protection charm is used.
 const DROP_FROM_LEVEL := 5
+## Three luck charms as in Gunny (user, 2026-12-08): 15%, 25% and 50%. One attempt takes at most one of them.
+## charm_lucky keeps its old id for the 25% charm so saved stacks stay valid.
+const LUCKY_15 := "charm_lucky_15"
 const LUCKY := "charm_lucky"
+const LUCKY_50 := "charm_lucky_50"
+const LUCKY_CHARMS := [LUCKY_15, LUCKY, LUCKY_50]
 const PROTECT := "charm_protect"
 const CHARMS := {
-	LUCKY: {"name": "Bùa may mắn 25%", "effect": "Tỷ lệ cường hóa ×1,25", "color": Color("#d9a42c"), "price": 200},
-	PROTECT: {"name": "Bùa bảo vệ", "effect": "Thất bại không tụt cấp", "color": Color("#4f86c6"), "price": 300},
+	LUCKY_15: {"name": "Bùa may mắn 15%", "effect": "Tỷ lệ cường hóa ×1,15", "color": Color("#d9473a"),
+		"price": 120, "multiplier": 1.15, "caption": "May 15%"},
+	LUCKY: {"name": "Bùa may mắn 25%", "effect": "Tỷ lệ cường hóa ×1,25", "color": Color("#d9a42c"),
+		"price": 200, "multiplier": 1.25, "caption": "May 25%"},
+	LUCKY_50: {"name": "Bùa may mắn 50%", "effect": "Tỷ lệ cường hóa ×1,5", "color": Color("#8a5cd6"),
+		"price": 600, "multiplier": 1.5, "caption": "May 50%"},
+	PROTECT: {"name": "Bùa bảo vệ", "effect": "Thất bại không tụt cấp", "color": Color("#4f86c6"), "price": 300,
+		"caption": "Bảo vệ"},
 }
 ## Loot boxes (SD-17) stack beside stones so the shop cart, the profile check and the ledger
 ## treat them like any other consumable. Their drop tables live in catalog.json "loot_boxes".
@@ -92,13 +103,22 @@ static func enhance_level(record: Dictionary, max_level: int) -> int:
 	return level_for_xp(enhancement_xp(record, max_level), max_level)
 
 
-## Success chance in percent for reaching `next_level` with `quantity` enhancement stones of one tier.
-static func enhance_chance(next_level: int, tier: int, quantity: int, lucky := false) -> float:
+## Luck charm id named by an enhancement request, or "" for none. `true` still means the 25% charm.
+static func luck_charm(value: Variant) -> String:
+	if value is bool:
+		return LUCKY if value else ""
+	return str(value) if str(value) in LUCKY_CHARMS else ""
+
+
+## Success chance in percent for reaching `next_level` with `quantity` enhancement stones of one tier,
+## multiplied by the luck charm `lucky` names (a charm id, or true for the 25% charm).
+static func enhance_chance(next_level: int, tier: int, quantity: int, lucky: Variant = "") -> float:
 	if next_level < 1 or next_level > BASE_CHANCE.size() or tier < 1 or tier > MAX_TIER \
 			or quantity < 1 or quantity > MAX_ENHANCE_STONES:
 		return 0.0
 	var chance: float = BASE_CHANCE[next_level - 1] * pow(2, tier - 1) * quantity
-	return minf(100.0, chance * LUCKY_MULTIPLIER if lucky else chance)
+	var charm := luck_charm(lucky)
+	return minf(100.0, chance * float(CHARMS[charm].multiplier) if not charm.is_empty() else chance)
 
 
 ## Level after one attempt from `level`.

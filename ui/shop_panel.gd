@@ -1283,7 +1283,7 @@ func _draw_art(canvas: CanvasItem, id: String, center: Vector2, bounds: Vector2)
 		return
 	if Shop.is_stack(id):
 		var stone := Stones.item(id)
-		S.stone(canvas, center, minf(bounds.x, bounds.y) * 0.36, stone.color)
+		S.material(canvas, center, minf(bounds.x, bounds.y) * 0.36, id, stone.color)
 		if int(stone.tier) > 0:
 			var font := ThemeDB.fallback_font
 			canvas.draw_string(font, center + Vector2(-10, bounds.y * 0.5), "C%d" % stone.tier,

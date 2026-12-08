@@ -336,9 +336,10 @@ static func use_stone(action: StoneAction, target_id: String, stone_id: String, 
 	return Profile.update(_use_stone.bind(action, target_id, stone_id, receipt, randf()))
 
 
-## One enhancement attempt as the forge screen sets it up: 1–3 stones of one tier and the two optional charms.
-static func enhance_request(stone_id: String, quantity := 1, lucky := false, protect := false) -> Dictionary:
-	return {"stone": stone_id, "quantity": quantity, "lucky": lucky, "protect": protect}
+## One enhancement attempt as the forge screen sets it up: 1–3 stones of one tier, at most one luck charm
+## (its id, "" for none, or true for the 25% charm) and the optional protection charm.
+static func enhance_request(stone_id: String, quantity := 1, lucky: Variant = "", protect := false) -> Dictionary:
+	return {"stone": stone_id, "quantity": quantity, "lucky": Stones.luck_charm(lucky), "protect": protect}
 
 
 ## Current level, the chance of the next attempt and the level after a miss; the forge screen and the
@@ -350,7 +351,7 @@ static func enhance_preview(profile: Dictionary, target_id: String, request: Dic
 	var stone := Stones.item(str(request.get("stone", "")))
 	var chance := 0.0
 	if level < cap and stone.get("family") == "enhance":
-		chance = Stones.enhance_chance(level + 1, stone.tier, int(request.get("quantity", 1)), bool(request.get("lucky", false)))
+		chance = Stones.enhance_chance(level + 1, stone.tier, int(request.get("quantity", 1)), request.get("lucky", ""))
 	return {"level": level, "next": mini(level + 1, cap), "cap": cap, "chance": chance,
 		"miss": Stones.enhance_result(level, false, bool(request.get("protect", false)))}
 
@@ -372,8 +373,9 @@ static func enhance_problem(profile: Dictionary, target_id: String, request: Dic
 		return "Đặt 1–%d viên mỗi lần" % Stones.MAX_ENHANCE_STONES
 	if Stones.count(profile, stone_id) < quantity:
 		return "Không đủ %s" % Stones.item(stone_id).name
-	if request.get("lucky", false) and Stones.count(profile, Stones.LUCKY) < 1:
-		return "Đã hết Bùa may mắn"
+	var luck := Stones.luck_charm(request.get("lucky", ""))
+	if not luck.is_empty() and Stones.count(profile, luck) < 1:
+		return "Đã hết %s" % Stones.CHARMS[luck].name
 	if request.get("protect", false) and Stones.count(profile, Stones.PROTECT) < 1:
 		return "Đã hết Bùa bảo vệ"
 	return ""
@@ -400,8 +402,9 @@ static func _enhance(profile: Dictionary, target_id: String, request: Dictionary
 	record.enhance_level = level
 	record.enhance_xp = Stones.LEVEL_XP[level]
 	var changes := {str(request.stone): -int(request.get("quantity", 1))}
-	if request.get("lucky", false):
-		changes[Stones.LUCKY] = -1
+	var luck := Stones.luck_charm(request.get("lucky", ""))
+	if not luck.is_empty():
+		changes[luck] = -1
 	if request.get("protect", false):
 		changes[Stones.PROTECT] = -1
 	for id: String in changes:

@@ -13,6 +13,7 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 - **SD-11 · Các mũ còn lại** — Trinh sát, La bàn vẫn ẩn, chưa có lớp đầu B. Mũ NY dùng tạm lớp tóc dưới mũ Phi công; cắt tóc riêng nếu muốn tóc lộ nhiều hơn. P2 mặc định không đội mũ.
 - **SD-11 · Chuyển model B** — Còn ẩn: Tóc Buộc, Tóc Bạc xéo và các set chưa chuyển; model nữ B và đổi giới tính chưa xong; trang phục mặc định B nam còn chờ Codex làm lại tờ đứng (thân ngắn). Làm theo [kế hoạch model B](docs/plan/sd-11-model-b-migration.md) và [quy chuẩn tọa độ](docs/design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b).
 - **SD-07 · SD-11 · Vũ khí và đạo cụ** — Băng/Lựu Đạn đã tích hợp, còn kiểm render. Teleport tia xanh còn chơi thử. Pow Pháo 3 viên đã chốt nhưng luật vẫn 1 viên ([quyết định](docs/plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo)).
+- **SD-12 · GM-14 chỉnh góc +1/+2** — Kế hoạch và nghiệm thu ở `docs/plan/sd-12-gunny-mechanics.md#gm-14`. GM-14.1 đã chốt A (nhịp 1 giây, đạn bay chồng). GM-14.2 (không trần độ chỉnh) và GM-14.3 (giữ 90%/60%) còn theo đề xuất; xác nhận trước khi sửa `match_rules.gd`.
 - **Chờ người dùng** — Duyệt preview Áo Tù trưởng Cuồng Nộ và thiết kế Xưởng rèn; chơi thử HUD nổi khối, chuyển lượt, phòng Công bằng, Túi SD-15. Danh sách đầy đủ ở bảng [tiến độ](docs/STATUS.md).
 - **Quy trình tài sản hình** — Mọi món đeo đi đủ bốn bước, dừng chờ trả lời ở mỗi bước: concept chính diện và góc ngang → duyệt → phân tích tọa độ → ảnh chụp Godot sau xử lý → duyệt → code. Ghi chú "cho phép tự duyệt" trước đây không thay được bước duyệt concept. [Hai cổng duyệt](docs/workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau)
 - **Môi trường** — Máy Linux `/home/f1` (từ 2026-12-07): Godot 4.7.2 chính thức ở `~/.local/opt/godot/` (liên kết `~/.local/bin/godot`), Xvfb giải nén từ `apt-get download` ở `~/.local/opt/xvfb/` (không cần sudo). Trước đó các phiên tải Godot vào `/tmp` nên mất sau mỗi lần khởi động lại. Quay hoặc chụp: `env -u WAYLAND_DISPLAY PATH=~/.local/opt/xvfb/usr/bin:$PATH xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp -xkbdir ~/.local/opt/xvfb/usr/share/X11/xkb" godot --display-driver x11 --audio-driver Dummy --path . --script <kịch-bản> -- <thư-mục>`; thêm `--fixed-fps 30 --write-movie <tệp>.avi` để quay video. Không có ffmpeg. Máy WSL: Godot ở `/home/gbx/.local/bin/godot`; `tools/capture-script.sh` lỗi CRLF khi chạy bằng `sh`.
@@ -20,11 +21,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-08 · SD-12** — Mở GM-14: chỉnh góc giữa các viên +1/+2 theo Gunny 4.1 (lực, hướng khóa; góc đọc lại mỗi viên, nhịp 1 giây). Đã viết tiêu chí nghiệm thu, GM-14.1 chốt A (nhịp 1 giây, đạn bay chồng).
 - **2026-12-07 · SD-02** — Tích hợp sảnh bản đồ và HUD biểu tượng, UI smoke đạt, chờ chơi thử. Review Cổng B: thêm font Baloo 2 (OFL), nhãn chữ nổi không nền, HUD biểu tượng (cột phải, dock đáy, Đấu ngay); UI smoke đạt; đã duyệt lượt 2. Trước đó: dựng Cổng B sảnh bản đồ theo concept lượt 2 đã duyệt. Sửa mép trời, tách chín công trình và chụp sáu ảnh Godot ở 960×540 và 640×360. UI smoke đạt trên sảnh hiện hành. Chờ duyệt Cổng B.
 - **2026-12-07 · SD-14 · SD-02** — Tia đỏ admin (B) và chuyển động HUD (phương án 2) đã code, chưa chạy test/render. Gió: cắt nấc của Gunny trùng `roundi` ở mọi nấc, không cần sửa.
 - **2026-12-07 · SD-11** — Mũ Thuyền trưởng: concept F duyệt, đã đưa vào code (vẫn ẩn), chờ chụp Godot trên WSL. Mũ Bưu tá: concept B duyệt, code trên nhánh nháp, chờ chụp.
 - **2026-12-05 · SD-11** — Giữ mũ NY, ẩn mũ Trinh sát, La bàn và Thuyền trưởng; rig và UI smoke đạt, xem Túi/trận hai cỡ.
-- **2026-12-05 · SD-11** — Tích hợp Mào Tù Trưởng cùng ba tóc model B và quy tắc tọa độ phụ kiện.
 
 ## Duy trì bộ nhớ
 

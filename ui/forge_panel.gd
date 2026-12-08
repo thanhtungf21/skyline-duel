@@ -123,6 +123,9 @@ func _build_stones() -> void:
 	var right := S.panel(surface, Rect2(514, 52, 370, 262), S.SAND)
 	item_cells.clear()
 	prop_cells.clear()
+	charm_buttons.clear()
+	buy_buttons.clear()
+	_settle_luck()
 	if owned.is_empty():
 		_stone_empty(left, merge)
 	elif merge:
@@ -149,7 +152,14 @@ func _build_stones() -> void:
 			cell.tooltip_text = _target_name(id)
 			S.show_item(S.item_image(cell, Rect2(4, 4, 40, 40)), Catalog.item(id))
 			item_cells.append(cell)
-		_stone_stock(right, "② Đá thuộc tính", "Chọn một viên", owned, 29 + item_rows * 50, 4 - item_rows)
+		# Luck charms sit after the stones once the bench can take them (XR-N1).
+		var props := owned.duplicate()
+		if not owned.is_empty() and not targets.is_empty():
+			for charm_id: String in Stones.LUCKY_CHARMS:
+				if Stones.count(profile, charm_id) > 0:
+					props.append(charm_id)
+		_stone_stock(right, "② Đá và bùa may", "Chọn đá, bấm bùa để dùng", props, 29 + item_rows * 50,
+			4 - item_rows)
 	banner = _make_banner(left, Rect2(30, 100, 300, 60))
 
 
@@ -174,10 +184,13 @@ func _stone_stock(parent: Control, title: String, hint: String, ids: PackedStrin
 			S.panel(parent, bounds, S.PAPER, S.EDGE, 8)
 			continue
 		var id := ids[index]
-		var cell := _slot(parent, bounds, id == stone_id, _choose_stone.bind(id))
+		var charm := Stones.CHARMS.has(id)
+		var cell := _slot(parent, bounds, id == (lucky if charm else stone_id),
+			_toggle_charm.bind(id) if charm else _choose_stone.bind(id))
 		var color: Color = Stones.item(id).color
 		var stock := Stones.count(profile, id)
-		cell.tooltip_text = "%s · còn %d" % [Stones.item(id).name, stock]
+		cell.tooltip_text = "%s: %s · còn %d" % [Stones.item(id).name, Stones.item(id).effect, stock] if charm \
+			else "%s · còn %d" % [Stones.item(id).name, stock]
 		cell.set_meta("stone_id", id)
 		cell.draw.connect(func() -> void:
 			S.material(cell, cell.size * 0.5 + Vector2(0, -1), 15, id, color)
@@ -201,7 +214,7 @@ func _bench_stone(parent: Control, bounds: Rect2, id: String, filled: bool) -> B
 
 func _stone_row(parent: Control, top: float, title: String, value: String, strong := false) -> void:
 	var row := S.panel(parent, Rect2(350, top, 128, 26), S.MINT if strong else S.PAPER, S.TEAL if strong else S.EDGE, 6)
-	S.label(row, Rect2(8, 2, 64, 22), title, 13, S.INK if strong else S.MUTED)
+	S.label(row, Rect2(8, 2, 70, 22), title, 13, S.INK if strong else S.MUTED)
 	var node := S.label(row, Rect2(48, 1, 74, 24), value, 15, S.PINE if strong else S.INK)
 	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
@@ -216,6 +229,8 @@ func _stone_action(parent: Control, text: String, enabled: bool) -> void:
 func _stone_note(parent: Control, bounds: Rect2, issue: String, size: int) -> void:
 	var note := S.label(parent, bounds, issue, size, WARN)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.tooltip_text = issue
+	note.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 ## No stone to work with: where stones come from and a way to the shop.
@@ -227,42 +242,66 @@ func _stone_empty(parent: Control, merge: bool) -> void:
 		shop_requested.emit(Stones.key("enhance" if merge else "attack", 1)))
 
 
-## Item plus one stone, the four ranks it already has, and the step, fee and chance of this attempt.
+## Luck charm the next Hợp thành attempt spends: none when the stone already has 100%.
+func _compose_luck() -> String:
+	return lucky if Stones.compose_chance(int(Stones.item(stone_id).get("tier", 0))) < 100.0 else ""
+
+
+## Luck charm with its buy button, item plus one stone, the four ranks it already has,
+## and the step, fee and chance split by source of this attempt.
 func _bench_compose(left: Control) -> void:
 	var stone := Stones.item(stone_id)
 	var ranks: Dictionary = Profile.item_record(profile, target_id).get("composition", {})
 	var attr := ATTRS.find(stone.family)
 	var now := int(ranks.get(stone.family, 0))
-	_centered(left, Rect2(30, 16, 300, 24), _target_name(target_id), 16, S.INK)
-	var item_slot := _slot(left, Rect2(66, 58, 100, 100), true, _focus_items)
+	var price := Economy.charm_price(shown_luck)
+	charm_buttons.append(_charm_slot(left, Rect2(16, 44, 80, 84), shown_luck, lucky == shown_luck))
+	var buy := S.button(left, Rect2(16, 134, 80, 26), "Mua · %d" % price, S.GOLD)
+	buy.add_theme_font_size_override("font_size", 13)
+	var buy_problem := Economy.charm_problem(profile, shown_luck)
+	buy.disabled = not buy_problem.is_empty()
+	buy.tooltip_text = "Mua 1 %s · %d Vàng" % [Stones.CHARMS[shown_luck].name, price] if buy_problem.is_empty() \
+		else buy_problem
+	buy.pressed.connect(_buy_charm.bind(shown_luck, 0))
+	buy_buttons.append(buy)
+	_centered(left, Rect2(104, 14, 236, 24), _target_name(target_id), 16, S.INK)
+	var item_slot := _slot(left, Rect2(108, 52, 100, 100), true, _focus_items)
 	item_slot.focus_mode = Control.FOCUS_NONE
 	item_slot.tooltip_text = "%s · đổi món ở lưới Trang bị" % _target_name(target_id)
 	S.show_item(S.item_image(item_slot, Rect2(10, 10, 80, 80)), Catalog.item(target_id))
-	_centered(left, Rect2(166, 92, 42, 30), "+", 26)
-	_bench_stone(left, Rect2(208, 64, 88, 88), stone_id, true).tooltip_text = \
-		"%s · đổi đá ở lưới Đá thuộc tính" % stone.name
-	_centered(left, Rect2(188, 160, 128, 20), "%s · cấp %d" % [ATTR_NAMES[attr], stone.tier])
-	_centered(left, Rect2(30, 190, 300, 20), "Hợp thành đang có")
+	_centered(left, Rect2(208, 86, 36, 30), "+", 26)
+	_bench_stone(left, Rect2(244, 58, 88, 88), stone_id, true).tooltip_text = \
+		"%s · đổi đá ở lưới bên phải" % stone.name
+	_centered(left, Rect2(224, 152, 128, 20), "%s · cấp %d" % [ATTR_NAMES[attr], stone.tier])
+	_centered(left, Rect2(30, 186, 300, 20), "Hợp thành đang có")
 	for index in 4:
 		var on := index == attr
-		var chip := S.panel(left, Rect2(30 + index * 76, 214, 72, 34), S.MINT if on else S.PAPER, S.TEAL if on else S.EDGE, 6)
+		var chip := S.panel(left, Rect2(30 + index * 76, 210, 72, 34), S.MINT if on else S.PAPER, S.TEAL if on else S.EDGE, 6)
 		_centered(chip, Rect2(0, 6, 72, 22), "%s +%d" % [ATTR_NAMES[index], int(ranks.get(ATTRS[index], 0)) * 2],
 			13, S.INK if on else S.MUTED)
-	var badge := S.panel(left, Rect2(350, 8, 128, 52), S.PAPER)
-	_centered(badge, Rect2(0, 3, 128, 18), ATTR_NAMES[attr])
+	var badge := S.panel(left, Rect2(350, 8, 128, 48), S.PAPER)
+	_centered(badge, Rect2(0, 2, 128, 16), ATTR_NAMES[attr])
 	# A stone at or below the current rank cannot replace it, so fee and chance do not apply.
 	var low: bool = stone.tier <= now
-	var step := S.heading(badge, Rect2(0, 20, 128, 28),
+	var step := S.heading(badge, Rect2(0, 17, 128, 28),
 		"+%d đang có" % (now * 2) if low else "+%d  →  +%d" % [now * 2, stone.tier * 2], 19)
 	step.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var chance: int = Stones.CHANCES[stone.tier - 1]
-	_stone_row(left, 68, "Phí", "—" if low else "%d Vàng" % Economy.stone_fee(mode, stone.tier))
-	_stone_row(left, 96, "Tỷ lệ", "—" if low else "%d%%" % chance, true)
-	if not low and chance < 100:
-		S.label(left, Rect2(350, 128, 128, 20), "Trượt: giữ +%d" % (now * 2), 13)
-		S.label(left, Rect2(350, 146, 128, 20), "Mất đá và phí", 13, WARN)
-	var issue := Economy.stone_problem(profile, mode, target_id, stone_id)
-	_stone_note(left, Rect2(350, 132 if low else 166, 128, 56 if low else 38), issue, 12)
+	var luck := _compose_luck()
+	var base := Stones.compose_chance(stone.tier)
+	var total := Stones.compose_chance(stone.tier, luck)
+	_stone_row(left, 60, "Phí", "—" if low else "%d Vàng" % Economy.stone_fee(mode, stone.tier))
+	_stone_row(left, 87, "Tỷ lệ gốc", "—" if low else "%s%%" % _percent(base))
+	_stone_row(left, 114, "Bùa may", "—" if low or luck.is_empty() else "+%s%%" % _percent(total - base))
+	_stone_row(left, 141, "Tổng", "—" if low else "%s%%" % _percent(total), true)
+	var issue := Economy.stone_problem(profile, mode, target_id, stone_id, luck)
+	if not issue.is_empty():
+		_stone_note(left, Rect2(350, 166, 128, 40), issue, 12)
+	elif not lucky.is_empty() and luck.is_empty():
+		S.label(left, Rect2(350, 169, 128, 18), "Đá đã 100%", 12)
+		S.label(left, Rect2(350, 186, 128, 18), "Không tốn bùa", 12)
+	elif total < 100.0:
+		S.label(left, Rect2(350, 169, 128, 18), "Trượt: giữ +%d" % (now * 2), 12)
+		S.label(left, Rect2(350, 186, 128, 18), "Mất đá, bùa và phí" if not luck.is_empty() else "Mất đá và phí", 12, WARN)
 	_stone_action(left, "Hợp thành", issue.is_empty())
 
 
@@ -337,15 +376,7 @@ func _build_enhance() -> void:
 	var owned := Stones.count(profile, stone_id)
 	var most := maxi(1, mini(owned, Stones.MAX_ENHANCE_STONES))
 	quantity = clampi(quantity, 1, most)
-	if Stones.count(profile, lucky) == 0:
-		lucky = ""
-	if not lucky.is_empty():
-		shown_luck = lucky
-	elif Stones.count(profile, shown_luck) == 0:
-		for charm_id: String in Stones.LUCKY_CHARMS:
-			if Stones.count(profile, charm_id) > 0:
-				shown_luck = charm_id
-				break
+	_settle_luck()
 	protect = protect and Stones.count(profile, Stones.PROTECT) > 0
 	var preview := Economy.enhance_preview(profile, target_id, _enhance_request())
 	var base: float = Economy.enhance_preview(profile, target_id,
@@ -502,6 +533,19 @@ func _make_banner(parent: Control, bounds: Rect2) -> Label:
 	return node
 
 
+## Drop a luck charm that ran out, and show the one in use, else one still owned.
+func _settle_luck() -> void:
+	if Stones.count(profile, lucky) == 0:
+		lucky = ""
+	if not lucky.is_empty():
+		shown_luck = lucky
+	elif Stones.count(profile, shown_luck) == 0:
+		for charm_id: String in Stones.LUCKY_CHARMS:
+			if Stones.count(profile, charm_id) > 0:
+				shown_luck = charm_id
+				break
+
+
 ## Charm slot on the bench: a toggle that shows the caption, the charm and the stock left.
 func _charm_slot(parent: Control, bounds: Rect2, charm_id: String, on: bool) -> Button:
 	var stock := Stones.count(profile, charm_id)
@@ -510,7 +554,7 @@ func _charm_slot(parent: Control, bounds: Rect2, charm_id: String, on: bool) -> 
 	cell.disabled = running or stock == 0
 	cell.tooltip_text = "%s: %s · còn %d" % [charm.name, charm.effect, stock]
 	if charm_id in Stones.LUCKY_CHARMS:
-		cell.tooltip_text += "\nMỗi lượt một bùa may; đổi loại ở lưới Đạo cụ"
+		cell.tooltip_text += "\nMỗi lượt một bùa may; đổi loại ở lưới bên phải"
 	var caption: String = charm.caption
 	cell.draw.connect(func() -> void:
 		var typeface := cell.get_theme_default_font()
@@ -704,12 +748,13 @@ func _use_stone() -> void:
 	var item_name := _target_name(target_id)
 	var before := int(Profile.item_record(profile, target_id).get("composition", {}).get(stone.family, 0))
 	var fee := Economy.stone_fee(mode, stone.tier)
+	var luck := _compose_luck() if mode == Economy.StoneAction.COMPOSE else ""
 	var receipt := Profile.new_id()
-	var result := Economy.use_stone(mode, target_id, stone_id, receipt)
+	var result := Economy.use_stone(mode, target_id, stone_id, receipt, luck)
 	profile = Profile.load_profile()
 	var success: bool = Economy.stone_receipt(profile, receipt).get("success", false)
 	if result != OK:
-		_result = Economy.stone_problem(profile, mode, target_id, stone_id)
+		_result = Economy.stone_problem(profile, mode, target_id, stone_id, luck)
 		if _result.is_empty():
 			_result = "Chưa lưu được giao dịch."
 	elif mode == Economy.StoneAction.MERGE:
@@ -721,7 +766,8 @@ func _use_stone() -> void:
 	else:
 		var attr: String = ATTR_NAMES[ATTRS.find(stone.family)]
 		_result = "Thành công! %s đạt %s +%d." % [item_name, attr, stone.tier * 2] if success \
-			else "Thất bại. %s giữ %s +%d, mất 1 đá và %d Vàng." % [item_name, attr, before * 2, fee]
+			else "Thất bại. %s giữ %s +%d, mất 1 đá%s và %d Vàng." % [item_name, attr, before * 2,
+				", 1 bùa" if not luck.is_empty() else "", fee]
 	changed.emit(profile)
 	_build()
 	if result == OK:

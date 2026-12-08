@@ -380,7 +380,15 @@ Chốt 2026-12-08: giữ luật Skyline hiện tại khi dựng lại màn. Ngu�
 - Mỗi lượt tiêu một viên và phí, kể cả khi trượt. Trượt giữ bậc đang có.
 - Bốn họ đá: Chu Tước (Công), Huyền Vũ (Thủ), Thanh Long (Nhanh), Bạch Hổ (May mắn). Mỗi món giữ một bậc riêng cho từng họ.
 - Thành công đặt bậc bằng đúng cấp đá, thay bậc thấp hơn, không cộng dồn. Không cần đi lần lượt từng cấp. Đá có cấp bằng hoặc thấp hơn bậc đang có bị chặn trước khi tiêu.
-- Không có bùa may, bùa bảo vệ hay thưởng Guild.
+- Bùa may dùng được từ 2026-12-08 (XR-N1, cách nhân như Cường hóa): tỷ lệ gốc × hệ số bùa, tối đa 100%. Mỗi lượt tối đa một bùa, trượt vẫn mất bùa. Đá đã 100% thì không tốn bùa. Không có bùa bảo vệ hay thưởng Guild.
+
+| Cấp đá | Không bùa | Bùa 15% (×1,15) | Bùa 25% (×1,25) | Bùa 50% (×1,5) |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 100% | 100% | 100% | 100% |
+| 2 | 90% | 100% | 100% | 100% |
+| 3 | 75% | 86,25% | 93,75% | 100% |
+| 4 | 60% | 69% | 75% | 90% |
+| 5 | 45% | 51,75% | 56,25% | 67,5% |
 
 **Dung luyện** đổi bốn viên cùng họ và cùng cấp lấy một viên cấp kế. Dùng được cho cả đá cường hóa lẫn bốn họ đá thuộc tính.
 
@@ -397,7 +405,7 @@ Làm một viên cấp 5 hoàn toàn từ đá cấp 1 cần 256 viên và tổn
 
 | Mã | Gunny | Skyline hiện tại | Việc phải làm khi yêu cầu |
 | --- | --- | --- | --- |
-| XR-N1 | Hợp thành dùng được Bùa may mắn. Ảnh mẫu: tỷ lệ gốc 10% + bùa 2,5% = 12,5%, không ghi cấp đá | Không có bùa | Thêm ô bùa ở bàn Hợp thành, chốt hệ số |
+| XR-N1 | Hợp thành dùng được Bùa may mắn. Ảnh mẫu: tỷ lệ gốc 10% + bùa 2,5% = 12,5%, không ghi cấp đá | **Đã làm 2026-12-08** theo cách nhân (người dùng chọn): ô bùa có nút Mua trên bàn, tỷ lệ chia Gốc / Bùa may / Tổng, bùa may trong lưới bên phải. `Stones.compose_chance`, `Economy.use_stone(..., lucky)`. Ảnh duyệt: [bùa 25%](../../screenshots/sd-11/xuong-hop-thanh-dung-luyen/hop-thanh-bua-may-960x540.png) · [đá 100%, 640×360](../../screenshots/sd-11/xuong-hop-thanh-dung-luyen/hop-thanh-bua-100-640x360.png) | — |
 | XR-N2 | Dung luyện có thể trượt (ảnh mẫu ghi thành công 89%) | Luôn 100% | Chốt bảng tỷ lệ theo cấp và phần bị mất khi trượt |
 | XR-N3 | Bản hướng dẫn 2011 cần thêm vật phẩm công thức dung luyện, và dung luyện được cả nhẫn, vòng | Chỉ cần bốn viên đá | Thêm vật phẩm công thức, chốt món nào dung luyện được |
 | XR-N4 | Guild cộng tỷ lệ Cường hóa và Hợp thành, VIP cộng tỷ lệ Cường hóa | Chưa có Guild, VIP | Chờ hệ Guild |

@@ -22,9 +22,11 @@ const DROP_FROM_LEVEL := 5
 const LUCKY := "charm_lucky"
 const PROTECT := "charm_protect"
 const CHARMS := {
-	LUCKY: {"name": "Bùa may mắn 25%", "effect": "Tỷ lệ cường hóa ×1,25", "color": Color("#d9a42c")},
-	PROTECT: {"name": "Bùa bảo vệ", "effect": "Thất bại không tụt cấp", "color": Color("#4f86c6")},
+	LUCKY: {"name": "Bùa may mắn 25%", "effect": "Tỷ lệ cường hóa ×1,25", "color": Color("#d9a42c"), "price": 200},
+	PROTECT: {"name": "Bùa bảo vệ", "effect": "Thất bại không tụt cấp", "color": Color("#4f86c6"), "price": 300},
 }
+## Most charms of one kind a player may hold, the same as one shop cart line (SD-16).
+const MAX_CHARMS := 99
 
 
 static func key(family: String, tier: int) -> String:

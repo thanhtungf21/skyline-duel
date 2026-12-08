@@ -46,6 +46,36 @@ static func _buy_battle_items(profile: Dictionary, count: int) -> Error:
 	return OK
 
 
+## Gold price of one forge charm, sold at the Workshop like gunny-online's forge shop.
+static func charm_price(charm_id: String) -> int:
+	return int(Stones.CHARMS.get(charm_id, {}).get("price", 0))
+
+
+static func charm_problem(profile: Dictionary, charm_id: String) -> String:
+	if not Stones.CHARMS.has(charm_id):
+		return "Không bán món này"
+	if Stones.count(profile, charm_id) >= Stones.MAX_CHARMS:
+		return "Đã đủ %d bùa" % Stones.MAX_CHARMS
+	if balance(profile, "gold") < charm_price(charm_id):
+		return "Thiếu Vàng"
+	return ""
+
+
+static func buy_charm(charm_id: String) -> Error:
+	return Profile.update(_buy_charm.bind(charm_id))
+
+
+static func _buy_charm(profile: Dictionary, charm_id: String) -> Error:
+	if not charm_problem(profile, charm_id).is_empty():
+		return ERR_UNAVAILABLE
+	if not profile.has("stones"):
+		profile.stones = {}
+	profile.stones[charm_id] = Stones.count(profile, charm_id) + 1
+	_record(profile, "buy_charm", {"gold": -charm_price(charm_id)}, int(Time.get_unix_time_from_system()))
+	profile.ledger[-1].item_id = charm_id
+	return OK
+
+
 static func level(profile: Dictionary) -> int:
 	return int(Profile.item_record(profile, FORGE_ITEM).get("enhance_level", 0))
 

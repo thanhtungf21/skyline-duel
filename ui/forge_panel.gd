@@ -32,6 +32,7 @@ var picking_stone := false
 var grid_cells: Array[Button] = []
 var quantity_buttons: Array[Button] = []
 var charm_buttons: Array[Button] = []
+var buy_buttons: Array[Button] = []
 var banner: Label
 var _repeat: Timer
 
@@ -232,10 +233,23 @@ func _build_enhance() -> void:
 	charm_buttons.clear()
 	var lucky_stock := Stones.count(profile, Stones.LUCKY)
 	var protect_stock := Stones.count(profile, Stones.PROTECT)
-	charm_buttons.append(_toggle(left, Rect2(16, 166, 208, 28), "Bùa may mắn 25%%  ·  còn %d" % lucky_stock,
+	charm_buttons.append(_toggle(left, Rect2(16, 166, 150, 28), "Bùa may · còn %d" % lucky_stock,
 		lucky, lucky_stock > 0, func(on: bool) -> void: lucky = on))
-	charm_buttons.append(_toggle(left, Rect2(16, 198, 208, 28), "Bùa bảo vệ  ·  còn %d" % protect_stock,
+	charm_buttons.append(_toggle(left, Rect2(16, 198, 150, 28), "Bùa bảo vệ · còn %d" % protect_stock,
 		protect, protect_stock > 0, func(on: bool) -> void: protect = on))
+	charm_buttons[0].tooltip_text = "%s: %s" % [Stones.CHARMS[Stones.LUCKY].name, Stones.CHARMS[Stones.LUCKY].effect]
+	charm_buttons[1].tooltip_text = "%s: %s" % [Stones.CHARMS[Stones.PROTECT].name, Stones.CHARMS[Stones.PROTECT].effect]
+	buy_buttons.clear()
+	for row in 2:
+		var charm_id: String = [Stones.LUCKY, Stones.PROTECT][row]
+		var buy := S.button(left, Rect2(170, 166 + row * 32, 62, 28), "Mua %d" % Economy.charm_price(charm_id), S.GOLD)
+		buy.add_theme_font_size_override("font_size", 13)
+		var problem := Economy.charm_problem(profile, charm_id)
+		buy.disabled = running or not problem.is_empty()
+		buy.tooltip_text = "Mua 1 %s · %d Vàng" % [Stones.CHARMS[charm_id].name, Economy.charm_price(charm_id)] \
+			if problem.is_empty() else problem
+		buy.pressed.connect(_buy_charm.bind(charm_id, row))
+		buy_buttons.append(buy)
 	charm_buttons.append(_toggle(left, Rect2(16, 230, 208, 28), "Liên tục", continuous, true,
 		func(on: bool) -> void: continuous = on))
 	var issue := Economy.enhance_problem(profile, target_id, _enhance_request())
@@ -345,6 +359,21 @@ func _set_quantity(step: int) -> void:
 	_build()
 	var button := quantity_buttons[0 if step < 0 else 1]
 	(button if not button.disabled else action_button).grab_focus()
+
+
+func _buy_charm(charm_id: String, row: int) -> void:
+	var charm_name: String = Stones.CHARMS[charm_id].name
+	if Economy.buy_charm(charm_id) == OK:
+		profile = Profile.load_profile()
+		_result = "Đã mua 1 %s, còn %d Vàng." % [charm_name, Economy.balance(profile, "gold")]
+		changed.emit(profile)
+	else:
+		profile = Profile.load_profile()
+		_result = Economy.charm_problem(profile, charm_id)
+		if _result.is_empty():
+			_result = "Chưa lưu được giao dịch."
+	_build()
+	(buy_buttons[row] if not buy_buttons[row].disabled else charm_buttons[row]).grab_focus()
 
 
 func _press_enhance() -> void:

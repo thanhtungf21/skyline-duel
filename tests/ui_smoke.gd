@@ -699,6 +699,19 @@ func _check_stones() -> void:
 	_check(Economy.enhance_problem(guarded, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true)) != "",
 		"A charm cannot be used without stock")
 	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = Economy.charm_price(Stones.PROTECT) + 50
+		return Economy._buy_charm(data, Stones.PROTECT)) == OK
+		and Stones.count(Profile.load_profile(), Stones.PROTECT) == 1
+		and Economy.balance(Profile.load_profile(), "gold") == 50
+		and Profile.load_profile().ledger[-1].operation == "buy_charm",
+		"A protection charm is bought for gold at the forge")
+	_check(Economy.charm_problem(Profile.load_profile(), Stones.LUCKY) == "Thiếu Vàng"
+		and Profile.update(func(data: Dictionary) -> Error: return Economy._buy_charm(data, Stones.LUCKY)) != OK,
+		"A charm purchase is refused without enough gold")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.PROTECT] = 0
+		return OK)
+	_check(Profile.update(func(data: Dictionary) -> Error:
 		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 2),
 			"weapon-drop", 0.99)) == OK
 		and Economy.weapon_level(Profile.load_profile(), standard) == 5
@@ -1364,6 +1377,17 @@ func _check_lobby() -> void:
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
 	_check(workshop.lucky, "The luck charm toggles from the forge panel")
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = maxi(Economy.balance(data, "gold"), 1000)
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop._build()
+	var charms_before := Stones.count(workshop.profile, Stones.LUCKY)
+	var gold_before := Economy.balance(workshop.profile, "gold")
+	await _mouse_click(workshop.buy_buttons[0].get_global_rect().get_center())
+	_check(Stones.count(Profile.load_profile(), Stones.LUCKY) == charms_before + 1
+		and Economy.balance(Profile.load_profile(), "gold") == gold_before - Economy.charm_price(Stones.LUCKY)
+		and workshop.status.text.begins_with("Đã mua"), "The forge buy button sells a luck charm for gold")
 	await _mouse_click(workshop.action_button.get_global_rect().get_center())
 	_check(workshop.banner.visible and workshop.status.text.begins_with("Thành công"), "A forge shows the result banner")
 	menu.workshop._switch(3)

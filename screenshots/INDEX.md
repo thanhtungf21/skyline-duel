@@ -23,6 +23,7 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-07/*` | nghiệm-thu | docs/STATUS.md | Đạo cụ trận. |
 | `sd-08/*/0*-tong-hop.png` | chi-tiết | docs/rules/ballistics.md | Ảnh tổng hợp đạn ba tia. |
 | `sd-11/bo-sat-nam-ban-duyet.png` | duyệt | docs/design/avatar-layering-and-animation.md | Tờ sáu khung đã duyệt. |
+| `sd-11/xuong-hop-thanh-dung-luyen/*` | duyệt | docs/plan/sd-11-equipment.md | Hợp thành và Dung luyện trong Godot, bản đã duyệt. |
 | `sd-11/sua-vai-ao/*` | duyệt | docs/STATUS.md | Ảnh duyệt vai áo. |
 | `sd-11/xep-lop/to-mau-rig.png` | chi-tiết | docs/STATUS.md | Tờ mẫu rig. |
 | `sd-11/*preview*.png` | thiết-kế | docs/design/hub-and-hud.md | Preview Túi, Cửa hàng, Xưởng, Nhân vật, bộ sát nam. |

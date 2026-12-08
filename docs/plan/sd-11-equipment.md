@@ -363,6 +363,60 @@ Người dùng chọn cơ chế, bố cục và cách triển khai của gunny-o
 - **Code:** `Stones.BASE_CHANCE`, `Stones.enhance_chance`, `Stones.enhance_result`, `Economy.enhance_request`, `Economy.enhance`, `ui/forge_panel.gd` (`_build_enhance`). Kiểm thử trong `tests/ui_smoke.gd` (`_check_stones` và mục Xưởng). Kịch bản chụp: `tools/captures/sd11_forge_enhance.gd`.
 - **Icon đá:** đá cấp 1–4 đổi màu cả viên như gunny-online. Đá cấp 5 làm lại thành đá cầu vồng bảy màu. Brief giao Codex: `captures/2026-12-08/sd11-da-cuong-hoa/BRIEF.md`, qua hai cổng duyệt.
 
+### Hợp thành và Dung luyện: cơ chế, tỷ lệ và nợ chờ yêu cầu
+
+Chốt 2026-12-08: giữ luật Skyline hiện tại khi dựng lại màn. Nguồn số trong code: `Stones.CHANCES`, `Stones.MERGE_COUNT`, `Economy.stone_fee`, `Economy.stone_problem`, `Economy._use_stone`.
+
+**Hợp thành** gắn một bậc thuộc tính lên vũ khí, mũ hoặc áo còn hiệu lực.
+
+| Cấp đá | Tỷ lệ | Chỉ số nhận | Phí |
+| --- | ---: | ---: | ---: |
+| 1 | 100% | +2 | 80 Vàng |
+| 2 | 90% | +4 | 160 Vàng |
+| 3 | 75% | +6 | 240 Vàng |
+| 4 | 60% | +8 | 320 Vàng |
+| 5 | 45% | +10 | 400 Vàng |
+
+- Mỗi lượt tiêu một viên và phí, kể cả khi trượt. Trượt giữ bậc đang có.
+- Bốn họ đá: Chu Tước (Công), Huyền Vũ (Thủ), Thanh Long (Nhanh), Bạch Hổ (May mắn). Mỗi món giữ một bậc riêng cho từng họ.
+- Thành công đặt bậc bằng đúng cấp đá, thay bậc thấp hơn, không cộng dồn. Không cần đi lần lượt từng cấp. Đá có cấp bằng hoặc thấp hơn bậc đang có bị chặn trước khi tiêu.
+- Không có bùa may, bùa bảo vệ hay thưởng Guild.
+
+**Dung luyện** đổi bốn viên cùng họ và cùng cấp lấy một viên cấp kế. Dùng được cho cả đá cường hóa lẫn bốn họ đá thuộc tính.
+
+| Lượt đổi | Tỷ lệ | Phí | Số viên cấp 1 tương đương |
+| --- | ---: | ---: | ---: |
+| Cấp 1 → 2 | 100% | 20 Vàng | 4 |
+| Cấp 2 → 3 | 100% | 40 Vàng | 16 |
+| Cấp 3 → 4 | 100% | 60 Vàng | 64 |
+| Cấp 4 → 5 | 100% | 80 Vàng | 256 |
+
+Làm một viên cấp 5 hoàn toàn từ đá cấp 1 cần 256 viên và tổng 2.240 Vàng phí. Cấp 5 là giới hạn.
+
+**Nợ: khác biệt với Gunny, chỉ làm khi người dùng yêu cầu**
+
+| Mã | Gunny | Skyline hiện tại | Việc phải làm khi yêu cầu |
+| --- | --- | --- | --- |
+| XR-N1 | Hợp thành dùng được Bùa may mắn. Ảnh mẫu: tỷ lệ gốc 10% + bùa 2,5% = 12,5%, không ghi cấp đá | Không có bùa | Thêm ô bùa ở bàn Hợp thành, chốt hệ số |
+| XR-N2 | Dung luyện có thể trượt (ảnh mẫu ghi thành công 89%) | Luôn 100% | Chốt bảng tỷ lệ theo cấp và phần bị mất khi trượt |
+| XR-N3 | Bản hướng dẫn 2011 cần thêm vật phẩm công thức dung luyện, và dung luyện được cả nhẫn, vòng | Chỉ cần bốn viên đá | Thêm vật phẩm công thức, chốt món nào dung luyện được |
+| XR-N4 | Guild cộng tỷ lệ Cường hóa và Hợp thành, VIP cộng tỷ lệ Cường hóa | Chưa có Guild, VIP | Chờ hệ Guild |
+| XR-N5 | Tab Di chuyển: chuyển cấp cường hóa và thuộc tính sang món cùng loại, ảnh mẫu ghi phí 40.000 Vàng | Chưa có | Chốt món chuyển được, phí, màn riêng |
+| XR-N6 | Tab Khảm nạm | Chưa có | Tra cơ chế trước |
+| XR-N7 | Tab Luyện hóa | Chưa có, chưa tra | Tra cơ chế trước |
+
+Nguồn Gunny, đọc ngày 2026-12-08: [Hợp thành Gunny 1](https://gunnypc.vnggames.com/su-kien-2020/gunny-1-phien-ban-thu-nghiem/hop-thanh-5340.html) (có ảnh Hợp thành và Dung luyện), [Thư viện Tiệm Rèn](https://gunnypc.vnggames.com/thuvien/tinh-nang/cuong-hoa-vat-pham.html), [Cường hóa Gunny 1](https://gunnypc.vnggames.com/su-kien/gunny-1-phien-ban-thu-nghiem/cuong-hoa-hen-xui-5337.html). Bản tải về để đối chiếu ở `captures/2026-12-08/xuong-ref-gunny1/` (không commit).
+
+**Dựng lại màn hai tab · đã duyệt và tích hợp 2026-12-08.** Concept ở `captures/2026-12-08/xuong-concept/` (`concept.gd`, `capture.gd`), theo bố cục tab Cường hóa và hai ảnh Gunny trên. Người dùng duyệt ngày 2026-12-08, đã đưa vào `_build_stones` của `ui/forge_panel.gd`. Tiêu chí nghiệm thu:
+
+- Bàn bên trái, lưới kho bên phải, bỏ danh sách thả xuống. Lưới chỉ liệt kê đá đang có.
+- Hợp thành đọc được món, đá, "chỉ số trước → sau", bốn bậc đang có, tỷ lệ, phí và phần mất khi trượt.
+- Dung luyện hiện bốn ô đá, ô thành phẩm, số đang có, tỷ lệ và phí.
+- Kết quả hiện chữ nổi như tab Cường hóa và một câu ghi rõ thay đổi. Kho trống có lối sang Cửa hàng.
+- Đọc được ở 960×540 và 640×360, chọn được bằng chuột và bàn phím, `tests/ui_smoke.gd` đạt.
+
+Kết quả: `tests/ui_smoke.gd` đạt, có thêm kiểm tra chọn đá, Hợp thành, Dung luyện và nút Mua đá. Hết đá sau Dung luyện thì bàn chuyển sang viên vừa làm ra. Lưới Trang bị lên hai hàng khi quá 7 món, khi đó lưới đá còn hai hàng (14 ô). Ảnh duyệt trong Godot: [Hợp thành sẵn sàng](../../screenshots/sd-11/xuong-hop-thanh-dung-luyen/hop-thanh-san-sang-960x540.png) · [đá thấp, 640×360](../../screenshots/sd-11/xuong-hop-thanh-dung-luyen/hop-thanh-da-thap-640x360.png) · [kho trống](../../screenshots/sd-11/xuong-hop-thanh-dung-luyen/hop-thanh-kho-trong-960x540.png) · [Dung luyện thành công](../../screenshots/sd-11/xuong-hop-thanh-dung-luyen/dung-luyen-thanh-cong-960x540.png). Đủ 18 ảnh ở `captures/2026-12-08/xuong-ingame/`.
+
 ### Cường hóa Gunny PC đời đầu đến +12
 
 Bảng dưới đây chỉ còn để tham khảo, không còn dùng trong game.

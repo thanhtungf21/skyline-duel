@@ -1595,6 +1595,65 @@ func _check_lobby() -> void:
 		and workshop.status.text.begins_with("Đã mua"), "The forge buy button sells a luck charm for gold")
 	await _mouse_click(workshop.action_button.get_global_rect().get_center())
 	_check(workshop.banner.visible and workshop.status.text.begins_with("Thành công"), "A forge shows the result banner")
+	# Hợp thành: pick a stone in the stock grid, then compose it onto a clean item at 100%.
+	var compose_target: String = workshop._forgeable_ids()[0]
+	var kept_stones: Dictionary = Profile.load_profile().stones.duplicate()
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("attack", 1)] = 1
+		data.stones[Stones.key("enhance", 1)] = Stones.MERGE_COUNT
+		data.wallet.gold = maxi(Economy.balance(data, "gold"), 1000)
+		for record in data.items:
+			if record is Dictionary and Catalog.weapon_base_id(record.item_id) == compose_target:
+				record.composition = {}
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop.target_id = compose_target
+	workshop._switch(1)
+	var attack_cell: Button
+	for cell in workshop.prop_cells:
+		if cell.get_meta("stone_id") == Stones.key("attack", 1):
+			attack_cell = cell
+	_check(attack_cell != null and workshop.item_cells.size() == workshop._forgeable_ids().size(),
+		"Hợp thành shows the equipment row and the owned attribute stones")
+	await _mouse_click(attack_cell.get_global_rect().get_center())
+	_check(workshop.stone_id == Stones.key("attack", 1) and not workshop.action_button.disabled,
+		"Clicking a stone puts it on the Hợp thành bench")
+	await _mouse_click(workshop.action_button.get_global_rect().get_center())
+	_check(int(Profile.item_record(Profile.load_profile(), compose_target).get("composition", {}).get("attack", 0)) == 1
+		and workshop.banner.visible and workshop.status.text.begins_with("Thành công"),
+		"Hợp thành raises the attribute rank and shows the result")
+	# Dung luyện: four level 1 stones become one level 2, and the bench follows the new stone.
+	var level_two := Stones.count(Profile.load_profile(), Stones.key("enhance", 2))
+	workshop._switch(2)
+	for cell in workshop.prop_cells:
+		if cell.get_meta("stone_id") == Stones.key("enhance", 1):
+			await _mouse_click(cell.get_global_rect().get_center())
+	_check(workshop.stone_id == Stones.key("enhance", 1) and not workshop.action_button.disabled,
+		"Dung luyện puts four stones of one tier on the bench")
+	await _mouse_click(workshop.action_button.get_global_rect().get_center())
+	_check(Stones.count(Profile.load_profile(), Stones.key("enhance", 2)) == level_two + 1
+		and Stones.count(Profile.load_profile(), Stones.key("enhance", 1)) == 0
+		and workshop.stone_id == Stones.key("enhance", 2) and workshop.status.text.begins_with("Đã dung luyện"),
+		"Dung luyện turns four stones into the next tier")
+	# Empty Hợp thành bench leads to the shop; the stock the bag checks need comes back afterwards.
+	Profile.update(func(data: Dictionary) -> Error:
+		for family: String in Stones.FAMILIES:
+			for tier in range(1, Stones.MAX_TIER + 1):
+				if family != "enhance":
+					data.stones.erase(Stones.key(family, tier))
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop._switch(1)
+	_check(workshop.prop_cells.is_empty() and workshop.action_button.text == "Mua đá",
+		"An empty Hợp thành bench offers the shop")
+	await _mouse_click(workshop.action_button.get_global_rect().get_center())
+	_check(menu.current_page == "shop", "Mua đá opens the shop")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones = kept_stones
+		return OK)
+	# The shop covers the toolbar, so go back to the workshop the way its close button would.
+	menu.open("forge")
+	await _frames(2)
 	menu.workshop._switch(3)
 	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
 	_check(Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),

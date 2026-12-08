@@ -21,6 +21,21 @@
 | `nghiệm-thu` | Ảnh chạy chứng minh một mốc đã đạt, dẫn từ STATUS, README hoặc kế hoạch | Khi không còn tài liệu dẫn link và người dùng đồng ý. |
 | `review` | Ảnh chụp để người dùng review một thay đổi | Sau khi task đóng và người dùng đồng ý. |
 
+## Ảnh người dùng gửi
+
+Ảnh người dùng gửi kèm yêu cầu phân tích hoặc làm theo (concept, ảnh chụp game khác, bảng số liệu, ảnh mẫu) phải được lưu để đối chiếu về sau, kể cả khi chỉ dùng một lần.
+
+| Nơi | Git | Xóa |
+| --- | --- | --- |
+| `tham-chieu/<mã-task>/<NN>-<mô-tả>.<đuôi>` | Ảnh không commit (nhiều ảnh là ảnh chụp game khác). Sổ [`tham-chieu/README.md`](../../tham-chieu/README.md) có commit. | **Không dọn.** Chỉ xóa khi người dùng chỉ đích danh từng tệp. |
+
+1. Ngay trong lượt nhận ảnh, trước khi phân tích: `python3 -I tools/chat_images.py list` liệt kê ảnh người dùng gửi trong phiên (ảnh nằm dạng base64 trong transcript Claude Code, ảnh do công cụ trả về bị bỏ qua). Thêm `--all` để tìm ở phiên cũ.
+2. `python3 -I tools/chat_images.py save <số> <mã-task>/<NN>-<mô-tả>` ghi ảnh vào `tham-chieu/`. Tên không dấu, mô tả nội dung ảnh (ví dụ `sd-16/01-gunny-cua-hang`). Lệnh không ghi đè.
+3. Thêm một dòng vào bảng trong `tham-chieu/README.md`: ảnh, ngày gửi, yêu cầu tóm tắt, tài liệu dùng ảnh. Ảnh gửi lại trùng thì ghi thêm ngày vào dòng cũ.
+4. Tài liệu phân tích hay kế hoạch dẫn tới ảnh bằng đường dẫn `tham-chieu/...`.
+
+Ảnh người dùng gửi dưới dạng tệp trên máy thì chép thẳng vào `tham-chieu/<mã-task>/` theo cùng cách đặt tên. Ảnh do Skyline tự làm (concept, tờ duyệt) vẫn theo các loại trong `screenshots/` ở trên.
+
 ## Đặt tên và vị trí
 
 - Đường dẫn: `screenshots/<mã-task>/<chủ-đề>/<NN>-<mô-tả>-<rộng>.png`, ví dụ `screenshots/sd-12/chi-mang-so-bay/02-chi-mang-dang-bung-960.png`. Chữ thường, gạch ngang, tiếng Việt không dấu. `NN` giữ thứ tự xem, `<rộng>` là 960 hoặc 640 khi có hai kích thước.

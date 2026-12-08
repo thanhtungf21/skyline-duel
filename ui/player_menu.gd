@@ -428,6 +428,7 @@ func _build_service(page: String) -> void:
 		workshop.initial_item = workshop_item
 		workshop_item = ""
 		workshop.changed.connect(_accept_profile)
+		workshop.shop_requested.connect(_open_shop_item)
 		content.add_child(workshop)
 	else:
 		var card := S.panel(content, Rect2(20, 62, 888, 112), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE)

@@ -17,6 +17,7 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `hud/*` | nghiệm-thu | docs/STATUS.md | Ảnh HUD đợt đầu. |
 | `huong-dan/*` | nghiệm-thu | docs/design/hub-and-hud.md | Menu hướng dẫn. |
 | `sd-02-duyet/*` | duyệt | docs/design/gunny-ux-review.md | Ảnh duyệt SD-02. |
+| `sd-02/phong-va-tran/*` | nghiệm-thu | README.md | Phòng chọn sân và trận trên Cầu Vồng. |
 | `sd-02/*` | thiết-kế | docs/design/hub-and-hud.md | Preview bố cục Sảnh, phòng 1v1, HUD. |
 | `sd-04/*` | nghiệm-thu | docs/STATUS.md | Bến Mây 1v1 và phòng tập. |
 | `sd-05/*` | nghiệm-thu | docs/STATUS.md | Xuống bục, xuống sàn. |
@@ -24,6 +25,7 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-08/*/0*-tong-hop.png` | chi-tiết | docs/rules/ballistics.md | Ảnh tổng hợp đạn ba tia. |
 | `sd-11/bo-sat-nam-ban-duyet.png` | duyệt | docs/design/avatar-layering-and-animation.md | Tờ sáu khung đã duyệt. |
 | `sd-11/xuong-hop-thanh-dung-luyen/*` | duyệt | docs/plan/sd-11-equipment.md | Hợp thành và Dung luyện trong Godot, bản đã duyệt. |
+| `sd-11/thumbnail-ao/*` | duyệt | docs/plan/sd-11-equipment.md | Thumbnail áo trước và sau ở Túi, Cửa hàng, Xưởng, bản đã duyệt. |
 | `sd-11/sua-vai-ao/*` | duyệt | docs/STATUS.md | Ảnh duyệt vai áo. |
 | `sd-11/xep-lop/to-mau-rig.png` | chi-tiết | docs/STATUS.md | Tờ mẫu rig. |
 | `sd-11/*preview*.png` | thiết-kế | docs/design/hub-and-hud.md | Preview Túi, Cửa hàng, Xưởng, Nhân vật, bộ sát nam. |

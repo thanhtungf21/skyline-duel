@@ -27,12 +27,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-08 · SD-11 · Thumbnail áo** — `Catalog.icon` cho Xưởng, Túi, Cửa hàng chung hình áo; ảnh duyệt `screenshots/sd-11/thumbnail-ao/`. Còn thừa, chờ người dùng quyết: `lobby_chibi.webp`, `lobby_island.webp`, `courier_turn.png`, đường vẽ trước model B trong `profile_avatar_art.gd`, `hub-ben-may.png`, `ben-may.png`.
 - **2026-12-08 · SD-17, SD-18 · Hình hòm, rương, chìa** — Người dùng chọn Hòm may mắn A, rương C′, chìa K1 và duyệt cổng B. Đã chép vào `art/items/stones/`, vẽ sân khấu bằng `S.box_sprite`, `S.material` canh giữa theo vùng có hình (`1f6ba7d`). Nắp bật phương án A (`0197415`): `S.lid_scale`, `S.lid_open`, `_box_pop` ở `shop_panel.gd`, `_pop` ở `fortune_panel.gd`; ảnh `captures/2026-12-08/nap-bat/`. 9 bộ kiểm thử đạt. Prompt Codex người dùng tự gửi. Tiếp: chờ chơi thử, chỉnh EV, quyết hạn 7 ngày.
 - **2026-12-08 · SD-16** — Làm lại Cửa hàng theo phương án B (phòng thử, giỏ nhiều món, Nổi bật xoay ngày, đá và bùa bán bằng Vàng). Đổi chỉ số trang phục thành +5 đồng loạt, Hộ giáp 60 cho Mũ/Áo. Hai Set Thuyền trưởng, Trinh sát thành hàng bán, hồ sơ mới không còn được tặng.
 - **2026-12-08 · SD-11 · SD-12** — Bộ đá cường hóa cổng A lượt 3 chỉnh C4 hổ phách cắt nghiêng và C5 dáng khiên với bảy màu khúc xạ. Bảng 192/56/32/19 px có hàng so C4–C5 lượt 2. Người dùng đã duyệt lượt 3. GM-14 xong: +1/+2 rời nòng mỗi 1 giây (đạn bay chồng), ↑/↓ và mặt số chỉnh góc viên kế, lực và hướng khóa. Bỏ khoảng dừng 0,2 giây giữa viên, vệt đạn tách theo viên. Smoke chạy trên bản sao sạch vì phiên khác đang sửa Xưởng (`economy.gd`, `forge_*`).
 - **2026-12-07 · SD-15** — Pha D: làm lại cả cửa sổ Túi và thẻ Sảnh theo bố cục concept Gunny (bỏ Ma công, Ma kháng, chưa làm vòng hào quang). Smoke đạt, ảnh đã duyệt (D8–D10).
-- **2026-12-07 · SD-02** — Tích hợp sảnh bản đồ và HUD biểu tượng, UI smoke đạt, chờ chơi thử. Review Cổng B: thêm font Baloo 2 (OFL), nhãn chữ nổi không nền, HUD biểu tượng (cột phải, dock đáy, Đấu ngay); UI smoke đạt; đã duyệt lượt 2. Trước đó: dựng Cổng B sảnh bản đồ theo concept lượt 2 đã duyệt. Sửa mép trời, tách chín công trình và chụp sáu ảnh Godot ở 960×540 và 640×360. UI smoke đạt trên sảnh hiện hành. Chờ duyệt Cổng B.
-- **2026-12-07 · SD-14 · SD-02** — Tia đỏ admin (B) và chuyển động HUD (phương án 2) đã code, chưa chạy test/render. Gió: cắt nấc của Gunny trùng `roundi` ở mọi nấc, không cần sửa.
 
 ## Duy trì bộ nhớ
 

@@ -919,6 +919,10 @@ Nhận xét:
 - Xuyên 100 lên DEF 150 cho 210 HP. Bạo kích cùng seed cho cùng kết quả và không đổi chuỗi gió.
 - Bản online chọn bộ đồ trong phòng theo ID, lưu trang bị theo ID từng món. Máy chủ chặn sai chủ, sai ô, trùng món và phiên bản cũ. Gửi lại lệnh hợp lệ trả đúng kết quả cũ, nối lại giữ cấu hình trận gốc.
 
+## Thumbnail áo dùng chung (2026-12-08)
+
+`Catalog.icon` chọn hình cho mọi Áo và Set mặc được, nên Túi, Cửa hàng và Xưởng cùng hiện một thumbnail. Phi công cắt từ thân model B (`art/equipment/body/chuan/body_front.png`, bỏ viền cằm); Thuyền trưởng và Trinh sát lấy thân trong atlas chính diện mà nhân vật đang mặc. Món chưa mặc được giữ icon cũ. Ảnh đã duyệt: [Túi và Xưởng](../../screenshots/sd-11/thumbnail-ao/01-tui-xuong-960.png) · [Cửa hàng](../../screenshots/sd-11/thumbnail-ao/02-cua-hang-960.png) · [640×360](../../screenshots/sd-11/thumbnail-ao/03-ba-man-640.png).
+
 ## Quyết định cần chốt
 
 | Mã | Câu hỏi | Quyết định hoặc đề xuất |

@@ -66,6 +66,7 @@ Cập nhật 2026-12-08. Bảng dưới là trạng thái từng hạng mục. V
 
 Giữ các mục gần nhất. Bàn giao cũ tra bằng `git log -p -- docs/STATUS.md`.
 
+- **2026-12-08 · SD-11 · Thumbnail áo** — Túi, Cửa hàng, Xưởng dùng chung hình áo qua `Catalog.icon`, người dùng duyệt ảnh. Kèm: README dẫn ảnh phòng chọn sân và trận Cầu Vồng, `dao-cu-gunny.md` dùng icon PNG, `arena.tscn` hiện Cầu Vồng trong editor. [Chi tiết](plan/sd-11-equipment.md#thumbnail-áo-dùng-chung-2026-12-08)
 - **2026-12-08 · SD-11 · XR-N1 bùa may ở Hợp thành** — Tỷ lệ gốc × hệ số bùa (×1,15/×1,25/×1,5), tối đa 100%, trượt vẫn mất bùa. Bàn Hợp thành có ô bùa, nút Mua, dòng Gốc / Bùa may / Tổng. UI smoke và các bộ test đá đạt; người dùng duyệt, ảnh ở `screenshots/sd-11/xuong-hop-thanh-dung-luyen/`. [Bảng tỷ lệ](plan/sd-11-equipment.md#hợp-thành-và-dung-luyện-cơ-chế-tỷ-lệ-và-nợ-chờ-yêu-cầu)
 - **2026-12-08 · SD-11 · Tỷ lệ theo DDTank41** — Đổi tỷ lệ Hợp thành và cho Dung luyện có thể trượt (XR-N2). `tests/ui_smoke.gd` đạt, chờ chơi thử. [Bảng tỷ lệ](plan/sd-11-equipment.md#hợp-thành-và-dung-luyện-cơ-chế-tỷ-lệ-và-nợ-chờ-yêu-cầu)
 - **2026-12-08 · SD-11 · Hợp thành và Dung luyện** — Dựng concept hai tab theo bố cục Cường hóa, giữ luật, chụp 960×540 và 640×360 (`captures/2026-12-08/xuong-concept/`). Người dùng duyệt, đã tích hợp vào `ui/forge_panel.gd`, nút Mua đá mở Cửa hàng, UI smoke đạt, ảnh duyệt ở `screenshots/sd-11/xuong-hop-thanh-dung-luyen/`. [Cơ chế, tỷ lệ và nợ XR-N1…N7](plan/sd-11-equipment.md#hợp-thành-và-dung-luyện-cơ-chế-tỷ-lệ-và-nợ-chờ-yêu-cầu)

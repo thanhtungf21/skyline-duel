@@ -216,7 +216,28 @@ static func texture(part: String) -> Texture2D:
 	return _textures[part]
 
 
+## Front body shown for a wearable Áo or Set, or -1. Indexes match ProfileArt.SETS.
+static func _kit_body(part: String) -> int:
+	if ProfileArt.KITS.has(part):
+		return ProfileArt.KITS[part][1]
+	return ProfileArt.SETS.get(part, -1)
+
+
+## The Pilot body has its own style B drawing; the cut drops the chin line and the collar tips the head covers.
+const PILOT_ICON_REGION := Rect2(0, 54, 310, 300)
+
+
+## One thumbnail per item for Bag, Shop and Forge, cut from the art the avatar wears.
 static func icon(part: String) -> Texture2D:
+	var body := _kit_body(part)
+	if body >= 0:
+		if not _profile_icons.has(part):
+			var sprite := AtlasTexture.new()
+			sprite.atlas = StyleB.BODY_FRONT if body == 0 else ProfileArt.FRONT
+			sprite.region = PILOT_ICON_REGION if body == 0 else ProfileArt.FRONT_BODIES[body][0]
+			sprite.filter_clip = true
+			_profile_icons[part] = sprite
+		return _profile_icons[part]
 	if not part.is_empty() and ProfileArt.HAIR_IDS.has(part):
 		if not _profile_icons.has(part):
 			var sprite := AtlasTexture.new()
@@ -238,7 +259,8 @@ static func icon(part: String) -> Texture2D:
 
 
 static func icon_tint(part: String) -> Color:
-	if (not part.is_empty() and ProfileArt.HAIR_IDS.has(part)) or ProfileArt.icon_region(part).has_area():
+	if _kit_body(part) >= 0 or (not part.is_empty() and ProfileArt.HAIR_IDS.has(part)) \
+			or ProfileArt.icon_region(part).has_area():
 		return Color.WHITE
 	return tint(part)
 

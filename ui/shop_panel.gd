@@ -9,7 +9,6 @@ const S = preload("res://ui/player_ui.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const Bag = preload("res://ui/equipment.gd")
 const Catalog = preload("res://equipment/catalog.gd")
-const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
@@ -1346,23 +1345,7 @@ func _draw_art(canvas: CanvasItem, id: String, center: Vector2, bounds: Vector2)
 		var stone := Stones.item(id)
 		S.material(canvas, center, minf(bounds.x, bounds.y) * 0.36, id, stone.color)
 		return
-	var definition := Catalog.item(id)
-	match definition.get("slot_type"):
-		"outfit":
-			var size := minf(bounds.x / 28.0, bounds.y / 32.0)
-			ProfileArt.draw_front_body(canvas, Transform2D(0.0, Vector2.ONE * size, 0.0,
-				center + Vector2(0, bounds.y * 0.46)), int(ProfileArt.SETS.get(id, 0)), Color.WHITE)
-		"shirt":
-			var kit := Catalog.clothing_parts(id)
-			var authored := ProfileArt.kit_index(kit)
-			if authored >= 0:
-				var size := minf(bounds.x / 28.0, bounds.y / 32.0)
-				ProfileArt.draw_front_body(canvas, Transform2D(0.0, Vector2.ONE * size, 0.0,
-					center + Vector2(0, bounds.y * 0.46)), authored, Color.WHITE)
-			else:
-				_draw_icon(canvas, definition, center, bounds)
-		_:
-			_draw_icon(canvas, definition, center, bounds)
+	_draw_icon(canvas, Catalog.item(id), center, bounds)
 
 
 func _draw_icon(canvas: CanvasItem, definition: Dictionary, center: Vector2, bounds: Vector2) -> void:

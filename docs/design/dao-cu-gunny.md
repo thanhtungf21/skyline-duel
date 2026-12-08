@@ -10,14 +10,14 @@ Theo bảng Gunny PC, đây là đạo cụ dùng trong chiến đấu. Mô tả
 
 | Hình nguồn | Món | Gunny PC | Skyline |
 | --- | --- | --- | --- |
-| ![+1](../../art/items/extra_one.svg) | +1 | Thêm 1 lần tấn công, giảm 10% sát thương | Đã có, 2 lượt phóng × 90%, 110 thể lực |
-| ![+2](../../art/items/extra_two.svg) | +2 | Thêm 2 lần tấn công, giảm 40% | Đã có, 3 lượt × 60%, 110 thể lực |
-| ![3 tia](../../art/items/triple.svg) | 3 tia | Ba nhánh, giảm 50%; không dùng cùng Tất Sát | Đã có, mỗi tia 50%, 110 thể lực; loại trừ Nộ |
-| ![50%](../../art/items/damage_50.svg) | +50% | Tăng 50% sát thương | Đã có, 85 thể lực |
-| ![40%](../../art/items/damage_40.svg) | +40% | Tăng 40% | Có trong trận |
-| ![30%](../../art/items/damage_30.svg) | +30% | Tăng 30% | Đã có, 70 thể lực |
-| ![20%](../../art/items/damage_20.svg) | +20% | Tăng 20% | Có trong trận |
-| ![10%](../../art/items/damage_10.svg) | +10% | Tăng 10% | Có trong trận |
+| <img src="../../art/items/illustrated/extra_one.png" alt="+1" width="48"> | +1 | Thêm 1 lần tấn công, giảm 10% sát thương | Đã có, 2 lượt phóng × 90%, 110 thể lực |
+| <img src="../../art/items/illustrated/extra_two.png" alt="+2" width="48"> | +2 | Thêm 2 lần tấn công, giảm 40% | Đã có, 3 lượt × 60%, 110 thể lực |
+| <img src="../../art/items/illustrated/triple.png" alt="3 tia" width="48"> | 3 tia | Ba nhánh, giảm 50%; không dùng cùng Tất Sát | Đã có, mỗi tia 50%, 110 thể lực; loại trừ Nộ |
+| <img src="../../art/items/illustrated/damage_50.png" alt="50%" width="48"> | +50% | Tăng 50% sát thương | Đã có, 85 thể lực |
+| <img src="../../art/items/illustrated/damage_40.png" alt="40%" width="48"> | +40% | Tăng 40% | Có trong trận |
+| <img src="../../art/items/illustrated/damage_30.png" alt="30%" width="48"> | +30% | Tăng 30% | Đã có, 70 thể lực |
+| <img src="../../art/items/illustrated/damage_20.png" alt="20%" width="48"> | +20% | Tăng 20% | Có trong trận |
+| <img src="../../art/items/illustrated/damage_10.png" alt="10%" width="48"> | +10% | Tăng 10% | Có trong trận |
 
 ## Đạo cụ hỗ trợ mua/chọn trước trận
 
@@ -26,7 +26,7 @@ Trang Gunny PC mô tả mua bằng Gold ở phòng chờ, tối đa 3 món mỗi
 | Hình nguồn | Món | Gunny PC | Đối chiếu / gợi ý |
 | --- | --- | --- | --- |
 | ![Băng](https://img.zing.vn/gn/images/data/huong-dan-2/dao-cu/dao-cu-14.jpg) | Băng | Khóa tấn công và di chuyển 2 lượt; trúng đạn thì tan | Đã có; đạn không sát thương, 150 thể lực, 1 lần/trận |
-| ![Bay](../../art/items/teleport.svg) | Bay | Đến điểm rơi máy bay giấy | Đã có; 150 thể lực, cần điểm đáp hợp lệ |
+| <img src="../../art/items/illustrated/teleport.png" alt="Bay" width="48"> | Bay | Đến điểm rơi máy bay giấy | Đã có; 150 thể lực, cần điểm đáp hợp lệ |
 | ![Nộ](https://img.zing.vn/gn/images/data/huong-dan-2/dao-cu/dao-cu-17.jpg) | Kích nộ | Tăng 50% Nộ khí | Ưu tiên thử; làm rõ 50% là cộng bao nhiêu trên thanh 100, giới hạn số lần |
 | ![Máu](https://img.zing.vn/gn/images/data/huong-dan-2/dao-cu/dao-cu-12.jpg) | Hồi máu | Hồi 500 HP bản thân | Ưu tiên thử; 500 bằng nửa HP chuẩn 1.000 nhưng bằng HP gốc cấp 1, cần cân theo cấp hoặc % HP tối đa |
 | ![Gió](https://img.zing.vn/gn/images/data/huong-dan-2/dao-cu/dao-cu-13.jpg) | Đổi gió | Chuyển hướng và lực gió | Cân nhắc; chốt cách sinh gió mới và có hoàn tác hay không |

@@ -173,7 +173,7 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
 - **Quay:** lượt được lưu trước, rồi đèn chạy qua các ô còn lại, chậm dần (0,03 → 0,17 giây mỗi bước, ít nhất 18 bước, khoảng 1,5 giây) và dừng ở ô trúng. Trong lúc chạy, nút đổi thành **Bỏ qua**; Escape cũng bỏ qua. Ô trúng nảy lên, món bay vào dải **Đã nhận**, tỉ lệ các ô còn lại cập nhật sau khi đèn dừng. Đèn không làm "suýt trúng" có chủ ý.
 - **Mở rương:** các ô lật ra theo chiều kim đồng hồ (0,025 giây mỗi ô). Chưa có rương: vòng mẫu mờ, nút **Mua rương · 100 Vàng**. Quay đủ 8 lượt: nút **Mở rương mới · còn n**.
 - **Bàn phím:** Tab qua các nút và 18 ô (focus hiện thẻ thông tin), Enter/Space bấm, Escape bỏ qua rồi đóng.
-- Rương trên bệ: bản đóng khi chờ (làm nhạt khi chưa có rương), bản mở khi đèn chạy và sau khi trúng, cao 110 px.
+- Rương trên bệ: bản đóng khi chờ (làm nhạt khi chưa có rương), bản mở khi đèn chạy và sau khi trúng, cao 110 px. Lượt quay đầu của mỗi vòng có nắp bật như Hòm may mắn (nhún 0,12 giây rồi bung); các lượt sau rương đã mở sẵn.
 - Kiểm thử: `tests/ui_smoke.gd` mua rương, mở vòng, thiếu chìa có lý do, mua chìa, quay, bỏ qua, 17 tỉ lệ còn lại cộng 100%, Escape đóng. Ảnh `captures/2026-12-08/sd18-ruong-than-tai/` (kịch bản `tools/captures/sd18_fortune_chest.gd`): chưa có rương, vòng mới, đang quay, sau 5 lượt, quay đủ 8, ở 960×540 và 640×360.
 - Lệch nhỏ: khi đèn đang chạy, dải lượt và số chìa đã nhảy sang lượt kế (lượt đã lưu), chỉ vòng và dải Đã nhận chờ đèn dừng.
 

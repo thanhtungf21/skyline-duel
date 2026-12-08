@@ -58,6 +58,7 @@ var _sample := false
 var _won: Array = []
 var _chances := {}
 var _light := -1
+var _pop := -1.0  # seconds into the chest's lid pop, -1 when still
 var _path: Array[int] = []
 var _delays: Array[float] = []
 var _step_left := 0.0
@@ -331,6 +332,7 @@ func _press_spin() -> void:
 	if not _path.is_empty():
 		_land()
 		return
+	var was_open := not _won.is_empty()
 	var issue := Chest.spin_problem(profile)
 	if not issue.is_empty():
 		issue_label.text = issue
@@ -360,12 +362,19 @@ func _press_spin() -> void:
 		var t := float(step) / steps
 		_delays.append(lerpf(STEP_FAST, STEP_SLOW, t * t * t))
 	_step_left = 0.0
+	if not was_open:
+		_pop = 0.0
 	refresh()
 	profile_changed.emit(profile)
 	spin_button.grab_focus()
 
 
 func _process(delta: float) -> void:
+	if _pop >= 0.0 and visible:
+		_pop += delta
+		if _pop >= S.LID_POP:
+			_pop = -1.0
+		board.queue_redraw()
 	if _path.is_empty() or not visible:
 		return
 	_step_left -= delta
@@ -477,8 +486,8 @@ func _draw_stage() -> void:
 	board.draw_circle(middle, 58, Color("#5a3112"))
 	board.draw_circle(middle, 40, Color("#7a4218"))
 	var dim := _sample and Stones.count(profile, chest_id) == 0
-	var opened := is_spinning() or not _won.is_empty()
-	if not S.box_sprite(board, chest_id, middle, 110, opened, dim):
+	var opened := S.lid_open(is_spinning() or not _won.is_empty(), _pop)
+	if not S.box_sprite(board, chest_id, middle, 110, opened, dim, S.lid_scale(_pop)):
 		S.material(board, middle, 30, chest_id, Stones.item(chest_id).color, dim)
 
 

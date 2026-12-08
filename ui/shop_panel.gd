@@ -137,7 +137,7 @@ var box_results: Panel
 var box_result_title: Label
 var box_tiles: Array[Panel] = []
 var box_drops: Array = []
-var _box_shake := 0.0
+var _box_pop := -1.0  # seconds into the lid pop, -1 when still
 ## Rương Thần Tài view (SD-18), ui/fortune_panel.gd.
 var fortune: FortunePanel
 
@@ -584,7 +584,7 @@ func _open_boxes(amount: int) -> void:
 	status.text = "Đã mở %d hòm. Món đã vào kho." % amount
 	_refresh()
 	_refresh_box()
-	_box_shake = 0.3
+	_box_pop = 0.0
 	for index in range(box_drops.size()):
 		var drop: Dictionary = box_drops[index]
 		var tile := box_tiles[index]
@@ -597,9 +597,10 @@ func _open_boxes(amount: int) -> void:
 		tile.scale = Vector2(0.4, 0.4)
 		tile.modulate.a = 0.0
 		var tween := tile.create_tween().set_parallel()
-		tween.tween_property(tile, "scale", Vector2.ONE, 0.22).set_delay(0.25 + index * 0.06) \
+		# Rewards leave as the lid springs open.
+		tween.tween_property(tile, "scale", Vector2.ONE, 0.22).set_delay(S.LID_ANTICIPATE + index * 0.06) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_property(tile, "modulate:a", 1.0, 0.14).set_delay(0.25 + index * 0.06)
+		tween.tween_property(tile, "modulate:a", 1.0, 0.14).set_delay(S.LID_ANTICIPATE + index * 0.06)
 	profile_changed.emit(profile)
 	(box_open_one if not box_open_one.disabled else box_buy).grab_focus()
 
@@ -642,11 +643,11 @@ func _draw_box_stage() -> void:
 	var middle := box_art.size * 0.5
 	box_art.draw_circle(middle + Vector2(0, 8), 62, Color("#5a3112"))
 	box_art.draw_circle(middle + Vector2(0, 8), 44, Color("#7a4218"))
-	var shake := Vector2(sin(_box_shake * 70.0) * 5.0 * _box_shake / 0.3, 0)
 	var dim := LootBox.count(profile, box_id) == 0 and box_drops.is_empty()
-	# Closed while waiting, open once the rewards are out; both stand on the same base line.
-	if not S.box_sprite(box_art, box_id, middle + Vector2(0, 8) + shake, 130, not box_drops.is_empty(), dim):
-		_draw_box_art(box_art, middle + shake, 130, dim)
+	# Closed while waiting, open once the rewards are out; the lid pop squashes then springs it.
+	var opened := S.lid_open(not box_drops.is_empty(), _box_pop)
+	if not S.box_sprite(box_art, box_id, middle + Vector2(0, 8), 130, opened, dim, S.lid_scale(_box_pop)):
+		_draw_box_art(box_art, middle, 130, dim)
 
 
 ## Pity track: one notch per open without a rare; the last notch is the guaranteed one.
@@ -904,8 +905,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
-	if _box_shake > 0.0:
-		_box_shake = maxf(0.0, _box_shake - delta)
+	if _box_pop >= 0.0:
+		_box_pop += delta
+		if _box_pop >= S.LID_POP:
+			_box_pop = -1.0
 		box_art.queue_redraw()
 	rig.advance(delta)
 	preview.queue_redraw()

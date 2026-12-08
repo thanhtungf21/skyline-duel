@@ -178,16 +178,43 @@ static func _material_centre(id: String, texture: Texture2D) -> Vector2:
 	return _material_centres[id]
 
 
+## Lid pop when a box or chest opens (SD-17, SD-18): the closed picture squashes down for
+## LID_ANTICIPATE seconds, then the open picture springs up taller and settles by LID_POP.
+const LID_ANTICIPATE := 0.12
+const LID_POP := 0.37
+
+
+## Scale of the picture `elapsed` seconds into the lid pop; ONE outside it.
+static func lid_scale(elapsed: float) -> Vector2:
+	if elapsed < 0.0 or elapsed >= LID_POP:
+		return Vector2.ONE
+	if elapsed < LID_ANTICIPATE:
+		var k := elapsed / LID_ANTICIPATE
+		return Vector2.ONE.lerp(Vector2(1.08, 0.88), k * k)
+	# Ease-out back from the stretch, so the open box overshoots once and settles.
+	var u := (elapsed - LID_ANTICIPATE) / (LID_POP - LID_ANTICIPATE) - 1.0
+	var settle := 1.0 + 2.70158 * u * u * u + 1.70158 * u * u
+	return Vector2(0.94, 1.1).lerp(Vector2.ONE, settle)
+
+
+## Whether the open picture shows: during the squash the box is still closed.
+static func lid_open(opened: bool, elapsed: float) -> bool:
+	return opened and not (elapsed >= 0.0 and elapsed < LID_ANTICIPATE)
+
+
 ## Approved box or chest picture on its stage. The closed and open pictures share one square and one
 ## base line, so they swap without a jump. `height` is the visible height of the open picture, which
-## fills 180 of the square's 192 px.
-static func box_sprite(canvas: CanvasItem, id: String, center: Vector2, height: float, opened: bool, dim := false) -> bool:
+## fills 180 of the square's 192 px. `squash` scales the picture about its base line.
+static func box_sprite(canvas: CanvasItem, id: String, center: Vector2, height: float, opened: bool, dim := false,
+		squash := Vector2.ONE) -> bool:
 	var texture := material_icon(id + "_open" if opened else id)
 	if not texture:
 		return false
-	var side := Vector2.ONE * height * 192.0 / 180.0
-	canvas.draw_texture_rect(texture, Rect2(center - side * 0.5, side), false,
-		Color(1, 1, 1, 0.4) if dim else Color.WHITE)
+	var side := height * 192.0 / 180.0
+	var base := center.y + (186.0 / 192.0 - 0.5) * side
+	var size := Vector2.ONE * side * squash
+	var rect := Rect2(Vector2(center.x - size.x * 0.5, base - 186.0 / 192.0 * size.y), size)
+	canvas.draw_texture_rect(texture, rect, false, Color(1, 1, 1, 0.4) if dim else Color.WHITE)
 	return true
 
 

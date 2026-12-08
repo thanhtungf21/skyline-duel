@@ -171,8 +171,21 @@ static func material(canvas: CanvasItem, center: Vector2, radius: float, id: Str
 		return
 	if id.begins_with("charm_"):
 		charm(canvas, center, radius, id, dim)
+	elif id == "box_lucky":
+		box_mark(canvas, center, radius, color, dim)
 	else:
 		stone(canvas, center, radius, color.lerp(PAPER, 0.6) if dim else color)
+
+
+## PLACEHOLDER for the lucky box until its icon passes both approval gates: the same red plate with a
+## question mark as the shop's box screen, so the bag and the shop show one look.
+static func box_mark(canvas: CanvasItem, center: Vector2, radius: float, color: Color, dim := false) -> void:
+	var fill := color.lerp(PAPER, 0.5) if dim else color
+	var plate := Rect2(center - Vector2(radius * 0.85, radius * 0.75), Vector2(radius * 1.7, radius * 1.5))
+	canvas.draw_style_box(UI.panel_style(fill, Color("#e0913a"), maxi(3, roundi(radius * 0.16))), plate)
+	var points := maxi(10, roundi(radius * 0.95))
+	canvas.draw_string(SERIF, Vector2(plate.position.x, center.y + points * 0.36), "?",
+		HORIZONTAL_ALIGNMENT_CENTER, plate.size.x, points, Color("#fff4dc"))
 
 
 ## Forge charm after gunny-online craft-material-5/6: a golden four-point star (luck) or a blue shield

@@ -1289,7 +1289,8 @@ func _check_lobby() -> void:
 	_check(_bag_sizes(browser).is_empty(), "Clothes tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
 	await _mouse_click(browser.cancel_button.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
-	await _mouse_click(browser.filters[3].get_global_rect().get_center())
+	var materials_filter: Button = browser.filters.filter(func(tab: Button) -> bool: return tab.get_meta("filter") == "materials")[0]
+	await _mouse_click(materials_filter.get_global_rect().get_center())
 	_check(browser.visible_ids == PackedStringArray(["glass_shard"]) and browser.detail_value.text.begins_with("Số lượng"),
 		"Inventory materials have a count and a dedicated filter")
 	_check(_filters_fit(browser) and browser.secondary_action.size.y >= 30
@@ -1512,6 +1513,29 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.save_button.get_global_rect().get_center())
 	_check(Profile.loadout(Profile.load_profile()).hat == shop_item, "Saving the outfit persists the purchased cosmetic")
+	# SD-17/SD-18: the box, the chest and its key sit in the bag's Props tab and open their shop screen.
+	Profile.update(func(d: Dictionary) -> Error:
+		d.stones.box_lucky = 1
+		d.stones.chest_fortune = 1
+		d.stones.key_fortune = 2
+		return OK)
+	menu.open("bag")
+	browser.show_owned("key_fortune")
+	_check(browser.bag_tab == "props" and browser.detail_type.text == "Hòm"
+		and browser.detail_action.text == "Dùng ở rương", "The bag lists the fortune key under Hòm")
+	browser._set_filter("boxes")
+	_check(browser.visible_ids == PackedStringArray(["box_lucky", "chest_fortune", "key_fortune"])
+		and _filters_fit(browser), "The Hòm filter shows the box, the chest and the key, and every filter fits")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(menu.current_page == "shop" and shop.fortune.visible, "The key opens the fortune chest screen in the shop")
+	shop.fortune.close()
+	menu.open("bag")
+	browser.show_owned("box_lucky")
+	_check(browser.detail_action.text == "Mở hòm", "The lucky box offers to open it")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(menu.current_page == "shop" and shop.box_view.visible and shop.box_id == "box_lucky",
+		"The lucky box opens the box screen in the shop")
+	menu.open("bag")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")

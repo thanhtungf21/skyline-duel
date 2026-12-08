@@ -2,7 +2,7 @@
 
 Phương án B của [SD-17](sd-17-loot-box.md#còn-lại). Ngày 2026-12-08, người dùng cho lập kế hoạch theo đề xuất: chìa 40 Vàng, vòng 18 ô có ít nhất 2 ô hiếm, tỉ lệ công khai, món đã có đổi Vàng. Quà lấy theo bảng Rương Thần Tài của DDTank 4.1, đổi sang món Skyline đang có.
 
-Ngày 2026-12-08, người dùng **chốt theo đề xuất** (mục [Quyết định đã chốt](#quyết-định-đã-chốt-2026-12-08)). FC-1 (lớp luật) và FC-2 (màn) đã xong; FC-3 (hình) chưa làm.
+Ngày 2026-12-08, người dùng **chốt theo đề xuất** (mục [Quyết định đã chốt](#quyết-định-đã-chốt-2026-12-08)). FC-1 (lớp luật) và FC-2 (màn) đã xong, Túi đã liệt kê rương và chìa. FC-3 (hình) gộp với đợt hình Hòm may mắn, brief đã viết, chờ giao Codex.
 
 ## Cơ chế gốc ở DDTank 4.1
 
@@ -130,7 +130,7 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
 
 1. **FC-1 · Luật.** Bảng, mở rương, quay, chi phí k chìa, gỡ ô, bảo đảm 2 ô Hiếm, receipt, lưu giữa chừng. Kiểm thử lớp luật. **Xong.**
 2. **FC-2 · Màn.** Vòng 18 ô, quay, tỉ lệ công khai, mua rương và chìa. UI smoke và ảnh 960×540, 640×360. **Xong, chờ chơi thử.**
-3. **FC-3 · Hình.** Rương và chìa qua hai cổng, gộp với đợt hình Hòm may mắn nếu được.
+3. **FC-3 · Hình.** Rương và chìa qua hai cổng. Người dùng chốt gộp với đợt hình Hòm may mắn (2026-12-08). Brief `captures/2026-12-08/sd17-hom/BRIEF-sd18.md`: rương dùng lại ba dáng của cổng A Hòm may mắn, đổi sang vàng chủ, sơn đỏ thẫm và khóa đồng xu; chìa hai phương án đầu đồng xu. Hướng rương phải khác hướng hòm.
 
 ## Tiêu chí nghiệm thu
 
@@ -177,6 +177,15 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
 - Kiểm thử: `tests/ui_smoke.gd` mua rương, mở vòng, thiếu chìa có lý do, mua chìa, quay, bỏ qua, 17 tỉ lệ còn lại cộng 100%, Escape đóng. Ảnh `captures/2026-12-08/sd18-ruong-than-tai/` (kịch bản `tools/captures/sd18_fortune_chest.gd`): chưa có rương, vòng mới, đang quay, sau 5 lượt, quay đủ 8, ở 960×540 và 640×360.
 - Lệch nhỏ: khi đèn đang chạy, dải lượt và số chìa đã nhảy sang lượt kế (lượt đã lưu), chỉ vòng và dải Đã nhận chờ đèn dừng.
 
+### Túi (xong 2026-12-08)
+
+- Túi › Đạo cụ thêm bộ lọc **Hòm** (sau Cường hóa). Hòm may mắn, Rương Thần Tài và Chìa Thần Tài hiện ở Tất cả và Hòm khi có ít nhất 1. Ô chi tiết ghi loại "Hòm", số lượng, công dụng.
+- Nút chi tiết: **Mở hòm**, **Mở rương**, **Dùng ở rương**. Bấm thì mở Cửa hàng › Đạo cụ › Hòm ở đúng màn (chìa mở màn rương), không mở thẳng trong Túi, để tỉ lệ luôn hiện trước khi tiêu.
+- Ô tìm kiếm của tab Đạo cụ thu từ 250 xuống 222 px để sáu bộ lọc vừa hàng ở cỡ 13.
+- Hòm may mắn trong Túi dùng cùng ô đỏ "?" giữ chỗ như Cửa hàng (`S.box_mark`). Rương và chìa vẫn trùng hình đá vàng tới FC-3.
+- Sửa kèm: Cửa hàng đã ẩn mà màn hòm còn mở thì không nuốt phím Escape nữa.
+- Kiểm thử: `tests/ui_smoke.gd` (lọc Hòm đủ ba món, bộ lọc vừa hàng, chìa mở màn rương, hòm mở màn hòm). Ảnh `captures/2026-12-08/sd18-tui-hom/` (kịch bản `tools/captures/sd18_bag_boxes.gd`).
+
 ## Đồ còn thiếu so với bảng DDTank
 
 Bảng gốc có 80 dòng; Skyline đang thay những món chưa có bằng Vàng, kinh nghiệm hoặc Xu khóa. Làm đủ các món dưới đây thì thay lại dòng tương ứng trong `fortune_chests` (và có thể thêm vào `loot_boxes` của Hòm may mắn). Mỗi món có hình đều qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
@@ -196,6 +205,6 @@ Bảng gốc có 80 dòng; Skyline đang thay những món chưa có bằng Vàn
 | 11 | VIP·Lục Bảo Thạch | 1 | Bỏ | Hệ VIP |
 | 12 | Vũ khí WOW: Pháo, Lựu đạn, Phi tiêu, Sấm sét, Lu gạch, Giỏ đồ, Tủ thuốc, Túi vũ khí, TV tủ lạnh | 9 | 300 Xu khóa | Bản vũ khí hiếm của ba vũ khí demo (luật và hình riêng), sáu vũ khí còn lại cần luật bắn, đạn, nổ, Pow |
 | 13 | Hạn 7 ngày (`ItemValid="7"` ở mọi dòng) | — | Món trúng là vĩnh viễn | Quyết định có dùng hạn cho món trúng không. Shop đã có `days` cho món thuê |
-| 14 | Hình Rương Thần Tài, Chìa Thần Tài | — | Viên đá vẽ bằng code | FC-3, có thể gộp với đợt hình Hòm may mắn (`captures/2026-12-08/sd17-hom/BRIEF.md`) |
+| 14 | Hình Rương Thần Tài, Chìa Thần Tài | — | Viên đá vẽ bằng code | FC-3, gộp với đợt hình Hòm may mắn: `captures/2026-12-08/sd17-hom/BRIEF-sd18.md` |
 
 Ưu tiên gợi ý: 14 (cần cho FC-2) → 2 và 3 (dùng lại quy trình trang phục sẵn có) → 7 và 8 (nhỏ, chỉ thêm món) → 4, 12 (hệ lớn) → 1, 9, 10, 11 (cần hệ mới).

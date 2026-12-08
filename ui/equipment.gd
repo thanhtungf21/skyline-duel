@@ -15,6 +15,8 @@ signal close_requested
 signal profile_changed(profile: Dictionary)
 signal workshop_requested(item_id: String)
 signal bag_requested(item_id: String)
+## SD-17/SD-18: a box, chest or key in the bag opens its screen in the shop.
+signal shop_requested(item_id: String)
 
 const MATERIAL := "glass_shard"
 const SHOP_FILTERS := [["all", "Tất cả"], ["hat", "Mũ/Nón"], ["kit", "Áo"], ["glasses", "Kính"],
@@ -75,7 +77,7 @@ const BAG_DOWN := Color("#ff9c8a")
 const BAG_WARN := Color("#c8641e")
 const WALLET := [["gold", "Vàng", "Kiếm Vàng khi thắng trận."], ["premium", "Xu", "Xu nạp, dùng cho món cao cấp."],
 	["bound", "Xu khóa", "Nhận Xu khóa từ nhiệm vụ, dùng để mua và gia hạn."]]
-const PROP_FILTERS := [["all", "Tất cả"], ["stones", "Cường hóa"],
+const PROP_FILTERS := [["all", "Tất cả"], ["stones", "Cường hóa"], ["boxes", "Hòm"],
 	["quest", "Nhiệm vụ"], ["materials", "Nguyên liệu"], ["battle", "Trận"]]
 const CLOTHING_FILTERS := [["all", "Tất cả"], ["hat", "Mũ/Nón"], ["hair", "Tóc"],
 	["glasses", "Kính"], ["kit", "Áo"], ["outfit", "Set"]]
@@ -144,9 +146,10 @@ func _build_bag() -> void:
 		_build_filters(CLOTHING_FILTERS, Vector2(left + 12, 104), left + wide - 12)
 	else:
 		var props := bag_tab == "props"
-		_add_search(Rect2(left + 12, 80, 250 if props else 300, 30), "Tìm vũ khí" if bag_tab == "weapons" else "Tìm vật phẩm")
+		# The search narrows to 222 px so six Props filters fit beside it at 13 px (SD-17/SD-18 added Hòm).
+		_add_search(Rect2(left + 12, 80, 222 if props else 300, 30), "Tìm vũ khí" if bag_tab == "weapons" else "Tìm vật phẩm")
 		if props:
-			_build_filters(PROP_FILTERS, Vector2(left + 272, 80), left + wide - 10)
+			_build_filters(PROP_FILTERS, Vector2(left + 242, 80), left + wide - 10)
 
 	var grid_top := 140 if cloth else 124
 	bag_columns = 8 if cloth else (5 if bag_tab == "weapons" else _wide_columns())
@@ -794,6 +797,9 @@ func _results() -> PackedStringArray:
 		for id: String in Stones.CHARMS:
 			if Stones.count(profile, id) > 0 and _matches(_definition(id)):
 				ids.append(id)
+		for id: String in Stones.BOXES:
+			if Stones.count(profile, id) > 0 and _matches(_definition(id)):
+				ids.append(id)
 		if int(profile.glass_shards) > 0 and _matches(_definition(MATERIAL)):
 			ids.append(MATERIAL)
 		for id: String in Catalog.QUEST_ITEMS:
@@ -830,7 +836,7 @@ func _definition(item_id: String) -> Dictionary:
 		return {"name": "Mảnh kính", "kind": "material", "slot_type": "material", "group": "materials"}
 	var stone := Stones.item(item_id)
 	if not stone.is_empty():
-		stone.group = "stones"
+		stone.group = "boxes" if stone.family == "box" else "stones"
 		return stone
 	var definition := Catalog.item(item_id)
 	if definition.is_empty():
@@ -1110,7 +1116,8 @@ func _refresh_prop() -> void:
 	detail_icon.texture = null
 	detail_stage.queue_redraw()
 	var quest: bool = definition.get("kind") == "quest"
-	var category_label := "Nguyên liệu" if material else "Nhiệm vụ" if quest else (
+	var box: bool = definition.get("family") == "box"
+	var category_label := "Nguyên liệu" if material else "Nhiệm vụ" if quest else "Hòm" if box else (
 		"Cường hóa" if definition.get("family") == "enhance" else "Hợp thành")
 	detail_type.text = category_label if not definition.is_empty() else ""
 	detail_value.text = "Số lượng %d" % _supply_count(selected_id) if not definition.is_empty() else ""
@@ -1118,8 +1125,16 @@ func _refresh_prop() -> void:
 	detail_note.text = "Dùng để ghép Kính Lam." if material else definition.get("effect", "")
 	detail_action.visible = not definition.is_empty() and not quest
 	detail_action.disabled = false
-	detail_action.text = "Mở Xưởng"
+	detail_action.text = _box_action(selected_id) if box else "Mở Xưởng"
 	secondary_action.hide()
+
+
+## The bag never opens a box itself: the shop screen shows the odds before anything is spent.
+func _box_action(id: String) -> String:
+	match id:
+		"chest_fortune": return "Mở rương"
+		"key_fortune": return "Dùng ở rương"
+	return "Mở hòm"
 
 
 func _stats_text(definition: Dictionary) -> String:
@@ -1196,7 +1211,9 @@ func _activate(equip_only := false) -> void:
 			_confirm(Economy.Action.BUY)
 		return
 	if bag_tab == "props":
-		if _definition(selected_id).get("kind") == "material":
+		if _definition(selected_id).get("family") == "box":
+			shop_requested.emit(selected_id)
+		elif _definition(selected_id).get("kind") == "material":
 			workshop_requested.emit(selected_id)
 		return
 	if not Catalog.can_equip(selected_id):

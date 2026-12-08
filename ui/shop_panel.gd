@@ -720,6 +720,13 @@ func _change_page(offset: int) -> void:
 ## Clicking a card: items add one to the cart and weapons go in or out of it, without the
 ## fitting room. Looks go on the figure, and into the cart when not owned. Clicking the same look
 ## again takes it off and out of the cart.
+## From the bag: show the box or the fortune chest screen for an owned box, chest or key.
+func open_supply(id: String) -> void:
+	_set_section("items")
+	_set_chip("box")
+	_pick(FortuneChest.CHEST if id == FortuneChest.key_of(FortuneChest.CHEST) else id)
+
+
 func _pick(id: String) -> void:
 	if id.is_empty():
 		return
@@ -877,6 +884,9 @@ func _complete_purchase() -> void:
 ## Escape closes the dialog before the menu sees it and leaves the shop.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is not InputEventKey or not event.pressed or event.echo or event.keycode != KEY_ESCAPE:
+		return
+	# A hidden shop may still hold an open box view; leave Escape to the menu.
+	if not is_visible_in_tree():
 		return
 	if dialog.visible:
 		get_viewport().set_input_as_handled()

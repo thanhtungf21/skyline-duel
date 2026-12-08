@@ -2,7 +2,7 @@
 
 Phương án B của [SD-17](sd-17-loot-box.md#còn-lại). Ngày 2026-12-08, người dùng cho lập kế hoạch theo đề xuất: chìa 40 Vàng, vòng 18 ô có ít nhất 2 ô hiếm, tỉ lệ công khai, món đã có đổi Vàng. Quà lấy theo bảng Rương Thần Tài của DDTank 4.1, đổi sang món Skyline đang có.
 
-Ngày 2026-12-08, người dùng **chốt theo đề xuất** (mục [Quyết định đã chốt](#quyết-định-đã-chốt-2026-12-08)). FC-1 (lớp luật) và FC-2 (màn) đã xong, Túi đã liệt kê rương và chìa. FC-3 (hình) gộp với đợt hình Hòm may mắn, brief đã viết, chờ giao Codex.
+Ngày 2026-12-08, người dùng **chốt theo đề xuất** (mục [Quyết định đã chốt](#quyết-định-đã-chốt-2026-12-08)). FC-1 (lớp luật) và FC-2 (màn) đã xong, Túi đã liệt kê rương và chìa. FC-3 (hình) xong cùng đợt hình Hòm may mắn: rương C′ (hòm hải tặc vàng), chìa K1 (đầu đồng xu), qua hai cổng và đã tích hợp.
 
 ## Cơ chế gốc ở DDTank 4.1
 
@@ -130,7 +130,7 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
 
 1. **FC-1 · Luật.** Bảng, mở rương, quay, chi phí k chìa, gỡ ô, bảo đảm 2 ô Hiếm, receipt, lưu giữa chừng. Kiểm thử lớp luật. **Xong.**
 2. **FC-2 · Màn.** Vòng 18 ô, quay, tỉ lệ công khai, mua rương và chìa. UI smoke và ảnh 960×540, 640×360. **Xong, chờ chơi thử.**
-3. **FC-3 · Hình.** Rương và chìa qua hai cổng. Người dùng chốt gộp với đợt hình Hòm may mắn (2026-12-08). Brief `captures/2026-12-08/sd17-hom/BRIEF-sd18.md`: rương dùng lại ba dáng của cổng A Hòm may mắn, đổi sang vàng chủ, sơn đỏ thẫm và khóa đồng xu; chìa hai phương án đầu đồng xu. Hướng rương phải khác hướng hòm.
+3. **FC-3 · Hình.** Rương và chìa qua hai cổng. Người dùng chốt gộp với đợt hình Hòm may mắn (2026-12-08). Brief `captures/2026-12-08/sd17-hom/BRIEF-sd18.md`: rương dùng lại ba dáng của cổng A Hòm may mắn, đổi sang vàng chủ, sơn đỏ thẫm và khóa đồng xu; chìa hai phương án đầu đồng xu. Hướng rương phải khác hướng hòm. Cổng A (2026-12-08, tờ `out/sd18/concept/cong-a-ruong-chia.png`): người dùng chọn rương **C′ · Hòm hải tặc vàng** vì ở 18 px khác hẳn Hòm may mắn, chìa **K1 · Đầu đồng xu** vì gọn hơn K2 ở 18 px; Hòm may mắn chọn hướng A. Cổng B duyệt cùng ngày (`out/sd18/ingame/`). Đã tích hợp: `art/items/stones/chest_fortune.png`, `chest_fortune_open.png`, `key_fortune.png`; vòng quay vẽ rương 110 px trên bệ bằng `S.box_sprite`, bản mở khi đèn chạy và sau khi trúng. **Xong.**
 
 ## Tiêu chí nghiệm thu
 
@@ -173,7 +173,7 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
 - **Quay:** lượt được lưu trước, rồi đèn chạy qua các ô còn lại, chậm dần (0,03 → 0,17 giây mỗi bước, ít nhất 18 bước, khoảng 1,5 giây) và dừng ở ô trúng. Trong lúc chạy, nút đổi thành **Bỏ qua**; Escape cũng bỏ qua. Ô trúng nảy lên, món bay vào dải **Đã nhận**, tỉ lệ các ô còn lại cập nhật sau khi đèn dừng. Đèn không làm "suýt trúng" có chủ ý.
 - **Mở rương:** các ô lật ra theo chiều kim đồng hồ (0,025 giây mỗi ô). Chưa có rương: vòng mẫu mờ, nút **Mua rương · 100 Vàng**. Quay đủ 8 lượt: nút **Mở rương mới · còn n**.
 - **Bàn phím:** Tab qua các nút và 18 ô (focus hiện thẻ thông tin), Enter/Space bấm, Escape bỏ qua rồi đóng.
-- Hình rương vẫn là viên đá vẽ bằng code tới FC-3.
+- Rương trên bệ: bản đóng khi chờ (làm nhạt khi chưa có rương), bản mở khi đèn chạy và sau khi trúng, cao 110 px.
 - Kiểm thử: `tests/ui_smoke.gd` mua rương, mở vòng, thiếu chìa có lý do, mua chìa, quay, bỏ qua, 17 tỉ lệ còn lại cộng 100%, Escape đóng. Ảnh `captures/2026-12-08/sd18-ruong-than-tai/` (kịch bản `tools/captures/sd18_fortune_chest.gd`): chưa có rương, vòng mới, đang quay, sau 5 lượt, quay đủ 8, ở 960×540 và 640×360.
 - Lệch nhỏ: khi đèn đang chạy, dải lượt và số chìa đã nhảy sang lượt kế (lượt đã lưu), chỉ vòng và dải Đã nhận chờ đèn dừng.
 
@@ -182,7 +182,7 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
 - Túi › Đạo cụ thêm bộ lọc **Hòm** (sau Cường hóa). Hòm may mắn, Rương Thần Tài và Chìa Thần Tài hiện ở Tất cả và Hòm khi có ít nhất 1. Ô chi tiết ghi loại "Hòm", số lượng, công dụng.
 - Nút chi tiết: **Mở hòm**, **Mở rương**, **Dùng ở rương**. Bấm thì mở Cửa hàng › Đạo cụ › Hòm ở đúng màn (chìa mở màn rương), không mở thẳng trong Túi, để tỉ lệ luôn hiện trước khi tiêu.
 - Bộ lọc nằm ở hàng riêng dưới ô tìm của Túi mới (SD-15); sáu bộ lọc vừa một hàng. Lần đầu làm trên Túi cũ (`86d4fe7`, ô tìm thu còn 222 px), cùng ngày chuyển sang Túi mới khi merge.
-- Hòm may mắn trong Túi dùng cùng ô đỏ "?" giữ chỗ như Cửa hàng (`S.box_mark`). Rương và chìa vẫn trùng hình đá vàng tới FC-3.
+- Hòm may mắn trong Túi từng dùng ô đỏ "?" giữ chỗ (`S.box_mark`, nay chỉ còn làm dự phòng khi thiếu ảnh). Từ FC-3, cả ba món dùng hình đã duyệt; `S.material` canh giữa theo vùng có hình nên hòm và rương đóng nằm giữa ô.
 - Sửa kèm: Cửa hàng đã ẩn mà màn hòm còn mở thì không nuốt phím Escape nữa.
 - Kiểm thử: `tests/ui_smoke.gd` (lọc Hòm đủ ba món, bộ lọc vừa hàng, chìa mở màn rương, hòm mở màn hòm). Ảnh Túi mới `captures/2026-12-08/sd18-hom-tui-moi/` (kịch bản `tools/captures/sd18_bag_boxes.gd`).
 
@@ -205,6 +205,6 @@ Bảng gốc có 80 dòng; Skyline đang thay những món chưa có bằng Vàn
 | 11 | VIP·Lục Bảo Thạch | 1 | Bỏ | Hệ VIP |
 | 12 | Vũ khí WOW: Pháo, Lựu đạn, Phi tiêu, Sấm sét, Lu gạch, Giỏ đồ, Tủ thuốc, Túi vũ khí, TV tủ lạnh | 9 | 300 Xu khóa | Bản vũ khí hiếm của ba vũ khí demo (luật và hình riêng), sáu vũ khí còn lại cần luật bắn, đạn, nổ, Pow |
 | 13 | Hạn 7 ngày (`ItemValid="7"` ở mọi dòng) | — | Món trúng là vĩnh viễn | Quyết định có dùng hạn cho món trúng không. Shop đã có `days` cho món thuê |
-| 14 | Hình Rương Thần Tài, Chìa Thần Tài | — | Viên đá vẽ bằng code | FC-3, gộp với đợt hình Hòm may mắn: `captures/2026-12-08/sd17-hom/BRIEF-sd18.md` |
+| 14 | Hình Rương Thần Tài, Chìa Thần Tài | — | Xong (FC-3, 2026-12-08) | — |
 
-Ưu tiên gợi ý: 14 (cần cho FC-2) → 2 và 3 (dùng lại quy trình trang phục sẵn có) → 7 và 8 (nhỏ, chỉ thêm món) → 4, 12 (hệ lớn) → 1, 9, 10, 11 (cần hệ mới).
+Ưu tiên gợi ý: 2 và 3 (dùng lại quy trình trang phục sẵn có) → 7 và 8 (nhỏ, chỉ thêm món) → 4, 12 (hệ lớn) → 1, 9, 10, 11 (cần hệ mới).

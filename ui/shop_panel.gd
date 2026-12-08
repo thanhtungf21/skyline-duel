@@ -628,8 +628,7 @@ func _odds_row(line: Dictionary, chance: float) -> Control:
 
 # --- Box drawing ----------------------------------------------------------------------------------
 
-## PLACEHOLDER until the box icon passes both approval gates (docs/workflow/asset-requests.md):
-## a plain red plate with a question mark, so nothing unapproved ships as the box's look.
+## Fallback when the box picture is missing: a plain red plate with a question mark.
 func _draw_box_art(canvas: CanvasItem, center: Vector2, size: float, dim := false) -> void:
 	var plate := Rect2(center - Vector2(size * 0.32, size * 0.28), Vector2(size * 0.64, size * 0.56))
 	var fill: Color = Stones.BOXES.box_lucky.color
@@ -644,7 +643,10 @@ func _draw_box_stage() -> void:
 	box_art.draw_circle(middle + Vector2(0, 8), 62, Color("#5a3112"))
 	box_art.draw_circle(middle + Vector2(0, 8), 44, Color("#7a4218"))
 	var shake := Vector2(sin(_box_shake * 70.0) * 5.0 * _box_shake / 0.3, 0)
-	_draw_box_art(box_art, middle + shake, 130, LootBox.count(profile, box_id) == 0 and box_drops.is_empty())
+	var dim := LootBox.count(profile, box_id) == 0 and box_drops.is_empty()
+	# Closed while waiting, open once the rewards are out; both stand on the same base line.
+	if not S.box_sprite(box_art, box_id, middle + Vector2(0, 8) + shake, 130, not box_drops.is_empty(), dim):
+		_draw_box_art(box_art, middle + shake, 130, dim)
 
 
 ## Pity track: one notch per open without a rare; the last notch is the guaranteed one.
@@ -1334,7 +1336,7 @@ func _draw_art(canvas: CanvasItem, id: String, center: Vector2, bounds: Vector2)
 	if id == LootBox.GOLD:
 		S.coin(canvas, center, "gold", minf(bounds.x, bounds.y) * 0.3)
 		return
-	if LootBox.is_box(id):
+	if LootBox.is_box(id) and not S.material_icon(id):
 		_draw_box_art(canvas, center, minf(bounds.x, bounds.y))
 		return
 	if Shop.is_stack(id):

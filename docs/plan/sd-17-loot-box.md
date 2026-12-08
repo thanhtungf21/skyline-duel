@@ -106,7 +106,7 @@ Tính theo giá shop, giá trị kỳ vọng khoảng 118 Vàng mỗi hòm (tín
 
 ## Còn lại
 
-1. **Hình hòm.** Hiện là ô đỏ có dấu "?" để giữ chỗ. Hình thật phải qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau): duyệt concept, rồi duyệt bản nháp trong game. Hoạt ảnh mở nắp làm cùng lúc với hình. Brief cổng A: `captures/2026-12-08/sd17-hom/BRIEF.md` (ba hướng: rương khí cầu, hộp quà nơ, hòm hải tặc trời; bản đóng và bản mở nắp).
+1. **Hình hòm.** Hiện là ô đỏ có dấu "?" để giữ chỗ. Hình thật phải qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau): duyệt concept, rồi duyệt bản nháp trong game. Hoạt ảnh mở nắp làm cùng lúc với hình. Brief cổng A: `captures/2026-12-08/sd17-hom/BRIEF.md` (ba hướng: rương khí cầu, hộp quà nơ, hòm hải tặc trời; bản đóng và bản mở nắp). Cổng A (2026-12-08): người dùng chọn **hướng A · Rương khí cầu**; cổng B duyệt cùng ngày (`out/ingame/`). **Đã tích hợp:** `art/items/stones/box_lucky.png` và `box_lucky_open.png`; sân khấu vẽ hòm cao 130 px bằng `S.box_sprite`, bản đóng khi chờ (làm nhạt khi hết hòm), bản mở khi các món bay ra, vẫn rung khi mở. Thẻ Cửa hàng, ô kết quả và Túi dùng `S.material`. Chưa có hoạt ảnh nắp bật riêng: hình đổi thẳng từ đóng sang mở.
 2. **Túi.** Xong 2026-12-08 cùng SD-18: Túi › Đạo cụ có bộ lọc **Hòm** liệt kê Hòm may mắn, Rương Thần Tài và Chìa Thần Tài. Nút **Mở hòm** đưa sang màn hòm trong Cửa hàng, nơi tỉ lệ hiện trước khi mở; Túi không tự mở hòm.
 3. **Phương án B · Rương Thần Tài**: kế hoạch ở [SD-18](sd-18-fortune-chest.md). Theo DDTank 4.1: vòng 18 ô, tối đa 8 lượt quay, lượt thứ k tốn k chìa, món đã trúng bị gỡ khỏi vòng. Cần thêm món Chìa khóa, màn vòng quay và bảng rơi riêng. Gà đập hộp và Sao may mắn là hai ứng viên khác, xem [khảo sát](#khảo-sát-mọi-cơ-chế-hòm-trong-hai-repo-2026-12-08).
 
@@ -119,4 +119,4 @@ Tính theo giá shop, giá trị kỳ vọng khoảng 118 Vàng mỗi hòm (tín
 5. Không cắt hoặc chồng chữ ở 960×540 và 640×360.
 6. `loot_box`, `ui_smoke` và các bộ kiểm thử khác đạt.
 
-Trạng thái 2026-12-08: đã tích hợp local, 8 bộ kiểm thử đạt. Hình hòm vẫn là ô giữ chỗ. Chờ người dùng chơi thử và duyệt ảnh.
+Trạng thái 2026-12-08: đã tích hợp local, 8 bộ kiểm thử đạt. Hình hòm đã qua hai cổng và tích hợp. Chờ người dùng chơi thử và duyệt ảnh.

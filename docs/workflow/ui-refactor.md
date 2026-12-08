@@ -11,7 +11,7 @@ Trước khi sửa một màn, tra bảng này để biết tệp nào đang ch�
 | Sảnh chính (bản đồ đảo nổi) | `ui/lobby.tscn`, `ui/lobby.gd`, `ui/lobby_hud.gd`, `ui/lobby_map.json` | [Sảnh và HUD](../design/hub-and-hud.md#sảnh-chính) | Màn mở đầu (`run/main_scene`). Sảnh chibi và sảnh boong khí cầu đã bị thay. |
 | Phòng chọn sân | `ui/hub.tscn`, `ui/hub.gd` | [Sảnh và phòng Gunny 4.1](../design/gunny-41-sanh-phong.md) | `hub` là Phòng, không phải Sảnh. |
 | Thẻ Nhân vật, chồng trang, Cài đặt | `ui/player_menu.gd` | [SD-15 Pha D](../plan/sd-15-bag-info-ui.md#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny) | Mở trang bằng `open` hoặc `open_from_dock`; đóng bằng `close_page`. |
-| Túi | `ui/equipment.gd` | [SD-15 Pha D](../plan/sd-15-bag-info-ui.md#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny) | Cửa sổ nổi theme gỗ. Mặc là lưu ngay, không có bản nháp hay nút Lưu. Lực chiến ở hàng tên. |
+| Túi | `ui/equipment.gd` | [SD-15 Pha D](../plan/sd-15-bag-info-ui.md#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny) | Cửa sổ nổi theme gỗ. Mặc là lưu ngay, không có bản nháp hay nút Lưu. Lực chiến ở hàng tên. Đạo cụ có lọc Hòm mở sang Cửa hàng (SD-17, SD-18). |
 | Cửa hàng | `ui/shop_panel.gd` | [SD-16](../plan/sd-16-shop.md) | Toàn màn, phòng thử và giỏ. Hòm may mắn ([SD-17](../plan/sd-17-loot-box.md)) nằm trong tệp này. |
 | Rương Thần Tài | `ui/fortune_panel.gd` | [SD-18](../plan/sd-18-fortune-chest.md) | Mở từ Cửa hàng. |
 | Xưởng | `ui/forge_panel.gd` | [SD-11 · Cường hóa theo gunny-online](../plan/sd-11-equipment.md#cường-hóa-theo-gunny-online) | Bàn rèn chữ thập, theme Túi Pha D. Icon đá và bùa ở `art/items/stones/`, vẽ qua `S.material`. |

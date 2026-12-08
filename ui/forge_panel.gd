@@ -22,6 +22,18 @@ var action_button: Button
 var status: Label
 var surface: Panel
 var _result := ""
+## Cường hóa tab, laid out like gunny-online ForgeScreen: item and stone slots, chance, charms, hammer, 7×4 stock grid.
+var quantity := 1
+var lucky := false
+var protect := false
+var continuous := false
+var running := false
+var picking_stone := false
+var grid_cells: Array[Button] = []
+var quantity_buttons: Array[Button] = []
+var charm_buttons: Array[Button] = []
+var banner: Label
+var _repeat: Timer
 
 
 func _ready() -> void:
@@ -35,6 +47,11 @@ func _ready() -> void:
 			mode = Economy.StoneAction.ENHANCE if stone.family == "enhance" else Economy.StoneAction.COMPOSE
 		elif Catalog.is_demo_visible(initial_item) and Economy.can_forge(Catalog.item(initial_item)):
 			target_id = Catalog.weapon_base_id(initial_item)
+	_repeat = Timer.new()
+	_repeat.one_shot = true
+	_repeat.wait_time = 0.7
+	_repeat.timeout.connect(_continue_enhance)
+	add_child(_repeat)
 	_build()
 
 
@@ -53,18 +70,21 @@ func _build() -> void:
 		button.pressed.connect(_switch.bind(index))
 	if mode == MODE_NAMES.size() - 1:
 		_build_glass()
+	elif mode == Economy.StoneAction.ENHANCE:
+		_build_enhance()
 	else:
 		_build_stones()
 	status = S.label(surface, Rect2(17, 323, 860, 30), _result, 14, S.MUTED)
 
 
 func _switch(index: int) -> void:
+	running = false
 	mode = index
 	_result = ""
 	_build()
 	if not action_button.disabled:
 		action_button.grab_focus()
-	elif mode < MODE_NAMES.size() - 1:
+	elif mode != Economy.StoneAction.ENHANCE and mode < MODE_NAMES.size() - 1:
 		stone_choice.grab_focus()
 
 
@@ -92,7 +112,7 @@ func _build_stones() -> void:
 	stone_choice = _picker(left, Rect2(12, stone_top + 30, 381, 35))
 	var stone_ids := PackedStringArray()
 	for family: String in Stones.FAMILIES:
-		if not merge and (family == "enhance") != (mode == Economy.StoneAction.ENHANCE):
+		if not merge and family == "enhance":
 			continue
 		for tier in range(1, Stones.MAX_TIER + 1):
 			stone_ids.append(Stones.key(family, tier))
@@ -113,31 +133,6 @@ func _build_stones() -> void:
 	S.heading(right, Rect2(15, 9, 421, 34), MODE_NAMES[mode], 22)
 	var record := Profile.item_record(profile, target_id)
 	match mode:
-		Economy.StoneAction.ENHANCE:
-			var target := Catalog.item(target_id)
-			var cap := Economy.enhancement_cap(target)
-			var xp := Stones.enhancement_xp(record, cap)
-			var next_xp := mini(Stones.LEVEL_XP[cap], xp + Stones.FORGE_XP[stone.tier - 1])
-			var current_level := Stones.level_for_xp(xp, cap)
-			var next_level := Stones.level_for_xp(next_xp, cap)
-			S.label(right, Rect2(15, 52, 410, 24), "Cấp +%d  →  +%d  /  +%d" % [current_level, next_level, cap], 16)
-			S.label(right, Rect2(15, 79, 410, 24), "%d → %d XP  ·  Tiêu 1 viên" % [xp, next_xp], 15)
-			var effect := "+2 Thủ mỗi cấp"
-			if target.get("slot_type") == "weapon":
-				effect = "Sát thương %d  →  %d" % [Economy.weapon_damage(target, current_level), Economy.weapon_damage(target, next_level)]
-				var loadout := {"weapon": target_id}
-				var current := Economy.gear_stats(profile, loadout)
-				var attributes := Economy.weapon_attributes(target, current_level)
-				var next := Economy.weapon_attributes(target, next_level)
-				var labels := ["Công", "Thủ", "Nhanh", "May"]
-				var parts := PackedStringArray()
-				for index in labels.size():
-					var stat: String = Economy.ATTRIBUTE_KEYS[index]
-					var value: int = current[stat]
-					var change: int = next[stat] - attributes[stat]
-					parts.append("%s %d%s" % [labels[index], value, " → %d" % (value + change) if change != 0 else ""])
-				S.label(right, Rect2(15, 133, 424, 34), "%s  ·  %s\n%s  ·  %s" % [parts[0], parts[1], parts[2], parts[3]], 13)
-			S.label(right, Rect2(15, 104, 410, 24), effect, 15)
 		Economy.StoneAction.COMPOSE:
 			var previous := int(record.get("composition", {}).get(stone.family, 0))
 			S.label(right, Rect2(15, 57, 410, 27), "%s  →  %s" % ["Cấp %d" % previous, stone.effect], 16)
@@ -156,6 +151,265 @@ func _build_stones() -> void:
 	action_button.pressed.connect(_use_stone)
 
 
+func _forgeable_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for record in profile.items:
+		if record is Dictionary and Profile.is_active(record) and Catalog.is_demo_visible(record.item_id) \
+				and Economy.can_forge(Catalog.item(record.item_id)):
+			var id := Catalog.weapon_base_id(record.item_id)
+			if not ids.has(id):
+				ids.append(id)
+	return ids
+
+
+func _target_name(id: String) -> String:
+	return "Súng chuẩn" if id == "weapon_standard" else str(Catalog.item(id).get("name", ""))
+
+
+func _enhance_request() -> Dictionary:
+	return Economy.enhance_request(stone_id, quantity, lucky, protect)
+
+
+func _build_enhance() -> void:
+	var targets := _forgeable_ids()
+	if not targets.has(target_id) and not targets.is_empty():
+		target_id = targets[0]
+	var stones := PackedStringArray()
+	for tier in range(1, Stones.MAX_TIER + 1):
+		var id := Stones.key("enhance", tier)
+		if Stones.count(profile, id) > 0:
+			stones.append(id)
+	if Stones.item(stone_id).get("family") != "enhance":
+		stone_id = stones[0] if not stones.is_empty() else Stones.key("enhance", 1)
+	var owned := Stones.count(profile, stone_id)
+	var most := maxi(1, mini(owned, Stones.MAX_ENHANCE_STONES))
+	quantity = clampi(quantity, 1, most)
+	lucky = lucky and Stones.count(profile, Stones.LUCKY) > 0
+	protect = protect and Stones.count(profile, Stones.PROTECT) > 0
+	var preview := Economy.enhance_preview(profile, target_id, _enhance_request())
+
+	var left := S.panel(surface, Rect2(12, 52, 430, 262), S.SAND)
+	S.label(left, Rect2(16, 6, 100, 22), "Trang bị", 14, S.MUTED)
+	S.label(left, Rect2(128, 6, 110, 22), "Đá cường hóa", 14, S.MUTED)
+	var item_slot := _slot(left, Rect2(16, 30, 96, 96), not picking_stone, _pick.bind(false))
+	item_slot.tooltip_text = _target_name(target_id)
+	S.show_item(S.item_image(item_slot, Rect2(8, 8, 80, 80)), Catalog.item(target_id))
+	var stone_slot := _slot(left, Rect2(128, 30, 96, 96), picking_stone, _pick.bind(true))
+	stone_slot.tooltip_text = Stones.item(stone_id).name
+	var stone_color: Color = Stones.item(stone_id).color
+	stone_slot.draw.connect(func() -> void: S.stone(stone_slot, stone_slot.size * 0.5, 30, stone_color))
+	var levels := S.label(left, Rect2(16, 130, 96, 26), "+%d  →  +%d" % [preview.level, preview.next], 15)
+	levels.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quantity_buttons.clear()
+	quantity_buttons.append(S.button(left, Rect2(128, 130, 28, 26), "−"))
+	var count_label := S.label(left, Rect2(158, 130, 36, 26), "x%d" % quantity, 15)
+	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quantity_buttons.append(S.button(left, Rect2(196, 130, 28, 26), "+"))
+	quantity_buttons[0].disabled = running or quantity <= 1
+	quantity_buttons[1].disabled = running or quantity >= most
+	quantity_buttons[0].pressed.connect(_set_quantity.bind(-1))
+	quantity_buttons[1].pressed.connect(_set_quantity.bind(1))
+
+	S.label(left, Rect2(240, 26, 176, 20), "Tỷ lệ thành công", 13, S.MUTED)
+	S.heading(left, Rect2(240, 44, 176, 36), "%s%%" % _percent(preview.chance), 26)
+	var bar := Control.new()
+	bar.position = Vector2(240, 84)
+	bar.size = Vector2(176, 12)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill: float = preview.chance / 100.0
+	bar.draw.connect(func() -> void:
+		bar.draw_style_box(UI.panel_style(S.PAPER, S.EDGE, 6), Rect2(Vector2.ZERO, bar.size))
+		if fill > 0.0:
+			bar.draw_style_box(UI.panel_style(S.TEAL, S.TEAL, 6),
+				Rect2(Vector2.ZERO, Vector2(maxf(12.0, bar.size.x * fill), bar.size.y))))
+	left.add_child(bar)
+	var miss: int = preview.miss
+	var level: int = preview.level
+	S.label(left, Rect2(240, 102, 176, 22), "Thất bại: tụt về +%d" % miss if miss < level else "Thất bại: giữ +%d" % level,
+		13, S.MUTED)
+	S.label(left, Rect2(240, 122, 176, 22), "Từ +%d, trượt sẽ tụt 1 cấp" % Stones.DROP_FROM_LEVEL, 12, S.MUTED)
+
+	charm_buttons.clear()
+	var lucky_stock := Stones.count(profile, Stones.LUCKY)
+	var protect_stock := Stones.count(profile, Stones.PROTECT)
+	charm_buttons.append(_toggle(left, Rect2(16, 166, 208, 28), "Bùa may mắn 25%%  ·  còn %d" % lucky_stock,
+		lucky, lucky_stock > 0, func(on: bool) -> void: lucky = on))
+	charm_buttons.append(_toggle(left, Rect2(16, 198, 208, 28), "Bùa bảo vệ  ·  còn %d" % protect_stock,
+		protect, protect_stock > 0, func(on: bool) -> void: protect = on))
+	charm_buttons.append(_toggle(left, Rect2(16, 230, 208, 28), "Liên tục", continuous, true,
+		func(on: bool) -> void: continuous = on))
+	var issue := Economy.enhance_problem(profile, target_id, _enhance_request())
+	S.label(left, Rect2(240, 170, 176, 22), issue, 13, S.MUTED)
+	action_button = S.button(left, Rect2(240, 196, 176, 56), "Dừng" if running else "Cường hóa", S.GOLD)
+	action_button.add_theme_font_size_override("font_size", 19)
+	action_button.disabled = not running and not issue.is_empty()
+	action_button.pressed.connect(_press_enhance)
+
+	var right := S.panel(surface, Rect2(454, 52, 430, 262), S.SAND)
+	S.label(right, Rect2(14, 6, 190, 24), "Chọn đá cường hóa" if picking_stone else "Chọn trang bị", 15)
+	var chosen := S.label(right, Rect2(204, 6, 212, 24),
+		Stones.item(stone_id).name if picking_stone else _target_name(target_id), 14, S.MUTED)
+	chosen.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	grid_cells.clear()
+	var ids := stones if picking_stone else targets
+	for index in 28:
+		var bounds := Rect2(17 + index % 7 * 57, 36 + index / 7 * 56, 52, 52)
+		if index >= ids.size():
+			S.panel(right, bounds, S.PAPER, S.EDGE, 8)
+			continue
+		var id := ids[index]
+		var cell := _slot(right, bounds, id == (stone_id if picking_stone else target_id), _choose.bind(id))
+		cell.disabled = running
+		cell.tooltip_text = Stones.item(id).name if picking_stone else _target_name(id)
+		if picking_stone:
+			var color: Color = Stones.item(id).color
+			var tier: int = Stones.item(id).tier
+			var stock := Stones.count(profile, id)
+			cell.draw.connect(func() -> void:
+				S.stone(cell, cell.size * 0.5 + Vector2(0, -2), 15, color)
+				var typeface := cell.get_theme_default_font()
+				cell.draw_string(typeface, Vector2(5, 15), "C%d" % tier, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, S.MUTED)
+				cell.draw_string(typeface, Vector2(4, 47), str(stock), HORIZONTAL_ALIGNMENT_RIGHT, 44, 12, S.INK))
+		else:
+			S.show_item(S.item_image(cell, Rect2(5, 5, 42, 42)), Catalog.item(id))
+			var forged := Stones.enhance_level(Profile.item_record(profile, id), Economy.enhancement_cap(Catalog.item(id)))
+			if forged > 0:
+				cell.draw.connect(func() -> void:
+					cell.draw_string(cell.get_theme_default_font(), Vector2(4, 47), "+%d" % forged,
+						HORIZONTAL_ALIGNMENT_RIGHT, 44, 13, S.TEAL))
+		grid_cells.append(cell)
+	if ids.is_empty():
+		var empty := S.label(right, Rect2(14, 120, 402, 24),
+			"Chưa có đá cường hóa" if picking_stone else "Chưa có trang bị rèn được", 15, S.MUTED)
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	banner = S.label(left, Rect2(16, 58, 208, 40), "", 24, S.PINE)
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.add_theme_font_override("font", S.SERIF)
+	banner.add_theme_color_override("font_outline_color", S.PAPER)
+	banner.add_theme_constant_override("outline_size", 6)
+	banner.visible = false
+
+
+func _slot(parent: Control, bounds: Rect2, selected: bool, action: Callable) -> Button:
+	var cell := S.button(parent, bounds, "", S.PAPER, S.INK, S.TEAL if selected else S.EDGE)
+	if selected:
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var style := UI.panel_style(S.MINT.lightened(0.2) if state == "hover" else S.MINT, S.TEAL, 8)
+			style.set_border_width_all(2)
+			cell.add_theme_stylebox_override(state, style)
+	cell.pressed.connect(action)
+	return cell
+
+
+func _toggle(parent: Control, bounds: Rect2, text: String, on: bool, enabled: bool, apply: Callable) -> Button:
+	var node := S.button(parent, bounds, ("☑  " if on else "☐  ") + text)
+	node.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	node.toggle_mode = true
+	node.set_pressed_no_signal(on)
+	node.disabled = not enabled or running
+	for state in ["pressed", "hover_pressed"]:
+		node.add_theme_stylebox_override(state, UI.panel_style(S.MINT, S.TEAL, 8))
+	var index := charm_buttons.size()
+	node.toggled.connect(func(value: bool) -> void:
+		apply.call(value)
+		_build()
+		charm_buttons[index].grab_focus())
+	return node
+
+
+func _pick(stone: bool) -> void:
+	picking_stone = stone
+	_result = ""
+	_build()
+	if not grid_cells.is_empty():
+		grid_cells[0].grab_focus()
+
+
+func _choose(id: String) -> void:
+	if picking_stone:
+		stone_id = id
+	else:
+		target_id = id
+		picking_stone = true
+	_result = ""
+	_build()
+	if not action_button.disabled:
+		action_button.grab_focus()
+	elif not grid_cells.is_empty():
+		grid_cells[0].grab_focus()
+
+
+func _set_quantity(step: int) -> void:
+	quantity += step
+	_build()
+	var button := quantity_buttons[0 if step < 0 else 1]
+	(button if not button.disabled else action_button).grab_focus()
+
+
+func _press_enhance() -> void:
+	if running:
+		running = false
+		_repeat.stop()
+		_result = "Đã dừng rèn liên tục."
+		_build()
+		action_button.grab_focus()
+		return
+	running = continuous
+	_enhance_once()
+
+
+func _continue_enhance() -> void:
+	if running and mode == Economy.StoneAction.ENHANCE:
+		_enhance_once()
+
+
+func _enhance_once() -> void:
+	var before := Economy.enhance_preview(profile, target_id, _enhance_request())
+	var receipt := Profile.new_id()
+	var result := Economy.enhance(target_id, _enhance_request(), receipt)
+	profile = Profile.load_profile()
+	var entry := Economy.stone_receipt(profile, receipt)
+	var success: bool = entry.get("success", false)
+	if result != OK:
+		running = false
+		_result = Economy.enhance_problem(profile, target_id, _enhance_request())
+		if _result.is_empty():
+			_result = "Chưa lưu được giao dịch."
+	else:
+		var level := int(entry.get("level", before.level))
+		if success:
+			_result = "Thành công! %s đạt +%d." % [_target_name(target_id), level]
+		elif level < before.level:
+			_result = "Thất bại. Trang bị tụt về +%d." % level
+		else:
+			_result = "Thất bại. Trang bị giữ +%d." % level
+	changed.emit(profile)
+	if running and not Economy.enhance_problem(profile, target_id, _enhance_request()).is_empty():
+		running = false
+	_build()
+	if result == OK:
+		_show_banner(success)
+	if not action_button.disabled:
+		action_button.grab_focus()
+	if running:
+		_repeat.start()
+
+
+## Rising result word over the item slot, like gunny-online forge789 success and failure banners.
+func _show_banner(success: bool) -> void:
+	banner.text = "Thành công!" if success else "Thất bại"
+	banner.add_theme_color_override("font_color", S.TEAL if success else Color("#a3473a"))
+	banner.visible = true
+	banner.modulate.a = 0.0
+	var rest := banner.position
+	banner.position = rest + Vector2(0, 12)
+	var tween := banner.create_tween()
+	tween.tween_property(banner, "modulate:a", 1.0, 0.12)
+	tween.parallel().tween_property(banner, "position", rest, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.55)
+	tween.tween_property(banner, "modulate:a", 0.0, 0.3)
+
 func _build_glass() -> void:
 	var card := S.panel(surface, Rect2(12, 53, 872, 262), S.SAND)
 	var image := S.item_image(card, Rect2(36, 44, 244, 169))
@@ -167,6 +421,11 @@ func _build_glass() -> void:
 	action_button = S.button(card, Rect2(309, 175, 482, 44), "Ghép · %d Vàng" % -Economy.CHANGES[Economy.Action.CRAFT].gold, S.GOLD)
 	action_button.disabled = not issue.is_empty()
 	action_button.pressed.connect(_craft)
+
+
+static func _percent(value: float) -> String:
+	var text := String.num(value, 3 if value < 1.0 else (2 if value < 10.0 else 1))
+	return text.trim_suffix(".0") if text.contains(".") else text
 
 
 func _picker(parent: Control, bounds: Rect2) -> OptionButton:
@@ -212,7 +471,7 @@ func _use_stone() -> void:
 	var result := Economy.use_stone(mode, target_id, stone_id, receipt)
 	profile = Profile.load_profile()
 	var entry := Economy.stone_receipt(profile, receipt)
-	_result = "Thao tác đã lưu." if entry.get("success", false) else "Hợp thành thất bại. Trang bị giữ cấp hiện tại."
+	_result = "Thao tác đã lưu." if entry.get("success", false) else "%s thất bại. Trang bị giữ cấp hiện tại." % MODE_NAMES[mode]
 	if result != OK:
 		_result = Economy.stone_problem(profile, mode, target_id, stone_id)
 		if _result.is_empty():

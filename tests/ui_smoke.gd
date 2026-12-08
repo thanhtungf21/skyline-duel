@@ -555,8 +555,8 @@ func _check_profile_migration() -> void:
 		"An existing profile receives Bob once and keeps Swept as a shop offer")
 	_check(int(migrated.schema_version) == Profile.VERSION
 		and Profile.item_record(migrated, "hat_scout").instance_id == "original-hat"
-		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold) - 60,
-		"Migration preserves archived item IDs and charges the expected Gold")
+		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold),
+		"Migration preserves archived item IDs and enhancement costs no Gold")
 	_check(Profile.item_record(migrated, "outfit_female_courier").instance_id == "original-set"
 		and Catalog.offer("glasses_mist").is_empty() and Economy.transact(Economy.Action.BUY, "glasses_mist") != OK
 		and Profile.save_loadout(migrated, {"hat": "hat_scout"}) == ERR_INVALID_DATA,
@@ -594,10 +594,35 @@ func _check_stones() -> void:
 	var target := Economy.FORGE_ITEM
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.wallet.gold = 100_000
-		return OK) == OK, "The stone fixture can fund tiers 1–5")
+		var armour := Profile.item_record(data, target)
+		armour.enhance_level = 0
+		armour.enhance_xp = 0
+		return OK) == OK, "The stone fixture starts the armour at +0")
 	for tier in range(2, 6):
 		_check(Economy.use_stone(enhance, target, Stones.key("enhance", tier), "enhance-%d" % tier) == OK
-			and Economy.level(Profile.load_profile()) == tier, "Enhancement reaches +%d from the matching tier" % tier)
+			and Economy.level(Profile.load_profile()) == tier - 1, "A tier %d stone reaches +%d for sure" % [tier, tier - 1])
+	var tier_five_enhance := Stones.key("enhance", 5)
+	var tier_one_enhance := Stones.key("enhance", 1)
+	_check(is_equal_approx(Stones.enhance_chance(9, 5, 3), 57.6) and Stones.enhance_chance(5, 5, 2) == 100.0
+		and is_equal_approx(Stones.enhance_chance(1, 1, 1), 80.0)
+		and is_equal_approx(Stones.enhance_chance(12, 5, 3, true), 9.0)
+		and Stones.enhance_chance(1, 1, 4) == 0.0,
+		"Enhancement chance follows gunny-online: base × 2^(tier−1) × stones, ×1.25 with luck, 1–3 stones")
+	var request := Economy.enhance_request(tier_one_enhance)
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[tier_one_enhance] = 4
+		return Economy._enhance(data, target, request, "enhance-miss", 0.99)) == OK,
+		"A missed enhancement records its transaction")
+	var missed := Profile.load_profile()
+	_check(not Economy.stone_receipt(missed, "enhance-miss").success and Economy.level(missed) == 4
+		and Stones.count(missed, tier_one_enhance) == 3 and int(missed.wallet.gold) == 100_000,
+		"A miss below +5 keeps the level, spends the stone and costs no Gold")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._enhance(data, target, request, "enhance-hit", 0.0)) == OK
+		and Economy.level(Profile.load_profile()) == 5, "A hit raises the armour to its +5 cap")
+	_check(Economy.enhance(target, Economy.enhance_request(""), "empty") != OK
+		and Economy.enhance_problem(Profile.load_profile(), target, Economy.enhance_request(tier_five_enhance, 4)) != "",
+		"Enhancement needs one to three stones")
 	var previous := Profile.load_profile()
 	var level_one := Stones.key("enhance", 1)
 	_check(Economy.use_stone(enhance, target, level_one, "capped") != OK
@@ -638,15 +663,15 @@ func _check_stones() -> void:
 		weapon.enhance_level = 5
 		weapon.enhance_xp = 153
 		weapon.composition = {"attack": 2}
-		data.stones[weapon_stone] = 14
+		data.stones[weapon_stone] = 8
 		return OK) == OK, "The weapon fixture starts with a saved old +5 upgrade")
-	for attempt in 13:
-		_check(Economy.use_stone(enhance, "weapon_clay", weapon_stone, "weapon-milestone-%d" % attempt) == OK,
-			"Weapon XP advances through a real forge transaction")
+	for attempt in 7:
+		_check(Profile.update(func(data: Dictionary) -> Error:
+			return Economy._enhance(data, "weapon_clay", Economy.enhance_request(weapon_stone), "weapon-milestone-%d" % attempt, 0.0)) == OK,
+			"A weapon enhancement goes through a real forge transaction")
 		var data := Profile.load_profile()
 		var level := Economy.weapon_level(data, standard)
-		var expected_level: int = [5, 6, 7, 7, 8, 9, 9, 10, 10, 10, 11, 11, 12][attempt]
-		_check(level == expected_level, "Weapon levels survive reloading at every milestone")
+		_check(level == 6 + attempt, "Weapon levels survive reloading at every milestone")
 		var expected_attack := 160 if level == 12 else (124 if level >= 10 else 104)
 		_check(Economy.gear_stats(data, {"weapon": "weapon_clay"}).attack == expected_attack,
 			"The milestone scales weapon points, then adds composition across skins")
@@ -659,6 +684,26 @@ func _check_stones() -> void:
 				"The +12 shared weapon upgrade reaches the combat config on all four attributes")
 	_check(Economy.use_stone(enhance, "weapon_standard", weapon_stone, "weapon-cap") != OK
 		and Stones.count(Profile.load_profile(), weapon_stone) == 1, "Weapon +12 rejects another stone")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		var weapon := Profile.item_record(data, "weapon_standard")
+		weapon.enhance_level = 6
+		weapon.enhance_xp = Stones.LEVEL_XP[6]
+		data.stones[Stones.key("enhance", 1)] = 3
+		data.stones[Stones.LUCKY] = 1
+		data.stones[Stones.PROTECT] = 1
+		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true, true),
+			"weapon-protected", 0.99)) == OK, "A protected attempt records its transaction")
+	var guarded := Profile.load_profile()
+	_check(Economy.weapon_level(guarded, standard) == 6 and Stones.count(guarded, Stones.LUCKY) == 0
+		and Stones.count(guarded, Stones.PROTECT) == 0, "Protection keeps +6 on a miss and both charms are spent")
+	_check(Economy.enhance_problem(guarded, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true)) != "",
+		"A charm cannot be used without stock")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 2),
+			"weapon-drop", 0.99)) == OK
+		and Economy.weapon_level(Profile.load_profile(), standard) == 5
+		and Stones.count(Profile.load_profile(), Stones.key("enhance", 1)) == 0,
+		"An unprotected miss from +5 or higher drops one level")
 
 
 func _check_room_weapons(room) -> void:
@@ -676,8 +721,11 @@ func _check_room_weapons(room) -> void:
 				picker.item_selected.emit(index)
 				break
 		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("enhance", 2)] = Stones.count(data, Stones.key("enhance", 2)) + 1
+		return OK) == OK, "The room fixture holds a sure-hit enhancement stone")
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_lightning",
-		Stones.key("enhance", 1), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
+		Stones.key("enhance", 2), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
 	room._set_fair_mode(true)
 	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_lightning",
 		"Fair room keeps the selected weapon available")
@@ -1305,11 +1353,23 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
-	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
+	var workshop = menu.workshop
+	_check(workshop.grid_cells.size() > 0 and not workshop.picking_stone, "The forge opens on the equipment grid")
+	await _mouse_click(workshop.grid_cells[0].get_global_rect().get_center())
+	_check(workshop.picking_stone, "Choosing equipment moves the grid to enhancement stones")
+	workshop.stone_id = Stones.key("enhance", 2)
+	workshop._build()
+	await _mouse_click(workshop.quantity_buttons[1].get_global_rect().get_center())
+	_check(workshop.quantity == 1, "Quantity stays within the stones owned")
+	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	_check(workshop.lucky, "The luck charm toggles from the forge panel")
+	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
+	await _mouse_click(workshop.action_button.get_global_rect().get_center())
+	_check(workshop.banner.visible and workshop.status.text.begins_with("Thành công"), "A forge shows the result banner")
 	menu.workshop._switch(3)
 	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
-	_check(Economy.level(Profile.load_profile()) == 1 and Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
-		"The workshop forges and crafts through the gold wallet")
+	_check(Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
+		"The workshop crafts Kính Lam through the gold wallet")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())

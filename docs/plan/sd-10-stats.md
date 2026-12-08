@@ -38,6 +38,16 @@ Công và Nhanh đổi HP tối đa lấy chỉ số để ba bộ ngang sức (
 - Cấu hình Công bằng cho hai người cùng số, kể cả khi họ đã chọn bộ mẫu khác trước khi chuyển chế độ. Bộ Nhanh vẫn không đủ ngân sách cho +2 × x3 (250).
 - Kiểm thử riêng công thức và nguồn cấu hình. Giữ số sát thương gốc của các ca dùng bộ chuẩn, cập nhật kỳ vọng về thứ tự lượt, Nộ, tự trúng và địa hình ở các ca mà luật đã đổi.
 
+## Lực chiến
+
+Chốt 2026-12-08: Lực chiến chỉ để khoe, không tham gia luật trận và chưa dùng để ghép trận. Công thức chép từ DDTank41 `7fcb552`, `Game.Server/GamePlayer.cs`, hàm `UpdateFightPower()`. `SátThươngVK` là sát thương vũ khí sau cường hóa (`GetBaseAttack`), `HộGiáp` là giáp mũ và áo (`GetBaseDefence`). Skyline chưa có Hộ giáp riêng (G17) nên `HộGiáp = 0`. Không có vũ khí phụ.
+
+```text
+Lực chiến = floor((Công + Thủ + Nhanh + May + 1000) × (SátThươngVK³ + 3,5 × HộGiáp³) / 10⁸ + HP × 0,95)
+```
+
+Code ở `Economy.fight_power` và `Economy.combat_power`, `profile_summary` trả thêm `power`. Ví dụ: Ống gió +0 ở cấp 1 được 633, Ống gió +12 được 5.824, Pháo +12 khoảng 6.281. Vì sát thương bị lập phương, cấp cường hóa vũ khí chi phối con số. Kiểm thử: `godot --headless --path . --script res://tests/combat_power.gd`.
+
 ## 6. Câu hỏi bổ sung
 
 | Mã | Áp dụng cho bản thử | Việc nghiên cứu sau |

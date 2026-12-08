@@ -1,7 +1,7 @@
 extends RefCounted
 ## Stone IDs are stable stack keys in the local profile.
+## LEVEL_XP is kept so profiles saved by the old XP forge read back at the same level.
 const MAX_TIER := 5
-const FORGE_XP := [5, 12, 24, 42, 70]
 const ARMOR_MAX_LEVEL := 5
 const WEAPON_MAX_LEVEL := 12
 const LEVEL_XP := [0, 5, 17, 41, 83, 153, 237, 335, 447, 573, 713, 867, 1035]
@@ -11,6 +11,20 @@ const NAMES := ["Đá cường hóa", "Đá Chu Tước", "Đá Huyền Vũ", "�
 const EFFECTS := ["Kinh nghiệm cường hóa", "Công", "Thủ", "Nhanh", "May mắn"]
 const COLORS := [Color("#159d8b"), Color("#d96752"), Color("#6885c5"), Color("#6b9b45"), Color("#9d69b6")]
 const MERGE_COUNT := 4
+const MAX_ENHANCE_STONES := 3
+## Enhancement follows gunny-online-main (Gunny Java 7.9.22, commit 65a65c7) client/src/ForgeRules.java:
+## chance = BASE_CHANCE[current level] × 2^(tier − 1) × stones, ×1.25 with the luck charm, capped at 100%.
+## Values are percent for reaching +1…+12 with one tier-I stone.
+const BASE_CHANCE := [80.0, 60.0, 40.0, 25.0, 15.0, 9.0, 5.0, 2.5, 1.2, 0.6, 0.3, 0.15]
+const LUCKY_MULTIPLIER := 1.25
+## A miss from this level or higher drops the item one level unless the protection charm is used.
+const DROP_FROM_LEVEL := 5
+const LUCKY := "charm_lucky"
+const PROTECT := "charm_protect"
+const CHARMS := {
+	LUCKY: {"name": "Bùa may mắn 25%", "effect": "Tỷ lệ cường hóa ×1,25", "color": Color("#d9a42c")},
+	PROTECT: {"name": "Bùa bảo vệ", "effect": "Thất bại không tụt cấp", "color": Color("#4f86c6")},
+}
 
 
 static func key(family: String, tier: int) -> String:
@@ -18,6 +32,10 @@ static func key(family: String, tier: int) -> String:
 
 
 static func item(id: String) -> Dictionary:
+	if CHARMS.has(id):
+		var charm: Dictionary = CHARMS[id]
+		return {"name": charm.name, "family": "charm", "tier": 0, "effect": charm.effect, "color": charm.color,
+			"kind": "material", "slot_type": "material"}
 	if not id.begins_with("stone_"):
 		return {}
 	var family := id.get_slice("_", 1)
@@ -25,7 +43,7 @@ static func item(id: String) -> Dictionary:
 	var index := FAMILIES.find(family)
 	if index < 0 or tier < 1 or tier > MAX_TIER or id != key(family, tier):
 		return {}
-	var effect := "%d XP cường hóa" % FORGE_XP[tier - 1] if index == 0 else "+%d %s" % [tier * 2, EFFECTS[index]]
+	var effect := "Cường hóa theo tỷ lệ" if index == 0 else "+%d %s" % [tier * 2, EFFECTS[index]]
 	return {"name": "%s cấp %d" % [NAMES[index], tier], "family": family, "tier": tier,
 		"effect": effect, "color": COLORS[index], "kind": "material", "slot_type": "material"}
 
@@ -40,6 +58,8 @@ static func starter() -> Dictionary:
 		stacks[key(family, 1)] = 8 if family == "enhance" else 4
 	for tier in range(2, MAX_TIER + 1):
 		stacks[key("enhance", tier)] = 1
+	stacks[LUCKY] = 2
+	stacks[PROTECT] = 2
 	return stacks
 
 
@@ -53,3 +73,24 @@ static func level_for_xp(xp: int, max_level: int) -> int:
 	while level < max_level and xp >= LEVEL_XP[level + 1]:
 		level += 1
 	return level
+
+
+## Saved enhancement level of a record, read through the XP field so profiles from the XP forge keep their level.
+static func enhance_level(record: Dictionary, max_level: int) -> int:
+	return level_for_xp(enhancement_xp(record, max_level), max_level)
+
+
+## Success chance in percent for reaching `next_level` with `quantity` enhancement stones of one tier.
+static func enhance_chance(next_level: int, tier: int, quantity: int, lucky := false) -> float:
+	if next_level < 1 or next_level > BASE_CHANCE.size() or tier < 1 or tier > MAX_TIER \
+			or quantity < 1 or quantity > MAX_ENHANCE_STONES:
+		return 0.0
+	var chance: float = BASE_CHANCE[next_level - 1] * pow(2, tier - 1) * quantity
+	return minf(100.0, chance * LUCKY_MULTIPLIER if lucky else chance)
+
+
+## Level after one attempt from `level`.
+static func enhance_result(level: int, success: bool, protect: bool) -> int:
+	if success:
+		return level + 1
+	return level - 1 if level >= DROP_FROM_LEVEL and not protect else level

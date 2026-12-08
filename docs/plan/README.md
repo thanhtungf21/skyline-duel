@@ -44,7 +44,6 @@ Từ 2026-12-04, Bay hồi theo từng ghế vào lượt N+2 kể từ lượt 
 | --- | --- | --- |
 | Có chỉnh Delay, giá món, bán kính hố hoặc đồng hồ sau chơi thử không? | Mốc 2, trước SD-05 bước 6 | [Dữ liệu chơi thử](sd-05-demo-data.md#dữ-liệu-cần-thu-trong-mốc-chơi-thử-2). |
 | SD-12: hệ số Delay `w`, giá đạo cụ, tỷ lệ Nộ, phá Băng, HP theo Thủ, thể lực khi đi, danh mục đạo cụ. | Trước khi làm từng task GM | [Câu hỏi theo task](sd-12-gunny-mechanics.md#quyết-định-đã-duyệt-sẽ-bị-thay). |
-| SD-12 GM-14: trần độ chỉnh góc mỗi viên và hệ số sát thương +1/+2 (nhịp 1 giây đã chốt). | Trước khi làm GM-14 | [GM-14](sd-12-gunny-mechanics.md#gm-14--chỉnh-góc-giữa-các-viên-của-1-và-2). |
 | Hộ giáp, May mắn và lực chiến ảnh hưởng thế nào tới chế độ có tiến trình? | Sau khi ổn định PvP cơ bản | [SD-10 G17–G20](sd-10-stats.md#6-câu-hỏi-bổ-sung). |
 | Backend ngoài trận, vai trò và giới hạn May mắn, cách rút bạo kích, bạo kích nhờ ngắm chuẩn (E4–E9). | Trước P5 cho E4, trước P4/P6 cho E5–E9 | [SD-11](sd-11-equipment.md#quyết-định-cần-chốt). |
 

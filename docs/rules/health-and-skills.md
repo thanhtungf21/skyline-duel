@@ -22,9 +22,9 @@ Trong phòng 1v1, mỗi ghế chọn tối đa ba ô Băng, Bay hoặc Hạt nh�
 
 | Đạo cụ | Phím | Thể lực | Hiệu lực |
 | --- | --- | --- | --- |
-| +2 | 1 | 110 | Bắn 3 lượt liên tiếp. Mỗi viên 60% sát thương. |
+| +2 | 1 | 110 | Bắn 3 lượt cách nhau 1 giây, cùng lực và hướng. Góc từng viên chỉnh được (GM-14). Mỗi viên 60% sát thương. |
 | x3 | 2 | 110 | Mỗi lượt bắn tỏa 3 tia ở −6°, 0°, +6°. Mỗi tia bên lệch tối đa ±17% vận tốc để rơi cùng chỗ với tia giữa, nên ba tia chụm từ khoảng 20° đến 70° và tách dần ngoài khoảng đó. Mỗi tia 50% sát thương. [Quỹ đạo ba tia](ballistics.md#đạn-ba-tia) |
-| +1 | 3 | 110 | Bắn 2 lượt liên tiếp cùng góc, lực, gió. Mỗi viên 90% sát thương. |
+| +1 | 3 | 110 | Bắn 2 lượt cách nhau 1 giây, cùng lực, hướng và gió. Góc viên 2 chỉnh được (GM-14). Mỗi viên 90% sát thương. |
 | +50% | 4 | 85 | Cộng 0,5 vào hệ số sát thương lên đối thủ cho mọi viên của loạt này. |
 | +40% | 5 | 80 | Cộng 0,4 vào hệ số. |
 | +30% | 6 | 70 | Cộng 0,3 vào hệ số. |
@@ -36,7 +36,7 @@ Trong phòng 1v1, mỗi ghế chọn tối đa ba ô Băng, Bay hoặc Hạt nh�
 
 - Chọn đạo cụ trong pha ngắm trừ thể lực ngay. Bỏ chọn trước khi bắn thì hoàn lại. Chọn +2 khi đang có +1 (hoặc Bay khi đang có Băng) sẽ đổi món và tính lại chi phí. Ô mua kèm chỉ trừ khi bắn và không được cấp lại khi chơi lại.
 - **Kết hợp:** +1 và +2 loại trừ nhau. x3 dùng kèm được +1 hoặc +2, cả hai tổ hợp tốn 220. Các mức tăng sát thương cộng dồn với nhau, với +1/+2/x3 và với Nộ trong ngân sách thể lực. Băng, Bay và Hạt nhân thay loại đạn, không đi cùng +1, +2, x3, các mức tăng sát thương hay Nộ. Chọn món đạn này khi đang có món đạn khác thì đổi món và hoàn thể lực món cũ. Khiên dùng được với mọi đạo cụ.
-- **Bắn nhiều viên:** lượt bắn kế tiếp rời nòng khi mọi tia của lượt trước đã nổ hoặc ra ngoài sân. Mỗi vụ nổ tính sát thương và Nộ riêng. Có người về 0 HP thì hủy các viên còn lại và phân xử ngay. Lượt chỉ đổi khi cả loạt kết thúc.
+- **Bắn nhiều viên ([SD-12 GM-14](../plan/sd-12-gunny-mechanics.md#gm-14--chỉnh-góc-giữa-các-viên-của-1-và-2)):** lượt bắn kế tiếp của +1/+2 rời nòng đúng 1,0 giây (25 bước bay) sau lần phóng trước, kể cả khi viên trước còn bay, như bộ đếm 1.000 ms của Gunny 4.1. Lực, hướng, gió, loại đạn, hệ số sát thương và thể lực đã tiêu khóa từ lúc nhả. Trong lúc còn viên chờ, người bắn chỉnh góc viên kế bằng ↑/↓ hoặc mặt số góc, không giới hạn số độ, kẹp trong giới hạn của vũ khí. x3 tỏa ba tia quanh góc của từng lượt. Mỗi vụ nổ tính sát thương và Nộ riêng. Có người về 0 HP thì hủy các viên còn lại và phân xử ngay. Lượt chỉ đổi khi mọi viên của loạt đã giải xong.
 - **Bay:** chọn bằng F hoặc ô Bay tại thanh dưới, rồi giữ–thả để bắn. Luật thử chỗ đáp từ điểm rơi, lùi dần về phía người bắn mỗi 2 đơn vị, tối đa 120. Chỗ đáp phải có mặt đỡ và thân nhân vật không chồng địa hình hay đối thủ. Trên vòm Cầu Vồng, chân lấy độ cao của mặt dốc dưới cả bề ngang nhân vật. Đạn trúng đỉnh vật cản thì có thể đứng trên đỉnh. Không có chỗ hợp lệ hoặc đạn ra khỏi sân thì đứng nguyên. Nếu đáp đúng điểm xuất phát, HUD báo đáp tại chỗ.
 - **Bay mua kèm:** mỗi ô là một lần bắn, kể cả khi bắn trượt. Bỏ chọn trước khi bắn giữ ô; Bay mua kèm không hồi theo lượt.
 - **Băng:** Băng chỉ làm đối thủ mất lượt, không gây sát thương ([GM-5](../plan/sd-12-gunny-mechanics.md#gm-5--băng-theo-gunny-thay-q3g4-phần-phá-băng)). Đối thủ có thân trong vùng nổ bị khóa 2 lượt: không đi, không bắn, không dùng đạo cụ. Băng không tác động lên người bắn.

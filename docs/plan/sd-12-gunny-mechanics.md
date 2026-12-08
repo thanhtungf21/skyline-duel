@@ -1,6 +1,6 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5, GM-7, GM-9 và GM-10 đã xong (luật, HUD, kiểm thử). GM-11 (sân rộng, camera, lực, bản đồ nhỏ) đã làm. GM-6 chuyển sang SD-13. GM-14 (chỉnh góc giữa các viên +1/+2) mở 2026-12-08, GM-14.1 chốt nhịp 1 giây như Gunny. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5, GM-7, GM-9 và GM-10 đã xong (luật, HUD, kiểm thử). GM-11 (sân rộng, camera, lực, bản đồ nhỏ) đã làm. GM-6 chuyển sang SD-13. GM-14 (chỉnh góc giữa các viên +1/+2) đã làm 2026-12-08. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
@@ -441,7 +441,7 @@ Tiêu chí nghiệm thu: với mẫu sân 1021 và đạn 6 của DDTank41, lự
 
 ## GM-14 · Chỉnh góc giữa các viên của +1 và +2
 
-**Mở 2026-12-08.** Chưa triển khai. Người dùng chốt GM-14.1 = A cùng ngày. GM-14.2 và GM-14.3 còn theo đề xuất, chưa chốt.
+**Đã làm 2026-12-08.** Người dùng chốt GM-14.1 = A, GM-14.2 và GM-14.3 theo đề xuất cùng ngày. HUD chọn phương án A của `ui-flow` (tối thiểu): ↑/↓ và mặt số góc chạy khi còn viên chờ, dòng phản hồi ghi `Viên 2/3 · ↑/↓ chỉnh góc · 55°`. Arena bỏ khoảng dừng 0,2 giây giữa các viên và tách vệt đạn theo từng viên. Luật: `ROUND_INTERVAL_STEPS`, `aim_next_round()` trong `battle/match_rules.gd`. Kiểm thử `_check_round_aim` trong `match_rules_items.gd` và `ui_smoke.gd` đạt. Đã xem render 960×540 và 640×360 (`tools/captures/sd12_gm14_round_aim.gd`). [Luật hiện hành](../rules/health-and-skills.md#đạo-cụ)
 
 **Hiện tại.** `MatchRules.fire()` lưu một góc và một lực vào `_volley_angle` và `_volley_power`. `_launch_round()` phóng mọi viên của +1/+2 bằng đúng hai giá trị đó, và pha `FLIGHT` từ chối mọi lệnh. Ví dụ +2 ở góc 30, lực 50: cả ba viên đều ra 30/50.
 
@@ -465,15 +465,15 @@ Như vậy trong Gunny, **lực và hướng bị khóa, còn góc thì từng v
 - x3 đi kèm +1/+2: mỗi lượt tỏa ba tia quanh góc của lượt đó, vẫn ±6° và bù vận tốc như [đạn ba tia](../rules/ballistics.md#đạn-ba-tia).
 - Pow ba tia không có +1/+2, Băng, Bay và Hạt nhân không đi cùng +1/+2, nên không bị ảnh hưởng.
 - Sự kiện `launch` ghi thêm góc thật của lượt, để phát lại và đồng bộ mạng sau này dùng lại được.
-- Không chỉnh góc thì kết quả giống hệt bản hiện tại theo cùng seed.
+- Không chỉnh góc thì mọi viên dùng góc lúc nhả. Vì GM-14.1 = A cho viên sau rời nòng sau đúng 1 giây thay vì chờ viên trước nổ, điểm nổ có thể khác bản trước GM-14 khi viên trước còn bay hoặc vừa khoét hố trên đường bay.
 
 **Câu hỏi cần chốt.**
 
 | Mã | Câu hỏi | Đề xuất |
 | --- | --- | --- |
 | GM-14.1 | Nhịp giữa các viên: **(A)** theo Gunny, viên kế rời nòng 1,0 giây sau lần phóng trước, không chờ nổ và cho phép nhiều viên bay cùng lúc; hay **(B)** giữ luật Skyline, viên kế rời nòng khi viên trước đã giải xong, thêm một khoảng chỉnh ngắn sau vụ nổ? | **Đã chốt A (2026-12-08).** Khớp Gunny và giữ +2 ở mức "chỉnh mù". B cho người chơi thấy viên 1 rơi rồi mới sửa, nên viên 1 thành viên dò và +2 mạnh hơn rõ. A đổi luật [bắn nhiều viên](../rules/health-and-skills.md#đạo-cụ): Delay, Nộ và việc hủy viên còn lại khi có người về 0 HP phải kiểm lại khi nhiều viên cùng bay. |
-| GM-14.2 | Có giới hạn số độ chỉnh mỗi viên không? | **Không.** Gunny chỉ giới hạn bằng tốc độ xoay 1° mỗi 100 ms trong khoảng 1 giây, tức khoảng 10°. Nếu chọn B thì cần trần riêng. |
-| GM-14.3 | Hệ số sát thương mỗi viên (+1 90%, +2 60%) có đổi không? | **Giữ.** Khớp `CurrentShootMinus` của 4.1 ([`AddAttackSpell`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/AddAttackSpell.cs#L15-L23)). Xem lại sau chơi thử nếu +2 quá mạnh. |
+| GM-14.2 | Có giới hạn số độ chỉnh mỗi viên không? | **Đã chốt: không.** Gunny chỉ giới hạn bằng tốc độ xoay 1° mỗi 100 ms trong khoảng 1 giây, tức khoảng 10°. Nếu chọn B thì cần trần riêng. |
+| GM-14.3 | Hệ số sát thương mỗi viên (+1 90%, +2 60%) có đổi không? | **Đã chốt: giữ.** Khớp `CurrentShootMinus` của 4.1 ([`AddAttackSpell`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/AddAttackSpell.cs#L15-L23)). Xem lại sau chơi thử nếu +2 quá mạnh. |
 
 **Tiêu chí nghiệm thu.**
 
@@ -482,7 +482,7 @@ Như vậy trong Gunny, **lực và hướng bị khóa, còn góc thì từng v
 3. **Kiểm thử `match_rules_items.gd`.**
    - +2 ở lực 50% với góc 30°, 32° và 34°: vận tốc đầu ba viên bằng `_launch_velocity(30/32/34, launch_speed(0,5))`, sự kiện `launch` ghi đúng ba góc.
    - +1 kèm x3, chỉnh 40° → 45°: lượt hai tỏa ở 39°, 45° và 51°.
-   - Không chỉnh: điểm nổ, HP và Delay giống bản trước GM-14 với cùng seed.
+   - Không chỉnh: mọi sự kiện `launch` của loạt ghi cùng góc lúc nhả.
    - Viên 1 hạ đối thủ về 0 HP: các viên còn lại bị hủy, lệnh chỉnh sau đó bị từ chối.
    - Góc vượt giới hạn vũ khí (Pháo, Lựu Đạn, Sấm Sét) bị kẹp.
    - Nhịp GM-14.1 (A): viên kế rời nòng đúng 1,0 giây sau lần phóng trước dù viên trước còn bay. Nhiều viên bay cùng lúc vẫn tính nổ, Nộ và Delay đúng, loạt chỉ kết thúc khi mọi viên đã giải xong.

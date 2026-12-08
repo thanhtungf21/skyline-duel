@@ -35,6 +35,7 @@ func _run() -> void:
 	_check_fixed_terrain_movement()
 	_check_practice_rules()
 	_check_volley_reactions()
+	_check_round_aim()
 	root.size = Vector2i(960, 540)
 	await _check_admin_aim()
 	await _check_camera_and_minimap()
@@ -1035,6 +1036,47 @@ func _check_volley_reactions() -> void:
 		"Reduced motion teleports immediately without flight or moving streaks")
 	Rig.reduced_motion = reduced_before
 	teleport_arena.free()
+
+
+## SD-12 GM-14: ↑/↓ and the angle dial re-aim the rounds still waiting in a +1/+2 volley.
+func _check_round_aim() -> void:
+	var arena = load("res://battle/skyport.tscn").instantiate()
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	arena.intro_remaining = 0.0
+	var state: Rules = arena.match_state
+	state.wind = 0.0
+	arena._toggle_item(Rules.Item.PLUS_TWO)
+	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena.angle = 50.0
+	arena.power = 0.6
+	arena._release_charge(arena.ChargeSource.BUTTON)
+	_check(state.next_round_pending() and "Viên 2/3" in arena.last_shot and arena.hud.dial_enabled,
+		"A +2 volley announces the second round and keeps the angle dial live")
+	var up := InputEventKey.new()
+	up.keycode = KEY_UP
+	up.pressed = true
+	arena._input(up)
+	up = up.duplicate()
+	up.pressed = false
+	arena._input(up)
+	_check(is_equal_approx(state.next_round_angle(), 51.0) and is_equal_approx(arena.angle, 51.0)
+		and "51°" in arena.last_shot, "↑ during the volley re-aims the next round by one degree")
+	arena.hud.angle_selected.emit(55.0)
+	_check(is_equal_approx(state.next_round_angle(), 55.0), "The angle dial re-aims the next round")
+	var second_round_angle := NAN
+	for _step in range(600):
+		if state.phase != Rules.Phase.FLIGHT:
+			break
+		arena._physics_process(Rules.STEP)
+		if is_nan(second_round_angle) and state.flights.any(func(flight: Dictionary) -> bool: return flight.round == 1):
+			second_round_angle = state.next_round_angle()
+			_check(state.flights.any(func(flight: Dictionary) -> bool: return flight.round == 0),
+				"The second round leaves while the first is still airborne")
+	_check(second_round_angle == 55.0, "The second round leaves at the re-aimed angle")
+	_check(state.phase == Rules.Phase.AIM and arena.hud.dial_enabled and not state.next_round_pending(),
+		"After the volley the dial belongs to the next aim phase")
+	arena.queue_free()
 
 
 func _check(condition: bool, message: String) -> void:

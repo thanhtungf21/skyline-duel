@@ -62,6 +62,9 @@ const NUCLEAR_RADIUS_SCALE := 1.75
 const NUCLEAR_CRATER := 90.0
 ## Damage multiplier per bullet for +1, +2 and the three-way spread.
 const EXTRA_SHOT_SCALE := [1.0, 0.9, 0.6]
+## +1/+2 rounds leave the muzzle on a fixed 1.0 s clock from the previous launch, even while
+## earlier rounds are still flying, like Gunny 4.1's 1000 ms shoot timer (SD-12 GM-14).
+const ROUND_INTERVAL_STEPS := FLIGHT_STEPS_PER_SECOND
 const SPREAD_SCALE := 0.5
 const SPREAD_DEGREES := 6.0
 ## Largest speed change (fraction of the centre speed) a three-way side bullet may take to land with the centre one.
@@ -182,6 +185,8 @@ var _volley_power := 0.0
 var _volley_scale := 1.0
 var _volley_ammo := Ammo.NORMAL
 var _volley_round := 0
+## Flight steps since the last round left the muzzle.
+var _round_steps := 0
 var _flight_step_progress := 0
 var _volley_hit := false
 var _rng := RandomNumberGenerator.new()
@@ -561,6 +566,7 @@ func fire(angle: float, power: float) -> void:
 	_volley_ammo = ammo
 	_volley_scale = EXTRA_SHOT_SCALE[extra_shots] * (SPREAD_SCALE if spread else 1.0)
 	_volley_round = 0
+	_round_steps = 0
 	_flight_step_progress = 0
 	rounds_left = extra_shots
 	if purchased_items and ammo != Ammo.NORMAL:
@@ -595,10 +601,36 @@ func _launch_round() -> void:
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,
 			"lane": lane,
+			"round": _volley_round,
 		})
 	projectile = flights[0].position
-	events.append({"type": "launch", "round": _volley_round})
+	events.append({"type": "launch", "round": _volley_round, "angle": _volley_angle})
 	_volley_round += 1
+
+
+## Whether the shooter can still re-aim a round of this volley (SD-12 GM-14).
+func next_round_pending() -> bool:
+	return phase == Phase.FLIGHT and rounds_left > 0
+
+
+## Seat number of the round that leaves the muzzle next, counted from 1.
+func next_round_number() -> int:
+	return _volley_round + 1
+
+
+## Angle the next +1/+2 round will use.
+func next_round_angle() -> float:
+	return _volley_angle
+
+
+## Re-aim the rounds still waiting in a +1/+2 volley (SD-12 GM-14). Power, facing, ammo and
+## damage stay locked from the release, as in Gunny 4.1 where each timer tick reads the gun
+## angle again but reuses the stored force. Returns whether the angle was accepted.
+func aim_next_round(seat: int, angle: float) -> bool:
+	if not next_round_pending() or seat != _volley_shooter:
+		return false
+	_volley_angle = clampf(angle, min_angle(), max_angle())
+	return true
 
 
 ## Launch force of the centre bullet in the same integer units as the reference.
@@ -762,6 +794,11 @@ func advance_shot() -> bool:
 	if _flight_step_progress < TICKS_PER_SECOND:
 		return false
 	_flight_step_progress -= TICKS_PER_SECOND
+	if rounds_left > 0 and _round_steps >= ROUND_INTERVAL_STEPS:
+		rounds_left -= 1
+		_round_steps = 0
+		_launch_round()
+	_round_steps += 1
 	var acceleration := Vector2(wind * WIND_ACCELERATION, GRAVITY)
 	var index := 0
 	while index < flights.size():
@@ -790,8 +827,6 @@ func advance_shot() -> bool:
 		projectile = flights[0].position
 		return true
 	if rounds_left > 0:
-		rounds_left -= 1
-		_launch_round()
 		return true
 	_end_volley()
 	return true

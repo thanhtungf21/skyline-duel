@@ -24,7 +24,6 @@ const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Colo
 	Color("#ff7b6b"), Color("#ff5d5d"), Color("#ffb347"), Color("#ff9b88"), Color("#ff8b79"), Color("#ff6b64")]
 const SKILL_COLORS := [Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
-const ROUND_PAUSE_STEPS := 12
 const AIM_STEP := 1.0
 const AIM_REPEAT_DELAY := 0.30
 const AIM_REPEAT_INTERVAL := 0.15
@@ -148,7 +147,6 @@ var hit_stop := 0.0
 var shake_time := 0.0
 var launch_flash: Dictionary = {}
 var damage_popups: Array[Dictionary] = []
-var round_pause := 0
 var volley_health := Vector2i.ZERO
 var volley_notes := PackedStringArray()
 var volley_special_succeeded := false
@@ -268,7 +266,7 @@ func _input(event: InputEvent) -> void:
 	elif event.keycode in [KEY_UP, KEY_DOWN]:
 		if not event.is_echo():
 			var direction := 1 if event.keycode == KEY_UP else -1
-			if event.is_pressed() and match_state.phase == MatchRules.Phase.AIM:
+			if event.is_pressed() and (match_state.phase == MatchRules.Phase.AIM or _can_aim_next_round()):
 				aim_key_direction = direction
 				aim_repeat_remaining = AIM_REPEAT_DELAY
 				_adjust_angle(direction * AIM_STEP)
@@ -372,11 +370,9 @@ func _physics_process(_delta: float) -> void:
 				else:
 					_advance_aim()
 		MatchRules.Phase.FLIGHT:
-			if round_pause > 0:
-				round_pause -= 1
-			else:
-				round_age += MatchRules.STEP
-				_advance_shot()
+			round_age += MatchRules.STEP
+			_advance_round_aim()
+			_advance_shot()
 	_update_camera(MatchRules.STEP)
 	# SD-09: let a fall play out before the reward cards cover the field.
 	if (not practice and match_state.phase == MatchRules.Phase.FINISHED and not hud.reward_open()
@@ -481,6 +477,18 @@ func _advance_aim() -> void:
 		_walk(int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT)))
 
 
+func _advance_round_aim() -> void:
+	if aim_key_direction == 0:
+		return
+	if not _can_aim_next_round():
+		aim_key_direction = 0
+		return
+	aim_repeat_remaining -= MatchRules.STEP
+	if aim_repeat_remaining <= 0.0:
+		aim_repeat_remaining += AIM_REPEAT_INTERVAL
+		_adjust_angle(aim_key_direction * AIM_STEP)
+
+
 func _advance_charge() -> void:
 	var limit := 0.0 if charge_returning else 1.0
 	power = move_toward(power, limit, MatchRules.STEP / CHARGE_SECONDS)
@@ -538,6 +546,22 @@ func _set_angle(value: float) -> void:
 		angle = clampf(value, match_state.min_angle(), match_state.max_angle())
 		_refresh_hud()
 		queue_redraw()
+	elif _can_aim_next_round() and match_state.aim_next_round(volley_shooter, value):
+		angle = match_state.next_round_angle()
+		last_shot = _next_round_note()
+		_refresh_hud()
+		queue_redraw()
+
+
+## SD-12 GM-14: while +1/+2 rounds wait, the shooter re-aims them with ↑/↓ or the dial.
+func _can_aim_next_round() -> bool:
+	return match_state.next_round_pending() and not hud.help_open()
+
+
+func _next_round_note() -> String:
+	var total := match_state.next_round_number() + match_state.rounds_left - 1
+	return "Viên %d/%d · ↑/↓ chỉnh góc · %d°" % [match_state.next_round_number(), total,
+		roundi(match_state.next_round_angle())]
 
 
 func _admin_calculate_aim() -> void:
@@ -669,7 +693,7 @@ func _release_charge(source: ChargeSource) -> void:
 	match_state.fire(angle, power)
 	_consume_events()
 	hud.last_power = power
-	last_shot = "Đang chờ điểm rơi…"
+	last_shot = _next_round_note() if match_state.next_round_pending() else "Đang chờ điểm rơi…"
 	trail.clear()
 	_snapshot_trail()
 	shot_path.clear()
@@ -714,7 +738,7 @@ func _advance_shot() -> void:
 func _snapshot_trail() -> void:
 	var points := {}
 	for flight in match_state.flights:
-		points[flight.lane] = flight.position
+		points[Vector2i(flight.get("round", 0), flight.lane)] = flight.position
 	trail.append(points)
 	if trail.size() > TRAIL_LENGTH:
 		trail.remove_at(0)
@@ -739,9 +763,9 @@ func _consume_events() -> void:
 					var duration := LIGHTNING_FLASH_DURATION if id == "lightning" else LAUNCH_FLASH_DURATION
 					launch_flash = {"id": id, "point": flight.position,
 						"direction": flight.velocity, "time": duration, "duration": duration}
+				# GM-14: rounds overlap on a 1.0 s clock, so a launch neither pauses the flight nor clears trails.
 				if event.round > 0:
-					round_pause = ROUND_PAUSE_STEPS
-					trail.clear()
+					last_shot = _next_round_note() if match_state.next_round_pending() else "Đang chờ điểm rơi…"
 			"terrain_changed":
 				$Skyport.queue_redraw()
 				$Rooftop.queue_redraw()
@@ -922,7 +946,6 @@ func _restart() -> void:
 	shake_time = 0.0
 	damage_popups.clear()
 	launch_flash.clear()
-	round_pause = 0
 	last_shot = "Bấm ? hoặc H để xem hướng dẫn."
 	hud.last_power = -1.0
 	_make_rigs()
@@ -1455,8 +1478,9 @@ func _draw_projectile() -> void:
 	var field := _field()
 	for index in range(trail.size()):
 		var alpha := float(index + 1) / trail.size()
-		for lane: int in trail[index]:
-			var point: Vector2 = trail[index][lane]
+		for key: Vector2i in trail[index]:
+			var lane := key.y
+			var point: Vector2 = trail[index][key]
 			if not field.has_point(point):
 				continue
 			if match_state.ammo == MatchRules.Ammo.TELEPORT:
@@ -1473,8 +1497,8 @@ func _draw_projectile() -> void:
 			var color := Color(WeaponArt.payload_color(id, lane, power_shot), alpha * 0.70)
 			if id == "tv":
 				draw_rect(Rect2(point - Vector2.ONE, Vector2.ONE * 2.0), color)
-			elif index > 0 and trail[index - 1].has(lane) and field.has_point(trail[index - 1][lane]):
-				var previous: Vector2 = trail[index - 1][lane]
+			elif index > 0 and trail[index - 1].has(key) and field.has_point(trail[index - 1][key]):
+				var previous: Vector2 = trail[index - 1][key]
 				if WeaponArt.SHOT_ART.has(id):
 					if not Rig.reduced_motion:
 						WeaponArt.beam_trail(self, id, previous, point, alpha, pow_shot, index % 3 == 0)

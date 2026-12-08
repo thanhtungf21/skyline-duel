@@ -470,13 +470,16 @@ func _percent(chance: float) -> String:
 
 # --- Drawing --------------------------------------------------------------------------------------
 
-## Stage in the middle of the ring with the chest; drawn by code until its art passes both gates.
+## Stage in the middle of the ring with the chest: closed while waiting, open while the light runs
+## and after a win.
 func _draw_stage() -> void:
 	var middle := RING_ORIGIN + Vector2(188, 116)
 	board.draw_circle(middle, 58, Color("#5a3112"))
 	board.draw_circle(middle, 40, Color("#7a4218"))
 	var dim := _sample and Stones.count(profile, chest_id) == 0
-	S.material(board, middle, 30, chest_id, Stones.item(chest_id).color, dim)
+	var opened := is_spinning() or not _won.is_empty()
+	if not S.box_sprite(board, chest_id, middle, 110, opened, dim):
+		S.material(board, middle, 30, chest_id, Stones.item(chest_id).color, dim)
 
 
 func _draw_tile(tile: Panel, slot: int) -> void:

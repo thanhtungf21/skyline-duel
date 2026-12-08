@@ -139,7 +139,11 @@ static var material_preview_dir := "":
 	set(value):
 		material_preview_dir = value
 		_material_icons.clear()
+		_material_centres.clear()
 static var _material_icons := {}
+## Centre of each icon's visible pixels, as a fraction of the picture, offset from the middle. Stones
+## sit centred already; a closed box shares its open twin's base line and so sits low without this.
+static var _material_centres := {}
 
 
 static func material_icon(id: String) -> Texture2D:
@@ -157,7 +161,30 @@ static func material_icon(id: String) -> Texture2D:
 		if ResourceLoader.exists(path):
 			texture = load(path)
 	_material_icons[id] = texture
+	_material_centres.erase(id)
 	return texture
+
+
+static func _material_centre(id: String, texture: Texture2D) -> Vector2:
+	if not _material_centres.has(id):
+		var image := texture.get_image()
+		var used := image.get_used_rect() if image else Rect2i()
+		_material_centres[id] = Vector2.ZERO if used.size == Vector2i.ZERO else \
+			(Vector2(used.get_center()) - Vector2(image.get_size()) * 0.5) / Vector2(image.get_size())
+	return _material_centres[id]
+
+
+## Approved box or chest picture on its stage. The closed and open pictures share one square and one
+## base line, so they swap without a jump. `height` is the visible height of the open picture, which
+## fills 180 of the square's 192 px.
+static func box_sprite(canvas: CanvasItem, id: String, center: Vector2, height: float, opened: bool, dim := false) -> bool:
+	var texture := material_icon(id + "_open" if opened else id)
+	if not texture:
+		return false
+	var side := Vector2.ONE * height * 192.0 / 180.0
+	canvas.draw_texture_rect(texture, Rect2(center - side * 0.5, side), false,
+		Color(1, 1, 1, 0.4) if dim else Color.WHITE)
+	return true
 
 
 ## Forge material icon: the approved picture when there is one, else a charm or a stone drawn in code.
@@ -166,7 +193,8 @@ static func material(canvas: CanvasItem, center: Vector2, radius: float, id: Str
 	var texture := material_icon(id)
 	if texture:
 		var side := Vector2.ONE * radius * 2.4
-		canvas.draw_texture_rect(texture, Rect2(center - side * 0.5, side), false,
+		var middle := center - _material_centre(id, texture) * side
+		canvas.draw_texture_rect(texture, Rect2(middle - side * 0.5, side), false,
 			Color(1, 1, 1, 0.4) if dim else Color.WHITE)
 		return
 	if id.begins_with("charm_"):
@@ -177,8 +205,8 @@ static func material(canvas: CanvasItem, center: Vector2, radius: float, id: Str
 		stone(canvas, center, radius, color.lerp(PAPER, 0.6) if dim else color)
 
 
-## PLACEHOLDER for the lucky box until its icon passes both approval gates: the same red plate with a
-## question mark as the shop's box screen, so the bag and the shop show one look.
+## Fallback for the lucky box when its picture (art/items/stones/box_lucky.png) is missing: a red plate
+## with a question mark.
 static func box_mark(canvas: CanvasItem, center: Vector2, radius: float, color: Color, dim := false) -> void:
 	var fill := color.lerp(PAPER, 0.5) if dim else color
 	var plate := Rect2(center - Vector2(radius * 0.85, radius * 0.75), Vector2(radius * 1.7, radius * 1.5))

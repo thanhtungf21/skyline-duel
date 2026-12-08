@@ -341,10 +341,16 @@ static func use_stone(action: StoneAction, target_id: String, stone_id: String, 
 	return Profile.update(_use_stone.bind(action, target_id, stone_id, receipt, randf(), lucky))
 
 
-## One enhancement attempt as the forge screen sets it up: 1–3 stones of one tier, at most one luck charm
-## (its id, "" for none, or true for the 25% charm) and the optional protection charm.
+## Convenience request for 1–3 stones from a single stack.
 static func enhance_request(stone_id: String, quantity := 1, lucky: Variant = "", protect := false) -> Dictionary:
 	return {"stone": stone_id, "quantity": quantity, "lucky": Stones.luck_charm(lucky), "protect": protect}
+
+
+static func _enhance_stacks(request: Dictionary) -> Dictionary:
+	if request.has("stones"):
+		var stacks: Variant = request.stones
+		return stacks if stacks is Dictionary else {}
+	return {str(request.get("stone", "")): int(request.get("quantity", 1))}
 
 
 ## Current level, the chance of the next attempt and the level after a miss; the forge screen and the
@@ -353,10 +359,12 @@ static func enhance_preview(profile: Dictionary, target_id: String, request: Dic
 	target_id = Catalog.weapon_base_id(target_id)
 	var cap := enhancement_cap(Catalog.item(target_id))
 	var level := Stones.enhance_level(Profile.item_record(profile, target_id), cap)
-	var stone := Stones.item(str(request.get("stone", "")))
 	var chance := 0.0
-	if level < cap and stone.get("family") == "enhance":
-		chance = Stones.enhance_chance(level + 1, stone.tier, int(request.get("quantity", 1)), request.get("lucky", ""))
+	var stacks := _enhance_stacks(request)
+	if level < cap and _enhance_stone_problem(stacks).is_empty():
+		for id: String in stacks:
+			chance += Stones.enhance_chance(level + 1, Stones.item(id).tier, stacks[id], request.get("lucky", ""))
+		chance = minf(100.0, chance)
 	return {"level": level, "next": mini(level + 1, cap), "cap": cap, "chance": chance,
 		"miss": Stones.enhance_result(level, false, bool(request.get("protect", false)))}
 
@@ -370,19 +378,34 @@ static func enhance_problem(profile: Dictionary, target_id: String, request: Dic
 	var cap := enhancement_cap(target)
 	if Stones.enhance_level(record, cap) >= cap:
 		return "Đã đạt +%d" % cap
-	var stone_id := str(request.get("stone", ""))
-	if Stones.item(stone_id).get("family") != "enhance":
-		return "Chọn đá cường hóa"
-	var quantity := int(request.get("quantity", 1))
-	if quantity < 1 or quantity > Stones.MAX_ENHANCE_STONES:
-		return "Đặt 1–%d viên mỗi lần" % Stones.MAX_ENHANCE_STONES
-	if Stones.count(profile, stone_id) < quantity:
-		return "Không đủ %s" % Stones.item(stone_id).name
+	var stacks := _enhance_stacks(request)
+	var issue := _enhance_stone_problem(stacks)
+	if not issue.is_empty():
+		return issue
+	for id: String in stacks:
+		if Stones.count(profile, id) < stacks[id]:
+			return "Không đủ %s" % Stones.item(id).name
 	var luck := Stones.luck_charm(request.get("lucky", ""))
 	if not luck.is_empty() and Stones.count(profile, luck) < 1:
 		return "Đã hết %s" % Stones.CHARMS[luck].name
 	if request.get("protect", false) and Stones.count(profile, Stones.PROTECT) < 1:
 		return "Đã hết Bùa bảo vệ"
+	return ""
+
+
+static func _enhance_stone_problem(stacks: Dictionary) -> String:
+	if stacks.is_empty():
+		return "Chọn đá cường hóa"
+	var total := 0
+	for id: Variant in stacks:
+		if not id is String or Stones.item(id).get("family") != "enhance":
+			return "Chọn đá cường hóa"
+		var count: Variant = stacks[id]
+		if not count is int or count < 1 or count > Stones.MAX_ENHANCE_STONES:
+			return "Đặt 1–%d viên mỗi lần" % Stones.MAX_ENHANCE_STONES
+		total += count
+	if total > Stones.MAX_ENHANCE_STONES:
+		return "Đặt 1–%d viên mỗi lần" % Stones.MAX_ENHANCE_STONES
 	return ""
 
 
@@ -406,7 +429,9 @@ static func _enhance(profile: Dictionary, target_id: String, request: Dictionary
 	var record := Profile.item_record(profile, target_id)
 	record.enhance_level = level
 	record.enhance_xp = Stones.LEVEL_XP[level]
-	var changes := {str(request.stone): -int(request.get("quantity", 1))}
+	var changes := _enhance_stacks(request).duplicate()
+	for id: String in changes:
+		changes[id] = -changes[id]
 	var luck := Stones.luck_charm(request.get("lucky", ""))
 	if not luck.is_empty():
 		changes[luck] = -1

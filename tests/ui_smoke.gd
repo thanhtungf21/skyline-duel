@@ -616,6 +616,26 @@ func _check_stones() -> void:
 		and is_equal_approx(Stones.enhance_chance(9, 1, 1, Stones.PROTECT), 1.2)
 		and Economy.charm_price(Stones.LUCKY_15) == 120 and Economy.charm_price(Stones.LUCKY_50) == 600,
 		"Luck charms multiply by 1.15, 1.25 and 1.5 and cost 120, 200 and 600 Gold")
+	var mixed := Profile.load_profile()
+	var mixed_armour := Profile.item_record(mixed, target)
+	mixed_armour.enhance_level = 8
+	mixed_armour.enhance_xp = Stones.LEVEL_XP[8]
+	mixed.stones[tier_one_enhance] = 2
+	mixed.stones[tier_five_enhance] = 1
+	var recipe := {"stones": {tier_one_enhance: 2, tier_five_enhance: 1}, "lucky": Stones.LUCKY}
+	_check(is_equal_approx(Economy.enhance_preview(mixed, target, recipe).chance, 27.0),
+		"Mixed tiers add their chances before the luck multiplier")
+	_check(Economy._enhance(mixed, target, recipe, "mixed-miss", 0.9) == OK
+		and Economy.stone_receipt(mixed, "mixed-miss").stones == {
+			tier_one_enhance: -2, tier_five_enhance: -1, Stones.LUCKY: -1}
+		and Stones.count(mixed, tier_one_enhance) == 0 and Stones.count(mixed, tier_five_enhance) == 0
+		and Economy.level(mixed) == 7,
+		"A mixed-tier miss spends each selected stack and records the downgrade")
+	mixed.stones[tier_one_enhance] = 2
+	_check(Economy._enhance(mixed, target, recipe, "mixed-miss", 0.9) == ERR_ALREADY_EXISTS
+		and Economy._enhance(mixed, target, recipe, "mixed-short", 0.0) == ERR_CANT_ACQUIRE_RESOURCE
+		and Stones.count(mixed, tier_one_enhance) == 2,
+		"A replay or a short stack leaves the remaining stones available")
 	var request := Economy.enhance_request(tier_one_enhance)
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.stones[tier_one_enhance] = 4
@@ -1593,20 +1613,33 @@ func _check_lobby() -> void:
 	await _mouse_click(workshop.item_cells[1].get_global_rect().get_center())
 	_check(workshop.target_id == workshop._forgeable_ids()[1], "Clicking an equipment cell puts it on the bench")
 	await _mouse_click(workshop.item_cells[0].get_global_rect().get_center())
-	workshop.stone_id = Stones.key("enhance", 1)
-	workshop._build()
-	await _mouse_click(workshop.stone_slots[2].get_global_rect().get_center())
-	_check(workshop.quantity == 3, "An empty bench stone slot fills the stones up to it")
-	await _mouse_click(workshop.stone_slots[1].get_global_rect().get_center())
-	_check(workshop.quantity == 1, "A filled bench stone slot gives stones back")
-	# The lucky box above can drop a level 2 stone, so pin the stock to one before checking the cap.
+	var forge_tier_one := Stones.key("enhance", 1)
+	var forge_tier_two := Stones.key("enhance", 2)
 	Profile.update(func(data: Dictionary) -> Error:
-		data.stones[Stones.key("enhance", 2)] = 1
+		data.stones[forge_tier_one] = 3
+		data.stones[forge_tier_two] = 1
 		return OK)
 	workshop.profile = Profile.load_profile()
-	workshop.stone_id = Stones.key("enhance", 2)
+	workshop.enhance_stones.clear()
 	workshop._build()
-	_check(workshop.stone_slots[1].disabled, "Quantity stays within the stones owned")
+	await _mouse_click(workshop.prop_cells[0].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await _mouse_click(workshop.prop_cells[1].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await _mouse_click(workshop.prop_cells[1].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(workshop.enhance_stones == [forge_tier_one, forge_tier_two],
+		"Right click mixes tiers in the forge and respects each stack's stock")
+	await _mouse_click(workshop.prop_cells[0].get_global_rect().get_center())
+	await _mouse_click(workshop.prop_cells[0].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(workshop.enhance_stones == [forge_tier_one, forge_tier_two, forge_tier_one],
+		"Left click can still add a stone, and the fourth stone is blocked")
+	await _mouse_click(workshop.stone_slots[1].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(workshop.enhance_stones == [forge_tier_one, forge_tier_one],
+		"Right click removes only the selected bench stone")
+	await _mouse_click(workshop.stone_slots[0].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await _mouse_click(workshop.stone_slots[0].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(workshop.enhance_stones.is_empty() and workshop.action_button.disabled
+		and Stones.count(Profile.load_profile(), forge_tier_one) == 3,
+		"Right click can empty the bench without spending any stones")
+	await _mouse_click(workshop.prop_cells[1].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
 	_check(workshop.lucky == workshop.shown_luck and not workshop.lucky.is_empty(),
 		"The luck charm toggles from the forge panel")
@@ -1635,8 +1668,13 @@ func _check_lobby() -> void:
 	_check(Stones.count(Profile.load_profile(), Stones.LUCKY) == charms_before + 1
 		and Economy.balance(Profile.load_profile(), "gold") == gold_before - Economy.charm_price(Stones.LUCKY)
 		and workshop.status.text.begins_with("Đã mua"), "The forge buy button sells a luck charm for gold")
+	await _mouse_click(workshop.prop_cells[0].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	workshop.continuous = true
 	await _mouse_click(workshop.action_button.get_global_rect().get_center())
 	_check(workshop.banner.visible and workshop.status.text.begins_with("Thành công"), "A forge shows the result banner")
+	_check(not workshop.running and workshop.enhance_stones == [forge_tier_one]
+		and Stones.count(Profile.load_profile(), forge_tier_one) == 2,
+		"Continuous enhancement stops when one tier runs out and keeps the remaining selection")
 	# Hợp thành: pick a stone in the stock grid, then compose it onto a clean item at 100%.
 	var compose_target: String = workshop._forgeable_ids()[0]
 	var kept_stones: Dictionary = Profile.load_profile().stones.duplicate()

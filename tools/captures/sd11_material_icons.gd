@@ -49,8 +49,7 @@ func _run() -> void:
 		await _frames(6)
 		var workshop = menu.workshop
 		workshop._switch(0)
-		workshop.stone_id = Stones.key("enhance", 5)
-		workshop.quantity = 2
+		workshop.enhance_stones.assign([Stones.key("enhance", 5), Stones.key("enhance", 5)])
 		workshop.lucky = Stones.LUCKY_50
 		workshop.protect = true
 		workshop._build()

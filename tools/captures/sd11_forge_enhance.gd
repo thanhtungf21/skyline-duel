@@ -46,16 +46,14 @@ func _run() -> void:
 		var workshop = menu.workshop
 		workshop._build()
 		await _shot("1-trang-bi", size)
-		workshop.stone_id = Stones.key("enhance", 3)
-		workshop.quantity = 2
+		workshop.enhance_stones.assign([Stones.key("enhance", 1), Stones.key("enhance", 3), Stones.key("enhance", 5)])
 		workshop.lucky = Stones.LUCKY_50
 		workshop.protect = true
 		workshop._build()
 		await _shot("2-da-va-bua", size)
 		workshop.lucky = ""
 		workshop.protect = false
-		workshop.quantity = 1
-		workshop.stone_id = Stones.key("enhance", 5)
+		workshop.enhance_stones.assign([Stones.key("enhance", 5)])
 		workshop._build()
 		workshop._press_enhance()
 		await _frames(12)

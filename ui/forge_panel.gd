@@ -34,7 +34,8 @@ var surface: Panel
 var _result := ""
 ## Cường hóa tab after the Gunny PC Tiệm rèn: charm slots with buy buttons, stones in a cross around the item,
 ## chance split by source, hammer, and equipment and prop grids.
-var quantity := 1
+var enhance_stones: Array[String] = []
+var last_enhance_stone := ""
 ## Luck charm id used by the next attempt, "" for none; one attempt takes at most one luck charm.
 var lucky := ""
 ## Luck charm the bench slot shows and buys: the one in use, else the last one picked.
@@ -58,10 +59,21 @@ func _ready() -> void:
 	else:
 		var stone := Stones.item(initial_item)
 		if not stone.is_empty():
-			stone_id = initial_item
-			mode = Economy.StoneAction.ENHANCE if stone.family == "enhance" else Economy.StoneAction.COMPOSE
+			if stone.family == "enhance":
+				last_enhance_stone = initial_item
+			else:
+				stone_id = initial_item
+				mode = Economy.StoneAction.COMPOSE
 		elif Catalog.is_demo_visible(initial_item) and Economy.can_forge(Catalog.item(initial_item)):
 			target_id = Catalog.weapon_base_id(initial_item)
+	if Stones.count(profile, last_enhance_stone) == 0:
+		for tier in range(1, Stones.MAX_TIER + 1):
+			var id := Stones.key("enhance", tier)
+			if Stones.count(profile, id) > 0:
+				last_enhance_stone = id
+				break
+	if Stones.count(profile, last_enhance_stone) > 0:
+		enhance_stones.append(last_enhance_stone)
 	_repeat = Timer.new()
 	_repeat.one_shot = true
 	_repeat.wait_time = 0.7
@@ -364,7 +376,10 @@ func _target_name(id: String) -> String:
 
 
 func _enhance_request() -> Dictionary:
-	return Economy.enhance_request(stone_id, quantity, lucky, protect)
+	var stacks := {}
+	for id in enhance_stones:
+		stacks[id] = int(stacks.get(id, 0)) + 1
+	return {"stones": stacks, "lucky": lucky, "protect": protect}
 
 
 func _build_enhance() -> void:
@@ -376,17 +391,13 @@ func _build_enhance() -> void:
 		var id := Stones.key("enhance", tier)
 		if Stones.count(profile, id) > 0:
 			stones.append(id)
-	if Stones.item(stone_id).get("family") != "enhance" or (Stones.count(profile, stone_id) == 0 and not stones.is_empty()):
-		stone_id = stones[0] if not stones.is_empty() else Stones.key("enhance", 1)
-	var owned := Stones.count(profile, stone_id)
-	var most := maxi(1, mini(owned, Stones.MAX_ENHANCE_STONES))
-	quantity = clampi(quantity, 1, most)
+	if not stones.has(last_enhance_stone):
+		last_enhance_stone = stones[0] if not stones.is_empty() else ""
 	_settle_luck()
 	protect = protect and Stones.count(profile, Stones.PROTECT) > 0
-	var preview := Economy.enhance_preview(profile, target_id, _enhance_request())
-	var base: float = Economy.enhance_preview(profile, target_id,
-		Economy.enhance_request(stone_id, quantity, "", protect)).chance
-	var stone: Dictionary = Stones.item(stone_id)
+	var request := _enhance_request()
+	var preview := Economy.enhance_preview(profile, target_id, request)
+	var base: float = Economy.enhance_preview(profile, target_id, {"stones": request.stones}).chance
 
 	# Forge bench: charms on the left with their buy buttons, stones in a cross around the item.
 	var left := S.panel(surface, Rect2(12, 52, 490, 262), S.SAND)
@@ -414,19 +425,22 @@ func _build_enhance() -> void:
 			item_slot.draw_string(item_slot.get_theme_default_font(), Vector2(4, 82), "+%d" % forged,
 				HORIZONTAL_ALIGNMENT_RIGHT, 80, 15, S.TEAL))
 	stone_slots.clear()
-	for index in 3:
+	for index in Stones.MAX_ENHANCE_STONES:
 		var bounds: Rect2 = [Rect2(180, 8, 68, 68), Rect2(268, 94, 68, 68), Rect2(180, 180, 68, 68)][index]
-		var filled := index < quantity and owned > 0
-		var addable := not filled and index < mini(owned, Stones.MAX_ENHANCE_STONES)
+		var filled := index < enhance_stones.size()
+		var addable := not filled and _can_add_enhance_stone(last_enhance_stone)
 		var cell := _slot(left, bounds, filled, _set_stone_slot.bind(index))
 		cell.disabled = running or not (filled or addable)
-		cell.tooltip_text = ("%s · bấm để bỏ bớt" % stone.name) if filled \
-			else ("Bấm để thêm 1 viên" if addable else "Cần thêm %s" % stone.name)
-		var color: Color = stone.color
-		var shown := stone_id
+		var shown := enhance_stones[index] if filled else last_enhance_stone
+		var stone := Stones.item(shown)
+		if filled:
+			cell.button_mask |= MOUSE_BUTTON_MASK_RIGHT
+			cell.tooltip_text = "%s · chuột phải để bỏ" % stone.name
+		elif addable:
+			cell.tooltip_text = "Thêm 1 %s" % stone.name
 		cell.draw.connect(func() -> void:
 			if filled:
-				S.material(cell, cell.size * 0.5 + Vector2(0, 2), 20, shown, color)
+				S.material(cell, cell.size * 0.5 + Vector2(0, 2), 20, shown, stone.color)
 			elif addable:
 				cell.draw_string(cell.get_theme_default_font(), Vector2(0, 44), "+",
 					HORIZONTAL_ALIGNMENT_CENTER, cell.size.x, 26, S.MUTED))
@@ -490,7 +504,7 @@ func _build_enhance() -> void:
 			.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	S.label(right, Rect2(12, 129, 110, 22), "② Đạo cụ", 14)
-	var prop_hint := S.label(right, Rect2(122, 130, 236, 20), "Bấm đá để thêm, bấm bùa để dùng", 13, S.MUTED)
+	var prop_hint := S.label(right, Rect2(122, 130, 236, 20), "Chuột phải để thêm đá", 13, S.MUTED)
 	prop_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var props := stones.duplicate()
 	for charm_id: String in Stones.CHARMS:
@@ -504,10 +518,16 @@ func _build_enhance() -> void:
 			continue
 		var id := props[index]
 		var definition := Stones.item(id)
-		var chosen: bool = id == stone_id or id == lucky or (id == Stones.PROTECT and protect)
+		var is_stone: bool = definition.family == "enhance"
+		var chosen: bool = id in enhance_stones or id == lucky or (id == Stones.PROTECT and protect)
 		var cell := _slot(right, bounds, chosen, _choose_prop.bind(id))
 		cell.disabled = running
-		cell.tooltip_text = definition.name if definition.tier > 0 else "%s: %s" % [definition.name, definition.effect]
+		cell.set_meta("prop_id", id)
+		if is_stone:
+			cell.button_mask |= MOUSE_BUTTON_MASK_RIGHT
+			cell.tooltip_text = "%s · chuột phải để thêm" % definition.name
+		else:
+			cell.tooltip_text = "%s: %s" % [definition.name, definition.effect]
 		var color: Color = definition.color
 		var stock := Stones.count(profile, id)
 		cell.draw.connect(func() -> void:
@@ -613,26 +633,32 @@ func _choose_target(id: String) -> void:
 	(action_button if not action_button.disabled else item_cells[_forgeable_ids().find(id)]).grab_focus()
 
 
-## A stone in the stock grid picks that tier; the chosen tier again adds one more stone.
+func _can_add_enhance_stone(id: String) -> bool:
+	return not running and enhance_stones.size() < Stones.MAX_ENHANCE_STONES \
+		and Stones.count(profile, id) > enhance_stones.count(id)
+
+
 func _choose_prop(id: String) -> void:
 	if Stones.CHARMS.has(id):
 		_toggle_charm(id)
 		return
-	if id == stone_id:
-		quantity = mini(quantity + 1, mini(Stones.count(profile, id), Stones.MAX_ENHANCE_STONES))
-	else:
-		stone_id = id
-		quantity = 1
+	if not _can_add_enhance_stone(id):
+		return
+	last_enhance_stone = id
+	enhance_stones.append(id)
 	_result = ""
 	_build()
 	for cell in prop_cells:
-		if cell.tooltip_text == Stones.item(id).name:
+		if cell.get_meta("prop_id") == id:
 			cell.grab_focus()
+			break
 
 
-## Bench stone slot: a filled slot gives stones back down to it, an empty one fills up to it.
 func _set_stone_slot(index: int) -> void:
-	quantity = maxi(1, index) if index < quantity else index + 1
+	if index < enhance_stones.size():
+		enhance_stones.remove_at(index)
+	elif _can_add_enhance_stone(last_enhance_stone):
+		enhance_stones.append(last_enhance_stone)
 	_result = ""
 	_build()
 	(stone_slots[index] if not stone_slots[index].disabled else action_button).grab_focus()
@@ -706,6 +732,14 @@ func _enhance_once() -> void:
 	changed.emit(profile)
 	if running and not Economy.enhance_problem(profile, target_id, _enhance_request()).is_empty():
 		running = false
+	# Reuse the same recipe while affordable. Once stopped, keep only stones still in stock.
+	var available: Dictionary = profile.stones.duplicate()
+	for index in range(enhance_stones.size() - 1, -1, -1):
+		var id := enhance_stones[index]
+		if int(available.get(id, 0)) > 0:
+			available[id] -= 1
+		else:
+			enhance_stones.remove_at(index)
 	_build()
 	if result == OK:
 		_show_banner(success)

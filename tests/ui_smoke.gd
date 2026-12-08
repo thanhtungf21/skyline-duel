@@ -1464,6 +1464,44 @@ func _check_lobby() -> void:
 		and opened.ledger.back().operation == "box_open", "Mở 1 spends the box and shows its drop")
 	shop._close_box()
 	_check(not shop.box_view.visible, "The box view closes")
+	# SD-18: the fortune chest view buys a chest and a key, opens the ring and spins once.
+	Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = maxi(int(data.wallet.gold), 1000)
+		data.stones.erase("chest_fortune")
+		data.stones.erase("key_fortune")
+		data.erase("fortune")
+		return OK)
+	shop.profile = Profile.load_profile()
+	# Picking a card hides the bag link; the bag-link checks below still need it.
+	var bag_link_shown: bool = shop.bag_link.visible
+	shop._pick("chest_fortune")
+	var fortune = shop.fortune
+	_check(fortune.visible and fortune.tiles.size() == 18 and fortune.open_button.text.begins_with("Mua rương")
+		and fortune.spin_button.disabled, "The fortune view shows a sample ring and offers a chest")
+	await _mouse_click(fortune.open_button.get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_ok.text == "Mua 1 món", "Buying a chest confirms one chest")
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	_check(fortune.visible and fortune.open_button.text == "Mở rương"
+		and Stones.count(Profile.load_profile(), "chest_fortune") == 1, "The bought chest is ready to open")
+	await _mouse_click(fortune.open_button.get_global_rect().get_center())
+	_check(not fortune.open_button.visible and fortune.spin_button.disabled and fortune.issue_label.text.contains("cần 1")
+		and fortune.buy_keys.text.begins_with("Mua 1 chìa"), "An open ring waits for one key and says so")
+	await _mouse_click(fortune.buy_keys.get_global_rect().get_center())
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	_check(not fortune.spin_button.disabled and fortune.spin_button.text == "Quay · 1 chìa", "One key unlocks the first spin")
+	await _mouse_click(fortune.spin_button.get_global_rect().get_center())
+	var spun := Profile.load_profile()
+	_check(fortune.is_spinning() and fortune.spin_button.text == "Bỏ qua" and Stones.count(spun, "key_fortune") == 0
+		and spun.ledger.back().operation == "fortune_spin", "Quay saves the spin, then the light runs")
+	await _mouse_click(fortune.spin_button.get_global_rect().get_center())
+	var shown := 0.0
+	for slot: int in fortune._chances:
+		shown += fortune._chances[slot]
+	_check(not fortune.is_spinning() and fortune._won.size() == 1 and fortune.won_tiles[0].visible
+		and fortune._chances.size() == 17 and is_equal_approx(shown, 100.0), "Bỏ qua lands the light; 17 chances add up to 100%")
+	fortune.escape()
+	_check(not fortune.visible, "Escape closes the fortune view")
+	shop.bag_link.visible = bag_link_shown
 	var owner := {"items": [Profile.new_item("outfit_male_captain")], "stones": {},
 		"wallet": {"gold": 0, "premium": 0, "bound": 9999}}
 	_check(Shop.problem(owner, {"outfit_male_captain": 1}, shop.day).begins_with("Đã có")

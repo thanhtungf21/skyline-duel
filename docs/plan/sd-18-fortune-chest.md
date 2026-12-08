@@ -2,7 +2,7 @@
 
 Phương án B của [SD-17](sd-17-loot-box.md#còn-lại). Ngày 2026-12-08, người dùng cho lập kế hoạch theo đề xuất: chìa 40 Vàng, vòng 18 ô có ít nhất 2 ô hiếm, tỉ lệ công khai, món đã có đổi Vàng. Quà lấy theo bảng Rương Thần Tài của DDTank 4.1, đổi sang món Skyline đang có.
 
-Ngày 2026-12-08, người dùng **chốt theo đề xuất** (mục [Quyết định đã chốt](#quyết-định-đã-chốt-2026-12-08)). FC-1 (lớp luật) đã xong; FC-2 (màn) và FC-3 (hình) chưa làm.
+Ngày 2026-12-08, người dùng **chốt theo đề xuất** (mục [Quyết định đã chốt](#quyết-định-đã-chốt-2026-12-08)). FC-1 (lớp luật) và FC-2 (màn) đã xong; FC-3 (hình) chưa làm.
 
 ## Cơ chế gốc ở DDTank 4.1
 
@@ -129,7 +129,7 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
 ## Các bước
 
 1. **FC-1 · Luật.** Bảng, mở rương, quay, chi phí k chìa, gỡ ô, bảo đảm 2 ô Hiếm, receipt, lưu giữa chừng. Kiểm thử lớp luật. **Xong.**
-2. **FC-2 · Màn.** Vòng 18 ô, quay, tỉ lệ công khai, mua rương và chìa. UI smoke và ảnh 960×540, 640×360.
+2. **FC-2 · Màn.** Vòng 18 ô, quay, tỉ lệ công khai, mua rương và chìa. UI smoke và ảnh 960×540, 640×360. **Xong, chờ chơi thử.**
 3. **FC-3 · Hình.** Rương và chìa qua hai cổng, gộp với đợt hình Hòm may mắn nếu được.
 
 ## Tiêu chí nghiệm thu
@@ -163,6 +163,19 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
 - `equipment/catalog.json`: bảng `fortune_chests` › `chest_fortune` và hai món bán `chest_fortune`, `key_fortune`. `equipment/forge_stones.gd`: hai món là stack trong `BOXES`.
 - `tests/fortune_chest.gd`: bảng 37 dòng và 13 dòng Hiếm, 300 vòng đều có 18 ô khác nhau và ít nhất 2 ô Hiếm, lượt k trừ k chìa (36 chìa cho 8 lượt), ô trúng rời vòng, tỉ lệ còn lại cộng đúng 100%, không có lượt 9, receipt, kinh nghiệm, Xu khóa, trang phục đổi 150 Vàng, vòng còn đọc đúng sau khi lưu JSON, kết thúc sớm.
 - Rương và chìa đã bán được trong Đạo cụ › Hòm và nằm trong kho, nhưng **chưa có màn để mở và quay** (FC-2). Hình đang là viên đá vẽ bằng code.
+
+## FC-2 · Màn (xong 2026-12-08)
+
+`ui/fortune_panel.gd` (mới), mở khi bấm thẻ Rương Thần Tài ở Đạo cụ › Hòm. Cùng khung gỗ, bảng màu và nút với màn Hòm may mắn; `ui/shop_panel.gd` chỉ thêm chỗ mở, mua qua hộp xác nhận chung, Escape và ghi chú thẻ.
+
+- **Vòng:** 18 ô 56 px xếp quanh viền lưới 6×5, theo chiều kim đồng hồ, rương ở giữa trên bệ gỗ. Mỗi ô có hình món, số lượng ở góc và **dải tỉ lệ của lượt kế tiếp** ngay dưới (tỉ lệ thấy trước khi tiêu chìa, không giấu sau nút "?"). Ô Hiếm nền vàng, viền đỏ, có sao (không chỉ dựa vào màu). Ô đã trúng tối đi, có dấu tích, không còn tỉ lệ.
+- **Cột phải:** dải 8 lượt, mỗi ô ghi số chìa của lượt (lượt xong có tích, lượt kế sáng), tổng chìa còn cần để quay hết; số chìa đang có; nút **Quay · k chìa**; lý do khi khóa ("Lượt 3 cần 3 Chìa Thần Tài, đang có 1", "Đã hết lượt quay"); **Mua n chìa** (n là số chìa lượt kế còn thiếu, ít nhất 1); **Kết thúc sớm** bấm hai lần (lần đầu ghi số lượt sẽ mất); thẻ giấy giải thích luật, hoặc tên, bậc, tỉ lệ của ô đang rê chuột hay focus, hoặc món vừa trúng (kèm "đổi 150 Vàng" nếu đã có).
+- **Quay:** lượt được lưu trước, rồi đèn chạy qua các ô còn lại, chậm dần (0,03 → 0,17 giây mỗi bước, ít nhất 18 bước, khoảng 1,5 giây) và dừng ở ô trúng. Trong lúc chạy, nút đổi thành **Bỏ qua**; Escape cũng bỏ qua. Ô trúng nảy lên, món bay vào dải **Đã nhận**, tỉ lệ các ô còn lại cập nhật sau khi đèn dừng. Đèn không làm "suýt trúng" có chủ ý.
+- **Mở rương:** các ô lật ra theo chiều kim đồng hồ (0,025 giây mỗi ô). Chưa có rương: vòng mẫu mờ, nút **Mua rương · 100 Vàng**. Quay đủ 8 lượt: nút **Mở rương mới · còn n**.
+- **Bàn phím:** Tab qua các nút và 18 ô (focus hiện thẻ thông tin), Enter/Space bấm, Escape bỏ qua rồi đóng.
+- Hình rương vẫn là viên đá vẽ bằng code tới FC-3.
+- Kiểm thử: `tests/ui_smoke.gd` mua rương, mở vòng, thiếu chìa có lý do, mua chìa, quay, bỏ qua, 17 tỉ lệ còn lại cộng 100%, Escape đóng. Ảnh `captures/2026-12-08/sd18-ruong-than-tai/` (kịch bản `tools/captures/sd18_fortune_chest.gd`): chưa có rương, vòng mới, đang quay, sau 5 lượt, quay đủ 8, ở 960×540 và 640×360.
+- Lệch nhỏ: khi đèn đang chạy, dải lượt và số chìa đã nhảy sang lượt kế (lượt đã lưu), chỉ vòng và dải Đã nhận chờ đèn dừng.
 
 ## Đồ còn thiếu so với bảng DDTank
 

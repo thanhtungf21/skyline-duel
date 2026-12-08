@@ -1490,6 +1490,11 @@ func _check_lobby() -> void:
 	_check(workshop.quantity == 3, "An empty bench stone slot fills the stones up to it")
 	await _mouse_click(workshop.stone_slots[1].get_global_rect().get_center())
 	_check(workshop.quantity == 1, "A filled bench stone slot gives stones back")
+	# The lucky box above can drop a level 2 stone, so pin the stock to one before checking the cap.
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.key("enhance", 2)] = 1
+		return OK)
+	workshop.profile = Profile.load_profile()
 	workshop.stone_id = Stones.key("enhance", 2)
 	workshop._build()
 	_check(workshop.stone_slots[1].disabled, "Quantity stays within the stones owned")

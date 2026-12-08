@@ -18,10 +18,15 @@ const Shop = preload("res://equipment/shop.gd")
 ## Most boxes one press opens.
 const MAX_OPEN := 10
 const GOLD := "gold"
+## Reward lines that pay Xu khóa or character experience instead of an item (SD-18).
+const BOUND := "bound"
+const XP := "xp"
 
 
+## A box opened from its own view, one roll per box. The fortune chest and its key (SD-18) are stacks
+## in Stones.BOXES too but have no loot table here.
 static func is_box(id: String) -> bool:
-	return Stones.BOXES.has(id)
+	return Stones.BOXES.has(id) and not table(id).is_empty()
 
 
 static func table(box_id: String) -> Dictionary:
@@ -103,39 +108,67 @@ static func _open(profile: Dictionary, box_id: String, amount: int, receipt: Str
 	var refund := int(table(box_id).get("refund_gold", 0))
 	var now := int(Time.get_unix_time_from_system())
 	var miss := misses(profile, box_id)
-	var gold := 0
+	var money := {}
 	var stones := {box_id: -amount}
 	var drops: Array = []
 	for value in rolls:
 		var forced := limit > 0 and miss >= limit - 1
 		var line: Dictionary = lines[roll_index(lines, value, forced)]
-		var id: String = line.id
-		var drop := {"id": id, "count": int(line.count), "rare": bool(line.get("rare", false)), "pity": forced}
-		if id == GOLD:
-			gold += int(line.count)
-		elif not Stones.item(id).is_empty():
-			stones[id] = int(stones.get(id, 0)) + int(line.count)
-		elif Shop.owned(profile, id):
-			drop.refund = refund
-			gold += refund
-		else:
-			Shop._grant(profile, id, 1, now)
+		var drop := pay(profile, line, refund, now, money, stones)
+		drop.rare = bool(line.get("rare", false))
+		drop.pity = forced
 		miss = 0 if drop.rare else miss + 1
 		drops.append(drop)
+	var pity_book: Dictionary = profile.get("box_pity", {})
+	pity_book[box_id] = miss
+	profile.box_pity = pity_book
+	settle(profile, "box_open", money, stones, now).merge({"receipt": receipt, "item_id": box_id, "count": amount,
+		"drops": drops})
+	return OK
+
+
+## Grants one reward line {id, count} and returns its drop {id, count, refund?}. Currency and experience
+## add up in `money`, stacks in `stones`; `settle` writes both. A wearable the player already owns pays
+## `refund` Gold instead of a second copy. Shared by loot boxes and the fortune chest (SD-18).
+static func pay(profile: Dictionary, line: Dictionary, refund: int, now: int, money: Dictionary,
+		stones: Dictionary) -> Dictionary:
+	var id: String = line.id
+	var drop := {"id": id, "count": int(line.count)}
+	if id in [GOLD, BOUND, XP]:
+		money[id] = int(money.get(id, 0)) + int(line.count)
+	elif not Stones.item(id).is_empty():
+		stones[id] = int(stones.get(id, 0)) + int(line.count)
+	elif Shop.owned(profile, id):
+		drop.refund = refund
+		money[GOLD] = int(money.get(GOLD, 0)) + refund
+	else:
+		Shop._grant(profile, id, 1, now)
+	return drop
+
+
+## Applies what `pay` gathered and writes one ledger line; returns it so the caller can add its receipt.
+## A stack that `stones` spends down to 0 leaves the profile.
+static func settle(profile: Dictionary, operation: String, money: Dictionary, stones: Dictionary,
+		now: int) -> Dictionary:
 	if not profile.has("stones"):
 		profile.stones = {}
 	for id: String in stones:
 		profile.stones[id] = clampi(Stones.count(profile, id) + int(stones[id]), 0, Profile.MAX_BALANCE)
-	if count(profile, box_id) == 0:
-		profile.stones.erase(box_id)
-	var pity_book: Dictionary = profile.get("box_pity", {})
-	pity_book[box_id] = miss
-	profile.box_pity = pity_book
-	var paid := mini(gold, Profile.MAX_BALANCE - Economy.balance(profile, GOLD))
-	Economy._record(profile, "box_open", {GOLD: paid} if paid > 0 else {}, now)
-	profile.ledger.back().merge({"receipt": receipt, "item_id": box_id, "count": amount, "stones": stones,
-		"drops": drops})
-	return OK
+		if int(stones[id]) < 0 and int(profile.stones[id]) == 0:
+			profile.stones.erase(id)
+	var delta := {}
+	for currency: String in [GOLD, BOUND]:
+		var paid := mini(int(money.get(currency, 0)), Profile.MAX_BALANCE - Economy.balance(profile, currency))
+		if paid > 0:
+			delta[currency] = paid
+	Economy._record(profile, operation, delta, now)
+	var entry: Dictionary = profile.ledger.back()
+	entry.stones = stones
+	if int(money.get(XP, 0)) > 0:
+		var xp := mini(int(money[XP]), Profile.MAX_BALANCE - int(profile.get("xp", 0)))
+		profile.xp = int(profile.get("xp", 0)) + xp
+		entry.xp = xp
+	return entry
 
 
 ## Drops of a finished open, in order: [{id, count, rare, pity, refund?}].

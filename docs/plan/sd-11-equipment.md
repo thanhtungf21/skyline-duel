@@ -339,7 +339,7 @@ Túi nhân vật đặt người mặc ở giữa cột trái, các ô **Mũ/Nó
 | 4 | 60% | +8 |
 | 5 | 45% | +10 |
 
-- **Cường hóa theo gunny-online (thay luật XP và bảng Gunny PC từ 2026-12-08).** Luật, màn Xưởng và nguồn ở [mục riêng](#cường-hóa-theo-gunny-online). Mũ hoặc áo được +2 Thủ mỗi cấp, tối đa +5. Vũ khí rèn tới +12 và tăng sát thương gốc theo [công thức lũy tiến](#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
+- **Cường hóa theo gunny-online (thay luật XP và bảng Gunny PC từ 2026-12-08).** Luật, màn Xưởng và nguồn ở [mục riêng](#cường-hóa-theo-gunny-online). Mũ hoặc áo được +2 Thủ mỗi cấp, tối đa +12 như vũ khí (nâng từ +5 ngày 2026-12-08). Vũ khí rèn tới +12 và tăng sát thương gốc theo [công thức lũy tiến](#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
 - Hồ sơ từ luật XP giữ cấp đã đạt. Phần XP lẻ giữa hai cấp bị bỏ. `LEVEL_XP` chỉ còn dùng để đọc hồ sơ cũ.
 - Hợp thành tiêu một viên và 80 Vàng nhân cấp đá. Chu Tước tăng Công, Huyền Vũ tăng Thủ, Thanh Long tăng Nhanh, Bạch Hổ tăng May mắn. Thành công thay bậc thấp hơn của cùng thuộc tính. Thất bại giữ bậc đã có. Mũ, áo và vũ khí có chỉ số dùng được cả hai thao tác.
 - Dung luyện tiêu bốn viên cùng loại và cấp cùng 20 Vàng nhân cấp đá. Thành công 100% và nhận một viên cùng loại ở cấp kế. Cấp 5 là giới hạn.
@@ -357,8 +357,9 @@ Người dùng chọn cơ chế, bố cục và cách triển khai của gunny-o
 - **Tỷ lệ** = ô trong bảng × 2^(cấp đá − 1) × số viên, tối đa 100%. Mỗi lượt đặt 1–3 viên **cùng cấp**. Bùa may mắn nhân thêm 1,25. Ví dụ ba đá cấp 5 lên +9: 1,2% × 16 × 3 = 57,6%. Lên +12 với ba đá cấp 5 và bùa may: 9%.
 - **Thất bại** giữ cấp khi trang bị đang dưới +5. Từ +5 trở lên tụt một cấp, trừ khi dùng Bùa bảo vệ. Đá và bùa đã chọn bị tiêu cả khi thành công lẫn thất bại. Cường hóa **không thu Vàng**.
 - **Bùa** là hai vật phẩm mới trong kho đá: `charm_lucky` (Bùa may mắn 25%) và `charm_protect` (Bùa bảo vệ). Hồ sơ mới nhận 2 viên mỗi loại. Chốt 2026-12-08: mua bằng Vàng ngay trong tab Cường hóa, nút "Mua" cạnh mỗi ô tích bùa, mỗi lần một viên. Bùa may 200 Vàng, Bùa bảo vệ 300 Vàng (`Stones.CHARMS.price`, cùng giá khu Rèn của Cửa hàng SD-16). Giữ tối đa 99 viên mỗi loại. Code: `Economy.charm_price`, `charm_problem`, `buy_charm`; sổ giao dịch ghi `buy_charm` kèm `item_id`.
-- **Trần cấp giữ theo Skyline**: vũ khí +12, mũ và áo +5 (gunny-online lên +15). Vì vậy luật tụt cấp hiện chỉ áp cho vũ khí.
-- **Màn Xưởng, tab Cường hóa** theo bố cục `ForgeScreen`: bên trái có ô trang bị (cấp hiện tại → kế), ô đá với nút − xN +, tỷ lệ kèm thanh, hậu quả khi thất bại, ba ô tích Bùa may mắn, Bùa bảo vệ và Liên tục, cùng nút búa Cường hóa. Bên phải là lưới kho 7×4. Chọn trang bị xong, lưới chuyển sang đá. Bấm ô trang bị hoặc ô đá để đổi lưới. Liên tục rèn lại sau 0,7 giây cho tới khi bấm Dừng, hết đá hoặc bùa, hoặc chạm trần. Kết quả hiện chữ "Thành công!" hoặc "Thất bại" nổi lên trên ô trang bị, như `forge789`.
+- **Trần cấp giữ theo Skyline**: vũ khí, mũ và áo cùng +12 (gunny-online lên +15). Luật tụt cấp áp cho cả ba. Mũ hoặc áo +12 cho +24 Thủ.
+- **Chữ kết quả** theo `forge789` của gunny-online: "Thành công !!" đỏ viền trắng, "Thất bại . . ." xám nhạt viền đậm, chữ đậm tròn (Baloo ExtraBold) có bóng, nổi lên trên ô trang bị rồi mờ dần.
+- **Màn Xưởng, tab Cường hóa** theo ảnh Tiệm rèn Gunny PC người dùng gửi (2026-12-08), thay bố cục `ForgeScreen` cũ. Bàn rèn bên trái: cột bùa có ô Bùa may và Bùa bảo vệ, mỗi ô kèm nút "Mua · giá"; ô trang bị ở giữa với ba ô đá trên, phải, dưới. Bấm ô đá trống để thêm tới ô đó, bấm ô đá đầy để bỏ bớt. Cột số đọc: cấp "+a → +b" (ở trần ghi "tối đa"), Tỷ lệ gốc, Bùa may, Tổng, hậu quả khi trượt, ô tích Liên tục, nút Cường hóa. Bên phải hai lưới 7×2: ① Trang bị, ② Đạo cụ gồm đá cường hóa và bùa. Bấm đá chọn cấp, bấm lại cùng cấp thêm một viên; bấm bùa để bật hoặc tắt. Liên tục rèn lại sau 0,7 giây cho tới khi bấm Dừng, hết đá hoặc bùa, hoặc chạm trần. Kết quả hiện chữ "Thành công!" hoặc "Thất bại" nổi lên trên ô trang bị. Không làm hàng Guild, VIP và nút mua đá vì Skyline chưa có các nguồn này; đá bán ở khu Cường hóa của Cửa hàng SD-16.
 - **Code:** `Stones.BASE_CHANCE`, `Stones.enhance_chance`, `Stones.enhance_result`, `Economy.enhance_request`, `Economy.enhance`, `ui/forge_panel.gd` (`_build_enhance`). Kiểm thử trong `tests/ui_smoke.gd` (`_check_stones` và mục Xưởng). Kịch bản chụp: `tools/captures/sd11_forge_enhance.gd`.
 - **Icon đá:** đá cấp 1–4 đổi màu cả viên như gunny-online. Đá cấp 5 làm lại thành đá cầu vồng bảy màu. Brief giao Codex: `captures/2026-12-08/sd11-da-cuong-hoa/BRIEF.md`, qua hai cổng duyệt.
 
@@ -430,7 +431,7 @@ Tivi +11 và Noel +12 phân biệt làm tròn gần nhất với bỏ phần l�
 
 Với dữ liệu local hiện tại, vũ khí gốc 220 đạt 354 ở +5. Pháo gốc 225 đạt 362. Khi xây đường tăng HP theo cấp nhân vật, dùng tỷ lệ mất máu của phát chuẩn để chọn mốc. Ví dụ mốc hiện tại là 220/1.000 ≈ 22% khi trúng thẳng. Nếu giữ tỷ lệ này, mức Sát thương 354 ở +5 hoặc 690 dự kiến ở +12 của Ống gió tương ứng khoảng 1.610 hoặc 3.140 HP trước các lớp phòng thủ. Cấp nhân vật tương ứng cần chốt khi thiết kế HP.
 
-Xưởng local dùng XP với trần +12 cho vũ khí và +5 cho nón, áo. Hồ sơ cũ giữ cấp, XP và Hợp thành. Mốc số phát hạ gục theo cấp nhân vật và kèo lệch cấp chờ thiết kế tăng HP và chơi thử.
+Xưởng local từng dùng XP với trần +12 cho vũ khí và +5 cho nón, áo. Từ 2026-12-08 cả ba cùng trần +12. Hồ sơ cũ giữ cấp, XP và Hợp thành. Mốc số phát hạ gục theo cấp nhân vật và kèo lệch cấp chờ thiết kế tăng HP và chơi thử.
 
 ### Bốn thuộc tính vũ khí theo Gunny WOW
 

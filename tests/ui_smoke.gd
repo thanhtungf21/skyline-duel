@@ -619,7 +619,16 @@ func _check_stones() -> void:
 		"A miss below +5 keeps the level, spends the stone and costs no Gold")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		return Economy._enhance(data, target, request, "enhance-hit", 0.0)) == OK
-		and Economy.level(Profile.load_profile()) == 5, "A hit raises the armour to its +5 cap")
+		and Economy.level(Profile.load_profile()) == 5, "A hit raises the armour to +5")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		var armour := Profile.item_record(data, target)
+		armour.enhance_level = 11
+		armour.enhance_xp = Stones.LEVEL_XP[11]
+		data.stones[tier_one_enhance] = 4
+		return Economy._enhance(data, target, request, "enhance-cap", 0.0)) == OK
+		and Economy.level(Profile.load_profile()) == 12
+		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).defence == 12 * Economy.DEFENCE_PER_LEVEL,
+		"Armour reaches the same +12 cap as weapons and adds Thủ for every level")
 	_check(Economy.enhance(target, Economy.enhance_request(""), "empty") != OK
 		and Economy.enhance_problem(Profile.load_profile(), target, Economy.enhance_request(tier_five_enhance, 4)) != "",
 		"Enhancement needs one to three stones")
@@ -1367,13 +1376,20 @@ func _check_lobby() -> void:
 	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
 	var workshop = menu.workshop
-	_check(workshop.grid_cells.size() > 0 and not workshop.picking_stone, "The forge opens on the equipment grid")
-	await _mouse_click(workshop.grid_cells[0].get_global_rect().get_center())
-	_check(workshop.picking_stone, "Choosing equipment moves the grid to enhancement stones")
+	_check(workshop.item_cells.size() > 1 and workshop.prop_cells.size() > 0 and workshop.stone_slots.size() == 3,
+		"The forge shows the bench, the equipment grid and the prop grid together")
+	await _mouse_click(workshop.item_cells[1].get_global_rect().get_center())
+	_check(workshop.target_id == workshop._forgeable_ids()[1], "Clicking an equipment cell puts it on the bench")
+	await _mouse_click(workshop.item_cells[0].get_global_rect().get_center())
+	workshop.stone_id = Stones.key("enhance", 1)
+	workshop._build()
+	await _mouse_click(workshop.stone_slots[2].get_global_rect().get_center())
+	_check(workshop.quantity == 3, "An empty bench stone slot fills the stones up to it")
+	await _mouse_click(workshop.stone_slots[1].get_global_rect().get_center())
+	_check(workshop.quantity == 1, "A filled bench stone slot gives stones back")
 	workshop.stone_id = Stones.key("enhance", 2)
 	workshop._build()
-	await _mouse_click(workshop.quantity_buttons[1].get_global_rect().get_center())
-	_check(workshop.quantity == 1, "Quantity stays within the stones owned")
+	_check(workshop.stone_slots[1].disabled, "Quantity stays within the stones owned")
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
 	_check(workshop.lucky, "The luck charm toggles from the forge panel")
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())

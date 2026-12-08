@@ -2,7 +2,8 @@ extends RefCounted
 ## Stone IDs are stable stack keys in the local profile.
 ## LEVEL_XP is kept so profiles saved by the old XP forge read back at the same level.
 const MAX_TIER := 5
-const ARMOR_MAX_LEVEL := 5
+## Hats and shirts share the weapon cap since 2026-12-08 (gunny-online lets armour reach +15).
+const ARMOR_MAX_LEVEL := 12
 const WEAPON_MAX_LEVEL := 12
 const LEVEL_XP := [0, 5, 17, 41, 83, 153, 237, 335, 447, 573, 713, 867, 1035]
 const CHANCES := [100, 90, 75, 60, 45]

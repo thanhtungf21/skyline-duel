@@ -41,6 +41,10 @@ const CHARMS := {
 ## treat them like any other consumable. Their drop tables live in catalog.json "loot_boxes".
 const BOXES := {
 	"box_lucky": {"name": "Hòm may mắn", "effect": "Mở ra 1 món ngẫu nhiên", "color": Color("#c4411b")},
+	# SD-18: the fortune chest and its key, after DDTank 4.1 Rương Thần Tài and Chìa Vạn Phúc.
+	"chest_fortune": {"name": "Rương Thần Tài", "effect": "Mở ra vòng 18 ô, quay tối đa 8 lượt",
+		"color": Color("#d9a42c")},
+	"key_fortune": {"name": "Chìa Thần Tài", "effect": "Lượt quay thứ k cần k chìa", "color": Color("#b8862b")},
 }
 ## Most charms of one kind a player may hold, the same as one shop cart line (SD-16).
 const MAX_CHARMS := 99

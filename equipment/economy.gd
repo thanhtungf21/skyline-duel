@@ -447,7 +447,11 @@ static func _use_stone(profile: Dictionary, action: StoneAction, target_id: Stri
 				ranks[stone.family] = stone.tier
 				record.composition = ranks
 		StoneAction.MERGE:
-			changes[Stones.key(stone.family, stone.tier + 1)] = 1
+			# A miss spends all four stones and the fee, as in DDTank41 ItemFusionHandler.
+			var chance := Stones.merge_chance(stone.family, stone.tier)
+			result = chance >= 100.0 or roll * 100.0 < chance
+			if result:
+				changes[Stones.key(stone.family, stone.tier + 1)] = 1
 	for id in changes:
 		profile.stones[id] = Stones.count(profile, id) + changes[id]
 	_record(profile, StoneAction.keys()[action].to_lower(), {"gold": -stone_fee(action, stone.tier)}, int(Time.get_unix_time_from_system()))

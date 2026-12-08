@@ -321,9 +321,14 @@ func _bench_merge(left: Control) -> void:
 	step.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stone_row(left, 48, "Cần", "%d viên" % Stones.MERGE_COUNT)
 	_stone_row(left, 76, "Phí", "—" if top else "%d Vàng" % Economy.stone_fee(mode, stone.tier))
-	_stone_row(left, 104, "Tỷ lệ", "—" if top else "100%", true)
+	var chance := Stones.merge_chance(stone.family, stone.tier)
+	_stone_row(left, 104, "Tỷ lệ", "—" if top else "%s%%" % _percent(chance), true)
 	var issue := Economy.stone_problem(profile, mode, target_id, stone_id)
-	_stone_note(left, Rect2(350, 140, 128, 56), issue, 13)
+	if not issue.is_empty():
+		_stone_note(left, Rect2(350, 140, 128, 56), issue, 13)
+	elif chance < 100.0:
+		S.label(left, Rect2(350, 140, 128, 18), "Trượt: mất", 12)
+		S.label(left, Rect2(350, 157, 128, 18), "%d đá và phí" % Stones.MERGE_COUNT, 12, WARN)
 	_stone_action(left, "Dung luyện", issue.is_empty())
 
 
@@ -755,6 +760,8 @@ func _use_stone() -> void:
 		_result = Economy.stone_problem(profile, mode, target_id, stone_id, luck)
 		if _result.is_empty():
 			_result = "Chưa lưu được giao dịch."
+	elif mode == Economy.StoneAction.MERGE and not success:
+		_result = "Thất bại. Mất %d %s và %d Vàng." % [Stones.MERGE_COUNT, stone.name, fee]
 	elif mode == Economy.StoneAction.MERGE:
 		var product := Stones.key(stone.family, stone.tier + 1)
 		_result = "Đã dung luyện %d %s thành 1 %s." % [Stones.MERGE_COUNT, stone.name, Stones.item(product).name]

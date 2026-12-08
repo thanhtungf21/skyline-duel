@@ -652,7 +652,9 @@ func _check_stones() -> void:
 		and Stones.count(Profile.load_profile(), Stones.key("defence", 2)) == 1,
 		"Four stones merge into one of the same family and retry is idempotent")
 	var attack := Stones.key("attack", 1)
-	_check(Economy.use_stone(compose, target, attack, "first-compose") == OK, "Tier 1 composition succeeds")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		return Economy._use_stone(data, compose, target, attack, "first-compose", 0.0)) == OK,
+		"Tier 1 composition succeeds")
 	var record := Profile.item_record(Profile.load_profile(), target)
 	_check(record.composition.attack == 1 and Economy.use_stone(compose, target, attack, "same-tier") != OK,
 		"Hợp thành refuses an equal or lower tier")
@@ -666,8 +668,8 @@ func _check_stones() -> void:
 		and Profile.item_record(after, target).composition.attack == 1,
 		"A miss consumes the stone but preserves the old attribute")
 	# XR-N1: luck charms multiply the Hợp thành chance, capped at 100%, and are spent either way.
-	_check(Stones.compose_chance(5, Stones.LUCKY_50) == 67.5 and Stones.compose_chance(4, Stones.LUCKY) == 75.0
-		and Stones.compose_chance(1, Stones.LUCKY_50) == 100.0 and Stones.compose_chance(3) == 75.0,
+	_check(Stones.compose_chance(5, Stones.LUCKY_50) == 7.5 and Stones.compose_chance(4, Stones.LUCKY) == 12.5
+		and Stones.compose_chance(1, Stones.LUCKY_50) == 100.0 and Stones.compose_chance(3) == 30.0,
 		"Luck charms multiply the Hợp thành chance up to 100%")
 	var luck_five := Stones.key("luck", 5)
 	var agility_five := Stones.key("agility", 5)
@@ -682,10 +684,10 @@ func _check_stones() -> void:
 	_check(Economy.stone_problem(Profile.load_profile(), compose, target, luck_five, Stones.LUCKY).begins_with("Đã hết"),
 		"Hợp thành refuses a luck charm the player does not have")
 	_check(Profile.update(func(data: Dictionary) -> Error:
-		return Economy._use_stone(data, compose, target, luck_five, "charm-hit", 0.6, Stones.LUCKY_50)) == OK
+		return Economy._use_stone(data, compose, target, luck_five, "charm-hit", 0.07, Stones.LUCKY_50)) == OK
 		and Economy.stone_receipt(Profile.load_profile(), "charm-hit").success
 		and Stones.count(Profile.load_profile(), Stones.LUCKY_50) == 0,
-		"A 50% luck charm turns a 60 roll into a tier 5 hit and is spent")
+		"A 50% luck charm turns a 7 roll into a tier 5 hit and is spent")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		return Economy._use_stone(data, compose, target, agility_five, "charm-miss", 0.9, Stones.LUCKY_15)) == OK
 		and not Economy.stone_receipt(Profile.load_profile(), "charm-miss").success
@@ -696,6 +698,20 @@ func _check_stones() -> void:
 		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).attack == 10,
 		"Successful tier 5 composition replaces the bonus and feeds equipped gear")
 	_check(Economy.use_stone(merge, "", tier_five, "cap-merge") != OK, "Tier 5 cannot be merged")
+	_check(Stones.merge_chance("enhance", 3) == 90.0 and Stones.merge_chance("attack", 3) == 100.0
+		and Stones.merge_chance("enhance", 4) == 70.0 and Stones.merge_chance("luck", 4) == 70.0
+		and Stones.merge_chance("luck", 5) == 0.0, "Dung luyện chances follow DDTank41")
+	var merge_source := Stones.key("agility", 4)
+	var merge_product := Stones.key("agility", 5)
+	var products := Stones.count(Profile.load_profile(), merge_product)
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.stones[merge_source] = Stones.MERGE_COUNT
+		data.wallet.gold = maxi(Economy.balance(data, "gold"), 1000)
+		return Economy._use_stone(data, merge, "", merge_source, "merge-miss", 0.7)) == OK
+		and not Economy.stone_receipt(Profile.load_profile(), "merge-miss").success
+		and Stones.count(Profile.load_profile(), merge_source) == 0
+		and Stones.count(Profile.load_profile(), merge_product) == products,
+		"A missed Dung luyện spends all four stones and makes nothing")
 	var standard := Catalog.item("weapon_standard")
 	var weapon_stone := Stones.key("enhance", 5)
 	_check(Profile.update(func(data: Dictionary) -> Error:
@@ -1639,6 +1655,11 @@ func _check_lobby() -> void:
 	await _mouse_click(attack_cell.get_global_rect().get_center())
 	_check(workshop.stone_id == Stones.key("attack", 1) and not workshop.action_button.disabled,
 		"Clicking a stone puts it on the Hợp thành bench")
+	# A level 1 stone is 80% on its own; the 25% charm makes this click certain.
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[Stones.LUCKY] = 1
+		return OK)
+	workshop.lucky = Stones.LUCKY
 	await _mouse_click(workshop.action_button.get_global_rect().get_center())
 	_check(int(Profile.item_record(Profile.load_profile(), compose_target).get("composition", {}).get("attack", 0)) == 1
 		and workshop.banner.visible and workshop.status.text.begins_with("Thành công"),

@@ -6,7 +6,11 @@ const MAX_TIER := 5
 const ARMOR_MAX_LEVEL := 12
 const WEAPON_MAX_LEVEL := 12
 const LEVEL_XP := [0, 5, 17, 41, 83, 153, 237, 335, 447, 573, 713, 867, 1035]
-const CHANCES := [100, 90, 75, 60, 45]
+## Hợp thành and Dung luyện chances follow DDTank41 (commit 7fcb552): ItemComposeHandler.composeRate for
+## stone levels 1–5, and FusionMgr.Fusion with the stones' FusionRate for merging from levels 1–4.
+const CHANCES := [80, 50, 30, 10, 5]
+const MERGE_CHANCES := [100, 100, 100, 70]
+const ENHANCE_MERGE_CHANCES := [100, 100, 90, 70]
 const FAMILIES := ["enhance", "attack", "defence", "agility", "luck"]
 const NAMES := ["Đá cường hóa", "Đá Chu Tước", "Đá Huyền Vũ", "Đá Thanh Long", "Đá Bạch Hổ"]
 const EFFECTS := ["Kinh nghiệm cường hóa", "Công", "Thủ", "Nhanh", "May mắn"]
@@ -132,6 +136,13 @@ static func compose_chance(tier: int, lucky: Variant = "") -> float:
 	var chance := float(CHANCES[tier - 1])
 	var charm := luck_charm(lucky)
 	return minf(100.0, chance * float(CHARMS[charm].multiplier) if not charm.is_empty() else chance)
+
+
+## Dung luyện chance in percent for four stones of `family` and `tier`; 0 at the top tier.
+static func merge_chance(family: String, tier: int) -> float:
+	if tier < 1 or tier >= MAX_TIER:
+		return 0.0
+	return float((ENHANCE_MERGE_CHANCES if family == "enhance" else MERGE_CHANCES)[tier - 1])
 
 
 ## Level after one attempt from `level`.

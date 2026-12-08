@@ -333,16 +333,16 @@ Túi nhân vật đặt người mặc ở giữa cột trái, các ô **Mũ/Nó
 
 | Cấp đá | Hợp thành | Điểm thuộc tính sau khi hợp thành |
 | --- | --- | --- |
-| 1 | 100% | +2 |
-| 2 | 90% | +4 |
-| 3 | 75% | +6 |
-| 4 | 60% | +8 |
-| 5 | 45% | +10 |
+| 1 | 80% | +2 |
+| 2 | 50% | +4 |
+| 3 | 30% | +6 |
+| 4 | 10% | +8 |
+| 5 | 5% | +10 |
 
 - **Cường hóa theo gunny-online (thay luật XP và bảng Gunny PC từ 2026-12-08).** Luật, màn Xưởng và nguồn ở [mục riêng](#cường-hóa-theo-gunny-online). Mũ hoặc áo được +2 Thủ mỗi cấp, tối đa +12 như vũ khí (nâng từ +5 ngày 2026-12-08). Vũ khí rèn tới +12 và tăng sát thương gốc theo [công thức lũy tiến](#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
 - Hồ sơ từ luật XP giữ cấp đã đạt. Phần XP lẻ giữa hai cấp bị bỏ. `LEVEL_XP` chỉ còn dùng để đọc hồ sơ cũ.
 - Hợp thành tiêu một viên và 80 Vàng nhân cấp đá. Chu Tước tăng Công, Huyền Vũ tăng Thủ, Thanh Long tăng Nhanh, Bạch Hổ tăng May mắn. Icon (concept phối màu duyệt 2026-12-08): quặng mờ, khác đá cường hóa là ngọc bóng; dáng lên dần từ quặng vụn tới viên mài; C4 và C5 khắc lông vũ, mai rùa, gió cuộn, vuốt hổ, C1–C3 để trơn. Bạch Hổ đổi từ tím sang vàng `#f2d582` như Gunny. Icon đá cường hóa, đá Hợp thành và bùa là PNG 192×192 trong `art/items/stones/<id>.png` (cổng B duyệt 2026-12-08), vẽ qua `S.material`; ô không ghi chữ C1–C5 vì dáng và màu đã phân biệt cấp. Thành công thay bậc thấp hơn của cùng thuộc tính. Thất bại giữ bậc đã có. Mũ, áo và vũ khí có chỉ số dùng được cả hai thao tác.
-- Dung luyện tiêu bốn viên cùng loại và cấp cùng 20 Vàng nhân cấp đá. Thành công 100% và nhận một viên cùng loại ở cấp kế. Cấp 5 là giới hạn.
+- Dung luyện tiêu bốn viên cùng loại và cấp cùng 20 Vàng nhân cấp đá. Thành công nhận một viên cùng loại ở cấp kế, trượt mất cả bốn viên và phí; [bảng tỷ lệ](#hợp-thành-và-dung-luyện-cơ-chế-tỷ-lệ-và-nợ-chờ-yêu-cầu). Cấp 5 là giới hạn.
 - Hồ sơ local có gói đá chơi thử khi nâng dữ liệu lần đầu. Mỗi lượt nhận thưởng trận 1v1 cấp một đá cường hóa và một đá thuộc tính cấp 1 theo mã trận. Sổ cái lưu Vàng, số lượng đá, kết quả và biên nhận cùng giao dịch. Có ca kiểm tra lặp biên nhận, thiếu đá, giữ bậc khi thất bại và giới hạn cấp.
 - Trận chụp chỉ số từ bộ đã chọn khi vào sân. Cấp cường hóa và Hợp thành của P1 lấy từ hồ sơ. Công, Thủ, Nhanh và May dùng cùng [quy tắc thuộc tính](#bốn-thuộc-tính-vũ-khí-theo-gunny-wow).
 
@@ -365,17 +365,17 @@ Người dùng chọn cơ chế, bố cục và cách triển khai của gunny-o
 
 ### Hợp thành và Dung luyện: cơ chế, tỷ lệ và nợ chờ yêu cầu
 
-Chốt 2026-12-08: giữ luật Skyline hiện tại khi dựng lại màn. Nguồn số trong code: `Stones.CHANCES`, `Stones.MERGE_COUNT`, `Economy.stone_fee`, `Economy.stone_problem`, `Economy._use_stone`.
+Chốt 2026-12-08: tỷ lệ Hợp thành và Dung luyện theo DDTank41 commit `7fcb552` (`Game.Server/Packets/Client/ItemComposeHandler.cs` mảng `composeRate`; `Game.Server/Managers/FusionMgr.cs` hàm `Fusion` với trường `FusionRate`, `FusionNeedRate` trong `Tank.Request/TemplateAlllist.xml`). Phí và chỉ số giữ của Skyline. Không lấy phần cộng ngầm 1% khi không đặt bùa. Nguồn số trong code: `Stones.CHANCES`, `Stones.MERGE_CHANCES`, `Stones.ENHANCE_MERGE_CHANCES`, `Stones.MERGE_COUNT`, `Economy.stone_fee`, `Economy.stone_problem`, `Economy._use_stone`.
 
 **Hợp thành** gắn một bậc thuộc tính lên vũ khí, mũ hoặc áo còn hiệu lực.
 
 | Cấp đá | Tỷ lệ | Chỉ số nhận | Phí |
 | --- | ---: | ---: | ---: |
-| 1 | 100% | +2 | 80 Vàng |
-| 2 | 90% | +4 | 160 Vàng |
-| 3 | 75% | +6 | 240 Vàng |
-| 4 | 60% | +8 | 320 Vàng |
-| 5 | 45% | +10 | 400 Vàng |
+| 1 | 80% | +2 | 80 Vàng |
+| 2 | 50% | +4 | 160 Vàng |
+| 3 | 30% | +6 | 240 Vàng |
+| 4 | 10% | +8 | 320 Vàng |
+| 5 | 5% | +10 | 400 Vàng |
 
 - Mỗi lượt tiêu một viên và phí, kể cả khi trượt. Trượt giữ bậc đang có.
 - Bốn họ đá: Chu Tước (Công), Huyền Vũ (Thủ), Thanh Long (Nhanh), Bạch Hổ (May mắn). Mỗi món giữ một bậc riêng cho từng họ.
@@ -384,29 +384,29 @@ Chốt 2026-12-08: giữ luật Skyline hiện tại khi dựng lại màn. Ngu�
 
 | Cấp đá | Không bùa | Bùa 15% (×1,15) | Bùa 25% (×1,25) | Bùa 50% (×1,5) |
 | --- | ---: | ---: | ---: | ---: |
-| 1 | 100% | 100% | 100% | 100% |
-| 2 | 90% | 100% | 100% | 100% |
-| 3 | 75% | 86,25% | 93,75% | 100% |
-| 4 | 60% | 69% | 75% | 90% |
-| 5 | 45% | 51,75% | 56,25% | 67,5% |
+| 1 | 80% | 92% | 100% | 100% |
+| 2 | 50% | 57,5% | 62,5% | 75% |
+| 3 | 30% | 34,5% | 37,5% | 45% |
+| 4 | 10% | 11,5% | 12,5% | 15% |
+| 5 | 5% | 5,75% | 6,25% | 7,5% |
 
 **Dung luyện** đổi bốn viên cùng họ và cùng cấp lấy một viên cấp kế. Dùng được cho cả đá cường hóa lẫn bốn họ đá thuộc tính.
 
-| Lượt đổi | Tỷ lệ | Phí | Số viên cấp 1 tương đương |
+| Lượt đổi | Đá thuộc tính | Đá cường hóa | Phí |
 | --- | ---: | ---: | ---: |
-| Cấp 1 → 2 | 100% | 20 Vàng | 4 |
-| Cấp 2 → 3 | 100% | 40 Vàng | 16 |
-| Cấp 3 → 4 | 100% | 60 Vàng | 64 |
-| Cấp 4 → 5 | 100% | 80 Vàng | 256 |
+| Cấp 1 → 2 | 100% | 100% | 20 Vàng |
+| Cấp 2 → 3 | 100% | 100% | 40 Vàng |
+| Cấp 3 → 4 | 100% | 90% | 60 Vàng |
+| Cấp 4 → 5 | 70% | 70% | 80 Vàng |
 
-Làm một viên cấp 5 hoàn toàn từ đá cấp 1 cần 256 viên và tổng 2.240 Vàng phí. Cấp 5 là giới hạn.
+Trượt mất cả bốn viên và phí. Bùa không dùng được. Cấp 5 là giới hạn.
 
 **Nợ: khác biệt với Gunny, chỉ làm khi người dùng yêu cầu**
 
 | Mã | Gunny | Skyline hiện tại | Việc phải làm khi yêu cầu |
 | --- | --- | --- | --- |
 | XR-N1 | Hợp thành dùng được Bùa may mắn. Ảnh mẫu: tỷ lệ gốc 10% + bùa 2,5% = 12,5%, không ghi cấp đá | **Đã làm 2026-12-08** theo cách nhân (người dùng chọn): ô bùa có nút Mua trên bàn, tỷ lệ chia Gốc / Bùa may / Tổng, bùa may trong lưới bên phải. `Stones.compose_chance`, `Economy.use_stone(..., lucky)`. Ảnh duyệt: [bùa 25%](../../screenshots/sd-11/xuong-hop-thanh-dung-luyen/hop-thanh-bua-may-960x540.png) · [đá 100%, 640×360](../../screenshots/sd-11/xuong-hop-thanh-dung-luyen/hop-thanh-bua-100-640x360.png) | — |
-| XR-N2 | Dung luyện có thể trượt (ảnh mẫu ghi thành công 89%) | Luôn 100% | Chốt bảng tỷ lệ theo cấp và phần bị mất khi trượt |
+| XR-N2 | Dung luyện có thể trượt (ảnh mẫu ghi thành công 89%) | **Đã làm 2026-12-08** theo tỷ lệ DDTank41, trượt mất bốn viên và phí | — |
 | XR-N3 | Bản hướng dẫn 2011 cần thêm vật phẩm công thức dung luyện, và dung luyện được cả nhẫn, vòng | Chỉ cần bốn viên đá | Thêm vật phẩm công thức, chốt món nào dung luyện được |
 | XR-N4 | Guild cộng tỷ lệ Cường hóa và Hợp thành, VIP cộng tỷ lệ Cường hóa | Chưa có Guild, VIP | Chờ hệ Guild |
 | XR-N5 | Tab Di chuyển: chuyển cấp cường hóa và thuộc tính sang món cùng loại, ảnh mẫu ghi phí 40.000 Vàng | Chưa có | Chốt món chuyển được, phí, màn riêng |

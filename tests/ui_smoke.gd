@@ -1209,7 +1209,7 @@ func _check_lobby() -> void:
 				data.items.append(Profile.new_item(id))
 		return OK) == OK, "The fixture owns archived clothes and the two shop Sets")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
-	_check(menu.current_page == "bag" and browser.visible and not browser.is_shop, "The toolbar opens the owned inventory")
+	_check(menu.current_page == "bag" and browser.visible, "The toolbar opens the owned inventory")
 	_check(retired.all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
 		"The bag hides retired clothing even when the profile owns it")
 	_check(Catalog.offers().all(func(offer: Dictionary) -> bool: return not retired.has(offer.item_id)),
@@ -1230,7 +1230,7 @@ func _check_lobby() -> void:
 		and browser.get("save_button") == null and browser.get("cancel_button") == null,
 		"Right-click wears a weapon and saves it at once, with no Undo or Save button (D9)")
 	_check(Profile.save_loadout(Profile.load_profile(), saved) == OK, "The fixture can restore its archived weapon")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _mouse_click(browser.filters.back().get_global_rect().get_center())
 	_check(browser.visible_ids.size() == 3 and "outfit_male_scout" in browser.visible_ids
@@ -1327,12 +1327,19 @@ func _check_lobby() -> void:
 	totals_match = totals_match and browser.derived_values.max_hp.text == str(fitted.combat.max_hp) \
 		and browser.derived_values.stamina.text == str(Rules.stamina_for_agility(fitted.stats.agility)) \
 		and browser.derived_values.damage.text == str(fitted.combat.damage) \
-		and browser.stat_values.attack.text == hub_attack.get_slice(" ", 1)
-	for value: Label in browser.derived_values.values() + browser.stat_values.values():
+		and browser.stat_values.attack.text == hub_attack.get_slice(" ", 1) \
+		and browser.power_label.text == str(fitted.power)
+	for value: Label in browser.derived_values.values() + browser.stat_values.values() + [browser.power_label]:
 		for label: Label in [value, value.get_meta("caption")]:
 			totals_match = totals_match and label.get_theme_font("font").get_string_size(label.text,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x
 	_check(totals_match, "The Character tab totals match Economy and the lobby Person card")
+	# Lực chiến previews the selected garment: the arrow and the Nếu mặc line agree with Economy.
+	var power_gear: Dictionary = browser._try_on(Catalog.demo_loadout(browser.draft))
+	var power_step := 0 if power_gear.is_empty() else \
+		Economy.combat_power(browser.profile, power_gear) - int(fitted.power)
+	_check(browser.power_delta.text == ("" if power_step == 0 else ("▲%d" % power_step if power_step > 0 else "▼%d" % -power_step)),
+		"The Lực chiến arrow previews the selected garment (%s, want %d)" % [browser.power_delta.text, power_step])
 	_check(_bag_sizes(browser).is_empty(), "Character tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
 	var gain := ""
 	for id: String in browser.visible_ids:
@@ -1588,7 +1595,7 @@ func _check_lobby() -> void:
 	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_tousled",
 		"Tousled persists after saving from the bag")
 	_check(Profile.save_loadout(Profile.load_profile(), before_hair) == OK, "Restore hair after checking the bag")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _check_wardrobe_tabs(browser)
 	await _check_bag_keyboard_and_empty(browser)
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
@@ -1780,7 +1787,7 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 	_check(saved.weapon == "weapon_cannon" and saved.shirt == "shirt_utility"
 		and saved.boots == "piece_outfit_male_scout_boots", "Kit and weapon persist after saving from Props")
 	_check(Profile.save_loadout(Profile.load_profile(), base) == OK, "The smoke profile restores the previous loadout")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 
 
 ## SD-15 final checklist: Tab order follows what the eye reads, the bag works without a mouse,
@@ -1820,7 +1827,7 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 	_check(worn and Profile.loadout(Profile.load_profile()).get(Catalog.item(target).slot_type) == target,
 		"Keyboard alone wears a %s and saves it at once" % target)
 	_check(Profile.save_loadout(Profile.load_profile(), saved) == OK, "The smoke profile restores the loadout after the keyboard save")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _frames(2)
 
 	var reduced: bool = Rig.reduced_motion
@@ -1871,7 +1878,7 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 		"An expired item says why it cannot be worn, on the tile and in the detail strip")
 	_check(not browser.draft.values().has(lapsed) and not browser.committed.values().has(lapsed)
 		and browser.draft == browser.committed, "Gear that expires while the bag is open leaves its slot without a false unsaved change")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _frames(2)
 
 	browser.draft.weapon = "weapon_standard"
@@ -1882,7 +1889,7 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 	var fallback_tile: Button = browser.cards[browser.visible_ids.find(Catalog.DEMO_DEFAULT_WEAPON)]
 	_check(browser.detail_status.text == "Đang dùng · vũ khí mặc định" and fallback_tile.is_visible_in_tree(),
 		"A hidden saved weapon shows Cannon as the weapon in use, as the match does")
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _frames(2)
 
@@ -2307,5 +2314,5 @@ func _no_crit(state: Rules) -> void:
 ## SD-15 D9: wearing saves at once, so a check that wore something puts the earlier set back.
 func _restore_bag(browser: Control, loadout: Dictionary) -> void:
 	Profile.save_loadout(Profile.load_profile(), loadout)
-	browser.show_page(false, Profile.load_profile())
+	browser.show_page(Profile.load_profile())
 	await _frames(2)

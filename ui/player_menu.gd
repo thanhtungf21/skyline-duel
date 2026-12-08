@@ -87,7 +87,6 @@ func _ready() -> void:
 	browser.close_requested.connect(close_page)
 	browser.profile_changed.connect(_accept_profile)
 	browser.workshop_requested.connect(_open_workshop)
-	browser.bag_requested.connect(_show_owned)
 	shop = ShopPanel.new()
 	add_child(shop)
 	shop.hide()
@@ -268,7 +267,7 @@ func _show(page: String) -> void:
 		content = null
 	match page:
 		"bag":
-			browser.show_page(false, profile)
+			browser.show_page(profile)
 		"shop":
 			shop.show_page(profile)
 		"person":

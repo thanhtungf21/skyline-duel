@@ -49,7 +49,7 @@ Hai Set đem bán không còn nằm trong gói khởi đầu: hồ sơ mới ch�
 ## Mã
 
 - `equipment/shop.gd`: khu hàng, lượt xoay Nổi bật, giá giảm, `quote`, `problem`, `buy`. Không phụ thuộc giao diện.
-- `ui/shop_panel.gd`: màn Cửa hàng, mở từ `ui/player_menu.gd` (`menu.shop`). Phần Cửa hàng cũ trong `ui/equipment.gd` (`is_shop`) không còn được gọi và sẽ dọn ở lần sửa Túi sau.
+- `ui/shop_panel.gd`: màn Cửa hàng, mở từ `ui/player_menu.gd` (`menu.shop`). Chế độ Cửa hàng cũ trong `ui/equipment.gd` (`is_shop`, `_build_shop`, phân trang thẻ) đã xóa ngày 2026-12-08; Túi chỉ còn gia hạn món hết hạn.
 - `Catalog.item_stats`, `Catalog.stats` đọc `slot_stats`. `Economy.combat_power` cộng Hộ giáp vào Lực chiến.
 
 ## Tiêu chí nghiệm thu

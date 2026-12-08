@@ -10,13 +10,14 @@ Mã nguồn, tài liệu và [bộ nhớ phiên](../../MEMORY.md) đi cùng nhau
 - [Tạo hoặc sửa áo, vũ khí, phụ kiện bằng một câu](asset-requests.md) — Cách ra lệnh ngắn, quy trình sáu bước với hai cổng duyệt (concept rồi bản nháp ingame), mẫu prompt theo loại món và bản ghi quyết định.
 - [Chỉnh vị trí súng bằng kéo thả](weapon-fit-editor.md) — Công cụ Godot kéo điểm đeo, đường rút, tay cầm và tay đỡ của từng súng, xem ngay ở cỡ game, lưu vào `equipment/weapon_fit.json`.
 - [Mẫu brief giao Codex làm tài sản hình](brief-tai-san-hinh.md) — Khung brief có sẵn hai cổng và điểm dừng, điền theo mẫu loại món.
+- [Thay giao diện mà không để lại bản cũ](ui-refactor.md) — Bảng màn hiện hành, kiểm nhánh chưa merge trước khi sửa, dọn code, test và tài liệu của bản cũ cùng đợt.
 - [Tổ chức và cập nhật tài liệu](documentation.md) — Chọn vị trí ghi, tách chủ đề và kiểm tra liên kết.
 
 ## Bắt đầu một hạng mục
 
 1. Đọc [tiến độ](../STATUS.md), [kế hoạch](../plan/README.md) và [bộ nhớ](../../MEMORY.md). Chọn mã task, ghi tiêu chí nghiệm thu và xác định nhánh nền chứa các phụ thuộc cần thiết.
 2. Từ cây làm việc sạch, cập nhật nhánh nền nếu đã cấu hình remote. Ví dụ dưới đây dùng `main` cho SD-04.
-3. Đọc [guide thiết kế](../design/README.md) khi sửa giao diện hoặc đồ họa và [luật trận](../rules/README.md) khi sửa gameplay. Cập nhật tài liệu tương ứng cùng mã.
+3. Khi sửa giao diện, tra [bảng Màn hiện hành](ui-refactor.md#màn-hiện-hành) trước. Đọc [guide thiết kế](../design/README.md) khi sửa giao diện hoặc đồ họa và [luật trận](../rules/README.md) khi sửa gameplay. Cập nhật tài liệu tương ứng cùng mã.
 
 ```sh
 git status -sb

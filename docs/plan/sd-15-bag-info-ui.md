@@ -70,13 +70,13 @@ Repo `pnkl1999/DDTank41`, commit `7fcb552`. Đường dẫn tính từ `Source F
 | Tooltip món | `src/ddt/view/tips/GoodTip.as` → `updateView` | Thứ tự: tên (+N) theo màu chất lượng, loại, chỉ số chính, 4 chỉ số, yêu cầu, mô tả, khóa, thời hạn. |
 | Tiền | `BagView.initMoneyTexts` | Ví ở chân túi, mỗi loại có tooltip cách kiếm. |
 
-**Lệch có chủ ý:** không phân trang 48 ô (web cuộn dọc tiện hơn), không có Lực chiến cho đến khi chốt Q1, giữ bản nháp thử đồ.
+**Lệch có chủ ý:** không phân trang 48 ô (web cuộn dọc tiện hơn), Lực chiến chỉ để khoe (Q1), bỏ bản nháp thử đồ từ Pha D (D9).
 
 ## Quyết định cần chốt trước khi làm
 
 | Mã | Câu hỏi | Đề xuất | Chặn bước |
 | --- | --- | --- | --- |
-| Q1 | Có hiện **Lực chiến** không? Luật chưa có chỉ số này ([SD-10 G17–G20](sd-10-stats.md#6-câu-hỏi-bổ-sung)). | **Đã chốt 2026-12-08:** công thức DDTank, chỉ để khoe ([SD-10](sd-10-stats.md#lực-chiến)). Chờ chọn chỗ hiển thị. | B3 |
+| Q1 | Có hiện **Lực chiến** không? Luật chưa có chỉ số này ([SD-10 G17–G20](sd-10-stats.md#6-câu-hỏi-bổ-sung)). | **Đã chốt 2026-12-08:** công thức DDTank, chỉ để khoe ([SD-10](sd-10-stats.md#lực-chiến)). Hiện ở hàng tên của Túi (B3). | B3 |
 | Q2 | Thao tác mặc chính là gì? | **Bấm lần nữa vào món đang chọn** để mặc (chạy được với chuột, chạm, Enter). Giữ chuột phải và bấm đúp làm lối tắt. | A8 |
 | Q3 | Trang Nhân vật ở Sảnh giữ hay bỏ? | Giữ dạng thẻ tóm tắt: chân dung, tên, cấp + thanh KN, 4 chỉ số tổng, nút "Mở Túi" mở tab Nhân vật. | B6 |
 | Q4 | Cỡ chữ tối thiểu? Dự án dùng `canvas_items` 960×540, nên ở 640×360 chữ thu còn 2/3. | Chữ cần đọc ≥ 15 px ở 960 (≈ 10 px ở 640). Chữ phụ ≥ 13 px. Nút cao ≥ 30 px. | A9 |
@@ -236,6 +236,7 @@ Mục tiêu: một chỗ duy nhất để xem bộ đồ, chỉ số và túi. �
 - **Cách làm:** tên bên trái. Bên phải "Cấp N" và thanh ≈ 120×12 dựng bằng `UI.meter` với `Level.progress(xp)` (như `guest_xp` ở Sảnh), chữ %. Tooltip "KN x / y". Cấp tối đa thì ghi "KN tối đa" và thanh đầy. Chừa chỗ Lực chiến nếu Q1 đồng ý sau này.
 - **Nghiệm thu:** xp 0, giữa cấp và cấp 50 đều hiện đúng. Khớp nhãn ở Sảnh.
 - **Đã làm (2026-12-04):** hàng đầu: "Khách P1" trái, "Cấp N" vàng, thanh 80×10 (`UI.meter`) và % bên phải; tooltip "KN x / y", cấp tối đa ghi "Tối đa" và thanh đầy. Chưa có Lực chiến (Q1).
+- **Đã làm (2026-12-08):** "Lực chiến N" ở bên phải hàng tên, số màu tiêu đề cỡ 22, tooltip ghi nguồn và việc Phòng Công bằng không dùng. Mũi tên ▲/▼ theo món đang chọn, cùng `_try_on` với ▲▼ của bốn chỉ số. Không thêm vào dòng "Nếu mặc" vì dòng đó đã đầy với bốn chỉ số. Ảnh `captures/2026-12-08/sd15-luc-chien/`.
 
 ### B4 · Khối chỉ số tổng và chỉ số suy ra (L1)
 
@@ -392,7 +393,8 @@ Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: họ
 | 2026-12-04 | Q2 | Bấm lần nữa vào món đang chọn để mặc (chuột, chạm, Enter). Chuột phải và bấm đúp là lối tắt. | Bấm lại chỉ mặc, không tháo. Làm ở A8. |
 | 2026-12-04 | Q4 | Chữ cần đọc ≥ 15 px ở 960×540, chữ phụ ≥ 13 px, nút cao ≥ 30 px. | Làm ở A9, smoke `_bag_sizes` giữ mức này. |
 | 2026-12-04 | Q1 | Chưa hiện Lực chiến ở SD-15. | Hàng tên chừa chỗ, làm khi luật có chỉ số này. |
-| 2026-12-08 | Q1 | Dùng Lực chiến theo công thức DDTank, chỉ để khoe. | Luật ở [SD-10](sd-10-stats.md#lực-chiến). Chỗ hiển thị chờ chốt qua `ui-flow`. |
+| 2026-12-08 | Q1 | Dùng Lực chiến theo công thức DDTank, chỉ để khoe. | Luật ở [SD-10](sd-10-stats.md#lực-chiến). Hiện ở hàng tên Túi kèm ▲/▼ (B3). |
+| 2026-12-08 | Merge | Nhánh SD-11 (Xưởng, icon đá và bùa, SD-16 Cửa hàng, SD-17, SD-18) merge vào nhánh này. | Xưởng và Túi giữ theme Pha D. Cửa hàng SD-16 đóng bằng `close_page` như Túi. |
 | 2026-12-04 | Q3 | Giữ trang Nhân vật ở Sảnh dạng thẻ tóm tắt. | Làm ở B6, cùng nguồn số với tab Nhân vật. |
 | 2026-12-04 | Q5 | Làm C3 trước chơi thử; C1, C2 quyết sau chơi thử; C4 chờ giới hạn túi. | C3 xong. |
 | 2026-12-04 | Q6 | Ba tab dùng navy đậm của tab Nhân vật. | Làm ở C3. |

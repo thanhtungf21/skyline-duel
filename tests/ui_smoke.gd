@@ -619,7 +619,16 @@ func _check_stones() -> void:
 		"A miss below +5 keeps the level, spends the stone and costs no Gold")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		return Economy._enhance(data, target, request, "enhance-hit", 0.0)) == OK
-		and Economy.level(Profile.load_profile()) == 5, "A hit raises the armour to its +5 cap")
+		and Economy.level(Profile.load_profile()) == 5, "A hit raises the armour to +5")
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		var armour := Profile.item_record(data, target)
+		armour.enhance_level = 11
+		armour.enhance_xp = Stones.LEVEL_XP[11]
+		data.stones[tier_one_enhance] = 4
+		return Economy._enhance(data, target, request, "enhance-cap", 0.0)) == OK
+		and Economy.level(Profile.load_profile()) == 12
+		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).defence == 12 * Economy.DEFENCE_PER_LEVEL,
+		"Armour reaches the same +12 cap as weapons and adds Thủ for every level")
 	_check(Economy.enhance(target, Economy.enhance_request(""), "empty") != OK
 		and Economy.enhance_problem(Profile.load_profile(), target, Economy.enhance_request(tier_five_enhance, 4)) != "",
 		"Enhancement needs one to three stones")

@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Capture scenario (docs/workflow/screenshots.md): the Workshop's Cường hóa tab laid out after gunny-online,
-## at 960×540 and 640×360: the bench at rest, with two stones and both charms, and after a result.
+## at 960×540 and 640×360: the bench at rest, with two stones and both charms, after a hit and after a miss.
 ## Uses an isolated profile directory so the player's own profile is never touched.
 ## Run with the Xvfb command in MEMORY.md: ... --script res://tools/captures/sd11_forge_enhance.gd -- <output-dir>
 const Profile = preload("res://equipment/profile.gd")
@@ -58,6 +58,10 @@ func _run() -> void:
 		workshop._press_enhance()
 		await _frames(12)
 		await _shot("3-ket-qua", size)
+		workshop._build()
+		workshop._show_banner(false)
+		await _frames(12)
+		await _shot("4-that-bai", size)
 	quit()
 
 

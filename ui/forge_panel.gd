@@ -8,6 +8,11 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const MODE_NAMES := ["Cường hóa", "Hợp thành", "Dung luyện", "Ghép Kính Lam"]
 const GLASS := "glass_shard"
+## Result word after gunny-online forge789: red with a white rim on a hit, pale grey with a dark rim on a miss.
+const BANNER_FONT = preload("res://art/fonts/baloo_extrabold.tres")
+const BANNER_HIT := Color("#d4161c")
+const BANNER_MISS := Color("#eeeeee")
+const BANNER_MISS_EDGE := Color("#3a3a3a")
 
 signal changed(profile: Dictionary)
 
@@ -329,11 +334,16 @@ func _build_enhance() -> void:
 		S.label(right, Rect2(12, 190, 346, 22), "Chưa có đá cường hóa", 14, S.MUTED) \
 			.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	banner = S.label(left, Rect2(134, 104, 160, 40), "", 24, S.PINE)
+	banner = S.label(left, Rect2(40, 98, 300, 60), "", 34, S.INK)
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner.add_theme_font_override("font", S.SERIF)
-	banner.add_theme_color_override("font_outline_color", S.PAPER)
-	banner.add_theme_constant_override("outline_size", 6)
+	banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	banner.add_theme_font_override("font", BANNER_FONT)
+	banner.add_theme_constant_override("outline_size", 8)
+	banner.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+	banner.add_theme_constant_override("shadow_offset_x", 2)
+	banner.add_theme_constant_override("shadow_offset_y", 3)
+	banner.add_theme_constant_override("shadow_outline_size", 8)
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.visible = false
 
 
@@ -499,8 +509,9 @@ func _enhance_once() -> void:
 
 ## Rising result word over the item slot, like gunny-online forge789 success and failure banners.
 func _show_banner(success: bool) -> void:
-	banner.text = "Thành công!" if success else "Thất bại"
-	banner.add_theme_color_override("font_color", S.TEAL if success else Color("#a3473a"))
+	banner.text = "Thành công !!" if success else "Thất bại . . ."
+	banner.add_theme_color_override("font_color", BANNER_HIT if success else BANNER_MISS)
+	banner.add_theme_color_override("font_outline_color", Color.WHITE if success else BANNER_MISS_EDGE)
 	banner.visible = true
 	banner.modulate.a = 0.0
 	var rest := banner.position

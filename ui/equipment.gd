@@ -1376,11 +1376,8 @@ func _draw_worn_kit(tile: Button) -> void:
 
 
 func _draw_kit(canvas: CanvasItem, kit: Dictionary, center: Vector2, bounds: Vector2) -> void:
-	var authored := ProfileArt.kit_index(kit)
-	if authored >= 0:
-		var size := minf(bounds.x / 28.0, bounds.y / 32.0)
-		ProfileArt.draw_front_body(canvas, Transform2D(0.0, Vector2.ONE * size, 0.0,
-			center + Vector2(0, bounds.y * 0.46)), authored, Color.WHITE)
+	if ProfileArt.kit_index(kit) >= 0:
+		_draw_item(canvas, Catalog.item(kit.shirt), center, bounds)
 		return
 	for slot in ["shirt", "pants", "boots"]:
 		var garment := Catalog.item(kit.get(slot, ""))

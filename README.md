@@ -6,7 +6,7 @@ Game bắn tọa độ 2D theo lượt. Hai người chơi trên cùng thiết b
 
 ## Chạy và chơi
 
-Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lệnh ngay sau khi clone, chạy `godot --headless --path . --editor --import` một lần để nhập tài nguyên, rồi chạy `godot --path .`. Phòng mới và cảnh trận mở mặc định trên **Cầu Vồng**; có thể đổi sang **Bến Mây** hoặc **Mái nhà hoàng hôn** trong sảnh rồi nhấn **Vào trận**.
+Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lệnh ngay sau khi clone, chạy `godot --headless --path . --editor --import` một lần để nhập tài nguyên, rồi chạy `godot --path .`. Phòng mới và cảnh trận mở mặc định trên **Cầu Vồng**; có thể đổi sang **Bến Mây** hoặc **Mái nhà hoàng hôn** trong phòng chọn sân rồi nhấn **Vào trận**.
 
 | Thao tác | Bàn phím | Nút trên màn hình |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lện
 
 HUD hiển thị lượt, máu, thể lực và hướng gió. Sân rộng gấp 1,5 màn hình và camera cuộn theo lượt và theo đạn. Bản đồ nhỏ đánh dấu hai người chơi, vật cản, viên đạn và khung màn hình chia 10 ô để đo khoảng cách. Bấm hoặc kéo bản đồ nhỏ, hoặc bấm V, để xem chỗ khác. Thanh lực lưu vạch của phát vừa bắn để căn phát tiếp theo. Gió tác động theo chiều chỉ trên HUD và sát thương giảm theo khoảng cách đến điểm nổ.
 
-[Xem sảnh chọn sân](screenshots/hub-ben-may.png) · [Xem trận ở Bến Mây](screenshots/ben-may.png) · [Xem HUD khi tích lực](screenshots/hud/02-tich-luc.png)
+[Xem phòng chọn sân](screenshots/sd-02/phong-va-tran/01-phong-chon-san-960.png) · [Xem trận ở Cầu Vồng](screenshots/sd-02/phong-va-tran/02-tran-cau-vong-960.png) · [Xem HUD khi tích lực](screenshots/hud/02-tich-luc.png)
 
 ## Cơ chế gameplay
 

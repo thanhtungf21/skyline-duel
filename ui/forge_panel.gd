@@ -13,16 +13,19 @@ const BANNER_FONT = preload("res://art/fonts/baloo_extrabold.tres")
 const BANNER_HIT := Color("#d4161c")
 const BANNER_MISS := Color("#eeeeee")
 const BANNER_MISS_EDGE := Color("#3a3a3a")
+const WARN := Color("#a3473a")
+const ATTRS := ["attack", "defence", "agility", "luck"]
+const ATTR_NAMES := ["Công", "Thủ", "Nhanh", "May"]
 
 signal changed(profile: Dictionary)
+## Mua đá on an empty stone bench: open the shop at this stone.
+signal shop_requested(item_id: String)
 
 var profile: Dictionary
 var mode := Economy.StoneAction.ENHANCE
 var stone_id := ""
 var target_id := Economy.FORGE_ITEM
 var initial_item := ""
-var target_choice: OptionButton
-var stone_choice: OptionButton
 var action_button: Button
 var status: Label
 var surface: Panel
@@ -95,70 +98,208 @@ func _switch(index: int) -> void:
 	if not action_button.disabled:
 		action_button.grab_focus()
 	elif mode != Economy.StoneAction.ENHANCE and mode < MODE_NAMES.size() - 1:
-		stone_choice.grab_focus()
+		_focus_stone()
 
 
+## Hợp thành and Dung luyện on the Cường hóa bench: the bench on the left, the stock to pick from on the right.
 func _build_stones() -> void:
 	var merge := mode == Economy.StoneAction.MERGE
-	var left := S.panel(surface, Rect2(12, 52, 405, 262), S.SAND)
-	var right := S.panel(surface, Rect2(429, 52, 454, 262), S.SAND)
-	target_choice = _picker(left, Rect2(12, 39, 381, 33))
-	target_choice.visible = not merge
-	if not merge:
-		S.label(left, Rect2(12, 7, 382, 28), "Trang bị", 15)
-		var target_ids := PackedStringArray()
-		for record in profile.items:
-			if record is Dictionary and Profile.is_active(record) and Catalog.is_demo_visible(record.item_id) \
-					and Economy.can_forge(Catalog.item(record.item_id)):
-				var id := Catalog.weapon_base_id(record.item_id)
-				if not target_ids.has(id):
-					target_ids.append(id)
-		_fill_picker(target_choice, target_ids, target_id,
-			func(id: String) -> String: return "Súng chuẩn" if id == "weapon_standard" else Catalog.item(id).name)
-		target_id = target_choice.get_selected_metadata() if target_choice.selected >= 0 else ""
-		target_choice.item_selected.connect(_select_target)
-	var stone_top := 12 if merge else 93
-	S.label(left, Rect2(12, stone_top, 382, 26), "Đá trong kho", 15)
-	stone_choice = _picker(left, Rect2(12, stone_top + 30, 381, 35))
-	var stone_ids := PackedStringArray()
+	var owned := PackedStringArray()
 	for family: String in Stones.FAMILIES:
 		if not merge and family == "enhance":
 			continue
 		for tier in range(1, Stones.MAX_TIER + 1):
-			stone_ids.append(Stones.key(family, tier))
-	var default_id := stone_id
-	if not stone_ids.has(default_id):
-		default_id = stone_ids[0]
-		for id in stone_ids:
+			var id := Stones.key(family, tier)
 			if Stones.count(profile, id) > 0:
-				default_id = id
-				break
-	_fill_picker(stone_choice, stone_ids, default_id, func(id: String) -> String:
-		return "%s  ·  Kho %d" % [Stones.item(id).name, Stones.count(profile, id)])
-	stone_id = stone_choice.get_selected_metadata()
-	stone_choice.item_selected.connect(_select_stone)
-	var stone := Stones.item(stone_id)
-	var stage := S.panel(left, Rect2(12, stone_top + 77, 381, 78), S.PAPER)
-	stage.draw.connect(func() -> void: S.material(stage, stage.size * 0.5, 30, stone_id, stone.color))
-	S.heading(right, Rect2(15, 9, 421, 34), MODE_NAMES[mode], 22)
-	var record := Profile.item_record(profile, target_id)
-	match mode:
-		Economy.StoneAction.COMPOSE:
-			var previous := int(record.get("composition", {}).get(stone.family, 0))
-			S.label(right, Rect2(15, 57, 410, 27), "%s  →  %s" % ["Cấp %d" % previous, stone.effect], 16)
-			S.label(right, Rect2(15, 91, 410, 26), "Tỷ lệ %d%%  ·  Tiêu 1 viên" % Stones.CHANCES[stone.tier - 1], 15)
-			S.label(right, Rect2(15, 122, 410, 24), "Thất bại giữ cấp thuộc tính đã có.", 14)
-		Economy.StoneAction.MERGE:
-			var product: String = Stones.item(Stones.key(stone.family, stone.tier + 1)).get("name", "Cấp tối đa")
-			S.label(right, Rect2(15, 57, 410, 27), "%d viên cùng loại và cấp" % Stones.MERGE_COUNT, 16)
-			S.label(right, Rect2(15, 91, 410, 26), "Nhận 1 %s" % product if stone.tier < 5 else product, 15)
-			S.label(right, Rect2(15, 122, 410, 24), "Tỷ lệ 100%", 15)
-	var issue := Economy.stone_problem(profile, mode, target_id, stone_id)
-	S.label(right, Rect2(15, 173, 410, 25), issue, 14, S.MUTED)
-	action_button = S.button(right, Rect2(15, 201, 424, 42),
-		"%s · %d Vàng" % [MODE_NAMES[mode], Economy.stone_fee(mode, stone.tier)], S.GOLD)
-	action_button.disabled = not issue.is_empty()
+				owned.append(id)
+	if not owned.has(stone_id) and not owned.is_empty():
+		stone_id = owned[0]
+	var targets := _forgeable_ids()
+	if not targets.has(target_id) and not targets.is_empty():
+		target_id = targets[0]
+	var left := S.panel(surface, Rect2(12, 52, 490, 262), S.SAND)
+	var right := S.panel(surface, Rect2(514, 52, 370, 262), S.SAND)
+	item_cells.clear()
+	prop_cells.clear()
+	if owned.is_empty():
+		_stone_empty(left, merge)
+	elif merge:
+		_bench_merge(left)
+	elif targets.is_empty():
+		_centered(left, Rect2(12, 110, 466, 24), "Chưa có trang bị rèn được", 16, S.INK)
+		_stone_action(left, "Hợp thành", false)
+	else:
+		_bench_compose(left)
+	if merge:
+		_stone_stock(right, "Đá trong kho", "Chọn loại đá để dung luyện", owned, 4, 4)
+	else:
+		# One row of equipment while it fits, two when it does not; the stones take the rest.
+		var item_rows := 1 if targets.size() <= 7 else 2
+		S.label(right, Rect2(12, 3, 110, 22), "① Trang bị", 14)
+		_hint(right, 4, "Chọn món cần hợp thành")
+		for index in item_rows * 7:
+			var bounds := Rect2(11 + index % 7 * 50, 26 + index / 7 * 50, 48, 48)
+			if index >= targets.size():
+				S.panel(right, bounds, S.PAPER, S.EDGE, 8)
+				continue
+			var id := targets[index]
+			var cell := _slot(right, bounds, id == target_id, _choose_target.bind(id))
+			cell.tooltip_text = _target_name(id)
+			S.show_item(S.item_image(cell, Rect2(4, 4, 40, 40)), Catalog.item(id))
+			item_cells.append(cell)
+		_stone_stock(right, "② Đá thuộc tính", "Chọn một viên", owned, 29 + item_rows * 50, 4 - item_rows)
+	banner = _make_banner(left, Rect2(30, 100, 300, 60))
+
+
+func _hint(parent: Control, top: float, text: String) -> void:
+	var node := S.label(parent, Rect2(122, top, 236, 20), text, 13, S.MUTED)
+	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func _centered(parent: Control, bounds: Rect2, text: String, size := 13, color := S.MUTED) -> Label:
+	var node := S.label(parent, bounds, text, size, color)
+	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return node
+
+
+## Owned stones only, each with its stock; picking one puts it on the bench.
+func _stone_stock(parent: Control, title: String, hint: String, ids: PackedStringArray, top: float, rows: int) -> void:
+	S.label(parent, Rect2(12, top, 130, 22), title, 14)
+	_hint(parent, top + 1, hint)
+	for index in rows * 7:
+		var bounds := Rect2(11 + index % 7 * 50, top + 23 + index / 7 * 50, 48, 48)
+		if index >= ids.size():
+			S.panel(parent, bounds, S.PAPER, S.EDGE, 8)
+			continue
+		var id := ids[index]
+		var cell := _slot(parent, bounds, id == stone_id, _choose_stone.bind(id))
+		var color: Color = Stones.item(id).color
+		var stock := Stones.count(profile, id)
+		cell.tooltip_text = "%s · còn %d" % [Stones.item(id).name, stock]
+		cell.set_meta("stone_id", id)
+		cell.draw.connect(func() -> void:
+			S.material(cell, cell.size * 0.5 + Vector2(0, -1), 15, id, color)
+			cell.draw_string(cell.get_theme_default_font(), Vector2(3, 44), str(stock), HORIZONTAL_ALIGNMENT_RIGHT, 42, 12, S.INK))
+		prop_cells.append(cell)
+
+
+## Bench stone slot: shows the stone, or a plus when empty; pressing it moves focus to the stock grid.
+func _bench_stone(parent: Control, bounds: Rect2, id: String, filled: bool) -> Button:
+	var cell := _slot(parent, bounds, filled, _focus_stone)
+	cell.focus_mode = Control.FOCUS_NONE
+	var color: Color = Stones.item(id).color
+	cell.draw.connect(func() -> void:
+		if filled:
+			S.material(cell, cell.size * 0.5, cell.size.x * 0.29, id, color)
+		else:
+			cell.draw_string(cell.get_theme_default_font(), Vector2(0, cell.size.y * 0.5 + 9), "+",
+				HORIZONTAL_ALIGNMENT_CENTER, cell.size.x, 24, S.MUTED))
+	return cell
+
+
+func _stone_row(parent: Control, top: float, title: String, value: String, strong := false) -> void:
+	var row := S.panel(parent, Rect2(350, top, 128, 26), S.MINT if strong else S.PAPER, S.TEAL if strong else S.EDGE, 6)
+	S.label(row, Rect2(8, 2, 64, 22), title, 13, S.INK if strong else S.MUTED)
+	var node := S.label(row, Rect2(48, 1, 74, 24), value, 15, S.PINE if strong else S.INK)
+	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func _stone_action(parent: Control, text: String, enabled: bool) -> void:
+	action_button = S.button(parent, Rect2(350, 206, 128, 48), text, S.GOLD)
+	action_button.add_theme_font_size_override("font_size", 18)
+	action_button.disabled = not enabled
 	action_button.pressed.connect(_use_stone)
+
+
+func _stone_note(parent: Control, bounds: Rect2, issue: String, size: int) -> void:
+	var note := S.label(parent, bounds, issue, size, WARN)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+## No stone to work with: where stones come from and a way to the shop.
+func _stone_empty(parent: Control, merge: bool) -> void:
+	_centered(parent, Rect2(12, 92, 466, 24), "Chưa có đá để dung luyện" if merge else "Chưa có đá thuộc tính", 16, S.INK)
+	_centered(parent, Rect2(12, 118, 466, 22), "Nhận đá cấp 1 từ thưởng trận 1v1, hoặc mua ở Cửa hàng.")
+	action_button = S.button(parent, Rect2(165, 156, 160, 42), "Mua đá", S.GOLD)
+	action_button.pressed.connect(func() -> void:
+		shop_requested.emit(Stones.key("enhance" if merge else "attack", 1)))
+
+
+## Item plus one stone, the four ranks it already has, and the step, fee and chance of this attempt.
+func _bench_compose(left: Control) -> void:
+	var stone := Stones.item(stone_id)
+	var ranks: Dictionary = Profile.item_record(profile, target_id).get("composition", {})
+	var attr := ATTRS.find(stone.family)
+	var now := int(ranks.get(stone.family, 0))
+	_centered(left, Rect2(30, 16, 300, 24), _target_name(target_id), 16, S.INK)
+	var item_slot := _slot(left, Rect2(66, 58, 100, 100), true, _focus_items)
+	item_slot.focus_mode = Control.FOCUS_NONE
+	item_slot.tooltip_text = "%s · đổi món ở lưới Trang bị" % _target_name(target_id)
+	S.show_item(S.item_image(item_slot, Rect2(10, 10, 80, 80)), Catalog.item(target_id))
+	_centered(left, Rect2(166, 92, 42, 30), "+", 26)
+	_bench_stone(left, Rect2(208, 64, 88, 88), stone_id, true).tooltip_text = \
+		"%s · đổi đá ở lưới Đá thuộc tính" % stone.name
+	_centered(left, Rect2(188, 160, 128, 20), "%s · cấp %d" % [ATTR_NAMES[attr], stone.tier])
+	_centered(left, Rect2(30, 190, 300, 20), "Hợp thành đang có")
+	for index in 4:
+		var on := index == attr
+		var chip := S.panel(left, Rect2(30 + index * 76, 214, 72, 34), S.MINT if on else S.PAPER, S.TEAL if on else S.EDGE, 6)
+		_centered(chip, Rect2(0, 6, 72, 22), "%s +%d" % [ATTR_NAMES[index], int(ranks.get(ATTRS[index], 0)) * 2],
+			13, S.INK if on else S.MUTED)
+	var badge := S.panel(left, Rect2(350, 8, 128, 52), S.PAPER)
+	_centered(badge, Rect2(0, 3, 128, 18), ATTR_NAMES[attr])
+	# A stone at or below the current rank cannot replace it, so fee and chance do not apply.
+	var low: bool = stone.tier <= now
+	var step := S.heading(badge, Rect2(0, 20, 128, 28),
+		"+%d đang có" % (now * 2) if low else "+%d  →  +%d" % [now * 2, stone.tier * 2], 19)
+	step.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var chance: int = Stones.CHANCES[stone.tier - 1]
+	_stone_row(left, 68, "Phí", "—" if low else "%d Vàng" % Economy.stone_fee(mode, stone.tier))
+	_stone_row(left, 96, "Tỷ lệ", "—" if low else "%d%%" % chance, true)
+	if not low and chance < 100:
+		S.label(left, Rect2(350, 128, 128, 20), "Trượt: giữ +%d" % (now * 2), 13)
+		S.label(left, Rect2(350, 146, 128, 20), "Mất đá và phí", 13, WARN)
+	var issue := Economy.stone_problem(profile, mode, target_id, stone_id)
+	_stone_note(left, Rect2(350, 132 if low else 166, 128, 56 if low else 38), issue, 12)
+	_stone_action(left, "Hợp thành", issue.is_empty())
+
+
+## Four stones of one kind and tier above the one they become, with need, fee and chance.
+func _bench_merge(left: Control) -> void:
+	var stone := Stones.item(stone_id)
+	var have := Stones.count(profile, stone_id)
+	var top: bool = stone.tier >= Stones.MAX_TIER
+	var next_id := Stones.key(stone.family, mini(stone.tier + 1, Stones.MAX_TIER))
+	_centered(left, Rect2(30, 8, 300, 22), "%s  ·  có %d" % [stone.name, have], 15, S.INK)
+	for index in Stones.MERGE_COUNT:
+		_bench_stone(left, Rect2(36 + index * 74, 36, 66, 66), stone_id, index < have and not top)
+	_centered(left, Rect2(30, 108, 300, 30), "↓", 26, S.TEAL)
+	_bench_stone(left, Rect2(131, 142, 98, 90), next_id, not top)
+	_centered(left, Rect2(30, 234, 300, 20), "Đã ở cấp cao nhất" if top else Stones.item(next_id).name)
+	var badge := S.panel(left, Rect2(350, 8, 128, 32), S.PAPER)
+	var step := S.heading(badge, Rect2(0, 1, 128, 30),
+		"Cấp 5 · tối đa" if top else "Cấp %d  →  %d" % [stone.tier, stone.tier + 1], 18)
+	step.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stone_row(left, 48, "Cần", "%d viên" % Stones.MERGE_COUNT)
+	_stone_row(left, 76, "Phí", "—" if top else "%d Vàng" % Economy.stone_fee(mode, stone.tier))
+	_stone_row(left, 104, "Tỷ lệ", "—" if top else "100%", true)
+	var issue := Economy.stone_problem(profile, mode, target_id, stone_id)
+	_stone_note(left, Rect2(350, 140, 128, 56), issue, 13)
+	_stone_action(left, "Dung luyện", issue.is_empty())
+
+
+func _choose_stone(id: String) -> void:
+	stone_id = id
+	_result = ""
+	_build()
+	_focus_stone()
+
+
+func _focus_stone() -> void:
+	for cell in prop_cells:
+		if cell.get_meta("stone_id") == stone_id:
+			cell.grab_focus()
+			return
 
 
 func _forgeable_ids() -> PackedStringArray:
@@ -272,7 +413,7 @@ func _build_enhance() -> void:
 	var level: int = preview.level
 	var miss_text := "Trượt: tụt về +%d" % miss if miss < level else "Trượt: giữ +%d" % level
 	S.label(left, Rect2(350, 132, 128, 20), "" if capped else miss_text,
-		13, Color("#a3473a") if miss < level else S.MUTED)
+		13, WARN if miss < level else S.MUTED)
 	var issue := Economy.enhance_problem(profile, target_id, _enhance_request())
 	var issue_label := S.label(left, Rect2(350, 152, 128, 20), issue, 13, S.MUTED)
 	issue_label.tooltip_text = issue
@@ -340,17 +481,23 @@ func _build_enhance() -> void:
 		S.label(right, Rect2(12, 190, 346, 22), "Chưa có đá cường hóa", 14, S.MUTED) \
 			.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	banner = S.label(left, Rect2(40, 98, 300, 60), "", 34, S.INK)
-	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	banner.add_theme_font_override("font", BANNER_FONT)
-	banner.add_theme_constant_override("outline_size", 8)
-	banner.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
-	banner.add_theme_constant_override("shadow_offset_x", 2)
-	banner.add_theme_constant_override("shadow_offset_y", 3)
-	banner.add_theme_constant_override("shadow_outline_size", 8)
-	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	banner.visible = false
+	banner = _make_banner(left, Rect2(40, 98, 300, 60))
+
+
+## Result word over the bench, hidden until an attempt ends.
+func _make_banner(parent: Control, bounds: Rect2) -> Label:
+	var node := S.label(parent, bounds, "", 34, S.INK)
+	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	node.add_theme_font_override("font", BANNER_FONT)
+	node.add_theme_constant_override("outline_size", 8)
+	node.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+	node.add_theme_constant_override("shadow_offset_x", 2)
+	node.add_theme_constant_override("shadow_offset_y", 3)
+	node.add_theme_constant_override("shadow_outline_size", 8)
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.visible = false
+	return node
 
 
 ## Charm slot on the bench: a toggle that shows the caption, the charm and the stock left.
@@ -550,56 +697,37 @@ static func _percent(value: float) -> String:
 	return text.trim_suffix(".0") if text.contains(".") else text
 
 
-func _picker(parent: Control, bounds: Rect2) -> OptionButton:
-	var button := OptionButton.new()
-	button.position = bounds.position
-	button.size = bounds.size
-	button.fit_to_longest_item = false
-	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.add_theme_font_size_override("font_size", 15)
-	button.add_theme_color_override("font_color", S.INK)
-	button.add_theme_color_override("font_hover_color", S.INK)
-	button.add_theme_color_override("font_focus_color", S.INK)
-	for state in ["normal", "hover", "pressed"]:
-		button.add_theme_stylebox_override(state, UI.panel_style(S.PAPER, S.EDGE, 8))
-	parent.add_child(button)
-	return button
-
-
-func _fill_picker(button: OptionButton, ids: PackedStringArray, selected: String, title: Callable) -> void:
-	for id in ids:
-		button.add_item(title.call(id))
-		button.set_item_metadata(button.item_count - 1, id)
-	if not ids.is_empty():
-		button.select(maxi(0, ids.find(selected)))
-
-
-func _select_target(index: int) -> void:
-	target_id = target_choice.get_item_metadata(index)
-	_result = ""
-	_build()
-	target_choice.grab_focus()
-
-
-func _select_stone(index: int) -> void:
-	stone_id = stone_choice.get_item_metadata(index)
-	_result = ""
-	_build()
-	stone_choice.grab_focus()
-
-
 func _use_stone() -> void:
+	var stone := Stones.item(stone_id)
+	var item_name := _target_name(target_id)
+	var before := int(Profile.item_record(profile, target_id).get("composition", {}).get(stone.family, 0))
+	var fee := Economy.stone_fee(mode, stone.tier)
 	var receipt := Profile.new_id()
 	var result := Economy.use_stone(mode, target_id, stone_id, receipt)
 	profile = Profile.load_profile()
-	var entry := Economy.stone_receipt(profile, receipt)
-	_result = "Thao tác đã lưu." if entry.get("success", false) else "%s thất bại. Trang bị giữ cấp hiện tại." % MODE_NAMES[mode]
+	var success: bool = Economy.stone_receipt(profile, receipt).get("success", false)
 	if result != OK:
 		_result = Economy.stone_problem(profile, mode, target_id, stone_id)
 		if _result.is_empty():
 			_result = "Chưa lưu được giao dịch."
+	elif mode == Economy.StoneAction.MERGE:
+		var product := Stones.key(stone.family, stone.tier + 1)
+		_result = "Đã dung luyện %d %s thành 1 %s." % [Stones.MERGE_COUNT, stone.name, Stones.item(product).name]
+		# The last stones of a kind became the next tier: keep the bench on what was just made.
+		if Stones.count(profile, stone_id) == 0:
+			stone_id = product
+	else:
+		var attr: String = ATTR_NAMES[ATTRS.find(stone.family)]
+		_result = "Thành công! %s đạt %s +%d." % [item_name, attr, stone.tier * 2] if success \
+			else "Thất bại. %s giữ %s +%d, mất 1 đá và %d Vàng." % [item_name, attr, before * 2, fee]
 	changed.emit(profile)
 	_build()
+	if result == OK:
+		_show_banner(success)
+	if not action_button.disabled:
+		action_button.grab_focus()
+	else:
+		_focus_stone()
 
 
 func _craft() -> void:

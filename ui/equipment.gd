@@ -1233,8 +1233,6 @@ func _activate(equip_only := false) -> void:
 			draft.erase(part)
 		if not worn:
 			draft.merge(kit)
-			if draft.get("frame", "male") == "male" and ProfileArt.kit_index(draft) >= 0:
-				draft.erase("outfit")
 		if not draft.has("frame"):
 			draft.frame = Wardrobe.model(Catalog.item(selected_id).get("wardrobe_set", ""))
 	elif draft.get(slot) == selected_id and not Catalog.is_standard_weapon(selected_id):

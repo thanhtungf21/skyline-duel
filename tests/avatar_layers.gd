@@ -75,8 +75,25 @@ func _check_authored_profiles() -> void:
 		gear.hair = "hair_short"
 		_check(not Catalog.wears_clothing_parts(gear, shirts[index]) and Rig.new(gear)._profile_look().is_empty(),
 			"An incomplete saved kit falls back without replacing its loose pieces")
-	_check(Rig.new({"outfit": "outfit_male_pilot", "hair": "hair_ponytail", "glasses": "glasses_lam"})._profile_look()
-		.is_empty(), "A retired hairstyle falls back instead of pairing with the B head")
+	_check(Rig.new({"frame": "male", "hair": "hair_ponytail", "glasses": "glasses_lam"}.merged(
+		Catalog.clothing_parts("shirt_pilot")))._profile_look().is_empty(),
+		"A retired hairstyle falls back instead of pairing with the B head")
+	# A Set covers the head: the worn cap, hair and glasses never show through.
+	var covered := Catalog.clothing_parts("shirt_pilot")
+	covered.merge({"hat": "hat_cloud_cap", "hair": "hair_bob", "glasses": "glasses_purple"})
+	var sets := {"outfit_male_pilot": {"body": 0, "hat": 1, "hair": 0, "glasses": -1},
+		"outfit_male_captain": {"body": 1, "hat": 0, "hair": 2, "glasses": -1},
+		"outfit_male_scout": {"body": 2, "hat": 0, "hair": 0, "glasses": -1}}
+	for outfit: String in sets:
+		var gear := covered.merged({"outfit": outfit})
+		_check(Rig.new(gear)._profile_look() == sets[outfit] and BattleRig.new(gear)._profile_look() == sets[outfit]
+			and load("res://equipment/style_b_art.gd").applies(sets[outfit]),
+			"%s shows its own head in the bag and the arena" % outfit)
+		var rig := BattleRig.new(gear)
+		rig.hidden.append("hat")
+		_check(rig._profile_look().hat == 0, "Hiding hats also hides the cap of %s" % outfit)
+	_check(Rig.new(covered)._profile_look() == {"body": 0, "hat": 5, "hair": 1, "glasses": 2},
+		"Without a Set the saved head pieces show again")
 	_check(BattleRig.profile_ground_frame(0.0) == 0 and BattleRig.profile_ground_frame(0.55) == 1
 		and BattleRig.profile_ground_frame(-0.55) == 2, "Both authored crawl keys map to their stride half")
 	var StyleB = load("res://equipment/style_b_art.gd")
@@ -87,7 +104,8 @@ func _check_authored_profiles() -> void:
 	_check(StyleB.applies(Rig.new({"outfit": "outfit_male_captain", "hat": "piece_outfit_male_captain_hat"})._profile_look())
 		and StyleB.applies(Rig.new({"outfit": "outfit_male_scout"})._profile_look()),
 		"The captain and scout bodies with their hats now draw on the B head")
-	_check(not StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hair": "hair_ponytail"})._profile_look())
+	_check(not StyleB.applies(Rig.new({"frame": "male", "hair": "hair_ponytail"}.merged(
+		Catalog.clothing_parts("shirt_pilot")))._profile_look())
 		and not StyleB.applies(Rig.new({"frame": "female"})._profile_look())
 		and not StyleB.applies({}), "Retired or unfitted pieces keep the authored atlas")
 	var face_rig := BattleRig.new({"outfit": "outfit_male_pilot", "hat": "hat_aviator"})

@@ -82,6 +82,13 @@ const KITS := {
 	"piece_outfit_male_scout_shirt": ["outfit_male_scout", 2],
 }
 const SETS := {"outfit_male_pilot": 0, "outfit_male_captain": 1, "outfit_male_scout": 2}
+## A Set covers the head like a DDTank suit; the worn hat, hair and glasses stay saved underneath.
+## The captain cap joins its Set once the art is approved.
+const SET_HEADS := {
+	"outfit_male_pilot": {"hair": "hair_short", "hat": "hat_aviator"},
+	"outfit_male_captain": {"hair": "hair_swept"},
+	"outfit_male_scout": {"hair": "hair_short"},
+}
 const HAIR_IDS := {"": 0, "hair_short": 0, "hair_bob": 1, "hair_swept": 2, "hair_tousled": 3}
 const GLASSES_IDS := {"": -1, "glasses_round": 0, "glasses_lam": 1, "glasses_purple": 2}
 const HAT_CHIEFTAIN := 4
@@ -133,9 +140,10 @@ static func look(loadout: Dictionary) -> Dictionary:
 	var body: int = kit_index(loadout) if outfit.is_empty() else SETS.get(outfit, -1)
 	if body < 0:
 		return {}
-	var hair: int = HAIR_IDS.get(loadout.get("hair", ""), -2)
-	var glasses: int = GLASSES_IDS.get(loadout.get("glasses", ""), -2)
-	var hat: int = HAT_IDS.get(loadout.get("hat", ""), -2)
+	var head: Dictionary = SET_HEADS.get(outfit, loadout)
+	var hair: int = HAIR_IDS.get(head.get("hair", ""), -2)
+	var glasses: int = GLASSES_IDS.get(head.get("glasses", ""), -2)
+	var hat: int = HAT_IDS.get(head.get("hat", ""), -2)
 	if -2 in [hair, glasses, hat]:
 		return {}
 	if hat == HAT_CHIEFTAIN and body not in [0, 1, 2]:

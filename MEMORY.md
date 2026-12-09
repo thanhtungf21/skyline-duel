@@ -6,6 +6,7 @@
 
 Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEMORY.md docs/STATUS.md`.
 
+- **SD-11 · Set che cả đầu (2026-12-09)** — Đã sửa trong `equipment/profile_avatar_art.gd` (`SET_HEADS`), test đạt. Chờ chơi thử. Khi mũ Thuyền trưởng được duyệt, thêm `"hat": "hat_captain"` vào `SET_HEADS`. Chưa làm: nút ẩn Set; mặc đồ khi đang mặc Set chưa có dòng báo là bị che. Đổi Áo nay giữ Set.
 - **SD-11 · Thao tác đá Cường hóa** — Đã sửa local trên `sd-11/forge-mixed-stones`. Chuột phải thêm từ kho và bỏ từng viên trên bàn. Rèn nhận tối đa ba viên khác cấp. Ảnh kiểm Godot ở `captures/2026-12-08/sd11-forge-mixed/`. Chờ chơi thử. [Luật và nghiệm thu](docs/plan/sd-11-equipment.md#cường-hóa-theo-gunny-online)
 
 - **SD-11 · Ô bùa và rèn liên tục (2026-12-09)** — Ô bùa trống khi vào, đặt vào là dùng; rèn liên tục tự dừng thì hiện bảng báo nguyên liệu thiếu. `ui/forge_panel.gd` (`_charm_slot`, `_shortage`, `_show_notice`), UI smoke đạt, ảnh `captures/2026-12-09/sd11-bua-lien-tuc/`. Chờ chơi thử.

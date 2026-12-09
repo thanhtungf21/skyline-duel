@@ -494,6 +494,9 @@ func _profile_look() -> Dictionary:
 			if slot in hidden:
 				visible.erase(slot)
 	var look := ProfileArt.look(visible)
+	# A Set brings its own hat, so the player's choice to hide hats covers it too.
+	if not look.is_empty() and "hat" in hidden:
+		look.hat = 0
 	if not look.is_empty() and not show_side_ear:
 		look.show_side_ear = false
 	return look

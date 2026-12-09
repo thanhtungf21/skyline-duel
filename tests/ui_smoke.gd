@@ -1811,14 +1811,16 @@ func _check_lobby() -> void:
 	browser.show_owned("hair_bob")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.rig.loadout.get("hair") == "hair_bob"
-		and browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_bob,
-		"Equipping Bob updates the avatar to the registered hair")
+		and browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_short,
+		"A worn Set covers the Bob picked in the bag")
 	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_bob",
 		"Bob persists after saving from the bag")
 	browser.show_owned("hair_tousled")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_tousled,
-		"The bag previews the registered Tousled hair")
+	var under_set: Dictionary = browser.rig.loadout.duplicate()
+	under_set.erase("outfit")
+	_check(browser.rig.get_script().new(under_set)._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_tousled,
+		"The registered Tousled hair waits under the Set")
 	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_tousled",
 		"Tousled persists after saving from the bag")
 	_check(Profile.save_loadout(Profile.load_profile(), before_hair) == OK, "Restore hair after checking the bag")
@@ -1977,8 +1979,8 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft.shirt == "shirt_utility"
 		and browser.draft.pants == "piece_outfit_male_scout_pants"
-		and browser.draft.boots == "piece_outfit_male_scout_boots" and not browser.draft.has("outfit"),
-		"An approved Kit replaces the Set and changes all three garments together")
+		and browser.draft.boots == "piece_outfit_male_scout_boots" and browser.draft.outfit == base.outfit,
+		"An approved Kit changes all three garments under the worn Set")
 	browser.show_owned("outfit_male_scout")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.rig.loadout.outfit == "outfit_male_scout" and browser.draft.hair == base.hair,

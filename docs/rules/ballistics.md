@@ -34,7 +34,7 @@ Tầm dưới đây nội suy tại cao độ nòng khi gió lặng. Một ô tr
 
 ## Đạn ba tia
 
-x3 và Pow ba tia (Sấm Sét, Giỏ Đồ khi bật Nộ) phóng ba viên ở `góc − 6°`, `góc`, `góc + 6°`. Mỗi viên bay như một đạn vật lý riêng. Viên giữa là gốc.
+x3 và Pow ba tia (Pháo, Sấm Sét, Giỏ Đồ khi bật Nộ) phóng ba viên ở `góc − 6°`, `góc`, `góc + 6°`. Mỗi viên bay như một đạn vật lý riêng. Viên giữa là gốc.
 
 - Mỗi viên bên dò tầm theo cùng mô hình lực cản để chụm với viên giữa trên mặt phẳng ngang nòng khi không gió.
 - Mỗi viên bên chỉ được lệch tối đa ±17% so với vận tốc viên giữa. Khi một viên cần lệch hơn mức này, cả hai viên bên cùng chỉ nhận một phần phần bù theo cùng tỉ lệ, nên ba viên chỉ chụm một phần.

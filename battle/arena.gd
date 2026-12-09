@@ -1218,6 +1218,9 @@ func _draw() -> void:
 		elif WeaponArt.ITEMS.has(blast.get("id", "")):
 			WeaponArt.impact(self, blast.id, blast.point, progress, blast.crater, blast.terrain_hit,
 				IMPACT_DURATION - blast.time, Rig.reduced_motion)
+			if blast.get("pow", false) and blast.id in ["cannon", "lightning"]:
+				WeaponArt.pow_impact(self, blast.id, blast.point, progress, Rig.reduced_motion,
+					IMPACT_DURATION - blast.time)
 			if blast.id == "grenade" and blast.get("pow", false):
 				_draw_torpedo_blast(blast.point, progress)
 			elif blast.id == "grenade":
@@ -1506,7 +1509,7 @@ func _draw_projectile() -> void:
 			elif index > 0 and trail[index - 1].has(key) and field.has_point(trail[index - 1][key]):
 				var previous: Vector2 = trail[index - 1][key]
 				if WeaponArt.SHOT_ART.has(id):
-					if not Rig.reduced_motion:
+					if not Rig.reduced_motion and id != "lightning":
 						WeaponArt.beam_trail(self, id, previous, point, alpha, pow_shot, index % 3 == 0)
 				elif id in WeaponArt.SHOT_STYLES:
 					if index >= trail.size() - (5 if id == "lightning" else 3):
@@ -1515,6 +1518,8 @@ func _draw_projectile() -> void:
 				else:
 					draw_line(previous, point, color, 1.8, true)
 
+	if id == "lightning" and not Rig.reduced_motion:
+		_draw_lightning_tails(field, pow_shot)
 	for flight in match_state.flights:
 		var point: Vector2 = flight.position
 		var color := Color("#ffedba")
@@ -1545,7 +1550,8 @@ func _draw_projectile() -> void:
 				var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
 				WeaponArt.bomb(self, point, spin, flight.scale, not match_state.damage_items.is_empty())
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.SHOT_ART.has(id):
-			WeaponArt.beam_shot(self, id, point, flight.velocity, pow_shot, Rig.reduced_motion)
+			WeaponArt.beam_shot(self, id, point, flight.velocity, pow_shot, Rig.reduced_motion,
+				not match_state.damage_items.is_empty())
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.ITEMS.has(id):
 			var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
 			WeaponArt.projectile(self, id, point, flight.velocity, flight.lane, power_shot, 1.0, spin)
@@ -1568,6 +1574,21 @@ func _draw_torpedo_blast(point: Vector2, progress: float) -> void:
 		var inner := radius * 0.55
 		var outer := radius + (6.0 if Rig.reduced_motion else 8.0 + progress * 10.0)
 		draw_line(point + direction * inner, point + direction * outer, Color("#ffd27a", alpha), 2.0, true)
+
+
+## Sấm Sét: one jagged tail per flying shot, along that shot's recent flight path.
+func _draw_lightning_tails(field: Rect2, pow_shot: bool) -> void:
+	var tick := floori(round_age * WeaponArt.ELECTRIC_TICKS)
+	for flight in match_state.flights:
+		if flight.ammo != MatchRules.Ammo.NORMAL or not field.has_point(flight.position):
+			continue
+		var key := Vector2i(flight.get("round", 0), flight.lane)
+		var path := PackedVector2Array([flight.position])
+		for index in range(trail.size() - 1, -1, -1):
+			if trail[index].has(key) and trail[index][key] != path[-1]:
+				path.append(trail[index][key])
+		WeaponArt.lightning_tail(self, path, flight.velocity, pow_shot, tick,
+			int(key.x) * 7 + int(key.y) + 3)
 
 
 func _draw_ice(body: Rect2, turns: int) -> void:

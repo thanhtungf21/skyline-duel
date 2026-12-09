@@ -781,6 +781,22 @@ func _check_basic_weapons() -> void:
 		lanes.append(flight.lane)
 	_check(lanes == PackedInt32Array([-1, 0, 1]), "Three shots keep separate lanes for their trails")
 
+	# Pháo Pow fires three shots like Sấm Sét; a plain Pháo shot stays single.
+	var pow_cannon: Array[Dictionary] = [cannon, {}]
+	var cannon_state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, pow_cannon)
+	cannon_state.fire(45.0, 0.6)
+	_check(cannon_state.flights.size() == 1 and not cannon_state.pow_spread(), "A plain Pháo shot is one shell")
+	cannon_state = Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, pow_cannon)
+	cannon_state.rage[0] = Rules.MAX_RAGE
+	cannon_state.toggle_rage()
+	cannon_state.fire(45.0, 0.6)
+	_check(cannon_state.pow_spread() and cannon_state.flights.size() == 3, "Pháo Pow spawns three shells")
+	var cannon_lanes := PackedInt32Array()
+	for flight in cannon_state.flights:
+		cannon_lanes.append(flight.lane)
+	_check(cannon_lanes == PackedInt32Array([-1, 0, 1]), "Pháo Pow shells keep separate lanes")
+	_check(is_equal_approx(cannon_state.flights[1].scale, 0.52), "Each Pháo Pow shell carries 0.52 of the damage")
+
 	for map in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
 		var cover := Maps.SKYPORT_TOWER if map == Maps.Id.SKYPORT else Maps.ROOFTOP_COVER
 		var wide: Array[Dictionary] = [grenade, {}]

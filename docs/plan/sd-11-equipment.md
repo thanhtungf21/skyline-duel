@@ -258,7 +258,7 @@ Demo dùng **Pháo, Lựu Đạn và Sấm Sét**. Phòng Chỉ số thật và 
 
 **Ngoại hình ba vũ khí demo · chốt 2026-12-04.** Pháo là ống pháo hoa đỏ, Lựu Đạn là quả xanh có chốt cam, Sấm Sét là súng ngắn. Cả ba đeo chéo lưng. Sấm Sét lật theo trục nòng khi đeo và xoay về khi rút. Pháo và Sấm Sét rút qua một điểm trước ngực để không bị đầu che, rồi cầm bằng hai tay (nắm báng, đỡ nòng). Lựu Đạn lấy từ lưng bằng tay ném. Sprite cắt từ bản preview đã duyệt vào [arsenal](../../art/equipment/arsenal), nên icon Túi, Cửa hàng và đạn Lựu Đạn cũng dùng hình mới. Thông số đeo, rút và tay nằm ở `ITEMS` trong [battle_weapon_art.gd](../../equipment/battle_weapon_art.gd). Hiệu ứng Lựu Đạn đã duyệt và tích hợp; kiểm render trận thật còn lại theo [bàn giao](../STATUS.md). [Đeo, rút, ngắm, bắn](../../screenshots/sd-11/ngoai-hinh-ba-vu-khi/)
 
-**Pow Pháo · chốt 2026-12-04.** Pow của Pháo bắn **3 viên**, thay cho 1 viên của luật hiện tại. Còn nợ: đổi luật, hệ số và phần hiển thị kèm kiểm thử. Pow Sấm Sét đã bắn 3 tia; cần rà lại độ chồng của bó tia và cú chạm nhỏ, nhạt đã ghi trong lần rà trận thật.
+**Pow Pháo · chốt 2026-12-04, đã đổi luật 2026-12-09.** Pow của Pháo bắn **3 viên** (`shots: 3`), dùng chung cơ chế ba tia với Sấm Sét: mỗi viên mang 0,52 sát thương, hố ×0,7. Hệ số Pow hạ từ 1,64 xuống **1,5** để cả ba viên trúng thì tối đa khoảng ×2,34, ngang Sấm Sét (×2,32, chưa tính xuyên giáp). Cần chơi thử cân bằng. Pow Sấm Sét cần rà lại độ chồng của bó tia và cú chạm nhỏ, nhạt đã ghi trong lần rà trận thật. Pháo và Sấm Sét có thêm viền +ST trên đạn và nổ Pow riêng (`WeaponArt.pow_impact`).
 
 **Chờ hoàn thiện sau demo.** Súng chuẩn và các kiểu ống gió, Lu Gạch, Phi Tiêu, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ.
 

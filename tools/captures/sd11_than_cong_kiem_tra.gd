@@ -2,6 +2,7 @@ extends SceneTree
 
 ## Capture scenario: cast-iron cannon (Lựu Đạn) volleys (+1, +2, x3, x3 with +ST) on Cầu Vồng and the
 ## weapon on several outfits (rest, aim 45/78, fire) in both directions.
+## WEAPON=cannon|lightning|grenade picks the weapon (default grenade).
 ## Run with tools/capture-script.sh res://tools/captures/sd11_than_cong_kiem_tra.gd [output-dir].
 const Rules = preload("res://battle/match_rules.gd")
 const BattleRig = preload("res://equipment/battle_avatar.gd")
@@ -19,6 +20,7 @@ const OUTFITS := [
 const POSES := ["nghi", "ngam-45", "ngam-78", "giat"]
 
 var out_dir := ""
+var weapon := "grenade"
 var arena
 
 
@@ -56,7 +58,7 @@ func _open() -> void:
 	arena.fair_mode = false
 	for seat in 2:
 		var l := Catalog.starter(seat)
-		l.weapon = "weapon_grenade"
+		l.weapon = "weapon_" + weapon
 		arena.fighter_loadouts.append(l)
 	root.add_child(arena)
 	await process_frame
@@ -94,6 +96,8 @@ func _volley(name: String, items: Array) -> void:
 
 func _run() -> void:
 	out_dir = OS.get_cmdline_user_args()[0]
+	if OS.get_environment("WEAPON") != "":
+		weapon = OS.get_environment("WEAPON")
 	root.size = Vector2i(960, 540)
 	await _volley("a-cong1", [Rules.Item.PLUS_ONE])
 	await _volley("b-cong2", [Rules.Item.PLUS_TWO])
@@ -110,7 +114,7 @@ func _run() -> void:
 				if index >= OUTFITS.size():
 					break
 				var gear: Dictionary = OUTFITS[index][1].duplicate()
-				gear.weapon = "weapon_grenade"
+				gear.weapon = "weapon_" + weapon
 				for col in range(POSES.size()):
 					var rig: BattleRig = BattleRig.new(gear, Color.WHITE)
 					var options := {}

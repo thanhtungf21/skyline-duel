@@ -81,15 +81,18 @@ const KITS := {
 	"shirt_utility": ["outfit_male_scout", 2],
 	"piece_outfit_male_scout_shirt": ["outfit_male_scout", 2],
 }
-const SETS := {"outfit_male_pilot": 0, "outfit_male_captain": 1, "outfit_male_scout": 2}
+const SETS := {"outfit_male_pilot": 0, "outfit_male_captain": 1, "outfit_male_scout": 2,
+	"outfit_male_wind_ninja": 3}
 ## A Set covers the head like a DDTank suit; the worn hat, hair and glasses stay saved underneath.
 ## The captain cap joins its Set once the art is approved.
 const SET_HEADS := {
 	"outfit_male_pilot": {"hair": "hair_short", "hat": "hat_aviator"},
 	"outfit_male_captain": {"hair": "hair_swept"},
 	"outfit_male_scout": {"hair": "hair_short"},
+	"outfit_male_wind_ninja": {"hair": "hair_ninja"},
 }
-const HAIR_IDS := {"": 0, "hair_short": 0, "hair_bob": 1, "hair_swept": 2, "hair_tousled": 3}
+# hair_ninja (bun and mask) only comes with the Nhẫn Giả Gió Set; it is not sold on its own.
+const HAIR_IDS := {"": 0, "hair_short": 0, "hair_bob": 1, "hair_swept": 2, "hair_tousled": 3, "hair_ninja": 4}
 const GLASSES_IDS := {"": -1, "glasses_round": 0, "glasses_lam": 1, "glasses_purple": 2}
 const HAT_CHIEFTAIN := 4
 const HAT_NY := 5

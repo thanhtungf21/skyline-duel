@@ -223,7 +223,7 @@ static func _kit_body(part: String) -> int:
 	return ProfileArt.SETS.get(part, -1)
 
 
-## The Pilot body has its own style B drawing; the cut drops the chin line and the collar tips the head covers.
+## The Pilot and Nhẫn Giả Gió bodies have their own style B drawing; the cut drops the chin line and the collar tips the head covers.
 const PILOT_ICON_REGION := Rect2(0, 54, 310, 300)
 
 
@@ -233,8 +233,9 @@ static func icon(part: String) -> Texture2D:
 	if body >= 0:
 		if not _profile_icons.has(part):
 			var sprite := AtlasTexture.new()
-			sprite.atlas = StyleB.BODY_FRONT if body == 0 else ProfileArt.FRONT
-			sprite.region = PILOT_ICON_REGION if body == 0 else ProfileArt.FRONT_BODIES[body][0]
+			var own := body == 0 or StyleB.BODY_SHEETS.has(body)
+			sprite.atlas = StyleB.front_sheet(body) if own else ProfileArt.FRONT
+			sprite.region = PILOT_ICON_REGION if own else ProfileArt.FRONT_BODIES[body][0]
 			sprite.filter_clip = true
 			_profile_icons[part] = sprite
 		return _profile_icons[part]

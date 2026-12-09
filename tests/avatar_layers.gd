@@ -7,6 +7,8 @@ extends SceneTree
 const Catalog = preload("res://equipment/catalog.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const BattleRig = preload("res://equipment/battle_avatar.gd")
+const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
+const StyleArt = preload("res://equipment/style_b_art.gd")
 
 var failed := false
 
@@ -83,7 +85,8 @@ func _check_authored_profiles() -> void:
 	covered.merge({"hat": "hat_cloud_cap", "hair": "hair_bob", "glasses": "glasses_purple"})
 	var sets := {"outfit_male_pilot": {"body": 0, "hat": 1, "hair": 0, "glasses": -1},
 		"outfit_male_captain": {"body": 1, "hat": 0, "hair": 2, "glasses": -1},
-		"outfit_male_scout": {"body": 2, "hat": 0, "hair": 0, "glasses": -1}}
+		"outfit_male_scout": {"body": 2, "hat": 0, "hair": 0, "glasses": -1},
+		"outfit_male_wind_ninja": {"body": 3, "hat": 0, "hair": 4, "glasses": -1}}
 	for outfit: String in sets:
 		var gear := covered.merged({"outfit": outfit})
 		_check(Rig.new(gear)._profile_look() == sets[outfit] and BattleRig.new(gear)._profile_look() == sets[outfit]
@@ -286,11 +289,18 @@ func _check_round_glasses_fit() -> void:
 		_check(lens.distance_to(eye) <= 4.5, "Round Glasses lens %d stays over its eye" % index)
 
 
+## A Set drawn only on the model B sheets (Nhẫn Giả Gió) has no authored atlas art: playable looks
+## are always the male frame, so the legacy rig never draws it.
+func _b_only(option: Dictionary) -> bool:
+	return option.slot_type == "outfit" and StyleArt.BODY_SHEETS.has(ProfileArt.SETS.get(option.item_id, -1))
+
+
 func _check_layers() -> void:
 	var parts := ["base_body", "base_head"]
 	for slot in Catalog.SLOTS:
 		for option: Dictionary in Catalog.options(slot):
-			parts.append(option.appearance_id)
+			if not _b_only(option):
+				parts.append(option.appearance_id)
 	for part: String in parts:
 		var layers := Catalog.layers(part)
 		var full := Catalog.bounds(part).get_area()
@@ -309,6 +319,8 @@ func _check_layers() -> void:
 	_check(Catalog.layers("hair_ponytail").has("back"), "The ponytail hangs behind the head")
 	_check(Catalog.layers("base_body").has("arm"), "The weapon arm is cut from the body")
 	for option: Dictionary in Catalog.options("outfit"):
+		if _b_only(option):
+			continue
 		var part: String = option.appearance_id
 		var layers := Catalog.layers(part)
 		_check(not layers.head.is_empty() and not layers.arm.is_empty(), "%s has a moving head and arm" % part)

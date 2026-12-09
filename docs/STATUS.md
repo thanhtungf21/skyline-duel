@@ -5,6 +5,7 @@ Cập nhật 2026-12-08. Bảng dưới là trạng thái từng hạng mục. V
 ## Đang mở
 
 - **SD-02 · Phòng chờ Trận đơn / Khiêu chiến** — Đã viết lại theo concept A (2026-12-09), commit `9a0db11`. Chờ người dùng xem ảnh và chơi thử. Nghiệm thu: nút chính đổi Bắt đầu/Hủy/Vào trận theo vai và trạng thái, luôn có nhãn lý do khi khóa; khách chuẩn bị thì khóa túi; đội trống chặn; tìm có đồng hồ mm:ss, Hủy và Esc dừng; tìm thấy đếm 3 giây không hủy được; đọc được ở 960×540 và 640×360. Còn: UI kit vẽ tay ([brief](design/ui-kit-brief.md)), Mời/ghép thật chờ SD-06, trận 2v2 chờ luật. [Rework](design/room-rework.md#đã-làm-2026-12-09)
+- **SD-11 · Set Nhẫn Giả Gió** — Hai cổng đã duyệt, đã tích hợp (`outfit_male_wind_ninja`, Cửa hàng 320, catalog revision 12). `avatar_layers` và `ui_smoke` đạt. Chờ chơi thử. [Thiết kế](design/set-nhan-gia-gio.md)
 - **SD-11 · Mũ Thuyền trưởng** — Concept F đã duyệt và đã vào code, mũ vẫn ẩn. Chờ chụp `tools/captures/sd11_captain_hat.gd` trên WSL để duyệt ảnh sau xử lý, rồi mới mở mũ.
 - **SD-11 · Mũ khác** — Trinh sát, La bàn còn ẩn; Mũ Bưu tá còn tụt trong trận (`_atlas_hat`). P2 mặc định không đội mũ.
 - **SD-11 · Chuyển model B** — Còn ẩn Tóc Buộc, Tóc Bạc xéo và các set chưa chuyển; model nữ B và đổi giới tính chưa xong. [Kế hoạch](plan/sd-11-model-b-migration.md)
@@ -69,6 +70,7 @@ Cập nhật 2026-12-08. Bảng dưới là trạng thái từng hạng mục. V
 Giữ các mục gần nhất. Bàn giao cũ tra bằng `git log -p -- docs/STATUS.md`.
 
 - **2026-12-09 · SD-02 · Phòng chờ** — Commit `9a0db11`. `ui/hub.gd` viết lại ba cột theme gỗ; luật vai, ghế, chuẩn bị, tìm, đếm ở `ui/room_state.gd`; khung vẽ bằng code và chuyển động ở `ui/room_kit.gd`; `battle/arena.gd` nhớ tab và sân của phòng. Xóa dải Túi chiến đấu, thẻ VS toàn màn, `tools/captures/phong_phuong_an_a.gd`. `tests/room_state.gd` và `ui_smoke` đạt; ảnh `captures/2026-12-09/phong-cho-godot/`. Đã thêm [mẫu phân tích concept](workflow/ui-concept-analysis.md) và [brief UI kit](design/ui-kit-brief.md).
+- **2026-12-09 · SD-11 · Set Nhẫn Giả Gió** — Hai cổng đã duyệt, đã tích hợp. Thân 3 dùng ảnh model B riêng (`StyleB.BODY_SHEETS`). Đầu `HAIR_NINJA` có gốc riêng vì búi tóc vượt khung. Bán 320, `catalog_revision` 12. `avatar_layers` và `ui_smoke` đạt. Ảnh nghiệm thu ở `captures/2026-12-09/nhan-gia-gio/tich-hop/`. [Thiết kế](design/set-nhan-gia-gio.md)
 - **2026-12-09 · SD-11 · Set che cả đầu** — Sửa lỗi Set chỉ đổi thân: mũ, tóc, kính đang mặc không còn lộ qua Set (kiểu DDTank), đồ đã lưu và chỉ số giữ nguyên. Set Thuyền trưởng tạm không đội mũ. Đổi Áo trong Túi không còn tháo Set. `avatar_layers`, `ui_smoke`, `loot_box`, `fortune_chest`, `combat_power` đạt; ảnh trước/sau `captures/2026-12-09/sd11-set/`. Chờ chơi thử. [Set](plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set)
 - **2026-12-09 · SD-11 · Ô bùa và rèn liên tục** — Ô bùa trống khi vào Xưởng, đặt vào như đá thì được dùng. Rèn liên tục dừng khi thiếu đá hoặc bùa đang đặt và hiện bảng thông báo. `ui_smoke` đạt, ảnh `captures/2026-12-09/sd11-bua-lien-tuc/`. Chờ chơi thử.
 

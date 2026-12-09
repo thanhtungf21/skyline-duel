@@ -13,7 +13,7 @@ const MAP = preload("res://art/lobby_map.webp")
 const EFFECT = preload("res://ui/lobby_building.gdshader")
 const DATA_PATH := "res://ui/lobby_map.json"
 const FRAME := Rect2(0, 0, 960, 540)
-const LABEL_SIZE := 18
+const LABEL_SIZE := 20
 ## Brief §2 reserved zones plus the fountain; hover cards never cover them.
 const RESERVED := [Rect2(0, 0, 960, 49), Rect2(0, 49, 288, 43), Rect2(864, 81, 96, 351),
 	Rect2(0, 474, 960, 66), Rect2(394, 250, 158, 80)]
@@ -152,7 +152,7 @@ func _link_focus() -> void:
 
 
 func _add_quick_duel() -> Button:
-	var button := Hud.bare_button(self, Rect2(14, 480, 172, 50), "Đấu ngay · Đấu 1v1")
+	var button := Hud.bare_button(self, Rect2(14, 472, 172, 50), "Đấu ngay · Đấu 1v1")
 	var label := Hud.outlined(button, Rect2(56, 2, 104, 46), "Đấu ngay", 22, Color.WHITE)
 	button.draw.connect(func() -> void:
 		var hot := Hud.is_hot(button)

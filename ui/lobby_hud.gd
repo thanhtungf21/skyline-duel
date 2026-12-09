@@ -6,7 +6,7 @@ const FONT = preload("res://art/fonts/baloo_extrabold.tres")
 
 const INK := Color("#3b2414")
 const CREAM := Color("#fff4db")
-const MUTED := Color("#e4dccb")
+const MUTED := Color("#f4ecd9")
 const GOLD := Color("#ffd75e")
 const BRASS := Color("#dca85c")
 const SHADOW := Color(0, 0, 0, 0.32)
@@ -77,7 +77,7 @@ static func is_hot(node: Control) -> bool:
 static func round_button(parent: Control, center: Vector2, glyph_name: String, caption: String,
 		color: Color, locked: bool) -> Button:
 	var node := bare_button(parent, Rect2(center - Vector2(28, 24), Vector2(56, 64)), caption)
-	var label := outlined(node, Rect2(-8, 44, 72, 20), caption, 14, MUTED, 6)
+	var label := outlined(node, Rect2(-10, 43, 76, 22), caption, 16, MUTED, 7)
 	node.draw.connect(func() -> void:
 		var hot := is_hot(node)
 		var at := Vector2(28, 24)
@@ -96,7 +96,7 @@ static func round_button(parent: Control, center: Vector2, glyph_name: String, c
 ## Square dock tile with its caption overlapping the tile foot (bottom-right dock).
 static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, caption: String, color: Color) -> Button:
 	var node := bare_button(parent, Rect2(origin - Vector2(12, 0), Vector2(70, 62)), caption)
-	var label := outlined(node, Rect2(-4, 43, 78, 20), caption, 15, CREAM, 6)
+	var label := outlined(node, Rect2(-4, 42, 78, 22), caption, 16, CREAM, 7)
 	node.draw.connect(func() -> void:
 		var hot := is_hot(node) or node.button_pressed
 		var tile := Rect2(Vector2(12, -3 if hot else 0), Vector2(46, 46))

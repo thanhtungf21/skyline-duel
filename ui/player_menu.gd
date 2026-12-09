@@ -134,12 +134,12 @@ func _build_header() -> void:
 		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		coin.draw.connect(S.coin.bind(coin, Vector2(6, 13), currency[0], 14.0))
 		chip.add_child(coin)
-		var value := Hud.outlined(chip, Rect2(24, 0, 94, 26), "", 16, Hud.CREAM, 6)
+		var value := Hud.outlined(chip, Rect2(24, 0, 94, 26), "", 18, Hud.CREAM, 6)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		wallet_values.append(value)
 	for index in range(SIDE.size()):
 		var entry: Array = SIDE[index]
-		var button := Hud.round_button(hud_layer, Vector2(918, 120 + 68 * index), entry[1], entry[2], Color(entry[3]), true)
+		var button := Hud.round_button(hud_layer, Vector2(918, 116 + 68 * index), entry[1], entry[2], Color(entry[3]), true)
 		button.set("accessibility_name", "%s · Sắp có" % entry[2])
 		for signal_name in ["mouse_entered", "focus_entered", "pressed"]:
 			button.connect(signal_name, _show_hint.bind(button, entry[2]))
@@ -151,18 +151,18 @@ func _build_header() -> void:
 
 func _build_toolbar() -> void:
 	toolbar_panel = Panel.new()
-	toolbar_panel.position = Vector2(646, 492)
-	toolbar_panel.size = Vector2(308, 44)
+	toolbar_panel.position = Vector2(646, 480)
+	toolbar_panel.size = Vector2(308, 48)
 	toolbar_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toolbar_panel.add_theme_stylebox_override("panel", Hud.style(Color(0.08, 0.13, 0.2, 0.45), Color(1, 0.96, 0.86, 0.35), 14))
 	hud_layer.add_child(toolbar_panel)
 	hud_layer.move_child(toolbar_panel, 0)
-	person_tile = Hud.dock_tile(hud_layer, Vector2(660, 474), "person", "Nhân vật", Color("#4f8fd8"))
+	person_tile = Hud.dock_tile(hud_layer, Vector2(660, 464), "person", "Nhân vật", Color("#4f8fd8"))
 	person_tile.toggle_mode = true
 	person_tile.pressed.connect(_toggle_person)
 	for index in range(DOCK.size()):
 		var entry: Array = DOCK[index]
-		var button := Hud.dock_tile(hud_layer, Vector2(734 + 74 * index, 474), entry[1], entry[2], Color(entry[3]))
+		var button := Hud.dock_tile(hud_layer, Vector2(734 + 74 * index, 464), entry[1], entry[2], Color(entry[3]))
 		button.toggle_mode = true
 		button.pressed.connect(open_from_dock.bind(entry[0]))
 		toolbar[entry[0]] = button

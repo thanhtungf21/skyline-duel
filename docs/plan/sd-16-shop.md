@@ -23,13 +23,15 @@ Giá nằm ở `offers` trong `catalog.json`. Món không có hình model B (`Ca
 | Trang phục | Mũ Phi công · Áo Chỉ huy · Tóc Vuốt xanh | 90 · 150 · 100 Xu khóa |
 | Trang phục | Set Thuyền trưởng · Set Trinh sát | 300 · 260 Xu khóa |
 | Vũ khí | Pháo · Lựu Đạn · Sấm Sét | 400 Xu khóa. Người chơi mới vẫn được tặng sẵn (`"starter": true`) |
-| Đạo cụ | Đá cường hóa C1–C3 | 30 · 150 · 600 Vàng |
-| Đạo cụ | Đá Chu Tước, Huyền Vũ, Thanh Long, Bạch Hổ C1–C3 | 40 · 180 · 750 Vàng |
+| Đạo cụ | Đá cường hóa C1–C5 | 30 · 150 · 600 · 2.400 · 9.600 Vàng |
+| Đạo cụ | Đá hợp thành Chu Tước, Huyền Vũ, Thanh Long, Bạch Hổ C1–C5 | 40 · 180 · 750 · 3.000 · 12.000 Vàng |
 | Đạo cụ | Bùa may mắn 25% · Bùa bảo vệ | 200 · 300 Vàng, khớp giá ở Xưởng |
 
 Hai Set đem bán không còn nằm trong gói khởi đầu: hồ sơ mới chỉ có Set Phi công. Hồ sơ cũ giữ mọi Set đã nhận.
 
 **Khu Đạo cụ** (đổi tên từ Cường hóa ngày 2026-12-08) gom mọi món tiêu hao: đá, bùa, và Hòm may mắn ([SD-17](sd-17-loot-box.md)).
+
+**2026-12-09 · Đá đủ cấp.** Bán đá C4, C5 cho cả năm họ (giá ×4 mỗi cấp), tăng `catalog_revision`. Lọc "Đá thuộc tính" đổi tên **Đá hợp thành**. Thẻ ghi cấp ở dòng dưới tên ("Hợp thành · cấp 4") vì năm cấp cùng tên. Giá từ 10.000 trên thẻ rút gọn "12K" cho vừa trước nút Mua; tooltip, giỏ và hộp xác nhận vẫn ghi đủ. Ảnh kiểm `captures/2026-12-09/admin-shop/` (kịch bản `tools/captures/sd16_admin_shop.gd`, hồ sơ tạm).
 
 **Chưa làm:** đạo cụ trận (đang mua 50 Vàng ở phòng 1v1), món bán bằng Xu, quà miễn phí hằng ngày và tặng bạn (phương án C, cần SD-06).
 

@@ -58,6 +58,19 @@ func _check_balances() -> void:
 	_check(Admin.adjust_balance("gems", 5) == ERR_INVALID_PARAMETER and Admin.adjust_balance("gold", 0) != OK,
 		"Unknown balances and zero changes are refused")
 	_check(_admin_entries() == 3, "Each accepted edit leaves one admin_adjust ledger entry")
+	_check(Admin.set_balance("bound", 123456) == OK and Economy.balance(Profile.load_profile(), "bound") == 123456,
+		"Setting a balance writes the exact amount")
+	_check(Admin.set_balance("gold", -1) != OK and Admin.set_balance("gems", 1) != OK,
+		"Negative amounts and unknown balances are refused")
+	_check(Admin.max_balances() == OK, "Max balances saves")
+	var maxed := Profile.load_profile()
+	_check(Economy.balance(maxed, "gold") == Profile.MAX_BALANCE and Economy.balance(maxed, "premium") == Profile.MAX_BALANCE
+		and Economy.balance(maxed, "bound") == Profile.MAX_BALANCE and int(maxed.glass_shards) == Profile.MAX_BALANCE,
+		"Max balances fills every currency")
+	_check(Admin.adjust_balance("gold", 5) == OK and Economy.balance(Profile.load_profile(), "gold") == Profile.MAX_BALANCE,
+		"Adding past the cap stops at MAX_BALANCE")
+	for key: String in Admin.BALANCES:
+		Admin.set_balance(key, 1000)
 
 
 func _check_level() -> void:
@@ -88,6 +101,14 @@ func _check_stones_and_enhance() -> void:
 	var before := Stones.count(Profile.load_profile(), id)
 	_check(Admin.add_stones(id, 12) == OK and Stones.count(Profile.load_profile(), id) == before + 12, "Stones are added")
 	_check(Admin.add_stones("stone_fake", 1) != OK, "Unknown stones are refused")
+	var supplies := Admin.supplies()
+	_check(supplies.has("charm_protect") and supplies.has("box_lucky") and supplies.has("chest_fortune")
+		and supplies.has("key_fortune"), "Charms, the lucky box, the fortune chest and its key are listed")
+	var keys := Stones.count(Profile.load_profile(), "key_fortune")
+	_check(Admin.add_stones("key_fortune", 250) == OK and Stones.count(Profile.load_profile(), "key_fortune") == keys + 250,
+		"Keys can be added past the charm cap")
+	_check(Admin.add_stones("charm_protect", 500) == OK
+		and Stones.count(Profile.load_profile(), "charm_protect") == Stones.MAX_CHARMS, "Charms stop at MAX_CHARMS")
 	var items := Admin.forgeable_items(Profile.load_profile())
 	_check(items.has("weapon_standard"), "The standard weapon is listed for enhancement")
 	_check(Admin.set_enhance_level("weapon_standard", 12) == OK
@@ -110,4 +131,15 @@ func _check_panel() -> void:
 	panel._apply_balance(1)
 	_check(Economy.balance(Profile.load_profile(), "gold") == gold + 500 and panel.status.text.begins_with("Đã cộng"),
 		"The panel's Add button credits the chosen balance")
+	panel.balance_picker.select(1)
+	panel.balance_amount.value = 777
+	panel._set_balance()
+	_check(Economy.balance(Profile.load_profile(), "premium") == 777, "The panel's Set button writes the exact amount")
+	panel._add_quick(1000)
+	_check(Economy.balance(Profile.load_profile(), "premium") == 1777, "Quick top-ups add to the chosen balance")
+	panel.supply_picker.select(Admin.supplies().find("chest_fortune"))
+	panel.supply_amount.value = 3
+	var chests := Stones.count(Profile.load_profile(), "chest_fortune")
+	panel._apply_supply()
+	_check(Stones.count(Profile.load_profile(), "chest_fortune") == chests + 3, "The panel adds chests")
 	panel.queue_free()

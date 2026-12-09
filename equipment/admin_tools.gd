@@ -26,8 +26,31 @@ static func adjust_balance(key: String, delta: int) -> Error:
 
 
 static func _adjust_balance(profile: Dictionary, key: String, delta: int) -> Error:
-	var before := int(profile.glass_shards) if key == "glass_shards" else Economy.balance(profile, key)
-	var after := clampi(before + delta, 0, Profile.MAX_BALANCE)
+	return _write_balance(profile, key, _balance(profile, key) + delta)
+
+
+## Sets one balance to an exact amount, clamped to 0…Profile.MAX_BALANCE.
+static func set_balance(key: String, amount: int) -> Error:
+	if key not in BALANCES or amount < 0:
+		return ERR_INVALID_PARAMETER
+	return Profile.update(func(profile: Dictionary) -> Error: return _write_balance(profile, key, amount))
+
+
+## Fills every balance to Profile.MAX_BALANCE in one profile write.
+static func max_balances() -> Error:
+	return Profile.update(func(profile: Dictionary) -> Error:
+		for key: String in BALANCES:
+			_write_balance(profile, key, Profile.MAX_BALANCE)
+		return OK)
+
+
+static func _balance(profile: Dictionary, key: String) -> int:
+	return int(profile.glass_shards) if key == "glass_shards" else Economy.balance(profile, key)
+
+
+static func _write_balance(profile: Dictionary, key: String, amount: int) -> Error:
+	var before := _balance(profile, key)
+	var after := clampi(amount, 0, Profile.MAX_BALANCE)
 	if key == "glass_shards":
 		profile.glass_shards = after
 	else:
@@ -69,12 +92,24 @@ static func set_bonus_stats(stats: Dictionary) -> Error:
 		return OK)
 
 
+## Stack items besides stones: charms, the lucky box, the fortune chest and its key.
+static func supplies() -> Array[String]:
+	var ids: Array[String] = []
+	for id: String in Stones.CHARMS:
+		ids.append(id)
+	for id: String in Stones.BOXES:
+		ids.append(id)
+	return ids
+
+
+## Adds stones, charms, boxes, chests or keys. Charms stop at Stones.MAX_CHARMS like a shop purchase.
 static func add_stones(id: String, amount: int) -> Error:
 	if Stones.item(id).is_empty() or amount <= 0:
 		return ERR_INVALID_PARAMETER
+	var cap := Stones.MAX_CHARMS if Stones.CHARMS.has(id) else Profile.MAX_BALANCE
 	return Profile.update(func(profile: Dictionary) -> Error:
 		var before := Stones.count(profile, id)
-		var after := mini(before + amount, Profile.MAX_BALANCE)
+		var after := mini(before + amount, cap)
 		profile.stones[id] = after
 		_log(profile, id, before, after)
 		return OK)

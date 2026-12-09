@@ -6,16 +6,17 @@
 
 ## Cách dùng
 
-- Ở Sảnh, nhấn **Ctrl+Shift+D** để mở hoặc đóng. **Esc** hoặc nút **×** cũng đóng.
+- Ở Sảnh, nhấn **Ctrl+Shift+D** hoặc nút đỏ **Admin** trên thanh trên (giữa thẻ tên và ví, chỉ hiện ở đảo) để mở hoặc đóng. **Esc** hoặc nút **×** cũng đóng.
 - Bảng chỉ có khi chạy từ editor hoặc bản xuất debug (`OS.is_debug_build()`). Bản xuất phát hành không tạo bảng và bỏ qua phím tắt.
 - Dòng tóm tắt đầu bảng hiện số dư, cấp và kinh nghiệm hiện tại. Dòng trạng thái báo kết quả từng lần sửa.
 
 | Nhóm | Thao tác | Ghi chú |
 | --- | --- | --- |
-| Tiền tệ | Chọn Vàng, Xu, Xu khóa hoặc mảnh kính, nhập số rồi **Cộng** hoặc **Trừ**. | Trừ dừng ở 0, cộng dừng ở `Profile.MAX_BALANCE`. |
+| Tiền tệ | Chọn Vàng, Xu, Xu khóa hoặc mảnh kính, nhập số rồi **Cộng**, **Trừ** hoặc **Đặt** (gán đúng số). Nút nhanh **+1K**, **+100K**, **+10M** cho loại đang chọn; **Tối đa mọi tiền** đưa cả bốn lên mức trần trong một lần ghi. | Trừ dừng ở 0, cộng dừng ở `Profile.MAX_BALANCE`. Thêm 2026-12-09. |
 | Cấp | **Đặt cấp** 1–50 đưa hồ sơ về đầu cấp đó. **Cộng KN** nhận cả số âm. | Trận sau dùng HP của cấp mới ([SD-13](sd-13-level-and-hp.md)). |
 | Chỉ số thêm | Công, Thủ, Nhanh, May, HP từ 0 đến 9.999, **Lưu chỉ số** hoặc **Đưa về 0**. | Lưu ở `profile.admin_stats`, `Economy.gear_stats` cộng lên trên chỉ số từ đồ, nên Túi, trang Nhân vật và trận đều thấy. Chỉ áp cho P1. |
 | Đá | Chọn loại đá, cấp 1–5 và số lượng, **Thêm đá**. | Dùng cho Xưởng. |
+| Vật phẩm | Chọn bùa (15%, 25%, 50%, bảo vệ), Hòm may mắn, Rương Thần Tài hoặc Chìa Thần Tài, nhập số, **Thêm**. | Bùa dừng ở `Stones.MAX_CHARMS` (99) như khi mua. Thêm 2026-12-09. |
 | Cường hóa | Chọn món đang có trong Xưởng, đặt cấp rồi **Đặt cấp đồ**. | Vũ khí +0 đến +12, nón và áo +0 đến +5. Kinh nghiệm cường hóa đặt đúng mốc của cấp. |
 
 ## Tính góc và lực trong trận

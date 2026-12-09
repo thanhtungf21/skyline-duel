@@ -6,6 +6,7 @@
 
 Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEMORY.md docs/STATUS.md`.
 
+- **SD-16 · SD-14 · Đá C4–C5 và nút Admin (2026-12-09)** — Sửa local, chưa commit: offers C4–C5 trong `catalog.json`, `ui/shop_panel.gd` (`_card_price`, dòng cấp trên thẻ, lọc Đá hợp thành), `equipment/admin_tools.gd` (`set_balance`, `max_balances`, `supplies`), `ui/admin_panel.gd`, nút `admin_button` trong `ui/lobby.gd`. Ảnh `captures/2026-12-09/admin-shop/`. `ui_smoke` có hai lỗi Xưởng có sẵn từ thay đổi chưa commit khác. Chờ chơi thử.
 - **SD-11 · Set Nhẫn Giả Gió (2026-12-09)** — Đã tích hợp: thân 3 (`StyleB.BODY_SHEETS`), đầu `HAIR_NINJA` 4 có gốc riêng, bán 320. Hai test đạt. Chờ chơi thử. Kịch bản chụp: `tools/captures/sd11_nhan_gia_gio_b.gd`. [Thiết kế](docs/design/set-nhan-gia-gio.md)
 - **SD-11 · Set che cả đầu (2026-12-09)** — Đã sửa trong `equipment/profile_avatar_art.gd` (`SET_HEADS`), test đạt. Chờ chơi thử. Khi mũ Thuyền trưởng được duyệt, thêm `"hat": "hat_captain"` vào `SET_HEADS`. Chưa làm: nút ẩn Set; mặc đồ khi đang mặc Set chưa có dòng báo là bị che. Đổi Áo nay giữ Set.
 - **SD-11 · Thao tác đá Cường hóa** — Đã sửa local trên `sd-11/forge-mixed-stones`. Chuột phải thêm từ kho và bỏ từng viên trên bàn. Rèn nhận tối đa ba viên khác cấp. Ảnh kiểm Godot ở `captures/2026-12-08/sd11-forge-mixed/`. Chờ chơi thử. [Luật và nghiệm thu](docs/plan/sd-11-equipment.md#cường-hóa-theo-gunny-online)

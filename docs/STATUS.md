@@ -4,6 +4,7 @@ Cập nhật 2026-12-08. Bảng dưới là trạng thái từng hạng mục. V
 
 ## Đang mở
 
+- **SD-16 · SD-14 · Cửa hàng đá đủ cấp và nút Admin (2026-12-09)** — Cửa hàng bán đá cường hóa và đá hợp thành C1–C5 (thêm C4 2.400/3.000, C5 9.600/12.000 Vàng). Bảng quản trị có nút Admin ở Sảnh, Đặt số dư, +1K/+100K/+10M, Tối đa mọi tiền, thêm bùa/hòm/rương/chìa. `admin_tools`, `loot_box`, `fortune_chest` đạt; `ui_smoke` còn hai lỗi Xưởng có sẵn (Di chuyển, Kính Lam), không do đợt này. Chờ chơi thử. [Cửa hàng](plan/sd-16-shop.md) · [Quản trị](plan/sd-14-admin-panel.md)
 - **SD-02 · Phòng chờ Trận đơn / Khiêu chiến** — Đã viết lại theo concept A (2026-12-09), commit `9a0db11`. Chờ người dùng xem ảnh và chơi thử. Nghiệm thu: nút chính đổi Bắt đầu/Hủy/Vào trận theo vai và trạng thái, luôn có nhãn lý do khi khóa; khách chuẩn bị thì khóa túi; đội trống chặn; tìm có đồng hồ mm:ss, Hủy và Esc dừng; tìm thấy đếm 3 giây không hủy được; đọc được ở 960×540 và 640×360. Còn: UI kit vẽ tay ([brief](design/ui-kit-brief.md)), Mời/ghép thật chờ SD-06, trận 2v2 chờ luật. [Rework](design/room-rework.md#đã-làm-2026-12-09)
 - **SD-11 · Set Nhẫn Giả Gió** — Hai cổng đã duyệt, đã tích hợp (`outfit_male_wind_ninja`, Cửa hàng 320, catalog revision 12). `avatar_layers` và `ui_smoke` đạt. Chờ chơi thử. [Thiết kế](design/set-nhan-gia-gio.md)
 - **SD-11 · Mũ Thuyền trưởng** — Concept F đã duyệt và đã vào code, mũ vẫn ẩn. Chờ chụp `tools/captures/sd11_captain_hat.gd` trên WSL để duyệt ảnh sau xử lý, rồi mới mở mũ.

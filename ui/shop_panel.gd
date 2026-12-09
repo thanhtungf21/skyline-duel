@@ -27,7 +27,7 @@ const CHIPS := {
 	"featured": [["all", "Hot"], ["deal", "Ưu đãi"]],
 	"apparel": [["all", "Tất cả"], ["hat", "Mũ"], ["hair", "Tóc"], ["glasses", "Kính"], ["shirt", "Áo"], ["outfit", "Set"]],
 	"weapon": [["all", "Tất cả"]],
-	"items": [["all", "Tất cả"], ["enhance", "Đá cường hóa"], ["attribute", "Đá thuộc tính"], ["charm", "Bùa"], ["box", "Hòm"]],
+	"items": [["all", "Tất cả"], ["enhance", "Đá cường hóa"], ["attribute", "Đá hợp thành"], ["charm", "Bùa"], ["box", "Hòm"]],
 }
 ## Fitting slots stand around the figure: left column, then right column. Only looks are tried
 ## on; weapons and items go straight to the cart.
@@ -1158,7 +1158,7 @@ func _details(id: String) -> String:
 func _kind(id: String) -> String:
 	if Shop.is_stack(id):
 		var stone := Stones.item(id)
-		var kind: String = {"enhance": "Đá cường hóa", "charm": "Bùa", "box": "Hòm"}.get(stone.family, "Đá thuộc tính")
+		var kind: String = {"enhance": "Đá cường hóa", "charm": "Bùa", "box": "Hòm"}.get(stone.family, "Đá hợp thành")
 		# The icon shows the tier by shape and colour; the text line names it.
 		return "%s · cấp %d" % [kind, stone.tier] if int(stone.tier) > 0 else kind + " · cộng dồn"
 	var days := int(Shop.offer(id).get("days", 0))
@@ -1239,7 +1239,12 @@ func _draw_subline(card: Button, id: String, at: Vector2, width: float, color: C
 		card.draw_string(font, at, old, HORIZONTAL_ALIGNMENT_LEFT, width, 12, color)
 		card.draw_line(at + Vector2(-1, -4), at + Vector2(old_width + 1, -4), color, 1.2, true)
 		return
-	card.draw_string(font, at, _kind(id).get_slice(" · ", 0), HORIZONTAL_ALIGNMENT_LEFT, width, 12, color)
+	var line := _kind(id).get_slice(" · ", 0)
+	# Five tiers of one stone share a name, so the card names the tier; the title already says Đá.
+	if Shop.is_stack(id) and int(Stones.item(id).tier) > 0:
+		line = _kind(id).trim_prefix("Đá ")
+		line = line.left(1).to_upper() + line.substr(1)
+	card.draw_string(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, width, 12, color)
 
 
 func _draw_price(card: Button, id: String, at: Vector2) -> void:
@@ -1248,11 +1253,21 @@ func _draw_price(card: Button, id: String, at: Vector2) -> void:
 		card.draw_style_box(_box(Color("#2f6b3e"), Color("#2f6b3e"), 5, 0), Rect2(at, Vector2(58, 22)))
 		card.draw_string(font, at + Vector2(8, 16), "Đã có", HORIZONTAL_ALIGNMENT_LEFT, 48, 13, CREAM)
 		return
-	var text := str(Shop.price(id, day))
+	var text := _card_price(Shop.price(id, day))
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	card.draw_style_box(_box(WOOD_DARK, CARD_EDGE, 5, 1), Rect2(at, Vector2(width + 30, 22)))
 	S.coin(card, at + Vector2(11, 11), Shop.currency(id), 7.0)
 	card.draw_string(font, at + Vector2(22, 16), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ORANGE)
+
+
+## The card's price pill has room for four digits before the Mua button, so 10.000 and up read as "12K".
+## The tooltip, cart and confirm dialog keep the full amount.
+static func _card_price(amount: int) -> String:
+	if amount < 10000:
+		return str(amount)
+	var thousands := amount / 1000.0
+	return ("%dK" % int(thousands)) if is_equal_approx(thousands, roundf(thousands)) \
+		else ("%.1fK" % thousands).replace(".", ",")
 
 
 ## A red Hot/-20% ribbon over the icon, like the concept, and a cart mark at the top right.

@@ -35,6 +35,8 @@ var player_menu: PlayerMenu
 var hint: Panel
 ## Debug-only admin panel (SD-14), created on the first Ctrl+Shift+D.
 var admin_panel: AdminPanel
+## Debug-only pill in the top bar that opens the admin panel; null in release builds.
+var admin_button: Button
 var _info := {}   # key → {data, layer, label, bounds, shape, tag}
 var _layers: Control  # building cut-outs, all below every label
 
@@ -54,6 +56,8 @@ func _ready() -> void:
 	player_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	player_menu.page_changed.connect(_menu_page_changed)
 	add_child(player_menu)
+	if Admin.enabled():
+		admin_button = _add_admin_button()
 	var duel: Button = area_buttons.duel
 	duel.focus_previous = duel.get_path_to(player_menu.toolbar.settings)
 	var last: Button = area_buttons.hall_of_fame
@@ -169,6 +173,25 @@ func _add_quick_duel() -> Button:
 	for signal_name in ["mouse_entered", "mouse_exited", "focus_entered", "focus_exited"]:
 		button.connect(signal_name, button.queue_redraw)
 	button.pressed.connect(_open_room.bind(0))
+	return button
+
+
+## Sits in the empty stretch of the top bar between the name card and the wallet.
+func _add_admin_button() -> Button:
+	var button := Hud.bare_button(self, Rect2(372, 12, 76, 28), "Mở bảng quản trị (Ctrl+Shift+D)")
+	button.tooltip_text = "Bảng quản trị bản debug · Ctrl+Shift+D"
+	Hud.outlined(button, Rect2(0, 0, 76, 28), "Admin", 15, Color.WHITE, 5)
+	button.draw.connect(func() -> void:
+		var hot := Hud.is_hot(button)
+		var pill := Rect2(Vector2.ZERO, Vector2(76, 28))
+		button.draw_style_box(Hud.style(Color("#e0533d") if hot else Color("#c43f2c"), Hud.INK, 14, 2, true), pill)
+		if button.has_focus():
+			var ring := Hud.style(Color.TRANSPARENT, Color.WHITE, 16, 2)
+			ring.draw_center = false
+			button.draw_style_box(ring, pill.grow(3)))
+	for signal_name in ["mouse_entered", "mouse_exited", "focus_entered", "focus_exited"]:
+		button.connect(signal_name, button.queue_redraw)
+	button.pressed.connect(toggle_admin)
 	return button
 
 
@@ -288,6 +311,8 @@ func _menu_page_changed(page: String) -> void:
 		area_buttons[key].disabled = not on_island
 	quick_duel.visible = on_island
 	quick_duel.disabled = not on_island
+	if admin_button != null:
+		admin_button.visible = on_island
 	hint.hide()
 	if page == "home":
 		area_buttons.duel.grab_focus()

@@ -3,6 +3,13 @@ extends RefCounted
 ## the "Sắp có" hint card and the badge glyphs. Shared by the lobby map and the player menu.
 
 const FONT = preload("res://art/fonts/baloo_extrabold.tres")
+## Painted dock icons (SD-02, gate A approved 2026-12-09), keyed by the glyph name the dock passes.
+const DOCK_ICONS := {
+	"person": preload("res://art/ui/dock/dock_person.png"),
+	"bag": preload("res://art/ui/dock/dock_bag.png"),
+	"shop": preload("res://art/ui/dock/dock_shop.png"),
+	"anvil": preload("res://art/ui/dock/dock_forge.png"),
+}
 
 const INK := Color("#3b2414")
 const CREAM := Color("#fff4db")
@@ -102,7 +109,9 @@ static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, capt
 		var tile := Rect2(Vector2(12, -3 if hot else 0), Vector2(46, 46))
 		node.draw_style_box(style(color.lightened(0.12) if hot else color, GOLD if hot else INK, 12, 3, true), tile)
 		node.draw_arc(tile.get_center(), 17, PI * 1.1, PI * 1.6, 12, Color(1, 1, 1, 0.45), 2.6, true)
-		glyph(node, glyph_name, tile.get_center() + Vector2(0, -3), 1.35)
+		# Warm icons sit on warm tiles, so a pale disc keeps every silhouette readable.
+		node.draw_circle(tile.get_center(), 17.0, Color(1.0, 0.957, 0.859, 0.82), true, -1, true)
+		node.draw_texture_rect(DOCK_ICONS[glyph_name], Rect2(tile.get_center() - Vector2(17, 17), Vector2(34, 34)), false)
 		label.add_theme_color_override("font_color", GOLD if hot else CREAM))
 	_redraw_on_state(node)
 	node.toggled.connect(func(_on: bool) -> void: node.queue_redraw())
@@ -167,24 +176,6 @@ static func glyph(canvas: CanvasItem, name: String, center: Vector2, scale := 1.
 			disc(canvas, Vector2(7, -3), 4.2, SKIN)
 			shape(canvas, [Vector2(-12, 10), Vector2(-10, 4), Vector2(-6, 2), Vector2(-1, 2), Vector2(2, 4), Vector2(4, 10)], CREAM)
 			disc(canvas, Vector2(-4, -3), 4.6, SKIN)
-		"bag":
-			canvas.draw_arc(Vector2(0, -4), 4.5, PI, TAU, 16, INK, 2.2, true)
-			shape(canvas, [Vector2(-9, -3), Vector2(9, -3), Vector2(10, 10), Vector2(-10, 10)], Color("#f5c27a"))
-			shape(canvas, [Vector2(-9, -3), Vector2(9, -3), Vector2(7, 3), Vector2(-7, 3)], Color("#d98e3f"))
-			disc(canvas, Vector2(0, 3), 1.8, GOLD, 1.2)
-		"shop":
-			shape(canvas, [Vector2(-9, 0), Vector2(9, 0), Vector2(9, 10), Vector2(-9, 10)], CREAM)
-			shape(canvas, [Vector2(-3, 3), Vector2(3, 3), Vector2(3, 10), Vector2(-3, 10)], Color("#a8673a"), 1.2)
-			for k in 4:
-				var x := -11.0 + k * 5.5
-				shape(canvas, [Vector2(x, -9), Vector2(x + 5.5, -9), Vector2(x + 5.5, -1), Vector2(x, -1)],
-					Color("#e5484d") if k % 2 == 0 else CREAM, 1.2)
-		"anvil":
-			shape(canvas, [Vector2(-11, -4), Vector2(10, -4), Vector2(10, 0), Vector2(4, 0), Vector2(3, 5), Vector2(7, 9),
-				Vector2(-7, 9), Vector2(-3, 5), Vector2(-4, 0), Vector2(-8, 0)], Color("#8796a4"))
-			canvas.draw_line(Vector2(-3, -11), Vector2(6, -6), INK, 4.2, true)
-			canvas.draw_line(Vector2(-3, -11), Vector2(6, -6), Color("#c98a4b"), 2.2, true)
-			shape(canvas, [Vector2(4, -12), Vector2(9, -9), Vector2(7, -5), Vector2(2, -8)], Color("#c8d2da"), 1.2)
 		"scroll":
 			shape(canvas, [Vector2(-7, -9), Vector2(8, -9), Vector2(8, 10), Vector2(-7, 10)], Color("#f6e2b2"))
 			for y in [-4, 0, 4]:

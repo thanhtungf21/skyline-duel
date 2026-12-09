@@ -364,6 +364,27 @@ Người dùng chọn cơ chế, bố cục và cách triển khai của gunny-o
 - **Code:** `Stones.BASE_CHANCE`, `Stones.enhance_chance`, `Stones.enhance_result`, `Economy.enhance_request`, `Economy.enhance`, `ui/forge_panel.gd` (`_build_enhance`). Kiểm thử trong `tests/ui_smoke.gd` (`_check_stones` và mục Xưởng). Kịch bản chụp: `tools/captures/sd11_forge_enhance.gd`.
 - **Icon đá:** đá cấp 1–4 đổi màu cả viên như gunny-online. Đá cấp 5 làm lại thành đá cầu vồng bảy màu. Brief giao Codex: `captures/2026-12-08/sd11-da-cuong-hoa/BRIEF.md`, qua hai cổng duyệt.
 
+### Hạng vũ khí theo cường hóa (+4, +8, +12)
+
+Đã tích hợp 2026-12-09, người dùng duyệt. Vũ khí cường hóa tới mốc thì Túi đổi giao diện. Chỉ đổi ngoại hình, không luật hay chỉ số nào đọc hạng. Chỉ áp cho vũ khí; mũ, áo vẫn chỉ có nhãn "+N".
+
+| Mốc | Viền ô trong Túi | Ánh sáng dưới chân nhân vật |
+| --- | --- | --- |
+| +4 | Vàng, mảnh 1 px | Vệt sáng vàng thấp, mờ, khoảng 3,5 giây sáng rõ hơn một nhịp |
+| +8 | Tím, 2 px | Cột sáng tím cao gần bằng người; 9 bong bóng bay lên rồi mờ dần mất |
+| +12 | Đỏ, 2 px, thêm viền trong và nền ửng đỏ | Cột sáng đỏ cao như +8; sét đỏ-đen giật ngẫu nhiên hai bên người rồi tắt |
+
+- Mã: `equipment/gear_rank.gd` (`tier_for`, `slot_border`, `figure_aura`). Túi gọi ở ô lưới, ô Vũ khí đang đeo và `_draw_preview` của `ui/equipment.gd`. Hạng lấy từ `Economy.weapon_level` của vũ khí đang đeo.
+- `figure_aura` vẽ hai lượt quanh lệnh vẽ nhân vật, nên bong bóng và sét đi được cả phía sau lẫn phía trước người.
+- Cùng đợt, nhân vật trong khung Túi thu còn 3/4 (`PREVIEW_SCALE` 2.475 thay 3.3) để trang phục và hiệu ứng có chỗ.
+- Các bước đã bỏ: hào quang vẽ trên sprite vũ khí (người dùng thấy không cần), rồi bản hai mốc +8, +12 với vòng quanh người.
+- Còn mở: có hiện ánh sáng ngoài Túi không (Sảnh, Phòng chờ, trong trận).
+- Kịch bản chụp: `tools/captures/sd11_hang_vu_khi.gd`.
+
+![Túi ở +0, +4, +8, +12](../../screenshots/SD-11/hang-vu-khi/01-tui-bon-muc-1440.png)
+
+Chuyển động: [+8 bong bóng](../../screenshots/SD-11/hang-vu-khi/02-chuyen-dong-cong8-1440.png) · [+12 sét](../../screenshots/SD-11/hang-vu-khi/03-chuyen-dong-cong12-1440.png) · [+12 ở 640×360](../../screenshots/SD-11/hang-vu-khi/04-tui-cong12-640.png)
+
 ### Hợp thành và Dung luyện: cơ chế, tỷ lệ và nợ chờ yêu cầu
 
 Chốt 2026-12-08: tỷ lệ Hợp thành và Dung luyện theo DDTank41 commit `7fcb552` (`Game.Server/Packets/Client/ItemComposeHandler.cs` mảng `composeRate`; `Game.Server/Managers/FusionMgr.cs` hàm `Fusion` với trường `FusionRate`, `FusionNeedRate` trong `Tank.Request/TemplateAlllist.xml`). Phí và chỉ số giữ của Skyline. Không lấy phần cộng ngầm 1% khi không đặt bùa. Nguồn số trong code: `Stones.CHANCES`, `Stones.MERGE_CHANCES`, `Stones.ENHANCE_MERGE_CHANCES`, `Stones.MERGE_COUNT`, `Economy.stone_fee`, `Economy.stone_problem`, `Economy._use_stone`.

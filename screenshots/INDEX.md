@@ -48,3 +48,4 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-15/chot/*` | nghiệm-thu | docs/plan/sd-15-bag-info-ui.md | Tìm không thấy: ô báo rỗng giữa lưới |
 | `sd-15/pha-c/*` | nghiệm-thu | docs/plan/sd-15-bag-info-ui.md | C3: tab Đạo cụ nền navy như hai tab kia |
 | `sd-15/pha-d/*` | nghiệm-thu | docs/plan/sd-15-bag-info-ui.md | Pha D: Túi, thẻ Nhân vật, Cửa hàng, Xưởng, Cài đặt theme gỗ (D8–D10) |
+| `SD-11/hang-vu-khi/*` | duyệt | docs/plan/sd-11-equipment.md | Túi +0/+4/+8/+12, nhân vật 3/4 |

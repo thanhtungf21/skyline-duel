@@ -7,6 +7,10 @@ const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
+const GearRank = preload("res://equipment/gear_rank.gd")
+const PREVIEW_SCALE := 2.475
+## Rough feet-to-hat height of the figure at PREVIEW_SCALE, for sizing the rank light.
+const PREVIEW_FIGURE_HEIGHT := 120.0
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const CombatGallery = preload("res://ui/combat_item_gallery.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
@@ -411,7 +415,7 @@ static func draw_gloss(button: Button) -> void:
 func _build_fitting() -> void:
 	# SD-15 Pha D: the Gunny-style personal sheet. Level badge and name on top, the figure framed by
 	# three slots a side, a full-width experience bar, then totals in captioned rows beside coloured
-	# plaques for what they add up to. No glow ring around the figure: that is saved for gear rank.
+	# plaques for what they add up to. Light rising under the figure shows the worn weapon's rank (+4, +8, +12).
 	var fitting := _bag_plate(Rect2(12, 46, 365, 432))
 	var badge := Control.new()
 	badge.position = Vector2(10, 5)
@@ -599,6 +603,8 @@ func _draw_fit_slot(tile: Button, slot: String) -> void:
 		var level := Economy.weapon_level(profile, definition) if slot == "weapon" \
 			else int(Profile.item_record(profile, item_id).get("enhance_level", 0))
 		if level > 0:
+			if slot == "weapon":
+				GearRank.slot_border(tile, GearRank.tier_for(level))
 			_draw_mark(tile, "+%d" % level, Color("#91602b"), "bottom_left")
 	if _fit_target() == slot:
 		var glow := 1.0 if Rig.reduced_motion else 0.6 + 0.4 * cos(fit_pulse * TAU / 0.8)
@@ -1306,9 +1312,21 @@ func _process(delta: float) -> void:
 func _draw_preview() -> void:
 	var center := preview.size * 0.5
 	# A parchment floor to sit in the wood-and-paper window.
-	preview.draw_circle(center + Vector2(0, 34), 60, BAG_PARCH, true, -1, true)
-	preview.draw_arc(center + Vector2(0, 34), 65, 0, TAU, 64, BAG_SLOT_EDGE, 1.25, true)
-	rig.draw(preview, Vector2(center.x, center.y + 95), 1.0, 26.0, 3.3, {"hide_shadow": true})
+	preview.draw_circle(center + Vector2(0, 26), 45, BAG_PARCH, true, -1, true)
+	preview.draw_arc(center + Vector2(0, 26), 49, 0, TAU, 64, BAG_SLOT_EDGE, 1.25, true)
+	# Figure at 3/4 of the earlier 3.3 so outfits and the rank light have room around it.
+	var feet := Vector2(center.x, center.y + 70)
+	var tier := _worn_weapon_tier()
+	var time := Time.get_ticks_msec() / 1000.0
+	GearRank.figure_aura(preview, feet, PREVIEW_FIGURE_HEIGHT, tier, time, false)
+	rig.draw(preview, feet, 1.0, 26.0, PREVIEW_SCALE, {"hide_shadow": true})
+	GearRank.figure_aura(preview, feet, PREVIEW_FIGURE_HEIGHT, tier, time, true)
+
+
+## Rank tier of the weapon on the figure, from its enhancement level.
+func _worn_weapon_tier() -> int:
+	var weapon: String = Catalog.demo_loadout(draft).get("weapon", "")
+	return GearRank.tier_for(Economy.weapon_level(profile, Catalog.item(weapon))) if not weapon.is_empty() else 0
 
 func _draw_detail_stage() -> void:
 	var center := detail_stage.size * 0.5
@@ -1361,6 +1379,8 @@ func _draw_card(card: Button, index: int) -> void:
 		var level := Economy.weapon_level(profile, definition) if definition.slot_type == "weapon" \
 			else int(record.get("enhance_level", 0))
 		if level > 0:
+			if definition.slot_type == "weapon":
+				GearRank.slot_border(card, GearRank.tier_for(level))
 			_draw_mark(card, "+%d" % level, Color("#91602b"), "top_left")
 		if Catalog.demo_loadout(draft).get("shirt" if definition.slot_type == "kit" else definition.slot_type) == item_id:
 			_draw_mark(card, "✓", S.TEAL)

@@ -329,7 +329,7 @@ Chỉ làm khi Q5 đồng ý. Mỗi bước độc lập.
 
 ## Pha D · Trang thông tin cá nhân theo concept Gunny
 
-Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: học bố cục, **bỏ Ma công, Ma kháng**. Lượt đầu (phương án A) chỉ đổi khu trái nên nhìn vẫn như cũ; người dùng chọn làm lại cả cửa sổ theo 5 điểm. **Không làm vòng hào quang quanh nhân vật**: để dành cho hiệu ứng đẳng cấp khi nâng cấp trang bị, làm sau. Ngoài phạm vi: Lực chiến (Q1), Guild, các tab Tu luyện, Thẻ bài…, xem hồ sơ người chơi khác.
+Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: học bố cục, **bỏ Ma công, Ma kháng**. Lượt đầu (phương án A) chỉ đổi khu trái nên nhìn vẫn như cũ; người dùng chọn làm lại cả cửa sổ theo 5 điểm. **Không làm vòng hào quang quanh nhân vật**: để dành cho hiệu ứng đẳng cấp khi nâng cấp trang bị (đã làm 2026-12-09 ở [SD-11 · Hạng vũ khí](sd-11-equipment.md#hạng-vũ-khí-theo-cường-hóa-4-8-12)). Ngoài phạm vi: Lực chiến (Q1), Guild, các tab Tu luyện, Thẻ bài…, xem hồ sơ người chơi khác.
 
 ```text
 +- [Túi] [Thông tin cá nhân] -------------------------------------- [×] +
@@ -398,5 +398,5 @@ Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: họ
 | 2026-12-04 | Q3 | Giữ trang Nhân vật ở Sảnh dạng thẻ tóm tắt. | Làm ở B6, cùng nguồn số với tab Nhân vật. |
 | 2026-12-04 | Q5 | Làm C3 trước chơi thử; C1, C2 quyết sau chơi thử; C4 chờ giới hạn túi. | C3 xong. |
 | 2026-12-04 | Q6 | Ba tab dùng navy đậm của tab Nhân vật. | Làm ở C3. |
-| 2026-12-07 | Pha D | Làm lại cả cửa sổ Túi theo bố cục concept Gunny (5 điểm), bỏ Ma công, Ma kháng. | Vòng hào quang quanh nhân vật để dành cho hiệu ứng đẳng cấp trang bị, làm sau. |
+| 2026-12-07 | Pha D | Làm lại cả cửa sổ Túi theo bố cục concept Gunny (5 điểm), bỏ Ma công, Ma kháng. | Vòng hào quang quanh nhân vật để dành cho hiệu ứng đẳng cấp trang bị; đã làm 2026-12-09 ở SD-11 (hạng vũ khí +4, +8, +12). |
 | 2026-12-07 | D9 | Bỏ bản nháp thử đồ, Hoàn tác và Lưu: mặc là lưu ngay như Gunny. | So sánh trước khi mặc đã có ở hộp chi tiết và ▲▼ theo món đang chọn. |

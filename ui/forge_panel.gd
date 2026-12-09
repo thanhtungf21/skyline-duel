@@ -49,6 +49,8 @@ var stone_slots: Array[Button] = []
 var charm_buttons: Array[Button] = []
 var buy_buttons: Array[Button] = []
 var banner: Label
+## Popup that says why continuous enhancement stopped; gone on the next rebuild.
+var notice: Panel
 var _repeat: Timer
 
 
@@ -83,6 +85,7 @@ func _ready() -> void:
 
 
 func _build() -> void:
+	notice = null
 	if is_instance_valid(surface):
 		remove_child(surface)
 		surface.queue_free()
@@ -204,6 +207,8 @@ func _stone_stock(parent: Control, title: String, hint: String, ids: PackedStrin
 		cell.tooltip_text = "%s: %s · còn %d" % [Stones.item(id).name, Stones.item(id).effect, stock] if charm \
 			else "%s · còn %d" % [Stones.item(id).name, stock]
 		cell.set_meta("stone_id", id)
+		if charm:
+			cell.button_mask |= MOUSE_BUTTON_MASK_RIGHT
 		cell.draw.connect(func() -> void:
 			S.material(cell, cell.size * 0.5 + Vector2(0, -1), 15, id, color)
 			cell.draw_string(cell.get_theme_default_font(), Vector2(3, 44), str(stock), HORIZONTAL_ALIGNMENT_RIGHT, 42, 12, S.INK))
@@ -504,7 +509,7 @@ func _build_enhance() -> void:
 			.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	S.label(right, Rect2(12, 129, 110, 22), "② Đạo cụ", 14)
-	var prop_hint := S.label(right, Rect2(122, 130, 236, 20), "Chuột phải để thêm đá", 13, S.MUTED)
+	var prop_hint := S.label(right, Rect2(122, 130, 236, 20), "Chuột phải để thêm đá, bùa", 13, S.MUTED)
 	prop_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var props := stones.duplicate()
 	for charm_id: String in Stones.CHARMS:
@@ -523,8 +528,8 @@ func _build_enhance() -> void:
 		var cell := _slot(right, bounds, chosen, _choose_prop.bind(id))
 		cell.disabled = running
 		cell.set_meta("prop_id", id)
+		cell.button_mask |= MOUSE_BUTTON_MASK_RIGHT
 		if is_stone:
-			cell.button_mask |= MOUSE_BUTTON_MASK_RIGHT
 			cell.tooltip_text = "%s · chuột phải để thêm" % definition.name
 		else:
 			cell.tooltip_text = "%s: %s" % [definition.name, definition.effect]
@@ -571,26 +576,33 @@ func _settle_luck() -> void:
 				break
 
 
-## Charm slot on the bench: a toggle that shows the caption, the charm and the stock left.
+## Charm slot on the bench, filled like a stone slot: empty until a charm is added, and a charm in the
+## slot is used by every attempt. Pressing the slot adds or removes it.
 func _charm_slot(parent: Control, bounds: Rect2, charm_id: String, on: bool) -> Button:
 	var stock := Stones.count(profile, charm_id)
 	var charm: Dictionary = Stones.CHARMS[charm_id]
 	var cell := _slot(parent, bounds, on, _toggle_charm.bind(charm_id))
 	cell.disabled = running or stock == 0
-	cell.tooltip_text = "%s: %s · còn %d" % [charm.name, charm.effect, stock]
+	if on:
+		cell.button_mask |= MOUSE_BUTTON_MASK_RIGHT
+		cell.tooltip_text = "%s: %s · còn %d · bấm để bỏ" % [charm.name, charm.effect, stock]
+	elif stock > 0:
+		cell.tooltip_text = "Thêm 1 %s: %s · còn %d" % [charm.name, charm.effect, stock]
+	else:
+		cell.tooltip_text = "Chưa có %s" % charm.name
 	if charm_id in Stones.LUCKY_CHARMS:
 		cell.tooltip_text += "\nMỗi lượt một bùa may; đổi loại ở lưới bên phải"
-	var caption: String = charm.caption
+	var caption: String = charm.caption if on else ("Bùa may" if charm_id in Stones.LUCKY_CHARMS else charm.caption)
 	cell.draw.connect(func() -> void:
 		var typeface := cell.get_theme_default_font()
 		cell.draw_string(typeface, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, cell.size.x, 13,
 			S.INK if on else S.MUTED)
-		S.material(cell, Vector2(cell.size.x * 0.5, 46), 18, charm_id, charm.color, stock == 0)
-		cell.draw_string(typeface, Vector2(4, cell.size.y - 6), str(stock), HORIZONTAL_ALIGNMENT_RIGHT,
-			cell.size.x - 8, 13, S.INK)
 		if on:
-			cell.draw_circle(Vector2(cell.size.x - 11, 30), 8, S.TEAL)
-			cell.draw_string(typeface, Vector2(cell.size.x - 19, 35), "✓", HORIZONTAL_ALIGNMENT_CENTER, 16, 13, S.PAPER))
+			S.material(cell, Vector2(cell.size.x * 0.5, 46), 18, charm_id, charm.color)
+			cell.draw_string(typeface, Vector2(4, cell.size.y - 6), str(stock), HORIZONTAL_ALIGNMENT_RIGHT,
+				cell.size.x - 8, 13, S.INK)
+		elif stock > 0:
+			cell.draw_string(typeface, Vector2(0, 56), "+", HORIZONTAL_ALIGNMENT_CENTER, cell.size.x, 26, S.MUTED))
 	return cell
 
 
@@ -730,8 +742,12 @@ func _enhance_once() -> void:
 		else:
 			_result = "Thất bại. Trang bị giữ +%d." % level
 	changed.emit(profile)
+	var stop_reason := ""
 	if running and not Economy.enhance_problem(profile, target_id, _enhance_request()).is_empty():
 		running = false
+		# Read before the bench drops what ran out.
+		stop_reason = _shortage()
+		_result += " Đã dừng rèn liên tục."
 	# Reuse the same recipe while affordable. Once stopped, keep only stones still in stock.
 	var available: Dictionary = profile.stones.duplicate()
 	for index in range(enhance_stones.size() - 1, -1, -1):
@@ -745,8 +761,44 @@ func _enhance_once() -> void:
 		_show_banner(success)
 	if not action_button.disabled:
 		action_button.grab_focus()
+	if not stop_reason.is_empty():
+		_show_notice(stop_reason)
 	if running:
 		_repeat.start()
+
+
+## Every material that cannot cover the next attempt, else the other reason it is refused.
+func _shortage() -> String:
+	var request := _enhance_request()
+	var lines := PackedStringArray()
+	for id: String in request.stones:
+		var stock := Stones.count(profile, id)
+		if stock < request.stones[id]:
+			lines.append("Hết %s" % Stones.item(id).name if stock == 0 \
+				else "Không đủ %s: còn %d, cần %d" % [Stones.item(id).name, stock, request.stones[id]])
+	if not lucky.is_empty() and Stones.count(profile, lucky) == 0:
+		lines.append("Hết %s" % Stones.CHARMS[lucky].name)
+	if protect and Stones.count(profile, Stones.PROTECT) == 0:
+		lines.append("Hết %s" % Stones.CHARMS[Stones.PROTECT].name)
+	return "\n".join(lines) if not lines.is_empty() else Economy.enhance_problem(profile, target_id, request)
+
+
+## Over the stock grids, so the result word on the bench stays readable.
+func _show_notice(reason: String) -> void:
+	notice = S.panel(surface, Rect2(534, 72, 330, 220), S.PAPER, WARN, 10)
+	_centered(notice, Rect2(12, 14, 306, 28), "Đã dừng cường hóa liên tục", 18, WARN)
+	var text := _centered(notice, Rect2(16, 50, 298, 104), reason, 15, S.INK)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var close := S.button(notice, Rect2(95, 164, 140, 40), "Đã hiểu", S.GOLD)
+	close.pressed.connect(func() -> void:
+		notice.queue_free()
+		notice = null
+		if not action_button.disabled:
+			action_button.grab_focus()
+		else:
+			_focus_items())
+	close.grab_focus()
 
 
 ## Rising result word over the item slot, like gunny-online forge789 success and failure banners.

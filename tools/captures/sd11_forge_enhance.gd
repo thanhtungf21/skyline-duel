@@ -62,6 +62,18 @@ func _run() -> void:
 		workshop._show_banner(false)
 		await _frames(12)
 		await _shot("4-that-bai", size)
+		Profile.update(func(data: Dictionary) -> Error:
+			data.stones[Stones.PROTECT] = 1
+			return OK)
+		workshop.profile = Profile.load_profile()
+		workshop.enhance_stones.assign([Stones.key("enhance", 1)])
+		workshop.protect = true
+		workshop.continuous = true
+		workshop._build()
+		workshop._press_enhance()
+		await _frames(80)
+		await _shot("5-dung-lien-tuc", size)
+		workshop.continuous = false
 	quit()
 
 

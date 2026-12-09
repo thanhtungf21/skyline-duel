@@ -1698,6 +1698,28 @@ func _check_lobby() -> void:
 	_check(not workshop.running and workshop.enhance_stones == [forge_tier_one]
 		and Stones.count(Profile.load_profile(), forge_tier_one) == 2,
 		"Continuous enhancement stops when one tier runs out and keeps the remaining selection")
+	_check(workshop.notice != null and workshop.status.text.contains("Đã dừng rèn liên tục"),
+		"Continuous enhancement says on screen that it stopped")
+	# A charm that runs out stops the run even with stones left, and its slot empties.
+	var stock_before: Dictionary = Profile.load_profile().stones.duplicate()
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones[forge_tier_one] = 3
+		data.stones[Stones.PROTECT] = 1
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop._build()
+	_check(not workshop.protect, "The protection slot starts empty even with charms in stock")
+	await _mouse_click(workshop.charm_buttons[1].get_global_rect().get_center())
+	await _mouse_click(workshop.action_button.get_global_rect().get_center())
+	_check(not workshop.running and not workshop.protect and workshop.notice != null
+		and workshop.notice.get_child(1).text == "Hết %s" % Stones.CHARMS[Stones.PROTECT].name
+		and Stones.count(Profile.load_profile(), forge_tier_one) == 2,
+		"Running out of a charm stops continuous enhancement with a notice")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.stones = stock_before
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop.continuous = false
 	# Hợp thành: pick a stone in the stock grid, then compose it onto a clean item at 100%.
 	var compose_target: String = workshop._forgeable_ids()[0]
 	var kept_stones: Dictionary = Profile.load_profile().stones.duplicate()

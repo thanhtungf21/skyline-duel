@@ -69,6 +69,8 @@ Cập nhật 2026-12-08. Bảng dưới là trạng thái từng hạng mục. V
 Giữ các mục gần nhất. Bàn giao cũ tra bằng `git log -p -- docs/STATUS.md`.
 
 - **2026-12-09 · SD-02 · Phòng chờ** — Commit `9a0db11`. `ui/hub.gd` viết lại ba cột theme gỗ; luật vai, ghế, chuẩn bị, tìm, đếm ở `ui/room_state.gd`; khung vẽ bằng code và chuyển động ở `ui/room_kit.gd`; `battle/arena.gd` nhớ tab và sân của phòng. Xóa dải Túi chiến đấu, thẻ VS toàn màn, `tools/captures/phong_phuong_an_a.gd`. `tests/room_state.gd` và `ui_smoke` đạt; ảnh `captures/2026-12-09/phong-cho-godot/`. Đã thêm [mẫu phân tích concept](workflow/ui-concept-analysis.md) và [brief UI kit](design/ui-kit-brief.md).
+- **2026-12-09 · SD-11 · Ô bùa và rèn liên tục** — Ô bùa trống khi vào Xưởng, đặt vào như đá thì được dùng. Rèn liên tục dừng khi thiếu đá hoặc bùa đang đặt và hiện bảng thông báo. `ui_smoke` đạt, ảnh `captures/2026-12-09/sd11-bua-lien-tuc/`. Chờ chơi thử.
+
 - **2026-12-08 · SD-11 · Thao tác đá Cường hóa** — Nhánh `sd-11/forge-mixed-stones`. Chuột phải thêm đá từ kho hoặc bỏ đúng viên trên bàn. Tỷ lệ cộng theo cấp, sổ giao dịch trừ theo từng chồng và rèn liên tục dừng khi thiếu đá cho tổ hợp đã chọn. `ui_smoke` (Godot `--fixed-fps 60`), `admin_tools` và `combat_power` đạt. Kiểm render Godot 960×540 và 640×360 ở `captures/2026-12-08/sd11-forge-mixed/`. Chờ chơi thử. [Luật và nghiệm thu](plan/sd-11-equipment.md#cường-hóa-theo-gunny-online)
 
 - **2026-12-08 · SD-03 · Khởi động Debug** — Godot 4.7.2 tái hiện lỗi thiếu `.ctex` và `.fontdata` khi chưa có cache. Sau khi chạy `godot --headless --path . --editor --import` ở thư mục chứa `project.godot`, cảnh Sảnh khởi động headless không báo lỗi và `tests/ui_smoke.gd` đạt. Còn kiểm F5 trong editor. [Cách chạy](../README.md#chạy-và-chơi)

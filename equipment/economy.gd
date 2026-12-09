@@ -484,6 +484,77 @@ static func _use_stone(profile: Dictionary, action: StoneAction, target_id: Stri
 	return OK
 
 
+## Tab Di chuyển after DDTank41 ItemTransferHandler: two weapons swap enhancement level and Hợp thành.
+const TRANSFER_FEE_PER_LEVEL := 200
+const TRANSFER_KEYS := ["enhance_level", "enhance_xp", "composition"]
+
+
+static func _transfer_level(profile: Dictionary, id: String) -> int:
+	return Stones.enhance_level(Profile.item_record(profile, id), Stones.WEAPON_MAX_LEVEL)
+
+
+static func transfer_fee(profile: Dictionary, a: String, b: String) -> int:
+	return maxi(_transfer_level(profile, Catalog.weapon_base_id(a)), _transfer_level(profile, Catalog.weapon_base_id(b))) \
+		* TRANSFER_FEE_PER_LEVEL
+
+
+static func transfer_problem(profile: Dictionary, a: String, b: String) -> String:
+	if a.is_empty() or b.is_empty():
+		return "Chọn đủ hai vũ khí"
+	a = Catalog.weapon_base_id(a)
+	b = Catalog.weapon_base_id(b)
+	if a == b:
+		return "Chọn hai vũ khí khác nhau"
+	for id in [a, b]:
+		var definition := Catalog.item(id)
+		if definition.get("slot_type") != "weapon" or not can_forge(definition) \
+				or not Profile.is_active(Profile.item_record(profile, id)):
+			return "Chọn vũ khí còn hiệu lực"
+	var ra := Profile.item_record(profile, a)
+	var rb := Profile.item_record(profile, b)
+	var same := _transfer_level(profile, a) == _transfer_level(profile, b)
+	for key: String in ATTRIBUTE_KEYS:
+		same = same and int(ra.get("composition", {}).get(key, 0)) == int(rb.get("composition", {}).get(key, 0))
+	if same:
+		return "Hai món giống nhau, không cần đổi"
+	if balance(profile, "gold") < transfer_fee(profile, a, b):
+		return "Thiếu %d Vàng" % (transfer_fee(profile, a, b) - balance(profile, "gold"))
+	return ""
+
+
+static func transfer(a: String, b: String, receipt: String) -> Error:
+	if receipt.is_empty():
+		return ERR_INVALID_PARAMETER
+	return Profile.update(_transfer.bind(a, b, receipt))
+
+
+static func _transfer(profile: Dictionary, a: String, b: String, receipt: String) -> Error:
+	if not stone_receipt(profile, receipt).is_empty():
+		return ERR_ALREADY_EXISTS
+	if not transfer_problem(profile, a, b).is_empty():
+		return ERR_CANT_ACQUIRE_RESOURCE
+	a = Catalog.weapon_base_id(a)
+	b = Catalog.weapon_base_id(b)
+	var fee := transfer_fee(profile, a, b)
+	var before := {a: _transfer_level(profile, a), b: _transfer_level(profile, b)}
+	var ra := Profile.item_record(profile, a)
+	var rb := Profile.item_record(profile, b)
+	for key: String in TRANSFER_KEYS:
+		var from_a: Variant = ra.get(key)
+		var from_b: Variant = rb.get(key)
+		if from_b == null:
+			ra.erase(key)
+		else:
+			ra[key] = from_b
+		if from_a == null:
+			rb.erase(key)
+		else:
+			rb[key] = from_a
+	_record(profile, "transfer", {"gold": -fee}, int(Time.get_unix_time_from_system()))
+	profile.ledger.back().merge({"receipt": receipt, "item_id": a, "with_item": b, "levels": before})
+	return OK
+
+
 static func stone_receipt(profile: Dictionary, receipt: String) -> Dictionary:
 	for entry in profile.ledger:
 		if entry is Dictionary and entry.get("receipt") == receipt:

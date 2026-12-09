@@ -8,7 +8,9 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 ## SD-15 D8 palette and buttons, shared with the bag.
 const Bag = preload("res://ui/equipment.gd")
-const MODE_NAMES := ["Cường hóa", "Hợp thành", "Dung luyện", "Ghép Kính Lam"]
+const MODE_NAMES := ["Cường hóa", "Hợp thành", "Dung luyện", "Di chuyển", "Ghép Kính Lam"]
+## Tab index of Di chuyển: two weapons swap enhancement level and Hợp thành.
+const MODE_TRANSFER := 3
 const GLASS := "glass_shard"
 ## Result word after gunny-online forge789: red with a white rim on a hit, pale grey with a dark rim on a miss.
 const BANNER_FONT = preload("res://art/fonts/baloo_extrabold.tres")
@@ -51,6 +53,9 @@ var buy_buttons: Array[Button] = []
 var banner: Label
 ## Popup that says why continuous enhancement stopped; gone on the next rebuild.
 var notice: Panel
+## Weapons on the Di chuyển bench; "" for an empty slot.
+var transfer_a := ""
+var transfer_b := ""
 var _repeat: Timer
 
 
@@ -93,7 +98,7 @@ func _build() -> void:
 	surface = S.panel(self, Rect2(0, 0, 896, 357), Color.TRANSPARENT, Color.TRANSPARENT)
 	var group := ButtonGroup.new()
 	for index in range(MODE_NAMES.size()):
-		var button := Bag.bag_button(surface, Rect2(12 + index * 218, 4, 211, 32), MODE_NAMES[index], 15)
+		var button := Bag.bag_button(surface, Rect2(12 + index * 175, 4, 169, 32), MODE_NAMES[index], 15)
 		button.toggle_mode = true
 		button.button_group = group
 		button.set_pressed_no_signal(mode == index)
@@ -102,6 +107,8 @@ func _build() -> void:
 		_build_glass()
 	elif mode == Economy.StoneAction.ENHANCE:
 		_build_enhance()
+	elif mode == MODE_TRANSFER:
+		_build_transfer()
 	else:
 		_build_stones()
 	status = S.label(surface, Rect2(17, 320, 860, 30), _result, 14, Bag.BAG_MUTED)
@@ -114,6 +121,8 @@ func _switch(index: int) -> void:
 	_build()
 	if not action_button.disabled:
 		action_button.grab_focus()
+	elif mode == MODE_TRANSFER:
+		_focus_transfer()
 	elif mode != Economy.StoneAction.ENHANCE and mode < MODE_NAMES.size() - 1:
 		_focus_stone()
 
@@ -815,6 +824,161 @@ func _show_banner(success: bool) -> void:
 	tween.parallel().tween_property(banner, "position", rest, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(0.55)
 	tween.tween_property(banner, "modulate:a", 0.0, 0.3)
+
+func _weapon_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for id in _forgeable_ids():
+		if Catalog.item(id).get("slot_type") == "weapon":
+			ids.append(id)
+	return ids
+
+
+## Value shown on row `index` of the Di chuyển table: enhancement level, then the four Hợp thành attributes.
+func _transfer_value(id: String, index: int) -> int:
+	if id == "":
+		return 0
+	var record := Profile.item_record(profile, id)
+	if index == 0:
+		return Stones.enhance_level(record, Stones.WEAPON_MAX_LEVEL)
+	return int(record.get("composition", {}).get(ATTRS[index - 1], 0)) * 2
+
+
+## Di chuyển tab: weapons A and B swap level and Hợp thành; the stock on the right picks them.
+func _build_transfer() -> void:
+	var weapons := _weapon_ids()
+	if not weapons.has(transfer_a):
+		transfer_a = ""
+	if not weapons.has(transfer_b) or transfer_b == transfer_a:
+		transfer_b = ""
+	var left := S.panel(surface, Rect2(12, 52, 490, 262), S.SAND)
+	var right := S.panel(surface, Rect2(514, 52, 370, 262), S.SAND)
+	_transfer_side(left, 8, "A", transfer_a, transfer_b)
+	_transfer_side(left, 212, "B", transfer_b, transfer_a)
+	_centered(left, Rect2(126, 24, 84, 40), "⇄", 34, S.TEAL)
+	var labels := ["Cấp", "Công", "Thủ", "Nhanh", "May"]
+	for index in labels.size():
+		_centered(left, Rect2(126, 116 + index * 26, 84, 22), labels[index], 14)
+
+	var issue := Economy.transfer_problem(profile, transfer_a, transfer_b)
+	var ready := not transfer_a.is_empty() and not transfer_b.is_empty()
+	var badge := S.panel(left, Rect2(350, 8, 128, 32), S.PAPER)
+	S.heading(badge, Rect2(0, 1, 128, 30), "A  ⇄  B", 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stone_row(left, 48, "Phí Vàng", str(Economy.transfer_fee(profile, transfer_a, transfer_b)) if ready else "—")
+	_stone_row(left, 76, "Có Vàng", str(Economy.balance(profile, "gold")))
+	var rule := S.label(left, Rect2(350, 106, 128, 40), "Phí: cấp cao hơn × %d Vàng" % Economy.TRANSFER_FEE_PER_LEVEL, 12, S.MUTED)
+	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stone_note(left, Rect2(350, 150, 128, 50), issue, 12)
+	action_button = S.button(left, Rect2(350, 206, 128, 48), "Di chuyển", S.GOLD)
+	action_button.add_theme_font_size_override("font_size", 18)
+	action_button.disabled = not issue.is_empty()
+	action_button.pressed.connect(_transfer)
+
+	S.label(right, Rect2(12, 3, 130, 22), "Vũ khí", 14)
+	_hint(right, 4, "Chọn lần lượt ô A rồi ô B")
+	item_cells.clear()
+	for index in 14:
+		var bounds := Rect2(11 + index % 7 * 50, 26 + index / 7 * 50, 48, 48)
+		if index >= weapons.size():
+			S.panel(right, bounds, S.PAPER, S.EDGE, 8)
+			continue
+		var id := weapons[index]
+		var tag := "A" if id == transfer_a else ("B" if id == transfer_b else "")
+		var cell := _slot(right, bounds, not tag.is_empty(), _pick_transfer.bind(id))
+		cell.tooltip_text = _target_name(id)
+		S.show_item(S.item_image(cell, Rect2(4, 4, 40, 40)), Catalog.item(id))
+		var level_mark := _transfer_value(id, 0)
+		cell.draw.connect(func() -> void:
+			if level_mark > 0:
+				cell.draw_string(cell.get_theme_default_font(), Vector2(3, 44), "+%d" % level_mark,
+					HORIZONTAL_ALIGNMENT_RIGHT, 42, 13, S.TEAL)
+			if not tag.is_empty():
+				cell.draw_string(cell.get_theme_default_font(), Vector2(5, 14), tag, HORIZONTAL_ALIGNMENT_LEFT, 20, 13, S.PINE))
+		item_cells.append(cell)
+	if weapons.is_empty():
+		S.label(right, Rect2(12, 64, 346, 22), "Chưa có vũ khí rèn được", 14, S.MUTED) \
+			.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	S.label(right, Rect2(12, 132, 346, 22), "Giữ nguyên", 14)
+	var keep := S.label(right, Rect2(12, 156, 346, 96),
+		"· Hai món vẫn của bạn, chỉ đổi cấp và Hợp thành.\n· Mẫu ngoại hình đổi theo cấp mới (mốc +10, +12).\n· Chọn món cấp thấp ở một bên để dồn cấp sang món đang dùng.",
+		13, S.MUTED)
+	keep.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	banner = _make_banner(left, Rect2(30, 100, 300, 60))
+
+
+## One weapon column of the bench: slot plus the level and Hợp thành rows, before → after the swap.
+func _transfer_side(parent: Control, left: float, tag: String, id: String, other: String) -> void:
+	S.label(parent, Rect2(left + 4, 6, 20, 22), tag, 15, S.PINE)
+	_centered(parent, Rect2(left, 6, 110, 22), _target_name(id) if id != "" else "Chưa chọn", 14, S.INK if id != "" else S.MUTED)
+	var slot := _slot(parent, Rect2(left + 17, 30, 76, 76), id != "", _clear_transfer.bind(tag))
+	slot.tooltip_text = "Bỏ vũ khí %s" % tag if id != "" else "Chọn vũ khí ở lưới bên phải"
+	if id != "":
+		S.show_item(S.item_image(slot, Rect2(6, 6, 64, 64)), Catalog.item(id))
+	else:
+		slot.draw.connect(func() -> void:
+			slot.draw_string(slot.get_theme_default_font(), Vector2(0, 50), "+", HORIZONTAL_ALIGNMENT_CENTER, 76, 28, S.MUTED))
+	for index in 5:
+		var before := _transfer_value(id, index)
+		var after := _transfer_value(other, index)
+		var changed := id != "" and other != "" and before != after
+		var text := "—" if id == "" else ("+%d → +%d" % [before, after] if other != "" else "+%d" % before)
+		var chip := S.panel(parent, Rect2(left, 112 + index * 26, 110, 24), S.MINT if changed else S.PAPER,
+			S.TEAL if changed else S.EDGE, 6)
+		_centered(chip, Rect2(0, 1, 110, 22), text, 13, S.INK if changed else S.MUTED)
+
+
+func _pick_transfer(id: String) -> void:
+	if id == transfer_a:
+		transfer_a = ""
+	elif id == transfer_b:
+		transfer_b = ""
+	elif transfer_a.is_empty():
+		transfer_a = id
+	elif transfer_b.is_empty():
+		transfer_b = id
+	else:
+		transfer_b = id
+	_result = ""
+	_build()
+	var index := _weapon_ids().find(id)
+	if index >= 0 and index < item_cells.size():
+		item_cells[index].grab_focus()
+
+
+func _clear_transfer(tag: String) -> void:
+	if tag == "A":
+		transfer_a = ""
+	else:
+		transfer_b = ""
+	_result = ""
+	_build()
+	_focus_transfer()
+
+
+func _focus_transfer() -> void:
+	if not item_cells.is_empty():
+		item_cells[0].grab_focus()
+
+
+func _transfer() -> void:
+	var name_a := _target_name(transfer_a)
+	var name_b := _target_name(transfer_b)
+	var fee := Economy.transfer_fee(profile, transfer_a, transfer_b)
+	var receipt := Profile.new_id()
+	var result := Economy.transfer(transfer_a, transfer_b, receipt)
+	profile = Profile.load_profile()
+	if result != OK:
+		_result = Economy.transfer_problem(profile, transfer_a, transfer_b)
+		if _result.is_empty():
+			_result = "Chưa lưu được giao dịch."
+	else:
+		_result = "Đã đổi: %s +%d · %s +%d. Trừ %d Vàng." % [name_a, _transfer_value(transfer_a, 0), name_b,
+			_transfer_value(transfer_b, 0), fee]
+	changed.emit(profile)
+	_build()
+	if result == OK:
+		_show_banner(true)
+	_focus_transfer()
+
 
 func _build_glass() -> void:
 	var card := S.panel(surface, Rect2(12, 48, 872, 266), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE)

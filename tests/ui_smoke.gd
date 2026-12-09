@@ -1779,6 +1779,57 @@ func _check_lobby() -> void:
 		and Stones.count(Profile.load_profile(), Stones.key("enhance", 1)) == 0
 		and workshop.stone_id == Stones.key("enhance", 2) and workshop.status.text.begins_with("Đã dung luyện"),
 		"Dung luyện turns four stones into the next tier")
+	# Di chuyển: two weapons swap level and Hợp thành; the fee is the higher level × 200 Gold.
+	var swap_ids: PackedStringArray = workshop._weapon_ids()
+	_check(swap_ids.size() >= 2, "The forge has two weapons to swap")
+	var swap_a := swap_ids[0]
+	var swap_b := swap_ids[1]
+	Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = 5000
+		var first := Profile.item_record(data, swap_a)
+		first.enhance_level = 9
+		first.enhance_xp = Stones.LEVEL_XP[9]
+		first.composition = {"attack": 3}
+		var second := Profile.item_record(data, swap_b)
+		second.enhance_level = 3
+		second.enhance_xp = Stones.LEVEL_XP[3]
+		second.composition = {"luck": 2}
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop.transfer_a = ""
+	workshop.transfer_b = ""
+	workshop._switch(workshop.MODE_TRANSFER)
+	_check(workshop.action_button.disabled and workshop.item_cells.size() == swap_ids.size(),
+		"Di chuyển starts with empty slots and a disabled button")
+	await _mouse_click(workshop.item_cells[0].get_global_rect().get_center())
+	await _mouse_click(workshop.item_cells[1].get_global_rect().get_center())
+	_check(workshop.transfer_a == swap_a and workshop.transfer_b == swap_b and not workshop.action_button.disabled
+		and Economy.transfer_fee(workshop.profile, swap_a, swap_b) == 9 * Economy.TRANSFER_FEE_PER_LEVEL,
+		"Clicking two weapons fills A then B and prices the swap by the higher level")
+	await _mouse_click(workshop.action_button.get_global_rect().get_center())
+	var swapped := Profile.load_profile()
+	_check(Stones.enhance_level(Profile.item_record(swapped, swap_a), 12) == 3
+		and Stones.enhance_level(Profile.item_record(swapped, swap_b), 12) == 9
+		and int(Profile.item_record(swapped, swap_a).composition.get("luck", 0)) == 2
+		and int(Profile.item_record(swapped, swap_b).composition.get("attack", 0)) == 3
+		and Economy.balance(swapped, "gold") == 5000 - 9 * Economy.TRANSFER_FEE_PER_LEVEL
+		and workshop.banner.visible and workshop.status.text.begins_with("Đã đổi"),
+		"Di chuyển swaps level and Hợp thành, charges the fee and shows the result")
+	var swap_receipt := Profile.new_id()
+	_check(Economy.transfer(swap_a, swap_b, swap_receipt) == OK
+		and Economy.transfer(swap_a, swap_b, swap_receipt) == ERR_ALREADY_EXISTS
+		and Economy.transfer(swap_a, swap_a, Profile.new_id()) != OK
+		and Stones.enhance_level(Profile.item_record(Profile.load_profile(), swap_a), 12) == 9,
+		"A replayed receipt and a same-weapon swap change nothing")
+	Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = 100
+		return OK)
+	workshop.profile = Profile.load_profile()
+	workshop._build()
+	_check(workshop.action_button.disabled and Economy.transfer_problem(workshop.profile, swap_a, swap_b).begins_with("Thiếu"),
+		"Di chuyển blocks when Gold is short")
+	workshop.transfer_a = ""
+	workshop.transfer_b = ""
 	# Empty Hợp thành bench leads to the shop; the stock the bag checks need comes back afterwards.
 	Profile.update(func(data: Dictionary) -> Error:
 		for family: String in Stones.FAMILIES:
@@ -1798,7 +1849,7 @@ func _check_lobby() -> void:
 	# The shop covers the toolbar, so go back to the workshop the way its close button would.
 	menu.open("forge")
 	await _frames(2)
-	menu.workshop._switch(3)
+	menu.workshop._switch(menu.workshop.MODE_NAMES.size() - 1)
 	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
 	_check(Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
 		"The workshop crafts Kính Lam through the gold wallet")

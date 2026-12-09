@@ -17,3 +17,4 @@ Mỗi ảnh người dùng gửi kèm yêu cầu phân tích hoặc làm theo (c
 | `sd-11/01-bang-ti-le-cuong-hoa.png` | 2026-12-08 | Bảng tỉ lệ cường hóa theo cấp đá: làm tính năng đá cường hóa, vẽ lại biểu tượng đá | [SD-11](../docs/plan/sd-11-equipment.md#cường-hóa-theo-gunny-online) |
 | `sd-11/02-gunny-tiem-ren.jpg` | 2026-12-08 | Tiệm rèn Gunny PC: giao diện trang Cường hóa | [SD-11](../docs/plan/sd-11-equipment.md#cường-hóa-theo-gunny-online) |
 | `sd-16/01-gunny-cua-hang.png` | 2026-12-08 | Cửa hàng Gunny: phân tích, làm lại giao diện và hàng bán | [SD-16](../docs/plan/sd-16-shop.md) |
+| `sd-11/03-than-cong-co-dien.png` | 2026-12-09 | Thần công dáng cổ điển để tham chiếu silhouette và chuyển sang tông đen xám. | [Concept A1](../captures/2026-12-09/vu-khi-luu-dan/out/a1-than-cong-den/DUYET.md) |

@@ -6,6 +6,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 
 - [Danh mục đạo cụ và hiệu ứng Gunny](dao-cu-gunny.md) — Hình, công dụng, trạng thái Skyline và [quy trình vẽ icon theo mẫu đã duyệt](dao-cu-gunny.md#phong-cách-và-quy-trình-vẽ-icon-đạo-cụ).
 
+- [Set hóa thân](set-hoa-than.md) — Set đổi hẳn dáng nhân vật theo kiểu DDTank, năm concept và cách đưa vào trận.
 - [Set Nhẫn Giả Gió](set-nhan-gia-gio.md) — Set dáng người trên model B: ảnh cần vẽ, ảnh trong game và prompt cổng A.
 - [Sảnh và HUD](hub-and-hud.md) — Bố cục, cách hiển thị trạng thái và điều khiển.
 - [Đối chiếu luồng chơi Gunny](gunny-ux-review.md) — Sảnh, phòng, thao tác, HUD và kết quả ở Gunny PC/Mobi so với Skyline Duel.

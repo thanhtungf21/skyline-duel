@@ -121,7 +121,49 @@ Bốn mẫu dùng cùng bố cục bảy khu và khung giờ chiếu sáng tươ
 | Bàn phím | Sân Đấu nhận focus khi mở sảnh. Tab đi vòng Sân Đấu → Phòng Tập → Xưởng Rèn → Chợ Mây → Đấu Trường Đội → Hang Gió → Bến Khí Cầu → Học Viện Gió → Tháp Vinh Danh → Đấu ngay → ảnh đại diện. Mũi tên chọn công trình gần nhất theo hướng. Enter kích hoạt. |
 | HUD | Trên trái: ảnh đại diện tròn (mở Nhân vật), huy hiệu cấp, tên, thanh kinh nghiệm. Trên phải: ba ô số dư (rê để xem tên đơn vị) và nút bánh răng Cài đặt. Cột phải: Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè đang khóa. Đáy phải: Nhân vật, Túi, Cửa hàng, Xưởng. Đáy trái: "Đấu ngay" vào Đấu 1v1. Không có lối Nạp Xu. |
 
-Biểu tượng HUD hiện do Godot vẽ để chốt bố cục; bản minh họa đi qua hai cổng duyệt khi làm. Ảnh kiểm tích hợp nằm ở `captures/2026-12-07/sanh-ban-do/out/tich-hop/` (không commit).
+Biểu tượng cột phải do Godot vẽ. Dock đáy dùng icon minh họa (`art/ui/dock/`, commit `3cb4f14`). Ảnh kiểm tích hợp nằm ở `captures/2026-12-07/sanh-ban-do/out/tich-hop/`. [Concept icon dock](#concept-icon-dock-sd-02) đã duyệt và tích hợp.
+
+### Concept icon dock SD-02
+
+**Trạng thái (2026-12-09):** người dùng duyệt bản lượt 1 nguyên trạng và cho tích hợp luôn (commit `3cb4f14`). Các chỉnh ở lượt 2 bên dưới (quầy rút gọn, tia lửa to, so đĩa kem) **không được dùng**; đĩa kem thì vẫn có, bán kính 17 px, icon 34 px trong ô 46 px, do Godot vẽ.
+
+#### 1. Thành phần
+
+Dải đáy phải gồm bốn ô vuông bo góc, mỗi ô có một hình minh họa và nhãn do Godot vẽ ở chân ô. Theo thứ tự từ trái sang phải là phi công bán thân, ba lô hai khóa, quầy mái sọc và đe có búa.
+
+#### 2. Chức năng
+
+| Nút | Khi bấm hoặc kích hoạt bằng bàn phím |
+| --- | --- |
+| Nhân vật | Mở thẻ Nhân vật. |
+| Túi | Mở kho đồ. |
+| Cửa hàng | Mở phòng thử và mua hàng. |
+| Xưởng | Mở khu rèn. |
+
+Ở trạng thái thường, ô nằm cùng hàng và dùng nhãn kem. Khi rê chuột, nhận focus hoặc đang chọn, ô nhô 3 px, viền và nhãn chuyển vàng.
+
+#### 3. So với Sảnh hiện tại
+
+| Thành phần | Hiện tại | Concept |
+| --- | --- | --- |
+| Hình trong ô | Glyph vẽ bằng đa giác và nét. | Bốn hình minh họa, cỡ đặt 36 px ở 960×540 và 24 px ở 640×360. Lượt 2 tăng diện tích mái sọc, rút quầy gỗ và phóng hai tia lửa của Xưởng. |
+| Ô và nhãn | Ô 46×46 px ở khung thiết kế 960×540. | Bản ghép mô phỏng đĩa kem sau mỗi hình và giữ nhãn Baloo từ ảnh Godot. |
+
+Lượt 2 giữ phi công bán thân và ba lô hai khóa. Cả bốn hình chiếm tối đa 860 px theo chiều dài nhất trong khung 1024 px, chừa ít nhất 82 px mỗi cạnh. Ở 24 px, mái sọc đỏ kem và dáng quầy dùng mảng lớn, đĩa kem làm đường viền Túi và Cửa hàng nổi rõ trên hai ô màu ấm. [Tờ cỡ thật](../../captures/2026-12-09/dock-icon/out/concept/luot-2/02-kich-thuoc-that.png)
+
+#### 4. Dựng đồ họa
+
+Dùng ImageGen vẽ riêng bốn hình theo tranh Phi công, Chợ Mây và Xưởng Rèn. Dùng Pillow để ghép bốn ô 1024×1024 trên nền hồng sen, thu đúng cỡ và thay hình trong dải cắt từ hai ảnh Godot. Vùng phủ bởi glyph cũ được tô lại theo màu ô và cung sáng trong `dock_tile`. Bản có đĩa và không đĩa dùng cùng nguồn icon, vị trí và cỡ. [Prompt ảnh](../../captures/2026-12-09/dock-icon/out/PROMPTS.md)
+
+#### 5. Màu và phong cách
+
+Viền nâu ấm, mảng bóng rõ, ánh sáng từ trên trái và chi tiết vật liệu theo tranh đảo. Ô Nhân vật xanh `#4f8fd8`, Túi cam `#e0913a`, Cửa hàng đỏ `#d9574a`, Xưởng xanh ngọc `#3fa39a`. Đĩa kem `#fff4db`, độ mờ 0,85, đường kính 86% chiều rộng ô, nằm tại tâm ô. Nhãn Baloo 2 ExtraBold 16 px ở khung 960×540, viền `#3b2414`.
+
+#### 6. Prompt cho cổng B và tích hợp
+
+> Sau khi người dùng duyệt cổng A của cả bộ, đọc brief SD-02 tại `captures/2026-12-09/dock-icon/BRIEF.md`, bảng Màn hiện hành và mục này. Dùng concept đã duyệt xuất bốn sprite 128×128 theo tên trong brief. Khử viền hồng ở mép sprite và kiểm trên nền xanh, cam, đỏ, xanh ngọc và trắng. Dựng preview trong `captures/` với ô 46×46, tâm ở (683, 487), (757, 487), (831, 487), (905, 487) trên khung 960×540 và tâm icon cao hơn 3 px. Dùng màu ô, nhãn và trạng thái từ `Hud.dock_tile` và `DOCK`. Chụp thường, rê chuột và đang chọn ở 960×540 và 640×360 trên màn hình ảo. Ghi chỗ lệch và dừng chờ duyệt cổng B.
+>
+> Sau khi duyệt cổng B, thay hình trong `dock_tile` bằng sprite đã duyệt và để Godot vẽ đĩa kem theo thông số đã duyệt. Giữ hành vi chuột, bàn phím và trạng thái của bốn nút. Dọn bốn glyph nếu phần còn lại của HUD không dùng chúng. Chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và xem lại render hai cỡ. Cập nhật bảng Màn hiện hành, tiến độ và bộ nhớ. Báo thay đổi và chờ trước khi commit.
 
 ### Sảnh chibi tối giản (đã thay)
 

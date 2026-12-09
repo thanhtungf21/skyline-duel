@@ -11,6 +11,7 @@ const AdminPanel = preload("res://ui/admin_panel.gd")
 const Hud = preload("res://ui/lobby_hud.gd")
 const MAP = preload("res://art/lobby_map.webp")
 const EFFECT = preload("res://ui/lobby_building.gdshader")
+const Motion = preload("res://ui/lobby_motion.gd")
 const DATA_PATH := "res://ui/lobby_map.json"
 const FRAME := Rect2(0, 0, 960, 540)
 const LABEL_SIZE := 20
@@ -44,6 +45,7 @@ var _layers: Control  # building cut-outs, all below every label
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	add_child(Motion.new())
 	_layers = Control.new()
 	_layers.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_layers)
@@ -51,6 +53,7 @@ func _ready() -> void:
 		_add_building(entry, data)
 	_link_focus()
 	quick_duel = _add_quick_duel()
+	_breathe(quick_duel)
 	hint = Hud.hint_card(self)
 	player_menu = PlayerMenu.new()
 	player_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -66,6 +69,34 @@ func _ready() -> void:
 	quick_duel.focus_next = quick_duel.get_path_to(player_menu.identity)
 	player_menu.identity.focus_previous = player_menu.identity.get_path_to(quick_duel)
 	duel.grab_focus()
+	_intro()
+
+
+## Labels rise 8 px and fade in one after another, then the HUD and the main button follow.
+func _intro() -> void:
+	var index := 0
+	for key in area_buttons:
+		var label: Control = _info[key].label
+		var rest := label.position.y
+		label.position.y = rest + 8.0
+		label.modulate.a = 0.0
+		var delay := 0.12 + 0.05 * index
+		var tween := label.create_tween().set_parallel()
+		tween.tween_property(label, "position:y", rest, 0.28).set_delay(delay) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(label, "modulate:a", 1.0, 0.2).set_delay(delay)
+		index += 1
+	for node: Control in [player_menu, quick_duel]:
+		node.modulate.a = 0.0
+		node.create_tween().tween_property(node, "modulate:a", 1.0, 0.3).set_delay(0.05)
+
+
+## Slow 1.8 s pulse so the main action reads as live; the hover state still wins visually.
+func _breathe(button: Control) -> void:
+	button.pivot_offset = button.size * 0.5
+	var tween := button.create_tween().set_loops()
+	tween.tween_property(button, "scale", Vector2.ONE * 1.035, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(button, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _add_building(entry: Dictionary, data: Dictionary) -> void:
@@ -94,6 +125,7 @@ func _add_building(entry: Dictionary, data: Dictionary) -> void:
 	if not open:
 		effect.set_shader_parameter("saturation", data.locked_saturation)
 		effect.set_shader_parameter("darken", data.locked_darken)
+	_idle_motion(id, effect, layer)
 	layer.material = effect
 	layer.visible = not open
 	_layers.add_child(layer)
@@ -195,6 +227,30 @@ func _add_admin_button() -> Button:
 	return button
 
 
+## Airship floats and the wind-cave portal twists (shader); both keep their pixels inside the cut-out.
+func _idle_motion(id: String, effect: ShaderMaterial, layer: TextureRect) -> void:
+	effect.set_shader_parameter("layer_px", layer.size)
+	if id == "airship_dock":
+		effect.set_shader_parameter("bob_px", 2.5)
+	elif id == "wind_cave":
+		effect.set_shader_parameter("swirl_center", Vector2(0.52, 0.53))
+		effect.set_shader_parameter("swirl_radius", 38.0)
+		effect.set_shader_parameter("swirl_amount", 0.35)
+
+
+## Cut-out swells 3% and settles back when an open building becomes hot.
+func _pop(layer: Control) -> void:
+	layer.pivot_offset = layer.size * 0.5
+	var old: Tween = layer.get_meta("pop") if layer.has_meta("pop") else null
+	if old != null:
+		old.kill()
+	layer.scale = Vector2.ONE * 0.985
+	var tween := layer.create_tween()
+	tween.tween_property(layer, "scale", Vector2.ONE * 1.03, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(layer, "scale", Vector2.ONE * 1.015, 0.14).set_trans(Tween.TRANS_SINE)
+	layer.set_meta("pop", tween)
+
+
 func _is_hot(key: String) -> bool:
 	return Hud.is_hot(area_buttons[key])
 
@@ -203,7 +259,10 @@ func _refresh(key: String) -> void:
 	var info: Dictionary = _info[key]
 	var open: bool = info.data.open
 	var hot := _is_hot(key)
+	var was_shown: bool = info.layer.visible
 	info.layer.visible = hot or not open
+	if open and hot and not was_shown:
+		_pop(info.layer)
 	info.layer.material.set_shader_parameter("outline", hot and open)
 	info.label.add_theme_color_override("font_color", Hud.GOLD if hot else (Hud.CREAM if open else Hud.MUTED))
 	var shown := ""

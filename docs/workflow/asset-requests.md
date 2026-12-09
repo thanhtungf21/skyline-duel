@@ -24,6 +24,7 @@ Càng nêu rõ càng ít câu hỏi: tên món, nam hay nữ, màu chủ đạo,
 | **B · Bản nháp ingame** | Sprite nền trong suốt tách từ concept đã duyệt, `tools/fit_check.py` nếu là món đeo, chụp Godot 960×540 và 640×360 ở đúng cỡ chơi. Ghi chỗ lệch so với concept. | `captures/` | Sửa `art/`, `catalog.json`, rig, luật |
 
 - Dừng ở mỗi cổng, trình người dùng và chờ trả lời. Chỉ bắt đầu cổng B khi cổng A của **đúng món đó** đã được duyệt.
+- Vũ khí chia cổng A làm hai chặng, A1 chọn dáng rồi A2 cơ chế, dừng chờ duyệt ở mỗi chặng ([mẫu vũ khí](../skills/skyline-equipment-art/prompts/weapon.md#cổng-a-phải-trình)).
 - Nhiều món một đợt thì làm từng món. Món sau có thể bắt đầu cổng A khi món trước đã qua cổng A.
 - Sau cổng B mới tích hợp thật (bước 5 dưới).
 - Mỗi mẫu loại món có mục **Cổng A phải trình** liệt kê các tờ cần có. Giao Codex thì dùng [mẫu brief](brief-tai-san-hinh.md).

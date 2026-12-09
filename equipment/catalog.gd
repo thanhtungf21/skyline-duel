@@ -29,6 +29,13 @@ const SHEETS := {
 	"fruit": preload("res://art/equipment/arsenal/fruit.png"),
 }
 const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon", "outfit", "pants", "boots"]
+## Long weapons sit at 45 degrees in square slots; the battle sprite stays horizontal.
+const DIAGONAL_ICONS := {
+	"weapon_cannon": preload("res://art/equipment/arsenal/icons/cannon.png"),
+	"weapon_lightning": preload("res://art/equipment/arsenal/icons/lightning.png"),
+	"weapon_grenade": preload("res://art/equipment/arsenal/icons/grenade.png"),
+	"weapon_dart": preload("res://art/equipment/arsenal/icons/dart.png"),
+}
 const DEMO_DEFAULT_WEAPON := "weapon_cannon"
 const HIDDEN_HATS := ["hat_scout", "hat_compass", "hat_captain",
 	"piece_outfit_male_captain_hat"]
@@ -229,6 +236,8 @@ const PILOT_ICON_REGION := Rect2(0, 54, 310, 300)
 
 ## One thumbnail per item for Bag, Shop and Forge, cut from the art the avatar wears.
 static func icon(part: String) -> Texture2D:
+	if DIAGONAL_ICONS.has(part):
+		return DIAGONAL_ICONS[part]
 	var body := _kit_body(part)
 	if body >= 0:
 		if not _profile_icons.has(part):

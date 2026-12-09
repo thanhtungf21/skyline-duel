@@ -4,13 +4,15 @@ Dùng khi giao Codex (hoặc agent khác) tạo hay sửa trang phục, vũ khí
 
 ## Cách dùng
 
+Vũ khí có [brief điền sẵn](../skills/skyline-equipment-art/prompts/weapon-brief.md), dùng bản đó thay mẫu dưới.
+
 1. Chép khối mẫu dưới vào `captures/<ngày>/<chủ-đề>/BRIEF.md`.
 2. Điền các chỗ `<...>`. Bảng "Món" lấy từ mục **Brief cần có** của mẫu loại món. Danh sách tờ cổng A chép từ mục **Cổng A phải trình** của mẫu đó:
 
    | Loại | Mẫu |
    | --- | --- |
    | Áo | [outfit.md](../skills/skyline-equipment-art/prompts/outfit.md) |
-   | Vũ khí | [weapon.md](../skills/skyline-equipment-art/prompts/weapon.md) |
+   | Vũ khí | [weapon-brief.md](../skills/skyline-equipment-art/prompts/weapon-brief.md) |
    | Mũ, kính, tóc | [accessory.md](../skills/skyline-equipment-art/prompts/accessory.md) |
    | Icon đạo cụ | [skill icon đạo cụ](../skills/skyline-item-icon/SKILL.md), bước 2 và 3 |
 

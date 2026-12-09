@@ -179,8 +179,6 @@ func _handles(index: int) -> Array:
 			out.append({"key": "mount_turn", "from": carry * mount.origin,
 				"at": carry * (mount.origin + Vector2.from_angle(mount.get_rotation()) * KNOB_REACH)})
 		1:
-			if probe["style"] == "hip":
-				return out  # Thrown from the hip: the hand picks it straight from the back.
 			var local: Transform2D = probe.local
 			var side: Transform2D = probe.side
 			out.append({"key": "side", "at": local * side.origin})

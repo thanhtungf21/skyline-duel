@@ -9,7 +9,7 @@ description: Thiết kế, duyệt preview và tích hợp sprite trang phục, 
 
 ## Yêu cầu ngắn của người dùng
 
-Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm mũ …", làm theo [quy trình yêu cầu](../../workflow/asset-requests.md). Chọn mẫu prompt theo loại món: [áo](prompts/outfit.md), [vũ khí](prompts/weapon.md), [phụ kiện](prompts/accessory.md), và luôn dán [khóa phong cách](prompts/style-lock.md) vào prompt tạo ảnh.
+Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm mũ …", làm theo [quy trình yêu cầu](../../workflow/asset-requests.md). Chọn mẫu prompt theo loại món: [áo](prompts/outfit.md), [vũ khí](prompts/weapon.md) (giao agent khác thì [brief vũ khí](prompts/weapon-brief.md)), [phụ kiện](prompts/accessory.md), và luôn dán [khóa phong cách](prompts/style-lock.md) vào prompt tạo ảnh.
 
 ## Duyệt preview
 

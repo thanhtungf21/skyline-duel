@@ -25,7 +25,6 @@ func _run() -> void:
 	_check_prone_ground_pose()
 	_check_prone_breath_and_hit()
 	_check_weapon_transfer()
-	_check_hand_throw()
 	_check_authored_profiles()
 	await _check_poses()
 	if not failed:
@@ -195,28 +194,6 @@ func _check_weapon_transfer() -> void:
 	rig.play_fire(45.0)
 	rig.advance_ground(0.2, true, 0.0)
 	_check(is_equal_approx(rig._weapon_travel(true, true, false), 0.5), "The final shot returns the weapon through the shoulder")
-
-
-func _check_hand_throw() -> void:
-	var rig := BattleRig.new({"weapon": "weapon_grenade"})
-	var rest := Vector2(13, -3)
-	var ready := Vector2(25, -12)
-	var launch := Vector2(181, 313)
-	for facing in [-1.0, 1.0]:
-		var world := Transform2D(-0.25, Vector2(facing, 1.0), 0.0, Vector2(150, 332))
-		var local := world.affine_inverse()
-		var tip := local * launch
-		var direction := local.basis_xform(Vector2(facing, -1)).normalized()
-		rig.play_fire(45.0)
-		_check((world * rig._throw_recovery(tip, direction, rest)).is_equal_approx(launch),
-			"A fast tap releases exactly at the simulation origin even on a slope")
-		rig.advance_ground(BattleRig.ACTION_HOLD, true, 0.0)
-		_check((rig._throw_recovery(tip, direction, rest) - tip).dot(direction) > 0.0,
-			"The empty hand follows the throw")
-		rig.advance_ground(BattleRig.ACTION_RETURN, true, 0.0)
-		_check(rig._throw_recovery(tip, direction, rest).is_equal_approx(rest)
-			and rig._throw_recovery(tip, direction, ready).is_equal_approx(ready),
-			"The arm returns to the ground or gets ready for another shot")
 
 
 func _area(pieces: Array) -> float:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bi6f7f0v3a36a"
-path="res://.godot/imported/grenade_projectile.png-4d9e40df8630d73bc6e77ce38ad0ff02.ctex"
+uid="uid://c8ivm5db25nhp"
+path="res://.godot/imported/dart.png-9b7daf170ebad75a59c35831edf564ca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/equipment/arsenal/shots/grenade_projectile.png"
-dest_files=["res://.godot/imported/grenade_projectile.png-4d9e40df8630d73bc6e77ce38ad0ff02.ctex"]
+source_file="res://art/equipment/arsenal/icons/dart.png"
+dest_files=["res://.godot/imported/dart.png-9b7daf170ebad75a59c35831edf564ca.ctex"]
 
 [params]
 

@@ -36,7 +36,6 @@ const TELEPORT_ARRIVAL_DURATION := 3.15 * 0.5
 const TELEPORT_DEPARTURE_DURATION := TELEPORT_ARRIVAL_DURATION * 0.5
 const TELEPORT_VISUAL_DURATION := TELEPORT_DEPARTURE_DURATION + TELEPORT_ARRIVAL_DURATION
 const FREEZE_PROJECTILE := preload("res://art/items/freeze_projectile.png")
-const GRENADE_PROJECTILE := preload("res://art/equipment/arsenal/shots/grenade_projectile.png")
 const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%"]
 ## SD-07 D7 Nuclear impact, in seconds from the hit: a short hit-stop, a white flash, a shockwave that grows to the
 ## real damage radius, a fireball and a mushroom cloud, and a decaying camera shake. Reduced motion keeps only a
@@ -784,7 +783,8 @@ func _consume_events() -> void:
 				if true in crit and not "Bạo kích" in volley_notes:
 					volley_notes.append("Bạo kích")
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45),
-					"id": _volley_weapon(), "crater": event.crater, "terrain_hit": event.terrain_hit})
+					"id": _volley_weapon(), "crater": event.crater, "terrain_hit": event.terrain_hit,
+					"pow": match_state.rage_armed})
 				for index in range(2):
 					if event.lost[index] > 0:
 						var side := signf(_feet(index).x - event.point.x)
@@ -1218,7 +1218,9 @@ func _draw() -> void:
 		elif WeaponArt.ITEMS.has(blast.get("id", "")):
 			WeaponArt.impact(self, blast.id, blast.point, progress, blast.crater, blast.terrain_hit,
 				IMPACT_DURATION - blast.time, Rig.reduced_motion)
-			if blast.id == "grenade":
+			if blast.id == "grenade" and blast.get("pow", false):
+				_draw_torpedo_blast(blast.point, progress)
+			elif blast.id == "grenade":
 				var alpha := 1.0 - progress
 				var radius := 12.0 if Rig.reduced_motion else 5.0 + progress * 17.0
 				if not Rig.reduced_motion:
@@ -1509,7 +1511,7 @@ func _draw_projectile() -> void:
 				elif id in WeaponArt.SHOT_STYLES:
 					if index >= trail.size() - (5 if id == "lightning" else 3):
 						WeaponArt.flight_trail(self, id, previous, point, alpha, Rig.reduced_motion,
-							round_age, index, lane, index == trail.size() - 1)
+							round_age, index, lane, index == trail.size() - 1, pow_shot)
 				else:
 					draw_line(previous, point, color, 1.8, true)
 
@@ -1537,10 +1539,11 @@ func _draw_projectile() -> void:
 				draw_texture_rect(FREEZE_PROJECTILE, Rect2(-32, -10, 40, 20), false)
 				draw_set_transform_matrix(Transform2D.IDENTITY)
 		elif flight.ammo == MatchRules.Ammo.NORMAL and id == "grenade":
-			var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
-			draw_set_transform(point, spin, Vector2.ONE * flight.scale)
-			draw_texture_rect(GRENADE_PROJECTILE, Rect2(-8, -9, 16, 18), false)
-			draw_set_transform_matrix(Transform2D.IDENTITY)
+			if pow_shot:
+				WeaponArt.torpedo(self, point, flight.velocity, flight.scale * 1.25)
+			else:
+				var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
+				WeaponArt.bomb(self, point, spin, flight.scale, not match_state.damage_items.is_empty())
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.SHOT_ART.has(id):
 			WeaponArt.beam_shot(self, id, point, flight.velocity, pow_shot, Rig.reduced_motion)
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.ITEMS.has(id):
@@ -1548,6 +1551,23 @@ func _draw_projectile() -> void:
 			WeaponArt.projectile(self, id, point, flight.velocity, flight.lane, power_shot, 1.0, spin)
 		else:
 			draw_circle(point, 5.0 if flight.scale >= 1.0 else 4.0, color)
+
+
+## Torpedo impact of a Pow Lựu Đạn: hot fireball, shock ring and streaking sparks. Reduced motion
+## keeps one still ring and short rays.
+func _draw_torpedo_blast(point: Vector2, progress: float) -> void:
+	var alpha := 1.0 - progress
+	var radius := 20.0 if Rig.reduced_motion else 7.0 + progress * 28.0
+	draw_circle(point, radius, Color("#ff8a2a", alpha * 0.30), true, -1.0, true)
+	draw_arc(point, radius, 0.0, TAU, 32, Color("#ff5a1f", alpha), 3.0, true)
+	if progress < 0.4:
+		draw_circle(point, 9.0 * (1.0 - progress / 0.4) + 3.0, Color("#fff1b8", 1.0 - progress / 0.4), true, -1.0, true)
+	var rays := 5 if Rig.reduced_motion else 10
+	for j in rays:
+		var direction := Vector2.from_angle(TAU * j / rays + 0.3)
+		var inner := radius * 0.55
+		var outer := radius + (6.0 if Rig.reduced_motion else 8.0 + progress * 10.0)
+		draw_line(point + direction * inner, point + direction * outer, Color("#ffd27a", alpha), 2.0, true)
 
 
 func _draw_ice(body: Rect2, turns: int) -> void:

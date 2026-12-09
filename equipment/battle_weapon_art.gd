@@ -5,8 +5,9 @@ const Catalog = preload("res://equipment/catalog.gd")
 const OUTLINE := Color("#26263b")
 const ITEMS := {
 	"brick": {"style": "kit", "size": 18.0, "color": Color("#ee996b")},
-	# Slung across the back on a strap; the throwing hand still picks it from there.
-	"grenade": {"style": "hip", "size": 15.5, "color": Color("#a8e37e"), "carry_strap": true},
+	# Cast-iron cannon slung on a strap; one near hand on the grip. Bomb on a normal shot, torpedo on Pow.
+	"grenade": {"style": "barrel", "size": 28.0, "color": Color("#6b7079"), "pivot": Vector2(0.855, 0.419),
+		"one_hand": true},
 	# Firework tube across the back; drawn through a point in front of the chest, held like the gun.
 	"cannon": {"style": "barrel", "size": 28.0, "color": Color("#75d6f6")},
 	"dart": {"style": "quiver", "size": 18.0, "color": Color("#cf9cf8")},
@@ -139,10 +140,7 @@ static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: 
 	var direction := heading.normalized()
 	var color := payload_color(id, lane, power_shot)
 	if id == "grenade":
-		var seed := Catalog.texture("weapon_grenade")
-		var dimensions := seed.get_size().normalized() * 18.0 * size
-		canvas.draw_set_transform(point, spin, Vector2.ONE)
-		canvas.draw_texture_rect(seed, Rect2(-dimensions * 0.5, dimensions), false)
+		bomb(canvas, point, spin, size)
 	else:
 		canvas.draw_set_transform(point, direction.angle(), Vector2.ONE * size)
 		match id:
@@ -183,6 +181,40 @@ static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: 
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+## Round iron bomb of a normal Lựu Đạn shot. `spin` turns it; reduced motion passes 0.
+static func bomb(canvas: CanvasItem, point: Vector2, spin: float, size := 1.0, boosted := false) -> void:
+	if boosted:
+		# +ST: a warm gold ring that does not spin with the bomb, so it reads at 640 x 360.
+		canvas.draw_set_transform(point, 0.0, Vector2.ONE * size)
+		canvas.draw_arc(Vector2.ZERO, 8.6, 0.0, TAU, 24, Color("#12141a"), 3.4, true)
+		canvas.draw_arc(Vector2.ZERO, 8.6, 0.0, TAU, 24, Color("#ffc15a"), 1.8, true)
+	canvas.draw_set_transform(point, spin, Vector2.ONE * size)
+	canvas.draw_circle(Vector2.ZERO, 6.2, Color("#12141a"), true, -1.0, true)
+	canvas.draw_circle(Vector2.ZERO, 5.0, Color("#3e424a"), true, -1.0, true)
+	canvas.draw_circle(Vector2(-1.6, -1.8), 1.8, Color("#81868e"), true, -1.0, true)
+	canvas.draw_rect(Rect2(-1.5, -8.0, 3.0, 3.0), Color("#12141a"))
+	canvas.draw_line(Vector2(0, -8.0), Vector2(2.0, -10.5), Color("#ffb766"), 1.4, true)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Torpedo of a Pow shot, nose along `heading` even in reduced motion.
+static func torpedo(canvas: CanvasItem, point: Vector2, heading: Vector2, size := 1.0) -> void:
+	canvas.draw_set_transform(point, heading.angle(), Vector2.ONE * size)
+	var fins := PackedVector2Array([Vector2(-9, 0), Vector2(-12, -5), Vector2(-5, -3), Vector2(-5, 3), Vector2(-12, 5)])
+	canvas.draw_colored_polygon(fins, Color("#81868e"))
+	canvas.draw_polyline(PackedVector2Array([Vector2(-5, -3), Vector2(-12, -5), Vector2(-9, 0), Vector2(-12, 5), Vector2(-5, 3)]),
+		Color("#12141a"), 1.3, true)
+	var body := PackedVector2Array([Vector2(-7, -3.6), Vector2(3, -3.8), Vector2(8, -1.6), Vector2(8, 1.6),
+		Vector2(3, 3.8), Vector2(-7, 3.6)])
+	canvas.draw_colored_polygon(body, Color("#3e424a"))
+	canvas.draw_polyline(body + PackedVector2Array([body[0]]), Color("#12141a"), 1.8, true)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(3, -3.8), Vector2(8, -1.6), Vector2(8, 1.6), Vector2(3, 3.8)]),
+		Color("#a9aeb5"))
+	canvas.draw_line(Vector2(-5, -1.6), Vector2(1, -1.6), Color("#81868e"), 1.2, true)
+	canvas.draw_line(Vector2(-9, 0), Vector2(-12, 0), Color("#ffb766"), 2.0, true)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
 static func _draw_orb(canvas: CanvasItem, id: String, lane: int, power_shot: bool, color: Color) -> void:
 	var core: Color = color
 	match id:
@@ -217,9 +249,10 @@ static func launch_flash(canvas: CanvasItem, id: String, point: Vector2, directi
 			canvas.draw_line(point, point + axis * 10.0, Color("#fff3bb", opacity), 4.0, true)
 			return
 		"grenade":
-			var flick := PackedVector2Array([point - axis * 13.0 + normal * 5.0,
-				point - axis * 6.0 + normal * 4.0, point + axis * 4.0])
-			canvas.draw_polyline(flick, Color("#cce99d", opacity * 0.85), 2.2, true)
+			var cone := PackedVector2Array([point - axis * 3.0, point + normal * 6.0,
+				point + axis * (12.0 if reduced else 21.0), point - normal * 6.0])
+			canvas.draw_colored_polygon(cone, Color("#ffae56", opacity))
+			canvas.draw_line(point, point + axis * 10.0, Color("#fff3bb", opacity), 4.0, true)
 			return
 		"lightning":
 			var phase := _electric_phase(age, reduced)
@@ -266,7 +299,8 @@ static func staff_charge(canvas: CanvasItem, point: Vector2, direction: Vector2,
 
 
 static func flight_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vector2,
-		alpha: float, reduced: bool, age: float, segment: int, lane: int, is_tip: bool) -> void:
+		alpha: float, reduced: bool, age: float, segment: int, lane: int, is_tip: bool,
+		pow_shot := false) -> void:
 	match id:
 		"cannon":
 			canvas.draw_line(from, to, Color("#243648", alpha * 0.70), 3.0, true)
@@ -278,7 +312,14 @@ static func flight_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vect
 					canvas.draw_circle(puff - Vector2(0, 1), radius * 0.72,
 						Color("#e3e4d5", alpha * 0.78), true, -1.0, true)
 		"grenade":
-			canvas.draw_line(from.lerp(to, 0.65), to, Color("#c0e28e", alpha * 0.82), 2.7, true)
+			if pow_shot:
+				# Torpedo exhaust: hot orange streak with a pale core, embers when motion is on.
+				canvas.draw_line(from, to, Color("#ff8a2a", alpha * 0.85), 3.6, true)
+				canvas.draw_line(from.lerp(to, 0.4), to, Color("#ffe3a0", alpha * 0.9), 1.6, true)
+				if not reduced and segment % 2 == 0:
+					canvas.draw_circle(from + Vector2(0, -2.0 * alpha), 1.3 * alpha, Color("#ffd27a", alpha * 0.8), true, -1.0, true)
+			else:
+				canvas.draw_line(from.lerp(to, 0.65), to, Color("#8fe6d6", alpha * 0.82), 2.7, true)
 		"lightning":
 			var phase := _electric_phase(age, reduced, segment + (lane + 1) * 3)
 			_arc(canvas, from, to, alpha, 2.1 if reduced else 5.8, phase, is_tip and not reduced)

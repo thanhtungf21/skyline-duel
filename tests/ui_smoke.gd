@@ -1668,6 +1668,19 @@ func _check_lobby() -> void:
 		"The luck charm toggles from the forge panel")
 	await _mouse_click(workshop.charm_buttons[0].get_global_rect().get_center())
 	_check(workshop.lucky.is_empty(), "The luck charm slot turns off again")
+	var tab_names := []
+	for tab in workshop.TABS:
+		tab_names.append(tab[0])
+	_check(tab_names == ["Cường hóa", "Hợp thành", "Khảm nạm", "Dát vàng", "Di chuyển"],
+		"The forge tabs are Cường hóa, Hợp thành, Khảm nạm, Dát vàng, Di chuyển")
+	for soon_mode in [workshop.MODE_INLAY, workshop.MODE_GILD]:
+		var gold_before: int = Economy.balance(Profile.load_profile(), "gold")
+		workshop._switch(soon_mode)
+		await process_frame
+		_check(workshop.mode == soon_mode and workshop.surface.get_child_count() > 0
+			and Economy.balance(Profile.load_profile(), "gold") == gold_before,
+			"A Sắp có forge tab opens its preview and spends nothing")
+	workshop._switch(Economy.StoneAction.ENHANCE)
 	Profile.update(func(data: Dictionary) -> Error:
 		data.stones[Stones.LUCKY_15] = 1
 		data.stones[Stones.LUCKY_50] = 1
@@ -1849,7 +1862,7 @@ func _check_lobby() -> void:
 	# The shop covers the toolbar, so go back to the workshop the way its close button would.
 	menu.open("forge")
 	await _frames(2)
-	menu.workshop._switch(menu.workshop.MODE_NAMES.size() - 1)
+	menu.workshop._switch(menu.workshop.MODE_GLASS)
 	await _mouse_click(menu.workshop.action_button.get_global_rect().get_center())
 	_check(Profile.is_active(Profile.item_record(Profile.load_profile(), Economy.CRAFT_ITEM)),
 		"The workshop crafts Kính Lam through the gold wallet")

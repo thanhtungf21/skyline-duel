@@ -4,6 +4,7 @@
 
 ## Tiếp tục từ đây
 
+- **SD-11 · XR-N6 Khảm nạm (2026-12-09)** — Đã tra và chốt bản đầu châu báu Thuộc tính. **Khung tab Xưởng đã làm** (Khảm nạm và Dát vàng "Sắp có", Dung luyện ẩn); **luật chưa có code**. Việc tiếp: `Economy.socket_problem`, `inlay`, `unsocket`, `merge_gems` + hồ sơ lỗ/châu báu + kiểm thử, rồi nối tab Khảm nạm đã có khung, icon qua hai cổng, mô phỏng cân bằng Pháo +12. Số liệu và tiêu chí nghiệm thu ở [bản đầu đã chốt](docs/plan/sd-11-equipment.md#bản-đầu-châu-báu-thuộc-tính--đã-chốt-2026-12-09). Dữ liệu gốc: giải nén zlib `DDTank41/Tank.Request/TemplateAlllist.xml` (repo cạnh dự án).
 Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEMORY.md docs/STATUS.md`.
 
 - **SD-16 · SD-14 · Đá C4–C5 và nút Admin (2026-12-09)** — Sửa local, chưa commit: offers C4–C5 trong `catalog.json`, `ui/shop_panel.gd` (`_card_price`, dòng cấp trên thẻ, lọc Đá hợp thành), `equipment/admin_tools.gd` (`set_balance`, `max_balances`, `supplies`), `ui/admin_panel.gd`, nút `admin_button` trong `ui/lobby.gd`. Ảnh `captures/2026-12-09/admin-shop/`. `ui_smoke` có hai lỗi Xưởng có sẵn từ thay đổi chưa commit khác. Chờ chơi thử.
@@ -12,7 +13,7 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 - **SD-11 · Thao tác đá Cường hóa** — Đã sửa local trên `sd-11/forge-mixed-stones`. Chuột phải thêm từ kho và bỏ từng viên trên bàn. Rèn nhận tối đa ba viên khác cấp. Ảnh kiểm Godot ở `captures/2026-12-08/sd11-forge-mixed/`. Chờ chơi thử. [Luật và nghiệm thu](docs/plan/sd-11-equipment.md#cường-hóa-theo-gunny-online)
 
 - **SD-11 · Ô bùa và rèn liên tục (2026-12-09)** — Ô bùa trống khi vào, đặt vào là dùng; rèn liên tục tự dừng thì hiện bảng báo nguyên liệu thiếu. `ui/forge_panel.gd` (`_charm_slot`, `_shortage`, `_show_notice`), UI smoke đạt, ảnh `captures/2026-12-09/sd11-bua-lien-tuc/`. Chờ chơi thử.
-- **SD-11 · Tab Di chuyển (2026-12-09)** — Đã tích hợp local, chưa commit: `Economy.transfer*`, `MODE_TRANSFER` trong `ui/forge_panel.gd`, test trong `tests/ui_smoke.gd`. Hoán đổi hai chiều, chỉ vũ khí, phí cấp cao hơn × 200. Chờ chơi thử. Nợ còn: XR-N3, N4, N6, N7.
+- **SD-11 · Tab Di chuyển (2026-12-09)** — Đã tích hợp local, chưa commit: `Economy.transfer*`, `MODE_TRANSFER` trong `ui/forge_panel.gd`, test trong `tests/ui_smoke.gd`. Hoán đổi hai chiều, chỉ vũ khí, phí cấp cao hơn × 200. Chờ chơi thử. Nợ còn: XR-N3, N4, N7. XR-N6 đã tra và chốt bản đầu (mục dưới).
 
 - **SD-11 · Hợp thành và Dung luyện (2026-12-08)** — Concept đã duyệt và tích hợp vào `_build_stones` của `ui/forge_panel.gd`, UI smoke đạt. Còn chờ chơi thử. XR-N1 (bùa may ở Hợp thành, cách nhân) đã làm và được duyệt. XR-N2 xong: tỷ lệ Hợp thành 80/50/30/10/5% và Dung luyện (đá thuộc tính 100/100/100/70, đá cường hóa 100/100/90/70, trượt mất bốn viên và phí) theo DDTank41; phí, chỉ số giữ nguyên. Nợ XR-N3…N7 chỉ làm khi người dùng yêu cầu. [Cơ chế và tiêu chí](docs/plan/sd-11-equipment.md#hợp-thành-và-dung-luyện-cơ-chế-tỷ-lệ-và-nợ-chờ-yêu-cầu)
 - **SD-11 · Xưởng rèn theo gunny-online (2026-12-08)** — Luật, bùa, mua bùa đã ở `main` (`21b4467`). Tab Cường hóa dựng lại theo ảnh Tiệm rèn Gunny PC (bàn rèn chữ thập, hai lưới 7×2) trong `ui/forge_panel.gd`; ảnh `captures/2026-12-08/sd11-ban-ren/`, kịch bản `tools/captures/sd11_forge_enhance.gd`. Mũ, áo cùng trần +12 như vũ khí; chữ kết quả "Thành công !!" đỏ viền trắng, "Thất bại . . ." xám viền đậm theo forge789 (ảnh `captures/2026-12-08/sd11-ket-qua/`). Chờ duyệt màn. Icon đá cường hóa, đá Hợp thành, bốn bùa: cổng B duyệt và đã chép vào `art/items/stones/` (2026-12-08), nguồn, script xuất `xuat-icon.py` và ảnh Godot ở `captures/2026-12-08/sd11-cong-b/`, kịch bản chụp `tools/captures/sd11_material_icons.gd`; chữ C1–C5 trên ô đã bỏ theo người dùng. Ba bùa may đã code (`charm_lucky_15` ×1,15 giá 120, `charm_lucky` ×1,25 giá 200, `charm_lucky_50` ×1,5 giá 600; mỗi lượt một bùa). Lực chiến hiện ở hàng tên Túi Pha D.
@@ -39,11 +40,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-09 · SD-11 · Khung tab Xưởng** — Bỏ tab Dung luyện và Ghép Kính Lam, thêm Khảm nạm và Dát vàng "Sắp có" theo concept đã duyệt; chưa commit, Dung luyện ẩn nhưng giữ code. [Ghi chú](docs/plan/sd-11-equipment.md#concept-tab-khảm-nạm-và-dát-vàng-người-dùng-duyệt-và-đã-tích-hợp-khung-2026-12-09)
+- **2026-12-09 · SD-11 · XR-N6** — Tra cơ chế Khảm nạm DDTank41 (khảm, tháo, 306 châu báu, kịch bản hiệu ứng `Game.Logic`), bỏ mũi khoan, chốt bản đầu Thuộc tính. Chỉ đổi tài liệu `plan/sd-11-equipment.md`. [Bàn giao](docs/STATUS.md#bàn-giao)
 - **2026-12-09 · SD-02 · Icon dock** — Codex vẽ bốn icon, người dùng duyệt bản lượt 1; tích hợp `3cb4f14` (`tools/cut_dock_icons.py`, `art/ui/dock/`, đĩa kem). `ui_smoke` lỗi "arena entry" cả với `lobby_hud.gd` cũ, chờ phiên khác xong rồi chạy lại. [Bàn giao](docs/STATUS.md#bàn-giao).
 - **2026-12-09 · SD-02 · Sảnh** — Chỉnh nhỏ chữ/HUD (`4f1546b`) và thêm chuyển động môi trường, vào màn, nút thở, hover (`30df47d`). `ui_smoke` đạt, chờ chơi thử. Việc kế: icon minh họa cho dock và cột phải, sprite khói/nước nếu muốn. Chi tiết ở [Bàn giao](docs/STATUS.md#bàn-giao).
 - **2026-12-09 · SD-11 · Ô bùa và rèn liên tục** — Bùa đặt như đá, thông báo khi tự dừng. UI smoke đạt, chờ chơi thử.
-- **2026-12-08 · SD-11 · Thao tác đá Cường hóa** — Thêm/bỏ bằng chuột phải, trộn cấp, kiểm kho và trừ đúng từng chồng. Rèn liên tục dừng khi thiếu đá cho tổ hợp đã chọn. [Bàn giao](docs/STATUS.md#bàn-giao)
-- **2026-12-08 · SD-03 · Khởi động Debug** — Tái hiện lỗi thiếu cache import, tạo lại bằng `godot --headless --path . --editor --import` và xác nhận Sảnh khởi động headless. [Bàn giao](docs/STATUS.md#bàn-giao)
 
 ## Duy trì bộ nhớ
 

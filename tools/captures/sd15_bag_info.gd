@@ -75,7 +75,7 @@ func _run() -> void:
 	menu.close_page()
 	menu.open("forge")
 	await _save("11-xuong", Vector2i(960, 540))
-	menu.workshop._switch(menu.workshop.MODE_NAMES.size() - 1)
+	menu.workshop._switch(menu.workshop.MODE_GLASS)
 	await _save("11-xuong-ghep", Vector2i(960, 540))
 	await _save("11-xuong-ghep", Vector2i(640, 360))
 	menu.close_page()

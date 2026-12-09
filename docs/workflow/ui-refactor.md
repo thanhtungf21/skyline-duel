@@ -14,7 +14,7 @@ Trước khi sửa một màn, tra bảng này để biết tệp nào đang ch�
 | Túi | `ui/equipment.gd` | [SD-15 Pha D](../plan/sd-15-bag-info-ui.md#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny) | Cửa sổ nổi theme gỗ. Mặc là lưu ngay, không có bản nháp hay nút Lưu. Lực chiến ở hàng tên. Đạo cụ có lọc Hòm mở sang Cửa hàng (SD-17, SD-18). |
 | Cửa hàng | `ui/shop_panel.gd` | [SD-16](../plan/sd-16-shop.md) | Toàn màn, phòng thử và giỏ. Hòm may mắn ([SD-17](../plan/sd-17-loot-box.md)) nằm trong tệp này. |
 | Rương Thần Tài | `ui/fortune_panel.gd` | [SD-18](../plan/sd-18-fortune-chest.md) | Mở từ Cửa hàng. |
-| Xưởng | `ui/forge_panel.gd` | [SD-11 · Cường hóa theo gunny-online](../plan/sd-11-equipment.md#cường-hóa-theo-gunny-online) | Ba tab Cường hóa, Hợp thành, Dung luyện cùng kiểu bàn rèn với hai lưới kho. Khung, nút tab và Ghép Kính Lam theo theme Túi Pha D; trong bàn rèn còn bảng màu `S` (SAND, PAPER). Icon đá và bùa ở `art/items/stones/`, vẽ qua `S.material`. |
+| Xưởng | `ui/forge_panel.gd` | [SD-11 · Cường hóa theo gunny-online](../plan/sd-11-equipment.md#cường-hóa-theo-gunny-online) | Năm tab Cường hóa, Hợp thành, Khảm nạm, Dát vàng, Di chuyển; Khảm nạm và Dát vàng là bố cục "Sắp có" chưa thao tác được. Dung luyện và Ghép Kính Lam không còn tab: Dung luyện ẩn nhưng giữ code, Ghép Kính Lam chỉ mở từ túi hoặc cửa hàng. Cùng kiểu bàn rèn với hai lưới kho. Khung, nút tab và Ghép Kính Lam theo theme Túi Pha D; trong bàn rèn còn bảng màu `S` (SAND, PAPER). Icon đá và bùa ở `art/items/stones/`, vẽ qua `S.material`. |
 | HUD trận | `ui/match_hud.gd`, `battle/arena.tscn` | [Sảnh và HUD](../design/hub-and-hud.md) | |
 | Bảng quản trị | `ui/admin_panel.gd` | [SD-14](../plan/sd-14-admin-panel.md) | Ctrl+Shift+D. |
 

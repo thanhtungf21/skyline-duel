@@ -411,7 +411,7 @@ Trượt mất cả bốn viên và phí. Bùa không dùng được. Cấp 5 l�
 | XR-N3 | Bản hướng dẫn 2011 cần thêm vật phẩm công thức dung luyện, và dung luyện được cả nhẫn, vòng | Chỉ cần bốn viên đá | Thêm vật phẩm công thức, chốt món nào dung luyện được |
 | XR-N4 | Guild cộng tỷ lệ Cường hóa và Hợp thành, VIP cộng tỷ lệ Cường hóa | Chưa có Guild, VIP | Chờ hệ Guild |
 | XR-N5 | Tab Di chuyển: chuyển cấp cường hóa và thuộc tính sang món cùng loại, ảnh mẫu ghi phí 40.000 Vàng | Chưa có | Chốt món chuyển được, phí, màn riêng |
-| XR-N6 | Tab Khảm nạm | Chưa có | Tra cơ chế trước |
+| XR-N6 | Tab Khảm nạm | Chưa có. **Đã tra 2026-12-09** ([cơ chế](#tra-cơ-chế-xr-n6--tab-khảm-nạm-2026-12-09)). Bản đầu châu báu Thuộc tính **đã chốt 2026-12-09** ([phạm vi và số liệu](#bản-đầu-châu-báu-thuộc-tính--đã-chốt-2026-12-09)). Bỏ mũi khoan và lỗ 5–6. **Khung tab đã làm 2026-12-09** ([concept](#concept-tab-khảm-nạm-và-dát-vàng-người-dùng-duyệt-và-đã-tích-hợp-khung-2026-12-09)): tab Khảm nạm hiện bố cục "Sắp có", chưa có luật | Làm theo thứ tự ở mục đã chốt: luật `Economy`, nối tab Khảm nạm với luật, icon, mô phỏng cân bằng |
 | XR-N7 | Tab Luyện hóa | Chưa có, chưa tra | Tra cơ chế trước |
 
 **Tra cơ chế XR-N5 · tab Di chuyển (2026-12-09).** Nguồn: DDTank41 `7fcb552`, `Game.Server/Packets/Client/ItemTransferHandler.cs` (`HandlePacket`, `TransferCondition`, `GainWeaponID`) và `Game.Server/Managers/StrengthenMgr.cs` (`InheritTransferProperty`, `FindTransferInfo`). Gunny Java 7.9.22 `65a65c7` (`ForgeScreen.java`, `ForgeRules.java`) không có chức năng này.
@@ -423,6 +423,198 @@ Trượt mất cả bốn viên và phí. Bùa không dùng được. Cấp 5 l�
 - **Quyết định còn mở cho người dùng.** (1) Hoán đổi hai chiều như Gunny hay chuyển một chiều sang món đích rồi hạ nguồn về +0. (2) Món nào chuyển được: chỉ vũ khí như Gunny, hay cùng loại mũ, áo, vũ khí. (3) Có cho khác họ vũ khí không (Pháo sang Lựu Đạn). Gunny chỉ cần cùng `CategoryID`. (4) Phí: giữ 10.000 cố định hay theo cấp. Với Vàng của Skyline (hồ sơ mới 300 Vàng, thắng 1v1 nhận 40) thì 10.000 gần như không chạm tới. (5) Bố cục: tab thứ năm hay dùng chung bàn Cường hóa. Cần concept qua cổng duyệt.
 
 **Concept tab Di chuyển · người dùng duyệt và đã tích hợp 2026-12-09.** Theo đề xuất: hoán đổi hai chiều, chỉ vũ khí, cho khác họ, phí = cấp cao hơn × 200 Vàng, tab thứ năm (Cường hóa · Hợp thành · Dung luyện · Di chuyển · Ghép Kính Lam). Bàn trái có ô A và ô B, mỗi bên hiện "trước → sau" cho Cấp, Công, Thủ, Nhanh, May (hàng đổi được tô xanh), cột phải có phí, số dư, lý do chặn và nút Di chuyển. Lưới phải liệt kê vũ khí, ô A rồi ô B. Có 5 trạng thái: sẵn sàng, thiếu ô, thiếu Vàng, hai món giống nhau, thành công. Kịch bản và ảnh 960×540, 640×360 ở `captures/2026-12-09/di-chuyen-concept/` (`concept.gd`, `capture.gd`, không commit). Tiêu chí nghiệm thu khi tích hợp: đọc được ở hai cỡ, chọn bằng chuột và phím, kiểm đủ vũ khí, Vàng và hồ sơ cũ, giao dịch có biên nhận, `tests/ui_smoke.gd` đạt. **Kết quả:** `Economy.transfer`, `transfer_problem`, `transfer_fee` (hoán đổi `enhance_level`, `enhance_xp`, `composition` trong một giao dịch, sổ ghi `transfer` kèm biên nhận, phát lại trả `ERR_ALREADY_EXISTS`); tab `MODE_TRANSFER` trong `ui/forge_panel.gd` (`_build_transfer`); kiểm thử trong `tests/ui_smoke.gd` đạt. Ảnh trong game `captures/2026-12-09/di-chuyen-ingame/` (kịch bản `tools/captures/sd11_forge_transfer.gd`). XR-N5 xong cho vũ khí; chưa có lỗ khảm, XP hay khóa món nên không đổi những phần đó.
+
+#### Concept tab Khảm nạm và Dát vàng · người dùng duyệt và đã tích hợp khung 2026-12-09
+
+Yêu cầu: bỏ tab Dung luyện và Ghép Kính Lam, thêm Khảm nạm và Dát vàng ở dạng "Sắp có", tham khảo giao diện Gunny 4.1 và Gunny Mobile. **Nguồn:** client DDTank41 `7fcb552`, `Source Flash/src/store/StoreMainView.as` (năm tab Cường hóa, Hợp thành, Dung luyện, Khảm, Chuyển hóa) và `store/view/embed/StoreEmbedBG.as` (ô trang bị giữa, các ô lỗ xếp quanh, nút Gỡ, kho bên cạnh). Thư mục `store/view/exalt/` có tab "exalt" riêng nhưng `StoreMainView` không nối vào, chưa rõ có khớp "Dát vàng" không. **Gunny Mobile: không tìm được nguồn**, chưa đối chiếu; cần ảnh người dùng gửi để làm.
+
+- **Bộ tab:** Cường hóa · Hợp thành · Khảm nạm · Dát vàng · Di chuyển. Hai tab mới có nhãn vàng "Sắp có" và mở bố cục mờ 60%, dải vàng ở hàng trạng thái ghi "Sắp có. Bố cục xem trước, chưa thao tác được".
+- **Khảm nạm:** ô trang bị giữa, bốn lỗ hai bên theo mốc +3 Công (khóa "Sắp có"), +6, +9, +12 Thuộc tính (khóa "Mở ở +N" khi chưa đủ cấp, "Trống" khi đã mở), kho châu báu trống bên phải, nút Gỡ và Khảm khóa, dòng phí "cấp châu báu × 100 Vàng". Không có Mở lỗ 5–6. Concept có châu báu mẫu màu, bản trong game bỏ đi để không gây hiểu nhầm.
+- **Dát vàng:** chỉ có khung (ô trang bị, thanh tiến độ, kho nguyên liệu trống). Cơ chế chưa tra.
+- **Dung luyện:** ẩn tab nhưng giữ `Economy`, `Stones` và test. Hệ quả: chưa có đường lên đá cấp 4–5 từ giao diện, giải quyết bằng nút ghép 4 đá trong tab Hợp thành hoặc ở bước Khảm nạm. **Ghép Kính Lam:** bỏ tab, vẫn mở từ túi và cửa hàng qua `initial_item`.
+- **Mã:** `ui/forge_panel.gd` (`TABS`, `MODE_INLAY`, `MODE_GILD`, `MODE_GLASS`, `_build_inlay`, `_build_gild`, `_soon_ribbon`), `tests/ui_smoke.gd` (tên tab, hai tab "Sắp có" không trừ Vàng). Ảnh concept `captures/2026-12-09/kham-nam-concept/` (`concept.gd`, `capture.gd`), ảnh trong game `captures/2026-12-09/kham-nam-ingame/` (kịch bản `tools/captures/sd11_forge_tabs.gd`), không commit.
+- **Chưa làm:** hiệu ứng sáng tab Khảm như 4.1, icon châu báu thật (hình tròn tạm trong concept, bản game để trống), luật Khảm nạm, cơ chế Dát vàng.
+
+#### Tra cơ chế XR-N6 · tab Khảm nạm (2026-12-09)
+
+Nguồn: DDTank41 `7fcb552`, `Game.Server/Packets/Client/ItemInlayHandle.cs` (`HandlePacket`), `ItemEmbedBackOutHandler.cs` (`HandlePacket`), `SqlDataProvider/Data/ItemInfo.cs` (`OpenHole`, `IsBead`), `SqlDataProvider/Data/EquipType.cs` (mã châu báu), `Game.Server/GamePlayer.cs` (`BaseAttack`, `BaseDefence`, `AddProperty`), `Game.Server/GameUtils/PlayerEquipInventory.cs` (`AddBaseProperty`). Gunny Java 7.9.22 `65a65c7` không có chức năng khảm. Người dùng chốt phạm vi 2026-12-09: **bỏ cơ chế mũi khoan** (`OpenFiveSixHoleHandler`, kinh nghiệm lỗ, `Hole5/6Level`), chỉ giữ khảm theo cấp cường hóa cho vũ khí, áo, mũ.
+
+**Dữ liệu thật.** `Tank.Request/TemplateAlllist.xml` (DDTank41 `7fcb552`) là XML nén zlib. Giải nén ra bảng `ItemTemplate` có `Hole`, `Property1` đến `Property8` của mọi mẫu. Lệnh đọc: `python3 -I` với `zlib.decompress` rồi `xml.etree`. Mọi con số dưới đây lấy từ bảng này. Đây là dữ liệu của bản DDTank41, không phải bản VNG đang chạy.
+
+**Cơ chế khảm trong DDTank41**
+
+- **Lỗ theo cấp cường hóa.** `Template.Hole` là chuỗi `"cấp mở,loại lỗ|..."`, mỗi lỗ một mục. `ItemInfo.OpenHole` chạy sau khi cường hóa: lỗ mở khi `StrengthenLevel` đạt cấp mở và loại lỗ khác `-1`. Lỗ chưa mở lưu `-1`, lỗ mở còn trống lưu `0`, lỗ có châu báu lưu mã mẫu châu báu.
+- **Loại lỗ khớp loại châu báu.** Châu báu là vật phẩm `CategoryID == 11` và `Property1 == 31` (`IsBead`). `Property2` của châu báu phải bằng loại lỗ, nếu không khảm trượt. Khớp loại là điều kiện duy nhất: không có tỷ lệ thành bại.
+- **Khảm.** Phí `InlayGoldPrice` = 2.000 Vàng, trừ 1 châu báu. Châu báu đã khóa làm món bị khóa. Lỗ đã có châu báu thì ghi đè: lỗ 1–4 mất châu báu cũ, lỗ 5–6 trả về túi. Mã gốc trừ Vàng trước khi kiểm tra khớp loại, nên khảm sai loại vẫn mất Vàng. Skyline không chép lỗi này.
+- **Tháo.** `ItemEmbedBackOutHandler`: phí cố định 500 (tính bằng Xu), cần ô trống trong túi, châu báu trả về là bản mới đã khóa. Tháo không có tỷ lệ hỏng.
+
+**Lỗ của từng món (đếm trên 1.900 mẫu)**
+
+| Món (`CategoryID`) | Lỗ 1 | Lỗ 2 | Lỗ 3 | Lỗ 4 | Lỗ 5, 6 |
+| --- | --- | --- | --- | --- | --- |
+| Vũ khí (7), 738 mẫu | +3, loại 1 (Công) | +6, loại 3 (Thuộc tính) | +9, loại 3 | +12, loại 3 | Mở bằng mũi khoan, loại 3. **Bỏ** |
+| Áo (5), 655 mẫu và mũ (1), 546 mẫu | +3, loại 3 (Thuộc tính) | +6, loại 2 (Thủ) | +9, loại 3 | +12, loại 3 | Như trên. **Bỏ** |
+
+Một mẫu vũ khí có ba lỗ (+3, +6, +9) và khoảng 30 món không có lỗ (`0,-1`). Mốc +3, +6, +9, +12 trùng với cấp tối đa +12 của Skyline. Mỗi vũ khí có đúng một lỗ Công, mỗi áo hoặc mũ có đúng một lỗ Thủ, còn lại là lỗ Thuộc tính.
+
+**Ba loại châu báu (306 mẫu)**
+
+`Property2` quyết định loại lỗ nhận. Mỗi loại có 10 bậc `Level` 1–10: bậc lẻ là bản thường, bậc chẵn là bản S (tên bắt đầu bằng "S"), tức 5 cấp, mỗi cấp hai bản. Mã nhóm `311xxx` Công, `312xxx` Thủ, `313xxx` Thuộc tính.
+
+| `Property2` | Loại | Số mẫu | Tác dụng |
+| --- | --- | --- | --- |
+| 3 | Thuộc tính (`313xxx`) | 60 = 6 kiểu × 10 bậc | **Cộng chỉ số thẳng, luôn có hiệu lực.** Mã cộng cho nhân vật qua `AddBaseProperty` (`Property3` Công, `Property4` Thủ, `Property5` Nhanh, `Property6` May mắn), `BaseAttack` (`Property7` Sát thương) và `BaseDefence` (`Property8` Hộ giáp). Mỗi mẫu chỉ có đúng một trong sáu trường. |
+| 1 | Công (`311xxx`) | 168 = 17 hiệu ứng × 10 bậc | Hiệu ứng **chủ động khi bắn**, có tỷ lệ kích hoạt. Server không cộng chỉ số cho loại này. Hiệu ứng do `Player.InitBuffer` dựng trong trận, xem [kịch bản hiệu ứng](#kịch-bản-hiệu-ứng-châu-báu-trong-gamelogic-tra-2026-12-09). |
+| 2 | Thủ (`312xxx`) | 78 = 8 hiệu ứng × 10 bậc | Hiệu ứng **kích hoạt khi bị bắn hoặc khi bắn** (mô tả ghi "lúc tấn công nhận được"), có tỷ lệ. Cùng đường `InitBuffer`, nhưng kích hoạt khi **bị bắn** hoặc bị trúng đạn. |
+
+**Thuộc tính, giá trị theo cấp (bản thường / bản S):**
+
+| Cấp | Công, Thủ, Nhanh, May mỗi kiểu | Sát thương | Hộ giáp |
+| --- | ---: | ---: | ---: |
+| 1 | 12 / 18 | 5 / 10 | 5 / 10 |
+| 2 | 24 / 30 | 10 / 15 | 10 / 15 |
+| 3 | 36 / 48 | 15 / 20 | 15 / 20 |
+| 4 | 60 / 72 | 22 / 25 | 22 / 25 |
+| 5 | 84 / 96 | 30 / 37 | 30 / 37 |
+
+**Công (17 hiệu ứng).** Mô tả "lúc tấn công" cho mỗi kiểu một tỷ lệ kích hoạt (`Property5`) và một giá trị theo cấp (`Property4`):
+
+| Nhóm | Hiệu ứng (tỷ lệ cấp 1; giá trị cấp 1 → cấp 5 bản S) |
+| --- | --- |
+| Cộng chỉ số cho đòn đó | Cường kích (Công), Nhanh, Ban phúc (May mắn), Thương nặng (Sát thương): tỷ lệ 5%, giá trị 100 → 1.800 (Cường kích) |
+| Đánh trúng nhận hiệu ứng | Hút máu 5% (hồi 10% → 70% sát thương gây ra), Phỏng 5% (mỗi hiệp mất 150 → 1.500 máu, 2 hiệp), Nhược hóa 5% (sát thương đối phương giảm 10% → 70%, 2 hiệp), Mệt 5% (trừ 30 thể lực, 2 hiệp), Dẫn dắt 10% (giảm sát thương 30%) |
+| Khóa, kiểm soát | Hàn băng 3% (đông cứng), Phong ấn 3% (khóa đạo cụ 2 hiệp), Xích 3% (khóa góc 2 hiệp) |
+| Đòn đặc biệt | Hạt nhân 3% (đạn nguyên tử), Xuyên giáp 3%, Bạo kích 3%, Thần báo 3% (bắn liền, lần sau giảm 50% tốc độ), Liên kích 3% (thêm một lần bắn) |
+
+Mô tả của một số mẫu bậc 10 (Liên kích, Nhược hóa) có thêm "tăng 3.000 HP". Chưa xác nhận trường nào mang số này.
+
+**Thủ (8 hiệu ứng).** Thạch phu 5% (cộng 100 Thủ), Kiên cố 5% (giảm 100 sát thương nhận), Hồi phục 5% (hồi 100 máu), Chống đào 10% (chống đạn đào hố), Giảm đau 5% (giảm 10% sát thương), Hấp thụ 3% (hút hồi máu của đối phương), Nộ 3% (cộng 100 nộ khí), Phản xạ 5% (người bắn nhận 100 sát thương).
+
+Tỷ lệ và giá trị trong bảng là **cấp 1 bản thường** (nhóm đầu tiên của từng hiệu ứng). Cách tăng theo cấp lấy từ ba hiệu ứng mẫu đo được: Cường kích 100 → 150 → 200 → 300 → 400 → 500 → 600 → 1.000 → 1.400 → 1.800; Hút máu 10 → 15 → 20 → 25 → 30 → 35 → 40 → 50 → 60 → 70; Phỏng 150 → 200 → 300 → 380 → 450 → 500 → 600 → 900 → 1.200 → 1.500 (đó là mười bậc `Level` 1–10). Tỷ lệ kích hoạt không đổi theo bậc ở các mẫu đo, trừ vài mẫu cấp 5 bản S tăng tỷ lệ (Liên kích 3% → 9%).
+
+#### Kịch bản hiệu ứng châu báu trong `Game.Logic` (tra 2026-12-09)
+
+Nguồn: DDTank41 `7fcb552`, `Game.Server/GameUtils/PlayerEquipInventory.cs` (`EquipBuffer`), `Game.Logic/Phy/Object/Player.cs` (`InitBuffer`), `Game.Logic/Effects/*Effect.cs`, `Game.Logic/Living.cs` (`PrepareAttackGemLilit`).
+
+- **Đường dữ liệu.** `EquipBuffer` duyệt 31 ô trang bị, gom mã châu báu của mọi lỗ `Hole1` đến `Hole6` đang có vào `m_player.EquipEffect`. Khi vào trận `InitBuffer` đọc từng mã: `Property3` là mã hiệu ứng (26 mã, `switch` từ 1 đến 26), `Property4` là giá trị, `Property5` là tỷ lệ phần trăm. Châu báu Thuộc tính có `Property3` là chỉ số (12, 24...) nên rơi vào mã 12 hoặc 24 với tỷ lệ 0, không có tác dụng.
+- **Không cộng dồn.** Mỗi lớp hiệu ứng ghi đè `Start`: nếu người chơi đã có hiệu ứng cùng loại thì chỉ lấy tỷ lệ cao hơn (`m_probability = max(...)`) rồi thôi. Hai châu báu Cường kích không cho hai lần kích hoạt, chỉ lấy viên tỷ lệ cao.
+- **Hạn chế mỗi lượt.** `Living.AttackGemLimit` và `DefendGemLimit` bắt đầu bằng 0. Hiệu ứng chỉ chạy khi giới hạn bằng 0, sau khi kích hoạt đặt lại 3, 4 hoặc 5, và mỗi lượt của chính người chơi trừ 1 (`PrepareAttackGemLilit`, `PrepareDefendGemLilit`). Hậu quả: **tối đa một châu báu Công kích hoạt trong mỗi khoảng 4–5 lượt, và một châu báu Thủ trong mỗi khoảng 3 lượt**, bất kể mang bao nhiêu viên. Giá trị đặt lại: Công 4 (Cường kích, Thương nặng, Ban phúc, Dẫn dắt, Hàn băng, Hút máu, Phong ấn, Thần báo, Mệt, Phỏng, Xích, Liên kích, Nhược hóa, Bạo kích), Xuyên giáp 5, Thủ 3.
+- **Đạn đặc biệt bị loại.** Hầu hết hiệu ứng Công kiểm `!player.CurrentBall.IsSpecial()`: đạn đặc biệt không kích hoạt châu báu.
+- **Tỷ lệ cần tối đa hai lần.** Xuyên giáp kiểm tỷ lệ hai lần liên tiếp (`rand < p && ... && rand < p`), nên tỷ lệ thật xấp xỉ p².
+
+**Hiệu ứng Công (loại 1), kích hoạt lúc bắn**
+
+| Mã | Tên | `Property4` | Kịch bản |
+| --- | --- | --- | --- |
+| 1 | Cường kích | điểm Công | Cộng `Property4` vào `Attack` cho cú bắn đó, trừ lại sau khi bắn |
+| 3 | Nhanh | điểm Nhanh | Cộng vào `Agility` đầu lượt tấn công (`BeginAttacking`). Không kiểm giới hạn lượt |
+| 4 | Ban phúc | điểm May | Cộng vào `Lucky` cho cú bắn đó |
+| 5 | Thương nặng | điểm Sát thương | Cộng `Property4` vào sát thương gây ra |
+| 8 | Dẫn dắt | % giảm | Bật `ControlBall` (đạn tự dẫn, trừ đạn loại 3), sát thương nhận bởi `TakePlayerDamage` của nhân vật bị nhân `(100 − Property4) / 100`. Mã tỷ lệ `15112004` là cờ đặc biệt luôn kích hoạt |
+| 9 | Hàn băng | không dùng | Thi triển phép của vật phẩm `10015` (đóng băng) |
+| 11 | Hạt nhân | số lần | Hiệu ứng đạn nguyên tử (lớp `AtomBombEquipEffect`) |
+| 12 | Xuyên giáp | không dùng | `IgnoreArmor = true` cho cú bắn đó |
+| 14 | Bạo kích | không dùng | `criticalAmount = Lucky × 0,0005 × sát thương` cộng thêm, không phụ thuộc cấp châu báu |
+| 16 | Hút máu | % | Hồi cho người bắn `sát thương × Property4 / 100` |
+| 17 | Phong ấn | không dùng | Mục tiêu nhận `SealEffect(2)`: không dùng đạo cụ 2 lượt |
+| 18 | Thần báo | % tốc độ | Bắn xong đặt `Delay = 0`, lượt kế `Delay += Delay × Property4 / 100`. Mã còn giữ bảng cứng 50 đến 75 theo từng mã mẫu cho biến `energy`, nhưng biến này không dùng trong đoạn đã đọc |
+| 21 | Mệt | điểm thể lực | Mục tiêu nhận `ReduceStrengthEffect(2, Property4)`: trừ thể lực 2 lượt |
+| 22 | Phỏng | máu mỗi lượt | Mục tiêu nhận `ContinueReduceBloodEffect(2, ...)`: mất máu mỗi lượt trong 2 lượt |
+| 23 | Xích | không dùng | Mục tiêu nhận `LockDirectionEffect(2)`: khóa góc 2 lượt |
+| 24 | Liên kích | số lần | `ShootCount += Property4` đầu lượt tấn công: thêm lượt bắn trong cùng lượt |
+| 25 | Nhược hóa | % | Mục tiêu nhận `ContinueReduceDamageEffect(2)`: sát thương giảm 2 lượt |
+
+Các hiệu ứng khống chế (Phong ấn, Xích, Mệt, Phỏng, Nhược hóa) luôn kéo dài **2 lượt**, hằng số trong mã, không theo cấp châu báu. Chỉ tỷ lệ và `Property4` đổi theo cấp.
+
+**Hiệu ứng Thủ (loại 2), kích hoạt khi bị bắn (`BeginAttacked` hoặc `BeforeTakeDamage`)**
+
+| Mã | Tên | `Property4` | Kịch bản |
+| --- | --- | --- | --- |
+| 2 | Thạch phu | điểm Thủ | Cộng vào `Defence` khi bị bắn, trừ lại sau đó |
+| 6 | Kiên cố | điểm sát thương | Trừ `Property4` khỏi sát thương nhận (có chặn tối thiểu về 0) |
+| 7 | (chưa có trong dữ liệu mẫu) | điểm máu | Cộng máu, không kiểm giới hạn lượt |
+| 10 | Chống đào | không dùng | Khi bị đạn va chạm thi triển `NoHoleEffect(1)` trên chính mình: đạn không đào hố chỗ đó |
+| 13 | Giảm đau | % | Sát thương nhận nhân `(100 − Property4) / 100` |
+| 15 | Hấp thụ | máu | Khi bị trúng, hồi máu bằng `min(sát thương, Property4)`: hấp thụ sát thương chứ không hút máu đối phương |
+| 19 | Nộ | điểm nộ | `AddDander(Property4)` cho người bị bắn |
+| 20 | Phản xạ | sát thương | Khi bị hạ gục bởi đạn, trừ `Property4` máu kẻ bắn. Lưu ý: mô tả "100 điểm sát thương" |
+| 26 | Hồi phục | máu | Hồi `Property4` máu sau khi bị hạ gục bởi đạn |
+
+**Ý nghĩa cho Skyline**
+
+- Hiệu ứng nào cũng phụ thuộc đường sự kiện trận (`PlayerShoot`, `BeginAttacked`, `BeforeTakeDamage`, `AfterKillingLiving`). `battle/match_rules.gd` của Skyline phải có điểm móc tương ứng trước khi nhận châu báu Công, Thủ, và dữ liệu phải đi qua cấu hình trận đã khóa.
+- **Hạn chế lượt giải quyết gần hết vấn đề cân bằng:** chỉ một châu báu Công mỗi 4–5 lượt và một châu báu Thủ mỗi 3 lượt, nên không cần lo cộng dồn nhiều viên. Nếu Skyline làm châu báu hiệu ứng thì giữ luật này.
+- **Dễ làm trước** (chỉ đổi số của cú bắn đang diễn ra): Cường kích, Ban phúc, Thương nặng, Xuyên giáp (Skyline đã có `penetration`), Thạch phu, Kiên cố, Giảm đau, Hồi phục.
+- **Cần thêm trạng thái theo lượt:** Phỏng, Nhược hóa, Mệt, Hút máu, Hấp thụ, Phản xạ, Nộ.
+- **Nên tránh trong 1v1:** Phong ấn, Xích (khóa 2 lượt trên đối thủ), Hàn băng, Liên kích, Thần báo, Dẫn dắt (đạn tự dẫn), Hạt nhân (đã có đạo cụ cùng tên).
+- **Khác tài liệu cũ:** Hấp thụ không hút máu đối phương (mô tả VNG dễ hiểu nhầm). Bạo kích chỉ dựa vào May mắn, không có hệ số theo cấp châu báu, và khớp với luật bạo kích theo May mắn của Skyline (E5, E6).
+
+Kho của DDTank41 còn `WISHBEAD_ATTACK/DEFENSE/AGILE` (`11560` đến `11562`, `WishBeadEquipHandler.cs`) là hệ chúc phúc riêng, không thuộc tab Khảm nạm, không đưa vào đây.
+
+**Đề xuất chung cho Skyline (cơ chế, trước khi chốt bản đầu)**
+
+| Mục | Đề xuất | Lý do |
+| --- | --- | --- |
+| Món có lỗ | Vũ khí, mũ, áo. Kính, tóc không có lỗ | Khớp E2: mũ, áo là giáp có chỉ số, kính, tóc chỉ đổi ngoại hình |
+| Số lỗ và mốc | **Giữ nguyên dữ liệu gốc:** 4 lỗ mỗi món, mở ở +3, +6, +9, +12. Không có lỗ 5–6 | Dữ liệu gốc đã khớp mốc +12 của Skyline, bỏ mũi khoan thì không còn nhánh mở lỗ khác |
+| Loại lỗ | Giữ như gốc: vũ khí có 1 lỗ Công và 3 lỗ Thuộc tính, mũ và áo có 1 lỗ Thủ và 3 lỗ Thuộc tính | Giữ cơ chế khớp loại duy nhất của gốc |
+| Mở lỗ | Tự mở khi cường hóa đạt mốc, không tốn gì thêm. Tụt cấp hoặc Di chuyển làm lỗ đóng lại thì châu báu trong lỗ đó trả về kho | Mã gốc chỉ mở, không đóng. Skyline có tụt cấp khi trượt và có Di chuyển nên cần luật |
+| Châu báu Thuộc tính (bản đầu) | Bốn kiểu Công, Thủ, Nhanh, May. Chưa làm Sát thương và Hộ giáp vì SD-10 chưa có hai chỉ số đó. Bản S hoãn. **Giá trị đã chốt ở mục [bản đầu](#bản-đầu-châu-báu-thuộc-tính--đã-chốt-2026-12-09)** (một nửa Gunny, không còn "chia 6") | Thang Gunny đã ngang thang vũ khí Skyline (Pháo 275 Công ở +0), nên chia 6 làm châu báu quá yếu |
+| Châu báu Công và Thủ | Hoãn, mỗi hiệu ứng một quyết định riêng. Dễ làm trước: Cường kích, Thạch phu, Hồi phục (chỉ cộng chỉ số hoặc hồi máu). Cần luật trận mới: Hút máu, Phỏng, Nhược hóa. Tránh trong 1v1: Phong ấn, Xích, Hàn băng (khóa nhiều lượt), Hạt nhân (đã có đạo cụ cùng tên, xem [bảng đạo cụ](../design/dao-cu-gunny.md)) và Liên kích | Có ít nhất 25 hiệu ứng, nhiều cái đụng luật trận `battle/match_rules.gd`. Lớp luật trận không được biết vật phẩm, hiệu ứng phải đi qua cấu hình đã khóa |
+| Phí | Khảm bằng Vàng, theo cấp châu báu × 100 Vàng. Tháo miễn phí hoặc nhẹ, trả châu báu nguyên vẹn. Kiểm loại lỗ trước khi trừ Vàng | Sửa lỗi trừ phí trước của gốc, giữ Vàng của Skyline ở thang vài trăm |
+| Ghi đè lỗ đã có châu báu | Cho phép, châu báu cũ trả về kho | Gốc để mất châu báu ở lỗ 1–4, dễ gây nhầm lẫn |
+| Khóa món | Không làm | Như XR-N5 |
+| Giao dịch | Một giao dịch lưu hồ sơ gồm trừ Vàng, trừ châu báu, ghi lỗ, sổ ghi `inlay` kèm biên nhận, phát lại trả `ERR_ALREADY_EXISTS` | Theo mẫu `Economy.transfer` |
+| Màn | Tab thứ sáu trong Xưởng: bàn trái một món và các lỗ theo loại, lưới phải liệt kê châu báu, cột phải phí, nút Khảm và Tháo. Cần concept qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau) | Giống Di chuyển |
+| Nguồn châu báu | **Đã chốt:** bán bằng Vàng cấp 1–3, cấp 4–5 chỉ ghép | Xem mục bản đầu |
+
+### Bản đầu châu báu Thuộc tính · đã chốt 2026-12-09
+
+Người dùng chốt theo khuyến nghị ngày 2026-12-09. Chưa có code. Phần này thay cho dòng "chia 6" trong đề xuất trước.
+
+**Phạm vi**
+
+| Mục | Làm | Không làm |
+| --- | --- | --- |
+| Loại châu báu | Thuộc tính, bốn kiểu: Công, Thủ, Nhanh, May | Sát thương, Hộ giáp (SD-10 chưa có), bản S, loại Công và Thủ có hiệu ứng |
+| Món có lỗ | Vũ khí, mũ, áo, theo dữ liệu gốc: lỗ mở ở +3, +6, +9, +12 | Kính, tóc, lỗ 5–6 |
+| Lỗ dùng được | Vũ khí 3 lỗ (+6, +9, +12). Mũ và áo mỗi món 3 lỗ (+3, +9, +12). Một bộ đầy đủ có 9 lỗ | Lỗ Công của vũ khí (+3) và lỗ Thủ của mũ, áo (+6): hiện nhưng khóa, ghi "Sắp có", để sau thêm hiệu ứng thì không đổi bố cục |
+| Thao tác | Khảm, tháo, ghi đè, ghép châu báu | Khóa món |
+
+**Số liệu**
+
+| Cấp | Gunny (thường) | Skyline, một kiểu chỉ số | Giá bán | Cách có |
+| --- | ---: | ---: | ---: | --- |
+| 1 | 12 | 6 | 40 Vàng | Cửa hàng |
+| 2 | 24 | 12 | 180 Vàng | Cửa hàng |
+| 3 | 36 | 18 | 750 Vàng | Cửa hàng hoặc ghép |
+| 4 | 60 | 30 | không bán | Ghép 4 viên cấp 3 |
+| 5 | 84 | 42 | không bán | Ghép 4 viên cấp 4 |
+
+- **Một nửa giá trị Gunny.** Bộ đủ 9 viên cấp 5 cộng tối đa 378 điểm vào một kiểu chỉ số, khoảng 58% ngân sách 650 điểm của vũ khí +12. Giữ nguyên Gunny sẽ là 756 điểm, hơn cả vũ khí. Cấp 1–3 cộng tối đa 162. Mô phỏng cân bằng có thể chỉnh lại con số này.
+- **Mỗi viên cộng một kiểu chỉ số.** Người chơi chọn kiểu theo vai trò vũ khí.
+- **Giá lấy theo đá Hợp thành** (40 / 180 / 750 Vàng, [SD-16](sd-16-shop.md)). Cấp 4–5 chỉ có qua ghép nên không có giá.
+- **Ghép châu báu** dùng lại công thức Dung luyện: 4 viên cùng kiểu và cấp thành 1 viên cấp kế, tỷ lệ 100 / 100 / 100 / 70% theo `MERGE_CHANCES` trong `equipment/forge_stones.gd`. Trượt mất cả bốn viên và phí. Phí ghép theo mẫu Dung luyện: 20 Vàng nhân cấp viên đích.
+- **Phí khảm** cấp × 100 Vàng, kiểm loại lỗ trước khi trừ. **Tháo** miễn phí, trả châu báu nguyên vẹn. **Ghi đè** lỗ đã có thì châu báu cũ về kho.
+- **Tụt cấp hoặc Di chuyển làm lỗ đóng lại:** châu báu trong lỗ đó trả về kho, không mất.
+- `battle/match_rules.gd` không đổi. Châu báu cộng thẳng vào bốn chỉ số của món, trước khi vào trận, cùng đường với Hợp thành.
+
+**Cách làm**
+
+| Việc | Chạm vào |
+| --- | --- |
+| Hồ sơ: số châu báu theo kiểu và cấp, lỗ của từng món | `equipment/profile.gd`, hồ sơ cũ tự nâng dữ liệu như đá |
+| Luật: `socket_problem`, `inlay`, `unsocket`, `merge_gems`, sổ ghi kèm biên nhận, phát lại trả `ERR_ALREADY_EXISTS` | `equipment/economy.gd`, theo mẫu `transfer` |
+| Chỉ số: cộng điểm châu báu vào bốn chỉ số của món | `equipment/forge_stones.gd` và chỗ chụp chỉ số vào trận |
+| Tab thứ sáu "Khảm nạm" | `ui/forge_panel.gd` |
+| Cửa hàng bán cấp 1–3 | màn Shop |
+| Icon 4 kiểu × 5 cấp | [`skyline-equipment-art`](../skills/skyline-equipment-art/SKILL.md), qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau) |
+
+**Thứ tự:** (1) luật `Economy` và kiểm thử, (2) concept tab Khảm nạm chờ duyệt, (3) tích hợp màn, (4) icon qua hai cổng duyệt, (5) mô phỏng cân bằng Pháo +12 với bộ đầy đủ ở cấp 3 và cấp 5 so với bộ không châu báu.
+
+**Tiêu chí nghiệm thu:** đọc được ở 960×540 và 640×360; chọn bằng chuột và phím; đủ trạng thái (lỗ khóa, sai loại, thiếu Vàng, đã đầy, thành công); mở được hồ sơ cũ; `tests/ui_smoke.gd` đạt; chỉ số ở Túi, Xưởng và trận khớp nhau; giao dịch có biên nhận.
+
+**Chưa làm, để vòng sau:** châu báu Sát thương và Hộ giáp (cần chỉ số trong SD-10), bản S, hiệu ứng loại Công và Thủ ([nhóm dễ làm trước](#kịch-bản-hiệu-ứng-châu-báu-trong-gamelogic-tra-2026-12-09)). Chưa kiểm: ý nghĩa `Property6` đến `Property8` ở mẫu hiệu ứng, nội dung `AtomBombEquipEffect` và cách bản VNG cân bằng hơn bản DDTank41.
 
 Nguồn Gunny, đọc ngày 2026-12-08: [Hợp thành Gunny 1](https://gunnypc.vnggames.com/su-kien-2020/gunny-1-phien-ban-thu-nghiem/hop-thanh-5340.html) (có ảnh Hợp thành và Dung luyện), [Thư viện Tiệm Rèn](https://gunnypc.vnggames.com/thuvien/tinh-nang/cuong-hoa-vat-pham.html), [Cường hóa Gunny 1](https://gunnypc.vnggames.com/su-kien/gunny-1-phien-ban-thu-nghiem/cuong-hoa-hen-xui-5337.html). Bản tải về để đối chiếu ở `captures/2026-12-08/xuong-ref-gunny1/` (không commit).
 

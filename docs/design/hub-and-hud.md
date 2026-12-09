@@ -1,7 +1,7 @@
 # Sảnh và HUD
 
 - Game mở vào **sảnh chính** [`ui/lobby.tscn`](../../ui/lobby.tscn). Sân đấu và Phòng tập nằm cạnh hai công trình trên đảo bay. Người chơi có thể vào bằng chuột hoặc chuyển focus qua hai lối bằng phím.
-- Phòng chọn sân [`ui/hub.tscn`](../../ui/hub.tscn) có tab **Đấu 1v1 · 2 người** và **Phòng tập**, nút **Sảnh chính** cạnh logo. Esc về sảnh chính. Rời trận bằng nút Về phòng hoặc Esc sẽ quay lại đúng tab và sân vừa chơi.
+- Phòng chờ [`ui/hub.tscn`](../../ui/hub.tscn) có tab **Trận đơn**, **Khiêu chiến** và **Phòng tập**, nút **‹ Sảnh** ở góc trái. Nút chính đổi theo vai và trạng thái (Bắt đầu, Hủy khi tìm, Vào trận khi đếm), xem [rework phòng chờ](room-rework.md). Esc hủy tìm trận, hoặc về Sảnh khi phòng đang chờ. Rời trận bằng nút Về phòng hoặc Esc sẽ quay lại đúng tab và sân của phòng.
 - Phòng 1v1 đặt thẻ P1/P2 hai bên ảnh sân đã chọn. Dùng ba nút dưới ảnh để đổi sân. Dải cuối phòng đặt công tắc đạo cụ và nút Vào trận. Cầu Vồng là sân demo mặc định khi mở phòng 1v1 hoặc Phòng tập mới từ sảnh.
 - Phòng 1v1 có hai tab Đấu 1v1 và Phòng tập, lựa chọn Chỉ số thật/Công bằng và ô chọn vũ khí mỗi ghế; Sấm Sét mặc định khi mở phòng mới. Khu đạo cụ có túi ba ô cho từng ghế và ba biểu tượng Băng, Bay, Hạt nhân: chọn P1/P2, bấm món để thêm vào ô trống, bấm ô đã mang để bỏ. Giá thử 50 vàng/ô, tổng và ví P1 hiện tại chỗ, thanh toán khi bắt đầu. Bắt đầu 1v1 mở màn đối đầu khoảng 1,1 giây; Esc ở lại phòng. Phòng tập vào thẳng. [Luật mua](../rules/health-and-skills.md#đạo-cụ) · [Đối chiếu DDTank41](gunny-41-sanh-phong.md#phòng-chờ-và-tìm-trận)
 - Tab 1v1 có nút bật/tắt đạo cụ cho cả hai người. Chơi lại và về phòng giữ lựa chọn của trận. HUD ghi trạng thái khi đạo cụ tắt.

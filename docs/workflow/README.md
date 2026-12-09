@@ -10,6 +10,7 @@ Mã nguồn, tài liệu và [bộ nhớ phiên](../../MEMORY.md) đi cùng nhau
 - [Tạo hoặc sửa áo, vũ khí, phụ kiện bằng một câu](asset-requests.md) — Cách ra lệnh ngắn, quy trình sáu bước với hai cổng duyệt (concept rồi bản nháp ingame), mẫu prompt theo loại món và bản ghi quyết định.
 - [Chỉnh vị trí súng bằng kéo thả](weapon-fit-editor.md) — Công cụ Godot kéo điểm đeo, đường rút, tay cầm và tay đỡ của từng súng, xem ngay ở cỡ game, lưu vào `equipment/weapon_fit.json`.
 - [Mẫu brief giao Codex làm tài sản hình](brief-tai-san-hinh.md) — Khung brief có sẵn hai cổng và điểm dừng, điền theo mẫu loại món.
+- [Phân tích ảnh concept giao diện](ui-concept-analysis.md) — Sáu mục bắt buộc khi có ảnh concept (gồm gì, chức năng, lệch so với hiện tại, cách dựng hình, màu và phong cách) và prompt chuẩn để sửa giao diện theo concept.
 - [Thay giao diện mà không để lại bản cũ](ui-refactor.md) — Bảng màn hiện hành, kiểm nhánh chưa merge trước khi sửa, dọn code, test và tài liệu của bản cũ cùng đợt.
 - [Tổ chức và cập nhật tài liệu](documentation.md) — Chọn vị trí ghi, tách chủ đề và kiểm tra liên kết.
 

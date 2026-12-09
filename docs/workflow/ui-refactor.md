@@ -9,7 +9,7 @@ Trước khi sửa một màn, tra bảng này để biết tệp nào đang ch�
 | Màn | Tệp đang dùng | Kế hoạch hoặc thiết kế | Ghi chú |
 | --- | --- | --- | --- |
 | Sảnh chính (bản đồ đảo nổi) | `ui/lobby.tscn`, `ui/lobby.gd`, `ui/lobby_hud.gd`, `ui/lobby_map.json` | [Sảnh và HUD](../design/hub-and-hud.md#sảnh-chính) | Màn mở đầu (`run/main_scene`). Sảnh chibi và sảnh boong khí cầu đã bị thay. |
-| Phòng chọn sân | `ui/hub.tscn`, `ui/hub.gd` | [Sảnh và phòng Gunny 4.1](../design/gunny-41-sanh-phong.md) | `hub` là Phòng, không phải Sảnh. |
+| Phòng chờ (Trận đơn, Khiêu chiến, Phòng tập) | `ui/hub.tscn`, `ui/hub.gd`, `ui/room_state.gd`, `ui/room_kit.gd` | [Rework phòng chờ](../design/room-rework.md) | `hub` là Phòng, không phải Sảnh. Luật vai và chuẩn bị ở `room_state.gd`; khung vẽ bằng code ở `room_kit.gd`, chờ [UI kit](../design/ui-kit-brief.md). Bản 2026-12-08 (dải Túi chiến đấu, thẻ VS toàn màn) đã bị thay. |
 | Thẻ Nhân vật, chồng trang, Cài đặt | `ui/player_menu.gd` | [SD-15 Pha D](../plan/sd-15-bag-info-ui.md#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny) | Mở trang bằng `open` hoặc `open_from_dock`; đóng bằng `close_page`. |
 | Túi | `ui/equipment.gd` | [SD-15 Pha D](../plan/sd-15-bag-info-ui.md#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny) | Cửa sổ nổi theme gỗ. Mặc là lưu ngay, không có bản nháp hay nút Lưu. Lực chiến ở hàng tên. Đạo cụ có lọc Hòm mở sang Cửa hàng (SD-17, SD-18). |
 | Cửa hàng | `ui/shop_panel.gd` | [SD-16](../plan/sd-16-shop.md) | Toàn màn, phòng thử và giỏ. Hòm may mắn ([SD-17](../plan/sd-17-loot-box.md)) nằm trong tệp này. |

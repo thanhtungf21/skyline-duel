@@ -5,7 +5,7 @@
 ## Người dùng và hành động chính
 
 - **Sảnh** ([`ui/lobby.gd`](../../ui/lobby.gd)): người chơi vừa mở game hoặc vừa rời trận. Hành động chính là vào Đấu 1v1. Hành động phụ là Phòng tập, Túi, Cửa hàng, Xưởng.
-- **Phòng** ([`ui/hub.gd`](../../ui/hub.gd)): hai người ngồi chung máy chọn sân, luật chỉ số, vũ khí và đạo cụ rồi bấm Bắt đầu. Phòng mạng, danh sách phòng và tìm trận thuộc [SD-06](../plan/sd-06-room-pvp.md).
+- **Phòng** ([`ui/hub.gd`](../../ui/hub.gd)) lúc đối chiếu: hai người ngồi chung máy chọn sân, luật chỉ số, vũ khí và đạo cụ rồi bấm Bắt đầu. Đã làm lại theo [rework phòng chờ](room-rework.md). Phòng mạng, danh sách phòng và tìm trận thuộc [SD-06](../plan/sd-06-room-pvp.md).
 
 ## DDTank 4.1 làm thế nào
 
@@ -81,7 +81,7 @@ Tương phản đo được ở phòng: chữ phụ `#c8dce4` trên nền ghế 
 
 ## Đã làm phương án A (2026-12-04)
 
-Người dùng chọn A. Mã nằm trong [`ui/hub.gd`](../../ui/hub.gd), kiểm thử trong [`tests/ui_smoke.gd`](../../tests/ui_smoke.gd), kịch bản chụp [`tools/captures/phong_phuong_an_a.gd`](../../tools/captures/phong_phuong_an_a.gd).
+Người dùng chọn A. Bản này đã bị thay ngày 2026-12-09 bởi [rework phòng chờ](room-rework.md#đã-làm-2026-12-09): dải đạo cụ và thẻ đối đầu toàn màn không còn; xem bản cũ qua lịch sử Git (commit `7f6d25f`).
 
 | Tiêu chí nghiệm thu | Kết quả |
 | --- | --- |

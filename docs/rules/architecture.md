@@ -6,7 +6,7 @@
 | [Điều khiển trận](../../battle/arena.gd) | Dịch thao tác phím và nút thành lệnh trận, tích lực, cập nhật HUD và hiệu ứng. |
 | [HUD](../../ui/match_hud.gd) | Hiển thị trạng thái và phát tín hiệu thao tác. Đọc dữ liệu người chơi và vị trí sân từ luật trận. |
 | [Sảnh chính](../../ui/lobby.gd) | Hiển thị các khu, khóa khu chưa có và mở phòng chọn sân với chế độ tương ứng. |
-| [Phòng chọn sân](../../ui/hub.gd) và [rig chibi](../../equipment/avatar_rig.gd) | Điều hướng vào chế độ chơi, truyền ngoại hình theo ghế và vẽ nhân vật. |
+| [Phòng chờ](../../ui/hub.gd), [trạng thái phòng](../../ui/room_state.gd) và [rig chibi](../../equipment/avatar_rig.gd) | Điều hướng vào chế độ chơi, vai và cờ chuẩn bị (không phụ thuộc giao diện), truyền ngoại hình theo ghế và vẽ nhân vật. |
 | [Smoke test](../../tests/ui_smoke.gd) | Xác minh luồng sảnh, điều khiển, HUD và hiệu ứng kỹ năng. |
 | [Kiểm thử đạo cụ](../../tests/match_rules_items.gd) | Chỉ dùng lớp luật: ngân sách, kết hợp, loạt +1/+2/x3, Bay, Băng, Hạt nhân, rơi sau vụ nổ. Chạy `godot --headless --path . --script res://tests/match_rules_items.gd`. |
 
@@ -34,5 +34,5 @@ Luật không gọi giao diện. Mỗi thay đổi người chơi cần thấy �
 
 - **Luật.** `Item.NUCLEAR` nạp `Ammo.NUCLEAR`. Ba món thay đạn khai báo trong `AMMO_ITEMS` nên chọn, đổi, hoàn thể lực và trừ số lần đi chung một đường (`ammo_item()`). `_apply_blast` dùng bán kính `BLAST_RADIUS × NUCLEAR_RADIUS_SCALE` cho `_falloff` và hố `NUCLEAR_CRATER` thay cho hố vũ khí.
 - **Hiệu ứng.** `arena.gd` giữ `nuke_fx` (điểm, bán kính, tuổi), `hit_stop` và `shake_time`. `_physics_process` dừng mọi cập nhật khác trong `NUKE_HIT_STOP`. `_draw_nuke` vẽ lần lượt cầu lửa, mây nấm, sóng xung kích, chớp trắng theo các hằng `NUKE_*`. `_apply_camera` cộng `_shake_offset()`. Cú rơi do Hạt nhân trễ `NUKE_FALL_DELAY`. Khi `reduced_motion`, chỉ vẽ vòng bán kính tĩnh và chớp nhẹ.
-- **Giao diện.** HUD thêm nút vào `COMBAT_ORDER`, phím từ `ITEM_KEYS` (Hạt nhân là 9). `item_buttons` đánh số theo `Rules.Item`, hai ô sát thương để trống. Phòng 1v1 hiện món trong `STRIP_ITEMS` của `hub.gd`, bề rộng ô theo `STRIP_WIDTHS`.
+- **Giao diện.** HUD thêm nút vào `COMBAT_ORDER`, phím từ `ITEM_KEYS` (Hạt nhân là 9). `item_buttons` đánh số theo `Rules.Item`, hai ô sát thương để trống. Phòng chờ bán món trong `SHOP_ITEMS` của `hub.gd`, tên món ở `ITEM_TITLES`.
 - **Kiểm thử và ảnh.** `_check_terrain_falls`, `_check_nuclear` trong `match_rules_items.gd`. Kịch bản chụp `tools/captures/sd09_terrain_fall.gd`, `tools/captures/sd07_nuclear.gd`.

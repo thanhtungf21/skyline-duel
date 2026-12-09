@@ -103,14 +103,17 @@ func _run() -> void:
 	lobby.queue_free()
 	await process_frame
 
-	# The intro counts down into the match, so each version opens a fresh room.
+	# The countdown runs into the match, so each version opens a fresh room.
 	for index in range(VERSIONS.size()):
 		_use(index)
 		var hub = load("res://ui/hub.tscn").instantiate()
 		hub.fighter_loadouts.assign([PILOT_GLASSES, PILOT_CAP])
 		root.add_child(hub)
 		await process_frame
-		hub._open_intro()
+		# Khiêu chiến countdown: the versus panel shows both fighters (P2 mirrored).
+		hub._select_mode(2)
+		hub.state.set_ready(1, true)
+		hub._on_main_pressed()
 		await _save("04-phong-gioi-thieu-%s" % VERSIONS[index][0])
 		hub.queue_free()
 		await process_frame

@@ -2,6 +2,7 @@ extends SceneTree
 
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
+const Room = preload("res://ui/room_state.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
@@ -16,6 +17,8 @@ const DIRECT_HIT := 220
 const P1_OPENING_SEED := 2
 
 var failed := false
+## Map the last Trận đơn search picked (`_play_from_room`).
+var last_found_map := -1
 
 
 func _initialize() -> void:
@@ -52,8 +55,13 @@ func _run() -> void:
 	await _check_lobby()
 	await _check_default_demo_map()
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "The arena entry opens the room")
-	_check(current_scene.mode == 0 and current_scene.mode_buttons[0].button_pressed, "The arena entry opens the duel tab")
-	_check(current_scene.map_buttons[Maps.Id.RAINBOW].button_pressed, "A fresh duel room selects Rainbow by default")
+	var room = current_scene
+	_check(room.mode == 0 and room.mode_buttons[0].button_pressed, "The arena entry opens the Trận đơn tab")
+	_check(room.selected_map == Maps.Id.RAINBOW, "A fresh room selects Rainbow by default")
+	_check(not room.map_buttons[Maps.Id.RAINBOW].visible and room.mystery.visible and room.map_title.text == "Bản đồ ngẫu nhiên",
+		"Trận đơn hides the map choice and shows a random map")
+	_check(not room.play_button.disabled and room.play_caption.text == "Ghép 1v1 · Bản đồ ngẫu nhiên",
+		"A host alone can start Trận đơn")
 	_check(not current_scene.fair_mode, "Actual stats are the default")
 	_check(current_scene.fair_buttons[0].button_pressed and not current_scene.fair_buttons[1].button_pressed,
 		"The first stat rule selects actual stats")
@@ -63,22 +71,37 @@ func _run() -> void:
 	_check(current_scene.mode_buttons[0].button_pressed, "The stat rule does not change the mode tab")
 	_check(not current_scene.weapon_selectors[0].disabled, "Fair mode permits weapon selection")
 	await _mouse_click(current_scene.fair_buttons[0].get_global_rect().get_center())
-	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
-	_check(current_scene.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
-	_check(not current_scene.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
-	current_scene.map_buttons[Maps.Id.SKYPORT].grab_focus()
-	_key(KEY_ENTER, true)
-	_key(KEY_ENTER, false)
-	await _frames(2)
-	_check(current_scene.map_title.text == "Bến Mây", "Keyboard selection updates the map briefing")
-	_check_room_weapons(current_scene)
-	await process_frame
-	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
-	_check(current_scene.intro_open(), "Starting a duel shows the versus card")
+	await _mouse_click(room.play_button.get_global_rect().get_center())
+	_check(room.state.phase == Room.Phase.SEARCHING and room.play_button.text.begins_with("Hủy") and room.versus.visible
+		and room.mode_buttons[2].disabled, "Bắt đầu in Trận đơn searches behind a Hủy button with a clock")
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
 	await _frames(2)
-	_check(current_scene.name == "Hub" and not current_scene.intro_open(), "Escape on the versus card stays in the room")
+	_check(current_scene == room and room.state.phase == Room.Phase.WAITING and room.play_button.text == "Bắt đầu",
+		"Escape cancels the search and stays in the room")
+	await _mouse_click(room.mode_buttons[2].get_global_rect().get_center())
+	_check(room.mode == 2 and room.play_button.disabled and room.play_caption.text == "Chờ P2 chuẩn bị · 1/2",
+		"Khiêu chiến waits for P2 and says so under Bắt đầu")
+	await _mouse_click(room.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
+	_check(room.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
+	_check(not room.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
+	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
+	_check(not room.play_button.disabled and room.weapon_selectors[1].disabled
+		and room.seat_cards[room.state.seat_of(1)].get_node("Ready").visible, "P2 Chuẩn bị unlocks Bắt đầu and locks P2's weapon")
+	room.map_buttons[Maps.Id.SKYPORT].grab_focus()
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await _frames(2)
+	_check(room.map_title.text == "Bến Mây", "Keyboard selection updates the map briefing")
+	_check(not room.state.ready[1] and room.toast.visible and room.play_button.disabled,
+		"Changing the map asks P2 to confirm again")
+	await _mouse_click(room.switch_team_button.get_global_rect().get_center())
+	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
+	_check(room.play_button.disabled and room.play_caption.text == "Đội Cam chưa có người", "An empty team blocks Bắt đầu")
+	await _mouse_click(room.seat_cards[3].get_global_rect().get_center())
+	_check(room.state.seat_of(1) == 3 and not room.state.ready[1], "Clicking an open seat moves P2 back to Đội Cam")
+	_check_room_weapons(current_scene)
+	await process_frame
 	var arena = await _play_from_room()
 	_check(arena.name == "Arena", "Play opens the arena")
 	_check(arena.rigs[0].pose(Vector2.ZERO).outfit == "outfit_male_pilot"
@@ -2080,13 +2103,13 @@ func _check_practice_flow() -> void:
 	current_scene._return_to_hub()
 	await _wait_for_scene("Hub")
 	var room = await _scene()
-	_check(room.mode == 0 and room.selected_map == Maps.Id.ROOFTOP, "Leaving a duel returns to the same tab and map")
+	_check(room.mode == 2 and room.selected_map == Maps.Id.ROOFTOP, "Leaving a duel returns to the same tab and map")
 	_check(room.duel_items_enabled, "Returning to the room keeps standard combat items available")
 	await _mouse_click(room.mode_buttons[1].get_global_rect().get_center())
 	_check(room.mode == 1 and room.play_button.text.begins_with("Vào phòng tập"), "The practice tab updates the room")
 	_check(not room.setup.is_visible_in_tree(), "Purchased items are hidden in practice")
 	await _mouse_click(room.map_buttons[Maps.Id.SKYPORT].get_global_rect().get_center())
-	_check(room.map_title.text == "Phòng tập  ·  Bến Mây", "The practice briefing follows the map")
+	_check(room.map_title.text == "Bến Mây", "The practice briefing follows the map")
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
 	await _wait_for_scene("Arena")
 	var arena = await _scene()
@@ -2160,10 +2183,10 @@ func _check_default_demo_map() -> void:
 	_check(direct.map_id == Maps.Id.RAINBOW, "Running the default arena scene opens Rainbow")
 	direct.free()
 	var duel = await _play_from_room()
-	_check(duel.match_state.map_id == Maps.Id.RAINBOW and duel.get_node("Rainbow").visible,
-		"Starting the demo without changing maps plays Rainbow")
+	_check(duel.match_state.map_id == last_found_map and duel.get_node(["Rooftop", "Skyport", "Rainbow"][last_found_map]).visible,
+		"Trận đơn plays the map the search found")
 	duel._restart()
-	_check(duel.match_state.map_id == Maps.Id.RAINBOW, "Restart keeps Rainbow")
+	_check(duel.match_state.map_id == last_found_map, "Restart keeps the found map")
 	duel._return_to_hub()
 	await _wait_for_scene("Hub")
 	var room = await _scene()
@@ -2196,11 +2219,27 @@ func _practice_shot(arena, angle: float, shot_power: float) -> void:
 	await _frames(2)
 
 
-## Start a duel from the room and skip the versus card with a click.
+## Start a duel from the room: P2 gets ready in Khiêu chiến, the host presses Bắt đầu, and the
+## search and three-second countdown are fast-forwarded. Remembers the map Trận đơn found.
 func _play_from_room() -> Node:
-	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
-	_check(current_scene.intro_open(), "The versus card opens before the duel")
-	await _mouse_click(Vector2(480, 300))
+	var room = current_scene
+	if room.mode == 2 and not room.state.ready[1]:
+		await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
+	await _mouse_click(room.play_button.get_global_rect().get_center())
+	_check(room.launching(), "Bắt đầu starts the search or the countdown")
+	var counted := false
+	for frame in range(240):
+		if not is_instance_valid(room) or current_scene != room:
+			break
+		room.state.search_seconds = 0.0
+		if room.state.phase == Room.Phase.COUNTDOWN:
+			if not counted:
+				counted = true
+				last_found_map = room.state.found_map
+				_check(room.play_button.disabled and room.play_button.text.begins_with("Vào trận") and room.count_label.visible,
+					"A found match counts down on a locked Vào trận button")
+			room.state.countdown = minf(room.state.countdown, 0.02)
+		await process_frame
 	await _wait_for_scene("Arena")
 	var arena := await _scene()
 	await _wait_for_turn_controls(arena)

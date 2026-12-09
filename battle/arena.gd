@@ -123,6 +123,10 @@ const HEALTH_TRAIL_COLOR := Color("#fff1d6", 0.85)
 
 @export var map_id := Maps.DEFAULT_MAP
 @export var practice := false
+## Room tab to return to (hub `Mode`: 0 Trận đơn, 1 Phòng tập, 2 Khiêu chiến).
+var room_mode := 0
+## Map the room had selected; Trận đơn plays a random map but returns to this one. -1 = `map_id`.
+var room_map := -1
 var duel_items_enabled := true
 var purchased_loadouts: Array = []
 var fair_mode := false
@@ -960,8 +964,8 @@ func _restart() -> void:
 
 func _return_to_hub() -> void:
 	var room: Control = load(HUB).instantiate()
-	room.mode = 1 if practice else 0
-	room.selected_map = map_id
+	room.mode = 1 if practice else room_mode
+	room.selected_map = room_map if room_map >= 0 else map_id
 	room.duel_items_enabled = duel_items_enabled
 	room.fair_mode = fair_mode
 	room.fighter_loadouts = fighter_loadouts.duplicate(true)

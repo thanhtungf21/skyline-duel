@@ -15,7 +15,9 @@ const ADMIN_STAT_KEYS := ["attack", "defence", "agility", "luck", "max_hp"]
 const ADMIN_STAT_LIMIT := 9999
 const CRAFT_ITEM := "glasses_lam"
 const SHOP_ITEM := "hat_aviator"
-const DEFENCE_PER_LEVEL := 2
+## Hộ giáp of a hat or shirt grows ×1.1 per enhance level, like DDTank 4.1 `GamePlayer.GetBaseDefence`
+## (`getHertAddition`: round(base × 1.1^level) − base). Thủ does not change with the level.
+const GUARD_ENHANCE_MULTIPLIER := 1.10
 const WEAPON_ENHANCE_MULTIPLIER := 1.10
 const ATTRIBUTE_KEYS := ["attack", "defence", "agility", "luck"]
 const SHARDS_PER_CRAFT := 2
@@ -105,17 +107,29 @@ static func admin_stat_bonus(profile: Dictionary) -> Dictionary:
 	return bonus
 
 
-## Slots whose items can be enhanced and composed, whatever their `kind` (a hat or glasses may be cosmetic
-## in the catalog). Ring and bracelet are listed ahead of the day they open.
+## Slots whose items take Hợp thành stones (+10 per tier, +10 … +50, to Công, Thủ, Nhanh, May), whatever their `kind`.
+## Ring and bracelet are listed ahead of the day they open.
 const FORGE_SLOTS := ["hat", "shirt", "glasses", "ring", "bracelet", "weapon"]
+## Slots that also take Cường hóa: a hat or shirt raises its Hộ giáp, a weapon its damage.
+const ENHANCE_SLOTS := ["hat", "shirt", "weapon"]
 
 
 static func can_forge(definition: Dictionary) -> bool:
 	return definition.get("slot_type") in FORGE_SLOTS and Catalog.can_equip(definition.item_id)
 
 
+static func can_enhance(definition: Dictionary) -> bool:
+	return definition.get("slot_type") in ENHANCE_SLOTS and Catalog.can_equip(definition.item_id)
+
+
+## Hộ giáp the enhance level adds to a hat or shirt: round(base × 1.1^level) − base, base from the item's own stats.
+static func guard_bonus(item_id: String, level: int) -> int:
+	var base := float(Catalog.item_stats(item_id).get("guard", 0))
+	return roundi(base * pow(GUARD_ENHANCE_MULTIPLIER, level) - base)
+
+
 static func upgrade_stats(profile: Dictionary, loadout: Dictionary) -> Dictionary:
-	var bonus := {"attack": 0, "defence": 0, "agility": 0, "luck": 0}
+	var bonus := {"attack": 0, "defence": 0, "agility": 0, "luck": 0, "guard": 0}
 	for slot in FORGE_SLOTS:
 		var id: String = loadout.get(slot, "")
 		if not can_forge(Catalog.item(id)):
@@ -123,11 +137,11 @@ static func upgrade_stats(profile: Dictionary, loadout: Dictionary) -> Dictionar
 		var record := Profile.item_record(profile, Catalog.weapon_base_id(id))
 		if not Profile.is_active(record):
 			continue
-		if slot != "weapon":
-			bonus.defence += clampi(int(record.get("enhance_level", 0)), 0, Stones.ARMOR_MAX_LEVEL) * DEFENCE_PER_LEVEL
+		if slot in ["hat", "shirt"]:
+			bonus.guard += guard_bonus(id, clampi(int(record.get("enhance_level", 0)), 0, Stones.ARMOR_MAX_LEVEL))
 		var composition: Dictionary = record.get("composition", {})
-		for attribute in bonus:
-			bonus[attribute] += clampi(int(composition.get(attribute, 0)), 0, Stones.MAX_TIER) * 2
+		for attribute in ATTRIBUTE_KEYS:
+			bonus[attribute] += clampi(int(composition.get(attribute, 0)), 0, Stones.MAX_TIER) * Stones.COMPOSE_PER_TIER
 	return bonus
 
 
@@ -319,7 +333,7 @@ static func stone_problem(profile: Dictionary, action: StoneAction, target_id: S
 	else:
 		var record := Profile.item_record(profile, target_id)
 		var target := Catalog.item(target_id)
-		if not can_forge(target) or not Profile.is_active(record):
+		if not (can_enhance(target) if action == StoneAction.ENHANCE else can_forge(target)) or not Profile.is_active(record):
 			return "Chọn trang bị còn hiệu lực"
 		if action == StoneAction.ENHANCE:
 			return enhance_problem(profile, target_id, enhance_request(stone_id))
@@ -379,7 +393,7 @@ static func enhance_problem(profile: Dictionary, target_id: String, request: Dic
 	target_id = Catalog.weapon_base_id(target_id)
 	var record := Profile.item_record(profile, target_id)
 	var target := Catalog.item(target_id)
-	if not can_forge(target) or not Profile.is_active(record):
+	if not can_enhance(target) or not Profile.is_active(record):
 		return "Chọn trang bị còn hiệu lực"
 	var cap := enhancement_cap(target)
 	if Stones.enhance_level(record, cap) >= cap:

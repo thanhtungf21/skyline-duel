@@ -124,7 +124,7 @@ static func forgeable_items(profile: Dictionary) -> Array[String]:
 		if record is not Dictionary or not Profile.is_active(record):
 			continue
 		var id := Catalog.weapon_base_id(str(record.get("item_id", "")))
-		if Economy.can_forge(Catalog.item(id)) and id not in ids:
+		if Economy.can_enhance(Catalog.item(id)) and id not in ids:
 			ids.append(id)
 	return ids
 
@@ -135,7 +135,7 @@ static func max_enhance_level(item_id: String) -> int:
 
 static func set_enhance_level(item_id: String, level: int) -> Error:
 	var id := Catalog.weapon_base_id(item_id)
-	if not Economy.can_forge(Catalog.item(id)) or level < 0 or level > max_enhance_level(id):
+	if not Economy.can_enhance(Catalog.item(id)) or level < 0 or level > max_enhance_level(id):
 		return ERR_INVALID_PARAMETER
 	return Profile.update(func(profile: Dictionary) -> Error:
 		var record := Profile.item_record(profile, id)

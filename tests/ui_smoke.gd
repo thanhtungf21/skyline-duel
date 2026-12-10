@@ -518,7 +518,7 @@ func _check_complete_armor_and_standard_styles() -> void:
 	old_skin.composition = {"luck": 3}
 	var migrated := Profile._upgrade(profile)
 	var standard := Economy.upgrade_stats(migrated, {"weapon": "weapon_standard"})
-	_check(standard.attack == 0 and standard.luck == 6
+	_check(standard.attack == 0 and standard.luck == 30
 		and standard == Economy.upgrade_stats(migrated, {"weapon": "weapon_clay"})
 		and Economy.weapon_combat(migrated, {"weapon": "weapon_standard"}).damage == 266
 		and _without_hold(Economy.weapon_combat(migrated, {"weapon": "weapon_clay"}))
@@ -682,8 +682,12 @@ func _check_stones() -> void:
 		data.stones[tier_one_enhance] = 4
 		return Economy._enhance(data, target, request, "enhance-cap", 0.0)) == OK
 		and Economy.level(Profile.load_profile()) == 12
-		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).defence == 12 * Economy.DEFENCE_PER_LEVEL,
-		"Armour reaches the same +12 cap as weapons and adds Thủ for every level")
+		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).guard == roundi(60 * pow(1.1, 12) - 60)
+		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).defence == 0,
+		"Armour reaches the same +12 cap as weapons and adds Hộ giáp ×1.1 per level, never Thủ")
+	_check(Economy.can_enhance(Catalog.item("hat_chieftain")) and not Economy.can_enhance(Catalog.item("glasses_round"))
+		and Economy.can_forge(Catalog.item("glasses_round")) and not Economy.can_forge(Catalog.item("hair_short")),
+		"Only hats, shirts and weapons enhance; glasses compose; hair does neither")
 	_check(Economy.enhance(target, Economy.enhance_request(""), "empty") != OK
 		and Economy.enhance_problem(Profile.load_profile(), target, Economy.enhance_request(tier_five_enhance, 4)) != "",
 		"Enhancement needs one to three stones")
@@ -742,7 +746,7 @@ func _check_stones() -> void:
 		"A luck charm is spent on a Hợp thành miss too")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		return Economy._use_stone(data, compose, target, tier_five, "hit", 0.0)) == OK
-		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).attack == 10,
+		and Economy.upgrade_stats(Profile.load_profile(), {"shirt": target}).attack == 50,
 		"Successful tier 5 composition replaces the bonus and feeds equipped gear")
 	_check(Economy.use_stone(merge, "", tier_five, "cap-merge") != OK, "Tier 5 cannot be merged")
 	_check(Stones.merge_chance("enhance", 3) == 90.0 and Stones.merge_chance("attack", 3) == 100.0
@@ -778,15 +782,15 @@ func _check_stones() -> void:
 		var data := Profile.load_profile()
 		var level := Economy.weapon_level(data, standard)
 		_check(level == 6 + attempt, "Weapon levels survive reloading at every milestone")
-		var expected_attack := 160 if level == 12 else (124 if level >= 8 else 104)
+		var expected_attack := 176 if level == 12 else (140 if level >= 8 else 120)
 		_check(Economy.gear_stats(data, {"weapon": "weapon_clay"}).attack == expected_attack,
 			"The milestone scales weapon points, then adds composition across skins")
 		if level == 12:
 			var combat := Economy.weapon_combat(data, {"weapon": "weapon_clay"})
-			_check(combat.damage == 690 and is_equal_approx(combat.attack_multiplier, 1.16)
+			_check(combat.damage == 690 and is_equal_approx(combat.attack_multiplier, 1.176)
 				and is_equal_approx(combat.armor, 156.0 / 1156.0)
 				and combat.agi == 156
-				and is_equal_approx(combat.crit, 0.08 + 0.22 * 156.0 / (156.0 + 160.0)),
+				and is_equal_approx(combat.crit, 0.08 + 0.22 * 156.0 / (156.0 + 176.0)),
 				"The +12 shared weapon upgrade reaches the combat config on all four attributes")
 	_check(Economy.use_stone(enhance, "weapon_standard", weapon_stone, "weapon-cap") != OK
 		and Stones.count(Profile.load_profile(), weapon_stone) == 1, "Weapon +12 rejects another stone")
@@ -1758,11 +1762,15 @@ func _check_lobby() -> void:
 		"The forge shows the bench, the equipment grid and the prop grid together")
 	await _mouse_click(workshop.item_cells[1].get_global_rect().get_center())
 	_check(workshop.target_id == workshop._shown_targets()[1], "Clicking an equipment cell puts it on the bench")
+	workshop._switch(Economy.StoneAction.COMPOSE)
 	workshop._choose_filter("glasses")
 	_check(Catalog.item(workshop.target_id).slot_type == "glasses" and workshop.item_cells.size() == workshop._shown_targets().size()
 		and workshop._shown_targets().size() <= 14 and workshop._target_kinds().size() >= 4,
 		"The equipment grid filters by kind and glasses can be forged")
 	workshop._choose_filter("hat")
+	workshop._switch(Economy.StoneAction.ENHANCE)
+	_check(not workshop._target_kinds().any(func(kind: Array) -> bool: return kind[0] == "glasses"),
+		"The Cường hóa grid leaves glasses out")
 	await _mouse_click(workshop.item_cells[0].get_global_rect().get_center())
 	var forge_tier_one := Stones.key("enhance", 1)
 	var forge_tier_two := Stones.key("enhance", 2)

@@ -229,11 +229,15 @@ static func stats(loadout: Dictionary) -> Dictionary:
 	return total
 
 
-## Stats one wearable adds (SD-16): the same table for every item of a slot, from
-## catalog.json `slot_stats`. Pants, boots and weapons add none here.
+## Stats one wearable adds (SD-16): the slot's default from catalog.json `slot_stats`, with any key the item
+## sets in its own `stats` replacing it (a gacha piece can carry better numbers). Pants, boots and weapons add none here.
 static func item_stats(item_id: String) -> Dictionary:
-	var table: Variant = DATA.data.get("slot_stats", {}).get(item(item_id).get("slot_type", ""), {})
-	return table if table is Dictionary else {}
+	var definition := item(item_id)
+	var table: Variant = DATA.data.get("slot_stats", {}).get(definition.get("slot_type", ""), {})
+	var stats: Dictionary = table.duplicate() if table is Dictionary else {}
+	if not stats.is_empty() and definition.get("stats") is Dictionary:
+		stats.merge(definition.stats, true)
+	return stats
 
 
 static func texture(part: String) -> Texture2D:

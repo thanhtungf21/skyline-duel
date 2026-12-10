@@ -2,6 +2,8 @@ extends RefCounted
 ## Stone IDs are stable stack keys in the local profile.
 ## LEVEL_XP is kept so profiles saved by the old XP forge read back at the same level.
 const MAX_TIER := 5
+## Công, Thủ, Nhanh or May a Hợp thành stone adds per tier: +10, +20 … +50. The stat of an unstoned piece is its base (5).
+const COMPOSE_PER_TIER := 10
 ## Hats and shirts share the weapon cap since 2026-12-08 (gunny-online lets armour reach +15).
 const ARMOR_MAX_LEVEL := 12
 const WEAPON_MAX_LEVEL := 12
@@ -84,7 +86,7 @@ static func item(id: String) -> Dictionary:
 	var index := FAMILIES.find(family)
 	if index < 0 or tier < 1 or tier > MAX_TIER or id != key(family, tier):
 		return {}
-	var effect := "Cường hóa theo tỷ lệ" if index == 0 else "+%d %s" % [tier * 2, EFFECTS[index]]
+	var effect := "Cường hóa theo tỷ lệ" if index == 0 else "+%d %s" % [tier * COMPOSE_PER_TIER, EFFECTS[index]]
 	return {"name": "%s cấp %d" % [NAMES[index], tier], "family": family, "tier": tier,
 		"effect": effect, "color": COLORS[index], "kind": "material", "slot_type": "material"}
 

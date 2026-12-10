@@ -341,7 +341,7 @@ func _bench_compose(left: Control) -> void:
 	# A stone at or below the current rank cannot replace it, so fee and chance do not apply.
 	var low: bool = stone.tier <= now
 	var step := S.heading(badge, Rect2(0, 17, 128, 28),
-		"+%d đang có" % (now * 2) if low else "+%d  →  +%d" % [now * 2, stone.tier * 2], 19)
+		"+%d đang có" % (now * Stones.COMPOSE_PER_TIER) if low else "+%d  →  +%d" % [now * Stones.COMPOSE_PER_TIER, stone.tier * Stones.COMPOSE_PER_TIER], 19)
 	step.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var luck := _compose_luck()
 	var base := Stones.compose_chance(stone.tier)
@@ -357,7 +357,7 @@ func _bench_compose(left: Control) -> void:
 		S.label(left, Rect2(350, 169, 128, 18), "Đá đã 100%", 12)
 		S.label(left, Rect2(350, 186, 128, 18), "Không tốn bùa", 12)
 	elif total < 100.0:
-		S.label(left, Rect2(350, 169, 128, 18), "Trượt: giữ +%d" % (now * 2), 12)
+		S.label(left, Rect2(350, 169, 128, 18), "Trượt: giữ +%d" % (now * Stones.COMPOSE_PER_TIER), 12)
 		S.label(left, Rect2(350, 186, 128, 18), "Mất đá, bùa và phí" if not luck.is_empty() else "Mất đá và phí", 12, WARN)
 	_stone_action(left, "Hợp thành", issue.is_empty())
 
@@ -416,9 +416,17 @@ func _target_slot(id: String) -> String:
 	return String(Catalog.item(id).get("slot_type", ""))
 
 
+## Items the equipment grid lists: Cường hóa takes hats, shirts and weapons only, Hợp thành also glasses and the like.
+func _grid_ids() -> PackedStringArray:
+	if mode != Economy.StoneAction.ENHANCE:
+		return _forgeable_ids()
+	return PackedStringArray(Array(_forgeable_ids()).filter(func(id: String) -> bool:
+		return Economy.can_enhance(Catalog.item(id))))
+
+
 func _target_kinds() -> Array:
 	var owned := {}
-	for id in _forgeable_ids():
+	for id in _grid_ids():
 		owned[_target_slot(id)] = true
 	return TARGET_KINDS.filter(func(kind: Array) -> bool: return owned.has(kind[0]))
 
@@ -433,7 +441,7 @@ func _shown_targets() -> PackedStringArray:
 	elif not slots.has(target_filter):
 		target_filter = slots[0] if not slots.is_empty() else ""
 	var ids := PackedStringArray()
-	for id in _forgeable_ids():
+	for id in _grid_ids():
 		if _target_slot(id) == target_filter:
 			ids.append(id)
 	return ids
@@ -459,7 +467,7 @@ func _choose_filter(slot: String) -> void:
 	if slot == _target_slot(target_id):
 		return
 	target_filter = slot
-	for id in _forgeable_ids():
+	for id in _grid_ids():
 		if _target_slot(id) == slot:
 			target_id = id
 			break
@@ -492,7 +500,7 @@ func _enhance_request() -> Dictionary:
 
 
 func _build_enhance() -> void:
-	var targets := _forgeable_ids()
+	var targets := _grid_ids()
 	if not targets.has(target_id) and not targets.is_empty():
 		target_id = targets[0]
 	var stones := PackedStringArray()
@@ -969,7 +977,7 @@ func _transfer_value(id: String, index: int) -> int:
 	var record := Profile.item_record(profile, id)
 	if index == 0:
 		return Stones.enhance_level(record, Stones.WEAPON_MAX_LEVEL)
-	return int(record.get("composition", {}).get(ATTRS[index - 1], 0)) * 2
+	return int(record.get("composition", {}).get(ATTRS[index - 1], 0)) * Stones.COMPOSE_PER_TIER
 
 
 ## Di chuyển tab: weapons A and B swap level and Hợp thành; the stock on the right picks them.
@@ -1151,8 +1159,8 @@ func _use_stone() -> void:
 			stone_id = product
 	else:
 		var attr: String = ATTR_NAMES[ATTRS.find(stone.family)]
-		_result = "Thành công! %s đạt %s +%d." % [item_name, attr, stone.tier * 2] if success \
-			else "Thất bại. %s giữ %s +%d, mất 1 đá%s và %d Vàng." % [item_name, attr, before * 2,
+		_result = "Thành công! %s đạt %s +%d." % [item_name, attr, stone.tier * Stones.COMPOSE_PER_TIER] if success \
+			else "Thất bại. %s giữ %s +%d, mất 1 đá%s và %d Vàng." % [item_name, attr, before * Stones.COMPOSE_PER_TIER,
 				", 1 bùa" if not luck.is_empty() else "", fee]
 	changed.emit(profile)
 	_build()

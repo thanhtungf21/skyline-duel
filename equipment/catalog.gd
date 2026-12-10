@@ -61,6 +61,8 @@ static var _prone_layers := {}
 
 static var _textures: Dictionary = {}
 static var _profile_icons: Dictionary = {}
+## Set id → composed whole-figure thumbnail, or null to fall back to the body cut.
+static var _set_icons: Dictionary = {}
 static var _definitions: Dictionary = {}
 static var _layers: Dictionary = {}
 
@@ -255,8 +257,11 @@ static func _kit_body(part: String) -> int:
 	return ProfileArt.SETS.get(part, -1)
 
 
-## The Pilot and Nhẫn Giả Gió bodies have their own style B drawing; the cut drops the chin line and the collar tips the head covers.
+## Áo thumbnail on a model B body: the cut drops the chin line and the collar tips the head covers.
 const PILOT_ICON_REGION := Rect2(0, 54, 310, 300)
+## A Set covers the head, so its thumbnail is the whole standing figure (body, face, Set hair and
+## hat), composed from the layers StyleB.draw_front paints. Height in pixels of that thumbnail.
+const SET_ICON_HEIGHT := 320.0
 
 
 ## One thumbnail per item for Bag, Shop and Forge, cut from the art the avatar wears.
@@ -264,6 +269,11 @@ static func icon(part: String) -> Texture2D:
 	if DIAGONAL_ICONS.has(part):
 		return DIAGONAL_ICONS[part]
 	var body := _kit_body(part)
+	if body >= 0 and ProfileArt.SETS.has(part):
+		if not _set_icons.has(part):
+			_set_icons[part] = _set_icon(part)
+		if _set_icons[part] != null:
+			return _set_icons[part]
 	if body >= 0:
 		if not _profile_icons.has(part):
 			var sprite := AtlasTexture.new()
@@ -291,6 +301,35 @@ static func icon(part: String) -> Texture2D:
 		sprite.filter_clip = true
 		_profile_icons[part] = sprite
 	return _profile_icons[part]
+
+
+## The whole front figure of a Set, or null when its look cannot be drawn in style B.
+static func _set_icon(outfit: String) -> Texture2D:
+	var look := ProfileArt.look({"outfit": outfit})
+	if look.is_empty() or not StyleB.applies(look):
+		return null
+	var layers := StyleB.front_layers(look)
+	var bounds := Rect2()
+	for index in range(layers.size()):
+		var rect: Rect2 = layers[index].rect.abs()
+		bounds = rect if index == 0 else bounds.merge(rect)
+	var scale := SET_ICON_HEIGHT / bounds.size.y
+	var canvas := Image.create_empty(ceili(bounds.size.x * scale), ceili(SET_ICON_HEIGHT), false, Image.FORMAT_RGBA8)
+	for layer: Dictionary in layers:
+		var image: Image = layer.texture.get_image()
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		if layer.region.has_area():
+			image = image.get_region(Rect2i(layer.region))
+		var rect: Rect2 = layer.rect.abs()
+		var size := Vector2i((rect.size * scale).round())
+		if size.x < 1 or size.y < 1:
+			continue
+		image.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+		canvas.blend_rect(image, Rect2i(Vector2i.ZERO, size), Vector2i(((rect.position - bounds.position) * scale).round()))
+	var used := canvas.get_used_rect()
+	return ImageTexture.create_from_image(canvas.get_region(used) if used.has_area() else canvas)
 
 
 static func icon_tint(part: String) -> Color:

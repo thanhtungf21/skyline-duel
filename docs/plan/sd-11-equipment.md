@@ -1147,7 +1147,9 @@ Nhận xét:
 
 ## Thumbnail áo dùng chung (2026-12-08)
 
-`Catalog.icon` chọn hình cho mọi Áo và Set mặc được, nên Túi, Cửa hàng và Xưởng cùng hiện một thumbnail. Phi công cắt từ thân model B (`art/equipment/body/chuan/body_front.png`, bỏ viền cằm); Thuyền trưởng và Trinh sát lấy thân trong atlas chính diện mà nhân vật đang mặc. Món chưa mặc được giữ icon cũ. Ảnh đã duyệt: [Túi và Xưởng](../../screenshots/sd-11/thumbnail-ao/01-tui-xuong-960.png) · [Cửa hàng](../../screenshots/sd-11/thumbnail-ao/02-cua-hang-960.png) · [640×360](../../screenshots/sd-11/thumbnail-ao/03-ba-man-640.png).
+`Catalog.icon` chọn hình cho mọi Áo mặc được, nên Túi, Cửa hàng và Xưởng cùng hiện một thumbnail. Phi công cắt từ thân model B (`art/equipment/body/chuan/body_front.png`, bỏ viền cằm); Thuyền trưởng và Trinh sát lấy thân trong atlas chính diện mà nhân vật đang mặc. Món chưa mặc được giữ icon cũ.
+
+**Sửa 2026-12-10: Set hiện cả người.** Set che cả đầu (`ProfileArt.SET_HEADS`), nên icon Set là cả nhân vật đứng nhìn thẳng: thân, mặt, tóc và mũ của Set. Áo không che đầu nên giữ khung thân. `Catalog._set_icon` ghép một ảnh (cao `SET_ICON_HEIGHT` 320 px, cắt sát) từ đúng danh sách lớp `StyleB.front_layers` mà `StyleB.draw_front` vẽ trên màn, nên Set mới tự có icon cả người, không vẽ thêm. Túi, Cửa hàng, Xưởng và khung thông tin món dùng chung icon này. Đợt 2026-12-08 đã gộp Set vào khung thân của Áo; đợt này tách lại. Test `avatar_layers` (`_check_set_icons`). Ảnh đã duyệt: [Túi và Xưởng](../../screenshots/sd-11/thumbnail-ao/01-tui-xuong-960.png) · [Cửa hàng](../../screenshots/sd-11/thumbnail-ao/02-cua-hang-960.png) · [640×360](../../screenshots/sd-11/thumbnail-ao/03-ba-man-640.png).
 
 ## Quyết định cần chốt
 

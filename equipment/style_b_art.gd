@@ -273,53 +273,65 @@ static var front_sole_y := FRONT_SOLE_Y
 
 
 static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary, tint: Color) -> void:
+	canvas.draw_set_transform_matrix(actor)
+	for layer: Dictionary in front_layers(look):
+		if layer.region.has_area():
+			canvas.draw_texture_rect_region(layer.texture, layer.rect, layer.region, tint, false, true)
+		else:
+			canvas.draw_texture_rect(layer.texture, layer.rect, false, tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The standing front figure as layers back to front, in actor units (feet at the origin):
+## {texture, rect, region}, region empty for a whole texture. draw_front paints them on the
+## canvas; Catalog composes the same layers into the Set thumbnail, so both always match.
+static func front_layers(look: Dictionary) -> Array[Dictionary]:
+	var layers: Array[Dictionary] = []
 	if look.body > 0 and not BODY_SHEETS.has(look.body):
-		_atlas_front_body(canvas, actor, look.body, tint)
+		layers.append(_atlas_front_body(look.body))
 	var k := FRONT_FACE.size.x / FRONT_BOUNDS.size.x
 	var sole := FRONT_FACE.position + (Vector2(FRONT_BOUNDS.get_center().x, front_sole_y)
 		- FRONT_BOUNDS.position) * k + ProfileArt.FRONT_HEAD_SHIFT
 	var fit := FRONT_FIT_HEIGHT / (front_sole_y - FRONT_FIT_TOP)
-	canvas.draw_set_transform_matrix(actor * Transform2D(0.0, Vector2.ONE * HEAD_K * fit, 0.0,
-		-sole * HEAD_K * fit) * Transform2D(0.0, ProfileArt.FRONT_HEAD_SHIFT))
+	# Head canvas → actor space: scale and shift only, so every rect stays a rect.
+	var head := Transform2D(0.0, Vector2.ONE * HEAD_K * fit, 0.0, -sole * HEAD_K * fit) \
+		* Transform2D(0.0, ProfileArt.FRONT_HEAD_SHIFT)
 	var body_at := FRONT_FACE.position + (front_body_origin - FRONT_BOUNDS.position) * k
 	if look.body == 0 or BODY_SHEETS.has(look.body):
 		var body_texture := front_sheet(look.body)
-		canvas.draw_texture_rect(body_texture, Rect2(body_at, body_texture.get_size() * TEXTURE_SCALE * k), false,
-			tint)
+		layers.append(_layer(body_texture, head * Rect2(body_at, body_texture.get_size() * TEXTURE_SCALE * k)))
 	var at := FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k
-	canvas.draw_texture_rect(HEAD_FRONT, Rect2(at, HEAD_FRONT.get_size() * TEXTURE_SCALE * k), false, tint)
+	layers.append(_layer(HEAD_FRONT, head * Rect2(at, HEAD_FRONT.get_size() * TEXTURE_SCALE * k)))
 	var under_hat := HeadLayers.flag("hat", look.hat, "hair_under_hat")
-	_front_layer(canvas, HeadLayers.texture("hair", look.hair, "front", under_hat),
-		HeadLayers.rect("hair", look.hair, "front"), k, tint)
+	layers.append(_layer(HeadLayers.texture("hair", look.hair, "front", under_hat),
+		head * _front_rect(HeadLayers.rect("hair", look.hair, "front"), k)))
 	if look.glasses >= 0:
-		_draw_front_glasses(canvas, look.glasses, k, tint)
+		var glasses: Array = ProfileArt.FRONT_GLASSES[look.glasses]
+		var eyes := FRONT_FACE.position + (FRONT_EYES - FRONT_BOUNDS.position) * k
+		layers.append(_layer(ProfileArt.FRONT, head * ProfileArt.image_bounds(glasses[0], glasses[1], eyes,
+			Vector2.ONE * glasses[2]), glasses[0]))
 	if look.hat != 0:
-		_front_layer(canvas, HeadLayers.texture("hat", look.hat, "front"), HeadLayers.rect("hat", look.hat, "front"), k,
-			tint)
-	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+		layers.append(_layer(HeadLayers.texture("hat", look.hat, "front"),
+			head * _front_rect(HeadLayers.rect("hat", look.hat, "front"), k)))
+	return layers
 
 
-## A hair or hat layer whose crop covers `crop` on the front head canvas.
-static func _front_layer(canvas: CanvasItem, texture: Texture2D, crop: Rect2, k: float, tint: Color) -> void:
-	canvas.draw_texture_rect(texture, Rect2(FRONT_FACE.position + (crop.position - FRONT_BOUNDS.position) * k,
-		crop.size * k), false, tint)
+static func _layer(texture: Texture2D, rect: Rect2, region := Rect2()) -> Dictionary:
+	return {"texture": texture, "rect": rect, "region": region}
+
+
+## Where a hair or hat crop covering `crop` on the front head canvas lands, in head units.
+static func _front_rect(crop: Rect2, k: float) -> Rect2:
+	return Rect2(FRONT_FACE.position + (crop.position - FRONT_BOUNDS.position) * k, crop.size * k)
 
 
 ## Atlas front bodies at the B stature: collar on the higher B neck, soles on the ground line.
-static func _atlas_front_body(canvas: CanvasItem, actor: Transform2D, body: int, tint: Color) -> void:
-	canvas.draw_set_transform_matrix(actor)
+static func _atlas_front_body(body: int) -> Dictionary:
 	var entry: Array = ProfileArt.FRONT_BODIES[body]
 	var neck := Vector2(0.0, ProfileArt.FRONT_NECK.y * BODY_K)
 	var scale := Vector2(ProfileArt.FRONT_BODY_WIDTH * BODY_K,
 		-neck.y / (float(entry[2]) - entry[1].y))
-	ProfileArt.paint(canvas, ProfileArt.FRONT, entry[0], entry[1], neck, scale, tint)
-	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
-
-
-static func _draw_front_glasses(canvas: CanvasItem, index: int, k: float, tint: Color) -> void:
-	var glasses: Array = ProfileArt.FRONT_GLASSES[index]
-	var at := FRONT_FACE.position + (FRONT_EYES - FRONT_BOUNDS.position) * k
-	ProfileArt.paint(canvas, ProfileArt.FRONT, glasses[0], glasses[1], at, Vector2.ONE * glasses[2], tint)
+	return _layer(ProfileArt.FRONT, ProfileArt.image_bounds(entry[0], entry[1], neck, scale), entry[0])
 
 
 ## Draw `source` (canvas pixels) of a cropped, halved texture so that `anchor` lands on `at`.

@@ -29,12 +29,13 @@ func _run() -> void:
 	await _check_b_frame_aspect()
 	_check_weapon_transfer()
 	_check_authored_profiles()
+	_check_set_icons()
 	_check_head_layer_table()
 	await _check_stand_in_hat()
 	await _check_poses()
 	await _check_held_arm()
 	if not failed:
-		print("PASS: idle loop, crying, B frame aspect, head layer table, stand-in hat, layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
+		print("PASS: whole-figure Set icons, idle loop, crying, B frame aspect, head layer table, stand-in hat, layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
 	quit(int(failed))
 
 
@@ -42,6 +43,22 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		failed = true
 		push_error(message)
+
+
+## A Set covers the head, so its Bag/Shop/Forge thumbnail is the whole figure; an Áo keeps the body cut.
+func _check_set_icons() -> void:
+	for outfit: String in ProfileArt.SETS:
+		var icon := Catalog.icon(outfit)
+		var shirt := Catalog.icon("shirt_pilot")
+		_check(icon is ImageTexture and icon.get_size().y > Catalog.SET_ICON_HEIGHT * 0.9
+			and icon.get_size().y <= Catalog.SET_ICON_HEIGHT,
+			"A Set icon is the composed whole figure: %s" % outfit)
+		_check(icon.get_size().y / icon.get_size().x > 1.4 * shirt.get_size().y / shirt.get_size().x,
+			"A Set icon stands taller than the Áo body cut, head included: %s" % outfit)
+		var image := icon.get_image()
+		var top := image.get_region(Rect2i(0, 0, image.get_width(), int(image.get_height() * 0.3)))
+		_check(top.get_used_rect().size.x > image.get_width() * 0.5, "The Set head fills the top of its icon: %s" % outfit)
+	_check(Catalog.icon("shirt_pilot") is AtlasTexture, "An Áo icon stays the body cut")
 
 
 func _check_authored_profiles() -> void:

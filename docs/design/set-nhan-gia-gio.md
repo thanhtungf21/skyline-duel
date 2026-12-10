@@ -10,7 +10,7 @@ Năm tệp, cùng bố cục với các tệp tương ứng của model B trong 
 
 | Tệp | Chuẩn bố cục | Nội dung | Hiện ở |
 | --- | --- | --- | --- |
-| `body_front.png` | `body_front.png` | Thân đứng nhìn thẳng, không đầu | Túi, Cửa hàng, Sảnh, phòng, HUD, thumbnail |
+| `body_front.png` | `body_front.png` | Thân đứng nhìn thẳng, không đầu | Túi, Cửa hàng, Sảnh, phòng, HUD; icon ghép thân này với đầu Set |
 | `body_ground.png` | `body_ground.png` | Ba khung không đầu: nằm chờ, bò A, bò B | Chờ lượt, di chuyển |
 | `body_hold.png` | `body_hold.png` | Thân không tay, cánh tay trên rời, cẳng tay kèm nắm tay rời | Rút súng, ngắm, bắn |
 | `hair_ninja_front.png` | `hair_front.png` | Tóc buộc cao và mặt nạ, một lớp | Mọi chỗ nhìn thẳng |
@@ -33,7 +33,7 @@ Khăn đứng yên trong bản đầu. Khăn bay theo gió cần thêm lớp và
   - `SETS` gán thân 3.
   - `SET_HEADS` đội `hair_ninja`.
   - `hair_ninja` không bán riêng.
-- `equipment/catalog.gd`: thumbnail cắt từ thân đứng như Phi công.
+- `equipment/catalog.gd`: thumbnail là cả người (thân đứng, mặt, `hair_ninja`), ghép tự động từ `StyleB.front_layers` như mọi Set. Sửa 2026-12-10, trước đó chỉ cắt thân như Áo. [Thumbnail](../plan/sd-11-equipment.md#thumbnail-áo-dùng-chung-2026-12-08)
 - `catalog.json`: thêm món và giá 320. `catalog_revision` tăng lên 12.
 - `tests/avatar_layers.gd`:
   - Kiểm đầu và thân của Set.

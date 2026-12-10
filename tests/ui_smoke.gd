@@ -1166,21 +1166,31 @@ func _check_volley_reactions() -> void:
 		arena.angle = shot[3]
 		arena.power = shot[4]
 		arena._release_charge(arena.ChargeSource.BUTTON)
+		var held_for_bay := false
 		for _step in range(400):
 			if arena.match_state.phase != Rules.Phase.FLIGHT:
 				break
+			if arena.match_state.settle_hold and not arena.teleport_visual.is_empty():
+				# The turn waits for the Bay animation: land, play the visual, only then change turns.
+				held_for_bay = true
+				_check(arena.match_state.active == shooter and not arena.rigs[shooter].is_flying()
+					and arena.teleport_visual.get("seat", -1) == shooter
+					and arena.teleport_visual.get("to", Vector2.INF) == arena.match_state.feet[shooter],
+					"%s keeps the turn with the shooter while the teleport plays" % shot[0])
+				arena._advance_shot()
+				_check(arena.match_state.phase == Rules.Phase.FLIGHT and arena.match_state.active == shooter,
+					"%s does not change turn before the animation ends" % shot[0])
+				arena.teleport_visual.age = arena.TELEPORT_VISUAL_DURATION - Rules.STEP * 0.5
+				arena._physics_process(Rules.STEP)
+				_check(arena.teleport_visual.is_empty(), "%s clears the teleport visual on time" % shot[0])
+				continue
 			arena._advance_shot()
 		_check(arena.match_state.phase != Rules.Phase.FLIGHT and shot[6] in arena.last_shot,
 			"%s resolves with the expected feedback" % shot[0])
 		_check((arena.rigs[shooter]._shake == 0.0) == shot[5], "%s reacts according to the outcome" % shot[0])
 		_check(arena.rigs[1 - shooter]._shake == INF, "%s never shakes the other seat" % shot[0])
 		if shot[1] == Rules.Item.TELEPORT:
-			_check(not arena.rigs[shooter].is_flying() and arena.teleport_visual.get("seat", -1) == shooter
-				and arena.teleport_visual.get("to", Vector2.INF) == arena.match_state.feet[shooter],
-				"%s teleports the shooter without a flight arc" % shot[0])
-			arena.teleport_visual.age = arena.TELEPORT_VISUAL_DURATION - Rules.STEP * 0.5
-			arena._physics_process(Rules.STEP)
-			_check(arena.teleport_visual.is_empty(), "%s clears the teleport visual on time" % shot[0])
+			_check(held_for_bay, "%s waits for the teleport animation before ending the turn" % shot[0])
 		if rainbow_cooldown:
 			arena._refresh_hud()
 			var bay: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
@@ -1194,8 +1204,9 @@ func _check_volley_reactions() -> void:
 	teleport_arena.set_physics_process(false)
 	_check(is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_DEPARTURE_DURATION), 0.5)
 		and is_equal_approx(teleport_arena.TELEPORT_DEPARTURE_DURATION * 2.0, teleport_arena.TELEPORT_ARRIVAL_DURATION)
-		and is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_VISUAL_DURATION), 1.0),
-		"Teleport departure is twice as fast while arrival keeps its timing")
+		and is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_VISUAL_DURATION), 1.0)
+		and is_equal_approx(teleport_arena.TELEPORT_VISUAL_DURATION, 3.15 * 0.375),
+		"Teleport departure is twice as fast as arrival and the whole animation lasts 1.18 s")
 	teleport_arena.volley_shooter = 0
 	var origin: Vector2 = teleport_arena.match_state.feet[0]
 	teleport_arena.match_state.events.clear()

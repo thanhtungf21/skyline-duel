@@ -674,6 +674,23 @@ func _check_teleport() -> void:
 	_check(state.pass_turn() and state.turn == 3 and state.teleport_turns_left(0) == 0,
 		"Teleport is ready after two match turns even if the other seat plays again")
 
+	var held := _duel()
+	held.hold_turn_for_teleport = true
+	held.toggle_item(Item.TELEPORT)
+	held.wind = 0.0
+	held.fire(HIT[0], HIT[1])
+	for step in range(1200):
+		if held.phase != Rules.Phase.FLIGHT or held.settle_hold:
+			break
+		held.advance_shot()
+	_check(held.settle_hold and held.phase == Rules.Phase.FLIGHT and held.active == 0 and held.feet[0] != Maps.spawn(Maps.Id.SKYPORT, 0),
+		"A landed Bay keeps the volley open until the front end finishes the animation")
+	for step in range(10):
+		_check(not held.advance_shot() and held.active == 0 and held.turn == 1, "Turn stays with the shooter while Bay is held")
+	_check(held.finish_settle() and held.phase == Rules.Phase.AIM and held.active == 1 and not held.settle_hold,
+		"Finishing the Bay animation changes the turn")
+	_check(not held.finish_settle(), "finish_settle does nothing when no Bay is held")
+
 	var wall := _duel()
 	wall.toggle_item(Item.TELEPORT)
 	_resolve(wall, TOWER)

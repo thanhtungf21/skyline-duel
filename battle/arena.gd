@@ -31,8 +31,8 @@ const POWER_STEP := 0.01
 ## Time to fill the power bar from 0 to 100%.
 const CHARGE_SECONDS := 3.3
 const FREEZE_COLOR := Color("#9fe3ff")
-## The approved 4.2-second preview is played at 75% duration, including its quiet holds.
-const TELEPORT_ARRIVAL_DURATION := 3.15 * 0.5
+## The approved 4.2-second preview is played at 37.5% duration (twice as fast as the first integration).
+const TELEPORT_ARRIVAL_DURATION := 3.15 * 0.25
 const TELEPORT_DEPARTURE_DURATION := TELEPORT_ARRIVAL_DURATION * 0.5
 const TELEPORT_VISUAL_DURATION := TELEPORT_DEPARTURE_DURATION + TELEPORT_ARRIVAL_DURATION
 const FREEZE_PROJECTILE := preload("res://art/items/freeze_projectile.png")
@@ -425,6 +425,7 @@ func _start_rules() -> void:
 	# The Fair room is a test bed: it never applies the rookie wind lock (levels 1-9 keep calm air), so wind stays testable at level 1.
 	var rule_levels := PackedInt32Array([0, 0]) if fair_mode and not practice else seat_levels
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, rule_levels)
+	match_state.hold_turn_for_teleport = true
 	if not practice and purchased_loadouts.size() == 2:
 		match_state.purchased_items = true
 		for seat in 2:
@@ -707,7 +708,11 @@ func _release_charge(source: ChargeSource) -> void:
 
 
 func _advance_shot() -> void:
-	if not match_state.advance_shot():
+	if match_state.settle_hold and match_state.flights.is_empty():
+		# The turn changes only after the shooter has landed and the Bay animation is over.
+		if not teleport_visual.is_empty() or not match_state.finish_settle():
+			return
+	elif not match_state.advance_shot():
 		return
 	_consume_events()
 	if match_state.phase == MatchRules.Phase.FLIGHT:

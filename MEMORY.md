@@ -43,11 +43,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-10 · SD-12 · GM-15.5 Bay đổi lượt sau hoạt ảnh** — Lượt chỉ đổi sau khi Bay đáp xong và hoạt ảnh (nay 1,18 giây, nhanh gấp đôi) kết thúc; `settle_hold`/`finish_settle()`. Test đạt, chưa chụp render. [GM-15](docs/plan/sd-12-gunny-mechanics.md#gm-15--bay-nội-tại-có-hồi-chiêu)
 - **2026-12-10 · SD-12 · GM-15 Bay nội tại** — Mọi ghế có Bay miễn phí, hồi 2 lượt; Bay mua kèm bỏ chờ nhưng đặt lại hồi chiêu (`match_rules.gd` `charges_left`/`fire`). Test đạt, chưa chụp render HUD. [GM-15](docs/plan/sd-12-gunny-mechanics.md#gm-15--bay-nội-tại-có-hồi-chiêu)
 - **2026-12-10 · SD-19 · Kế hoạch tài khoản online** — Phân tích `profile.json` và 20 thao tác ghi hồ sơ, viết `docs/plan/sd-19-online-account.md`, thêm SD-19 vào lộ trình và tiến độ, chuyển E4 của SD-11 sang SD-19. Chốt Godot là FE, BE TypeScript + MongoDB; tra cách DDTank41 và gunny-online lưu dữ liệu. Chỉ đổi tài liệu.
 - **2026-12-10 · SD-16 · Mua số lượng lớn** — Thẻ Mua của đá/bùa/hòm mở hộp Chọn số lượng (gõ số, +10/+50/+100, Tối đa); dòng giỏ có ô gõ số, +10, +50, Max; `MAX_STACK` 99→999, `Shop.max_count`. `ui_smoke` đạt; chưa chụp render (máy thiếu `xvfb-run`), chưa commit. [Cách hoạt động](docs/plan/sd-16-shop.md#cách-hoạt-động)
 - **2026-12-09 · SD-11 · Hạng vũ khí theo cường hóa** — Túi: viền ô và ánh sáng dưới chân theo cấp vũ khí đang đeo (+4 vàng mờ, +8 tím bong bóng, +12 đỏ sét), nhân vật thu 3/4. `equipment/gear_rank.gd`, `ui_smoke` đạt, người dùng duyệt. Còn mở: hiện ngoài Túi không. [Thiết kế](docs/plan/sd-11-equipment.md#hạng-vũ-khí-theo-cường-hóa-4-8-12)
-- **2026-12-09 · SD-02 · Icon dock** — Codex vẽ bốn icon, người dùng duyệt bản lượt 1; tích hợp `3cb4f14` (`tools/cut_dock_icons.py`, `art/ui/dock/`, đĩa kem). `ui_smoke` lỗi "arena entry" cả với `lobby_hud.gd` cũ, chờ phiên khác xong rồi chạy lại. [Bàn giao](docs/STATUS.md#bàn-giao).
 
 ## Duy trì bộ nhớ
 

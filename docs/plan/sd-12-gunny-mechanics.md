@@ -512,5 +512,6 @@ HUD dưới có mặt số góc và Bay, thước lực, HP, Thể lực và N�
 | GM-15.2 | Dùng xong chờ 2 lượt trận (cùng bộ đếm `turn`, đúng với 1v1). |
 | GM-15.3 | Bay mua kèm bỏ qua thời gian chờ. Bản nội tại sẵn sàng thì dùng bản nội tại, giữ ô mua. Còn chờ thì tiêu một ô mua. Cả hai đặt lại hồi chiêu nội tại về 2 lượt. |
 | GM-15.4 | Vẫn 150 thể lực, vẫn loại trừ +1, +2, x3, Nộ. Phòng tập không có Bay. |
+| GM-15.5 | Bay đổi chỗ thành công thì lượt chỉ đổi sau khi đáp xong và hoạt ảnh kết thúc. Hoạt ảnh nhanh gấp đôi bản đầu, tổng 1,18 giây (cất 0,39, hạ 0,79). |
 
 **Nghiệm thu.** `tests/match_rules_items.gd` → `_check_purchased_teleport`: có Bay ở lượt đầu khi không mua gì; sau khi bắn không dùng lại ngay; ô mua chỉ bị trừ khi còn chờ; bắn bằng ô mua vẫn đặt lại hồi chiêu. Luật: [Bay nội tại và Bay mua kèm](../rules/health-and-skills.md#đạo-cụ). Còn thiếu ảnh render HUD (máy thiếu `xvfb-run`); huy hiệu số lần trên ô Bay đang cộng cả bản nội tại và ô mua.

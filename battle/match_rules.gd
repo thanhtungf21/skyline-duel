@@ -152,6 +152,10 @@ var item_charges := [{}, {}]
 var purchased_items := false
 ## Match turn at which each seat can fire Bay again. Skipped turns use the same turn counter.
 var teleport_ready_turn := PackedInt32Array([0, 0])
+## A front end that animates Bay sets this so the volley (and the turn change) waits for finish_settle().
+var hold_turn_for_teleport := false
+## True while a landed Bay is waiting for the front end to finish its animation.
+var settle_hold := false
 var flights: Array[Dictionary] = []
 var rounds_left := 0
 var active := 0
@@ -795,7 +799,7 @@ func _aim_impact(position: Vector2, velocity: Vector2, acceleration: Vector2,
 
 ## Advance the launch clock one gameplay tick. Returns whether the 25 Hz flight step ran.
 func advance_shot() -> bool:
-	if phase != Phase.FLIGHT:
+	if phase != Phase.FLIGHT or (settle_hold and flights.is_empty() and rounds_left == 0):
 		return false
 	_flight_step_progress += FLIGHT_STEPS_PER_SECOND
 	if _flight_step_progress < TICKS_PER_SECOND:
@@ -835,6 +839,17 @@ func advance_shot() -> bool:
 		return true
 	if rounds_left > 0:
 		return true
+	if settle_hold:
+		return true
+	_end_volley()
+	return true
+
+
+## End a volley that was held for the Bay animation: now the turn may change.
+func finish_settle() -> bool:
+	if not settle_hold or phase != Phase.FLIGHT:
+		return false
+	settle_hold = false
 	_end_volley()
 	return true
 
@@ -1055,6 +1070,7 @@ func _teleport_to(point: Vector2) -> void:
 			continue
 		events.append({"type": "teleport", "from": from, "to": spot, "ok": true})
 		feet[active] = spot
+		settle_hold = hold_turn_for_teleport and spot != from
 		return
 	events.append({"type": "teleport", "from": from, "to": from, "ok": false})
 

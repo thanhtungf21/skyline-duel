@@ -41,6 +41,9 @@ const HIDDEN_HATS := ["hat_scout", "hat_compass"]
 ## Sets that miss the Set requirements (docs/plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set): they still
 ## draw the old atlas body and bring no head of their own. Hidden for rework; owned copies stay saved.
 const HIDDEN_SETS := ["outfit_male_captain", "outfit_male_scout"]
+## Models with a style B head. MB-6 adds "female"; until then a female profile plays as male.
+static var PLAYABLE_FRAMES: Array[String] = ["male"]
+const GENDER_NAMES := {"male": "Nam", "female": "Nữ"}
 const DEMO_WEAPONS := [DEMO_DEFAULT_WEAPON, "weapon_grenade", "weapon_lightning"]
 const QUEST_ITEMS := {
 	"quest_cloud_dispatch": {"name": "Thư Bến Mây", "kind": "quest", "slot_type": "material",
@@ -114,6 +117,25 @@ static func starter(index := 0) -> Dictionary:
 	return loadout
 
 
+## Who may wear an item (SD-11 MB-11, after DDTank's NeedSex): "male", "female", or "" for both.
+## Only Sets carry one, because a Set covers the head with that model's hair; under MB-6 option A
+## every shirt, Set piece, hat, glasses and hair fits the one shared model B body.
+static func gender(id: String) -> String:
+	return item(id).get("gender", "")
+
+
+static func fits(id: String, body: String) -> bool:
+	var needed := gender(id)
+	return needed.is_empty() or needed == body
+
+
+## The model a loadout is drawn on. A saved model that has no playable head yet (female until MB-6)
+## falls back to male.
+static func frame(loadout: Dictionary) -> String:
+	var body: String = loadout.get("frame", "male")
+	return body if body in PLAYABLE_FRAMES else "male"
+
+
 static func visible_art(loadout: Dictionary, slot: String) -> String:
 	var item_id: String = loadout.get(slot, "")
 	if item_id.is_empty() and slot == "hair":
@@ -136,9 +158,10 @@ static func can_equip(id: String) -> bool:
 
 static func playable_loadout(loadout: Dictionary) -> Dictionary:
 	var playable := {}
+	var body := frame(loadout)
 	for slot: String in SLOTS:
 		var id: String = loadout.get(slot, "")
-		if can_equip(id) and item(id).slot_type == slot:
+		if can_equip(id) and item(id).slot_type == slot and fits(id, body):
 			playable[slot] = id
 	var kit := clothing_parts(playable.get("shirt", ""))
 	if kit.has("pants") and kit.pants == loadout.get("pants") and kit.boots == loadout.get("boots"):
@@ -146,13 +169,13 @@ static func playable_loadout(loadout: Dictionary) -> Dictionary:
 	else:
 		playable.erase("shirt")
 	if loadout.has("frame"):
-		playable.frame = "male"
+		playable.frame = body
 	return playable
 
 
 static func fitting_look(loadout: Dictionary) -> Dictionary:
 	var front := playable_loadout(loadout)
-	front.frame = "male"
+	front.frame = frame(loadout)
 	if not front.has("shirt") and not front.has("outfit"):
 		front.merge(clothing_parts("shirt_pilot"))
 	return front

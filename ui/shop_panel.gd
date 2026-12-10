@@ -1389,8 +1389,9 @@ func _kind(id: String) -> String:
 		return "%s · cấp %d" % [kind, stone.tier] if int(stone.tier) > 0 else kind + " · cộng dồn"
 	var days := int(Shop.offer(id).get("days", 0))
 	var kind: String = SLOT_NAMES.get(_slot(id), "Vật phẩm")
-	if _slot(id) == "outfit" and _name(id).contains(" · "):
-		kind += " " + _name(id).get_slice(" · ", 1).to_lower()
+	var gender: String = Catalog.GENDER_NAMES.get(Catalog.gender(id), "")
+	if not gender.is_empty():
+		kind += " " + gender.to_lower()
 	return "%s · %s" % [kind, "%d ngày" % days if days > 0 else "Vĩnh viễn"]
 
 

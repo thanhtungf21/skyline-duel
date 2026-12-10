@@ -1,5 +1,5 @@
 {
-  "catalog_revision": 15,
+  "catalog_revision": 16,
   "slots": {
     "hat": [
       {"item_id": "hat_cloud_cap", "name": "Mũ lưỡi trai NY", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap"},
@@ -34,17 +34,17 @@
       {"item_id": "hair_silver", "name": "Tóc Bạc xéo", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_silver"}
     ],
     "outfit": [
-      {"item_id":"outfit_male_pilot","name":"Phi công · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_pilot"},
-      {"item_id":"outfit_male_scout","name":"Trinh sát · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_scout"},
-      {"item_id":"outfit_male_courier","name":"Bưu tá Mây · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_courier"},
-      {"item_id":"outfit_male_mechanic","name":"Thợ máy · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_mechanic"},
-      {"item_id":"outfit_male_captain","name":"Thuyền trưởng · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_captain"},
-      {"item_id":"outfit_male_wind_ninja","name":"Nhẫn Giả Gió · Nam","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_male_wind_ninja"},
-      {"item_id":"outfit_female_pilot","name":"Phi công · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_pilot"},
-      {"item_id":"outfit_female_scout","name":"Trinh sát · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_scout"},
-      {"item_id":"outfit_female_courier","name":"Bưu tá Mây · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_courier_front"},
-      {"item_id":"outfit_female_mechanic","name":"Thợ máy · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_mechanic"},
-      {"item_id":"outfit_female_captain","name":"Thuyền trưởng · Nữ","kind":"cosmetic","slot_type":"outfit","appearance_id":"outfit_female_captain"}
+      {"item_id":"outfit_male_pilot","name":"Phi công · Nam","kind":"cosmetic","slot_type":"outfit","gender":"male","appearance_id":"outfit_male_pilot"},
+      {"item_id":"outfit_male_scout","name":"Trinh sát · Nam","kind":"cosmetic","slot_type":"outfit","gender":"male","appearance_id":"outfit_male_scout"},
+      {"item_id":"outfit_male_courier","name":"Bưu tá Mây · Nam","kind":"cosmetic","slot_type":"outfit","gender":"male","appearance_id":"outfit_male_courier"},
+      {"item_id":"outfit_male_mechanic","name":"Thợ máy · Nam","kind":"cosmetic","slot_type":"outfit","gender":"male","appearance_id":"outfit_male_mechanic"},
+      {"item_id":"outfit_male_captain","name":"Thuyền trưởng · Nam","kind":"cosmetic","slot_type":"outfit","gender":"male","appearance_id":"outfit_male_captain"},
+      {"item_id":"outfit_male_wind_ninja","name":"Nhẫn Giả Gió · Nam","kind":"cosmetic","slot_type":"outfit","gender":"male","appearance_id":"outfit_male_wind_ninja"},
+      {"item_id":"outfit_female_pilot","name":"Phi công · Nữ","kind":"cosmetic","slot_type":"outfit","gender":"female","appearance_id":"outfit_female_pilot"},
+      {"item_id":"outfit_female_scout","name":"Trinh sát · Nữ","kind":"cosmetic","slot_type":"outfit","gender":"female","appearance_id":"outfit_female_scout"},
+      {"item_id":"outfit_female_courier","name":"Bưu tá Mây · Nữ","kind":"cosmetic","slot_type":"outfit","gender":"female","appearance_id":"outfit_female_courier_front"},
+      {"item_id":"outfit_female_mechanic","name":"Thợ máy · Nữ","kind":"cosmetic","slot_type":"outfit","gender":"female","appearance_id":"outfit_female_mechanic"},
+      {"item_id":"outfit_female_captain","name":"Thuyền trưởng · Nữ","kind":"cosmetic","slot_type":"outfit","gender":"female","appearance_id":"outfit_female_captain"}
     ],
     "weapon": [
       {"item_id": "weapon_standard", "hold":{"muzzle_from_grip":[13.8,-3.0]}, "name": "Ống gió Mây", "kind": "weapon", "slot_type": "weapon", "appearance_id": "weapon_standard", "weapon_id": "standard", "attributes": {"attack":100,"defence":100,"agility":100,"luck":100}},

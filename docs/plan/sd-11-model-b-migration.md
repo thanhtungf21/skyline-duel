@@ -14,7 +14,7 @@ Một nhân vật chỉ được vẽ bằng model B khi **mọi** món đang m�
 | Mũ | Phi công, Bưu tá, Thuyền trưởng (ẩn chờ duyệt), Mào Tù Trưởng, NY | Trinh sát, La bàn ẩn (MB-3) |
 | Kính | Ba kính dùng được trên đầu B | Vẫn lấy **vùng cắt và neo từ atlas cũ** (`ProfileArt.GLASSES`, `FRONT_GLASSES`) rồi đặt theo mắt và tai đầu B, chưa vẽ trên khung đầu B |
 | Tay cầm | Bắp tay, cẳng tay của tờ `body_hold` | Giữ độ dài vẽ, chỉ gập ở khuỷu tới nắm tay của luật (MB-13) |
-| Giới tính | Hồ sơ có `frame` | `look()` trả `{}` khi `frame != "male"`; món chưa có trường giới (MB-11) |
+| Giới tính | Hồ sơ có `frame`; Set có trường `gender` (MB-11) | `look()` trả `{}` khi `frame != "male"`; `Catalog.PLAYABLE_FRAMES` chỉ có `male` tới MB-6 |
 
 Bảng việc và thứ tự ở mục kế tiếp. Các danh sách "việc làm bằng code" và "việc cần vẽ" lập ngày 2026-12-04 đã được thay bằng bảng MB-1…MB-17.
 
@@ -32,7 +32,7 @@ Mỗi hạng mục dùng mã `MB-n`; hình mới đi qua [hai cổng duyệt](..
 ### Hiện trạng giới tính trong code
 
 - Hồ sơ có trường `frame` (`"male"` hoặc `"female"`, kiểm bằng `Wardrobe.MODELS`), lưu trong loadout; `avatar_rig.gd` chọn mặt nữ/nam theo `frame`.
-- Món trang phục chưa có trường giới tính riêng trong `catalog.json`; chỉ phân biệt bằng ID (`outfit_male_*`) và `wardrobe_set`. `ui/equipment.gd:1242` tự gán `frame` khi mặc bộ.
+- Set có trường `gender` trong `catalog.json` (MB-11); món khác dùng chung. Mặc đồ không còn đổi `frame`.
 - Hai atlas cũ `art/equipment/outfits_male.png`, `outfits_female.png` vẫn là nguồn của bộ nữ; `profile_avatar_art.gd:140` chỉ vẽ model B khi `frame == "male"`.
 - Hệ quả: nhân vật nữ hiện luôn rơi về đường vẽ atlas cũ. Đây là lý do MB-6 phải xong trước khi xóa atlas.
 
@@ -50,7 +50,7 @@ Mỗi hạng mục dùng mã `MB-n`; hình mới đi qua [hai cổng duyệt](..
 | MB-8 | ~~Sửa thân cũ lệch tay và thần công~~ | **Hủy 2026-12-10:** bỏ thân cũ, không sửa | Không | Lỗi tự hết khi MB-5 và MB-7 thay thân cũ | MB-5, MB-7 |
 | MB-9 | Dọn model cũ | Chưa làm | Theo mục "Dọn model cũ" bên dưới, PR riêng | Chỉ làm khi MB-1 đến MB-7, MB-10 và MB-14 xong; xóa `art/equipment/profile/atlas-*.png`, `outfits_male.png`, `outfits_female.png` nếu không còn dùng, và mã atlas trong `ProfileArt`; `avatar_layers`, `ui_smoke` đạt | MB-1 đến MB-7, MB-10, MB-14 |
 | MB-10 | Rework trang phục cũ cho khớp model B | **Đã rà 2026-12-10** ([kết quả](#mb-10--rà-trang-phục-cũ-trên-model-b)): giữ Phi công, Nhẫn Giả Gió; vẽ lại thân 1, 2 (kéo theo Áo Chỉ huy, Dã ngoại), Bưu tá Mây, Thợ máy theo brief MB-5, bộ nữ theo MB-7; không món nào chỉ cần chỉnh tọa độ. Áo Giáp vai, Chần xanh để ngừng dùng (người dùng chọn 2026-12-10). Trước đó: áo lẻ (Giáp vai, Chần xanh, Dã ngoại, Chỉ huy) và bộ cũ được vẽ cho tỷ lệ ngang cũ, thân B dùng bản co lại | Bổ sung brief MB-5 (áo lẻ đi theo thân 1, 2). Ban đầu: rà từng món theo danh sách: cổ nằm trong cổ áo, vai, tay áo che cổ tay, hai chân, ba tư thế; lập danh sách món cần vẽ lại và món chỉ cần chỉnh tọa độ; gửi brief | Mỗi món cũ có kết luận "giữ", "chỉnh" hoặc "vẽ lại"; món "vẽ lại" qua hai cổng; ảnh trước/sau ở `captures/`; áo thay trọn thân khớp body size chuẩn | Không |
-| MB-11 | Cơ chế phân biệt trang phục theo giới tính | Hồ sơ có `frame`; món chưa có trường giới tính, chỉ có ID `outfit_male_*` | Thiết kế trường `gender` (`male`, `female`, `unisex`) trong `catalog.json`, kèm quy tắc: món khớp giới tính mới mặc được; mũ, kính, tóc dùng chung mặc định `unisex` nhưng có thể có bản riêng theo thân | Quyết định rõ cho đổi giới tính (MB-12): đồ không hợp được tháo hay cất; Túi và Cửa hàng lọc theo giới tính, Cửa hàng không bán món sai giới cho hồ sơ hiện tại (hoặc cho thử); `Profile` từ chối mặc sai giới; hồ sơ cũ migrate đúng; test hồ sơ và Túi | MB-6 |
+| MB-11 | Cơ chế phân biệt trang phục theo giới tính | **Đã làm 2026-12-10, phương án như DDTank** ([chi tiết](#mb-11--phân-biệt-trang-phục-theo-giới-tính)): Set có `gender`, `Catalog.fits`, `playable_loadout` bỏ Set sai giới, `Profile` từ chối lưu, mặc đồ không đổi giới, Túi hiện đồ sai giới và khóa nút Mặc, Cửa hàng ghi giới từ dữ liệu. Còn lại sau MB-6: nút Nam/Nữ cho model thử ở Cửa hàng. Trước đó: hồ sơ có `frame`; món chưa có trường giới tính, chỉ có ID `outfit_male_*` | Khi MB-6 xong: thêm `female` vào `PLAYABLE_FRAMES`, làm nút giới cho model thử. Ban đầu: thiết kế trường `gender` (`male`, `female`, `unisex`) trong `catalog.json`, kèm quy tắc: món khớp giới tính mới mặc được; mũ, kính, tóc dùng chung mặc định `unisex` nhưng có thể có bản riêng theo thân | Quyết định rõ cho đổi giới tính (MB-12): đồ không hợp được tháo hay cất; Túi và Cửa hàng lọc theo giới tính, Cửa hàng không bán món sai giới cho hồ sơ hiện tại (hoặc cho thử); `Profile` từ chối mặc sai giới; hồ sơ cũ migrate đúng; test hồ sơ và Túi | MB-6 |
 | MB-12 | Đổi giới tính | Chưa có | Thiết kế luồng (ở đâu, giá, giữ đồ không hợp), luật hồ sơ | Đổi `frame`, giữ đồ hợp, tháo hoặc cất đồ sai giới theo MB-11; có biên nhận sổ cái nếu thu phí; test hồ sơ; giao diện qua hai cổng | MB-6, MB-11 |
 | MB-13 | Tay cầm vũ khí theo góc | **Đã làm 2026-12-10.** Trước đó tay kéo giãn vì luật phóng đạn từ điểm cố định `(31, −17)` và vũ khí xoay quanh đầu nòng, nên vai → chuôi Pháo đổi từ 13 lên 31 đơn vị theo góc. Chốt R1: vũ khí xoay quanh nắm tay. Khi đó vai → nắm tay gần như không đổi, nên người dùng chọn **gập hai mảnh tay cũ ở khuỷu** thay cho bốn ảnh tay vẽ sẵn, cấu hình nắm tay B2 (cách vai 20,5, tay nâng 14° → 8°). Luật: `MatchRules.hold_fist`, `hold_muzzle`, `muzzle(angle)`; dữ liệu `hold` của từng vũ khí trong catalog. Avatar: `StyleB.arm_joints`, bỏ kéo giãn trong `StyleB._limb`. Concept và bản nháp: `captures/2026-12-10/tay-cam-goc/out/` | Hai cổng đã duyệt 2026-12-10 (concept `CONCEPT.md`, bản nháp `ingame/GHI-CHU-INGAME.md`) | Đạt: tay giữ độ dài ở mọi góc 0–90°, nắm tay nằm trên chuôi cả hai hướng; điểm phóng trùng đầu nòng; dải ngắm 15° → 78° mỗi 3° không nhảy hình; `avatar_layers` kiểm vai, vectơ chuôi → nòng của 14 vũ khí so với ảnh, nắm tay ở 0°, 15°, 45°, 65°, 78°, 90° cho bốn vũ khí cầm tay; `match_rules_items` và `ui_smoke` cập nhật lực trúng thẳng (45° còn 44%). Ảnh: [concept](../../screenshots/SD-11/tay-cam-goc/01-concept-cau-hinh-tay-1400.png), [trước/sau](../../screenshots/SD-11/tay-cam-goc/02-truoc-sau-960.png), [sau tích hợp](../../screenshots/SD-11/tay-cam-goc/04-sau-tich-hop-960.png), [dải ngắm](../../screenshots/SD-11/tay-cam-goc/06-dai-ngam-15-78-960.png) | Không |
 | MB-14 | Kính vẽ trên khung đầu B | Ba kính (Tròn, Lam, Tím) lấy vùng cắt và neo của atlas cũ (`ProfileArt.GLASSES`, `FRONT_GLASSES`), khớp theo mắt và tai đầu B trong `_draw_side_glasses`, `_draw_front_glasses` (L6) | Brief kính theo mẫu của loại món: vẽ đè lên ma-nơ-canh đầu B hai hướng (`fit/head_side.png`, `fit/head_front.png`), qua hai cổng | Ba kính là lớp ảnh trên khung đầu B, cùng gốc cắt chung, không có neo riêng; khớp mắt ở bốn biểu cảm và dưới mọi mũ đang mở; nằm đúng ở đầu nữ B; xóa `GLASSES`, `FRONT_GLASSES` và hai hàm khớp mắt–tai; `avatar_layers`, `ui_smoke` đạt; ảnh 960×540 và 640×360 | Không; phải xong trước MB-9 |
@@ -58,7 +58,7 @@ Mỗi hạng mục dùng mã `MB-n`; hình mới đi qua [hai cổng duyệt](..
 | MB-16 | Rig không làm méo khung | **Đã làm 2026-12-10, phương án A.** Người dùng đổi hướng: bỏ thở, chỉ phân biệt sống/gục, mọi nhân vật như nhau. Bỏ `PRONE_FLATTEN`, `PRONE_BREATH_PITCH`, `prone_breath`, `PROFILE_BREATH_*`, mặt `sad` và `tired`, tùy chọn `low_health`; thêm vòng đứng yên 3,6 s (lắc đầu một lần, nháy hai lần) và khóc 1,2 s sau mỗi lần trúng (`AvatarRig.idle_head_turn`, `is_blinking`, `is_crying`, `cry_tremble`); hướng chính diện qua `AvatarRig.front_actor`. Trước đó trúng đòn ép dẹt khung B tới (1,055; 0,890), thở giãn dọc 1,5–2,25%, mặt khóc chỉ 0,25–0,4 s ([đo](#mb-16--đo-phép-co-của-rig-trên-khung-b)) | Theo [DDTank 4.1 `STAND`, `CRY`](#mb-16--đo-phép-co-của-rig-trên-khung-b) | Đạt: khung B không co không đều ở đứng yên, bò, trúng nặng, bạo kích, cầm vũ khí (`avatar_layers` đo qua `fit_probe`, sai số 0); vòng đứng yên nháy đúng hai lần, lắc đầu trong 0,64 s; khóc hết sau 1,2 s; hướng chính diện bỏ phép co của gốc thân; `ui_smoke` đạt. Khác tiêu chí cũ: không còn co 5% cho thở và trúng, vì người dùng bỏ cả hai. Ảnh trước/sau 960×540 và 640×360: `captures/mb16/truoc`, `captures/mb16/sau` | Không |
 | MB-17 | Ma-nơ-canh và bộ kiểm cho thân nằm, thân cầm | **Đã làm 2026-12-10** (chưa thay ảnh nào trong game): ma-nơ-canh `fit/body_ground_{0,1,2}.png`, `fit/body_hold.png` kèm ảnh hướng dẫn `-guide.png` và vùng đầu `zones/<khung>-đầu.png`; bốn loại kiểm trong `fit.json`; `tools/pack_body_sheet.py` (`build`, `split`, `extract`, `pack`); `tools/body_fit_layout.gd` xuất bố cục từ `StyleB`; test `tests/body_fit.gd`. Trước đó Nhẫn Giả Gió phải căn tay: đầu thu 0,84–0,89, chân nén còn 0,65 (L9) | Dùng cho brief MB-5, MB-7 và khung tay theo góc của MB-13 | Đạt: tách tờ Phi công rồi ghép lại trùng pixel (cả hai tờ); `--self-test` của `pack_body_sheet.py` và `fit_check.py` đạt; `body_fit` đạt; Phi công và Nhẫn Giả đạt `fit_check` cả bốn khung; khung nằm gốc của Nhẫn Giả đặt theo cổ và đế bị `fit_check` chặn (677 px rộng so với khung 660, 2295 px ngoài khung) thay vì nén âm thầm; ảnh giả lập imagegen (phóng 1,37 lần, dời) căn lại đúng tỉ lệ 0,730 với sai số 2,31 | Không |
 
-Thứ tự làm đề xuất: MB-1, MB-2, MB-13, MB-15, MB-16 và MB-17 đã xong; MB-10 đã rà xong; MB-6 và MB-11 song song vì quyết định hình dáng và dữ liệu; sau đó MB-5, MB-7; MB-3, MB-4, MB-14 chen khi có lượt Codex; MB-12; MB-9 cuối cùng.
+Thứ tự làm đề xuất: MB-1, MB-2, MB-13, MB-15, MB-16 và MB-17 đã xong; MB-10 đã rà xong; MB-11 đã làm phần dữ liệu, luật và Túi; MB-6 tiếp theo; sau đó MB-5, MB-7; MB-3, MB-4, MB-14 chen khi có lượt Codex; MB-12; MB-9 cuối cùng.
 
 ### MB-6 · Phương án A: dùng chung thân B, khác đầu và đồ rời
 
@@ -145,7 +145,7 @@ Rà `equipment/style_b_art.gd`, `avatar_rig.gd`, `battle_avatar.gd`, `profile_av
 | L2 | Tay quyết định chỗ cầm, không phải ngược lại | **Đã đóng (MB-13).** Luật cho nắm tay theo góc, súng cầm tay đặt chuôi lên nắm tay, điểm phóng theo đầu nòng | — | MB-13 |
 | L3 | Mỗi tư thế là một khung cố định, mọi thân vẽ trên ma-nơ-canh | Thân 1 (Thuyền trưởng), 2 (Trinh sát) và áo lẻ là ảnh atlas cũ co về tỷ lệ B (`StyleB.draw_body` nhánh atlas, `ProfileArt.OUTFITS`, `ACTION_BODIES`, `KITS`) | Mỗi bộ có tờ `body_<tên>_{ground,hold,front}` (và tay theo góc) như `BODY_SHEETS[BODY_NINJA]`; bỏ nhánh atlas | MB-5, MB-7, MB-10, MB-9 |
 | L4 | Một sprite, một đường vẽ cho mọi màn | `ProfileArt.look()` trả `{}` khi có một món chưa lên B hoặc `frame != "male"`, khiến cả nhân vật chuyển sang đường atlas (`ProfileArt.draw_head/body/arm/front` trong `battle_avatar.gd`, `avatar_rig.gd`) | Sau MB-9 chỉ còn đường B. Món thiếu bản B thì ẩn món đó (hoặc không bán), không đổi cả nhân vật | MB-9 |
-| L5 | Nam và nữ cùng thân, `frame` chỉ đổi đầu | Điều kiện `frame == "male"` trong `ProfileArt.look()`; món chưa có trường giới | Bỏ điều kiện khi có đầu nữ B; thêm `gender` cho món | MB-6, MB-11 |
+| L5 | Nam và nữ cùng thân, `frame` chỉ đổi đầu | Điều kiện `frame == "male"` trong `ProfileArt.look()`; món chưa có trường giới | Bỏ điều kiện khi có đầu nữ B; `gender` cho Set đã có (MB-11) | MB-6 |
 | L6 | Không có neo riêng từng món | Kính lấy vùng cắt và neo của atlas cũ (`ProfileArt.GLASSES`, `FRONT_GLASSES`) rồi khớp theo mắt và tai đầu B (`_draw_side_glasses`, `_draw_front_glasses`) | Vẽ lại ba kính trên khung đầu B hai hướng, qua hai cổng; bỏ bảng `GLASSES` khỏi `ProfileArt` | MB-14 |
 | L7 | Gốc cắt là dữ liệu đo, không phải số chỉnh tay (đã sửa ở MB-15) | Gốc cắt từng món là hằng trong code: `CAPTAIN_*_ORIGIN`, `COURIER_*`, `NY_*`, `CHIEFTAIN_*`, `HAIR_LAYERS[HAIR_NINJA].side_origin` | Công cụ cắt ghi gốc vào tệp dữ liệu cạnh sprite; `StyleB` đọc từ đó; test kiểm gốc và cỡ nằm trong khung đầu chung. Gốc chỉ được sinh từ công cụ cắt, không chỉnh tay | MB-15 |
 | L8 | Rig chỉ dời và xoay cả khung | **Đã sửa (MB-16).** Nhánh B không dùng co khi nằm của rig cũ; trúng đòn từng ép dẹt khung B và thở giãn dọc | Bỏ thở và ép dẹt; khung chỉ dời, xoay | MB-16 |
@@ -268,6 +268,57 @@ Không món nào ở mức **chỉnh** (chỉ sửa tọa độ). Đã cân nh�
 2. **Để ngừng dùng**: giữ như hiện nay; MB-9 xóa vùng cắt atlas và mục `art` của hai áo, giữ mục món để hồ sơ cũ không lỗi.
 
 Người dùng chọn hướng 2: thân B đã có ba áo lẻ (Phi công, Chỉ huy, Dã ngoại), không cần thêm hai thân riêng.
+
+### MB-11 · Phân biệt trang phục theo giới tính
+
+Rà và làm 2026-12-10. Người dùng chọn giao diện như DDTank.
+
+**Hiện trạng code trước MB-11.**
+
+- Hồ sơ lưu `frame` trong loadout (`Profile._set_loadout`, kiểm `Wardrobe.MODELS`).
+- `Catalog.playable_loadout` và `fitting_look` luôn ghi đè `frame = "male"`, nên hiện chưa ai chơi được nhân vật nữ.
+- Mọi bộ nữ có `can_equip` false (không nằm trong `ProfileArt.SETS`), Túi và Cửa hàng ẩn chúng như đồ ngừng dùng.
+- Giới của món chỉ suy ra từ ID (`Wardrobe.model()` đọc chữ `female` trong tên Set).
+- Mặc một Set ở Túi tự đổi `frame` theo Set (`ui/equipment.gd`, nhánh `kit`).
+
+**Tham khảo.**
+
+- **DDTank 4.1** (`DDTank41` `7fcb552`):
+  - Mỗi món có `NeedSex`: 0 dùng chung, 1 nam, 2 nữ.
+  - Túi vẫn hiện đồ sai giới. Bấm mặc thì báo lỗi và không mặc (`bagAndInfo/bag/BagView.as`, kiểm `NeedSex != 0 && NeedSex != sex`; `ddt/data/player/SelfInfo.as`).
+  - Cửa hàng hiện mọi món, có nút chọn giới cho model thử đồ (`shop/view/ShopRightView.as` `_genderGroup`). Bấm vào món khác giới thì model thử tự đổi giới (`itemClick` → `setCurrentSex`).
+  - Phần thưởng sự kiện bỏ qua món sai giới (`Game.Server/GamePlayer.cs`, `SendEventLiveRewards`).
+  - Đổi giới bằng thẻ (`ChangeSexHandler.cs`, vật phẩm 11569).
+- **MapleStory** ([tin bù món khóa giới](https://maplestory.nexon.net/news/68891/ssb-gender-locked-item-issue-update), [bộ lọc Nam/Nữ/Chung của meowdb](https://meowdb.com/msclassic/item-db/cosmetic?subtype=Cash+Cape)):
+  - Có món khóa giới. Gói nào mặc được cả hai giới thì ghi rõ trong tin.
+  - Người chơi bị nhầm khi nhãn không rõ, nên Nexon phải bù.
+- **The Sims 4** ([hướng dẫn EA](https://help.ea.com/en/articles/the-sims/the-sims-4/gender-romance-attraction-guide/)): kho đồ lọc theo giới làm mặc định, người chơi bỏ bộ lọc để xem tất cả.
+
+| Hiện tại | Tham khảo | Khoảng cách | Mức |
+| --- | --- | --- | --- |
+| Giới đoán từ ID | Trường `NeedSex` riêng | Thiếu dữ liệu; Set mới đặt tên sai là mặc sai | Cao |
+| Mặc Set tự đổi giới nhân vật | Giới chỉ đổi bằng thẻ, không đổi khi mặc | Mặc đồ không được phép đổi giới (MB-12 mới đổi) | Cao |
+| Đồ sai giới ẩn khỏi Túi như đồ ngừng dùng | Túi hiện, khóa nút mặc, nói lý do | Người chơi tưởng mất đồ đã mua | Vừa |
+| Cửa hàng ẩn món không mặc được | DDTank hiện tất cả, đổi model thử; Sims lọc mặc định | Chưa có nhãn giới, chưa có bộ lọc | Vừa |
+
+**Dữ liệu và luật (đã làm).**
+
+1. **Trường `gender`** trong `catalog.json`: `"male"`, `"female"`, hoặc không ghi nghĩa là dùng chung (như `NeedSex` 0).
+   - Chỉ Set ghi giới, vì Set che cả đầu bằng tóc của giới đó (`SET_HEADS`). Món lẻ của Set (`piece_<set>_<slot>`) dùng chung: Áo Phi công mượn quần, giày của Set nên món lẻ không được khóa giới.
+   - Áo lẻ, mũ, kính, tóc, vũ khí mặc định dùng chung, theo phương án A: một thân B, khác đầu.
+2. **Luật mặc.** `Catalog.fits(id, frame)`. `playable_loadout` bỏ món không hợp `frame` (món vẫn còn trong hồ sơ). `Profile._set_loadout` từ chối loadout có món sai giới, vì loadout đó khác `playable_loadout`.
+3. **Mặc đồ không đổi giới.** Bỏ dòng tự gán `frame` khi mặc Set. Chỉ MB-12 được đổi `frame`.
+4. **Đổi giới (quyết định cho MB-12).** Món đang mặc mà sai giới thì tự tháo, vẫn nằm trong Túi, như DDTank. Không hoàn tiền, không xóa.
+5. **Hồ sơ cũ.** Không cần đổi phiên bản tệp: `frame` đã có, món sai giới chỉ rơi khỏi loadout khi đọc.
+6. **Còn ép nam tới khi MB-6 xong.** `Catalog.frame()` chỉ trả giới có trong `Catalog.PLAYABLE_FRAMES` (hiện chỉ `male`); MB-6 thêm `female`. Test bật tạm `female` để kiểm luật.
+
+**Giao diện (người dùng chọn phương án như DDTank, 2026-12-10).**
+
+- **Túi** (đã làm): vẫn hiện Set của giới kia, dòng loại ghi "· Nam" hoặc "· Nữ" lấy từ `Catalog.GENDER_NAMES`; nút Mặc Set khóa, dòng trạng thái và chú thích thẻ ghi "Chỉ nhân vật nam mặc được." (hoặc nữ); bấm hay chuột phải cũng không mặc. Set đang mặc vẫn tháo được.
+- **Cửa hàng**: hiện mọi món như cũ, dòng loại lấy giới từ dữ liệu ("Set nam", "Set nữ"); mua được món khác giới. **Chờ MB-6:** nút Nam/Nữ cho model thử và tự đổi model khi bấm món khác giới (`ShopRightView._genderGroup`, `itemClick`), vì chưa có đầu nữ B để thử đồ. Hiện bộ nữ vẫn ẩn vì chưa có hình B (`can_equip`), nên chưa có món khác giới nào hiện ra.
+- Áo lẻ, món lẻ của Set, mũ, kính, tóc, vũ khí dùng chung. Váy, nơ hay phụ kiện riêng giới về sau chỉ cần ghi `gender` trong `catalog.json`.
+
+**Kiểm.** `tests/wardrobe_gender.gd` (mới): mọi Set khai đúng giới, món lẻ và món khác dùng chung, `fits`, `frame` ép nam khi chưa có đầu nữ, `playable_loadout` bỏ Set sai giới và giữ áo, tóc dùng chung khi bật `female`, `_set_loadout` từ chối Set sai giới. `ui_smoke` thêm kiểm Túi với model nữ: Set nam vẫn hiện, có nhãn, nút khóa, bấm không mặc. `avatar_layers`, `body_fit`, `loot_box`, `fortune_chest`, `combat_power`, `admin_tools`, `character_level`, `room_state`, `match_rules_items` đạt. `catalog_revision` 15 → 16. Chưa chụp render: chưa có món khác giới hiện được ở Túi nếu không bật `female` bằng test.
 
 ## Dọn model cũ
 

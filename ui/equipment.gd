@@ -567,7 +567,7 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 ## The worn set with the selected item put on, for the ▲▼ beside the totals (SD-15 D9);
 ## empty when the item cannot be worn now or is already worn.
 func _try_on(worn_gear: Dictionary) -> Dictionary:
-	if bag_tab == "props" or not Catalog.can_equip(selected_id):
+	if bag_tab == "props" or not Catalog.can_equip(selected_id) or not _fits(selected_id):
 		return {}
 	if not Profile.is_active(Profile.item_record(profile, selected_id)):
 		return {}
@@ -582,7 +582,7 @@ func _try_on(worn_gear: Dictionary) -> Dictionary:
 
 ## Slot the selected item would go into, so that slot can light up (B5).
 func _fit_target() -> String:
-	if bag_tab != "clothes" or not Catalog.can_equip(selected_id):
+	if bag_tab != "clothes" or not Catalog.can_equip(selected_id) or not _fits(selected_id):
 		return ""
 	var slot: String = _definition(selected_id).get("slot_type", "")
 	return "kit" if slot == "shirt" else (slot if slot in FIT_SLOTS else "")
@@ -788,10 +788,26 @@ func _choose(index: int) -> void:
 		status.text = "Bấm lần nữa để mặc"
 
 
+## Whether the character being dressed may wear an item (Set gender, MB-11).
+func _fits(item_id: String) -> bool:
+	return Catalog.fits(item_id, Catalog.frame(draft))
+
+
+func _gender_lock(item_id: String) -> String:
+	return "Chỉ nhân vật %s mặc được." % Catalog.GENDER_NAMES.get(Catalog.gender(item_id), "").to_lower()
+
+
+func _is_worn(item_id: String) -> bool:
+	var slot: String = _definition(item_id).get("slot_type", "")
+	if slot == "outfit":
+		return Catalog.matches_outfit(draft, item_id)
+	return Catalog.wears_clothing_parts(draft, item_id) if slot == "kit" else draft.get(slot) == item_id
+
+
 func _wears_hint() -> bool:
 	var slot: String = _definition(selected_id).get("slot_type", "")
 	var record := Profile.item_record(profile, selected_id)
-	if slot.is_empty() or not Catalog.can_equip(selected_id) or not Profile.is_active(record):
+	if slot.is_empty() or not Catalog.can_equip(selected_id) or not _fits(selected_id) or not Profile.is_active(record):
 		return false
 	return not (Catalog.wears_clothing_parts(draft, selected_id) if slot == "kit" else draft.get(slot) == selected_id)
 
@@ -992,6 +1008,8 @@ func _refresh_tiles() -> void:
 		if active and bag_tab != "props" and Catalog.can_equip(item_id) \
 				and not Profile.is_active(Profile.item_record(profile, item_id)):
 			card.tooltip_text = title + "\nHết hạn · Chọn rồi bấm Gia hạn"
+		elif active and bag_tab != "props" and not _fits(item_id):
+			card.tooltip_text = title + "\n" + _gender_lock(item_id)
 		card.set("accessibility_name", title)
 		var chosen := active and _bag_row(selected_id) == item_id
 		var fill := BAG_SLOT if active else BAG_SLOT_EMPTY
@@ -1040,9 +1058,8 @@ func _refresh_bag() -> void:
 	_refresh_skins(standard)
 	if standard:
 		name = "Súng chuẩn"
-	var gender := ""
+	var gender: String = Catalog.GENDER_NAMES.get(Catalog.gender(selected_id), "")
 	if definition.has("wardrobe_set") or slot == "outfit":
-		gender = name.get_slice(" · ", 1)
 		name = name.get_slice(" · ", 0)
 	detail_name.text = name
 	detail_name.add_theme_font_size_override("font_size", 17)
@@ -1093,6 +1110,10 @@ func _refresh_bag() -> void:
 	secondary_action.text = "Gia hạn · %d Xu khóa" % Economy.price(Economy.Action.RENEW, selected_id) if renewable else "Mở Xưởng"
 	if renewable and Economy.problem(profile, Economy.Action.RENEW, selected_id) == "Thiếu Xu khóa":
 		detail_note.text = "Thiếu Xu khóa"
+	if not _fits(selected_id) and not worn:
+		# SD-11 MB-11: the Bag keeps gear made for the other model, as DDTank does, but will not put it on.
+		detail_action.disabled = true
+		detail_status.text = _gender_lock(selected_id)
 	if not lapsed.is_empty():
 		# Empty state for expired gear: say why it cannot be worn and whether it can be renewed.
 		if not renewable:
@@ -1219,6 +1240,9 @@ func _activate(equip_only := false) -> void:
 	var record := Profile.item_record(profile, selected_id)
 	if record.is_empty():
 		return
+	if not _fits(selected_id) and not _is_worn(selected_id):
+		status.text = _gender_lock(selected_id)
+		return
 	if not Profile.is_active(record):
 		if equip_only:
 			status.text = "Trang bị đã hết hiệu lực."
@@ -1239,8 +1263,6 @@ func _activate(equip_only := false) -> void:
 			draft.erase(part)
 		if not worn:
 			draft.merge(kit)
-		if not draft.has("frame"):
-			draft.frame = Wardrobe.model(Catalog.item(selected_id).get("wardrobe_set", ""))
 	elif draft.get(slot) == selected_id and not Catalog.is_standard_weapon(selected_id):
 		draft.erase(slot)
 	else:

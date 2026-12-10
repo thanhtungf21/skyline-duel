@@ -1348,6 +1348,18 @@ func _check_lobby() -> void:
 		"Wearing a set updates the shared rig")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft == saved and Profile.loadout(Profile.load_profile()) == saved, "Taking off a set restores and saves the original outfit")
+	# SD-11 MB-11: dressing a female model, the Bag keeps the male Set but will not put it on.
+	Catalog.PLAYABLE_FRAMES.append("female")
+	browser.draft.frame = "female"
+	browser.show_owned("outfit_male_pilot")
+	_check(browser.detail_action.disabled and browser.detail_status.text == "Chỉ nhân vật nam mặc được."
+		and browser.detail_type.text.ends_with("· Nam") and "outfit_male_pilot" in browser.visible_ids,
+		"The bag lists a Set made for the other model, labels it and locks Mặc Set")
+	browser._activate()
+	_check(not browser.draft.has("outfit") and browser.status.text == "Chỉ nhân vật nam mặc được.",
+		"Activating the other model's Set says why and wears nothing")
+	Catalog.PLAYABLE_FRAMES.erase("female")
+	await _restore_bag(browser, saved)
 	browser.show_owned(Economy.FORGE_ITEM)
 	_check(browser.selected_id == Economy.FORGE_ITEM and browser.detail_name.text.begins_with("Áo Phi công"),
 		"Selecting the forgeable Áo shows its detail")

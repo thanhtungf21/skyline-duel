@@ -38,7 +38,7 @@ Skyline chưa có trang sức, thẻ x2, VIP hay vũ khí WOW. Món nào chưa c
 
 | Nhóm DDTank | Skyline | Lý do |
 | --- | --- | --- |
-| Áo hiếm | 5 trang phục đang bán: Mũ Phi công, Áo Chỉ huy, Tóc Vuốt xanh, Set Thuyền trưởng, Set Trinh sát | Cùng vai trò "đồ đẹp hiếm". Kính chưa có hình model B nên chưa vào |
+| Áo hiếm | 5 dòng trang phục đang bán: Mũ Phi công, Áo Chỉ huy, Tóc Vuốt xanh, hai dòng Set Nhẫn Giả Gió (thay Set Thuyền trưởng và Trinh sát đã ẩn ngày 2026-12-10; trúng dòng thứ hai khi đã có thì đổi 150 Vàng) | Cùng vai trò "đồ đẹp hiếm". Kính chưa có hình model B nên chưa vào |
 | Châu báu, Đá tăng bậc | Bùa may 50%, Bùa bảo vệ | Cùng vai trò "đồ hỗ trợ rèn hiếm" |
 | Trang sức +1/+2/+3 | Vàng 60 / 150 / 400 | Chưa có trang sức. Ba bậc giữ nhịp nhỏ, vừa, to |
 | Đá thuộc tính 1–4 | Đá Chu Tước, Huyền Vũ, Thanh Long, Bạch Hổ C1–C4 | Có sẵn, cùng tên |
@@ -84,7 +84,7 @@ Ba bậc: **Thường**, **Khá** và **Hiếm**. Bậc Hiếm là các món DDT
 | Bùa may 50% | Hiếm | 25 | 600 |
 | 500 kinh nghiệm | Hiếm | 35 | — |
 | 300 Xu khóa | Hiếm | 35 | — |
-| Mũ Phi công, Áo Chỉ huy, Tóc Vuốt xanh, Set Thuyền trưởng, Set Trinh sát (5 dòng) | Hiếm | 35 mỗi dòng | 150 nếu đã có |
+| Mũ Phi công, Áo Chỉ huy, Tóc Vuốt xanh, Set Nhẫn Giả Gió ×2 (5 dòng) | Hiếm | 35 mỗi dòng | 150 nếu đã có |
 
 Bảng có 37 dòng, 13 dòng Hiếm. Mỗi vòng trung bình có khoảng 6 ô Hiếm, ít nhất 2.
 

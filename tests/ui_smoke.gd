@@ -597,7 +597,7 @@ func _check_profile_migration() -> void:
 	var basic_weapons: Array = migrated.items.filter(func(record: Dictionary) -> bool:
 		return Catalog.item(record.item_id).has("combat"))
 	_check(basic_weapons.size() == 9, "Existing profiles receive all nine basic weapons once")
-	var outfit_id := "outfit_male_scout"
+	var outfit_id := "outfit_male_wind_ninja"
 	var outfit_instance: String = Profile.item_record(migrated, outfit_id).instance_id
 	var dressed := Profile.loadout(migrated)
 	dressed.outfit = outfit_id
@@ -1299,11 +1299,11 @@ func _check_lobby() -> void:
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		for id: String in retired:
 			data.items.append(Profile.new_item(id))
-		# SD-16: the shop sells these two Sets, so a new guest starts without them.
-		for id: String in ["outfit_male_captain", "outfit_male_scout"]:
+		# SD-16: the shop sells this Set, so a new guest starts without it.
+		for id: String in ["outfit_male_wind_ninja"]:
 			if Profile.item_record(data, id).is_empty():
 				data.items.append(Profile.new_item(id))
-		return OK) == OK, "The fixture owns archived clothes and the two shop Sets")
+		return OK) == OK, "The fixture owns archived clothes and the shop Set")
 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
 	_check(menu.current_page == "bag" and browser.visible, "The toolbar opens the owned inventory")
 	_check(retired.all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
@@ -1329,8 +1329,8 @@ func _check_lobby() -> void:
 	browser.show_page(Profile.load_profile())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _mouse_click(browser.filters.back().get_global_rect().get_center())
-	_check(browser.visible_ids.size() == 3 and "outfit_male_scout" in browser.visible_ids
-		and "outfit_male_captain" in browser.visible_ids, "The Set tab contains only the compatible presets")
+	_check(browser.visible_ids.size() == 2 and "outfit_male_pilot" in browser.visible_ids
+		and "outfit_male_wind_ninja" in browser.visible_ids, "The Set tab contains only the compatible presets")
 	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft.get("outfit") == "outfit_male_pilot"
@@ -1474,10 +1474,13 @@ func _check_lobby() -> void:
 		"The deals column shows today's set and deals; Hot lists them first, then the rest")
 	_check(Array(today.deals).all(func(id: String) -> bool: return Shop.price(id, shop.day) < Shop.list_price(id)),
 		"Featured deals cost less for the day")
-	_check(Shop.featured(shop.day) == today and Shop.featured(shop.day + 1).hero != today.hero,
+	# The hero turns daily once two or more Sets are on sale (SD-11 hid Thuyền trưởng and Trinh sát).
+	var set_count := Array(Shop.items("apparel", shop.day)).filter(func(id: String) -> bool:
+		return Catalog.item(id).slot_type == "outfit").size()
+	_check(Shop.featured(shop.day) == today and (set_count < 2 or Shop.featured(shop.day + 1).hero != today.hero),
 		"The featured rotation repeats within a day and turns the next day")
 	await _mouse_click(shop.section_tabs.apparel.get_global_rect().get_center())
-	_check(shop.section == "apparel" and shop.card_ids.has("hair_swept") and shop.card_ids.has("outfit_male_captain")
+	_check(shop.section == "apparel" and shop.card_ids.has("hair_swept") and shop.card_ids.has("outfit_male_wind_ninja")
 		and not shop.card_ids.has("weapon_brass") and not shop.card_ids.has("glasses_mist"),
 		"Apparel lists compatible cosmetics and sets, never archived ones")
 	shop.search.text = "Kính Sương"
@@ -1659,9 +1662,9 @@ func _check_lobby() -> void:
 	fortune.escape()
 	_check(not fortune.visible, "Escape closes the fortune view")
 	shop.bag_link.visible = bag_link_shown
-	var owner := {"items": [Profile.new_item("outfit_male_captain")], "stones": {},
+	var owner := {"items": [Profile.new_item("outfit_male_wind_ninja")], "stones": {},
 		"wallet": {"gold": 0, "premium": 0, "bound": 9999}}
-	_check(Shop.problem(owner, {"outfit_male_captain": 1}, shop.day).begins_with("Đã có")
+	_check(Shop.problem(owner, {"outfit_male_wind_ninja": 1}, shop.day).begins_with("Đã có")
 		and Shop.problem(owner, {Stones.key("luck", 3): 1}, shop.day) == "Thiếu 750 Vàng",
 		"Owned sets cannot be bought twice and missing Gold names the shortfall")
 	await _mouse_click(shop.bag_link.get_global_rect().get_center())
@@ -2116,9 +2119,9 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 		and browser.draft.pants == "piece_outfit_male_scout_pants"
 		and browser.draft.boots == "piece_outfit_male_scout_boots" and browser.draft.outfit == base.outfit,
 		"An approved Kit changes all three garments under the worn Set")
-	browser.show_owned("outfit_male_scout")
+	browser.show_owned("outfit_male_wind_ninja")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.rig.loadout.outfit == "outfit_male_scout" and browser.draft.hair == base.hair,
+	_check(browser.rig.loadout.outfit == "outfit_male_wind_ninja" and browser.draft.hair == base.hair,
 		"The preview displays the selected Set, and base hair stays equipped")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(not browser.draft.has("outfit") and browser.draft.boots == "piece_outfit_male_scout_boots",

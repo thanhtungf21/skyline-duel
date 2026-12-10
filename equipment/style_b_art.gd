@@ -31,6 +31,14 @@ const CAPTAIN_SIDE = preload("res://art/equipment/body/chuan/hat_captain_side.pn
 const CAPTAIN_FRONT_ORIGIN := Vector2(402, 297)
 const CAPTAIN_SIDE_ORIGIN := Vector2(254, 242)
 const HAT_CAPTAIN := 3
+# Courier cap, option B approved 2026-12-07: the atlas newsboy cap bent onto the B head canvases
+# (captures/2026-12-07/sd11-mu-buu-ta/). Side: visor root at (905, 573), crown 87 px over the skull,
+# back edge meeting the nape at (366, 729), level with the ear top. Front: brim y 628 (centre) to 686.
+const COURIER_FRONT = preload("res://art/equipment/body/chuan/hat_courier_front.png")
+const COURIER_SIDE = preload("res://art/equipment/body/chuan/hat_courier_side.png")
+const COURIER_FRONT_ORIGIN := Vector2(418, 318)
+const COURIER_SIDE_ORIGIN := Vector2(248, 279)
+const HAT_COURIER := 2
 const CHIEFTAIN_FRONT = preload("res://art/equipment/body/chuan/hat_chieftain_front.png")
 const CHIEFTAIN_SIDE = preload("res://art/equipment/body/chuan/hat_chieftain_side.png")
 const CHIEFTAIN_FRONT_ORIGIN := Vector2(133, 9)
@@ -123,8 +131,8 @@ const FOREARM := [Rect2(1645, 330, 370, 165), Vector2(1690, 400), Vector2(1950, 
 
 ## Style B has three hair styles, the Pilot kit and the Nhẫn Giả Gió Set natively.
 ## Bodies 1 (Thuyền trưởng) and 2 (Trinh sát) reuse the authored horizontal atlas
-## shrunk to the B stature; the courier piece is re-anchored on the bigger B head and the captain
-## cap has its own layers on the B head canvases. Glasses are mounted on the B eye and ear like the
+## shrunk to the B stature; the courier and captain caps have their own layers on the B head
+## canvases. Glasses are mounted on the B eye and ear like the
 ## atlas mounts them. Anything else keeps the authored atlas so nothing is drawn on a head it was
 ## not fitted to.
 static func applies(look: Dictionary) -> bool:
@@ -306,8 +314,10 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 		canvas.draw_set_transform_matrix(head)
 		canvas.draw_texture_rect(CAPTAIN_SIDE, Rect2(seat + (CAPTAIN_SIDE_ORIGIN - SIDE_NECK) * scale,
 			CAPTAIN_SIDE.get_size() * scale), false, tint)
-	elif look.hat >= 2:
-		_atlas_hat(canvas, head, look.hat, seat, scale, tint)
+	elif look.hat == HAT_COURIER:
+		canvas.draw_set_transform_matrix(head)
+		canvas.draw_texture_rect(COURIER_SIDE, Rect2(seat + (COURIER_SIDE_ORIGIN - SIDE_NECK) * scale,
+			COURIER_SIDE.get_size() * scale), false, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -318,20 +328,7 @@ static func _hair_origin(index: int, view: String, shared: Vector2) -> Vector2:
 
 ## Hats drawn over the cut "under hat" hair layer instead of the full hairstyle.
 static func _hair_under_hat(hat: int) -> bool:
-	return hat == 1 or hat == HAT_CAPTAIN or hat == ProfileArt.HAT_NY
-
-
-## Atlas hat (courier piece) re-anchored on the bigger B head: the old skull offset is
-## mapped at the B head scale, the hat sprite is enlarged by HEAD_K so it covers the crown.
-## Known to sit low (old atlas offset applied in B units); the captain cap moved off this path.
-static func _atlas_hat(canvas: CanvasItem, head: Transform2D, hat: int, seat: Vector2,
-		scale: float, tint: Color) -> void:
-	var item: Array = ProfileArt.HATS[hat - 1]
-	var at: Vector2 = seat + (ProfileArt.SKULL - ProfileArt.NECK) * scale + item[3]
-	canvas.draw_set_transform_matrix(head)
-	ProfileArt.paint(canvas, ProfileArt.ACCESSORIES, item[0], item[1], at,
-		Vector2(item[2].x, item[2].y) * HEAD_K, tint)
-	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	return hat == 1 or hat == HAT_COURIER or hat == HAT_CAPTAIN or hat == ProfileArt.HAT_NY
 
 
 ## The atlas glasses, laid from the ear to the eye of the B head (as ProfileArt.glasses_mount does).
@@ -397,9 +394,10 @@ static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary,
 	elif look.hat == HAT_CAPTAIN:
 		var hat_at := FRONT_FACE.position + (CAPTAIN_FRONT_ORIGIN - FRONT_BOUNDS.position) * k
 		canvas.draw_texture_rect(CAPTAIN_FRONT, Rect2(hat_at, CAPTAIN_FRONT.get_size() * k), false, tint)
+	elif look.hat == HAT_COURIER:
+		var hat_at := FRONT_FACE.position + (COURIER_FRONT_ORIGIN - FRONT_BOUNDS.position) * k
+		canvas.draw_texture_rect(COURIER_FRONT, Rect2(hat_at, COURIER_FRONT.get_size() * k), false, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
-	if look.hat == 2:
-		_atlas_front_hat(canvas, actor, look.hat, tint)
 
 
 ## Atlas front bodies at the B stature: collar on the higher B neck, soles on the ground line.
@@ -410,15 +408,6 @@ static func _atlas_front_body(canvas: CanvasItem, actor: Transform2D, body: int,
 	var scale := Vector2(ProfileArt.FRONT_BODY_WIDTH * BODY_K,
 		-neck.y / (float(entry[2]) - entry[1].y))
 	ProfileArt.paint(canvas, ProfileArt.FRONT, entry[0], entry[1], neck, scale, tint)
-	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
-
-
-## Atlas front hats, on the same portrait slot the fitted B head fills.
-static func _atlas_front_hat(canvas: CanvasItem, actor: Transform2D, hat: int, tint: Color) -> void:
-	var item: Array = ProfileArt.FRONT_HATS[hat - 1]
-	canvas.draw_set_transform_matrix(actor)
-	ProfileArt.paint(canvas, ProfileArt.FRONT, item[0], item[1], item[3],
-		Vector2(item[2].x, item[2].y), tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

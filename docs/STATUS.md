@@ -13,7 +13,8 @@ Cập nhật 2026-12-08. Bảng dưới là trạng thái từng hạng mục. V
 - **SD-11 · Set hóa thân** — Đã vẽ tờ dáng cầm Pháo và tay rời của năm hóa thân cùng Phi công nằm sấp. Chờ duyệt và chọn hướng ở cổng A. Nghiệm thu bản đầu: qua hai cổng duyệt, chín vũ khí đeo, rút và bắn được, che hết chibi, đọc được bốn trạng thái ở hai cỡ, không đổi vùng trúng. [Thiết kế](design/set-hoa-than.md)
 - **SD-11 · Set Nhẫn Giả Gió** — Hai cổng đã duyệt, đã tích hợp (`outfit_male_wind_ninja`, Cửa hàng 320, catalog revision 12). `avatar_layers` và `ui_smoke` đạt. Chờ chơi thử. [Thiết kế](design/set-nhan-gia-gio.md)
 - **SD-11 · Mũ Thuyền trưởng** — Concept F đã duyệt và đã vào code, mũ vẫn ẩn. Chờ chụp `tools/captures/sd11_captain_hat.gd` trên WSL để duyệt ảnh sau xử lý, rồi mới mở mũ.
-- **SD-11 · Mũ khác** — Trinh sát, La bàn còn ẩn; Mũ Bưu tá còn tụt trong trận (`_atlas_hat`). P2 mặc định không đội mũ.
+- **SD-11 · Mũ khác** — Trinh sát, La bàn còn ẩn. Mũ Bưu tá đã đặt lại trên đầu model B (duyệt 2026-12-10). P2 mặc định không đội mũ.
+- **SD-11 · Set chờ làm lại** — Set Thuyền trưởng và Trinh sát ẩn bằng `Catalog.HIDDEN_SETS` (2026-12-10) vì còn thân atlas cũ và không có đầu riêng; bảng rơi chuyển sang Set Nhẫn Giả Gió.
 - **SD-11 · Chuyển model B** — Còn ẩn Tóc Buộc, Tóc Bạc xéo và các set chưa chuyển; model nữ B và đổi giới tính chưa xong. [Kế hoạch](plan/sd-11-model-b-migration.md)
 - **SD-07 · SD-11** — Băng/Lựu Đạn còn kiểm render; teleport tia xanh còn chơi thử; Pow Pháo 3 viên đã chốt nhưng chưa đổi luật. [Quyết định](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo)
 - **SD-14 · SD-02 · Tia đỏ admin và chuyển động HUD** — Đã chạy test và quay video ngày 2026-12-07, chờ người dùng xem và duyệt.

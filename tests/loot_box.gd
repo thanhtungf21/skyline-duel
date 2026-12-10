@@ -84,8 +84,8 @@ func _initialize() -> void:
 	# A Set drop also grants its pieces, like buying it.
 	profile = Profile._starter_profile()
 	profile.stones[BOX] = 1
-	_check(LootBox._open(profile, BOX, 1, "set", [_roll_for(lines, "outfit_male_scout")] as Array[float]) == OK
-		and Shop.owned(profile, "outfit_male_scout"), "A Set drop lands in the bag")
+	_check(LootBox._open(profile, BOX, 1, "set", [_roll_for(lines, "outfit_male_wind_ninja")] as Array[float]) == OK
+		and Shop.owned(profile, "outfit_male_wind_ninja"), "A Set drop lands in the bag")
 
 	if not failed:
 		print("PASS: loot box table, pity, refunds and receipts")

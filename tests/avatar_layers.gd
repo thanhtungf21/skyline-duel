@@ -45,6 +45,11 @@ func _check_authored_profiles() -> void:
 	for id: String in Catalog.HIDDEN_HATS:
 		_check(not Catalog.can_equip(id) and not Catalog.playable_loadout({"hat": id}).has("hat"),
 			"Hidden hats cannot appear in a playable loadout: %s" % id)
+	for id: String in Catalog.HIDDEN_SETS:
+		_check(not Catalog.can_equip(id) and not Catalog.playable_loadout({"outfit": id}).has("outfit")
+			and Catalog.offer(id).is_empty(), "Hidden Sets cannot be worn or bought: %s" % id)
+	_check(Catalog.can_equip("outfit_male_pilot") and Catalog.can_equip("outfit_male_wind_ninja"),
+		"The Pilot and Nhẫn Giả Gió Sets stay available")
 	_check(Catalog.can_equip("hat_cloud_cap") and Catalog.playable_loadout({"hat": "hat_cloud_cap"}).get("hat") == "hat_cloud_cap",
 		"The NY cap remains available under the former cloud cap ID")
 	_check(not Catalog.starter(1).has("hat"), "The second starter does not wear a hidden captain hat")

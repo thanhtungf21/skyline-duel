@@ -84,7 +84,7 @@ Bảng nằm ở `loot_boxes` trong `equipment/catalog.json`. Tổng trọng s�
 | Bùa bảo vệ ×1 | 30 | 3% | ✓ |
 | Đá cường hóa cấp 3 ×1 | 20 | 2% | ✓ |
 | Mũ Phi công · Áo Chỉ huy | 10 mỗi món | 1% mỗi món | ✓ |
-| Set Thuyền trưởng · Set Trinh sát | 5 mỗi món | 0,5% mỗi món | ✓ |
+| Set Nhẫn Giả Gió (hai dòng, thay Set Thuyền trưởng và Trinh sát đã ẩn ngày 2026-12-10) | 5 mỗi dòng | 1% cả hai dòng | ✓ |
 
 Tính theo giá shop, giá trị kỳ vọng khoảng 118 Vàng mỗi hòm (tính trang phục bằng 150 Vàng), gần bằng giá 120 Vàng. Tổng món hiếm là 8%: không có pity thì trung bình 12,5 hòm ra một món hiếm, có pity thì tối đa 10 hòm.
 

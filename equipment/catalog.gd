@@ -39,6 +39,9 @@ const DIAGONAL_ICONS := {
 const DEMO_DEFAULT_WEAPON := "weapon_cannon"
 const HIDDEN_HATS := ["hat_scout", "hat_compass", "hat_captain",
 	"piece_outfit_male_captain_hat"]
+## Sets that miss the Set requirements (docs/plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set): they still
+## draw the old atlas body and bring no head of their own. Hidden for rework; owned copies stay saved.
+const HIDDEN_SETS := ["outfit_male_captain", "outfit_male_scout"]
 const DEMO_WEAPONS := [DEMO_DEFAULT_WEAPON, "weapon_grenade", "weapon_lightning"]
 const QUEST_ITEMS := {
 	"quest_cloud_dispatch": {"name": "Thư Bến Mây", "kind": "quest", "slot_type": "material",
@@ -120,7 +123,7 @@ static func visible_art(loadout: Dictionary, slot: String) -> String:
 
 
 static func can_equip(id: String) -> bool:
-	if id in HIDDEN_HATS:
+	if id in HIDDEN_HATS or id in HIDDEN_SETS:
 		return false
 	match item(id).get("slot_type", ""):
 		"hat": return ProfileArt.HAT_IDS.has(id)

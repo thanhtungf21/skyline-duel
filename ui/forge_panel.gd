@@ -809,6 +809,10 @@ func _enhance_once() -> void:
 		# Read before the bench drops what ran out.
 		stop_reason = _shortage()
 		_result += " Đã dừng rèn liên tục."
+	elif running and success:
+		# A hit ends the run: the player decides whether to push on from the new level.
+		running = false
+		_result += " Đã dừng rèn liên tục."
 	# Reuse the same recipe while affordable. Once stopped, keep only stones still in stock.
 	var available: Dictionary = profile.stones.duplicate()
 	for index in range(enhance_stones.size() - 1, -1, -1):

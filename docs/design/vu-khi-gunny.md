@@ -219,13 +219,59 @@ Các vũ khí Gunny chưa có trong Skyline: Thương Cổ, Boomerang, Búa Mino
 1. **Bậc "đặc biệt" theo mẫu SUPER.** Ba chỉ số 145, một chỉ số 25, sát thương 230, Delay cao nhất. Nhận qua thành tựu hoặc nhiệm vụ, không bán, đúng như Gunny. Cách này giữ cân bằng với 9 vũ khí WOW hiện có mà vẫn có món để săn.
 2. **Mỗi vũ khí đặc biệt cần một cơ chế riêng.** Dữ liệu gốc gần như không phân biệt chúng. Skyline có thể tự đặt:
    - **Thương Cổ: xuyên.** Giáo bay theo hướng (đúng hình 16/32 hướng), Pow dùng `pierce` như Sấm Sét để xuyên giáp. Góc tới 90° như gunny-online để có đòn cắm thẳng xuống. Pow đổi thành tượng cánh xoay, nổ mặt trời có mặt tượng.
-   - **Boomerang: quỹ đạo quay về.** Cả DDTank lẫn gunny-online đều không có cơ chế này, Skyline phải tự thiết kế. Sau đỉnh cầu vồng, đạn quay đầu về phía người ném (thêm một đoạn ngang ngược chiều), trúng được mục tiêu ở hai lượt đi và về, mỗi lần ăn một phần sát thương. Pow là sao sáu cánh: nổ hai lần hoặc tách thành nhiều cánh khi quay về. Cơ chế mới, cần mô phỏng trong `match_rules.gd` và bài test riêng.
+   - **Boomerang: không quay về (chốt 2026-12-10).** Cả DDTank lẫn gunny-online đều không có đường bay quay về, và người dùng không muốn thêm. Boomerang bay cầu vồng như vật ném khác. Nét riêng nằm ở đạn xoay, Pow "một cánh → nhiều cánh hợp thể" (hình của Skyline, không chép sao tim của Gunny), pháo hoa lễ hội và hố Pow rộng hơn hố thường (`471`: Radii 65 so với 55). Brief concept: `captures/2026-12-10/vu-khi-boomerang/BRIEF.md` (không commit).
    - **Búa Minotaure: đòn tập trung.** Bán kính nhỏ, sát thương cao (như `671`: Power 1,6, Radii 45), không khoét hố lớn. Có chém tím lúc ra đòn (12 frame trong ảnh tham khảo) làm tín hiệu Pow.
 3. **Bpow đổi hình bóng.** Theo quy luật ở trên, mỗi vũ khí mới nên có đạn Pow khác hẳn đạn thường, nổ Pow có lõi sáng ở tick 2–6. Ảnh tham khảo cho nhịp 25 tick để tham khảo thời lượng.
 4. **Sửa lệch Túi Vũ Khí** (Pow 1 viên trong Skyline, 3 viên trong Gunny) nếu muốn bám gốc. Đây là quyết định luật trận, cần hỏi trước.
 5. **Mỗi vũ khí đặc biệt một chủ đề linh vật:** bộ lạc (Thương Cổ), quỷ ngưu (Minotaure), lễ hội (Boomerang, trái tim, pháo hoa hồng). Chủ đề dẫn hướng màu cho cả đạn, nổ và hình cầm tay.
 
 Bước tiếp theo nếu làm: chọn vũ khí, ghi tiêu chí nghiệm thu vào kế hoạch, rồi viết brief concept theo [quy trình yêu cầu trang bị](../workflow/asset-requests.md). Concept phải vẽ mới, chỉ lấy ảnh tham khảo làm đối chiếu.
+
+## Rà Pháo, Lựu Đạn, Sấm Sét theo dữ liệu Gunny (2026-12-10)
+
+Ba món demo, đối chiếu với các bảng trên. Mã đọc ở `battle/match_rules.gd`, `equipment/battle_weapon_art.gd`, `battle/arena.gd` và `equipment/catalog.json` trên nhánh `sd-11/tho-va-trung-don`. Đây là danh sách vấn đề để bàn, chưa sửa gì.
+
+### Số liệu Pow
+
+Sát thương Pow lên một mục tiêu khi mọi viên trúng, chưa tính giáp và chí mạng:
+
+| Vũ khí | Skyline | Bội số | DDTank (`BallList`) | gunny-online |
+|---|---|---|---|---|
+| Lựu Đạn | 220 × 1,24 = 273 | ×1,24 | ×1,3 | ×1,7 |
+| Pháo | 3 × 225 × 0,52 × 1,5 = 527 | ×2,34 | 3 × 0,6 = ×1,8 | 3 × 0,6 × 1,7 = ×3,06 |
+| Sấm Sét | 3 × 220 × 0,52 × 1,49 = 511 | ×2,32, thêm xuyên 65% giáp | ×1,8 | ×3,06 |
+
+1. **Pow ba viên mạnh gần gấp đôi Lựu Đạn.** Ở DDTank, Pow ba viên mạnh hơn Pow một viên khoảng 1,4 lần (1,8 so với 1,3). Ở Skyline, con số này là 1,9 lần. Thêm hai điều làm khoảng cách rộng hơn:
+   - **Ba viên hội tụ.** `spread_speed_scales` chỉnh tốc độ hai viên bên để cả ba rơi gần điểm giữa (giới hạn 17% tốc độ). DDTank để ba viên tỏa ra, nên chỉ trúng đủ khi bắn gần.
+   - **Mỗi viên tung chí mạng riêng.** Sấm Sét có May 275, khả năng chí mạng mỗi viên khoảng 24% (Lựu Đạn khoảng 17%, Pháo khoảng 10%). Pow Sấm Sét có ba lần tung và xuyên 65% giáp. Lựu Đạn có Thủ 275 (giáp khoảng 22%), nên chính là món bị xuyên nhiều nhất.
+
+   Ước tính Pow trúng đủ lên người cầm Lựu Đạn, có tính giáp và chí mạng trung bình: Sấm Sét khoảng 540, Pháo khoảng 430, Lựu Đạn khoảng 230. Lựu Đạn đổi lại được hố to và Thủ cao, nhưng Pow của nó gần như không đáng dùng.
+   Hướng sửa (cần chọn):
+   - Giảm hệ số mỗi viên từ 0,52 xuống 0,4 cho Pháo và Sấm Sét (ra ×1,8 như DDTank).
+   - Hoặc bỏ hội tụ khi Pow để ba viên tỏa như x3.
+   - Hoặc tăng Pow Lựu Đạn lên ×1,5 kèm hố Pow rộng hơn (DDTank `111` Radii 65 so với 55).
+2. **Trường `pow` mang hai nghĩa.** Với món một viên, `pow` là bội số cả phát. Với món ba viên, `pow` nhân thêm vào mỗi viên, còn hệ số 0,52 nằm cứng trong `_launch_round` (`0.52 if three_way`). Đọc catalog thấy "Pháo ×1,5" mà thật ra là ×2,34. Nên tách thành `pow` (bội số) và `pow_shot_scale` (hệ số mỗi viên) trong `combat`, hoặc ghi tổng bội số vào mô tả món.
+3. **Pow không đổi hố của món một viên.** `crater` chỉ giảm ×0,7 khi Pow ba viên. Lựu Đạn Pow (ngư lôi) khoét hố bằng bom thường. DDTank tăng Radii khi Bpow ở mọi món một viên.
+4. **Góc.** Lựu Đạn 45–78° (DDTank 55–70°), Pháo 20–65° (DDTank 20–50°, gunny-online 15–60°), Sấm Sét 20–65° (DDTank 25–60°, gunny-online 15–90°). Pháo thiên góc thấp trong Gunny, ở Skyline mất đặc trưng này vì trùng góc với Sấm Sét.
+5. **Delay theo vũ khí chưa có.** DDTank có P8 riêng: Pháo 1, Lựu Đạn 2, Sấm Sét 4. Skyline tính delay từ Nhanh và Công/10, nên Pháo (Công 275) lại chậm hơn Sấm Sét (Công 33), ngược với gốc. Muốn bám gốc thì thêm `delay` vào `combat` và cộng trong `turn_delay`.
+
+### Hình và cách vẽ
+
+6. **Pow Pháo và Sấm Sét chỉ phóng to.** `beam_shot` dùng cùng texture, nhân 1,4 và thêm quầng. Quy luật 1 (Bpow đổi hình bóng) mới có ở Lựu Đạn (bom → ngư lôi). Gunny đổi Pháo nổ thành pháo thăng thiên, đổi tia trắng thành tia hồng tím.
+7. **Ba viên Pow vẽ chồng thành một.** `beam_shot` không dùng `lane` hay `flight.scale`, và ba viên hội tụ, nên trên sân trông như một viên. Kế hoạch SD-11 đã ghi "độ chồng của bó tia" là việc còn mở. Giỏ Đồ đã có cách tách bằng màu theo `lane`.
+8. **Nổ Pow thiếu lõi sáng.** `pow_impact` của Pháo là vòng cam kèm tia, của Sấm Sét là vòng kèm hồ quang. Cả hai không có lõi trắng-vàng ở đầu (quy luật 2). Lõi chỉ đến từ nổ thường (`progress < 0.36`). Ngư lôi Lựu Đạn thì có lõi.
+9. **Màu Pháo lệch sprite.** Sprite Pháo đỏ (ống pháo hoa, chốt 2026-12-04), đạn đỏ-cam, nhưng `ITEMS.cannon.color` vẫn là xanh `#75d6f6`. Mảnh văng ở `impact` lấy màu này, nên Pháo nổ ra chấm xanh.
+10. **Sấm Sét dùng hai bảng màu.** Đạn và đuôi xanh lơ (`SHOT_ART.lightning.trail` `#59e9ff`). Chớp nòng, nhánh đuôi, nổ và Pow dùng vàng (`ELECTRIC` `#ffd326`). Hào quang Nộ HK-2 lại là trắng viền xanh. Cần chọn một màu cho đạn thường và một màu khác hẳn cho Pow.
+11. **Hình tia khác hình người dùng đã chốt.** Người dùng đã chốt hình tia ở HK-3 (kế hoạch SD-11): một dải, không nhánh, nhọn hai đầu, giữ hình suốt đời tia. `lightning_tail` vẫn có nhánh và đổi hình 12 lần/giây. `_arc` có nhánh (`fork`). HK-3 ghi rõ người dùng sẽ dùng hình này để rework Sấm Sét.
+12. **Vẽ đạn rải ở ba nơi.**
+    - Pháo và Sấm Sét: texture `SHOT_ART` cùng `beam_shot`.
+    - Lựu Đạn: `bomb` và `torpedo` vẽ bằng mã.
+    - Nổ Pow Lựu Đạn: `_draw_torpedo_blast` nằm trong `arena.gd`, còn nổ Pow hai món kia nằm trong `WeaponArt`.
+
+    `arena.gd` cũng rẽ nhánh cứng theo tên (`blast.id in ["cannon", "lightning"]`, `id == "grenade"`). Nhánh `"cannon"` và `"lightning"` trong `WeaponArt.projectile` không còn ai gọi: `battle_avatar.gd` chỉ gọi với kiểu `kit`/`quiver`. Nên gom về một bảng trong `WeaponArt`, mỗi món khai báo đạn thường, đạn Pow, vệt, nổ và nổ Pow. Khi đó món mới như Boomerang chỉ cần thêm dữ liệu, không thêm nhánh.
+13. **Ngư lôi không có vòng +ST.** `bomb` có vòng vàng khi có đạo cụ sát thương, `torpedo` thì không.
+
+Thứ tự gợi ý: 1–3 (cân bằng, cần quyết định của người dùng và cập nhật `tests/match_rules_items.gd`). Tiếp theo là 9 và 12 (sửa nhanh, không đổi hình đã duyệt). 6–8, 10, 11 là đổi hình, cần đi qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
 
 ## Chưa làm
 

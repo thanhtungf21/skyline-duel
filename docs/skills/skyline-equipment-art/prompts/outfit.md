@@ -19,8 +19,8 @@ Theo [hai cổng duyệt](../../../workflow/asset-requests.md#hai-cổng-duyệt
 
 | Tờ | Nội dung |
 | --- | --- |
-| `<id>-cam.png` | Áo trên ma-nơ-canh `body_hold`: tư thế cầm vũ khí, thấy rõ cổ, hai vai, khuỷu. Một bản có vũ khí, một bản ẩn vũ khí để xem vai. |
-| `<id>-nam-bo.png` | Áo trên ma-nơ-canh `body_ground`, đủ 3 khung nằm và bò |
+| `<id>-cam.png` | Áo trên ma-nơ-canh `fit/body_hold.png` (thân, bắp tay, cẳng tay ở đúng chỗ trong tờ): thấy rõ cổ, hai vai, khuỷu. Thêm một bản ghép có vũ khí. |
+| `<id>-nam-bo-0.png`, `-1`, `-2` | Áo trên ma-nơ-canh `fit/body_ground_0.png`, `_1`, `_2`: mỗi khung nằm và bò một ảnh, không vẽ cả dải |
 | `<id>-dung.png` | Áo nhìn thẳng trên ma-nơ-canh `body_front` (đầu B2, khung 1705×2150): cằm đè cổ áo, đế giày y 1787 (D1.3), rộng kể cả tay ≤ 0,7 bề ngang đầu. Dùng cho sảnh, Túi, phòng, HUD |
 | `<id>-ghep.png` | Áo ghép cùng đầu, 2 bộ phối (một có mũ, một không), nhìn cả hai hướng. Đặt cạnh áo hiện có cùng bậc. |
 | `<id>-nho.png` | Cùng các khung trên thu về đúng cỡ 960×540 và 640×360 trên nền sân |
@@ -41,13 +41,15 @@ Không mũ, không kính, không vũ khí.
 
 Đính kèm ma-nơ-canh thân đúng tư thế. Các mốc hiện dùng lấy từ `equipment/style_b_art.gd`, đo từ góc trên trái của tờ gốc:
 
-| Khung | Mốc cần giữ khi tạo ảnh |
-| --- | --- |
-| `body_ground` | Cổ ba tư thế lần lượt (454, 271), (1156, 271), (1863, 271). Đường đế y=519. |
-| `body_hold` | Cổ (681, 203), vai cầm (670, 395), đường đế y=520. |
-| `body_front` | Khung 1705×2150, cằm y=1222, đường đế y=1787. |
+| Khung | Ma-nơ-canh | Mốc cần giữ khi tạo ảnh |
+| --- | --- | --- |
+| Nằm, bò | `fit/body_ground_0.png`, `_1`, `_2` | Thân nằm trọn trong khung xanh, đế trên đường xanh lá, cổ áo chạm mép đầu (xem `-guide.png`) |
+| Cầm | `fit/body_hold.png` | Như trên; vai, khuỷu, cổ tay ở các chấm cam |
+| Đứng thẳng | `fit/body_front.png` | Khung 1705×2150, cằm y=1222, đường đế y=1787 |
 
-Thêm vào prompt: “Paint on the supplied pose canvas. Preserve its size, top-left origin, neck, joints and sole line. Export the body layer in the same coordinate system.” Dùng cùng lớp thân để ghép bản xem trước. `fit_check.py --kind outfit_front` kiểm được khung chính diện. Với hai tờ trận, đối chiếu các mốc trên bản ghép Godot. Chi tiết ở [body size chuẩn](../../../design/body-size-chuan.md).
+Đưa imagegen **một ma-nơ-canh mỗi lần**, kèm ảnh `-guide.png` cùng tên để thấy khung và mốc. Đầu B trên ma-nơ-canh là mốc cố định: giữ nguyên đầu, chỉ vẽ áo lên thân xám. Thêm vào prompt: “Paint the outfit on the grey body of the supplied canvas. Keep the bald head, the canvas size and every pixel outside the body unchanged. Keep the whole body inside the blue frame; the feet stay on the green line.” Nếu thân dài hơn khung, sinh lại; không thu nhỏ hay nén sau.
+
+Đưa ảnh vào game theo [thân nằm và thân cầm](../../../design/body-size-chuan.md#thân-nằm-và-thân-cầm-mb-17): `align_to_mannequin.py` → `pack_body_sheet.py extract` → `fit_check.py` → `pack_body_sheet.py pack`. `fit_check.py --kind outfit_front` kiểm khung chính diện.
 
 Áo có thể che hoặc để lộ các phần của ma-nơ-canh theo thiết kế; đánh giá độ khớp và chuyển động theo ma-nơ-canh, không áp đặt phải lộ bộ phận cụ thể.
 

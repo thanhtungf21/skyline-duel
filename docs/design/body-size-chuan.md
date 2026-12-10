@@ -97,10 +97,36 @@ tools/fit_check.py san-xuat/C1-dau-ngang-toc.png --over-mannequin \
 
 `--over-mannequin` dùng khi họa sĩ vẽ thẳng lên ảnh ma-nơ-canh: công cụ giữ lại phần khác với ma-nơ-canh làm lớp món. `--preview` ghi ảnh ma-nơ-canh, vùng tô màu và món chồng lên để duyệt.
 
+### Thân nằm và thân cầm (MB-17)
+
+Tờ `body_ground` (ba khung nằm cạnh nhau) và `body_hold` (thân cầm, bắp tay, cẳng tay) quá rộng và quá nhỏ để imagegen vẽ lại một lần mà không lệch. Mỗi khung có canvas riêng trong `fit/`:
+
+| Canvas | Ma-nơ-canh và hướng dẫn | Nội dung |
+| --- | --- | --- |
+| `body_ground_0`, `_1`, `_2` | `body_ground_N.png`, `body_ground_N-guide.png` | Một khung nằm hoặc bò |
+| `body_hold` | `body_hold.png`, `body_hold-guide.png` | Thân cầm, bắp tay và cẳng tay ở đúng chỗ trong tờ |
+
+Ma-nơ-canh là thân Phi công làm xám cộng đầu B trọc, đặt đúng như trong trận (`StyleB.draw_head` trên `draw_body`). Đầu là phần không đổi để `align_to_mannequin.py` căn, và cho người vẽ thấy tỉ lệ thân thật. Ảnh hướng dẫn vẽ khung (xanh dương), đường đế (xanh lá), cổ (đỏ, nằm dưới đầu) và khớp tay (cam). Vùng đầu ở `zones/<canvas>-đầu.png`.
+
+Bố cục lấy thẳng từ `StyleB` qua [`tools/body_fit_layout.gd`](../../tools/body_fit_layout.gd). Khi đổi khung, cổ, đế hay tỉ lệ trong `style_b_art.gd`, chạy lại `tools/pack_body_sheet.py build`; [`tests/body_fit.gd`](../../tests/body_fit.gd) báo khi `fit.json` lệch code.
+
+```sh
+tools/align_to_mannequin.py align ao-nam-0.png --base art/equipment/body/chuan/fit/body_ground_0.png \
+  --ignore 33,586,693,866 --patch --out can/ao-nam-0.png   # hộp --ignore: build in ra cho từng canvas
+tools/pack_body_sheet.py extract can/ao-nam-0.png --canvas body_ground_0 --out lop/ao-nam-0.png
+tools/fit_check.py lop/ao-nam-0.png --fit art/equipment/body/chuan/fit/fit.json --kind body_ground_0
+tools/pack_body_sheet.py pack --ground lop/ao-nam-0.png lop/ao-nam-1.png lop/ao-nam-2.png \
+  --hold lop/ao-cam.png --out-dir ingame/ --name <tên>
+```
+
+- `extract` giữ phần trong khung, xóa vùng đầu rồi lấp lại một dải 16 px dưới mép đầu bằng màu thân bên cạnh, vì đầu nhích theo nhịp thở và xoay khi trúng đạn.
+- `fit_check` với loại thân: **chặn** khi hơn 20 px nằm ngoài khung (game cắt mất, nên vẽ lại chứ không nén); cảnh báo khi điểm thấp nhất lệch đường đế quá 12 px, khi thân không chạm mép đầu, khi khớp tay không có hình.
+- `pack` ghi `body_<tên>_ground.png`, `body_<tên>_hold.png` theo đúng bố cục `StyleB.BODY_SHEETS` đang đọc. `split` cắt một tờ có sẵn thành các lớp canvas (tách rồi ghép tờ Phi công trùng pixel).
+
 ## Quy trình một món mới
 
-1. Đưa ảnh ma-nơ-canh của ô cho người vẽ, kèm [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md). Yêu cầu sửa trực tiếp trên ảnh, giữ nguyên khung và vị trí.
-2. Nếu ảnh trả về khác khung, căn về ma-nơ-canh bằng `align_to_mannequin.py`. Rồi chạy `fit_check`. Lỗi chặn thì sinh lại, không sửa tay.
+1. Đưa ảnh ma-nơ-canh của ô cho người vẽ, kèm [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md). Yêu cầu sửa trực tiếp trên ảnh, giữ nguyên khung và vị trí. Áo: mỗi khung thân một ảnh, theo [thân nằm và thân cầm](#thân-nằm-và-thân-cầm-mb-17).
+2. Nếu ảnh trả về khác khung, căn về ma-nơ-canh bằng `align_to_mannequin.py`. Rồi chạy `fit_check`. Lỗi chặn thì sinh lại, không sửa tay hay nén cho vừa.
 3. Trình preview kèm phần trăm phủ và cảnh báo. Người duyệt chốt kiểu dáng.
 4. Tích hợp: món chỉ cần tên ảnh, kèm độ lệch nhỏ nếu thật cần. Không đo điểm neo hay tỉ lệ riêng.
 

@@ -21,6 +21,194 @@
         2150
       ],
       "mannequin": "body_front.png"
+    },
+    "body_ground_0": {
+      "size": [
+        968,
+        898
+      ],
+      "mannequin": "body_ground_0.png",
+      "guide": "body_ground_0-guide.png",
+      "head_zone": "zones/body_ground_0-đầu.png",
+      "sheet": "ground",
+      "sheet_offset": [
+        7,
+        -336
+      ],
+      "sheet_frames": [
+        [
+          40.0,
+          250.0,
+          660.0,
+          280.0
+        ]
+      ],
+      "frames": [
+        [
+          33.0,
+          586.0,
+          660.0,
+          280.0
+        ]
+      ],
+      "head": {
+        "at": [
+          -97.97,
+          -157.72
+        ],
+        "scale": 0.766870317002882
+      },
+      "neck": [
+        447.0,
+        607.0
+      ]
+    },
+    "body_ground_1": {
+      "size": [
+        974,
+        898
+      ],
+      "mannequin": "body_ground_1.png",
+      "guide": "body_ground_1-guide.png",
+      "head_zone": "zones/body_ground_1-đầu.png",
+      "sheet": "ground",
+      "sheet_offset": [
+        703,
+        -336
+      ],
+      "sheet_frames": [
+        [
+          735.0,
+          250.0,
+          670.0,
+          280.0
+        ]
+      ],
+      "frames": [
+        [
+          32.0,
+          586.0,
+          670.0,
+          280.0
+        ]
+      ],
+      "head": {
+        "at": [
+          -91.97,
+          -157.72
+        ],
+        "scale": 0.766870317002882
+      },
+      "neck": [
+        453.0,
+        607.0
+      ]
+    },
+    "body_ground_2": {
+      "size": [
+        976,
+        898
+      ],
+      "mannequin": "body_ground_2.png",
+      "guide": "body_ground_2-guide.png",
+      "head_zone": "zones/body_ground_2-đầu.png",
+      "sheet": "ground",
+      "sheet_offset": [
+        1407,
+        -336
+      ],
+      "sheet_frames": [
+        [
+          1440.0,
+          250.0,
+          690.0,
+          280.0
+        ]
+      ],
+      "frames": [
+        [
+          33.0,
+          586.0,
+          690.0,
+          280.0
+        ]
+      ],
+      "head": {
+        "at": [
+          -88.97,
+          -157.72
+        ],
+        "scale": 0.766870317002882
+      },
+      "neck": [
+        456.0,
+        607.0
+      ]
+    },
+    "body_hold": {
+      "size": [
+        1940,
+        1126
+      ],
+      "mannequin": "body_hold.png",
+      "guide": "body_hold-guide.png",
+      "head_zone": "zones/body_hold-đầu.png",
+      "sheet": "hold",
+      "sheet_offset": [
+        107,
+        -563
+      ],
+      "sheet_frames": [
+        [
+          140.0,
+          180.0,
+          660.0,
+          350.0
+        ],
+        [
+          1100.0,
+          280.0,
+          340.0,
+          220.0
+        ],
+        [
+          1645.0,
+          330.0,
+          370.0,
+          165.0
+        ]
+      ],
+      "frames": [
+        [
+          33.0,
+          743.0,
+          660.0,
+          350.0
+        ],
+        [
+          993.0,
+          843.0,
+          340.0,
+          220.0
+        ],
+        [
+          1538.0,
+          893.0,
+          370.0,
+          165.0
+        ]
+      ],
+      "head": {
+        "at": [
+          -122.6,
+          -211.48
+        ],
+        "scale": 0.980233429394813
+      },
+      "neck": [
+        574.0,
+        766.0
+      ]
     }
   },
   "kinds": {
@@ -73,6 +261,160 @@
     },
     "outfit_front": {
       "canvas": "body_front"
+    },
+    "body_ground_0": {
+      "canvas": "body_ground_0",
+      "frames": [
+        [
+          33.0,
+          586.0,
+          660.0,
+          280.0
+        ]
+      ],
+      "points": {},
+      "touch": {
+        "đầu": {
+          "zone": "zones/body_ground_0-đầu.png",
+          "grow": 2,
+          "min_share": 0.03
+        }
+      },
+      "sole": {
+        "y": 855.0,
+        "frame": 0,
+        "tolerance": 12
+      }
+    },
+    "body_ground_1": {
+      "canvas": "body_ground_1",
+      "frames": [
+        [
+          32.0,
+          586.0,
+          670.0,
+          280.0
+        ]
+      ],
+      "points": {},
+      "touch": {
+        "đầu": {
+          "zone": "zones/body_ground_1-đầu.png",
+          "grow": 2,
+          "min_share": 0.03
+        }
+      },
+      "sole": {
+        "y": 855.0,
+        "frame": 0,
+        "tolerance": 12
+      }
+    },
+    "body_ground_2": {
+      "canvas": "body_ground_2",
+      "frames": [
+        [
+          33.0,
+          586.0,
+          690.0,
+          280.0
+        ]
+      ],
+      "points": {},
+      "touch": {
+        "đầu": {
+          "zone": "zones/body_ground_2-đầu.png",
+          "grow": 2,
+          "min_share": 0.03
+        }
+      },
+      "sole": {
+        "y": 855.0,
+        "frame": 0,
+        "tolerance": 12
+      }
+    },
+    "body_hold": {
+      "canvas": "body_hold",
+      "frames": [
+        [
+          33.0,
+          743.0,
+          660.0,
+          350.0
+        ],
+        [
+          993.0,
+          843.0,
+          340.0,
+          220.0
+        ],
+        [
+          1538.0,
+          893.0,
+          370.0,
+          165.0
+        ]
+      ],
+      "points": {
+        "cổ tay dưới": [
+          1843.0,
+          978.0
+        ],
+        "cổ tay trên": [
+          1283.0,
+          978.0
+        ],
+        "khuỷu dưới": [
+          1583.0,
+          963.0
+        ],
+        "khuỷu trên": [
+          1083.0,
+          953.0
+        ],
+        "vai": [
+          563.0,
+          958.0
+        ]
+      },
+      "touch": {
+        "đầu": {
+          "zone": "zones/body_hold-đầu.png",
+          "grow": 2,
+          "min_share": 0.03
+        }
+      },
+      "sole": {
+        "y": 1083.0,
+        "frame": 0,
+        "tolerance": 12
+      }
+    }
+  },
+  "texture_scale": 2,
+  "sheets": {
+    "ground": {
+      "origin": [
+        41,
+        250
+      ],
+      "texture_size": [
+        1046,
+        140
+      ],
+      "pilot": "../body_ground.png"
+    },
+    "hold": {
+      "origin": [
+        137,
+        177
+      ],
+      "texture_size": [
+        941,
+        179
+      ],
+      "pilot": "../body_hold.png"
     }
   }
 }

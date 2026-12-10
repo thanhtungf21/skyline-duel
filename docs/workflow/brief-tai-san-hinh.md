@@ -57,7 +57,9 @@ Thứ tự món: <món 1>, <món 2>, ... Món sau bắt đầu cổng A khi món
 
 Yêu cầu chung:
 - Món đeo vẽ trên ma-nơ-canh chuẩn, giữ nguyên khung. Ảnh lệch khung thì căn bằng
-  `tools/align_to_mannequin.py`.
+  `tools/align_to_mannequin.py`. Áo: mỗi khung nằm và khung cầm một ảnh trên ma-nơ-canh
+  `art/equipment/body/chuan/fit/body_ground_N.png`, `body_hold.png`, không vẽ cả dải.
+- Ảnh nguồn tạo ở cỡ bằng ma-nơ-canh hoặc lớn hơn; không phóng ảnh nhỏ lên.
 - Nhãn, thước, tọa độ, vòng bán kính vẽ đè bằng script (PIL), không để AI vẽ chữ số.
 - Nền là sân thật của game (<Bến Mây/Cầu Vồng>). Không thêm nhân vật, cảnh hay vật trang trí ngoài brief.
 - Có bản thu nhỏ đúng cỡ 960×540 và 640×360.
@@ -69,7 +71,8 @@ Trình xong thì **dừng**. Liệt kê những điểm người dùng cần ch�
 ## 4. Cổng B · Bản nháp ingame (`out/<id>/ingame/`)
 Chỉ làm khi cổng A của món đó đã duyệt. Vẫn không ghi vào `art/`, `equipment/`.
 - Sprite nền trong suốt tách từ concept đã duyệt.
-- `tools/fit_check.py` (món đeo), kết quả đưa vào thư mục.
+- `tools/fit_check.py` (món đeo), kết quả đưa vào thư mục. Áo: tách và ghép tờ trận bằng
+  `tools/pack_body_sheet.py` (`extract`, `pack`); thân vượt khung thì sinh lại, không nén.
 - Chụp Godot 960×540 và 640×360 trên màn hình ảo (`docs/workflow/screen-capture.md`)
   bằng cảnh preview tạm. Đủ tư thế đã trình ở cổng A, cả hai hướng.
 - `GHI-CHU-INGAME.md`: mốc đo được trên sprite, chỗ lệch so với concept, việc cần làm khi tích hợp.

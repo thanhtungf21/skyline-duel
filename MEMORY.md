@@ -42,7 +42,7 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
-- **2026-12-10 · SD-11 · Model B: kế hoạch, MB-1, brief MB-13** — Chốt hướng khung cố định, bảng MB-1…MB-16 và lệch L1–L8; mở mũ Thuyền trưởng (`avatar_layers`, `ui_smoke`, `loot_box`, `fortune_chest` đạt); brief tay cầm 4 góc. [Kế hoạch](docs/plan/sd-11-model-b-migration.md)
+- **2026-12-10 · SD-11 · Model B: kế hoạch, MB-1, brief MB-13** — Chốt hướng khung cố định, bảng MB-1…MB-16 và lệch L1–L8; mở mũ Thuyền trưởng (`avatar_layers`, `ui_smoke`, `loot_box`, `fortune_chest` đạt); brief tay cầm 4 góc. MB-17 xong: ma-nơ-canh thân nằm/cầm có đầu B làm mốc, `tools/pack_body_sheet.py` (build/split/extract/pack), loại kiểm thân trong `fit_check`, test `body_fit`; áo mới vẽ từng khung rồi đi align → extract → fit_check → pack. [Kế hoạch](docs/plan/sd-11-model-b-migration.md)
 - **2026-12-10 · SD-12 · GM-15.5 Bay đổi lượt sau hoạt ảnh** — Lượt chỉ đổi sau khi Bay đáp xong và hoạt ảnh (nay 1,18 giây, nhanh gấp đôi) kết thúc; `settle_hold`/`finish_settle()`. Test đạt, chưa chụp render. [GM-15](docs/plan/sd-12-gunny-mechanics.md#gm-15--bay-nội-tại-có-hồi-chiêu)
 - **2026-12-10 · SD-12 · GM-15 Bay nội tại** — Mọi ghế có Bay miễn phí, hồi 2 lượt; Bay mua kèm bỏ chờ nhưng đặt lại hồi chiêu (`match_rules.gd` `charges_left`/`fire`). Test đạt, chưa chụp render HUD. [GM-15](docs/plan/sd-12-gunny-mechanics.md#gm-15--bay-nội-tại-có-hồi-chiêu)
 - **2026-12-10 · SD-19 · Kế hoạch tài khoản online** — Phân tích `profile.json` và 20 thao tác ghi hồ sơ, viết `docs/plan/sd-19-online-account.md`, thêm SD-19 vào lộ trình và tiến độ, chuyển E4 của SD-11 sang SD-19. Chốt Godot là FE, BE TypeScript + MongoDB; tra cách DDTank41 và gunny-online lưu dữ liệu. Chỉ đổi tài liệu.

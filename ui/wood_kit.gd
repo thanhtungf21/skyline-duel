@@ -339,6 +339,23 @@ static func set_tone(node: Button, tone: String, on := "") -> void:
 	if not on.is_empty() and not node.has_meta("outline_sync"):
 		node.set_meta("outline_sync", true)
 		node.draw.connect(_sync_outline.bind(node))
+	if on == "teal_on" and not node.has_meta("lit_ring"):
+		node.set_meta("lit_ring", true)
+		node.draw.connect(draw_lit_ring.bind(node))
+
+
+## The chosen teal chip wears a cream ring inside a dark one, so it stands out on khaki and on paper alike.
+static func draw_lit_ring(node: Button) -> void:
+	if not node.button_pressed or node.disabled:
+		return
+	var radius := 10 if node.size.y >= 36 else 7
+	var lip := 3.0
+	var inner := box(Color.TRANSPARENT, LIGHT, radius + 2, 2)
+	inner.draw_center = false
+	node.draw_style_box(inner, Rect2(-2, -2, node.size.x + 4, node.size.y + lip + 4))
+	var outer := box(Color.TRANSPARENT, OUTLINE, radius + 4, 2)
+	outer.draw_center = false
+	node.draw_style_box(outer, Rect2(-4, -4, node.size.x + 8, node.size.y + lip + 8))
 
 
 static func _sync_outline(node: Button) -> void:

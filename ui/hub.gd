@@ -452,6 +452,8 @@ func _lit_when_pressed(button: Button, tone := "teal_on") -> void:
 	button.add_theme_stylebox_override("hover_pressed", Kit.box(lit[0].lightened(0.08), lit[1], radius, 2, lit[2], 3))
 	button.add_theme_color_override("font_pressed_color", lit[3])
 	button.add_theme_color_override("font_hover_pressed_color", lit[3])
+	if tone == "teal_on":
+		button.draw.connect(Kit.K.draw_lit_ring.bind(button))
 
 
 # --- Actions --------------------------------------------------------------------------------------

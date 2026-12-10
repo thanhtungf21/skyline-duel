@@ -120,7 +120,14 @@ Mỗi ô ghi "thường / Bpow". Mã đạn theo `PAIRS` của gunny-online, đ�
 | 18 | Ná Thần | 281/291 | 282/291 | 1/1.5 | 55/65 | 1/1 | 0/0 | 294/294 | 021-166 / 073-166 |
 | 19 | Búa Minotaure | 661/671 | 661/671 | 1/1.6 | 55/45 | 1/1 | 60/0 | 86/90 | 116-107 / 123-122 |
 
-Mọi đạn có `Wind` 240, `Weight` 70, `Mass` 10, `DragIndex` 1, `IsSpin` false, `ActionType` 0. Không có trường nào mô tả đường bay đặc biệt (quay về, xuyên, nảy). Nếu DDTank có hành vi riêng cho boomerang thì nằm trong mã máy chủ, chưa tra.
+Mọi đạn có `Wind` 240, `Weight` 70, `Mass` 10, `DragIndex` 1, `IsSpin` false, `ActionType` 0. Không có trường nào mô tả đường bay đặc biệt (quay về, xuyên, nảy).
+
+Mã máy chủ DDTank41 cũng không có đường bay riêng cho Boomerang, Thương Cổ hay Minotaure. Đã kiểm tra ở `7fcb552`:
+- `Game.Logic/BallMgr.cs` `GetBallType` chỉ tách các đạn đặc biệt: băng (1, 56, 99), bay (3), hồi máu (5, 59, 64, 97, 98, 120, 10009), World Cup (110, 117), bắt côn trùng (128, 129). Mọi mã khác, gồm 461/471, 481/491/492, 661/671, đều là `BombType.Normal`.
+- Đạn thường bay theo cùng một mô hình vật lý: `BombObject` tính từng bước Euler từ khối lượng, lực cản và gió.
+- Không có tệp `.cs` nào nhắc tới mã đạn, mã mẫu (7024, 7035) hay chữ "boomerang".
+
+Vì vậy, ba vũ khí này trong DDTank chỉ khác nhau ở hình, số liệu `BallList` và chỉ số trang bị.
 
 ## Bảng 3 · Luật trong gunny-online-main
 
@@ -148,7 +155,7 @@ Mọi đạn có `Wind` 240, `Weight` 70, `Mass` 10, `DragIndex` 1, `IsSpin` fal
 | 18 | Ná Thần | TT: Tự tay hạ 100 địch | ném | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /2 tick | xoay /2 tick | 1815 | 2145 | 2640 |
 | 19 | Búa Minotaure | TT: Hạt nhân thần chưởng ×20 | ném | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /2 tick | hướng bay | 1815 | 2145 | 2640 |
 
-ID 6 (Cung) bị loại khỏi `WeaponCatalog.valid`. "TT" là thành tựu ở `docs/WEAPON-ACHIEVEMENTS-HF53.md`. Vũ khí 10–19 dùng chung giá trị mặc định của `Battle.java`: khác nhau chỉ ở ảnh, mã đạn và cách vẽ. gunny-online không có cơ chế riêng nào cho Boomerang, Thương Cổ hay Minotaure, trừ hiệu ứng chém lúc ra đòn Bpow của Minotaure (chỉ là hình).
+ID 6 (Cung) bị loại khỏi `WeaponCatalog.valid`. "TT" là thành tựu ở `docs/WEAPON-ACHIEVEMENTS-HF53.md`. "Vua bắn ngược" là danh hiệu trong trận của riêng gunny-online, không liên quan đường bay boomerang. Theo `CombatTracker.java:79`, danh hiệu được trao khi đạn được phóng ngược chiều nhân vật đang quay mặt (góc qua đỉnh đầu) và trúng kẻ địch đứng sau lưng. Mở Boomerang cần đạt danh hiệu này 50 lần, với bất kỳ vũ khí nào. Vũ khí 10–19 dùng chung giá trị mặc định của `Battle.java`: khác nhau chỉ ở ảnh, mã đạn và cách vẽ. gunny-online không có cơ chế riêng nào cho Boomerang, Thương Cổ hay Minotaure, trừ hiệu ứng chém lúc ra đòn Bpow của Minotaure (chỉ là hình).
 
 Cường hóa: gunny-online tăng tuyến tính (+15 = 8 lần +1), DDTank tăng mũ 1,1 (+15 ≈ 4,2 lần gốc). Skyline đã chọn công thức DDTank ở [kế hoạch SD-11](../plan/sd-11-equipment.md).
 
@@ -212,7 +219,7 @@ Các vũ khí Gunny chưa có trong Skyline: Thương Cổ, Boomerang, Búa Mino
 1. **Bậc "đặc biệt" theo mẫu SUPER.** Ba chỉ số 145, một chỉ số 25, sát thương 230, Delay cao nhất. Nhận qua thành tựu hoặc nhiệm vụ, không bán, đúng như Gunny. Cách này giữ cân bằng với 9 vũ khí WOW hiện có mà vẫn có món để săn.
 2. **Mỗi vũ khí đặc biệt cần một cơ chế riêng.** Dữ liệu gốc gần như không phân biệt chúng. Skyline có thể tự đặt:
    - **Thương Cổ: xuyên.** Giáo bay theo hướng (đúng hình 16/32 hướng), Pow dùng `pierce` như Sấm Sét để xuyên giáp. Góc tới 90° như gunny-online để có đòn cắm thẳng xuống. Pow đổi thành tượng cánh xoay, nổ mặt trời có mặt tượng.
-   - **Boomerang: quỹ đạo quay về.** Sau đỉnh cầu vồng, đạn quay đầu về phía người ném (thêm một đoạn ngang ngược chiều), trúng được mục tiêu ở hai lượt đi và về, mỗi lần ăn một phần sát thương. Pow là sao sáu cánh: nổ hai lần hoặc tách thành nhiều cánh khi quay về. Cơ chế mới, cần mô phỏng trong `match_rules.gd` và bài test riêng.
+   - **Boomerang: quỹ đạo quay về.** Cả DDTank lẫn gunny-online đều không có cơ chế này, Skyline phải tự thiết kế. Sau đỉnh cầu vồng, đạn quay đầu về phía người ném (thêm một đoạn ngang ngược chiều), trúng được mục tiêu ở hai lượt đi và về, mỗi lần ăn một phần sát thương. Pow là sao sáu cánh: nổ hai lần hoặc tách thành nhiều cánh khi quay về. Cơ chế mới, cần mô phỏng trong `match_rules.gd` và bài test riêng.
    - **Búa Minotaure: đòn tập trung.** Bán kính nhỏ, sát thương cao (như `671`: Power 1,6, Radii 45), không khoét hố lớn. Có chém tím lúc ra đòn (12 frame trong ảnh tham khảo) làm tín hiệu Pow.
 3. **Bpow đổi hình bóng.** Theo quy luật ở trên, mỗi vũ khí mới nên có đạn Pow khác hẳn đạn thường, nổ Pow có lõi sáng ở tick 2–6. Ảnh tham khảo cho nhịp 25 tick để tham khảo thời lượng.
 4. **Sửa lệch Túi Vũ Khí** (Pow 1 viên trong Skyline, 3 viên trong Gunny) nếu muốn bám gốc. Đây là quyết định luật trận, cần hỏi trước.
@@ -222,6 +229,5 @@ Bước tiếp theo nếu làm: chọn vũ khí, ghi tiêu chí nghiệm thu và
 
 ## Chưa làm
 
-- Chưa tra mã máy chủ DDTank41 cho Boomerang ("bắn ngược"), Thương Cổ, Minotaure. Có thể có hiệu ứng riêng ngoài `BallList`.
 - Chưa có ảnh SWF gốc độ phân giải cao, chỉ có atlas đã thu nhỏ cho điện thoại E72.
 - Ảnh cầm tay của nhóm ném (4 frame) là chính viên đạn xoay, không phải tư thế nhân vật.

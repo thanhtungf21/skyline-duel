@@ -195,8 +195,7 @@ static func profile_summary(profile: Dictionary, loadout: Dictionary) -> Diction
 
 
 ## DDTank41 `GamePlayer.UpdateFightPower()` (commit 7fcb552): a show-off number, not a match rule.
-## armor is the hat and shirt guard (Hộ giáp, SD-16). It only raises this number: the match has no
-## guard layer until G17 opens one.
+## armor is the hat and shirt guard (Hộ giáp, SD-16). The match also reduces damage with it (4.1 layers).
 static func fight_power(stat_total: int, weapon_damage: float, armor: float, hp: int) -> int:
 	var power := (stat_total + 1000) * (pow(weapon_damage, 3) + 3.5 * pow(armor, 3)) / 100_000_000.0 + hp * 0.95
 	return maxi(0, int(power))
@@ -229,7 +228,10 @@ static func weapon_combat(profile: Dictionary, loadout: Dictionary, level := 0) 
 	var stats := gear_stats(profile, combat_loadout)
 	combat.damage = weapon_damage(weapon, weapon_level(profile, weapon))
 	combat.attack_multiplier = 1.0 + stats.attack / 1000.0
-	combat.armor = stats.defence / (1000.0 + stats.defence)
+	combat.guard = float(stats.get("guard", 0))
+	combat.defence = float(stats.defence)
+	# Display value only: same formula the match uses.
+	combat.armor = MatchRules.damage_reduction(combat.guard, combat.defence)
 	combat.agi = stats.agility
 	combat.luck = int(stats.luck)
 	combat.crit = MatchRules.crit_chance(combat.luck, int(stats.attack))

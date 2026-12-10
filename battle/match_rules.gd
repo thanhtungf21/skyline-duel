@@ -132,6 +132,11 @@ const PASS_RAGE := 20
 ## Rage granted to the shooter for every volley released, hit or miss (SD-12 GM-4).
 const SHOT_RAGE := 10
 
+## DDTank 4.1 armour layers (Living.MakeDamage): Hộ giáp uses K 500, Thủ uses K 600, each capped at 95%.
+const ARMOR_LAYER_CAP := 0.95
+const GUARD_K := 500.0
+const DEFENCE_K := 600.0
+
 var map_id: Maps.Id
 var terrain: Array:
 	set(value):
@@ -455,6 +460,19 @@ static func _luck_share(luck: int) -> float:
 static func crit_chance(luck: int, attack: int) -> float:
 	var positive := maxi(luck, 0)
 	return CRIT_CHANCE_FLOOR + (CRIT_CHANCE_SCALE - CRIT_CHANCE_FLOOR) * positive / (positive + maxi(attack, CRIT_ATTACK_FLOOR))
+
+
+## One armour layer of DDTank 4.1 Living.MakeDamage: 0.95 * v / (k + v), nothing below zero.
+static func armor_layer(value: float, k: float) -> float:
+	return ARMOR_LAYER_CAP * value / (k + value) if value > 0.0 else 0.0
+
+
+## Share of damage a target removes, after DDTank 4.1 Living.MakeDamage. The layers stack as
+## 1 - (1 - g)(1 - d). Unlike 4.1, the shooter's level and luck do not strip armour (SD-11 E5).
+static func damage_reduction(guard: float, defence: float) -> float:
+	var g := armor_layer(guard, GUARD_K)
+	var d := armor_layer(defence, DEFENCE_K)
+	return g + d - g * d
 
 
 ## Damage multiplier of a critical hit for a seat with this much luck.
@@ -1006,7 +1024,9 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 			damage *= float(weapon.get("attack_multiplier", 1.0))
 			multiplier = damage_multiplier(weapon)
 		var pierce: float = float(weapon.get("pierce", 0.0)) if rage_armed and index != active else 0.0
-		damage *= 1.0 - float(weapons[index].get("armor", 0.0)) * (1.0 - pierce)
+		# Armour piercing (rage armed) removes that share of the whole reduction; pierce 1.0 is 4.1's IgnoreArmor.
+		var reduction := damage_reduction(float(weapons[index].get("guard", 0.0)), float(weapons[index].get("defence", 0.0)))
+		damage *= 1.0 - reduction * (1.0 - pierce)
 		# GM-9.5: every bullet that takes HP can land a critical hit with the shooter's luck, self-hits and practice included.
 		var chance := float(weapon.get("crit", 0.0))
 		if damage > 0.0 and chance > 0.0 and _crit_rng.randf() < chance:

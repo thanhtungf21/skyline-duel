@@ -52,7 +52,7 @@ const QUEST_ITEMS := {
 const ARMOR_KITS := {"shirt_pilot": "outfit_male_pilot", "shirt_scout": "outfit_male_captain",
 	"shirt_quilt": "outfit_male_mechanic", "shirt_utility": "outfit_male_scout",
 	"shirt_commander": "outfit_male_captain"}
-## Gear stats a loadout can add up. guard is Hộ giáp (SD-16): shown and counted in Lực chiến only.
+## Gear stats a loadout can add up. guard is Hộ giáp (SD-16): shown, counted in Lực chiến and cuts damage in the match.
 const STAT_KEYS := ["attack", "defence", "agility", "luck", "max_hp", "guard"]
 ## Cut keys an art entry may declare, as polygons in sheet pixels. Each cut becomes its own
 ## layer and is removed from the part's "main" layer.

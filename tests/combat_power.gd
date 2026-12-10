@@ -4,6 +4,7 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/combat_power.gd
 
 const Economy = preload("res://equipment/economy.gd")
+const MatchRules = preload("res://battle/match_rules.gd")
 
 var failed := false
 
@@ -33,8 +34,14 @@ func _initialize() -> void:
 	_check(summary.power == expected and summary.power > base,
 		"Hộ giáp raises Lực chiến (got %d, want %d)" % [summary.power, expected])
 	var defence := int(summary.stats.defence)
-	_check(is_equal_approx(summary.combat.armor, defence / (1000.0 + defence)),
-		"Hộ giáp stays out of the match: armour comes from Thủ alone")
+	_check(summary.combat.guard == 120.0 and summary.combat.defence == float(defence)
+		and is_equal_approx(summary.combat.armor, MatchRules.damage_reduction(120.0, defence)),
+		"Hộ giáp and Thủ both reach the match as 4.1 armour layers")
+	var g := 0.95 * 120.0 / 620.0
+	_check(is_equal_approx(MatchRules.damage_reduction(120.0, 0.0), g)
+		and is_equal_approx(MatchRules.damage_reduction(120.0, 100.0), g + MatchRules.armor_layer(100.0, 600.0) * (1.0 - g))
+		and MatchRules.damage_reduction(0.0, 0.0) == 0.0,
+		"Hộ giáp and Thủ stack as two layers; empty armour removes nothing")
 	if not failed:
 		print("PASS: fight power formula, profile power, bag summary, Hộ giáp")
 	quit(int(failed))

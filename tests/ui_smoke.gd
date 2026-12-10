@@ -788,7 +788,7 @@ func _check_stones() -> void:
 		if level == 12:
 			var combat := Economy.weapon_combat(data, {"weapon": "weapon_clay"})
 			_check(combat.damage == 690 and is_equal_approx(combat.attack_multiplier, 1.176)
-				and is_equal_approx(combat.armor, 156.0 / 1156.0)
+				and is_equal_approx(combat.armor, Rules.damage_reduction(combat.guard, 156.0))
 				and combat.agi == 156
 				and is_equal_approx(combat.crit, 0.08 + 0.22 * 156.0 / (156.0 + 176.0)),
 				"The +12 shared weapon upgrade reaches the combat config on all four attributes")
@@ -913,8 +913,9 @@ func _check_room_weapons(room) -> void:
 	arena.match_state._apply_blast(arena.match_state.fighter(1).get_center(), 1.0, Rules.Ammo.NORMAL)
 	var attacker: Dictionary = arena.match_state.weapons[0]
 	var defender: Dictionary = arena.match_state.weapons[1]
-	var expected_damage := roundi(242.0 * attacker.attack_multiplier * (1.0 - defender.armor))
-	_check(defender.armor >= 275.0 / 1275.0 and attacker.attack_multiplier >= 1.033
+	var reduction := Rules.damage_reduction(defender.guard, defender.defence)
+	var expected_damage := roundi(242.0 * attacker.attack_multiplier * (1.0 - reduction))
+	_check(defender.armor >= Rules.damage_reduction(0.0, 275.0) and attacker.attack_multiplier >= 1.033
 		and arena.match_state.health[1] == arena.match_state.max_hp[1] - expected_damage, "A hit applies enhanced damage, attack and defence")
 	# SD-12 GM-10: every bullet that takes HP floats its own number; a critical one is flagged and named in the feedback line.
 	arena._consume_events()

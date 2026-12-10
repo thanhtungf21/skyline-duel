@@ -701,7 +701,7 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 	var shown := {
 		"damage": [str(combat.damage), "Sát thương gốc của vũ khí, nhân với Công ×%.2f khi bắn." % combat.attack_multiplier],
 		"max_hp": [str(combat.get("max_hp", MatchRules.MAX_HP)), "Theo cấp, Thủ và trang bị. Phòng Công bằng dùng HP %d." % MatchRules.MAX_HP],
-		"armor": ["%d%%" % roundi(combat.armor * 100), "Phần sát thương được Thủ chặn lại."],
+		"armor": ["%d%%" % roundi(combat.armor * 100), "Phần sát thương được Hộ giáp và Thủ chặn lại."],
 		"stamina": [str(summary.stamina), "Thể lực mỗi lượt: %d cộng 1 mỗi %d Nhanh." % [MatchRules.MAX_STAMINA, MatchRules.STAMINA_AGILITY_STEP]],
 	}
 	for key: String in derived_values:

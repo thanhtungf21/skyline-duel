@@ -382,7 +382,13 @@ Người dùng chọn cơ chế, bố cục và cách triển khai của gunny-o
   - Số đo từ ảnh render mọi mũ × tóc ở scale 1.0: mũ Tù Trưởng cao 63 px, rộng ±26 px; mọi mũ khác dưới 54 px. Khung chừa 64 px cao và 30 px mỗi bên, scale tối đa 2.475 (cỡ Túi đã duyệt).
   - Phòng chờ hiện hạng của người chơi 1; ghế khách chưa có hồ sơ nên không có hạng. Luật Công bằng bỏ cường hóa nên không hiện ánh sáng.
   - Cửa hàng trước vẽ scale 3.1, chân sát đáy khung 168 px và bị cắt; nay thu theo khung (khoảng 2.2).
-  - Còn mở: trong trận (`battle/arena.gd`, nhân vật nhỏ, không có khung) và chân dung HUD 38 px (khung cắt, không đủ chỗ).
+  - Việc còn lại tách thành HK-1 và HK-2 ngay dưới. Chân dung HUD 38 px (khung cắt, không đủ chỗ) không làm hào quang, ghi lại để khỏi bàn lại.
+
+**HK-1 · Ghế nhỏ ở Phòng chờ (thuộc SD-02, `ui/hub.gd`).** Ghế nhỏ (158×147) đang vẽ nhân vật cỡ 1.0, nhỏ hơn bản cũ 1.15 vì chỉ còn 77 px giữa thẻ "Chủ phòng" và dòng tên. Muốn to hơn phải đổi bố cục thẻ, ví dụ dời tag "Chủ phòng" và "Đã chuẩn bị" lên góc, hoặc gộp tên và chỉ số vào một dòng. Chưa làm, chờ người dùng chọn có cần không.
+- Nghiệm thu: ở 960×540 và 640×360, nhân vật ghế nhỏ cao tối thiểu 70 px với mũ Tù Trưởng; tag, dòng tên và hào quang không chồng nhau; `tools/captures/sd11_khung_nhan_vat.gd` in `PASS`; `ui_smoke` đạt; ảnh Phòng chờ 1v1, Khiêu chiến 2v2 trước và sau.
+
+**HK-2 · Hào quang hạng vũ khí trong trận (thuộc SD-11, chạm `battle/arena.gd`).** Trong trận nhân vật cỡ 1.0 trên bản đồ, không có khung. Phải mang hạng của từng người chơi vào loadout (hiện `Catalog.fitting_look` chỉ trả ngoại hình) mà không để `battle/match_rules.gd` biết đến hạng. Quyết định cần chốt trước: hiện ánh sáng chân cho cả hai bên hay chỉ người của mình, cỡ và độ mờ để không che đạn, đường ngắm và địa hình; có tắt khi Công bằng không (Phòng chờ đang tắt).
+- Nghiệm thu: hạng chỉ là ngoại hình, `tests/match_rules_items.gd` và mô phỏng luật trận không đổi; hạng đi từ Phòng chờ sang trận đúng cho cả hai ghế; ảnh 960×540 và 640×360 ở +4, +8, +12 cho thấy đạn, ngắm, vạch lực còn đọc rõ; `ui_smoke` đạt.
   - Kịch bản chụp và kiểm cắt cụt: `tools/captures/sd11_khung_nhan_vat.gd` (mũ Tù Trưởng, bốn hạng, sáu khung; in `PASS` khi không khung nào cắt hình).
 - Kịch bản chụp: `tools/captures/sd11_hang_vu_khi.gd`.
 

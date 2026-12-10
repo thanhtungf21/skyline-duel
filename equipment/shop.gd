@@ -46,6 +46,9 @@ static func offer(item_id: String) -> Dictionary:
 
 
 static func _sellable(item_id: String) -> bool:
+	# MB-12: the gender card is sold only once a second body is playable (MB-6).
+	if Stones.CARDS.has(item_id):
+		return Catalog.PLAYABLE_FRAMES.size() > 1
 	if is_stack(item_id):
 		return true
 	if not Catalog.can_equip(item_id):

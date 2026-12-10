@@ -54,10 +54,14 @@ var slots: Array[TextureRect] = []
 var confirmation: ConfirmationDialog
 var pending_action: Economy.Action
 var pending_item := ""
+## MB-12: the card's own confirmation, so the renew dialog keeps its single job.
+var gender_confirmation: ConfirmationDialog
+var pending_gender := ""
 
 
 
 const Stones = preload("res://equipment/forge_stones.gd")
+const GenderChange = preload("res://equipment/gender_change.gd")
 # SD-15 Pha D theme, after the Gunny bag concept: a wood frame with gold trim, parchment plates,
 # cream slots, glossy yellow actions and orange for whatever is active.
 const BAG_WOOD := Color("#6e4120")
@@ -711,6 +715,12 @@ func _build_confirmation() -> void:
 	confirmation.get_cancel_button().text = "Hủy"
 	confirmation.confirmed.connect(_complete_purchase)
 	add_child(confirmation)
+	gender_confirmation = ConfirmationDialog.new()
+	gender_confirmation.title = "Đổi giới tính"
+	gender_confirmation.get_ok_button().text = "Đổi giới"
+	gender_confirmation.get_cancel_button().text = "Hủy"
+	gender_confirmation.confirmed.connect(_complete_gender_change)
+	add_child(gender_confirmation)
 
 
 func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
@@ -854,7 +864,7 @@ func _results() -> PackedStringArray:
 		for id: String in Stones.CHARMS:
 			if Stones.count(profile, id) > 0 and _matches(_definition(id)):
 				ids.append(id)
-		for id: String in Stones.BOXES:
+		for id: String in Stones.BOXES.keys() + Stones.CARDS.keys():
 			if Stones.count(profile, id) > 0 and _matches(_definition(id)):
 				ids.append(id)
 		if int(profile.glass_shards) > 0 and _matches(_definition(MATERIAL)):
@@ -915,7 +925,7 @@ func _definition(item_id: String) -> Dictionary:
 		return {"name": "Mảnh kính", "kind": "material", "slot_type": "material", "group": "materials"}
 	var stone := Stones.item(item_id)
 	if not stone.is_empty():
-		stone.group = "boxes" if stone.family == "box" else "stones"
+		stone.group = {"box": "boxes", "card": "cards"}.get(stone.family, "stones")
 		return stone
 	var definition := Catalog.item(item_id)
 	if definition.is_empty():
@@ -1142,7 +1152,8 @@ func _refresh_prop() -> void:
 	detail_stage.queue_redraw()
 	var quest: bool = definition.get("kind") == "quest"
 	var box: bool = definition.get("family") == "box"
-	var category_label := "Nguyên liệu" if material else "Nhiệm vụ" if quest else "Hòm" if box else (
+	var card: bool = definition.get("family") == "card"
+	var category_label := "Nguyên liệu" if material else "Nhiệm vụ" if quest else "Hòm" if box else "Thẻ" if card else (
 		"Cường hóa" if definition.get("family") == "enhance" else "Hợp thành")
 	detail_type.text = category_label if not definition.is_empty() else ""
 	detail_value.text = "Số lượng %d" % _supply_count(selected_id) if not definition.is_empty() else ""
@@ -1150,8 +1161,12 @@ func _refresh_prop() -> void:
 	detail_note.text = "Dùng để ghép Kính Lam." if material else definition.get("effect", "")
 	detail_action.visible = not definition.is_empty() and not quest
 	detail_action.disabled = false
-	detail_action.text = _box_action(selected_id) if box else "Mở Xưởng"
+	detail_action.text = _box_action(selected_id) if box else "Dùng thẻ" if card else "Mở Xưởng"
 	secondary_action.hide()
+	if card:
+		var issue := GenderChange.problem(profile)
+		detail_action.disabled = not issue.is_empty()
+		detail_status.text = issue
 
 
 ## The bag never opens a box itself: the shop screen shows the odds before anything is spent.
@@ -1232,6 +1247,8 @@ func _activate(equip_only := false) -> void:
 	if bag_tab == "props":
 		if _definition(selected_id).get("family") == "box":
 			shop_requested.emit(selected_id)
+		elif _definition(selected_id).get("family") == "card":
+			_confirm_gender_change()
 		elif _definition(selected_id).get("kind") == "material":
 			workshop_requested.emit(selected_id)
 		return
@@ -1303,6 +1320,45 @@ func _complete_purchase() -> void:
 	else:
 		var issue := Economy.problem(profile, pending_action, pending_item)
 		status.text = "Giao dịch chưa được lưu." if issue.is_empty() else issue
+
+
+## MB-12, after DDTank's change-sex alert: say what changes before the card is spent. Unlike
+## DDTank the dialog also names every Set the new body cannot wear, since those come off.
+func _confirm_gender_change() -> void:
+	var issue := GenderChange.problem(profile)
+	if not issue.is_empty():
+		status.text = issue
+		return
+	pending_gender = GenderChange.target(profile)
+	var names := PackedStringArray()
+	for item_id in GenderChange.removed(profile):
+		names.append(_definition(item_id).get("name", item_id))
+	var lines := PackedStringArray(["Dùng 1 Thẻ đổi giới để đổi nhân vật từ %s sang %s?" % [
+		String(Catalog.GENDER_NAMES[GenderChange.current(profile)]).to_lower(),
+		String(Catalog.GENDER_NAMES[pending_gender]).to_lower()]])
+	if names.is_empty():
+		lines.append("Đồ đang mặc đều giữ nguyên.")
+	else:
+		lines.append("Tự tháo về Túi: %s." % ", ".join(names))
+	lines.append("Đổi lại cần thêm 1 thẻ.")
+	gender_confirmation.dialog_text = "\n".join(lines)
+	gender_confirmation.popup_centered(Vector2i(460, 170))
+
+
+func _complete_gender_change() -> void:
+	var taken_off := GenderChange.removed(profile)
+	var result := GenderChange.use(pending_gender)
+	profile = Profile.load_profile()
+	committed = Profile.loadout(profile)
+	draft = committed.duplicate()
+	_refresh()
+	profile_changed.emit(profile)
+	if result == OK:
+		var done := "Đã đổi sang nhân vật %s." % String(Catalog.GENDER_NAMES[pending_gender]).to_lower()
+		status.text = done if taken_off.is_empty() else "%s Đã tháo %d món về Túi." % [done, taken_off.size()]
+	else:
+		var issue := GenderChange.problem(profile)
+		status.text = "Chưa đổi được giới tính." if issue.is_empty() else issue
 
 
 ## SD-15 D9: every wear or take-off is written at once; a failed write puts the saved set back.

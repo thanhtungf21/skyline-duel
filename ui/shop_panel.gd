@@ -15,6 +15,7 @@ const Rig = preload("res://equipment/avatar_rig.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const Shop = preload("res://equipment/shop.gd")
 const LootBox = preload("res://equipment/loot_box.gd")
+const GenderChange = preload("res://equipment/gender_change.gd")
 const FortuneChest = preload("res://equipment/fortune_chest.gd")
 const FortunePanel = preload("res://ui/fortune_panel.gd")
 
@@ -27,7 +28,7 @@ const CHIPS := {
 	"featured": [["all", "Hot"], ["deal", "Ưu đãi"]],
 	"apparel": [["all", "Tất cả"], ["hat", "Mũ"], ["hair", "Tóc"], ["glasses", "Kính"], ["shirt", "Áo"], ["outfit", "Set"]],
 	"weapon": [["all", "Tất cả"]],
-	"items": [["all", "Tất cả"], ["enhance", "Đá cường hóa"], ["attribute", "Đá hợp thành"], ["charm", "Bùa"], ["box", "Hòm"]],
+	"items": [["all", "Tất cả"], ["enhance", "Đá cường hóa"], ["attribute", "Đá hợp thành"], ["charm", "Bùa"], ["box", "Hòm"], ["card", "Thẻ"]],
 }
 ## Fitting slots stand around the figure: left column, then right column. Only looks are tried
 ## on; weapons and items go straight to the cart.
@@ -487,6 +488,9 @@ func _build_chips() -> void:
 	var group := ButtonGroup.new()
 	var x := 0.0
 	for entry: Array in CHIPS[section]:
+		# MB-12: the card chip waits until the shop sells a card (after MB-6).
+		if entry[0] == "card" and Shop.offer(GenderChange.CARD).is_empty():
+			continue
 		var width := ceilf(font.get_string_size(entry[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) + 22
 		var button := _tab(chip_row, Rect2(x, 0, width, 26), entry[1], 13)
 		button.button_group = group
@@ -1024,6 +1028,8 @@ func _complete_purchase() -> void:
 			where = "Bấm thẻ hòm để mở."
 		if bought.keys().any(func(id: String) -> bool: return Stones.BOXES.has(id) and not LootBox.is_box(id)):
 			where = "Bấm thẻ Rương Thần Tài để mở và quay."
+		if bought.has(GenderChange.CARD):
+			where = "Thẻ đổi giới nằm trong Túi, mục Đạo cụ."
 		status.text = "Đã mua %d món. %s" % [count, where]
 	elif result == ERR_INVALID_DATA:
 		day = Shop.day_index(Shop.now())
@@ -1166,7 +1172,7 @@ func _results() -> PackedStringArray:
 func _chip_of(id: String) -> String:
 	if Shop.is_stack(id):
 		var family: String = Stones.item(id).family
-		return family if family in ["enhance", "charm", "box"] else "attribute"
+		return family if family in ["enhance", "charm", "box", "card"] else "attribute"
 	return _slot(id)
 
 
@@ -1360,6 +1366,8 @@ func _details(id: String) -> String:
 			return "%s. Đang có %d rương.\nBấm để mở và quay." % [stone.effect, Stones.count(profile, id)]
 		if Stones.BOXES.has(id):
 			return "%s. Đang có %d chìa.\nDùng ở màn Rương Thần Tài." % [stone.effect, Stones.count(profile, id)]
+		if Stones.CARDS.has(id):
+			return "%s\nĐang có %d thẻ. Dùng ở Túi." % [stone.effect, Stones.count(profile, id)]
 		return "%s\nDùng ở Xưởng." % stone.effect
 	var definition := Catalog.item(id)
 	if definition.slot_type == "weapon":
@@ -1384,7 +1392,7 @@ func _details(id: String) -> String:
 func _kind(id: String) -> String:
 	if Shop.is_stack(id):
 		var stone := Stones.item(id)
-		var kind: String = {"enhance": "Đá cường hóa", "charm": "Bùa", "box": "Hòm"}.get(stone.family, "Đá hợp thành")
+		var kind: String = {"enhance": "Đá cường hóa", "charm": "Bùa", "box": "Hòm", "card": "Thẻ"}.get(stone.family, "Đá hợp thành")
 		# The icon shows the tier by shape and colour; the text line names it.
 		return "%s · cấp %d" % [kind, stone.tier] if int(stone.tier) > 0 else kind + " · cộng dồn"
 	var days := int(Shop.offer(id).get("days", 0))
@@ -1661,7 +1669,7 @@ func _name(id: String) -> String:
 func _card_name(id: String) -> String:
 	if Shop.is_stack(id):
 		var stone := Stones.item(id)
-		if stone.family in ["charm", "box"]:
+		if stone.family in ["charm", "box", "card"]:
 			return String(stone.name).replace("Bùa may mắn", "Bùa may")
 		return Stones.NAMES[Stones.FAMILIES.find(stone.family)]
 	# The kind line already says "Set trang phục", so the card drops the word Set.

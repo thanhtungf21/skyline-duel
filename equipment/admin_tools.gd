@@ -92,12 +92,14 @@ static func set_bonus_stats(stats: Dictionary) -> Error:
 		return OK)
 
 
-## Stack items besides stones: charms, the lucky box, the fortune chest and its key.
+## Stack items besides stones: charms, the lucky box, the fortune chest and its key, service cards.
 static func supplies() -> Array[String]:
 	var ids: Array[String] = []
 	for id: String in Stones.CHARMS:
 		ids.append(id)
 	for id: String in Stones.BOXES:
+		ids.append(id)
+	for id: String in Stones.CARDS:
 		ids.append(id)
 	return ids
 

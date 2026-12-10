@@ -1716,6 +1716,33 @@ func _check_lobby() -> void:
 	_check(menu.current_page == "shop" and shop.box_view.visible and shop.box_id == "box_lucky",
 		"The lucky box opens the box screen in the shop")
 	menu.open("bag")
+	# SD-11 MB-12: the gender card waits for MB-6, then asks first and takes the male Set back to the bag.
+	var before_card := Profile.loadout(Profile.load_profile())
+	var male_look := {"frame": "male", "outfit": "outfit_male_pilot", "hair": "hair_short"}
+	Profile.update(func(d: Dictionary) -> Error:
+		d.stones.card_gender = 1
+		return Profile._set_loadout(d, male_look))
+	menu.open("bag")
+	browser.show_owned("card_gender")
+	_check(browser.bag_tab == "props" and browser.detail_type.text == "Thẻ" and browser.detail_action.text == "Dùng thẻ"
+		and browser.detail_action.disabled and browser.detail_status.text == "Chưa mở đổi giới tính.",
+		"Before MB-6 the bag shows the gender card with Dùng thẻ locked and says why")
+	_check(not shop.chips.any(func(chip: Button) -> bool: return chip.text == "Thẻ"), "The shop hides the card chip before MB-6")
+	Catalog.PLAYABLE_FRAMES.append("female")
+	browser.show_owned("card_gender")
+	_check(not browser.detail_action.disabled and browser.detail_status.text.is_empty(), "With two bodies the card can be used")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.gender_confirmation.visible and browser.gender_confirmation.dialog_text.contains("từ nam sang nữ")
+		and browser.gender_confirmation.dialog_text.contains("Tự tháo về Túi: Set Phi công"),
+		"Dùng thẻ asks first and names the Set that comes off")
+	browser.gender_confirmation.hide()
+	browser._complete_gender_change()
+	var changed := Profile.load_profile()
+	_check(Profile.loadout(changed).get("frame") == "female" and not Profile.loadout(changed).has("outfit")
+		and not changed.stones.has("card_gender") and browser.status.text == "Đã đổi sang nhân vật nữ. Đã tháo 1 món về Túi.",
+		"Confirming spends the card, changes the body and reports the Set taken off")
+	Catalog.PLAYABLE_FRAMES.erase("female")
+	await _restore_bag(browser, before_card)
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	_check(menu.current_page == "shop" and shop.visible, "Closing a bag opened from the shop returns to the shop")

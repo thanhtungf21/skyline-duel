@@ -50,6 +50,12 @@ const BOXES := {
 		"color": Color("#d9a42c")},
 	"key_fortune": {"name": "Chìa Thần Tài", "effect": "Lượt quay thứ k cần k chìa", "color": Color("#b8862b")},
 }
+## SD-11 MB-12: service cards used from the bag, after DDTank 4.1 card 11569 (đổi giới). The rule
+## lives in gender_change.gd.
+const CARDS := {
+	"card_gender": {"name": "Thẻ đổi giới", "effect": "Đổi giới tính nhân vật. Set khác giới tự tháo về Túi.",
+		"color": Color("#b0549b")},
+}
 ## Most charms of one kind a player may hold, the same as one shop cart line (SD-16).
 const MAX_CHARMS := 99
 
@@ -66,6 +72,10 @@ static func item(id: String) -> Dictionary:
 	if BOXES.has(id):
 		var box: Dictionary = BOXES[id]
 		return {"name": box.name, "family": "box", "tier": 0, "effect": box.effect, "color": box.color,
+			"kind": "material", "slot_type": "material"}
+	if CARDS.has(id):
+		var card: Dictionary = CARDS[id]
+		return {"name": card.name, "family": "card", "tier": 0, "effect": card.effect, "color": card.color,
 			"kind": "material", "slot_type": "material"}
 	if not id.begins_with("stone_"):
 		return {}

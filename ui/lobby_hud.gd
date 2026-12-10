@@ -100,18 +100,19 @@ static func round_button(parent: Control, center: Vector2, glyph_name: String, c
 	return node
 
 
-## Square dock tile with its caption overlapping the tile foot (bottom-right dock).
-static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, caption: String, color: Color) -> Button:
+## Bare painted dock icon with its caption overlapping the foot (bottom-right dock).
+## No tile or disc: the art carries its own dark outline, like the reference lobby.
+static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, caption: String, _color: Color) -> Button:
 	var node := bare_button(parent, Rect2(origin - Vector2(12, 0), Vector2(70, 62)), caption)
 	var label := outlined(node, Rect2(-4, 42, 78, 22), caption, 16, CREAM, 7)
 	node.draw.connect(func() -> void:
 		var hot := is_hot(node) or node.button_pressed
-		var tile := Rect2(Vector2(12, -3 if hot else 0), Vector2(46, 46))
-		node.draw_style_box(style(color.lightened(0.12) if hot else color, GOLD if hot else INK, 12, 3, true), tile)
-		node.draw_arc(tile.get_center(), 17, PI * 1.1, PI * 1.6, 12, Color(1, 1, 1, 0.45), 2.6, true)
-		# Warm icons sit on warm tiles, so a pale disc keeps every silhouette readable.
-		node.draw_circle(tile.get_center(), 17.0, Color(1.0, 0.957, 0.859, 0.82), true, -1, true)
-		node.draw_texture_rect(DOCK_ICONS[glyph_name], Rect2(tile.get_center() - Vector2(17, 17), Vector2(34, 34)), false)
+		var center := Vector2(35, 21 - (3 if hot else 0))
+		node.draw_circle(Vector2(35, 41), 14.0, Color(0, 0, 0, 0.18), true, -1, true)
+		if hot:
+			node.draw_circle(center, 25.0, Color(GOLD.r, GOLD.g, GOLD.b, 0.28), true, -1, true)
+		var size := 48.0 if hot else 46.0
+		node.draw_texture_rect(DOCK_ICONS[glyph_name], Rect2(center - Vector2(size, size) / 2.0, Vector2(size, size)), false)
 		label.add_theme_color_override("font_color", GOLD if hot else CREAM))
 	_redraw_on_state(node)
 	node.toggled.connect(func(_on: bool) -> void: node.queue_redraw())

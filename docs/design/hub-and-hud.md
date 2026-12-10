@@ -125,11 +125,11 @@ Biểu tượng cột phải do Godot vẽ. Dock đáy dùng icon minh họa (`a
 
 ### Concept icon dock SD-02
 
-**Trạng thái (2026-12-09):** người dùng duyệt bản lượt 1 nguyên trạng và cho tích hợp luôn (commit `3cb4f14`). Các chỉnh ở lượt 2 bên dưới (quầy rút gọn, tia lửa to, so đĩa kem) **không được dùng**; đĩa kem thì vẫn có, bán kính 17 px, icon 34 px trong ô 46 px, do Godot vẽ.
+**Trạng thái (2026-12-09):** người dùng duyệt bản lượt 1 nguyên trạng và cho tích hợp luôn (commit `3cb4f14`). Các chỉnh ở lượt 2 bên dưới (quầy rút gọn, tia lửa to, so đĩa kem) **không được dùng**; **Sửa 2026-12-10 (phương án A):** bản dựng lệch concept Gunny vì icon nằm trong đĩa kem và ô vuông tô màu trông như nút. Đã bỏ ô và đĩa; `dock_tile` giờ vẽ icon trần 46 px (48 px khi rê/chọn) trên bóng nền mờ, hover/chọn nhô 3 px, có quầng vàng và nhãn vàng. Ảnh kiểm ở `captures/2026-12-10/dock-tran/` (kịch bản `tools/captures/sd02_dock_trang_thai.gd`).
 
 #### 1. Thành phần
 
-Dải đáy phải gồm bốn ô vuông bo góc, mỗi ô có một hình minh họa và nhãn do Godot vẽ ở chân ô. Theo thứ tự từ trái sang phải là phi công bán thân, ba lô hai khóa, quầy mái sọc và đe có búa.
+Dải đáy phải gồm bốn icon minh họa đứng trần trên thanh tối mờ (không ô, không đĩa), nhãn do Godot vẽ ở chân icon. Theo thứ tự từ trái sang phải là phi công bán thân, ba lô hai khóa, quầy mái sọc và đe có búa.
 
 #### 2. Chức năng
 

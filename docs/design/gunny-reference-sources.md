@@ -177,7 +177,9 @@ Rà ngày 2026-12-04 giữa mã (`battle/match_rules.gd`, `battle/duel_map.gd`, 
 | **Hệ số chí mạng** | `1,5 + 0,3 × L / (800 + L)` nhân chung với đạo cụ và Pow, trần ×2,5 | Cộng sau Công, Hộ giáp, Thủ và đạo cụ, không trần | Giữ trần ×2,5: 1v1 chỉ 4–6 phát. Ghi rõ là lệch có chủ ý. |
 | **Trần May mắn** | Bỏ (2026-12-04), đường cong tự bão hòa | Không trần | **Đã chốt và làm.** Khớp 4.1. |
 | **Nộ từ chí mạng** | Tính toàn bộ HP mất | Chỉ phần thường | Giữ (GM-9.3). |
-| **May mắn trừ Thủ** | Chưa có | May mắn người bắn trừ vào Thủ mục tiêu | Hoãn cùng xuyên Phòng thủ (G10). |
+| **May mắn trừ Thủ** | Không làm | May mắn người bắn trừ vào Thủ mục tiêu | Chốt không làm (SD-11 E5): May mắn chỉ cho chí mạng. Xuyên giáp dùng `pierce` riêng. |
+| **Cấp trừ Hộ giáp** | Không làm | Hộ giáp mục tiêu trừ `3 × cấp người bắn` | Chốt không làm 2026-12-10: dùng chỉ số thật của hai bên. |
+| **Hộ giáp và Thủ hai lớp** | Đã làm 2026-12-10: `1 − (1 − g)(1 − d)`, `g = 0,95·HG/(500+HG)`, `d = 0,95·Thủ/(600+Thủ)` | Cùng công thức (`Living.MakeDamage`) | Khớp 4.1, trừ hai điểm trên. |
 
 ## Định hướng mở rộng trận
 

@@ -52,7 +52,7 @@ Code ở `Economy.fight_power` và `Economy.combat_power`, `profile_summary` tr�
 
 | Mã | Áp dụng cho bản thử | Việc nghiên cứu sau |
 | --- | --- | --- |
-| G17 | Một lớp Phòng thủ. | Đánh giá Hộ giáp riêng khi có trang bị. [SD-11](sd-11-equipment.md#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích) |
+| G17 | **Đã làm 2026-12-10**: Hộ giáp là lớp riêng, gộp với Phòng thủ theo công thức CXM ở trên. [Luật](../rules/health-and-skills.md#giảm-sát-thương-hộ-giáp-và-phòng-thủ) | Đo cân bằng: hai món mũ và áo 60 Hộ giáp, cường hóa +12 làm Hộ giáp gấp khoảng 3,1 lần. |
 | G18 | Chí mạng đã làm ở [SD-12 GM-9](sd-12-gunny-mechanics.md#gm-9--chí-mạng-theo-may-mắn-kiểu-gunny). Xuyên Phòng thủ vẫn hoãn. | Chọn trước vai trò của May mắn. Nếu sau này có chí mạng, dùng RNG riêng để không đổi chuỗi gió. Đề xuất xuyên giáp trước, bạo kích sau ở [SD-11](sd-11-equipment.md#chỉ-số-nâng-cao-xuyên-giáp-và-bạo-kích). |
 | G19 | Tự trúng áp Khiên và sàn 1 HP. | Đánh giá việc áp Phòng thủ/Hộ giáp với tự sát thương sau khi có dữ liệu chơi sát mặt. |
 | G20 | Tấn công không cộng Delay. Nhanh nhẹn không giảm Delay mỗi phát. | Đánh giá sau khi đo nhịp lượt và lợi thế bộ Nhanh. |
@@ -99,7 +99,7 @@ Ghi chú dưới đây giữ lại các hướng nghiên cứu của bản phân
 | | **Nhanh nhẹn** | như trên | Thể lực mỗi lượt, đi trước, Delay thấp hơn |
 | | **May mắn** | như trên | Chí mạng, xuyên Phòng thủ của đối thủ |
 
-Hộ giáp và Phòng thủ đều giảm sát thương nhưng là **hai lớp riêng**, nhân nối tiếp nhau. May mắn của người bắn chỉ trừ vào Phòng thủ, không trừ Hộ giáp.
+Hộ giáp và Phòng thủ đều giảm sát thương nhưng là **hai lớp riêng**, nhân nối tiếp nhau. Chốt 2026-12-10: trong trận, chỉ số của hai bên là chỉ số thật; cấp và May mắn của người bắn **không** trừ vào Hộ giáp hay Phòng thủ (khác DDTank 4.1, theo [SD-11 E5](sd-11-equipment.md)). Xuyên giáp là `pierce` riêng, bỏ một phần của tổng giảm.
 
 ### Công thức sát thương (CXM)
 
@@ -109,9 +109,8 @@ sát_thương = Sát_thương_vũ_khí
            × (1 − giảm)
            × hệ_số_trong_trận        # đạo cụ +%, Tất Sát, hệ số viên đạn, khoảng cách
 
-giảm_HG = 0,95 × HG / (500 + HG)          # HG = Hộ giáp mục tiêu (DDTank còn trừ 3 × cấp)
-pt      = max(0, Phòng_thủ_mục_tiêu − May_mắn_người_bắn)
-giảm_PT = 0,95 × pt / (600 + pt)
+giảm_HG = 0,95 × HG / (500 + HG)          # HG = Hộ giáp mục tiêu (DDTank còn trừ 3 × cấp, Skyline bỏ)
+giảm_PT = 0,95 × PT / (600 + PT)          # PT = Phòng thủ mục tiêu (DDTank còn trừ May mắn người bắn, Skyline bỏ)
 giảm    = giảm_HG + giảm_PT − giảm_HG × giảm_PT   # gộp kiểu xác suất, không cộng thẳng
 ```
 
@@ -120,7 +119,7 @@ giảm    = giảm_HG + giảm_PT − giảm_HG × giảm_PT   # gộp kiểu x�
 - **Tấn công tuyến tính**: mỗi 100 điểm thêm 10% sát thương, không giảm dần.
 - **Hộ giáp và Phòng thủ giảm dần**: dạng `x / (K + x)`, trần 95% mỗi lớp. Điểm đầu giá trị nhất. Hộ giáp 500 hay Phòng thủ 600 mới giảm 47,5%.
 - **Gộp hai lớp** bằng `1 − (1 − a)(1 − b)` nên tổng không bao giờ vượt 1.
-- **May mắn khắc Phòng thủ** nên đội hình dồn Phòng thủ bị khắc bởi đối thủ dồn May mắn.
+- **Không có khắc chế bằng May mắn**: Skyline không cho May mắn trừ Phòng thủ. Đội hình dồn Phòng thủ chỉ bị xuyên giáp (`pierce`) khắc.
 
 ### May mắn và chí mạng (CXM)
 

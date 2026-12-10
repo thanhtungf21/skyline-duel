@@ -8,6 +8,23 @@ Mỗi bên bắt đầu đầy HP tối đa của ghế mình ([SD-13](../plan/s
 
 Người nhận lượt có đầy **`240 + floor(Nhanh / 30)` thể lực**: 240 là mức gốc của nhân vật Gunny, cộng 1 cho mỗi 30 Nhanh ([SD-12 GM-2](../plan/sd-12-gunny-mechanics.md#gm-2--chi-phí-đạo-cụ-theo-gunny-thay-giá-sd-07)). Ví dụ Phi Tiêu 275 Nhanh có 249. Thể lực không cộng dồn qua lượt. Đi bộ, kỹ năng và đạo cụ trừ vào cùng ngân sách ([GM-7](../plan/sd-12-gunny-mechanics.md#gm-7--di-chuyển-tốn-thể-lực)). Mỗi điểm đã tiêu cho kỹ năng và đạo cụ cộng 6 [Delay](match-flow.md), còn thể lực dùng để đi không cộng Delay. Xem [luật di chuyển](match-flow.md#di-chuyển-trên-địa-hình-cố-định). Phòng tập hồi đầy sau mỗi phát.
 
+## Giảm sát thương: Hộ giáp và Phòng thủ
+
+Mỗi viên trúng nhân sát thương với `1 − giảm`. Hai lớp độc lập, gộp như xác suất:
+
+```
+g     = 0,95 × Hộ giáp / (500 + Hộ giáp)
+d     = 0,95 × Thủ / (600 + Thủ)
+giảm  = g + d − g × d
+```
+
+- Hộ giáp lấy từ mũ và áo (gốc 60 mỗi món, tăng ×1,1 mỗi cấp cường hóa). Thủ lấy từ mọi trang bị, cường hóa và Quản trị.
+- Công thức theo DDTank 4.1 `Living.MakeDamage`, bỏ hai điểm: cấp người bắn **không** trừ Hộ giáp, May mắn người bắn **không** trừ Thủ. Hai bên tính bằng chỉ số thật ([SD-10](../plan/sd-10-stats.md#công-thức-sát-thương-cxm)).
+- Xuyên giáp (`pierce`, chỉ khi Nộ đầy) bỏ phần đó của tổng `giảm`: `sát thương × (1 − giảm × (1 − pierce))`. `pierce` 1,0 bỏ hết giáp.
+- Tự trúng đạn của mình cũng bị giảm như thường. Khiên nhân thêm 0,5 sau bước này.
+- Ví dụ: Hộ giáp 120 và Thủ 100 cho `g` 18,4%, `d` 13,6%, giảm tổng 29,5%.
+- Mã: `MatchRules.damage_reduction`, `_apply_blast` ở [match_rules.gd](../../battle/match_rules.gd). `Economy.weapon_combat` đưa `guard` và `defence` vào ghế; `combat.armor` chỉ để hiển thị.
+
 ## Kỹ năng
 
 | Kỹ năng | Phím | Thể lực | Hiệu lực |

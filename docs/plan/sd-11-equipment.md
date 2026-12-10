@@ -24,7 +24,7 @@ Mục tiêu: người chơi sở hữu vật phẩm, mặc lên nhân vật, xem
 | --- | --- | --- | --- |
 | **Vũ khí** | 1 ô | Cấu hình sát thương nền, bán kính nổ và bán kính hố. Ba vũ khí dự kiến là chuẩn, tập trung và khoét rộng. | Chỉ số thật dùng cấu hình của vũ khí đã chọn. Bản Công bằng đầu tiên dùng `standard` cho cả hai ghế. |
 | **Đồ chỉ số** | Giáp gồm mũ ×1 và áo ×1. Phụ kiện gồm nhẫn ×2, vòng tay ×1, dây chuyền ×1. | Giáp đổi ngoại hình. Chỉ số dùng ATK, DEF, AGI, HP và các chỉ số nâng cao theo từng mốc. | Giáp hiện trong cả hai chế độ. Chỉ số trang bị áp dụng ở **Chỉ số thật**. |
-| **Trang trí** | Kính, tóc, mặt, cánh | Chỉ đổi ngoại hình. | Mọi chế độ. |
+| **Trang trí** | Kính, tóc, mặt, cánh | Chỉ đổi ngoại hình, trừ kính: kính cũng có chỉ số slot và Hợp thành được (2026-12-10). | Mọi chế độ. |
 
 | Nhóm | Ô | Vai trò hoặc ví dụ | Mốc |
 | --- | --- | --- | --- |
@@ -335,15 +335,16 @@ Túi nhân vật đặt người mặc ở giữa cột trái, các ô **Mũ/Nó
 
 | Cấp đá | Hợp thành | Điểm thuộc tính sau khi hợp thành |
 | --- | --- | --- |
-| 1 | 80% | +2 |
-| 2 | 50% | +4 |
-| 3 | 30% | +6 |
-| 4 | 10% | +8 |
-| 5 | 5% | +10 |
+| 1 | 80% | +10 |
+| 2 | 50% | +20 |
+| 3 | 30% | +30 |
+| 4 | 10% | +40 |
+| 5 | 5% | +50 |
 
-- **Cường hóa theo gunny-online (thay luật XP và bảng Gunny PC từ 2026-12-08).** Luật, màn Xưởng và nguồn ở [mục riêng](#cường-hóa-theo-gunny-online). Mũ hoặc áo được +2 Thủ mỗi cấp, tối đa +12 như vũ khí (nâng từ +5 ngày 2026-12-08). Vũ khí rèn tới +12 và tăng sát thương gốc theo [công thức lũy tiến](#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
+- **Cường hóa theo gunny-online (thay luật XP và bảng Gunny PC từ 2026-12-08).** Luật, màn Xưởng và nguồn ở [mục riêng](#cường-hóa-theo-gunny-online). **Chỉ nón, áo và vũ khí được Cường hóa** (người dùng chốt 2026-12-10; kính, nhẫn, vòng tay không). Nón hoặc áo cộng **Hộ giáp**, không cộng Thủ: `round(Hộ giáp gốc × 1,1^cấp) − gốc` theo DDTank41 `Game.Server/GamePlayer.cs` `GetBaseDefence` và `getHertAddition` (commit `7fcb552`), tối đa +12 như vũ khí (nâng từ +5 ngày 2026-12-08). Hộ giáp gốc 60 cho +12 ra 188 (+128). Hộ giáp lấy từ `Catalog.item_stats` của chính món đó (`Economy.guard_bonus`). Vũ khí rèn tới +12 và tăng sát thương gốc theo [công thức lũy tiến](#công-thức-sát-thương-cường-hóa-theo-gunny-pc).
 - Hồ sơ từ luật XP giữ cấp đã đạt. Phần XP lẻ giữa hai cấp bị bỏ. `LEVEL_XP` chỉ còn dùng để đọc hồ sơ cũ.
-- Hợp thành tiêu một viên và 80 Vàng nhân cấp đá. Chu Tước tăng Công, Huyền Vũ tăng Thủ, Thanh Long tăng Nhanh, Bạch Hổ tăng May mắn. Icon (concept phối màu duyệt 2026-12-08): quặng mờ, khác đá cường hóa là ngọc bóng; dáng lên dần từ quặng vụn tới viên mài; C4 và C5 khắc lông vũ, mai rùa, gió cuộn, vuốt hổ, C1–C3 để trơn. Bạch Hổ đổi từ tím sang vàng `#f2d582` như Gunny. Icon đá cường hóa, đá Hợp thành và bùa là PNG 192×192 trong `art/items/stones/<id>.png` (cổng B duyệt 2026-12-08), vẽ qua `S.material`; ô không ghi chữ C1–C5 vì dáng và màu đã phân biệt cấp. Thành công thay bậc thấp hơn của cùng thuộc tính. Thất bại giữ bậc đã có. Mũ, áo và vũ khí có chỉ số dùng được cả hai thao tác.
+- Hợp thành tiêu một viên và 80 Vàng nhân cấp đá. Chu Tước tăng Công, Huyền Vũ tăng Thủ, Thanh Long tăng Nhanh, Bạch Hổ tăng May mắn. Icon (concept phối màu duyệt 2026-12-08): quặng mờ, khác đá cường hóa là ngọc bóng; dáng lên dần từ quặng vụn tới viên mài; C4 và C5 khắc lông vũ, mai rùa, gió cuộn, vuốt hổ, C1–C3 để trơn. Bạch Hổ đổi từ tím sang vàng `#f2d582` như Gunny. Icon đá cường hóa, đá Hợp thành và bùa là PNG 192×192 trong `art/items/stones/<id>.png` (cổng B duyệt 2026-12-08), vẽ qua `S.material`; ô không ghi chữ C1–C5 vì dáng và màu đã phân biệt cấp. Thành công thay bậc thấp hơn của cùng thuộc tính. Thất bại giữ bậc đã có. Nón, áo và vũ khí dùng được cả hai thao tác. Kính, nhẫn và vòng tay chỉ Hợp thành (`Economy.FORGE_SLOTS`, `ENHANCE_SLOTS`, xét theo slot chứ không theo `kind`). Mỗi bậc cộng +10 (`Stones.COMPOSE_PER_TIER`) lên chỉ số của món; đồ chưa ép đá có 5 mỗi chỉ số, nên ép bậc 5 thành 55.
+- **Chỉ số của đồ không phải vũ khí (chốt 2026-12-10).** Mặc định theo slot trong `catalog.json` → `slot_stats`: Công, Thủ, Nhanh, May mỗi chỉ số 5, cộng Hộ giáp 60 cho nón và áo. Một món có thể ghi đè từng khóa bằng trường `"stats"` của chính nó (dành cho trang bị xịn trong gacha), `Catalog.item_stats` gộp hai tầng. Cấp Cường hóa và bậc Hợp thành lưu trong bản ghi của người chơi (`enhance_level`, `composition`), `Economy.upgrade_stats` cộng lúc chạy, không ghi vào món. Hộ giáp tính vào Lực chiến; phần giảm sát thương trong trận (G17) đang làm ở phiên khác, chưa chốt ở đây.
 - Dung luyện tiêu bốn viên cùng loại và cấp cùng 20 Vàng nhân cấp đá. Thành công nhận một viên cùng loại ở cấp kế, trượt mất cả bốn viên và phí; [bảng tỷ lệ](#hợp-thành-và-dung-luyện-cơ-chế-tỷ-lệ-và-nợ-chờ-yêu-cầu). Cấp 5 là giới hạn.
 - Hồ sơ local có gói đá chơi thử khi nâng dữ liệu lần đầu. Mỗi lượt nhận thưởng trận 1v1 cấp một đá cường hóa và một đá thuộc tính cấp 1 theo mã trận. Sổ cái lưu Vàng, số lượng đá, kết quả và biên nhận cùng giao dịch. Có ca kiểm tra lặp biên nhận, thiếu đá, giữ bậc khi thất bại và giới hạn cấp.
 - Trận chụp chỉ số từ bộ đã chọn khi vào sân. Cấp cường hóa và Hợp thành của P1 lấy từ hồ sơ. Công, Thủ, Nhanh và May dùng cùng [quy tắc thuộc tính](#bốn-thuộc-tính-vũ-khí-theo-gunny-wow).
@@ -415,15 +416,15 @@ Chuyển động: [+8 bong bóng](../../screenshots/SD-11/hang-vu-khi/02-chuyen-
 
 Chốt 2026-12-08: tỷ lệ Hợp thành và Dung luyện theo DDTank41 commit `7fcb552` (`Game.Server/Packets/Client/ItemComposeHandler.cs` mảng `composeRate`; `Game.Server/Managers/FusionMgr.cs` hàm `Fusion` với trường `FusionRate`, `FusionNeedRate` trong `Tank.Request/TemplateAlllist.xml`). Phí và chỉ số giữ của Skyline. Không lấy phần cộng ngầm 1% khi không đặt bùa. Nguồn số trong code: `Stones.CHANCES`, `Stones.MERGE_CHANCES`, `Stones.ENHANCE_MERGE_CHANCES`, `Stones.MERGE_COUNT`, `Economy.stone_fee`, `Economy.stone_problem`, `Economy._use_stone`.
 
-**Hợp thành** gắn một bậc thuộc tính lên vũ khí, mũ hoặc áo còn hiệu lực.
+**Hợp thành** gắn một bậc thuộc tính lên vũ khí, nón, áo, kính (và sau này nhẫn, vòng tay) còn hiệu lực.
 
 | Cấp đá | Tỷ lệ | Chỉ số nhận | Phí |
 | --- | ---: | ---: | ---: |
-| 1 | 80% | +2 | 80 Vàng |
-| 2 | 50% | +4 | 160 Vàng |
-| 3 | 30% | +6 | 240 Vàng |
-| 4 | 10% | +8 | 320 Vàng |
-| 5 | 5% | +10 | 400 Vàng |
+| 1 | 80% | +10 | 80 Vàng |
+| 2 | 50% | +20 | 160 Vàng |
+| 3 | 30% | +30 | 240 Vàng |
+| 4 | 10% | +40 | 320 Vàng |
+| 5 | 5% | +50 | 400 Vàng |
 
 - Mỗi lượt tiêu một viên và phí, kể cả khi trượt. Trượt giữ bậc đang có.
 - Bốn họ đá: Chu Tước (Công), Huyền Vũ (Thủ), Thanh Long (Nhanh), Bạch Hổ (May mắn). Mỗi món giữ một bậc riêng cho từng họ.
@@ -841,7 +842,7 @@ Gunny 1 dùng một ô trang bị và tối đa ba ô đá cường hóa. Bên p
 | +5 | 2% | 5% | 8% | 12,5% | 62,5% |
 
 - Cường hóa nhận từ một đến ba viên, cho phép trộn cấp và dùng nhiều viên trong cùng một chồng kho. Cộng tỷ lệ từng viên và giới hạn ở 100%. Mỗi lượt thành công tăng một cấp. Nếu thất bại, trang bị giữ cấp và lượt rèn vẫn tiêu đá đã đặt cùng 60 Vàng nhân tổng cấp đá. Mẫu Lu Gạch +4 đặt V + IV + IV có 87,5% và phí 780 Vàng. Hai viên V đủ 100%. Mốc tối đa và chỉ số thưởng giữ theo bản local cấp 1–5 phía trên.
-- Hợp thành giữ bốn họ đá, tỷ lệ 100/90/75/60/45%, phí 80 Vàng nhân cấp đá và quy tắc thay bậc thấp hơn của cùng thuộc tính. Mẫu Huyền Vũ IV nâng Thủ từ +4 lên +8 với 60% và phí 320 Vàng. Thất bại tiêu đá và phí, giữ bậc đang có. Dung luyện vẫn cần bốn viên cùng họ và cấp để nhận một viên cấp kế.
+- Hợp thành giữ bốn họ đá, tỷ lệ 100/90/75/60/45%, phí 80 Vàng nhân cấp đá và quy tắc thay bậc thấp hơn của cùng thuộc tính. Mẫu Huyền Vũ IV nâng Thủ từ +40 lên +80 với 60% và phí 320 Vàng. Thất bại tiêu đá và phí, giữ bậc đang có. Dung luyện vẫn cần bốn viên cùng họ và cấp để nhận một viên cấp kế.
 - Bố cục Skyline dùng khung xanh đậm và viền đồng. Kho trang bị và đá nằm bên phải. Bên trái hiện món đã chọn, ô đá, chênh lệch chỉ số, tỷ lệ, phí và hậu quả khi thất bại. Tích hợp sau duyệt cần chọn bằng nhấp hoặc bàn phím, bỏ từng ô, báo tồn kho thiếu, cập nhật tỷ lệ trước xác nhận và trả kết quả ngay trong xưởng. Hiệu ứng rèn cần có phương án tĩnh khi bật Giảm chuyển động.
 - Khi đổi luật, giữ nguyên cấp đã đạt. Với XP lẻ giữa hai cấp, đề xuất chuyển phần trăm tiến độ trong khoảng đó thành số điểm phần trăm cộng vào tỷ lệ rèn của cấp kế. Giữ khoản cộng qua lần thất bại, xóa khi lên cấp. Ví dụ 12 XP giữa +1 (5 XP) và +2 (17 XP) chuyển thành 58,33 điểm phần trăm. Kho đá và biên nhận cũ tiếp tục đọc được. Xác thực món, số đá, số dư, cấp và biên nhận trước khi rút kết quả. Lưu phí, đá, kết quả và biên nhận trong cùng giao dịch.
 

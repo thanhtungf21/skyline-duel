@@ -59,6 +59,18 @@ const FIELD_BOTTOM_INSET := 112.0
 ## The arena node itself is offset by the camera, not a Camera2D, so the scroll never shifts other canvases (the
 ## room behind a test arena, for instance); the HUD sits on its own CanvasLayer and stays still.
 const VIEW := Maps.VIEW_SIZE
+## MB-18 P2 aim gauge, at 960×540 from the feet of a right-facing fighter. Colours follow the match
+## dock (ui/match_hud.gd: DOCK_TRACK, DOCK_FILL, GAUGE_MUTED, AMBER, MAP_FRAME).
+const AIM_GAUGE_PIVOT := Vector2(43, -14)
+const AIM_GAUGE_LABEL := Vector2(70, -45)
+const AIM_GAUGE_RADIUS := 23.0
+const AIM_GAUGE_NEEDLE := 19.0
+const AIM_GAUGE_EDGE := Color("#152233")
+const AIM_GAUGE_PLATE := Color("#283b53")
+const AIM_GAUGE_MUTED := Color("#abcedc")
+const AIM_GAUGE_OWN := Color("#ffc87c")
+const AIM_GAUGE_TEXT := Color("#fff4da")
+const AIM_GAUGE_FONT = preload("res://art/fonts/baloo_extrabold.tres")
 const CAMERA_AIM_RATE := 5.0
 const CAMERA_FLIGHT_RATE := 9.0
 const CAMERA_LEAD := 0.22
@@ -1040,6 +1052,95 @@ func _refresh_hud() -> void:
 
 
 ## Field rectangle the camera shows.
+## SD-11 MB-18 P2: read-only aim gauge beside the fighter who aims (an arc 0–90° with a needle and the
+## rounded angle). The weapon keeps a fixed pose, so this is where the aim shows on the field; the dock
+## dial stays the control. Shown while aiming and while +1/+2 rounds can be re-aimed, hidden in flight,
+## at the end and when the shooter is outside the view. Local seats all read as the player's own turn.
+func _draw_aim_gauge() -> void:
+	var seat := -1
+	var value := angle
+	if match_state.phase == MatchRules.Phase.AIM:
+		seat = match_state.active
+	elif _can_aim_next_round():
+		seat = volley_shooter
+		value = match_state.next_round_angle()
+	if seat < 0 or match_state.health[seat] <= 0 or (practice and seat == 1):
+		return
+	var facing := _facing(seat)
+	var feet: Vector2 = rigs[seat].visual_feet(_feet(seat))
+	var view := view_rect()
+	if not view.has_point(feet):
+		return
+	var own := true
+	var shift := _fit_aim_gauge(seat, feet, facing, view)
+	var pivot := feet + Vector2(AIM_GAUGE_PIVOT.x * facing, AIM_GAUGE_PIVOT.y) + shift
+	var label := feet + Vector2(AIM_GAUGE_LABEL.x * facing, AIM_GAUGE_LABEL.y) + shift
+	var ink := AIM_GAUGE_OWN if own else AIM_GAUGE_MUTED
+	var arc := PackedVector2Array()
+	for step in range(25):
+		arc.append(pivot + _gauge_direction(step * 90.0 / 24.0, facing) * AIM_GAUGE_RADIUS)
+	draw_polyline(arc, AIM_GAUGE_EDGE, 3.0, true)
+	draw_polyline(arc, AIM_GAUGE_MUTED, 1.0, true)
+	for degrees in range(0, 91, 15):
+		var direction := _gauge_direction(degrees, facing)
+		var inner := pivot + direction * (17.0 if degrees % 45 == 0 else 19.5)
+		draw_line(inner, pivot + direction * AIM_GAUGE_RADIUS, AIM_GAUGE_EDGE, 2.7, true)
+		draw_line(inner, pivot + direction * AIM_GAUGE_RADIUS, AIM_GAUGE_MUTED, 1.0, true)
+	var needle := _gauge_direction(value, facing) * AIM_GAUGE_NEEDLE
+	draw_line(pivot, pivot + needle, AIM_GAUGE_EDGE, 4.0, true)
+	draw_line(pivot, pivot + needle, ink, 2.0, true)
+	draw_circle(pivot, 3.0, AIM_GAUGE_EDGE, true, -1, true)
+	draw_circle(pivot, 1.8, ink, true, -1, true)
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = AIM_GAUGE_PLATE
+	plate.border_color = AIM_GAUGE_EDGE
+	plate.set_border_width_all(1)
+	plate.set_corner_radius_all(4)
+	draw_style_box(plate, Rect2(label - Vector2(16, 10), Vector2(32, 20)))
+	draw_string(AIM_GAUGE_FONT, label + Vector2(-16, 5), "%d°" % roundi(value), HORIZONTAL_ALIGNMENT_CENTER,
+		32, 14, AIM_GAUGE_TEXT if own else AIM_GAUGE_MUTED)
+
+
+func _gauge_direction(degrees: float, facing: float) -> Vector2:
+	return Vector2.from_angle(-deg_to_rad(degrees)) * Vector2(facing, 1)
+
+
+## Shift of the gauge group: past a long weapon, then up in 8 px steps until the arc and the label
+## stay inside the field (clear of the top bar and the dock) and off both fighters, their weapons and
+## their HP badges.
+func _fit_aim_gauge(seat: int, feet: Vector2, facing: float, view: Rect2) -> Vector2:
+	var pivot := feet + Vector2(AIM_GAUGE_PIVOT.x * facing, AIM_GAUGE_PIVOT.y)
+	var label := feet + Vector2(AIM_GAUGE_LABEL.x * facing, AIM_GAUGE_LABEL.y)
+	var arc := Rect2(pivot - Vector2(4 if facing > 0 else 26, 26), Vector2(30, 30))
+	var plate := Rect2(label - Vector2(16, 10), Vector2(32, 20))
+	var field := Rect2(view.position + Vector2(8, 102), view.size - Vector2(16, 184))
+	var blocked: Array[Rect2] = []
+	for index in range(2):
+		if practice and index == 1:
+			continue
+		var at: Vector2 = rigs[index].visual_feet(_feet(index))
+		blocked.append(Rect2(at + Vector2(-31, -51), Vector2(62, 54)))
+		blocked.append(Rect2(at + Vector2(-26, -76), Vector2(52, 30)))
+		var weapon: Rect2 = rigs[index].fixed_pose().get("bounds", Rect2())
+		if weapon.has_area():
+			var x := weapon.position.x if _facing(index) > 0 else -weapon.end.x
+			blocked.append(Rect2(at + Vector2(x, weapon.position.y), weapon.size).grow(1))
+	var reach: Rect2 = rigs[seat].fixed_pose().get("bounds", Rect2())
+	var bounds := arc.merge(plate)
+	var move_x := clampf(facing * maxf(0.0, reach.end.x - 37.0), field.position.x - bounds.position.x,
+		field.end.x - bounds.end.x)
+	for rise in range(0, 96, 8):
+		var shift := Vector2(move_x, -rise)
+		var moved_arc := Rect2(arc.position + shift, arc.size)
+		var moved_plate := Rect2(plate.position + shift, plate.size)
+		var clear := field.encloses(moved_arc) and field.encloses(moved_plate)
+		for rect in blocked:
+			clear = clear and not moved_arc.intersects(rect) and not moved_plate.intersects(rect)
+		if clear:
+			return shift
+	return Vector2(move_x, -88)
+
+
 func view_rect() -> Rect2:
 	return Rect2(camera_center - VIEW / 2.0, VIEW)
 
@@ -1217,16 +1318,13 @@ func _draw() -> void:
 				HEALTH_TRAIL_COLOR)
 		draw_rect(health_bar, color)
 
+	_draw_aim_gauge()
 	if match_state.phase == MatchRules.Phase.AIM:
 		var origin := match_state.muzzle(angle)
 		var facing := _facing(match_state.active)
-		var radians := deg_to_rad(angle)
-		var direction := Vector2(cos(radians) * facing, -sin(radians))
 		var active_color: Color = UI.PLAYERS[match_state.active]
 		if match_state.ammo == MatchRules.Ammo.FREEZE:
 			active_color = FREEZE_COLOR
-		draw_dashed_line(origin + direction * 5.0, origin + direction * 54.0, active_color, 2.0, 5.0, true, true)
-		draw_circle(origin + direction * 54.0, 3.0, active_color)
 		if match_state.spread or match_state.pow_spread():
 			for offset in [-MatchRules.SPREAD_DEGREES, MatchRules.SPREAD_DEGREES]:
 				var side := deg_to_rad(angle + offset)

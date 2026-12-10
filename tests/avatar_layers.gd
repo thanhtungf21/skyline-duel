@@ -345,9 +345,11 @@ func _check_weapon_transfer() -> void:
 	_check(is_equal_approx(rig._weapon_travel(true, true, false), 0.5), "The final shot returns the weapon through the shoulder")
 
 
-## MB-13 (R1): held guns turn about the fist. The rules' shoulder is the B body's, each weapon's
-## catalog grip vector matches its art, the grip lands on the rules' fist at every aim angle, and the
-## two arm pieces reach it at their drawn length (no stretching).
+## MB-13 (R1): held guns without a fixed pose turn about the fist. The rules' shoulder is the B body's,
+## each weapon's catalog grip vector matches its art, the grip lands on the rules' fist at every aim
+## angle, and the two arm pieces reach it at their drawn length (no stretching).
+## MB-18 P2: weapons with a fixed pose keep it at every angle: the grip sits on the pose's fist, the
+## Pilot body uses the frame with the arm drawn in, and the rules launch from the pose's muzzle lip.
 func _check_held_arm() -> void:
 	_check(MatchRules.HOLD_SHOULDER.distance_to(StyleArt.shoulder()) < 0.01,
 		"The rules' hold shoulder %s is the B body's %s" % [MatchRules.HOLD_SHOULDER, StyleArt.shoulder()])
@@ -363,7 +365,10 @@ func _check_held_arm() -> void:
 		var hold: Dictionary = item.get("hold", {})
 		_check(hold.get("launch", "fist") == ("fist" if held else "fixed"),
 			"%s declares how it is held (%s)" % [item.item_id, "fist" if held else "fixed"])
-		if held:
+		if held and hold.has("pose"):
+			_check(hold.get("launch_point", []).size() == 2 and not hold.has("muzzle_from_grip"),
+				"%s has a fixed pose with a launch point and no grip vector" % item.item_id)
+		elif held:
 			var vector: Array = hold.get("muzzle_from_grip", [])
 			var art := rig.muzzle_from_grip(id)
 			_check(vector.size() == 2 and Vector2(vector[0], vector[1]).distance_to(art) < 0.01,
@@ -384,6 +389,18 @@ func _check_held_arm() -> void:
 				canvas.queue_redraw()
 				await process_frame
 				var label := "%s facing %d at %d°" % [weapon, int(facing), int(angle)]
+				var fixed: Dictionary = rig.fixed_pose()
+				if not fixed.is_empty():
+					_check(probe.get("fixed", false) and probe.get("hold_gun", false),
+						"%s draws the fixed pose on the Pilot holding frame" % label)
+					_check(Vector2(probe.get("grip", Vector2.INF)).distance_to(fixed.fist) < 0.01,
+						"%s keeps the grip %s on the pose's fist %s" % [label, probe.get("grip"), fixed.fist])
+					var duel := MatchRules.new(1)
+					duel.weapons[0] = Catalog.weapon({"weapon": weapon}).get("combat", {}).duplicate()
+					duel.weapons[0].merge(Catalog.weapon({"weapon": weapon}).get("hold", {}), true)
+					_check(duel.muzzle_offset(0, angle).distance_to(fixed.launch_point) < 0.001,
+						"%s launches from the pose's muzzle lip %s" % [label, fixed.launch_point])
+					continue
 				if not probe.has("near_palm"):
 					_check(false, "%s draws the held arm" % label)
 					continue

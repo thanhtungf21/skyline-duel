@@ -33,6 +33,18 @@ const BODY_SHEETS := {
 		preload("res://art/equipment/body/chuan/body_ninja_front.png")],
 }
 
+## Fixed holding frames (SD-11 MB-18 P2): the whole body with the short arm drawn in, and the fingers
+## that close over the grip, drawn after the weapon. By body number: [body, fingers]. Same canvas for
+## every body; HOLD_GUN_RECT places it in battle units, right-facing, feet at the origin. The weapon's
+## grip lands on its catalog "hold.pose.fist" (tests/avatar_layers.gd).
+const HOLD_GUN_SHEETS := {
+	0: [preload("res://art/equipment/body/chuan/body_hold_gun.png"),
+		preload("res://art/equipment/body/chuan/body_hold_gun_fingers.png")],
+	BODY_NINJA: [preload("res://art/equipment/body/chuan/body_ninja_hold_gun.png"),
+		preload("res://art/equipment/body/chuan/body_ninja_hold_gun_fingers.png")],
+}
+const HOLD_GUN_RECT := Rect2(-21.020568, -15.775836, 45.073817, 17.753565)
+
 const TEXTURE_SCALE := 2.0
 const SIDE_ORIGIN := Vector2(217, 242)
 const FRONT_ORIGIN := Vector2(395, 301)
@@ -122,6 +134,19 @@ static func draw_body(canvas: CanvasItem, actor: Transform2D, pose: int, action:
 	else:
 		_paint(canvas, _ground_sheet(body), GROUND_ORIGIN, GROUND_FRAMES[pose], GROUND_NECKS[pose], target_neck(),
 			ground_scale(pose), tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Whether a body number has the fixed holding frames of MB-18 P2.
+static func has_hold_gun(body: int) -> bool:
+	return HOLD_GUN_SHEETS.has(body)
+
+
+## The fixed gun-holding body (layer 0) or its fingers (layer 1). `world` is the fighter's battle
+## transform: battle units, feet at the origin, mirrored when facing left.
+static func draw_hold_gun(canvas: CanvasItem, world: Transform2D, body: int, layer: int, tint: Color) -> void:
+	canvas.draw_set_transform_matrix(world)
+	canvas.draw_texture_rect(HOLD_GUN_SHEETS[body][layer], HOLD_GUN_RECT, false, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

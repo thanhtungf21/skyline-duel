@@ -112,10 +112,14 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	if item.has("mount_turn"):
 		mount = Transform2D(item.mount_turn, mount.origin + item.get("mount_shift", Vector2.ZERO))
 	var cast_angle := -deg_to_rad(_fire_angle if fired or volley_pending else angle)
-	# Held guns turn about the fist (MB-13, R1): the grip sits on the rules' fist for this angle.
+	# MB-18 P2: a weapon with a fixed pose keeps it whatever the aim and launches from its muzzle lip.
+	# Other held guns turn about the fist (MB-13, R1): the grip sits on the rules' fist for this angle.
 	# Thrown kits, the quiver and the screen keep the fixed launch point.
+	var fixed := fixed_pose()
 	var muzzle: Vector2 = options.get("muzzle", Rules.MUZZLE_OFFSET)
-	if style in ["barrel", "staff"]:
+	if not fixed.is_empty():
+		muzzle = fixed.launch_point
+	elif style in ["barrel", "staff"]:
 		muzzle = Rules.hold_muzzle(rad_to_deg(-cast_angle), muzzle_from_grip(id))
 	# The body follows the ground. Aim and release still use the field's horizontal.
 	var mirror := Vector2(facing, 1.0)
@@ -129,6 +133,11 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	elif id == "lightning":
 		kick *= 0.35
 	var front := _front_hold(id, style, tip - direction * kick, direction)
+	if not fixed.is_empty():
+		front = Transform2D(-deg_to_rad(fixed.tilt), fixed.fist)
+		front.origin -= front.x * kick
+		p.fixed_pose = fixed
+		p.hold_gun = p.get("style_b", false) and StyleB.has_hold_gun(p.profile_look.body)
 	var shoulder: Vector2 = p.body * p.shoulder
 	var side := Transform2D(-1.03 if style in ["barrel", "staff"] else 0.05,
 		shoulder + Vector2(-2.0, -9.0))
@@ -158,8 +167,11 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	if alive and action:
 		if not look.is_empty():
 			_draw_profile_body(canvas, p, scale_factor, true, options)
-		_draw_action(canvas, p, local, id, style, transfer, travel, front, tip, direction,
-			charging, fired)
+		if fixed.is_empty():
+			_draw_action(canvas, p, local, id, style, transfer, travel, front, tip, direction,
+				charging, fired)
+		else:
+			_draw_fixed_hold(canvas, p, local, id, transfer, travel, front)
 		if id == "lightning" and charging and travel >= 0.86:
 			WeaponArt.staff_charge(canvas, local * tip, aim, options.get("charge", 0.0),
 				_charge_age, reduced_motion)
@@ -182,6 +194,9 @@ func _draw_profile_body(canvas: CanvasItem, p: Dictionary, scale_factor: float,
 	if not options.get("hide_shadow", false):
 		_draw_shadow(canvas, p.contact, scale_factor, 0.0)
 	var key := profile_ground_frame(p.stride)
+	if action and p.get("hold_gun", false):
+		StyleB.draw_hold_gun(canvas, p.get("profile_world", p.world), p.profile_look.body, 0, p.tint)
+		return
 	if p.get("style_b", false):
 		StyleB.draw_body(canvas, ProfileArt.battle_space(p.get("profile_world", p.world)), key, action, p.tint,
 			p.profile_look.body)
@@ -369,6 +384,50 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 			0.78 * local.x.length())
 	elif holding and charging and style == "screen":
 		canvas.draw_circle(local * tip, 2.3 * local.x.length(), Color(WeaponArt.payload_color(id), 0.55), true, -1, true)
+
+
+## MB-18 P2 fixed hold of the equipped weapon from its catalog "hold": frame, tilt (degrees above
+## the ground, right-facing), fist (battle units from the feet), grip (texture pixels) and
+## launch_point. Empty for weapons still held by the MB-13 rig, and for the Bay plane.
+func fixed_pose() -> Dictionary:
+	if bay_equipped:
+		return {}
+	var hold: Dictionary = Catalog.weapon(loadout).get("hold", {})
+	var pose: Dictionary = hold.get("pose", {})
+	var point: Array = hold.get("launch_point", [])
+	if pose.is_empty() or point.size() != 2:
+		return {}
+	return {"frame": pose.get("frame", "gun"), "tilt": float(pose.tilt),
+		"fist": Vector2(pose.fist[0], pose.fist[1]), "grip": Vector2(pose.grip[0], pose.grip[1]),
+		"launch_point": Vector2(point[0], point[1]),
+		"bounds": Rect2(pose.bounds[0], pose.bounds[1], pose.bounds[2], pose.bounds[3])}
+
+
+## Draws a weapon held in its fixed pose: the weapon travels from the back onto the fist, the B body
+## frame already has the arm drawn in, and its fingers close over the grip. Bodies without that frame
+## (atlas bodies, the plain rig) reach the fist with their separate arms.
+func _draw_fixed_hold(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: String,
+		transfer: Transform2D, travel: float, front: Transform2D) -> void:
+	var tint: Color = p.tint
+	var settled := smoothstep(0.64, 1.0, travel)
+	var size := _weapon_size(id)
+	var fixed: Dictionary = p.fixed_pose
+	var pivot: Vector2 = fixed.grip / Catalog.texture("weapon_" + id).get_size()
+	var render := transfer.translated_local(size * (pivot - Vector2(0.5, 0.55)) * (1.0 - settled))
+	var grip: Vector2 = fixed.fist
+	if fit_probe != null:
+		fit_probe.merge({"fixed": true, "grip": front.origin, "near_palm": grip,
+			"style_b": p.get("style_b", false), "hold_gun": p.get("hold_gun", false)}, true)
+	var hold_gun: bool = p.get("hold_gun", false)
+	if not hold_gun and not WeaponArt.item(id).get("one_hand", false):
+		var far_palm: Vector2 = p.far_palm.lerp(grip + front.x * 5.0, smoothstep(0.48, 0.84, travel))
+		_draw_prone_arm(canvas, p, far_palm, true, tint.darkened(0.15))
+	_weapon_sprite(canvas, id, local * render.scaled_local(Vector2(1.0, _carry_turn(id, travel))), pivot, tint)
+	if hold_gun:
+		StyleB.draw_hold_gun(canvas, p.profile_world, p.profile_look.body, 1, tint)
+	else:
+		_draw_prone_arm(canvas, p, p.palm.lerp(grip, smoothstep(0.26, 0.52, travel)), false, tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _standard_art() -> String:

@@ -23,7 +23,7 @@ const SUPPORT_OFFSETS := [-24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0]
 const SUPPORT_TOLERANCE := 2.5
 ## Launch point of weapons not held by the fist (thrown kits, quiver, screen): fixed, whatever the aim.
 const MUZZLE_OFFSET := Vector2(31, -17)
-## Held guns turn about the fist (SD-11 MB-13, R1). The fist sits HOLD_REACH from the shoulder, the
+## Held guns without a fixed pose ("launch_point", MB-18 P2) turn about the fist (SD-11 MB-13, R1). The fist sits HOLD_REACH from the shoulder, the
 ## arm lifting HOLD_ARM_DEGREES.x above the ground at aim 0° and .y at 90° (linear between), and the
 ## launch point is the fist plus the weapon's fist → muzzle vector turned with the aim. Right-facing
 ## fighter space, feet at the origin. HOLD_SHOULDER matches StyleB.shoulder() (tests/avatar_layers.gd).
@@ -405,7 +405,12 @@ func _muzzle_at(index: int, direction: float, angle_degrees: float) -> Vector2:
 
 
 ## Launch point from the feet, right-facing, for a fighter aiming at `angle_degrees`.
+## Weapons held in a fixed pose (SD-11 MB-18 P2) launch from the muzzle lip of that pose whatever the
+## aim: their combat data carries "launch_point". The rest keep MUZZLE_OFFSET or turn about the fist.
 func muzzle_offset(index: int, angle_degrees: float) -> Vector2:
+	var point: Array = weapons[index].get("launch_point", [])
+	if point.size() == 2:
+		return Vector2(point[0], point[1])
 	if not held_by_fist(index):
 		return MUZZLE_OFFSET
 	return hold_muzzle(angle_degrees, muzzle_from_grip(index))

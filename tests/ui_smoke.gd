@@ -1109,10 +1109,12 @@ func _check_camera_and_minimap() -> void:
 	await process_frame
 
 
-## Combat values without the grip vector, which follows each skin's own art (MB-13).
+## Combat values without the hold data, which follows each skin's own art (MB-13 grip vector,
+## MB-18 fixed pose and launch point).
 func _without_hold(combat: Dictionary) -> Dictionary:
 	var stats := combat.duplicate()
-	stats.erase("muzzle_from_grip")
+	for key in ["muzzle_from_grip", "pose", "launch_point"]:
+		stats.erase(key)
 	return stats
 
 
@@ -1126,8 +1128,8 @@ func _check_admin_aim() -> void:
 	_check(button != null and button.visible and not button.disabled, "The debug HUD exposes the aim calculator")
 	if button != null:
 		await _mouse_click(button.get_global_rect().get_center())
-		# Powers since the launch point turns with the aim (MB-13, R1): 0.46 here, 0.44 at 45°.
-		_check(arena.angle == 30.0 and arena.hud.power_mark == 0.46 and "Trúng thẳng" in arena.last_shot
+		# Solution from the Pháo's fixed launch point (MB-18 P2): 31° at 0.48.
+		_check(arena.angle == 31.0 and arena.hud.power_mark == 0.48 and "Trúng thẳng" in arena.last_shot
 			and arena.match_state.turn == 1 and arena.match_state.flights.is_empty(),
 			"The admin button places the recommended angle and power mark without firing (got %s°, %s)"
 				% [arena.angle, arena.hud.power_mark])

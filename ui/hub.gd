@@ -10,6 +10,7 @@ const Kit = preload("res://ui/room_kit.gd")
 const Bag = preload("res://ui/equipment.gd")
 const Room = preload("res://ui/room_state.gd")
 const Maps = preload("res://battle/duel_map.gd")
+const WeaponSlots = preload("res://ui/weapon_slots.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Stage = preload("res://equipment/figure_stage.gd")
 const GearRank = preload("res://equipment/gear_rank.gd")
@@ -50,11 +51,18 @@ const SEAT_PANE := Rect2(12, 60, 346, 348)
 const MID_PANE := Rect2(368, 60, 316, 348)
 const BAG_PANE := Rect2(694, 60, 222, 348)
 const CTA := Rect2(626, 422, 290, 56)
-## Seat cards inside the seat pane: one big card for P1 and two small beside it, or a 2×2 grid.
-const BIG_SEAT := Rect2(10, 36, 160, 302)
-const SIDE_SEATS := [Rect2(178, 36, 158, 147), Rect2(178, 191, 158, 147)]
+## Seat cards inside the seat pane: the same card for every seat, in a 2×2 grid. Challenge leaves room
+## for the team chips above and so the cards are shorter.
+const SEAT_W := 158.0
 const GRID_SEATS := [Rect2(10, 64, 158, 134), Rect2(10, 204, 158, 134), Rect2(178, 64, 158, 134),
 	Rect2(178, 204, 158, 134)]
+const ROOM_SEATS := [Rect2(10, 36, 158, 150), Rect2(178, 36, 158, 150), Rect2(10, 192, 158, 150),
+	Rect2(178, 192, 158, 150)]
+## Inside a card: the figure keeps the left part, the weapon slot sits to its right, name and stats below.
+const WEAPON_SLOT := Vector2(44, 44)
+const CARD_EDGE := 6.0
+const CARD_FOOT := 40.0
+const TAG_SIZE := Vector2(36, 18)  # "Chủ" and "Sẵn"; the tooltip has the full words
 
 var mode := Mode.SINGLE
 var duel_items_enabled := true
@@ -102,7 +110,7 @@ var seat_level_labels: Array[Label] = []
 var bag_title: Label
 var purchase_seat := 0
 var purchase_seat_buttons: Array[Button] = []
-var weapon_selectors: Array[OptionButton] = []
+var weapon_selectors: Array[Control] = []
 var setup: Control
 var purchase_buttons: Array[Button] = []
 var purchase_shop_buttons: Array[Button] = []
@@ -237,14 +245,20 @@ func _build_seat_card(pane: Panel, seat: int) -> Panel:
 	name_label.name = "Name"
 	var meta := Kit.text(card, Rect2(8, 0, 142, 18), "", 12, Bag.BAG_MUTED)
 	meta.name = "Meta"
-	var host := Kit.text(card, Rect2(6, 6, 74, 20), "Chủ phòng", 12)
+	var host := Kit.text(card, Rect2(CARD_EDGE, CARD_EDGE, TAG_SIZE.x, TAG_SIZE.y), "Chủ", 11)
 	host.name = "Host"
 	host.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	host.add_theme_stylebox_override("normal", Kit.box(Bag.BAG_GOLD, Bag.BAG_GOLD_EDGE, 6, 2))
-	var stamp := Kit.outlined(card, Rect2(0, 6, 96, 22), "Đã chuẩn bị", 13, Kit.WHITE, 0)
+	var stamp := Kit.outlined(card, Rect2(0, CARD_EDGE, TAG_SIZE.x, TAG_SIZE.y), "Sẵn", 11, Kit.WHITE, 0)
 	stamp.name = "Ready"
 	stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stamp.add_theme_stylebox_override("normal", Kit.box(Bag.BAG_UP, Color("#134a22"), 6, 2))
+	var weapon := Control.new()
+	weapon.name = "Weapon"
+	weapon.size = WEAPON_SLOT
+	weapon.mouse_filter = Control.MOUSE_FILTER_PASS
+	weapon.draw.connect(_draw_weapon_slot.bind(weapon, card))
+	card.add_child(weapon)
 	var empty := Kit.text(card, Rect2(0, 0, 158, 134), "", 14, Bag.BAG_MUTED)
 	empty.name = "Empty"
 	empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -367,35 +381,20 @@ func _build_bag(pane: Panel) -> void:
 		_orange_when_pressed(chip)
 		chip.pressed.connect(_select_purchase_seat.bind(seat))
 		purchase_seat_buttons.append(chip)
-	Kit.text(pane, Rect2(10, 34, 200, 20), "Vũ khí", 13, Bag.BAG_MUTED)
+	Kit.text(pane, Rect2(10, 32, 200, 20), "Vũ khí · bấm để đổi", 13, Bag.BAG_MUTED)
 	for seat in 2:
-		var picker := OptionButton.new()
-		picker.position = Vector2(10, 56)
-		picker.size = Vector2(200, 32)
-		picker.fit_to_longest_item = false
-		picker.add_theme_font_override("font", Kit.FONT)
-		picker.add_theme_font_size_override("font_size", 15)
-		for look in ["normal", "hover", "pressed", "hover_pressed"]:
-			picker.add_theme_stylebox_override(look, Kit.box(Bag.BAG_SLOT if look == "normal" else Bag.BAG_CREAM, Bag.BAG_SLOT_EDGE, 8, 2))
-		picker.add_theme_stylebox_override("disabled", Kit.box(Bag.BAG_SLOT_EMPTY, Bag.BAG_SLOT_EDGE, 8, 2))
-		picker.add_theme_stylebox_override("focus", Kit.box(Color.TRANSPARENT, Bag.BAG_ORANGE, 8, 3))
-		(picker.get_theme_stylebox("focus") as StyleBoxFlat).draw_center = false
-		for color in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-			picker.add_theme_color_override(color, Bag.BAG_INK)
-		picker.add_theme_color_override("font_disabled_color", Bag.BAG_MUTED)
-		picker.add_theme_color_override("icon_normal_color", Bag.BAG_MUTED)
-		picker.set("accessibility_name", "Vũ khí P%d" % (seat + 1))
-		picker.tooltip_text = "Chọn vũ khí cho trận này"
-		picker.item_selected.connect(_choose_weapon.bind(picker, seat))
-		pane.add_child(picker)
-		weapon_selectors.append(picker)
+		var row: Control = WeaponSlots.new()
+		row.position = Vector2(10, 54)
+		row.chosen.connect(_choose_weapon.bind(seat))
+		pane.add_child(row)
+		weapon_selectors.append(row)
 		_refresh_weapon_display(seat)
 	setup = Control.new()
 	pane.add_child(setup)
-	Kit.text(setup, Rect2(10, 94, 200, 20), "Mang vào trận · tối đa 3 món", 13, Bag.BAG_MUTED)
+	Kit.text(setup, Rect2(10, 104, 200, 20), "Mang vào trận · tối đa 3 món", 13, Bag.BAG_MUTED)
 	for seat in 2:
 		for slot in 3:
-			var button := Kit.button(setup, Rect2(10 + slot * 68, 116, 62, 54), "+", "slot", 22)
+			var button := Kit.button(setup, Rect2(10 + slot * 68, 126, 62, 54), "+", "slot", 22)
 			button.add_theme_color_override("font_color", Color("#b2905f"))
 			button.set("accessibility_name", "Ô %d túi P%d" % [slot + 1, seat + 1])
 			button.pressed.connect(_remove_purchase.bind(seat, slot))
@@ -408,10 +407,10 @@ func _build_bag(pane: Panel) -> void:
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.add_child(icon)
 			purchase_buttons.append(button)
-	Kit.text(setup, Rect2(10, 176, 200, 20), "Đạo cụ · %d vàng / món" % Economy.BATTLE_ITEM_PRICE, 13, Bag.BAG_MUTED)
+	Kit.text(setup, Rect2(10, 186, 200, 20), "Đạo cụ · %d vàng / món" % Economy.BATTLE_ITEM_PRICE, 13, Bag.BAG_MUTED)
 	for slot in SHOP_ITEMS.size():
 		var item: int = SHOP_ITEMS[slot]
-		var button := Kit.button(setup, Rect2(10 + slot * 68, 198, 62, 66), "", "slot", 13)
+		var button := Kit.button(setup, Rect2(10 + slot * 68, 208, 62, 66), "", "slot", 13)
 		button.tooltip_text = "%s · %d vàng · bấm để thêm vào túi đang xem" % [ITEM_TITLES[item], Economy.BATTLE_ITEM_PRICE]
 		button.set("accessibility_name", "Thêm %s" % ITEM_TITLES[item])
 		button.pressed.connect(_add_purchase.bind(item))
@@ -421,8 +420,8 @@ func _build_bag(pane: Panel) -> void:
 		var title := Kit.text(button, Rect2(0, 40, 62, 20), ITEM_TITLES[item], 13)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		purchase_shop_buttons.append(button)
-	wallet_label = Kit.text(setup, Rect2(10, 270, 200, 22), "", 13)
-	purchase_status = Kit.text(setup, Rect2(10, 292, 200, 48), "", 12, Bag.BAG_MUTED)
+	wallet_label = Kit.text(setup, Rect2(10, 278, 200, 20), "", 13)
+	purchase_status = Kit.text(setup, Rect2(10, 298, 200, 42), "", 12, Bag.BAG_MUTED)
 	purchase_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	purchase_status.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	purchase_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -543,8 +542,8 @@ func _remove_purchase(seat: int, slot: int) -> void:
 	_refresh_purchases()
 
 
-func _choose_weapon(option: int, picker: OptionButton, seat: int) -> void:
-	fighter_loadouts[seat]["weapon"] = picker.get_item_metadata(option)
+func _choose_weapon(id: String, seat: int) -> void:
+	fighter_loadouts[seat]["weapon"] = id
 	_refresh_weapon_display(seat)
 	_refresh_levels()
 
@@ -634,13 +633,7 @@ func _refresh_seats() -> void:
 	hint_label.position.x = 354 if challenge else 12
 	for seat in Room.SEATS:
 		var card := seat_cards[seat]
-		var bounds: Rect2
-		if challenge:
-			bounds = GRID_SEATS[seat]
-		elif seat == 0:
-			bounds = BIG_SEAT
-		elif seat <= 2 and not practice:
-			bounds = SIDE_SEATS[seat - 1]
+		var bounds: Rect2 = GRID_SEATS[seat] if challenge else ROOM_SEATS[seat]
 		card.visible = challenge or seat == 0 or (seat <= 2 and not practice)
 		if not card.visible:
 			continue
@@ -663,7 +656,6 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 		edge = Bag.BAG_ORANGE
 	var fill := Bag.BAG_SLOT if info.state == Room.Seat.PLAYER else (Bag.BAG_SLOT_EMPTY if info.state == Room.Seat.OPEN else Color("#d9c7a1"))
 	card.add_theme_stylebox_override("panel", Kit.box(fill, edge, 10, 3 if player >= 0 else 2))
-	var big := card.size.y > 200
 	var name_label: Label = card.get_node("Name")
 	var meta: Label = card.get_node("Meta")
 	var host: Label = card.get_node("Host")
@@ -680,14 +672,28 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 	action.size = card.size
 	action.disabled = state.busy()
 	shut.visible = challenge and info.state == Room.Seat.OPEN and not state.busy()
+	var weapon: Control = card.get_node("Weapon")
+	weapon.visible = player >= 0
 	if player >= 0:
 		name_label.text = "Người chơi %d%s" % [player + 1, " (bạn)" if player == Room.HOST else ""]
-		name_label.add_theme_font_size_override("font_size", 17 if big else 14)
-		name_label.position = Vector2(8, card.size.y - (58 if big else 40))
+		name_label.position = Vector2(8, card.size.y - CARD_FOOT)
 		meta.text = _seat_meta(player)
-		meta.add_theme_font_size_override("font_size", 14 if big else 12)
-		meta.position = Vector2(8, card.size.y - (32 if big else 21))
-		stamp.position = Vector2(card.size.x - stamp.size.x - 6, 6)
+		meta.position = Vector2(8, card.size.y - CARD_FOOT + 19)
+		for tag: Label in [host, stamp]:
+			tag.size = TAG_SIZE
+			tag.add_theme_font_size_override("font_size", 11)
+			tag.mouse_filter = Control.MOUSE_FILTER_PASS
+		stamp.text = "Sẵn"
+		stamp.tooltip_text = "Đã chuẩn bị"
+		host.text = "Chủ"
+		host.tooltip_text = "Chủ phòng"
+		stamp.position = Vector2(card.size.x - stamp.size.x - CARD_EDGE, CARD_EDGE)
+		# The weapon slot sits right of the figure, level with its middle.
+		var middle := (CARD_EDGE + card.size.y - CARD_FOOT) * 0.5
+		weapon.position = Vector2(card.size.x - WEAPON_SLOT.x - CARD_EDGE, middle - WEAPON_SLOT.y * 0.5 + 8.0)
+		weapon.tooltip_text = "%s · đổi trong Túi" % Catalog.item(fighter_loadouts[player].weapon).name
+		weapon.set("accessibility_name", "Vũ khí P%d: %s" % [player + 1, Catalog.item(fighter_loadouts[player].weapon).name])
+		weapon.queue_redraw()
 	else:
 		empty.position = Vector2(0, 26 if info.state == Room.Seat.OPEN else 0)
 		empty.size = card.size - Vector2(0, empty.position.y)
@@ -716,7 +722,7 @@ func _refresh_guest_button() -> void:
 
 
 func _seat_meta(player: int) -> String:
-	return "%s · %s" % [Catalog.item(fighter_loadouts[player].weapon).name, _level_text(player)]
+	return _level_text(player)
 
 
 func _level_text(player: int) -> String:
@@ -914,25 +920,21 @@ func _refresh_motion() -> void:
 
 
 func _refresh_weapon_display(seat: int) -> void:
-	var picker := weapon_selectors[seat]
+	var row: Control = weapon_selectors[seat]
 	var profile := Profile.load_profile() if seat == 0 else {}
-	picker.clear()
+	var offered := PackedStringArray()
+	var tiers := {}
 	for id in Catalog.DEMO_WEAPONS:
 		if seat == 0 and not fair_mode and id not in [Catalog.DEMO_DEFAULT_WEAPON, "weapon_lightning"] and not Profile.is_active(Profile.item_record(profile, id)):
 			continue
-		picker.add_item(Catalog.item(id).name)
-		picker.set_item_metadata(picker.item_count - 1, id)
+		offered.append(id)
+		if seat == 0 and not fair_mode:
+			tiers[id] = GearRank.tier_for(Economy.weapon_level(profile, Catalog.item(id)))
 	var chosen: String = fighter_loadouts[seat].weapon
-	var available := false
-	for option in picker.item_count:
-		if picker.get_item_metadata(option) == chosen:
-			picker.select(option)
-			available = true
-			break
-	if not available:
+	if chosen not in offered:
 		chosen = Catalog.DEMO_DEFAULT_WEAPON
 		fighter_loadouts[seat].weapon = chosen
-		picker.select(0)
+	row.set_options(offered, chosen, tiers)
 	var look := fighter_loadouts[seat].duplicate(true)
 	look.weapon = chosen
 	rigs[seat].loadout = Catalog.fitting_look(look)
@@ -950,14 +952,23 @@ func _draw_seat(card: Panel, seat: int) -> void:
 			card.draw_line(center - Vector2(7, 0), center + Vector2(7, 0), Bag.BAG_ORANGE, 3, true)
 			card.draw_line(center - Vector2(0, 7), center + Vector2(0, 7), Bag.BAG_ORANGE, 3, true)
 		return
-	# The figure fits between the tags at the top and the name lines at the bottom.
-	var big := card.size.y > 200
-	var top := 30.0
-	var bottom := card.size.y - (60.0 if big else 40.0)
-	var fit := Stage.layout(Rect2(0, top, card.size.x, bottom - top))
+	# The figure keeps the left part of the card; the weapon slot has the right part.
+	var area := Rect2(0, CARD_EDGE, card.size.x - WEAPON_SLOT.x - 2.0 * CARD_EDGE, card.size.y - CARD_FOOT - CARD_EDGE)
+	var fit := Stage.layout(area)
 	var facing := 1.0 if Room.team_of(seat) == 0 else -1.0
 	card.draw_circle(fit.feet + Vector2(0, -2), 14.0 * fit.scale, Color(Bag.BAG_SLOT_EDGE, 0.25), true, -1, true)
 	Stage.draw(card, rigs[player], fit, rank_tiers[player], {"facing": facing, "angle": 37.0})
+
+
+## Weapon slot beside the figure: icon only, ringed by its rank border. Changing it happens in the bag.
+func _draw_weapon_slot(slot: Control, card: Panel) -> void:
+	var player: int = card.get_meta("player", -1)
+	if player < 0 or player >= fighter_loadouts.size():
+		return
+	var rect := Rect2(Vector2.ZERO, slot.size)
+	slot.draw_style_box(Kit.box(Bag.BAG_CREAM, Bag.BAG_SLOT_EDGE, 8, 2), rect)
+	slot.draw_texture_rect(Catalog.icon(fighter_loadouts[player].weapon), rect.grow(-5), false)
+	GearRank.slot_border(slot, rank_tiers[player])
 
 
 func _draw_versus_fighter(stage: Control, side: int) -> void:

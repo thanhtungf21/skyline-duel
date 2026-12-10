@@ -19,6 +19,9 @@ const POOL_DEPTH := 6.5
 const MARGIN := 4.0
 ## The bag's approved size (3/4 of the earlier 3.3): the largest any frame draws the figure.
 const DEFAULT_MAX_SCALE := 2.475
+## Share of the fitted size actually drawn, so the figure sits a little smaller inside every frame.
+## The one knob for "avatars look too big": 0.75 = three quarters of the largest size that fits.
+const FIT_SHARE := 0.75
 const DEFAULT_ANGLE := 26.0
 ## Parchment or mint disc under the feet, relative to the scale.
 const DISC_LIFT := 17.8
@@ -32,7 +35,7 @@ const GearRank = preload("res://equipment/gear_rank.gd")
 static func layout(area: Rect2, max_scale := DEFAULT_MAX_SCALE) -> Dictionary:
 	var by_height := (area.size.y - 2.0 * MARGIN) / (HEAD_TOP + POOL_DEPTH)
 	var by_width := (area.size.x - 2.0 * MARGIN) / (2.0 * REACH)
-	var fit := maxf(0.1, minf(max_scale, minf(by_height, by_width)))
+	var fit := maxf(0.1, minf(max_scale, minf(by_height, by_width)) * FIT_SHARE)
 	return {
 		"scale": fit,
 		"feet": Vector2(area.position.x + area.size.x * 0.5, area.end.y - MARGIN - POOL_DEPTH * fit),

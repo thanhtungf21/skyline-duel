@@ -839,14 +839,10 @@ func _check_room_weapons(room) -> void:
 	_check(Catalog.demo_loadout(legacy).weapon == Catalog.DEMO_DEFAULT_WEAPON
 		and legacy.weapon == "weapon_fruit", "A legacy weapon falls back to Cannon for the demo without rewriting the loadout")
 	for seat in 2:
-		var picker: OptionButton = room.weapon_selectors[seat]
-		_check(picker.item_count == Catalog.DEMO_WEAPONS.size(), "The room lists exactly three demo weapons")
+		var row = room.weapon_selectors[seat]
+		_check(row.ids.size() == Catalog.DEMO_WEAPONS.size(), "The room lists exactly three demo weapons as icon slots")
 		var wanted := ["weapon_lightning", "weapon_grenade"][seat] as String
-		for index in picker.item_count:
-			if picker.get_item_metadata(index) == wanted:
-				picker.select(index)
-				picker.item_selected.emit(index)
-				break
+		row.choose(wanted)
 		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.stones[Stones.key("enhance", 2)] = Stones.count(data, Stones.key("enhance", 2)) + 1
@@ -854,10 +850,10 @@ func _check_room_weapons(room) -> void:
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_lightning",
 		Stones.key("enhance", 2), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
 	room._set_fair_mode(true)
-	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_lightning",
+	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].selected == "weapon_lightning",
 		"Fair room keeps the selected weapon available")
 	room._set_fair_mode(false)
-	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].get_selected_metadata() == "weapon_lightning",
+	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].selected == "weapon_lightning",
 		"Actual-stats mode restores the chosen weapon")
 	var fair = load("res://battle/skyport.tscn").instantiate()
 	fair.fair_mode = true

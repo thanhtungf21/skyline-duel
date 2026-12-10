@@ -269,3 +269,9 @@ Bản local (chơi chung máy):
 - Phòng tập: một ghế, thẻ "Tập với bia", không có đạo cụ mua.
 
 Lệch so với concept: chưa có icon Mời, Đổi đội, Rời phòng, Chủ phòng (dùng chữ); khung chưa có vân gỗ; chữ phụ ở 640×360 vẫn nhỏ như các màn theme Túi.
+
+## Thẻ ghế gọn và vũ khí trong Túi (2026-12-10)
+
+- **Một thẻ ghế cho cả Trận đơn, Khiêu chiến và Phòng tập**: lưới 2×2, 158×150 (Khiêu chiến 158×134, vì có hàng chip đội phía trên). Avatar ở nửa trái (đã thu 75% bằng `FigureStage.FIT_SHARE`), ô vũ khí 44×44 chỉ có icon ở bên phải avatar, tên người chơi và dòng "Lv · HP" ở đáy. Dòng chữ tên vũ khí đã bỏ; tag "Chủ phòng" và "Đã chuẩn bị" thu thành "Chủ" và "Sẵn" (tooltip giữ chữ đầy đủ). Thẻ lớn 160×302 cũ đã xóa.
+- **Đổi vũ khí chỉ ở khung Túi**: dropdown tên vũ khí đã thay bằng hàng ô icon (`ui/weapon_slots.gd`), ô đang chọn viền cam và mang viền hạng +4/+8/+12. Ô vũ khí trên thẻ ghế chỉ để xem, tooltip ghi "đổi trong Túi".
+- **Nguồn đối chiếu**: Gunny 4.1 `room/view/RoomPlayerItem.as` (ghế có nhân vật cầm súng, cấp, tên, biểu tượng chủ phòng và sẵn sàng). Gunny Mobile không tìm được nguồn.

@@ -69,7 +69,7 @@ So với Phòng trước rework (`ui/hub.gd` bản 2026-12-08) và sau rework.
 
 | Lớp | Trong ảnh Gunny | Skyline |
 | --- | --- | --- |
-| Khung cửa sổ, ô, nút | Ảnh 9 mảnh vẽ tay: vân gỗ, cạnh vát, góc trang trí. Nút lớn ghép hình nhân vật. | `StyleBoxFlat` trong [`ui/room_kit.gd`](../../ui/room_kit.gd); thay bằng ảnh khi [UI kit](ui-kit-brief.md) duyệt |
+| Khung cửa sổ, ô, nút | Ảnh 9 mảnh vẽ tay: vân gỗ, cạnh vát, góc trang trí. Nút lớn ghép hình nhân vật. | `StyleBoxFlat` trong [`ui/room_kit.gd`](../../ui/room_kit.gd), từ 2026-12-10 mượn khung ván và mái hiên của [`ui/wood_kit.gd`](../../ui/wood_kit.gd) ([concept cửa hàng](../plan/sd-16-shop.md#giao-diện-theo-concept-2026-12-10)); thay bằng ảnh khi [UI kit](ui-kit-brief.md) duyệt |
 | Nhân vật trong ghế | Sprite ghép lớp, hoạt họa lặp | Rig `equipment/avatar_rig.gd`, đã có hoạt họa thở |
 | Tranh VS, huy hiệu chế độ | Tranh minh họa riêng | Chữ VS Noto Serif viền; tranh VS nằm trong brief UI kit |
 | Icon đạo cụ | Tranh nhỏ có viền | `art/items/illustrated/` (đã có) |

@@ -134,4 +134,4 @@ chip xanh ngọc, nút bóng. Cửa hàng có hai cửa sổ (Phòng thử, Cử
 5. Chữ tối trên tab vàng không có viền; chữ trắng trên tab đỏ có viền.
 6. Không cắt hoặc chồng chữ ở 960×540 và 640×360; `ui_smoke` đạt.
 
-Trạng thái 2026-12-10: đã làm trên nhánh `sd-16/giao-dien-concept` (worktree `../skyline-duel-shop-concept`), `ui_smoke`, `loot_box`, `fortune_chest`, `admin_tools` đạt. Chờ người dùng duyệt ảnh. Phòng chờ (`ui/room_kit.gd`) chưa đổi theo.
+Trạng thái 2026-12-10: đã làm trên nhánh `sd-16/giao-dien-concept` (worktree `../skyline-duel-shop-concept`), `ui_smoke`, `loot_box`, `fortune_chest`, `admin_tools` đạt. Người dùng đồng ý, commit `aa1979a`. Phòng chờ đổi theo trong commit sau: `ui/room_kit.gd` mượn khung ván, mái hiên nâu, tấm giấy và tone của `ui/wood_kit.gd`; tab loại phòng vàng/đỏ, nút chọn sân, luật chỉ số và P1/P2 xanh ngọc; ảnh `captures/sau/hub/` trong worktree.

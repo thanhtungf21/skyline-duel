@@ -1,26 +1,29 @@
 extends RefCounted
-## Code-drawn polish for the waiting room: option 1 of docs/design/ui-style-gap.md. Thicker dark
-## edges, buttons with a lip under them, outlined Baloo text and short motions (150–300 ms, scale and
-## opacity only). Colours come from the bag theme (`BAG_*`). When the painted UI kit of
-## docs/design/ui-kit-brief.md is approved, `box` and `tone` are the two places to swap for textures.
+## Code-drawn polish for the waiting room: buttons with a lip under them, outlined Baloo text and short
+## motions (150–300 ms, scale and opacity only). Since 2026-12-10 the window, panes and button colours
+## follow the shop concept's wood kit (ui/wood_kit.gd, docs/plan/sd-16-shop.md#giao-diện-theo-concept-2026-12-10):
+## plank frame with rivets, a wood awning behind the header, paper panes, gold/red tabs and teal choices.
+## When the painted UI kit of docs/design/ui-kit-brief.md is approved, swap the textures in ui/wood_kit.gd.
 
 const Bag = preload("res://ui/equipment.gd")
+const K = Bag.K
 const FONT = preload("res://art/fonts/baloo_extrabold.tres")
 const SERIF = preload("res://art/fonts/NotoSerif-Bold.ttf")
 
-const OUTLINE := Color("#3b1d0b")
+const OUTLINE := K.OUTLINE
 const LIP := Color("#2b170a")
 const TEAMS := [Color("#2f8a86"), Color("#d9702a")]
-const WHITE := Color("#fffaf0")
+const WHITE := K.LIGHT
 
 ## Button tones: fill, edge, lip under the button, text colour, text outline (transparent = none).
 const TONES := {
-	"gold": [Bag.BAG_GOLD, Bag.BAG_GOLD_EDGE, Color("#7a4f0e"), Bag.BAG_INK, Color.TRANSPARENT],
-	"green": [Color("#3d9e52"), Color("#1c5e2c"), Color("#134a22"), WHITE, Color("#134a22")],
-	"red": [Color("#dc4f36"), Color("#7e1c10"), Color("#5a140b"), WHITE, Color("#5a140b")],
-	"cream": [Bag.BAG_CREAM, Bag.BAG_PARCH_EDGE, Color("#8a6034"), Bag.BAG_INK, Color.TRANSPARENT],
-	"dim": [Color("#cdb48a"), Color("#a88a5c"), Color("#8a6c43"), Color("#6f532f"), Color.TRANSPARENT],
-	"chip": [Bag.BAG_CHIP, Color("#4a2610"), LIP, Bag.BAG_CREAM, Color.TRANSPARENT],
+	"gold": K.TONES.gold,
+	"green": K.TONES.green,
+	"red": K.TONES.red,
+	"teal": K.TONES.teal,
+	"teal_on": K.TONES.teal_on,
+	"cream": K.TONES.cream,
+	"dim": K.TONES.dim,
 	"slot": [Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE, Color("#b9976a"), Bag.BAG_INK, Color.TRANSPARENT],
 }
 const PRESS_SCALE := 0.96
@@ -51,23 +54,17 @@ static func panel(parent: Control, bounds: Rect2, fill: Color, edge: Color, radi
 	return node
 
 
-## The wood window: gold trim inside a dark outline, a lip under it and the dark title strip.
+## The wood window: plank frame with rivets and the wood awning behind the header row.
 static func window(parent: Control, bounds: Rect2) -> Panel:
-	var node := panel(parent, bounds, Bag.BAG_WOOD, Bag.BAG_TRIM, 14, 3)
-	node.add_theme_stylebox_override("panel", box(Bag.BAG_WOOD, Bag.BAG_TRIM, 14, 3, LIP, 6))
-	node.mouse_filter = Control.MOUSE_FILTER_STOP
+	var node := K.window(parent, bounds)
 	node.draw.connect(func() -> void:
-		var outer := box(Color.TRANSPARENT, LIP, 16, 2)
-		outer.draw_center = false
-		node.draw_style_box(outer, Rect2(-2, -2, node.size.x + 4, node.size.y + 4))
-		node.draw_style_box(box(Bag.BAG_TITLE_BAR, LIP, 9, 1), Rect2(5, 5, node.size.x - 10, 46))
-	)
+		K.draw_awning(node, Rect2(6, 4, node.size.x - 12, 52), K.AWNING_WOOD))
 	return node
 
 
-## Parchment pane with its serif heading in the title colour.
+## Paper pane on the wood, as the bag's info plates; its serif heading keeps the title colour.
 static func pane(parent: Control, bounds: Rect2) -> Panel:
-	return panel(parent, bounds, Bag.BAG_PARCH, Bag.BAG_PARCH_EDGE, 10, 2)
+	return K.paper(parent, bounds)
 
 
 static func text(parent: Control, bounds: Rect2, value: String, points := 14, color := Bag.BAG_INK) -> Label:
@@ -122,6 +119,7 @@ static func button(parent: Control, bounds: Rect2, value: String, tone := "cream
 	node.add_theme_stylebox_override("focus", focus)
 	set_tone(node, tone)
 	press_motion(node)
+	node.draw.connect(gloss.bind(node))
 	parent.add_child(node)
 	return node
 
@@ -205,7 +203,7 @@ static func slide_in(node: Control, offset: Vector2, seconds := 0.24) -> void:
 
 ## The shine on the top part of a glossy button.
 static func gloss(node: Button) -> void:
-	if node.button_pressed or node.disabled:
+	if node.button_pressed or node.disabled or node.get_meta("tone", "") in ["cream", "slot", "dim"]:
 		return
 	var shine := box(Color(1, 1, 1, 0.28), Color.TRANSPARENT, 9, 0)
 	shine.corner_radius_bottom_left = 3

@@ -9,7 +9,8 @@ const ITEMS := {
 	"grenade": {"style": "barrel", "size": 28.0, "color": Color("#6b7079"), "pivot": Vector2(0.855, 0.419),
 		"one_hand": true},
 	# Firework tube across the back; drawn through a point in front of the chest, held like the gun.
-	"cannon": {"style": "barrel", "size": 28.0, "color": Color("#75d6f6")},
+	# Red-orange like the approved red tube and its shell, so impact chips no longer read blue.
+	"cannon": {"style": "barrel", "size": 28.0, "color": Color("#f0603c")},
 	"dart": {"style": "quiver", "size": 18.0, "color": Color("#cf9cf8")},
 	"medicine": {"style": "kit", "size": 18.0, "color": Color("#ffc98e")},
 	"arsenal": {"style": "kit", "size": 18.0, "color": Color("#e2b5fd")},
@@ -136,6 +137,85 @@ static func payload_color(id: String, lane := 0, power_shot := false) -> Color:
 	return ITEMS.get(id, {}).get("color", Color("#e9bf83"))
 
 
+## Flying shot of the weapon `id`, the one entry point the arena calls for every weapon.
+## `pow_shot`: Rage armed; `power_shot`: the three-way Pow (lane colours); `boosted`: a damage item
+## is on (+ST ring); `spin` already 0 in reduced motion.
+static func shot(canvas: CanvasItem, id: String, point: Vector2, velocity: Vector2, lane: int,
+		scale: float, pow_shot: bool, power_shot: bool, boosted: bool, spin: float, reduced: bool) -> void:
+	if id == "grenade":
+		if pow_shot:
+			torpedo(canvas, point, velocity, scale * 1.25)
+		else:
+			bomb(canvas, point, spin, scale, boosted)
+	elif SHOT_ART.has(id):
+		beam_shot(canvas, id, point, velocity, pow_shot, reduced, boosted)
+	else:
+		projectile(canvas, id, point, velocity, lane, power_shot, 1.0, spin)
+
+
+## One trail point of a normal-ammo flight. `previous` is null when the point before it is missing
+## or off the field; `index` counts from the oldest of `count` trail points.
+static func trail_point(canvas: CanvasItem, id: String, previous: Variant, point: Vector2, alpha: float,
+		index: int, count: int, lane: int, pow_shot: bool, power_shot: bool, age: float, reduced: bool) -> void:
+	if id == "tv":
+		canvas.draw_rect(Rect2(point - Vector2.ONE, Vector2.ONE * 2.0), Color(payload_color(id), alpha * 0.70))
+		return
+	if previous == null:
+		return
+	if SHOT_ART.has(id):
+		# Sấm Sét draws its tail from the whole path (lightning_tail), not per segment.
+		if not reduced and id != "lightning":
+			beam_trail(canvas, id, previous, point, alpha, pow_shot, index % 3 == 0)
+	elif id in SHOT_STYLES:
+		if index >= count - (5 if id == "lightning" else 3):
+			flight_trail(canvas, id, previous, point, alpha, reduced, age, index, lane, index == count - 1, pow_shot)
+	else:
+		canvas.draw_line(previous, point, Color(payload_color(id, lane, power_shot), alpha * 0.70), 1.8, true)
+
+
+## Impact of the weapon `id` with its Pow layer on top. `size` is the crater radius.
+static func blast(canvas: CanvasItem, id: String, point: Vector2, progress: float, size: float,
+		terrain_hit: bool, age: float, reduced: bool, pow_shot: bool) -> void:
+	impact(canvas, id, point, progress, size, terrain_hit, age, reduced)
+	if id == "grenade":
+		if pow_shot:
+			torpedo_blast(canvas, point, progress, reduced)
+		else:
+			bomb_blast(canvas, point, progress, reduced)
+	elif pow_shot and SHOT_ART.has(id):
+		pow_impact(canvas, id, point, progress, reduced, age)
+
+
+## Normal Lựu Đạn blast: warm core, dirt clods and an orange ring.
+static func bomb_blast(canvas: CanvasItem, point: Vector2, progress: float, reduced: bool) -> void:
+	var alpha := 1.0 - progress
+	var radius := 12.0 if reduced else 5.0 + progress * 17.0
+	if not reduced:
+		canvas.draw_circle(point, radius * 0.45, Color(1.0, 0.89, 0.4, alpha))
+		for j in 6:
+			var direction := Vector2.from_angle(TAU * j / 6.0)
+			canvas.draw_circle(point + direction * (radius + 3), 2.0, Color(0.54, 0.36, 0.24, alpha))
+	canvas.draw_arc(point, radius, 0, TAU, 24, Color(1.0, 0.55, 0.15, alpha), 2.5)
+
+
+## Torpedo impact of a Pow Lựu Đạn: hot fireball, shock ring and streaking sparks. Reduced motion
+## keeps one still ring and short rays.
+static func torpedo_blast(canvas: CanvasItem, point: Vector2, progress: float, reduced: bool) -> void:
+	var alpha := 1.0 - progress
+	var radius := 20.0 if reduced else 7.0 + progress * 28.0
+	canvas.draw_circle(point, radius, Color("#ff8a2a", alpha * 0.30), true, -1.0, true)
+	canvas.draw_arc(point, radius, 0.0, TAU, 32, Color("#ff5a1f", alpha), 3.0, true)
+	if progress < 0.4:
+		canvas.draw_circle(point, 9.0 * (1.0 - progress / 0.4) + 3.0, Color("#fff1b8", 1.0 - progress / 0.4), true, -1.0, true)
+	var rays := 5 if reduced else 10
+	for j in rays:
+		var direction := Vector2.from_angle(TAU * j / rays + 0.3)
+		var inner := radius * 0.55
+		var outer := radius + (6.0 if reduced else 8.0 + progress * 10.0)
+		canvas.draw_line(point + direction * inner, point + direction * outer, Color("#ffd27a", alpha), 2.0, true)
+
+
+## Vector shot of the weapons without shot art (and the payload held in hand by kit and quiver weapons).
 static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: Vector2,
 		lane := 0, power_shot := false, size := 1.0, spin := 0.0) -> void:
 	var direction := heading.normalized()
@@ -145,19 +225,6 @@ static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: 
 	else:
 		canvas.draw_set_transform(point, direction.angle(), Vector2.ONE * size)
 		match id:
-			"cannon":
-				var shell := PackedVector2Array([Vector2(-8, -3.5), Vector2(2, -4),
-					Vector2(8, 0), Vector2(2, 4), Vector2(-8, 3.5), Vector2(-8, -3.5)])
-				canvas.draw_colored_polygon(shell, Color("#3ba4ce"))
-				canvas.draw_polyline(shell, OUTLINE, 2.0, true)
-				canvas.draw_line(Vector2(-4, -1.4), Vector2(1, -1.4), Color("#b6f0ff"), 1.5, true)
-				canvas.draw_line(Vector2(2, -2), Vector2(5, 0), Color("#ffb766"), 2.0, true)
-			"lightning":
-				var bolt := PackedVector2Array([Vector2(-7, -4), Vector2(1, -4), Vector2(0, -1),
-					Vector2(7, -1), Vector2(0, 5), Vector2(0, 2), Vector2(-5, 2), Vector2(-7, -4)])
-				canvas.draw_colored_polygon(bolt, ELECTRIC)
-				canvas.draw_polyline(bolt, ELECTRIC_EDGE, 2.0, true)
-				canvas.draw_line(Vector2(-4, -2), Vector2(0, -2), ELECTRIC_CORE, 1.5, true)
 			"brick":
 				canvas.draw_rect(Rect2(-6, -3.5, 12, 7), OUTLINE)
 				canvas.draw_rect(Rect2(-5, -2.5, 10, 5), Color("#c86448"))

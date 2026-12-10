@@ -1259,22 +1259,8 @@ func _draw() -> void:
 						draw_colored_polygon(PackedVector2Array([shard + direction * 6.0,
 							shard + direction.orthogonal() * 3.0, shard - direction * 3.0]), Color(0.7, 0.95, 1.0, fade))
 		elif WeaponArt.ITEMS.has(blast.get("id", "")):
-			WeaponArt.impact(self, blast.id, blast.point, progress, blast.crater, blast.terrain_hit,
-				IMPACT_DURATION - blast.time, Rig.reduced_motion)
-			if blast.get("pow", false) and blast.id in ["cannon", "lightning"]:
-				WeaponArt.pow_impact(self, blast.id, blast.point, progress, Rig.reduced_motion,
-					IMPACT_DURATION - blast.time)
-			if blast.id == "grenade" and blast.get("pow", false):
-				_draw_torpedo_blast(blast.point, progress)
-			elif blast.id == "grenade":
-				var alpha := 1.0 - progress
-				var radius := 12.0 if Rig.reduced_motion else 5.0 + progress * 17.0
-				if not Rig.reduced_motion:
-					draw_circle(blast.point, radius * 0.45, Color(1.0, 0.89, 0.4, alpha))
-					for j in 6:
-						var direction := Vector2.from_angle(TAU * j / 6.0)
-						draw_circle(blast.point + direction * (radius + 3), 2.0, Color(0.54, 0.36, 0.24, alpha))
-				draw_arc(blast.point, radius, 0, TAU, 24, Color(1.0, 0.55, 0.15, alpha), 2.5)
+			WeaponArt.blast(self, blast.id, blast.point, progress, blast.crater, blast.terrain_hit,
+				IMPACT_DURATION - blast.time, Rig.reduced_motion, blast.get("pow", false))
 		else:
 			var ring: Color = blast.color
 			draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40,
@@ -1546,20 +1532,11 @@ func _draw_projectile() -> void:
 				if not Rig.reduced_motion and index % 3 == 0:
 					draw_circle(point, 1.4, Color(Color("#b8efff"), alpha))
 				continue
-			var color := Color(WeaponArt.payload_color(id, lane, power_shot), alpha * 0.70)
-			if id == "tv":
-				draw_rect(Rect2(point - Vector2.ONE, Vector2.ONE * 2.0), color)
-			elif index > 0 and trail[index - 1].has(key) and field.has_point(trail[index - 1][key]):
-				var previous: Vector2 = trail[index - 1][key]
-				if WeaponArt.SHOT_ART.has(id):
-					if not Rig.reduced_motion and id != "lightning":
-						WeaponArt.beam_trail(self, id, previous, point, alpha, pow_shot, index % 3 == 0)
-				elif id in WeaponArt.SHOT_STYLES:
-					if index >= trail.size() - (5 if id == "lightning" else 3):
-						WeaponArt.flight_trail(self, id, previous, point, alpha, Rig.reduced_motion,
-							round_age, index, lane, index == trail.size() - 1, pow_shot)
-				else:
-					draw_line(previous, point, color, 1.8, true)
+			var previous: Variant = null
+			if index > 0 and trail[index - 1].has(key) and field.has_point(trail[index - 1][key]):
+				previous = trail[index - 1][key]
+			WeaponArt.trail_point(self, id, previous, point, alpha, index, trail.size(), lane, pow_shot,
+				power_shot, round_age, Rig.reduced_motion)
 
 	if id == "lightning" and not Rig.reduced_motion:
 		_draw_lightning_tails(field, pow_shot)
@@ -1586,37 +1563,12 @@ func _draw_projectile() -> void:
 				draw_set_transform(point, flight.velocity.angle(), Vector2.ONE * flight.scale)
 				draw_texture_rect(FREEZE_PROJECTILE, Rect2(-32, -10, 40, 20), false)
 				draw_set_transform_matrix(Transform2D.IDENTITY)
-		elif flight.ammo == MatchRules.Ammo.NORMAL and id == "grenade":
-			if pow_shot:
-				WeaponArt.torpedo(self, point, flight.velocity, flight.scale * 1.25)
-			else:
-				var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
-				WeaponArt.bomb(self, point, spin, flight.scale, not match_state.damage_items.is_empty())
-		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.SHOT_ART.has(id):
-			WeaponArt.beam_shot(self, id, point, flight.velocity, pow_shot, Rig.reduced_motion,
-				not match_state.damage_items.is_empty())
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.ITEMS.has(id):
 			var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
-			WeaponArt.projectile(self, id, point, flight.velocity, flight.lane, power_shot, 1.0, spin)
+			WeaponArt.shot(self, id, point, flight.velocity, flight.lane, flight.scale, pow_shot, power_shot,
+				not match_state.damage_items.is_empty(), spin, Rig.reduced_motion)
 		else:
 			draw_circle(point, 5.0 if flight.scale >= 1.0 else 4.0, color)
-
-
-## Torpedo impact of a Pow Lựu Đạn: hot fireball, shock ring and streaking sparks. Reduced motion
-## keeps one still ring and short rays.
-func _draw_torpedo_blast(point: Vector2, progress: float) -> void:
-	var alpha := 1.0 - progress
-	var radius := 20.0 if Rig.reduced_motion else 7.0 + progress * 28.0
-	draw_circle(point, radius, Color("#ff8a2a", alpha * 0.30), true, -1.0, true)
-	draw_arc(point, radius, 0.0, TAU, 32, Color("#ff5a1f", alpha), 3.0, true)
-	if progress < 0.4:
-		draw_circle(point, 9.0 * (1.0 - progress / 0.4) + 3.0, Color("#fff1b8", 1.0 - progress / 0.4), true, -1.0, true)
-	var rays := 5 if Rig.reduced_motion else 10
-	for j in rays:
-		var direction := Vector2.from_angle(TAU * j / rays + 0.3)
-		var inner := radius * 0.55
-		var outer := radius + (6.0 if Rig.reduced_motion else 8.0 + progress * 10.0)
-		draw_line(point + direction * inner, point + direction * outer, Color("#ffd27a", alpha), 2.0, true)
 
 
 ## Sấm Sét: one jagged tail per flying shot, along that shot's recent flight path.

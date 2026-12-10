@@ -204,6 +204,8 @@ static func combat_power(profile: Dictionary, loadout: Dictionary, level := 0) -
 static func weapon_combat(profile: Dictionary, loadout: Dictionary, level := 0) -> Dictionary:
 	var weapon := Catalog.weapon(loadout)
 	var combat: Dictionary = weapon.get("combat", {}).duplicate()
+	# How the weapon is held sets the launch point (MB-13): the fist's grip vector, or fixed.
+	combat.merge(weapon.get("hold", {}).duplicate(true), true)
 	var combat_loadout := loadout.duplicate()
 	combat_loadout.weapon = weapon.item_id
 	var stats := gear_stats(profile, combat_loadout)

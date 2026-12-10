@@ -1,6 +1,7 @@
 extends "res://equipment/avatar_rig.gd"
 
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
+const Rules = preload("res://battle/match_rules.gd")
 const BAY_PLANE = preload("res://art/items/teleport_plane.png")
 const BAY_PLANE_REGION := Rect2(154, 52, 1548, 720)
 const STRAP_SHADOW := Color("#26282e")
@@ -131,7 +132,11 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	if item.has("mount_turn"):
 		mount = Transform2D(item.mount_turn, mount.origin + item.get("mount_shift", Vector2.ZERO))
 	var cast_angle := -deg_to_rad(_fire_angle if fired or volley_pending else angle)
-	var muzzle: Vector2 = options.get("muzzle", Vector2(31, -17))
+	# Held guns turn about the fist (MB-13, R1): the grip sits on the rules' fist for this angle.
+	# Thrown kits, the quiver and the screen keep the fixed launch point.
+	var muzzle: Vector2 = options.get("muzzle", Rules.MUZZLE_OFFSET)
+	if style in ["barrel", "staff"]:
+		muzzle = Rules.hold_muzzle(rad_to_deg(-cast_angle), muzzle_from_grip(id))
 	# The body follows the ground. Aim and release still use the field's horizontal.
 	var mirror := Vector2(facing, 1.0)
 	var aim := Vector2.from_angle(cast_angle) * mirror
@@ -360,6 +365,9 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 		grip = tip - direction * minf(_fire * 25.0, 2.0)
 	var far_palm: Vector2 = p.far_palm.lerp(support, smoothstep(0.48, 0.84, travel))
 	var near_palm: Vector2 = p.palm.lerp(grip, smoothstep(0.26, 0.52, travel))
+	if fit_probe != null:
+		fit_probe.merge({"near_palm": near_palm, "far_palm": far_palm, "near_shoulder": p.shoulder,
+			"style_b": p.get("style_b", false)}, true)
 	if not item.get("one_hand", false):
 		_draw_prone_arm(canvas, p, far_palm, true, tint.darkened(0.15))
 	if style == "kit" and holding:
@@ -385,6 +393,17 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 func _standard_art() -> String:
 	var art := visible_art("weapon")
 	return "weapon_standard" if art.is_empty() else art
+
+
+## Fist → muzzle of a held weapon at aim 0°, right-facing, as its art places the grip: the combat
+## data's "muzzle_from_grip" must match this (tests/avatar_layers.gd).
+func muzzle_from_grip(id: String) -> Vector2:
+	var item := WeaponArt.item(id)
+	if item.has("hand"):
+		return -_weapon_size(id) * Vector2(item.hand)
+	if WeaponArt.ITEMS.has(id):
+		return -_weapon_size(id) * (Vector2(-0.68, 0.07) if item.style == "staff" else Vector2(-0.64, 0.24))
+	return -Catalog.anchor(_standard_art(), "grip")
 
 
 func _weapon_size(id: String) -> Vector2:

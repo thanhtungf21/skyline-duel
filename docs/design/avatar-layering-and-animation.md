@@ -96,7 +96,7 @@ Mọi thời gian dùng giảm tuyến tính. Không có ease, overshoot hay chu
 | 55 | `hair_front` | `head` | Mái và tóc mai. |
 | 58 | `hair_top` | `head` | Phần đỉnh. Mũ có `hides: ["hair_top"]` thì ẩn. |
 | 60 | `hat_front` | `head` | |
-| 70 | `weapon` | `hand_near` | Xoay quanh báng, nòng theo `MUZZLE_OFFSET`. |
+| 70 | `weapon` | `hand_near` | Xoay quanh nắm tay, nòng theo [điểm phóng](../rules/ballistics.md#điểm-phóng). |
 | 80 | `arm_near` + `hand_near` | vai gần | |
 
 Danh mục thêm cho mỗi `appearance_id`: `layers` (ánh xạ rãnh → vùng ảnh), `anchor`, `offset` và với mũ `hides`. Nếu cắt tóc theo mũ cho đẹp hơn ẩn hẳn, dùng `clip_children` của Godot 4 với mặt nạ đầu trừ vùng mũ. Thử cả hai trên Mũ Mây và Mũ Phi công trước khi chốt.
@@ -155,7 +155,7 @@ Ngày 2026-12-02 trên nhánh `sd-11/xep-lop-hoat-anh`. [Tờ mẫu 42 ô](../..
 
 - Rig là đối tượng có trạng thái (`RefCounted`) vẽ lên canvas của màn chứa nó, chưa thành cảnh `Node2D`. Arena cần đặt rig giữa lớp Khiên và lớp Băng trong cùng `_draw`. Sảnh phòng cũng đang vẽ thẻ người chơi bằng `Panel.draw`.
 - Không dùng AnimationPlayer. Pose tính từ bộ đếm thời gian và hai lò xo (mũ, đuôi tóc) vì nhiều trạng thái phụ thuộc giá trị lúc chạy: góc ngắm, hướng nổ, lực tích, quỹ đạo Bay. Mọi bộ đồ dùng chung một bộ hoạt ảnh.
-- Vị trí nòng vẫn là `MatchRules.MUZZLE_OFFSET` để không đổi đường đạn. Tay cầm súng xoay quanh vai về phía báng và giãn 0,85–1,45 lần. Ở góc gần 90° tay vẫn chưa chạm báng.
+- Từ MB-13 (2026-12-10), súng cầm tay xoay quanh nắm tay của luật (`MatchRules.hold_fist`), và nòng trùng [điểm phóng](../rules/ballistics.md#điểm-phóng). Trên thân B, bắp tay và cẳng tay giữ độ dài vẽ, chỉ gập ở khuỷu (`StyleB.arm_joints`). Thân atlas cũ và rig chính diện vẫn kéo giãn tay (`ProfileArt.draw_arm`, `AvatarRig._reach_arm`) cho tới khi bỏ thân cũ (MB-5, MB-7).
 - Chỗ tay cũ bị cắt được che bằng khớp vai dạng thanh màu tay áo, giống rig paper-doll thời Flash.
 - Chưa có rung màn hình khi trúng nặng. Giảm chuyển động mới đọc `prefers-reduced-motion` trên bản web, chưa có nút trong game.
 - Tạm bỏ hoạt ảnh thua riêng. Bên thua đã gục nên dùng tư thế gục.
@@ -258,7 +258,7 @@ Triển khai ngày 2026-12-02. Mỗi phụ kiện gắn vào một **xương**, 
 | `hat` | `head` | `brow` | Lò xo dịch chuyển (≤ 3,5 đv) và nghiêng (≤ 0,16 rad ≈ 9°) |
 | `tail` | `head` | `pivot` của kiểu tóc | Lò xo lắc quanh dây buộc |
 | `arm` | `body` | `shoulder` | Xoay về báng súng theo góc ngắm, giãn 0,85–1,45 |
-| `weapon` | `root` | `muzzle` | Đầu nòng đặt theo `MatchRules.MUZZLE_OFFSET` khi nâng, xoay theo góc và giật khi bắn |
+| `weapon` | `root` | `muzzle` | Chuôi đặt trên nắm tay của luật, nòng trùng [điểm phóng](../rules/ballistics.md#điểm-phóng), xoay theo góc và giật khi bắn |
 
 ### Điểm neo
 

@@ -43,7 +43,7 @@ Cùng bối cảnh đảo nổi, mây và khí cầu. Mỗi concept khác nhau �
 
 ## Cầm và bắn vũ khí
 
-Hóa thân phải chạy được đủ động tác vũ khí hiện có. Trong trận nhân vật nằm sát đất, đeo vũ khí sau lưng, rút ra rồi giữ bằng hai tay (`equipment/battle_avatar.gd`). Có bốn kiểu: nòng dài (Pháo, Sấm Sét), ném tay, ống tiêu và đặt hộp xuống đất. Đầu nòng cố định cách điểm chân 31 px về trước và 17 px lên trên (`MatchRules.MUZZLE_OFFSET`).
+Hóa thân phải chạy được đủ động tác vũ khí hiện có. Trong trận nhân vật nằm sát đất, đeo vũ khí sau lưng, rút ra rồi giữ bằng hai tay (`equipment/battle_avatar.gd`). Có bốn kiểu: nòng dài (Pháo, Sấm Sét), ném tay, ống tiêu và đặt hộp xuống đất. Súng cầm tay xoay quanh nắm tay, nên đầu nòng đi theo góc ngắm. Món ném giữ điểm phóng cố định ([điểm phóng](../rules/ballistics.md#điểm-phóng)).
 
 Mỗi hóa thân vì vậy cần đúng các phần mà model B đang có:
 

@@ -1,7 +1,7 @@
 # Góc, lực và va chạm
 
 - Pháo, Lựu Đạn và Sấm Sét có [giới hạn góc riêng](../plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) trong cả hai chế độ. Góc tính từ phương ngang theo hướng nhân vật nhìn. Hướng được khóa khi nhả bắn và giữ qua cả loạt.
-- Giao diện hiển thị lực 0–100%. Luật nhận lực chuẩn hóa `p` từ 0 đến 1 và quy đổi thành `round(2000 × p)`. Hai thành phần vận tốc đầu theo góc ngắm được cắt phần lẻ về 0. Đạn xuất phát từ điểm nòng dựa trên vị trí chân của nhân vật. [Bảng lực và khoảng cách](#lực-và-khoảng-cách)
+- Giao diện hiển thị lực 0–100%. Luật nhận lực chuẩn hóa `p` từ 0 đến 1 và quy đổi thành `round(2000 × p)`. Hai thành phần vận tốc đầu theo góc ngắm được cắt phần lẻ về 0. Đạn xuất phát từ đầu nòng, tính từ vị trí chân của nhân vật. [Điểm phóng](#điểm-phóng) · [Bảng lực và khoảng cách](#lực-và-khoảng-cách)
 - Sân rộng 1.440 × 810, gấp 1,5 lần khung nhìn 960 × 540, như sân Gunny rộng hơn màn hình. Nhân vật và hộp trúng 28 × 42 giữ nguyên cỡ. Camera cuộn theo lượt và theo đạn. [Camera và bản đồ nhỏ](#camera-và-bản-đồ-nhỏ)
 - Điều khiển và đồng hồ chạy ở 60 Hz, đạn tích phân Euler ở 25 Hz (bước 0,04 giây). Gia tốc là `a_x = 24 × gió − 0,2 × v_x` và `a_y = 700 − 0,2 × v_y`, với Y tăng xuống dưới. Mỗi bước cập nhật vận tốc rồi dùng vận tốc mới để cập nhật vị trí. Gió 1v1 dùng nấc 0,1 và dịch từng bước tối đa 1,0 về mốc theo seed.
 - Mũi tên gió chỉ hướng gia tốc trên sân. Độ lớn nằm trong thân mũi tên, riêng gió lặng hiện `0`. Trong 1v1, dòng **Hiệp trước** hiện hướng và mức gió ở lượt ngắm trước của cùng người chơi. Lượt bị Băng bỏ qua không ghi mốc gió mới.
@@ -22,7 +22,17 @@ Tầm dưới đây nội suy tại cao độ nòng khi gió lặng. Một ô tr
 | 80% | 2.346 · 24,4 ô | 2.469 · 25,7 ô | 1.736 · 18,1 ô | 1.105 · 11,5 ô |
 | 90% | 2.885 · 30,1 ô | 3.004 · 31,3 ô | 2.095 · 21,8 ô | 1.330 · 13,9 ô |
 
-Điểm nòng cao hơn chân 17 đơn vị và bệ có thể khác cao độ. Trên Bến Mây, 45° ở 45% và 65° ở 54% trúng thẳng đối thủ khi gió lặng. [Kiểm thử](../../tests/match_rules_items.gd)
+Tầm đo từ đầu nòng, và bệ có thể khác cao độ. Trên Bến Mây, cầm Pháo, 45° ở 44% và 65° ở 54% trúng thẳng đối thủ khi gió lặng. [Kiểm thử](../../tests/match_rules_items.gd)
+
+## Điểm phóng
+
+Súng cầm tay (Pháo, Lựu Đạn, Sấm Sét và năm mẫu cơ bản) xoay quanh nắm tay ([SD-11 MB-13](../plan/sd-11-model-b-migration.md), chốt R1 ngày 2026-12-10), nên điểm phóng đi theo góc ngắm như đầu nòng nhìn thấy:
+
+- Nắm tay cách vai `(3,5; −5,75)` một khoảng 20,5 đơn vị. Tay nâng 14° khi ngắm 0° và hạ dần tuyến tính còn 8° khi ngắm 90° (`MatchRules.hold_fist`).
+- Điểm phóng là nắm tay cộng vectơ nắm tay → đầu nòng của vũ khí, xoay theo góc ngắm (`MatchRules.hold_muzzle`). Vectơ nằm ở khóa `hold.muzzle_from_grip` của món trong catalog, đo từ ảnh vũ khí. Test `avatar_layers` chặn khi số trong catalog lệch ảnh. Pháo là `(16,24; −3,16)`: điểm phóng chạy từ `(39,6; −13,9)` ở 0° tới `(20,6; −24,8)` ở 90°.
+- Món ném, ống tiêu và màn hình (`hold.launch = "fixed"`) giữ điểm phóng cố định `(31, −17)` (`MatchRules.MUZZLE_OFFSET`).
+
+Tọa độ tính khi nhìn sang phải, gốc ở chân, Y tăng xuống dưới. Khi nhìn sang trái, trục X lật. Loạt +1/+2 phóng từ góc của từng lượt.
 
 ## Camera và bản đồ nhỏ
 

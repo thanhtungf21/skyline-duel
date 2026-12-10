@@ -521,7 +521,8 @@ func _check_complete_armor_and_standard_styles() -> void:
 	_check(standard.attack == 0 and standard.luck == 6
 		and standard == Economy.upgrade_stats(migrated, {"weapon": "weapon_clay"})
 		and Economy.weapon_combat(migrated, {"weapon": "weapon_standard"}).damage == 266
-		and Economy.weapon_combat(migrated, {"weapon": "weapon_clay"}) == Economy.weapon_combat(migrated, {"weapon": "weapon_standard"}),
+		and _without_hold(Economy.weapon_combat(migrated, {"weapon": "weapon_clay"}))
+			== _without_hold(Economy.weapon_combat(migrated, {"weapon": "weapon_standard"})),
 		"Standard weapon skins share migrated enhancement and composition")
 	for weapon: Dictionary in Catalog.options("weapon"):
 		var expected := 225 if weapon.item_id == "weapon_cannon" else 220
@@ -1104,6 +1105,13 @@ func _check_camera_and_minimap() -> void:
 	await process_frame
 
 
+## Combat values without the grip vector, which follows each skin's own art (MB-13).
+func _without_hold(combat: Dictionary) -> Dictionary:
+	var stats := combat.duplicate()
+	stats.erase("muzzle_from_grip")
+	return stats
+
+
 func _check_admin_aim() -> void:
 	var arena = load("res://battle/skyport.tscn").instantiate()
 	root.add_child(arena)
@@ -1114,9 +1122,11 @@ func _check_admin_aim() -> void:
 	_check(button != null and button.visible and not button.disabled, "The debug HUD exposes the aim calculator")
 	if button != null:
 		await _mouse_click(button.get_global_rect().get_center())
-		_check(arena.angle == 30.0 and arena.hud.power_mark == 0.48 and "Trúng thẳng" in arena.last_shot
+		# Powers since the launch point turns with the aim (MB-13, R1): 0.46 here, 0.44 at 45°.
+		_check(arena.angle == 30.0 and arena.hud.power_mark == 0.46 and "Trúng thẳng" in arena.last_shot
 			and arena.match_state.turn == 1 and arena.match_state.flights.is_empty(),
-			"The admin button places the recommended angle and power mark without firing")
+			"The admin button places the recommended angle and power mark without firing (got %s°, %s)"
+				% [arena.angle, arena.hud.power_mark])
 		arena._update_admin_path()
 		_check(arena.admin_trace and arena.admin_path.size() > 2 and arena.admin_impact.is_finite(),
 			"The admin calculator draws a red preview path to the predicted impact")
@@ -1131,7 +1141,7 @@ func _check_admin_aim() -> void:
 	shortcut.shift_pressed = true
 	shortcut.pressed = true
 	root.push_input(shortcut)
-	_check(arena.hud.power_mark == 0.45, "Ctrl+Shift+D calculates aim in a debug match")
+	_check(arena.hud.power_mark == 0.44, "Ctrl+Shift+D calculates aim in a debug match (got %s)" % arena.hud.power_mark)
 	arena.free()
 
 
@@ -2559,7 +2569,7 @@ func _check_fixed_terrain_movement() -> void:
 		_check(landed_on_loading and position.y == Maps.SKYPORT_Y, "Walking off the deck lands on the loading block and then the floor")
 		_check(absf(position.x - spawn.x) == WALK and duel.walk_left() == 0.0 and duel.stamina[shooter] == 0
 			and not duel.can_move(), "Walking spends one stamina per unit and stops when stamina runs out")
-		_check(duel.fighter(shooter).end.y == position.y and duel.muzzle() == position + Rules.MUZZLE_OFFSET * Vector2(inward, 1),
+		_check(duel.fighter(shooter).end.y == position.y and duel.muzzle(20.0) == position + duel.muzzle_offset(shooter, 20.0) * Vector2(inward, 1),
 			"Fighter collision and muzzle follow the new position")
 		duel.wind = 0.0
 		duel.fire(20.0, 0.75)

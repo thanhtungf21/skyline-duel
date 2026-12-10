@@ -10,6 +10,7 @@ const BattleRig = preload("res://equipment/battle_avatar.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const StyleArt = preload("res://equipment/style_b_art.gd")
 const HeadLayers = preload("res://equipment/head_layers.gd")
+const MatchRules = preload("res://battle/match_rules.gd")
 
 var failed := false
 
@@ -30,6 +31,7 @@ func _run() -> void:
 	_check_head_layer_table()
 	await _check_stand_in_hat()
 	await _check_poses()
+	await _check_held_arm()
 	if not failed:
 		print("PASS: head layer table, stand-in hat, layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
 	quit(int(failed))
@@ -267,6 +269,60 @@ func _check_weapon_transfer() -> void:
 	rig.play_fire(45.0)
 	rig.advance_ground(0.2, true, 0.0)
 	_check(is_equal_approx(rig._weapon_travel(true, true, false), 0.5), "The final shot returns the weapon through the shoulder")
+
+
+## MB-13 (R1): held guns turn about the fist. The rules' shoulder is the B body's, each weapon's
+## catalog grip vector matches its art, the grip lands on the rules' fist at every aim angle, and the
+## two arm pieces reach it at their drawn length (no stretching).
+func _check_held_arm() -> void:
+	_check(MatchRules.HOLD_SHOULDER.distance_to(StyleArt.shoulder()) < 0.01,
+		"The rules' hold shoulder %s is the B body's %s" % [MatchRules.HOLD_SHOULDER, StyleArt.shoulder()])
+	var lengths := StyleArt.arm_lengths(false)
+	_check(MatchRules.HOLD_REACH < lengths.x + lengths.y,
+		"The fist reach %.2f fits the drawn arm %.2f" % [MatchRules.HOLD_REACH, lengths.x + lengths.y])
+	var weapons := []
+	for item: Dictionary in Catalog.options("weapon"):
+		weapons.append(item.item_id)
+		var rig := BattleRig.new({"outfit": "outfit_male_pilot", "weapon": item.item_id}, Color.WHITE)
+		var id := rig._weapon_id()
+		var held: bool = BattleRig.WeaponArt.item(id).get("style", "barrel") in ["barrel", "staff"]
+		var hold: Dictionary = item.get("hold", {})
+		_check(hold.get("launch", "fist") == ("fist" if held else "fixed"),
+			"%s declares how it is held (%s)" % [item.item_id, "fist" if held else "fixed"])
+		if held:
+			var vector: Array = hold.get("muzzle_from_grip", [])
+			var art := rig.muzzle_from_grip(id)
+			_check(vector.size() == 2 and Vector2(vector[0], vector[1]).distance_to(art) < 0.01,
+				"%s muzzle_from_grip %s matches its art %s" % [item.item_id, vector, art])
+	var canvas := Node2D.new()
+	root.add_child(canvas)
+	for weapon: String in ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_standard"]:
+		for facing: float in [1.0, -1.0]:
+			for angle: float in [0.0, 15.0, 45.0, 65.0, 78.0, 90.0]:
+				var rig := BattleRig.new({"outfit": "outfit_male_pilot", "weapon": weapon}, Color.WHITE)
+				for step in range(30):
+					rig.advance_weapon(0.02, true)
+				var probe := {}
+				rig.fit_probe = probe
+				var feet := Vector2(300, 300)
+				canvas.draw.connect(func() -> void: rig.draw(canvas, feet, facing, angle, 1.0,
+					{"charging": true, "hide_shadow": true}), CONNECT_ONE_SHOT)
+				canvas.queue_redraw()
+				await process_frame
+				var label := "%s facing %d at %d°" % [weapon, int(facing), int(angle)]
+				if not probe.has("near_palm"):
+					_check(false, "%s draws the held arm" % label)
+					continue
+				var local: Transform2D = probe.local
+				var fist: Vector2 = local.affine_inverse() * (rig.visual_feet(feet)
+					+ MatchRules.hold_fist(angle) * Vector2(facing, 1.0))
+				var palm: Vector2 = probe.near_palm
+				_check(probe.style_b and palm.distance_to(fist) < 0.05,
+					"%s puts the grip %s on the rules' fist %s" % [label, palm, fist])
+				var joints := StyleArt.arm_joints(probe.near_shoulder, palm)
+				_check(joints[1].distance_to(palm) < 0.05,
+					"%s reaches the grip at the drawn arm length" % label)
+	canvas.queue_free()
 
 
 func _area(pieces: Array) -> float:

@@ -148,22 +148,45 @@ static func _atlas_body(canvas: CanvasItem, actor: Transform2D, body: int, pose:
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## Upper arm and forearm of the holding pose, stretched between shoulder, elbow and palm.
+## Upper arm and forearm of the holding pose, each at its drawn length (MB-13: no stretching). The elbow
+## bends below the shoulder → palm line; a palm out of reach leaves the fist at full stretch toward it.
 ## Atlas bodies keep the authored atlas arms, narrowed to the smaller B stature.
 static func draw_arm(canvas: CanvasItem, world: Transform2D, shoulder_point: Vector2, palm: Vector2,
 		far: bool, tint: Color, body := 0) -> void:
 	if body > 0 and not BODY_SHEETS.has(body):
 		ProfileArt.draw_arm(canvas, world, body, shoulder_point, palm, far, tint, BODY_K)
 		return
-	var reach := palm - shoulder_point
-	var bend := Vector2(-reach.y, reach.x).normalized()
-	if bend.y < 0.0:
-		bend = -bend
-	var elbow := shoulder_point.lerp(palm, 0.48) + bend * (1.5 if far else 2.8)
-	var width := hold_scale() * ProfileArt.BATTLE_SCALE * (0.92 if far else 1.0)
+	var joints := arm_joints(shoulder_point, palm, far)
+	var width := arm_width(far)
 	var sheet := _hold_sheet(body)
-	_limb(canvas, world, sheet, UPPER_ARM, shoulder_point, elbow, width, tint)
-	_limb(canvas, world, sheet, FOREARM, elbow, palm, width, tint)
+	_limb(canvas, world, sheet, UPPER_ARM, shoulder_point, joints[0], width, tint)
+	_limb(canvas, world, sheet, FOREARM, joints[0], joints[1], width, tint)
+
+
+## Battle units per holding-canvas pixel of an arm piece.
+static func arm_width(far: bool) -> float:
+	return hold_scale() * ProfileArt.BATTLE_SCALE * (0.92 if far else 1.0)
+
+
+## Drawn length of the upper arm and the forearm in battle units.
+static func arm_lengths(far: bool) -> Vector2:
+	var width := arm_width(far)
+	return Vector2((UPPER_ARM[2] - UPPER_ARM[1]).length(), (FOREARM[2] - FOREARM[1]).length()) * width
+
+
+## Elbow and fist for a shoulder and a palm target, from the two drawn lengths (law of cosines).
+static func arm_joints(shoulder_point: Vector2, palm: Vector2, far := false) -> PackedVector2Array:
+	var lengths := arm_lengths(far)
+	var reach := palm - shoulder_point
+	var span := clampf(reach.length(), absf(lengths.x - lengths.y) + 0.01, lengths.x + lengths.y - 0.01)
+	var along := reach.normalized() if reach.length() > 0.001 else Vector2.RIGHT
+	var down := Vector2(-along.y, along.x)
+	if down.y < 0.0:
+		down = -down
+	var a := (lengths.x * lengths.x - lengths.y * lengths.y + span * span) / (2.0 * span)
+	var elbow := shoulder_point + along * a + down * sqrt(maxf(lengths.x * lengths.x - a * a, 0.0))
+	var fist := elbow + (shoulder_point + along * span - elbow).normalized() * lengths.y
+	return PackedVector2Array([elbow, fist])
 
 
 static func front_hair(index: int, under_hat := false) -> Texture2D:
@@ -309,10 +332,7 @@ static func _paint(canvas: CanvasItem, texture: Texture2D, origin: Vector2, sour
 
 static func _limb(canvas: CanvasItem, world: Transform2D, sheet: Texture2D, part: Array, start: Vector2, end: Vector2,
 		width: float, tint: Color) -> void:
-	var from: Vector2 = part[1]
-	var rest: Vector2 = part[2] - from
-	var reach := end - start
-	var stretch := maxf(reach.length(), 0.8) / (rest.length() * width)
-	var xform := Transform2D(reach.angle(), Vector2(stretch, 1.0) * width, 0.0, start)
+	var rest: Vector2 = part[2] - part[1]
+	var xform := Transform2D((end - start).angle(), Vector2.ONE * width, 0.0, start)
 	canvas.draw_set_transform_matrix(world * xform * Transform2D(-rest.angle(), Vector2.ZERO))
-	_paint(canvas, sheet, HOLD_ORIGIN, part[0], from, Vector2.ZERO, 1.0, tint)
+	_paint(canvas, sheet, HOLD_ORIGIN, part[0], part[1], Vector2.ZERO, 1.0, tint)

@@ -419,7 +419,13 @@ func _start_rules() -> void:
 	seat_levels = PackedInt32Array([level, level])
 	for seat in fighter_loadouts.size():
 		var profile := _inventory_profile if seat == 0 else {"items": []}
-		configs.append(Catalog.weapon(fighter_loadouts[seat]).get("combat", {}).duplicate(true) if fair_mode and not practice else Economy.weapon_combat(profile, fighter_loadouts[seat], level))
+		var weapon := Catalog.weapon(fighter_loadouts[seat])
+		var config: Dictionary = Economy.weapon_combat(profile, fighter_loadouts[seat], level)
+		if fair_mode and not practice:
+			# The Fair room plays the catalog's combat values; the hold still sets the launch point (MB-13).
+			config = weapon.get("combat", {}).duplicate(true)
+			config.merge(weapon.get("hold", {}).duplicate(true), true)
+		configs.append(config)
 	if practice:
 		configs[1] = {}
 	# The Fair room is a test bed: it never applies the rookie wind lock (levels 1-9 keep calm air), so wind stays testable at level 1.
@@ -1180,7 +1186,7 @@ func _draw() -> void:
 		draw_rect(health_bar, color)
 
 	if match_state.phase == MatchRules.Phase.AIM:
-		var origin := match_state.muzzle()
+		var origin := match_state.muzzle(angle)
 		var facing := _facing(match_state.active)
 		var radians := deg_to_rad(angle)
 		var direction := Vector2(cos(radians) * facing, -sin(radians))

@@ -41,6 +41,9 @@
 	"glasses": {
 		"glasses_round": {"index": 0, "items": ["glasses_round"],
 			"side": {"texture": "glasses_round_side.png", "origin": [548, 676], "size": [534, 254], "scale": 2},
-			"front": {"texture": "glasses_round_front.png", "origin": [504, 752], "size": [698, 280], "scale": 2}}
+			"front": {"texture": "glasses_round_front.png", "origin": [504, 752], "size": [698, 280], "scale": 2}},
+		"glasses_lam": {"index": 1, "items": ["glasses_lam"],
+			"side": {"texture": "glasses_lam_side.png", "origin": [548, 696], "size": [536, 214], "scale": 2},
+			"front": {"texture": "glasses_lam_front.png", "origin": [508, 776], "size": [688, 232], "scale": 2}}
 	}
 }

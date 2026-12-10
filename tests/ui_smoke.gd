@@ -565,7 +565,7 @@ func _check_profile_migration() -> void:
 	file.store_string(JSON.stringify(legacy))
 	file.close()
 	var legacy_look := Profile.loadout(Profile.load_profile())
-	_check(not legacy_look.has("hat") and not legacy_look.has("outfit") and legacy_look.frame == "male"
+	_check(not legacy_look.has("hat") and not legacy_look.has("outfit") and legacy_look.frame == "female"
 		and Catalog.wears_clothing_parts(legacy_look, Economy.FORGE_ITEM),
 		"A v1 profile repairs its approved kit and drops unavailable attire from the active look")
 	var unavailable := {"shirt": "shirt_quilt", "hat": "hat_scout", "hair": "hair_ponytail", "weapon": "weapon_cannon"}
@@ -603,6 +603,7 @@ func _check_profile_migration() -> void:
 	var dressed := Profile.loadout(migrated)
 	dressed.outfit = outfit_id
 	dressed.weapon = "weapon_lightning"
+	dressed.frame = "male"  # the v1 fixture is female (playable since MB-6); the ninja Set is male
 	_check(Profile.save_loadout(migrated, dressed) == OK, "An existing profile can save a granted outfit")
 	var reopened := Profile.load_profile()
 	_check(Profile.loadout(reopened) == dressed and Profile.item_record(reopened, outfit_id).instance_id == outfit_instance,
@@ -1345,7 +1346,6 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft == saved and Profile.loadout(Profile.load_profile()) == saved, "Taking off a set restores and saves the original outfit")
 	# SD-11 MB-11: dressing a female model, the Bag keeps the male Set but will not put it on.
-	Catalog.PLAYABLE_FRAMES.append("female")
 	browser.draft.frame = "female"
 	browser.show_owned("outfit_male_pilot")
 	_check(browser.detail_action.disabled and browser.detail_status.text == "Chỉ nhân vật nam mặc được."
@@ -1354,7 +1354,6 @@ func _check_lobby() -> void:
 	browser._activate()
 	_check(not browser.draft.has("outfit") and browser.status.text == "Chỉ nhân vật nam mặc được.",
 		"Activating the other model's Set says why and wears nothing")
-	Catalog.PLAYABLE_FRAMES.erase("female")
 	await _restore_bag(browser, saved)
 	browser.show_owned(Economy.FORGE_ITEM)
 	_check(browser.selected_id == Economy.FORGE_ITEM and browser.detail_name.text.begins_with("Áo Phi công"),
@@ -1712,19 +1711,21 @@ func _check_lobby() -> void:
 	_check(menu.current_page == "shop" and shop.box_view.visible and shop.box_id == "box_lucky",
 		"The lucky box opens the box screen in the shop")
 	menu.open("bag")
-	# SD-11 MB-12: the gender card waits for MB-6, then asks first and takes the male Set back to the bag.
+	# SD-11 MB-12: with one playable model the card is locked; with two it asks first and takes the
+	# male Set back to the bag.
 	var before_card := Profile.loadout(Profile.load_profile())
 	var male_look := {"frame": "male", "outfit": "outfit_male_pilot", "hair": "hair_short"}
 	Profile.update(func(d: Dictionary) -> Error:
 		d.stones.card_gender = 1
 		return Profile._set_loadout(d, male_look))
 	menu.open("bag")
+	Catalog.PLAYABLE_FRAMES.assign(["male"])
 	browser.show_owned("card_gender")
 	_check(browser.bag_tab == "props" and browser.detail_type.text == "Thẻ" and browser.detail_action.text == "Dùng thẻ"
 		and browser.detail_action.disabled and browser.detail_status.text == "Chưa mở đổi giới tính.",
-		"Before MB-6 the bag shows the gender card with Dùng thẻ locked and says why")
-	_check(not shop.chips.any(func(chip: Button) -> bool: return chip.text == "Thẻ"), "The shop hides the card chip before MB-6")
-	Catalog.PLAYABLE_FRAMES.append("female")
+		"With one model the bag shows the gender card with Dùng thẻ locked and says why")
+	Catalog.PLAYABLE_FRAMES.assign(["male", "female"])
+	_check(shop.chips.any(func(chip: Button) -> bool: return chip.text == "Thẻ"), "Since MB-6 the shop shows the card chip")
 	browser.show_owned("card_gender")
 	_check(not browser.detail_action.disabled and browser.detail_status.text.is_empty(), "With two bodies the card can be used")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
@@ -1737,7 +1738,6 @@ func _check_lobby() -> void:
 	_check(Profile.loadout(changed).get("frame") == "female" and not Profile.loadout(changed).has("outfit")
 		and not changed.stones.has("card_gender") and browser.status.text == "Đã đổi sang nhân vật nữ. Đã tháo 1 món về Túi.",
 		"Confirming spends the card, changes the body and reports the Set taken off")
-	Catalog.PLAYABLE_FRAMES.erase("female")
 	await _restore_bag(browser, before_card)
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())

@@ -16,22 +16,23 @@ var failed := false
 
 
 func _initialize() -> void:
+	# A build with only one playable model (as before MB-6) neither sells nor uses the card.
+	Catalog.PLAYABLE_FRAMES.assign(["male"])
 	_check_locked()
-	Catalog.PLAYABLE_FRAMES.append("female")
+	Catalog.PLAYABLE_FRAMES.assign(["male", "female"])
 	_check_shop()
 	_check_change()
-	Catalog.PLAYABLE_FRAMES.erase("female")
 	print("FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
 
 
-## Until MB-6 adds the female head the card is neither sold nor usable.
+## With one playable model the card is neither sold nor usable.
 func _check_locked() -> void:
 	_check(Shop.is_stack(CARD) and Stones.item(CARD).family == "card", "The card is a stack item")
-	_check(Shop.offer(CARD).is_empty(), "The shop does not sell the card before MB-6")
+	_check(Shop.offer(CARD).is_empty(), "With one model the shop does not sell the card")
 	var profile := Profile._starter_profile()
 	profile.stones[CARD] = 1
-	_check(GenderChange.problem(profile) == "Chưa mở đổi giới tính.", "The card cannot be used before MB-6")
+	_check(GenderChange.problem(profile) == "Chưa mở đổi giới tính.", "With one model the card cannot be used")
 	_check(GenderChange._use(profile, "female", 1) == ERR_CANT_ACQUIRE_RESOURCE and Stones.count(profile, CARD) == 1,
 		"Using it anyway changes nothing")
 

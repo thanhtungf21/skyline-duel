@@ -92,6 +92,9 @@ const SET_HEADS := {
 	"outfit_male_wind_ninja": {"hair": "hair_ninja"},
 }
 # hair_ninja (bun and mask) only comes with the Nhẫn Giả Gió Set; it is not sold on its own.
+## Hair a female head wears when the hair slot is empty (MB-6 T1, honey bob with low curls). Like
+## hair_ninja it is a layer, not a catalog item; a male head with no hair wears hair_short (look 0).
+const FEMALE_DEFAULT_HAIR := "hair_female_default"
 ## Item id → hair and hat numbers come from the model B layer table (equipment/head_layers.gd).
 static var HAIR_IDS: Dictionary = HeadLayers.ids("hair")
 const GLASSES_IDS := {"": -1, "glasses_round": 0, "glasses_lam": 1, "glasses_purple": 2}
@@ -135,22 +138,32 @@ const ACTION_ARMS := [
 ]
 
 
+## Model B look of a loadout: body, hair, glasses and hat numbers, and female for the female head
+## (SD-11 MB-6: both models share body B, only the head differs). {} when something has no art.
 static func look(loadout: Dictionary) -> Dictionary:
-	if loadout.get("frame", "male") != "male":
+	var frame: String = loadout.get("frame", "male")
+	if frame not in ["male", "female"]:
 		return {}
+	var female := frame == "female"
 	var outfit: String = loadout.get("outfit", "")
 	var body: int = kit_index(loadout) if outfit.is_empty() else SETS.get(outfit, -1)
 	if body < 0:
 		return {}
 	var head: Dictionary = SET_HEADS.get(outfit, loadout)
-	var hair: int = HAIR_IDS.get(head.get("hair", ""), -2)
+	var hair_id: String = head.get("hair", "")
+	if hair_id.is_empty() and female:
+		hair_id = FEMALE_DEFAULT_HAIR
+	var hair: int = HAIR_IDS.get(hair_id, -2)
 	var glasses: int = GLASSES_IDS.get(head.get("glasses", ""), -2)
 	var hat: int = HAT_IDS.get(head.get("hat", ""), -2)
 	if -2 in [hair, glasses, hat]:
 		return {}
 	if hat == HAT_CHIEFTAIN and body not in [0, 1, 2]:
 		return {}
-	return {"body": body, "hair": hair, "glasses": glasses, "hat": hat}
+	var result := {"body": body, "hair": hair, "glasses": glasses, "hat": hat}
+	if female:
+		result.female = true
+	return result
 
 
 static func kit_index(loadout: Dictionary) -> int:

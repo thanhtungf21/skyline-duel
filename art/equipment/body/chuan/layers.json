@@ -16,7 +16,10 @@
 			"front": {"texture": "hair_tousled_front.png", "under_hat": "hair_tousled_front_under_hat.png", "origin": [395, 301], "size": [924, 930], "scale": 2}},
 		"hair_ninja": {"index": 4, "items": ["hair_ninja"],
 			"side": {"texture": "hair_ninja_side.png", "origin": [53, 74], "size": [1082, 1066], "scale": 2},
-			"front": {"texture": "hair_ninja_front.png", "origin": [329, 79], "size": [1024, 1186], "scale": 2}}
+			"front": {"texture": "hair_ninja_front.png", "origin": [329, 79], "size": [1024, 1186], "scale": 2}},
+		"hair_female_default": {"index": 5, "items": ["hair_female_default"],
+			"side": {"texture": "hair_female_default_side.png", "under_hat": "hair_female_default_side_under_hat.png", "origin": [217, 242], "size": [1138, 1068], "scale": 2},
+			"front": {"texture": "hair_female_default_front.png", "under_hat": "hair_female_default_front_under_hat.png", "origin": [335, 301], "size": [1044, 930], "scale": 2}}
 	},
 	"hat": {
 		"hat_aviator": {"index": 1, "items": ["hat_aviator", "piece_outfit_male_pilot_hat"], "hair_under_hat": true,

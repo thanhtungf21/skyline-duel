@@ -12,6 +12,13 @@ const FACE_BLINK = preload("res://art/equipment/body/chuan/face_side_blink.png")
 const FACE_CRY = preload("res://art/equipment/body/chuan/face_side_cry.png")
 const FACE_SAD = preload("res://art/equipment/body/chuan/face_side_sad.png")
 const HEAD_FRONT = preload("res://art/equipment/body/chuan/head_front.png")
+## The female head (SD-11 MB-6, face F2): same canvases, crop and outline as the male head, only the
+## face inside differs, so every hat, glasses and hair fits both. Picked by look.female.
+const FEMALE_HEAD_SIDE = preload("res://art/equipment/body/chuan/head_female_side.png")
+const FEMALE_FACE_BLINK = preload("res://art/equipment/body/chuan/face_female_side_blink.png")
+const FEMALE_FACE_CRY = preload("res://art/equipment/body/chuan/face_female_side_cry.png")
+const FEMALE_FACE_SAD = preload("res://art/equipment/body/chuan/face_female_side_sad.png")
+const FEMALE_HEAD_FRONT = preload("res://art/equipment/body/chuan/head_female_front.png")
 ## Hair and hat layers: crop, origin and flags per look in art/equipment/body/chuan/layers.json.
 const HeadLayers = preload("res://equipment/head_layers.gd")
 const BODY_GROUND = preload("res://art/equipment/body/chuan/body_ground.png")
@@ -196,8 +203,13 @@ static func front_hair(index: int, under_hat := false) -> Texture2D:
 static var _earless_side_faces: Dictionary = {}
 
 
-static func side_face_texture(face: String, show_ear := true) -> Texture2D:
-	var texture: Texture2D = {"blink": FACE_BLINK, "cry": FACE_CRY, "sad": FACE_SAD}.get(face, HEAD_SIDE)
+static func side_face_texture(face: String, show_ear := true, female := false) -> Texture2D:
+	var texture: Texture2D
+	if female:
+		texture = {"blink": FEMALE_FACE_BLINK, "cry": FEMALE_FACE_CRY, "sad": FEMALE_FACE_SAD}.get(face,
+			FEMALE_HEAD_SIDE)
+	else:
+		texture = {"blink": FACE_BLINK, "cry": FACE_CRY, "sad": FACE_SAD}.get(face, HEAD_SIDE)
 	if show_ear:
 		return texture
 	if not _earless_side_faces.has(texture):
@@ -229,7 +241,7 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 		/ (SIDE_NECK.y - SIDE_SKULL_Y) * HEAD_K
 	var head := actor * Transform2D(tilt, seat) * Transform2D(0.0, -seat)
 	var ear: bool = not HeadLayers.flag("hat", look.hat, "hide_side_ear") and look.get("show_side_ear", true)
-	_paint(canvas, side_face_texture(face, ear), SIDE_ORIGIN, Rect2(SIDE_ORIGIN, HEAD_SIDE.get_size() * TEXTURE_SCALE),
+	_paint(canvas, side_face_texture(face, ear, look.get("female", false)), SIDE_ORIGIN, Rect2(SIDE_ORIGIN, HEAD_SIDE.get_size() * TEXTURE_SCALE),
 		SIDE_NECK, seat, scale, tint)
 	var under_hat := HeadLayers.flag("hat", look.hat, "hair_under_hat")
 	_side_layer(canvas, HeadLayers.texture("hair", look.hair, "side", under_hat), HeadLayers.rect("hair", look.hair, "side"),
@@ -301,7 +313,8 @@ static func front_layers(look: Dictionary) -> Array[Dictionary]:
 		var body_texture := front_sheet(look.body)
 		layers.append(_layer(body_texture, head * Rect2(body_at, body_texture.get_size() * TEXTURE_SCALE * k)))
 	var at := FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k
-	layers.append(_layer(HEAD_FRONT, head * Rect2(at, HEAD_FRONT.get_size() * TEXTURE_SCALE * k)))
+	var face: Texture2D = FEMALE_HEAD_FRONT if look.get("female", false) else HEAD_FRONT
+	layers.append(_layer(face, head * Rect2(at, face.get_size() * TEXTURE_SCALE * k)))
 	var under_hat := HeadLayers.flag("hat", look.hat, "hair_under_hat")
 	layers.append(_layer(HeadLayers.texture("hair", look.hair, "front", under_hat),
 		head * _front_rect(HeadLayers.rect("hair", look.hair, "front"), k)))

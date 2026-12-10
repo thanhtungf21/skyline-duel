@@ -27,9 +27,10 @@ func _run() -> void:
 	await process_frame
 	lobby.player_menu.open("bag")
 	var browser = lobby.player_menu.browser
+	Catalog.PLAYABLE_FRAMES.assign(["male"])
 	browser.show_owned("card_gender")
-	await _save("01-the-khoa-truoc-mb6")
-	Catalog.PLAYABLE_FRAMES.append("female")
+	await _save("01-the-khoa-mot-model")
+	Catalog.PLAYABLE_FRAMES.assign(["male", "female"])
 	browser.show_owned("card_gender")
 	await _save("02-the-dung-duoc")
 	browser._confirm_gender_change()

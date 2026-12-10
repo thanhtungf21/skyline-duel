@@ -41,8 +41,8 @@ const HIDDEN_HATS := ["hat_scout", "hat_compass"]
 ## Sets that miss the Set requirements (docs/plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set): they still
 ## draw the old atlas body and bring no head of their own. Hidden for rework; owned copies stay saved.
 const HIDDEN_SETS := ["outfit_male_captain", "outfit_male_scout"]
-## Models with a style B head. MB-6 adds "female"; until then a female profile plays as male.
-static var PLAYABLE_FRAMES: Array[String] = ["male"]
+## Models with a style B head: both since MB-6 (shared body B, female face F2 and hair T1).
+static var PLAYABLE_FRAMES: Array[String] = ["male", "female"]
 const GENDER_NAMES := {"male": "Nam", "female": "Nữ"}
 const DEMO_WEAPONS := [DEMO_DEFAULT_WEAPON, "weapon_grenade", "weapon_lightning"]
 const QUEST_ITEMS := {
@@ -131,8 +131,7 @@ static func fits(id: String, body: String) -> bool:
 	return needed.is_empty() or needed == body
 
 
-## The model a loadout is drawn on. A saved model that has no playable head yet (female until MB-6)
-## falls back to male.
+## The model a loadout is drawn on. A saved model with no playable head falls back to male.
 static func frame(loadout: Dictionary) -> String:
 	var body: String = loadout.get("frame", "male")
 	return body if body in PLAYABLE_FRAMES else "male"

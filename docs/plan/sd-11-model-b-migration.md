@@ -16,7 +16,7 @@ Một nhân vật chỉ được vẽ bằng model B khi **mọi** món đang m�
 | Tay cầm | Ảnh tay của tờ `body_hold` | Kéo giãn theo khoảng vai → chuôi vũ khí (MB-13) |
 | Giới tính | Hồ sơ có `frame` | `look()` trả `{}` khi `frame != "male"`; món chưa có trường giới (MB-11) |
 
-Bảng việc và thứ tự ở mục kế tiếp. Các danh sách "việc làm bằng code" và "việc cần vẽ" lập ngày 2026-12-04 đã được thay bằng bảng MB-1…MB-16.
+Bảng việc và thứ tự ở mục kế tiếp. Các danh sách "việc làm bằng code" và "việc cần vẽ" lập ngày 2026-12-04 đã được thay bằng bảng MB-1…MB-17.
 
 ## Bảng kế hoạch còn mở (cập nhật 2026-12-10)
 
@@ -54,10 +54,11 @@ Mỗi hạng mục dùng mã `MB-n`; hình mới đi qua [hai cổng duyệt](..
 | MB-12 | Đổi giới tính | Chưa có | Thiết kế luồng (ở đâu, giá, giữ đồ không hợp), luật hồ sơ | Đổi `frame`, giữ đồ hợp, tháo hoặc cất đồ sai giới theo MB-11; có biên nhận sổ cái nếu thu phí; test hồ sơ; giao diện qua hai cổng | MB-6, MB-11 |
 | MB-13 | Tay cầm vũ khí theo góc | Tay cầm đang **kéo giãn** giữa vai, khuỷu và bàn tay: model B ở `style_b_art.gd` (`stretch` trong hàm vẽ cánh tay, khoảng dòng 431), rig chung ở `avatar_rig.gd` `_reach_arm` (giãn 0,85–1,45). Ở góc ngắm cao (78°) tay duỗi dài bất thường | Concept tờ tay cầm vẽ sẵn ở 4 góc 0°, 30°, 60°, 90° trên khung `body_hold` của thân B, cùng gốc `HOLD_ORIGIN` và vai `HOLD_SHOULDER`; Pháo làm mẫu. Qua hai cổng | Mỗi góc là một ảnh cùng khung thân cầm; rig chọn ảnh gần góc ngắm nhất, chỉ xoay nhẹ trong ±15° để khớp góc thật, **không kéo giãn**; tay không dài hơn cánh tay thật ở mọi góc 0–90°; chuôi vũ khí nằm trong bàn tay ở cả bốn góc; điểm phóng đạn không đổi so với luật trận (xem L2); đổi góc không giật hình khi ngắm liên tục; `avatar_layers` có ca 0°, 45°, 78°, 90°; chụp trước/sau ở 960×540 và 640×360 | Không; nên xong trước MB-5 vì quy định số tư thế mỗi áo phải vẽ |
 | MB-14 | Kính vẽ trên khung đầu B | Ba kính (Tròn, Lam, Tím) lấy vùng cắt và neo của atlas cũ (`ProfileArt.GLASSES`, `FRONT_GLASSES`), khớp theo mắt và tai đầu B trong `_draw_side_glasses`, `_draw_front_glasses` (L6) | Brief kính theo mẫu của loại món: vẽ đè lên ma-nơ-canh đầu B hai hướng (`fit/head_side.png`, `fit/head_front.png`), qua hai cổng | Ba kính là lớp ảnh trên khung đầu B, cùng gốc cắt chung, không có neo riêng; khớp mắt ở bốn biểu cảm và dưới mọi mũ đang mở; nằm đúng ở đầu nữ B; xóa `GLASSES`, `FRONT_GLASSES` và hai hàm khớp mắt–tai; `avatar_layers`, `ui_smoke` đạt; ảnh 960×540 và 640×360 | Không; phải xong trước MB-9 |
-| MB-15 | Gốc cắt thành dữ liệu sinh từ công cụ | Gốc cắt từng món là hằng gõ tay trong `style_b_art.gd`: `CAPTAIN_*_ORIGIN`, `COURIER_*`, `NY_*`, `CHIEFTAIN_*`, `HAIR_LAYERS[HAIR_NINJA]` `side_origin`/`front_origin` (L7) | Công cụ cắt (cạnh `align_to_mannequin.py`) ghi gốc và cỡ khung vào tệp dữ liệu cạnh sprite; `StyleB` đọc từ tệp, bỏ hằng | Mọi lớp đầu và thân có gốc lấy từ tệp do công cụ sinh, không còn hằng gốc riêng trong code; test kiểm gốc cộng cỡ nằm trong khung đầu hoặc thân chung và khớp cỡ ảnh thật; ảnh chụp trước/sau trùng pixel ở các mũ, tóc đang mở; `avatar_layers` đạt | Không; nên làm trước khi tích hợp món mới của MB-3, MB-4, MB-14 |
+| MB-15 | Lớp đầu thành dữ liệu: thêm món không sửa code vẽ | Gốc cắt từng món là hằng gõ tay trong `style_b_art.gd`: `CAPTAIN_*_ORIGIN`, `COURIER_*`, `NY_*`, `CHIEFTAIN_*`, `HAIR_LAYERS[HAIR_NINJA]` `side_origin`/`front_origin` (L7). Mỗi mũ còn có `preload`, nhánh `elif` riêng trong `draw_head` và `draw_front`, và phải thêm tay vào `applies()`, `_hair_under_hat()` (L10) | Theo [kế hoạch chi tiết](#mb-15-và-mb-17--nhận-concept-imagegen-không-lệch): công cụ cắt (cạnh `align_to_mannequin.py`) ghi gốc và cỡ vào bảng lớp; `StyleB` vẽ mọi tóc, mũ bằng một vòng lặp đọc bảng; bỏ hằng gốc và nhánh riêng | Mọi lớp tóc, mũ có gốc lấy từ bảng do công cụ sinh, không còn hằng gốc hay nhánh riêng từng món trong code; `applies()` và việc chọn tóc cắt dưới mũ đọc từ bảng; thêm một mũ chỉ cần ảnh, một dòng bảng và mục `catalog.json` (test dùng mũ giả để chứng minh, không sửa `.gd`); test kiểm mỗi dòng: tệp tồn tại, gốc cộng cỡ nằm trong khung đầu chung, cỡ khớp ảnh thật, không trùng id; ảnh trước/sau trùng pixel ở mọi mũ, tóc đang mở, hai hướng, 960×540 và 640×360; `avatar_layers` đạt | Không; nên làm trước khi tích hợp món mới của MB-3, MB-4, MB-14 |
 | MB-16 | Rig không làm méo khung | `AvatarRig.pose()` co dẹt khi nằm (thân `(0.64, 1.07)`, đầu `(0.86, 0.83)`), ép dẹt khi trúng (`PRONE_FLATTEN`); `battle_avatar.gd` thở bằng giãn dọc (`PROFILE_BREATH_LIFT`). Chưa xác minh nhánh B dùng phép co khi nằm hay không (L8) | Đo trên nhánh B: liệt kê mọi phép biến đổi không đều tác động lên khung B ở từng trạng thái; đề xuất mức giữ, chờ người dùng duyệt | Khung B chỉ chịu dời, xoay và co đều; co không đều chỉ còn cho thở và trúng đạn, không quá 5% mỗi trục; khung nằm không bị co thêm vì đã vẽ sẵn; test trong `avatar_layers` kiểm tỷ lệ trục ở nằm, cầm, trúng; ảnh trước/sau ở hai cỡ | Không |
+| MB-17 | Ma-nơ-canh và bộ kiểm cho thân nằm, thân cầm | `fit.json` chỉ có `body_front`. Thân nằm (dải 3 khung `GROUND_FRAMES`) và thân cầm (`HOLD_TORSO`, tay `UPPER_ARM`, `FOREARM`) không có ma-nơ-canh, không có loại kiểm; mẫu prompt `outfit.md` nhắc ma-nơ-canh `body_ground` chưa có tệp. Nhẫn Giả Gió phải căn tay: đầu thu 0,84–0,89, chân nén còn 0,65, thân đứng ép ngang 0,93, ảnh phóng 1,43 lần (L9) | Theo [kế hoạch chi tiết](#mb-15-và-mb-17--nhận-concept-imagegen-không-lệch): tách mỗi khung thành một ma-nơ-canh riêng, thêm loại kiểm vào `fit.json`, viết `tools/pack_body_sheet.py` ghép khung đã căn thành tờ thân, sửa brief | Có ma-nơ-canh và vùng kiểm cho 3 khung nằm, thân cầm, bắp tay, cẳng tay; `fit_check` có loại kiểm tương ứng và cảnh báo khi cổ hoặc đế lệch mốc quá ngưỡng; tách tờ Phi công thành khung rồi ghép lại bằng `pack_body_sheet.py` trùng pixel với tờ gốc; `--self-test` của công cụ đạt; Nhẫn Giả đi lại quy trình mới không cần script căn riêng (chỉ kiểm, chưa thay ảnh đang dùng); `outfit.md`, brief và [body size chuẩn](../design/body-size-chuan.md) ghi quy trình mới | Không; phải xong trước khi giao brief MB-5, MB-7; khung tay theo góc của MB-13 dùng cùng công cụ |
 
-Thứ tự làm đề xuất: MB-1 (mũ đã có sẵn, chỉ cần duyệt; MB-2 đã xong), MB-10 (rà chọn việc), MB-13 (chốt số tư thế thân cầm), MB-15 (gốc cắt thành dữ liệu) và MB-16 (đo phép co của rig) làm ngay; MB-6 và MB-11 song song vì quyết định hình dáng và dữ liệu; sau đó MB-5, MB-7; MB-3, MB-4, MB-14 chen khi có lượt Codex; MB-12; MB-9 cuối cùng.
+Thứ tự làm đề xuất: MB-1 (mũ đã có sẵn, chỉ cần duyệt; MB-2 đã xong), MB-10 (rà chọn việc), MB-13 (chốt số tư thế thân cầm), MB-15 (lớp đầu thành dữ liệu), MB-16 (đo phép co của rig) và MB-17 (ma-nơ-canh thân nằm, thân cầm) làm ngay; MB-6 và MB-11 song song vì quyết định hình dáng và dữ liệu; sau đó MB-5, MB-7 (cần MB-13 và MB-17 xong); MB-3, MB-4, MB-14 chen khi có lượt Codex; MB-12; MB-9 cuối cùng.
 
 ### MB-6 · Phương án A: dùng chung thân B, khác đầu và đồ rời
 
@@ -136,7 +137,7 @@ Hệ quả cho MB-5 và MB-7: mỗi áo vẽ thêm tay cầm ở bốn góc (t�
 
 ### Lệch giữa code avatar và hướng đã chốt
 
-Rà `equipment/style_b_art.gd`, `avatar_rig.gd`, `battle_avatar.gd`, `profile_avatar_art.gd` ngày 2026-12-10, đối chiếu bốn điểm của hướng lai. Mỗi dòng ứng với một task trong bảng; L6 đến L8 được người dùng chốt thêm ngày 2026-12-10 thành MB-14 đến MB-16.
+Rà `equipment/style_b_art.gd`, `avatar_rig.gd`, `battle_avatar.gd`, `profile_avatar_art.gd` ngày 2026-12-10, đối chiếu bốn điểm của hướng lai. Mỗi dòng ứng với một task trong bảng; L6 đến L8 được người dùng chốt thêm ngày 2026-12-10 thành MB-14 đến MB-16; L9, L10 thêm cùng ngày khi rà khả năng nhận concept tạo bằng imagegen (MB-17, MB-15).
 
 | # | Nguyên tắc bị lệch | Code hiện tại | Cần sửa | Task |
 | --- | --- | --- | --- | --- |
@@ -148,8 +149,35 @@ Rà `equipment/style_b_art.gd`, `avatar_rig.gd`, `battle_avatar.gd`, `profile_av
 | L6 | Không có neo riêng từng món | Kính lấy vùng cắt và neo của atlas cũ (`ProfileArt.GLASSES`, `FRONT_GLASSES`) rồi khớp theo mắt và tai đầu B (`_draw_side_glasses`, `_draw_front_glasses`) | Vẽ lại ba kính trên khung đầu B hai hướng, qua hai cổng; bỏ bảng `GLASSES` khỏi `ProfileArt` | MB-14 |
 | L7 | Gốc cắt là dữ liệu đo, không phải số chỉnh tay | Gốc cắt từng món là hằng trong code: `CAPTAIN_*_ORIGIN`, `COURIER_*`, `NY_*`, `CHIEFTAIN_*`, `HAIR_LAYERS[HAIR_NINJA].side_origin` | Công cụ cắt ghi gốc vào tệp dữ liệu cạnh sprite; `StyleB` đọc từ đó; test kiểm gốc và cỡ nằm trong khung đầu chung. Gốc chỉ được sinh từ công cụ cắt, không chỉnh tay | MB-15 |
 | L8 | Rig chỉ dời và xoay cả khung | `AvatarRig.pose()` co dẹt khi nằm (thân `(0.64, 1.07)`, đầu `(0.86, 0.83)`), dẹt khi trúng (`PRONE_FLATTEN`); `battle_avatar.gd` thở bằng giãn dọc (`PROFILE_BREATH_LIFT`). Chưa xác minh nhánh B có dùng co dẹt khi nằm hay không | Xác minh trên nhánh B; giữ co nhẹ vài phần trăm cho thở và trúng như hiệu ứng, bỏ mọi co lớn hơn vì khung nằm đã vẽ sẵn | MB-16 |
+| L9 | Mọi món vẽ đè lên ma-nơ-canh của khung | Chỉ thân đứng có ma-nơ-canh (`fit/body_front.png`). Thân nằm và thân cầm không có, nên ảnh tạo bằng imagegen không có gì để vẽ đè và `align_to_mannequin.py` không có gì để căn; phải đo cổ và đế bằng tay | Ma-nơ-canh từng khung, loại kiểm trong `fit.json`, công cụ ghép tờ thân | MB-17 |
+| L10 | Thêm món là thêm dữ liệu | Mỗi mũ cần `preload`, hằng gốc, nhánh `elif` trong `draw_head` và `draw_front`, thêm vào `applies()` và `_hair_under_hat()` | Bảng lớp đầu, một vòng lặp vẽ chung | MB-15 |
 
 Phần đã đúng hướng: đầu, tóc, mũ B dùng chung khung đầu và điểm cổ dưới hàm; thân Phi công và Nhẫn Giả Gió dùng chung khung thân; avatar Túi, Sảnh và trận dùng cùng sprite. Vũ khí là vật rời nên giữ neo riêng (`grip`, `mount_turn`, `side_turn`), nhưng neo phải đo trên sprite vũ khí, không chỉnh bằng mắt.
+
+### MB-15 và MB-17 · Nhận concept imagegen không lệch
+
+Lập 2026-12-10. Mục tiêu: ảnh tạo bằng imagegen đi qua công cụ là vào được game, không phải căn tay hay sửa code vẽ. Đồ đầu đã gần đạt nhờ ma-nơ-canh đầu, `align_to_mannequin.py` và `fit_check`; thiếu ở hai chỗ: thân nằm, thân cầm chưa có ma-nơ-canh (MB-17) và mỗi món đầu vẫn phải sửa code (MB-15).
+
+**MB-17 · Ma-nơ-canh thân nằm và thân cầm**
+
+1. **Tách khung.** Từ tờ Phi công (`body_ground.png`, `body_hold.png`, nửa độ phân giải khung, `TEXTURE_SCALE = 2`) cắt ra ma-nơ-canh xám cho từng khung theo tọa độ khung trong `style_b_art.gd`: ba khung nằm `GROUND_FRAMES` (660×280, 670×280, 690×280), thân cầm `HOLD_TORSO` (660×350), bắp tay `UPPER_ARM`, cẳng tay `FOREARM`. Mỗi khung là một ảnh cỡ cố định trong `art/equipment/body/chuan/fit/`, kèm mốc vẽ sẵn: điểm cổ (`GROUND_NECKS`, `HOLD_NECK`), vai `HOLD_SHOULDER`, đường đế (`GROUND_SOLE`, `HOLD_SOLE`), hai đầu khớp của mỗi đoạn tay.
+2. **Bản phóng cho imagegen.** Khung nằm chỉ cao 280 px, quá nhỏ để imagegen vẽ chi tiết. Mỗi ma-nơ-canh có thêm bản phóng ×4 để đưa vào imagegen; `align_to_mannequin.py` căn ảnh trả về theo bản phóng rồi thu về cỡ khung. Không vẽ cả dải ba khung trong một ảnh.
+3. **Loại kiểm.** Thêm vào `fit.json` các canvas `body_ground_0`, `body_ground_1`, `body_ground_2`, `body_hold`, `arm_upper`, `arm_fore` và các loại kiểm cùng tên, với vùng `cổ`, `đế` để báo phủ. Mở rộng `fit_check.py`: cảnh báo khi điểm thấp nhất của hình cách đường đế quá 4 px, hoặc phần cổ áo không phủ điểm cổ.
+4. **Công cụ ghép.** `tools/pack_body_sheet.py` nhận các khung đã căn và ghi `body_<tên>_ground.png`, `body_<tên>_hold.png` đúng bố cục của tờ Phi công, để `StyleB.BODY_SHEETS` dùng thẳng như Nhẫn Giả. Có `--self-test` và lệnh `split` làm chiều ngược lại (dùng để kiểm và để làm ma-nơ-canh ở bước 1).
+5. **Kiểm hồi quy.** `split` tờ Phi công rồi `pack` lại phải trùng pixel với tờ gốc. Chạy lại ảnh nguồn Nhẫn Giả qua quy trình mới: nếu chân dài hơn ma-nơ-canh, `fit_check` phải báo, thay vì bị nén âm thầm như lần tích hợp trước.
+6. **Tài liệu.** Sửa `prompts/outfit.md` (tệp nộp là từng khung, không phải dải), [brief tài sản hình](../workflow/brief-tai-san-hinh.md) và mục "Quy trình một món mới" trong [body size chuẩn](../design/body-size-chuan.md). Brief ghi rõ: ảnh nguồn vẽ trên bản phóng của ma-nơ-canh, không phóng ảnh nhỏ lên.
+
+Phối hợp với MB-13: khung tay cầm theo bốn góc là thêm bốn canvas `arm_hold_<góc>` cùng công cụ. Nếu MB-13 chốt trước, MB-17 làm luôn các canvas đó; nếu sau, MB-13 chỉ thêm dòng vào `fit.json`.
+
+**MB-15 · Lớp đầu thành dữ liệu**
+
+1. **Bảng lớp.** Tệp `art/equipment/body/chuan/layers.json`, mỗi dòng một lớp của một món theo một hướng: `id` (appearance id), `slot` (`hair`, `hat`), `view` (`side`, `front`), `texture`, `origin`, `size`. Thêm cờ do người thiết kế khai: mũ có `hair_under_hat` (dùng tóc cắt dưới mũ) và `hide_side_ear`; tóc có `under_hat_texture`. Thứ tự lớp đi theo `slot`, không khai riêng.
+2. **Công cụ ghi bảng.** Thêm lệnh `crop` vào `align_to_mannequin.py` (hoặc công cụ cạnh đó): nhận ảnh đã căn trên khung đầu đầy đủ, cắt sát hình, ghi ảnh và cập nhật dòng `origin`, `size` trong bảng. Gốc và cỡ chỉ được sinh từ công cụ; cờ thiết kế giữ nguyên khi cắt lại.
+3. **Code vẽ.** `StyleB.draw_head` và `draw_front` thay các nhánh `elif` từng mũ và hằng `*_ORIGIN` bằng một vòng lặp đọc bảng; `HAIR_LAYERS` chuyển vào bảng. `applies()` nhận món khi bảng có đủ hai hướng; `_hair_under_hat()` đọc cờ. Mũ Phi công cũ (`hat_side.png`, `hat_front.png`, vẽ xen giữa tóc và kính) cũng vào bảng; giữ thứ tự kính đúng như hiện nay cho tới MB-14.
+4. **Chỉ số mũ, tóc.** `ProfileArt.HAT_IDS`, `HAIR_IDS` đang đổi id món sang số. Đổi sang dùng appearance id nếu không đụng dữ liệu lưu (hồ sơ lưu id món nên dự kiến không cần migrate); nếu đụng, giữ số và lấy từ bảng.
+5. **Kiểm.** `avatar_layers` thêm: mỗi dòng bảng hợp lệ (tệp có, cỡ khớp ảnh, gốc cộng cỡ trong khung đầu, không trùng); một mũ giả chỉ có ảnh và dòng bảng mặc được và vẽ đúng chỗ. Chụp trước/sau mọi mũ, tóc đang mở, hai hướng, 960×540 và 640×360, so trùng pixel.
+
+Không thuộc MB-15: thân áo (đã là `BODY_SHEETS` theo số thân, gom vào bảng khi MB-17 xong nếu thấy cần) và kính (MB-14 vẽ lại xong mới đưa vào bảng).
 
 ## Dọn model cũ
 
@@ -159,4 +187,4 @@ Phần đã đúng hướng: đầu, tóc, mũ B dùng chung khung đầu và đ
 
 ## Thứ tự đề xuất tiếp theo
 
-Theo đoạn "Thứ tự làm đề xuất" dưới bảng MB-1…MB-16 và các bước sửa code ở mục [Lệch giữa code avatar và hướng đã chốt](#lệch-giữa-code-avatar-và-hướng-đã-chốt).
+Theo đoạn "Thứ tự làm đề xuất" dưới bảng MB-1…MB-17 và các bước sửa code ở mục [Lệch giữa code avatar và hướng đã chốt](#lệch-giữa-code-avatar-và-hướng-đã-chốt).

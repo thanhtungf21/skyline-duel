@@ -52,3 +52,24 @@ python3 "$mb18_b2/do-ingame.py"
 - Xem dấu phóng nằm sát mép ngoài miệng nòng, đường bay sạch ở ba góc và thước hiện đúng theo từng ca HUD.
 - Xem rõ cả hai nắm tay ở 640. Rà vị trí đeo và mép khuất sau tóc Nhẫn Giả Gió ở cả hai hướng.
 - Đối chiếu kết quả Godot với các tiêu chí trong [brief B2](../../BRIEF-B2.md) trước khi trình duyệt.
+
+## Kết quả chụp Godot (Claude chạy 2026-12-10)
+
+Đã chạy đủ ba lệnh bàn giao. Godot thoát mã 0, `do-ingame.py` thoát mã 0.
+
+| Bảng | Số ca | Cần xem |
+| --- | ---: | ---: |
+| Vùng đầu (960, 640, ×4) | 162 | 0 |
+| Dáng cố định theo góc + lòng tay chạm vũ khí | 162 | 0 |
+| Thước chồng silhouette | 108 | 0 |
+| Trạng thái HUD | 22 | 0 |
+| Miệng nòng và đường bay | 36 | 0 |
+| Vũ khí lưng (dáng nằm) | 36 | 0 |
+
+- Lỗi đo giả "dáng đổi theo góc" của vòng 1 đã hết khi tách lớp thước.
+- Đường bay không cắt pixel vũ khí ở 15°, 45° và 78°. Khoảng hở tới mép nòng tối đa 1,19 px render.
+- Tay liền mạch hơn vòng 1: hết đường nối ở vai, ống tay áo Nhẫn Giả Gió chạy liền. Nếp khuỷu nhỏ, ở cỡ chơi tay đọc như một ống thẳng.
+- Cả ba món trong phạm vi dùng khung súng. Khung ném chỉ có trên tờ thân và chưa xuất hiện trong game cho tới khi mở lại món ném.
+- Dáng nằm P2 có vũ khí đeo lưng, khớp cột hiện tại ở cả hai hướng.
+
+Ghi chú chạy: `../b2-run.log`.

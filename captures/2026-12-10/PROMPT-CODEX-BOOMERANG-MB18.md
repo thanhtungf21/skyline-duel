@@ -1,5 +1,7 @@
 # Prompt dán cho Codex: Boomerang A2 và MB-18 cổng B vòng 2
 
+**Cập nhật 2026-12-10:** ba súng của vòng 2 đã qua cổng B (Claude chụp và đo, xem `mb18-tay-ngan/out/b2/GHI-CHU-INGAME.md`). Codex chỉ còn mục 7 (Boomerang) của `BRIEF-B2.md` và A2. Không sửa phần ba súng trong `out/b2/`.
+
 Hai việc độc lập. Có thể dán hai lần ở hai phiên, hoặc một phiên làm lần lượt. Mỗi việc dừng ở điểm dừng của brief.
 
 ## 1. Prompt bắt đầu

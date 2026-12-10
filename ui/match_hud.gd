@@ -230,8 +230,7 @@ func _ready() -> void:
 	movement_warning.text = "Không đủ thể lực để di chuyển"
 	movement_warning.hide()
 	active_plate = UI.panel(self, Rect2(12, 10, 176, 54), FIELD_PANEL)
-	active_portrait = UI.panel(active_plate, Rect2(6, 5, 38, 43), UI.EDGE)
-	active_portrait.clip_contents = true
+	active_portrait = _portrait_frame(UI.panel(active_plate, Rect2(6, 5, 38, 43), UI.EDGE))
 	active_portrait.draw.connect(func() -> void: _draw_portrait(active_portrait, active_seat))
 	UI.label(active_plate, Rect2(52, 5, 118, 16), "Đến lượt", 12)
 	active_name = Style.label(active_plate, Rect2(52, 23, 120, 26), "", 13)
@@ -243,8 +242,8 @@ func _ready() -> void:
 		admin_aim_button.pressed.connect(func() -> void: admin_aim_requested.emit())
 	for seat in range(2):
 		var token := UI.panel(summary, Rect2(6 + 290 * seat, 6, 44, 50), UI.EDGE)
-		token.clip_contents = true
-		token.draw.connect(_draw_portrait.bind(token, seat))
+		var face := _portrait_frame(token)
+		face.draw.connect(_draw_portrait.bind(face, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
 		_centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
 	map_panel = UI.panel(self, Rect2(790, 33, 160, 110), FIELD_PANEL)
@@ -1366,6 +1365,18 @@ func _wind_text(wind: float) -> String:
 		return "Gió lặng  ·  0"
 	var direction := "→  sang phải" if wind > 0.0 else "←  sang trái"
 	return "Gió %s  ·  Mức %s" % [direction, _wind_value(wind)]
+
+## Tall headgear such as the Chieftain headdress would cover the rounded corners if the portrait were
+## only cut to the frame's rectangle, so the frame masks its children by its own rounded shape.
+## Returns the child the portrait draws on; later children (the seat tag) are masked the same way.
+func _portrait_frame(frame: Control) -> Control:
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var face := Control.new()
+	face.size = frame.size
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(face)
+	return face
+
 
 func _draw_portrait(panel: Control, seat: int) -> void:
 	if seat >= portraits.size():

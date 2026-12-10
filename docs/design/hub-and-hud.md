@@ -238,7 +238,7 @@ Bố cục theo ảnh người dùng đã vào bản Godot. Đồng hồ 1v1 ch�
 
 Bản bố cục mới nhất dựa trên ảnh đối kháng người dùng gửi. Góc trái trên hiện chân dung, ghế và vũ khí của người đến lượt. Tâm phía trên hiện hai ghế đối kháng, gió và số lượt. Số giây đếm ngược lớn ở giữa màn, tách khỏi hàng gió. Góc phải trên là minimap. Mép phải là thanh buff dọc. Dải đáy có đồng hồ góc bên trái, thước lực ở giữa và HP, thể lực, Nộ dạng số kèm thước của người đang điều khiển ở bên phải. Nhãn HP nhỏ theo từng nhân vật. [HUD lượt P1](../../screenshots/sd-02/hud-doi-khang-p1-preview.png) · [HUD lượt P2](../../screenshots/sd-02/hud-doi-khang-p2-preview.png)
 
-Nghiệm thu khi tích hợp: chuyển lượt đổi đồng thời chân dung và bộ chỉ số đang điều khiển, giữ số đếm và gió ở vị trí cố định. Số đếm không che nhân vật hoặc đường ngắm. Đọc được vạch lực trước, số lực hiện tại, cung góc theo hướng quay và lý do khóa buff ở 960×540 và 640×360. Mẫu 1v1 hiển thị một chân dung cho mỗi phía, lấy danh sách ghế thực của mode khi mở rộng tổ đội.
+Nghiệm thu khi tích hợp: chuyển lượt đổi đồng thời chân dung và bộ chỉ số đang điều khiển, giữ số đếm và gió ở vị trí cố định. Số đếm không che nhân vật hoặc đường ngắm. Đọc được vạch lực trước, số lực hiện tại, cung góc theo hướng quay và lý do khóa buff ở 960×540 và 640×360. Mẫu 1v1 hiển thị một chân dung cho mỗi phía, lấy danh sách ghế thực của mode khi mở rộng tổ đội. Ô chân dung cắt hình theo góc bo của khung (`clip_children`), nên mũ cao như Mào Tù Trưởng không đè lên góc; mặt giữ cùng cỡ với các mũ khác (chốt 2026-12-10).
 
 #### Bố cục thử trước khi nhận ảnh đối kháng
 

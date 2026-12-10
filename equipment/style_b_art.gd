@@ -286,10 +286,8 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 		/ (SIDE_NECK.y - SIDE_SKULL_Y) * HEAD_K
 	var chieftain: bool = look.hat == ProfileArt.HAT_CHIEFTAIN
 	var layers: Array[Texture2D] = [side_face_texture(face, not chieftain and look.get("show_side_ear", true))]
-	var hair_texture: Texture2D = null
-	if not chieftain:
-		hair_texture = _side_hair(look.hair, _hair_under_hat(look.hat))
-		layers.append(hair_texture)
+	var hair_texture: Texture2D = _side_hair(look.hair, _hair_under_hat(look.hat))
+	layers.append(hair_texture)
 	if look.hat == 1:
 		layers.append(HAT_SIDE)
 	var head := actor * Transform2D(tilt, seat) * Transform2D(0.0, -seat)
@@ -327,8 +325,10 @@ static func _hair_origin(index: int, view: String, shared: Vector2) -> Vector2:
 
 
 ## Hats drawn over the cut "under hat" hair layer instead of the full hairstyle.
+## The Chieftain headdress shows the cut layer as a fringe under its band (approved 2026-12-10).
 static func _hair_under_hat(hat: int) -> bool:
-	return hat == 1 or hat == HAT_COURIER or hat == HAT_CAPTAIN or hat == ProfileArt.HAT_NY
+	return hat == 1 or hat == HAT_COURIER or hat == HAT_CAPTAIN or hat == ProfileArt.HAT_NY \
+		or hat == ProfileArt.HAT_CHIEFTAIN
 
 
 ## The atlas glasses, laid from the ear to the eye of the B head (as ProfileArt.glasses_mount does).
@@ -371,10 +371,8 @@ static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary,
 	var at := FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k
 	var chieftain: bool = look.hat == ProfileArt.HAT_CHIEFTAIN
 	var layers: Array[Texture2D] = [HEAD_FRONT]
-	var hair_texture: Texture2D = null
-	if not chieftain:
-		hair_texture = front_hair(look.hair, _hair_under_hat(look.hat))
-		layers.append(hair_texture)
+	var hair_texture: Texture2D = front_hair(look.hair, _hair_under_hat(look.hat))
+	layers.append(hair_texture)
 	if look.hat == 1:
 		layers.append(HAT_FRONT)
 	for texture in layers:

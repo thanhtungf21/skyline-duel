@@ -501,3 +501,16 @@ HUD dưới có mặt số góc và Bay, thước lực, HP, Thể lực và N�
 - Tỷ lệ Băng trúng, số lượt trước khi bị phá băng (GM-5).
 - Quãng đi trung bình mỗi lượt và lượng thể lực còn lại khi bắn (GM-7).
 - Thời lượng trận, tỷ lệ thắng của người mở trận theo sân và ghế.
+
+## GM-15 · Bay nội tại có hồi chiêu
+
+**Đã xong 2026-12-10.** Gunny 4.1 coi Bay là kỹ năng riêng của mọi người chơi, không phải đạo cụ: `Player.UseFlySkill` (`Game.Logic/Phy/Object/Player.cs`), hồi `FLY_CD = 2` lượt (`SqlDataProvider/Data/EquipType.cs`), cần 150 thể lực (`FLY_ENERGY`), và bị khóa cùng lượt với +1, +2, ba tia (`PropUseCommand.cs`). Nguồn: DDTank41 `7fcb552`. Skyline trước đó tắt Bay nội tại ở phòng 1v1 có đạo cụ mua, nên người không mua thì không có Bay. Luật "Bay mua kèm bỏ chờ nhưng đặt lại hồi chiêu" là thiết kế riêng của Skyline, không có ở 4.1.
+
+| Mã | Quyết định (người dùng chốt 2026-12-10) |
+| --- | --- |
+| GM-15.1 | Mọi ghế có Bay nội tại miễn phí, dùng được ngay lượt đầu (khác 4.1 khởi đầu CD 2). |
+| GM-15.2 | Dùng xong chờ 2 lượt trận (cùng bộ đếm `turn`, đúng với 1v1). |
+| GM-15.3 | Bay mua kèm bỏ qua thời gian chờ. Bản nội tại sẵn sàng thì dùng bản nội tại, giữ ô mua. Còn chờ thì tiêu một ô mua. Cả hai đặt lại hồi chiêu nội tại về 2 lượt. |
+| GM-15.4 | Vẫn 150 thể lực, vẫn loại trừ +1, +2, x3, Nộ. Phòng tập không có Bay. |
+
+**Nghiệm thu.** `tests/match_rules_items.gd` → `_check_purchased_teleport`: có Bay ở lượt đầu khi không mua gì; sau khi bắn không dùng lại ngay; ô mua chỉ bị trừ khi còn chờ; bắn bằng ô mua vẫn đặt lại hồi chiêu. Luật: [Bay nội tại và Bay mua kèm](../rules/health-and-skills.md#đạo-cụ). Còn thiếu ảnh render HUD (máy thiếu `xvfb-run`); huy hiệu số lần trên ô Bay đang cộng cả bản nội tại và ô mua.

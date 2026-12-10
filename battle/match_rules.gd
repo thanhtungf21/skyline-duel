@@ -467,7 +467,10 @@ func ammo_item() -> int:
 	return AMMO_ITEMS.find_key(ammo) if ammo != Ammo.NORMAL else -1
 
 
+## Bay is a free built-in skill with a recharge; bought Bay items add charges that skip the wait.
 func charges_left(item: int) -> int:
+	if purchased_items and item == Item.TELEPORT:
+		return item_charges[active].get(item, 0) + int(teleport_turns_left(active) == 0)
 	if purchased_items and AMMO_ITEMS.has(item):
 		return item_charges[active].get(item, 0)
 	if item == Item.TELEPORT:
@@ -569,10 +572,14 @@ func fire(angle: float, power: float) -> void:
 	_round_steps = 0
 	_flight_step_progress = 0
 	rounds_left = extra_shots
-	if purchased_items and ammo != Ammo.NORMAL:
-		item_charges[active][ammo_item()] -= 1
-	elif ammo == Ammo.TELEPORT:
+	if ammo == Ammo.TELEPORT:
+		# The built-in Bay is used first when ready; a bought charge is spent only while it recharges.
+		# Either way the built-in recharge restarts.
+		if purchased_items and teleport_turns_left(active) > 0:
+			item_charges[active][Item.TELEPORT] -= 1
 		teleport_ready_turn[active] = turn + TELEPORT_RECHARGE_TURNS
+	elif purchased_items and ammo != Ammo.NORMAL:
+		item_charges[active][ammo_item()] -= 1
 	elif ammo != Ammo.NORMAL:
 		item_charges[active][ammo_item()] -= 1
 	if practice:

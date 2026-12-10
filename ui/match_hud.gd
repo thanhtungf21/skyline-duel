@@ -682,7 +682,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		_set_tool_active(button, chosen)
 		var blocked := ""
 		if button.disabled:
-			if state.purchased_items and Rules.AMMO_ITEMS.has(item) and charges == 0:
+			if state.purchased_items and Rules.AMMO_ITEMS.has(item) and item != Rules.Item.TELEPORT and charges == 0:
 				var carried: bool = carried_loadouts.size() == 2 and item in carried_loadouts[state.active]
 				blocked = "Đã dùng hết." if carried else "Không mang theo."
 			elif item == Rules.Item.TELEPORT and charges == 0:

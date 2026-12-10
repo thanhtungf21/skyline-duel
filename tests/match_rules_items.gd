@@ -617,7 +617,7 @@ func _check_round_aim() -> void:
 
 
 func _check_purchased_ammo() -> void:
-	for item in [Item.FREEZE, Item.TELEPORT, Item.NUCLEAR]:
+	for item in [Item.FREEZE, Item.NUCLEAR]:
 		var state := _duel()
 		state.purchased_items = true
 		state.item_charges = [{item: 1}, {}]
@@ -626,6 +626,37 @@ func _check_purchased_ammo() -> void:
 		_check(state.toggle_item(item), "Purchased ammo can be selected again")
 		state.fire(45.0, 0.5)
 		_check(state.item_charges[0].get(item, -1) == 0, "Firing consumes exactly one purchased charge")
+	_check_purchased_teleport()
+
+
+## Built-in Bay is free with a 2-turn recharge; a bought Bay skips the wait but restarts the recharge.
+func _check_purchased_teleport() -> void:
+	var free := _duel()
+	free.purchased_items = true
+	free.item_charges = [{}, {}]
+	free.delay[1] = 10000
+	_check(free.charges_left(Item.TELEPORT) == 1 and free.can_toggle_item(Item.TELEPORT),
+		"Bay is available at the start without buying it")
+	free.toggle_item(Item.TELEPORT)
+	_resolve(free, HIT)
+	_check(free.teleport_turns_left(0) == 1 and free.charges_left(Item.TELEPORT) == 0
+		and not free.can_toggle_item(Item.TELEPORT), "Built-in Bay recharges and cannot be reused at once")
+
+	var bought := _duel()
+	bought.purchased_items = true
+	bought.item_charges = [{Item.TELEPORT: 1}, {}]
+	bought.delay[1] = 10000
+	_check(bought.charges_left(Item.TELEPORT) == 2, "A bought Bay adds a charge to the built-in one")
+	bought.toggle_item(Item.TELEPORT)
+	_resolve(bought, HIT)
+	_check(bought.item_charges[0][Item.TELEPORT] == 1 and bought.teleport_turns_left(0) == 1,
+		"A ready built-in Bay is used before the bought charge")
+	_check(bought.charges_left(Item.TELEPORT) == 1 and bought.can_toggle_item(Item.TELEPORT),
+		"A bought charge skips the recharge wait")
+	bought.toggle_item(Item.TELEPORT)
+	_resolve(bought, HIT)
+	_check(bought.item_charges[0][Item.TELEPORT] == 0 and bought.teleport_turns_left(0) == 1,
+		"Using the bought charge consumes it and resets the built-in recharge")
 
 
 func _check_teleport() -> void:

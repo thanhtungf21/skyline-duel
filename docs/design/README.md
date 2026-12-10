@@ -19,6 +19,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Review gameplay 1v1](gameplay-review-1v1.md) — Bản đối chiếu luật cũ với Gunny PC/DDTank và căn cứ của các quyết định cân bằng.
 - [Định hướng mở rộng trận sau mốc 1v1](gunny-reference-sources.md#định-hướng-mở-rộng-trận) — Đào hố và xử thua khi rơi, đạo cụ hỗ trợ, rương trong trận, vũ khí phụ và pet.
 - [Nhân vật và bản đồ](characters-and-arena.md) — Cấu tạo chibi, điểm đặt chân và nòng, các lớp sân.
+- [Vũ khí Gunny: thông số, hình đạn và gợi ý mở rộng](vu-khi-gunny.md) — 19 vũ khí Gunny Java đối chiếu DDTank 4.1: chỉ số, BallList, luật gunny-online, cách đạn đổi hình khi Bpow và gợi ý cho Thương Cổ, Boomerang, Minotaure.
 - [Quy tắc chỉ số vũ khí mới](../plan/sd-11-equipment.md#bốn-thuộc-tính-vũ-khí-theo-gunny-wow) — Ngân sách bốn thuộc tính, vai trò và các mốc cường hóa.
 - [Xếp lớp trang bị và hoạt ảnh nhân vật](avatar-layering-and-animation.md) — Rà soát lớp trước/sau của mũ, tóc, tay, vũ khí và các trạng thái hoạt ảnh; phương án rig rãnh và đặc tả thời lượng.
 - [Ba vũ khí demo và chuẩn nghiệm thu SD-11](../plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) — Pháo, Lựu Đạn và Sấm Sét làm mẫu cho động tác cầm, nhả, vệt bay và va chạm của các món mở lại.

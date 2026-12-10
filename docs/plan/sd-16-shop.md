@@ -39,8 +39,9 @@ Hai Set đem bán không còn nằm trong gói khởi đầu: hồ sơ mới ch�
 
 - Chỉ ngoại hình (Mũ, Tóc, Kính, Áo, Set) mới mặc thử được. Bấm một vũ khí thì thêm vào giỏ, bấm lại thì bỏ; vũ khí không lên khung xem trước.
 - Bấm một món trang phục để mặc thử. Nếu chưa có món đó, nó được thêm vào giỏ. Bấm lại thì bỏ thử và bỏ khỏi giỏ. Món đã có chỉ được mặc thử.
-- Bấm một đá hoặc bùa để thêm 1 vào giỏ, tối đa 99 mỗi dòng.
-- Nút **Mua** trên một thẻ mua ngay đúng món đó (1 cái), qua hộp xác nhận, không đụng tới giỏ.
+- Bấm một đá hoặc bùa để thêm 1 vào giỏ, tối đa 999 mỗi dòng (`Shop.MAX_STACK`).
+- Nút **Mua** trên thẻ đá, bùa hoặc hòm mở hộp **Chọn số lượng** (2026-12-10): gõ số, − / +, nút +10 +50 +100, **Tối đa** (theo Vàng đang có, chỗ trong kho và trần 999), tổng tiền đổi theo từng phím, thiếu tiền thì khóa Mua và ghi lý do. Enter xác nhận, ↑↓ ±1, PgUp/PgDn ±10, Esc đóng. Sau đó qua hộp xác nhận; không đụng tới giỏ. Thẻ trang phục và vũ khí vẫn mua ngay 1 cái.
+- Dòng giỏ của đá và bùa có ô gõ số, +10, +50 và **Max** (trừ tiền các dòng khác trong giỏ). Gõ số chỉ cập nhật tổng, không dựng lại dòng nên ô vẫn giữ focus. `Shop.max_count` giữ luật tính số tối đa ở tầng luật.
 - Bấm ô trong phòng thử để bỏ món đang thử ở ô đó. Ô trống thì mở khu hàng của ô.
 - Giỏ hàng như trang mua hàng: mỗi dòng có ảnh, tên, đơn giá, nút − số + cho đá và bùa (− ở 1 thì bỏ dòng), thành tiền và nút bỏ. Đổi số lượng là tổng cập nhật ngay.
 - Hộp **Xác nhận đơn hàng** liệt kê từng dòng (ảnh, tên, loại, đơn giá, SL, thành tiền) và theo từng loại tiền: đang có, trả, còn lại.

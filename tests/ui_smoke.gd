@@ -1525,8 +1525,11 @@ func _check_lobby() -> void:
 		"A finished purchase empties the cart and links to the bag")
 	var gold_before_one := Economy.balance(after_buy, "gold")
 	await _mouse_click(shop.card_buys[0].get_global_rect().get_center())
-	_check(shop.dialog.visible and shop.dialog_ok.text == "Mua 1 món" and shop.cart.is_empty(),
-		"A card's own Mua confirms just that item, outside the cart")
+	_check(shop.qty_view.visible and not shop.dialog.visible and shop.qty_count == 1 and shop.qty_edit.text == "1"
+		and shop.cart.is_empty(), "A stone card's Mua asks how many first, starting at one, outside the cart")
+	await _mouse_click(shop.qty_ok.get_global_rect().get_center())
+	_check(shop.dialog.visible and shop.dialog_ok.text == "Mua 1 món" and not shop.qty_view.visible,
+		"Confirming the quantity opens the order confirmation for that count")
 	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
 	after_buy = Profile.load_profile()
 	_check(Stones.count(after_buy, stone_id) == Stones.count(before_buy, stone_id) + 3
@@ -1538,6 +1541,59 @@ func _check_lobby() -> void:
 	_check(Shop.buy({stone_id: 1}, {"gold": 1}) == ERR_INVALID_DATA
 		and Stones.count(Profile.load_profile(), stone_id) == Stones.count(after_buy, stone_id),
 		"A stale price is rejected without charging")
+	# Bulk buying: type a count, use quick steps and Tối đa, in the picker and in the cart.
+	Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = 5000
+		return OK)
+	shop.profile = Profile.load_profile()
+	var unit := Shop.price(stone_id, shop.day)
+	shop._ask_buy_card(stone_id)
+	shop.qty_edit.text = "4x2"
+	shop.qty_edit.text_changed.emit(shop.qty_edit.text)
+	_check(shop.qty_edit.text == "42" and shop.qty_count == 42 and shop.qty_total.text.begins_with("Tổng"),
+		"Typing a quantity keeps digits and updates the total as you type")
+	shop.qty_edit.text = "999"
+	shop.qty_edit.text_changed.emit(shop.qty_edit.text)
+	_check(shop.qty_count == Shop.MAX_STACK and shop.qty_edit.text == str(Shop.MAX_STACK) and shop.qty_ok.disabled
+		and not shop.qty_issue.text.is_empty(), "A 999 count that Gold cannot pay for locks Mua with a reason")
+	shop.qty_edit.text = ""
+	shop.qty_edit.text_changed.emit("")
+	_check(shop.qty_ok.disabled and shop.qty_issue.text == "Nhập số lượng", "An empty field cannot be bought")
+	shop._set_quantity(Shop.max_count(shop.profile, {}, stone_id, shop.day))
+	_check(shop.qty_count == mini(Shop.MAX_STACK, int(5000.0 / unit)) and not shop.qty_ok.disabled,
+		"Tối đa is what the Gold in hand pays for, capped at the stack limit")
+	var gold_pay: int = shop.qty_count
+	var stones_pay: int = Stones.count(Profile.load_profile(), stone_id)
+	await _mouse_click(shop.qty_ok.get_global_rect().get_center())
+	await _mouse_click(shop.dialog_ok.get_global_rect().get_center())
+	var bulk := Profile.load_profile()
+	_check(Stones.count(bulk, stone_id) == stones_pay + gold_pay and bulk.ledger.back().operation == "shop",
+		"A bulk quantity is bought in one transaction")
+	_check(Shop.max_count(bulk, {stone_id: 1}, stone_id, shop.day) == Shop.max_count(bulk, {}, stone_id, shop.day)
+		and Shop.max_count(bulk, {}, "hat_aviator", shop.day) == 0,
+		"max_count ignores the line itself and is zero for wearables")
+	shop.cart = {stone_id: 3}
+	shop._refresh_cart()
+	var amount: LineEdit = null
+	for child in shop.cart_list.get_child(0).get_children():
+		if child is LineEdit:
+			amount = child
+	amount.text = "120"
+	amount.text_changed.emit("120")
+	_check(int(shop.cart[stone_id]) == 120 and shop.cart_list.get_child(0).get_children().has(amount)
+		and shop.cart_title.text == "Giỏ hàng (120)", "Typing in a cart row sets the count without rebuilding the row")
+	shop._change_count(stone_id, 10)
+	_check(int(shop.cart[stone_id]) == 130, "The +10 step adds ten")
+	shop._cart_max(stone_id)
+	_check(int(shop.cart[stone_id]) == maxi(1, Shop.max_count(Profile.load_profile(), {}, stone_id, shop.day)),
+		"Max fills the cart line to what can be paid for")
+	shop.cart.clear()
+	# The bulk buy spent the Gold; give the later box checks their Gold back.
+	Profile.update(func(data: Dictionary) -> Error:
+		data.wallet.gold = gold_before_one
+		return OK)
+	shop.profile = Profile.load_profile()
+	shop._refresh()
 	# SD-17: the lucky box opens its own view with public odds; buy one there, then open it.
 	shop._show_box("box_lucky")
 	_check(shop.box_view.visible and shop.box_open_one.disabled and not shop.box_buy.disabled

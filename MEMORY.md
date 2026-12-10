@@ -42,11 +42,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-10 · SD-16 · Mua số lượng lớn** — Thẻ Mua của đá/bùa/hòm mở hộp Chọn số lượng (gõ số, +10/+50/+100, Tối đa); dòng giỏ có ô gõ số, +10, +50, Max; `MAX_STACK` 99→999, `Shop.max_count`. `ui_smoke` đạt; chưa chụp render (máy thiếu `xvfb-run`), chưa commit. [Cách hoạt động](docs/plan/sd-16-shop.md#cách-hoạt-động)
 - **2026-12-09 · SD-11 · Hạng vũ khí theo cường hóa** — Túi: viền ô và ánh sáng dưới chân theo cấp vũ khí đang đeo (+4 vàng mờ, +8 tím bong bóng, +12 đỏ sét), nhân vật thu 3/4. `equipment/gear_rank.gd`, `ui_smoke` đạt, người dùng duyệt. Còn mở: hiện ngoài Túi không. [Thiết kế](docs/plan/sd-11-equipment.md#hạng-vũ-khí-theo-cường-hóa-4-8-12)
 - **2026-12-09 · SD-02 · Icon dock** — Codex vẽ bốn icon, người dùng duyệt bản lượt 1; tích hợp `3cb4f14` (`tools/cut_dock_icons.py`, `art/ui/dock/`, đĩa kem). `ui_smoke` lỗi "arena entry" cả với `lobby_hud.gd` cũ, chờ phiên khác xong rồi chạy lại. [Bàn giao](docs/STATUS.md#bàn-giao).
 - **2026-12-09 · SD-11 · Khung tab Xưởng** — Bỏ tab Dung luyện và Ghép Kính Lam, thêm Khảm nạm và Dát vàng "Sắp có" theo concept đã duyệt; chưa commit, Dung luyện ẩn nhưng giữ code. [Ghi chú](docs/plan/sd-11-equipment.md#concept-tab-khảm-nạm-và-dát-vàng-người-dùng-duyệt-và-đã-tích-hợp-khung-2026-12-09)
 - **2026-12-09 · SD-11 · XR-N6** — Tra cơ chế Khảm nạm DDTank41 (khảm, tháo, 306 châu báu, kịch bản hiệu ứng `Game.Logic`), bỏ mũi khoan, chốt bản đầu Thuộc tính. Chỉ đổi tài liệu `plan/sd-11-equipment.md`. [Bàn giao](docs/STATUS.md#bàn-giao)
-- **2026-12-09 · SD-02 · Sảnh** — Concept dock lượt 2 có bản ghép với đĩa kem và không đĩa ở hai cỡ, chờ duyệt cổng A. Bản Sảnh hiện tại đã chỉnh chữ/HUD (`4f1546b`) và chuyển động (`30df47d`), `ui_smoke` đạt, chờ chơi thử. [Bàn giao](docs/STATUS.md#bàn-giao)
 
 ## Duy trì bộ nhớ
 

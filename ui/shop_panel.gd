@@ -118,6 +118,18 @@ var dialog_list: VBoxContainer
 var dialog_summary: Panel
 var dialog_ok: Button
 var dialog_cancel: Button
+## Quantity picker: a card's Mua on a stone, charm or box asks how many before the confirmation.
+var qty_view: Control
+var qty_id := ""
+var qty_count := 1
+var qty_edit: LineEdit
+var qty_minus: Button
+var qty_plus: Button
+var qty_total: Label
+var qty_issue: Label
+var qty_ok: Button
+var qty_plate: Panel
+var qty_name: Label
 ## What the open dialog buys: the whole cart, or one card's Mua.
 var _pending := {}
 var _quoted := {}
@@ -193,6 +205,7 @@ func _build() -> void:
 	_build_box_view()
 	_build_fortune()
 	_build_dialog()
+	_build_quantity()
 
 
 func _build_fitting() -> void:
@@ -319,7 +332,7 @@ func _build_deals() -> void:
 		var buy := _button(row, Rect2(110, 78, 64, 22), "Mua", 14, ORANGE)
 		buy.pressed.connect(func() -> void:
 			if slot < deal_ids.size():
-				_ask_buy_one(deal_ids[slot]))
+				_ask_buy_card(deal_ids[slot]))
 		deal_rows.append(row)
 		deal_buys.append(buy)
 
@@ -389,6 +402,80 @@ func _build_dialog() -> void:
 	dialog.hide()
 
 
+## How many? A small box in front of the shop: − n + with a typed field, quick steps, Tối đa.
+func _build_quantity() -> void:
+	qty_view = Control.new()
+	qty_view.size = Vector2(960, 540)
+	qty_view.z_index = 19
+	panel.add_child(qty_view)
+	var dim := ColorRect.new()
+	dim.size = qty_view.size
+	dim.color = Color("#160b03", 0.6)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	qty_view.add_child(dim)
+	var box := _panel(qty_view, Rect2(300, 112, 360, 316), WOOD, WOOD_EDGE, 10)
+	box.add_theme_stylebox_override("panel", _box(WOOD, WOOD_EDGE, 10, 3))
+	box.draw.connect(func() -> void:
+		box.draw_style_box(_box(Color("#7a4218"), WOOD_EDGE, 8, 0), Rect2(3, 3, box.size.x - 6, 36))
+		box.draw_line(Vector2(3, 39), Vector2(box.size.x - 3, 39), WOOD_EDGE, 2.0))
+	var title := _label(box, Rect2(16, 4, 328, 34), "Chọn số lượng", 20, ORANGE)
+	title.add_theme_font_override("font", S.SERIF)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var sheet := _panel(box, Rect2(14, 48, 332, 64), PAPER, PAPER_EDGE, 8)
+	qty_plate = _panel(sheet, Rect2(8, 8, 48, 48), ICON_PLATE, PAPER_EDGE, 5)
+	qty_plate.draw.connect(func() -> void:
+		_draw_art(qty_plate, qty_id, qty_plate.size * 0.5, qty_plate.size - Vector2(6, 6)))
+	qty_name = _label(sheet, Rect2(66, 6, 256, 28), "", 16, PAPER_INK)
+	qty_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var unit := _label(sheet, Rect2(66, 34, 256, 22), "", 13, PAPER_MUTED)
+	unit.name = "Unit"
+	unit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	qty_minus = _button(box, Rect2(62, 126, 44, 38), "−", 20)
+	qty_minus.set("accessibility_name", "Bớt một")
+	qty_minus.pressed.connect(func() -> void: _set_quantity(qty_count - 1))
+	qty_edit = LineEdit.new()
+	qty_edit.position = Vector2(112, 126)
+	qty_edit.size = Vector2(136, 38)
+	qty_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	qty_edit.max_length = 3
+	qty_edit.select_all_on_focus = true
+	qty_edit.add_theme_font_size_override("font_size", 20)
+	qty_edit.add_theme_color_override("font_color", PAPER_INK)
+	qty_edit.add_theme_stylebox_override("normal", _box(Color("#fbf1d9"), PAPER_EDGE, 6, 1))
+	qty_edit.add_theme_stylebox_override("focus", _box(Color("#fbf1d9"), ORANGE, 6, 2))
+	qty_edit.set("accessibility_name", "Số lượng cần mua")
+	qty_edit.text_changed.connect(_quantity_typed)
+	qty_edit.text_submitted.connect(func(_text: String) -> void: _confirm_quantity())
+	qty_edit.gui_input.connect(_quantity_key)
+	box.add_child(qty_edit)
+	qty_plus = _button(box, Rect2(254, 126, 44, 38), "+", 20)
+	qty_plus.set("accessibility_name", "Thêm một")
+	qty_plus.pressed.connect(func() -> void: _set_quantity(qty_count + 1))
+	var x := 22.0
+	for step: int in [10, 50, 100]:
+		var chip_button := _button(box, Rect2(x, 174, 68, 32), "+%d" % step, 15)
+		chip_button.set("accessibility_name", "Thêm %d" % step)
+		chip_button.pressed.connect(func() -> void: _set_quantity(qty_count + step))
+		x += 74.0
+	var most := _button(box, Rect2(244, 174, 94, 32), "Tối đa", 15, Color("#e9c9a3"))
+	most.set("accessibility_name", "Mua tối đa trong khả năng")
+	most.pressed.connect(func() -> void:
+		_set_quantity(maxi(1, Shop.max_count(profile, {}, qty_id, day))))
+	qty_total = _label(box, Rect2(16, 218, 328, 28), "", 17, CREAM)
+	qty_total.add_theme_font_override("font", S.SERIF)
+	qty_total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	qty_total.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	qty_issue = _label(box, Rect2(16, 246, 328, 22), "", 13, BAD)
+	qty_issue.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	qty_issue.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var cancel := _button(box, Rect2(14, 270, 110, 36), "Hủy", 16)
+	cancel.pressed.connect(_close_quantity)
+	qty_ok = _button(box, Rect2(134, 270, 212, 36), "Mua", 18, ORANGE)
+	qty_ok.add_theme_font_override("font", S.SERIF)
+	qty_ok.pressed.connect(_confirm_quantity)
+	qty_view.hide()
+
+
 func _build_chips() -> void:
 	for node in chip_row.get_children():
 		chip_row.remove_child(node)
@@ -420,7 +507,7 @@ func _add_card(parent: Control, at: Vector2) -> void:
 	var buy := _button(card, Rect2(144, 50, 54, 24), "Mua", 14, ORANGE)
 	buy.pressed.connect(func() -> void:
 		if index < card_ids.size():
-			_ask_buy_one(card_ids[index]))
+			_ask_buy_card(card_ids[index]))
 	cards.append(card)
 	card_buys.append(buy)
 
@@ -806,6 +893,81 @@ func _ask_buy_one(id: String) -> void:
 	_confirm({id: 1})
 
 
+## A card's Mua: stones, charms and boxes ask how many first; wearables are always one.
+func _ask_buy_card(id: String) -> void:
+	if not Shop.is_stack(id):
+		_ask_buy_one(id)
+		return
+	qty_id = id
+	qty_name.text = _name(id)
+	var unit := qty_view.find_child("Unit", true, false) as Label
+	unit.text = "%s / cái" % _price_text(id)
+	qty_plate.queue_redraw()
+	_hide_info()
+	_set_quantity(1)
+	qty_view.show()
+	qty_edit.grab_focus()
+
+
+## Set the count (kept to 0..MAX_STACK), refresh the total and say why Mua is locked.
+func _set_quantity(value: int, rewrite := true) -> void:
+	qty_count = clampi(value, 0, Shop.MAX_STACK)
+	if rewrite:
+		qty_edit.text = str(qty_count)
+		qty_edit.caret_column = qty_edit.text.length()
+	var order := {qty_id: qty_count}
+	var issue := "Nhập số lượng" if qty_count < 1 else Shop.problem(profile, order, day)
+	qty_total.text = "Tổng: " + (_money(Shop.quote(order, day)) if qty_count > 0 else "0")
+	qty_issue.text = issue
+	qty_ok.disabled = not issue.is_empty()
+	qty_ok.text = "Mua %d" % qty_count if qty_count > 0 else "Mua"
+	qty_minus.disabled = qty_count <= 1
+	qty_plus.disabled = qty_count >= Shop.MAX_STACK
+
+
+## Typing updates the total on every key; only digits stay and the count caps at MAX_STACK.
+func _quantity_typed(text: String) -> void:
+	var count := _digits_value(text)
+	var shown := str(count) if count > 0 else ""
+	if shown != text:
+		qty_edit.text = shown
+		qty_edit.caret_column = shown.length()
+	_set_quantity(count, false)
+
+
+static func _digits_value(text: String) -> int:
+	var digits := ""
+	for letter in text:
+		if letter >= "0" and letter <= "9":
+			digits += letter
+	return mini(int(digits.substr(0, 4)) if not digits.is_empty() else 0, Shop.MAX_STACK)
+
+
+func _quantity_key(event: InputEvent) -> void:
+	if event is not InputEventKey or not event.pressed:
+		return
+	var step := 0
+	match event.keycode:
+		KEY_UP: step = 1
+		KEY_DOWN: step = -1
+		KEY_PAGEUP: step = 10
+		KEY_PAGEDOWN: step = -10
+	if step != 0:
+		qty_edit.accept_event()
+		_set_quantity(maxi(qty_count + step, 1))
+
+
+func _confirm_quantity() -> void:
+	if qty_ok.disabled:
+		return
+	qty_view.hide()
+	_confirm({qty_id: qty_count})
+
+
+func _close_quantity() -> void:
+	qty_view.hide()
+
+
 func _confirm(order: Dictionary) -> void:
 	var issue := Shop.problem(profile, order, day)
 	if not issue.is_empty():
@@ -893,6 +1055,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if dialog.visible:
 		get_viewport().set_input_as_handled()
 		_close_dialog()
+	elif qty_view.visible:
+		get_viewport().set_input_as_handled()
+		_close_quantity()
 	elif fortune.visible:
 		get_viewport().set_input_as_handled()
 		fortune.escape()
@@ -1009,10 +1174,17 @@ func _refresh_cart() -> void:
 	for row in cart_list.get_children():
 		cart_list.remove_child(row)
 		row.queue_free()
+	for id: String in cart:
+		cart_list.add_child(_cart_row(id))
+	_update_cart_totals()
+
+
+## Everything under the rows that follows the cart. Typing a count calls this alone so the field
+## keeps focus; rows are only rebuilt by clicks.
+func _update_cart_totals() -> void:
 	var count := 0
 	for id: String in cart:
 		count += int(cart[id])
-		cart_list.add_child(_cart_row(id))
 	cart_empty.visible = cart.is_empty()
 	cart_title.text = "Giỏ hàng (%d)" % count if count > 0 else "Giỏ hàng"
 	var totals := Shop.quote(cart, day)
@@ -1036,16 +1208,43 @@ func _cart_row(id: String) -> Control:
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if Shop.is_stack(id):
-		var minus := _button(row, Rect2(160, 4, 22, 22), "−", 15)
+		# Line 3: − [n] + for exact counts, then quick steps and Tối đa.
+		row.custom_minimum_size = Vector2(256, 78)
+		title.size.x = 176
+		var minus := _button(row, Rect2(52, 52, 22, 22), "−", 15)
 		minus.set("accessibility_name", "Bớt một %s" % _name(id))
 		minus.pressed.connect(_change_count.bind(id, -1))
-		var amount := _label(row, Rect2(182, 4, 28, 22), str(int(cart[id])), 14, PAPER_INK)
-		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		amount.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var plus := _button(row, Rect2(210, 4, 22, 22), "+", 15)
+		var amount := LineEdit.new()
+		amount.position = Vector2(76, 52)
+		amount.size = Vector2(38, 22)
+		amount.text = str(int(cart[id]))
+		amount.max_length = 3
+		amount.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		amount.select_all_on_focus = true
+		amount.add_theme_font_size_override("font_size", 13)
+		amount.add_theme_color_override("font_color", PAPER_INK)
+		amount.add_theme_stylebox_override("normal", _box(Color("#fbf1d9"), PAPER_EDGE, 5, 1))
+		amount.add_theme_stylebox_override("focus", _box(Color("#fbf1d9"), ORANGE, 5, 2))
+		amount.set("accessibility_name", "Số lượng %s" % _name(id))
+		amount.text_changed.connect(_cart_typed.bind(id, amount, row))
+		amount.text_submitted.connect(func(_text: String) -> void: _cart_settle(id, amount))
+		amount.focus_exited.connect(_cart_settle.bind(id, amount))
+		row.add_child(amount)
+		var plus := _button(row, Rect2(116, 52, 22, 22), "+", 15)
 		plus.set("accessibility_name", "Thêm một %s" % _name(id))
 		plus.disabled = int(cart[id]) >= Shop.MAX_STACK
 		plus.pressed.connect(_change_count.bind(id, 1))
+		var x := 144.0
+		for step: int in [10, 50]:
+			var quick := _button(row, Rect2(x, 52, 32, 22), "+%d" % step, 12)
+			quick.set("accessibility_name", "Thêm %d %s" % [step, _name(id)])
+			quick.disabled = int(cart[id]) >= Shop.MAX_STACK
+			quick.pressed.connect(_change_count.bind(id, step))
+			x += 34.0
+		var most := _button(row, Rect2(212, 52, 42, 22), "Max", 12, Color("#e9c9a3"))
+		most.set("accessibility_name", "Mua tối đa %s trong khả năng" % _name(id))
+		most.tooltip_text = "Tối đa trong khả năng: Vàng còn lại và trần %d" % Shop.MAX_STACK
+		most.pressed.connect(_cart_max.bind(id))
 	else:
 		var fixed := _label(row, Rect2(160, 4, 72, 22), "×1", 13, PAPER_MUTED)
 		fixed.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1054,6 +1253,33 @@ func _cart_row(id: String) -> Control:
 	remove.set("accessibility_name", "Bỏ %s khỏi giỏ" % _name(id))
 	remove.pressed.connect(_remove.bind(id))
 	return row
+
+
+## Typing a count updates the cart and its totals in place; rows are not rebuilt so the field
+## keeps focus. Digits only, capped at MAX_STACK; an empty field waits until focus leaves.
+func _cart_typed(text: String, id: String, edit: LineEdit, row: Control) -> void:
+	var count := _digits_value(text)
+	var shown := str(count) if count > 0 else ""
+	if shown != text:
+		edit.text = shown
+		edit.caret_column = shown.length()
+	if count < 1 or not cart.has(id):
+		return
+	cart[id] = count
+	row.queue_redraw()
+	_update_cart_totals()
+
+
+## Leaving the field (or Enter) shows the count the cart really holds.
+func _cart_settle(id: String, edit: LineEdit) -> void:
+	if is_instance_valid(edit) and cart.has(id):
+		edit.text = str(int(cart[id]))
+
+
+## Max: the most this line can hold after paying for the other lines, at least one.
+func _cart_max(id: String) -> void:
+	cart[id] = maxi(1, Shop.max_count(profile, cart, id, day))
+	_refresh()
 
 
 func _change_count(id: String, delta: int) -> void:

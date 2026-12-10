@@ -16,7 +16,7 @@ const CURRENCY_NAMES := {"gold": "Vàng", "premium": "Xu", "bound": "Xu khóa"}
 const DISCOUNT_PERCENT := 20
 const DEAL_COUNT := 3
 ## Most of one stone or charm a single cart line may hold.
-const MAX_STACK := 99
+const MAX_STACK := 999
 const DAY := 86400
 
 
@@ -134,6 +134,21 @@ static func quote(cart: Dictionary, day: int) -> Dictionary:
 		var money := currency(id)
 		totals[money] = int(totals.get(money, 0)) + price(id, day) * int(cart[id])
 	return totals
+
+
+## Most of one stack the player may still put on `id`'s cart line: capped by MAX_STACK, by room in
+## the stone store and by the currency left after paying for every other line. 0 when none fits.
+static func max_count(profile: Dictionary, cart: Dictionary, id: String, day: int) -> int:
+	if not is_stack(id) or offer(id).is_empty():
+		return 0
+	var others := cart.duplicate()
+	others.erase(id)
+	var money := currency(id)
+	var left := Economy.balance(profile, money) - int(quote(others, day).get(money, 0))
+	var unit := price(id, day)
+	var affordable := MAX_STACK if unit <= 0 else floori(float(maxi(left, 0)) / unit)
+	var room := Profile.MAX_BALANCE - Stones.count(profile, id)
+	return maxi(mini(mini(affordable, room), MAX_STACK), 0)
 
 
 ## Why the cart cannot be bought, or "" when it can.

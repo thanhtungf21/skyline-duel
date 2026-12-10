@@ -347,7 +347,7 @@ def main() -> int:
     p_clean.add_argument("--margin-ratio", type=float)
     p_crop = sub.add_parser("crop", help="crop a hair or hat layer and record it in the layer table")
     p_crop.add_argument("image", type=Path)
-    p_crop.add_argument("--slot", choices=["hair", "hat"], required=True)
+    p_crop.add_argument("--slot", choices=["hair", "hat", "glasses"], required=True)
     p_crop.add_argument("--id", required=True)
     p_crop.add_argument("--view", choices=["side", "front"], required=True)
     p_crop.add_argument("--under-hat", type=Path)

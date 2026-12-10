@@ -246,7 +246,10 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 	var under_hat := HeadLayers.flag("hat", look.hat, "hair_under_hat")
 	_side_layer(canvas, HeadLayers.texture("hair", look.hair, "side", under_hat), HeadLayers.rect("hair", look.hair, "side"),
 		seat, scale, tint)
-	if look.glasses >= 0:
+	if look.glasses >= 0 and HeadLayers.has_look("glasses", look.glasses):
+		_side_layer(canvas, HeadLayers.texture("glasses", look.glasses, "side"),
+			HeadLayers.rect("glasses", look.glasses, "side"), seat, scale, tint)
+	elif look.glasses >= 0:
 		_draw_side_glasses(canvas, head, look.glasses, seat, scale, tint)
 		canvas.draw_set_transform_matrix(head)
 	if look.hat != 0:
@@ -318,7 +321,10 @@ static func front_layers(look: Dictionary) -> Array[Dictionary]:
 	var under_hat := HeadLayers.flag("hat", look.hat, "hair_under_hat")
 	layers.append(_layer(HeadLayers.texture("hair", look.hair, "front", under_hat),
 		head * _front_rect(HeadLayers.rect("hair", look.hair, "front"), k)))
-	if look.glasses >= 0:
+	if look.glasses >= 0 and HeadLayers.has_look("glasses", look.glasses):
+		layers.append(_layer(HeadLayers.texture("glasses", look.glasses, "front"),
+			head * _front_rect(HeadLayers.rect("glasses", look.glasses, "front"), k)))
+	elif look.glasses >= 0:
 		var glasses: Array = ProfileArt.FRONT_GLASSES[look.glasses]
 		var eyes := FRONT_FACE.position + (FRONT_EYES - FRONT_BOUNDS.position) * k
 		layers.append(_layer(ProfileArt.FRONT, head * ProfileArt.image_bounds(glasses[0], glasses[1], eyes,

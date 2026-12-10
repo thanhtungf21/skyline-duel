@@ -1,10 +1,12 @@
 extends RefCounted
-## Model B hair and hat layers, read from art/equipment/body/chuan/layers.json (SD-11 MB-15).
+## Model B hair, hat and glasses layers, read from art/equipment/body/chuan/layers.json (SD-11 MB-15).
 ##
 ## Each look (a hairstyle, a hat) has a number, the catalog items that wear it and, per view ("side",
 ## "front"), a texture cropped from its head canvas: `origin` is the crop's top-left on the canvas and
 ## `size` its extent, both in canvas pixels; `scale` is canvas pixels per texture pixel. A new hat is a
-## new entry and its images: no drawing code changes.
+## new entry and its images: no drawing code changes. Glasses (MB-14) use the same table but their
+## numbers are the ones ProfileArt.GLASSES_IDS gives, so they are not in `_ids`; a glasses number
+## with no entry (Kính Lam, Kính Tím until they are redrawn) still draws from the old atlas.
 const DIR := "res://art/equipment/body/chuan/"
 const DATA = preload("res://art/equipment/body/chuan/layers.json")
 const VIEWS := ["side", "front"]
@@ -32,7 +34,7 @@ static func canvas(view: String) -> Vector2:
 ## The entry of look `number` in `slot`, or {} when the table has none.
 static func entry(slot: String, number: int) -> Dictionary:
 	if _by_number.is_empty():
-		for each: String in ["hair", "hat"]:
+		for each: String in ["hair", "hat", "glasses"]:
 			_by_number[each] = {}
 			var looks: Dictionary = DATA.data[each]
 			for id: String in looks:

@@ -37,5 +37,10 @@
 		"hat_ny": {"index": 5, "items": ["hat_cloud_cap"], "hair_under_hat": true,
 			"side": {"texture": "hat_ny_side.png", "origin": [298, 177], "size": [986, 574], "scale": 1},
 			"front": {"texture": "hat_ny_front.png", "origin": [474, 357], "size": [745, 447], "scale": 1}}
+	},
+	"glasses": {
+		"glasses_round": {"index": 0, "items": ["glasses_round"],
+			"side": {"texture": "glasses_round_side.png", "origin": [548, 676], "size": [534, 254], "scale": 2},
+			"front": {"texture": "glasses_round_front.png", "origin": [504, 752], "size": [698, 280], "scale": 2}}
 	}
 }

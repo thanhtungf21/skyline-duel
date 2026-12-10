@@ -24,6 +24,7 @@ Một tờ `<id>-dang.png`:
 
 - 2–3 phương án khác nhau về **silhouette**, không chỉ khác màu.
 - Mỗi phương án: đứng riêng nằm ngang, cầm trên ma-nơ-canh chuẩn (`body_hold`), ô trang bị vuông ở cỡ lớn và 48 px, một ô thu nhỏ 640×360.
+- Khi dựng dáng cầm, dùng tay ngắn và hai khung thân cầm cố định của MB-18 (súng, vật ném; ma-nơ-canh `fit/body_hold_gun.png`). Vũ khí ở dáng cầm cố định không được chồng vùng đầu (0 px ở 960, 640 và ×4, hai hướng); món lớn thì thu nhỏ khi cầm hoặc dời chỗ cầm. Ghi góc nghiêng, tâm nắm và điểm phóng ở mép ngoài miệng nòng ([quyết định](../../../plan/sd-11-model-b-migration.md#quyết-định-cổng-a-của-p2-2026-12-10)).
 - Vũ khí dạng ống, thân dài (pháo, súng sét) đặt **chéo 45°** trong ô trang bị, đầu nòng lên góc trên phải; món gọn giữ thẳng.
 - Thước chiều dài theo H (súng ≤ 2H, vật ném ≤ 0,8H).
 - Pow biến hình: mỗi phương án vẽ đủ cặp dạng thường và dạng Pow.

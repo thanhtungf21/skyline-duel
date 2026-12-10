@@ -79,6 +79,8 @@ const SPREAD_SCALE := 0.5
 ## Damage share of each bullet of a three-way Pow when the weapon's `pow_shot_scale` is absent.
 ## Pháo and Sấm Sét set 0.40 so a full Pow lands about 1.45× a Lựu Đạn Pow, close to DDTank's 1.38×.
 const POW_SHOT_SCALE := 0.52
+## A one-shot Pow scales its crater by the weapon's `pow_crater` (default 1). Lựu Đạn sets 1.2,
+## close to DDTank's Pow Radii 65 against 55. Three-way Pow and the spread item still cut 0.70.
 const SPREAD_DEGREES := 6.0
 ## Largest speed change (fraction of the centre speed) a three-way side bullet may take to land with the centre one.
 const SPREAD_SPEED_BUDGET := 0.17
@@ -1027,7 +1029,10 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 			frozen[index] = 0
 			freeze_immune[index] = FREEZE_IMMUNE_TURNS
 			events.append({"type": "thaw", "target": index})
-	var crater := float(weapon.get("crater", 0.0)) * (0.70 if spread or pow_spread() else 1.0)
+	var crater_scale := float(weapon.get("pow_crater", 1.0)) if rage_armed else 1.0
+	if spread or pow_spread():
+		crater_scale = 0.70
+	var crater := float(weapon.get("crater", 0.0)) * crater_scale
 	if nuclear:
 		crater = NUCLEAR_CRATER
 	var terrain_hit := crater > 0.0 and _cut_platform(point, crater)

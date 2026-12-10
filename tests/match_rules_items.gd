@@ -856,6 +856,24 @@ func _check_basic_weapons() -> void:
 	state.fire(45.0, 0.6)
 	_check(is_equal_approx(state.flights[1].scale, Rules.POW_SHOT_SCALE),
 		"A three-way Pow without pow_shot_scale keeps the default share")
+	# A one-shot Pow widens the crater by pow_crater: Lựu Đạn ×1.2, others unchanged.
+	var grenade_pow: Array[Dictionary] = [grenade, {}]
+	for armed in [false, true]:
+		var shell := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, grenade_pow)
+		if armed:
+			shell.rage[0] = Rules.MAX_RAGE
+			shell.toggle_rage()
+		shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
+		var wanted := float(grenade.crater) * (float(grenade.pow_crater) if armed else 1.0)
+		_check(is_equal_approx(float(shell.take_events().back().crater), wanted),
+			"Lựu Đạn Pow crater is ×%.1f, a plain shot keeps the base size" % float(grenade.pow_crater))
+	var brick_pow: Array[Dictionary] = [Economy.weapon_combat(stock, {"weapon": "weapon_brick"}), {}]
+	var brick_shell := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, brick_pow)
+	brick_shell.rage[0] = Rules.MAX_RAGE
+	brick_shell.toggle_rage()
+	brick_shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
+	_check(is_equal_approx(float(brick_shell.take_events().back().crater), float(brick_pow[0].crater)),
+		"A Pow without pow_crater keeps the base crater")
 
 	for map in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
 		var cover := Maps.SKYPORT_TOWER if map == Maps.Id.SKYPORT else Maps.ROOFTOP_COVER

@@ -64,7 +64,7 @@ Thứ tự làm đề xuất: MB-1, MB-2, MB-13, MB-15, MB-16 và MB-17 đã xon
 
 **Người dùng chốt 2026-12-10.**
 
-**Căn cứ.** DDTank 4.1 dùng chung bộ khung và tỷ lệ chibi cho nam và nữ. Khác biệt nằm ở đầu và tóc (nữ tóc dài tới vai, hai bím, mắt xanh lục); thân nữ chỉ nhỏ hơn một chút, không có váy hay dáng eo riêng; giày và tất đổi bằng đồ. Ảnh: [`tham-chieu/sd-11/04-ddtank41-nhan-vat-nam-sprite.png`](../../tham-chieu/sd-11/04-ddtank41-nhan-vat-nam-sprite.png), [`05-ddtank41-nhan-vat-nu-sprite.png`](../../tham-chieu/sd-11/05-ddtank41-nhan-vat-nu-sprite.png), ghép phóng to [`06-ddtank41-nam-nu-phong-to.png`](../../tham-chieu/sd-11/06-ddtank41-nam-nu-phong-to.png). Nguồn `DDTank41` `7fcb552`, `Source Flash/FlashSV1/ui/vietnam/img/trainer/character/{male,female}.png` (sprite 33 khung: nằm bò, đứng, ngắm, gục).
+**Căn cứ.** DDTank 4.1 dùng chung bộ khung và tỷ lệ chibi cho nam và nữ. Khác biệt nằm ở đầu và tóc (nữ tóc dài tới vai, hai bím, mắt xanh lục); thân nữ chỉ nhỏ hơn một chút, không có váy hay dáng eo riêng; giày và tất đổi bằng đồ. Ảnh: [`tham-chieu/sd-11/04-ddtank41-nhan-vat-nam-sprite.png`](../../tham-chieu/sd-11/04-ddtank41-nhan-vat-nam-sprite.png), [`05-ddtank41-nhan-vat-nu-sprite.png`](../../tham-chieu/sd-11/05-ddtank41-nhan-vat-nu-sprite.png), ghép phóng to [`06-ddtank41-nam-nu-phong-to.png`](../../tham-chieu/sd-11/06-ddtank41-nam-nu-phong-to.png). Nguồn `DDTank41` `7fcb552`, `Source Flash/FlashSV1/ui/vietnam/img/trainer/character/{male,female}.png` (sprite 33 khung: nằm bò, đứng, ngắm, gục). Số đo tỉ lệ nam nữ từ ảnh màn chọn nhân vật Gunny Java: [tỉ lệ tham chiếu](../design/nam-nu-ti-le-tham-chieu.md).
 
 **Nội dung.**
 

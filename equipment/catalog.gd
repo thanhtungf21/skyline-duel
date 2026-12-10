@@ -7,8 +7,8 @@ const StyleB = preload("res://equipment/style_b_art.gd")
 const SHEETS := {
 	"base": preload("res://art/equipment/base.png"),
 	"hat": preload("res://art/equipment/hat.png"),
-	"hat_chieftain": StyleB.CHIEFTAIN_FRONT,
-	"hat_ny": StyleB.NY_FRONT,
+	"hat_chieftain": preload("res://art/equipment/body/chuan/hat_chieftain_front.png"),
+	"hat_ny": preload("res://art/equipment/body/chuan/hat_ny_front.png"),
 	"shirt": preload("res://art/equipment/shirt.png"),
 	"glasses": preload("res://art/equipment/glasses.png"),
 	"hair": preload("res://art/equipment/hair.png"),

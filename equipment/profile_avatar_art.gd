@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared art for the authored horizontal rig. Measurements are in atlas pixels
 ## until converted into the reference pose, then world units.
 
+const HeadLayers = preload("res://equipment/head_layers.gd")
 const BODY = preload("res://art/equipment/profile/atlas-ao.png")
 const HEAD_ATLAS = preload("res://art/equipment/profile/atlas-dau.png")
 const SCOUT = preload("res://art/equipment/profile/atlas-ao-trinh-sat.png")
@@ -91,13 +92,12 @@ const SET_HEADS := {
 	"outfit_male_wind_ninja": {"hair": "hair_ninja"},
 }
 # hair_ninja (bun and mask) only comes with the Nhẫn Giả Gió Set; it is not sold on its own.
-const HAIR_IDS := {"": 0, "hair_short": 0, "hair_bob": 1, "hair_swept": 2, "hair_tousled": 3, "hair_ninja": 4}
+## Item id → hair and hat numbers come from the model B layer table (equipment/head_layers.gd).
+static var HAIR_IDS: Dictionary = HeadLayers.ids("hair")
 const GLASSES_IDS := {"": -1, "glasses_round": 0, "glasses_lam": 1, "glasses_purple": 2}
 const HAT_CHIEFTAIN := 4
 const HAT_NY := 5
-const HAT_IDS := {"": 0, "hat_aviator": 1, "piece_outfit_male_pilot_hat": 1,
-	"piece_outfit_male_courier_hat": 2, "hat_captain": 3, "piece_outfit_male_captain_hat": 3,
-	"hat_chieftain": HAT_CHIEFTAIN, "hat_cloud_cap": HAT_NY}
+static var HAT_IDS: Dictionary = HeadLayers.ids("hat")
 
 # Frontal crop, collar center and supporting sole for each weapon-free outfit.
 const FRONT_BODIES := [

@@ -21,9 +21,21 @@ measured on the parts that should not have changed, and refuses when the fit is 
 --margin-ratio pads with transparent pixels until every side has that share of the subject's
 height (never crops, never scales).
 
-`--self-test` checks both commands on synthetic images. PIL only.
+`crop` cuts an aligned hair or hat layer (drawn on the full B head canvas) to its solid pixels and
+records the crop in the model B layer table, so the game places it with no hand-typed origin:
+
+  tools/align_to_mannequin.py crop FULL.png --slot hat --id hat_x --view side \
+      [--under-hat FULL_UNDER.png] [--scale 1|2] [--items hat_x,piece_..._hat] [--table layers.json]
+
+The texture is written beside the table as <id>_<view>.png (and <id>_<view>_under_hat.png); the
+entry gets `texture`, `origin`, `size` and `scale` for that view. A new look takes the next free
+number; design flags (`hair_under_hat`, `hide_side_ear`) and `items` already in the table are kept.
+
+`--self-test` checks every command on synthetic images. PIL only.
 """
 import argparse
+import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -169,6 +181,83 @@ def preview(base: Image.Image, result: Image.Image, out: Path) -> None:
     sheet.save(out)
 
 
+TABLE = Path(__file__).resolve().parent.parent / "art/equipment/body/chuan/layers.json"
+
+
+def crop_box(images: list, scale: int) -> tuple:
+    """Union of the visible pixels of `images`, widened so a halved crop keeps whole pixel pairs."""
+    boxes = [image.getchannel("A").getbbox() for image in images]
+    boxes = [box for box in boxes if box]
+    if not boxes:
+        raise SystemExit("crop: the layer has no visible pixels")
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    if scale == 2:
+        x0, y0 = x0 - x0 % 2, y0 - y0 % 2
+        x1, y1 = x1 + x1 % 2, y1 + y1 % 2
+    return x0, y0, x1, y1
+
+
+def halve(image: Image.Image) -> Image.Image:
+    """Halve with alpha-weighted averaging, so transparent pixels do not darken the edges."""
+    return image.convert("RGBa").resize((image.width // 2, image.height // 2), Image.BOX).convert("RGBA")
+
+
+def format_table(table: dict) -> str:
+    """The layer table in its committed layout: one line per view, so diffs stay one line per crop."""
+    def inline(value) -> str:
+        return json.dumps(value, ensure_ascii=False)
+
+    lines = ["{", f'\t"_about": {inline(table["_about"])},', f'\t"canvas": {inline(table["canvas"])},']
+    slots = [key for key in table if key not in ("_about", "canvas")]
+    for s_index, slot in enumerate(slots):
+        lines.append(f'\t"{slot}": {{')
+        looks = table[slot]
+        for l_index, (look_id, look) in enumerate(looks.items()):
+            head = {k: v for k, v in look.items() if k not in ("side", "front")}
+            views = [k for k in ("side", "front") if k in look]
+            first = ", ".join(f"{inline(k)}: {inline(v)}" for k, v in head.items())
+            lines.append(f'\t\t"{look_id}": {{{first}' + ("," if views else ""))
+            for v_index, view in enumerate(views):
+                end = "," if v_index < len(views) - 1 else ""
+                lines.append(f'\t\t\t"{view}": {inline(look[view])}{end}')
+            lines[-1] += "}" + ("," if l_index < len(looks) - 1 else "")
+        lines.append("\t}" + ("," if s_index < len(slots) - 1 else ""))
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def crop_layer(table_path: Path, slot: str, look_id: str, view: str, full: Image.Image,
+               under_hat: Image.Image = None, scale: int = 1, items: list = None) -> dict:
+    """Crop `full` (and its under-hat cut) to the shared box, write the textures, update the table."""
+    table = json.loads(table_path.read_text())
+    canvas = tuple(table["canvas"][view])
+    images = [full.convert("RGBA")] + ([under_hat.convert("RGBA")] if under_hat else [])
+    for image in images:
+        if image.size != canvas:
+            raise SystemExit(f"crop: {view} layers are drawn on the {canvas[0]}×{canvas[1]} head canvas, "
+                             f"got {image.width}×{image.height}")
+    box = crop_box(images, scale)
+    looks = table[slot]
+    if look_id not in looks:
+        taken = {int(look["index"]) for look in looks.values()}
+        number = next(n for n in range(1, 1000) if n not in taken)
+        looks[look_id] = {"index": number, "items": [look_id]}
+    look = looks[look_id]
+    if items:
+        look["items"] = items
+    layer = {}
+    for key, image, suffix in zip(("texture", "under_hat"), images, ("", "_under_hat")):
+        name = f"{look_id}_{view}{suffix}.png"
+        cut = image.crop(box)
+        (halve(cut) if scale == 2 else cut).save(table_path.parent / name)
+        layer[key] = name
+    layer.update({"origin": [box[0], box[1]], "size": [box[2] - box[0], box[3] - box[1]], "scale": scale})
+    look[view] = layer
+    table_path.write_text(format_table(table))
+    return layer
+
+
 def parse_box(text: str) -> tuple:
     values = tuple(int(v) for v in text.split(","))
     if len(values) != 4:
@@ -215,6 +304,28 @@ def self_test() -> None:
     assert padded.width - box[2] >= need - 1 and padded.height - box[3] >= need - 1
     with tempfile.TemporaryDirectory() as tmp:
         preview(base, result, Path(tmp) / "p.png")
+        table_path = Path(tmp) / "layers.json"
+        table_path.write_text(format_table({"_about": "test", "canvas": {"side": [120, 100], "front": [120, 100]},
+                                            "hair": {}, "hat": {"hat_old": {"index": 1, "items": ["hat_old"],
+                                                                            "hair_under_hat": True}}}))
+        full = Image.new("RGBA", (120, 100))
+        ImageDraw.Draw(full).rectangle((31, 21, 60, 44), fill=(200, 40, 40, 255))
+        layer = crop_layer(table_path, "hat", "hat_new", "side", full, scale=2)
+        assert layer["origin"] == [30, 20] and layer["size"] == [32, 26], layer
+        assert Image.open(Path(tmp) / "hat_new_side.png").size == (16, 13)
+        under = Image.new("RGBA", (120, 100))
+        ImageDraw.Draw(under).rectangle((10, 50, 19, 59), fill=(40, 40, 200, 255))
+        layer = crop_layer(table_path, "hat", "hat_old", "front", full, under, items=["hat_old", "piece_old"])
+        assert layer["origin"] == [10, 21] and layer["size"] == [51, 39], layer
+        table = json.loads(table_path.read_text())
+        assert table["hat"]["hat_new"]["index"] == 2 and table["hat"]["hat_old"]["hair_under_hat"] is True
+        assert table["hat"]["hat_old"]["items"] == ["hat_old", "piece_old"]
+        assert format_table(table) == table_path.read_text()
+        try:
+            crop_layer(table_path, "hat", "hat_x", "side", Image.new("RGBA", (50, 50)))
+            raise AssertionError("a layer off the head canvas must be refused")
+        except SystemExit:
+            pass
     print("align_to_mannequin self-test: PASS")
 
 
@@ -234,6 +345,15 @@ def main() -> int:
     p_clean.add_argument("image", type=Path)
     p_clean.add_argument("--out", type=Path, required=True)
     p_clean.add_argument("--margin-ratio", type=float)
+    p_crop = sub.add_parser("crop", help="crop a hair or hat layer and record it in the layer table")
+    p_crop.add_argument("image", type=Path)
+    p_crop.add_argument("--slot", choices=["hair", "hat"], required=True)
+    p_crop.add_argument("--id", required=True)
+    p_crop.add_argument("--view", choices=["side", "front"], required=True)
+    p_crop.add_argument("--under-hat", type=Path)
+    p_crop.add_argument("--scale", type=int, choices=[1, 2], default=1)
+    p_crop.add_argument("--items", type=lambda text: [v for v in text.split(",") if v])
+    p_crop.add_argument("--table", type=Path, default=TABLE)
     args = parser.parse_args()
 
     if args.self_test:
@@ -246,8 +366,14 @@ def main() -> int:
         image.save(args.out)
         print(f"{args.out}: {image.width}×{image.height}")
         return 0
+    if args.command == "crop":
+        under = Image.open(args.under_hat) if args.under_hat else None
+        layer = crop_layer(args.table, args.slot, args.id, args.view, Image.open(args.image), under,
+                           args.scale, args.items)
+        print(f"{args.id} {args.view}: origin {layer['origin']} size {layer['size']} scale {layer['scale']}")
+        return 0
     if args.command != "align":
-        parser.error("give align, clean or --self-test")
+        parser.error("give align, clean, crop or --self-test")
 
     base = Image.open(args.base).convert("RGBA")
     edit = clean_halo(Image.open(args.edit))

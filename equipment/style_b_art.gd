@@ -2,77 +2,18 @@ extends RefCounted
 ## Style B Pilot on the standard body "chuan" (docs/design/body-size-chuan.md).
 ##
 ## Every head layer (bald head, face frames, hair, cap) was drawn on one head canvas, so one placement
-## fits them all: no per-item crop, anchor or scale. Measurements below are in canvas pixels of the
-## approved art; the textures in art/equipment/body/chuan/ are those canvases cropped to a shared box
-## (ORIGIN) and halved (TEXTURE_SCALE).
+## fits them all. Measurements below are in canvas pixels of the approved art; the bald head and faces
+## are those canvases cropped to a shared box (ORIGIN) and halved (TEXTURE_SCALE). Hair and hats carry
+## their own crop in the layer table (HeadLayers), written by tools/align_to_mannequin.py crop.
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 
 const HEAD_SIDE = preload("res://art/equipment/body/chuan/head_side.png")
 const FACE_BLINK = preload("res://art/equipment/body/chuan/face_side_blink.png")
 const FACE_CRY = preload("res://art/equipment/body/chuan/face_side_cry.png")
 const FACE_SAD = preload("res://art/equipment/body/chuan/face_side_sad.png")
-const HAIR_SIDE = preload("res://art/equipment/body/chuan/hair_side.png")
-const HAIR_SIDE_UNDER_HAT = preload("res://art/equipment/body/chuan/hair_side_under_hat.png")
-const HAT_SIDE = preload("res://art/equipment/body/chuan/hat_side.png")
 const HEAD_FRONT = preload("res://art/equipment/body/chuan/head_front.png")
-const HAIR_FRONT = preload("res://art/equipment/body/chuan/hair_front.png")
-const HAIR_FRONT_UNDER_HAT = preload("res://art/equipment/body/chuan/hair_front_under_hat.png")
-const HAT_FRONT = preload("res://art/equipment/body/chuan/hat_front.png")
-const NY_FRONT = preload("res://art/equipment/body/chuan/hat_ny_front.png")
-const NY_SIDE = preload("res://art/equipment/body/chuan/hat_ny_side.png")
-const NY_FRONT_ORIGIN := Vector2(474, 357)
-const NY_SIDE_ORIGIN := Vector2(298, 177)
-# Captain cap, option F approved 2026-12-07: the approved atlas cap bent onto the B head canvases
-# (captures/2026-12-07/sd11-mu-thuyen-truong/). Side: band front at (905, 598) just above the brow,
-# crown 124 px over the skull, back edge meeting the nape at (366, 747). Front: visor bottom y 702–706.
-# Full canvas resolution, like the NY cap. Still hidden from players (Catalog.HIDDEN_HATS) until approved.
-const CAPTAIN_FRONT = preload("res://art/equipment/body/chuan/hat_captain_front.png")
-const CAPTAIN_SIDE = preload("res://art/equipment/body/chuan/hat_captain_side.png")
-const CAPTAIN_FRONT_ORIGIN := Vector2(402, 297)
-const CAPTAIN_SIDE_ORIGIN := Vector2(254, 242)
-const HAT_CAPTAIN := 3
-# Courier cap, option B approved 2026-12-07: the atlas newsboy cap bent onto the B head canvases
-# (captures/2026-12-07/sd11-mu-buu-ta/). Side: visor root at (905, 573), crown 87 px over the skull,
-# back edge meeting the nape at (366, 729), level with the ear top. Front: brim y 628 (centre) to 686.
-const COURIER_FRONT = preload("res://art/equipment/body/chuan/hat_courier_front.png")
-const COURIER_SIDE = preload("res://art/equipment/body/chuan/hat_courier_side.png")
-const COURIER_FRONT_ORIGIN := Vector2(418, 318)
-const COURIER_SIDE_ORIGIN := Vector2(248, 279)
-const HAT_COURIER := 2
-const CHIEFTAIN_FRONT = preload("res://art/equipment/body/chuan/hat_chieftain_front.png")
-const CHIEFTAIN_SIDE = preload("res://art/equipment/body/chuan/hat_chieftain_side.png")
-const CHIEFTAIN_FRONT_ORIGIN := Vector2(133, 9)
-const CHIEFTAIN_SIDE_ORIGIN := Vector2(3, 48)
-const HAIR_NINJA := 4
-const HAIR_LAYERS := {
-	1: {
-		"side": preload("res://art/equipment/body/chuan/hair_bob_side.png"),
-		"side_under_hat": preload("res://art/equipment/body/chuan/hair_bob_side_under_hat.png"),
-		"front": preload("res://art/equipment/body/chuan/hair_bob_front.png"),
-		"front_under_hat": preload("res://art/equipment/body/chuan/hair_bob_front_under_hat.png"),
-	},
-	2: {
-		"side": preload("res://art/equipment/body/chuan/hair_swept_side.png"),
-		"side_under_hat": preload("res://art/equipment/body/chuan/hair_swept_side_under_hat.png"),
-		"front": preload("res://art/equipment/body/chuan/hair_swept_front.png"),
-		"front_under_hat": preload("res://art/equipment/body/chuan/hair_swept_front_under_hat.png"),
-	},
-	3: {
-		"side": preload("res://art/equipment/body/chuan/hair_tousled_side.png"),
-		"side_under_hat": preload("res://art/equipment/body/chuan/hair_tousled_side_under_hat.png"),
-		"front": preload("res://art/equipment/body/chuan/hair_tousled_front.png"),
-		"front_under_hat": preload("res://art/equipment/body/chuan/hair_tousled_front_under_hat.png"),
-	},
-	# Set Nhẫn Giả Gió head (docs/design/set-nhan-gia-gio.md): high bun and cloth mask in one layer.
-	# The bun reaches past the shared head crop, so this layer has its own canvas origins. Only the
-	# Set wears it and the Set brings no hat, so there is no cut "under hat" layer.
-	HAIR_NINJA: {
-		"side": preload("res://art/equipment/body/chuan/hair_ninja_side.png"),
-		"front": preload("res://art/equipment/body/chuan/hair_ninja_front.png"),
-		"side_origin": Vector2(53, 74),
-		"front_origin": Vector2(329, 79),
-	},
-}
+## Hair and hat layers: crop, origin and flags per look in art/equipment/body/chuan/layers.json.
+const HeadLayers = preload("res://equipment/head_layers.gd")
 const BODY_GROUND = preload("res://art/equipment/body/chuan/body_ground.png")
 const BODY_HOLD = preload("res://art/equipment/body/chuan/body_hold.png")
 const BODY_FRONT = preload("res://art/equipment/body/chuan/body_front.png")
@@ -129,16 +70,13 @@ const UPPER_ARM := [Rect2(1100, 280, 340, 220), Vector2(1190, 390), Vector2(1390
 const FOREARM := [Rect2(1645, 330, 370, 165), Vector2(1690, 400), Vector2(1950, 415)]
 
 
-## Style B has three hair styles, the Pilot kit and the Nhẫn Giả Gió Set natively.
-## Bodies 1 (Thuyền trưởng) and 2 (Trinh sát) reuse the authored horizontal atlas
-## shrunk to the B stature; the courier and captain caps have their own layers on the B head
-## canvases. Glasses are mounted on the B eye and ear like the
-## atlas mounts them. Anything else keeps the authored atlas so nothing is drawn on a head it was
-## not fitted to.
+## Style B draws the Pilot kit and the Nhẫn Giả Gió Set natively, and every hair and hat the layer
+## table has in both views. Bodies 1 (Thuyền trưởng) and 2 (Trinh sát) reuse the authored horizontal
+## atlas shrunk to the B stature. Glasses are mounted on the B eye and ear like the atlas mounts them.
+## Anything else keeps the authored atlas so nothing is drawn on a head it was not fitted to.
 static func applies(look: Dictionary) -> bool:
 	return not look.is_empty() and look.body in [0, 1, 2, BODY_NINJA] \
-		and (look.hair == 0 or HAIR_LAYERS.has(look.hair)) \
-		and look.hat in [0, 1, 2, 3, ProfileArt.HAT_CHIEFTAIN, ProfileArt.HAT_NY]
+		and HeadLayers.has_look("hair", look.hair) and HeadLayers.has_look("hat", look.hat)
 
 
 static func target_neck() -> Vector2:
@@ -228,26 +166,8 @@ static func draw_arm(canvas: CanvasItem, world: Transform2D, shoulder_point: Vec
 	_limb(canvas, world, sheet, FOREARM, elbow, palm, width, tint)
 
 
-## The hair in use, on the head canvases (same crop and scale as the constants). Defaults to the short
-## hair; capture scenarios swap in candidate hairstyles to check them in game before integration.
-static var hair_side: Texture2D = HAIR_SIDE
-static var hair_side_under_hat: Texture2D = HAIR_SIDE_UNDER_HAT
-static var hair_front: Texture2D = HAIR_FRONT
-static var hair_front_under_hat: Texture2D = HAIR_FRONT_UNDER_HAT
-
-
 static func front_hair(index: int, under_hat := false) -> Texture2D:
-	if index == 0:
-		return hair_front_under_hat if under_hat else hair_front
-	var layers: Dictionary = HAIR_LAYERS[index]
-	return layers.get("front_under_hat", layers.front) if under_hat else layers.front
-
-
-static func _side_hair(index: int, under_hat: bool) -> Texture2D:
-	if index == 0:
-		return hair_side_under_hat if under_hat else hair_side
-	var layers: Dictionary = HAIR_LAYERS[index]
-	return layers.get("side_under_hat", layers.side) if under_hat else layers.side
+	return HeadLayers.texture("hair", index, "front", under_hat)
 
 
 static var _earless_side_faces: Dictionary = {}
@@ -284,51 +204,26 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 	canvas.draw_set_transform_matrix(actor * Transform2D(tilt, seat) * Transform2D(0.0, -seat))
 	var scale := (ProfileArt.NECK.y - ProfileArt.SKULL.y) * ProfileArt.HEAD_SCALE \
 		/ (SIDE_NECK.y - SIDE_SKULL_Y) * HEAD_K
-	var chieftain: bool = look.hat == ProfileArt.HAT_CHIEFTAIN
-	var layers: Array[Texture2D] = [side_face_texture(face, not chieftain and look.get("show_side_ear", true))]
-	var hair_texture: Texture2D = _side_hair(look.hair, _hair_under_hat(look.hat))
-	layers.append(hair_texture)
-	if look.hat == 1:
-		layers.append(HAT_SIDE)
 	var head := actor * Transform2D(tilt, seat) * Transform2D(0.0, -seat)
-	for texture in layers:
-		if texture == HAT_SIDE and look.glasses >= 0:
-			_draw_side_glasses(canvas, head, look.glasses, seat, scale, tint)
-			canvas.draw_set_transform_matrix(head)
-		var origin := _hair_origin(look.hair, "side", SIDE_ORIGIN) if texture == hair_texture else SIDE_ORIGIN
-		_paint(canvas, texture, origin, Rect2(origin, texture.get_size() * TEXTURE_SCALE),
-			SIDE_NECK, seat, scale, tint)
-	if look.hat != 1 and look.glasses >= 0:
+	var ear: bool = not HeadLayers.flag("hat", look.hat, "hide_side_ear") and look.get("show_side_ear", true)
+	_paint(canvas, side_face_texture(face, ear), SIDE_ORIGIN, Rect2(SIDE_ORIGIN, HEAD_SIDE.get_size() * TEXTURE_SCALE),
+		SIDE_NECK, seat, scale, tint)
+	var under_hat := HeadLayers.flag("hat", look.hat, "hair_under_hat")
+	_side_layer(canvas, HeadLayers.texture("hair", look.hair, "side", under_hat), HeadLayers.rect("hair", look.hair, "side"),
+		seat, scale, tint)
+	if look.glasses >= 0:
 		_draw_side_glasses(canvas, head, look.glasses, seat, scale, tint)
-	if chieftain:
 		canvas.draw_set_transform_matrix(head)
-		canvas.draw_texture_rect(CHIEFTAIN_SIDE, Rect2(seat + (CHIEFTAIN_SIDE_ORIGIN - SIDE_NECK) * scale,
-			CHIEFTAIN_SIDE.get_size() * scale), false, tint)
-	elif look.hat == ProfileArt.HAT_NY:
-		canvas.draw_set_transform_matrix(head)
-		canvas.draw_texture_rect(NY_SIDE, Rect2(seat + (NY_SIDE_ORIGIN - SIDE_NECK) * scale,
-			NY_SIDE.get_size() * scale), false, tint)
-	elif look.hat == HAT_CAPTAIN:
-		canvas.draw_set_transform_matrix(head)
-		canvas.draw_texture_rect(CAPTAIN_SIDE, Rect2(seat + (CAPTAIN_SIDE_ORIGIN - SIDE_NECK) * scale,
-			CAPTAIN_SIDE.get_size() * scale), false, tint)
-	elif look.hat == HAT_COURIER:
-		canvas.draw_set_transform_matrix(head)
-		canvas.draw_texture_rect(COURIER_SIDE, Rect2(seat + (COURIER_SIDE_ORIGIN - SIDE_NECK) * scale,
-			COURIER_SIDE.get_size() * scale), false, tint)
+	if look.hat != 0:
+		_side_layer(canvas, HeadLayers.texture("hat", look.hat, "side"), HeadLayers.rect("hat", look.hat, "side"),
+			seat, scale, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## Head canvas origin of a hair layer's crop: the shared box, unless the layer has its own.
-static func _hair_origin(index: int, view: String, shared: Vector2) -> Vector2:
-	return HAIR_LAYERS.get(index, {}).get(view + "_origin", shared)
-
-
-## Hats drawn over the cut "under hat" hair layer instead of the full hairstyle.
-## The Chieftain headdress shows the cut layer as a fringe under its band (approved 2026-12-10).
-static func _hair_under_hat(hat: int) -> bool:
-	return hat == 1 or hat == HAT_COURIER or hat == HAT_CAPTAIN or hat == ProfileArt.HAT_NY \
-		or hat == ProfileArt.HAT_CHIEFTAIN
+## A hair or hat layer whose crop covers `crop` on the side head canvas, seated like the bald head.
+static func _side_layer(canvas: CanvasItem, texture: Texture2D, crop: Rect2, seat: Vector2, scale: float,
+		tint: Color) -> void:
+	canvas.draw_texture_rect(texture, Rect2(seat + (crop.position - SIDE_NECK) * scale, crop.size * scale), false, tint)
 
 
 ## The atlas glasses, laid from the ear to the eye of the B head (as ProfileArt.glasses_mount does).
@@ -369,33 +264,22 @@ static func draw_front(canvas: CanvasItem, actor: Transform2D, look: Dictionary,
 		canvas.draw_texture_rect(body_texture, Rect2(body_at, body_texture.get_size() * TEXTURE_SCALE * k), false,
 			tint)
 	var at := FRONT_FACE.position + (FRONT_ORIGIN - FRONT_BOUNDS.position) * k
-	var chieftain: bool = look.hat == ProfileArt.HAT_CHIEFTAIN
-	var layers: Array[Texture2D] = [HEAD_FRONT]
-	var hair_texture: Texture2D = front_hair(look.hair, _hair_under_hat(look.hat))
-	layers.append(hair_texture)
-	if look.hat == 1:
-		layers.append(HAT_FRONT)
-	for texture in layers:
-		if texture == HAT_FRONT and look.glasses >= 0:
-			_draw_front_glasses(canvas, look.glasses, k, tint)
-		var shift := (_hair_origin(look.hair, "front", FRONT_ORIGIN) - FRONT_ORIGIN) * k \
-			if texture == hair_texture else Vector2.ZERO
-		canvas.draw_texture_rect(texture, Rect2(at + shift, texture.get_size() * TEXTURE_SCALE * k), false, tint)
-	if look.hat != 1 and look.glasses >= 0:
+	canvas.draw_texture_rect(HEAD_FRONT, Rect2(at, HEAD_FRONT.get_size() * TEXTURE_SCALE * k), false, tint)
+	var under_hat := HeadLayers.flag("hat", look.hat, "hair_under_hat")
+	_front_layer(canvas, HeadLayers.texture("hair", look.hair, "front", under_hat),
+		HeadLayers.rect("hair", look.hair, "front"), k, tint)
+	if look.glasses >= 0:
 		_draw_front_glasses(canvas, look.glasses, k, tint)
-	if chieftain:
-		var hat_at := FRONT_FACE.position + (CHIEFTAIN_FRONT_ORIGIN - FRONT_BOUNDS.position) * k
-		canvas.draw_texture_rect(CHIEFTAIN_FRONT, Rect2(hat_at, CHIEFTAIN_FRONT.get_size() * k), false, tint)
-	elif look.hat == ProfileArt.HAT_NY:
-		var hat_at := FRONT_FACE.position + (NY_FRONT_ORIGIN - FRONT_BOUNDS.position) * k
-		canvas.draw_texture_rect(NY_FRONT, Rect2(hat_at, NY_FRONT.get_size() * k), false, tint)
-	elif look.hat == HAT_CAPTAIN:
-		var hat_at := FRONT_FACE.position + (CAPTAIN_FRONT_ORIGIN - FRONT_BOUNDS.position) * k
-		canvas.draw_texture_rect(CAPTAIN_FRONT, Rect2(hat_at, CAPTAIN_FRONT.get_size() * k), false, tint)
-	elif look.hat == HAT_COURIER:
-		var hat_at := FRONT_FACE.position + (COURIER_FRONT_ORIGIN - FRONT_BOUNDS.position) * k
-		canvas.draw_texture_rect(COURIER_FRONT, Rect2(hat_at, COURIER_FRONT.get_size() * k), false, tint)
+	if look.hat != 0:
+		_front_layer(canvas, HeadLayers.texture("hat", look.hat, "front"), HeadLayers.rect("hat", look.hat, "front"), k,
+			tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## A hair or hat layer whose crop covers `crop` on the front head canvas.
+static func _front_layer(canvas: CanvasItem, texture: Texture2D, crop: Rect2, k: float, tint: Color) -> void:
+	canvas.draw_texture_rect(texture, Rect2(FRONT_FACE.position + (crop.position - FRONT_BOUNDS.position) * k,
+		crop.size * k), false, tint)
 
 
 ## Atlas front bodies at the B stature: collar on the higher B neck, soles on the ground line.

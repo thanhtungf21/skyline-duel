@@ -9,6 +9,7 @@ const Rig = preload("res://equipment/avatar_rig.gd")
 const BattleRig = preload("res://equipment/battle_avatar.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const StyleArt = preload("res://equipment/style_b_art.gd")
+const HeadLayers = preload("res://equipment/head_layers.gd")
 
 var failed := false
 
@@ -26,9 +27,11 @@ func _run() -> void:
 	_check_prone_breath_and_hit()
 	_check_weapon_transfer()
 	_check_authored_profiles()
+	_check_head_layer_table()
+	await _check_stand_in_hat()
 	await _check_poses()
 	if not failed:
-		print("PASS: layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
+		print("PASS: head layer table, stand-in hat, layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
 	quit(int(failed))
 
 
@@ -120,6 +123,71 @@ func _check_authored_profiles() -> void:
 		and face_rig._style_b_face({"expression": "", "tint": Color.WHITE}, {"low_health": true}) == "sad"
 		and face_rig._style_b_face({"expression": "ko", "tint": Color.WHITE}, {}) == "blink",
 		"Style B picks the crying, sad and closed-eye faces from the rig state")
+
+
+## Every row of the model B head layer table (art/equipment/body/chuan/layers.json) is usable: the
+## textures exist, the declared size is the texture at its scale, the crop stays on its head canvas,
+## and no look number or catalog item is claimed twice.
+func _check_head_layer_table() -> void:
+	var table: Dictionary = HeadLayers.table()
+	for slot: String in ["hair", "hat"]:
+		var numbers := {}
+		var items := {}
+		for id: String in table[slot]:
+			var look: Dictionary = table[slot][id]
+			var number := int(look.index)
+			_check(not numbers.has(number), "%s %s reuses look number %d" % [slot, id, number])
+			numbers[number] = id
+			_check(slot == "hair" or number != 0, "Hat %s does not take number 0 (no hat)" % id)
+			for item: String in look.items:
+				_check(not items.has(item), "%s item %s is claimed by %s and %s" % [slot, item, items.get(item), id])
+				items[item] = id
+				_check(HeadLayers.ids(slot).get(item, -1) == number, "%s maps %s to %d" % [slot, item, number])
+			for view: String in HeadLayers.VIEWS:
+				_check(look.has(view), "%s %s has a %s view" % [slot, id, view])
+				if not look.has(view):
+					continue
+				var layer: Dictionary = look[view]
+				var crop := HeadLayers.rect(slot, number, view)
+				var canvas_rect := Rect2(Vector2.ZERO, HeadLayers.canvas(view))
+				_check(canvas_rect.encloses(crop), "%s %s %s crop %s stays on its head canvas" % [slot, id, view, crop])
+				for key: String in ["texture", "under_hat"]:
+					if not layer.has(key):
+						continue
+					var path: String = HeadLayers.DIR + layer[key]
+					_check(ResourceLoader.exists(path), "%s %s texture %s exists" % [slot, id, path])
+					if ResourceLoader.exists(path):
+						var size := (load(path) as Texture2D).get_size() * float(layer.scale)
+						_check(size.is_equal_approx(crop.size), "%s %s %s size %s matches %s at scale %s"
+							% [slot, id, key, crop.size, size, layer.scale])
+	_check(HeadLayers.entry("hair", 0).has("side"), "The short hair (number 0) has an entry")
+
+
+## A hat that exists only as images and a table row is worn and drawn: no drawing code names it.
+func _check_stand_in_hat() -> void:
+	var ny: Dictionary = HeadLayers.table().hat.hat_ny
+	var stand_in := ny.duplicate(true)
+	stand_in.index = 99
+	stand_in.items = ["hat_stand_in"]
+	stand_in.side.origin = [ny.side.origin[0] + 10, ny.side.origin[1]]
+	HeadLayers.add("hat", "hat_stand_in", stand_in)
+	var gear := Catalog.clothing_parts("shirt_pilot")
+	gear.merge({"hat": "hat_stand_in", "hair": "hair_bob"})
+	var look := ProfileArt.look(gear)
+	_check(look.get("hat") == 99 and StyleArt.applies(look), "A table-only hat resolves to its number and draws on the B head")
+	_check(HeadLayers.flag("hat", 99, "hair_under_hat") and HeadLayers.rect("hat", 99, "side").position == Vector2(308, 177),
+		"The stand-in hat reads its flags and crop from its row")
+	var canvas := Node2D.new()
+	root.add_child(canvas)
+	canvas.draw.connect(func() -> void:
+		StyleArt.draw_head(canvas, Transform2D(0.0, Vector2(100, 100)), look, Color.WHITE, 0.0, "")
+		StyleArt.draw_front(canvas, Transform2D(0.0, Vector2(200, 100)), look, Color.WHITE), CONNECT_ONE_SHOT)
+	canvas.queue_redraw()
+	await process_frame
+	canvas.queue_free()
+	HeadLayers.remove("hat", "hat_stand_in")
+	_check(not ProfileArt.HAT_IDS.has("hat_stand_in") and ProfileArt.look(gear).is_empty(),
+		"Removing the row retires the stand-in hat")
 
 
 func _check_prone_ground_pose() -> void:

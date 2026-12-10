@@ -1757,7 +1757,12 @@ func _check_lobby() -> void:
 	_check(workshop.item_cells.size() > 1 and workshop.prop_cells.size() > 0 and workshop.stone_slots.size() == 3,
 		"The forge shows the bench, the equipment grid and the prop grid together")
 	await _mouse_click(workshop.item_cells[1].get_global_rect().get_center())
-	_check(workshop.target_id == workshop._forgeable_ids()[1], "Clicking an equipment cell puts it on the bench")
+	_check(workshop.target_id == workshop._shown_targets()[1], "Clicking an equipment cell puts it on the bench")
+	workshop._choose_filter("glasses")
+	_check(Catalog.item(workshop.target_id).slot_type == "glasses" and workshop.item_cells.size() == workshop._shown_targets().size()
+		and workshop._shown_targets().size() <= 14 and workshop._target_kinds().size() >= 4,
+		"The equipment grid filters by kind and glasses can be forged")
+	workshop._choose_filter("hat")
 	await _mouse_click(workshop.item_cells[0].get_global_rect().get_center())
 	var forge_tier_one := Stones.key("enhance", 1)
 	var forge_tier_two := Stones.key("enhance", 2)
@@ -1878,7 +1883,7 @@ func _check_lobby() -> void:
 	for cell in workshop.prop_cells:
 		if cell.get_meta("stone_id") == Stones.key("attack", 1):
 			attack_cell = cell
-	_check(attack_cell != null and workshop.item_cells.size() == workshop._forgeable_ids().size(),
+	_check(attack_cell != null and workshop.item_cells.size() == workshop._shown_targets().size(),
 		"Hợp thành shows the equipment row and the owned attribute stones")
 	await _mouse_click(attack_cell.get_global_rect().get_center())
 	_check(workshop.stone_id == Stones.key("attack", 1) and not workshop.action_button.disabled,

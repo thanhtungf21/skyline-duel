@@ -191,15 +191,18 @@ func _build_stones() -> void:
 		_stone_stock(right, "Đá trong kho", "Chọn loại đá để dung luyện", owned, 4, 4)
 	else:
 		# One row of equipment while it fits, two when it does not; the stones take the rest.
-		var item_rows := 1 if targets.size() <= 7 else 2
+		var shown := _shown_targets()
+		var item_rows := 1 if shown.size() <= 7 else 2
 		S.label(right, Rect2(12, 3, 110, 22), "① Trang bị", 14)
-		_hint(right, 4, "Chọn món cần hợp thành")
+		if _target_kinds().size() < 2:
+			_hint(right, 4, "Chọn món cần hợp thành")
+		_target_tabs(right)
 		for index in item_rows * 7:
 			var bounds := Rect2(11 + index % 7 * 50, 26 + index / 7 * 50, 48, 48)
-			if index >= targets.size():
+			if index >= shown.size():
 				S.panel(right, bounds, S.PAPER, S.EDGE, 8)
 				continue
-			var id := targets[index]
+			var id := shown[index]
 			var cell := _slot(right, bounds, id == target_id, _choose_target.bind(id))
 			cell.tooltip_text = _target_name(id)
 			S.show_item(S.item_image(cell, Rect2(4, 4, 40, 40)), Catalog.item(id))
@@ -402,6 +405,68 @@ func _focus_stone() -> void:
 			return
 
 
+## Equipment kinds the "① Trang bị" grid filters by; a tab shows only when the profile owns one.
+const TARGET_KINDS := [["hat", "Nón"], ["shirt", "Áo"], ["glasses", "Kính"], ["ring", "Nhẫn"],
+	["bracelet", "Vòng"], ["weapon", "Vũ khí"]]
+## Slot the equipment grid shows; follows the item on the bench until a tab is pressed.
+var target_filter := ""
+
+
+func _target_slot(id: String) -> String:
+	return String(Catalog.item(id).get("slot_type", ""))
+
+
+func _target_kinds() -> Array:
+	var owned := {}
+	for id in _forgeable_ids():
+		owned[_target_slot(id)] = true
+	return TARGET_KINDS.filter(func(kind: Array) -> bool: return owned.has(kind[0]))
+
+
+## Forgeable items of the slot the grid shows, so each tab fits the 14 cells.
+func _shown_targets() -> PackedStringArray:
+	var kinds := _target_kinds()
+	var slots := kinds.map(func(kind: Array) -> String: return kind[0])
+	var own := _target_slot(target_id)
+	if slots.has(own):
+		target_filter = own
+	elif not slots.has(target_filter):
+		target_filter = slots[0] if not slots.is_empty() else ""
+	var ids := PackedStringArray()
+	for id in _forgeable_ids():
+		if _target_slot(id) == target_filter:
+			ids.append(id)
+	return ids
+
+
+## Tabs on the title row of the equipment grid, where the hint used to sit.
+func _target_tabs(parent: Control) -> void:
+	var kinds := _target_kinds()
+	if kinds.size() < 2:
+		return
+	var width := 236.0 / kinds.size()
+	for index in kinds.size():
+		var kind: Array = kinds[index]
+		var on: bool = kind[0] == target_filter
+		var tab := S.button(parent, Rect2(122 + index * width, 3, width - 3, 22), kind[1], S.MINT if on else S.PAPER,
+			S.INK, S.TEAL if on else S.EDGE)
+		tab.add_theme_font_size_override("font_size", 12)
+		tab.disabled = running
+		tab.pressed.connect(_choose_filter.bind(kind[0]))
+
+
+func _choose_filter(slot: String) -> void:
+	if slot == _target_slot(target_id):
+		return
+	target_filter = slot
+	for id in _forgeable_ids():
+		if _target_slot(id) == slot:
+			target_id = id
+			break
+	_result = ""
+	_build()
+
+
 func _forgeable_ids() -> PackedStringArray:
 	var ids := PackedStringArray()
 	for record in profile.items:
@@ -524,15 +589,18 @@ func _build_enhance() -> void:
 	# Stock: equipment on top, enhancement stones and charms below, like the two Gunny bag grids.
 	var right := K.field(surface, Rect2(514, 52, 370, 262))
 	S.label(right, Rect2(12, 3, 110, 22), "① Trang bị", 14)
-	var item_hint := S.label(right, Rect2(122, 4, 236, 20), "Chọn món cần cường hóa", 13, S.MUTED)
-	item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if _target_kinds().size() < 2:
+		var item_hint := S.label(right, Rect2(122, 4, 236, 20), "Chọn món cần cường hóa", 13, S.MUTED)
+		item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_target_tabs(right)
+	var shown := _shown_targets()
 	item_cells.clear()
 	for index in 14:
 		var bounds := Rect2(11 + index % 7 * 50, 26 + index / 7 * 50, 48, 48)
-		if index >= targets.size():
+		if index >= shown.size():
 			S.panel(right, bounds, S.PAPER, S.EDGE, 8)
 			continue
-		var id := targets[index]
+		var id := shown[index]
 		var cell := _slot(right, bounds, id == target_id, _choose_target.bind(id))
 		cell.disabled = running
 		cell.tooltip_text = _target_name(id)
@@ -674,14 +742,14 @@ func _toggle(parent: Control, bounds: Rect2, text: String, on: bool, enabled: bo
 
 func _focus_items() -> void:
 	if not item_cells.is_empty():
-		item_cells[maxi(0, _forgeable_ids().find(target_id))].grab_focus()
+		item_cells[maxi(0, _shown_targets().find(target_id))].grab_focus()
 
 
 func _choose_target(id: String) -> void:
 	target_id = id
 	_result = ""
 	_build()
-	(action_button if not action_button.disabled else item_cells[_forgeable_ids().find(id)]).grab_focus()
+	(action_button if not action_button.disabled else item_cells[maxi(0, _shown_targets().find(id))]).grab_focus()
 
 
 func _can_add_enhance_stone(id: String) -> bool:

@@ -105,14 +105,18 @@ static func admin_stat_bonus(profile: Dictionary) -> Dictionary:
 	return bonus
 
 
+## Slots whose items can be enhanced and composed, whatever their `kind` (a hat or glasses may be cosmetic
+## in the catalog). Ring and bracelet are listed ahead of the day they open.
+const FORGE_SLOTS := ["hat", "shirt", "glasses", "ring", "bracelet", "weapon"]
+
+
 static func can_forge(definition: Dictionary) -> bool:
-	return (definition.get("kind") in ["stat_gear", "weapon"]
-		and definition.get("slot_type") in ["hat", "shirt", "weapon"] and Catalog.can_equip(definition.item_id))
+	return definition.get("slot_type") in FORGE_SLOTS and Catalog.can_equip(definition.item_id)
 
 
 static func upgrade_stats(profile: Dictionary, loadout: Dictionary) -> Dictionary:
 	var bonus := {"attack": 0, "defence": 0, "agility": 0, "luck": 0}
-	for slot in ["hat", "shirt", "weapon"]:
+	for slot in FORGE_SLOTS:
 		var id: String = loadout.get(slot, "")
 		if not can_forge(Catalog.item(id)):
 			continue

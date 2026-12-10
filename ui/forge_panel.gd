@@ -46,6 +46,7 @@ var surface: Panel
 var _result := ""
 ## Cường hóa tab after the Gunny PC Tiệm rèn: charm slots with buy buttons, stones in a cross around the item,
 ## chance split by source, hammer, and equipment and prop grids.
+## Bench stones by slot; "" is an empty slot. Taking one out leaves a hole, the others do not shift.
 var enhance_stones: Array[String] = []
 var last_enhance_stone := ""
 ## Luck charm id used by the next attempt, "" for none; one attempt takes at most one luck charm.
@@ -418,6 +419,8 @@ func _target_name(id: String) -> String:
 func _enhance_request() -> Dictionary:
 	var stacks := {}
 	for id in enhance_stones:
+		if id.is_empty():
+			continue
 		stacks[id] = int(stacks.get(id, 0)) + 1
 	return {"stones": stacks, "lucky": lucky, "protect": protect}
 
@@ -467,7 +470,7 @@ func _build_enhance() -> void:
 	stone_slots.clear()
 	for index in Stones.MAX_ENHANCE_STONES:
 		var bounds: Rect2 = [Rect2(180, 8, 68, 68), Rect2(268, 94, 68, 68), Rect2(180, 180, 68, 68)][index]
-		var filled := index < enhance_stones.size()
+		var filled := index < enhance_stones.size() and not enhance_stones[index].is_empty()
 		var addable := not filled and _can_add_enhance_stone(last_enhance_stone)
 		var cell := _slot(left, bounds, filled, _set_stone_slot.bind(index))
 		cell.disabled = running or not (filled or addable)
@@ -681,8 +684,25 @@ func _choose_target(id: String) -> void:
 
 
 func _can_add_enhance_stone(id: String) -> bool:
-	return not running and enhance_stones.size() < Stones.MAX_ENHANCE_STONES \
+	var used := enhance_stones.size() - enhance_stones.count("")
+	return not running and not id.is_empty() and used < Stones.MAX_ENHANCE_STONES \
 		and Stones.count(profile, id) > enhance_stones.count(id)
+
+
+## Put a stone in the first empty slot (a hole left by a removal, else the next one).
+func _put_stone(id: String) -> void:
+	var hole := enhance_stones.find("")
+	if hole >= 0:
+		enhance_stones[hole] = id
+	else:
+		enhance_stones.append(id)
+
+
+## Empty one slot without moving the others; only trailing empties are dropped.
+func _take_stone(index: int) -> void:
+	enhance_stones[index] = ""
+	while not enhance_stones.is_empty() and enhance_stones.back().is_empty():
+		enhance_stones.pop_back()
 
 
 func _choose_prop(id: String) -> void:
@@ -692,7 +712,7 @@ func _choose_prop(id: String) -> void:
 	if not _can_add_enhance_stone(id):
 		return
 	last_enhance_stone = id
-	enhance_stones.append(id)
+	_put_stone(id)
 	_result = ""
 	_build()
 	for cell in prop_cells:
@@ -702,10 +722,16 @@ func _choose_prop(id: String) -> void:
 
 
 func _set_stone_slot(index: int) -> void:
-	if index < enhance_stones.size():
-		enhance_stones.remove_at(index)
+	if index < enhance_stones.size() and not enhance_stones[index].is_empty():
+		_take_stone(index)
 	elif _can_add_enhance_stone(last_enhance_stone):
-		enhance_stones.append(last_enhance_stone)
+		# Fill exactly the slot pressed, even when an earlier one is empty.
+		if index < enhance_stones.size():
+			enhance_stones[index] = last_enhance_stone
+		else:
+			while enhance_stones.size() < index:
+				enhance_stones.append("")
+			enhance_stones.append(last_enhance_stone)
 	_result = ""
 	_build()
 	(stone_slots[index] if not stone_slots[index].disabled else action_button).grab_focus()
@@ -787,10 +813,14 @@ func _enhance_once() -> void:
 	var available: Dictionary = profile.stones.duplicate()
 	for index in range(enhance_stones.size() - 1, -1, -1):
 		var id := enhance_stones[index]
+		if id.is_empty():
+			continue
 		if int(available.get(id, 0)) > 0:
 			available[id] -= 1
 		else:
-			enhance_stones.remove_at(index)
+			enhance_stones[index] = ""
+	while not enhance_stones.is_empty() and enhance_stones.back().is_empty():
+		enhance_stones.pop_back()
 	_build()
 	if result == OK:
 		_show_banner(success)

@@ -1655,9 +1655,13 @@ func _check_lobby() -> void:
 	_check(workshop.enhance_stones == [forge_tier_one, forge_tier_two, forge_tier_one],
 		"Left click can still add a stone, and the fourth stone is blocked")
 	await _mouse_click(workshop.stone_slots[1].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
-	_check(workshop.enhance_stones == [forge_tier_one, forge_tier_one],
-		"Right click removes only the selected bench stone")
-	await _mouse_click(workshop.stone_slots[0].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(workshop.enhance_stones == [forge_tier_one, "", forge_tier_one],
+		"Right click removes only the selected bench stone and leaves the others in place")
+	await _mouse_click(workshop.prop_cells[1].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(workshop.enhance_stones == [forge_tier_one, forge_tier_two, forge_tier_one],
+		"Right click in the bag fills the first empty bench slot")
+	await _mouse_click(workshop.stone_slots[1].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await _mouse_click(workshop.stone_slots[2].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	await _mouse_click(workshop.stone_slots[0].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	_check(workshop.enhance_stones.is_empty() and workshop.action_button.disabled
 		and Stones.count(Profile.load_profile(), forge_tier_one) == 3,
@@ -1708,7 +1712,7 @@ func _check_lobby() -> void:
 	workshop.continuous = true
 	await _mouse_click(workshop.action_button.get_global_rect().get_center())
 	_check(workshop.banner.visible and workshop.status.text.begins_with("Thành công"), "A forge shows the result banner")
-	_check(not workshop.running and workshop.enhance_stones == [forge_tier_one]
+	_check(not workshop.running and workshop.enhance_stones == ["", forge_tier_one]
 		and Stones.count(Profile.load_profile(), forge_tier_one) == 2,
 		"Continuous enhancement stops when one tier runs out and keeps the remaining selection")
 	_check(workshop.notice != null and workshop.status.text.contains("Đã dừng rèn liên tục"),

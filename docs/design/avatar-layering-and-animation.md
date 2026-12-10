@@ -107,18 +107,17 @@ Nguyên tắc: hoạt ảnh chỉ đọc sự kiện từ `MatchRules` và khôn
 
 | Trạng thái | Kích hoạt | Thân và đầu | Trang bị | Thời lượng, easing |
 | --- | --- | --- | --- | --- |
-| Đứng yên | Mặc định | Thân co giãn dọc 1,00–1,02. Đầu trễ khoảng 80 ms. | Đuôi tóc và tai mũ lắc ±3°, trễ sau đầu. | Vòng 1,6 s, sine. Lệch pha theo ghế. Dùng cả ở sảnh và màn Trang bị. |
+| Đứng yên | Mặc định | Không thở, không co giãn khung (MB-16). Trong trận: mỗi vòng lắc đầu một lần và nháy mắt hai lần. | Đuôi tóc và tai mũ lắc ±3°, trễ sau đầu. | Vòng 3,6 s theo `STAND` của DDTank: lắc đầu từ 0,6 s trong 0,64 s (hai nhịp, tối đa 0,1 rad), nháy ở 2,36 s và 3,36 s, mỗi lần 0,24 s. Lệch pha theo ghế. |
 | Đổi đồ (preview) | Chọn món | Nhún nhẹ. | Món mới bật 0,9→1,0. | 180 ms, ease-out back. |
 | Di chuyển | `move_active` ≠ 0 | Lắc người theo bước. | Tóc và mũ xóc theo bước. | Chu kỳ khoảng 0,3 s/bước. |
 | Ngắm | Đổi góc | Đầu nghiêng theo khoảng 20% góc ngắm. | Vũ khí, tay gần và tay xa theo góc. | Theo tức thời. |
 | Tích lực | Đang giữ | Ngả ra sau 1–2 px theo lực. Rung nhẹ khi trên 90%. | | Theo lực. |
 | Bắn | Đạn rời nòng | Thân giật ngược 2–3 px. | Vũ khí giật, mũ nảy 1 px. | Giật 60–80 ms, về 200 ms ease-out. |
-| Trúng nhẹ | Mất HP dưới ngưỡng, ví dụ < 15% HP tối đa | Lóe trắng 60 ms rồi đỏ. Bẹp 0,92/1,08. Đẩy lùi 4 px ra xa điểm nổ. Mặt "đau". | Mũ và tóc trễ một nhịp rồi về. Vũ khí không đổi màu. | 250 ms ease-out. |
+| Trúng nhẹ | Mất HP dưới ngưỡng, ví dụ < 15% HP tối đa | Lóe trắng 60 ms rồi đỏ. Đẩy lùi 4 px ra xa điểm nổ, không bẹp khung. Mặt khóc 1,2 s, đầu run nhẹ tắt dần. | Mũ và tóc trễ một nhịp rồi về. Vũ khí không đổi màu. | 250 ms ease-out. |
 | Trúng nặng | Mất HP từ ngưỡng trở lên, bạo kích, trúng thẳng | Như trúng nhẹ, đẩy lùi 8 px. Rung màn hình nhẹ. | Mũ bật lên khoảng 6 px rồi rơi lại. | 400 ms. |
 | Tự trúng | Sát thương lên chính mình | Như trúng nhẹ hoặc nặng, cộng nét mặt khác để phân biệt. | | |
-| Máu thấp | HP < 25% | Mặt mệt. Thở chậm và sâu hơn. | | Vòng 2,2 s. |
 | Dùng đạo cụ | Chọn +1, +2, x3, Tăng, Nộ, Khiên | Giơ tay gần lên, vòng sáng màu đạo cụ dưới chân. | Biểu tượng đạo cụ nổi trên đầu. | 300 ms. Bỏ chọn: ngược lại 200 ms. |
-| Bị Băng | event `freeze` trúng | Phủ xanh, co người, ngừng thở. | Chuyển động phụ dừng. | Vào 200 ms. Vỡ băng: rung 150 ms rồi về. |
+| Bị Băng | event `freeze` trúng | Phủ xanh, co người, dừng lắc đầu và nháy mắt. | Chuyển động phụ dừng. | Vào 200 ms. Vỡ băng: rung 150 ms rồi về. |
 | Bay | event `teleport` | Khom 120 ms → bay theo quỹ đạo đạn → bẹp khi đáp 100 ms. | Tóc và mũ bay ngược hướng di chuyển. | Theo thời gian đạn. |
 | Gục | HP về 0 | Ngã ra sau. Mặt "gục". Màu xám dần. | Vũ khí rơi xuống đất, mũ lệch. | 500 ms ease-in, xám dần 300 ms. |
 | Rơi (SD-09) | event `fall` sau hố hoặc khi đi vào hố | Kéo dọc nhẹ khi rơi, bẹp 0,9/1,12 khi đáp. Rơi khỏi sân thì đi hết xuống dưới đáy màn. | | Trọng lực 1.800 px/s², 0,12–0,8 s, đáp 120 ms. Hạt nhân trễ 0,2 s sau chớp. |
@@ -162,18 +161,17 @@ Ngày 2026-12-02 trên nhánh `sd-11/xep-lop-hoat-anh`. [Tờ mẫu 42 ô](../..
 
 | Trạng thái | Nguồn kích hoạt trong arena | Đã làm |
 | --- | --- | --- |
-| Đứng yên | Mặc định, cả sảnh/phòng/Trang bị | Thân thở 1,6 s, đầu trễ nhịp, đuôi tóc lắc. |
+| Đứng yên | Mặc định | Trận: vòng 3,6 s lắc đầu một lần, nháy mắt hai lần, không thở. Sảnh, Trang bị: hình chính diện đứng yên. |
 | Đổi đồ | `_pick` ở màn Trang bị | Nhún 180 ms, mũ bật. |
 | Di chuyển | Chân đổi tọa độ trong pha ngắm | Lắc bước 0,3 s, mũ xóc. |
 | Chỉnh góc | Ghế đang ngắm | Đầu ngẩng theo góc, tay buông và đường ngắm chỉ hướng. |
 | Tích lực | Bắt đầu giữ lệnh bắn | Nâng vũ khí theo góc, ngả ra sau theo lực và rung khi trên 90%. Hủy tích lực thì hạ tay. |
 | Bắn | Sự kiện `launch` của mỗi phát | Giật thân 2,5 px, súng lùi 4 px, 70 + 200 ms rồi hạ tay, kể cả khi đạn còn bay. |
-| Trúng nhẹ/nặng | Sự kiện `blast`, `lost` dưới/từ 150 HP | Lóe trắng 60 ms, đỏ dần, đẩy ra xa điểm nổ 4/8 px, bẹp, mặt đau, mũ xóc. |
+| Trúng nhẹ/nặng | Sự kiện `blast`, `lost` dưới/từ 150 HP | Lóe trắng 60 ms, đỏ dần, đẩy ra xa điểm nổ 4/8 px, mặt khóc 1,2 s, đầu run, mũ xóc. Không bẹp khung. |
 | Đạo cụ, kỹ năng, Nộ | Chọn món, dùng kỹ năng, bật Nộ | Nhún và vòng sáng màu món dưới chân, 300 ms. |
-| Bị Băng | `frozen` | Phủ xanh, ngừng thở, ngừng lò xo. |
+| Bị Băng | `frozen` | Phủ xanh, dừng lắc đầu, nháy mắt và lò xo. |
 | Bay | Sự kiện `teleport` | Khom 120 ms, bay theo cung, bẹp khi đáp 100 ms. Bóng chạy trên mặt đất. |
 | Bắt đầu lượt | `active` đổi trong pha ngắm | Nhảy 4 px, 200 ms. |
-| Máu thấp | HP ≤ 250 | Mặt mệt. |
 | Gục | HP về 0 | Ngã ra sau 500 ms, xám dần, tay buông, mặt gục. |
 | Thắng | Trận kết thúc, đối thủ hết máu | Nhảy lặp, mặt vui. |
 
@@ -508,14 +506,17 @@ Nghiệm thu SD-11 gồm Lựu Đạn với Phi công và Trinh sát, hai hướ
 
 Trong Gunny 4.1, cuối cú đánh chuyển sang `HIDEGUN` hoặc `HIDETHROWS` và gọi nhãn `end`. Bộ điều khiển ẩn clip khi rời hành động bắn, và đầu lượt cho nhân vật về `standAction` rồi gỡ clip. Skyline áp dụng cùng thứ tự ra đòn, thu tay, về tư thế nghỉ. Sau khi ném, tay trống hạ về đất và món đeo hông hiện lại ở tư thế nghỉ. Pháo giữ chuyển động thu về chốt đeo lưng của Skyline. [Pha thu vũ khí](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/actions/ShootBombAction.as#L76-L116) · [Dọn clip đầu lượt](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/GamePlayer.as#L918-L929)
 
-### Thở khi nằm và phản ứng trúng đòn
+### Đứng yên và trúng đòn trong trận (MB-16)
 
-DDTank 4.1 vẽ tay các khung nghỉ. `STAND` dùng 6 ô trong 91 nhịp để lắc thân và chớp mắt. Khi thấp máu, client có 33% chuyển sang `STAND_LACK_HP`, gồm 4 ô thở dồn. `HIT` đi qua 5 ô trong 20 nhịp. Skyline dựng các nhịp này bằng code trên 3 hình thân, nên đổi phong cách hình không phải vẽ thêm khung. [Dãy khung](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/GameCharacter.as#L31-L83) · [Chọn dãy khi hết vòng](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/GameCharacter.as#L293-L368)
+Người dùng chốt ngày 2026-12-10: bỏ thở, hoạt ảnh trong trận chỉ phân biệt còn sống hay đã gục và giống nhau cho mọi nhân vật; máu thấp không có dáng hay mặt riêng. Khung vẽ sẵn (thân, đầu B, atlas) chỉ được dời, xoay và co đều; không co giãn không đều ở bất kỳ trạng thái nào. `tests/avatar_layers.gd` kiểm tỷ lệ trục của khung B khi đứng yên, bò, trúng nặng, bạo kích và cầm vũ khí.
 
-- **Thở khi nằm.** Chu kỳ 3,2 giây như lúc đứng. Rig ghép lớp nhấc ngực bằng cách xoay thân quanh hông. Atlas nhìn ngang giãn thân lên từ đường sàn, đầu và vũ khí đeo đi theo. Ở cỡ 960×540, đầu dịch khoảng 1 px mỗi phía. Khi thấp máu, nhịp nhanh gấp đôi và sâu gấp 1,5. Nhịp thở tắt dần khi bò và dừng hẳn khi giữ lực, bắn, bị Băng, bay, gục hoặc bật Giảm chuyển động.
-- **Trúng đòn khi nằm.** Thân trượt theo mặt đất về phía bị đẩy (khoảng 3 px với đòn nhẹ, 6 px với đòn nặng), dẹt xuống tại điểm tì và đầu ngửa ra sau. Mặt atlas đổi sang mắt nhắm và miệng há. Nháy trắng và màu đau giữ như cũ. Bạo kích mạnh hơn đòn nặng 1,4 lần. Khi bật Giảm chuyển động, các mức này giảm một nửa. Đang cầm vũ khí thì thân atlas không trượt, để tay rời vẫn nằm đúng trên báng.
+DDTank 4.1 làm cùng cách: `STAND` là vòng 90 khung (3,6 s ở 25 khung/giây), thân đứng một khung, lắc đầu một lần (khung 6→9→6) và nhắm mắt hai lần; mỗi nhân vật bắt đầu ở chỉ số ngẫu nhiên. Mất máu gọi `CRY`: 30 khung (1,2 s), ba khung khóc luân phiên, không biến dạng thân. [Dãy khung](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/GameCharacter.as#L31-L83) · [Chọn dãy khi hết vòng](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/GameCharacter.as#L293-L368) · [Khóc khi mất máu](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/GamePlayer.as#L639-L650)
 
-[Thở và trúng đòn](../../equipment/battle_avatar.gd) · [Gốc thân khi nằm](../../equipment/avatar_rig.gd) · [Mặt đau trên atlas](../../equipment/profile_avatar_art.gd) · [Kịch bản chụp](../../tools/captures/sd11_tho_va_trung_don.gd)
+- **Đứng yên.** Vòng 3,6 s lệch pha theo ghế (`phase`). Lắc đầu bắt đầu ở 0,6 s, dài 0,64 s: hai nhịp qua lại, biên độ tối đa 0,1 rad quanh cổ, vào và ra êm. Nháy mắt ở 2,36 s và 3,36 s, mỗi lần 0,24 s. Không lắc đầu khi đang cầm vũ khí hoặc bị Băng; không nháy khi đang khóc, bị Băng hoặc bật Giảm chuyển động.
+- **Trúng đòn.** Thân trượt theo mặt đất về phía bị đẩy (khoảng 3 px với đòn nhẹ, 6 px với đòn nặng), đầu ngửa ra sau, nháy trắng rồi màu đau. Mặt khóc giữ 1,2 s sau mỗi lần trúng (khung `cry` của đầu B, mặt đau của atlas và rig ghép lớp), đầu run 7 nhịp/giây, biên độ 0,035 rad tắt dần. Bạo kích đẩy mạnh hơn đòn nặng 1,4 lần. Đang cầm vũ khí thì thân atlas không trượt, để tay rời vẫn nằm đúng trên báng.
+- **Hướng chính diện** (Phòng chờ, Trang bị) chỉ nhận dời và xoay của gốc thân (`AvatarRig.front_actor`).
+
+[Đứng yên và trúng đòn](../../equipment/avatar_rig.gd) · [Áp vào thân nằm](../../equipment/battle_avatar.gd) · [Mặt đau trên atlas](../../equipment/profile_avatar_art.gd) · [Kịch bản chụp](../../tools/captures/sd11_dung_yen_trung_don.gd)
 
 ### Tỷ lệ nhân vật và sân
 

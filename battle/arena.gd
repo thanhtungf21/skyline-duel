@@ -18,8 +18,6 @@ const LIGHTNING_FLASH_DURATION := 0.16
 const TRAIL_LENGTH := 9
 ## Damage from one blast at or above this plays the heavy hit pose.
 const HEAVY_HIT := 150
-## A seat is in low health at or below this share of its own max HP.
-const LOW_HEALTH_SHARE := 0.25
 const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Color("#9fe3ff"), Color("#c3f584"),
 	Color("#ff7b6b"), Color("#ff5d5d"), Color("#ffb347"), Color("#ff9b88"), Color("#ff8b79"), Color("#ff6b64")]
 const SKILL_COLORS := [Color("#8ecae6")]
@@ -1155,7 +1153,6 @@ func _draw() -> void:
 				and index == volley_shooter and match_state.rounds_left > 0,
 			"frozen": frozen,
 			"finished": finished,
-			"low_health": alive and match_state.health[index] <= match_state.max_hp[index] * LOW_HEALTH_SHARE,
 			"winner": finished and alive and match_state.winner == index,
 			"muzzle": MatchRules.MUZZLE_OFFSET,
 			})

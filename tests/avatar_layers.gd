@@ -25,7 +25,8 @@ func _run() -> void:
 	_check_layers()
 	_check_hair_under_hats()
 	_check_prone_ground_pose()
-	_check_prone_breath_and_hit()
+	_check_idle_and_hit()
+	await _check_b_frame_aspect()
 	_check_weapon_transfer()
 	_check_authored_profiles()
 	_check_head_layer_table()
@@ -33,7 +34,7 @@ func _run() -> void:
 	await _check_poses()
 	await _check_held_arm()
 	if not failed:
-		print("PASS: head layer table, stand-in hat, layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
+		print("PASS: idle loop, crying, B frame aspect, head layer table, stand-in hat, layer cuts, hair under every hat, joint colours, poses, hide switches, attach rules and Round Glasses fit")
 	quit(int(failed))
 
 
@@ -121,10 +122,17 @@ func _check_authored_profiles() -> void:
 		and not StyleB.applies(Rig.new({"frame": "female"})._profile_look())
 		and not StyleB.applies({}), "Retired or unfitted pieces keep the authored atlas")
 	var face_rig := BattleRig.new({"outfit": "outfit_male_pilot", "hat": "hat_aviator"})
-	_check(face_rig._style_b_face({"expression": "hurt", "tint": Color.WHITE}, {}) == "cry"
-		and face_rig._style_b_face({"expression": "", "tint": Color.WHITE}, {"low_health": true}) == "sad"
+	face_rig.time = 1.0 - face_rig.phase
+	_check(face_rig._style_b_face({"expression": "", "tint": Color.WHITE}, {"low_health": true}) == ""
 		and face_rig._style_b_face({"expression": "ko", "tint": Color.WHITE}, {}) == "blink",
-		"Style B picks the crying, sad and closed-eye faces from the rig state")
+		"Style B shuts the eyes when knocked out and has no low-health face")
+	face_rig.play_hit(false, -1.0, 1.0)
+	face_rig.advance_ground(BattleRig.CRY_TIME - 0.1, true, 0.0)
+	_check(face_rig._style_b_face({"expression": "", "tint": Color.WHITE}, {}) == "cry",
+		"Style B keeps crying after the hit reaction ends")
+	face_rig.advance_ground(0.2, true, 0.0)
+	_check(face_rig._style_b_face({"expression": "", "tint": Color.WHITE}, {}) != "cry",
+		"Style B stops crying after %.1f s" % BattleRig.CRY_TIME)
 
 
 ## Every row of the model B head layer table (art/equipment/body/chuan/layers.json) is usable: the
@@ -224,36 +232,85 @@ func _check_prone_ground_pose() -> void:
 			rig.advance_ground(0.4, true, 0.0)
 
 
-func _check_prone_breath_and_hit() -> void:
-	var period := BattleRig.BREATH_PERIOD
-	_check(is_equal_approx(BattleRig.prone_breath(period / 4.0, false, 0.0), 1.0)
-		and is_equal_approx(BattleRig.prone_breath(period / 8.0, true, 0.0), BattleRig.LOW_BREATH_DEPTH),
-		"Low health breathes twice as fast and deeper while lying")
-	_check(BattleRig.prone_breath(period / 4.0, false, 1.0) == 0.0, "Crawling fades the lying breath out")
+## MB-16: no breathing; the idle loop shakes the head once and blinks twice; a hit slides the lying
+## body, shows pain and cries for CRY_TIME; model B frames only move, turn and scale evenly.
+func _check_idle_and_hit():
+	var idle := BattleRig.new(Catalog.starter(), Color.WHITE)
+	var blinks := 0
+	var turned := 0
+	var was_blinking := false
+	for step in range(int(BattleRig.IDLE_PERIOD * 100.0)):
+		idle.time = step * 0.01 - idle.phase
+		var blinking := idle.is_blinking(Color.WHITE)
+		if blinking and not was_blinking:
+			blinks += 1
+		was_blinking = blinking
+		if absf(idle.idle_head_turn()) > 0.01:
+			turned += 1
+	_check(blinks == 2, "The idle loop blinks twice (%d)" % blinks)
+	_check(turned > 20 and turned * 0.01 < BattleRig.IDLE_SHAKE_TIME,
+		"The idle loop shakes the head once, within %.2f s" % BattleRig.IDLE_SHAKE_TIME)
 	for gear: Dictionary in [
 		{"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"},
 		{"outfit": "outfit_female_courier", "weapon": "weapon_fruit"},
 	]:
 		var rig := BattleRig.new(gear, Color.WHITE)
 		rig.advance_ground(1.0 / 60.0, true, 0.0)
-		rig.time = period / 4.0 - rig.phase
-		_check(is_equal_approx(rig._ground_options({}).prone_breath, 1.0), "Lying idle breathes")
-		_check(rig._ground_options({"charging": true}).prone_breath == 0.0
-			and rig._ground_options({"frozen": true}).prone_breath == 0.0, "Charging or Freeze holds the breath")
-		var inhale := rig.pose(Vector2.ZERO, 1.0, 45.0, 1.0, rig._ground_options({}))
-		rig.time += period / 2.0
-		var exhale := rig.pose(Vector2.ZERO, 1.0, 45.0, 1.0, rig._ground_options({}))
-		_check(inhale.body.get_rotation() < exhale.body.get_rotation(), "Breathing in lifts the lying chest")
+		_check(not rig._ground_options({}).has("prone_breath"), "Lying idle does not breathe")
 		var strength := []
 		for crit in [false, true]:
 			var hurt := BattleRig.new(gear, Color.WHITE)
 			hurt.play_hit(true, -1.0, 1.0, crit)
 			hurt.advance_ground(0.03, true, 0.0)
 			var hit := hurt.pose(Vector2.ZERO, 1.0, 45.0, 1.0, hurt._ground_options({}))
-			_check(hit.prone and hit.root.origin.x < -3.0 and hit.root.get_scale().y < 1.0
-				and hit.expression == "hurt", "A heavy hit slides the lying body back, flattens it and shows pain")
+			_check(hit.prone and hit.root.origin.x < -3.0 and hit.root.get_scale() == Vector2.ONE
+				and hit.expression == "hurt", "A heavy hit slides the lying body back without squashing it")
+			_check(hurt.is_crying() and absf(hurt.idle_head_turn()) == 0.0, "A hit cries instead of the idle shake")
+			hurt.advance_ground(BattleRig.CRY_TIME, true, 0.0)
+			_check(not hurt.is_crying(), "Crying ends after %.1f s" % BattleRig.CRY_TIME)
 			strength.append(hit.hit)
 		_check(strength[1] > strength[0], "A critical hit lands harder than a heavy one")
+	var front := Rig.new(Catalog.starter(), Color.WHITE)
+	front.start_fly(Vector2(0, 300), Vector2(200, 300))
+	front.advance(0.05)
+	var lifted := front.pose(Vector2(0, 300))
+	_check(lifted.root.get_scale() != Vector2.ONE
+		and Rig.front_actor(lifted.world, lifted.root).get_scale().is_equal_approx(lifted.world.get_scale()),
+		"The front figure takes the root's turn and shift but not its squash")
+
+
+## Model B body and head frames keep their aspect in every battle state (MB-16): the probe's carried
+## transform is the plain one times a rotation and translation only.
+func _check_b_frame_aspect() -> void:
+	var canvas := Node2D.new()
+	root.add_child(canvas)
+	var states := [
+		["idle", func(_r) -> void: pass, {}],
+		["low health", func(_r) -> void: pass, {"low_health": true}],
+		["crawl", func(r) -> void: r._walk = 1.0, {}],
+		["heavy hit", func(r) -> void: r.play_hit(true, -1.0, 1.0), {}],
+		["critical hit", func(r) -> void: r.play_hit(true, -1.0, 1.0, true), {}],
+		["holding", func(r) -> void: r.advance_weapon(1.0, true), {"charging": true, "charge": 0.5}],
+	]
+	for state: Array in states:
+		var rig := BattleRig.new(Catalog.starter(), Color.WHITE)
+		state[1].call(rig)
+		var worst := 0.0
+		for step in range(40):
+			var probe := {}
+			rig.fit_probe = probe
+			var options: Dictionary = state[2]
+			canvas.draw.connect(func() -> void: rig.draw(canvas, Vector2(300, 300), 1.0, 45.0, 1.0, options),
+				CONNECT_ONE_SHOT)
+			canvas.queue_redraw()
+			await process_frame
+			var local: Transform2D = probe.local
+			var carried: Transform2D = probe.carry_local
+			var ratio := Vector2(carried.x.length() / local.x.length(), carried.y.length() / local.y.length())
+			worst = maxf(worst, maxf(absf(ratio.x - 1.0), absf(ratio.y - 1.0)))
+			rig.advance_ground(0.01, true, 0.0)
+		_check(worst < 0.0001, "The model B frame keeps its aspect while %s (off by %.4f)" % [state[0], worst])
+	canvas.queue_free()
 
 
 func _check_weapon_transfer() -> void:

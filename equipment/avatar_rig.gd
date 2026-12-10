@@ -34,12 +34,21 @@ const FIRE_RETURN := 0.2
 const HIT_LIGHT := 0.25
 const HIT_HEAVY := 0.4
 const HIT_CRIT_POWER := 1.4
-# Lying down, a hit slides the body along the ground, presses it flat and throws the head back.
+# Lying down, a hit slides the body along the ground and throws the head back. Frames are never
+# squashed (MB-16): drawn art only moves, turns and scales evenly.
 const PRONE_KNOCK := 0.75
-const PRONE_FLATTEN := Vector2(0.05, 0.1)
 const PRONE_HEAD_JOLT := 0.16
-# Lying breath lifts the chest by turning the torso about the hips.
-const PRONE_BREATH_PITCH := 0.018
+# Idle loop, after DDTank 4.1's stand action (90 frames at 25 fps): one head shake and two blinks.
+const IDLE_PERIOD := 3.6
+const IDLE_SHAKE_START := 0.6
+const IDLE_SHAKE_TIME := 0.64
+const IDLE_SHAKE_ANGLE := 0.1
+const IDLE_BLINKS: Array[float] = [2.36, 3.36]
+const BLINK_TIME := 0.24
+# Crying after a hit, as DDTank's cry action (30 frames), with a fading head tremble.
+const CRY_TIME := 1.2
+const CRY_TREMBLE := 0.035
+const CRY_TREMBLE_RATE := 7.0
 const FLASH_TIME := 0.06
 const ITEM_TIME := 0.3
 const KO_TIME := 0.5
@@ -263,8 +272,6 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		recoil = 4.0 * kick
 	if _item < ITEM_TIME:
 		lift -= 2.0 * sin(PI * _item / ITEM_TIME) * motion
-	if options.get("low_health", false):
-		expression = "tired"
 	if options.get("winner", false) and alive:
 		expression = "happy"
 		lift -= 3.0 * absf(sin(time * PI / WIN_PERIOD)) * motion
@@ -279,6 +286,9 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		squash *= Vector2(1.0 + 0.08 * envelope, 1.0 - 0.08 * envelope)
 		lean += _hit_side * 0.12 * envelope * motion
 		tint = FLASH_TINT if _hit < FLASH_TIME else Color.WHITE.lerp(HURT_TINT, envelope)
+		expression = "hurt"
+	# The pained face outlasts the knock-back: every fighter cries for CRY_TIME, whatever its health.
+	if is_crying():
 		expression = "hurt"
 	if is_flying():
 		if _fly < FLY_CROUCH:
@@ -335,11 +345,10 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	var far_palm := Vector2(14.0 - stride * 8.0, -4.5 + minf(0.0, stride) * 0.8)
 	if prone:
 		var rise: float = options.get("rise", 0.0)
-		var rest_breath: float = options.get("prone_breath", 0.0)
-		var pitch := 1.52 - rise * 0.075 + stride * 0.022 - rest_breath * PRONE_BREATH_PITCH
+		var pitch := 1.52 - rise * 0.075 + stride * 0.022
 		breath = 0.0
 		lift = 0.0
-		root = prone_root(offset.x, hit_x, hit_env)
+		root = prone_root(offset.x, hit_x)
 		body = root * Transform2D(pitch, Vector2(0.64, 1.07), 0.0, Vector2(7.0, -6.1))
 		body.origin.x -= body.basis_xform(neck).x
 		var glance := maxf(0.0, sin((time + phase) * 1.25 - 1.5))
@@ -387,11 +396,15 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 
 
 ## Ground-level body transform while lying: other motion keeps its small sway, a hit slides
-## the body along the ground and presses it flat about the contact point.
-static func prone_root(offset_x: float, hit_x: float, hit_env: float) -> Transform2D:
+## the body along the ground. Translation only.
+static func prone_root(offset_x: float, hit_x: float) -> Transform2D:
 	var slide := (offset_x - hit_x) * 0.35 + hit_x * PRONE_KNOCK
-	return Transform2D(0.0, Vector2.ONE + Vector2(PRONE_FLATTEN.x, -PRONE_FLATTEN.y) * hit_env,
-		0.0, Vector2(slide, 0.0))
+	return Transform2D(0.0, Vector2(slide, 0.0))
+
+
+## The front figure (Hub, Equipment) takes only the turn and the shift of the root, never its squash.
+static func front_actor(world: Transform2D, root: Transform2D) -> Transform2D:
+	return world * Transform2D(root.get_rotation(), root.origin)
 
 
 func _reach_arm(local: Vector2, shoulder: Vector2, rest: Vector2, reach: Vector2, min_stretch := 0.85) -> Transform2D:
@@ -439,9 +452,9 @@ func draw(canvas: CanvasItem, feet: Vector2, facing := 1.0, angle := REST_ANGLE,
 	var look := _profile_look()
 	if not p.prone and not look.is_empty():
 		if StyleB.applies(look):
-			StyleB.draw_front(canvas, p.world * p.root, look, p.tint)
+			StyleB.draw_front(canvas, front_actor(p.world, p.root), look, p.tint)
 		else:
-			ProfileArt.draw_front(canvas, p.world * p.root, look, p.tint)
+			ProfileArt.draw_front(canvas, front_actor(p.world, p.root), look, p.tint)
 		return
 	if not p.frame.is_empty() or not p.outfit.is_empty():
 		if not p.outfit.is_empty():
@@ -621,14 +634,42 @@ func _draw_profile_face(canvas: CanvasItem, head: Transform2D, lashes: bool, tin
 	canvas.draw_line(Vector2(9.5, -33.6), Vector2(10.4, -33.7), Color("#a96954") * tint, 0.55, true)
 
 
-## True for the short moment the eyes close, every 5.6 s at a varied offset.
+## Seconds into this fighter's idle loop; `phase` keeps fighters from blinking together.
+func idle_time() -> float:
+	return fposmod(time + phase, IDLE_PERIOD)
+
+
+## True while the eyes close: twice per idle loop, never while crying.
 func is_blinking(tint: Color) -> bool:
-	if reduced_motion or not alive or tint == FROZEN_TINT:
+	if reduced_motion or not alive or tint == FROZEN_TINT or is_crying():
 		return false
-	var timing := time + phase + 2.8
-	var cycle := floori(timing / 5.6)
-	var blink_at := 3.4 + float(posmod(cycle * 7, 9)) * 0.14
-	return absf(fposmod(timing, 5.6) - blink_at) <= 0.062
+	var t := idle_time()
+	for start: float in IDLE_BLINKS:
+		if t >= start and t < start + BLINK_TIME:
+			return true
+	return false
+
+
+## True for CRY_TIME after a hit while alive.
+func is_crying() -> bool:
+	return alive and _hit < CRY_TIME
+
+
+## Head turn of the idle loop (radians): a small shake once per loop, two swings that fade in and out.
+func idle_head_turn() -> float:
+	if not alive or is_crying():
+		return 0.0
+	var u := (idle_time() - IDLE_SHAKE_START) / IDLE_SHAKE_TIME
+	if u <= 0.0 or u >= 1.0:
+		return 0.0
+	return sin(u * TAU * 2.0) * sin(u * PI) * IDLE_SHAKE_ANGLE
+
+
+## Head tremble while crying (radians), fading out over CRY_TIME.
+func cry_tremble() -> float:
+	if not is_crying():
+		return 0.0
+	return sin(_hit * TAU * CRY_TREMBLE_RATE) * CRY_TREMBLE * (1.0 - _hit / CRY_TIME)
 
 
 func _draw_blink(canvas: CanvasItem, p: Dictionary) -> void:

@@ -220,7 +220,7 @@ static func side_face_texture(face: String, show_ear := true) -> Texture2D:
 	return _earless_side_faces[texture]
 
 
-## Face: "" (normal), "blink", "cry" (hit) or "sad" (low health).
+## Face: "" (normal), "blink" or "cry" (hit). "sad" stays loadable for previews; battle no longer uses it.
 static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, tint: Color, tilt: float,
 		face: String) -> void:
 	var seat := target_neck() + Vector2(-2, 2) + Vector2(0, SINK * ground_scale(0))

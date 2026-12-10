@@ -33,7 +33,7 @@ func _ready() -> void:
 		["Trúng nặng (100 ms)", {}, 0.1, "heavy"],
 		["Dùng đạo cụ", {}, 0.12, "item"],
 		["Đóng băng", {"frozen": true}, 0.0, ""],
-		["Máu thấp", {"low_health": true}, 0.0, ""],
+		["Khóc (0,8 s)", {}, 0.8, "heavy"],
 		["Thắng", {"winner": true}, 0.4, ""],
 		["Gục", {}, 0.6, "ko"],
 		["Bay (giữa quãng)", {}, 0.35, "fly"],

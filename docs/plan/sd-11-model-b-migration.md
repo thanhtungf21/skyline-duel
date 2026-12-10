@@ -55,10 +55,10 @@ Mỗi hạng mục dùng mã `MB-n`; hình mới đi qua [hai cổng duyệt](..
 | MB-13 | Tay cầm vũ khí theo góc | **Đã làm 2026-12-10.** Trước đó tay kéo giãn vì luật phóng đạn từ điểm cố định `(31, −17)` và vũ khí xoay quanh đầu nòng, nên vai → chuôi Pháo đổi từ 13 lên 31 đơn vị theo góc. Chốt R1: vũ khí xoay quanh nắm tay. Khi đó vai → nắm tay gần như không đổi, nên người dùng chọn **gập hai mảnh tay cũ ở khuỷu** thay cho bốn ảnh tay vẽ sẵn, cấu hình nắm tay B2 (cách vai 20,5, tay nâng 14° → 8°). Luật: `MatchRules.hold_fist`, `hold_muzzle`, `muzzle(angle)`; dữ liệu `hold` của từng vũ khí trong catalog. Avatar: `StyleB.arm_joints`, bỏ kéo giãn trong `StyleB._limb`. Concept và bản nháp: `captures/2026-12-10/tay-cam-goc/out/` | Hai cổng đã duyệt 2026-12-10 (concept `CONCEPT.md`, bản nháp `ingame/GHI-CHU-INGAME.md`) | Đạt: tay giữ độ dài ở mọi góc 0–90°, nắm tay nằm trên chuôi cả hai hướng; điểm phóng trùng đầu nòng; dải ngắm 15° → 78° mỗi 3° không nhảy hình; `avatar_layers` kiểm vai, vectơ chuôi → nòng của 14 vũ khí so với ảnh, nắm tay ở 0°, 15°, 45°, 65°, 78°, 90° cho bốn vũ khí cầm tay; `match_rules_items` và `ui_smoke` cập nhật lực trúng thẳng (45° còn 44%). Ảnh: [concept](../../screenshots/SD-11/tay-cam-goc/01-concept-cau-hinh-tay-1400.png), [trước/sau](../../screenshots/SD-11/tay-cam-goc/02-truoc-sau-960.png), [sau tích hợp](../../screenshots/SD-11/tay-cam-goc/04-sau-tich-hop-960.png), [dải ngắm](../../screenshots/SD-11/tay-cam-goc/06-dai-ngam-15-78-960.png) | Không |
 | MB-14 | Kính vẽ trên khung đầu B | Ba kính (Tròn, Lam, Tím) lấy vùng cắt và neo của atlas cũ (`ProfileArt.GLASSES`, `FRONT_GLASSES`), khớp theo mắt và tai đầu B trong `_draw_side_glasses`, `_draw_front_glasses` (L6) | Brief kính theo mẫu của loại món: vẽ đè lên ma-nơ-canh đầu B hai hướng (`fit/head_side.png`, `fit/head_front.png`), qua hai cổng | Ba kính là lớp ảnh trên khung đầu B, cùng gốc cắt chung, không có neo riêng; khớp mắt ở bốn biểu cảm và dưới mọi mũ đang mở; nằm đúng ở đầu nữ B; xóa `GLASSES`, `FRONT_GLASSES` và hai hàm khớp mắt–tai; `avatar_layers`, `ui_smoke` đạt; ảnh 960×540 và 640×360 | Không; phải xong trước MB-9 |
 | MB-15 | Lớp đầu thành dữ liệu: thêm món không sửa code vẽ | **Đã làm 2026-12-10:** bảng `art/equipment/body/chuan/layers.json` đọc qua `equipment/head_layers.gd`; `StyleB.draw_head`, `draw_front` vẽ tóc, mũ bằng một đường chung đọc bảng; `applies()`, tóc cắt dưới mũ, ẩn tai đọc từ bảng; `ProfileArt.HAIR_IDS`, `HAT_IDS` lấy từ bảng (giữ số, chưa đổi sang appearance id vì atlas cũ còn tra theo số); lệnh `tools/align_to_mannequin.py crop` ghi gốc, cỡ. Ảnh trước/sau trùng pixel (30 tổ hợp mũ × tóc, hai hướng, 960×540 và 640×360); `avatar_layers` có kiểm bảng và mũ giả; `body_fit`, `ui_smoke`, `loot_box`, `fortune_chest` đạt. Các mục hiện có là số chuyển từ hằng cũ (cắt lại NY qua `crop` ra đúng gốc, cỡ, pixel). Trước đó: gốc cắt từng món là hằng gõ tay trong `style_b_art.gd`: `CAPTAIN_*_ORIGIN`, `COURIER_*`, `NY_*`, `CHIEFTAIN_*`, `HAIR_LAYERS[HAIR_NINJA]` `side_origin`/`front_origin` (L7). Mỗi mũ còn có `preload`, nhánh `elif` riêng trong `draw_head` và `draw_front`, và phải thêm tay vào `applies()`, `_hair_under_hat()` (L10) | Theo [kế hoạch chi tiết](#mb-15-và-mb-17--nhận-concept-imagegen-không-lệch): công cụ cắt (cạnh `align_to_mannequin.py`) ghi gốc và cỡ vào bảng lớp; `StyleB` vẽ mọi tóc, mũ bằng một vòng lặp đọc bảng; bỏ hằng gốc và nhánh riêng | Mọi lớp tóc, mũ có gốc lấy từ bảng do công cụ sinh, không còn hằng gốc hay nhánh riêng từng món trong code; `applies()` và việc chọn tóc cắt dưới mũ đọc từ bảng; thêm một mũ chỉ cần ảnh, một dòng bảng và mục `catalog.json` (test dùng mũ giả để chứng minh, không sửa `.gd`); test kiểm mỗi dòng: tệp tồn tại, gốc cộng cỡ nằm trong khung đầu chung, cỡ khớp ảnh thật, không trùng id; ảnh trước/sau trùng pixel ở mọi mũ, tóc đang mở, hai hướng, 960×540 và 640×360; `avatar_layers` đạt | Không; nên làm trước khi tích hợp món mới của MB-3, MB-4, MB-14 |
-| MB-16 | Rig không làm méo khung | `AvatarRig.pose()` co dẹt khi nằm (thân `(0.64, 1.07)`, đầu `(0.86, 0.83)`), ép dẹt khi trúng (`PRONE_FLATTEN`); `battle_avatar.gd` thở bằng giãn dọc (`PROFILE_BREATH_LIFT`). Chưa xác minh nhánh B dùng phép co khi nằm hay không (L8) | Đo trên nhánh B: liệt kê mọi phép biến đổi không đều tác động lên khung B ở từng trạng thái; đề xuất mức giữ, chờ người dùng duyệt | Khung B chỉ chịu dời, xoay và co đều; co không đều chỉ còn cho thở và trúng đạn, không quá 5% mỗi trục; khung nằm không bị co thêm vì đã vẽ sẵn; test trong `avatar_layers` kiểm tỷ lệ trục ở nằm, cầm, trúng; ảnh trước/sau ở hai cỡ | Không |
+| MB-16 | Rig không làm méo khung | **Đã làm 2026-12-10, phương án A.** Người dùng đổi hướng: bỏ thở, chỉ phân biệt sống/gục, mọi nhân vật như nhau. Bỏ `PRONE_FLATTEN`, `PRONE_BREATH_PITCH`, `prone_breath`, `PROFILE_BREATH_*`, mặt `sad` và `tired`, tùy chọn `low_health`; thêm vòng đứng yên 3,6 s (lắc đầu một lần, nháy hai lần) và khóc 1,2 s sau mỗi lần trúng (`AvatarRig.idle_head_turn`, `is_blinking`, `is_crying`, `cry_tremble`); hướng chính diện qua `AvatarRig.front_actor`. Trước đó trúng đòn ép dẹt khung B tới (1,055; 0,890), thở giãn dọc 1,5–2,25%, mặt khóc chỉ 0,25–0,4 s ([đo](#mb-16--đo-phép-co-của-rig-trên-khung-b)) | Theo [DDTank 4.1 `STAND`, `CRY`](#mb-16--đo-phép-co-của-rig-trên-khung-b) | Đạt: khung B không co không đều ở đứng yên, bò, trúng nặng, bạo kích, cầm vũ khí (`avatar_layers` đo qua `fit_probe`, sai số 0); vòng đứng yên nháy đúng hai lần, lắc đầu trong 0,64 s; khóc hết sau 1,2 s; hướng chính diện bỏ phép co của gốc thân; `ui_smoke` đạt. Khác tiêu chí cũ: không còn co 5% cho thở và trúng, vì người dùng bỏ cả hai. Ảnh trước/sau 960×540 và 640×360: `captures/mb16/truoc`, `captures/mb16/sau` | Không |
 | MB-17 | Ma-nơ-canh và bộ kiểm cho thân nằm, thân cầm | **Đã làm 2026-12-10** (chưa thay ảnh nào trong game): ma-nơ-canh `fit/body_ground_{0,1,2}.png`, `fit/body_hold.png` kèm ảnh hướng dẫn `-guide.png` và vùng đầu `zones/<khung>-đầu.png`; bốn loại kiểm trong `fit.json`; `tools/pack_body_sheet.py` (`build`, `split`, `extract`, `pack`); `tools/body_fit_layout.gd` xuất bố cục từ `StyleB`; test `tests/body_fit.gd`. Trước đó Nhẫn Giả Gió phải căn tay: đầu thu 0,84–0,89, chân nén còn 0,65 (L9) | Dùng cho brief MB-5, MB-7 và khung tay theo góc của MB-13 | Đạt: tách tờ Phi công rồi ghép lại trùng pixel (cả hai tờ); `--self-test` của `pack_body_sheet.py` và `fit_check.py` đạt; `body_fit` đạt; Phi công và Nhẫn Giả đạt `fit_check` cả bốn khung; khung nằm gốc của Nhẫn Giả đặt theo cổ và đế bị `fit_check` chặn (677 px rộng so với khung 660, 2295 px ngoài khung) thay vì nén âm thầm; ảnh giả lập imagegen (phóng 1,37 lần, dời) căn lại đúng tỉ lệ 0,730 với sai số 2,31 | Không |
 
-Thứ tự làm đề xuất: MB-1, MB-2, MB-13, MB-15 và MB-17 đã xong; MB-10 (rà chọn việc) và MB-16 (đo phép co của rig) làm ngay; MB-6 và MB-11 song song vì quyết định hình dáng và dữ liệu; sau đó MB-5, MB-7; MB-3, MB-4, MB-14 chen khi có lượt Codex; MB-12; MB-9 cuối cùng.
+Thứ tự làm đề xuất: MB-1, MB-2, MB-13, MB-15, MB-16 và MB-17 đã xong; MB-10 (rà chọn việc) làm ngay; MB-6 và MB-11 song song vì quyết định hình dáng và dữ liệu; sau đó MB-5, MB-7; MB-3, MB-4, MB-14 chen khi có lượt Codex; MB-12; MB-9 cuối cùng.
 
 ### MB-6 · Phương án A: dùng chung thân B, khác đầu và đồ rời
 
@@ -148,7 +148,7 @@ Rà `equipment/style_b_art.gd`, `avatar_rig.gd`, `battle_avatar.gd`, `profile_av
 | L5 | Nam và nữ cùng thân, `frame` chỉ đổi đầu | Điều kiện `frame == "male"` trong `ProfileArt.look()`; món chưa có trường giới | Bỏ điều kiện khi có đầu nữ B; thêm `gender` cho món | MB-6, MB-11 |
 | L6 | Không có neo riêng từng món | Kính lấy vùng cắt và neo của atlas cũ (`ProfileArt.GLASSES`, `FRONT_GLASSES`) rồi khớp theo mắt và tai đầu B (`_draw_side_glasses`, `_draw_front_glasses`) | Vẽ lại ba kính trên khung đầu B hai hướng, qua hai cổng; bỏ bảng `GLASSES` khỏi `ProfileArt` | MB-14 |
 | L7 | Gốc cắt là dữ liệu đo, không phải số chỉnh tay (đã sửa ở MB-15) | Gốc cắt từng món là hằng trong code: `CAPTAIN_*_ORIGIN`, `COURIER_*`, `NY_*`, `CHIEFTAIN_*`, `HAIR_LAYERS[HAIR_NINJA].side_origin` | Công cụ cắt ghi gốc vào tệp dữ liệu cạnh sprite; `StyleB` đọc từ đó; test kiểm gốc và cỡ nằm trong khung đầu chung. Gốc chỉ được sinh từ công cụ cắt, không chỉnh tay | MB-15 |
-| L8 | Rig chỉ dời và xoay cả khung | `AvatarRig.pose()` co dẹt khi nằm (thân `(0.64, 1.07)`, đầu `(0.86, 0.83)`), dẹt khi trúng (`PRONE_FLATTEN`); `battle_avatar.gd` thở bằng giãn dọc (`PROFILE_BREATH_LIFT`). Chưa xác minh nhánh B có dùng co dẹt khi nằm hay không | Xác minh trên nhánh B; giữ co nhẹ vài phần trăm cho thở và trúng như hiệu ứng, bỏ mọi co lớn hơn vì khung nằm đã vẽ sẵn | MB-16 |
+| L8 | Rig chỉ dời và xoay cả khung | **Đã sửa (MB-16).** Nhánh B không dùng co khi nằm của rig cũ; trúng đòn từng ép dẹt khung B và thở giãn dọc | Bỏ thở và ép dẹt; khung chỉ dời, xoay | MB-16 |
 | L9 | Mọi món vẽ đè lên ma-nơ-canh của khung | Chỉ thân đứng có ma-nơ-canh (`fit/body_front.png`). Thân nằm và thân cầm không có, nên ảnh tạo bằng imagegen không có gì để vẽ đè và `align_to_mannequin.py` không có gì để căn; phải đo cổ và đế bằng tay | Ma-nơ-canh từng khung, loại kiểm trong `fit.json`, công cụ ghép tờ thân | MB-17 |
 | L10 | Thêm món là thêm dữ liệu (đã sửa ở MB-15) | Mỗi mũ cần `preload`, hằng gốc, nhánh `elif` trong `draw_head` và `draw_front`, thêm vào `applies()` và `_hair_under_hat()` | Bảng lớp đầu, một vòng lặp vẽ chung | MB-15 |
 
@@ -183,6 +183,62 @@ Phối hợp với MB-13: tay cầm không có khung riêng theo góc; hai mản
 5. **Kiểm.** `avatar_layers` thêm: mỗi dòng bảng hợp lệ (tệp có, cỡ khớp ảnh, gốc cộng cỡ trong khung đầu, không trùng); một mũ giả chỉ có ảnh và dòng bảng mặc được và vẽ đúng chỗ. Chụp trước/sau mọi mũ, tóc đang mở, hai hướng, 960×540 và 640×360, so trùng pixel.
 
 Không thuộc MB-15: thân áo (đã là `BODY_SHEETS` theo số thân, gom vào bảng khi MB-17 xong nếu thấy cần) và kính (MB-14 vẽ lại xong mới đưa vào bảng).
+
+### MB-16 · Đo phép co của rig trên khung B
+
+Đo 2026-12-10 trên thân khởi đầu (Phi công, model B), bằng lớp con của `BattleAvatar` đọc ma trận thật lúc vẽ: thân và đầu qua `fit_probe` (`carry_local` so với `local`), tay qua `_draw_prone_arm`. Tỷ lệ trục là độ dài trục x, y của ma trận khung chia cho của ma trận gốc; quét theo thời gian, lấy điểm lệch nhất.
+
+| Trạng thái | Trục x | Trục y | Nguồn |
+| --- | --- | --- | --- |
+| Nằm, thở thường | 1,000 | 1,015 | `PROFILE_BREATH_LIFT` 0,015 × nhịp thở |
+| Nằm, thở thấp máu | 1,000 | 1,023 | Nhịp thở sâu ×1,5 |
+| Bò | 1,000 | 1,015 | Như thở; thở tắt dần khi bò |
+| Trúng nhẹ | 1,034 | 0,933 | `prone_root`: `PRONE_FLATTEN` (0,05; 0,1) × đường bao trúng |
+| Trúng nặng | 1,040 | 0,922 | Như trên |
+| Bạo kích | 1,055 | 0,890 | Như trên, × `HIT_CRIT_POWER` 1,4 |
+| Trúng nặng, giảm chuyển động | 1,020 | 0,960 | Như trên, × 0,5 |
+| Cầm vũ khí (rút, giữ, bắn) | 1,000 | 1,000–1,010 | Khi cầm, `profile_world` bỏ `p.root`; chỉ còn nhịp thở lúc vừa bắn |
+
+Đầu B dùng `profile_head = profile_world` dời lên, nên chịu đúng tỷ lệ của thân: bạo kích ép mặt dẹt 11% (ảnh `captures/mb16/hien-tai-b.png`, ô Bạo kích).
+
+Các điểm còn lại:
+
+- **Co khi nằm của rig cũ không chạm khung B (đóng L8).** Thân `(0,64; 1,07)` và đầu `(0,86; 0,83)` nằm trong `p.body`, `p.head`; nhánh B đặt `p.body` về đơn vị và vẽ đầu từ `profile_head`, nên khung nằm vẽ sẵn không bị co thêm. Phép co này chỉ còn cho rig ghép lớp cũ, bỏ cùng MB-9.
+- **Hướng chính diện (Phòng chờ, Trang bị).** `AvatarRig.draw` đưa `world * root` vào `StyleB.draw_front`; `root` có co khi trúng (1,063; 0,937), khi bay (1,095; 0,886), khi rơi (1,093; 0,889). Các màn này không gọi trúng, bay, rơi nên hiện không thấy, nhưng hợp đồng chưa chặn.
+- **Tay cầm kéo giãn theo chiều dài.** `StyleB._limb` co giãn bắp tay, cẳng tay dọc chiều dài, giữ bề ngang: khi đã giữ súng, hệ số 0,62–1,50 tùy góc (góc 80° giãn 1,5); lúc đang rút có nhịp co còn 0,29. Đây là khớp tay, không phải khung; MB-13 đã bỏ kéo giãn bằng cách gập hai mảnh tay ở khuỷu.
+- **Ngoài phạm vi:** vũ khí đeo lưng lật qua `scaled_local(1, carry_turn)` (sprite vũ khí, không phải thân); thân atlas cũ (số thân ngoài `BODY_SHEETS`) co không đều để khớp chiều cao, bỏ cùng MB-9.
+
+**Hướng người dùng chốt (2026-12-10).** Bỏ cơ chế thở. Hoạt ảnh trong trận chỉ phân biệt còn sống hay đã hạ, giống nhau cho mọi nhân vật: mặc định vài giây có một động tác cho sinh động (lắc đầu, nháy mắt); trúng đòn thì khóc hoặc đau. Tham khảo DDTank 4.1 và gunny-online.
+
+**Tham khảo DDTank 4.1** ([DDTank41 · `7fcb552`](https://github.com/pnkl1999/DDTank41/tree/7fcb55290e4c7aabd6887d3c1ccd2621b5080924), client AS3 trong `Source Flash/src`; số khung tính ở 25 khung/giây):
+
+| Hành vi | Mã nguồn | Cách làm |
+| --- | --- | --- |
+| Đứng yên | `ddt/view/character/GameCharacter.as` → `STAND`, `STAND_FRAME_1` | Vòng 90 khung (3,6 s), thân đứng một khung, không thở. Trong vòng: một lần lắc đầu (khung 6→9→6, 16 khung, 0,64 s) và hai lần nhắm mắt (khung 10, mỗi lần 6 khung, 0,24 s). Mỗi nhân vật bắt đầu ở chỉ số ngẫu nhiên (`_index = 90 * Math.random()`) nên không nháy cùng lúc |
+| Trúng đòn | `game/objects/GamePlayer.as` → `__bloodChanged`; `GameCharacter.CRY` | Mỗi lần mất máu (còn sống) chạy `CRY`: 30 khung (1,2 s), ba khung khóc 16, 17, 18 luân phiên mỗi 2 khung; cánh chuyển `GAME_WING_CRY`. Không co giãn thân. Hết `CRY` quay về đứng (33% vào dáng thấp máu nếu đang thấp máu) |
+| Thấp máu | `GameCharacter.STAND_LACK_HP`, `game/model/Player.as` | Dáng riêng: mặt cúi, hiệu ứng lặp; chen vào vòng đứng với xác suất 33% |
+| Lắc đầu riêng | `GameCharacter.SHAKE` | 14 khung (0,56 s), cùng khung 6→9→6 của vòng đứng |
+| Mỗi tầng đầu | `ddt/view/character/GameCharacterLoader.as` | Mặt trên, mặt, mặt dưới, thân là các lớp riêng; khung chọn theo chỉ số, nên khóc, nhắm mắt là ảnh vẽ sẵn, không biến dạng |
+
+**Tham khảo gunny-online** ([Gunny Java · `65a65c7`](https://github.com/khang001108/gunny-online-main/tree/65a65c7c599a550249f15be5bfb136cac5163145)): `client/src/PhoneCanvas.java` → `drawUnitRaw` chỉ có khung đi và nhấp 1 px mỗi 6 khung; trúng đòn và buff dùng hiệu ứng nổ, chữ (`flashTicks`), không có mặt khóc hay nháy mắt. Bản J2ME quá thô để học hoạt ảnh mặt; chỉ xác nhận thân không thở.
+
+**Khoảng cách với Skyline (khung B):**
+
+| Hiện tại | DDTank | Khoảng cách | Mức |
+| --- | --- | --- | --- |
+| Thở: giãn dọc thân, đầu 1,5% (thấp máu 2,25%, nhanh ×2) | Không thở | Bỏ | Cao: nguồn của co không đều |
+| Trúng: ép dẹt tới 11% thân và đầu, trượt, giật đầu, chớp trắng, mặt `cry` chỉ trong 0,25–0,4 s | Mặt khóc 1,2 s, ba khung luân phiên, không biến dạng | Bỏ ép dẹt; kéo dài mặt khóc; thiếu khung khóc động | Cao |
+| Nháy mắt mỗi 5,6 s (0,12 s) | Vòng 3,6 s: lắc đầu một lần, nhắm mắt hai lần | Thiếu lắc đầu khi đứng yên trên khung B (`head_rot` không tới `StyleB.draw_head`) | Vừa |
+| Mặt `sad` khi thấp máu | Dáng thấp máu riêng | Người dùng chỉ muốn sống/hạ: bỏ `sad` | Thấp |
+
+**Phương án A, người dùng chọn 2026-12-10 và đã làm.** Theo nhịp DDTank, dùng ảnh mặt có sẵn, không vẽ thêm khung khóc:
+
+1. Bỏ thở ở mọi đường vẽ trong trận (atlas, đầu B, rig ghép lớp), bỏ nhịp thở thấp máu, mặt `sad` của đầu B và mặt `tired` của rig ghép lớp. Ảnh `face_side_sad.png` và mục `face_tired` trong `catalog.json` còn nằm trong repo nhưng không còn đường vẽ dùng.
+2. Đứng yên: vòng 3,6 s lệch pha theo ghế; lắc đầu từ 0,6 s trong 0,64 s (hai nhịp, tối đa 0,1 rad quanh cổ), nháy mắt ở 2,36 s và 3,36 s, mỗi lần 0,24 s. Không lắc khi cầm vũ khí hoặc bị Băng.
+3. Trúng đòn: giữ chớp trắng, trượt và giật đầu; mặt khóc 1,2 s, đầu run 7 nhịp/giây biên độ 0,035 rad tắt dần; bỏ ép dẹt ở khung nằm và hướng chính diện.
+4. Kiểm: `avatar_layers` thêm `_check_idle_and_hit`, `_check_b_frame_aspect` (đo khung B qua `fit_probe` trong lúc vẽ thật; thử lại ép dẹt 5%/10% thì test báo lệch 0,1). Kịch bản chụp `tools/captures/sd11_dung_yen_trung_don.gd` thay `sd11_tho_va_trung_don.gd`.
+
+Lắc đầu 0,06 rad (bản đầu) gần như không thấy ở cỡ trận nên tăng lên 0,1 rad. Hướng chính diện ở Phòng chờ, Trang bị chưa có vòng đứng yên; ngoài phạm vi trận.
 
 ## Dọn model cũ
 

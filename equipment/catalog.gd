@@ -112,7 +112,7 @@ static func item(item_id: String) -> Dictionary:
 static func starter(index := 0) -> Dictionary:
 	var loadout := clothing_parts("shirt_pilot" if index == 0 else "shirt_utility")
 	loadout.merge({"hair": "hair_short",
-		"glasses": "glasses_round" if index == 0 else "glasses_purple",
+		"glasses": "glasses_round" if index == 0 else "glasses_gala",
 		"weapon": "weapon_standard" if index == 0 else "weapon_brass"})
 	if index == 0:
 		loadout.hat = "piece_outfit_male_pilot_hat"
@@ -290,6 +290,14 @@ static func icon(part: String) -> Texture2D:
 			sprite.filter_clip = true
 			_profile_icons[part] = sprite
 		return _profile_icons[part]
+	if not part.is_empty() and ProfileArt.GLASSES_IDS.has(part):
+		if not _profile_icons.has(part):
+			var sprite := AtlasTexture.new()
+			sprite.atlas = StyleB.front_glasses(ProfileArt.GLASSES_IDS[part])
+			sprite.region = Rect2(sprite.atlas.get_image().get_used_rect())
+			sprite.filter_clip = true
+			_profile_icons[part] = sprite
+		return _profile_icons[part]
 	var region := ProfileArt.icon_region(part)
 	if not region.has_area():
 		return texture(part)
@@ -333,7 +341,7 @@ static func _set_icon(outfit: String) -> Texture2D:
 
 static func icon_tint(part: String) -> Color:
 	if _kit_body(part) >= 0 or (not part.is_empty() and ProfileArt.HAIR_IDS.has(part)) \
-			or ProfileArt.icon_region(part).has_area():
+			or ProfileArt.icon_region(part).has_area() or ProfileArt.GLASSES_IDS.has(part) and not part.is_empty():
 		return Color.WHITE
 	return tint(part)
 

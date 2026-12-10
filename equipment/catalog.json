@@ -20,7 +20,7 @@
       {"item_id": "glasses_round", "name": "Kính Tròn", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_round"},
       {"item_id": "glasses_angular", "name": "Kính Hổ phách", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_angular"},
       {"item_id": "glasses_oval", "name": "Kính Ôvan", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_oval"},
-      {"item_id": "glasses_purple", "name": "Kính Tím", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_purple"},
+      {"item_id": "glasses_gala", "name": "Kính Dạ Hội", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_gala"},
       {"item_id": "glasses_red", "name": "Kính Đỏ", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_red"},
       {"item_id": "glasses_lam", "name": "Kính Lam", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_lam", "acquisition": "craft"},
       {"item_id": "glasses_mist", "name": "Kính Sương", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_mist", "acquisition": "shop"}
@@ -104,7 +104,7 @@
     "glasses_round": {"sheet": "glasses", "region": [72, 267, 343, 187], "anchor": [317.5, 365.9], "scale": 0.067055},
     "glasses_angular": {"sheet": "glasses", "region": [490, 269, 355, 188], "anchor": [744.1, 371.3], "scale": 0.064789},
     "glasses_oval": {"sheet": "glasses", "region": [919, 289, 325, 149], "anchor": [1154.0, 364.2], "scale": 0.061538},
-    "glasses_purple": {"sheet": "glasses", "region": [1327, 268, 348, 177], "anchor": [1571.5, 357.1], "scale": 0.063218},
+    "glasses_gala": {"sheet": "glasses", "region": [1327, 268, 348, 177], "anchor": [1571.5, 357.1], "scale": 0.063218},
     "glasses_red": {"sheet": "glasses", "region": [1748, 264, 354, 192], "anchor": [2001.3, 366.0], "scale": 0.064972},
     "glasses_lam": {"sheet": "glasses", "region": [1327, 268, 348, 177], "anchor": [1571.5, 357.1], "scale": 0.063218, "tint": "#83c9ff"},
     "glasses_mist": {"sheet": "glasses", "region": [919, 289, 325, 149], "anchor": [1154.0, 364.2], "scale": 0.061538, "tint": "#88eac9"},

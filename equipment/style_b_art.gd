@@ -53,10 +53,6 @@ const SIDE_NECK := Vector2(700, 1060)
 # Front head canvas (1705×1625): solid bounds, mapped onto the current front face width.
 const FRONT_BOUNDS := Rect2(406, 406, 893, 813)
 const FRONT_FACE := Rect2(-12.4, -51.8, 24.8, 22.6)
-# Eye and ear centres on the side head, and the eye line on the front head, for glasses.
-const SIDE_EYE := Vector2(922, 790)
-const SIDE_EAR := Vector2(605, 862)
-const FRONT_EYES := Vector2(852, 895)
 # Boot soles of the front body D1.3, on the same canvas.
 const FRONT_SOLE_Y := 1787.0
 # Screen frames were fitted to the D1.2 figure (cap top y 310 to soles y 1714). The longer D1.3
@@ -200,6 +196,10 @@ static func front_hair(index: int, under_hat := false) -> Texture2D:
 	return HeadLayers.texture("hair", index, "front", under_hat)
 
 
+static func front_glasses(index: int) -> Texture2D:
+	return HeadLayers.texture("glasses", index, "front")
+
+
 static var _earless_side_faces: Dictionary = {}
 
 
@@ -246,12 +246,9 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 	var under_hat := HeadLayers.flag("hat", look.hat, "hair_under_hat")
 	_side_layer(canvas, HeadLayers.texture("hair", look.hair, "side", under_hat), HeadLayers.rect("hair", look.hair, "side"),
 		seat, scale, tint)
-	if look.glasses >= 0 and HeadLayers.has_look("glasses", look.glasses):
+	if look.glasses >= 0:
 		_side_layer(canvas, HeadLayers.texture("glasses", look.glasses, "side"),
 			HeadLayers.rect("glasses", look.glasses, "side"), seat, scale, tint)
-	elif look.glasses >= 0:
-		_draw_side_glasses(canvas, head, look.glasses, seat, scale, tint)
-		canvas.draw_set_transform_matrix(head)
 	if look.hat != 0:
 		_side_layer(canvas, HeadLayers.texture("hat", look.hat, "side"), HeadLayers.rect("hat", look.hat, "side"),
 			seat, scale, tint)
@@ -262,20 +259,6 @@ static func draw_head(canvas: CanvasItem, actor: Transform2D, look: Dictionary, 
 static func _side_layer(canvas: CanvasItem, texture: Texture2D, crop: Rect2, seat: Vector2, scale: float,
 		tint: Color) -> void:
 	canvas.draw_texture_rect(texture, Rect2(seat + (crop.position - SIDE_NECK) * scale, crop.size * scale), false, tint)
-
-
-## The atlas glasses, laid from the ear to the eye of the B head (as ProfileArt.glasses_mount does).
-static func _draw_side_glasses(canvas: CanvasItem, head: Transform2D, index: int, seat: Vector2,
-		scale: float, tint: Color) -> void:
-	var item: Array = ProfileArt.GLASSES[index]
-	var eye := seat + (SIDE_EYE - SIDE_NECK) * scale
-	var ear := seat + (SIDE_EAR - SIDE_NECK) * scale
-	var source_line: Vector2 = item[2] - item[1]
-	var target_line := ear - eye
-	canvas.draw_set_transform_matrix(head * Transform2D(source_line.angle_to(target_line),
-		Vector2.ONE * (target_line.length() / source_line.length()), 0.0, eye))
-	ProfileArt.paint(canvas, ProfileArt.ACCESSORIES if index == 2 else ProfileArt.HEAD_ATLAS, item[0], item[1],
-		Vector2.ZERO, Vector2.ONE, tint)
 
 
 ## Front view (lobby, Person page, bag, room, HUD portraits): the B front body D1.3 under the B head,
@@ -321,14 +304,9 @@ static func front_layers(look: Dictionary) -> Array[Dictionary]:
 	var under_hat := HeadLayers.flag("hat", look.hat, "hair_under_hat")
 	layers.append(_layer(HeadLayers.texture("hair", look.hair, "front", under_hat),
 		head * _front_rect(HeadLayers.rect("hair", look.hair, "front"), k)))
-	if look.glasses >= 0 and HeadLayers.has_look("glasses", look.glasses):
+	if look.glasses >= 0:
 		layers.append(_layer(HeadLayers.texture("glasses", look.glasses, "front"),
 			head * _front_rect(HeadLayers.rect("glasses", look.glasses, "front"), k)))
-	elif look.glasses >= 0:
-		var glasses: Array = ProfileArt.FRONT_GLASSES[look.glasses]
-		var eyes := FRONT_FACE.position + (FRONT_EYES - FRONT_BOUNDS.position) * k
-		layers.append(_layer(ProfileArt.FRONT, head * ProfileArt.image_bounds(glasses[0], glasses[1], eyes,
-			Vector2.ONE * glasses[2]), glasses[0]))
 	if look.hat != 0:
 		layers.append(_layer(HeadLayers.texture("hat", look.hat, "front"),
 			head * _front_rect(HeadLayers.rect("hat", look.hat, "front"), k)))

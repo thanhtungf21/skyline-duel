@@ -97,7 +97,7 @@ const SET_HEADS := {
 const FEMALE_DEFAULT_HAIR := "hair_female_default"
 ## Item id → hair and hat numbers come from the model B layer table (equipment/head_layers.gd).
 static var HAIR_IDS: Dictionary = HeadLayers.ids("hair")
-const GLASSES_IDS := {"": -1, "glasses_round": 0, "glasses_lam": 1, "glasses_purple": 2}
+const GLASSES_IDS := {"": -1, "glasses_round": 0, "glasses_lam": 1, "glasses_gala": 2}
 const HAT_CHIEFTAIN := 4
 const HAT_NY := 5
 static var HAT_IDS: Dictionary = HeadLayers.ids("hat")

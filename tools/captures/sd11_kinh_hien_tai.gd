@@ -11,7 +11,7 @@ extends SceneTree
 const BattleRig = preload("res://equipment/battle_avatar.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 
-const GLASSES := [["Kính Tròn", "glasses_round"], ["Kính Lam", "glasses_lam"], ["Kính Tím", "glasses_purple"]]
+const GLASSES := [["Kính Tròn", "glasses_round"], ["Kính Lam", "glasses_lam"], ["Kính Dạ Hội", "glasses_gala"]]
 # Label, facing, event ("", "heavy"), seconds since the event, extra loadout keys.
 const STATES := [
 	["Nhìn phải", 1.0, "", 0.0, {}],

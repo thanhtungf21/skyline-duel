@@ -83,7 +83,7 @@ func _check_authored_profiles() -> void:
 		var icon := Catalog.icon(hair[index]) as AtlasTexture
 		_check(icon != null and icon.atlas == style_b.front_hair(index) and icon.region.has_area(),
 			"The icon uses the matching registered front hair: %s" % hair[index])
-	var glasses := ["glasses_round", "glasses_lam", "glasses_purple"]
+	var glasses := ["glasses_round", "glasses_lam", "glasses_gala"]
 	var shirts := ["shirt_pilot", "shirt_commander", "shirt_utility"]
 	for index in range(shirts.size()):
 		var gear := Catalog.clothing_parts(shirts[index])
@@ -109,7 +109,7 @@ func _check_authored_profiles() -> void:
 		"A retired hairstyle falls back instead of pairing with the B head")
 	# A Set covers the head: the worn cap, hair and glasses never show through.
 	var covered := Catalog.clothing_parts("shirt_pilot")
-	covered.merge({"hat": "hat_cloud_cap", "hair": "hair_bob", "glasses": "glasses_purple"})
+	covered.merge({"hat": "hat_cloud_cap", "hair": "hair_bob", "glasses": "glasses_gala"})
 	var sets := {"outfit_male_pilot": {"body": 0, "hat": 1, "hair": 0, "glasses": -1},
 		"outfit_male_captain": {"body": 1, "hat": 3, "hair": 2, "glasses": -1},
 		"outfit_male_scout": {"body": 2, "hat": 0, "hair": 0, "glasses": -1},

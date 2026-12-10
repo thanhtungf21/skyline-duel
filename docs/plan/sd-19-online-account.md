@@ -377,6 +377,34 @@ Hạ tầng tham khảo: bộ cân bằng tải, 3–6 tiến trình API, Redis,
 
 Làm theo thứ tự. Mỗi task kết thúc bằng kiểm thử đạt và cập nhật [tiến độ](../STATUS.md), [bộ nhớ](../../MEMORY.md). Task trong repo BE ghi tiến độ ở đây và trong README của repo BE.
 
+### Thứ tự làm
+
+**Trạng thái 2026-12-10:** chưa bắt đầu. Tài liệu đã đủ để làm OA-0 và OA-1.
+
+| Bước | Task | Repo | Cần xong trước | Chốt trước khi làm | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| 1a | OA-0 · Khung BE | BE | — | D4 (REST cùng tên miền) | Chưa làm |
+| 1b | OA-1 · Chuẩn bị mã game | game | — | D7 (múi giờ cửa hàng) | Chưa làm |
+| 2 | OA-2 · Tài khoản khách, `GET /me` | BE | OA-0; gói khởi đầu và mã lỗi lấy từ OA-1 | D5, D6 | Chưa làm |
+| 3 | OA-3 · Client đọc online | game | OA-1, OA-2 | — | Chưa làm |
+| 4a | OA-4 nhóm (a) lưu bộ đồ, đổi tên | cả hai | OA-3; ca kiểm thử chung của nhóm từ OA-1 | — | Chưa làm |
+| 4b | OA-4 nhóm (b) mua, rèn, gia hạn | cả hai | 4a | — | Chưa làm |
+| 4c | OA-4 nhóm (c) hợp thành, dung luyện, cường hóa | cả hai | 4b | — | Chưa làm |
+| 4d | OA-4 nhóm (d) hòm, rương | cả hai | 4c | — | Chưa làm |
+| 5 | OA-7 phần triển khai: VPS hoặc Atlas, tên miền, sao lưu | BE | 4d | D9 | Chưa làm |
+| 6 | OA-6 · Liên kết tài khoản | cả hai | OA-2 (làm sớm hơn được nếu cần thử trên nhiều máy) | Nhà cung cấp đăng nhập | Chưa làm |
+| 7 | OA-5 · Khóa bộ đồ, thưởng trận | cả hai | SD-06, 4d | D8 | Chưa làm |
+| 8 | OA-7 phần đo tải k6 1.000 CCU | BE | 5, 7 | — | Chưa làm |
+
+**Ghi chú thứ tự:**
+
+- 1a và 1b không phụ thuộc nhau, làm song song hoặc xen kẽ. Nên làm 1b trước nếu chỉ một người: tách `now`/`roll` và xuất ca kiểm thử chung làm lộ ra chỗ khó ở luật kinh tế trước khi viết TS.
+- Sau bước 3, game chơi được offline như cũ và xem được kho online, nhưng chưa ghi online. Đây là mốc dừng an toàn đầu tiên.
+- OA-4 làm theo nhóm, nhóm nào xong thì mở khóa nút ghi của màn đó. Mỗi nhóm là một mốc dừng an toàn.
+- Bước 5 chỉ cần khi muốn cho người khác chơi thử trên mạng; trước đó chạy BE local.
+- OA-5 chờ SD-06 (trận online) và D8. Các bước khác không chờ SD-06.
+- Khi xong một bước, đổi cột Trạng thái thành **Xong** kèm ngày và commit (game) hoặc PR (BE).
+
 ### OA-0 · Khung BE
 
 - Tạo repo `skyline-duel-backend` bằng NestJS 10 (D3), TypeScript strict, lint, Jest.

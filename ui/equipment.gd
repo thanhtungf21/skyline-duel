@@ -2,6 +2,7 @@ extends Control
 
 const S = preload("res://ui/player_ui.gd")
 const UI = preload("res://ui/duel_ui.gd")
+const K = preload("res://ui/wood_kit.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Profile = preload("res://equipment/profile.gd")
@@ -146,7 +147,8 @@ func _build_bag() -> void:
 	var section := S.label(panel, Rect2(104, 8, 150, 26), "Thông tin cá nhân", 14, Color.WHITE)
 	section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	section.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	section.add_theme_stylebox_override("normal", UI.panel_style(BAG_ORANGE, BAG_TRIM, 7))
+	section.add_theme_stylebox_override("normal", K.box(K.TONES.red[0], K.TONES.red[1], 7, 2, K.TONES.red[2], 3))
+	K.outline_text(section, K.TONES.red[4], 4)
 	var tabs := ButtonGroup.new()
 	bag_tabs.clear()
 	for index in range(BAG_TABS.size()):
@@ -161,13 +163,7 @@ func _build_bag() -> void:
 		button.pressed.connect(_set_bag_tab.bind(entry[0]))
 		button.toggled.connect(func(_on: bool) -> void: button.queue_redraw())
 		button.draw.connect(_draw_vertical_tab.bind(button))
-		var idle := UI.panel_style(BAG_TAB, BAG_TRIM, 10)
-		var lit := UI.panel_style(BAG_GOLD, BAG_GOLD_EDGE, 10)
-		lit.set_border_width_all(2)
-		button.add_theme_stylebox_override("normal", idle)
-		button.add_theme_stylebox_override("hover", UI.panel_style(BAG_TAB.lightened(0.1), BAG_TRIM, 10))
-		button.add_theme_stylebox_override("pressed", lit)
-		button.add_theme_stylebox_override("hover_pressed", lit)
+		K.set_tone(button, "gold", "red")
 		bag_tabs[entry[0]] = button
 
 	# Tab order follows tree order: the slots on the left first, then search above the filters.
@@ -270,7 +266,7 @@ func _build_bag() -> void:
 
 	# SD-15 D9: wearing saves at once, as in Gunny, so the bottom Undo and Save bar is gone and the
 	# last result reads in the title bar.
-	status = S.label(panel, Rect2(262, 6, panel.size.x - 316, 30), "", 13, BAG_CREAM)
+	status = K.outlined(panel, Rect2(262, 6, panel.size.x - 316, 30), "", 13, K.LIGHT, 4, K.OUTLINE)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	close_button = bag_close(panel, "Đóng túi")
@@ -278,41 +274,34 @@ func _build_bag() -> void:
 	close_button.pressed.connect(close_requested.emit)
 
 
-## SD-15 D8: the wood window with gold trim every lobby page shares (bag, shop, workshop, settings).
+## SD-15 D8, redrawn 2026-12-10 after the shop concept (ui/wood_kit.gd): the tan wood window with plank
+## seams and a striped awning across its top that every lobby page shares (bag, shop, workshop, settings).
 static func bag_window(parent: Control, bounds: Rect2) -> Panel:
-	var window := S.panel(parent, bounds, BAG_WOOD, BAG_TRIM, 14)
-	(window.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(3)
+	var window := S.panel(parent, bounds, Color.TRANSPARENT, Color.TRANSPARENT, 14)
+	window.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	window.mouse_filter = Control.MOUSE_FILTER_STOP
 	window.draw.connect(func() -> void:
-		window.draw_style_box(UI.panel_style(BAG_TITLE_BAR, Color.TRANSPARENT, 10), Rect2(4, 4, window.size.x - 8, 36))
-		window.draw_line(Vector2(8, 41), Vector2(window.size.x - 8, 41), BAG_TRIM, 1.5, true)
-		var inner := UI.panel_style(Color.TRANSPARENT, Color(BAG_TRIM, 0.45), 11)
-		inner.draw_center = false
-		window.draw_style_box(inner, Rect2(4, 4, window.size.x - 8, window.size.y - 8)))
+		K.draw_frame(window, Rect2(Vector2.ZERO, window.size))
+		K.draw_awning(window, Rect2(4, 3, window.size.x - 8, 44), K.AWNING_WOOD))
 	return window
 
 
-## Cream title in the window's dark strip, after an optional gold icon.
+## Outlined white title on the window's awning, after an optional gold icon.
 static func bag_title(window: Control, title: String, icon := "") -> Label:
 	var left := 16.0
 	if not icon.is_empty():
-		window.draw.connect(S.icon.bind(window, icon, Vector2(26, 21), BAG_GOLD))
-		left = 42.0
-	var heading := S.heading(window, Rect2(left, 2, 300, 36), title, 24)
-	heading.add_theme_color_override("font_color", BAG_CREAM)
+		window.draw.connect(func() -> void:
+			S.icon(window, icon, Vector2(28, 21), K.OUTLINE)
+			S.icon(window, icon, Vector2(26, 20), BAG_GOLD))
+		left = 44.0
+	var heading := K.outlined(window, Rect2(left, 1, 300, 36), title, 24, K.LIGHT, 7, K.OUTLINE)
 	return heading
 
 
-## The red × at the right end of the title strip.
+## The red × at the right end of the awning.
 static func bag_close(window: Control, label: String) -> Button:
-	var button := bag_button(window, Rect2(window.size.x - 44, 5, 36, 32), "×", 18)
+	var button := K.button(window, Rect2(window.size.x - 46, 6, 36, 30), "×", "red", 18)
 	button.set("accessibility_name", label)
-	var shut := UI.panel_style(BAG_RED, BAG_TRIM, 8)
-	shut.set_border_width_all(2)
-	button.add_theme_stylebox_override("normal", shut)
-	button.add_theme_stylebox_override("hover", UI.panel_style(BAG_RED.lightened(0.12), BAG_TRIM, 8))
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		button.add_theme_color_override(state, Color.WHITE)
 	return button
 
 
@@ -323,8 +312,11 @@ func _draw_vertical_tab(button: Button) -> void:
 	var points := 15
 	var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
 	button.draw_set_transform(button.size * 0.5, PI * 0.5)
+	if button.button_pressed:
+		button.draw_string_outline(font, Vector2(-width * 0.5, 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, points, 4,
+			K.TONES.red[4])
 	button.draw_string(font, Vector2(-width * 0.5, 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, points,
-		BAG_INK if button.button_pressed else BAG_CREAM)
+		K.LIGHT if button.button_pressed else K.TONES.gold[3])
 	button.draw_set_transform(Vector2.ZERO)
 
 
@@ -367,30 +359,23 @@ func _bag_tile_size() -> Vector2:
 
 
 func _bag_plate(bounds: Rect2, fill := BAG_PARCH) -> Panel:
-	# SD-15 Pha D: parchment plates on the wood frame, the same on all three tabs.
-	return S.panel(panel, bounds, fill, BAG_PARCH_EDGE, 10)
+	# Concept look: the grid sits on a stitched khaki field, the sheets with text on cream paper.
+	if fill == BAG_GRID:
+		return K.field(panel, bounds)
+	return K.paper(panel, bounds)
 
 
 func _bag_button(parent: Control, bounds: Rect2, title: String, points: int, primary := false) -> Button:
 	return bag_button(parent, bounds, title, points, primary)
 
 
-## Cream button, or the glossy gold one for the main action; orange when pressed (SD-15 D8).
+## Cream button, or the glossy gold one for the main action; red with white text while pressed or
+## chosen (ui/wood_kit.gd tones).
 static func bag_button(parent: Control, bounds: Rect2, title: String, points: int, primary := false) -> Button:
-	var button := S.button(parent, bounds, title, BAG_GOLD if primary else BAG_SLOT, BAG_INK,
-		BAG_GOLD_EDGE if primary else BAG_SLOT_EDGE)
-	button.add_theme_font_size_override("font_size", points)
+	var button := K.button(parent, bounds, title, "gold" if primary else "cream", points)
+	K.set_tone(button, "gold" if primary else "cream", "red")
 	if points >= 17:
 		button.add_theme_font_override("font", S.SERIF)
-	if primary:
-		button.draw.connect(func() -> void: draw_gloss(button))
-	button.add_theme_stylebox_override("focus", bag_focus())
-	var active := UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 10)
-	active.set_border_width_all(2)
-	button.add_theme_stylebox_override("pressed", active)
-	button.add_theme_stylebox_override("hover_pressed", active)
-	button.add_theme_color_override("font_pressed_color", S.WHITE)
-	button.add_theme_color_override("font_hover_pressed_color", S.WHITE)
 	return button
 
 
@@ -715,7 +700,7 @@ func _build_confirmation() -> void:
 
 func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
 	# SD-15 A3: size each filter to its words; step the font down only when the row would overflow.
-	var font := get_theme_default_font()
+	var font := K.FONT
 	var points := 14
 	var widths: Array[float] = []
 	for size in [14, 13]:
@@ -731,19 +716,9 @@ func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
 	var group := ButtonGroup.new()
 	for index in range(definitions.size()):
 		var item: Array = definitions[index]
-		var tab := S.button(panel, Rect2(x, at.y, widths[index], 30), item[1])
-		tab.add_theme_font_size_override("font_size", points)
-		tab.toggle_mode = true
+		# Teal filter chips, brighter while chosen, as in the shop (ui/wood_kit.gd).
+		var tab := K.toggle(panel, Rect2(x, at.y, widths[index], 30), item[1], "teal", "teal_on", points)
 		tab.button_group = group
-		tab.add_theme_stylebox_override("normal", UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 8))
-		tab.add_theme_stylebox_override("hover", UI.panel_style(Color.WHITE, BAG_SLOT_EDGE, 8))
-		tab.add_theme_stylebox_override("pressed", UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 8))
-		tab.add_theme_stylebox_override("hover_pressed", UI.panel_style(BAG_ORANGE, BAG_GOLD_EDGE, 8))
-		tab.add_theme_stylebox_override("focus", bag_focus())
-		for state in ["font_color", "font_hover_color", "font_focus_color"]:
-			tab.add_theme_color_override(state, BAG_INK)
-		tab.add_theme_color_override("font_pressed_color", Color.WHITE)
-		tab.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
 		tab.set_pressed_no_signal(item[0] == category)
 		tab.set_meta("filter", item[0])
 		tab.pressed.connect(_set_filter.bind(item[0]))

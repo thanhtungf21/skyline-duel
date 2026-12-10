@@ -346,14 +346,14 @@ func _make_page(bounds: Rect2, title: String, bag_theme := false) -> Button:
 	return back
 
 
-## SD-15: Person, Workshop and Settings in the bag's frame: wood with gold trim, a dark title strip,
-## a parchment plate for the content and a red ×.
+## SD-15: Person, Workshop and Settings in the bag's frame: tan wood, a striped awning with the title,
+## a cream plate for the content and a red × (ui/wood_kit.gd).
 func _make_bag_page(bounds: Rect2, title: String) -> Button:
 	content = Bag.bag_window(self, bounds)
 	move_child(content, hud_layer.get_index())
 	content.draw.connect(func() -> void:
-		content.draw_style_box(UI.panel_style(Bag.BAG_PARCH, Bag.BAG_PARCH_EDGE, 10),
-			Rect2(8, 46, content.size.x - 16, content.size.y - 54)))
+		content.draw_style_box(Bag.K.field_style(Bag.K.PAPER),
+			Rect2(8, 48, content.size.x - 16, content.size.y - 56)))
 	Bag.bag_title(content, title).add_theme_font_size_override("font_size", 22)
 	var back := Bag.bag_close(content, "Đóng")
 	back.pressed.connect(close_page)

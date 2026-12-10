@@ -4,6 +4,7 @@ Cập nhật 2026-12-10. Bảng dưới là trạng thái từng hạng mục. V
 
 ## Đang mở
 
+- **SD-16 · Cửa hàng, Túi, Xưởng theo concept (2026-12-10)** — Khung vẽ bằng code `ui/wood_kit.gd` cho cả ba màn; Cửa hàng hai cửa sổ, cột Mua nhiều, bỏ Tặng. Nhánh `sd-16/giao-dien-concept`, chưa commit; `ui_smoke` đạt. Chờ duyệt ảnh. [Phân tích](plan/sd-16-shop.md#giao-diện-theo-concept-2026-12-10)
 - **SD-16 · SD-14 · Cửa hàng đá đủ cấp và nút Admin (2026-12-09)** — Cửa hàng bán đá cường hóa và đá hợp thành C1–C5 (thêm C4 2.400/3.000, C5 9.600/12.000 Vàng). Bảng quản trị có nút Admin ở Sảnh, Đặt số dư, +1K/+100K/+10M, Tối đa mọi tiền, thêm bùa/hòm/rương/chìa. `admin_tools`, `loot_box`, `fortune_chest`, `ui_smoke` đạt. Commit `ed9503d`. Chờ chơi thử. [Cửa hàng](plan/sd-16-shop.md) · [Quản trị](plan/sd-14-admin-panel.md)
 - **SD-11 · Đạn Sấm Sét sét giật** — Đạn Sấm Sét có đuôi sét giật (thân xanh, nhánh vàng, Pow 1 nhánh) đã tích hợp, commit `53195bd`. [Ghi chú](../captures/2026-12-09/sam-set-dan/GHI-CHU-INGAME.md)
 - **SD-11 · Pow Pháo và Sấm Sét** — Pháo/Sấm Sét: đã kiểm +1/+2/×3 và bảy bộ đồ (ổn; tay duỗi dài ở thân cũ cũng xảy ra với Pháo nên là lỗi thân, không phải thần công), thêm viền +ST và nổ Pow riêng, Pow Pháo đổi sang 3 viên (hệ số 1,5, chờ chơi thử cân bằng). Luật bắn 3 viên đã vào `match_rules.gd` (`pow_spread`), commit `53195bd`. Ảnh ở [ảnh](../captures/2026-12-09/phao-sam-set/).
@@ -77,6 +78,8 @@ Cập nhật 2026-12-10. Bảng dưới là trạng thái từng hạng mục. V
 ## Bàn giao
 
 Giữ các mục gần nhất. Bàn giao cũ tra bằng `git log -p -- docs/STATUS.md`.
+
+- **2026-12-10 · SD-16 · Ba màn theo concept cửa hàng** — `ui/wood_kit.gd` mới; `ui/shop_panel.gd` (hai cửa sổ, `BULK`, `_build_bulk`, `_dialog_box`, `_page_button`), `ui/fortune_panel.gd` (khung hộp), `ui/equipment.gd` (helper khung, lọc xanh ngọc, tab dọc), `ui/forge_panel.gd` (ruộng kaki, nút vàng, tab), `ui/player_menu.gd` (tấm nội dung), `tests/ui_smoke.gd` (Mua nhiều, tấm giấy), `tools/captures/sd16_shop.gd`. Mở lại: worktree `../skyline-duel-shop-concept`, chụp bằng `SKYLINE_XVFB=~/.local/opt/xvfb tools/capture-script.sh`.
 
 - **2026-12-10 · SD-11 · MB-15 lớp đầu thành dữ liệu** — Bảng `art/equipment/body/chuan/layers.json` (mỗi tóc, mũ: số, món, cờ `hair_under_hat`/`hide_side_ear`, gốc, cỡ, tỉ lệ từng hướng) đọc qua `equipment/head_layers.gd`. `StyleB` bỏ hằng `*_ORIGIN`, `HAIR_LAYERS`, nhánh `elif` từng mũ; `applies()`, tóc dưới mũ, ẩn tai đọc bảng; `ProfileArt.HAIR_IDS`, `HAT_IDS` lấy từ bảng (giữ số cho atlas cũ). `tools/align_to_mannequin.py crop` cắt lớp và ghi bảng (`--self-test` đạt; cắt lại mũ NY ra đúng gốc, pixel). Ảnh trước/sau 30 tổ hợp mũ × tóc hai hướng ở 960×540, 640×360 trùng pixel. `avatar_layers` thêm kiểm bảng và mũ giả chỉ có dòng bảng; `body_fit`, `ui_smoke`, `loot_box`, `fortune_chest` đạt. [MB-15](plan/sd-11-model-b-migration.md#mb-15-và-mb-17--nhận-concept-imagegen-không-lệch)
 

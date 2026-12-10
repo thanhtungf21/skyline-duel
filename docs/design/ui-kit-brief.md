@@ -26,6 +26,8 @@ Tranh nhân vật, trang bị, Sảnh có nét viền tối dày và khối nổ
 - Màu nền mảnh theo hằng `BAG_*` trong [`ui/equipment.gd`](../../ui/equipment.gd) và màu đội `#2f8a86`, `#d9702a`, nút xanh `#3d9e52`, nút đỏ `#dc4f36`.
 - Nút "bấm" thấp hơn "thường" 2–3 px (gờ dưới mỏng lại), để khớp chuyển động co 0,96 đang có.
 
+**Bổ sung 2026-12-10 (concept cửa hàng):** mái hiên sọc (xanh ngọc + hồng, nâu + cam) có mép vỏ sò, ruộng kaki có đường khâu, ô icon tối, dải "Hot" đỏ, nút thép. Hiện các mảnh này vẽ bằng code trong [`ui/wood_kit.gd`](../../ui/wood_kit.gd) cho Cửa hàng, Túi, Xưởng ([phân tích](../plan/sd-16-shop.md#giao-diện-theo-concept-2026-12-10)); khi vẽ tay thì thay `draw_frame`, `draw_awning`, `field_style`, `TONES`.
+
 Ngoài phạm vi: font vẽ sẵn, hiệu ứng hạt, khung HUD trận, Sảnh.
 
 ## Khóa phong cách UI kit

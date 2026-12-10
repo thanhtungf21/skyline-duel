@@ -21,9 +21,9 @@ func _run() -> void:
 	var shop = lobby.player_menu.shop
 	await _save("01-noi-bat", Vector2i(960, 540))
 	await _save("01-noi-bat", Vector2i(640, 360))
-	shop.deal_rows[1].mouse_entered.emit()
+	shop.bulk_rows[1].mouse_entered.emit()
 	await _save("02-noi-bat-hover", Vector2i(960, 540))
-	shop.deal_rows[1].mouse_exited.emit()
+	shop.bulk_rows[1].mouse_exited.emit()
 	shop._set_section("apparel")
 	shop._pick("hat_aviator")
 	shop._pick("hair_swept")

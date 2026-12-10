@@ -1392,10 +1392,10 @@ func _check_lobby() -> void:
 	_check(_bag_sizes(browser).is_empty(), "Props tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
 	var prop_tile: StyleBoxFlat = browser.cards[0].get_theme_stylebox("normal")
 	var prop_plate: StyleBoxFlat = browser.detail_panel.get_theme_stylebox("panel")
-	_check(prop_tile.bg_color == browser.BAG_SLOT and prop_plate.bg_color == browser.BAG_PARCH
+	_check(prop_tile.bg_color == browser.BAG_SLOT and prop_plate.bg_color == browser.K.PAPER
 		and browser.detail_name.get_theme_color("font_color") == browser.BAG_TITLE
 		and browser.detail_type.get_theme_color("font_color") == browser.BAG_INK,
-		"Props share the parchment plate, slot tiles and brown-name detail box of the other tabs (C3, Pha D)")
+		"Props share the cream plate, slot tiles and brown-name detail box of the other tabs (C3, Pha D)")
 	var bound_chip: Label = browser.wallet_values.bound
 	var billion: String = browser.short_balance(1_000_000_000)
 	_check(bound_chip.text == browser.short_balance(Economy.balance(browser.profile, "bound"))
@@ -1469,9 +1469,9 @@ func _check_lobby() -> void:
 		and not menu.toolbar_panel.visible, "The toolbar opens the full-screen shop on Featured")
 	var today := Shop.featured(shop.day)
 	var today_ids := PackedStringArray([today.hero]) + PackedStringArray(today.deals)
-	_check(shop.deal_rows[0].visible and shop.deal_ids == today_ids and Catalog.item(today.hero).slot_type == "outfit"
+	_check(shop.bulk_rows[0].visible and shop.bulk_ids == PackedStringArray(shop.BULK) and Catalog.item(today.hero).slot_type == "outfit"
 		and shop.card_ids.slice(0, today_ids.size()) == today_ids and shop.card_ids.has("weapon_cannon"),
-		"The deals column shows today's set and deals; Hot lists them first, then the rest")
+		"Mua nhiều lists the stacks; Hot lists today's set and deals first, then the rest")
 	_check(Array(today.deals).all(func(id: String) -> bool: return Shop.price(id, shop.day) < Shop.list_price(id)),
 		"Featured deals cost less for the day")
 	# The hero turns daily once two or more Sets are on sale (SD-11 hid Thuyền trưởng and Trinh sát).

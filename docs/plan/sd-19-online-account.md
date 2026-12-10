@@ -87,12 +87,12 @@ Mỗi hàm công khai dưới đây gọi `Profile.update` với một hàm thu�
 | --- | --- | --- | --- |
 | D1 | Kiến trúc | **Đã chốt 2026-12-10.** Godot là FE. BE là **repo riêng** viết bằng TypeScript, giữ tầng dữ liệu và luật kinh tế. | Người dùng chọn mô hình FE/BE như web. Hệ sinh thái Node có driver DB, JWT, OAuth, giới hạn tần suất, log và kiểm thử ổn định; Godot làm máy chủ thì phải tự làm phần lớn. |
 | D2 | Database | **Đã chốt 2026-12-10.** MongoDB, chạy **replica set** (máy local: replica set một nút). | Người dùng chọn vì dự án đang sửa nhiều. Mỗi tài khoản một tài liệu `player_states` có `revision`. Transaction nhiều tài liệu bắt buộc replica set. |
-| D3 | Framework BE | **Đề xuất:** NestJS nếu đã quen cấu trúc module/DTO; Fastify nếu muốn nhẹ. Dùng driver `mongodb` chính thức (không Mongoose) để tự kiểm soát transaction. Chốt ở OA-0. | Hai lựa chọn đều đủ. Driver chính thức cho thấy rõ session và transaction. |
+| D3 | Framework BE | **Đã chốt 2026-12-10.** NestJS 10 với adapter Express. Mongoose cho collection nhỏ, ít đổi (`accounts`, `credentials`, `sessions`, `matches`, `admin_audit`). Với `player_states`, `receipts`, `ledger` dùng collection trực tiếp (`connection.collection(...)`) hoặc Mongoose `lean()` + `updateOne`, luôn truyền `session` và lọc theo `revision`; **không dùng `doc.save()`** (`__v` của Mongoose chỉ khóa mảng, không thay `revision`). Kiểm thử bằng `@nestjs/testing` + `mongodb-memory-server` chế độ `MongoMemoryReplSet`. Đổi sang adapter Fastify chỉ khi đo thấy framework là chỗ chậm. | Người dùng đã quen NestJS + Mongoose + `@nestjs/platform-ws`. Thời gian mỗi thao tác chủ yếu nằm ở transaction MongoDB, framework dưới 1 ms. Module, guard, pipe, interceptor, exception filter khớp các phần auth, `Idempotency-Key`, kiểm tham số và bảng mã lỗi. |
 | D4 | Giao thức | **Đề xuất:** REST/JSON qua HTTPS cho mọi thao tác dữ liệu. WebSocket chỉ cho tin chủ động (đăng nhập nơi khác, thưởng sau trận), phòng chờ và trận. Game web và API cùng tên miền (`/api`) để khỏi cấu hình CORS. | Thao tác Sảnh là yêu cầu–phản hồi, hợp REST. Godot có `HTTPRequest`, bản web dùng `fetch` của trình duyệt. |
 | D5 | Đăng nhập bản đầu | **Đề xuất:** tài khoản khách do BE cấp, access token JWT 15 phút + refresh token 30 ngày (xoay vòng, DB chỉ lưu SHA-256). Liên kết email/Google ở OA-6. Không tự lưu mật khẩu. | Không phụ thuộc dịch vụ ngoài khi thử nội bộ. Khởi động lại BE không đá người chơi, khác gunny-online giữ phiên trong RAM. |
 | D6 | Đăng nhập cùng tài khoản ở hai nơi | **Đề xuất:** một phiên hoạt động. Phiên mới đổi `active_session_id` của tài khoản; yêu cầu mang phiên cũ nhận `session_replaced`. | Cả DDTank41 và gunny-online đều đá phiên cũ. Tránh hai máy cùng thao tác. |
 | D7 | Ngày của cửa hàng | **Đề xuất:** giờ Việt Nam cố định (UTC+7) do BE tính, không theo máy người chơi. | Mọi người thấy cùng hàng trong ngày. |
-| D8 | Trận PvP chạy ở đâu | **Mở, chốt ở SD-06.** (a) BE viết lại `match_rules.gd` bằng TypeScript, hoặc (b) BE kèm một tiến trình Godot headless chỉ để tính trận, do BE điều khiển. Cả hai đều thuộc phía BE; client vẫn chỉ là FE. | Luật trận 1.292 dòng cùng địa hình bị phá. Theo SD-06 client diễn hoạt rồi khớp theo kết quả máy chủ, nên (a) chấp nhận được lệch số thực nhỏ. |
+| D8 | Trận PvP chạy ở đâu | **Mở, chốt ở SD-06.** (a) BE viết lại `match_rules.gd` bằng TypeScript, hoặc (b) BE kèm một tiến trình Godot headless chỉ để tính trận, do BE điều khiển. Cả hai đều thuộc phía BE; client vẫn chỉ là FE. **Dù chọn cách nào, trận luôn chạy ở tiến trình riêng, không chung tiến trình API** (Node một luồng; mô phỏng nhiều trận sẽ làm chậm mọi thao tác Sảnh). | Luật trận 1.292 dòng cùng địa hình bị phá. Theo SD-06 client diễn hoạt rồi khớp theo kết quả máy chủ, nên (a) chấp nhận được lệch số thực nhỏ. |
 | D9 | Nơi chạy | **Đề xuất:** một VPS: Caddy (TLS, phục vụ bản web, chuyển `/api` và `/ws` vào BE) + BE (Node, systemd hoặc Docker) + MongoDB. Hoặc MongoDB Atlas (bản M0 miễn phí là replica set sẵn) khi không muốn tự chạy DB. | Rẻ, ít thành phần, giống cách gunny-online triển khai. |
 
 Khi chốt một dòng, ghi **Đã chốt** kèm ngày.
@@ -131,16 +131,24 @@ Khi chốt một dòng, ghi **Đã chốt** kèm ngày.
 ```
 skyline-duel-backend/
   src/
-    main.ts, config.ts
-    db/            client.ts (MongoClient, withTransaction), indexes.ts
-    auth/          guest, refresh, logout, middleware xác thực
-    player/        me, rename, loadout
-    economy/       routes cho shop, forge, box, chest
-    ops/           runOperation(): biên nhận + transaction + sổ (mục 8)
+    main.ts, app.module.ts, config/
+    common/        AuthGuard, IdempotencyInterceptor, ErrorFilter (mã lỗi mục 7.4),
+                   ValidationPipe, DTO dùng chung
+    infra/
+      db/          MongooseModule, withTransaction, indexes.ts
+      rate-limit/  RateLimiter: bản RAM, sau thay Redis
+      push/        PushBus: bản RAM, sau thay Redis pub/sub
+    modules/
+      auth/        guest, refresh, logout
+      player/      me, rename, loadout
+      economy/     controller shop, forge, boxes, chest
+      ops/         OperationService.run(): biên nhận + transaction + sổ (mục 8)
+      match/       khóa bộ đồ, thưởng (OA-5)
+      gateway/     WebSocket tin chủ động (@nestjs/platform-ws)
+      admin/       lệnh CLI dùng chung DI
     rules/         economy.ts, shop.ts, loot_box.ts, fortune_chest.ts,
-                   forge_stones.ts, character_level.ts, profile.ts
-    catalog/       catalog.json (bản ghim), catalog.ts (đọc, băm)
-    admin/         cli.ts
+                   forge_stones.ts, character_level.ts, profile.ts (thuần, không phụ thuộc NestJS)
+    catalog/       catalog.json (bản ghim), SOURCE, catalog.service.ts (đọc, băm)
   test/
     vectors/       ca kiểm thử chung, xuất từ repo game
     rules.vectors.test.ts, ops.integration.test.ts
@@ -150,7 +158,9 @@ skyline-duel-backend/
   .env.example
 ```
 
-Mỗi tệp trong `rules/` ứng với một tệp GDScript cùng tên trong `equipment/`. Hàm thuần nhận `(state, args, now, roll)` và trả `{ok, error, result}`, giống hàm `_xxx(profile, …)` hiện có.
+Mỗi tệp trong `rules/` ứng với một tệp GDScript cùng tên trong `equipment/`. Hàm thuần nhận `(state, args, now, roll)` và trả `{ok, error, result, changes}`, giống hàm `_xxx(profile, …)` hiện có. `rules/` không import NestJS hay Mongoose để chạy được trong kiểm thử ca chung và trong worker trận sau này.
+
+`RateLimiter` và `PushBus` là giao diện. Bản đầu giữ trong RAM của một tiến trình; khi chạy nhiều tiến trình API thì thay bằng Redis mà không sửa module dùng chúng ([12.1](#121-quy-mô-theo-số-người-chơi-online)).
 
 ### 5.2 Thay đổi trong repo game
 
@@ -174,7 +184,7 @@ Dùng UUID dạng chuỗi làm `_id` cho tài khoản và món để khớp `ins
 | `sessions` | `{_id: session_id, account_id, refresh_hash, family_id, expires_at, revoked_at?}` | unique `refresh_hash`; TTL theo `expires_at` |
 | `player_states` | `{_id: account_id, revision, schema_version, catalog_version, doc, updated_at}` | `_id` |
 | `ledger` | `{_id, account_id, op, key?, match_id?, currency?, delta, balance_after?, items?, roll?, at}` | `(account_id, at desc)` |
-| `receipts` | `{_id: {account_id, key}, op, payload_hash, result, revision, at}` | `_id` (unique sẵn); TTL 30 ngày theo `at` |
+| `receipts` | `{_id: {account_id, key}, op, payload_hash, result, revision, at}` | `_id` (unique sẵn); TTL **7 ngày** theo `at` (thử lại do mất phản hồi chỉ trong vài phút) |
 | `reward_claims` | `{_id: {match_id, account_id, reward_type}, ledger_id, at}` | `_id` |
 | `matches` | `{_id: match_id, catalog_version, rules_version, config, result?, started_at, finished_at?}` | `_id` |
 | `admin_audit` | `{_id, actor, account_id?, action, before, after, reason, at}` | `(account_id, at desc)` |
@@ -187,6 +197,8 @@ Dùng UUID dạng chuỗi làm `_id` cho tài khoản và món để khớp `ins
 
 **Đối soát.** Với mỗi tài khoản và loại tiền, `doc.wallet` phải bằng tổng `delta` trong `ledger` (dòng mở tài khoản ghi số dư khởi đầu). Chạy bằng aggregation mỗi ngày.
 
+**Giữ sổ.** Bản đầu giữ toàn bộ `ledger`. Khi sổ lớn (mức 10.000 CCU, [12.1](#121-quy-mô-theo-số-người-chơi-online)), giữ 90 ngày gần nhất trong MongoDB, chuyển phần cũ ra tệp nén ở object storage, và lưu số dư chốt theo ngày để đối soát không cần đọc lại sổ cũ.
+
 ## 7. API
 
 ### 7.1 Quy ước
@@ -194,7 +206,11 @@ Dùng UUID dạng chuỗi làm `_id` cho tài khoản và món để khớp `ins
 - Gốc `https://game.<miền>/api/v1`. JSON UTF-8. Header `Authorization: Bearer <access>` cho mọi đường trừ `/auth/*`.
 - Header `X-Client-Version` và `X-Catalog-Version` trên mọi yêu cầu. Lệch thì trả `426` với `update_required`.
 - Yêu cầu ghi bắt buộc `Idempotency-Key: <uuid>`.
-- Phản hồi thành công: `200 {"result": {…}, "revision": 42, "state": {…}}`. `state` là toàn bộ `doc` sau thao tác (vài chục KB, chưa cần vá từng phần). Client thay bản đang giữ khi `revision` lớn hơn.
+- Phản hồi thành công: `200 {"result": {…}, "revision": 42, "state": {…}, "changes": {…}}`.
+  - `state` là toàn bộ `doc` sau thao tác. **Bản đầu luôn gửi `state`.**
+  - `changes` chỉ gồm phần bị đổi: `wallet`, `glass_shards`, `xp`, `stones` (khóa bị đổi), `items_upserted[]`, `items_removed[]`, `loadouts`, `box_pity`, `fortune`. BE luôn gửi `changes` từ đầu. Client làm cả hai đường từ OA-3: có `state` thì thay; chỉ có `changes` và `revision` đúng bằng bản đang giữ + 1 thì gộp; lệch `revision` thì gọi `GET /me`.
+  - Khi tải lên (mức 10.000 CCU), BE thôi gửi `state` ở thao tác ghi mà không phải sửa client.
+  - Client thay bản đang giữ khi `revision` lớn hơn.
 - Phản hồi lỗi: `{"error": "insufficient_funds", "detail": "bound", "revision": 41}` với mã HTTP ở [7.4](#74-mã-lỗi).
 
 ### 7.2 Đăng nhập
@@ -326,14 +342,46 @@ Phần này áp dụng cho cả hai lựa chọn của D8.
 - **Theo dõi:** log JSON mỗi yêu cầu (account, đường, thời gian, mã lỗi). Theo dõi p95, số lần thử lại transaction, lỗi DB.
 - **Đối soát hằng ngày:** aggregation so `doc.wallet` với tổng `ledger`; lệch thì báo.
 
+### 12.1 Quy mô theo số người chơi online
+
+Tính theo người chơi online cùng lúc (CCU), không phải số tài khoản. 10.000 tài khoản thường chỉ vài trăm đến khoảng một nghìn CCU lúc cao điểm. Số dưới đây là ước lượng với giả định: ở Sảnh mỗi người khoảng 30 giây một thao tác ghi; mỗi thao tác ghi 3–5 lệnh vào MongoDB; `state` 30–60 KB; một nửa CCU đang trong trận 1v1. Số thật lấy từ bài đo tải ở OA-7.
+
+| CCU | Thao tác ghi/giây | Lệnh ghi DB/giây | Trận cùng lúc | Băng thông nếu luôn trả `state` |
+| --- | --- | --- | --- | --- |
+| 100 | ~3 | ~15 | ~25 | ~0,2 MB/s |
+| 1.000 | ~35 | ~150 | ~250 | ~2 MB/s |
+| 10.000 | ~350 | ~1.500 | ~2.500 | ~15–20 MB/s |
+
+**100 CCU.** Một VPS 2 vCPU, 4 GB: Caddy + một tiến trình NestJS + MongoDB replica set một nút (hoặc Atlas bản nhỏ). Không cần đổi thiết kế.
+
+**1.000 CCU.**
+- MongoDB tách máy riêng hoặc Atlas, replica set 3 nút.
+- API chạy 2 tiến trình để khởi động lại không gián đoạn.
+- Bản web Godot đưa lên CDN: tải bản game của người mới là phần tốn băng thông nhất, hơn API.
+- Trận chạy ở tiến trình riêng (D8).
+
+**10.000 CCU.** Giữ nguyên nền (API không giữ trạng thái, biên nhận, `revision`, mỗi thao tác một transaction). Đổi bốn chỗ:
+
+| Chỗ nghẽn | Cách sửa |
+| --- | --- |
+| Băng thông trả `state` | Thao tác ghi chỉ trả `changes`; `state` chỉ ở `GET /me` hoặc khi lệch `revision` |
+| Ghi nguyên `doc` mỗi lần | `$set` đúng phần bị đổi theo `changes`; tách `items` thành collection riêng khi kho lớn |
+| Sổ giao dịch tăng nhanh | Giữ 90 ngày trong MongoDB, phần cũ ra object storage, số dư chốt theo ngày |
+| Nhiều tiến trình API và WebSocket | Redis cho `RateLimiter`, `PushBus` (pub/sub tin chủ động) và bảng ai đang online ở tiến trình nào |
+
+Hạ tầng tham khảo: bộ cân bằng tải, 3–6 tiến trình API, Redis, MongoDB replica set 3 nút trên ổ NVMe (hoặc Atlas hạng trung), nhóm worker trận tự thêm bớt, CDN. Chưa cần sharding MongoDB. Rủi ro lớn nhất ở mức này là CPU của mô phỏng trận, đo ở SD-06: một worker chịu được bao nhiêu trận.
+
+**Đã làm sẵn trong thiết kế để không phải viết lại:** trường `changes` từ đầu; biên nhận giữ 7 ngày; `RateLimiter` và `PushBus` là giao diện; trận tách tiến trình API; bài đo tải ở OA-7.
+
 ## 13. Các task và tiêu chí nghiệm thu
 
 Làm theo thứ tự. Mỗi task kết thúc bằng kiểm thử đạt và cập nhật [tiến độ](../STATUS.md), [bộ nhớ](../../MEMORY.md). Task trong repo BE ghi tiến độ ở đây và trong README của repo BE.
 
 ### OA-0 · Khung BE
 
-- Tạo repo `skyline-duel-backend`, chốt D3, TypeScript strict, lint, test runner.
-- `docker-compose.yml` chạy MongoDB replica set một nút; `src/db/client.ts` có `withTransaction`; `indexes.ts`.
+- Tạo repo `skyline-duel-backend` bằng NestJS 10 (D3), TypeScript strict, lint, Jest.
+- `common/` có `AuthGuard` (chưa dùng), `ErrorFilter` trả đúng dạng lỗi mục 7.4, `ValidationPipe` toàn cục. `infra/` có `RateLimiter` và `PushBus` bản RAM sau giao diện.
+- `docker-compose.yml` chạy MongoDB replica set một nút; `infra/db` có `withTransaction` và `indexes.ts`; BE dừng khi khởi động nếu MongoDB không phải replica set.
 - `GET /api/v1/health` trả phiên bản BE và `catalog_version`.
 - `scripts/sync-shared.ts` chép `catalog.json` từ repo game theo commit, tính SHA-256.
 - Caddy local phục vụ bản web Godot ở `/` và chuyển `/api` vào BE.
@@ -359,7 +407,8 @@ Làm theo thứ tự. Mỗi task kết thúc bằng kiểm thử đạt và cậ
 - `net/api_client.gd`, `OnlineStore`, màn chọn Online/Offline, lưu refresh, cảnh báo tài khoản khách.
 - Túi, Cửa hàng, Xưởng, Hòm, Rương hiển thị từ `state`; nút ghi tạm khóa với nhãn "Sắp có online".
 - Đồng hồ cửa hàng và hạn món theo `server_time`.
-- **Nghiệm thu:** chạy BE local và bản web, tạo khách, đóng mở lại trình duyệt vẫn cùng tài khoản, số dư và kho khớp DB. Tắt BE thì báo mất kết nối, bật lại thì tự nối. `ui_smoke` đạt ở chế độ offline. Render 960×540 và 640×360 không vỡ bố cục.
+- `OnlineStore` xử lý cả `state` lẫn `changes` theo [7.1](#71-quy-ước).
+- **Nghiệm thu:** chạy BE local và bản web, tạo khách, đóng mở lại trình duyệt vẫn cùng tài khoản, số dư và kho khớp DB. Tắt BE thì báo mất kết nối, bật lại thì tự nối. `ui_smoke` đạt ở chế độ offline. Render 960×540 và 640×360 không vỡ bố cục. Kiểm thử client: gộp `changes` vào `state` cho ra đúng `state` BE trả ở cùng `revision`; lệch `revision` thì gọi lại `GET /me`.
 
 ### OA-4 · Luật kinh tế ở BE và thao tác ghi
 
@@ -388,8 +437,9 @@ Làm từng nhóm, mỗi nhóm một PR trong repo BE và một thay đổi tư�
 
 ### OA-7 · Triển khai và vận hành
 
-- VPS hoặc Atlas theo D9, tên miền, Caddy, dịch vụ BE, sao lưu, đối soát, CLI quản trị, log.
-- **Nghiệm thu:** bản web trên tên miền thật dùng được online; khôi phục bản sao lưu vào DB phụ thành công và đối soát khớp; lệnh quản trị ghi đủ `admin_audit` và sổ; khởi động lại BE khi có người chơi không đá phiên và không mất dữ liệu đã xác nhận.
+- VPS hoặc Atlas theo D9, tên miền, Caddy, dịch vụ BE, sao lưu, đối soát, CLI quản trị, log, CDN cho bản web.
+- Bài đo tải k6 trong repo BE (`load/`): giả lập 1.000 CCU đăng nhập khách, `GET /me`, mua, cường hóa, mở hòm theo nhịp ở [12.1](#121-quy-mô-theo-số-người-chơi-online); ghi p95, tỉ lệ lỗi, số lần thử lại transaction, CPU và RAM của API và MongoDB vào mục 12.1.
+- **Nghiệm thu:** bản web trên tên miền thật dùng được online; khôi phục bản sao lưu vào DB phụ thành công và đối soát khớp; lệnh quản trị ghi đủ `admin_audit` và sổ; khởi động lại BE khi có người chơi không đá phiên và không mất dữ liệu đã xác nhận; bài đo 1.000 CCU có p95 thao tác ghi dưới 200 ms và không lỗi `server_error`.
 
 ## 14. Bài học từ DDTank41 và gunny-online
 
@@ -422,6 +472,8 @@ Tra ngày 2026-12-10. Đường dẫn và hàm cụ thể ở [nguồn tham kh�
 | `doc` khó truy vấn chéo người chơi | Thống kê đọc từ `ledger`; tách món thành collection riêng khi có giao dịch giữa người chơi |
 | Danh mục đổi khi đang có người chơi | `catalog_version` bắt cập nhật; món bị bỏ khỏi danh mục vẫn giữ trong `doc` |
 | Tài khoản khách mất khi xóa dữ liệu trình duyệt | Cảnh báo rõ; làm OA-6 trước khi mời người ngoài nhóm |
+| CPU mô phỏng trận khi đông người (khoảng 2.500 trận ở 10.000 CCU) | Trận chạy tách tiến trình API (D8); đo số trận mỗi worker ở SD-06 rồi tính số worker |
+| Băng thông và ghi DB tăng theo kích thước `state` | Trường `changes` có từ đầu; bật chế độ chỉ gửi `changes` và `$set` từng phần khi đo thấy cần |
 | Hai repo lệch commit | `sync-shared` ghi commit nguồn vào `catalog/SOURCE`; `/health` trả commit đó |
 
 ## 16. Liên kết

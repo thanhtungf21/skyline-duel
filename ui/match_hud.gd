@@ -27,6 +27,8 @@ const Rules = preload("res://battle/match_rules.gd")
 const Level = preload("res://equipment/character_level.gd")
 const Admin = preload("res://equipment/admin_tools.gd")
 const ItemIcon = preload("res://ui/item_icon.gd")
+const RageIcon = preload("res://ui/rage_icon.gd")
+const PowAura = preload("res://equipment/pow_aura.gd")
 const DockArt = preload("res://ui/match_dock_art.gd")
 const AMBER := Color("#ffc87c")
 ## Panels floating over the field let the sky and map show through; buttons keep solid fills for legible labels.
@@ -62,7 +64,22 @@ const COMBAT_ORDER := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_O
 	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_40, Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_10]
 const SUPPORT_ORDER := [Rules.Item.FREEZE, Rules.Item.NUCLEAR, ItemIcon.GUARD]
 const COMBAT_ROW_STEP := 34.0
-const BUFF_FIRST_ICON_X := 77.0
+## Buff strip (SD-11 HK-2): icons only, no caption; the "Đến lượt" plate already names the shooter.
+const BUFF_FIRST_ICON_X := 6.0
+## After a shot the strip keeps that shot's buffs for both seats: lock-in pop and ring, Pow halo, and a
+## short fade and drop when the turn passes.
+const BUFF_LOCK_SECONDS := 0.24
+const BUFF_LOCK_POP := 1.1
+const BUFF_LEAVE_SECONDS := 0.18
+const BUFF_LEAVE_DROP := 6.0
+## Turn clock under the wind panel (SD-11 HK-2 follow-up): 62 px digits (75% of the old 83 px) and the
+## pass pill right below, both centred on x = 480.
+const COUNTDOWN_RECT := Rect2(420, 52, 120, 66)
+const COUNTDOWN_FONT := 62
+const COUNTDOWN_URGENT := 5
+const COUNTDOWN_CALM := Color("#ffd475")
+const COUNTDOWN_ALARM := Color("#ff4117")
+const PASS_RECT := Rect2(436, 130, 88, 26)
 ## HUD motion (ui-flow 2026-12-07). Bars set their value at once; a pale trail holds the lost part, then catches up.
 const TRAIL_HOLD := 0.35
 const TRAIL_RATE := 8.0
@@ -113,7 +130,13 @@ var disabled_combat_tool := _rounded_style(DOCK_TRACK, Color(DOCK_EDGE, 0.35), 3
 var buff_panel: Panel
 var buff_items: Array[Control] = []
 var buff_guard: ItemIcon
-var buff_rage: Label
+var buff_rage: Control
+## Gold halo behind the strip while a locked shot carries Nộ.
+var buff_pow_halo: Panel
+var buff_lock_ring: Control
+var _buff_locked := false
+var _buff_leaving := false
+var _buff_lock_k := 1.0
 var neutral_style := UI.panel_style(FIELD_PANEL, UI.EDGE)
 var previous_active := -2
 var active_plate: Panel
@@ -218,10 +241,12 @@ func _ready() -> void:
 	var wind_title := _centered_label(self, Rect2(441, 5, 78, 19), 13)
 	wind_title.text = "Lực gió"
 	_text_depth(wind_title, Color("#fff3d9"), 4)
-	countdown = _centered_label(self, Rect2(404, 53, 152, 89), 83)
-	_text_depth(countdown, Color("#ff4117"), 10)
-	countdown.add_theme_color_override("font_outline_color", Color("#ffd475"))
-	countdown_caption = _centered_label(self, Rect2(407, 170, 146, 17), 11)
+	# Turn clock: the seconds, then Bỏ lượt right under them, centred on the wind panel (Marvel Snap keeps
+	# the timer and End Turn together too). Gold while there is time, red for the last COUNTDOWN_URGENT s.
+	countdown = _centered_label(self, COUNTDOWN_RECT, COUNTDOWN_FONT)
+	countdown.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_text_depth(countdown, COUNTDOWN_CALM, 7)
+	countdown_caption = _centered_label(self, Rect2(407, 160, 146, 17), 11)
 	countdown_caption.text = "Giây còn lại"
 	countdown_caption.add_theme_color_override("font_outline_color", Color("#132536"))
 	countdown_caption.add_theme_constant_override("outline_size", 3)
@@ -260,13 +285,19 @@ func _ready() -> void:
 	help_button = _small_button(Rect2(835, 439, 31, 33), "?", "Hướng dẫn  ·  H")
 	help_button.focus_mode = Control.FOCUS_NONE
 	help_button.pressed.connect(func() -> void: set_help_open(not help_open()))
-	pass_button = _small_button(Rect2(440, 140, 80, 30), "Bỏ lượt",
+	pass_button = _small_button(PASS_RECT, "Bỏ lượt",
 		"Bỏ lượt ngay, nhận %d Nộ. Hoàn thể lực hỗ trợ đã chọn  ·  P" % Rules.PASS_RAGE)
-	pass_button.add_theme_font_size_override("font_size", 15)
-	pass_button.add_theme_stylebox_override("normal", _rounded_style(Color("#403d29dc"), Color("#b5aa76"), 5))
-	pass_button.add_theme_stylebox_override("hover", _rounded_style(Color("#63553b"), Color("#f5d691"), 5))
-	pass_button.add_theme_color_override("font_outline_color", Color("#16110c"))
-	pass_button.add_theme_constant_override("outline_size", 4)
+	# A pill in the dock's colours, so it reads as part of the HUD rather than a loose sign.
+	var pill := int(PASS_RECT.size.y / 2)
+	pass_button.add_theme_font_size_override("font_size", 14)
+	pass_button.add_theme_stylebox_override("normal", _rounded_style(DOCK_FILL, RAGE_COLOR, pill))
+	pass_button.add_theme_stylebox_override("hover", _rounded_style(Color("#3c5472"), Color("#fff3d9"), pill))
+	pass_button.add_theme_stylebox_override("pressed", _rounded_style(DOCK_TRACK, RAGE_COLOR, pill))
+	pass_button.add_theme_stylebox_override("disabled", _rounded_style(Color(DOCK_TRACK, 0.85), Color(RAGE_COLOR, 0.35), pill))
+	pass_button.add_theme_color_override("font_color", Color("#fff3d9"))
+	pass_button.add_theme_color_override("font_hover_color", Color.WHITE)
+	pass_button.add_theme_color_override("font_outline_color", Color("#111824"))
+	pass_button.add_theme_constant_override("outline_size", 3)
 	pass_button.focus_mode = Control.FOCUS_NONE
 	pass_button.pressed.connect(func() -> void: pass_requested.emit())
 
@@ -604,7 +635,11 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	pass_button.visible = countdown.visible
 	countdown_caption.visible = countdown.visible and charging
 	countdown_caption.text = "Tạm dừng" if charging else "Giây còn lại"
-	countdown.text = str(ceili(state.aim_ticks / 60.0))
+	var seconds := ceili(state.aim_ticks / 60.0)
+	countdown.text = str(seconds)
+	var urgent := seconds <= COUNTDOWN_URGENT
+	countdown.add_theme_color_override("font_color", COUNTDOWN_ALARM if urgent else COUNTDOWN_CALM)
+	countdown.add_theme_color_override("font_outline_color", Color("#ffd475") if urgent else Color("#111824"))
 	dock_bars[0].tooltip_text = "Máu %d / %d" % [state.health[state.active], state.max_hp[state.active]]
 	dock_bars[1].tooltip_text = "Thể lực %d / %d" % [state.stamina[state.active], state.stamina_cap(state.active)]
 	if not practice:
@@ -633,7 +668,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	feedback_label.tooltip_text = last_shot
 	movement_warning.visible = last_shot == MOVEMENT_SHORTFALL
 	feedback_label.visible = not movement_warning.visible
-	feedback_label.position.y = 178 if countdown_caption.visible else 167
+	feedback_label.position.y = 170 if countdown_caption.visible else 154
 	angle_label.text = "%d°" % roundi(angle)
 	if not is_equal_approx(dial_min, state.min_angle()) or not is_equal_approx(dial_max, state.max_angle()):
 		dial_min = state.min_angle()
@@ -971,11 +1006,12 @@ func _stamina_shortfall(state: Rules, item: int) -> String:
 
 
 func _build_buff_panel(dock: Panel) -> void:
+	buff_pow_halo = _dock_panel(dock, Rect2(POWER_STRIP_AT.x - 3, -43, 108, 38), 15,
+		Color(PowAura.GOLD, 0.28), Color(PowAura.GOLD, 0.9))
+	buff_pow_halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buff_pow_halo.hide()
 	buff_panel = _dock_panel(dock, Rect2(POWER_STRIP_AT.x, -40, 102, 32), 12, DOCK_FILL, RAGE_COLOR)
 	buff_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var caption := _centered_label(buff_panel, Rect2(7, 0, 64, 32), 13, RAGE_COLOR)
-	caption.text = "Đang bật"
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for item in range(ITEM_TITLES.size()):
 		var tile := Control.new()
 		tile.size = Vector2(28, 28)
@@ -988,39 +1024,121 @@ func _build_buff_panel(dock: Panel) -> void:
 	buff_guard.mouse_filter = Control.MOUSE_FILTER_PASS
 	buff_guard.tooltip_text = "Khiên"
 	buff_panel.add_child(buff_guard)
-	buff_rage = _centered_label(buff_panel, Rect2(0, 2, 32, 28), 13, RAGE_COLOR)
-	buff_rage.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	buff_rage.text = "Nộ"
+	buff_rage = RageIcon.new(28.0)
+	buff_panel.add_child(buff_rage)
 	buff_panel.hide()
+	# White ring that leaves the strip's edge when a shot locks its buffs; drawn over the strip.
+	buff_lock_ring = Control.new()
+	buff_lock_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buff_lock_ring.draw.connect(_draw_lock_ring)
+	dock.add_child(buff_lock_ring)
 
 
+## Buffs of the shot being aimed, or once fired the buffs it locked (`Rules.shot_buffs`), which both
+## seats see until the turn passes. Same order either way so nothing jumps at the lock.
 func _refresh_buffs(state: Rules) -> void:
-	var x := BUFF_FIRST_ICON_X
+	var locked := state.phase == Rules.Phase.FLIGHT and not state.shot_buffs.is_empty()
+	var shown := {}
 	for item: int in COMBAT_ORDER + [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR]:
-		var tile := buff_items[item]
-		tile.visible = state.item_selected(item)
-		if tile.visible:
-			tile.position = Vector2(x, 2)
+		shown[buff_items[item]] = item in state.shot_buffs if locked else state.item_selected(item)
+	shown[buff_guard] = Rules.BUFF_GUARD in state.shot_buffs if locked else state.guarding[state.active]
+	shown[buff_rage] = Rules.BUFF_RAGE in state.shot_buffs if locked else state.rage_armed
+	var want: bool = shown.values().has(true) and state.phase != Rules.Phase.FINISHED
+	if not want:
+		# Keep the last icons while the strip fades out.
+		_leave_buffs()
+		return
+	if _buff_leaving:
+		_stop_buff_tween()
+	var x := BUFF_FIRST_ICON_X
+	for control: Control in shown:
+		control.visible = shown[control]
+		if control.visible:
+			control.position = Vector2(x, 2)
 			x += 32.0
-	buff_guard.visible = state.guarding[state.active]
-	if buff_guard.visible:
-		buff_guard.position = Vector2(x, 2)
-		x += 32.0
-	buff_rage.visible = state.rage_armed
-	if buff_rage.visible:
-		buff_rage.position.x = x
-		x += buff_rage.size.x
 	var panel_was_visible := buff_panel.visible
-	buff_panel.visible = x > BUFF_FIRST_ICON_X and state.phase != Rules.Phase.FINISHED
+	buff_panel.visible = true
 	buff_panel.size.x = x + 4.0
-	if buff_panel.visible and not panel_was_visible:
+	buff_pow_halo.size.x = buff_panel.size.x + 6.0
+	buff_pow_halo.visible = locked and buff_rage.visible
+	if locked and not _buff_locked:
+		_lock_buffs()
+	_buff_locked = locked
+	if not panel_was_visible:
 		_pop_in(buff_panel, false)
-	for control: Control in buff_items + [buff_guard, buff_rage]:
-		var shown := control.visible and buff_panel.visible
-		if shown and not _buff_shown.get(control, false):
+	for control: Control in shown:
+		var on := control.visible and buff_panel.visible
+		if on and not _buff_shown.get(control, false) and not locked:
 			_pop_in(control, true)
 			_ring_out(control, _buff_color(control))
-		_buff_shown[control] = shown
+		_buff_shown[control] = on
+
+
+func _stop_buff_tween() -> void:
+	if buff_panel.has_meta("strip_tween"):
+		(buff_panel.get_meta("strip_tween") as Tween).kill()
+		buff_panel.remove_meta("strip_tween")
+	_buff_leaving = false
+	for control: Control in [buff_panel, buff_pow_halo]:
+		control.modulate.a = 1.0
+		control.scale = Vector2.ONE
+	buff_panel.position.y = -40.0
+	buff_pow_halo.position.y = -43.0
+
+
+## Lock-in: the strip pops to BUFF_LOCK_POP and settles while a white ring spreads from its edge.
+func _lock_buffs() -> void:
+	_stop_buff_tween()
+	if not buff_panel.is_inside_tree():
+		return
+	buff_panel.pivot_offset = buff_panel.size * 0.5
+	buff_lock_ring.position = buff_panel.position
+	buff_lock_ring.size = buff_panel.size
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	buff_panel.scale = Vector2(BUFF_LOCK_POP, BUFF_LOCK_POP)
+	tween.tween_property(buff_panel, "scale", Vector2.ONE, BUFF_LOCK_SECONDS)
+	tween.tween_method(func(k: float) -> void:
+		_buff_lock_k = k
+		buff_lock_ring.queue_redraw(), 0.0, 1.0, BUFF_LOCK_SECONDS)
+	buff_panel.set_meta("strip_tween", tween)
+
+
+func _draw_lock_ring() -> void:
+	if _buff_lock_k >= 1.0 or not buff_panel.visible:
+		return
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.set_corner_radius_all(12 + roundi(8.0 * _buff_lock_k))
+	ring.set_border_width_all(maxi(1, roundi(3.0 * (1.0 - _buff_lock_k))))
+	ring.border_color = Color(1, 1, 1, 0.95 * (1.0 - _buff_lock_k))
+	ring.set_expand_margin_all(1.0 + 9.0 * _buff_lock_k)
+	ring.anti_aliasing = true
+	buff_lock_ring.draw_style_box(ring, Rect2(Vector2.ZERO, buff_lock_ring.size))
+
+
+## The turn passed (or the last buff was cleared): a locked strip fades and drops, an aiming one just hides.
+func _leave_buffs() -> void:
+	_buff_shown.clear()
+	if not buff_panel.visible or _buff_leaving:
+		return
+	if not _buff_locked or not buff_panel.is_inside_tree():
+		_stop_buff_tween()
+		buff_panel.hide()
+		buff_pow_halo.hide()
+		_buff_locked = false
+		return
+	_stop_buff_tween()
+	_buff_leaving = true
+	_buff_locked = false
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for control: Control in [buff_panel, buff_pow_halo]:
+		tween.tween_property(control, "modulate:a", 0.0, BUFF_LEAVE_SECONDS)
+		tween.tween_property(control, "position:y", control.position.y + BUFF_LEAVE_DROP, BUFF_LEAVE_SECONDS)
+	tween.chain().tween_callback(func() -> void:
+		_stop_buff_tween()
+		buff_panel.hide()
+		buff_pow_halo.hide())
+	buff_panel.set_meta("strip_tween", tween)
 
 
 func _buff_color(control: Control) -> Color:

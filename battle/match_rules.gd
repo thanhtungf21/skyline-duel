@@ -151,6 +151,11 @@ var guarding := [false, false]
 var damage_items: Array[int] = []
 var rage := PackedInt32Array([0, 0])
 var rage_armed := false
+## Buffs the last shot carried, locked when it is fired and cleared when the turn passes, so both seats
+## can read them while the volley plays out (SD-11 HK-2). Item ids, plus BUFF_GUARD and BUFF_RAGE.
+const BUFF_GUARD := -1
+const BUFF_RAGE := -2
+var shot_buffs: Array[int] = []
 ## Loadout of the shot being aimed: extra sequential rounds (0-2), three-way spread and ammo type.
 var extra_shots := 0
 var spread := false
@@ -611,6 +616,7 @@ func fire(angle: float, power: float) -> void:
 	_volley_power = clampf(power, 0.0, 1.0)
 	_volley_spent = item_spent()
 	_volley_ammo = ammo
+	_lock_shot_buffs()
 	_volley_scale = EXTRA_SHOT_SCALE[extra_shots] * (SPREAD_SCALE if spread else 1.0)
 	_volley_round = 0
 	_round_steps = 0
@@ -634,6 +640,21 @@ func fire(angle: float, power: float) -> void:
 		rage[active] = mini(MAX_RAGE, rage[active] + SHOT_RAGE)
 	phase = Phase.FLIGHT
 	_launch_round()
+
+
+func _lock_shot_buffs() -> void:
+	shot_buffs.clear()
+	if extra_shots > 0:
+		shot_buffs.append(Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO)
+	if spread:
+		shot_buffs.append(Item.TRIPLE)
+	if ammo != Ammo.NORMAL:
+		shot_buffs.append(ammo_item())
+	shot_buffs.append_array(damage_items)
+	if guarding[active]:
+		shot_buffs.append(BUFF_GUARD)
+	if rage_armed:
+		shot_buffs.append(BUFF_RAGE)
 
 
 func _launch_round() -> void:
@@ -1333,6 +1354,7 @@ func _pass_turn(next: int) -> void:
 	walked = 0.0
 	walk_spent = 0
 	rage_armed = false
+	shot_buffs.clear()
 	_clear_loadout()
 	turn += 1
 	aim_ticks = AIM_TICKS

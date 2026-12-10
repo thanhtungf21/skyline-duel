@@ -51,8 +51,9 @@ func _initialize() -> void:
 	_check_admin_aim()
 	_check_terrain_falls()
 	_check_nuclear()
+	_check_shot_buffs()
 	if not failed:
-		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear, shot buffs")
 	quit(int(failed))
 
 
@@ -1408,3 +1409,32 @@ func _check_crit() -> void:
 	var critical_seats: Array[Dictionary] = [{"crit": 0.25}, {}]
 	var opening := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, critical_seats)
 	_check(opening.active == _duel().active, "Critical chance never changes who opens the match")
+
+
+## SD-11 HK-2: the buffs a shot carried stay readable for both seats while it flies and clear at the turn change.
+func _check_shot_buffs() -> void:
+	var state := _duel()
+	state.rage[0] = Rules.MAX_RAGE
+	state.toggle_item(Item.PLUS_TWO)
+	state.use_skill(Rules.Skill.GUARD)
+	state.toggle_rage()
+	_check(state.shot_buffs.is_empty(), "Choosing buffs does not lock them before the shot")
+	state.fire(MISS[0], MISS[1])
+	_check(Array(state.shot_buffs) == [Item.PLUS_TWO, Rules.BUFF_GUARD, Rules.BUFF_RAGE],
+		"Firing locks +2, Guard and Rage in that order")
+	_check(not state.rage_armed or state.shot_buffs.has(Rules.BUFF_RAGE), "Rage stays in the locked list")
+	var shooter := state.active
+	while state.phase == Rules.Phase.FLIGHT:
+		state.advance_shot()
+		if state.active == shooter and state.phase == Rules.Phase.FLIGHT:
+			_check(state.shot_buffs.size() == 3, "The locked buffs hold through the whole volley")
+	_check(state.shot_buffs.is_empty(), "The locked buffs clear when the turn passes")
+
+	var plain := _duel()
+	plain.toggle_item(Item.DAMAGE_50)
+	plain.fire(MISS[0], MISS[1])
+	_check(Array(plain.shot_buffs) == [Item.DAMAGE_50], "A single damage item is locked alone")
+	var passing := _duel()
+	passing.toggle_item(Item.DAMAGE_50)
+	passing.pass_turn()
+	_check(passing.shot_buffs.is_empty(), "A pass locks nothing")

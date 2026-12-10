@@ -751,13 +751,13 @@ Xưởng local từng dùng XP với trần +12 cho vũ khí và +5 cho nón, á
 
 | Cấp cường hóa vũ khí | Bốn thuộc tính theo điểm gốc |
 | --- | --- |
-| +0 đến +9 | Giữ điểm gốc |
-| +10 và +11 | `floor(điểm_gốc × 120 / 100)` |
+| +0 đến +7 | Giữ điểm gốc |
+| +8 đến +11 | `floor(điểm_gốc × 120 / 100)` |
 | +12 | `floor(điểm_gốc × 156 / 100)` |
 
-Pháo +9 trong ảnh Gunny có 275 / 66 / 44 / 33 trước Hợp thành. Tivi +11 có 124 / 126 / 124 / 126, khớp hệ số 1,20. Ở +12, tính trực tiếp từ điểm gốc và bỏ phần lẻ ở cuối. Ví dụ Nhanh của Lu Gạch là `floor(33 × 1,56) = 51`, còn lấy chỉ số đã hiện ở +10 cho `floor(39 × 1,30) = 50`. Các nguồn và phiên bản khác có thể dùng bộ số khác. Riêng trong bộ mẫu này, Sát thương của vũ khí tiếp tục tăng ở từng cấp theo công thức 10% lũy tiến ở mục trên. Gunny 2.3 cũng đánh dấu +10 và +12 bằng thay đổi ngoại hình. [Ảnh Pháo +9](https://img.zing.vn/gn/images/data/baiviet/1-nam-nhin-lai-4.JPG) · [Ảnh Tivi +11](https://img.zing.vn/gunnynew/images/data/19-06-2011/2.jpg) · [Mốc đổi ngoại hình Gunny 2.3](https://gunnypc.vnggames.com/tin-tuc/huong-dan/hinh-anh-vu-khi-12.html)
+Pháo +9 trong ảnh Gunny có 275 / 66 / 44 / 33 trước Hợp thành. Tivi +11 có 124 / 126 / 124 / 126, khớp hệ số 1,20. Ở +12, tính trực tiếp từ điểm gốc và bỏ phần lẻ ở cuối. Ví dụ Nhanh của Lu Gạch là `floor(33 × 1,56) = 51`, còn lấy chỉ số đã hiện ở +10 cho `floor(39 × 1,30) = 50`. Các nguồn và phiên bản khác có thể dùng bộ số khác. Riêng trong bộ mẫu này, Sát thương của vũ khí tiếp tục tăng ở từng cấp theo công thức 10% lũy tiến ở mục trên. Gunny 2.3 cũng đánh dấu +10 và +12 bằng thay đổi ngoại hình. **Quyết định 2026-12-10 (người dùng):** Skyline dời mốc hệ số 1,20 từ +10 xuống +8, mốc +12 giữ 1,56; bảng gốc Gunny là +10. [Ảnh Pháo +9](https://img.zing.vn/gn/images/data/baiviet/1-nam-nhin-lai-4.JPG) · [Ảnh Tivi +11](https://img.zing.vn/gunnynew/images/data/19-06-2011/2.jpg) · [Mốc đổi ngoại hình Gunny 2.3](https://gunnypc.vnggames.com/tin-tuc/huong-dan/hinh-anh-vu-khi-12.html)
 
-| Vũ khí | +0 đến +9 | +10 và +11 | +12 |
+| Vũ khí | +0 đến +7 | +8 đến +11 | +12 |
 | --- | --- | --- | --- |
 | Lu Gạch | 198 / 143 / 33 / 44 | 237 / 171 / 39 / 52 | 308 / 223 / 51 / 68 |
 | Lựu Đạn | 44 / 275 / 33 / 66 | 52 / 330 / 39 / 79 | 68 / 429 / 51 / 102 |

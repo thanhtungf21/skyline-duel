@@ -144,7 +144,7 @@ static func weapon_level(profile: Dictionary, definition: Dictionary) -> int:
 static func weapon_attributes(definition: Dictionary, enhance_level: int) -> Dictionary:
 	var id := Catalog.weapon_base_id(definition.get("item_id", ""))
 	var base: Dictionary = Catalog.item(id).get("attributes", {})
-	var percent := 156 if enhance_level >= 12 else (120 if enhance_level >= 10 else 100)
+	var percent := 156 if enhance_level >= 12 else (120 if enhance_level >= 8 else 100)
 	var values := {}
 	for stat in ATTRIBUTE_KEYS:
 		values[stat] = floori(int(base.get(stat, 0)) * percent / 100.0)

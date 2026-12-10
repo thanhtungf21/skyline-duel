@@ -542,8 +542,10 @@ func _check_complete_armor_and_standard_styles() -> void:
 		{"attack": 330, "defence": 79, "agility": 52, "luck": 39},
 		{"attack": 429, "defence": 102, "agility": 68, "luck": 51},
 	]
-	for level in range(9, 13):
-		_check(Economy.weapon_attributes(cannon, level) == cannon_milestones[level - 9],
+	var milestone_levels := [7, 8, 11, 12]
+	for i in milestone_levels.size():
+		var level: int = milestone_levels[i]
+		_check(Economy.weapon_attributes(cannon, level) == cannon_milestones[i],
 			"All four Cannon attributes match the Gunny baseline at +%d" % level)
 
 
@@ -776,7 +778,7 @@ func _check_stones() -> void:
 		var data := Profile.load_profile()
 		var level := Economy.weapon_level(data, standard)
 		_check(level == 6 + attempt, "Weapon levels survive reloading at every milestone")
-		var expected_attack := 160 if level == 12 else (124 if level >= 10 else 104)
+		var expected_attack := 160 if level == 12 else (124 if level >= 8 else 104)
 		_check(Economy.gear_stats(data, {"weapon": "weapon_clay"}).attack == expected_attack,
 			"The milestone scales weapon points, then adds composition across skins")
 		if level == 12:

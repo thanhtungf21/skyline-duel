@@ -76,6 +76,9 @@ const EXTRA_SHOT_SCALE := [1.0, 0.9, 0.6]
 ## earlier rounds are still flying, like Gunny 4.1's 1000 ms shoot timer (SD-12 GM-14).
 const ROUND_INTERVAL_STEPS := FLIGHT_STEPS_PER_SECOND
 const SPREAD_SCALE := 0.5
+## Damage share of each bullet of a three-way Pow when the weapon's `pow_shot_scale` is absent.
+## Pháo and Sấm Sét set 0.40 so a full Pow lands about 1.45× a Lựu Đạn Pow, close to DDTank's 1.38×.
+const POW_SHOT_SCALE := 0.52
 const SPREAD_DEGREES := 6.0
 ## Largest speed change (fraction of the centre speed) a three-way side bullet may take to land with the centre one.
 const SPREAD_SPEED_BUDGET := 0.17
@@ -664,7 +667,8 @@ func _launch_round() -> void:
 	var fan := spread or three_way
 	var lanes := [-1, 0, 1] if fan else [0]
 	var multipliers := spread_speed_scales(_volley_angle, speed) if fan else Vector3.ONE
-	var bullet_scale := _volley_scale * (0.52 if three_way and not spread else 1.0)
+	var pow_share := float(weapons[_volley_shooter].get("pow_shot_scale", POW_SHOT_SCALE))
+	var bullet_scale := _volley_scale * (pow_share if three_way and not spread else 1.0)
 	for lane: int in lanes:
 		var angle := _volley_angle + lane * SPREAD_DEGREES
 		flights.append({

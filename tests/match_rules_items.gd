@@ -845,7 +845,17 @@ func _check_basic_weapons() -> void:
 	for flight in cannon_state.flights:
 		cannon_lanes.append(flight.lane)
 	_check(cannon_lanes == PackedInt32Array([-1, 0, 1]), "Pháo Pow shells keep separate lanes")
-	_check(is_equal_approx(cannon_state.flights[1].scale, 0.52), "Each Pháo Pow shell carries 0.52 of the damage")
+	_check(is_equal_approx(cannon_state.flights[1].scale, 0.40), "Each Pháo Pow shell carries 0.40 of the damage")
+	# A + C balance (2026-12-10): a full three-way Pow stays near 1.45× a Lựu Đạn Pow, not 2.3×.
+	var lightning := Economy.weapon_combat(stock, {"weapon": "weapon_lightning"})
+	_check(is_equal_approx(float(lightning.pow_shot_scale), 0.40) and is_equal_approx(float(grenade.pow), 1.5),
+		"Sấm Sét Pow shells carry 0.40 and Lựu Đạn Pow is ×1.5")
+	state = Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, weapons)
+	state.rage[0] = Rules.MAX_RAGE
+	state.toggle_rage()
+	state.fire(45.0, 0.6)
+	_check(is_equal_approx(state.flights[1].scale, Rules.POW_SHOT_SCALE),
+		"A three-way Pow without pow_shot_scale keeps the default share")
 
 	for map in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
 		var cover := Maps.SKYPORT_TOWER if map == Maps.Id.SKYPORT else Maps.ROOFTOP_COVER

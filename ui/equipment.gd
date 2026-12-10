@@ -1080,8 +1080,7 @@ func _refresh_bag() -> void:
 				detail_status.text = "Đang dùng · vũ khí mặc định"
 	if not weapon.is_empty():
 		detail_type.text = "Góc bắn %d–%d°" % [weapon.angles[0], weapon.angles[1]]
-	detail_value.tooltip_text = "" if weapon.is_empty() else (
-		"Bán kính hố %d · Pow ×%.2f" % [weapon.crater, weapon.pow])
+	detail_value.tooltip_text = "" if weapon.is_empty() else "Bán kính hố %d · %s" % [weapon.crater, _pow_text(weapon)]
 	detail_action.visible = not definition.is_empty() and not material
 	var renewable := record.has("expires_at") and Economy.price(Economy.Action.RENEW, selected_id) > 0
 	detail_action.disabled = (standard and worn) or (expired and (not renewable or not Economy.problem(profile, Economy.Action.RENEW, selected_id).is_empty()))
@@ -1520,3 +1519,13 @@ func _refresh_skins(visible: bool) -> void:
 		skin_picker.set_item_metadata(index, id)
 		if id == selected_id:
 			skin_picker.select(index)
+
+
+## Pow line of the weapon tooltip. A three-way Pow shows the per-bullet share and the total when
+## all three land, so "×1,5" is not read as the whole volley.
+static func _pow_text(combat: Dictionary) -> String:
+	var bonus := float(combat.get("pow", MatchRules.RAGE_DAMAGE_MULTIPLIER))
+	if int(combat.get("shots", 1)) != 3:
+		return "Pow ×%.2f" % bonus
+	var share := float(combat.get("pow_shot_scale", MatchRules.POW_SHOT_SCALE))
+	return "Pow 3 viên ×%.2f mỗi viên, trúng đủ ×%.2f" % [share * bonus, 3.0 * share * bonus]

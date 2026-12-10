@@ -176,14 +176,14 @@ Các vũ khí local có sát thương gốc 220 ở +0, riêng Pháo là 225 the
 | Vũ khí | Góc | ST gốc | Hố | Pow |
 | --- | --- | ---: | ---: | --- |
 | Lu Gạch | 20–75° | 220 | 32 | ×1,38 |
-| Lựu Đạn | 45–78° | 220 | 47 | ×1,24 |
-| Pháo | 20–65° | 225 | 17 | ×1,64 |
+| Lựu Đạn | 45–78° | 220 | 47 | ×1,5 (từ 2026-12-10, trước ×1,24) |
+| Pháo | 20–65° | 225 | 17 | Ba viên, mỗi viên 0,40 × 1,5, trúng đủ ×1,8 |
 | Phi Tiêu | 15–64° | 220 | 18 | ×1,38 |
 | Tủ Thuốc | 20–63° | 220 | 22 | ×1,31 |
 | Túi Vũ Khí | 25–70° | 220 | 27 | ×1,31 |
-| Sấm Sét | 20–65° | 220 | 24 | Ba tia, ×1,49, bỏ qua 65% phần giáp |
+| Sấm Sét | 20–65° | 220 | 24 | Ba tia, mỗi tia 0,40 × 1,49 (trúng đủ ×1,79), bỏ qua 65% phần giáp |
 | Tivi Tủ Lạnh | 50–76° | 220 | 39 | ×1,32 |
-| Giỏ Đồ | 25–70° | 220 | 25 | Ba tia, ×1,40 |
+| Giỏ Đồ | 25–70° | 220 | 25 | Ba tia, mỗi tia 0,52 × 1,40 (trúng đủ ×2,18) |
 
 - Bản local dùng cùng điểm phóng và hướng đã khóa trong loạt. Pow lấy thanh Nộ, ba tia chia hệ số mỗi viên. Công, Thủ, Nhanh và May lấy từ [bảng thuộc tính đã tích hợp](#bốn-thuộc-tính-vũ-khí-theo-gunny-wow). Chí mạng nhân 1,4 và dùng RNG riêng với gió.
 
@@ -259,6 +259,8 @@ Demo dùng **Pháo, Lựu Đạn và Sấm Sét**. Phòng Chỉ số thật và 
 **Ngoại hình ba vũ khí demo · chốt 2026-12-04.** Pháo là ống pháo hoa đỏ, Lựu Đạn là quả xanh có chốt cam, Sấm Sét là súng ngắn. Cả ba đeo chéo lưng. Sấm Sét lật theo trục nòng khi đeo và xoay về khi rút. Pháo và Sấm Sét rút qua một điểm trước ngực để không bị đầu che, rồi cầm bằng hai tay (nắm báng, đỡ nòng). Lựu Đạn lấy từ lưng bằng tay ném. Sprite cắt từ bản preview đã duyệt vào [arsenal](../../art/equipment/arsenal), nên icon Túi, Cửa hàng và đạn Lựu Đạn cũng dùng hình mới. Thông số đeo, rút và tay nằm ở `ITEMS` trong [battle_weapon_art.gd](../../equipment/battle_weapon_art.gd). Hiệu ứng Lựu Đạn đã duyệt và tích hợp; kiểm render trận thật còn lại theo [bàn giao](../STATUS.md). [Đeo, rút, ngắm, bắn](../../screenshots/sd-11/ngoai-hinh-ba-vu-khi/)
 
 **Pow Pháo · chốt 2026-12-04, đã đổi luật 2026-12-09.** Pow của Pháo bắn **3 viên** (`shots: 3`), dùng chung cơ chế ba tia với Sấm Sét: mỗi viên mang 0,52 sát thương, hố ×0,7. Hệ số Pow hạ từ 1,64 xuống **1,5** để cả ba viên trúng thì tối đa khoảng ×2,34, ngang Sấm Sét (×2,32, chưa tính xuyên giáp). Cần chơi thử cân bằng. Pow Sấm Sét cần rà lại độ chồng của bó tia và cú chạm nhỏ, nhạt đã ghi trong lần rà trận thật. Pháo và Sấm Sét có thêm viền +ST trên đạn và nổ Pow riêng (`WeaponArt.pow_impact`).
+
+**Cân bằng Pow A + C · chốt 2026-12-10.** Pow ba viên mạnh gần gấp đôi Pow Lựu Đạn (Skyline ×2,3, DDTank ×1,38). Sửa: phần mỗi viên thành trường `pow_shot_scale` trong `combat`, Pháo và Sấm Sét đặt 0,40 (mặc định `MatchRules.POW_SHOT_SCALE` 0,52 cho Giỏ Đồ, chưa đổi). Pow Lựu Đạn từ ×1,24 lên ×1,5. Ước tính Pow trúng đủ vào người cầm Lựu Đạn (chỉ số vũ khí +0, chí mạng trung bình): Lựu Đạn 294, Pháo 426, Sấm Sét 428, tức ×1,45. Tooltip Túi ghi phần mỗi viên và tổng khi trúng đủ. Hố Pow Lựu Đạn chưa đổi. Phân tích: [Rà ba vũ khí](../design/vu-khi-gunny.md#rà-pháo-lựu-đạn-sấm-sét-theo-dữ-liệu-gunny-2026-12-10).
 
 **Chờ hoàn thiện sau demo.** Súng chuẩn và các kiểu ống gió, Lu Gạch, Phi Tiêu, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh và Giỏ Đồ.
 

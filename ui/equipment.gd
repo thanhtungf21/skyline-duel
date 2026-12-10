@@ -14,6 +14,7 @@ const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const CombatGallery = preload("res://ui/combat_item_gallery.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const BagConfirm = preload("res://ui/bag_confirm.gd")
+const SlotGlyphs = preload("res://ui/slot_glyphs.gd")
 
 signal close_requested
 signal profile_changed(profile: Dictionary)
@@ -42,8 +43,6 @@ var detail_name: Label
 var detail_type: Label
 var detail_value: Label
 var detail_note: Label
-var detail_icon: TextureRect
-var detail_stage: Panel
 var detail_panel: Panel
 var status: Label
 var detail_action: Button
@@ -98,18 +97,49 @@ const FILTER_PAD := 16
 const FILTER_GAP := 6
 const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit", "weapon"]
 const BAG_TABS := [["clothes", "Trang phục"], ["weapons", "Vũ khí"], ["props", "Đạo cụ"]]
-## Window layout at 960×540, in window coordinates (SD-15 Pha D).
+## Window layout at 960×540, in window coordinates (SD-15 Pha E: personal sheet ~half the window).
 const BAG_WINDOW := Rect2(16, 26, 928, 488)
-const BAG_AREA := Rect2(389, 46, 483, 432)
-const BAG_DETAIL := Rect2(401, 302, 459, 132)
+const SHEET := Rect2(12, 46, 474, 432)
+const BAG_AREA := Rect2(494, 46, 378, 432)
 const BAG_TAB_X := 876.0
 const BAG_COLUMNS := 7
-const BAG_TILE := Vector2(60, 56)
-const TOTAL_STATS := [["attack", "Công"], ["defence", "Thủ"], ["agility", "Nhanh"], ["luck", "May"]]
+const BAG_TILE := Vector2(48, 48)
+## Floating item menu beside the chosen grid cell; taller on the Weapons tab for the skin picker.
+const DETAIL_SIZE := Vector2(268, 206)
+## Totals in the Gunny order: two columns, Tấn công and Nhanh nhẹn on top, Phòng thủ and May mắn under.
+const TOTAL_STATS := [["attack", "Tấn công"], ["agility", "Nhanh\nnhẹn"], ["defence", "Phòng thủ"], ["luck", "May mắn"]]
 const STAT_HELP := {"attack": "Tăng sát thương mỗi phát bắn.", "defence": "Giảm sát thương nhận và cộng HP tối đa.",
 	"agility": "Thêm Thể lực mỗi lượt, giúp giành lượt đầu.", "luck": "Tăng tỷ lệ và sát thương chí mạng."}
-const DERIVED := [["damage", "Sát thương"], ["max_hp", "HP tối đa"], ["armor", "Giảm sát thương"],
-	["stamina", "Thể lực"], ["crit", "Chí mạng"]]
+## Glossy bars on the right of the stats plate. Chí mạng lives in the May mắn tooltip (2026-12-10).
+const DERIVED := [["damage", "Sát thương", Color("#ea9b1c")], ["armor", "Giảm\nsát thương", Color("#0e7ed4")],
+	["max_hp", "Máu", Color("#cd2206")], ["stamina", "Thể lực", Color("#93d30a")]]
+## Worn slots, read top to bottom and left to right (user's order, 2026-12-10). Slots outside
+## FIT_SLOTS have no item kind yet and stay locked (phương án A).
+const WORN_LEFT := [["hat", "Nón"], ["glasses", "Kính"], ["hair", "Tóc"], ["face", "Mặt"],
+	["kit", "Áo"], ["accessory", "Phụ kiện"], ["outfit", "Set"], ["wing", "Cánh"]]
+const WORN_RIGHT := [["bracelet", "Vòng tay"], ["ring", "Nhẫn"], ["bracelet", "Vòng tay"], ["ring", "Nhẫn"],
+	["necklace", "Dây chuyền"], ["balloon", "Bong bóng"], ["wedding_ring", "Nhẫn cưới"], ["other", "Khác"]]
+const WORN_MIDDLE := [["weapon", "Vũ khí"], ["weapon2", "Vũ khí phụ"], ["badge", "Huy hiệu"]]
+const SLOT_CELL := 52.0
+const SLOT_STEP := Vector2(60, 56)
+# Gunny concept colours (Pha E5).
+const SLOT_BODY := Color("#dcd5b9")
+const SLOT_LIGHT := Color("#fff0cf")
+const SLOT_SHADE := Color("#aea485")
+const GLYPH_LIGHT := Color("#f4ecd6")
+const GLYPH_DARK := Color("#a2977a")
+const BAG_CELL := Color("#ebe0cc")
+const BAG_CELL_EDGE := Color("#6f5d44")
+const EXP_BAR := Color("#353132")
+const PLATE_FILL := Color("#b89a5c")
+const PLATE_EDGE := Color("#5d4c2e")
+const PLATE_LINE := Color("#fff1cd")
+const BOX_FILL := Color("#86693d")
+const BOX_TOP := Color("#4e361a")
+const BOX_LOW := Color("#c0a56a")
+const CAPTION := Color("#fff3d6")
+const CAPTION_EDGE := Color("#6b451a")
+const TIP_FILL := Color(0.15, 0.09, 0.04, 0.96)
 const TILE := Vector2(62, 52)
 const TILE_GAP := 4
 
@@ -122,6 +152,11 @@ var scroller: ScrollContainer
 var grid: GridContainer
 var skin_picker: OptionButton
 var fit_tiles: Array[Button] = []
+## Locked slots (no item kind yet), for tests and redraws.
+var locked_tiles: Array[Control] = []
+## Whether the item menu is open beside the chosen cell (opened by a click, Enter or show_owned).
+var detail_open := false
+var bold_font: FontVariation
 var level_label: Label
 var xp_meter: ProgressBar
 var xp_percent: Label
@@ -170,36 +205,40 @@ func _build_bag() -> void:
 		bag_tabs[entry[0]] = button
 
 	# Tab order follows tree order: the slots on the left first, then search above the filters.
+	panel.theme = _tooltip_theme()
+	panel.gui_input.connect(_close_detail_on_click)
 	_build_fitting()
 	var cloth := bag_tab == "clothes"
 	var weapons := bag_tab == "weapons"
 	var area := BAG_AREA
 	_bag_plate(area, BAG_GRID)
-	var titles := {"clothes": "Trang phục sở hữu", "weapons": "Vũ khí sở hữu", "props": "Đạo cụ"}
-	S.heading(panel, Rect2(area.position.x + 12, area.position.y + 6, 240, 30), titles[bag_tab], 19) \
+	var titles := {"clothes": "Trang phục", "weapons": "Vũ khí sở hữu", "props": "Đạo cụ"}
+	S.heading(panel, Rect2(area.position.x + 10, area.position.y + 6, 150, 30), titles[bag_tab], 17) \
 		.add_theme_color_override("font_color", BAG_INK)
 	var hints := {"clothes": "Tìm trang phục", "weapons": "Tìm vũ khí", "props": "Tìm vật phẩm"}
-	_add_search(Rect2(area.end.x - 212, area.position.y + 6, 200, 30), hints[bag_tab])
+	_add_search(Rect2(area.end.x - 202, area.position.y + 6, 194, 30), hints[bag_tab])
+	var grid_top := area.position.y + 42.0
 	if not weapons:
-		_build_filters(CLOTHING_FILTERS if cloth else PROP_FILTERS, area.position + Vector2(12, 42), area.end.x - 12)
+		grid_top = _build_filters(CLOTHING_FILTERS if cloth else PROP_FILTERS, area.position + Vector2(8, 42), area.end.x - 8) + 6
 
-	var grid_top := area.position.y + (42.0 if weapons else 80.0)
 	bag_columns = BAG_COLUMNS
 	var tile_size := _bag_tile_size()
 	var grid_width := bag_columns * (tile_size.x + TILE_GAP) - TILE_GAP
+	var footer_top := area.end.y - 40
 	scroller = ScrollContainer.new()
 	scroller.position = Vector2(area.position.x + floorf((area.size.x - grid_width - 12) * 0.5), grid_top)
-	scroller.size = Vector2(grid_width + 12, BAG_DETAIL.position.y - 6 - grid_top)
+	scroller.size = Vector2(grid_width + 12, footer_top - 4 - grid_top)
 	scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroller.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroller.follow_focus = true
 	panel.add_child(scroller)
+	scroller.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: _place_detail())
 	grid = GridContainer.new()
 	grid.columns = bag_columns
 	grid.add_theme_constant_override("h_separation", TILE_GAP)
 	grid.add_theme_constant_override("v_separation", TILE_GAP)
 	scroller.add_child(grid)
-	empty_label = S.label(panel, Rect2(scroller.position + Vector2(24, 30), Vector2(scroller.size.x - 48, 70)), "", 15, BAG_MUTED)
+	empty_label = S.label(panel, Rect2(scroller.position + Vector2(20, 30), Vector2(scroller.size.x - 40, 70)), "", 15, BAG_MUTED)
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	empty_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -207,25 +246,24 @@ func _build_bag() -> void:
 	var backing := UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 10)
 	empty_label.add_theme_stylebox_override("normal", backing)
 
-	# The chosen item: icon, then name, kind, value and note in one column, actions on the right.
-	var detail := _bag_plate(BAG_DETAIL)
+	# SD-15 Pha E: the chosen item opens a small menu beside its cell (name, what it changes, actions);
+	# details also show in the cell's tooltip, so the grid keeps the whole right side.
+	var height := DETAIL_SIZE.y + (36.0 if weapons else 0.0)
+	var detail := K.paper(panel, Rect2(Vector2.ZERO, Vector2(DETAIL_SIZE.x, height)))
 	detail_panel = detail
-	var text_width := BAG_DETAIL.size.x - 102 - 148
-	detail_stage = S.panel(detail, Rect2(8, 8, 86, 86), BAG_PAPER, BAG_PAPER)
-	detail_stage.draw.connect(_draw_detail_stage)
-	detail_icon = S.item_image(detail_stage, Rect2(12, 12, 62, 62))
-	detail_name = S.heading(detail, Rect2(102, 4, text_width, 26), "", 17)
+	detail.hide()
+	var text_width := DETAIL_SIZE.x - 20
+	detail_name = S.heading(detail, Rect2(10, 4, text_width, 26), "", 17)
 	detail_name.add_theme_color_override("font_color", BAG_TITLE)
-	detail_type = S.label(detail, Rect2(102, 30, text_width, 20), "", 13, BAG_INK)
-	detail_value = S.label(detail, Rect2(102, 51, text_width, 20), "", 14, BAG_INK)
-	detail_note = S.label(detail, Rect2(102, 71, text_width, 39), "", 13, BAG_INK)
+	detail_type = S.label(detail, Rect2(10, 30, text_width, 20), "", 13, BAG_INK)
+	detail_value = S.label(detail, Rect2(10, 50, text_width, 20), "", 14, BAG_INK)
+	detail_note = S.label(detail, Rect2(10, 70, text_width, 40), "", 13, BAG_INK)
 	detail_note.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	detail_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail_status = S.label(detail, Rect2(102, 110, text_width, 18), "", 13, BAG_TITLE)
-	var right := BAG_DETAIL.size.x - 140
-	detail_action = _bag_button(detail, Rect2(right, 8, 132, 32), "", 15, true)
+	detail_status = S.label(detail, Rect2(10, 110, text_width, 18), "", 13, BAG_TITLE)
+	detail_action = _bag_button(detail, Rect2(8, 132, DETAIL_SIZE.x - 16, 32), "", 15, true)
 	detail_action.pressed.connect(_activate)
-	secondary_action = _bag_button(detail, Rect2(right, 46, 132, 30), "", 13)
+	secondary_action = _bag_button(detail, Rect2(8, 168, DETAIL_SIZE.x - 16, 30), "", 13)
 	secondary_action.pressed.connect(_secondary)
 	if cloth:
 		detail_value.hide()
@@ -236,15 +274,15 @@ func _build_bag() -> void:
 		detail_compare.scroll_active = false
 		detail_compare.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		detail_compare.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		detail_compare.position = Vector2(102, 52)
+		detail_compare.position = Vector2(10, 52)
 		detail_compare.size = Vector2(text_width, 50)
 		detail_compare.add_theme_font_size_override("normal_font_size", 15)
 		detail_compare.add_theme_color_override("default_color", BAG_INK)
 		detail.add_child(detail_compare)
 	elif weapons:
 		skin_picker = OptionButton.new()
-		skin_picker.position = Vector2(right, 82)
-		skin_picker.size = Vector2(132, 30)
+		skin_picker.position = Vector2(8, 204)
+		skin_picker.size = Vector2(DETAIL_SIZE.x - 16, 30)
 		skin_picker.fit_to_longest_item = false
 		skin_picker.item_selected.connect(func(index: int) -> void:
 			selected_id = skin_picker.get_item_metadata(index)
@@ -257,9 +295,8 @@ func _build_bag() -> void:
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			skin_picker.add_theme_color_override(state, BAG_INK)
 
-	var under := area.end.y - 38
-	_build_wallet(panel, Vector2(area.position.x + 12, under + 1))
-	sort_button = _bag_button(panel, Rect2(area.end.x - 112, under, 100, 30), "Sắp xếp", 14, true)
+	_build_wallet(panel, Vector2(area.position.x + 8, footer_top + 5))
+	sort_button = _bag_button(panel, Rect2(area.end.x - 100, footer_top + 4, 92, 30), "Sắp xếp", 14, true)
 	sort_button.toggle_mode = true
 	sort_button.set_pressed_no_signal(bag_sorted)
 	sort_button.tooltip_text = "Xếp theo loại, cấp cường hóa rồi tên"
@@ -328,11 +365,11 @@ func _build_wallet(footer: Control, at: Vector2) -> void:
 	wallet_values.clear()
 	for index in range(WALLET.size()):
 		var entry: Array = WALLET[index]
-		var chip := S.panel(footer, Rect2(at + Vector2(index * 92, 0), Vector2(86, 29)), BAG_PAPER, BAG_EDGE, 8)
+		var chip := S.panel(footer, Rect2(at + Vector2(index * 84, 0), Vector2(80, 29)), BAG_PAPER, BAG_EDGE, 8)
 		chip.mouse_filter = Control.MOUSE_FILTER_STOP
 		chip.tooltip_text = "%s · %s" % [entry[1], entry[2]]
 		chip.draw.connect(S.coin.bind(chip, Vector2(15, 14.5), entry[0], 9.0))
-		var value := S.label(chip, Rect2(27, 0, 55, 29), "", 13, S.INK)
+		var value := S.label(chip, Rect2(27, 0, 49, 29), "", 13, S.INK)
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -401,12 +438,12 @@ static func draw_gloss(button: Button) -> void:
 
 
 func _build_fitting() -> void:
-	# SD-15 Pha D: the Gunny-style personal sheet. Level badge and name on top, the figure framed by
-	# three slots a side, a full-width experience bar, then totals in captioned rows beside coloured
-	# plaques for what they add up to. Light rising under the figure shows the worn weapon's rank (+4, +8, +12).
-	var fitting := _bag_plate(Rect2(12, 46, 365, 432))
+	# SD-15 Pha E, after the clearer Gunny bag (tham-chieu/sd-15/02): level and name on top, 16 worn
+	# slots in two 2×4 blocks round an unframed figure, three slots under it, the EXP bar and Lực chiến,
+	# then the totals on their own plate. Light rising under the figure shows the weapon's rank.
+	var fitting := _bag_plate(SHEET)
 	var badge := Control.new()
-	badge.position = Vector2(10, 5)
+	badge.position = Vector2(8, 5)
 	badge.size = Vector2(36, 36)
 	badge.mouse_filter = Control.MOUSE_FILTER_STOP
 	badge.draw.connect(_draw_level_badge.bind(badge))
@@ -415,81 +452,206 @@ func _build_fitting() -> void:
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	level_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	S.heading(fitting, Rect2(54, 5, 140, 36), "Khách P1", 22).add_theme_color_override("font_color", BAG_INK)
-	# Lực chiến beside the name, as Gunny's personal sheet shows it; the arrow previews the selected item.
-	var power_name := S.label(fitting, Rect2(186, 8, 70, 30), "Lực chiến", 13, BAG_MUTED)
-	power_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	power_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	power_name.mouse_filter = Control.MOUSE_FILTER_STOP
-	power_label = S.heading(fitting, Rect2(260, 5, 60, 36), "", 22)
-	power_label.add_theme_color_override("font_color", BAG_TITLE)
-	power_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	power_label.set_meta("caption", power_name)
-	power_delta = S.label(fitting, Rect2(318, 8, 42, 30), "", 13, BAG_UP)
-	power_delta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	preview = S.panel(fitting, Rect2(94, 46, 177, 204), BAG_SLOT, BAG_SLOT_EDGE)
-	preview.clip_contents = true
+	S.heading(fitting, Rect2(52, 5, 200, 36), "Khách P1", 22).add_theme_color_override("font_color", BAG_INK)
+	preview = Panel.new()
+	preview.position = Vector2(128, 34)
+	preview.size = Vector2(218, 174)
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	preview.draw.connect(_draw_preview)
+	fitting.add_child(preview)
 	fit_tiles.clear()
-	for index in range(FIT_SLOTS.size()):
-		var slot: String = FIT_SLOTS[index]
-		var at := Vector2(10 if index < 3 else 279, 46 + (index % 3) * 70)
-		var tile := _bag_button(fitting, Rect2(at, Vector2(76, 64)), "", 13)
-		tile.tooltip_text = SLOT_NAMES[slot] + ("\nMở tab Vũ khí" if slot == "weapon" else "")
-		tile.set("accessibility_name", SLOT_NAMES[slot])
-		tile.pressed.connect(_filter_fit_slot.bind(slot))
-		var label := S.label(tile, Rect2(1, 1, 74, 19), SLOT_NAMES[slot], 13)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		slots.append(S.item_image(tile, Rect2(11, 20, 54, 41)))
-		if slot == "kit":
-			tile.draw.connect(_draw_worn_kit.bind(tile))
-		tile.draw.connect(_draw_fit_slot.bind(tile, slot))
-		fit_tiles.append(tile)
-	S.label(fitting, Rect2(10, 256, 28, 20), "KN", 13, BAG_INK).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	xp_meter = UI.meter(fitting, Rect2(38, 260, 266, 12), BAG_GOLD)
+	locked_tiles.clear()
+	var live := {}
+	var right_x := SHEET.size.x - 8 - SLOT_CELL - SLOT_STEP.x
+	for index in range(WORN_LEFT.size()):
+		_worn_slot(fitting, WORN_LEFT[index], Vector2(8 + (index % 2) * SLOT_STEP.x, 44 + (index / 2) * SLOT_STEP.y), live)
+	for index in range(WORN_RIGHT.size()):
+		_worn_slot(fitting, WORN_RIGHT[index], Vector2(right_x + (index % 2) * SLOT_STEP.x, 44 + (index / 2) * SLOT_STEP.y), live)
+	var middle_x := preview.position.x + (preview.size.x - (SLOT_CELL * 3 + 16)) * 0.5
+	for index in range(WORN_MIDDLE.size()):
+		_worn_slot(fitting, WORN_MIDDLE[index], Vector2(middle_x + index * (SLOT_CELL + 8), 44 + 3 * SLOT_STEP.y), live)
+	# Index order stays FIT_SLOTS (hat, hair, kit, glasses, outfit, weapon) for _refresh_bag and tests.
+	var images := {}
+	for slot: String in FIT_SLOTS:
+		fit_tiles.append(live[slot])
+		images[slot] = live[slot].get_meta("image")
+	for slot: String in FIT_SLOTS:
+		slots.append(images[slot])
+
+	# EXP bar and Lực chiến on one row, as Gunny's "EXP … LC:".
+	var row_y := 44 + 4 * SLOT_STEP.y + 4
+	xp_meter = UI.meter(fitting, Rect2(8, row_y, 262, 20), BAG_GOLD)
 	xp_meter.mouse_filter = Control.MOUSE_FILTER_STOP
-	xp_meter.add_theme_stylebox_override("background", UI.panel_style(BAG_CHIP, BAG_TITLE_BAR, 4))
-	xp_percent = S.label(fitting, Rect2(306, 256, 49, 20), "", 13, BAG_INK)
-	xp_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	xp_meter.add_theme_stylebox_override("background", UI.panel_style(EXP_BAR, Color("#1c1a1b"), 3))
+	xp_meter.add_theme_stylebox_override("fill", UI.panel_style(BAG_GOLD, Color.TRANSPARENT, 3))
+	var exp_name := S.label(xp_meter, Rect2(6, 0, 40, 20), "EXP", 13, Color("#e9e1ce"))
+	exp_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	xp_percent = S.label(xp_meter, Rect2(46, 0, 170, 20), "", 13, Color("#e9e1ce"))
+	xp_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	xp_percent.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var power_name := _caption(fitting, Rect2(274, row_y - 2, 36, 24), "LC:", Color("#f0c040"), Color("#7a1d0a"))
+	power_name.tooltip_text = "Lực chiến"
+	var power_box := S.panel(fitting, Rect2(312, row_y, 104, 20), Color("#6e6a5a"), Color("#3e3a2e"), 3)
+	power_label = S.label(power_box, Rect2(Vector2.ZERO, power_box.size), "", 14, S.WHITE)
+	power_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	power_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	power_label.add_theme_font_override("font", _bold())
+	power_label.set_meta("caption", power_name)
+	power_delta = S.label(fitting, Rect2(418, row_y - 2, 52, 24), "", 13, BAG_UP)
+	power_delta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+	# Totals plate: olive paper, cream inner line, a dashed divider, captions outlined in brown.
+	var plate_rect := Rect2(4, row_y + 26, SHEET.size.x - 8, SHEET.size.y - row_y - 30)
+	var plate := Panel.new()
+	plate.position = plate_rect.position
+	plate.size = plate_rect.size
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_theme_stylebox_override("panel", UI.panel_style(PLATE_FILL, PLATE_EDGE, 5))
+	plate.draw.connect(_draw_stat_plate.bind(plate))
+	fitting.add_child(plate)
 	stat_values.clear()
 	stat_deltas.clear()
 	derived_values.clear()
 	for index in range(TOTAL_STATS.size()):
 		var key: String = TOTAL_STATS[index][0]
-		var row := Rect2(10, 284 + index * 27, 58, 25)
-		var name := _plaque_label(fitting, row, TOTAL_STATS[index][1], 14, UI.panel_style(BAG_CHIP, BAG_TITLE_BAR, 5))
-		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var value := S.label(fitting, Rect2(70, row.position.y, 60, 25), "", 15, BAG_INK)
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var delta := S.label(fitting, Rect2(134, row.position.y, 50, 25), "", 13, BAG_UP)
-		delta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var at := Vector2(4 + (index % 2) * 128, 20 + (index / 2) * 54)
+		var name := _caption(plate, Rect2(at, Vector2(68, 34)), TOTAL_STATS[index][1])
+		var box := Panel.new()
+		box.position = at + Vector2(71, 0)
+		box.size = Vector2(54, 34)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_stylebox_override("panel", UI.panel_style(BOX_FILL, BOX_TOP, 3))
+		box.draw.connect(_draw_value_box.bind(box))
+		plate.add_child(box)
+		var value := _outlined_value(box, 16)
 		value.set_meta("caption", name)
 		stat_values[key] = value
+		var delta := S.label(plate, Rect2(box.position + Vector2(0, -17), Vector2(box.size.x, 17)), "", 13, BAG_UP)
+		delta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		stat_deltas[key] = delta
+	var bar_x := 268.0
 	for index in range(DERIVED.size()):
 		var key: String = DERIVED[index][0]
-		var row := Rect2(190, 284 + index * 21.5, 165, 19.5)
-		var style := UI.panel_style(S.STAT_TINTS[key], Color.TRANSPARENT, 5)
-		style.content_margin_left = 8
-		var name := _plaque_label(fitting, row, DERIVED[index][1], 13, style)
-		var value := S.label(fitting, Rect2(row.position, row.size - Vector2(8, 0)), "", 13, S.WHITE)
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var y := 8 + index * 30.0
+		var name := _caption(plate, Rect2(bar_x, y - 3, 84, 32), DERIVED[index][1])
+		var bar := Panel.new()
+		bar.position = Vector2(bar_x + 88, y + 1)
+		bar.size = Vector2(plate_rect.size.x - bar_x - 96, 25)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var color: Color = DERIVED[index][2]
+		bar.add_theme_stylebox_override("panel", UI.panel_style(color, color.darkened(0.55), 5))
+		bar.draw.connect(_draw_gloss_bar.bind(bar, color))
+		plate.add_child(bar)
+		var value := _outlined_value(bar, 16)
 		value.set_meta("caption", name)
 		derived_values[key] = value
-	var fair := S.label(fitting, Rect2(12, 404, 340, 18), "Phòng Công bằng: mọi người HP %d" % MatchRules.MAX_HP, 13, BAG_MUTED)
-	fair.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
-## A caption with its own plate behind the text, so totals and derived stats read as a table.
-func _plaque_label(parent: Control, bounds: Rect2, text: String, points: int, style: StyleBox) -> Label:
-	var label := S.label(parent, bounds, text, points, S.WHITE)
+## One worn slot: a Button for kinds the game has, a locked Control for the rest (phương án A).
+func _worn_slot(parent: Control, entry: Array, at: Vector2, live: Dictionary) -> void:
+	var slot: String = entry[0]
+	var rect := Rect2(at, Vector2(SLOT_CELL, SLOT_CELL))
+	if slot in FIT_SLOTS:
+		var tile := Button.new()
+		tile.position = rect.position
+		tile.size = rect.size
+		tile.focus_mode = Control.FOCUS_ALL
+		var body := UI.panel_style(SLOT_BODY, SLOT_SHADE, 4)
+		tile.add_theme_stylebox_override("normal", body)
+		tile.add_theme_stylebox_override("hover", UI.panel_style(SLOT_BODY.lightened(0.08), BAG_GOLD_EDGE, 4))
+		tile.add_theme_stylebox_override("pressed", UI.panel_style(SLOT_BODY.darkened(0.06), SLOT_SHADE, 4))
+		tile.add_theme_stylebox_override("focus", bag_focus())
+		tile.set("accessibility_name", entry[1])
+		tile.tooltip_text = entry[1]
+		tile.pressed.connect(_filter_fit_slot.bind(slot))
+		parent.add_child(tile)
+		tile.draw.connect(_draw_slot_body.bind(tile, slot))
+		if slot == "kit":
+			tile.draw.connect(_draw_worn_kit.bind(tile))
+		var image := S.item_image(tile, Rect2(5, 5, SLOT_CELL - 10, SLOT_CELL - 10))
+		tile.set_meta("image", image)
+		# Rank border, +N and the lit-target ring go on top of the icon.
+		var overlay := Control.new()
+		overlay.size = rect.size
+		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.draw.connect(_draw_fit_slot.bind(overlay, slot))
+		tile.add_child(overlay)
+		tile.set_meta("overlay", overlay)
+		live[slot] = tile
+		return
+	var locked := Panel.new()
+	locked.position = rect.position
+	locked.size = rect.size
+	locked.mouse_filter = Control.MOUSE_FILTER_STOP
+	locked.tooltip_text = "%s\nChưa mở · sắp có" % entry[1]
+	locked.add_theme_stylebox_override("panel", UI.panel_style(SLOT_BODY, SLOT_SHADE, 4))
+	locked.draw.connect(_draw_slot_body.bind(locked, slot, true))
+	parent.add_child(locked)
+	locked_tiles.append(locked)
+
+
+## Raised face of a slot: light on the top and left edges; an engraved glyph while empty or locked.
+func _draw_slot_body(tile: Control, slot: String, locked := false) -> void:
+	tile.draw_line(Vector2(3, 1.5), Vector2(tile.size.x - 3, 1.5), SLOT_LIGHT, 1.0)
+	tile.draw_line(Vector2(1.5, 3), Vector2(1.5, tile.size.y - 3), SLOT_LIGHT, 1.0)
+	var worn := "" if locked else String(Catalog.demo_loadout(draft).get("shirt" if slot == "kit" else slot, ""))
+	if worn.is_empty():
+		var centre := tile.size * 0.5
+		SlotGlyphs.draw(tile, slot, centre + Vector2(0, 1), GLYPH_DARK)
+		SlotGlyphs.draw(tile, slot, centre, GLYPH_LIGHT)
+
+
+## Outlined bold caption, right-aligned, one or two lines like Gunny's stat labels.
+func _caption(parent: Control, bounds: Rect2, text: String, fill := CAPTION, edge := CAPTION_EDGE) -> Label:
+	var label := S.label(parent, bounds, text, 13, fill)
+	label.add_theme_font_override("font", _bold())
+	label.add_theme_constant_override("outline_size", 5)
+	label.add_theme_color_override("font_outline_color", edge)
+	label.add_theme_constant_override("line_spacing", -7)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_STOP
-	label.add_theme_stylebox_override("normal", style)
 	return label
+
+
+func _outlined_value(parent: Control, points: int) -> Label:
+	var label := S.label(parent, Rect2(Vector2.ZERO, parent.size), "", points, S.WHITE)
+	label.add_theme_font_override("font", _bold())
+	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_color_override("font_outline_color", Color("#2a1a08"))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return label
+
+
+func _bold() -> FontVariation:
+	if bold_font == null:
+		bold_font = FontVariation.new()
+		bold_font.base_font = K.FONT
+		bold_font.variation_embolden = 0.8
+	return bold_font
+
+
+func _draw_stat_plate(plate: Control) -> void:
+	plate.draw_style_box(UI.panel_style(Color.TRANSPARENT, PLATE_LINE, 4), Rect2(Vector2(3, 3), plate.size - Vector2(6, 6)))
+	var x := 262.0
+	plate.draw_dashed_line(Vector2(x, 10), Vector2(x, plate.size.y - 10), Color("#8a7444"), 1.0, 3.0)
+	plate.draw_dashed_line(Vector2(x + 1, 10), Vector2(x + 1, plate.size.y - 10), Color("#d8c08a"), 1.0, 3.0)
+
+
+## Recessed value box: dark lip on top, light lip below.
+func _draw_value_box(box: Control) -> void:
+	box.draw_line(Vector2(3, 1.5), Vector2(box.size.x - 3, 1.5), BOX_TOP, 2.0)
+	box.draw_line(Vector2(3, box.size.y - 1), Vector2(box.size.x - 3, box.size.y - 1), BOX_LOW, 1.0)
+
+
+## Glossy bar: a pale band over the top 40 %, a darker line along the bottom.
+func _draw_gloss_bar(bar: Control, color: Color) -> void:
+	var shine := UI.panel_style(Color(color.lightened(0.45), 0.85), Color.TRANSPARENT, 4)
+	shine.set_border_width_all(0)
+	bar.draw_style_box(shine, Rect2(3, 2, bar.size.x - 6, bar.size.y * 0.4))
+	bar.draw_line(Vector2(4, bar.size.y - 2), Vector2(bar.size.x - 4, bar.size.y - 2), color.darkened(0.25), 2.0)
 
 
 func _draw_level_badge(badge: Control) -> void:
@@ -517,6 +679,7 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 	power_delta.text = "" if power_change == 0 else ("▲%d" % power_change if power_change > 0 else "▼%d" % -power_change)
 	power_delta.add_theme_color_override("font_color", BAG_UP if power_change > 0 else BAG_DOWN)
 	power_label.get_meta("caption").tooltip_text = "Lực chiến của bộ đang mặc, tính từ chỉ số, sát thương vũ khí, Hộ giáp và HP.\nChỉ để so sánh: Phòng Công bằng không dùng."
+	power_label.get_parent().tooltip_text = power_label.get_meta("caption").tooltip_text
 	for entry: Array in TOTAL_STATS:
 		var key: String = entry[0]
 		var change := int(next.stats[key]) - int(stats[key])
@@ -531,6 +694,8 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 		var help: String = STAT_HELP[key]
 		if key == "attack":
 			help += " Sát thương ×%.2f." % combat.attack_multiplier
+		elif key == "luck":
+			help += "\nTỉ lệ chí mạng %d%% · Sát thương chí mạng ×%.2f." % [roundi(combat.crit * 100), combat.crit_mult]
 		var tip := "%s\n%s" % [help, " · ".join(parts) if not parts.is_empty() else "Chưa có nguồn cộng"]
 		stat_values[key].get_meta("caption").tooltip_text = tip
 	var shown := {
@@ -538,7 +703,6 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 		"max_hp": [str(combat.get("max_hp", MatchRules.MAX_HP)), "Theo cấp, Thủ và trang bị. Phòng Công bằng dùng HP %d." % MatchRules.MAX_HP],
 		"armor": ["%d%%" % roundi(combat.armor * 100), "Phần sát thương được Thủ chặn lại."],
 		"stamina": [str(summary.stamina), "Thể lực mỗi lượt: %d cộng 1 mỗi %d Nhanh." % [MatchRules.MAX_STAMINA, MatchRules.STAMINA_AGILITY_STEP]],
-		"crit": ["%d%%" % roundi(combat.crit * 100), "Đòn chí mạng gây ×%.2f sát thương." % combat.crit_mult],
 	}
 	for key: String in derived_values:
 		derived_values[key].text = shown[key][0]
@@ -550,6 +714,7 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 		fit_tiles[index].tooltip_text = "%s · %s\n%s" % [SLOT_NAMES[slot],
 			"Trống" if worn_id.is_empty() else Catalog.item(worn_id).get("name", worn_id), hint]
 		fit_tiles[index].queue_redraw()
+		fit_tiles[index].get_meta("overlay").queue_redraw()
 
 
 ## The worn set with the selected item put on, for the ▲▼ beside the totals (SD-15 D9);
@@ -576,32 +741,26 @@ func _fit_target() -> String:
 	return "kit" if slot == "shirt" else (slot if slot in FIT_SLOTS else "")
 
 
-func _draw_fit_slot(tile: Button, slot: String) -> void:
+## Over the slot icon: rank border and +N for weapon, hat and shirt alike, and the lit ring on the
+## slot the chosen item goes into (B5).
+func _draw_fit_slot(overlay: Control, slot: String) -> void:
 	var gear := Catalog.demo_loadout(draft)
 	var item_id: String = gear.get("shirt" if slot == "kit" else slot, "")
-	if item_id.is_empty():
-		var inset := Rect2(Vector2(5, 21), tile.size - Vector2(10, 26))
-		var corners := [inset.position, Vector2(inset.end.x, inset.position.y), inset.end, Vector2(inset.position.x, inset.end.y)]
-		for side in 4:
-			tile.draw_dashed_line(corners[side], corners[(side + 1) % 4], BAG_SLOT_EDGE, 1.0, 4.0)
-		tile.draw_string(ThemeDB.fallback_font, Vector2(0, inset.get_center().y + 5), "Trống",
-			HORIZONTAL_ALIGNMENT_CENTER, tile.size.x, 13, BAG_MUTED)
-	else:
+	if not item_id.is_empty():
 		var definition := Catalog.item(item_id)
 		var level := Economy.weapon_level(profile, definition) if slot == "weapon" \
 			else int(Profile.item_record(profile, item_id).get("enhance_level", 0))
 		if level > 0:
-			if slot == "weapon":
-				GearRank.slot_border(tile, GearRank.tier_for(level))
-			_draw_mark(tile, "+%d" % level, Color("#91602b"), "bottom_left")
+			GearRank.slot_border(overlay, GearRank.tier_for(level), 4)
+			_draw_mark(overlay, "+%d" % level, Color("#91602b"), "bottom_left")
 	if _fit_target() == slot:
 		var glow := 1.0 if Rig.reduced_motion else 0.6 + 0.4 * cos(fit_pulse * TAU / 0.8)
 		var edge := StyleBoxFlat.new()
 		edge.draw_center = false
 		edge.set_border_width_all(2)
-		edge.set_corner_radius_all(8)
+		edge.set_corner_radius_all(4)
 		edge.border_color = Color(BAG_ORANGE, glow)
-		tile.draw_style_box(edge, Rect2(Vector2.ZERO, tile.size))
+		overlay.draw_style_box(edge, Rect2(Vector2.ZERO, overlay.size))
 
 
 func _filter_fit_slot(slot: String) -> void:
@@ -621,6 +780,7 @@ func _set_bag_tab(tab: String) -> void:
 		return
 	bag_selections[bag_tab] = selected_id
 	bag_tab = tab
+	detail_open = false
 	category = "all"
 	query = ""
 	selected_id = bag_selections.get(tab, "")
@@ -647,6 +807,7 @@ func show_page(data: Dictionary) -> void:
 	profile = data
 	committed = Profile.loadout(profile)
 	draft = committed.duplicate()
+	detail_open = false
 	show()
 	_refresh()
 	bag_tabs.get(bag_tab, close_button).grab_focus()
@@ -667,6 +828,7 @@ func show_owned(item_id: String) -> void:
 		filters[0].set_pressed_no_signal(true)
 	search.clear()
 	selected_id = item_id
+	detail_open = true
 	_refresh()
 	var index := visible_ids.find(_bag_row(item_id))
 	if index >= 0:
@@ -706,7 +868,9 @@ func _build_confirmation() -> void:
 	add_child(gender_confirmation)
 
 
-func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
+## Filter chips sized to their words. When the row would overflow even at 13 px it wraps onto a
+## second row (the Props tab in the narrower Pha E grid). Returns the y under the last row.
+func _build_filters(definitions: Array, at: Vector2, right: float) -> float:
 	# SD-15 A3: size each filter to its words; step the font down only when the row would overflow.
 	var font := K.FONT
 	var points := 14
@@ -721,17 +885,22 @@ func _build_filters(definitions: Array, at: Vector2, right: float) -> void:
 		if at.x + total <= right:
 			break
 	var x := at.x
+	var y := at.y
 	var group := ButtonGroup.new()
 	for index in range(definitions.size()):
 		var item: Array = definitions[index]
+		if x + widths[index] > right:
+			x = at.x
+			y += 34
 		# Teal filter chips, brighter while chosen, as in the shop (ui/wood_kit.gd).
-		var tab := K.toggle(panel, Rect2(x, at.y, widths[index], 30), item[1], "teal", "teal_on", points)
+		var tab := K.toggle(panel, Rect2(x, y, widths[index], 30), item[1], "teal", "teal_on", points)
 		tab.button_group = group
 		tab.set_pressed_no_signal(item[0] == category)
 		tab.set_meta("filter", item[0])
 		tab.pressed.connect(_set_filter.bind(item[0]))
 		filters.append(tab)
 		x += widths[index] + FILTER_GAP
+	return y + 30
 
 
 func _add_search(bounds: Rect2, hint: String) -> void:
@@ -759,8 +928,9 @@ func _choose(index: int) -> void:
 		return
 	# SD-15 A8 (Q2): choosing the selected item again wears it, so a second click, tap,
 	# Enter or a double-click all equip. It never takes gear off; the detail button does.
-	var again := bag_tab != "props" and _bag_row(selected_id) == visible_ids[index]
+	var again := bag_tab != "props" and _bag_row(selected_id) == visible_ids[index] and detail_open
 	selected_id = visible_ids[index]
+	detail_open = true
 	if bag_tab == "weapons" and selected_id == "weapon_standard":
 		selected_id = _preferred_skin()
 	_refresh_tiles()
@@ -917,6 +1087,8 @@ func _refresh() -> void:
 	visible_ids = _results()
 	_drop_expired()
 	if not visible_ids.has(_bag_row(selected_id)):
+		# The chosen item left the grid (filter, search, expiry): close its menu rather than move it.
+		detail_open = detail_open and bag_tab == "weapons" and Catalog.is_standard_weapon(selected_id)
 		selected_id = visible_ids[0] if not visible_ids.is_empty() else ""
 	if bag_tab == "weapons" and selected_id == "weapon_standard":
 		selected_id = _preferred_skin()
@@ -987,20 +1159,17 @@ func _refresh_tiles() -> void:
 		card.mouse_filter = Control.MOUSE_FILTER_STOP if active else Control.MOUSE_FILTER_IGNORE
 		var definition := _definition(item_id)
 		var title: String = "Súng chuẩn" if item_id == "weapon_standard" and bag_tab == "weapons" else definition.get("name", "")
-		card.tooltip_text = title + "\nBấm lần nữa để mặc · Chuột phải: mặc nhanh" if active and bag_tab != "props" else title
-		if active and bag_tab != "props" and Catalog.can_equip(item_id) \
-				and not Profile.is_active(Profile.item_record(profile, item_id)):
-			card.tooltip_text = title + "\nHết hạn · Chọn rồi bấm Gia hạn"
-		elif active and bag_tab != "props" and not _fits(item_id):
-			card.tooltip_text = title + "\n" + _gender_lock(item_id)
+		card.tooltip_text = _card_tip(item_id, title) if active else ""
 		card.set("accessibility_name", title)
+		# Pha E: cream cells with a dark engraved 2 px edge, orange while chosen.
 		var chosen := active and _bag_row(selected_id) == item_id
-		var fill := BAG_SLOT if active else BAG_SLOT_EMPTY
-		var edge := BAG_ORANGE if chosen else BAG_SLOT_EDGE
-		var style := UI.panel_style(fill, edge, 8)
-		style.set_border_width_all(2 if chosen else 1)
+		var edge := BAG_ORANGE if chosen else BAG_CELL_EDGE
+		var style := UI.panel_style(BAG_CELL, edge, 3)
+		style.set_border_width_all(2)
+		var hover := UI.panel_style(BAG_CELL.lightened(0.08), BAG_GOLD_EDGE if not chosen else edge, 3)
+		hover.set_border_width_all(2)
 		card.add_theme_stylebox_override("normal", style)
-		card.add_theme_stylebox_override("hover", UI.panel_style(fill.lightened(0.06), edge, 8))
+		card.add_theme_stylebox_override("hover", hover)
 		card.add_theme_stylebox_override("disabled", style)
 		card.add_theme_stylebox_override("focus", bag_focus())
 		card.queue_redraw()
@@ -1008,6 +1177,7 @@ func _refresh_tiles() -> void:
 
 func _refresh_bag() -> void:
 	detail_panel.queue_redraw()
+	_place_detail()
 	var demo_gear := Catalog.demo_loadout(draft)
 	rig.loadout = Catalog.fitting_look(demo_gear)
 	for index in range(slots.size()):
@@ -1048,8 +1218,6 @@ func _refresh_bag() -> void:
 	detail_name.add_theme_font_size_override("font_size", 17)
 	if level > 0:
 		detail_name.text += " +%d" % level
-	S.show_item(detail_icon, {} if slot == "kit" else definition)
-	detail_stage.queue_redraw()
 	detail_type.text = "" if definition.is_empty() else ("Nguyên liệu" if material else "%s · %s" % [SLOT_NAMES[slot], _duration(record)])
 	detail_value.text = "Số lượng  %d" % int(profile.glass_shards) if material else _stats_text(definition)
 	detail_note.text = "Dùng để ghép Kính Lam" if material else _compare(definition)
@@ -1109,8 +1277,6 @@ func _refresh_prop() -> void:
 	if definition.get("kind") == "combat_preview":
 		detail_name.text = definition.name
 		detail_name.add_theme_font_size_override("font_size", 17)
-		detail_icon.texture = definition.icon
-		detail_stage.queue_redraw()
 		detail_type.text = definition.status
 		detail_value.text = "Thông tin đạo cụ trận"
 		detail_value.tooltip_text = ""
@@ -1120,8 +1286,6 @@ func _refresh_prop() -> void:
 		return
 	detail_name.text = definition.get("name", "Chưa chọn món")
 	detail_name.add_theme_font_size_override("font_size", 17)
-	detail_icon.texture = null
-	detail_stage.queue_redraw()
 	var quest: bool = definition.get("kind") == "quest"
 	var box: bool = definition.get("family") == "box"
 	var card: bool = definition.get("family") == "card"
@@ -1356,31 +1520,16 @@ func _process(delta: float) -> void:
 	if not target.is_empty() and not Rig.reduced_motion and fit_tiles.size() == FIT_SLOTS.size() \
 			and is_instance_valid(fit_tiles[0]):
 		fit_pulse = fmod(fit_pulse + delta, 0.8)
-		fit_tiles[FIT_SLOTS.find(target)].queue_redraw()
+		fit_tiles[FIT_SLOTS.find(target)].get_meta("overlay").queue_redraw()
 
 
 func _draw_preview() -> void:
-	var fit := Stage.layout(Rect2(Vector2.ZERO, preview.size))
-	# A parchment floor to sit in the wood-and-paper window.
-	Stage.disc(preview, fit, BAG_PARCH, BAG_SLOT_EDGE)
-	Stage.draw(preview, rig, fit, GearRank.tier_of(profile, Catalog.demo_loadout(draft)), {"hide_shadow": true})
-
-
-func _draw_detail_stage() -> void:
-	var center := detail_stage.size * 0.5
-	var radius := minf(detail_stage.size.x, detail_stage.size.y) * 0.5 - 5
-	detail_stage.draw_circle(center, radius - 5, Color("#f1dfc5"), true, -1, true)
-	detail_stage.draw_arc(center, radius, 0, TAU, 64, BAG_EDGE, 1, true)
-	detail_stage.draw_arc(center, radius - 6, 0, TAU, 64, Color("#dec9aa"), 1, true)
-	var definition := _definition(selected_id)
-	if definition.get("slot_type") == "kit":
-		_draw_kit(detail_stage, Catalog.clothing_parts(selected_id), center, detail_stage.size * 0.8)
-	elif selected_id == MATERIAL:
-		S.shard(detail_stage, center)
-	elif definition.has("tier"):
-		S.material(detail_stage, center, radius * 0.6, selected_id, definition.color)
-	elif definition.get("kind") == "quest":
-		S.quest_letter(detail_stage, center, radius * 0.55)
+	# Pha E: no frame or disc; the figure stands on the sheet and fills the gap between the slot blocks.
+	var area := Rect2(Vector2.ZERO, preview.size)
+	var fit := Stage.layout(area, 4.0)
+	fit.scale = fit.scale / Stage.FIT_SHARE * 0.97
+	fit.feet = Vector2(area.get_center().x, area.end.y - Stage.MARGIN - Stage.POOL_DEPTH * fit.scale)
+	Stage.draw(preview, rig, fit, GearRank.tier_of(profile, Catalog.demo_loadout(draft)), {})
 
 
 func _draw_card(card: Button, index: int) -> void:
@@ -1417,8 +1566,7 @@ func _draw_card(card: Button, index: int) -> void:
 		var level := Economy.weapon_level(profile, definition) if definition.slot_type == "weapon" \
 			else int(record.get("enhance_level", 0))
 		if level > 0:
-			if definition.slot_type == "weapon":
-				GearRank.slot_border(card, GearRank.tier_for(level))
+			GearRank.slot_border(card, GearRank.tier_for(level), 3)
 			_draw_mark(card, "+%d" % level, Color("#91602b"), "top_left")
 		if Catalog.demo_loadout(draft).get("shirt" if definition.slot_type == "kit" else definition.slot_type) == item_id:
 			_draw_mark(card, "✓", S.TEAL)
@@ -1428,7 +1576,7 @@ func _draw_card(card: Button, index: int) -> void:
 
 
 func _draw_worn_kit(tile: Button) -> void:
-	_draw_kit(tile, draft, Vector2(tile.size.x * 0.5, 40), Vector2(54, 38))
+	_draw_kit(tile, draft, tile.size * 0.5, tile.size - Vector2(10, 10))
 
 
 func _draw_kit(canvas: CanvasItem, kit: Dictionary, center: Vector2, bounds: Vector2) -> void:
@@ -1484,6 +1632,100 @@ func _short_left(record: Dictionary) -> String:
 	if left <= 0 or left >= 3 * 86400:
 		return ""
 	return "%dg" % maxi(1, ceili(left / 3600.0)) if left < 86400 else "%dn" % ceili(left / 86400.0)
+
+## Tooltip of a grid cell (Pha E): what the detail box used to say, so hovering is enough to compare.
+func _card_tip(item_id: String, title: String) -> String:
+	if bag_tab == "props":
+		var info := _definition(item_id)
+		var prop_lines := PackedStringArray([title])
+		if not String(info.get("effect", "")).is_empty():
+			prop_lines.append(info.effect)
+		prop_lines.append("Bấm: thao tác")
+		return "\n".join(prop_lines)
+	var shown := _preferred_skin() if item_id == "weapon_standard" else item_id
+	var definition := _definition(shown)
+	var record := Profile.item_record(profile, shown)
+	var lines := PackedStringArray()
+	var level := Economy.weapon_level(profile, definition) if definition.get("slot_type") == "weapon" \
+		else int(record.get("enhance_level", 0))
+	lines.append(title + (" +%d" % level if level > 0 else ""))
+	var kept := selected_id
+	selected_id = shown
+	if definition.get("slot_type") == "weapon":
+		var combat: Dictionary = definition.get("combat", {})
+		var stats := Economy.gear_stats(profile, {"weapon": shown})
+		if not combat.is_empty():
+			lines.append("Góc bắn %d–%d° · %s" % [combat.angles[0], combat.angles[1], _duration(record)])
+		lines.append("Sát thương %d" % Economy.weapon_damage(definition, level))
+		lines.append("Công %d · Thủ %d · Nhanh %d · May %d" % [stats.attack, stats.defence, stats.agility, stats.luck])
+	else:
+		lines.append("%s · %s" % [SLOT_NAMES.get(definition.get("slot_type", ""), ""), _duration(record)])
+		var stats_text := _stats_text(definition)
+		if not stats_text.is_empty():
+			lines.append(stats_text)
+		var compare := _compare(definition)
+		if not compare.is_empty():
+			lines.append(compare)
+	selected_id = kept
+	if not Profile.is_active(record):
+		lines.append("Hết hạn · Chọn rồi bấm Gia hạn")
+	elif not _fits(shown):
+		lines.append(_gender_lock(shown))
+	else:
+		lines.append("Bấm: thao tác · Bấm đúp hoặc chuột phải: mặc")
+	return "\n".join(lines)
+
+
+## Dark brown tooltips with a gold edge, like the bag concept's hover cards.
+func _tooltip_theme() -> Theme:
+	var theme := Theme.new()
+	var box := UI.panel_style(TIP_FILL, BAG_TRIM, 5)
+	box.content_margin_left = 10
+	box.content_margin_right = 10
+	box.content_margin_top = 6
+	box.content_margin_bottom = 6
+	theme.set_stylebox("panel", "TooltipPanel", box)
+	theme.set_color("font_color", "TooltipLabel", BAG_CREAM)
+	theme.set_font_size("font_size", "TooltipLabel", 14)
+	return theme
+
+
+## The item menu floats beside the chosen cell: to its right, or its left near the tabs.
+func _place_detail() -> void:
+	if not is_instance_valid(detail_panel) or not is_instance_valid(panel):
+		return
+	var index := visible_ids.find(_bag_row(selected_id))
+	if not detail_open or index < 0 or index >= cards.size():
+		detail_panel.hide()
+		return
+	# Work the cell out from its row and column, so the menu is in place before the grid lays out.
+	var step := _bag_tile_size() + Vector2(TILE_GAP, TILE_GAP)
+	var at := scroller.position + Vector2((index % bag_columns) * step.x, (index / bag_columns) * step.y - scroller.scroll_vertical)
+	var cell := Rect2(at, _bag_tile_size())
+	if not Rect2(scroller.position, scroller.size).grow(2).encloses(cell):
+		detail_panel.hide()
+		return
+	# Fit the menu to what it shows: stop under the last visible button.
+	var bottom := detail_status.position.y + detail_status.size.y
+	for control: Control in [detail_action, secondary_action, skin_picker]:
+		if is_instance_valid(control) and control.visible:
+			bottom = control.position.y + control.size.y
+	detail_panel.size.y = bottom + 8
+	var size := detail_panel.size
+	var x := cell.end.x + 6
+	if x + size.x > BAG_TAB_X - 4:
+		x = cell.position.x - size.x - 6
+	var y := clampf(cell.position.y, SHEET.position.y, SHEET.end.y - size.y)
+	detail_panel.position = Vector2(x, y)
+	detail_panel.show()
+
+
+## A click on the window outside the menu closes it.
+func _close_detail_on_click(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and detail_open:
+		detail_open = false
+		detail_panel.hide()
+
 
 func _bag_row(id: String) -> String:
 	return "weapon_standard" if bag_tab == "weapons" and Catalog.is_standard_weapon(id) else id

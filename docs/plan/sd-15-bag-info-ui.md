@@ -11,6 +11,7 @@ Kế hoạch sửa giao diện Túi (`ui/equipment.gd`) và trang Nhân vật (`
 - [Pha B · Tab Nhân vật theo bố cục 4.1](#pha-b--tab-nhân-vật-theo-bố-cục-41)
 - [Pha C · Tùy chọn sau chơi thử](#pha-c--tùy-chọn-sau-chơi-thử)
 - [Pha D · Trang thông tin cá nhân theo concept Gunny](#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny)
+- [Pha E · 16 ô đeo và styling ô theo concept Gunny rõ nét](#pha-e--16-ô-đeo-và-styling-ô-theo-concept-gunny-rõ-nét)
 - [Kiểm tra cuối và tài liệu cần cập nhật](#kiểm-tra-cuối-và-tài-liệu-cần-cập-nhật)
 
 ## Mục tiêu và phạm vi
@@ -373,6 +374,140 @@ Người dùng gửi ảnh cửa sổ Túi Gunny (2026-12-07) làm concept: họ
 | ![Đã mặc 640×360](../../screenshots/sd-15/pha-d/09-tui-da-mac-640.png) | ![Tìm không thấy](../../screenshots/sd-15/pha-d/10-tui-tim-khong-thay-960.png) | ![Món hết hạn](../../screenshots/sd-15/pha-d/11-tui-het-han-960.png) | ![Cửa hàng 960×540](../../screenshots/sd-15/pha-d/12-cua-hang-960.png) |
 | **Cửa hàng 640** | **Xưởng 960** | **Xưởng Ghép Kính Lam 960** | **Cài đặt 960** |
 | ![Cửa hàng 640×360](../../screenshots/sd-15/pha-d/13-cua-hang-640.png) | ![Xưởng 960×540](../../screenshots/sd-15/pha-d/14-xuong-960.png) | ![Xưởng Ghép Kính Lam](../../screenshots/sd-15/pha-d/15-xuong-ghep-960.png) | ![Cài đặt 960×540](../../screenshots/sd-15/pha-d/16-cai-dat-960.png) |
+
+## Pha E · 16 ô đeo và styling ô theo concept Gunny rõ nét
+
+Người dùng gửi ảnh Túi Gunny rõ nét hơn ngày 2026-12-10 ([tham-chieu/sd-15/02-gunny-tui-o-trang-bi-ro.jpg](../../tham-chieu/sd-15/02-gunny-tui-o-trang-bi-ro.jpg), 705×435). Ảnh có đánh số đỏ 1–10 lên các tab và một biểu tượng; người dùng chưa giải thích số, nên phân tích coi đó là chú thích, không phải giao diện. Yêu cầu đã chốt cùng ngày:
+
+- 8 ô trái, 8 ô phải, 3 ô giữa dưới nhân vật, đọc trên xuống dưới, trái qua phải. Trái: Nón, Kính / Tóc, Mặt / Áo, Phụ kiện / Set, Cánh. Phải: Vòng tay, Nhẫn / Vòng tay, Nhẫn / Dây chuyền, Bong bóng / Nhẫn cưới, Khác. Giữa: Vũ khí chính, Vũ khí phụ, Đạo cụ/Huy hiệu thành tựu.
+- **Phương án A:** dựng đủ ô; ô chưa có loại hàng để trống, khóa. Ô thứ ba sẽ tăng chỉ số nhưng làm sau.
+- Viền hạng cường hóa (+4, +8, +12) áp cả nón và áo, như vũ khí.
+- Concept trợ lý dựng lượt đầu (`captures/2026-12-10/tui-16-o-concept/`, kịch bản tạm `sd15_tui_16_o_concept.gd`, đã xóa sau cổng B) **chưa đạt**: người dùng nhận xét ô bo quá tròn và styling khác concept. Chưa chọn bảng màu.
+- Người dùng chọn **phương án 1** (2026-12-10): nới khu trái ~474 px, ô 52×52 bo 4 kiểu nổi nhẹ, nhân vật không khung, chỉ số trên tấm tối với thanh bóng, lưới kho 7 cột ô 48 viền tối. Concept lượt 2 (cổng A, chờ duyệt): `captures/2026-12-10/tui-16-o-concept/tui-p1-960.png` và `tui-p1-640.png`, cùng kịch bản trên.
+- **Cổng A duyệt 2026-12-10, kèm sửa:**
+  - Ô trống vẽ biểu tượng mờ khắc chìm theo loại ô (vẽ bằng code), tên ô hiện trong tooltip khi rê chuột.
+  - Bỏ hộp chi tiết dưới lưới. Chi tiết món hiện trong tooltip khi rê chuột; bấm đúp hoặc chuột phải để trang bị.
+  - Bỏ thanh Chí mạng. Tỉ lệ và hệ số chí mạng vào tooltip của May mắn (`MatchRules.crit_chance`, `crit_multiplier`).
+  - Khối chỉ số làm lại theo concept: tấm nâu ô liu `#b89a5c`, viền trong kem `#fff1cd`, vạch chia đứt; nhãn đậm kem viền nâu `#6b451a` tên đầy đủ (Tấn công, Nhanh nhẹn, Phòng thủ, May mắn); hộp số lõm `#86693d`; 4 thanh bóng Sát thương, Giảm sát thương, Máu, Thể lực.
+  - Ảnh concept lượt 3: `tui-p1-960.png`, `tui-p1-640.png`, `tui-p1-may-960.png` (tooltip May mắn), `tui-p1-mon-960.png` (tooltip món), `tui-p1-o-960.png` (tooltip ô trống), cùng thư mục.
+- Người dùng chốt 2026-12-10: biểu tượng ô vẽ bằng code (`ui/slot_glyphs.gd`), bấm món mở menu nhỏ (Trang bị/Mặc, Xưởng, Gia hạn).
+- **Bản ingame (cổng B, chờ duyệt):** `ui/equipment.gd`.
+  - Khu trái `SHEET` 474 px. `_build_fitting` dựng 19 ô qua `_worn_slot`: 6 ô có loại hàng là `Button` trong `fit_tiles` (thứ tự `FIT_SLOTS`), 13 ô khóa trong `locked_tiles` với tooltip "Chưa mở · sắp có". Viền hạng và "+N" vẽ ở lớp phủ trên icon, áp cho vũ khí, nón và áo.
+  - Nhân vật không khung (`_draw_preview`), EXP và "LC:" một hàng, tấm chỉ số (`_draw_stat_plate`, `_caption`, `_draw_value_box`, `_draw_gloss_bar`). Chí mạng nằm trong tooltip May mắn.
+  - Lưới 7 cột ô 48 px viền tối 2 px; lọc tự xuống hàng khi chật (`_build_filters` trả về đáy hàng). Hộp chi tiết dưới lưới bỏ; `detail_panel` thành menu nổi cạnh ô (`_place_detail`, `detail_open`), đóng khi bấm ra ngoài hoặc món rời lưới. Tooltip ô theo theme nâu viền vàng (`_card_tip`, `_tooltip_theme`).
+  - Ảnh: `captures/2026-12-10/tui-ingame/` (kịch bản `tools/captures/sd15_tui_ingame.gd`, sao lưu và trả lại `user://profile.json`). `tests/ui_smoke.gd` đạt; các ca về hộp chi tiết đổi sang menu nổi, thứ tự Tab mở menu trước khi đếm.
+
+Số đo dưới đây lấy bằng quét điểm ảnh trên ảnh 705×435 và quy ra khung 960×540 của Skyline theo hệ số ×1,36. Ảnh là JPEG nén nên sai số ±1 px ở ảnh gốc.
+
+### E1 · Giao diện gồm gì
+
+| Vùng | Thành phần |
+| --- | --- |
+| Thanh đầu | Nhãn "Túi (B)", nút "Mật mã" có ổ khóa, nút × đỏ vuông. Hàng 9 tab: Thông tin cá nhân (đang chọn, đỏ), Tu luyện, Thẻ bài, Vật Tổ, Châu báu, Phụ kiện, Ma Thạch, Miếu Thần, Thừa Kế, nút "Ẩn" (xám). |
+| Khu trái, đầu | Dải nâu vàng: "Chọn Danh" (chọn danh hiệu), tên, Xếp hạng, Guild, chức vụ, Công trạng. Huy hiệu cấp tròn (số 7) đè lên góc phải dải. |
+| Khu trái, giữa | 2 cột × 4 hàng ô bên trái, 2 cột × 4 hàng ô bên phải, nhân vật đứng giữa **không có khung**, trên nền giấy của tấm. Dưới nhân vật 3 ô: Vũ khí, ô đã có món (cánh tim), Khác. Biểu tượng nhỏ trôi quanh nhân vật: sách (đánh dấu 10), huy hiệu, chữ ZO, nơ, mũ đen. |
+| Khu trái, đáy | Thanh EXP đen, chữ nghiêng "EXP 0%". "LC:" (lực chiến) với số trong hộp tối. Khối "Ẩn" với 4 ô tích: Nón, Kính, Set quần áo, Set. |
+| Khu chỉ số | Tấm nâu đậm riêng. Trái 3 hàng × 2 cột: Tấn công, Nhanh nhẹn / Phòng thủ, May mắn / Ma công, Ma kháng. Phải 4 thanh: Sát thương (cam), Hộ giáp (xanh dương), Máu (đỏ), Thể lực (xanh lá). |
+| Khu phải | Lưới kho 7 cột × 7 hàng, ô vuông kem. 3 tab dọc bên phải: Trang bị (đang chọn, nền sáng), Đạo cụ, Thời trang. Đáy: hai số dư, Sắp xếp, Cắt, số Xu, Trả phí, Bán. |
+
+### E2 · Chức năng ra sao
+
+- **Ô đeo trống:** chỉ hiện tên loại, chữ khắc chìm cùng tông. Không viền sáng, không nhãn khóa. Đoán: bấm không làm gì.
+- **Ô đeo có món:** icon phủ kín ô, nền icon tối của chính món, viền mảnh. Ô trên cùng bên phải có viền vàng sáng hơn, đoán là đang được trỏ. Mũi tên xanh lớn đè lên khu phải là gợi ý "món đang chọn mạnh hơn", nổi trên nhân vật.
+- **Khối Ẩn:** ô tích ẩn ngoại hình nón, kính, set. Skyline chưa có.
+- **Chỉ số:** chỉ hiển thị, lấy từ tổng trang bị.
+- **Lưới kho:** bấm chọn món; tab dọc đổi nhóm.
+
+### E3 · Có khớp thiết kế hiện tại không
+
+| Chức năng trong concept | Skyline hiện tại | Lệch | Ghi chú |
+| --- | --- | --- | --- |
+| 16 ô đeo hai bên + 3 ô giữa | `ui/equipment.gd` `_build_fitting`, `FIT_SLOTS` 6 ô, 1 cột mỗi bên | **Khác** | Phương án A: 11 ô chưa có loại hàng, để trống và khóa |
+| Ô đeo vuông, bo nhỏ, nổi nhẹ | Nút 76×64 qua `_bag_button`, bo 7–8, viền nâu, nhãn chữ trên đầu ô | **Khác** | Chi tiết ở E5 |
+| Nhân vật không khung | `preview` là panel kem có viền (`S.panel` 177×204) cộng đĩa nền `Stage.disc` | **Khác** | Bỏ panel, giữ đĩa nền hoặc bóng chân |
+| Khu trái chiếm ~51% bề ngang cửa sổ | Tấm `_bag_plate` 365 px (~39%) | **Khác** | Cần nới khu trái nếu giữ cỡ ô theo concept |
+| Chỉ số: nhãn chữ viền + hộp số tối, 2 cột | Nhãn nâu dạng mảng + số đen | **Khác** | Bỏ Ma công, Ma kháng (đã chốt Pha D) |
+| 4 thanh màu bóng | 7 tấm màu phẳng | **Khác** | Concept chỉ 4 thanh; Skyline có thêm Giảm sát thương, Chí mạng… cần chọn |
+| Lưới kho 7 cột kem, viền tối | 7×3 ô kem viền nâu, ô 60×56 | **Có sẵn**, cỡ khác | Concept ô nhỏ hơn, nhiều hàng hơn |
+| Khối Ẩn ngoại hình | Chưa có | **Thiếu** | Ngoài phạm vi lượt này |
+| Hàng 9 tab chức năng | Chưa có | **Không làm** | Skyline chưa có các hệ đó |
+| Mũi tên mạnh hơn | Mũi tên ▲/▼ cạnh Lực chiến (B3) | **Khác** | Giữ cách hiện tại |
+
+### E4 · Đồ họa concept làm bằng cách nào
+
+| Lớp | Dấu hiệu | Cách dựng | Skyline làm bằng |
+| --- | --- | --- | --- |
+| Ô đeo trống | Mảng phẳng, mép sáng 1 px trên trái, mép tối mờ dưới phải, góc bo ~3 px | Vẽ bằng code, kiểu nổi (bevel) nhẹ | `StyleBoxFlat` hai lớp: thân + viền màu khác từng cạnh, hoặc vẽ 2 đường |
+| Ô kho | Ô kem, viền tối dày 2 px như khắc lõm | Ảnh hoặc code | `StyleBoxFlat`, viền 2 px |
+| Tấm nền khu trái, khu phải | Vân giấy nhẹ, viền nâu đậm, đường chỉ khâu đứt quanh lưới | Ảnh 9 mảnh | Đang có khung gỗ Pha D; chỉ khâu vẽ bằng `draw_dashed_line` |
+| Thanh chỉ số | Bóng sáng nửa trên, viền tối | Ảnh hoặc gradient | `StyleBoxFlat` + dải sáng (`draw_gloss` đã có) |
+| Chữ nhãn chỉ số | Chữ kem đậm, viền nâu tối | Font + outline | `outline_size` 3–4 |
+| Icon món | Tranh vuông có nền tối riêng | Tranh raster | Icon Skyline nền trong suốt; giữ, thêm nền ô |
+
+### E5 · Màu sắc và phong cách
+
+Bảng màu chính (lượng tử 10 màu toàn ảnh): `#b7a173` 13%, `#ae7b44` 13%, `#e9e1ce` 13%, `#3e2611` 13%, `#8a391a` 12%, `#7d6b4a` 11%, `#cec7a2` 10%, `#f5edd7` 9%.
+
+| Phần | Concept | Skyline (`BAG_*`) | Ghi chú |
+| --- | --- | --- | --- |
+| Ô đeo trống, thân | `#dcd5b9` be xám | `BAG_SLOT_EMPTY #ecdfc2` | Concept trầm, ngả xám hơn |
+| Ô đeo, mép sáng | `#fff0cf` | Không có | Mới: `BAG_SLOT_LIGHT` |
+| Chữ ô trống | `#eadfc1` khắc chìm, gần màu nền | `BAG_MUTED` chữ đậm | Concept cố tình mờ |
+| Ô kho | `#ebe0cc`, viền `#877358` | `BAG_SLOT #fbf3e0`, `BAG_SLOT_EDGE #c4a372` | Viền concept tối và dày hơn |
+| Nền khu lưới | `#8d7e57` | `BAG_GRID #e4d3ae` | Concept tối hơn nhiều |
+| Thanh EXP | `#353132` đen xám | `BAG_CHIP` nâu | — |
+| Thanh chỉ số | cam `#ea9b1c`, xanh `#0e7ed4`, đỏ `#cd2206`, xanh lá `#93d30a` | Tấm màu trầm | Concept bão hòa, bóng |
+| Tab đang chọn | đỏ cam `#b34315` | `BAG_ORANGE #e0791f` | — |
+
+**Kích thước và vị trí** (quy ra 960×540):
+
+| Phần | Ảnh gốc | Quy ra |
+| --- | --- | --- |
+| Ô đeo | ~40×40, bo ~3 | **~54×54, bo 4** |
+| Khoảng ô theo ngang trong một khối | bước 50 (cách 8–10) | bước 68 (cách ~13) |
+| Khoảng ô theo dọc | bước 43 (cách 3) | bước 58 (cách ~4) |
+| Ô kho | 33×33, bước 37, viền 2 | 45×45, bước 50 |
+| Khu trái | x 8–365 (~51% cửa sổ) | ~485 px |
+| Nhân vật | cao ~150 | ~200 |
+
+**Phong cách:** casual cartoon, gỗ và giấy, mật độ dày. Ô **gần vuông góc** (bo 3–4 px, không phải 7–8 px), **nổi rất nhẹ** bằng mép sáng/tối thay vì viền màu đậm, màu ô trầm để icon nổi lên. Chữ nhãn chỉ số có viền tối dày. Khác Skyline chủ yếu ở **cách dựng** (ô kiểu nổi, chữ khắc chìm, nhân vật không khung) và ở **mật độ** (concept ô nhỏ, sát nhau), không phải ở tông màu chung, vì cả hai cùng gỗ nâu và giấy kem.
+
+### E6 · Prompt chuẩn
+
+```markdown
+# Sửa khu Thông tin của Túi theo concept Gunny rõ nét (SD-15 Pha E, 2026-12-10)
+
+## Mục tiêu
+Khu trái Túi có 16 ô đeo hai bên và 3 ô giữa dưới nhân vật, ô vuông bo nhỏ, nổi nhẹ như concept Gunny. Người chơi thấy đủ chỗ trang bị sẽ có, món đang mặc nổi bật trên nền ô trầm.
+
+## Đọc trước
+- AGENTS.md, docs/workflow/ui-refactor.md (bảng Màn hiện hành, dọn bản cũ)
+- docs/plan/sd-15-bag-info-ui.md, Pha E (E1–E5)
+- Ảnh concept: tham-chieu/sd-15/02-gunny-tui-o-trang-bi-ro.jpg
+- Code: ui/equipment.gd (`_build_fitting`, `FIT_SLOTS`, `_draw_fit_slot`, `_draw_preview`, hằng `BAG_*`), equipment/gear_rank.gd (`slot_border`)
+
+## Phạm vi
+- Làm: 8 ô trái (Nón, Kính / Tóc, Mặt / Áo, Phụ kiện / Set, Cánh), 8 ô phải (Vòng tay, Nhẫn / Vòng tay, Nhẫn / Dây chuyền, Bong bóng / Nhẫn cưới, Khác), 3 ô giữa (Vũ khí chính, Vũ khí phụ, Huy hiệu). Ô có loại hàng (nón, kính, tóc, áo, set, vũ khí chính) nối dữ liệu như hiện tại. Ô khác trống, khóa, tooltip "Chưa mở". Viền hạng `slot_border` cho vũ khí, nón, áo. Bỏ khung panel quanh nhân vật.
+- Không làm: hàng 9 tab, khối Ẩn, lưới kho, chỉ số của ô Huy hiệu, loại hàng mới.
+
+## Bố cục
+Khung 960×540. Ô 54×54, bo 4. Hai khối 2×4 hai bên nhân vật, bước ngang 68, bước dọc 58. 3 ô giữa dưới nhân vật cùng cỡ. Nhân vật cao ~200 px, không khung. Cỡ chữ ≥ 12 px.
+
+## Phong cách
+- Ô trống: thân `#dcd5b9`, mép trên trái 1 px `#fff0cf`, mép dưới phải 1 px tối hơn thân ~20%, tên loại 12–13 px màu `#c9bf9f` có bóng sáng 1 px (khắc chìm).
+- Ô có món: cùng thân, icon phủ ~85% ô, nhãn "+N" góc dưới trái, viền hạng nếu có.
+- Màu mới thêm thành hằng `BAG_*` trong ui/equipment.gd, không ghi cứng.
+
+## Kiểm tra
+- `godot --headless --path . --script res://tests/ui_smoke.gd`, thêm ca: đủ 19 ô, ô khóa không nhận bấm, viền hạng ở nón và áo.
+- Chụp 960×540 và 640×360 qua tools/capture-script.sh, so với concept.
+
+## Dọn bản cũ và tài liệu
+Xóa bố cục 6 ô cũ, kịch bản chụp concept tạm `tools/captures/sd15_tui_16_o_concept.gd`. Cập nhật bảng Màn hiện hành, Pha E, STATUS, MEMORY.
+
+## Dừng
+Không commit. Báo tệp đã đổi, ảnh chụp, chỗ lệch so với concept, chờ duyệt.
+```
 
 ## Kiểm tra cuối và tài liệu cần cập nhật
 

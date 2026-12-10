@@ -1411,10 +1411,10 @@ func _check_lobby() -> void:
 	_check(_bag_sizes(browser).is_empty(), "Props tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
 	var prop_tile: StyleBoxFlat = browser.cards[0].get_theme_stylebox("normal")
 	var prop_plate: StyleBoxFlat = browser.detail_panel.get_theme_stylebox("panel")
-	_check(prop_tile.bg_color == browser.BAG_SLOT and prop_plate.bg_color == browser.K.PAPER
+	_check(prop_tile.bg_color == browser.BAG_CELL and prop_plate.bg_color == browser.K.PAPER
 		and browser.detail_name.get_theme_color("font_color") == browser.BAG_TITLE
 		and browser.detail_type.get_theme_color("font_color") == browser.BAG_INK,
-		"Props share the cream plate, slot tiles and brown-name detail box of the other tabs (C3, Pha D)")
+		"Props share the cream cells and brown-name item menu of the other tabs (C3, Pha E)")
 	var bound_chip: Label = browser.wallet_values.bound
 	var billion: String = browser.short_balance(1_000_000_000)
 	_check(bound_chip.text == browser.short_balance(Economy.balance(browser.profile, "bound"))
@@ -1434,8 +1434,9 @@ func _check_lobby() -> void:
 	var compare: String = browser.detail_compare.get_parsed_text()
 	_check(_filters_fit(browser) and compare.begins_with("Đang" if forge_worn else "Nếu mặc")
 		and browser.detail_panel.get_global_rect().encloses(browser.detail_compare.get_global_rect())
-		and browser.scroller.get_global_rect().end.y <= browser.detail_panel.get_global_rect().position.y,
-		"The clothes strip shows the stat change of the selected garment below its name")
+		and browser.detail_panel.visible and not browser.detail_panel.get_global_rect().intersects(
+			browser.cards[browser.visible_ids.find(browser._bag_row(browser.selected_id))].get_global_rect()),
+		"The item menu shows the stat change of the selected garment beside its cell, not over it (Pha E)")
 	var fitted := Economy.profile_summary(browser.profile, Catalog.demo_loadout(browser.draft))
 	var totals_match: bool = browser.bag_tabs.clothes.get_meta("title") == "Trang phục" and browser.slots.size() == 6
 	for key: String in ["attack", "defence", "agility", "luck"]:
@@ -1447,8 +1448,10 @@ func _check_lobby() -> void:
 		and browser.power_label.text == str(fitted.power)
 	for value: Label in browser.derived_values.values() + browser.stat_values.values() + [browser.power_label]:
 		for label: Label in [value, value.get_meta("caption")]:
-			totals_match = totals_match and label.get_theme_font("font").get_string_size(label.text,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x
+			# Two-line captions (Nhanh / nhẹn, Giảm / sát thương) are measured line by line.
+			for line in label.text.split("\n"):
+				totals_match = totals_match and label.get_theme_font("font").get_string_size(line,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x
 	_check(totals_match, "The Character tab totals match Economy and the lobby Person card")
 	# Lực chiến previews the selected garment: the arrow and the Nếu mặc line agree with Economy.
 	var power_gear: Dictionary = browser._try_on(Catalog.demo_loadout(browser.draft))
@@ -2214,6 +2217,16 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 	await _frames(2)
 	var ring: Array[Control] = []
 	var focus: Control = browser.bag_tabs.props
+	for step in 80:
+		focus = focus.find_next_valid_focus()
+		if focus == null or ring.has(focus):
+			break
+		ring.append(focus)
+	# Pha E: the item menu (and its action button) is open once a cell is chosen.
+	browser._choose(0)
+	await _frames(2)
+	focus = browser.bag_tabs.props
+	ring.clear()
 	for step in 80:
 		focus = focus.find_next_valid_focus()
 		if focus == null or ring.has(focus):

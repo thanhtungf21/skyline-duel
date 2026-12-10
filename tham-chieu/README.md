@@ -14,6 +14,7 @@ Mỗi ảnh người dùng gửi kèm yêu cầu phân tích hoặc làm theo (c
 | `sd-02/04-gunny-phong-cho-tran-don.png` | 2026-12-09 | Phòng chờ trận đơn Gunny PC (đang tìm trận): phân tích, rework phòng trước trận, nút Bắt đầu/Chuẩn bị/Hủy | [Rework phòng chờ](../docs/design/room-rework.md) |
 | `sd-02/05-gunny-phong-khieu-chien.png` | 2026-12-09 | Phòng khiêu chiến (custom) Gunny 4v4: ghế, đạo cụ, Mời/Đổi đội/Chuẩn bị | [Rework phòng chờ](../docs/design/room-rework.md) |
 | `sd-15/01-gunny-tui-thong-tin.png` | 2026-12-07 | Túi và thông tin cá nhân Gunny: làm theo bố cục, bỏ ma công, ma kháng | [SD-15](../docs/plan/sd-15-bag-info-ui.md) |
+| `sd-15/02-gunny-tui-o-trang-bi-ro.jpg` | 2026-12-10 | Túi Gunny rõ nét hơn (705×435, có đánh số đỏ 1–10): phân tích styling ô đeo, bố cục 16 ô + 3 ô giữa | [SD-15 Pha E](../docs/plan/sd-15-bag-info-ui.md#pha-e--16-ô-đeo-và-styling-ô-theo-concept-gunny-rõ-nét) |
 | `sd-11/01-bang-ti-le-cuong-hoa.png` | 2026-12-08 | Bảng tỉ lệ cường hóa theo cấp đá: làm tính năng đá cường hóa, vẽ lại biểu tượng đá | [SD-11](../docs/plan/sd-11-equipment.md#cường-hóa-theo-gunny-online) |
 | `sd-11/02-gunny-tiem-ren.jpg` | 2026-12-08 | Tiệm rèn Gunny PC: giao diện trang Cường hóa | [SD-11](../docs/plan/sd-11-equipment.md#cường-hóa-theo-gunny-online) |
 | `sd-16/01-gunny-cua-hang.png` | 2026-12-08 | **Lưu nhầm**: tệp này trùng `sd-11/01-bang-ti-le-cuong-hoa.png`, ảnh cửa hàng đúng là `02`. Cửa hàng Gunny: phân tích, làm lại giao diện và hàng bán | [SD-16](../docs/plan/sd-16-shop.md) |

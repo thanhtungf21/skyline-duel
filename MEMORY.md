@@ -43,11 +43,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-10 · SD-11 · HK-2 hào quang Pow** — Chỉ trong trận, khi thanh Nộ đầy; mất sau phát Pow. +12 chỉ ở avatar. `equipment/pow_aura.gd`, `arena.gd` `_advance_pow_aura()`. Hai cổng đã duyệt. Tiếp: chờ người dùng thiết kế thanh buff lượt bắn ([prompt](docs/design/pow-buff-strip-prompt.md)).
 - **2026-12-10 · SD-16 · Cửa hàng, Túi, Xưởng theo concept** — Đánh giá lệch concept (ảnh gốc lấy lại thành `tham-chieu/sd-16/02-gunny-cua-hang-goc.png`), người dùng chốt Mua nhiều, bỏ Tặng, đổi cả ba màn; làm trên worktree riêng vì checkout chính có phiên khác.
 - **2026-12-10 · SD-12 · GM-15.5 Bay đổi lượt sau hoạt ảnh** — Lượt chỉ đổi sau khi Bay đáp xong và hoạt ảnh (nay 1,18 giây, nhanh gấp đôi) kết thúc; `settle_hold`/`finish_settle()`. Test đạt, chưa chụp render. [GM-15](docs/plan/sd-12-gunny-mechanics.md#gm-15--bay-nội-tại-có-hồi-chiêu)
 - **2026-12-10 · SD-11 · MB-12 Thẻ đổi giới** — Thẻ `card_gender` 100 Xu (`equipment/gender_change.gd`): Túi Dùng thẻ → hộp xác nhận nêu Set sẽ tháo → đổi `frame`, tháo Set sai giới (sang nữ tháo cả tóc → T1), trừ thẻ, sổ cái `gender_change`. Bán và dùng được từ MB-6. Hộp hỏi `ui/bag_confirm.gd`. MB-11: chỉ Set có `gender`, Túi khóa Mặc Set khác giới. Test `gender_change`, `wardrobe_gender`. [MB-12](docs/plan/sd-11-model-b-migration.md#mb-12--đổi-giới-tính-bằng-thẻ)
 - **2026-12-10 · SD-11 · MB-6 đầu nữ B** — Đã tích hợp: mặt F2 lục ngọc, tóc mặc định T1 (`ProfileArt.FEMALE_DEFAULT_HAIR`, khi ô tóc trống), `StyleB` chọn đầu theo `look.female`, `PLAYABLE_FRAMES` có `female`. Ảnh `captures/2026-12-10/mb6-dau-nu-b-tich-hop/`. [MB-6](docs/plan/sd-11-model-b-migration.md#mb-6--phương-án-a-dùng-chung-thân-b-khác-đầu-và-đồ-rời)
-- **2026-12-10 · SD-11 · Khung nhân vật dùng chung** — `equipment/figure_stage.gd` (`layout`, `disc`, `draw`) + `GearRank.tier_of`; Túi, Thẻ Nhân vật, Cửa hàng, Phòng chờ cùng khung và ánh sáng hạng vũ khí, vừa mũ Tù Trưởng (63 px). Cửa hàng không còn bị cắt. `ui_smoke` đạt, `tools/captures/sd11_khung_nhan_vat.gd` PASS. Chưa commit; còn mở: trong trận, chân dung HUD. [Kế hoạch](docs/plan/sd-11-equipment.md)
 
 ## Duy trì bộ nhớ
 

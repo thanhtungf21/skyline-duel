@@ -9,9 +9,11 @@ const CORE := Color("#ffe2d8")
 
 
 ## `peak` is the half-width at the middle of the body, `alpha` the fade of the whole bolt.
+## `glow` tints the soft outer halo; transparent (the default) means "use the body colour".
 static func draw(canvas: CanvasItem, points: PackedVector2Array, peak: float, alpha: float,
-		body := BODY, dark := DARK, core := CORE) -> void:
-	_ribbon(canvas, points, peak * 2.4, Color(body, 0.18 * alpha))
+		body := BODY, dark := DARK, core := CORE, glow := Color.TRANSPARENT) -> void:
+	var halo := body if glow.a == 0.0 else glow
+	_ribbon(canvas, points, peak * 2.4, Color(halo, 0.18 * alpha))
 	_ribbon(canvas, points, peak * 1.3, Color(dark, alpha))
 	_ribbon(canvas, points, peak, Color(body, alpha))
 	_ribbon(canvas, points, peak * 0.4, Color(core, alpha))
@@ -42,10 +44,12 @@ static func _ribbon(canvas: CanvasItem, points: PackedVector2Array, peak: float,
 	var widths := PackedFloat32Array([0.0])
 	for i in range(1, points.size()):
 		done += points[i].distance_to(points[i - 1])
-		widths.append(peak * pow(sin(PI * done / total), 0.75))
+		widths.append(peak * pow(maxf(0.0, sin(PI * done / total)), 0.75))
 	for i in range(1, points.size()):
 		var a := points[i - 1]
 		var b := points[i]
+		if a.distance_squared_to(b) < 0.0001:
+			continue
 		var n := (b - a).orthogonal().normalized()
 		canvas.draw_colored_polygon(PackedVector2Array([a + n * widths[i - 1], b + n * widths[i],
 			b - n * widths[i], a - n * widths[i - 1]]), color)

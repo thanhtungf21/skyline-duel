@@ -4,6 +4,7 @@ const Maps = preload("res://battle/duel_map.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const Rig = preload("res://equipment/battle_avatar.gd")
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
+const PowAura = preload("res://equipment/pow_aura.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Profile = preload("res://equipment/profile.gd")
@@ -155,6 +156,15 @@ var last_shot := "Bấm ? hoặc H để xem hướng dẫn."
 ## One pose rig per seat. Rigs only read rule state and events, never change them.
 var rigs: Array = []
 var rig_feet := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+## SD-11 HK-2: Pow aura per seat while its Rage bar is full (appearance only). Strength eases in and out,
+## burst age runs from the moment the bar fills (-1 = none), and one clock drives the random flashes.
+const POW_AURA_HEIGHT := 50.0
+const POW_AURA_IN := 0.15
+const POW_AURA_OUT := 0.2
+var pow_strength := PackedFloat32Array([0.0, 0.0])
+var pow_burst := PackedFloat32Array([-1.0, -1.0])
+var pow_full := [false, false]
+var pow_time := 0.0
 ## Seat that fired the volley in flight, for the shooter's reaction when it lands.
 var volley_shooter := 0
 var round_age := 0.0
@@ -335,6 +345,7 @@ func _physics_process(_delta: float) -> void:
 		teleport_visual.age += MatchRules.STEP
 		if teleport_visual.age >= TELEPORT_VISUAL_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
 			teleport_visual.clear()
+	_advance_pow_aura()
 	if not nuke_fx.is_empty():
 		nuke_fx.age += MatchRules.STEP
 		if nuke_fx.age >= (NUKE_REDUCED_RING if Rig.reduced_motion else NUKE_DURATION):
@@ -390,6 +401,25 @@ func _physics_process(_delta: float) -> void:
 
 ## SD-13 L3–L5: only P1 (the local profile) earns experience, once per finished duel, and plays at its own level
 ## against a P2 of the same level. Leaving early never reaches this point, so it earns nothing.
+## Rage full → aura on (with a ring the moment it fills); the Pow shot spends the bar and the aura eases
+## out. Practice has no Rage, and a knocked-out seat shows nothing.
+func _advance_pow_aura() -> void:
+	pow_time += MatchRules.STEP
+	for seat in 2:
+		var full := not practice and match_state.rage[seat] >= MatchRules.MAX_RAGE and match_state.health[seat] > 0
+		if full and not pow_full[seat]:
+			pow_burst[seat] = 0.0
+		pow_full[seat] = full
+		if full:
+			pow_strength[seat] = minf(1.0, pow_strength[seat] + MatchRules.STEP / POW_AURA_IN)
+		else:
+			pow_strength[seat] = maxf(0.0, pow_strength[seat] - MatchRules.STEP / POW_AURA_OUT)
+		if pow_burst[seat] >= 0.0:
+			pow_burst[seat] += MatchRules.STEP
+			if pow_burst[seat] > PowAura.BURST_TIME:
+				pow_burst[seat] = -1.0
+
+
 func _grant_duel_xp() -> void:
 	reward_xp_before = int(Profile.load_profile().get("xp", 0))
 	var level := Level.level_for_xp(reward_xp_before)
@@ -1143,7 +1173,9 @@ func _draw() -> void:
 		var contact := match_state.ground_contact(index)
 		if teleporting:
 			contact.origin += feet - _feet(index)
-		if not teleporting or phase < 0.25 or phase > 0.65:
+		var shown := not teleporting or phase < 0.25 or phase > 0.65
+		if shown:
+			PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], false)
 			rig.draw(self, feet, facing, angle if current else Rig.REST_ANGLE, 1.0, {
 			"ground_contact": contact,
 			"aiming": aiming,
@@ -1156,6 +1188,9 @@ func _draw() -> void:
 			"winner": finished and alive and match_state.winner == index,
 			"muzzle": MatchRules.MUZZLE_OFFSET,
 			})
+		if shown:
+			PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], true)
+			PowAura.burst(self, feet, POW_AURA_HEIGHT, pow_burst[index])
 		if teleporting:
 			_draw_teleport_streaks(feet, phase)
 		if frozen and alive:

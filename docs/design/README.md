@@ -14,6 +14,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Rework phòng chờ trước trận](room-rework.md) — Trận đơn và Khiêu chiến theo ảnh Gunny, máy trạng thái Bắt đầu/Chuẩn bị/Hủy, phân tích concept theo mẫu, prompt chuẩn và phần đã làm.
 - [Khung giao diện so với tranh vẽ và concept Gunny](ui-style-gap.md) — Vì sao màn ngoài trận phẳng hơn concept, thiếu UI kit và chuyển động, ba phương án.
 - [Brief bộ khung giao diện (UI kit)](ui-kit-brief.md) — Mảnh 9 mảnh theme gỗ, khóa phong cách, prompt theo mảnh, hai cổng duyệt và cách thay vào `ui/room_kit.gd`.
+- [Prompt thanh buff của lượt bắn (Nộ)](pow-buff-strip-prompt.md) — Hiện trạng dải "Đang bật", trạng thái cần vẽ cho cả hai bên, ràng buộc và prompt giao thiết kế (SD-11 HK-2).
 - [Thiết kế gameplay 1v1 đã duyệt](../plan/sd-08-gunny-core-systems.md) · [Cấu hình demo và dữ liệu](../plan/sd-05-demo-data.md).
 - [Review gameplay 1v1](gameplay-review-1v1.md) — Bản đối chiếu luật cũ với Gunny PC/DDTank và căn cứ của các quyết định cân bằng.
 - [Định hướng mở rộng trận sau mốc 1v1](gunny-reference-sources.md#định-hướng-mở-rộng-trận) — Đào hố và xử thua khi rơi, đạo cụ hỗ trợ, rương trong trận, vũ khí phụ và pet.

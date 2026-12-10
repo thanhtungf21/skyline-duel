@@ -2,41 +2,25 @@
 
 Lập 2026-12-04, sau khi chốt model B (đầu ×1,35, thân ×0,75) làm hướng đi. Mục tiêu: mọi tổ hợp áo/outfit, mũ, kính, tóc đều vẽ trên model B; model ngang cũ (`art/equipment/profile/atlas-*.png`) chỉ còn là fallback tạm thời và bị bỏ khi đủ món chuyển xong.
 
-## Trạng thái hiện tại
+## Trạng thái hiện tại (rà code 2026-12-10)
 
-`StyleB.applies()` nhận `body in [0, 1, 2]` (Phi công, Thuyền trưởng, Trinh sát), `hair in [0, 1, 2]` (Tóc ngắn, Nâu cúp, Vuốt xanh), `hat in [0, 1, 2, 3]` (không mũ, Phi công, Bưu tá, Thuyền trưởng). Tổ hợp ngoài bảng này vẫn có đường vẽ atlas cũ.
+Một nhân vật chỉ được vẽ bằng model B khi **mọi** món đang mặc đều có trong bảng của `ProfileArt.look()` và `StyleB.applies()`. Chỉ cần một món ngoài bảng (tóc ẩn, áo lẻ chưa có thân, hồ sơ nữ) là **cả nhân vật** rơi về đường atlas cũ (`look()` trả `{}`).
 
-Danh mục theo `equipment/catalog.json`:
-
-| Slot | Số món | Trên model B |
+| Phần | Đã lên khung B thật | Còn đường cũ hoặc tạm |
 | --- | --- | --- |
-| Outfit (bộ, nam + nữ) | 10 | Phi công ✓, Thuyền trưởng ✓, Trinh sát ✓; 7 bộ còn lại dùng atlas cũ |
-| Áo (stat_gear) | 5 | Phi công + Chỉ huy + Dã ngoại ✓ (theo bộ); 4 áo lẻ cần thân B |
-| Mũ | 5 | Phi công ✓, captain ✓, courier ✓; Mây/La bàn/Thuyền trưởng lẻ cần vẽ |
-| Kính | 7 | Tất cả gắn lại trên đầu B (cơ chế mắt–tai) ✓ |
-| Tóc | 6 | Tóc ngắn, Nâu cúp, Vuốt xanh và Rối nâu đã dùng model B. Tóc Buộc và Tóc Bạc xéo còn ẩn. |
+| Thân | Phi công (0, `body_*.png`), Nhẫn Giả Gió (3, `StyleB.BODY_SHEETS`) | Thuyền trưởng (1), Trinh sát (2) là **thân atlas cũ co về tỷ lệ B** (`StyleB.draw_body` nhánh atlas); hai Set này đang ẩn (`Catalog.HIDDEN_SETS`). Áo lẻ ngoài `ProfileArt.KITS` (Phi công, Chỉ huy, Đa dụng) và mọi bộ nữ chạy atlas cũ |
+| Đầu, mặt | Đầu nam B hai hướng, bốn biểu cảm | Chưa có đầu nữ B (MB-6) |
+| Tóc | Ngắn, Bob, Vuốt, Rối nâu, Nhẫn Giả (`HAIR_LAYERS`) | Buộc, Bạc xéo chưa có lớp B, đang ẩn (MB-4) |
+| Mũ | Phi công, Bưu tá, Thuyền trưởng (ẩn chờ duyệt), Mào Tù Trưởng, NY | Trinh sát, La bàn ẩn (MB-3) |
+| Kính | Ba kính dùng được trên đầu B | Vẫn lấy **vùng cắt và neo từ atlas cũ** (`ProfileArt.GLASSES`, `FRONT_GLASSES`) rồi đặt theo mắt và tai đầu B, chưa vẽ trên khung đầu B |
+| Tay cầm | Ảnh tay của tờ `body_hold` | Kéo giãn theo khoảng vai → chuôi vũ khí (MB-13) |
+| Giới tính | Hồ sơ có `frame` | `look()` trả `{}` khi `frame != "male"`; món chưa có trường giới (MB-11) |
 
-## Việc làm bằng code (không cần art mới)
-
-1. ~~**Bảng tra thay `applies()` cứng**~~ **Đã làm:** `StyleB` nhận `body in [0,1,2]`, `hat in [0,1,2,3]`; thân atlas cũ được co về tỉ lệ B.
-2. ~~**Kính**~~ **Đã làm:** 7 cặp dùng cơ chế `_draw_side_glasses` trên đầu B, kể cả bộ Trinh sát và Thuyền trưởng.
-3. **Khuôn fit**: mở rộng `art/equipment/body/chuan/fit/zones` cho từng món mới khi có art.
-4. **Kiểm thử**: `tests/avatar_layers.gd` thêm ca mặc từng món mới khi tích hợp.
-
-## Việc cần vẽ art mới (hai cổng, làm bằng Codex theo brief)
-
-Mỗi món qua cổng A (concept đủ cơ chế, vẽ trên ma-nơ-canh) rồi cổng B (sprite + render 960×540/640×360 trong `captures/`) mới tích hợp. Danh sách brief:
-
-- 4 mũ: Mây, Trinh sát, La bàn, Thuyền trưởng.
-- 4 thân áo: Giáp vai (Trinh sát), Chần xanh, Dã ngoại, Chỉ huy.
-- 9 bộ outfit không phải Phi công (nam: Trinh sát, Bưu tá Mây, Thợ máy, Thuyền trưởng; nữ: Phi công, Trinh sát, Bưu tá Mây, Thợ máy, Thuyền trưởng).
-- 3 tóc còn ẩn: Rối, Buộc, Bạc xéo. Tiếp tục căn concept Rối nâu theo [tọa độ model B](../design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b).
-
-Lưu ý: torso B dùng `body_ground`/`body_hold`/`body_front` ba tư thế + `GROUND_FRAMES`/`HOLD_*` mốc; brief phải yêu cầu đủ ba tư thế và mốc khớp khung chuẩn.
+Bảng việc và thứ tự ở mục kế tiếp. Các danh sách "việc làm bằng code" và "việc cần vẽ" lập ngày 2026-12-04 đã được thay bằng bảng MB-1…MB-16.
 
 ## Bảng kế hoạch còn mở (cập nhật 2026-12-10)
 
-Trạng thái thực tế hơn mục "Trạng thái hiện tại" bên trên: Set Nhẫn Giả Gió đã có thân model B riêng (`StyleB.BODY_SHEETS`), Tóc Rối nâu đã xong, mũ Thuyền trưởng đã có sprite nhưng còn ẩn. Mỗi hạng mục dùng mã `MB-n`; hình mới đi qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
+Mỗi hạng mục dùng mã `MB-n`; hình mới đi qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
 
 ### Quyết định của người dùng (2026-12-10)
 
@@ -57,20 +41,23 @@ Trạng thái thực tế hơn mục "Trạng thái hiện tại" bên trên: Se
 | Mã | Hạng mục | Hiện trạng | Bước tiếp | Tiêu chí nghiệm thu | Phụ thuộc |
 | --- | --- | --- | --- | --- | --- |
 | MB-1 | Mũ Thuyền trưởng | Concept F đã duyệt; sprite `hat_captain_{side,front}.png` và nhánh vẽ `StyleB` đã vào `2261793`; mũ còn trong `Catalog.HIDDEN_HATS` | Chụp `tools/captures/sd11_captain_hat.gd` (chạy `--import` trước), trình ảnh chi tiết, 960×540 và 640×360 để duyệt cổng B | Sau duyệt: bỏ khỏi `HIDDEN_HATS`, thêm `"hat": "hat_captain"` vào `SET_HEADS`, `avatar_layers` và `ui_smoke` đạt, mũ không tụt ở trận, sửa dòng atlas trong [body size chuẩn](../design/body-size-chuan.md) | Không |
-| MB-2 | Mũ Bưu tá | Concept B và tọa độ đã duyệt; code ở nhánh nháp `draft/sd-11-mu-buu-ta` (`eb6e6c5`); mũ còn tụt trong trận (`_atlas_hat`) | Sau MB-1: chuyển nhánh nháp, chụp `tools/captures/sd11_courier_hat.gd`, duyệt ảnh; hỏi người dùng rồi đưa commit sang nhánh làm việc | Mũ đúng vị trí ở Túi, Sảnh và trận cả hai cỡ; bỏ khỏi `HIDDEN_HATS`; `avatar_layers`, `ui_smoke` đạt; xóa nhánh nháp khi đã đưa sang | MB-1 (cùng quy trình chụp) |
+| MB-2 | Mũ Bưu tá | **Xong 2026-12-10**: người dùng duyệt, bản `eb6e6c5` đã đưa vào nhánh làm việc (`37a3d74`, lớp `hat_courier_*` trong `style_b_art.gd`, bỏ `_atlas_hat`); nhánh nháp đã xóa | Không | Đạt: đúng vị trí ở Túi, Sảnh, trận; `avatar_layers`, `ui_smoke` đạt | Không |
 | MB-3 | Mũ Trinh sát và La bàn | Còn ẩn; chưa có lớp đầu B, chưa có brief | Viết brief mũ theo mẫu của loại món, qua cổng A (concept chính diện và góc ngang) | Hai cổng đã duyệt; vị trí theo [tọa độ model B](../design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b); bỏ khỏi `HIDDEN_HATS`; test đạt | Không (làm song song) |
 | MB-4 | Tóc Buộc và Tóc Bạc xéo | Còn ẩn; Rối nâu đã xong làm mẫu | Brief tóc theo [hợp đồng tọa độ](../design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b), cổng A | Hai cổng đã duyệt; cắt đúng dưới mũ; đuôi tóc nằm sau thân; hiện lại trong Túi và Cửa hàng; test đạt | Không (làm song song) |
 | MB-5 | Bảy bộ outfit còn dùng atlas cũ, phần nam | Trinh sát, Bưu tá Mây, Thợ máy, Thuyền trưởng (nam) | Chốt thứ tự; mỗi bộ vẽ lại ba tư thế `body_ground`, `body_hold`, `body_front` theo MB-10 | Mỗi bộ qua hai cổng, bỏ đường fallback atlas cũ của bộ đó, `avatar_layers` đạt | MB-10 |
 | MB-6 | Model nữ B | Chưa có. Nhân vật nữ đang rơi về atlas cũ (`profile_avatar_art.gd:140`). Hướng đề xuất: [phương án A](#mb-6--phương-án-a-dùng-chung-thân-b-khác-đầu-và-đồ-rời) | Viết brief đầu nữ B (mặt, tóc mặc định) trên ma-nơ-canh đầu B hiện có; cổng A | Đầu nữ B đủ hai hướng và các biểu cảm, cùng khung và gốc với đầu nam; dùng chung thân B; `StyleB.applies()` nhận `frame == "female"`; một nhân vật nữ mặc bộ Phi công B được ở Túi, Sảnh, trận hai cỡ | Không |
 | MB-7 | Bộ outfit nữ trên model B | Phi công, Trinh sát, Bưu tá Mây, Thợ máy, Thuyền trưởng (nữ) | Theo phương án A: rà từng bộ nữ, phần nào dùng chung với bộ nam (áo, quần, giày) thì gộp, chỉ vẽ phần khác giới (váy, cổ áo, phụ kiện tóc) | Mỗi bộ qua hai cổng, bỏ fallback atlas cũ, test đạt; ghi rõ món nào `unisex`, món nào riêng | MB-6, MB-10 |
 | MB-8 | ~~Sửa thân cũ lệch tay và thần công~~ | **Hủy 2026-12-10:** bỏ thân cũ, không sửa | Không | Lỗi tự hết khi MB-5 và MB-7 thay thân cũ | MB-5, MB-7 |
-| MB-9 | Dọn model cũ | Chưa làm | Theo mục "Dọn model cũ" bên dưới, PR riêng | Chỉ làm khi MB-1 đến MB-7 và MB-10 xong; xóa `art/equipment/profile/atlas-*.png`, `outfits_male.png`, `outfits_female.png` nếu không còn dùng, và mã atlas trong `ProfileArt`; `avatar_layers`, `ui_smoke` đạt | MB-1 đến MB-7, MB-10 |
+| MB-9 | Dọn model cũ | Chưa làm | Theo mục "Dọn model cũ" bên dưới, PR riêng | Chỉ làm khi MB-1 đến MB-7, MB-10 và MB-14 xong; xóa `art/equipment/profile/atlas-*.png`, `outfits_male.png`, `outfits_female.png` nếu không còn dùng, và mã atlas trong `ProfileArt`; `avatar_layers`, `ui_smoke` đạt | MB-1 đến MB-7, MB-10, MB-14 |
 | MB-10 | Rework trang phục cũ cho khớp model B | Áo lẻ (Giáp vai, Chần xanh, Dã ngoại, Chỉ huy) và bộ cũ được vẽ cho tỷ lệ ngang cũ, thân B dùng bản co lại | Rà từng món theo danh sách: cổ nằm trong cổ áo, vai, tay áo che cổ tay, hai chân, ba tư thế; lập danh sách món cần vẽ lại và món chỉ cần chỉnh tọa độ; gửi brief | Mỗi món cũ có kết luận "giữ", "chỉnh" hoặc "vẽ lại"; món "vẽ lại" qua hai cổng; ảnh trước/sau ở `captures/`; áo thay trọn thân khớp body size chuẩn | Không |
 | MB-11 | Cơ chế phân biệt trang phục theo giới tính | Hồ sơ có `frame`; món chưa có trường giới tính, chỉ có ID `outfit_male_*` | Thiết kế trường `gender` (`male`, `female`, `unisex`) trong `catalog.json`, kèm quy tắc: món khớp giới tính mới mặc được; mũ, kính, tóc dùng chung mặc định `unisex` nhưng có thể có bản riêng theo thân | Quyết định rõ cho đổi giới tính (MB-12): đồ không hợp được tháo hay cất; Túi và Cửa hàng lọc theo giới tính, Cửa hàng không bán món sai giới cho hồ sơ hiện tại (hoặc cho thử); `Profile` từ chối mặc sai giới; hồ sơ cũ migrate đúng; test hồ sơ và Túi | MB-6 |
 | MB-12 | Đổi giới tính | Chưa có | Thiết kế luồng (ở đâu, giá, giữ đồ không hợp), luật hồ sơ | Đổi `frame`, giữ đồ hợp, tháo hoặc cất đồ sai giới theo MB-11; có biên nhận sổ cái nếu thu phí; test hồ sơ; giao diện qua hai cổng | MB-6, MB-11 |
-| MB-13 | Tay cầm vũ khí theo góc | Tay cầm đang **kéo giãn** giữa vai, khuỷu và bàn tay: model B ở `style_b_art.gd` (`stretch` trong hàm vẽ cánh tay, khoảng dòng 431), rig chung ở `avatar_rig.gd` `_reach_arm` (giãn 0,85–1,45). Ở góc ngắm cao (78°) tay duỗi dài bất thường | Concept tờ tay cầm vẽ sẵn ở 4 góc 0°, 30°, 60°, 90° trên khung `body_hold` của thân B, cùng gốc `HOLD_ORIGIN` và vai `HOLD_SHOULDER`; Pháo làm mẫu. Qua hai cổng | Mỗi góc là một ảnh cùng khung thân cầm; rig chọn ảnh gần góc ngắm nhất, chỉ xoay nhẹ trong ±15° để khớp góc thật, **không kéo giãn**; tay không dài hơn cánh tay thật ở mọi góc 0–90°; chuôi vũ khí nằm trong bàn tay ở cả bốn góc; đổi góc không giật hình khi ngắm liên tục; `avatar_layers` có ca 0°, 45°, 78°, 90°; chụp trước/sau ở 960×540 và 640×360 | Không; nên xong trước MB-5 vì quy định số tư thế mỗi áo phải vẽ |
+| MB-13 | Tay cầm vũ khí theo góc | Tay cầm đang **kéo giãn** giữa vai, khuỷu và bàn tay: model B ở `style_b_art.gd` (`stretch` trong hàm vẽ cánh tay, khoảng dòng 431), rig chung ở `avatar_rig.gd` `_reach_arm` (giãn 0,85–1,45). Ở góc ngắm cao (78°) tay duỗi dài bất thường | Concept tờ tay cầm vẽ sẵn ở 4 góc 0°, 30°, 60°, 90° trên khung `body_hold` của thân B, cùng gốc `HOLD_ORIGIN` và vai `HOLD_SHOULDER`; Pháo làm mẫu. Qua hai cổng | Mỗi góc là một ảnh cùng khung thân cầm; rig chọn ảnh gần góc ngắm nhất, chỉ xoay nhẹ trong ±15° để khớp góc thật, **không kéo giãn**; tay không dài hơn cánh tay thật ở mọi góc 0–90°; chuôi vũ khí nằm trong bàn tay ở cả bốn góc; điểm phóng đạn không đổi so với luật trận (xem L2); đổi góc không giật hình khi ngắm liên tục; `avatar_layers` có ca 0°, 45°, 78°, 90°; chụp trước/sau ở 960×540 và 640×360 | Không; nên xong trước MB-5 vì quy định số tư thế mỗi áo phải vẽ |
+| MB-14 | Kính vẽ trên khung đầu B | Ba kính (Tròn, Lam, Tím) lấy vùng cắt và neo của atlas cũ (`ProfileArt.GLASSES`, `FRONT_GLASSES`), khớp theo mắt và tai đầu B trong `_draw_side_glasses`, `_draw_front_glasses` (L6) | Brief kính theo mẫu của loại món: vẽ đè lên ma-nơ-canh đầu B hai hướng (`fit/head_side.png`, `fit/head_front.png`), qua hai cổng | Ba kính là lớp ảnh trên khung đầu B, cùng gốc cắt chung, không có neo riêng; khớp mắt ở bốn biểu cảm và dưới mọi mũ đang mở; nằm đúng ở đầu nữ B; xóa `GLASSES`, `FRONT_GLASSES` và hai hàm khớp mắt–tai; `avatar_layers`, `ui_smoke` đạt; ảnh 960×540 và 640×360 | Không; phải xong trước MB-9 |
+| MB-15 | Gốc cắt thành dữ liệu sinh từ công cụ | Gốc cắt từng món là hằng gõ tay trong `style_b_art.gd`: `CAPTAIN_*_ORIGIN`, `COURIER_*`, `NY_*`, `CHIEFTAIN_*`, `HAIR_LAYERS[HAIR_NINJA]` `side_origin`/`front_origin` (L7) | Công cụ cắt (cạnh `align_to_mannequin.py`) ghi gốc và cỡ khung vào tệp dữ liệu cạnh sprite; `StyleB` đọc từ tệp, bỏ hằng | Mọi lớp đầu và thân có gốc lấy từ tệp do công cụ sinh, không còn hằng gốc riêng trong code; test kiểm gốc cộng cỡ nằm trong khung đầu hoặc thân chung và khớp cỡ ảnh thật; ảnh chụp trước/sau trùng pixel ở các mũ, tóc đang mở; `avatar_layers` đạt | Không; nên làm trước khi tích hợp món mới của MB-3, MB-4, MB-14 |
+| MB-16 | Rig không làm méo khung | `AvatarRig.pose()` co dẹt khi nằm (thân `(0.64, 1.07)`, đầu `(0.86, 0.83)`), ép dẹt khi trúng (`PRONE_FLATTEN`); `battle_avatar.gd` thở bằng giãn dọc (`PROFILE_BREATH_LIFT`). Chưa xác minh nhánh B dùng phép co khi nằm hay không (L8) | Đo trên nhánh B: liệt kê mọi phép biến đổi không đều tác động lên khung B ở từng trạng thái; đề xuất mức giữ, chờ người dùng duyệt | Khung B chỉ chịu dời, xoay và co đều; co không đều chỉ còn cho thở và trúng đạn, không quá 5% mỗi trục; khung nằm không bị co thêm vì đã vẽ sẵn; test trong `avatar_layers` kiểm tỷ lệ trục ở nằm, cầm, trúng; ảnh trước/sau ở hai cỡ | Không |
 
-Thứ tự làm đề xuất: MB-1 và MB-2 (mũ đã có sẵn, chỉ cần duyệt), MB-10 (rà chọn việc) và MB-13 (chốt số tư thế thân cầm) làm ngay; MB-6 và MB-11 song song vì quyết định hình dáng và dữ liệu; sau đó MB-5, MB-7; MB-3, MB-4 chen khi có lượt Codex; MB-12; MB-9 cuối cùng.
+Thứ tự làm đề xuất: MB-1 (mũ đã có sẵn, chỉ cần duyệt; MB-2 đã xong), MB-10 (rà chọn việc), MB-13 (chốt số tư thế thân cầm), MB-15 (gốc cắt thành dữ liệu) và MB-16 (đo phép co của rig) làm ngay; MB-6 và MB-11 song song vì quyết định hình dáng và dữ liệu; sau đó MB-5, MB-7; MB-3, MB-4, MB-14 chen khi có lượt Codex; MB-12; MB-9 cuối cùng.
 
 ### MB-6 · Phương án A: dùng chung thân B, khác đầu và đồ rời
 
@@ -147,15 +134,29 @@ Người dùng nêu vấn đề: avatar Skyline hay lệch, còn DDTank vẽ s�
 
 Hệ quả cho MB-5 và MB-7: mỗi áo vẽ thêm tay cầm ở bốn góc (tổng khoảng 6 ảnh thân thay vì 3), nên MB-13 phải chốt trước khi giao brief các bộ.
 
+### Lệch giữa code avatar và hướng đã chốt
+
+Rà `equipment/style_b_art.gd`, `avatar_rig.gd`, `battle_avatar.gd`, `profile_avatar_art.gd` ngày 2026-12-10, đối chiếu bốn điểm của hướng lai. Mỗi dòng ứng với một task trong bảng; L6 đến L8 được người dùng chốt thêm ngày 2026-12-10 thành MB-14 đến MB-16.
+
+| # | Nguyên tắc bị lệch | Code hiện tại | Cần sửa | Task |
+| --- | --- | --- | --- | --- |
+| L1 | Rig không kéo giãn phần trong khung | Tay cầm kéo giãn ba nơi: `StyleB._limb` (biến `stretch`, gọi từ `StyleB.draw_arm`), `AvatarRig._reach_arm` (0,85–1,45), `ProfileArt.draw_arm` cho thân atlas | Thay bằng ảnh tay vẽ sẵn 0°, 30°, 60°, 90°: chọn ảnh gần góc nhất, xoay quanh vai tối đa ±15°, tỷ lệ luôn 1. Xóa ba hàm kéo giãn khi xong | MB-13 |
+| L2 | Tay quyết định chỗ cầm, không phải ngược lại | `battle_avatar.gd` đặt vũ khí theo đầu nòng (`options.muzzle`, mặc định `(31, -17)`) và hướng ngắm, rồi kéo tay tới chuôi | Đổi chiều: ảnh tay cho vị trí bàn tay, vũ khí đặt sao cho chuôi nằm trong tay. **Điểm phóng đạn phải giữ đúng như luật trận đang dùng**; nếu lệch, lấy điểm phóng từ dữ liệu tay theo góc. Bổ sung tiêu chí này vào nghiệm thu MB-13 | MB-13 |
+| L3 | Mỗi tư thế là một khung cố định, mọi thân vẽ trên ma-nơ-canh | Thân 1 (Thuyền trưởng), 2 (Trinh sát) và áo lẻ là ảnh atlas cũ co về tỷ lệ B (`StyleB.draw_body` nhánh atlas, `ProfileArt.OUTFITS`, `ACTION_BODIES`, `KITS`) | Mỗi bộ có tờ `body_<tên>_{ground,hold,front}` (và tay theo góc) như `BODY_SHEETS[BODY_NINJA]`; bỏ nhánh atlas | MB-5, MB-7, MB-10, MB-9 |
+| L4 | Một sprite, một đường vẽ cho mọi màn | `ProfileArt.look()` trả `{}` khi có một món chưa lên B hoặc `frame != "male"`, khiến cả nhân vật chuyển sang đường atlas (`ProfileArt.draw_head/body/arm/front` trong `battle_avatar.gd`, `avatar_rig.gd`) | Sau MB-9 chỉ còn đường B. Món thiếu bản B thì ẩn món đó (hoặc không bán), không đổi cả nhân vật | MB-9 |
+| L5 | Nam và nữ cùng thân, `frame` chỉ đổi đầu | Điều kiện `frame == "male"` trong `ProfileArt.look()`; món chưa có trường giới | Bỏ điều kiện khi có đầu nữ B; thêm `gender` cho món | MB-6, MB-11 |
+| L6 | Không có neo riêng từng món | Kính lấy vùng cắt và neo của atlas cũ (`ProfileArt.GLASSES`, `FRONT_GLASSES`) rồi khớp theo mắt và tai đầu B (`_draw_side_glasses`, `_draw_front_glasses`) | Vẽ lại ba kính trên khung đầu B hai hướng, qua hai cổng; bỏ bảng `GLASSES` khỏi `ProfileArt` | MB-14 |
+| L7 | Gốc cắt là dữ liệu đo, không phải số chỉnh tay | Gốc cắt từng món là hằng trong code: `CAPTAIN_*_ORIGIN`, `COURIER_*`, `NY_*`, `CHIEFTAIN_*`, `HAIR_LAYERS[HAIR_NINJA].side_origin` | Công cụ cắt ghi gốc vào tệp dữ liệu cạnh sprite; `StyleB` đọc từ đó; test kiểm gốc và cỡ nằm trong khung đầu chung. Gốc chỉ được sinh từ công cụ cắt, không chỉnh tay | MB-15 |
+| L8 | Rig chỉ dời và xoay cả khung | `AvatarRig.pose()` co dẹt khi nằm (thân `(0.64, 1.07)`, đầu `(0.86, 0.83)`), dẹt khi trúng (`PRONE_FLATTEN`); `battle_avatar.gd` thở bằng giãn dọc (`PROFILE_BREATH_LIFT`). Chưa xác minh nhánh B có dùng co dẹt khi nằm hay không | Xác minh trên nhánh B; giữ co nhẹ vài phần trăm cho thở và trúng như hiệu ứng, bỏ mọi co lớn hơn vì khung nằm đã vẽ sẵn | MB-16 |
+
+Phần đã đúng hướng: đầu, tóc, mũ B dùng chung khung đầu và điểm cổ dưới hàm; thân Phi công và Nhẫn Giả Gió dùng chung khung thân; avatar Túi, Sảnh và trận dùng cùng sprite. Vũ khí là vật rời nên giữ neo riêng (`grip`, `mount_turn`, `side_turn`), nhưng neo phải đo trên sprite vũ khí, không chỉnh bằng mắt.
+
 ## Dọn model cũ
 
 1. Khi một món có bản B đã duyệt, bỏ đường fallback atlas cũ của món đó.
-2. Chỉ khi cả 10 bộ + 4 mũ + 4 tóc đã có bản B, mới xóa `art/equipment/profile/atlas-*.png` và mã vẽ atlas trong `ProfileArt` (giữ lại hàm phép chiếu `battle_space`, `BATTLE_SCALE`, bảng GLASSES vì style B đang dùng lại).
+2. Chỉ khi cả 10 bộ + 4 mũ + 4 tóc đã có bản B, mới xóa `art/equipment/profile/atlas-*.png` và mã vẽ atlas trong `ProfileArt` (giữ lại hàm phép chiếu `battle_space`, `BATTLE_SCALE`; bảng `GLASSES` chỉ giữ đến khi kính được vẽ lại trên khung đầu B, xem L6).
 3. Xóa theo PR riêng, sau khi `avatar_layers` + `ui_smoke` đạt, để dễ hồi phục.
 
 ## Thứ tự đề xuất tiếp theo
 
-1. Hoàn thiện concept Rối nâu trên mannequin B.
-2. Chuẩn bị brief các mẫu còn lại theo nhóm mũ, thân áo, tóc và bộ nữ.
-3. Mỗi lượt duyệt xong mở rộng `HAIR_IDS`/`HAT_IDS`/`SETS`, chụp render, chạy test, commit.
-4. Chỉ xóa atlas ngang cũ bằng PR riêng khi tất cả bộ đã chuyển.
+Theo đoạn "Thứ tự làm đề xuất" dưới bảng MB-1…MB-16 và các bước sửa code ở mục [Lệch giữa code avatar và hướng đã chốt](#lệch-giữa-code-avatar-và-hướng-đã-chốt).

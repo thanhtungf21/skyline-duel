@@ -3,6 +3,8 @@ extends Control
 const S = preload("res://ui/player_ui.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
+const Stage = preload("res://equipment/figure_stage.gd")
+const GearRank = preload("res://equipment/gear_rank.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
@@ -48,6 +50,7 @@ var hint: Panel
 var level_badge: Label
 var person_rig: Rig
 var portrait: Panel
+var person_tier := 0
 ## Stat labels of the Person page, one per chip (SD-15 A1).
 var stat_chips: Array[Label] = []
 var wallet_chips: Array[Panel] = []
@@ -365,6 +368,7 @@ func _build_person() -> void:
 	var back := _make_page(Rect2(22, 76, 390, 398), "Nhân vật", true)
 	var gear := Catalog.demo_loadout(Profile.loadout(profile))
 	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
+	person_tier = GearRank.tier_of(profile, gear)
 	portrait = S.panel(content, Rect2(16, 56, 159, 185), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE)
 	portrait.clip_contents = true
 	portrait.draw.connect(_draw_person)
@@ -462,10 +466,10 @@ func _process(delta: float) -> void:
 
 
 func _draw_person() -> void:
-	# Parchment floor as in the bag preview, not the shop's mint stage.
-	portrait.draw_circle(portrait.size * 0.5, 58, Bag.BAG_PARCH, true, -1, true)
-	portrait.draw_arc(portrait.size * 0.5, 63, 0, TAU, 64, Bag.BAG_SLOT_EDGE, 1.25, true)
-	person_rig.draw(portrait, Vector2(78, 168), 1.0, 25.0, 2.23)
+	# Same framing, parchment floor and rank light as the bag preview.
+	var fit := Stage.layout(Rect2(Vector2.ZERO, portrait.size))
+	Stage.disc(portrait, fit, Bag.BAG_PARCH, Bag.BAG_SLOT_EDGE)
+	Stage.draw(portrait, person_rig, fit, person_tier, {"hide_shadow": true})
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

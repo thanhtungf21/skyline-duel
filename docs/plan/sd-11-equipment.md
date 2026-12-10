@@ -378,7 +378,12 @@ Người dùng chọn cơ chế, bố cục và cách triển khai của gunny-o
 - `figure_aura` vẽ hai lượt quanh lệnh vẽ nhân vật, nên bong bóng và sét đi được cả phía sau lẫn phía trước người.
 - Cùng đợt, nhân vật trong khung Túi thu còn 3/4 (`PREVIEW_SCALE` 2.475 thay 3.3) để trang phục và hiệu ứng có chỗ.
 - Các bước đã bỏ: hào quang vẽ trên sprite vũ khí (người dùng thấy không cần), rồi bản hai mốc +8, +12 với vòng quanh người.
-- Còn mở: có hiện ánh sáng ngoài Túi không (Sảnh, Phòng chờ, trong trận).
+- **Khung nhân vật dùng chung (2026-12-10, người dùng chọn phương án A):** mọi màn có hình nhân vật (Túi, Thẻ Nhân vật, Cửa hàng, Phòng chờ ghế lớn, ghế nhỏ và khung đối đầu) vẽ qua `equipment/figure_stage.gd`: `layout(area)` tính scale và chân sao cho mũ cao nhất cùng ánh sáng hạng nằm trong khung, `disc` vẽ nền tròn, `draw` vẽ ánh sáng sau, nhân vật, ánh sáng trước. Hạng lấy bằng `GearRank.tier_of(profile, loadout)`. Sửa khung hay ánh sáng ở một chỗ là sửa mọi màn.
+  - Số đo từ ảnh render mọi mũ × tóc ở scale 1.0: mũ Tù Trưởng cao 63 px, rộng ±26 px; mọi mũ khác dưới 54 px. Khung chừa 64 px cao và 30 px mỗi bên, scale tối đa 2.475 (cỡ Túi đã duyệt).
+  - Phòng chờ hiện hạng của người chơi 1; ghế khách chưa có hồ sơ nên không có hạng. Luật Công bằng bỏ cường hóa nên không hiện ánh sáng.
+  - Cửa hàng trước vẽ scale 3.1, chân sát đáy khung 168 px và bị cắt; nay thu theo khung (khoảng 2.2).
+  - Còn mở: trong trận (`battle/arena.gd`, nhân vật nhỏ, không có khung) và chân dung HUD 38 px (khung cắt, không đủ chỗ).
+  - Kịch bản chụp và kiểm cắt cụt: `tools/captures/sd11_khung_nhan_vat.gd` (mũ Tù Trưởng, bốn hạng, sáu khung; in `PASS` khi không khung nào cắt hình).
 - Kịch bản chụp: `tools/captures/sd11_hang_vu_khi.gd`.
 
 ![Túi ở +0, +4, +8, +12](../../screenshots/SD-11/hang-vu-khi/01-tui-bon-muc-1440.png)

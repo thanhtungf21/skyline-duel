@@ -3,6 +3,9 @@ extends RefCounted
 ## Weapon rank by enhancement level (SD-11): three tiers, +4, +8 and +12. Appearance only, no stat or
 ## rule reads it. The bag draws a coloured border on the item's slot, and light rises from the ground
 ## under the figure that wears the weapon: +8 adds bubbles that rise and fade, +12 random lightning. Weapons only for now: armour keeps its plain "+N" badge.
+const Catalog = preload("res://equipment/catalog.gd")
+const Economy = preload("res://equipment/economy.gd")
+
 const TIER_LEVELS := [4, 8, 12]
 ## Soft yellow, purple, red. Border weight also grows per tier, so they differ by more than hue.
 const COLORS := [Color("#e8c252"), Color("#9b5de5"), Color("#e0302b")]
@@ -24,6 +27,14 @@ static func tier_for(level: int) -> int:
 		if level >= TIER_LEVELS[i]:
 			tier = i + 1
 	return tier
+
+
+## Tier of the weapon in `loadout`, from its enhancement level in `profile`. 0 without a weapon.
+static func tier_of(profile: Dictionary, loadout: Dictionary) -> int:
+	var weapon: String = loadout.get("weapon", "")
+	if weapon.is_empty():
+		return 0
+	return tier_for(Economy.weapon_level(profile, Catalog.item(weapon)))
 
 
 ## Border inside a bag or worn slot: thin at +4, firm at +8, firm with an inner line and glow at +12.

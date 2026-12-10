@@ -12,6 +12,8 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
+const Stage = preload("res://equipment/figure_stage.gd")
+const GearRank = preload("res://equipment/gear_rank.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const Shop = preload("res://equipment/shop.gd")
 const LootBox = preload("res://equipment/loot_box.gd")
@@ -1427,9 +1429,9 @@ func _draw_backdrop() -> void:
 
 
 func _draw_preview() -> void:
-	var middle := preview.size * 0.5
-	S.stage(preview, middle + Vector2(0, 40), 54)
-	rig.draw(preview, Vector2(middle.x, middle.y + 86), 1.0, 26.0, 3.1, {"hide_shadow": true})
+	var fit := Stage.layout(Rect2(Vector2.ZERO, preview.size))
+	Stage.disc(preview, fit, Color("#eef4e9"), Color("#c3d9c9"))
+	Stage.draw(preview, rig, fit, GearRank.tier_of(profile, Catalog.demo_loadout(committed)), {"hide_shadow": true})
 
 
 func _draw_card(card: Button, index: int) -> void:

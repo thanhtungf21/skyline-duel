@@ -8,9 +8,7 @@ const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const GearRank = preload("res://equipment/gear_rank.gd")
-const PREVIEW_SCALE := 2.475
-## Rough feet-to-hat height of the figure at PREVIEW_SCALE, for sizing the rank light.
-const PREVIEW_FIGURE_HEIGHT := 120.0
+const Stage = preload("res://equipment/figure_stage.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const CombatGallery = preload("res://ui/combat_item_gallery.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
@@ -1388,23 +1386,11 @@ func _process(delta: float) -> void:
 
 
 func _draw_preview() -> void:
-	var center := preview.size * 0.5
+	var fit := Stage.layout(Rect2(Vector2.ZERO, preview.size))
 	# A parchment floor to sit in the wood-and-paper window.
-	preview.draw_circle(center + Vector2(0, 26), 45, BAG_PARCH, true, -1, true)
-	preview.draw_arc(center + Vector2(0, 26), 49, 0, TAU, 64, BAG_SLOT_EDGE, 1.25, true)
-	# Figure at 3/4 of the earlier 3.3 so outfits and the rank light have room around it.
-	var feet := Vector2(center.x, center.y + 70)
-	var tier := _worn_weapon_tier()
-	var time := Time.get_ticks_msec() / 1000.0
-	GearRank.figure_aura(preview, feet, PREVIEW_FIGURE_HEIGHT, tier, time, false)
-	rig.draw(preview, feet, 1.0, 26.0, PREVIEW_SCALE, {"hide_shadow": true})
-	GearRank.figure_aura(preview, feet, PREVIEW_FIGURE_HEIGHT, tier, time, true)
+	Stage.disc(preview, fit, BAG_PARCH, BAG_SLOT_EDGE)
+	Stage.draw(preview, rig, fit, GearRank.tier_of(profile, Catalog.demo_loadout(draft)), {"hide_shadow": true})
 
-
-## Rank tier of the weapon on the figure, from its enhancement level.
-func _worn_weapon_tier() -> int:
-	var weapon: String = Catalog.demo_loadout(draft).get("weapon", "")
-	return GearRank.tier_for(Economy.weapon_level(profile, Catalog.item(weapon))) if not weapon.is_empty() else 0
 
 func _draw_detail_stage() -> void:
 	var center := detail_stage.size * 0.5

@@ -11,6 +11,8 @@ const Bag = preload("res://ui/equipment.gd")
 const Room = preload("res://ui/room_state.gd")
 const Maps = preload("res://battle/duel_map.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
+const Stage = preload("res://equipment/figure_stage.gd")
+const GearRank = preload("res://equipment/gear_rank.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
@@ -57,6 +59,9 @@ const GRID_SEATS := [Rect2(10, 64, 158, 134), Rect2(10, 204, 158, 134), Rect2(17
 var mode := Mode.SINGLE
 var duel_items_enabled := true
 var fair_mode := false
+## Weapon rank tier per fighter for the light under the figure. Only the player's own weapon has a
+## rank; fair duels ignore enhancement, so they show none.
+var rank_tiers: Array[int] = [0, 0]
 var selected_map := Maps.DEFAULT_MAP
 var fighter_loadouts: Array[Dictionary] = []
 var purchased_loadouts: Array = [[], []]
@@ -723,6 +728,9 @@ func _level_text(player: int) -> String:
 
 
 func _refresh_levels() -> void:
+	var own := Profile.load_profile()
+	for player in rank_tiers.size():
+		rank_tiers[player] = 0 if fair_mode else GearRank.tier_of(own if player == 0 else {"items": []}, fighter_loadouts[player])
 	for player in seat_level_labels.size():
 		seat_level_labels[player].text = _level_text(player)
 	if state != null and play_button != null:
@@ -942,15 +950,20 @@ func _draw_seat(card: Panel, seat: int) -> void:
 			card.draw_line(center - Vector2(7, 0), center + Vector2(7, 0), Bag.BAG_ORANGE, 3, true)
 			card.draw_line(center - Vector2(0, 7), center + Vector2(0, 7), Bag.BAG_ORANGE, 3, true)
 		return
+	# The figure fits between the tags at the top and the name lines at the bottom.
 	var big := card.size.y > 200
-	var feet := Vector2(card.size.x * 0.5, card.size.y - (66 if big else 44))
+	var top := 30.0
+	var bottom := card.size.y - (60.0 if big else 40.0)
+	var fit := Stage.layout(Rect2(0, top, card.size.x, bottom - top))
 	var facing := 1.0 if Room.team_of(seat) == 0 else -1.0
-	card.draw_circle(feet + Vector2(0, -2), 34 if big else 22, Color(Bag.BAG_SLOT_EDGE, 0.25), true, -1, true)
-	rigs[player].draw(card, feet, facing, 37.0, 2.4 if big else 1.15)
+	card.draw_circle(fit.feet + Vector2(0, -2), 14.0 * fit.scale, Color(Bag.BAG_SLOT_EDGE, 0.25), true, -1, true)
+	Stage.draw(card, rigs[player], fit, rank_tiers[player], {"facing": facing, "angle": 37.0})
 
 
 func _draw_versus_fighter(stage: Control, side: int) -> void:
-	rigs[side].draw(stage, Vector2(54, 160), 1.0 if side == 0 else -1.0, 37.0, 2.2)
+	# The 108 px stage is not clipped, so the figure may lean past its sides into the parchment.
+	var fit := Stage.layout(Rect2(-24, 0, stage.size.x + 48, stage.size.y))
+	Stage.draw(stage, rigs[side], fit, rank_tiers[side], {"facing": 1.0 if side == 0 else -1.0, "angle": 37.0})
 
 
 func _draw() -> void:

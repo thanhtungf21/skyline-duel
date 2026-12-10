@@ -53,7 +53,7 @@ const BOXES := {
 ## SD-11 MB-12: service cards used from the bag, after DDTank 4.1 card 11569 (đổi giới). The rule
 ## lives in gender_change.gd.
 const CARDS := {
-	"card_gender": {"name": "Thẻ đổi giới", "effect": "Đổi giới tính nhân vật. Set khác giới tự tháo về Túi.",
+	"card_gender": {"name": "Thẻ đổi giới", "effect": "Đổi giới tính nhân vật. Set khác giới tự tháo về Túi; sang nữ thì đội tóc nữ mặc định.",
 		"color": Color("#b0549b")},
 }
 ## Most charms of one kind a player may hold, the same as one shop cart line (SD-16).

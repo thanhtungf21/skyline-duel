@@ -12,6 +12,7 @@ const Stage = preload("res://equipment/figure_stage.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const CombatGallery = preload("res://ui/combat_item_gallery.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
+const BagConfirm = preload("res://ui/bag_confirm.gd")
 
 signal close_requested
 signal profile_changed(profile: Dictionary)
@@ -49,11 +50,11 @@ var secondary_action: Button
 var close_button: Button
 var preview: Panel
 var slots: Array[TextureRect] = []
-var confirmation: ConfirmationDialog
+var confirmation: BagConfirm
 var pending_action: Economy.Action
 var pending_item := ""
 ## MB-12: the card's own confirmation, so the renew dialog keeps its single job.
-var gender_confirmation: ConfirmationDialog
+var gender_confirmation: BagConfirm
 var pending_gender := ""
 
 
@@ -691,9 +692,10 @@ func _build() -> void:
 	if is_instance_valid(panel):
 		remove_child(panel)
 		panel.queue_free()
-	if is_instance_valid(confirmation):
-		remove_child(confirmation)
-		confirmation.queue_free()
+	for question in [confirmation, gender_confirmation]:
+		if is_instance_valid(question):
+			remove_child(question)
+			question.queue_free()
 	cards.clear()
 	filters.clear()
 	slots.clear()
@@ -707,16 +709,14 @@ func _build() -> void:
 
 
 func _build_confirmation() -> void:
-	confirmation = ConfirmationDialog.new()
+	# Both questions wear the bag theme instead of Godot's grey ConfirmationDialog.
+	confirmation = BagConfirm.new()
 	confirmation.title = "Xác nhận giao dịch"
-	confirmation.get_ok_button().text = "Xác nhận"
-	confirmation.get_cancel_button().text = "Hủy"
 	confirmation.confirmed.connect(_complete_purchase)
 	add_child(confirmation)
-	gender_confirmation = ConfirmationDialog.new()
+	gender_confirmation = BagConfirm.new()
 	gender_confirmation.title = "Đổi giới tính"
-	gender_confirmation.get_ok_button().text = "Đổi giới"
-	gender_confirmation.get_cancel_button().text = "Hủy"
+	gender_confirmation.ok_text = "Đổi giới"
 	gender_confirmation.confirmed.connect(_complete_gender_change)
 	add_child(gender_confirmation)
 
@@ -1303,7 +1303,7 @@ func _confirm(action: Economy.Action) -> void:
 	var duration := "%d ngày" % days if days > 0 else "vĩnh viễn"
 	confirmation.dialog_text = "%s %s (%s) với %d Xu khóa?" % [
 		"Gia hạn", Catalog.item(selected_id).name, duration, Economy.price(action, selected_id)]
-	confirmation.popup_centered(Vector2i(440, 148))
+	confirmation.popup_centered(Vector2i(440, 180))
 
 
 func _complete_purchase() -> void:
@@ -1340,7 +1340,7 @@ func _confirm_gender_change() -> void:
 		lines.append("Tự tháo về Túi: %s." % ", ".join(names))
 	lines.append("Đổi lại cần thêm 1 thẻ.")
 	gender_confirmation.dialog_text = "\n".join(lines)
-	gender_confirmation.popup_centered(Vector2i(460, 170))
+	gender_confirmation.popup_centered(Vector2i(480, 200))
 
 
 func _complete_gender_change() -> void:

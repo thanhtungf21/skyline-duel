@@ -1729,15 +1729,18 @@ func _check_lobby() -> void:
 	browser.show_owned("card_gender")
 	_check(not browser.detail_action.disabled and browser.detail_status.text.is_empty(), "With two bodies the card can be used")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.gender_confirmation.visible and browser.gender_confirmation.dialog_text.contains("từ nam sang nữ")
-		and browser.gender_confirmation.dialog_text.contains("Tự tháo về Túi: Set Phi công"),
-		"Dùng thẻ asks first and names the Set that comes off")
+	_check(browser.gender_confirmation.visible and browser.gender_confirmation.ok_button.text == "Đổi giới"
+		and browser.gender_confirmation.window.size.y >= 200
+		and browser.gender_confirmation.dialog_text.contains("từ nam sang nữ")
+		and browser.gender_confirmation.dialog_text.contains("Tự tháo về Túi: Tóc Ngắn, Set Phi công"),
+		"Dùng thẻ asks first and names the hair (T1 takes its place) and the Set that come off")
 	browser.gender_confirmation.hide()
 	browser._complete_gender_change()
 	var changed := Profile.load_profile()
 	_check(Profile.loadout(changed).get("frame") == "female" and not Profile.loadout(changed).has("outfit")
-		and not changed.stones.has("card_gender") and browser.status.text == "Đã đổi sang nhân vật nữ. Đã tháo 1 món về Túi.",
-		"Confirming spends the card, changes the body and reports the Set taken off")
+		and not Profile.loadout(changed).has("hair") and not changed.stones.has("card_gender")
+		and browser.status.text == "Đã đổi sang nhân vật nữ. Đã tháo 2 món về Túi.",
+		"Confirming spends the card, changes the body and reports the hair and Set taken off")
 	await _restore_bag(browser, before_card)
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())

@@ -3,6 +3,8 @@ extends RefCounted
 ## Game.Server/Packets/Client/ChangeSexHandler.cs): one card per change, and the server flips the
 ## sex and removes the card in the same call. Here the same profile write also takes off every worn
 ## item the new body cannot wear (MB-11 rule 4: it stays in the bag) and keeps a ledger receipt.
+## A change to female also takes off the worn hair (it stays in the bag), so the empty hair slot
+## shows the female default hair T1 (MB-6); the player can put any hair back on afterwards.
 ## No UI here, so a server can run the same rule later.
 
 const Catalog = preload("res://equipment/catalog.gd")
@@ -32,9 +34,14 @@ static func removed(profile: Dictionary) -> PackedStringArray:
 	var body := target(profile)
 	var result := PackedStringArray()
 	for slot in Catalog.SLOTS:
-		if worn.has(slot) and not Catalog.fits(worn[slot], body):
+		if worn.has(slot) and _comes_off(worn[slot], slot, body):
 			result.append(worn[slot])
 	return result
+
+
+## Items the new body cannot wear come off, and so does the hair on the way to female (T1).
+static func _comes_off(item_id: String, slot: String, body: String) -> bool:
+	return not Catalog.fits(item_id, body) or (slot == "hair" and body == "female")
 
 
 ## Why the card cannot be used now, or "" when it can.
@@ -67,9 +74,11 @@ static func _use(profile: Dictionary, to: String, at: int) -> Error:
 	for saved in profile.loadouts:
 		if saved is not Dictionary or saved.get("slots") is not Dictionary:
 			continue
-		for slot: String in saved.slots.keys():
+		for slot: String in Catalog.SLOTS:
+			if not saved.slots.has(slot):
+				continue
 			var item_id: String = owned.get(saved.slots[slot], "")
-			if not item_id.is_empty() and not Catalog.fits(item_id, to):
+			if not item_id.is_empty() and _comes_off(item_id, slot, to):
 				saved.slots.erase(slot)
 				if item_id not in taken_off:
 					taken_off.append(item_id)

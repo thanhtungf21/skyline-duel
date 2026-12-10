@@ -1,0 +1,888 @@
+{
+  "bodies": {
+    "mannequin": {
+      "gun": {
+        "file": "sprite/mannequin-gun.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/mannequin-gun-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/mannequin-gun-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          857.0,
+          237.5
+        ],
+        "fist_from_feet": [
+          18.396025,
+          -4.852334
+        ],
+        "palm_rect_in_texture": [
+          779,
+          158,
+          156,
+          159
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ],
+        "head": {
+          "file": "sprite/mannequin-hold-head.png",
+          "rect": [
+            -22.400379,
+            -49.811167,
+            89.22776,
+            51.788896
+          ]
+        }
+      },
+      "throw": {
+        "file": "sprite/mannequin-throw.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/mannequin-throw-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/mannequin-throw-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          852.5,
+          165.0
+        ],
+        "fist_from_feet": [
+          18.189054,
+          -8.186877
+        ],
+        "palm_rect_in_texture": [
+          771,
+          88,
+          163,
+          154
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ],
+        "head": {
+          "file": "sprite/mannequin-hold-head.png",
+          "rect": [
+            -22.400379,
+            -49.811167,
+            89.22776,
+            51.788896
+          ]
+        }
+      },
+      "prone": {
+        "far": {
+          "fist_in_texture": [
+            582.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            11.966089,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            517,
+            649,
+            131,
+            122
+          ]
+        },
+        "near": {
+          "fist_in_texture": [
+            502.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            7.262863,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            437,
+            649,
+            131,
+            122
+          ]
+        },
+        "file": "sprite/mannequin-prone.png",
+        "rect": [
+          -22.279274,
+          -50.265726,
+          56.909032,
+          52.79371
+        ]
+      }
+    },
+    "pilot": {
+      "gun": {
+        "file": "sprite/pilot-gun.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/pilot-gun-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/pilot-gun-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          857.0,
+          237.5
+        ],
+        "fist_from_feet": [
+          18.396025,
+          -4.852334
+        ],
+        "palm_rect_in_texture": [
+          779,
+          158,
+          156,
+          159
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ]
+      },
+      "throw": {
+        "file": "sprite/pilot-throw.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/pilot-throw-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/pilot-throw-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          852.5,
+          165.0
+        ],
+        "fist_from_feet": [
+          18.189054,
+          -8.186877
+        ],
+        "palm_rect_in_texture": [
+          771,
+          88,
+          163,
+          154
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ]
+      },
+      "prone": {
+        "far": {
+          "fist_in_texture": [
+            582.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            11.966089,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            517,
+            649,
+            131,
+            122
+          ]
+        },
+        "near": {
+          "fist_in_texture": [
+            502.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            7.262863,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            437,
+            649,
+            131,
+            122
+          ]
+        },
+        "file": "sprite/pilot-prone.png",
+        "rect": [
+          -22.279274,
+          -50.265726,
+          56.909032,
+          52.79371
+        ]
+      }
+    },
+    "ninja": {
+      "gun": {
+        "file": "sprite/ninja-gun.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/ninja-gun-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/ninja-gun-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          857.0,
+          237.5
+        ],
+        "fist_from_feet": [
+          18.396025,
+          -4.852334
+        ],
+        "palm_rect_in_texture": [
+          779,
+          158,
+          156,
+          159
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ]
+      },
+      "throw": {
+        "file": "sprite/ninja-throw.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/ninja-throw-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/ninja-throw-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          852.5,
+          165.0
+        ],
+        "fist_from_feet": [
+          18.189054,
+          -8.186877
+        ],
+        "palm_rect_in_texture": [
+          771,
+          88,
+          163,
+          154
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ]
+      },
+      "prone": {
+        "far": {
+          "fist_in_texture": [
+            582.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            11.966089,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            517,
+            649,
+            131,
+            122
+          ]
+        },
+        "near": {
+          "fist_in_texture": [
+            502.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            7.262863,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            437,
+            649,
+            131,
+            122
+          ]
+        },
+        "file": "sprite/ninja-prone.png",
+        "rect": [
+          -22.279274,
+          -50.265726,
+          56.909032,
+          52.79371
+        ]
+      }
+    }
+  },
+  "weapons": {
+    "standard": {
+      "name": "Ống gió Mây",
+      "file": "sprite/weapon-standard.png",
+      "angle": 15,
+      "grip": [
+        25,
+        145
+      ],
+      "scale": 0.069909,
+      "muzzle": [
+        38.122388,
+        -13.108338
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        14.007997,
+        -20.191911,
+        26.341735,
+        21.348989
+      ],
+      "tip": [
+        329.0,
+        104.9
+      ]
+    },
+    "brass": {
+      "name": "Ống gió Đồng",
+      "file": "sprite/weapon-brass.png",
+      "angle": 25,
+      "grip": [
+        15,
+        135
+      ],
+      "scale": 0.069971,
+      "muzzle": [
+        38.321556,
+        -16.311507
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        13.376451,
+        -23.160356,
+        28.700625,
+        25.045447
+      ],
+      "tip": [
+        343.0,
+        108.0
+      ]
+    },
+    "clay": {
+      "name": "Ống gió Đất nung",
+      "file": "sprite/weapon-clay.png",
+      "angle": 15,
+      "grip": [
+        30,
+        145
+      ],
+      "scale": 0.071233,
+      "muzzle": [
+        40.613814,
+        -13.897251
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        13.582308,
+        -21.053053,
+        29.280754,
+        22.279416
+      ],
+      "tip": [
+        365.0,
+        104.0
+      ]
+    },
+    "silver": {
+      "name": "Ống gió Bạc",
+      "file": "sprite/weapon-silver.png",
+      "angle": 0,
+      "grip": [
+        40,
+        160
+      ],
+      "scale": 0.065282,
+      "muzzle": [
+        37.708522,
+        -8.34689
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        15.708488,
+        -15.34512,
+        22.000034,
+        15.210706
+      ],
+      "tip": [
+        337.0,
+        107.2
+      ]
+    },
+    "coil": {
+      "name": "Ống gió Cuộn",
+      "file": "sprite/weapon-coil.png",
+      "angle": 15,
+      "grip": [
+        20,
+        145
+      ],
+      "scale": 0.068571,
+      "muzzle": [
+        39.513397,
+        -13.233839
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        14.421693,
+        -20.360671,
+        27.334985,
+        21.710491
+      ],
+      "tip": [
+        350.0,
+        107.6
+      ]
+    },
+    "brick": {
+      "name": "Lu Gạch",
+      "file": "sprite/weapon-brick.png",
+      "angle": 0,
+      "grip": [
+        15,
+        22
+      ],
+      "scale": 0.156,
+      "muzzle": [
+        31,
+        -17
+      ],
+      "fist": [
+        18.156821,
+        -8.1
+      ],
+      "gun": false,
+      "bounds": [
+        15.816821,
+        -11.532,
+        18.72,
+        10.92
+      ]
+    },
+    "grenade": {
+      "name": "Lựu Đạn",
+      "file": "sprite/weapon-grenade.png",
+      "angle": 15,
+      "grip": [
+        43,
+        123
+      ],
+      "scale": 0.08484848484848485,
+      "muzzle": [
+        37.06822,
+        -13.330218
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        12.094473,
+        -21.283389,
+        31.459964,
+        23.720359
+      ],
+      "tip": [
+        282.15,
+        84.219
+      ]
+    },
+    "cannon": {
+      "name": "Pháo",
+      "file": "sprite/weapon-cannon.png",
+      "angle": 9,
+      "grip": [
+        42.0,
+        96.642857
+      ],
+      "scale": 0.0880503144654088,
+      "muzzle": [
+        40.133106,
+        -9.995469
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        13.34979,
+        -17.005581,
+        29.785938,
+        18.36796
+      ],
+      "tip": [
+        295.74,
+        78.24
+      ]
+    },
+    "dart": {
+      "name": "Phi Tiêu",
+      "file": "sprite/weapon-dart.png",
+      "angle": 0,
+      "grip": [
+        25,
+        31
+      ],
+      "scale": 0.11699999999999999,
+      "muzzle": [
+        31,
+        -17
+      ],
+      "fist": [
+        18.156821,
+        -8.1
+      ],
+      "gun": false,
+      "bounds": [
+        15.231821,
+        -11.025,
+        18.135,
+        8.073
+      ]
+    },
+    "medicine": {
+      "name": "Tủ Thuốc",
+      "file": "sprite/weapon-medicine.png",
+      "angle": 0,
+      "grip": [
+        30,
+        31
+      ],
+      "scale": 0.156,
+      "muzzle": [
+        31,
+        -17
+      ],
+      "fist": [
+        18.156821,
+        -8.1
+      ],
+      "gun": false,
+      "bounds": [
+        13.944821,
+        -12.0,
+        21.84,
+        10.608
+      ]
+    },
+    "arsenal": {
+      "name": "Túi Vũ Khí",
+      "file": "sprite/weapon-arsenal.png",
+      "angle": 0,
+      "grip": [
+        15,
+        37
+      ],
+      "scale": 0.156,
+      "muzzle": [
+        31,
+        -17
+      ],
+      "fist": [
+        18.156821,
+        -8.1
+      ],
+      "gun": false,
+      "bounds": [
+        15.816821,
+        -13.872,
+        13.104,
+        13.104
+      ]
+    },
+    "lightning": {
+      "name": "Sấm Sét",
+      "file": "sprite/weapon-lightning.png",
+      "angle": 15,
+      "grip": [
+        111,
+        87
+      ],
+      "scale": 0.0877742946708464,
+      "muzzle": [
+        33.437231,
+        -11.447837
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        6.932368,
+        -17.001434,
+        29.840195,
+        17.675299
+      ],
+      "tip": [
+        296.67,
+        59.52
+      ]
+    },
+    "tv": {
+      "name": "Tivi Tủ Lạnh",
+      "file": "sprite/weapon-tv.png",
+      "angle": 80,
+      "grip": [
+        60,
+        8
+      ],
+      "scale": 0.10204081632653061,
+      "muzzle": [
+        31,
+        -17
+      ],
+      "fist": [
+        18.156821,
+        -8.1
+      ],
+      "gun": false,
+      "bounds": [
+        16.526164,
+        -17.451449,
+        21.952073,
+        18.475675
+      ]
+    },
+    "fruit": {
+      "name": "Giỏ Đồ",
+      "file": "sprite/weapon-fruit.png",
+      "angle": 0,
+      "grip": [
+        15,
+        37
+      ],
+      "scale": 0.156,
+      "muzzle": [
+        31,
+        -17
+      ],
+      "fist": [
+        18.156821,
+        -8.1
+      ],
+      "gun": false,
+      "bounds": [
+        15.816821,
+        -13.872,
+        13.104,
+        13.104
+      ]
+    },
+    "boom": {
+      "name": "Boomerang Thường",
+      "file": "sprite/weapon-boom.png",
+      "angle": 80,
+      "grip": [
+        98,
+        80
+      ],
+      "scale": 0.02496932515337423,
+      "muzzle": [
+        31,
+        -17
+      ],
+      "fist": [
+        18.156821,
+        -8.1
+      ],
+      "gun": false,
+      "bounds": [
+        15.764706,
+        -30.086057,
+        27.305894,
+        28.116059
+      ]
+    },
+    "boom_pow": {
+      "name": "Boomerang Pow v1",
+      "file": "sprite/weapon-boom_pow.png",
+      "angle": -27,
+      "grip": [
+        75,
+        825
+      ],
+      "scale": 0.02353950338600452,
+      "muzzle": [
+        31,
+        -17
+      ],
+      "fist": [
+        18.156821,
+        -8.1
+      ],
+      "gun": false,
+      "bounds": [
+        15.931893,
+        -26.20493,
+        27.065487,
+        27.548983
+      ]
+    }
+  },
+  "head_zone": {
+    "file": "sprite/hold-head-zone.png",
+    "rect": [
+      -22.400379,
+      -49.811167,
+      89.22776,
+      51.788896
+    ]
+  }
+}

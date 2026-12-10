@@ -1,0 +1,706 @@
+{
+  "bodies": {
+    "mannequin": {
+      "gun": {
+        "file": "sprite/mannequin-gun.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/mannequin-gun-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/mannequin-gun-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          857.0,
+          237.5
+        ],
+        "fist_from_feet": [
+          18.396025,
+          -4.852334
+        ],
+        "palm_rect_in_texture": [
+          779,
+          158,
+          156,
+          159
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ],
+        "head": {
+          "file": "sprite/mannequin-hold-head.png",
+          "rect": [
+            -22.400379,
+            -49.811167,
+            89.22776,
+            51.788896
+          ]
+        }
+      },
+      "throw": {
+        "file": "sprite/mannequin-throw.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/mannequin-throw-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/mannequin-throw-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          852.5,
+          165.0
+        ],
+        "fist_from_feet": [
+          18.189054,
+          -8.186877
+        ],
+        "palm_rect_in_texture": [
+          771,
+          88,
+          163,
+          154
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ],
+        "head": {
+          "file": "sprite/mannequin-hold-head.png",
+          "rect": [
+            -22.400379,
+            -49.811167,
+            89.22776,
+            51.788896
+          ]
+        }
+      },
+      "prone": {
+        "far": {
+          "fist_in_texture": [
+            582.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            11.966089,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            517,
+            649,
+            131,
+            122
+          ],
+          "mask": {
+            "file": "sprite/mannequin-prone-far.png",
+            "rect": [
+              -22.279274,
+              -50.265726,
+              56.909032,
+              52.79371
+            ]
+          }
+        },
+        "near": {
+          "fist_in_texture": [
+            502.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            7.262863,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            437,
+            649,
+            131,
+            122
+          ],
+          "mask": {
+            "file": "sprite/mannequin-prone-near.png",
+            "rect": [
+              -22.279274,
+              -50.265726,
+              56.909032,
+              52.79371
+            ]
+          }
+        },
+        "file": "sprite/mannequin-prone.png",
+        "rect": [
+          -22.279274,
+          -50.265726,
+          56.909032,
+          52.79371
+        ],
+        "head": {
+          "file": "sprite/mannequin-prone-head.png",
+          "rect": [
+            -22.279274,
+            -50.265726,
+            56.909032,
+            52.79371
+          ]
+        },
+        "fit_origin": [
+          0,
+          0
+        ]
+      }
+    },
+    "pilot": {
+      "gun": {
+        "file": "sprite/pilot-gun.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/pilot-gun-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/pilot-gun-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          857.0,
+          237.5
+        ],
+        "fist_from_feet": [
+          18.396025,
+          -4.852334
+        ],
+        "palm_rect_in_texture": [
+          779,
+          158,
+          156,
+          159
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ]
+      },
+      "throw": {
+        "file": "sprite/pilot-throw.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/pilot-throw-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/pilot-throw-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          852.5,
+          165.0
+        ],
+        "fist_from_feet": [
+          18.189054,
+          -8.186877
+        ],
+        "palm_rect_in_texture": [
+          771,
+          88,
+          163,
+          154
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ]
+      },
+      "prone": {
+        "far": {
+          "fist_in_texture": [
+            582.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            11.966089,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            517,
+            649,
+            131,
+            122
+          ],
+          "mask": {
+            "file": "sprite/pilot-prone-far.png",
+            "rect": [
+              -22.279274,
+              -50.265726,
+              56.909032,
+              52.79371
+            ]
+          }
+        },
+        "near": {
+          "fist_in_texture": [
+            502.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            7.262863,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            437,
+            649,
+            131,
+            122
+          ],
+          "mask": {
+            "file": "sprite/pilot-prone-near.png",
+            "rect": [
+              -22.279274,
+              -50.265726,
+              56.909032,
+              52.79371
+            ]
+          }
+        },
+        "file": "sprite/pilot-prone.png",
+        "rect": [
+          -22.279274,
+          -50.265726,
+          56.909032,
+          52.79371
+        ]
+      }
+    },
+    "ninja": {
+      "gun": {
+        "file": "sprite/ninja-gun.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/ninja-gun-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/ninja-gun-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          857.0,
+          237.5
+        ],
+        "fist_from_feet": [
+          18.396025,
+          -4.852334
+        ],
+        "palm_rect_in_texture": [
+          779,
+          158,
+          156,
+          159
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ]
+      },
+      "throw": {
+        "file": "sprite/ninja-throw.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "fingers": {
+          "file": "sprite/ninja-throw-fingers.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "palm": {
+          "file": "sprite/ninja-throw-palm.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          852.5,
+          165.0
+        ],
+        "fist_from_feet": [
+          18.189054,
+          -8.186877
+        ],
+        "palm_rect_in_texture": [
+          771,
+          88,
+          163,
+          154
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ]
+      },
+      "prone": {
+        "far": {
+          "fist_in_texture": [
+            582.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            11.966089,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            517,
+            649,
+            131,
+            122
+          ],
+          "mask": {
+            "file": "sprite/ninja-prone-far.png",
+            "rect": [
+              -22.279274,
+              -50.265726,
+              56.909032,
+              52.79371
+            ]
+          }
+        },
+        "near": {
+          "fist_in_texture": [
+            502.5,
+            710.0
+          ],
+          "fist_from_feet": [
+            7.262863,
+            -8.524597
+          ],
+          "palm_rect_in_texture": [
+            437,
+            649,
+            131,
+            122
+          ],
+          "mask": {
+            "file": "sprite/ninja-prone-near.png",
+            "rect": [
+              -22.279274,
+              -50.265726,
+              56.909032,
+              52.79371
+            ]
+          }
+        },
+        "file": "sprite/ninja-prone.png",
+        "rect": [
+          -22.279274,
+          -50.265726,
+          56.909032,
+          52.79371
+        ]
+      }
+    }
+  },
+  "weapons": {
+    "cannon": {
+      "name": "Pháo",
+      "file": "sprite/weapon-cannon.png",
+      "angle": 9,
+      "grip": [
+        42.0,
+        96.642857
+      ],
+      "scale": 0.0880503144654088,
+      "muzzle": [
+        42.157867,
+        -10.31616
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        13.34979,
+        -17.005581,
+        29.785938,
+        18.36796
+      ],
+      "tip": [
+        319.022143,
+        78.24
+      ],
+      "muzzle_b1": [
+        40.133106,
+        -9.995469
+      ],
+      "back": {
+        "base": {
+          "file": "sprite/weapon-cannon-back-base.png",
+          "rect": [
+            -21.9375,
+            -23.125,
+            16.0625,
+            20.875
+          ]
+        },
+        "ninja": {
+          "file": "sprite/weapon-cannon-back-ninja.png",
+          "rect": [
+            -21.9375,
+            -19.5,
+            14.3125,
+            17.25
+          ]
+        }
+      },
+      "back_mount": [
+        -10.75,
+        -15.875
+      ],
+      "back_angle_rad": -0.95
+    },
+    "grenade": {
+      "name": "Lựu Đạn",
+      "file": "sprite/weapon-grenade.png",
+      "angle": 15,
+      "grip": [
+        43,
+        123
+      ],
+      "scale": 0.08484848484848485,
+      "muzzle": [
+        41.221701,
+        -14.44314
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        12.094473,
+        -21.283389,
+        31.459964,
+        23.720359
+      ],
+      "tip": [
+        332.828571,
+        84.219
+      ],
+      "muzzle_b1": [
+        37.06822,
+        -13.330218
+      ],
+      "back": {
+        "base": {
+          "file": "sprite/weapon-grenade-back-base.png",
+          "rect": [
+            -22.0625,
+            -28.75,
+            16.8125,
+            26.0625
+          ]
+        },
+        "ninja": {
+          "file": "sprite/weapon-grenade-back-ninja.png",
+          "rect": [
+            -22.0625,
+            -20.125,
+            16.0625,
+            17.4375
+          ]
+        }
+      },
+      "back_mount": [
+        -10.75,
+        -15.875
+      ],
+      "back_angle_rad": -0.95
+    },
+    "lightning": {
+      "name": "Sấm Sét",
+      "file": "sprite/weapon-lightning.png",
+      "angle": 15,
+      "grip": [
+        111,
+        87
+      ],
+      "scale": 0.0877742946708464,
+      "muzzle": [
+        35.65886,
+        -12.043121
+      ],
+      "fist": [
+        18.319768,
+        -4.9
+      ],
+      "gun": true,
+      "bounds": [
+        6.932368,
+        -17.001434,
+        29.840195,
+        17.675299
+      ],
+      "tip": [
+        322.873571,
+        59.52
+      ],
+      "muzzle_b1": [
+        33.437231,
+        -11.447837
+      ],
+      "back": {
+        "base": {
+          "file": "sprite/weapon-lightning-back-base.png",
+          "rect": [
+            -27.125,
+            -31.125,
+            22.125,
+            23.9375
+          ]
+        },
+        "ninja": {
+          "file": "sprite/weapon-lightning-back-ninja.png",
+          "rect": [
+            -27.125,
+            -31.125,
+            20.375,
+            23.9375
+          ]
+        }
+      },
+      "back_mount": [
+        -17.25,
+        -18.275
+      ],
+      "back_angle_rad": -2.35619
+    }
+  },
+  "head_zone": {
+    "file": "sprite/hold-head-zone.png",
+    "rect": [
+      -22.400379,
+      -49.811167,
+      89.22776,
+      51.788896
+    ]
+  },
+  "prone_zone": {
+    "file": "sprite/prone-head-zone.png",
+    "rect": [
+      -22.279274,
+      -50.265726,
+      56.909032,
+      52.79371
+    ]
+  }
+}

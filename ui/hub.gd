@@ -191,16 +191,13 @@ func _build_header(window: Panel) -> void:
 	back.pressed.connect(_return_to_lobby)
 	room_title = Kit.outlined(window, Rect2(110, 9, 200, 38), "", 24, Bag.BAG_CREAM, 6)
 	room_title.add_theme_font_override("font", Kit.SERIF)
-	room_subtitle = Kit.text(window, Rect2(300, 12, 220, 32), "", 14, Color("#e8c98f"))
+	room_subtitle = Kit.outlined(window, Rect2(300, 12, 220, 32), "", 14, Kit.WHITE, 4)
 	for index in TAB_ORDER.size():
 		var tab_mode: int = TAB_ORDER[index]
-		var tab := Kit.button(window, Rect2(526 + index * 132, 12, 124, 32), MODE_TITLES[tab_mode], "chip", 15)
+		var tab := Kit.button(window, Rect2(526 + index * 132, 12, 124, 32), MODE_TITLES[tab_mode], "gold", 15)
 		tab.toggle_mode = true
 		tab.set("accessibility_name", "Loại phòng · " + MODE_TITLES[tab_mode])
-		tab.add_theme_stylebox_override("pressed", Kit.box(Bag.BAG_ORANGE, Color("#ffd08a"), 8, 2, Kit.LIP, 3))
-		tab.add_theme_stylebox_override("hover_pressed", Kit.box(Bag.BAG_ORANGE.lightened(0.08), Color("#ffd08a"), 8, 2, Kit.LIP, 3))
-		tab.add_theme_color_override("font_pressed_color", Kit.WHITE)
-		tab.add_theme_color_override("font_hover_pressed_color", Kit.WHITE)
+		_lit_when_pressed(tab, "red")
 		tab.pressed.connect(_select_mode.bind(tab_mode))
 		mode_buttons.append(null)
 	# Index the tabs by mode value so callers and tests can use `mode_buttons[mode]`.
@@ -303,12 +300,12 @@ func _build_middle(pane: Panel) -> void:
 	var group := ButtonGroup.new()
 	for slot in 3:
 		var id: Maps.Id = [Maps.Id.RAINBOW, Maps.Id.SKYPORT, Maps.Id.ROOFTOP][slot]
-		var map_button := Kit.button(pane, Rect2(10 + slot * 100, 194, 96, 30), SHORT_NAMES[id], "slot", 14)
+		var map_button := Kit.button(pane, Rect2(10 + slot * 100, 194, 96, 30), SHORT_NAMES[id], "teal", 14)
 		map_button.toggle_mode = true
 		map_button.button_group = group
 		map_button.tooltip_text = "%s · %s" % [NAMES[id], MAP_TIPS[id]]
 		map_button.set("accessibility_name", "Sân " + NAMES[id])
-		_orange_when_pressed(map_button)
+		_lit_when_pressed(map_button)
 		map_button.pressed.connect(_select_map.bind(id))
 		map_buttons[id] = map_button
 	for row in 3:
@@ -321,12 +318,12 @@ func _build_middle(pane: Panel) -> void:
 	var rules := ButtonGroup.new()
 	var rule_tips := ["Chỉ số thật: dùng vũ khí và chỉ số đã chọn.", "Công bằng: chọn vũ khí, hai bên dùng chỉ số chuẩn."]
 	for index in 2:
-		var rule := Kit.button(fair_row, Rect2(100 + index * 98, 0, 94, 30), ["Chỉ số thật", "Công bằng"][index], "slot", 14)
+		var rule := Kit.button(fair_row, Rect2(100 + index * 98, 0, 94, 30), ["Chỉ số thật", "Công bằng"][index], "teal", 14)
 		rule.toggle_mode = true
 		rule.button_group = rules
 		rule.tooltip_text = rule_tips[index]
 		rule.set("accessibility_name", "Luật chỉ số · " + rule.text)
-		_orange_when_pressed(rule)
+		_lit_when_pressed(rule)
 		rule.toggled.connect(func(on: bool) -> void:
 			if on and fair_mode != (index == 1):
 				_set_fair_mode(index == 1)
@@ -374,11 +371,11 @@ func _build_versus(pane: Panel) -> void:
 func _build_bag(pane: Panel) -> void:
 	bag_title = Kit.heading(pane, Rect2(10, 6, 120, 24), "Túi của P1")
 	for seat in 2:
-		var chip := Kit.button(pane, Rect2(134 + seat * 42, 6, 38, 24), "P%d" % (seat + 1), "slot", 13)
+		var chip := Kit.button(pane, Rect2(134 + seat * 42, 6, 38, 24), "P%d" % (seat + 1), "teal", 13)
 		chip.toggle_mode = true
 		chip.set("accessibility_name", "Xem túi P%d" % (seat + 1))
 		chip.tooltip_text = "Xem và sửa túi của P%d" % (seat + 1)
-		_orange_when_pressed(chip)
+		_lit_when_pressed(chip)
 		chip.pressed.connect(_select_purchase_seat.bind(seat))
 		purchase_seat_buttons.append(chip)
 	Kit.text(pane, Rect2(10, 32, 200, 20), "Vũ khí · bấm để đổi", 13, Bag.BAG_MUTED)
@@ -444,19 +441,23 @@ func _build_footer(window: Panel) -> void:
 	switch_team_button.set("accessibility_name", "P2 đổi đội")
 	switch_team_button.tooltip_text = "Đưa P2 sang ghế trống của đội kia"
 	switch_team_button.pressed.connect(func() -> void: state.switch_team(Room.GUEST))
-	hint_label = Kit.text(window, Rect2(174, 430, 440, 42), "", 13, Color("#e8c98f"))
+	hint_label = Kit.outlined(window, Rect2(174, 430, 440, 42), "", 13, Kit.WHITE, 4)
 	play_button = Kit.button(window, CTA, "", "gold", 24)
-	play_button.draw.connect(func() -> void: Kit.gloss(play_button))
 	play_button.pressed.connect(_on_main_pressed)
-	play_caption = Kit.text(window, Rect2(CTA.position.x - 20, CTA.end.y + 6, CTA.size.x + 40, 22), "", 14, Bag.BAG_CREAM)
+	play_caption = Kit.outlined(window, Rect2(CTA.position.x - 20, CTA.end.y + 6, CTA.size.x + 40, 22), "", 14, Kit.WHITE, 4)
 	play_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-func _orange_when_pressed(button: Button) -> void:
-	button.add_theme_stylebox_override("pressed", Kit.box(Bag.BAG_ORANGE, Color("#ffd08a"), 8, 2, Color("#9a4a10"), 1))
-	button.add_theme_stylebox_override("hover_pressed", Kit.box(Bag.BAG_ORANGE.lightened(0.08), Color("#ffd08a"), 8, 2, Color("#9a4a10"), 1))
-	button.add_theme_color_override("font_pressed_color", Kit.WHITE)
-	button.add_theme_color_override("font_hover_pressed_color", Kit.WHITE)
+## Toggle choices light up like the shop's chips: teal turns bright teal, the room tabs turn from gold to red.
+func _lit_when_pressed(button: Button, tone := "teal_on") -> void:
+	var lit: Array = Kit.TONES[tone]
+	var radius := 10 if button.size.y >= 36 else 7
+	button.add_theme_stylebox_override("pressed", Kit.box(lit[0], lit[1], radius, 2, lit[2], 3))
+	button.add_theme_stylebox_override("hover_pressed", Kit.box(lit[0].lightened(0.08), lit[1], radius, 2, lit[2], 3))
+	button.add_theme_color_override("font_pressed_color", lit[3])
+	button.add_theme_color_override("font_hover_pressed_color", lit[3])
+	if tone == "teal_on":
+		button.draw.connect(Kit.K.draw_lit_ring.bind(button))
 
 
 # --- Actions --------------------------------------------------------------------------------------

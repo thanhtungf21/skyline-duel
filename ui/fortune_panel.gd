@@ -76,11 +76,7 @@ func setup(owner_shop: Control) -> void:
 	dim.color = Color("#160b03", 0.6)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
-	frame = shop._panel(self, Rect2(110, 26, 740, 488), C.WOOD, C.WOOD_EDGE, 10)
-	frame.add_theme_stylebox_override("panel", shop._box(C.WOOD, C.WOOD_EDGE, 10, 3))
-	frame.draw.connect(func() -> void:
-		frame.draw_style_box(shop._box(Color("#7a4218"), C.WOOD_EDGE, 8, 0), Rect2(3, 3, frame.size.x - 6, 36))
-		frame.draw_line(Vector2(3, 39), Vector2(frame.size.x - 3, 39), C.WOOD_EDGE, 2.0))
+	frame = shop._dialog_box(self, Rect2(110, 26, 740, 488))
 	var title: Label = shop._label(frame, Rect2(16, 4, 300, 34), Stones.item(chest_id).name, 20, C.ORANGE)
 	title.add_theme_font_override("font", S.SERIF)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

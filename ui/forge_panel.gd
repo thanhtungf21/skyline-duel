@@ -1,6 +1,7 @@
 extends Control
 
 const S = preload("res://ui/player_ui.gd")
+const K = preload("res://ui/wood_kit.gd")
 const UI = preload("res://ui/duel_ui.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Profile = preload("res://equipment/profile.gd")
@@ -110,8 +111,8 @@ func _build() -> void:
 	var group := ButtonGroup.new()
 	for index in range(TABS.size()):
 		var tab_mode: int = TABS[index][1]
-		var button := Bag.bag_button(surface, Rect2(12 + index * 175, 4, 169, 32), "" if tab_mode in SOON_MODES else TABS[index][0], 15)
-		button.toggle_mode = true
+		var button := K.toggle(surface, Rect2(12 + index * 175, 4, 169, 32), "" if tab_mode in SOON_MODES else TABS[index][0],
+			"gold", "red", 15)
 		button.button_group = group
 		button.set_pressed_no_signal(mode == tab_mode)
 		button.pressed.connect(_switch.bind(tab_mode))
@@ -170,8 +171,8 @@ func _build_stones() -> void:
 	var targets := _forgeable_ids()
 	if not targets.has(target_id) and not targets.is_empty():
 		target_id = targets[0]
-	var left := S.panel(surface, Rect2(12, 52, 490, 262), S.SAND)
-	var right := S.panel(surface, Rect2(514, 52, 370, 262), S.SAND)
+	var left := K.field(surface, Rect2(12, 52, 490, 262))
+	var right := K.field(surface, Rect2(514, 52, 370, 262))
 	item_cells.clear()
 	prop_cells.clear()
 	charm_buttons.clear()
@@ -273,7 +274,7 @@ func _stone_row(parent: Control, top: float, title: String, value: String, stron
 
 
 func _stone_action(parent: Control, text: String, enabled: bool) -> void:
-	action_button = S.button(parent, Rect2(350, 206, 128, 48), text, S.GOLD)
+	action_button = K.button(parent, Rect2(350, 206, 128, 48), text, "gold", 14)
 	action_button.add_theme_font_size_override("font_size", 18)
 	action_button.disabled = not enabled
 	action_button.pressed.connect(_use_stone)
@@ -290,7 +291,7 @@ func _stone_note(parent: Control, bounds: Rect2, issue: String, size: int) -> vo
 func _stone_empty(parent: Control, merge: bool) -> void:
 	_centered(parent, Rect2(12, 92, 466, 24), "Chưa có đá để dung luyện" if merge else "Chưa có đá thuộc tính", 16, S.INK)
 	_centered(parent, Rect2(12, 118, 466, 22), "Nhận đá cấp 1 từ thưởng trận 1v1, hoặc mua ở Cửa hàng.")
-	action_button = S.button(parent, Rect2(165, 156, 160, 42), "Mua đá", S.GOLD)
+	action_button = K.button(parent, Rect2(165, 156, 160, 42), "Mua đá", "gold", 14)
 	action_button.pressed.connect(func() -> void:
 		shop_requested.emit(Stones.key("enhance" if merge else "attack", 1)))
 
@@ -309,7 +310,7 @@ func _bench_compose(left: Control) -> void:
 	var now := int(ranks.get(stone.family, 0))
 	var price := Economy.charm_price(shown_luck)
 	charm_buttons.append(_charm_slot(left, Rect2(16, 44, 80, 84), shown_luck, lucky == shown_luck))
-	var buy := S.button(left, Rect2(16, 134, 80, 26), "Mua · %d" % price, S.GOLD)
+	var buy := K.button(left, Rect2(16, 134, 80, 26), "Mua · %d" % price, "gold", 14)
 	buy.add_theme_font_size_override("font_size", 13)
 	var buy_problem := Economy.charm_problem(profile, shown_luck)
 	buy.disabled = not buy_problem.is_empty()
@@ -443,13 +444,13 @@ func _build_enhance() -> void:
 	var base: float = Economy.enhance_preview(profile, target_id, {"stones": request.stones}).chance
 
 	# Forge bench: charms on the left with their buy buttons, stones in a cross around the item.
-	var left := S.panel(surface, Rect2(12, 52, 490, 262), S.SAND)
+	var left := K.field(surface, Rect2(12, 52, 490, 262))
 	charm_buttons.clear()
 	buy_buttons.clear()
 	for row in 2:
 		var charm_id: String = [shown_luck, Stones.PROTECT][row]
 		var price := Economy.charm_price(charm_id)
-		var buy := S.button(left, Rect2(22, 10 if row == 0 else 226, 92, 26), "Mua · %d" % price, S.GOLD)
+		var buy := K.button(left, Rect2(22, 10 if row == 0 else 226, 92, 26), "Mua · %d" % price, "gold", 14)
 		buy.add_theme_font_size_override("font_size", 13)
 		var problem := Economy.charm_problem(profile, charm_id)
 		buy.disabled = running or not problem.is_empty()
@@ -515,13 +516,13 @@ func _build_enhance() -> void:
 	issue_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	charm_buttons.append(_toggle(left, Rect2(350, 174, 128, 28), "Liên tục", continuous, true,
 		func(on: bool) -> void: continuous = on))
-	action_button = S.button(left, Rect2(350, 206, 128, 48), "Dừng" if running else "Cường hóa", S.GOLD)
+	action_button = K.button(left, Rect2(350, 206, 128, 48), "Dừng" if running else "Cường hóa", "gold", 14)
 	action_button.add_theme_font_size_override("font_size", 19)
 	action_button.disabled = not running and not issue.is_empty()
 	action_button.pressed.connect(_press_enhance)
 
 	# Stock: equipment on top, enhancement stones and charms below, like the two Gunny bag grids.
-	var right := S.panel(surface, Rect2(514, 52, 370, 262), S.SAND)
+	var right := K.field(surface, Rect2(514, 52, 370, 262))
 	S.label(right, Rect2(12, 3, 110, 22), "① Trang bị", 14)
 	var item_hint := S.label(right, Rect2(122, 4, 236, 20), "Chọn món cần cường hóa", 13, S.MUTED)
 	item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -859,7 +860,7 @@ func _show_notice(reason: String) -> void:
 	var text := _centered(notice, Rect2(16, 50, 298, 104), reason, 15, S.INK)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var close := S.button(notice, Rect2(95, 164, 140, 40), "Đã hiểu", S.GOLD)
+	var close := K.button(notice, Rect2(95, 164, 140, 40), "Đã hiểu", "gold", 14)
 	close.pressed.connect(func() -> void:
 		notice.queue_free()
 		notice = null
@@ -910,8 +911,8 @@ func _build_transfer() -> void:
 		transfer_a = ""
 	if not weapons.has(transfer_b) or transfer_b == transfer_a:
 		transfer_b = ""
-	var left := S.panel(surface, Rect2(12, 52, 490, 262), S.SAND)
-	var right := S.panel(surface, Rect2(514, 52, 370, 262), S.SAND)
+	var left := K.field(surface, Rect2(12, 52, 490, 262))
+	var right := K.field(surface, Rect2(514, 52, 370, 262))
 	_transfer_side(left, 8, "A", transfer_a, transfer_b)
 	_transfer_side(left, 212, "B", transfer_b, transfer_a)
 	_centered(left, Rect2(126, 24, 84, 40), "⇄", 34, S.TEAL)
@@ -928,7 +929,7 @@ func _build_transfer() -> void:
 	var rule := S.label(left, Rect2(350, 106, 128, 40), "Phí: cấp cao hơn × %d Vàng" % Economy.TRANSFER_FEE_PER_LEVEL, 12, S.MUTED)
 	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stone_note(left, Rect2(350, 150, 128, 50), issue, 12)
-	action_button = S.button(left, Rect2(350, 206, 128, 48), "Di chuyển", S.GOLD)
+	action_button = K.button(left, Rect2(350, 206, 128, 48), "Di chuyển", "gold", 14)
 	action_button.add_theme_font_size_override("font_size", 18)
 	action_button.disabled = not issue.is_empty()
 	action_button.pressed.connect(_transfer)
@@ -1121,8 +1122,8 @@ func _soon_ribbon(name: String) -> void:
 
 ## Placeholder bench shared by Khảm nạm and Dát vàng: dimmed, nothing to press.
 func _soon_bench() -> Array[Panel]:
-	var left := S.panel(surface, Rect2(12, 52, 490, 262), S.SAND)
-	var right := S.panel(surface, Rect2(514, 52, 370, 262), S.SAND)
+	var left := K.field(surface, Rect2(12, 52, 490, 262))
+	var right := K.field(surface, Rect2(514, 52, 370, 262))
 	left.modulate = Color(1, 1, 1, 0.6)
 	right.modulate = Color(1, 1, 1, 0.6)
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1171,7 +1172,7 @@ func _build_inlay() -> void:
 		_centered(left, Rect2(at.x - 56, at.y + 42, 112, 18), sub, 11, WARN if hole[2] or level < int(hole[0]) else S.MUTED)
 	S.label(left, Rect2(12, 236, 260, 22), "Phí khảm: cấp châu báu × 100 Vàng", 12, S.MUTED)
 	S.button(left, Rect2(310, 218, 84, 36), "Gỡ", S.PAPER).disabled = true
-	S.button(left, Rect2(400, 218, 82, 36), "Khảm", S.GOLD).disabled = true
+	K.button(left, Rect2(400, 218, 82, 36), "Khảm", "gold", 14).disabled = true
 	_soon_stock(panels[1], "Châu báu trong kho", "Chọn viên để khảm vào lỗ trống",
 		"· Lỗ mở theo cấp cường hóa của món: +3, +6, +9, +12.\n· Công, Thủ, Nhanh, May: mỗi viên cộng thẳng chỉ số.\n· Gỡ miễn phí, châu báu về kho. Ghép 4 viên lên cấp.")
 
@@ -1184,5 +1185,5 @@ func _build_gild() -> void:
 	var bar := S.panel(left, Rect2(60, 154, 370, 20), S.PAPER, S.EDGE, 10)
 	S.panel(bar, Rect2(2, 2, 150, 16), S.GOLD, S.GOLD, 8)
 	_centered(left, Rect2(60, 176, 370, 20), "Tiến độ dát vàng", 12, S.MUTED)
-	S.button(left, Rect2(350, 218, 132, 36), "Dát vàng", S.GOLD).disabled = true
+	K.button(left, Rect2(350, 218, 132, 36), "Dát vàng", "gold", 14).disabled = true
 	_soon_stock(panels[1], "Nguyên liệu", "", "· Cơ chế đang nghiên cứu.\n· Tab giữ chỗ để người chơi biết sẽ có.")

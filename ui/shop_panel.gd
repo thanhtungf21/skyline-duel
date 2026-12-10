@@ -20,6 +20,7 @@ const LootBox = preload("res://equipment/loot_box.gd")
 const GenderChange = preload("res://equipment/gender_change.gd")
 const FortuneChest = preload("res://equipment/fortune_chest.gd")
 const FortunePanel = preload("res://ui/fortune_panel.gd")
+const K = preload("res://ui/wood_kit.gd")
 
 signal close_requested
 signal profile_changed(profile: Dictionary)
@@ -40,27 +41,29 @@ const STAT_ROWS := [["attack", "Công"], ["defence", "Thủ"], ["agility", "Nhan
 const PAGE_SIZE := 8
 const CARD := Vector2(204, 80)
 
-# Concept palette: dark wood frame, orange tabs, cream paper, brown item cards.
-const WOOD := Color("#4a2a14")
-const WOOD_DARK := Color("#2c180a")
-const WOOD_EDGE := Color("#d08a35")
-const PAPER := Color("#f6e9cb")
-const PAPER_EDGE := Color("#b98d55")
-const PAPER_INK := Color("#4a2a12")
-const PAPER_MUTED := Color("#7a5a36")
-const SLOT := Color("#d7e2e2")
-const SLOT_EDGE := Color("#7f969a")
-const TAB := Color("#e8891d")
-const TAB_ON := Color("#c4411b")
-const CARD_FILL := Color("#5d361a")
-const CARD_EDGE := Color("#8f5a2a")
-const CREAM := Color("#ffefcf")
-const MUTED := Color("#e0b981")
-const ORANGE := Color("#ffb43c")
-const ICON_PLATE := Color("#f1dfc5")
-const SALE := Color("#d23b26")
+## Mua nhiều: the stacks people buy by the dozen, each row opening the quantity picker.
+const BULK := ["stone_enhance_1", "charm_lucky", "charm_protect", "box_lucky", "chest_fortune"]
+
+# Concept palette (ui/wood_kit.gd): tan wood, khaki fields, brown cards on dark icon wells, cream paper.
+const WOOD := K.WOOD
+const WOOD_DARK := K.WELL
+const WOOD_EDGE := Color("#e2b04a")
+const PAPER := K.PAPER
+const PAPER_EDGE := K.PAPER_EDGE
+const PAPER_INK := K.INK
+const PAPER_MUTED := K.MUTED
+const SLOT := K.SLOT
+const SLOT_EDGE := K.SLOT_EDGE
+const TAB := Color("#f2c62c")
+const CARD_FILL := K.CARD
+const CARD_EDGE := K.CARD_EDGE
+const CREAM := K.LIGHT
+const MUTED := K.LIGHT_MUTED
+const ORANGE := K.PRICE
+const ICON_PLATE := K.WELL
+const SALE := K.HOT
 const GOOD := Color("#9be37c")
-const BAD := Color("#ff8a6a")
+const BAD := Color("#ffb09a")
 
 var profile: Dictionary
 var committed: Dictionary
@@ -84,10 +87,10 @@ var search: LineEdit
 var cards: Array[Button] = []
 var card_buys: Array[Button] = []
 var card_ids := PackedStringArray()
-## Right column: today's Set first, then the deals.
-var deal_rows: Array[Button] = []
-var deal_buys: Array[Button] = []
-var deal_ids := PackedStringArray()
+## Right column, Mua nhiều: one row per BULK stack.
+var bulk_rows: Array[Button] = []
+var bulk_buys: Array[Button] = []
+var bulk_ids := PackedStringArray()
 var countdown: Label
 var empty_label: Label
 var page_label: Label
@@ -197,13 +200,13 @@ func show_page(data: Dictionary) -> void:
 func _build() -> void:
 	panel = Panel.new()
 	panel.size = size
-	panel.add_theme_stylebox_override("panel", _box(WOOD, WOOD_DARK, 0, 0))
+	panel.add_theme_stylebox_override("panel", _box(Color("#5a3a1c"), Color("#5a3a1c"), 0, 0))
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.draw.connect(_draw_backdrop)
 	add_child(panel)
 	_build_fitting()
 	_build_center()
-	_build_deals()
+	_build_bulk()
 	_build_info()
 	_build_box_view()
 	_build_fortune()
@@ -211,16 +214,24 @@ func _build() -> void:
 	_build_quantity()
 
 
+## Left window like the concept: teal awning, a name bar, the figure on cream paper with the look
+## slots on both sides, then the cart tab with the wallet and two big steel buttons.
 func _build_fitting() -> void:
-	var room := _frame(Rect2(8, 8, 290, 524), "Phòng thử")
-	var stage := _panel(room, Rect2(8, 40, 274, 178), PAPER, PAPER_EDGE, 8)
-	preview = _panel(stage, Rect2(68, 5, 138, 168), Color("#fffaf0"), PAPER_EDGE, 8)
+	var room := K.window(panel, Rect2(6, 24, 318, 510))
+	K.awning(panel, Rect2(2, 2, 326, 50), "Phòng thử", K.AWNING_TEAL)
+	var bar := _panel(room, Rect2(10, 32, 298, 24), Color("#4a2e14"), K.OUTLINE, 6)
+	_label(bar, Rect2(10, 0, 150, 24), "Khách P1", 14, CREAM).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var hint := _label(bar, Rect2(130, 0, 158, 24), "Bấm món để thử", 12, ORANGE)
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var stage := K.paper(room, Rect2(10, 60, 298, 194))
+	preview = _panel(stage, Rect2(70, 6, 158, 182), Color.TRANSPARENT, Color.TRANSPARENT, 8)
 	preview.clip_contents = true
 	preview.draw.connect(_draw_preview)
 	for index in range(FIT_SLOTS.size()):
 		var entry: Array = FIT_SLOTS[index]
-		var at := Vector2(8, 5 + index * 57) if index < 3 else Vector2(214, 33 + (index - 3) * 57)
-		var tile := _button(stage, Rect2(at, Vector2(52, 52)), "", 13, SLOT, PAPER_INK, SLOT_EDGE)
+		var at := Vector2(8, 8 + index * 62) if index < 3 else Vector2(238, 39 + (index - 3) * 62)
+		var tile := _slot_button(stage, Rect2(at, Vector2(52, 52)))
 		tile.set("accessibility_name", entry[1])
 		tile.draw.connect(_draw_fit_tile.bind(tile, entry[0], entry[1]))
 		tile.pressed.connect(_press_fit_tile.bind(entry[0]))
@@ -229,82 +240,83 @@ func _build_fitting() -> void:
 		tile.mouse_exited.connect(_hide_info)
 		tile.focus_exited.connect(_hide_info)
 		fit_tiles[entry[0]] = tile
-	room.draw.connect(S.icon.bind(room, "shop", Vector2(21, 237), ORANGE))
-	cart_title = _label(room, Rect2(36, 224, 150, 26), "", 15, ORANGE)
-	cart_title.add_theme_font_override("font", S.SERIF)
-	cart_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	clear_button = _button(room, Rect2(196, 224, 86, 24), "Bỏ hết", 13)
+	cart_title = K.tab_label(room, Rect2(14, 260, 130, 24), "")
+	clear_button = _button(room, Rect2(230, 261, 78, 22), "Bỏ hết", 13)
 	clear_button.pressed.connect(_clear_cart)
-	var list_box := _panel(room, Rect2(8, 252, 274, 164), Color("#ead5ab"), PAPER_EDGE, 8)
+	var pocket := K.field(room, Rect2(10, 284, 298, 172))
+	var list_box := _panel(pocket, Rect2(8, 9, 282, 90), Color("#c9ab72"), K.FIELD_EDGE, 6)
 	var scroller := ScrollContainer.new()
 	scroller.position = Vector2(4, 4)
-	scroller.size = Vector2(268, 156)
+	scroller.size = Vector2(274, 82)
 	scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroller.follow_focus = true
 	list_box.add_child(scroller)
 	cart_list = VBoxContainer.new()
 	cart_list.add_theme_constant_override("separation", 4)
 	scroller.add_child(cart_list)
-	cart_empty = _label(list_box, Rect2(16, 40, 242, 80), "Giỏ đang trống.\nBấm một món để thử hoặc thêm vào giỏ.", 13, PAPER_MUTED)
+	cart_empty = _label(list_box, Rect2(12, 8, 258, 74), "Giỏ đang trống.\nBấm một món để thử hoặc thêm vào giỏ.", 13, PAPER_INK)
 	cart_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cart_empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	cart_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cart_empty.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	total_label = _label(room, Rect2(12, 420, 270, 20), "", 15, CREAM)
-	total_label.add_theme_font_override("font", S.SERIF)
-	issue_label = _label(room, Rect2(12, 440, 270, 16), "", 13, BAD)
+	total_label = K.outlined(pocket, Rect2(10, 100, 280, 22), "", 15, CREAM, 4, K.OUTLINE)
+	issue_label = K.outlined(pocket, Rect2(10, 120, 280, 18), "", 13, BAD, 4, K.OUTLINE)
 	for index in range(Bag.WALLET.size()):
 		var entry: Array = Bag.WALLET[index]
-		var chip_box := _panel(room, Rect2(Vector2(8 + index * 92, 459), Vector2(88, 25)), PAPER, PAPER_EDGE, 6)
+		var chip_box := _panel(pocket, Rect2(Vector2(8 + index * 95, 140), Vector2(91, 24)), K.BAR, K.FIELD_EDGE, 5)
 		chip_box.mouse_filter = Control.MOUSE_FILTER_STOP
 		chip_box.tooltip_text = "Bạn có · %s · %s" % [entry[1], entry[2]]
-		chip_box.draw.connect(S.coin.bind(chip_box, Vector2(14, 12.5), entry[0], 8.5))
-		var value := _label(chip_box, Rect2(25, 0, 58, 25), "", 13, PAPER_INK)
+		chip_box.draw.connect(S.coin.bind(chip_box, Vector2(13, 12), entry[0], 8.5))
+		var value := _label(chip_box, Rect2(24, 0, 61, 24), "", 13, PAPER_INK)
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		wallet_values[entry[0]] = value
-	close_button = _button(room, Rect2(8, 490, 104, 28), "Về sảnh", 16)
-	close_button.add_theme_font_override("font", S.SERIF)
+	close_button = K.button(room, Rect2(10, 462, 118, 38), "Về sảnh", "steel", 18)
 	close_button.pressed.connect(close_requested.emit)
-	buy_button = _button(room, Rect2(118, 490, 164, 28), "", 16, ORANGE)
-	buy_button.add_theme_font_override("font", S.SERIF)
+	buy_button = K.button(room, Rect2(136, 462, 172, 38), "", "steel", 18)
 	buy_button.pressed.connect(_ask_buy)
 
 
+## Shop window: brown awning with the search, gold section tabs, the khaki field with teal filter
+## chips and the 2 × 4 card grid, gold page buttons; Mua nhiều stands on its right.
 func _build_center() -> void:
-	center = _frame(Rect2(306, 8, 440, 524), "Cửa hàng")
-	center.draw.connect(S.icon.bind(center, "shop", Vector2(117, 18), ORANGE))
-	search = S.search_field(center, Rect2(196, 5, 236, 26), "Nhập tên vật phẩm")
+	center = K.window(panel, Rect2(332, 24, 622, 510))
+	K.awning(panel, Rect2(328, 2, 630, 50), "Cửa hàng", K.AWNING_WOOD)
+	search = S.search_field(panel, Rect2(704, 9, 182, 28), "Nhập tên vật phẩm")
 	search.text_changed.connect(_set_query)
+	var find := K.button(panel, Rect2(890, 9, 58, 28), "Tìm", "red", 14)
+	find.pressed.connect(func() -> void: _set_query(search.text))
 	var group := ButtonGroup.new()
 	for index in range(SECTIONS.size()):
 		var entry: Array = SECTIONS[index]
-		var tab := _tab(center, Rect2(8 + index * 107, 38, 103, 32), entry[1], 15)
+		var tab := K.toggle(center, Rect2(10 + index * 98, 32, 92, 32), entry[1], "gold", "red", 15)
 		tab.button_group = group
 		tab.pressed.connect(_set_section.bind(entry[0]))
 		section_tabs[entry[0]] = tab
+	var grid := K.field(center, Rect2(8, 70, 424, 392))
 	chip_row = Control.new()
-	chip_row.position = Vector2(8, 76)
-	chip_row.size = Vector2(424, 26)
+	chip_row.position = Vector2(10, 10)
+	chip_row.size = Vector2(404, 26)
 	chip_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(chip_row)
-	var grid := _panel(center, Rect2(8, 106, 424, 352), WOOD_DARK, CARD_EDGE, 8)
+	grid.add_child(chip_row)
+	countdown = K.outlined(grid, Rect2(214, 10, 200, 26), "", 12, CREAM, 4, K.OUTLINE)
+	countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	for index in range(PAGE_SIZE):
-		_add_card(grid, Vector2(6 + (index % 2) * 210, 6 + floori(index / 2.0) * 86))
-	empty_label = _label(grid, Rect2(40, 130, 344, 70), "", 15, CREAM)
+		_add_card(grid, Vector2(8 + (index % 2) * 206, 42 + floori(index / 2.0) * 86))
+	empty_label = K.outlined(grid, Rect2(40, 140, 344, 70), "", 15, CREAM, 4, K.OUTLINE)
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	empty_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	empty_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	empty_label.hide()
-	first_page = _button(center, Rect2(104, 464, 34, 26), "«", 15)
-	previous_page = _button(center, Rect2(142, 464, 34, 26), "‹", 15)
-	page_label = _label(center, Rect2(180, 464, 80, 26), "", 14, CREAM)
+	first_page = _page_button(Rect2(204, 468, 40, 26), -1, true)
+	previous_page = _page_button(Rect2(248, 468, 40, 26), -1, false)
+	var page_box := _panel(center, Rect2(292, 468, 52, 26), WOOD_DARK, K.OUTLINE, 5)
+	page_label = _label(page_box, Rect2(0, 0, 52, 26), "", 13, CREAM)
 	page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	page_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	next_page = _button(center, Rect2(264, 464, 34, 26), "›", 15)
-	last_page = _button(center, Rect2(302, 464, 34, 26), "»", 15)
+	next_page = _page_button(Rect2(348, 468, 40, 26), 1, false)
+	last_page = _page_button(Rect2(392, 468, 40, 26), 1, true)
 	first_page.set("accessibility_name", "Trang đầu")
 	previous_page.set("accessibility_name", "Trang trước")
 	next_page.set("accessibility_name", "Trang sau")
@@ -313,31 +325,35 @@ func _build_center() -> void:
 	previous_page.pressed.connect(_change_page.bind(-1))
 	next_page.pressed.connect(_change_page.bind(1))
 	last_page.pressed.connect(_change_page.bind(1000))
-	status = _label(center, Rect2(10, 494, 270, 26), "", 13, CREAM)
-	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	bag_link = _button(center, Rect2(290, 494, 142, 26), "Xem trong Túi", 13, ORANGE)
+	status = K.outlined(center, Rect2(12, 468, 188, 26), "", 13, CREAM, 4, K.OUTLINE)
+	bag_link = _button(center, Rect2(10, 468, 150, 26), "Xem trong Túi", 13, ORANGE)
 	bag_link.pressed.connect(func() -> void: bag_requested.emit(bag_link_item))
 	bag_link.hide()
 
 
-func _build_deals() -> void:
-	var side := _frame(Rect2(754, 8, 198, 524), "Ưu đãi hôm nay")
-	countdown = _label(side, Rect2(8, 36, 182, 22), "", 13, MUTED)
-	countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for index in range(1 + Shop.DEAL_COUNT):
-		var row := _card_button(side, Rect2(8, 62 + index * 114, 182, 106), PAPER, PAPER_EDGE)
+## Mua nhiều: a tab over a khaki field, five rows of stacks with icon, name, price and Mua.
+func _build_bulk() -> void:
+	K.tab_label(center, Rect2(446, 36, 112, 26), "Mua nhiều")
+	var side := K.field(center, Rect2(440, 60, 174, 442))
+	side.draw.connect(func() -> void:
+		for index in range(1, BULK.size()):
+			var y := 8.0 + index * 86 - 3
+			side.draw_line(Vector2(10, y), Vector2(side.size.x - 10, y), K.FIELD_EDGE, 2.0)
+			side.draw_line(Vector2(10, y + 2), Vector2(side.size.x - 10, y + 2), Color(K.STITCH, 0.5), 1.0))
+	for index in range(BULK.size()):
+		var row := _card_button(side, Rect2(6, 8 + index * 86, 162, 80), Color.TRANSPARENT, Color.TRANSPARENT)
 		var slot := index
-		row.draw.connect(_draw_deal.bind(row, slot))
+		row.draw.connect(_draw_bulk.bind(row, slot))
 		row.pressed.connect(func() -> void:
-			if slot < deal_ids.size():
-				_pick(deal_ids[slot]))
+			if slot < bulk_ids.size():
+				_pick(bulk_ids[slot]))
 		_watch(row)
-		var buy := _button(row, Rect2(110, 78, 64, 22), "Mua", 14, ORANGE)
+		var buy := _button(row, Rect2(84, 52, 72, 24), "Mua", 14, ORANGE)
 		buy.pressed.connect(func() -> void:
-			if slot < deal_ids.size():
-				_ask_buy_card(deal_ids[slot]))
-		deal_rows.append(row)
-		deal_buys.append(buy)
+			if slot < bulk_ids.size():
+				_ask_buy_card(bulk_ids[slot]))
+		bulk_rows.append(row)
+		bulk_buys.append(buy)
 
 
 func _build_info() -> void:
@@ -365,11 +381,7 @@ func _build_dialog() -> void:
 	dim.color = Color("#160b03", 0.6)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	dialog.add_child(dim)
-	var box := _panel(dialog, Rect2(210, 52, 540, 436), WOOD, WOOD_EDGE, 10)
-	box.add_theme_stylebox_override("panel", _box(WOOD, WOOD_EDGE, 10, 3))
-	box.draw.connect(func() -> void:
-		box.draw_style_box(_box(Color("#7a4218"), WOOD_EDGE, 8, 0), Rect2(3, 3, box.size.x - 6, 36))
-		box.draw_line(Vector2(3, 39), Vector2(box.size.x - 3, 39), WOOD_EDGE, 2.0))
+	var box := _dialog_box(dialog, Rect2(210, 52, 540, 436))
 	var title := _label(box, Rect2(16, 4, 300, 34), "Xác nhận đơn hàng", 20, ORANGE)
 	title.add_theme_font_override("font", S.SERIF)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -416,11 +428,7 @@ func _build_quantity() -> void:
 	dim.color = Color("#160b03", 0.6)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	qty_view.add_child(dim)
-	var box := _panel(qty_view, Rect2(300, 112, 360, 316), WOOD, WOOD_EDGE, 10)
-	box.add_theme_stylebox_override("panel", _box(WOOD, WOOD_EDGE, 10, 3))
-	box.draw.connect(func() -> void:
-		box.draw_style_box(_box(Color("#7a4218"), WOOD_EDGE, 8, 0), Rect2(3, 3, box.size.x - 6, 36))
-		box.draw_line(Vector2(3, 39), Vector2(box.size.x - 3, 39), WOOD_EDGE, 2.0))
+	var box := _dialog_box(qty_view, Rect2(300, 112, 360, 316))
 	var title := _label(box, Rect2(16, 4, 328, 34), "Chọn số lượng", 20, ORANGE)
 	title.add_theme_font_override("font", S.SERIF)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -486,14 +494,14 @@ func _build_chips() -> void:
 	chips.clear()
 	for key in section_tabs:
 		section_tabs[key].set_pressed_no_signal(key == section)
-	var font := get_theme_default_font()
+	var font := K.FONT
 	var group := ButtonGroup.new()
 	var x := 0.0
 	for entry: Array in CHIPS[section]:
 		# MB-12: the card chip waits until the shop sells a card (after MB-6).
 		if entry[0] == "card" and Shop.offer(GenderChange.CARD).is_empty():
 			continue
-		var width := ceilf(font.get_string_size(entry[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) + 22
+		var width := ceilf(font.get_string_size(entry[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) + 24
 		var button := _tab(chip_row, Rect2(x, 0, width, 26), entry[1], 13)
 		button.button_group = group
 		button.set_pressed_no_signal(entry[0] == chip)
@@ -539,11 +547,7 @@ func _build_box_view() -> void:
 	dim.color = Color("#160b03", 0.6)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	box_view.add_child(dim)
-	var box := _panel(box_view, Rect2(150, 40, 660, 460), WOOD, WOOD_EDGE, 10)
-	box.add_theme_stylebox_override("panel", _box(WOOD, WOOD_EDGE, 10, 3))
-	box.draw.connect(func() -> void:
-		box.draw_style_box(_box(Color("#7a4218"), WOOD_EDGE, 8, 0), Rect2(3, 3, box.size.x - 6, 36))
-		box.draw_line(Vector2(3, 39), Vector2(box.size.x - 3, 39), WOOD_EDGE, 2.0))
+	var box := _dialog_box(box_view, Rect2(150, 40, 660, 460))
 	var title := _label(box, Rect2(16, 4, 300, 34), "Hòm may mắn", 20, ORANGE)
 	title.add_theme_font_override("font", S.SERIF)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1092,7 +1096,7 @@ func _process(delta: float) -> void:
 	if today != day:
 		day = today
 		_refresh()
-	countdown.text = "Đổi sau %s" % _clock(Shop.seconds_to_rotation(Shop.now()))
+	countdown.text = _countdown_text()
 
 
 # --- Refresh ----------------------------------------------------------------------------------
@@ -1116,12 +1120,12 @@ func _refresh() -> void:
 	empty_label.visible = ids.is_empty()
 	empty_label.text = ("Không có món nào khớp “%s”." % search.text.strip_edges()) if not query.is_empty() \
 		else "Chưa có món trong mục này."
-	var today := Shop.featured(day)
-	deal_ids = PackedStringArray([today.hero] if not today.hero.is_empty() else [])
-	deal_ids.append_array(today.deals)
-	for index in range(deal_rows.size()):
-		_show_card(deal_rows[index], deal_buys[index], deal_ids[index] if index < deal_ids.size() else "")
-	countdown.text = "Đổi sau %s" % _clock(Shop.seconds_to_rotation(Shop.now()))
+	bulk_ids = PackedStringArray(BULK.filter(func(id: String) -> bool: return not Shop.offer(id).is_empty()))
+	for index in range(bulk_rows.size()):
+		_show_card(bulk_rows[index], bulk_buys[index], bulk_ids[index] if index < bulk_ids.size() else "")
+	countdown.text = _countdown_text()
+	# The clock belongs to the deals, so it shows on Nổi bật only and leaves the other chip rows their width.
+	countdown.visible = section == "featured"
 	rig.loadout = _look()
 	for slot in fit_tiles:
 		fit_tiles[slot].queue_redraw()
@@ -1140,9 +1144,10 @@ func _show_card(card: Button, buy: Button, id: String) -> void:
 		var chosen := cart.has(id) or trial.values().has(id)
 		var fill: Color = (card.get_meta("fill") as Color)
 		var edge: Color = ORANGE if chosen else (card.get_meta("edge") as Color)
-		card.add_theme_stylebox_override("normal", _box(fill, edge, 8, 2 if chosen else 1))
-		card.add_theme_stylebox_override("hover", _box(fill.lightened(0.08), ORANGE, 8, 2))
-		card.add_theme_stylebox_override("pressed", _box(fill.lightened(0.08), ORANGE, 8, 2))
+		var lit := Color(1, 1, 1, 0.12) if fill.a == 0.0 else K.CARD_HOVER
+		card.add_theme_stylebox_override("normal", _box(fill, edge, 8, 2))
+		card.add_theme_stylebox_override("hover", _box(lit, ORANGE, 8, 2))
+		card.add_theme_stylebox_override("pressed", _box(lit, ORANGE, 8, 2))
 		buy.visible = not Shop.owned(profile, id)
 		buy.set("accessibility_name", "Mua ngay %s" % _name(id))
 	card.queue_redraw()
@@ -1418,14 +1423,11 @@ func _price_line(id: String) -> String:
 
 # --- Drawing ------------------------------------------------------------------------------------
 
-## Wood planks behind the three frames.
+## Dark planks behind the two windows.
 func _draw_backdrop() -> void:
-	for y in range(0, 540, 22):
-		panel.draw_line(Vector2(0, y), Vector2(960, y), Color("#3a200e"), 2.0)
-	for index in range(12):
-		var x := float((index * 173) % 960)
-		var y := float(index * 45 % 540)
-		panel.draw_line(Vector2(x, y + 4), Vector2(x + 60, y + 4), Color("#5a341a"), 1.0)
+	for y in range(0, 540, 24):
+		panel.draw_line(Vector2(0, y), Vector2(960, y), Color("#43290f"), 2.0)
+		panel.draw_line(Vector2(0, y + 2), Vector2(960, y + 2), Color("#6c4a26"), 1.0)
 
 
 func _draw_preview() -> void:
@@ -1438,33 +1440,31 @@ func _draw_card(card: Button, index: int) -> void:
 	if index >= card_ids.size():
 		return
 	var id := card_ids[index]
-	var plate := Rect2(6, 6, 68, 68)
-	card.draw_style_box(_box(ICON_PLATE, PAPER_EDGE, 6, 1), plate)
-	_draw_art(card, id, plate.get_center(), plate.size - Vector2(10, 10))
-	var font := ThemeDB.fallback_font
-	card.draw_string(font, Vector2(82, 22), _card_name(id), HORIZONTAL_ALIGNMENT_LEFT, 116, 14, CREAM)
-	_draw_subline(card, id, Vector2(82, 41), 116, MUTED)
-	_draw_price(card, id, Vector2(82, 51))
+	var plate := Rect2(6, 6, 70, 70)
+	K.draw_well(card, plate)
+	_draw_art(card, id, plate.get_center(), plate.size - Vector2(12, 12))
+	var font := K.FONT
+	card.draw_string(font, Vector2(84, 21), _card_name(id), HORIZONTAL_ALIGNMENT_LEFT, 110, 14, CREAM)
+	_draw_subline(card, id, Vector2(84, 40), 110, MUTED)
+	_draw_price(card, id, Vector2(84, 52))
 	_draw_tags(card, id)
 
 
-func _draw_deal(row: Button, index: int) -> void:
-	if index >= deal_ids.size():
+func _draw_bulk(row: Button, index: int) -> void:
+	if index >= bulk_ids.size():
 		return
-	var id := deal_ids[index]
-	var font := ThemeDB.fallback_font
-	var title := "Set của ngày" if index == 0 and Catalog.item(id).get("slot_type") == "outfit" \
-		else "Giảm %d%% · gốc %d" % [Shop.DISCOUNT_PERCENT, Shop.list_price(id)]
-	row.draw_string(font, Vector2(8, 17), title, HORIZONTAL_ALIGNMENT_LEFT, row.size.x - 16, 12, SALE)
-	var plate := Rect2(8, 24, 74, 74)
-	row.draw_style_box(_box(ICON_PLATE, PAPER_EDGE, 6, 1), plate)
+	var id := bulk_ids[index]
+	var plate := Rect2(4, 6, 54, 54)
+	K.draw_well(row, plate)
 	_draw_art(row, id, plate.get_center(), plate.size - Vector2(10, 10))
-	row.draw_multiline_string(font, Vector2(90, 40), _card_name(id), HORIZONTAL_ALIGNMENT_LEFT, 86, 13, 2, PAPER_INK)
-	if Shop.owned(profile, id):
-		row.draw_string(font, Vector2(92, 92), "Đã có", HORIZONTAL_ALIGNMENT_LEFT, 80, 13, Color("#2f7a45"))
-	else:
-		S.coin(row, Vector2(98, 68), Shop.currency(id), 6.5)
-		row.draw_string(font, Vector2(108, 73), str(Shop.price(id, day)), HORIZONTAL_ALIGNMENT_LEFT, 66, 13, PAPER_INK)
+	var font := K.FONT
+	row.draw_string_outline(font, Vector2(64, 20), _card_name(id), HORIZONTAL_ALIGNMENT_LEFT, 94, 13, 3, K.OUTLINE)
+	row.draw_string(font, Vector2(64, 20), _card_name(id), HORIZONTAL_ALIGNMENT_LEFT, 94, 13, CREAM)
+	var price := _card_price(Shop.price(id, day))
+	row.draw_string_outline(font, Vector2(64, 42), price, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, K.OUTLINE)
+	row.draw_string(font, Vector2(64, 42), price, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ORANGE)
+	S.coin(row, Vector2(72 + font.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, 37), Shop.currency(id), 6.5)
+	_draw_tags(row, id)
 
 
 ## Second line: struck-out list price for deals, otherwise the item's kind.
@@ -1492,7 +1492,7 @@ func _draw_price(card: Button, id: String, at: Vector2) -> void:
 		return
 	var text := _card_price(Shop.price(id, day))
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	card.draw_style_box(_box(WOOD_DARK, CARD_EDGE, 5, 1), Rect2(at, Vector2(width + 30, 22)))
+	card.draw_style_box(_box(WOOD_DARK, K.WELL_EDGE, 5, 1), Rect2(at, Vector2(width + 30, 22)))
 	S.coin(card, at + Vector2(11, 11), Shop.currency(id), 7.0)
 	card.draw_string(font, at + Vector2(22, 16), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ORANGE)
 
@@ -1511,9 +1511,9 @@ static func _card_price(amount: int) -> String:
 func _draw_tags(card: Button, id: String) -> void:
 	var font := ThemeDB.fallback_font
 	if Shop.is_deal(id, day) and not Shop.owned(profile, id):
-		_draw_badge(card, "-%d%%" % Shop.DISCOUNT_PERCENT, SALE, Vector2(3, 3), font)
+		K.draw_ribbon(card, Vector2(1, 1), "-%d%%" % Shop.DISCOUNT_PERCENT)
 	elif section == "featured" and id == Shop.featured(day).hero:
-		_draw_badge(card, "Hot", SALE, Vector2(3, 3), font)
+		K.draw_ribbon(card, Vector2(1, 1), "Hot")
 	var mark := ""
 	if Shop.is_stack(id) and cart.has(id):
 		mark = "×%d" % int(cart[id])
@@ -1524,8 +1524,7 @@ func _draw_tags(card: Button, id: String) -> void:
 	elif LootBox.is_box(id) and LootBox.count(profile, id) > 0:
 		mark = "Có %d" % LootBox.count(profile, id)
 	if not mark.is_empty():
-		var width := font.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 10
-		_draw_badge(card, mark, Color("#2f6b3e"), Vector2(4, card.size.y - 22), font)
+		_draw_badge(card, mark, K.OWNED, Vector2(4, card.size.y - 22), font)
 
 
 func _draw_badge(card: CanvasItem, text: String, fill: Color, at: Vector2, font: Font) -> void:
@@ -1732,19 +1731,12 @@ func _label(parent: Control, bounds: Rect2, value: String, points: int, color: C
 	return S.label(parent, bounds, value, points, color)
 
 
-## A wood frame with an orange-edged title plate across its top, like the concept's panels.
-func _frame(bounds: Rect2, title: String) -> Panel:
-	var frame := _panel(panel, bounds, WOOD, WOOD_EDGE, 10)
-	frame.add_theme_stylebox_override("panel", _box(WOOD, WOOD_EDGE, 10, 3))
-	frame.draw.connect(func() -> void:
-		frame.draw_style_box(_box(Color("#7a4218"), WOOD_EDGE, 8, 0), Rect2(3, 3, frame.size.x - 6, 30))
-		frame.draw_line(Vector2(3, 33), Vector2(frame.size.x - 3, 33), WOOD_EDGE, 2.0))
-	var heading := _label(frame, Rect2(12, 2, 180, 32), title, 19, ORANGE)
-	heading.add_theme_font_override("font", S.SERIF)
-	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	heading.add_theme_color_override("font_outline_color", WOOD_DARK)
-	heading.add_theme_constant_override("outline_size", 4)
-	return frame
+## A wood dialog: the concept frame with a dark title strip across its top.
+func _dialog_box(parent: Control, bounds: Rect2) -> Panel:
+	var box := K.window(parent, bounds)
+	box.draw.connect(func() -> void:
+		box.draw_style_box(_box(Color("#4a2e14"), K.OUTLINE, 8, 2), Rect2(6, 6, box.size.x - 12, 32)))
+	return box
 
 
 func _card_button(parent: Control, bounds: Rect2, fill: Color, edge: Color) -> Button:
@@ -1763,33 +1755,38 @@ func _card_button(parent: Control, bounds: Rect2, fill: Color, edge: Color) -> B
 	return card
 
 
-## Rounded cream or orange button with dark brown text.
-func _button(parent: Control, bounds: Rect2, title: String, points: int, fill := PAPER, ink := PAPER_INK, edge := PAPER_EDGE) -> Button:
-	var button := S.button(parent, bounds, title, fill, ink, edge)
-	button.add_theme_font_size_override("font_size", points)
-	button.add_theme_stylebox_override("disabled", _box(fill.darkened(0.35), edge.darkened(0.3), 8, 1))
-	button.add_theme_color_override("font_disabled_color", fill.darkened(0.6))
-	button.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, Color("#fff2a8"), 8, 2))
+## Glossy kit button: red for buying (`ORANGE` fill, kept from the old call sites), cream otherwise.
+func _button(parent: Control, bounds: Rect2, title: String, points: int, fill := PAPER, _ink := PAPER_INK,
+		_edge := PAPER_EDGE) -> Button:
+	return K.button(parent, bounds, title, "red" if fill == ORANGE else "cream", points)
+
+
+## A look slot around the figure: a flat beige tile that lights gold on hover.
+func _slot_button(parent: Control, bounds: Rect2) -> Button:
+	var tile := Button.new()
+	tile.position = bounds.position
+	tile.size = bounds.size
+	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	tile.add_theme_stylebox_override("normal", _box(SLOT, SLOT_EDGE, 8, 2))
+	for state in ["hover", "pressed", "hover_pressed"]:
+		tile.add_theme_stylebox_override(state, _box(SLOT.lightened(0.3), TAB, 8, 2))
+	tile.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, Color("#fff2a8"), 8, 2))
+	parent.add_child(tile)
+	return tile
+
+
+## Gold page button with a drawn arrow (double for first and last).
+func _page_button(bounds: Rect2, direction: int, end: bool) -> Button:
+	var button := K.button(center, bounds, "", "gold", 14)
+	button.draw.connect(func() -> void:
+		K.draw_arrow(button, button.size * 0.5, direction, end, K.OUTLINE if not button.disabled else Color("#e4d6ba")))
 	return button
 
 
-## Orange tab that turns red when chosen, like the concept's section tabs.
+## Teal filter chip, brighter while chosen.
 func _tab(parent: Control, bounds: Rect2, title: String, points: int) -> Button:
-	var tab := Button.new()
-	tab.position = bounds.position
-	tab.size = bounds.size
-	tab.text = title
-	tab.toggle_mode = true
-	tab.add_theme_font_size_override("font_size", points)
-	tab.add_theme_font_override("font", S.SERIF)
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		tab.add_theme_color_override(state, Color.WHITE)
-	tab.add_theme_color_override("font_outline_color", Color("#5a2306"))
-	tab.add_theme_constant_override("outline_size", 3)
-	tab.add_theme_stylebox_override("normal", _box(TAB, Color("#ffd27a"), 7, 1))
-	tab.add_theme_stylebox_override("hover", _box(TAB.lightened(0.12), Color("#ffe3a6"), 7, 1))
-	for state in ["pressed", "hover_pressed"]:
-		tab.add_theme_stylebox_override(state, _box(TAB_ON, Color("#ffd27a"), 7, 2))
-	tab.add_theme_stylebox_override("focus", _box(Color.TRANSPARENT, Color("#fff2a8"), 7, 2))
-	parent.add_child(tab)
-	return tab
+	return K.toggle(parent, bounds, title, "teal", "teal_on", points)
+
+
+func _countdown_text() -> String:
+	return "Ưu đãi đổi sau %s" % _clock(Shop.seconds_to_rotation(Shop.now()))

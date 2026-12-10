@@ -5,19 +5,22 @@ extends RefCounted
 ## under the figure that wears the weapon: +8 adds bubbles that rise and fade, +12 random lightning. Weapons only for now: armour keeps its plain "+N" badge.
 const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
+const LightningBolt = preload("res://equipment/lightning_bolt.gd")
 
 const TIER_LEVELS := [4, 8, 12]
 ## Soft yellow, purple, red. Border weight also grows per tier, so they differ by more than hue.
 const COLORS := [Color("#e8c252"), Color("#9b5de5"), Color("#e0302b")]
 const LIGHT := [Color("#fff2b0"), Color("#d9b8ff"), Color("#ff8a70")]
-const BOLT_DARK := Color("#2a0608")
-const BOLT_RED := Color("#ff3b2f")
 ## Light column height as a share of the figure height: +4 low, +8 and +12 the same tall column.
 const COLUMN := [0.5, 0.95, 0.95]
 ## +8 rising bubbles; +12 lightning slots and how long one strike stays on screen.
 const BUBBLES := 9
-const STRIKES := 5
-const STRIKE_TIME := 0.22
+const STRIKES := 10
+## Flash kinds picked at random: life in seconds, half-width and length as a share of the figure height.
+const BOLT_KINDS := [
+	{"life": 0.22, "root": 0.024, "len0": 0.3, "len1": 0.44, "segs": 3},
+	{"life": 0.28, "root": 0.028, "len0": 0.36, "len1": 0.5, "segs": 4},
+]
 
 
 ## 0 = no rank, 1 = +4, 2 = +8, 3 = +12.
@@ -126,40 +129,37 @@ static func _bubble(canvas: CanvasItem, feet: Vector2, height: float, tier: int,
 		true, -1.0, true)
 
 
-## +12: a lightning strike at a random spot beside the figure that flashes and is gone. Each slot
-## waits a random gap, strikes for STRIKE_TIME, then picks a new spot. Front slots draw after the figure.
+## +12: short flashes of lightning spread round the figure. Slot `index` owns one slice of a ring
+## round the torso, so flashes stay evenly spread. Each cycle a slot picks (seeded) a kind (B medium,
+## C long and thick), a random moment, and maybe skips; the flash pops in at full strength and fades.
+## Flashes above the chest go behind the figure; the rest are split front/behind at random.
 static func _strike(canvas: CanvasItem, feet: Vector2, height: float, time: float, index: int,
 		front: bool) -> void:
-	var period := 0.9 + 0.35 * (index % 3)
-	var offset := index * 0.437
-	var cycle := floori(time / period + offset)
-	var age := (time / period + offset - cycle) * period
+	var period := 0.6 + 0.11 * (index % 3)
+	var phase := time / period + index * 0.37
+	var cycle := floori(phase)
+	var age := (phase - cycle) * period
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(index, cycle))
-	if age > STRIKE_TIME or rng.randf() < 0.2:
+	var kind: Dictionary = BOLT_KINDS[rng.randi() % BOLT_KINDS.size()]
+	age -= rng.randf_range(0.0, maxf(0.0, period - kind.life))
+	if age < 0.0 or age > kind.life or rng.randf() < 0.1:
 		return
-	if (rng.randf() < 0.5) != front:
+	var theta := (index + rng.randf_range(0.1, 0.9)) / float(STRIKES) * TAU
+	var offset := Vector2(cos(theta) * 0.13 * height, sin(theta) * 0.27 * height)
+	var anchor := feet + Vector2(0, -0.3 * height) + offset
+	# Aim outward; never down past the feet.
+	var aim := Vector2.from_angle(offset.angle() + rng.randf_range(-0.35, 0.35))
+	aim.y = minf(aim.y, 0.3)
+	var behind := anchor.y < feet.y - 0.45 * height
+	if behind:
+		if front:
+			return
+	elif (rng.randf() < 0.65) != front:
 		return
-	var alpha := 1.0 - age / STRIKE_TIME
-	var side_x := (1.0 if rng.randf() < 0.5 else -1.0) * rng.randf_range(0.26, 0.5) * height
-	var start := feet + Vector2(side_x, -rng.randf_range(0.2, 0.9) * height)
-	var angle := rng.randf_range(0.0, TAU)
-	var dir := Vector2(cos(angle), sin(angle))
-	var side := dir.orthogonal()
-	var length := rng.randf_range(0.2, 0.32) * height
-	var points := PackedVector2Array([start])
-	for k in 4:
-		points.append(start + dir * length * (k + 1) / 4.0 + side * rng.randf_range(-0.35, 0.35) * length * 0.5)
-	canvas.draw_circle(start, length * 0.35, Color(BOLT_RED, 0.18 * alpha), true, -1.0, true)
-	canvas.draw_polyline(points, Color(BOLT_DARK, 0.9 * alpha), 3.2, true)
-	canvas.draw_polyline(points, Color(BOLT_RED, alpha), 1.5, true)
-	# A short fork off the middle of the bolt.
-	var fork := points[2]
-	var fork_dir := dir.rotated(rng.randf_range(-1.0, 1.0))
-	var branch := PackedVector2Array([fork, fork + fork_dir * length * 0.3 + side * length * 0.08,
-		fork + fork_dir * length * 0.5])
-	canvas.draw_polyline(branch, Color(BOLT_DARK, 0.8 * alpha), 2.4, true)
-	canvas.draw_polyline(branch, Color(BOLT_RED, alpha), 1.1, true)
+	var length: float = rng.randf_range(kind.len0, kind.len1) * height
+	var points := LightningBolt.path(anchor, aim.angle(), length, kind.segs, feet.y, rng)
+	LightningBolt.draw(canvas, points, maxf(1.2, height * kind.root), pow(1.0 - age / kind.life, 1.4))
 
 
 static func _box(fill: Color, width: int, radius: int, border := Color.TRANSPARENT) -> StyleBoxFlat:

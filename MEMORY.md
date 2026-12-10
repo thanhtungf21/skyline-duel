@@ -43,11 +43,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-10 · SD-11 · MB-14 kính trên đầu B** — Brief cổng A `captures/2026-12-10/mb14-kinh/BRIEF.md` (Tròn → Lam → Tím), tham chiếu `tham-chieu/`, kịch bản `tools/captures/sd11_kinh_hien_tai.gd`. Người dùng chốt: Kính Lam xanh lam ngọc cả hai góc, giữ thiết kế cũ, nét dày ngang tóc B. Tiếp: người dùng giao Codex cổng A Kính Tròn. Lưu ý: Kính Đỏ, Sương đang bán nhưng không đeo được trên B (không có trong `GLASSES_IDS`).
 - **2026-12-10 · SD-11 · HK-2 dải buff lượt bắn** — Đã duyệt hai cổng. `MatchRules.shot_buffs` khóa buff lúc bắn (gồm `BUFF_GUARD`, `BUFF_RAGE`), xóa khi đổi lượt; HUD dải chỉ icon, cả hai bên thấy, vòng khóa, quầng vàng khi Nộ, mờ khi hết lượt; icon Nộ `ui/rage_icon.gd`. Đồng hồ 62 px vàng→đỏ ≤5 giây, nút Bỏ lượt dạng viên. Ảnh `captures/2026-12-10/buff/`.
 - **2026-12-10 · SD-11 · HK-2 hào quang Pow** — Chỉ trong trận, khi thanh Nộ đầy; mất sau phát Pow. +12 chỉ ở avatar. `equipment/pow_aura.gd`, `arena.gd` `_advance_pow_aura()`. Hai cổng đã duyệt.
 - **2026-12-10 · SD-16 · Cửa hàng, Túi, Xưởng theo concept** — Đánh giá lệch concept (ảnh gốc lấy lại thành `tham-chieu/sd-16/02-gunny-cua-hang-goc.png`), người dùng chốt Mua nhiều, bỏ Tặng, đổi cả ba màn; làm trên worktree riêng vì checkout chính có phiên khác.
 - **2026-12-10 · SD-12 · GM-15.5 Bay đổi lượt sau hoạt ảnh** — Lượt chỉ đổi sau khi Bay đáp xong và hoạt ảnh (nay 1,18 giây, nhanh gấp đôi) kết thúc; `settle_hold`/`finish_settle()`. Test đạt, chưa chụp render. [GM-15](docs/plan/sd-12-gunny-mechanics.md#gm-15--bay-nội-tại-có-hồi-chiêu)
-- **2026-12-10 · SD-11 · MB-12 Thẻ đổi giới** — Thẻ `card_gender` 100 Xu (`equipment/gender_change.gd`): Túi Dùng thẻ → hộp xác nhận nêu Set sẽ tháo → đổi `frame`, tháo Set sai giới (sang nữ tháo cả tóc → T1), trừ thẻ, sổ cái `gender_change`. Bán và dùng được từ MB-6. Hộp hỏi `ui/bag_confirm.gd`. MB-11: chỉ Set có `gender`, Túi khóa Mặc Set khác giới. Test `gender_change`, `wardrobe_gender`. [MB-12](docs/plan/sd-11-model-b-migration.md#mb-12--đổi-giới-tính-bằng-thẻ)
 
 ## Duy trì bộ nhớ
 

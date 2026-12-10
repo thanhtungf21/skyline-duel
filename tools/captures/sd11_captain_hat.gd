@@ -70,9 +70,9 @@ func _run() -> void:
 		["Thuyền trưởng · ngắn", _gear("hair_short")],
 		["Thuyền trưởng · Nâu cúp", _gear("hair_bob")],
 		["Thuyền trưởng · Rối nâu", _gear("hair_tousled")],
-		["Thuyền trưởng · áo Phi công", _gear("hair_short", "outfit_male_pilot")],
-		["Mũ NY (đã duyệt)", _gear("hair_short", "outfit_male_pilot", "hat_cloud_cap")],
-		["Mũ Phi công (đã duyệt)", _gear("hair_short", "outfit_male_pilot", "hat_aviator")],
+		["Thuyền trưởng · áo Phi công", _gear("hair_short", "shirt_pilot")],
+		["Mũ NY (đã duyệt)", _gear("hair_short", "shirt_pilot", "hat_cloud_cap")],
+		["Mũ Phi công (đã duyệt)", _gear("hair_short", "shirt_pilot", "hat_aviator")],
 	]
 	for index in range(lineup.size()):
 		var x := 80.0 + index * 160.0
@@ -86,8 +86,12 @@ func _run() -> void:
 	quit()
 
 
-func _gear(hair: String, outfit := "outfit_male_captain", hat := "hat_captain") -> Dictionary:
-	return {"outfit": outfit, "hat": hat, "hair": hair, "glasses": "glasses_round", "weapon": "weapon_cannon"}
+# A Set covers the head (ProfileArt.SET_HEADS), so the cap is worn over a full kit instead: shirt,
+# pants and boots of one outfit (ProfileArt.kit_index). Chỉ huy is the captain body, Phi công model B.
+func _gear(hair: String, shirt := "shirt_commander", hat := "hat_captain") -> Dictionary:
+	var outfit: String = {"shirt_commander": "outfit_male_captain", "shirt_pilot": "outfit_male_pilot"}[shirt]
+	return {"shirt": shirt, "pants": "piece_%s_pants" % outfit, "boots": "piece_%s_boots" % outfit,
+		"hat": hat, "hair": hair, "glasses": "glasses_round", "weapon": "weapon_cannon"}
 
 
 func _side_cell(gear: Dictionary, state: Array, feet: Vector2, scale: float, label: String,

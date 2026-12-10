@@ -88,7 +88,7 @@ func _check_authored_profiles() -> void:
 	var covered := Catalog.clothing_parts("shirt_pilot")
 	covered.merge({"hat": "hat_cloud_cap", "hair": "hair_bob", "glasses": "glasses_purple"})
 	var sets := {"outfit_male_pilot": {"body": 0, "hat": 1, "hair": 0, "glasses": -1},
-		"outfit_male_captain": {"body": 1, "hat": 0, "hair": 2, "glasses": -1},
+		"outfit_male_captain": {"body": 1, "hat": 3, "hair": 2, "glasses": -1},
 		"outfit_male_scout": {"body": 2, "hat": 0, "hair": 0, "glasses": -1},
 		"outfit_male_wind_ninja": {"body": 3, "hat": 0, "hair": 4, "glasses": -1}}
 	for outfit: String in sets:

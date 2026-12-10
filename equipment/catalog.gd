@@ -37,8 +37,7 @@ const DIAGONAL_ICONS := {
 	"weapon_dart": preload("res://art/equipment/arsenal/icons/dart.png"),
 }
 const DEMO_DEFAULT_WEAPON := "weapon_cannon"
-const HIDDEN_HATS := ["hat_scout", "hat_compass", "hat_captain",
-	"piece_outfit_male_captain_hat"]
+const HIDDEN_HATS := ["hat_scout", "hat_compass"]
 ## Sets that miss the Set requirements (docs/plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set): they still
 ## draw the old atlas body and bring no head of their own. Hidden for rework; owned copies stay saved.
 const HIDDEN_SETS := ["outfit_male_captain", "outfit_male_scout"]

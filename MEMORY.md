@@ -6,6 +6,7 @@
 
 Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEMORY.md docs/STATUS.md`.
 
+- **SD-19 · Tài khoản và lưu trữ online (2026-12-10)** — Đã viết [kế hoạch](docs/plan/sd-19-online-account.md): lược đồ PostgreSQL, giao thức WebSocket, xử lý thao tác có biên nhận, task OA-0 đến OA-7 kèm nghiệm thu. Chưa có mã. Đã chốt D1–D2: Godot là FE, backend TypeScript repo riêng `skyline-duel-backend` + MongoDB replica set; trận PvP (D8) chốt ở SD-06. Đã tra DDTank41 và gunny-online (mục 14, [nguồn Gunny](docs/design/gunny-reference-sources.md#tài-khoản-và-lưu-dữ-liệu-người-chơi)). Việc tiếp: chốt D3 (NestJS hay Fastify), làm OA-0 (khung BE) và OA-1 (hàm thuần nhận `now`/`roll`, `operations.gd`, xuất `tests/vectors`).
 - **SD-02 · Icon dock Sảnh (2026-12-09)** — Đã tích hợp `3cb4f14` từ bản cổng A lượt 1 (người dùng duyệt nguyên trạng, bỏ tờ lượt 2 ở `out/concept/luot-2/`): `art/ui/dock/dock_*.png`, `tools/cut_dock_icons.py`, đĩa kem sau icon, glyph `bag`/`shop`/`anvil` đã xóa. Còn: chụp rê chuột/đang chọn, chơi thử; cột phải (Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè) vẫn glyph code. `ui_smoke` đang lỗi "arena entry" cả khi dùng `lobby_hud.gd` cũ, chạy lại khi phiên khác xong. [Thiết kế](docs/design/hub-and-hud.md#concept-icon-dock-sd-02)
 - **SD-16 · SD-14 · Đá C4–C5 và nút Admin (2026-12-09)** — Sửa local, chưa commit: offers C4–C5 trong `catalog.json`, `ui/shop_panel.gd` (`_card_price`, dòng cấp trên thẻ, lọc Đá hợp thành), `equipment/admin_tools.gd` (`set_balance`, `max_balances`, `supplies`), `ui/admin_panel.gd`, nút `admin_button` trong `ui/lobby.gd`. Ảnh `captures/2026-12-09/admin-shop/`. `ui_smoke` có hai lỗi Xưởng có sẵn từ thay đổi chưa commit khác. Chờ chơi thử.
 - **SD-11 · Set Nhẫn Giả Gió (2026-12-09)** — Đã tích hợp: thân 3 (`StyleB.BODY_SHEETS`), đầu `HAIR_NINJA` 4 có gốc riêng, bán 320. Hai test đạt. Chờ chơi thử. Kịch bản chụp: `tools/captures/sd11_nhan_gia_gio_b.gd`. [Thiết kế](docs/design/set-nhan-gia-gio.md)
@@ -42,11 +43,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-10 · SD-19 · Kế hoạch tài khoản online** — Phân tích `profile.json` và 20 thao tác ghi hồ sơ, viết `docs/plan/sd-19-online-account.md`, thêm SD-19 vào lộ trình và tiến độ, chuyển E4 của SD-11 sang SD-19. Chốt Godot là FE, BE TypeScript + MongoDB; tra cách DDTank41 và gunny-online lưu dữ liệu. Chỉ đổi tài liệu.
 - **2026-12-10 · SD-16 · Mua số lượng lớn** — Thẻ Mua của đá/bùa/hòm mở hộp Chọn số lượng (gõ số, +10/+50/+100, Tối đa); dòng giỏ có ô gõ số, +10, +50, Max; `MAX_STACK` 99→999, `Shop.max_count`. `ui_smoke` đạt; chưa chụp render (máy thiếu `xvfb-run`), chưa commit. [Cách hoạt động](docs/plan/sd-16-shop.md#cách-hoạt-động)
 - **2026-12-09 · SD-11 · Hạng vũ khí theo cường hóa** — Túi: viền ô và ánh sáng dưới chân theo cấp vũ khí đang đeo (+4 vàng mờ, +8 tím bong bóng, +12 đỏ sét), nhân vật thu 3/4. `equipment/gear_rank.gd`, `ui_smoke` đạt, người dùng duyệt. Còn mở: hiện ngoài Túi không. [Thiết kế](docs/plan/sd-11-equipment.md#hạng-vũ-khí-theo-cường-hóa-4-8-12)
 - **2026-12-09 · SD-02 · Icon dock** — Codex vẽ bốn icon, người dùng duyệt bản lượt 1; tích hợp `3cb4f14` (`tools/cut_dock_icons.py`, `art/ui/dock/`, đĩa kem). `ui_smoke` lỗi "arena entry" cả với `lobby_hud.gd` cũ, chờ phiên khác xong rồi chạy lại. [Bàn giao](docs/STATUS.md#bàn-giao).
 - **2026-12-09 · SD-11 · Khung tab Xưởng** — Bỏ tab Dung luyện và Ghép Kính Lam, thêm Khảm nạm và Dát vàng "Sắp có" theo concept đã duyệt; chưa commit, Dung luyện ẩn nhưng giữ code. [Ghi chú](docs/plan/sd-11-equipment.md#concept-tab-khảm-nạm-và-dát-vàng-người-dùng-duyệt-và-đã-tích-hợp-khung-2026-12-09)
-- **2026-12-09 · SD-11 · XR-N6** — Tra cơ chế Khảm nạm DDTank41 (khảm, tháo, 306 châu báu, kịch bản hiệu ứng `Game.Logic`), bỏ mũi khoan, chốt bản đầu Thuộc tính. Chỉ đổi tài liệu `plan/sd-11-equipment.md`. [Bàn giao](docs/STATUS.md#bàn-giao)
 
 ## Duy trì bộ nhớ
 

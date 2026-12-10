@@ -844,6 +844,8 @@ Hai render Godot dùng sprite Skyline và số liệu mẫu. Xưởng trong game
 
 ### P5 · Hồ sơ và kho đồ theo tài khoản
 
+> Từ 2026-12-10, thiết kế triển khai online nằm ở [SD-19 — Tài khoản và lưu trữ online](sd-19-online-account.md). Mục P5 và phần lưu trữ của P7 dưới đây giữ làm tham khảo; khi khác nhau, theo SD-19.
+
 Đề xuất một hồ sơ, một kho và một bộ đồ đang dùng cho mỗi tài khoản ở mốc đầu. PostgreSQL là nguồn dữ liệu online. Client nạp dữ liệu của phiên đăng nhập và giữ bản nháp khi thay đồ. Dạng bảng dưới đây là hợp đồng đề xuất, chi tiết migration viết khi triển khai P5.
 
 | Bảng | Trường và ràng buộc chính |
@@ -1154,7 +1156,7 @@ Nhận xét:
 | E1 | Danh sách ô cho bản đầu. | **Đã chốt.** Vũ khí, mũ giáp, áo giáp, kính và tóc. Nhẫn, vòng tay và dây chuyền thêm ở P3. Mặt và cánh thuộc phần mở rộng. |
 | E2 | Ảnh hưởng của giáp và trang trí. | **Đã chốt.** Áo và mũ là giáp có chỉ số. Kính, tóc, mặt và cánh chỉ đổi ngoại hình. |
 | E3 | Quy cách hình, neo và tư thế. | Đã dùng cắt ghép 2D theo mốc chân, đầu, thân và nòng với bốn tư thế. [Danh mục và vùng ảnh](../../equipment/catalog.json) |
-| E4 | Backend ngoài trận. | API nhỏ + PostgreSQL + xác thực quản lý sẵn. Kiểm chứng tài khoản khách liên kết và luồng khóa bộ đồ ở P5. [So sánh](#lựa-chọn-backend) |
+| E4 | Backend ngoài trận. | **Chuyển sang [SD-19](sd-19-online-account.md#4-quyết-định) (2026-12-10).** Đã chốt: Godot là FE, backend TypeScript repo riêng + MongoDB. Bảng so sánh cũ ở [Lựa chọn backend](#lựa-chọn-backend). |
 | E5 | Vai trò May mắn: bạo kích, xuyên Phòng thủ hay cả hai (G18). | May mắn chỉ cho bạo kích. Xuyên Phòng thủ dùng `penetration` riêng và làm trước. |
 | E6 | Cách rút bạo kích: ngẫu nhiên thuần, PRD hay tích bạo tất định. | PRD có trần 0,85, mở ở bậc `round(p / C)`. Nếu chơi thử thấy may rủi khó chịu thì chuyển sang tích bạo. |
 | E7 | Trần tích hệ số Tăng sát thương × Nộ × bạo kích. | ×2,0. |

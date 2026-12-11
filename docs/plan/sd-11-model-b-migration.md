@@ -478,7 +478,9 @@ Tiêu chí nghiệm thu bước 1: mọi PNG trong `art/equipment`, `art/items` 
 
 Quy chuẩn: lớp đầu Model B (tóc, mũ, kính) crop bằng `tools/align_to_mannequin.py crop --scale 2`; `scale: 1` trong `layers.json` là sai chuẩn.
 
-**Còn mở.** Bước 3: độ dày viền theo pixel màn hình cuối, ghi vào brief; đụng tài sản hình nên qua hai cổng duyệt. Bước 4: chạy `sd11_mb20_do_texel.gd` định kỳ hoặc thành test, so mọi lớp với mốc 5,5 (đầu) trong trận. Mũ Bưu tá không hiện ở góc chính diện trong Túi (có từ trước bước 2, chưa xử lý). Ảnh tay mới `body/chuan/fit/hand/` của phiên khác phải bật mipmap khi tích hợp.
+**Bước 3 (xong 2026-12-11, nhánh `sd-11/mb20-vien`).** Viền vẽ sẵn trong ảnh, chưa có chuẩn. `tools/measure_outline.py` đo độ dày viền ở mép (px ảnh gốc), chia cho tỉ lệ texel ra px màn hình. Trong trận ở 1080p: đầu, mặt 2,9 px; tóc, mũ 0,9–2,4; thân 1,2–1,3; Pháo, Lựu Đạn, Sấm Sét 0,7–1,5; vật ném TV, Thuốc, Phi Tiêu, Trái Cây, Kho Đạn 0,4–0,5; icon 1254 px 0,4–0,6 (ảnh và bảng: `captures/2026-12-11/mb20-vien/`). Chuẩn chốt: viền trong trận khoảng 1,5 px màn hình (chấp nhận 1,2–2,0), tức độ dày ảnh gốc = 1,5 × tỉ lệ texel (khoảng 8 px ở mật độ đầu). `tools/thicken_outline.py` làm đậm viền vào trong cho 7 ảnh `arsenal/` (tv, dart, medicine, fruit, arsenal, lightning, cannon), không đổi cỡ ảnh, `region`, `anchor`, `grip`, bỏ qua chi tiết mảnh. 5 icon 1254 px (lifesteal, angle_lock, burn, seal, weaken) đưa về ô 192 px lề 6 px như skill icon; không làm đậm viền icon vì ô nền tối và thử làm đậm làm mất chi tiết mảnh. Người dùng duyệt ảnh so sánh.
+
+**Còn mở.** Viền đầu (2,9 px) dày hơn thân, tóc (0,9–1,3 px): làm mảnh phải vẽ lại đầu, làm đậm thân, tóc có thể lệch khớp và lớp tóc dưới mũ; làm thành bản nháp riêng nếu người dùng muốn. Bước 4: chạy `sd11_mb20_do_texel.gd` và `tools/measure_outline.py` định kỳ hoặc thành test, so mọi lớp với mốc 5,5 texel (đầu) và viền 1,5 px trong trận. Mũ Bưu tá không hiện ở góc chính diện trong Túi (có từ trước bước 2, chưa xử lý).
 
 ## Dọn model cũ
 

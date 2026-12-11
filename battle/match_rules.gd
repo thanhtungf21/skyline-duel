@@ -21,17 +21,8 @@ const HITBOX := Rect2(Vector2(-FIGHTER_SIZE.x / 2.0, -FIGHTER_SIZE.y), FIGHTER_S
 const SUPPORT_OFFSETS := [-24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0]
 ## Tolerate the map's pixel steps while rejecting ledges, crater walls and ceiling fragments.
 const SUPPORT_TOLERANCE := 2.5
-## Launch point of weapons not held by the fist (thrown kits, quiver, screen): fixed, whatever the aim.
+## Launch point of a weapon without its own "launch_point" (thrown kits, quiver, screen): fixed, whatever the aim.
 const MUZZLE_OFFSET := Vector2(31, -17)
-## Held guns without a fixed pose ("launch_point", MB-18 P2) turn about the fist (SD-11 MB-13, R1). The fist sits HOLD_REACH from the shoulder, the
-## arm lifting HOLD_ARM_DEGREES.x above the ground at aim 0° and .y at 90° (linear between), and the
-## launch point is the fist plus the weapon's fist → muzzle vector turned with the aim. Right-facing
-## fighter space, feet at the origin. HOLD_SHOULDER matches StyleB.shoulder() (tests/avatar_layers.gd).
-const HOLD_SHOULDER := Vector2(3.5, -5.75)
-const HOLD_REACH := 20.5
-const HOLD_ARM_DEGREES := Vector2(14.0, 8.0)
-## Fist → muzzle at aim 0° for a held weapon whose combat data has no "muzzle_from_grip" (Pháo).
-const DEFAULT_MUZZLE_FROM_GRIP := Vector2(16.24, -3.16)
 const BLAST_RADIUS := 82.0
 ## DDTank41 map 1021 and standard shell: map weight 10, shell weight 70.
 const MAX_SPEED := 2000.0
@@ -401,47 +392,21 @@ func _ground_below(x: float, min_y: float) -> float:
 	return ground
 
 
-## Launch point of the active fighter aiming at `angle_degrees`.
-func muzzle(angle_degrees: float) -> Vector2:
-	return _muzzle_at(active, facing[active], angle_degrees)
+## Launch point of the active fighter.
+func muzzle() -> Vector2:
+	return _muzzle_at(active, facing[active])
 
 
-func _muzzle_at(index: int, direction: float, angle_degrees: float) -> Vector2:
-	return feet[index] + muzzle_offset(index, angle_degrees) * Vector2(direction, 1.0)
+func _muzzle_at(index: int, direction: float) -> Vector2:
+	return feet[index] + muzzle_offset(index) * Vector2(direction, 1.0)
 
 
-## Launch point from the feet, right-facing, for a fighter aiming at `angle_degrees`.
-## Weapons held in a fixed pose (SD-11 MB-18 P2) launch from the muzzle lip of that pose whatever the
-## aim: their combat data carries "launch_point". The rest keep MUZZLE_OFFSET or turn about the fist.
-func muzzle_offset(index: int, angle_degrees: float) -> Vector2:
+## Launch point from the feet, right-facing. A weapon held in a fixed pose (SD-11 MB-18 P2, MB-19) launches
+## from the muzzle lip of that pose whatever the aim: its combat data carries "launch_point". The rest
+## keep MUZZLE_OFFSET.
+func muzzle_offset(index: int) -> Vector2:
 	var point: Array = weapons[index].get("launch_point", [])
-	if point.size() == 2:
-		return Vector2(point[0], point[1])
-	if not held_by_fist(index):
-		return MUZZLE_OFFSET
-	return hold_muzzle(angle_degrees, muzzle_from_grip(index))
-
-
-## Whether the fighter's weapon turns about the fist. Weapons with "launch": "fixed" in their combat
-## data keep MUZZLE_OFFSET.
-func held_by_fist(index: int) -> bool:
-	return weapons[index].get("launch", "fist") != "fixed"
-
-
-func muzzle_from_grip(index: int) -> Vector2:
-	var vector: Array = weapons[index].get("muzzle_from_grip", [])
-	return Vector2(vector[0], vector[1]) if vector.size() == 2 else DEFAULT_MUZZLE_FROM_GRIP
-
-
-## Fist position from the feet, right-facing, at an aim angle.
-static func hold_fist(angle_degrees: float) -> Vector2:
-	var arm := deg_to_rad(lerpf(HOLD_ARM_DEGREES.x, HOLD_ARM_DEGREES.y, clampf(angle_degrees, 0.0, 90.0) / 90.0))
-	return HOLD_SHOULDER + Vector2(cos(arm), -sin(arm)) * HOLD_REACH
-
-
-## Muzzle from the feet, right-facing, of a weapon held at an aim angle.
-static func hold_muzzle(angle_degrees: float, from_grip: Vector2) -> Vector2:
-	return hold_fist(angle_degrees) + from_grip.rotated(-deg_to_rad(angle_degrees))
+	return Vector2(point[0], point[1]) if point.size() == 2 else MUZZLE_OFFSET
 
 
 func min_angle() -> float:
@@ -703,7 +668,7 @@ func _launch_round() -> void:
 	for lane: int in lanes:
 		var angle := _volley_angle + lane * SPREAD_DEGREES
 		flights.append({
-			"position": _muzzle_at(_volley_shooter, direction, _volley_angle),
+			"position": _muzzle_at(_volley_shooter, direction),
 			"velocity": _launch_velocity(angle, speed * multipliers[lane + 1], direction),
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,
@@ -818,7 +783,7 @@ func find_aim_solution(preferred_angle: float) -> Dictionary:
 	var best := {}
 	var best_score := 0.0
 	for degrees in angles:
-		var origin := muzzle(degrees)
+		var origin := muzzle()
 		for percent in range(101):
 			var launch := _launch_velocity(degrees, launch_speed(percent / 100.0), direction)
 			var point := _aim_impact(origin, launch, acceleration, terrain_buckets, inverses)
@@ -856,7 +821,7 @@ func aim_path(angle_degrees: float, power: float) -> Dictionary:
 	if phase != Phase.AIM:
 		return {}
 	var angle := clampf(angle_degrees, min_angle(), max_angle())
-	var origin := muzzle(angle)
+	var origin := muzzle()
 	var launch := _launch_velocity(angle, launch_speed(power), facing[active])
 	var points: Array[Vector2] = [origin]
 	var impact := _aim_impact(origin, launch, Vector2(wind * WIND_ACCELERATION, GRAVITY),

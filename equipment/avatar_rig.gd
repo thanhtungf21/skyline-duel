@@ -369,8 +369,8 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	if can_attack and (firing or charging) and not options.get("external_weapon", false):
 		weapon = visible_art("weapon")
 		if weapon.is_empty():
-			# An empty equipment slot still uses the standard attack in local matches.
-			weapon = Catalog.options("weapon")[0].appearance_id
+			# An empty equipment slot still uses the default weapon in local matches.
+			weapon = Catalog.item(Catalog.DEMO_DEFAULT_WEAPON).appearance_id
 		var radians := -deg_to_rad(angle if charging else _fire_angle)
 		var tip := muzzle if prone else offset + Vector2(0, lift) + muzzle - Vector2.from_angle(radians) * recoil
 		weapon_x = Transform2D(radians, tip)

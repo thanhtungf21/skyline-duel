@@ -7,9 +7,8 @@ extends SceneTree
 const SIZES := [Vector2i(960, 540), Vector2i(640, 360)]
 const KIT := {"outfit": "outfit_male_wind_ninja"}
 const PILOT := {"outfit": "outfit_male_pilot"}
-const WEAPONS := ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_standard",
-	"weapon_brick", "weapon_clay", "weapon_coil", "weapon_dart", "weapon_fruit", "weapon_brass",
-	"weapon_silver", "weapon_tv", "weapon_medicine", "weapon_arsenal"]
+const WEAPONS := ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_brick", "weapon_dart",
+	"weapon_fruit", "weapon_tv", "weapon_medicine", "weapon_arsenal"]
 
 var out_dir := ""
 

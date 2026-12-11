@@ -30,8 +30,7 @@ const HATS := ["hat_cloud_cap", "hat_scout", "hat_compass", "hat_aviator", "hat_
 const HAIRS := ["hair_short", "hair_ponytail", "hair_tousled", "hair_bob", "hair_swept", "hair_silver"]
 const GLASSES := ["glasses_round", "glasses_angular", "glasses_oval", "glasses_gala", "glasses_red",
 	"glasses_lam", "glasses_mist"]
-const WEAPONS := ["weapon_standard", "weapon_brass", "weapon_clay", "weapon_silver", "weapon_coil",
-	"weapon_brick", "weapon_grenade", "weapon_cannon", "weapon_dart", "weapon_medicine", "weapon_arsenal",
+const WEAPONS := ["weapon_brick", "weapon_grenade", "weapon_cannon", "weapon_dart", "weapon_medicine", "weapon_arsenal",
 	"weapon_lightning", "weapon_tv", "weapon_fruit"]
 const BAG_SCALE := 3.88
 

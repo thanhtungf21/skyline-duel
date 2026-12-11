@@ -7,8 +7,9 @@ const FONT = preload("res://art/fonts/baloo_extrabold.tres")
 
 const SIZE := Vector2i(1920, 1080)
 const ZOOM := 2.0
-const WEAPONS := {"minotaur": "weapon_minotaur", "brick": "weapon_brick", "cannon": "weapon_cannon", "lightning": "weapon_lightning"}
-const NAMES := {"minotaur": "Búa Minotaur", "brick": "Lu Gạch", "cannon": "Pháo", "lightning": "Sấm Sét"}
+const WEAPONS := {"minotaur": "weapon_minotaur", "brick": "weapon_brick", "cannon": "weapon_cannon", "lightning": "weapon_lightning",
+	"grenade": "weapon_grenade"}
+const NAMES := {"minotaur": "Búa Minotaur", "brick": "Lu Gạch", "cannon": "Pháo", "lightning": "Sấm Sét", "grenade": "Lựu Đạn"}
 const OUTFITS := [[{"outfit": "outfit_male_pilot"}, "Phi công nam", 1.0],
 	[{"outfit": "outfit_male_pilot", "frame": "female"}, "Phi công nữ", -1.0],
 	[{"outfit": "outfit_male_wind_ninja"}, "Nhẫn Giả Gió", 1.0]]
@@ -84,7 +85,7 @@ func _strip(id: String, pow_shot: bool) -> void:
 	board.scale = Vector2.ONE * ZOOM
 	board.cells.clear()
 	board.captions.clear()
-	var steps: Array = STEPS if id != "lightning" else SHOT_STEPS
+	var steps: Array = STEPS if id not in ["lightning", "grenade"] else SHOT_STEPS
 	var title := "MB-19 tích hợp · %s · %s · BattleRig ×2" % [NAMES[id], "Pow" if pow_shot else "Thường"]
 	_caption(Vector2(14, 22), title, 26)
 	for column in steps.size():
@@ -111,7 +112,7 @@ func _actual_size() -> void:
 		_caption(Vector2(14, 24), "Cỡ thật %d · Lu Gạch, Pháo, Sấm Sét · Phi công phải, nữ trái" % grid, 20)
 		var row := 0
 		for id: String in WEAPONS:
-			var steps: Array = STEPS if id != "lightning" else SHOT_STEPS
+			var steps: Array = STEPS if id not in ["lightning", "grenade"] else SHOT_STEPS
 			for column in steps.size():
 				for side in 2:
 					var cell := _rig(OUTFITS[side][0], id, steps[column], false)

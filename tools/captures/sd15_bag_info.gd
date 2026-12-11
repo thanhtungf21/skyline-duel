@@ -33,7 +33,7 @@ func _run() -> void:
 			menu.browser.show_owned("weapon_cannon")
 			await _save("02-tui-weapons-cannon", Vector2i(960, 540))
 			await _save("02-tui-weapons-cannon", Vector2i(640, 360))
-			menu.browser.show_owned("weapon_standard")
+			menu.browser.show_owned("weapon_lightning")
 	await _save("02-tui-props", Vector2i(640, 360))
 	menu.browser._set_bag_tab("clothes")
 	await _save("03-tui-clothes", Vector2i(640, 360))

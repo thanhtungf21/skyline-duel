@@ -250,12 +250,12 @@ func _check_wind() -> void:
 func _check_admin_aim() -> void:
 	var duel := _duel()
 	var calm := duel.find_aim_solution(45.0)
-	# 44% since the launch point turns with the aim (MB-13, R1); 45% from the old fixed point.
-	_check(calm.get("angle") == 45.0 and calm.get("power") == 44 and calm.get("direct", false),
+	# 45% from the fixed launch point of a weapon without its own pose.
+	_check(calm.get("angle") == 45.0 and calm.get("power") == 45 and calm.get("direct", false),
 		"Admin aim keeps the preferred angle when it has a direct hit")
-	var trace := duel.aim_path(45.0, 0.44)
+	var trace := duel.aim_path(45.0, 0.45)
 	var path: PackedVector2Array = trace.get("path", PackedVector2Array())
-	_check(path.size() > 2 and path[0] == duel.muzzle(45.0) and path[path.size() - 1] == trace.impact
+	_check(path.size() > 2 and path[0] == duel.muzzle() and path[path.size() - 1] == trace.impact
 		and trace.impact.distance_to(calm.point) < 0.01 and duel.flights.is_empty() and duel.phase == Rules.Phase.AIM,
 		"The admin path starts at the muzzle and ends at the solver's impact without firing")
 
@@ -820,7 +820,7 @@ func _check_basic_weapons() -> void:
 	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, weapons)
 	_check(state.active == 0 and state.min_angle() == 25, "Giỏ Đồ opens on agility with its own angle range")
 	state.move_active(-1)
-	var origin := state.muzzle(10.0)
+	var origin := state.muzzle()
 	state.rage[0] = Rules.MAX_RAGE
 	state.toggle_rage()
 	state.fire(10.0, 0.8)
@@ -1311,7 +1311,7 @@ func _check_ground_contact() -> void:
 	_check(not state.fighter(0).has_point(target), "The shot reaches outside the upright footprint")
 	_check(is_equal_approx(state._falloff(target, 0), 1.0), "Blast falloff uses the tilted hitbox")
 	state.wind = 0.0
-	var launch := state.muzzle(40.0)
+	var launch := state.muzzle()
 	state.fire(40.0, 0.65)
 	_check(state.projectile.is_equal_approx(launch), "Shot launches at the world-space aim guide on a slope")
 	state.flights[0].position = target - Vector2(5.0, 0.0)

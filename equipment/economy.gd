@@ -134,7 +134,7 @@ static func upgrade_stats(profile: Dictionary, loadout: Dictionary) -> Dictionar
 		var id: String = loadout.get(slot, "")
 		if not can_forge(Catalog.item(id)):
 			continue
-		var record := Profile.item_record(profile, Catalog.weapon_base_id(id))
+		var record := Profile.item_record(profile, id)
 		if not Profile.is_active(record):
 			continue
 		if slot in ["hat", "shirt"]:
@@ -151,7 +151,7 @@ static func weapon_damage(definition: Dictionary, enhance_level: int) -> int:
 
 
 static func weapon_level(profile: Dictionary, definition: Dictionary) -> int:
-	var id := Catalog.weapon_base_id(definition.get("item_id", ""))
+	var id: String = definition.get("item_id", "")
 	var record := Profile.item_record(profile, id)
 	if not Profile.is_active(record):
 		return 0
@@ -160,7 +160,7 @@ static func weapon_level(profile: Dictionary, definition: Dictionary) -> int:
 
 
 static func weapon_attributes(definition: Dictionary, enhance_level: int) -> Dictionary:
-	var id := Catalog.weapon_base_id(definition.get("item_id", ""))
+	var id: String = definition.get("item_id", "")
 	var base: Dictionary = Catalog.item(id).get("attributes", {})
 	var percent := 156 if enhance_level >= 12 else (120 if enhance_level >= 8 else 100)
 	var values := {}
@@ -323,7 +323,6 @@ static func stone_fee(action: StoneAction, tier: int) -> int:
 ## `lucky` is the luck charm id for a Hợp thành attempt, "" for none; other actions ignore it.
 static func stone_problem(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String,
 		lucky := "") -> String:
-	target_id = Catalog.weapon_base_id(target_id)
 	var stone := Stones.item(stone_id)
 	if stone.is_empty():
 		return "Chọn đá"
@@ -378,7 +377,6 @@ static func _enhance_stacks(request: Dictionary) -> Dictionary:
 ## Current level, the chance of the next attempt and the level after a miss; the forge screen and the
 ## transaction read the same numbers.
 static func enhance_preview(profile: Dictionary, target_id: String, request: Dictionary) -> Dictionary:
-	target_id = Catalog.weapon_base_id(target_id)
 	var cap := enhancement_cap(Catalog.item(target_id))
 	var level := Stones.enhance_level(Profile.item_record(profile, target_id), cap)
 	var chance := 0.0
@@ -392,7 +390,6 @@ static func enhance_preview(profile: Dictionary, target_id: String, request: Dic
 
 
 static func enhance_problem(profile: Dictionary, target_id: String, request: Dictionary) -> String:
-	target_id = Catalog.weapon_base_id(target_id)
 	var record := Profile.item_record(profile, target_id)
 	var target := Catalog.item(target_id)
 	if not can_enhance(target) or not Profile.is_active(record):
@@ -440,7 +437,6 @@ static func enhance(target_id: String, request: Dictionary, receipt: String) -> 
 
 
 static func _enhance(profile: Dictionary, target_id: String, request: Dictionary, receipt: String, roll: float) -> Error:
-	target_id = Catalog.weapon_base_id(target_id)
 	if not stone_receipt(profile, receipt).is_empty():
 		return ERR_ALREADY_EXISTS
 	if not enhance_problem(profile, target_id, request).is_empty():
@@ -469,7 +465,6 @@ static func _enhance(profile: Dictionary, target_id: String, request: Dictionary
 
 static func _use_stone(profile: Dictionary, action: StoneAction, target_id: String, stone_id: String,
 		receipt: String, roll: float, lucky := "") -> Error:
-	target_id = Catalog.weapon_base_id(target_id)
 	if not stone_receipt(profile, receipt).is_empty():
 		return ERR_ALREADY_EXISTS
 	if action == StoneAction.ENHANCE:
@@ -516,15 +511,13 @@ static func _transfer_level(profile: Dictionary, id: String) -> int:
 
 
 static func transfer_fee(profile: Dictionary, a: String, b: String) -> int:
-	return maxi(_transfer_level(profile, Catalog.weapon_base_id(a)), _transfer_level(profile, Catalog.weapon_base_id(b))) \
+	return maxi(_transfer_level(profile, a), _transfer_level(profile, b)) \
 		* TRANSFER_FEE_PER_LEVEL
 
 
 static func transfer_problem(profile: Dictionary, a: String, b: String) -> String:
 	if a.is_empty() or b.is_empty():
 		return "Chọn đủ hai vũ khí"
-	a = Catalog.weapon_base_id(a)
-	b = Catalog.weapon_base_id(b)
 	if a == b:
 		return "Chọn hai vũ khí khác nhau"
 	for id in [a, b]:
@@ -555,8 +548,6 @@ static func _transfer(profile: Dictionary, a: String, b: String, receipt: String
 		return ERR_ALREADY_EXISTS
 	if not transfer_problem(profile, a, b).is_empty():
 		return ERR_CANT_ACQUIRE_RESOURCE
-	a = Catalog.weapon_base_id(a)
-	b = Catalog.weapon_base_id(b)
 	var fee := transfer_fee(profile, a, b)
 	var before := {a: _transfer_level(profile, a), b: _transfer_level(profile, b)}
 	var ra := Profile.item_record(profile, a)

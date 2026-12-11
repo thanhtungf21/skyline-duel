@@ -282,6 +282,10 @@ Thứ tự gợi ý: 1–3 (cân bằng, cần quyết định của người d�
 - **Áp dụng cho:** Lu Gạch (bao Pow đầy gạch ôm ngực, che 19 px² ở dáng A, không cần hạ 4 px), Búa Minotaur, và mọi vật ném lớn sau này (Tivi Tủ Lạnh, Giỏ Đồ, Túi Vũ Khí).
 - Mẫu quy trình: [mẫu vũ khí A1](../skills/skyline-equipment-art/prompts/weapon.md#a1--chọn-dáng). Bản ghi quyết định ở [MB-18](../plan/sd-11-model-b-migration.md).
 
+## Hố hình thang của Lu Gạch (người dùng chốt 2026-12-11)
+
+Hố của Lu Gạch **không tròn** mà là hình thang nông, giống vết gạch nện: **miệng 56 px, đáy 42 px (75% miệng), sâu 24 px**, hai thành xiên, miệng nằm cao hơn điểm nổ một phần ba độ sâu. `combat.crater` = 28 (nửa miệng), `combat.crater_depth` = 24. Diện tích khoảng 1.180 px², nhỏ hơn hố tròn bán kính 32 cũ (3.217 px²); bán kính sát thương 82 px giữ nguyên. Pow một viên giữ hố thường (`pow_crater` mặc định 1); Pow ba viên và vật phẩm tỏa nhân 0,7 cho cả miệng và độ sâu. Ảnh Gunny không có hình hố nào để đối chiếu (`ball.xml` ID 3 ghi `Crater=""`), nên hình thang là thiết kế của Skyline. Mã: `MatchRules._cut_platform`, `rainbow.gdshader`; kiểm bằng `_test_trapezoid_crater` trong `tests/match_rules_items.gd`.
+
 ## Chưa làm
 
 - Chưa có ảnh SWF gốc độ phân giải cao, chỉ có atlas đã thu nhỏ cho điện thoại E72.

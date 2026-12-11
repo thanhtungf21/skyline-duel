@@ -18,13 +18,13 @@ Luật không gọi giao diện. Mỗi thay đổi người chơi cần thấy �
 
 | Sự kiện | Phát từ | Trường | Giao diện làm gì |
 | --- | --- | --- | --- |
-| `blast` | `_apply_blast` | `point`, `lost`, `crit`, `crater`, `terrain_hit`, `nuclear`, `radius` | Vụ nổ theo vũ khí, số sát thương bay. Khi `nuclear` thì bật `nuke_fx`, khựng hình và rung camera. |
+| `blast` | `_apply_blast` | `point`, `lost`, `crit`, `crater`, `crater_depth`, `terrain_hit`, `nuclear`, `radius` | Vụ nổ theo vũ khí, số sát thương bay. Khi `nuclear` thì bật `nuke_fx`, khựng hình và rung camera. |
 | `terrain_changed` | `_cut_platform` | — | Vẽ lại lớp sân và minimap. |
 | `fall` | `_settle`, `move_active` | `player`, `from`, `to`, `out`, `lost` khi `out` | `start_fall(from, to, delay)` trên rig. `out = true` thêm dòng "Pn rơi khỏi sân". |
 
 ## Địa hình bị phá và rơi (SD-09, nguyên mẫu `Rect2`)
 
-- **Hình học.** `MatchRules.terrain` là danh sách `Rect2`. `_cut_platform(point, radius)` cắt các hình chạm hố thành cột 4 px theo phương trình đường tròn và ghi `craters`. Sàn chính chỉ bị cắt khi `_floor_breakable()` đúng: `Maps.floor_breakable(map_id)` (hiện chỉ Bến Mây) và không phải phòng tập.
+- **Hình học.** `MatchRules.terrain` là danh sách `Rect2`. `_cut_platform(point, radius, depth)` cắt các hình chạm hố thành cột 4 px và ghi `craters` (`Vector4(x, y, bán kính, độ sâu)`). Độ sâu 0 là hố tròn theo phương trình đường tròn. Khi vũ khí khai báo `crater_depth` (Lu Gạch) hố là hình thang nông: `crater` là nửa miệng, đáy bằng `TRAPEZOID_FLOOR` (75%) miệng, miệng nằm cao hơn điểm nổ một phần ba độ sâu, hai thành xiên. Shader cầu vồng (`rainbow.gdshader`) đọc cùng bốn số để vẽ hố. Sàn chính chỉ bị cắt khi `_floor_breakable()` đúng: `Maps.floor_breakable(map_id)` (hiện chỉ Bến Mây) và không phải phòng tập.
 - **Phân xử.** `_apply_blast` trừ HP cả hai trước, rồi khoét hố, rồi `_settle(index)` cho từng ghế: tìm mặt đỡ bằng `_ground_below(x, chân.y)`. Có mặt đỡ thấp hơn thì hạ chân, giữ HP. Không còn gì thì đặt chân dưới đáy sân (`Maps.HEIGHT + FALL_OUT_DEPTH`), bật `fallen`, HP về 0 và cộng phần HP mất vào `damage_dealt` của người bắn nếu là đối thủ. `_end_volley` đặt `finish_reason = "fall"` khi có ghế rơi.
 - **Đi bộ.** `move_active` bỏ qua bước không có mặt đỡ (`_ground_below` trả `INF`), nên không tự bước xuống vực. Bước xuống sâu hơn `MAX_CLIMB` thì phát `fall` để rig diễn cú rơi.
 - **Hiển thị.** `avatar_rig.gd` dùng `start_fall` / `is_falling` / `visual_feet` để rơi theo trọng lực `FALL_GRAVITY` 1.800 px/s², nén nhẹ khi đáp. `arena.gd` chờ cả hai rig hết rơi mới hiện thẻ thưởng. `skyport_art.gd` vẽ sàn bằng `_draw_platform` như các bệ, `_floor_struts` chỉ vẽ thanh trang trí ở phần sàn còn lại. Minimap đọc thẳng `terrain` nên tự thấy hố.

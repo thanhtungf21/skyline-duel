@@ -874,6 +874,9 @@ func _check_basic_weapons() -> void:
 	brick_shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
 	_check(is_equal_approx(float(brick_shell.take_events().back().crater), float(brick_pow[0].crater)),
 		"A Pow without pow_crater keeps the base crater")
+	_check(float(brick_pow[0].crater) == 28.0 and float(brick_pow[0].crater_depth) == 24.0,
+		"Lu Gạch digs a trapezoid: mouth 56 (half 28), depth 24")
+	_test_trapezoid_crater()
 
 	for map in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
 		var cover := Maps.SKYPORT_TOWER if map == Maps.Id.SKYPORT else Maps.ROOFTOP_COVER
@@ -1466,3 +1469,35 @@ func _check_shot_buffs() -> void:
 	passing.toggle_item(Item.DAMAGE_50)
 	passing.pass_turn()
 	_check(passing.shot_buffs.is_empty(), "A pass locks nothing")
+
+
+## A weapon with `crater_depth` digs a shallow trapezoid: mouth 56, floor 75% of it (42), depth 24, mouth a third
+## of the depth above the blast point. Slanted walls; a circle weapon (depth 0) keeps its round hole.
+func _test_trapezoid_crater() -> void:
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	state.terrain = [Rect2(0.0, 300.0, 1440.0, 200.0)]
+	_check(state._cut_platform(Vector2(700.0, 308.0), 28.0, 24.0), "A trapezoid cut changes the terrain")
+	_check(state.craters.back() == Vector4(700.0, 308.0, 28.0, 24.0), "The hole is recorded with its depth")
+	_check(not _solid(state, Vector2(700.0, 310.0)), "Hole centre near the mouth is empty")
+	_check(not _solid(state, Vector2(700.0, 322.0)), "Hole centre near the floor is empty")
+	_check(_solid(state, Vector2(700.0, 326.0)), "Below the 24 px depth the ground stays")
+	_check(not _solid(state, Vector2(674.0, 302.0)) and not _solid(state, Vector2(726.0, 302.0)),
+		"The mouth is 56 wide at the top")
+	_check(_solid(state, Vector2(670.0, 302.0)) and _solid(state, Vector2(730.0, 302.0)),
+		"Outside the mouth stays solid")
+	_check(_solid(state, Vector2(674.0, 322.0)) and _solid(state, Vector2(726.0, 322.0)),
+		"The floor is narrower than the mouth (42)")
+	_check(not _solid(state, Vector2(682.0, 322.0)) and not _solid(state, Vector2(718.0, 322.0)),
+		"The floor still opens 42 wide")
+	var round := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	round.terrain = [Rect2(0.0, 300.0, 1440.0, 200.0)]
+	round._cut_platform(Vector2(700.0, 300.0), 28.0)
+	_check(round.craters.back().w == 0.0 and not _solid(round, Vector2(700.0, 326.0)),
+		"Without a depth the hole stays a circle")
+
+
+func _solid(state: Rules, point: Vector2) -> bool:
+	for shape: Rect2 in state.terrain:
+		if shape.has_point(point):
+			return true
+	return false

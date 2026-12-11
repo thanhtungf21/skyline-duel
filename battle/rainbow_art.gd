@@ -35,12 +35,12 @@ func _draw() -> void:
 func _sync_craters() -> void:
 	if _arch_material == null:
 		return
-	var holes: Array[Vector3] = []
+	var holes: Array[Vector4] = []
 	if match_state != null:
 		holes = match_state.craters
 	# Past the cap, the newest holes win; old ones drawn back are a known limit (see docs).
 	var start := maxi(0, holes.size() - MAX_CRATERS)
-	var packed := PackedVector3Array()
+	var packed := PackedVector4Array()
 	packed.resize(MAX_CRATERS)
 	for index in range(start, holes.size()):
 		packed[index - start] = holes[index]

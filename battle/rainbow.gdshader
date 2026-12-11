@@ -12,7 +12,7 @@ uniform float edge_y = 525.0;
 uniform float band_depth = 12.0;
 uniform vec2 sun = vec2(177.0, 123.0);
 uniform int crater_count = 0;
-uniform vec3 craters[128];
+uniform vec4 craters[128];
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -90,7 +90,18 @@ vec4 arch(vec2 pos) {
 		if (i >= crater_count) {
 			break;
 		}
-		float d = length(pos - craters[i].xy) - craters[i].z;
+		float d;
+		if (craters[i].w > 0.0) {
+			// Trapezoid hole: mouth half width z, floor 75% of the mouth, depth w, mouth a third above the blast point.
+			float top_y = craters[i].y - craters[i].w / 3.0;
+			vec2 q = pos - vec2(craters[i].x, top_y);
+			float half_floor = craters[i].z * 0.75;
+			float t = clamp(q.y / craters[i].w, 0.0, 1.0);
+			float half_at = mix(craters[i].z, half_floor, t);
+			d = max(abs(q.x) - half_at, max(-q.y, q.y - craters[i].w));
+		} else {
+			d = length(pos - craters[i].xy) - craters[i].z;
+		}
 		alpha *= clamp(d / aa + 0.5, 0.0, 1.0);
 		edge = min(edge, d);
 	}

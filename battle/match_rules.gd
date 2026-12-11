@@ -81,6 +81,11 @@ const SPREAD_SCALE := 0.5
 const POW_SHOT_SCALE := 0.52
 ## A one-shot Pow scales its crater by the weapon's `pow_crater` (default 1). Lựu Đạn sets 1.2,
 ## close to DDTank's Pow Radii 65 against 55. Three-way Pow and the spread item still cut 0.70.
+## A weapon with `crater_depth` digs a trapezoid instead of a circle: `crater` is the half width of the
+## mouth, the floor is TRAPEZOID_FLOOR of the mouth, and the hole is shallow (Lu Gạch: mouth 56, depth 24).
+## The mouth sits a third of the depth above the blast point so it opens on the surface it hit.
+const TRAPEZOID_FLOOR := 0.75
+const TRAPEZOID_RISE := 1.0 / 3.0
 const SPREAD_DEGREES := 6.0
 ## Largest speed change (fraction of the centre speed) a three-way side bullet may take to land with the centre one.
 const SPREAD_SPEED_BUDGET := 0.17
@@ -144,8 +149,9 @@ var terrain: Array:
 		_contact_feet.fill(Vector2.INF)
 var _contact_feet := PackedVector2Array([Vector2.INF, Vector2.INF])
 var _contacts: Array[Transform2D] = [Transform2D.IDENTITY, Transform2D.IDENTITY]
-## Every blast that cut terrain, as Vector3(x, y, radius), oldest first. Art layers draw holes from it.
-var craters: Array[Vector3] = []
+## Every blast that cut terrain, as Vector4(x, y, radius, depth), oldest first. depth 0 is a circle; above 0 it is
+## the trapezoid hole (radius = half mouth). Art layers draw holes from it.
+var craters: Array[Vector4] = []
 var feet := PackedVector2Array()
 ## Seats that fell out of the bottom of the map this match (SD-09). Their HP is 0.
 var fallen := [false, false]
@@ -1060,12 +1066,13 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 	var crater := float(weapon.get("crater", 0.0)) * crater_scale
 	if nuclear:
 		crater = NUCLEAR_CRATER
-	var terrain_hit := crater > 0.0 and _cut_platform(point, crater)
+	var crater_depth := float(weapon.get("crater_depth", 0.0)) * crater_scale if not nuclear else 0.0
+	var terrain_hit := crater > 0.0 and _cut_platform(point, crater, crater_depth)
 	events.append({"type": "blast", "point": point, "lost": lost, "crit": crit,
-		"crater": crater, "terrain_hit": terrain_hit, "nuclear": nuclear, "radius": radius})
+		"crater": crater, "crater_depth": crater_depth, "terrain_hit": terrain_hit, "nuclear": nuclear, "radius": radius})
 
 
-func _cut_platform(point: Vector2, radius: float) -> bool:
+func _cut_platform(point: Vector2, radius: float, depth := 0.0) -> bool:
 	var updated: Array = []
 	var floor_shape := Maps.floor_bounds(map_id)
 	for shape: Rect2 in terrain:
@@ -1081,10 +1088,19 @@ func _cut_platform(point: Vector2, radius: float) -> bool:
 		while left < right:
 			var width := minf(4.0, right - left)
 			var dx := left + width / 2.0 - point.x
-			var height := sqrt(maxf(0.0, radius * radius - dx * dx))
-			var top := clampf(point.y - height, shape.position.y, shape.end.y)
-			var base := clampf(point.y + height, shape.position.y, shape.end.y)
-			if height == 0.0:
+			var cut_top := point.y
+			var cut_base := point.y
+			if depth > 0.0:
+				cut_top = point.y - depth * TRAPEZOID_RISE
+				var slope := radius * (1.0 - TRAPEZOID_FLOOR)
+				cut_base = cut_top + depth * clampf((radius - absf(dx)) / slope, 0.0, 1.0)
+			else:
+				var height := sqrt(maxf(0.0, radius * radius - dx * dx))
+				cut_top = point.y - height
+				cut_base = point.y + height
+			var top := clampf(cut_top, shape.position.y, shape.end.y)
+			var base := clampf(cut_base, shape.position.y, shape.end.y)
+			if cut_base <= cut_top:
 				updated.append(Rect2(Vector2(left, shape.position.y), Vector2(width, shape.size.y)))
 			else:
 				if top > shape.position.y:
@@ -1095,7 +1111,7 @@ func _cut_platform(point: Vector2, radius: float) -> bool:
 	if updated == terrain:
 		return false
 	terrain = updated
-	craters.append(Vector3(point.x, point.y, radius))
+	craters.append(Vector4(point.x, point.y, radius, depth))
 	events.append({"type": "terrain_changed"})
 	for index in 2:
 		_settle(index)

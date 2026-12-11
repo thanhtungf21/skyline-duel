@@ -486,7 +486,9 @@ Quy chuẩn: lớp đầu Model B (tóc, mũ, kính) crop bằng `tools/align_to
 
 **Bước 6 (xong 2026-12-11, nhánh `sd-11/mb20-vien-toc`).** Viền tóc, mũ về khoảng 8,3 px ảnh gốc (1,5 px màn hình), đo theo màu viền vì `measure_outline.py` đo theo độ sáng sai với lớp màu tối. Làm mảnh bằng `tools/thin_outline.py`: tóc Ninja (13 → 9 px), tóc Vuốt 4 ảnh kể cả dưới mũ (12–14,5 → 9–10). Làm đậm bằng `tools/thicken_edge.py` (chỉ mép đã có viền, mép cắt tóc dưới mũ giữ nguyên, bỏ qua lỗ nhỏ, chỗ mảnh viền thu theo bề dày): mũ Tù trưởng (3,2 → 9), NY (5 → 9–11), Thuyền trưởng, Bưu tá chính diện (6,4 → 8,2). Giữ nguyên: tóc Bob, Rối, nữ mặc định, Phi công; mũ Phi công; mặt nghiêng Thuyền trưởng, Bưu tá. Người dùng duyệt ảnh `captures/2026-12-11/mb20-vien-toc/`. Hạn chế: tóc Vuốt sáng hơn chút (bóng sát mép bị bóc cùng viền); viền mũ NY khó thấy trên nền xanh đậm. `art_density` chưa kiểm tóc, mũ: đo theo màu không ổn với tóc, mũ Phi công (chỉ 25–55% mép có viền tối).
 
-**Còn mở.** Mũ NY dùng logo "NY" thật, nên thay. Ghi chú: ảnh bước 2 thiếu mũ Bưu tá ở Túi do kịch bản chụp dùng Set `outfit_male_courier`, chưa có bản Model B nên không mặc được (`Catalog.can_equip`), `fitting_look` thay bằng bộ Phi công không mũ. Mũ lẻ `piece_outfit_male_courier_hat` hiện đúng ở Túi và trong trận; `tools/captures/sd11_mb20_mu.gd` đã đổi sang mũ lẻ.
+**Thay logo mũ NY (xong 2026-12-11, nhánh `sd-11/mu-may`).** Mũ `hat_cloud_cap` mang logo "NY" thật của New York Yankees. Mặt chính diện `hat_ny_front.png` xóa logo (giữ đường may, viền vành), thay bằng đám mây trắng hợp id món; tên món thành "Mũ lưỡi trai Mây", `catalog_revision` 20. Mặt nghiêng không thấy logo nên giữ nguyên. Người dùng chọn phương án Mây trong ba (Mây, SD, Sao) và duyệt bản nháp ingame: [ghi chú](../../captures/2026-12-11/ny-logo/GHI-CHU.md).
+
+**Ghi chú.** ảnh bước 2 thiếu mũ Bưu tá ở Túi do kịch bản chụp dùng Set `outfit_male_courier`, chưa có bản Model B nên không mặc được (`Catalog.can_equip`), `fitting_look` thay bằng bộ Phi công không mũ. Mũ lẻ `piece_outfit_male_courier_hat` hiện đúng ở Túi và trong trận; `tools/captures/sd11_mb20_mu.gd` đã đổi sang mũ lẻ.
 
 ## Dọn model cũ
 

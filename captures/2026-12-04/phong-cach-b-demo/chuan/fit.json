@@ -1,0 +1,62 @@
+{
+  "body": "chuan",
+  "canvases": {
+    "head_side": {
+      "size": [
+        1479,
+        1464
+      ],
+      "mannequin": "head_side.png"
+    },
+    "head_front": {
+      "size": [
+        1705,
+        1625
+      ],
+      "mannequin": "head_front.png"
+    }
+  },
+  "kinds": {
+    "hair_side": {
+      "canvas": "head_side",
+      "report": {
+        "sọ": "zones/head_side-sọ.png",
+        "gáy": "zones/head_side-gáy.png"
+      },
+      "keep_clear": {
+        "mặt": "zones/head_side-mặt.png",
+        "tai": "zones/head_side-tai.png"
+      }
+    },
+    "hat_side": {
+      "canvas": "head_side",
+      "report": {
+        "đỉnh": "zones/head_side-đỉnh.png",
+        "tai": "zones/head_side-tai.png"
+      },
+      "keep_clear": {
+        "mặt": "zones/head_side-mặt.png"
+      }
+    },
+    "hair_front": {
+      "canvas": "head_front",
+      "report": {
+        "sọ": "zones/head_front-sọ.png"
+      },
+      "keep_clear": {
+        "mặt": "zones/head_front-mặt.png",
+        "tai": "zones/head_front-tai.png"
+      }
+    },
+    "hat_front": {
+      "canvas": "head_front",
+      "report": {
+        "đỉnh": "zones/head_front-đỉnh.png",
+        "tai": "zones/head_front-tai.png"
+      },
+      "keep_clear": {
+        "mặt": "zones/head_front-mặt.png"
+      }
+    }
+  }
+}

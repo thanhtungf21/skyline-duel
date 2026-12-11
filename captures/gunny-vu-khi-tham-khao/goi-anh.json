@@ -1,0 +1,326 @@
+{
+ "0": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 100,
+   "cầm tay Bpow": 100,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   384,
+   1412
+  ],
+  "unique_regions": 189
+ },
+ "1": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   320,
+   1892
+  ],
+  "unique_regions": 171
+ },
+ "2": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 80,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   1024,
+   674
+  ],
+  "unique_regions": 238
+ },
+ "3": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   512,
+   1592
+  ],
+  "unique_regions": 179
+ },
+ "4": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   640,
+   1558
+  ],
+  "unique_regions": 174
+ },
+ "5": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   640,
+   1400
+  ],
+  "unique_regions": 174
+ },
+ "7": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   640,
+   1908
+  ],
+  "unique_regions": 179
+ },
+ "8": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 128,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   896,
+   1098
+  ],
+  "unique_regions": 231
+ },
+ "9": {
+  "sections": {
+   "đạn thường": 80,
+   "đạn Bpow": 80,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 100,
+   "cầm tay Bpow": 100,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   1024,
+   1046
+  ],
+  "unique_regions": 315
+ },
+ "10": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   1024,
+   782
+  ],
+  "unique_regions": 153
+ },
+ "11": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 100,
+   "cầm tay Bpow": 100,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   1024,
+   692
+  ],
+  "unique_regions": 171
+ },
+ "12": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 100,
+   "cầm tay Bpow": 100,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   512,
+   1736
+  ],
+  "unique_regions": 190
+ },
+ "13": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   1024,
+   1458
+  ],
+  "unique_regions": 179
+ },
+ "14": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   512,
+   1896
+  ],
+  "unique_regions": 175
+ },
+ "15": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   512,
+   1980
+  ],
+  "unique_regions": 181
+ },
+ "16": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   896,
+   1424
+  ],
+  "unique_regions": 182
+ },
+ "17": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 16,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 100,
+   "cầm tay Bpow": 100,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   1024,
+   922
+  ],
+  "unique_regions": 187
+ },
+ "18": {
+  "sections": {
+   "đạn thường": 64,
+   "đạn Bpow": 64,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   896,
+   1400
+  ],
+  "unique_regions": 247
+ },
+ "19": {
+  "sections": {
+   "đạn thường": 16,
+   "đạn Bpow": 48,
+   "vệt bay thường": 48,
+   "vệt bay Bpow": 48,
+   "cầm tay thường": 4,
+   "cầm tay Bpow": 4,
+   "nổ thường": 25,
+   "nổ Bpow": 25
+  },
+  "atlas_px": [
+   1024,
+   1726
+  ],
+  "unique_regions": 211,
+  "launch_frames": 12
+ }
+}

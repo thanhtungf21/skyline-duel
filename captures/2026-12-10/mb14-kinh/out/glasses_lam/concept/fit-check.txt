@@ -1,0 +1,6 @@
+captures/2026-12-10/mb14-kinh/out/glasses_lam/concept/glasses_lam-side-ma-no-canh.png: OK
+  INFO covers tai: 11%
+  INFO covers mặt: 23%
+captures/2026-12-10/mb14-kinh/out/glasses_lam/concept/glasses_lam-front-ma-no-canh.png: OK
+  INFO covers tai: 13%
+  INFO covers mặt: 23%

@@ -1,0 +1,236 @@
+{
+  "bodies": {
+    "mannequin": {
+      "throw": {
+        "file": "sprite/mannequin-throw.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "palm": {
+          "file": "sprite/mannequin-throw-hand.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          852.5,
+          165.0
+        ],
+        "fist_from_feet": [
+          18.189054,
+          -8.186877
+        ],
+        "palm_rect_in_texture": [
+          771,
+          88,
+          163,
+          155
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ],
+        "head": {
+          "file": "sprite/mannequin-hold-head.png",
+          "rect": [
+            -22.400379,
+            -49.811167,
+            89.22776,
+            51.788896
+          ]
+        },
+        "hand": {
+          "file": "sprite/mannequin-throw-hand.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        }
+      }
+    },
+    "pilot": {
+      "throw": {
+        "file": "sprite/pilot-throw.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "palm": {
+          "file": "sprite/pilot-throw-hand.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          852.5,
+          165.0
+        ],
+        "fist_from_feet": [
+          18.189054,
+          -8.186877
+        ],
+        "palm_rect_in_texture": [
+          771,
+          88,
+          163,
+          155
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ],
+        "hand": {
+          "file": "sprite/pilot-throw-hand.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        }
+      }
+    },
+    "ninja": {
+      "throw": {
+        "file": "sprite/ninja-throw.png",
+        "rect": [
+          -21.020568,
+          -15.775836,
+          45.073817,
+          17.753565
+        ],
+        "palm": {
+          "file": "sprite/ninja-throw-hand.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        },
+        "fist_in_texture": [
+          852.5,
+          165.0
+        ],
+        "fist_from_feet": [
+          18.189054,
+          -8.186877
+        ],
+        "palm_rect_in_texture": [
+          771,
+          88,
+          163,
+          155
+        ],
+        "crop_origin": [
+          137,
+          177
+        ],
+        "fit_origin": [
+          30,
+          740
+        ],
+        "hand": {
+          "file": "sprite/ninja-throw-hand.png",
+          "rect": [
+            -21.020568,
+            -15.775836,
+            45.073817,
+            17.753565
+          ]
+        }
+      }
+    }
+  },
+  "weapons": {
+    "boomerang": {
+      "name": "Boomerang Thường",
+      "file": "sprite/weapon-boomerang.png",
+      "gun": false,
+      "angle": 80,
+      "grip": [
+        174.5472058994494,
+        168.17006877467082
+      ],
+      "scale": 0.02496932515337423,
+      "fist": [
+        18.189054,
+        -8.186877
+      ],
+      "muzzle": [
+        31,
+        -17
+      ],
+      "bounds": [
+        13.296939174693208,
+        -28.67293402353912,
+        27.30589442724353,
+        28.1160587147663
+      ],
+      "fit_in_palm": [
+        -2.5,
+        1.5
+      ]
+    },
+    "boomerang-pow": {
+      "name": "Boomerang Pow v1",
+      "file": "sprite/weapon-boomerang-pow.png",
+      "gun": false,
+      "angle": -27,
+      "grip": [
+        44.988854439238985,
+        625.7385699034868
+      ],
+      "scale": 0.02353950338600452,
+      "fist": [
+        18.189054,
+        -8.186877
+      ],
+      "muzzle": [
+        31,
+        -17
+      ],
+      "bounds": [
+        14.464125802762872,
+        -21.79180746973194,
+        27.06548692966563,
+        27.548982518466445
+      ],
+      "fit_in_palm": [
+        -1.5,
+        4.5
+      ]
+    }
+  },
+  "head_zone": {
+    "file": "sprite/hold-head-zone.png",
+    "rect": [
+      -22.400379,
+      -49.811167,
+      89.22776,
+      51.788896
+    ]
+  },
+  "preview": "boomerang"
+}

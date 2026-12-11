@@ -6,7 +6,7 @@
 
 | Nơi | Dùng cho | Git | Xóa |
 | --- | --- | --- | --- |
-| `captures/` | Ảnh tạm, ảnh ví dụ, ảnh kiểm nháp, mọi ảnh vừa chụp | Không commit (`.gitignore`). Có `.gdignore` để Godot không nhập ảnh. | Xóa lúc nào cũng được |
+| `captures/` | Ảnh tạm, ảnh ví dụ, ảnh kiểm nháp, mọi ảnh vừa chụp. Kèm tệp chữ của đợt: brief, prompt, ghi chú duyệt, script dựng tờ | Ảnh không commit (`.gitignore`). Tệp `.md`, `.txt`, `.py`, `.gd`, `.json` được commit để máy khác có đủ brief và prompt. Có `.gdignore` để Godot không nhập. | Ảnh xóa lúc nào cũng được. Tệp chữ chỉ xóa khi đợt đã xong và không tài liệu nào dẫn link |
 | `screenshots/` | Ảnh cần giữ: thiết kế, duyệt, chi tiết, nghiệm thu, review | Commit, nén trước khi commit | Theo loại, xem bảng dưới |
 
 Ảnh asset game ở `art/` không thuộc trang này và không bao giờ bị dọn hay nén theo quy trình ảnh chụp.
@@ -58,7 +58,7 @@
 
 ## Dọn ảnh
 
-- Ảnh tạm: xóa thư mục trong `captures/`.
+- Ảnh tạm: xóa ảnh trong `captures/`. Giữ tệp chữ (brief, prompt) nếu tài liệu còn dẫn link.
 - Ảnh trong kho: chạy `python3 -I tools/screenshots.py candidates`. Lệnh chỉ liệt kê ảnh không được bảo vệ và không tài liệu nào dẫn link. Đưa danh sách cho người dùng duyệt rồi mới `git rm`. Không dựa vào việc "không có link" để xóa ảnh loại bảo vệ.
 - Sau khi xóa, quét link ảnh trong mọi `.md` và chạy `check`. Lịch sử Git vẫn giữ ảnh đã xóa.
 

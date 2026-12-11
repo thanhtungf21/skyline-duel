@@ -1,0 +1,16 @@
+Chỉnh sửa ảnh tham chiếu đính kèm thành một sprite sheet cho Godot 4, Áo Tù trưởng Cuồng Nộ. Giữ nguyên bố cục rất rộng 3:1, bốn nhân vật cùng đường chạm đất và cùng vị trí tuyệt đối như ảnh gốc. Áp dụng khóa phong cách sau cho mỗi tư thế:
+Game sprite 2D, nhân vật chibi, đầu to thân nhỏ.
+Nét viền tối dày đều, tô màu phẳng kèm một lớp bóng đổ, bảng màu bão hòa vừa,
+ánh sáng từ trên trái. Cùng phong cách, tỉ lệ và độ dày nét với ảnh tham chiếu đính kèm.
+Chỉ một đối tượng, không chữ, không logo, không bóng đổ xuống nền, không hiệu ứng ánh sáng rời.
+Nền đơn sắc xanh lá #00ff00 để tách nền, không dùng màu này trên đối tượng.
+Các tư thế từ trái qua phải: quỳ/ngồi hai tay buông, bò hai gối và hai bàn tay chống, bò thấp một nắm tay và một bàn tay duỗi, nằm sấp bắn với hai nắm tay khép như ảnh gốc. Tất cả ba phần tư quay phải. Chỉ thay trang phục: da ngăm, yếm da ngắn màu cam đất trước ngực, dây chuyền nanh xanh ngọc, thắt lưng mặt thú màu cam, váy lá cỏ xanh viền hạt kem, dép quai. Chi tiết ít, đọc được ở 640×360. Giữ hình học hai vai và khớp tay, đường tiếp xúc cổ, đầu, mặt, hướng nhìn, phần tóc nâu và điểm chạm bàn chân từ ảnh gốc. Bỏ mũ Phi công và kính, tái tạo tóc nâu bên dưới nhưng giữ vị trí đỉnh đầu, mắt, cằm; giữ tai và gò má tự nhiên. Không đuốc, mũ, kính, vũ khí, mặt nạ. Bám sát hình dáng tổng thể từng tư thế, vị trí và góc của từng bàn tay, thứ tự trước sau của các chi. Các vùng tay và cổ phải khớp atlas gốc khi chồng lên. Toàn bộ bố cục nằm trong ảnh, có lề trống bốn phía, không tiêu đề, không phân khung. Xuất nền phẳng xanh chính xác #00ff00 không gradient.
+
+---
+
+Game sprite 2D, nhân vật chibi, đầu to thân nhỏ.
+Nét viền tối dày đều, tô màu phẳng kèm một lớp bóng đổ, bảng màu bão hòa vừa,
+ánh sáng từ trên trái. Cùng phong cách, tỉ lệ và độ dày nét với ảnh tham chiếu đính kèm.
+Chỉ một đối tượng, không chữ, không logo, không bóng đổ xuống nền, không hiệu ứng ánh sáng rời.
+Nền đơn sắc xanh lá #00ff00 để tách nền, không dùng màu này trên đối tượng.
+Use image 1 as the exact edit target, a 2172×724 Godot game sprite sheet. Image 2 (pilot) is the original coordinate reference. Apply one targeted local change to image 1: recolor only all visible skin (face, ear, neck, both shoulders, arms, hands, knees, legs and toes) consistently to a clearly medium-deep warm brown tan, with base mids around #ad6840, lights #ca885a and shadows #79442f. The current peach skin is wrong. Preserve the antialiased dark outlines, faces, eye whites, clothing and accessories, pose, character placement, anatomy, all pixel coordinates and the solid green background. In particular do not shift shoulders, neck and wrists or alter the widths and proportions of the four characters. Output exactly the same composition and 3:1 canvas, no labels or additional objects. Each frame still depicts the same character with the same skin tone.

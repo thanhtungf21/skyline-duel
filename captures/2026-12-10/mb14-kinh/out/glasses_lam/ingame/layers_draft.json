@@ -1,0 +1,49 @@
+{
+	"_about": "Model B head layers (SD-11 MB-15). One entry per look; 'index' is the number ProfileArt.look gives it, 'items' the catalog item ids that wear it. Per view: texture beside this file, 'origin' = top-left of the crop on the head canvas, 'size' = crop size in canvas pixels, 'scale' = canvas pixels per texture pixel. origin, size and scale are written by tools/align_to_mannequin.py crop; edit only the design flags by hand.",
+	"canvas": {"side": [1479, 1464], "front": [1705, 1625]},
+	"hair": {
+		"hair_short": {"index": 0, "items": ["hair_short"],
+			"side": {"texture": "hair_side.png", "under_hat": "hair_side_under_hat.png", "origin": [217, 242], "size": [1138, 1068], "scale": 2},
+			"front": {"texture": "hair_front.png", "under_hat": "hair_front_under_hat.png", "origin": [395, 301], "size": [924, 930], "scale": 2}},
+		"hair_bob": {"index": 1, "items": ["hair_bob"],
+			"side": {"texture": "hair_bob_side.png", "under_hat": "hair_bob_side_under_hat.png", "origin": [217, 242], "size": [1138, 1068], "scale": 2},
+			"front": {"texture": "hair_bob_front.png", "under_hat": "hair_bob_front_under_hat.png", "origin": [395, 301], "size": [924, 930], "scale": 2}},
+		"hair_swept": {"index": 2, "items": ["hair_swept"],
+			"side": {"texture": "hair_swept_side.png", "under_hat": "hair_swept_side_under_hat.png", "origin": [217, 242], "size": [1138, 1068], "scale": 2},
+			"front": {"texture": "hair_swept_front.png", "under_hat": "hair_swept_front_under_hat.png", "origin": [395, 301], "size": [924, 930], "scale": 2}},
+		"hair_tousled": {"index": 3, "items": ["hair_tousled"],
+			"side": {"texture": "hair_tousled_side.png", "under_hat": "hair_tousled_side_under_hat.png", "origin": [217, 242], "size": [1138, 1068], "scale": 2},
+			"front": {"texture": "hair_tousled_front.png", "under_hat": "hair_tousled_front_under_hat.png", "origin": [395, 301], "size": [924, 930], "scale": 2}},
+		"hair_ninja": {"index": 4, "items": ["hair_ninja"],
+			"side": {"texture": "hair_ninja_side.png", "origin": [53, 74], "size": [1082, 1066], "scale": 2},
+			"front": {"texture": "hair_ninja_front.png", "origin": [329, 79], "size": [1024, 1186], "scale": 2}},
+		"hair_female_default": {"index": 5, "items": ["hair_female_default"],
+			"side": {"texture": "hair_female_default_side.png", "under_hat": "hair_female_default_side_under_hat.png", "origin": [217, 242], "size": [1138, 1068], "scale": 2},
+			"front": {"texture": "hair_female_default_front.png", "under_hat": "hair_female_default_front_under_hat.png", "origin": [335, 301], "size": [1044, 930], "scale": 2}}
+	},
+	"hat": {
+		"hat_aviator": {"index": 1, "items": ["hat_aviator", "piece_outfit_male_pilot_hat"], "hair_under_hat": true,
+			"side": {"texture": "hat_side.png", "origin": [217, 242], "size": [1138, 1068], "scale": 2},
+			"front": {"texture": "hat_front.png", "origin": [395, 301], "size": [924, 930], "scale": 2}},
+		"hat_courier": {"index": 2, "items": ["piece_outfit_male_courier_hat"], "hair_under_hat": true,
+			"side": {"texture": "hat_courier_side.png", "origin": [248, 279], "size": [1048, 527], "scale": 1},
+			"front": {"texture": "hat_courier_front.png", "origin": [418, 318], "size": [865, 392], "scale": 1}},
+		"hat_captain": {"index": 3, "items": ["hat_captain", "piece_outfit_male_captain_hat"], "hair_under_hat": true,
+			"side": {"texture": "hat_captain_side.png", "origin": [254, 242], "size": [1032, 606], "scale": 1},
+			"front": {"texture": "hat_captain_front.png", "origin": [402, 297], "size": [908, 424], "scale": 1}},
+		"hat_chieftain": {"index": 4, "items": ["hat_chieftain"], "hair_under_hat": true, "hide_side_ear": true,
+			"side": {"texture": "hat_chieftain_side.png", "origin": [3, 48], "size": [1076, 1174], "scale": 1},
+			"front": {"texture": "hat_chieftain_front.png", "origin": [133, 9], "size": [1430, 1230], "scale": 1}},
+		"hat_ny": {"index": 5, "items": ["hat_cloud_cap"], "hair_under_hat": true,
+			"side": {"texture": "hat_ny_side.png", "origin": [298, 177], "size": [986, 574], "scale": 1},
+			"front": {"texture": "hat_ny_front.png", "origin": [474, 357], "size": [745, 447], "scale": 1}}
+	},
+	"glasses": {
+		"glasses_round": {"index": 0, "items": ["glasses_round"],
+			"side": {"texture": "glasses_round_side.png", "origin": [548, 676], "size": [534, 254], "scale": 2},
+			"front": {"texture": "glasses_round_front.png", "origin": [504, 752], "size": [698, 280], "scale": 2}},
+		"glasses_lam": {"index": 1, "items": ["glasses_lam"],
+			"side": {"texture": "glasses_lam_side.png", "origin": [548, 696], "size": [536, 214], "scale": 2},
+			"front": {"texture": "glasses_lam_front.png", "origin": [508, 776], "size": [688, 232], "scale": 2}}
+	}
+}

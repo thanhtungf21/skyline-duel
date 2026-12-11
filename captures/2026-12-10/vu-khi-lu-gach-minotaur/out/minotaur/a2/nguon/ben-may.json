@@ -1,0 +1,37 @@
+{
+	"impact": [
+		196.0,
+		549.0
+	],
+	"lightning": {
+		"crater": 24.0,
+		"landing": [
+			200.0,
+			564.87451171875
+		],
+		"out": false,
+		"radius": 82.0
+	},
+	"pow": {
+		"crater": 16.0,
+		"landing": [
+			200.0,
+			549.0
+		],
+		"out": false,
+		"radius": 82.0
+	},
+	"standard": {
+		"crater": 20.0,
+		"landing": [
+			200.0,
+			557.7177734375
+		],
+		"out": false,
+		"radius": 82.0
+	},
+	"target": [
+		200.0,
+		549.0
+	]
+}

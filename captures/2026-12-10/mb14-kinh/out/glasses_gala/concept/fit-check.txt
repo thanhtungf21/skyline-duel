@@ -1,0 +1,6 @@
+captures/2026-12-10/mb14-kinh/out/glasses_gala/concept/glasses_gala-side-ma-no-canh.png: OK
+  INFO covers tai: 10%
+  INFO covers mặt: 23%
+captures/2026-12-10/mb14-kinh/out/glasses_gala/concept/glasses_gala-front-ma-no-canh.png: OK
+  INFO covers tai: 5%
+  INFO covers mặt: 20%

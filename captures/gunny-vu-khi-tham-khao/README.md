@@ -1,0 +1,230 @@
+# Tham khảo vũ khí Gunny: ảnh đạn, nổ và thông số
+
+Bản phân tích trong repo: [docs/design/vu-khi-gunny.md](../../docs/design/vu-khi-gunny.md). Thư mục này chỉ giữ ảnh và script, không commit.
+
+Tài liệu này gom ảnh đạn, vệt bay, cầm tay và nổ của 19 vũ khí trong gunny-online-main, cùng thông số từ ba nguồn. Mục đích là làm đầu vào cho việc thiết kế lại và mở rộng vũ khí của Skyline Duel.
+
+**Cảnh báo bản quyền.** Mọi ảnh trong thư mục này là tài nguyên gốc của Gunny/DDTank (qua gunny-online-main, repo chưa có giấy phép). Chỉ dùng để tham khảo hình khối, nhịp chuyển động và ý tưởng. Không đưa vào `art/`, không commit. Tài sản Skyline phải vẽ mới và qua [hai cổng duyệt](../../docs/workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
+
+## Nguồn
+
+| Nguồn | Commit | Dùng cho |
+|---|---|---|
+| gunny-online-main | `65a65c7` | Ảnh: `client/assets2/weapon-combat-<id>.dat` (định dạng GWC1), `weapon<id>.png`, `carry/bullet/trail<id>.png` (10–19), `minotaure-launch.dat`. Luật: `backend/src/Battle.java`, `CombatBalance.java`, `BalanceSettings.java`, `WeaponCatalog.java`. Ghép mã đạn: `client/tools/weapon_combat_assets.py` (`PAIRS`, `IMPACT_PAIRS`) |
+| DDTank41 | `7fcb552` | `Tank.Request/BallList.xml` (thông số đạn), `bombconfig.xml` (TemplateID → mã đạn), `TemplateAlllist.xml` (tên, bốn chỉ số, Property). Ba XML nén zlib |
+| DDTank41, mã nguồn | `7fcb552` | Nghĩa của Property: `Source Flash/src/ddt/view/tips/GoodTip.as:572` (P5–P6 là góc), `Game.Logic/Living.cs` `getHertAddition` (P7 là sát thương gốc, cường hóa ×1,1 mỗi cấp), `Game.Logic/Phy/Object/Player.cs:2493` (P8 là Delay sau mỗi phát) |
+
+Ảnh gốc SWF (`image/bomb/bullet/`, `image/bomb/blastout/`, `image/arm/`) không có trong repo nào. Tác giả gunny-online dựng atlas từ `D:/gunny/Resource` trên máy họ. Bản gốc nằm trong `Resource.rar` của Gunny 3.8.
+
+## Cấu trúc thư mục
+
+```
+tong-quan.png          bảng 19 vũ khí: đạn thường, đạn Bpow, cầm tay, nổ đỉnh thường/Bpow
+thong-so.csv           toàn bộ thông số, một dòng mỗi vũ khí
+bang-*.md              ba bảng thông số tách theo nguồn
+goi-anh.json           số frame từng phần trong mỗi gói GWC1
+NN-<tên>/
+  dan.png              đạn thường + Bpow, 16 hướng (hoặc nhiều hàng nếu có hoạt ảnh)
+  vet-bay.png          vệt bay, 3 mức mờ × 16 hướng, thường + Bpow
+  cam-tay.png          ảnh cầm trên tay / lúc ném, thường + Bpow
+  no.png               25 tick nổ, thường + Bpow
+  dan-thuong.gif, dan-bpow.gif, no-thuong.gif, no-bpow.gif
+  atlas-goc.png        atlas đã đóng gói, chưa ghép
+  png-*.png            icon, carry, bullet, trail rời (chỉ 10–19)
+15-boomerang/banner-ddtank41.jpg       banner sự kiện "Lụm Thương Cổ Hái Boomerang"
+19-bua-minotaure/chem-ra-don-bpow.*    12 frame chém lúc ra đòn Bpow
+cong-cu/               script giải mã, xuất ảnh, dựng bảng; XML đã giải zlib
+```
+
+Ảnh `.png` và `.gif` phóng ×2 (đạn, vệt, cầm tay) hoặc ×1 (nổ) so với atlas E72, nền xám để thấy viền sáng.
+
+### Định dạng GWC1
+
+`WeaponCombatArt.readPack` đọc, `weapon_combat_assets.py` `pack()` ghi:
+
+1. 4 byte `GWC1` + 1 byte số phần (luôn 8).
+2. 8 bảng frame, mỗi bảng: `u16` số frame + `u16` chỉ số vùng ảnh. Thứ tự: đạn thường, đạn Bpow, vệt thường, vệt Bpow, cầm thường, cầm Bpow, nổ thường, nổ Bpow.
+3. `u16` số vùng + mỗi vùng 6 `i16`: x, y, w, h theo pixel logic, dx, dy là góc trên trái so với tâm.
+4. Phần còn lại là PNG atlas. `assets1` tỉ lệ 1, `assets2` tỉ lệ 2 so với tọa độ logic.
+
+Frame trùng ảnh dùng chung một vùng, nên atlas nhỏ hơn số frame nhiều lần.
+
+## Bảng 1 · Chỉ số trang bị DDTank 4.1
+
+Lấy bậc gần với Skyline nhất: bậc WOW cho 0–9, 13, 14 (catalog Skyline đang dùng đúng các bộ số này), bản thường hoặc SUPER cho vũ khí còn lại. Cột +10, +12, +15 tính theo `getHertAddition`: `round(P7 × 1,1^cấp − P7) + P7`.
+
+| ID | Vũ khí | Template | Tên DDTank | Pic | Công | Thủ | Nhanh | May | Góc (P5–P6) | ST gốc (P7) | Delay (P8) | +10 | +12 | +15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | Lựu đạn | 7016 | WOW-Lựu đạn | Sbomb | 44 | 275 | 33 | 66 | 55–70 | 220 | 2 | 571 | 690 | 919 |
+| 1 | Pháo | 7015 | WOW-Pháo | Sbombpack | 275 | 66 | 44 | 33 | 20–50 | 225 | 1 | 584 | 706 | 940 |
+| 2 | Tủ thuốc | 7021 | Wow Tủ thuốc | SOPSbox | 143 | 33 | 198 | 44 | 15–60 | 220 | 3 | 571 | 690 | 919 |
+| 3 | Lu gạch | 7019 | Wow Lu gạch | Sbrick | 198 | 143 | 33 | 44 | 20–65 | 220 | 1 | 571 | 690 | 919 |
+| 4 | Tủ lạnh (TV) | 7023 | Wow TV, tủ lạnh | Stelevision | 104 | 105 | 104 | 105 | 50–70 | 220 | 5 | 571 | 690 | 919 |
+| 5 | Phi tiêu | 7017 | WOW-Phi tiêu | Sdart | 66 | 33 | 275 | 44 | 15–50 | 220 | 3 | 571 | 690 | 919 |
+| 7 | Giỏ đồ | 7020 | Wow GIỎ ĐỒ | Sfruit | 44 | 33 | 143 | 198 | 20–65 | 220 | 4 | 571 | 690 | 919 |
+| 8 | VIP Thương Cổ | 70361 | Thương cổ | pike2 | 174 | 174 | 174 | 30 | 15–65 | 230 | 5 | 597 | 722 | 961 |
+| 9 | Sấm sét | 7018 | WOW-Sấm sét | Selectricbar | 33 | 44 | 66 | 275 | 25–60 | 220 | 4 | 571 | 690 | 919 |
+| 10 | Búa phá đá | 7001 | Búa phá đá | axe | 16 | 100 | 10 | 24 | 25–60 | 175 | 5 | 454 | 549 | 731 |
+| 11 | Tên nỏ | 7002 | Tên nỏ | bow | 100 | 24 | 16 | 10 | 35–65 | 175 | 1 | 454 | 549 | 731 |
+| 12 | AK-48 | 7003 | AK-48 | gun | 100 | 48 | 18 | 15 | 35–60 | 185 | 1 | 480 | 581 | 773 |
+| 13 | Túi vũ khí | 7022 | Wow Túi vũ khí | Sclosestool | 44 | 198 | 33 | 143 | 20–65 | 220 | 2 | 571 | 690 | 919 |
+| 14 | Túc cầu | 7039 | WOW-Túc cầu | SFootball | 198 | 143 | 33 | 44 | 20–65 | 220 | 5 | 571 | 690 | 919 |
+| 15 | Boomerang | 7035 | Boomerang | boomerang | 145 | 25 | 145 | 145 | 15–65 | 230 | 5 | 597 | 722 | 961 |
+| 16 | Kiếm Thánh | 7031 | SUPER-Kiếm Thánh | keris | 145 | 25 | 145 | 145 | 15–65 | 242 | 5 | 628 | 759 | 1011 |
+| 17 | Bazooka | 7032 | SUPER-Bazooka | bazooka | 145 | 145 | 145 | 25 | 15–65 | 242 | 5 | 628 | 759 | 1011 |
+| 18 | Ná Thần | 7040 | WOW-Ná Thần | Sslingshot | 198 | 33 | 44 | 143 | 45–70 | 220 | 5 | 571 | 690 | 919 |
+| 19 | Búa Minotaure | 7037 | Búa Minotaure | ghostaxe | 25 | 145 | 145 | 145 | 15–65 | 230 | 5 | 597 | 722 | 961 |
+
+Các bậc khác cùng loại trong `TemplateAlllist.xml`:
+
+| Loại | Thường | VIP | WOW | SUPER / LEGEND |
+|---|---|---|---|---|
+| Thương Cổ | 7036 `pike` 145/145/145/25, P7 230 | — | — | 7026 SUPER `pike` P7 242; 70361 / 70261 `pike2` 174/174/174/30, P7 230 / 242 |
+| Boomerang | 7035, P7 230 | — | — | 7024 SUPER, P7 242 |
+| Búa Minotaure | 7037, P7 230 | — | — | 7027 SUPER, P7 242 |
+| Ná Thần | — | — | 7040 198/33/44/143, góc 45–70 | 7041 SUPER 145/145/25/145, 7051 LEGEND 155/155/25/155 P7 247 |
+| Kiếm Thánh | — | — | — | 7031 SUPER; 7057 "Kiếm bá tước" 175/35/155/155, P7 247 |
+| Bazooka | — | — | — | 7032 SUPER; 7056 "Chân-Pháo nghịch thiên" (cùng số) |
+| Pháo | 7103 150/36/24/18 | 7006 250/60/40/30 | 7015 | 7117 Super 303/73/48/36, P7 250 |
+
+## Bảng 2 · Thông số đạn trong BallList.xml (DDTank41)
+
+Mỗi ô ghi "thường / Bpow". Mã đạn theo `PAIRS` của gunny-online, đã khớp `bombconfig.xml`.
+
+| ID | Vũ khí | Đạn thường/Bpow | Nổ thường/Bpow | Power | Radii | Amount (số viên) | SpinV | FlyingPartical | Âm bắn-nổ |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | Lựu đạn | 101/111 | 101/111 | 1/1.3 | 55/65 | 1/1 | 90/0 | 1/2 | 023-087 / 069-088 |
+| 1 | Pháo | 161/171 | 161/171 | 1/0.6 | 55/45 | 1/3 | 0/0 | 7/8 | 025-087 / 083-088 |
+| 2 | Tủ thuốc | 341/351 | 341/351 | 1/1.5 | 55/65 | 1/1 | 0/0 | 34/204 | 111-103 / 112-104 |
+| 3 | Lu gạch | 381/391 | 381/391 | 1/1.5 | 55/65 | 1/1 | 90/0 | 27/26 | 116-107 / 113-105 |
+| 4 | Tủ lạnh (TV) | 321/331 | 321/331 | 1/1.5 | 55/65 | 1/1 | 0/0 | 28/29 | 110-100 / 109-099 |
+| 5 | Phi tiêu | 121/131 | 121/131 | 1/1.5 | 55/65 | 1/1 | 180/180 | 3/4 | 029-089 / 079-090 |
+| 7 | Giỏ đồ | 401/411 | 401/411 | 1/0.5 | 55/65 | 1/3 | 90/90 | 33/32 | 114-102 / 114-101 |
+| 8 | VIP Thương Cổ | 482/492 | 481/491 | 1/1.5 | 55/55 | 1/1 | 0/0 | 40/81 | 115-106 / 113-105 |
+| 9 | Sấm sét | 141/151 | 141/151 | 1/0.6 | 55/65 | 1/3 | 0/0 | 6/16 | 035-091 / 081-092 |
+| 10 | Búa phá đá | 20/21 | 20/20 | 1/1.5 | 55/65 | 1/1 | 0/0 | 9/12 | 033-095 / 075-095 |
+| 11 | Tên nỏ | 18/19 | 18/18 | 1/1.5 | 50/59 | 1/1 | 0/0 | 14/15 | 021-094 / 073-094 |
+| 12 | AK-48 | 22/23 | 22/23 | 1/1.5 | 55/65 | 1/1 | 0/0 | 17/18 | 031-087 / 071-088 |
+| 13 | Túi vũ khí | 361/371 | 361/371 | 1/0.5 | 55/65 | 1/3 | 0/0 | 31/30 | 115-106 / 108-098 |
+| 14 | Túc cầu | 261/271 | 261/271 | 1/1.5 | 55/65 | 1/1 | 0/0 | 278/284 | 116-107 / 113-105 |
+| 15 | Boomerang | 461/471 | 461/471 | 1/1.5 | 55/65 | 1/1 | 60/90 | 38/79 | 029-089 / 079-090 |
+| 16 | Kiếm Thánh | 221/231 | 221/231 | 1/1.5 | 55/65 | 1/1 | 0/0 | 261/267 | 111-103 / 112-104 |
+| 17 | Bazooka | 241/251 | 241/251 | 1/1.3 | 55/65 | 1/1 | 0/0 | 252/255 | 023-087 / 069-088 |
+| 18 | Ná Thần | 281/291 | 282/291 | 1/1.5 | 55/65 | 1/1 | 0/0 | 294/294 | 021-166 / 073-166 |
+| 19 | Búa Minotaure | 661/671 | 661/671 | 1/1.6 | 55/45 | 1/1 | 60/0 | 86/90 | 116-107 / 123-122 |
+
+Mọi đạn có `Wind` 240, `Weight` 70, `Mass` 10, `DragIndex` 1, `IsSpin` false, `ActionType` 0. Không có trường nào mô tả đường bay đặc biệt (quay về, xuyên, nảy). Nếu DDTank có hành vi riêng cho boomerang thì nằm trong mã máy chủ, chưa tra.
+
+## Bảng 3 · Luật trong gunny-online-main
+
+Đây là bản làm lại cho điện thoại Java, không phải luật gốc. Nguồn: `Battle.java` (`baseDamage`, `baseRadius`, `weaponMinAngle/MaxAngle`, `gravity`, `windStep`, `isThrown`, `directionalProjectile`, `projectileSpinStep`), `CombatBalance.projectileDamage` (Bpow ×1,7, ba tia ×0,6), `BalanceSettings.weaponAttack` (cường hóa: `ST × (cấp+1) / 2`).
+
+| ID | Vũ khí | Nhận | Kiểu | Góc | ST gốc | ST Bpow (×1,7) | Bán kính | BK Bpow | Trọng lực | Gió | Hình đạn thường | Hình đạn Bpow | +10 | +12 | +15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | Lựu đạn | Shop (mặc định) | bắn | 20–65 | 290 | 493 | 15 | 20 | 11 | gió/7 | xoay /2 tick | hướng bay | 1595 | 1885 | 2320 |
+| 1 | Pháo | Shop 650 | ném | 15–60 | 390 | 663 | 10 | 20 | 11 | gió/9 | xoay /10 tick | xoay /10 tick | 2145 | 2535 | 3120 |
+| 2 | Tủ thuốc | Shop 950 | ném | 20–75 | 300 | 510 | 10 | 20 | 10 | gió/5 | hướng bay | hướng bay | 1650 | 1950 | 2400 |
+| 3 | Lu gạch | Shop 450 | ném | 10–90 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /2 tick | xoay /10 tick | 1815 | 2145 | 2640 |
+| 4 | Tủ lạnh (TV) | Shop 550 | ném | 15–70 | 370 | 629 | 17 | 22 | 14 | gió/11 | xoay /2 tick | xoay /10 tick | 2035 | 2405 | 2960 |
+| 5 | Phi tiêu | Shop 800 | ném | 0–90 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /2 tick | xoay /2 tick | 1815 | 2145 | 2640 |
+| 7 | Giỏ đồ | Shop 700 | ném | 10–80 | 315 | 535 | 14 | 20 | 12 | gió/8 | xoay /10 tick | xoay /10 tick | 1732 | 2047 | 2520 |
+| 8 | VIP Thương Cổ | Nhiệm vụ Tà Thần Siêu khó | ném | 20–90 | 410 | 697 | 12 | 20 | 11 | gió/7 | hướng bay | xoay /10 tick | 2255 | 2665 | 3280 |
+| 9 | Sấm sét | Shop 1200 | bắn | 15–90 | 330 | 561 | 12 | 20 | 11 | gió/7 | hướng bay | hướng bay | 1815 | 2145 | 2640 |
+| 10 | Búa phá đá | Shop 180 | ném | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /2 tick | xoay /2 tick | 1815 | 2145 | 2640 |
+| 11 | Tên nỏ | Shop 220 | bắn | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | hướng bay | hướng bay | 1815 | 2145 | 2640 |
+| 12 | AK-48 | Shop 300 | bắn | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | hướng bay | hướng bay | 1815 | 2145 | 2640 |
+| 13 | Túi vũ khí | Shop 250 | ném | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /10 tick | xoay /10 tick | 1815 | 2145 | 2640 |
+| 14 | Túc cầu | Shop 280 | ném | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /10 tick | xoay /10 tick | 1815 | 2145 | 2640 |
+| 15 | Boomerang | TT: Vua bắn ngược ×50 | ném | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /10 tick | xoay /10 tick | 1815 | 2145 | 2640 |
+| 16 | Kiếm Thánh | TT: Kỹ thuật siêu phàm ×30 | ném | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | hướng bay | hướng bay | 1815 | 2145 | 2640 |
+| 17 | Bazooka | TT: BPOW thành công ×100 | bắn | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | hướng bay | hướng bay | 1815 | 2145 | 2640 |
+| 18 | Ná Thần | TT: Tự tay hạ 100 địch | ném | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /2 tick | xoay /2 tick | 1815 | 2145 | 2640 |
+| 19 | Búa Minotaure | TT: Hạt nhân thần chưởng ×20 | ném | 20–65 | 330 | 561 | 12 | 20 | 11 | gió/7 | xoay /2 tick | hướng bay | 1815 | 2145 | 2640 |
+
+ID 6 (Cung) bị loại khỏi `WeaponCatalog.valid`. "TT" là thành tựu ở `docs/WEAPON-ACHIEVEMENTS-HF53.md`. Vũ khí 10–19 dùng chung giá trị mặc định của `Battle.java`: khác nhau chỉ ở ảnh, mã đạn và cách vẽ. gunny-online không có cơ chế riêng nào cho Boomerang, Thương Cổ hay Minotaure, trừ hiệu ứng chém lúc ra đòn Bpow của Minotaure (chỉ là hình).
+
+Cường hóa: gunny-online tăng tuyến tính (+15 = 8 lần +1), DDTank tăng mũ 1,1 (+15 ≈ 4,2 lần gốc). Skyline đã chọn công thức DDTank ở [kế hoạch SD-11](../../docs/plan/sd-11-equipment.md).
+
+## Phân tích hình: biến đổi thường → Bpow
+
+Xem `tong-quan.png` và `NN-<tên>/dan.png`, `no.png`.
+
+| ID | Vũ khí | Đạn thường | Đạn Bpow | Nổ thường → Bpow | Kiểu biến đổi |
+|---|---|---|---|---|---|
+| 0 | Lựu đạn | Lựu đạn tròn đen, ngòi lửa | Bom dài có đuôi, đầu đỏ, bay theo hướng | Nổ lửa cam → nổ to, vòng sáng trắng | Đổi vật, nặng hơn |
+| 1 | Pháo | Pháo nổ vàng | Pháo thăng thiên, lửa đuôi | Nổ lửa → nổ lửa nhỏ hơn (3 viên) | Cùng vật, chia ba |
+| 2 | Tủ thuốc | Dao mổ | Kéo phẫu thuật, 80 frame = 5 pha × 16 hướng: kéo xoay mở rồi phóng thành vệt sáng xanh | Chớp tím nhỏ → vệt sáng chéo | Đổi dụng cụ cùng chủ đề |
+| 3 | Lu gạch | Viên gạch đỏ | Thùng quà gói nơ | Bụi tối → bụi tối lớn | Đổi vật bất ngờ |
+| 4 | Tủ lạnh | Tivi đỏ | Tủ lạnh xanh | Tia điện xanh → điện vàng xanh | Cùng chủ đề, vật to hơn |
+| 5 | Phi tiêu | Một phi tiêu bạc | Ba phi tiêu vàng ghép | Nổ hồng → nổ lửa | Nhân bản trong một viên |
+| 7 | Giỏ đồ | Cà chua | Bắp cải/sầu riêng xanh | Mảnh vụn cam → mảnh vụn vàng | Đổi trái, 3 viên |
+| 8 | Thương Cổ | Giáo xanh lá, mũi cánh cam (32 hướng khi cầm) | Tượng đá xám có bốn cánh vàng, xoay | Nổ xanh lá có đầu thú vàng mờ → mặt trời vàng chói, giữa là mặt tượng | Vũ khí → linh vật bộ lạc |
+| 9 | Sấm sét | Tia điện trắng | Tia điện hồng tím | Cầu điện xanh → điện tím | Đổi màu, 3 tia |
+| 10 | Búa phá đá | Búa gỗ | Búa sắt lớn | Vòng bụi đen (chung cả hai) | Đổi chất liệu |
+| 11 | Tên nỏ | Mũi tên lửa vàng | Mũi tên băng xanh | Tia sáng trắng (chung) | Đổi nguyên tố |
+| 12 | AK-48 | Đạn có vệt gió | Đạn trắng vệt dài hơn | Khói → khói lửa | Tăng cấp hiệu ứng |
+| 13 | Túi vũ khí | Cái bô thông | Đầu gấu vàng | Bụi nâu → bụi vàng | Đổi vật bất ngờ, 3 viên |
+| 14 | Túc cầu | Quả bóng | Khung thành bay | Vòng sáng tròn → lưới | Vật → bối cảnh của vật |
+| 15 | Boomerang | Boomerang cam có quầng | Sao vàng sáu cánh, tâm trái tim hồng | Pháo hoa hồng → pháo hoa hồng to | Một cánh → nhiều cánh hợp thể |
+| 16 | Kiếm Thánh | Kiếm bạc bay ngang | Kiếm lửa đỏ | Xoáy tím → xoáy vàng tối | Thêm nguyên tố lửa |
+| 17 | Bazooka | Đạn lửa vàng | Tên lửa có đuôi lửa | Nổ lửa → mảnh vụn sáng | Tăng cấp |
+| 18 | Ná Thần | Gà vàng lộn vòng (64 frame = 4 pha × 16 hướng) | Gà vàng bọc lửa và lông bay (64 frame) | Khói có gà → khói có gà, đỏ hơn | Cùng nhân vật, to hơn |
+| 19 | Búa Minotaure | Rìu xám xoay | Cầu lửa hồng 3 frame, bay theo hướng | Nổ xanh vàng có đầu quỷ → nổ hồng đỏ lớn | Vũ khí → năng lượng + chém tím lúc ra đòn |
+
+Ba quy luật lặp lại:
+
+1. **Bpow đổi vật, không chỉ phóng to.** 14 trên 19 vũ khí đổi hình đạn hẳn khi Bpow. Người chơi nhận ra Bpow từ hình bóng đạn trước khi thấy số.
+2. **Nổ Bpow sáng và ấm hơn.** Nổ thường thiên khói, bụi, màu lạnh. Nổ Bpow có lõi trắng hoặc vàng chói ở tick 2–6 rồi tan thành hạt. Thương Cổ là ví dụ rõ nhất: nổ thường là đầu thú mờ trong khói xanh, nổ Bpow là mặt trời vàng có mặt tượng.
+3. **Ba vũ khí "thần thoại" dùng linh vật.** Thương Cổ (tượng cánh, mặt thú), Minotaure (đầu quỷ), Boomerang (sao trái tim). Cả ba đều không bán, nhận qua thành tựu hoặc nhiệm vụ khó.
+
+## Phân tích chỉ số
+
+- **Mẫu phân bổ bốn chỉ số.** WOW dùng 275/66/44/33 (một chỉ số chính), 198/143/44/33 (hai chỉ số chính) và 104/105/104/105 (cân bằng). SUPER dùng 145/145/145/25: ba chỉ số đều, một chỉ số bị bỏ. Thương Cổ `pike2` là SUPER × 1,2 (174/174/174/30). Boomerang bỏ Thủ, Thương Cổ bỏ May, Minotaure bỏ Công, Bazooka bỏ May.
+- **Sát thương gốc theo bậc.** Thường 175–185, WOW 220–225, vũ khí đặc biệt 230, SUPER 242, LEGEND 247, Super 250. Chênh lệch nhỏ. Sức mạnh chủ yếu đến từ chỉ số và cường hóa.
+- **Delay là cái giá.** Pháo, Lu gạch, Tên nỏ, AK có Delay 1. TV, Túc cầu và mọi vũ khí đặc biệt có Delay 5. Vũ khí đặc biệt đổi chỉ số cao lấy lượt chậm hơn.
+- **Hai kiểu Bpow.**
+  - Ba viên chia sức (`Amount` 3, `Power` 0,5–0,6): Pháo, Giỏ đồ, Sấm sét, Túi vũ khí.
+  - Một viên mạnh (`Power` 1,3–1,6): mọi vũ khí còn lại.
+  - Minotaure Bpow mạnh nhất (1,6) nhưng bán kính nhỏ nhất (45), tức là một đòn tập trung. Thương Cổ Bpow giữ bán kính 55 như thường.
+- **Góc.** Thương Cổ, Lu gạch, Phi tiêu, Sấm sét mở tới 90° trong gunny-online. Ở DDTank, Thương Cổ chỉ 15–65, giống các vũ khí đặc biệt khác. Lựu đạn (55–70), TV (50–70), Ná Thần WOW (45–70) là nhóm góc cao hẹp.
+
+## So với Skyline Duel hiện tại
+
+`equipment/catalog.json` có 9 vũ khí trận: Lu Gạch, Lựu Đạn, Pháo, Phi Tiêu, Tủ Thuốc, Túi Vũ Khí, Sấm Sét, Tivi Tủ Lạnh, Giỏ Đồ.
+- Bốn chỉ số lấy đúng bậc WOW. Sát thương 220/225 khớp P7.
+- Pow 3 tia có ở Pháo, Sấm Sét, Giỏ Đồ.
+- **Lệch:** Túi Vũ Khí của Skyline Pow một viên, còn DDTank `371` có `Amount` 3.
+- Góc Skyline đã chỉnh riêng (ví dụ Lựu Đạn 45–78, TV 50–76), không theo P5–P6.
+
+Các vũ khí Gunny chưa có trong Skyline: Thương Cổ, Boomerang, Búa Minotaure, Kiếm Thánh, Bazooka, Ná Thần, Túc cầu, Búa phá đá, Tên nỏ, AK-48.
+
+## Gợi ý mở rộng và rework
+
+Đây là gợi ý để bàn, chưa phải quyết định. Mọi số đều cần chạy thử trong `battle/match_rules.gd`.
+
+1. **Bậc "đặc biệt" theo mẫu SUPER.** Ba chỉ số 145, một chỉ số 25, sát thương 230, Delay cao nhất. Nhận qua thành tựu hoặc nhiệm vụ, không bán, đúng như Gunny. Cách này giữ cân bằng với 9 vũ khí WOW hiện có mà vẫn có món để săn.
+2. **Mỗi vũ khí đặc biệt cần một cơ chế riêng.** Dữ liệu gốc gần như không phân biệt chúng. Skyline có thể tự đặt:
+   - **Thương Cổ: xuyên.** Giáo bay theo hướng (đúng hình 16/32 hướng), Pow dùng `pierce` như Sấm Sét để xuyên giáp. Góc tới 90° như gunny-online để có đòn cắm thẳng xuống. Pow đổi thành tượng cánh xoay, nổ mặt trời có mặt tượng.
+   - **Boomerang: quỹ đạo quay về.** Sau đỉnh cầu vồng, đạn quay đầu về phía người ném (thêm một đoạn ngang ngược chiều), trúng được mục tiêu ở hai lượt đi và về, mỗi lần ăn một phần sát thương. Pow là sao sáu cánh: nổ hai lần hoặc tách thành nhiều cánh khi quay về. Cơ chế mới, cần mô phỏng trong `match_rules.gd` và bài test riêng.
+   - **Búa Minotaure: đòn tập trung.** Bán kính nhỏ, sát thương cao (như `671`: Power 1,6, Radii 45), không khoét hố lớn. Có chém tím lúc ra đòn (12 frame `chem-ra-don-bpow`) làm tín hiệu Pow.
+3. **Bpow đổi hình bóng.** Theo quy luật ở trên, mỗi vũ khí mới nên có đạn Pow khác hẳn đạn thường, nổ Pow có lõi sáng ở tick 2–6. Ảnh trong thư mục này cho nhịp 25 tick để tham khảo thời lượng.
+4. **Sửa lệch Túi Vũ Khí** (Pow 1 viên trong Skyline, 3 viên trong Gunny) nếu muốn bám gốc. Đây là quyết định luật trận, cần hỏi trước.
+5. **Mỗi vũ khí đặc biệt một chủ đề linh vật:** bộ lạc (Thương Cổ), quỷ ngưu (Minotaure), lễ hội (Boomerang, trái tim, pháo hoa hồng). Chủ đề dẫn hướng màu cho cả đạn, nổ và hình cầm tay.
+
+Bước tiếp theo nếu làm: chọn vũ khí, ghi tiêu chí nghiệm thu vào kế hoạch, rồi viết brief concept theo [quy trình yêu cầu trang bị](../../docs/workflow/asset-requests.md). Concept phải vẽ mới, chỉ lấy ảnh ở đây làm tham chiếu.
+
+## Tái tạo
+
+```bash
+# Từ thư mục này; cần ../../../gunny-online-main và ../../../DDTank41 ở đúng commit
+python3 -I cong-cu/export_weapons.py .   # ảnh, GIF, tong-quan.png, goi-anh.json (~40 s)
+python3 -I cong-cu/stats.py .            # thong-so.csv và ba bảng bang-*.md
+```
+
+`export_weapons.py` đọc cố định `/home/f1/Documents/dev/gunny-online-main/client/assets2`. `stats.py` dùng `ball.xml`, `bomb.xml`, `tpl.xml` trong `cong-cu/`, đã giải zlib từ `DDTank41/Tank.Request/`.
+
+## Chưa làm
+
+- Chưa tra mã máy chủ DDTank41 cho Boomerang ("bắn ngược"), Thương Cổ, Minotaure. Có thể có hiệu ứng riêng ngoài `BallList`.
+- Chưa có ảnh SWF gốc độ phân giải cao, chỉ có atlas đã thu nhỏ cho điện thoại E72.
+- Ảnh cầm tay của nhóm ném (4 frame) là chính viên đạn xoay, không phải tư thế nhân vật.

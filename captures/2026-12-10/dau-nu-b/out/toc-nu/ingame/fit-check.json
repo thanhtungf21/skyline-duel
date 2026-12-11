@@ -1,0 +1,146 @@
+{
+  "hair_female_default_side": {
+    "size": [
+      569,
+      534
+    ],
+    "alpha_bbox": [
+      263,
+      294,
+      1087,
+      1146
+    ],
+    "solid_bbox": [
+      264,
+      296,
+      1083,
+      1145
+    ],
+    "outside_bbox": null,
+    "outside_pixels": 0,
+    "outside_solid_pixels": 0,
+    "outside_max_alpha": 0,
+    "fit": {
+      "ok": true,
+      "fail": [],
+      "warn": [],
+      "coverage": {
+        "sọ": 0.832,
+        "gáy": 0.761,
+        "tai": 0.127,
+        "mặt": 0.01
+      },
+      "keep_clear": {}
+    }
+  },
+  "hair_female_default_side_under_hat": {
+    "size": [
+      569,
+      534
+    ],
+    "alpha_bbox": [
+      311,
+      595,
+      1018,
+      1146
+    ],
+    "solid_bbox": [
+      312,
+      598,
+      999,
+      1145
+    ],
+    "outside_bbox": null,
+    "outside_pixels": 0,
+    "outside_solid_pixels": 0,
+    "outside_max_alpha": 0,
+    "fit": {
+      "ok": true,
+      "fail": [],
+      "warn": [],
+      "coverage": {
+        "sọ": 0.06,
+        "gáy": 0.619,
+        "tai": 0.201,
+        "mặt": 0.134
+      },
+      "keep_clear": {}
+    }
+  },
+  "hair_female_default_front": {
+    "size": [
+      522,
+      465
+    ],
+    "alpha_bbox": [
+      327,
+      344,
+      1375,
+      1233
+    ],
+    "solid_bbox": [
+      339,
+      347,
+      1371,
+      1222
+    ],
+    "outside_bbox": [
+      327,
+      1002,
+      1097,
+      1233
+    ],
+    "outside_pixels": 186,
+    "outside_solid_pixels": 0,
+    "outside_max_alpha": 1,
+    "fit": {
+      "ok": true,
+      "fail": [],
+      "warn": [],
+      "coverage": {
+        "sọ": 0.824,
+        "tai": 0.282,
+        "mặt": 0.154
+      },
+      "keep_clear": {}
+    }
+  },
+  "hair_female_default_front_under_hat": {
+    "size": [
+      522,
+      465
+    ],
+    "alpha_bbox": [
+      327,
+      618,
+      1375,
+      1233
+    ],
+    "solid_bbox": [
+      339,
+      623,
+      1371,
+      1222
+    ],
+    "outside_bbox": [
+      327,
+      1002,
+      1097,
+      1233
+    ],
+    "outside_pixels": 186,
+    "outside_solid_pixels": 0,
+    "outside_max_alpha": 1,
+    "fit": {
+      "ok": true,
+      "fail": [],
+      "warn": [],
+      "coverage": {
+        "sọ": 0.152,
+        "tai": 0.843,
+        "mặt": 0.119
+      },
+      "keep_clear": {}
+    }
+  }
+}

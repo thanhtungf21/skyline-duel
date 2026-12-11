@@ -1,6 +1,13 @@
 .godot/
-# Ảnh tạm và ảnh ví dụ (docs/workflow/screenshots.md): không commit, xóa lúc nào cũng được.
-captures/*
+# captures/ (docs/workflow/screenshots.md): ảnh và tệp sinh ra không commit, xóa lúc nào cũng được.
+# Tệp chữ (brief, prompt, ghi chú duyệt, script dựng tờ) được commit để máy khác có đủ tài liệu.
+captures/**
+!captures/**/
+!captures/**/*.md
+!captures/**/*.txt
+!captures/**/*.py
+!captures/**/*.gd
+!captures/**/*.json
 !captures/.gdignore
 __pycache__/
 # Ảnh người dùng gửi làm concept hoặc tham chiếu (tham-chieu/README.md): giữ lâu, không dọn.

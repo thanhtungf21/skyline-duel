@@ -27,6 +27,7 @@ Càng nêu rõ càng ít câu hỏi: tên món, nam hay nữ, màu chủ đạo,
 - Vũ khí chia cổng A làm hai chặng, A1 chọn dáng rồi A2 cơ chế, dừng chờ duyệt ở mỗi chặng ([mẫu vũ khí](../skills/skyline-equipment-art/prompts/weapon.md#cổng-a-phải-trình)).
 - Nhiều món một đợt thì làm từng món. Món sau có thể bắt đầu cổng A khi món trước đã qua cổng A.
 - Sau cổng B mới tích hợp thật (bước 5 dưới).
+- Brief, prompt và script dựng tờ của đợt để trong thư mục `captures/<ngày>/<đợt>/` và **được commit** cùng tài liệu của đợt, để máy khác mở được. Ảnh trong `captures/` không commit: ảnh nguồn mà brief cần đính kèm thì ghi rõ cách lấy lại, ảnh cần giữ thì đưa vào `screenshots/` bằng `tools/screenshots.py add`.
 - Mỗi mẫu loại món có mục **Cổng A phải trình** liệt kê các tờ cần có. Giao Codex thì dùng [mẫu brief](brief-tai-san-hinh.md).
 - Lý do: đợt vũ khí Gunny 4.1 (2026-12-04), brief chỉ ghi "concept" nên chỉ nhận một ảnh AI, thiếu cơ chế và không có gì ở đúng cỡ trận. Brief mẫu hai cổng: `captures/2026-12-04/vu-khi-gunny41/BRIEF-VU-KHI.md` mục 5.
 

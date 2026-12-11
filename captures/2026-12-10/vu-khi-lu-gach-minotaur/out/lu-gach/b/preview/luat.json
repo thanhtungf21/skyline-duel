@@ -1,0 +1,428 @@
+{
+	"ca_do": {
+		"0-pow": {
+			"ho": 32.0,
+			"khoet": true,
+			"roi": 11.1355590820312,
+			"roi_khoi_san": false,
+			"sat_thuong": 82.0
+		},
+		"0-thuong": {
+			"ho": 32.0,
+			"khoet": true,
+			"roi": 11.1355590820312,
+			"roi_khoi_san": false,
+			"sat_thuong": 82.0
+		},
+		"1-pow": {
+			"ho": 32.0,
+			"khoet": true,
+			"roi": 11.1355590820312,
+			"roi_khoi_san": false,
+			"sat_thuong": 82.0
+		},
+		"1-thuong": {
+			"ho": 32.0,
+			"khoet": true,
+			"roi": 11.1355590820312,
+			"roi_khoi_san": false,
+			"sat_thuong": 82.0
+		}
+	},
+	"loat": {
+		"0-giam-pow": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				}
+			]
+		},
+		"0-giam-thuong": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				}
+			]
+		},
+		"0-plus-1": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0,
+				1.05
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				},
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						339.710906982422,
+						573.97998046875
+					]
+				}
+			]
+		},
+		"0-plus-2": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0,
+				1.05,
+				2.05
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				},
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						339.710906982422,
+						573.97998046875
+					]
+				},
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						358.939025878906,
+						600.238464355469
+					]
+				}
+			]
+		},
+		"0-pow": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				}
+			]
+		},
+		"0-st": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				}
+			]
+		},
+		"0-thuong": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				}
+			]
+		},
+		"0-x3": {
+			"dan_dong_thoi": 3,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 22.4,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						323.0,
+						549.0
+					]
+				},
+				{
+					"ho": 22.4,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						335.237945556641,
+						568.513061523438
+					]
+				},
+				{
+					"ho": 22.4,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						343.067443847656,
+						589.868041992188
+					]
+				}
+			]
+		},
+		"1-giam-pow": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				}
+			]
+		},
+		"1-giam-thuong": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				}
+			]
+		},
+		"1-plus-1": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0,
+				1.05
+			],
+			"roi": [
+				{
+					"do_sau": 48.2564697265625,
+					"rach_san": false
+				}
+			],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				},
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1100.0,
+						573.111083984375
+					]
+				}
+			]
+		},
+		"1-plus-2": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0,
+				1.05,
+				2.05
+			],
+			"roi": [
+				{
+					"do_sau": 48.2564697265625,
+					"rach_san": false
+				}
+			],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				},
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1100.0,
+						573.111083984375
+					]
+				},
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1102.0,
+						570.666687011719
+					]
+				}
+			]
+		},
+		"1-pow": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				}
+			]
+		},
+		"1-st": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				}
+			]
+		},
+		"1-thuong": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 32.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				}
+			]
+		},
+		"1-x3": {
+			"dan_dong_thoi": 3,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 22.4,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1116.0,
+						549.0
+					]
+				},
+				{
+					"ho": 22.4,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1104.0,
+						568.222229003906
+					]
+				},
+				{
+					"ho": 22.4,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1096.0,
+						589.75
+					]
+				}
+			]
+		}
+	}
+}

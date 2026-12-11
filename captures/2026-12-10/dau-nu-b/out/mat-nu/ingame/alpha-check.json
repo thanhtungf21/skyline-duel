@@ -1,0 +1,107 @@
+{
+  "head_female_side": {
+    "size": [
+      569,
+      534
+    ],
+    "alpha_diff": 0,
+    "raw_alpha_diff": 7173,
+    "rgb_diff": 27790,
+    "rgb_diff_bbox": [
+      265,
+      145,
+      445,
+      414
+    ],
+    "male_alpha_bbox": [
+      17,
+      4,
+      451,
+      530
+    ]
+  },
+  "face_female_side_blink": {
+    "size": [
+      569,
+      534
+    ],
+    "alpha_diff": 0,
+    "raw_alpha_diff": 10383,
+    "rgb_diff": 34564,
+    "rgb_diff_bbox": [
+      265,
+      145,
+      445,
+      414
+    ],
+    "male_alpha_bbox": [
+      17,
+      4,
+      451,
+      530
+    ]
+  },
+  "face_female_side_cry": {
+    "size": [
+      569,
+      534
+    ],
+    "alpha_diff": 0,
+    "raw_alpha_diff": 17508,
+    "rgb_diff": 38083,
+    "rgb_diff_bbox": [
+      257,
+      145,
+      445,
+      414
+    ],
+    "male_alpha_bbox": [
+      17,
+      4,
+      451,
+      530
+    ]
+  },
+  "face_female_side_sad": {
+    "size": [
+      569,
+      534
+    ],
+    "alpha_diff": 0,
+    "raw_alpha_diff": 10666,
+    "rgb_diff": 35628,
+    "rgb_diff_bbox": [
+      265,
+      145,
+      445,
+      414
+    ],
+    "male_alpha_bbox": [
+      17,
+      4,
+      451,
+      530
+    ]
+  },
+  "head_female_front": {
+    "size": [
+      462,
+      465
+    ],
+    "alpha_diff": 0,
+    "raw_alpha_diff": 8449,
+    "rgb_diff": 46771,
+    "rgb_diff_bbox": [
+      56,
+      175,
+      407,
+      386
+    ],
+    "male_alpha_bbox": [
+      3,
+      50,
+      455,
+      462
+    ]
+  }
+}

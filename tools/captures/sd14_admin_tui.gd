@@ -56,7 +56,7 @@ func _run() -> void:
 	panel._select("hair_bob")
 	await _both("06-tui-xoa-tu-cap-lai")
 	panel._set_mode(panel.MODE_ENHANCE)
-	panel._select("weapon_standard")
+	panel._select("weapon_lightning")
 	panel._step(1)
 	panel._step(1)
 	panel._step(1)

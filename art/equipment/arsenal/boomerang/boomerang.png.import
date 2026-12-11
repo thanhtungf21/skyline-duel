@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgmmx3wci87bo"
-path="res://.godot/imported/body_hold_gun.png-e4887628b413f411c075daa698a39e6c.ctex"
+uid="uid://b3e7e28d15xir"
+path="res://.godot/imported/boomerang.png-8fb83ced1be49c181ef1c4da947c380b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/equipment/body/chuan/body_hold_gun.png"
-dest_files=["res://.godot/imported/body_hold_gun.png-e4887628b413f411c075daa698a39e6c.ctex"]
+source_file="res://art/equipment/arsenal/boomerang/boomerang.png"
+dest_files=["res://.godot/imported/boomerang.png-8fb83ced1be49c181ef1c4da947c380b.ctex"]
 
 [params]
 

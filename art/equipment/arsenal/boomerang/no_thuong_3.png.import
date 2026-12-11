@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8wk4k077v2nb"
-path="res://.godot/imported/body_hold_gun_fingers.png-82b572bbb576785ab72e4403c9a77368.ctex"
+uid="uid://c4s0ru5g5tj1u"
+path="res://.godot/imported/no_thuong_3.png-f755c274c5a6b0f6e8e6d4a7c324513e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/equipment/body/chuan/body_hold_gun_fingers.png"
-dest_files=["res://.godot/imported/body_hold_gun_fingers.png-82b572bbb576785ab72e4403c9a77368.ctex"]
+source_file="res://art/equipment/arsenal/boomerang/no_thuong_3.png"
+dest_files=["res://.godot/imported/no_thuong_3.png-f755c274c5a6b0f6e8e6d4a7c324513e.ctex"]
 
 [params]
 

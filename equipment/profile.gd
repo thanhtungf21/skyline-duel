@@ -177,7 +177,7 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 				data.items.append({"instance_id": "basic-" + definition.item_id, "item_id": definition.item_id})
 		data.basic_weapons_granted = true
 	_grant_wardrobe(data)
-	_share_standard_weapon_upgrades(data)
+	_retire_blowpipes(data)
 	if not data.has("stones"):
 		data.stones = Stones.starter()
 	# v3 (SD-13): cumulative character experience; the level is derived from it.
@@ -188,12 +188,19 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 	return data
 
 
-static func _share_standard_weapon_upgrades(data: Dictionary) -> void:
-	var primary := item_record(data, "weapon_standard")
+## 2026-12-11: the five Ống gió (the old "standard weapon") left the game and Sấm Sét took their place as
+## the default weapon. The best upgrade any of them carried moves onto Sấm Sét (never lowering what it
+## already has), their records go and a saved loadout that wore one wears Sấm Sét.
+const RETIRED_BLOWPIPES := ["weapon_standard", "weapon_brass", "weapon_clay", "weapon_silver", "weapon_coil"]
+
+
+static func _retire_blowpipes(data: Dictionary) -> void:
+	if data.get("blowpipes_retired", false):
+		return
 	var xp := 0
 	var ranks := {}
 	for record in data.items:
-		if record is not Dictionary or not Catalog.is_standard_weapon(record.get("item_id", "")):
+		if record is not Dictionary or not record.get("item_id", "") in RETIRED_BLOWPIPES:
 			continue
 		xp = maxi(xp, Stones.enhancement_xp(record, Stones.WEAPON_MAX_LEVEL))
 		var composition: Variant = record.get("composition", {})
@@ -202,14 +209,25 @@ static func _share_standard_weapon_upgrades(data: Dictionary) -> void:
 				var rank := clampi(int(composition.get(family, 0)), 0, Stones.MAX_TIER)
 				if rank > 0:
 					ranks[family] = maxi(int(ranks.get(family, 0)), rank)
-	if xp == 0 and ranks.is_empty():
-		return
-	if primary.is_empty():
-		primary = {"instance_id": "basic-weapon_standard", "item_id": "weapon_standard"}
-		data.items.append(primary)
-	primary.enhance_xp = xp
-	primary.enhance_level = Stones.level_for_xp(xp, Stones.WEAPON_MAX_LEVEL)
-	primary.composition = ranks
+	if xp > 0 or not ranks.is_empty():
+		var heir := item_record(data, Catalog.DEMO_DEFAULT_WEAPON)
+		if heir.is_empty():
+			heir = {"instance_id": "basic-" + Catalog.DEMO_DEFAULT_WEAPON, "item_id": Catalog.DEMO_DEFAULT_WEAPON}
+			data.items.append(heir)
+		xp = maxi(xp, Stones.enhancement_xp(heir, Stones.WEAPON_MAX_LEVEL))
+		heir.enhance_xp = xp
+		heir.enhance_level = Stones.level_for_xp(xp, Stones.WEAPON_MAX_LEVEL)
+		var kept: Variant = heir.get("composition", {})
+		for family: String in ranks:
+			ranks[family] = maxi(int(ranks[family]), int(kept.get(family, 0)) if kept is Dictionary else 0)
+		heir.composition = ranks
+	data.items = data.items.filter(func(record: Variant) -> bool:
+		return record is not Dictionary or not record.get("item_id", "") in RETIRED_BLOWPIPES)
+	for saved in data.get("loadouts", []):
+		if saved is Dictionary and saved.get("slots") is Dictionary \
+				and saved.slots.get("weapon", "") in RETIRED_BLOWPIPES:
+			saved.slots.weapon = Catalog.DEMO_DEFAULT_WEAPON
+	data.blowpipes_retired = true
 
 
 static func _grant_wardrobe(data: Dictionary) -> void:

@@ -111,11 +111,11 @@ func _check_stones_and_enhance() -> void:
 	_check(Admin.add_stones("charm_protect", 500) == OK
 		and Stones.count(Profile.load_profile(), "charm_protect") == Stones.MAX_CHARMS, "Charms stop at MAX_CHARMS")
 	var items := Admin.forgeable_items(Profile.load_profile())
-	_check(items.has("weapon_standard"), "The standard weapon is listed for enhancement")
-	_check(Admin.set_enhance_level("weapon_standard", 12) == OK
-		and Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_standard")) == 12,
+	_check(items.has("weapon_lightning"), "The standard weapon is listed for enhancement")
+	_check(Admin.set_enhance_level("weapon_lightning", 12) == OK
+		and Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_lightning")) == 12,
 		"The weapon enhancement level can be set to +12")
-	_check(Admin.set_enhance_level("weapon_standard", 13) != OK, "Weapons stop at +12")
+	_check(Admin.set_enhance_level("weapon_lightning", 13) != OK, "Weapons stop at +12")
 	var armor := items.filter(func(item: String) -> bool: return Catalog.item(item).get("slot_type") != "weapon")
 	if not armor.is_empty():
 		_check(Admin.set_enhance_level(armor[0], 13) != OK and Admin.set_enhance_level(armor[0], 12) == OK,
@@ -166,19 +166,19 @@ func _check_bag() -> void:
 	_check(Admin.remove_item("glasses_round", 1) == OK and Profile.loadout(Profile.load_profile()).get("glasses") != "glasses_round",
 		"Deleting a worn item takes it off the saved loadout")
 
-	_check(Admin.set_enhance_level("weapon_standard", 5) == OK and Admin.step_enhance_level("weapon_standard", 1) == OK
-		and Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_standard")) == 6, "A step raises the level by one")
-	_check(Admin.step_enhance_level("weapon_standard", -2) == OK
-		and Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_standard")) == 4, "A step can lower the level")
-	_check(Admin.set_enhance_level("weapon_standard", 0) == OK and Admin.step_enhance_level("weapon_standard", -1) == ERR_PARAMETER_RANGE_ERROR,
+	_check(Admin.set_enhance_level("weapon_lightning", 5) == OK and Admin.step_enhance_level("weapon_lightning", 1) == OK
+		and Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_lightning")) == 6, "A step raises the level by one")
+	_check(Admin.step_enhance_level("weapon_lightning", -2) == OK
+		and Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_lightning")) == 4, "A step can lower the level")
+	_check(Admin.set_enhance_level("weapon_lightning", 0) == OK and Admin.step_enhance_level("weapon_lightning", -1) == ERR_PARAMETER_RANGE_ERROR,
 		"Steps stop at +0")
-	_check(Admin.set_enhance_level("weapon_standard", 12) == OK and Admin.step_enhance_level("weapon_standard", 1) == ERR_PARAMETER_RANGE_ERROR,
+	_check(Admin.set_enhance_level("weapon_lightning", 12) == OK and Admin.step_enhance_level("weapon_lightning", 1) == ERR_PARAMETER_RANGE_ERROR,
 		"Steps stop at the maximum")
 	_check(Admin.step_enhance_level("stone_luck_2", 1) != OK, "Only equipment has an enhancement level")
-	var standard := Admin.bag_entries(Profile.load_profile()).filter(func(entry: Dictionary) -> bool: return entry.id == "weapon_standard")
+	var standard := Admin.bag_entries(Profile.load_profile()).filter(func(entry: Dictionary) -> bool: return entry.id == "weapon_lightning")
 	_check(not standard.is_empty() and standard[0].level == 12 and standard[0].max_level == 12 and standard[0].equipped,
 		"The bag scan reports level, maximum and worn state")
-	Admin.set_enhance_level("weapon_standard", 0)
+	Admin.set_enhance_level("weapon_lightning", 0)
 
 
 func _check_panel() -> void:
@@ -241,16 +241,16 @@ func _check_panel() -> void:
 
 	panel._set_mode(panel.MODE_ENHANCE)
 	_check(panel.bag_list.item_count > 0 and not panel.bag_list.get_item_text(0).is_empty(), "The enhance list holds enhanceable equipment")
-	panel._select("weapon_standard")
+	panel._select("weapon_lightning")
 	panel.enhance_level.value = 4
 	panel._do_action()
-	_check(Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_standard")) == 4, "Set level writes the chosen level")
+	_check(Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_lightning")) == 4, "Set level writes the chosen level")
 	panel._step(1)
-	_check(Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_standard")) == 5, "The + button raises one level")
+	_check(Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_lightning")) == 5, "The + button raises one level")
 	panel._step(-1)
 	panel._step(-1)
-	_check(Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_standard")) == 3, "The − button lowers one level")
-	Admin.set_enhance_level("weapon_standard", 0)
+	_check(Economy.weapon_level(Profile.load_profile(), Catalog.item("weapon_lightning")) == 3, "The − button lowers one level")
+	Admin.set_enhance_level("weapon_lightning", 0)
 	panel._set_tab(0)
 	panel.supply_picker.select(Admin.supplies().find("chest_fortune"))
 	panel.supply_amount.value = 3

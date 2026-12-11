@@ -104,7 +104,7 @@ const BAG_AREA := Rect2(494, 46, 378, 432)
 const BAG_TAB_X := 876.0
 const BAG_COLUMNS := 7
 const BAG_TILE := Vector2(48, 48)
-## Floating item menu beside the chosen grid cell; taller on the Weapons tab for the skin picker.
+## Floating item menu beside the chosen grid cell.
 const DETAIL_SIZE := Vector2(268, 206)
 ## Totals in the Gunny order: two columns, Tấn công and Nhanh nhẹn on top, Phòng thủ and May mắn under.
 const TOTAL_STATS := [["attack", "Tấn công"], ["agility", "Nhanh\nnhẹn"], ["defence", "Phòng thủ"], ["luck", "May mắn"]]
@@ -150,7 +150,6 @@ var bag_selections := {}
 var bag_columns := 0
 var scroller: ScrollContainer
 var grid: GridContainer
-var skin_picker: OptionButton
 var fit_tiles: Array[Button] = []
 ## Locked slots (no item kind yet), for tests and redraws.
 var locked_tiles: Array[Control] = []
@@ -248,8 +247,7 @@ func _build_bag() -> void:
 
 	# SD-15 Pha E: the chosen item opens a small menu beside its cell (name, what it changes, actions);
 	# details also show in the cell's tooltip, so the grid keeps the whole right side.
-	var height := DETAIL_SIZE.y + (36.0 if weapons else 0.0)
-	var detail := K.paper(panel, Rect2(Vector2.ZERO, Vector2(DETAIL_SIZE.x, height)))
+	var detail := K.paper(panel, Rect2(Vector2.ZERO, DETAIL_SIZE))
 	detail_panel = detail
 	detail.hide()
 	var text_width := DETAIL_SIZE.x - 20
@@ -279,21 +277,6 @@ func _build_bag() -> void:
 		detail_compare.add_theme_font_size_override("normal_font_size", 15)
 		detail_compare.add_theme_color_override("default_color", BAG_INK)
 		detail.add_child(detail_compare)
-	elif weapons:
-		skin_picker = OptionButton.new()
-		skin_picker.position = Vector2(8, 204)
-		skin_picker.size = Vector2(DETAIL_SIZE.x - 16, 30)
-		skin_picker.fit_to_longest_item = false
-		skin_picker.item_selected.connect(func(index: int) -> void:
-			selected_id = skin_picker.get_item_metadata(index)
-			_refresh_tiles()
-			_refresh_bag())
-		detail.add_child(skin_picker)
-		var style := UI.panel_style(BAG_SLOT, BAG_SLOT_EDGE, 7)
-		for state in ["normal", "hover", "pressed"]:
-			skin_picker.add_theme_stylebox_override(state, style)
-		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			skin_picker.add_theme_color_override(state, BAG_INK)
 
 	_build_wallet(panel, Vector2(area.position.x + 8, footer_top + 5))
 	sort_button = _bag_button(panel, Rect2(area.end.x - 100, footer_top + 4, 92, 30), "Sắp xếp", 14, true)
@@ -830,7 +813,7 @@ func show_owned(item_id: String) -> void:
 	selected_id = item_id
 	detail_open = true
 	_refresh()
-	var index := visible_ids.find(_bag_row(item_id))
+	var index := visible_ids.find(item_id)
 	if index >= 0:
 		cards[index].grab_focus()
 
@@ -847,7 +830,6 @@ func _build() -> void:
 	filters.clear()
 	slots.clear()
 	preview = null
-	skin_picker = null
 
 	panel = bag_window(self, BAG_WINDOW)
 	_build_bag()
@@ -928,11 +910,9 @@ func _choose(index: int) -> void:
 		return
 	# SD-15 A8 (Q2): choosing the selected item again wears it, so a second click, tap,
 	# Enter or a double-click all equip. It never takes gear off; the detail button does.
-	var again := bag_tab != "props" and _bag_row(selected_id) == visible_ids[index] and detail_open
+	var again := bag_tab != "props" and selected_id == visible_ids[index] and detail_open
 	selected_id = visible_ids[index]
 	detail_open = true
-	if bag_tab == "weapons" and selected_id == "weapon_standard":
-		selected_id = _preferred_skin()
 	_refresh_tiles()
 	_refresh_bag()
 	if again:
@@ -1086,12 +1066,10 @@ func _definition(item_id: String) -> Dictionary:
 func _refresh() -> void:
 	visible_ids = _results()
 	_drop_expired()
-	if not visible_ids.has(_bag_row(selected_id)):
+	if not visible_ids.has(selected_id):
 		# The chosen item left the grid (filter, search, expiry): close its menu rather than move it.
-		detail_open = detail_open and bag_tab == "weapons" and Catalog.is_standard_weapon(selected_id)
+		detail_open = false
 		selected_id = visible_ids[0] if not visible_ids.is_empty() else ""
-	if bag_tab == "weapons" and selected_id == "weapon_standard":
-		selected_id = _preferred_skin()
 	empty_label.text = _empty_text() if visible_ids.is_empty() else ""
 	empty_label.visible = visible_ids.is_empty()
 	_refresh_tiles()
@@ -1158,11 +1136,11 @@ func _refresh_tiles() -> void:
 		card.focus_mode = Control.FOCUS_ALL if active else Control.FOCUS_NONE
 		card.mouse_filter = Control.MOUSE_FILTER_STOP if active else Control.MOUSE_FILTER_IGNORE
 		var definition := _definition(item_id)
-		var title: String = "Súng chuẩn" if item_id == "weapon_standard" and bag_tab == "weapons" else definition.get("name", "")
+		var title: String = definition.get("name", "")
 		card.tooltip_text = _card_tip(item_id, title) if active else ""
 		card.set("accessibility_name", title)
 		# Pha E: cream cells with a dark engraved 2 px edge, orange while chosen.
-		var chosen := active and _bag_row(selected_id) == item_id
+		var chosen := active and selected_id == item_id
 		var edge := BAG_ORANGE if chosen else BAG_CELL_EDGE
 		var style := UI.panel_style(BAG_CELL, edge, 3)
 		style.set_border_width_all(2)
@@ -1203,14 +1181,10 @@ func _refresh_bag() -> void:
 	var worn: bool = Catalog.wears_clothing_parts(draft, selected_id) if slot == "kit" else draft.get(slot) == selected_id
 	if slot == "outfit":
 		worn = Catalog.matches_outfit(draft, selected_id)
-	var level := int(Profile.item_record(profile, Catalog.weapon_base_id(selected_id)).get("enhance_level", 0))
+	var level := int(Profile.item_record(profile, selected_id).get("enhance_level", 0))
 	if slot == "weapon":
 		level = Economy.weapon_level(profile, definition)
 	var name: String = definition.get("name", "Chưa chọn món")
-	var standard := bag_tab == "weapons" and Catalog.is_standard_weapon(selected_id)
-	_refresh_skins(standard)
-	if standard:
-		name = "Súng chuẩn"
 	var gender: String = Catalog.GENDER_NAMES.get(Catalog.gender(selected_id), "")
 	if definition.has("wardrobe_set") or slot == "outfit":
 		name = name.get_slice(" · ", 0)
@@ -1221,16 +1195,11 @@ func _refresh_bag() -> void:
 	detail_type.text = "" if definition.is_empty() else ("Nguyên liệu" if material else "%s · %s" % [SLOT_NAMES[slot], _duration(record)])
 	detail_value.text = "Số lượng  %d" % int(profile.glass_shards) if material else _stats_text(definition)
 	detail_note.text = "Dùng để ghép Kính Lam" if material else _compare(definition)
-	if standard:
-		detail_type.text = "Kiểu dáng · cùng chỉ số"
-		detail_type.add_theme_font_size_override("font_size", 13)
-		detail_note.text = ""
-	elif bag_tab == "weapons":
+	if bag_tab == "weapons":
 		detail_type.add_theme_font_size_override("font_size", 14)
 	var expired := not Profile.is_active(record)
 	if worn and not expired and bag_tab != "clothes":
-		if not standard:
-			detail_type.text = "Đang trang bị"
+		detail_type.text = "Đang trang bị"
 	if not gender.is_empty():
 		detail_type.text += " · %s" % gender
 	if is_instance_valid(detail_compare):
@@ -1251,10 +1220,10 @@ func _refresh_bag() -> void:
 	detail_value.tooltip_text = "" if weapon.is_empty() else "Bán kính hố %d · %s" % [weapon.crater, _pow_text(weapon)]
 	detail_action.visible = not definition.is_empty() and not material
 	var renewable := record.has("expires_at") and Economy.price(Economy.Action.RENEW, selected_id) > 0
-	detail_action.disabled = (standard and worn) or (expired and (not renewable or not Economy.problem(profile, Economy.Action.RENEW, selected_id).is_empty()))
-	var wear := ("Trang bị kiểu dáng" if standard else "Trang bị") if slot == "weapon" else ("Mặc Set" if slot == "outfit" else "Mặc")
+	detail_action.disabled = (expired and (not renewable or not Economy.problem(profile, Economy.Action.RENEW, selected_id).is_empty()))
+	var wear := "Trang bị" if slot == "weapon" else ("Mặc Set" if slot == "outfit" else "Mặc")
 	var remove := "Tháo Set" if slot == "outfit" else "Tháo"
-	detail_action.text = ("Gia hạn · %d Xu khóa" % Economy.price(Economy.Action.RENEW, selected_id)) if expired else (remove if worn and not standard else wear)
+	detail_action.text = ("Gia hạn · %d Xu khóa" % Economy.price(Economy.Action.RENEW, selected_id)) if expired else (remove if worn else wear)
 	secondary_action.visible = (Economy.can_forge(Catalog.item(selected_id)) and not expired) or (renewable and not expired)
 	secondary_action.disabled = renewable and not Economy.problem(profile, Economy.Action.RENEW, selected_id).is_empty()
 	secondary_action.text = "Gia hạn · %d Xu khóa" % Economy.price(Economy.Action.RENEW, selected_id) if renewable else "Mở Xưởng"
@@ -1416,11 +1385,11 @@ func _activate(equip_only := false) -> void:
 			draft.erase(part)
 		if not worn:
 			draft.merge(kit)
-	elif draft.get(slot) == selected_id and not Catalog.is_standard_weapon(selected_id):
+	elif draft.get(slot) == selected_id:
 		draft.erase(slot)
 	else:
 		draft[slot] = selected_id
-	var title: String = "Súng chuẩn" if Catalog.is_standard_weapon(selected_id) else _definition(selected_id).get("name", "")
+	var title: String = _definition(selected_id).get("name", "")
 	_save(("Đã tháo %s." if worn else "Đã mặc %s.") % title.get_slice(" · ", 0))
 
 
@@ -1550,9 +1519,6 @@ func _draw_card(card: Button, index: int) -> void:
 		S.quest_letter(card, card.size * 0.5, 17)
 		_draw_count(card, _supply_count(item_id))
 	else:
-		if item_id == "weapon_standard" and bag_tab == "weapons":
-			item_id = _preferred_skin()
-			definition = _definition(item_id)
 		var record := Profile.item_record(profile, item_id)
 		if definition.slot_type == "kit":
 			_draw_kit(card, Catalog.clothing_parts(item_id), card.size * 0.5, card.size - Vector2(10, 7))
@@ -1642,7 +1608,7 @@ func _card_tip(item_id: String, title: String) -> String:
 			prop_lines.append(info.effect)
 		prop_lines.append("Bấm: thao tác")
 		return "\n".join(prop_lines)
-	var shown := _preferred_skin() if item_id == "weapon_standard" else item_id
+	var shown := item_id
 	var definition := _definition(shown)
 	var record := Profile.item_record(profile, shown)
 	var lines := PackedStringArray()
@@ -1694,7 +1660,7 @@ func _tooltip_theme() -> Theme:
 func _place_detail() -> void:
 	if not is_instance_valid(detail_panel) or not is_instance_valid(panel):
 		return
-	var index := visible_ids.find(_bag_row(selected_id))
+	var index := visible_ids.find(selected_id)
 	if not detail_open or index < 0 or index >= cards.size():
 		detail_panel.hide()
 		return
@@ -1707,7 +1673,7 @@ func _place_detail() -> void:
 		return
 	# Fit the menu to what it shows: stop under the last visible button.
 	var bottom := detail_status.position.y + detail_status.size.y
-	for control: Control in [detail_action, secondary_action, skin_picker]:
+	for control: Control in [detail_action, secondary_action]:
 		if is_instance_valid(control) and control.visible:
 			bottom = control.position.y + control.size.y
 	detail_panel.size.y = bottom + 8
@@ -1725,42 +1691,6 @@ func _close_detail_on_click(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and detail_open:
 		detail_open = false
 		detail_panel.hide()
-
-
-func _bag_row(id: String) -> String:
-	return "weapon_standard" if bag_tab == "weapons" and Catalog.is_standard_weapon(id) else id
-
-
-func _owned_skins() -> Array[String]:
-	var ids: Array[String] = []
-	for item: Dictionary in Catalog.options("weapon"):
-		if Catalog.is_standard_weapon(item.item_id) and Profile.is_active(Profile.item_record(profile, item.item_id)):
-			ids.append(item.item_id)
-	return ids
-
-
-func _preferred_skin() -> String:
-	var equipped: String = draft.get("weapon", "")
-	var skins := _owned_skins()
-	if skins.has(equipped):
-		return equipped
-	return skins[0] if not skins.is_empty() else ""
-
-
-func _refresh_skins(visible: bool) -> void:
-	if not is_instance_valid(skin_picker) or skin_picker.is_queued_for_deletion():
-		return
-	skin_picker.visible = visible
-	if not visible:
-		return
-	skin_picker.clear()
-	skin_picker.set("accessibility_name", "Kiểu dáng Súng chuẩn")
-	for id in _owned_skins():
-		skin_picker.add_item(Catalog.item(id).name)
-		var index := skin_picker.item_count - 1
-		skin_picker.set_item_metadata(index, id)
-		if id == selected_id:
-			skin_picker.select(index)
 
 
 ## Pow line of the weapon tooltip. A three-way Pow shows the per-bullet share and the total when

@@ -102,12 +102,13 @@ static func draw_effect(canvas: CanvasItem, world: Transform2D, key: String, at:
 
 ## The held item of a hand weapon: its texture, grip (texture pixels) and scale (battle units per
 ## pixel). Guns use their catalog art; a weapon can name another texture with "held" (Lu Gạch holds
-## one brick, its Pow the whole jar).
+## one brick, its Pow the whole jar), with an optional "turn" in degrees added to the hand angle.
 static func held_art(id: String, hand: Dictionary, pow_shot: bool) -> Dictionary:
 	var key := "held_pow" if pow_shot and hand.has("held_pow") else "held"
 	if hand.has(key):
 		var held: Dictionary = hand[key]
-		return {"texture": _texture_at(held.texture), "grip": _point(held.grip), "scale": float(held.scale)}
+		return {"texture": _texture_at(held.texture), "grip": _point(held.grip), "scale": float(held.scale),
+			"turn": float(held.get("turn", 0.0))}
 	var art: Dictionary = Catalog.DATA.data.art["weapon_" + id]
 	return {"texture": Catalog.texture("weapon_" + id), "grip": _point(art.grip) - Vector2(art.region[0], art.region[1]),
 		"scale": float(art.scale)}
@@ -117,17 +118,39 @@ static func held_art(id: String, hand: Dictionary, pow_shot: bool) -> Dictionary
 ## from the back angle to the held angle, plus the frame's swivel (wind-up turns it back).
 static func draw_held(canvas: CanvasItem, world: Transform2D, art: Dictionary, hand: Dictionary,
 		entry: Dictionary, travel: float, tint: Color) -> void:
-	var degrees := lerpf(float(hand.back_angle), float(hand.angle), travel) + float(entry.swivel)
+	var degrees := lerpf(float(hand.back_angle), float(hand.angle) + float(art.get("turn", 0.0)), travel) + float(entry.swivel)
 	var at := _point(hand.back_mount).lerp(_point(entry.grip), travel)
 	var texture: Texture2D = art.texture
-	canvas.draw_set_transform_matrix(world * Transform2D(deg_to_rad(degrees), Vector2.ONE * art.scale, 0.0, at))
+	var base := world * Transform2D(deg_to_rad(degrees), Vector2.ONE * art.scale, 0.0, at)
+	if float(art.get("assemble", 1.0)) < 1.0:
+		_draw_assembling(canvas, base, art, float(art.assemble), tint)
+		return
+	canvas.draw_set_transform_matrix(base)
 	canvas.draw_texture(texture, -art.grip, tint)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Pow lobes locking together (Boomerang): the texture splits into four quadrants round its centre that
+## start pushed out and turned, then ease in (cubic out) and lock at `k` = 1.
+static func _draw_assembling(canvas: CanvasItem, base: Transform2D, art: Dictionary, k: float, tint: Color) -> void:
+	var texture: Texture2D = art.texture
+	var size := texture.get_size()
+	var centre := size * 0.5
+	var settle := 1.0 - pow(1.0 - k, 3.0)
+	var spread := maxf(size.x, size.y) * 0.55 * (1.0 - settle)
+	var alpha := clampf(k * 4.0, 0.0, 1.0)
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var region := Rect2(centre + Vector2(minf(corner.x, 0.0), minf(corner.y, 0.0)) * centre, centre)
+		var turn := (1.0 - settle) * 0.8 * corner.x * corner.y
+		canvas.draw_set_transform_matrix(base * Transform2D(turn, centre + corner.normalized() * spread - art.grip))
+		canvas.draw_texture_rect_region(texture, Rect2(region.position - centre, region.size), region,
+			Color(tint, tint.a * alpha))
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## Centre of the held item as draw_held places it, in battle units (before the fighter's world transform).
 static func held_center(art: Dictionary, hand: Dictionary, entry: Dictionary, travel: float) -> Vector2:
-	var degrees := lerpf(float(hand.back_angle), float(hand.angle), travel) + float(entry.swivel)
+	var degrees := lerpf(float(hand.back_angle), float(hand.angle) + float(art.get("turn", 0.0)), travel) + float(entry.swivel)
 	var at := _point(hand.back_mount).lerp(_point(entry.grip), travel)
 	var texture: Texture2D = art.texture
 	return at + ((texture.get_size() * 0.5 - art.grip) * art.scale).rotated(deg_to_rad(degrees))

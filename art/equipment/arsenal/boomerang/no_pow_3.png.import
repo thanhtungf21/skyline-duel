@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2d4sa1x8rgip"
-path="res://.godot/imported/weapon.png-3492b18307f70f5e881e2658d6823d33.ctex"
+uid="uid://bnccehk7ckjbi"
+path="res://.godot/imported/no_pow_3.png-4d261b1b2a9d99314b9e6f2d72f915f4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/equipment/weapon.png"
-dest_files=["res://.godot/imported/weapon.png-3492b18307f70f5e881e2658d6823d33.ctex"]
+source_file="res://art/equipment/arsenal/boomerang/no_pow_3.png"
+dest_files=["res://.godot/imported/no_pow_3.png-4d261b1b2a9d99314b9e6f2d72f915f4.ctex"]
 
 [params]
 

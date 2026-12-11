@@ -12,7 +12,6 @@ const SHEETS := {
 	"shirt": preload("res://art/equipment/shirt.png"),
 	"glasses": preload("res://art/equipment/glasses.png"),
 	"hair": preload("res://art/equipment/hair.png"),
-	"weapon": preload("res://art/equipment/weapon.png"),
 	"faces": preload("res://art/equipment/faces.png"),
 	"outfits_male": preload("res://art/equipment/outfits_male.png"),
 	"outfits_female": preload("res://art/equipment/outfits_female.png"),
@@ -20,6 +19,7 @@ const SHEETS := {
 	"profile_front": preload("res://art/equipment/profile/atlas-chinh-dien.png"),
 	"brick": preload("res://art/equipment/arsenal/brick.png"),
 	"minotaur": preload("res://art/equipment/arsenal/minotaur.png"),
+	"boomerang": preload("res://art/equipment/arsenal/boomerang.png"),
 	"grenade": preload("res://art/equipment/arsenal/grenade.png"),
 	"cannon": preload("res://art/equipment/arsenal/cannon.png"),
 	"dart": preload("res://art/equipment/arsenal/dart.png"),
@@ -37,7 +37,7 @@ const DIAGONAL_ICONS := {
 	"weapon_grenade": preload("res://art/equipment/arsenal/icons/grenade.png"),
 	"weapon_dart": preload("res://art/equipment/arsenal/icons/dart.png"),
 }
-const DEMO_DEFAULT_WEAPON := "weapon_cannon"
+const DEMO_DEFAULT_WEAPON := "weapon_lightning"
 const HIDDEN_HATS := ["hat_scout", "hat_compass"]
 ## Sets that miss the Set requirements (docs/plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set): they still
 ## draw the old atlas body and bring no head of their own. Hidden for rework; owned copies stay saved.
@@ -45,7 +45,8 @@ const HIDDEN_SETS := ["outfit_male_captain", "outfit_male_scout"]
 ## Models with a style B head: both since MB-6 (shared body B, female face F2 and hair T1).
 static var PLAYABLE_FRAMES: Array[String] = ["male", "female"]
 const GENDER_NAMES := {"male": "Nam", "female": "Nữ"}
-const DEMO_WEAPONS := [DEMO_DEFAULT_WEAPON, "weapon_grenade", "weapon_lightning", "weapon_brick", "weapon_minotaur"]
+const DEMO_WEAPONS := [DEMO_DEFAULT_WEAPON, "weapon_cannon", "weapon_grenade", "weapon_brick", "weapon_minotaur",
+	"weapon_boomerang"]
 const QUEST_ITEMS := {
 	"quest_cloud_dispatch": {"name": "Thư Bến Mây", "kind": "quest", "slot_type": "material",
 		"group": "quest", "effect": "Vật phẩm được giao trong nhiệm vụ Bến Mây."},
@@ -114,7 +115,7 @@ static func starter(index := 0) -> Dictionary:
 	var loadout := clothing_parts("shirt_pilot" if index == 0 else "shirt_utility")
 	loadout.merge({"hair": "hair_short",
 		"glasses": "glasses_round" if index == 0 else "glasses_gala",
-		"weapon": "weapon_standard" if index == 0 else "weapon_brass"})
+		"weapon": DEMO_DEFAULT_WEAPON if index == 0 else "weapon_cannon"})
 	if index == 0:
 		loadout.hat = "piece_outfit_male_pilot_hat"
 	return loadout
@@ -208,15 +209,7 @@ static func wears_clothing_parts(loadout: Dictionary, id: String) -> bool:
 
 
 static func weapon(loadout: Dictionary) -> Dictionary:
-	return item(loadout.get("weapon", "weapon_standard"))
-
-
-static func is_standard_weapon(id: String) -> bool:
-	return item(id).get("weapon_id") == "standard"
-
-
-static func weapon_base_id(id: String) -> String:
-	return "weapon_standard" if is_standard_weapon(id) else id
+	return item(loadout.get("weapon", DEMO_DEFAULT_WEAPON))
 
 
 static func stats(loadout: Dictionary) -> Dictionary:

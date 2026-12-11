@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cppydlgnlnn6i"
-path="res://.godot/imported/body_ninja_hold_gun.png-b3b41f44a4873f07593af925b79d69bb.ctex"
+uid="uid://chga4403yuy8e"
+path="res://.godot/imported/no_pow_1.png-7b530fee59a98e35f42816a1369b9aae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/equipment/body/chuan/body_ninja_hold_gun.png"
-dest_files=["res://.godot/imported/body_ninja_hold_gun.png-b3b41f44a4873f07593af925b79d69bb.ctex"]
+source_file="res://art/equipment/arsenal/boomerang/no_pow_1.png"
+dest_files=["res://.godot/imported/no_pow_1.png-7b530fee59a98e35f42816a1369b9aae.ctex"]
 
 [params]
 

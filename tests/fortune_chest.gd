@@ -9,6 +9,7 @@ const Profile = preload("res://equipment/profile.gd")
 const Shop = preload("res://equipment/shop.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const Economy = preload("res://equipment/economy.gd")
+const Catalog = preload("res://equipment/catalog.gd")
 
 const CHEST := "chest_fortune"
 const KEY := "key_fortune"
@@ -22,10 +23,19 @@ func _initialize() -> void:
 	for line: Dictionary in lines:
 		var id: String = line.id
 		rare += int(Chest.is_rare(line))
-		_check(id in ["gold", "bound", "xp"] or not Stones.item(id).is_empty() or not Shop.offer(id).is_empty(),
+		_check(id in ["gold", "bound", "xp"] or not Stones.item(id).is_empty() or not Shop.offer(id).is_empty()
+			or Catalog.item(id).get("special", false),
 			"Reward %s is a known item" % id)
 		_check(line.tier in ["common", "good", "rare"] and int(line.weight) > 0, "Reward %s has a tier and weight" % id)
-	_check(lines.size() == 37 and rare == 13, "The table holds 37 lines, 13 rare (got %d, %d)" % [lines.size(), rare])
+	_check(lines.size() == 39 and rare == 15, "The table holds 39 lines, 15 rare (got %d, %d)" % [lines.size(), rare])
+	# Chest-only special weapons (2026-12-11): Búa Minotaur and Boomerang, rare at weight 3 like the C4 stones.
+	for weapon: String in ["weapon_minotaur", "weapon_boomerang"]:
+		var found := lines.filter(func(line: Dictionary) -> bool: return line.id == weapon)
+		_check(found.size() == 1 and Chest.is_rare(found[0]) and int(found[0].weight) == 3
+			and Shop.offer(weapon).is_empty(), "%s is a rare chest line at weight 3 and not sold" % weapon)
+		_check(Catalog.item(weapon).get("acquisition", "") == "chest"
+			and Profile.item_record(Profile._starter_profile(), weapon).is_empty(),
+			"A new guest does not start with the chest-only %s" % weapon)
 	_check(Chest.key_of(CHEST) == KEY and Chest.max_spins(CHEST) == 8, "Eight spins with Chìa Thần Tài")
 
 	# Shop: chest 100 Gold, key 40 Gold, both stacks in Đạo cụ; neither opens the loot box view.
@@ -104,6 +114,14 @@ func _initialize() -> void:
 	_check(Chest._spin(profile, "hat2", 0.0) == OK and int(Chest.spun(profile, "hat2").get("refund", 0)) == 150
 		and Economy.balance(profile, "gold") == gold_before + 150 and Profile.owned_count(profile, "hat_aviator") == 1,
 		"An owned wearable pays 150 Gold")
+	_force(profile, _index_of(lines, "weapon_boomerang", 1))
+	_check(Chest._spin(profile, "boom1", 0.0) == OK and Profile.owned_count(profile, "weapon_boomerang") == 1,
+		"A chest weapon goes in the bag")
+	gold_before = Economy.balance(profile, "gold")
+	_force(profile, _index_of(lines, "weapon_boomerang", 1))
+	_check(Chest._spin(profile, "boom2", 0.0) == OK and int(Chest.spun(profile, "boom2").get("refund", 0)) == 150
+		and Economy.balance(profile, "gold") == gold_before + 150 and Profile.owned_count(profile, "weapon_boomerang") == 1,
+		"An owned chest weapon pays 150 Gold")
 
 	# The open ring survives a save, where JSON turns its numbers into floats.
 	profile = Profile._starter_profile()

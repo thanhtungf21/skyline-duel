@@ -1,0 +1,34 @@
+{
+ "angle": 60.0,
+ "back_angle": -14.32,
+ "back_mount": [
+  -19.5,
+  -20.35
+ ],
+ "over_head": true,
+ "pow_turn": -20.0,
+ "pow_assemble": 0.25,
+ "flight": {
+  "spin": 2.0,
+  "pow_spin": 4.0,
+  "halo": "#ff6fb0",
+  "halo_radius": 0.67
+ },
+ "blast_times": {
+  "thuong": [
+   0.0,
+   0.08,
+   0.18,
+   0.32,
+   0.46
+  ],
+  "pow": [
+   0.0,
+   0.12,
+   0.2,
+   0.42,
+   0.58
+  ]
+ },
+ "crater": 24.0
+}

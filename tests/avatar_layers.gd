@@ -472,6 +472,18 @@ func _check_minotaur_pow() -> void:
 	var center := HandLayer.held_center(art, hand, entry, 1.0)
 	_check(center.distance_to(HandLayer._point(entry.grip)) < length,
 		"The Pow glow is centred on the bull head near the fist (%s)" % center)
+	# The purple slash replaces the white swing on the Pow release and fades out over 0.12 s.
+	var slash: Dictionary = hand.get("pow_slash", {})
+	_check(String(slash.get("texture", "")).ends_with("minotaur/vet_chem.png")
+		and is_equal_approx(float(slash.get("fade", 0.0)), 0.12),
+		"Minotaur Pow release draws vet_chem.png for 0.12 s (%s)" % slash)
+	if not slash.is_empty():
+		var chord: float = HandLayer._texture_at(slash.texture).get_width() * float(slash.scale)
+		_check(absf(chord - 32.1) < 0.5, "The purple slash spans the swing arc (%.1f units wide)" % chord)
+		var at := HandLayer._point(slash.at)
+		var swing: Array = HandLayer.DATA.data.effects["swing-1"]
+		var swing_rect := Rect2(HandLayer.throw_release() + Vector2(swing[0], swing[1]), Vector2(swing[2], swing[3]))
+		_check(swing_rect.has_point(at), "The purple slash is centred in the white swing it replaces (%s)" % at)
 
 
 func _area(pieces: Array) -> float:

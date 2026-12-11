@@ -448,6 +448,10 @@ func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dicti
 	if float(entry.travel) == 1.0 and HandLayer.has_fingers(entry.id):
 		HandLayer.draw_arm(canvas, world, body, entry.id, "ngon", tint)
 	var effect: String = entry.effect
+	# Búa Minotaur's Pow release draws its purple slash in place of the white swing.
+	if not charging and _pow_held and hand.has("pow_slash") \
+			and HandLayer.draw_pow_slash(canvas, world, hand.pow_slash, _fire, tint):
+		effect = ""
 	if effect.begins_with("flash") and hand.has("flash_point"):
 		HandLayer.draw_effect(canvas, world, effect.replace("flash", "flash-pow") if _pow_held else effect,
 			Vector2(hand.flash_point[0], hand.flash_point[1]), tint)

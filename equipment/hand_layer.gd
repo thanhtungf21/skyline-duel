@@ -177,6 +177,21 @@ static func draw_pow_burst(canvas: CanvasItem, world: Transform2D, center: Vecto
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+## Pow release slash (Búa Minotaur): `slash` from the catalog places its texture centre at `at` (battle
+## units, like the throw release), turned by `angle` degrees, at `scale` units per pixel. It fades out
+## linearly over `fade` seconds from the release; `age` is the time since the release.
+static func draw_pow_slash(canvas: CanvasItem, world: Transform2D, slash: Dictionary, age: float, tint: Color) -> bool:
+	var fade := float(slash.get("fade", 0.12))
+	if age < 0.0 or age >= fade:
+		return false
+	var texture := _texture_at(slash.texture)
+	canvas.draw_set_transform_matrix(world * Transform2D(deg_to_rad(float(slash.angle)),
+		Vector2.ONE * float(slash.scale), 0.0, _point(slash.at)))
+	canvas.draw_texture(texture, -texture.get_size() * 0.5, Color(tint, tint.a * (1.0 - age / fade)))
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	return true
+
+
 static var _glow: GradientTexture2D
 
 

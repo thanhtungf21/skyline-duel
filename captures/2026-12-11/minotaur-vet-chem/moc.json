@@ -1,0 +1,10 @@
+{
+ "texture": "res://art/equipment/arsenal/minotaur/vet_chem.png",
+ "at": [
+  29.0,
+  -18.5
+ ],
+ "angle": 35.0,
+ "scale": 0.17,
+ "fade": 0.12
+}

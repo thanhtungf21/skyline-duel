@@ -39,7 +39,7 @@ Theo `docs/skills/skyline-equipment-art/prompts/accessory.md`:
 
 ## 4. Prompt
 
-Chạy **riêng từng góc**. Đính kèm theo thứ tự:
+Chạy **riêng từng góc**. Ảnh trong `tham-chieu/` chưa có thì dựng lại bằng `python3 -I captures/2026-12-11/set-chien-si-bo-lac/dung-tham-chieu.py`. Tờ đo dựng lại bằng `mao/dung-vung-toc.py`; script này cũng đo % che của Mào mới (xem đầu tệp). Đính kèm theo thứ tự:
 
 1. Ma-nơ-canh của góc: `tham-chieu/fit-head_front.png` hoặc `fit-head_side.png`.
 2. Mào hiện tại cùng góc: `tham-chieu/02-mao-tu-truong-front.png` hoặc `03-mao-tu-truong-side.png`, để giữ màu và chi tiết.

@@ -2,7 +2,7 @@
 
 SD-11 · 2026-12-11 · **Cổng A chưa bắt đầu.** Chưa sửa `art/`, `equipment/`, rig hay luật. Mọi kết quả ghi vào `captures/2026-12-11/set-chien-si-bo-lac/out/`.
 
-Tờ tham chiếu: `00-to-tham-chieu.png`. Ảnh gốc trong `tham-chieu/`.
+Tờ tham chiếu: `00-to-tham-chieu.png`. Ảnh gốc trong `tham-chieu/`. `tham-chieu/` không commit vì toàn bản chép từ `art/`. Máy khác dựng lại bằng `python3 -I captures/2026-12-11/set-chien-si-bo-lac/dung-tham-chieu.py` (chạy từ gốc repo).
 
 ## 1. Nguồn tham chiếu
 

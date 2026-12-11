@@ -100,7 +100,8 @@ const RAGE_HP_PER_POINT := 4
 const RAGE_DAMAGE_MULTIPLIER := 1.2
 const MOVE_PER_STEP := 1.0
 ## Highest step a fighter walks up in one move (SD-09 terrain plan). Flat maps are unaffected.
-const MAX_CLIMB := 6.0
+## 7 px as DDTank41 Living.STEP_Y: Gunny maps have 7 px steps on 4 px columns (1026 Xe lửa cars).
+const MAX_CLIMB := 7.0
 ## SD-09: where a fighter who falls out of the bottom of the map ends up, below the field.
 const FALL_OUT_DEPTH := 120.0
 ## Walking draws from the turn's stamina budget (SD-12 GM-7): one stamina per unit walked.

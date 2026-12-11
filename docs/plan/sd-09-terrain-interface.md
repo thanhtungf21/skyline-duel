@@ -63,6 +63,28 @@ Chỉ làm TI-1 đến TI-4 khi đã chốt **làm T1 trong SD-09**. Nếu chưa
 
 ## Rủi ro
 
-- Tên hàm trên có thể cần điều chỉnh khi làm T1: bậc leo tối đa 6 px và quy tắc quy tâm hố về lưới của SD-09 phải nằm trong `Terrain` để mọi nơi dùng chung.
+- Tên hàm trên có thể cần điều chỉnh khi làm T1: bậc leo tối đa 7 px và quy tắc quy tâm hố về lưới của SD-09 phải nằm trong `Terrain` để mọi nơi dùng chung.
 - Bản mặt nạ phải tất định: dùng số nguyên, cùng thứ tự khoét, để phát lại và máy chủ khớp nhau ([SD-05 trạng thái trận](sd-05-demo-data.md)).
 - Không thêm trạng thái riêng cho hiển thị vào `Terrain`. Hiệu ứng nổ tiếp tục đọc sự kiện `blast`.
+
+## Đo map DDTank41 trên `Rect2` (2026-12-11)
+
+DDTank41 (commit `7fcb552`) giữ địa hình là mặt nạ 1 bit mỗi điểm ảnh (`Game.Logic/Phy/Maps/Tile.cs`), hai lớp `fore.map` (khoét được) và `dead.map` (không khoét), ở `Fighting.Service/bin/Debug/net48/map/<ID>/`. Cả 71 map PvP có ít nhất một lớp. Chỉ lấy hình đất làm tham chiếu, không lấy ảnh nền.
+
+**Quyết định:** dùng map **nguyên cỡ** (tỉ lệ 1:1). Nhân vật DDTank41 rộng 30 px (`Player.cs`, `Rectangle(-15,-20,30,30)`), của Skyline 28 px, nên tỉ lệ người và map giữ như Gunny. Thể lực bò giữ 1 mỗi px ngang: 240 thể lực đi khoảng 10% bề rộng map 2430 px, như ý định của DDTank41 (`Player.SetXY`). Thu nhỏ map thì phải nâng chi phí bò theo tỉ lệ thu.
+
+**Bậc leo 7 px.** `MAX_CLIMB` đổi từ 6 lên 7, bằng `STEP_Y` của DDTank41. Với 6 px, nhân vật kẹt giữa dốc toa tàu của 1026 Xe lửa, nơi cột 4 px có bậc 7 px. Với 7 px, nhân vật đi hết map.
+
+**Đo headless**, map nặng nhất 1026 Xe lửa, 2430 × 1134, 1593 `Rect2`:
+
+| | Cầu Vồng (361 `Rect2`) | 1026 nguyên cỡ |
+| --- | --- | --- |
+| Đi 1 px | 0,06 ms | 0,23 ms (tối đa 0,6) |
+| Một nhịp đạn bay | 0,02 ms (tối đa 0,26) | 0,08 ms (tối đa 1,5 khi khoét) |
+| Tìm góc bắn của admin | 6 ms | 15 ms |
+
+Lúc nặng nhất, địa hình dùng khoảng 9% khung 16,7 ms. Vì vậy chưa cần đổi ruột sang mặt nạ chỉ vì hiệu năng. Phần vẽ ảnh nền map lớn chưa đo.
+
+**Bò trong hố** (Cầu Vồng, `MAX_CLIMB` 7): hố tròn r28, r40 và hố thang Lu Gạch đều giữ nhân vật lại ở thành hố. Hố r12 hẹp hơn bề ngang người nên nhân vật đi bắc qua. Gunny Java (`Battle.move`) chỉ cho leo 5 px và dò hai điểm giữa chân, nên rơi vào cả hố hẹp. Gunny rơi có gia tốc, Skyline đặt chân xuống ngay.
+
+Công cụ: [`tools/ddtank_map.py`](../../tools/ddtank_map.py) chuyển `.map` sang PNG và `Rect2` (`--scale 1` giữ nguyên cỡ). [`tools/captures/sd09_big_field.sh`](../../tools/captures/sd09_big_field.sh) tạo bản sao luật cho sân lớn. [`sd09_ddtank_bench.gd`](../../tools/captures/sd09_ddtank_bench.gd) và [`sd09_crater_walk.gd`](../../tools/captures/sd09_crater_walk.gd) đo và thử bò.

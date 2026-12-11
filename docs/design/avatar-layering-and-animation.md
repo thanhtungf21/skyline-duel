@@ -485,7 +485,7 @@ Kích thước nhìn thấy còn tùy đường vẽ. Các bộ nam có ảnh nh
 
 ### Mặt đỡ trong bản local
 
-Luật lấy bảy điểm quanh chân từ địa hình hiện tại. Trên mặt dốc đều, luật căn đáy hộp trúng đạn 28 × 42 theo đường dốc và giữ đáy trên các cột va chạm. Rig atlas và rig ghép lớp dùng cùng gốc và độ nghiêng đó. Vết cắt làm dữ liệu mặt đỡ được tính lại. Gặp mặt đỡ gián đoạn hoặc bậc đột ngột, luật dùng tư thế ngang tại chân. Hộp chặn đi và Bay vẫn dùng kích thước và luật leo bậc 6 px hiện hành.
+Luật lấy bảy điểm quanh chân từ địa hình hiện tại. Trên mặt dốc đều, luật căn đáy hộp trúng đạn 28 × 42 theo đường dốc và giữ đáy trên các cột va chạm. Rig atlas và rig ghép lớp dùng cùng gốc và độ nghiêng đó. Vết cắt làm dữ liệu mặt đỡ được tính lại. Gặp mặt đỡ gián đoạn hoặc bậc đột ngột, luật dùng tư thế ngang tại chân. Hộp chặn đi và Bay vẫn dùng kích thước và luật leo bậc 7 px hiện hành.
 
 Thân, tay, đồ đầu và đồ đeo xoay cùng gốc mặt đỡ. Đích tay khi bắn được đổi từ tọa độ sân về tọa độ rig sau khi xoay và lật hướng, nên nòng vẫn chung điểm với đường ngắm và đạn, còn nhịp bò vẫn tính theo quãng đi thật. Các bộ mới cần duyệt riêng tỷ lệ hữu hình, nhất là chiều dài phần thân và độ cao đầu. [Luật trận](../../battle/match_rules.gd) · [Rig trận](../../equipment/battle_avatar.gd)
 

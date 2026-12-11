@@ -39,6 +39,7 @@ Càng nêu rõ càng ít câu hỏi: tên món, nam hay nữ, màu chủ đạo,
 4. **Cổng B · Bản nháp ingame.** Từ concept đã duyệt: tách sprite, chạy `tools/fit_check.py`, dựng thử ở `captures/`, kèm crop điểm tiếp xúc và khung Godot 960×540, 640×360. **Dừng chờ duyệt.** Chưa duyệt thì không sửa `art/`, `catalog.json` hay rig.
 5. **Tích hợp đúng phương án đã duyệt.** Đưa ảnh vào `art/equipment/`, khai báo trong `equipment/catalog.json`, thêm mã nếu loại món cần ([mẫu từng loại](../skills/skyline-equipment-art/prompts/outfit.md) ghi rõ). Tăng `catalog_revision` khi đổi định nghĩa món.
 6. **Kiểm tra và bàn giao.**
+   - Mọi PNG mới trong `art/equipment/` và `art/items/` bật `mipmaps/generate=true` trong tệp `.import` (Godot mặc định tắt). Ảnh tắt mipmap bị thu nhỏ trong trận sẽ răng cưa, lệch độ nét so với các lớp khác. Kiểm bằng `godot --headless --path . --script res://tests/art_import.gd`.
    - `godot --headless --path . --script res://tests/avatar_layers.gd` khi đổi rig, lớp hoặc điểm neo.
    - `godot --headless --path . --script res://tests/ui_smoke.gd --fixed-fps 60` rồi xem render 960×540 và 640×360 ([chụp trên màn hình ảo](screen-capture.md)).
    - Nén ảnh preview bằng `tools/compress_images.py` trước khi commit. Không nén ảnh trong `art/`.

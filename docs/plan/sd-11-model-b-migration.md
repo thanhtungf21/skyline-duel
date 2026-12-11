@@ -466,6 +466,16 @@ Người dùng chọn 2026-12-10: **Thẻ đổi giới** như DDTank, trả b�
 
 **Kiểm.** `tests/gender_change.gd` (mới): khóa bán và dùng trước MB-6, giá 100 Xu, liệt kê Set sẽ tháo, từ chối xác nhận cũ mà không trừ thẻ, đổi giới tháo Set nhưng giữ trong Túi và giữ tóc, xóa chồng thẻ rỗng, biên nhận, hồ sơ đọc lại được, đổi lại cần thẻ thứ hai. `ui_smoke` thêm: thẻ trong Túi khóa trước MB-6, Cửa hàng ẩn chip "Thẻ", bật `female` thì hộp xác nhận nêu Set Phi công, xác nhận thì đổi giới và báo đúng. `wardrobe_gender`, `loot_box`, `fortune_chest`, `admin_tools`, `combat_power`, `character_level`, `avatar_layers`, `body_fit` đạt. Ảnh kiểm: `captures/2026-12-10/mb12-the-doi-gioi/` (kịch bản `tools/captures/sd11_the_doi_gioi.gd`).
 
+### MB-20 · Đồng bộ độ nét lớp hình trong trận
+
+Mở 2026-12-11. Người dùng thấy độ nét nhân vật và vật phẩm không đều: có nhân vật nét, có nhân vật mờ. Nguyên nhân chính: mọi canvas vẽ với `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`, nhưng 41 ảnh PNG trong `art/equipment` và `art/items` nhập không có mipmap (Godot mặc định tắt). Các ảnh này bị thu nhỏ mạnh trong trận nên răng cưa, cạnh các lớp đã bật mipmap thì mềm. Gồm thân Nhẫn Giả Gió, khung cầm MB-18, mũ Thuyền trưởng, Bưu tá, Tù trưởng, NY, tóc ninja, vũ khí, icon và 5 icon đạo cụ 1254 px. Nguyên nhân phụ: mật độ texel mỗi đơn vị khác nhau giữa các lớp (đầu profile thu khoảng 3,5 lần thân; icon 1254 px so với 192 px cùng hiện 19 px), và độ dày viền tính theo pixel ảnh gốc.
+
+**Bước 1 (xong 2026-12-11, nhánh `sd-11/mb20-mipmap`).** Bật `mipmaps/generate=true` cho 41 tệp `.import`, không đổi pixel. Test `tests/art_import.gd` chặn PNG mới tắt mipmap. Quy chuẩn ghi ở [quy trình trang bị](../workflow/asset-requests.md). Ảnh trước/sau: `captures/2026-12-11/mb20-do-net/` (`tools/captures/sd11_mb20_do_net.gd`, canvas 960×540 trên cửa sổ 1920×1080).
+
+Tiêu chí nghiệm thu bước 1: mọi PNG trong `art/equipment`, `art/items` có mipmap; `art_import`, `avatar_layers`, `body_fit`, `ui_smoke` đạt; người dùng duyệt ảnh so sánh.
+
+**Còn mở.** Bước 2: chuẩn mật độ khoảng 4 texel mỗi đơn vị thế giới (gấp 2 cỡ hiện ở 1080p) cho thân, đầu, tóc, mũ, vũ khí; icon đạo cụ 192 px. Bước 3: độ dày viền theo pixel màn hình cuối, ghi vào brief. Bước 4: script đo texel từng lớp. Bước 2, 3 đụng tài sản hình nên qua hai cổng duyệt. Ảnh mới của phiên khác chưa vào `main` (`arsenal/minotaur/`, `arsenal/brick/`, `body/chuan/fit/hand/`) phải bật mipmap khi tích hợp.
+
 ## Dọn model cũ
 
 1. Khi một món có bản B đã duyệt, bỏ đường fallback atlas cũ của món đó.

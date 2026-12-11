@@ -474,7 +474,11 @@ Mở 2026-12-11. Người dùng thấy độ nét nhân vật và vật phẩm k
 
 Tiêu chí nghiệm thu bước 1: mọi PNG trong `art/equipment`, `art/items` có mipmap; `art_import`, `avatar_layers`, `body_fit`, `ui_smoke` đạt; người dùng duyệt ảnh so sánh.
 
-**Còn mở.** Bước 2: chuẩn mật độ khoảng 4 texel mỗi đơn vị thế giới (gấp 2 cỡ hiện ở 1080p) cho thân, đầu, tóc, mũ, vũ khí; icon đạo cụ 192 px. Bước 3: độ dày viền theo pixel màn hình cuối, ghi vào brief. Bước 4: script đo texel từng lớp. Bước 2, 3 đụng tài sản hình nên qua hai cổng duyệt. Ảnh mới của phiên khác chưa vào `main` (`arsenal/minotaur/`, `arsenal/brick/`, `body/chuan/fit/hand/`) phải bật mipmap khi tích hợp.
+**Bước 2 (xong 2026-12-11, nhánh `sd-11/mb20-mu-scale2`).** Đo bằng `tools/captures/sd11_mb20_do_texel.gd` (shader dò `dFdx` của texel trên canvas, ghi `texel.json`): ở 1080p, đầu, tóc, kính, mũ Phi công cùng 5,5 texel mỗi pixel màn hình trong trận và 1,81 ở Túi; thân, vũ khí 4,3–5,4. Chỉ 4 mũ Bưu tá, Thuyền trưởng, Tù trưởng, NY lệch: tích hợp với `scale: 1` trong `layers.json` nên dày gấp đôi (11,1 và 3,62). Thử thu nhỏ trước bằng Lanczos: ở mức khoảng 5 không khác mipmap, chỉ có lợi khi trên 10, nên không đụng thân, vũ khí, atlas cũ. Giảm nửa 8 ảnh mũ bằng `halve()` của `tools/align_to_mannequin.py`, đổi 4 mục sang `scale: 2`, đổi vùng icon và Style A của `hat_cloud_cap`, `hat_chieftain` trong `catalog.json`. Sau sửa mũ nghiêng 5,54, mũ chính diện 1,81, bằng đầu; khung bao nhân vật trước/sau trùng từng pixel. Ảnh: `captures/2026-12-11/mb20-mu/` (`tools/captures/sd11_mb20_mu.gd`). Cùng đợt bật mipmap cho 25 ảnh Lu Gạch, Búa Minotaur vào `main` sau bước 1.
+
+Quy chuẩn: lớp đầu Model B (tóc, mũ, kính) crop bằng `tools/align_to_mannequin.py crop --scale 2`; `scale: 1` trong `layers.json` là sai chuẩn.
+
+**Còn mở.** Bước 3: độ dày viền theo pixel màn hình cuối, ghi vào brief; đụng tài sản hình nên qua hai cổng duyệt. Bước 4: chạy `sd11_mb20_do_texel.gd` định kỳ hoặc thành test, so mọi lớp với mốc 5,5 (đầu) trong trận. Mũ Bưu tá không hiện ở góc chính diện trong Túi (có từ trước bước 2, chưa xử lý). Ảnh tay mới `body/chuan/fit/hand/` của phiên khác phải bật mipmap khi tích hợp.
 
 ## Dọn model cũ
 

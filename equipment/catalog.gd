@@ -19,6 +19,7 @@ const SHEETS := {
 	"courier_front": preload("res://art/equipment/courier_front.png"),
 	"profile_front": preload("res://art/equipment/profile/atlas-chinh-dien.png"),
 	"brick": preload("res://art/equipment/arsenal/brick.png"),
+	"minotaur": preload("res://art/equipment/arsenal/minotaur.png"),
 	"grenade": preload("res://art/equipment/arsenal/grenade.png"),
 	"cannon": preload("res://art/equipment/arsenal/cannon.png"),
 	"dart": preload("res://art/equipment/arsenal/dart.png"),
@@ -44,7 +45,7 @@ const HIDDEN_SETS := ["outfit_male_captain", "outfit_male_scout"]
 ## Models with a style B head: both since MB-6 (shared body B, female face F2 and hair T1).
 static var PLAYABLE_FRAMES: Array[String] = ["male", "female"]
 const GENDER_NAMES := {"male": "Nam", "female": "Nữ"}
-const DEMO_WEAPONS := [DEMO_DEFAULT_WEAPON, "weapon_grenade", "weapon_lightning", "weapon_brick"]
+const DEMO_WEAPONS := [DEMO_DEFAULT_WEAPON, "weapon_grenade", "weapon_lightning", "weapon_brick", "weapon_minotaur"]
 const QUEST_ITEMS := {
 	"quest_cloud_dispatch": {"name": "Thư Bến Mây", "kind": "quest", "slot_type": "material",
 		"group": "quest", "effect": "Vật phẩm được giao trong nhiệm vụ Bến Mây."},

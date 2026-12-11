@@ -366,7 +366,9 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 			"style_b": p.get("style_b", false)}, true)
 	if not item.get("one_hand", false):
 		_draw_prone_arm(canvas, p, far_palm, true, tint.darkened(0.15))
-	if style == "kit" and holding:
+	if id == "minotaur" and holding:
+		pass # The hammer leaves the back and is drawn in the hand as the payload below.
+	elif style == "kit" and holding:
 		WeaponArt.opened_kit(canvas, id, local * transfer, tint)
 	elif style != "quiver":
 		var anchor_shift := size * (pivot - Vector2(0.5, 0.55)) * (1.0 - settled)

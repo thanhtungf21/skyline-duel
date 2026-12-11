@@ -172,7 +172,8 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 		data.outfits_granted = true
 	if not data.get("basic_weapons_granted", false):
 		for definition: Dictionary in Catalog.options("weapon"):
-			if definition.has("combat") and item_record(data, definition.item_id).is_empty():
+			if definition.has("combat") and not definition.get("special", false) \
+					and item_record(data, definition.item_id).is_empty():
 				data.items.append({"instance_id": "basic-" + definition.item_id, "item_id": definition.item_id})
 		data.basic_weapons_granted = true
 	_grant_wardrobe(data)

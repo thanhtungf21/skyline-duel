@@ -5,6 +5,7 @@ const Catalog = preload("res://equipment/catalog.gd")
 const OUTLINE := Color("#26263b")
 const ITEMS := {
 	"brick": {"style": "kit", "size": 23.76, "color": Color("#ee996b")},
+	"minotaur": {"style": "kit", "size": 25.08, "color": Color("#9a63c9")},
 	# Cast-iron cannon slung on a strap; one near hand on the grip. Bomb on a normal shot, torpedo on Pow.
 	"grenade": {"style": "barrel", "size": 28.0, "color": Color("#6b7079"), "pivot": Vector2(0.855, 0.419),
 		"one_hand": true},
@@ -41,6 +42,28 @@ const BRICK_BLAST := {
 		preload("res://art/equipment/arsenal/brick/no_pow_1.png"),
 		preload("res://art/equipment/arsenal/brick/no_pow_2.png"),
 		preload("res://art/equipment/arsenal/brick/no_pow_3.png")],
+}
+## Búa Minotaur (SD-11, approved 2026-12-11): a normal shot throws the spinning hammer, a Pow throws one flame
+## bull head that follows its heading. `length` is the long side in battle px, `spin` turns per second.
+const MINOTAUR_ART := {
+	"hammer": {"texture": preload("res://art/equipment/arsenal/minotaur/bua.png"), "length": 25.08,
+		"spin": 2.0, "angle": 0.0, "tail": 1.65,
+		"trail": preload("res://art/equipment/arsenal/minotaur/vet_thuong.png")},
+	"bull": {"texture": preload("res://art/equipment/arsenal/minotaur/dau_bo.png"), "length": 26.4,
+		"spin": 0.0, "angle": 0.0, "tail": 1.65,
+		"trail": preload("res://art/equipment/arsenal/minotaur/vet_pow.png")},
+}
+const MINOTAUR_BLAST_TIMES := {"normal": [0.0, 0.08, 0.18, 0.32, 0.46], "pow": [0.0, 0.12, 0.20, 0.42, 0.58]}
+const MINOTAUR_BLAST_WIDTHS := {"normal": [31.0, 49.0, 55.0, 59.0], "pow": [32.0, 46.0, 55.0, 59.0]}
+const MINOTAUR_BLAST := {
+	"normal": [preload("res://art/equipment/arsenal/minotaur/no_thuong_0.png"),
+		preload("res://art/equipment/arsenal/minotaur/no_thuong_1.png"),
+		preload("res://art/equipment/arsenal/minotaur/no_thuong_2.png"),
+		preload("res://art/equipment/arsenal/minotaur/no_thuong_3.png")],
+	"pow": [preload("res://art/equipment/arsenal/minotaur/no_pow_0.png"),
+		preload("res://art/equipment/arsenal/minotaur/no_pow_1.png"),
+		preload("res://art/equipment/arsenal/minotaur/no_pow_2.png"),
+		preload("res://art/equipment/arsenal/minotaur/no_pow_3.png")],
 }
 ## Beam art drawn as the shot head (SD-11 shot effects): the glowing ball's place in the sprite
 ## (0–1, lands on the flight point) and the trail colour.
@@ -155,6 +178,8 @@ static func shot(canvas: CanvasItem, id: String, point: Vector2, velocity: Vecto
 		beam_shot(canvas, id, point, velocity, pow_shot, reduced, boosted)
 	elif id == "brick":
 		brick_shot(canvas, point, velocity, pow_shot, boosted, spin, reduced)
+	elif id == "minotaur":
+		minotaur_shot(canvas, point, velocity, pow_shot, boosted, spin, reduced)
 	else:
 		projectile(canvas, id, point, velocity, lane, power_shot, 1.0, spin)
 
@@ -184,6 +209,9 @@ static func blast(canvas: CanvasItem, id: String, point: Vector2, progress: floa
 		terrain_hit: bool, age: float, reduced: bool, pow_shot: bool) -> void:
 	if id == "brick":
 		brick_blast(canvas, point, progress, pow_shot)
+		return
+	if id == "minotaur":
+		minotaur_blast(canvas, point, progress, pow_shot)
 		return
 	impact(canvas, id, point, progress, size, terrain_hit, age, reduced)
 	if id == "grenade":
@@ -236,6 +264,8 @@ static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: 
 		match id:
 			"brick":
 				_brick_sprite(canvas, point, direction.angle(), "brick", size, 0.0)
+			"minotaur":
+				_brick_sprite(canvas, point, direction.angle(), "hammer", size, 0.0, MINOTAUR_ART)
 			"dart":
 				var dart := PackedVector2Array([Vector2(-8, -3), Vector2(-3, -1.5), Vector2(7, 0),
 					Vector2(-3, 1.5), Vector2(-8, 3), Vector2(-6, 0), Vector2(-8, -3)])
@@ -258,8 +288,8 @@ static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: 
 
 ## One brick or jar sprite centred on `point`, its long side `length` battle px × `size`. `turn` is the spin in radians.
 static func _brick_sprite(canvas: CanvasItem, point: Vector2, heading: float, key: String, size: float,
-		turn: float) -> void:
-	var art: Dictionary = BRICK_ART[key]
+		turn: float, table := BRICK_ART) -> void:
+	var art: Dictionary = table[key]
 	var texture: Texture2D = art.texture
 	var length: float = art.length * size
 	var scale := length / maxf(texture.get_width(), texture.get_height())
@@ -284,6 +314,38 @@ static func brick_shot(canvas: CanvasItem, point: Vector2, velocity: Vector2, po
 	if boosted:
 		canvas.draw_arc(point, art.length * 0.73, deg_to_rad(23.0), deg_to_rad(337.0), 32, BOOST_RING, 1.25, true)
 	_brick_sprite(canvas, point, heading, key, 1.0, spin * art.spin / (12.0 / TAU))
+
+
+## Flying Búa Minotaur: the hammer spins 2 turns/s, the Pow bull head does not spin and keeps its heading.
+static func minotaur_shot(canvas: CanvasItem, point: Vector2, velocity: Vector2, pow_shot: bool, boosted: bool,
+		spin: float, reduced: bool) -> void:
+	var key := "bull" if pow_shot else "hammer"
+	var art: Dictionary = MINOTAUR_ART[key]
+	var heading := velocity.angle()
+	var tail: float = art.length * art.tail * (0.55 if reduced else 1.0)
+	var thick := maxf(1.3, art.length * 0.12)
+	canvas.draw_set_transform(point, heading, Vector2.ONE)
+	canvas.draw_texture_rect(art.trail, Rect2(-tail, -thick * 0.5, tail, thick), false)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	if boosted:
+		canvas.draw_arc(point, art.length * 0.66, deg_to_rad(28.0), deg_to_rad(334.0), 32, BOOST_RING, 1.25, true)
+	_brick_sprite(canvas, point, heading, key, 1.0, spin * art.spin / (12.0 / TAU), MINOTAUR_ART)
+
+
+## Búa Minotaur impact: four frames on the approved clock, thường 0.46 s and Pow 0.58 s, hung 90% down the sprite.
+static func minotaur_blast(canvas: CanvasItem, point: Vector2, progress: float, pow_shot: bool) -> void:
+	var kind := "pow" if pow_shot else "normal"
+	var span: float = MINOTAUR_BLAST_TIMES[kind].back()
+	var age := progress * span
+	var frame := 0
+	while frame < 3 and age >= float(MINOTAUR_BLAST_TIMES[kind][frame + 1]):
+		frame += 1
+	if age >= span:
+		return
+	var texture: Texture2D = MINOTAUR_BLAST[kind][frame]
+	var width: float = MINOTAUR_BLAST_WIDTHS[kind][frame]
+	var extent := texture.get_size() * (width / maxf(texture.get_width(), texture.get_height()))
+	canvas.draw_texture_rect(texture, Rect2(point - Vector2(extent.x * 0.5, extent.y * 0.9), extent), false)
 
 
 ## Lu Gạch impact: four sprite frames on the clock of the approved draft, thường 0.46 s and Pow 0.60 s.

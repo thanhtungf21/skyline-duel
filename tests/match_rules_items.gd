@@ -877,6 +877,16 @@ func _check_basic_weapons() -> void:
 	_check(float(brick_pow[0].crater) == 28.0 and float(brick_pow[0].crater_depth) == 24.0,
 		"Lu Gạch digs a trapezoid: mouth 56 (half 28), depth 24")
 	_test_trapezoid_crater()
+	var minotaur := Economy.weapon_combat(stock, {"weapon": "weapon_minotaur"})
+	_check(minotaur.id == "minotaur" and float(minotaur.crater) == 20.0 and float(minotaur.pow_crater) == 0.8
+		and float(minotaur.damage) == 230.0 and float(minotaur.pow) == 1.5 and int(minotaur.shots) == 1,
+		"Búa Minotaur: damage 230, crater 20, Pow x1.5 with a 0.8 crater, one shot")
+	var minotaur_shell := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [minotaur, {}] as Array[Dictionary])
+	minotaur_shell.rage[0] = Rules.MAX_RAGE
+	minotaur_shell.toggle_rage()
+	minotaur_shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
+	_check(is_equal_approx(float(minotaur_shell.take_events().back().crater), 16.0),
+		"Búa Minotaur Pow digs 16 px, the plain shot 20")
 
 	for map in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
 		var cover := Maps.SKYPORT_TOWER if map == Maps.Id.SKYPORT else Maps.ROOFTOP_COVER

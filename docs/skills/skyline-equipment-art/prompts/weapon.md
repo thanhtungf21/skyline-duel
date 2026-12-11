@@ -24,7 +24,7 @@ Một tờ `<id>-dang.png`:
 
 - 2–3 phương án khác nhau về **silhouette**, không chỉ khác màu.
 - Mỗi phương án: đứng riêng nằm ngang, cầm trên ma-nơ-canh chuẩn (`body_hold`), ô trang bị vuông ở cỡ lớn và 48 px, một ô thu nhỏ 640×360.
-- Khi dựng dáng cầm, dùng tay ngắn và hai khung thân cầm cố định của MB-18 (súng, vật ném; ma-nơ-canh `fit/body_hold_gun.png`). Vũ khí ở dáng cầm cố định không được chồng vùng đầu (0 px ở 960, 640 và ×4, hai hướng); món lớn thì thu nhỏ khi cầm hoặc dời chỗ cầm. Ghi góc nghiêng, tâm nắm và điểm phóng ở mép ngoài miệng nòng ([quyết định](../../../plan/sd-11-model-b-migration.md#quyết-định-cổng-a-của-p2-2026-12-10)).
+- Khi dựng dáng cầm, dùng tay ngắn và hai khung thân cầm cố định của MB-18 (súng, vật ném; ma-nơ-canh `fit/body_hold_gun.png`). **Che mặt không còn là lỗi (người dùng chốt 2026-12-11):** vũ khí ở dáng cầm cố định được phép chồng vùng đầu, miễn tư thế cầm hợp lý (tay đúng chiều dài ma-nơ-canh, nắm ngang ngực hoặc dưới cằm, vật nằm ở chỗ một người thật sẽ ôm hoặc cầm, không treo lơ lửng hay vặn tay). Vẫn đo và ghi số px chồng vùng đầu ở 960, 640 và ×4, hai hướng, nhưng số đó không phải điều kiện duyệt; không được che hai nắm tay hay điểm nhả. Món quá lớn mà tư thế hết hợp lý thì thu nhỏ hoặc dời chỗ cầm. Ghi góc nghiêng, tâm nắm và điểm phóng ở mép ngoài miệng nòng ([quyết định](../../../plan/sd-11-model-b-migration.md#quyết-định-cổng-a-của-p2-2026-12-10)).
 - Vũ khí dạng ống, thân dài (pháo, súng sét) đặt **chéo 45°** trong ô trang bị, đầu nòng lên góc trên phải; món gọn giữ thẳng.
 - Thước chiều dài theo H (súng ≤ 2H, vật ném ≤ 0,8H).
 - Pow biến hình: mỗi phương án vẽ đủ cặp dạng thường và dạng Pow.
@@ -147,4 +147,4 @@ Chụp bản render hiện tại ở tư thế đứng, ngắm, bắn và bò, t
 
 - `tests/ui_smoke.gd --fixed-fps 60` đạt, trong đó kiểm tra chỉ số mọi vũ khí.
 - Chạy `tests/match_rules_items.gd` khi đổi `combat` hoặc bán kính hố.
-- Xem ngắm, bắn, bò và hai hướng ở 960×540 và 640×360. Kiểm tay gần bám báng, tay xa khuất ở góc ngang và tay áo đổi đúng theo trang phục. Kiểm vùng che mặt và điểm đạn rời nòng theo concept đã duyệt.
+- Xem ngắm, bắn, bò và hai hướng ở 960×540 và 640×360. Kiểm tay gần bám báng, tay xa khuất ở góc ngang và tay áo đổi đúng theo trang phục. Đo vùng che mặt (chấp nhận nếu tư thế cầm hợp lý, xem A1) và kiểm điểm đạn rời nòng theo concept đã duyệt.

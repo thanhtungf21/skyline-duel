@@ -275,6 +275,13 @@ Sát thương Pow lên một mục tiêu khi mọi viên trúng, chưa tính gi�
 
 Thứ tự gợi ý: 1–3 (cân bằng, cần quyết định của người dùng và cập nhật `tests/match_rules_items.gd`). Tiếp theo là 9 và 12 (sửa nhanh, không đổi hình đã duyệt). 6–8, 10, 11 là đổi hình, cần đi qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
 
+## Tư thế cầm và che mặt (người dùng chốt 2026-12-11)
+
+- **Che mặt không sao, miễn tư thế cầm hợp lý.** Dáng cầm cố định của vũ khí (súng, vật ném) được phép chồng vùng đầu. Tư thế hợp lý nghĩa là: tay đúng chiều dài ma-nơ-canh P2, nắm ngang ngực hoặc dưới cằm, vật nằm ở chỗ người thật sẽ ôm hoặc cầm, không treo lơ lửng, không vặn tay. Không được che hai nắm tay hay điểm nhả.
+- **Số đo vẫn ghi** (px chồng vùng đầu ở 960, 640, ×4) để theo dõi, nhưng không còn là điều kiện duyệt. Tiêu chí 0 px của MB-18 chỉ còn là tham khảo.
+- **Áp dụng cho:** Lu Gạch (bao Pow đầy gạch ôm ngực, che 19 px² ở dáng A, không cần hạ 4 px), Búa Minotaur, và mọi vật ném lớn sau này (Tivi Tủ Lạnh, Giỏ Đồ, Túi Vũ Khí).
+- Mẫu quy trình: [mẫu vũ khí A1](../skills/skyline-equipment-art/prompts/weapon.md#a1--chọn-dáng). Bản ghi quyết định ở [MB-18](../plan/sd-11-model-b-migration.md).
+
 ## Chưa làm
 
 - Chưa có ảnh SWF gốc độ phân giải cao, chỉ có atlas đã thu nhỏ cho điện thoại E72.

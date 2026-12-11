@@ -274,7 +274,7 @@ Mở 2026-12-10, khi rà dáng cầm Boomerang (`captures/2026-12-10/vu-khi-boom
 **Hướng đi (lúc mở, đã thay bằng P2 ở [quyết định cổng A](#quyết-định-cổng-a-2026-12-10)).** Giữ rig IK của MB-13 (vũ khí xoay quanh nắm tay, góc ngắm liên tục) và chỉ học tỉ lệ, chỗ cầm:
 
 1. Tay khoảng 0,4 H tới nắm tay: bắp tay khoảng 0,18 H, cẳng tay khoảng 0,15 H. Nắm tay khoảng 0,22–0,25 H. Số chốt ở cổng A.
-2. Nắm tay ngang ngực hoặc dưới cằm. Vũ khí không chồng vùng đầu (`zones/<khung>-đầu.png`) ở mọi góc 0–90°, cả hai hướng.
+2. Nắm tay ngang ngực hoặc dưới cằm. Vũ khí không chồng vùng đầu (`zones/<khung>-đầu.png`) ở mọi góc 0–90°, cả hai hướng. **Nới 2026-12-11 cho vật ném và vũ khí lớn (người dùng):** che mặt được chấp nhận miễn tư thế cầm hợp lý; vẫn đo và ghi số px.
 3. Hai bộ dáng như DDTank: súng (nắm thấp, ôm ngang) và vật ném (vung qua vai lúc ném, nắm sát người lúc nghỉ).
 
 **Những gì phải đổi theo:**
@@ -300,7 +300,7 @@ Người dùng chọn (2026-12-10). Ban đầu chọn P1 (hình vũ khí dừng 
 2. **P2 · Dáng cầm cố định như DDTank.** Hình vũ khí không xoay theo góc ngắm. Mỗi vũ khí có một dáng cầm cố định trong một trong hai bộ dáng: súng (ôm ngang) và vật ném. Góc ngắm hiện bằng **thước ngắm cạnh nhân vật** (mới) và `angle_dial` ở HUD. Lý do: vũ khí mới chỉ cần kiểm một tư thế, mở rộng đỡ tốn.
 3. **Luật**: điểm phóng là một điểm cố định cho mỗi vũ khí (đầu nòng ở dáng cố định), hướng bay theo góc ngắm. Bỏ `hold_fist`, `hold_muzzle` theo góc; gộp nhánh cầm tay với nhánh `launch: fixed`. Phần "vũ khí xoay quanh nắm tay theo góc" của MB-13 hết hiệu lực; test quét góc và số lực trúng trong `match_rules_items`, `ui_smoke` làm lại.
 4. **Tay** có thể vẽ liền vào tờ thân cầm của từng áo (không ghép IK), chốt ở cổng A cùng số khung thêm cho dáng ném.
-5. Tiêu chí 0 px chồng vùng đầu áp cho dáng cố định của từng vũ khí. Boomerang cầm ở đầu một cánh.
+5. Tiêu chí 0 px chồng vùng đầu áp cho dáng cố định của từng vũ khí. Boomerang cầm ở đầu một cánh. **Từ 2026-12-11 tiêu chí này không còn bắt buộc** (người dùng: che mặt không sao, miễn tư thế cầm hợp lý); giữ số đo làm tham khảo. Xem [mẫu vũ khí](../skills/skyline-equipment-art/prompts/weapon.md#a1--chọn-dáng).
 6. Dáng nằm chống cằm và nắm tay chính diện (0,14–0,15 H so với 0,22 H) chốt ở cổng A của P2.
 
 Brief cổng A của P2: `captures/2026-12-10/mb18-tay-ngan/BRIEF-P2.md` (local).

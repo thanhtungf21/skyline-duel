@@ -11,6 +11,7 @@ const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const StyleArt = preload("res://equipment/style_b_art.gd")
 const HeadLayers = preload("res://equipment/head_layers.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
+const HandLayer = preload("res://equipment/hand_layer.gd")
 
 var failed := false
 
@@ -365,7 +366,7 @@ func _check_held_arm() -> void:
 		var hold: Dictionary = item.get("hold", {})
 		_check(hold.get("launch", "fist") == ("fist" if held else "fixed"),
 			"%s declares how it is held (%s)" % [item.item_id, "fist" if held else "fixed"])
-		if held and hold.has("pose"):
+		if held and (hold.has("pose") or hold.has("hand")):
 			_check(hold.get("launch_point", []).size() == 2 and not hold.has("muzzle_from_grip"),
 				"%s has a fixed pose with a launch point and no grip vector" % item.item_id)
 		elif held:
@@ -375,7 +376,7 @@ func _check_held_arm() -> void:
 				"%s muzzle_from_grip %s matches its art %s" % [item.item_id, vector, art])
 	var canvas := Node2D.new()
 	root.add_child(canvas)
-	for weapon: String in ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_standard"]:
+	for weapon: String in ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_standard", "weapon_brick"]:
 		for facing: float in [1.0, -1.0]:
 			for angle: float in [0.0, 15.0, 45.0, 65.0, 78.0, 90.0]:
 				var rig := BattleRig.new({"outfit": "outfit_male_pilot", "weapon": weapon}, Color.WHITE)
@@ -390,6 +391,19 @@ func _check_held_arm() -> void:
 				await process_frame
 				var label := "%s facing %d at %d°" % [weapon, int(facing), int(angle)]
 				var fixed: Dictionary = rig.fixed_pose()
+				var hand := HandLayer.weapon(Catalog.weapon({"weapon": weapon}))
+				if not hand.is_empty():
+					# MB-19: 0.6 s into the charge the throw has wound up (N1), the gun aims.
+					var ready := "nem_lay_da_2" if hand.action == "throw" else "ban_ngam"
+					_check(probe.get("hand_layer", false) and probe.get("hand_frame", "") == ready,
+						"%s draws the hand layer at %s (%s)" % [label, ready, probe.get("hand_frame")])
+					var duel := MatchRules.new(1)
+					duel.weapons[0] = Catalog.weapon({"weapon": weapon}).get("combat", {}).duplicate()
+					duel.weapons[0].merge(Catalog.weapon({"weapon": weapon}).get("hold", {}), true)
+					var launch: Vector2 = HandLayer.throw_release() if hand.action == "throw" else fixed.launch_point
+					_check(duel.muzzle_offset(0, angle).distance_to(launch) < 0.001,
+						"%s launches from the hand layer's point %s" % [label, launch])
+					continue
 				if not fixed.is_empty():
 					_check(probe.get("fixed", false) and probe.get("hold_gun", false),
 						"%s draws the fixed pose on the Pilot holding frame" % label)
@@ -414,6 +428,30 @@ func _check_held_arm() -> void:
 				_check(joints[1].distance_to(palm) < 0.05,
 					"%s reaches the grip at the drawn arm length" % label)
 	canvas.queue_free()
+	_check_hand_strips()
+
+
+## MB-19 strips and release timing N1: the throw draws, aims, then winds up while the power charges, and
+## the release frame (round out at once) comes first after the trigger; the return ends on the chin rest.
+func _check_hand_strips() -> void:
+	var cases := [
+		["throw", "draw", 0.05, "nem_rut"], ["throw", "draw", 0.20, "nem_ngam"],
+		["throw", "draw", 0.24, "nem_lay_da_1"], ["throw", "draw", 2.0, "nem_lay_da_2"],
+		["throw", "fire", 0.0, "nem_nha"], ["throw", "fire", 0.10, "nem_theo_da"],
+		["throw", "fire", 0.20, "nem_rut"], ["throw", "fire", 0.30, "chong_cam"],
+		["shot", "draw", 0.05, "ban_rut"], ["shot", "draw", 2.0, "ban_ngam"],
+		["shot", "fire", 0.0, "ban_giat"], ["shot", "fire", 0.06, "ban_giu"],
+		["shot", "fire", 0.12, "ban_rut"], ["shot", "fire", 0.20, "chong_cam"],
+	]
+	for case: Array in cases:
+		var hold: float = BattleRig.MOTION["cannon" if case[0] == "throw" else "lightning"].y
+		var entry := HandLayer.frame(case[0], case[1], case[2], hold)
+		_check(entry.get("id", "") == case[3], "%s %s at %.2f s shows %s (got %s)" % [case[0], case[1],
+			case[2], case[3], entry.get("id")])
+	_check(HandLayer.frame("throw", "fire", 0.0, 0.13).weapon_travel < 0.0,
+		"The thrown item leaves the hand on the release frame")
+	_check(HandLayer.frame("throw", "fire", 0.5, 0.13, true).id == "nem_theo_da",
+		"A pending volley keeps the follow-through")
 
 
 func _area(pieces: Array) -> float:

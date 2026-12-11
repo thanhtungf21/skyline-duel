@@ -1282,6 +1282,7 @@ func _draw() -> void:
 			"aiming": aiming,
 			"charging": charging,
 			"charge": power if charging else 0.0,
+			"pow": current and match_state.rage_armed,
 			"volley_pending": match_state.phase == MatchRules.Phase.FLIGHT
 				and index == volley_shooter and match_state.rounds_left > 0,
 			"frozen": frozen,

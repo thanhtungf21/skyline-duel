@@ -286,6 +286,56 @@ Thứ tự gợi ý: 1–3 (cân bằng, cần quyết định của người d�
 
 Hố của Lu Gạch **không tròn** mà là hình thang nông, giống vết gạch nện: **miệng 56 px, đáy 42 px (75% miệng), sâu 24 px**, hai thành xiên, miệng nằm cao hơn điểm nổ một phần ba độ sâu. `combat.crater` = 28 (nửa miệng), `combat.crater_depth` = 24. Diện tích khoảng 1.180 px², nhỏ hơn hố tròn bán kính 32 cũ (3.217 px²); bán kính sát thương 82 px giữ nguyên. Pow một viên giữ hố thường (`pow_crater` mặc định 1); Pow ba viên và vật phẩm tỏa nhân 0,7 cho cả miệng và độ sâu. Ảnh Gunny không có hình hố nào để đối chiếu (`ball.xml` ID 3 ghi `Crater=""`), nên hình thang là thiết kế của Skyline. Mã: `MatchRules._cut_platform`, `rainbow.gdshader`; kiểm bằng `_test_trapezoid_crater` trong `tests/match_rules_items.gd`.
 
+## Nhịp bắn và ném: Sấm sét, Lu gạch (tra 2026-12-11)
+
+Tra để chọn nhịp ra đòn cho Skyline. **Đã chốt N1 (2026-12-11):** lấy đà trong lúc tích lực, đạn ra ngay khi thả; làm trong MB-19 (`equipment/hand_layer.gd`). Sấm sét đại diện nhóm bắn, Lu gạch đại diện nhóm ném. Cả hai bản Gunny chỉ cho vũ khí hiện trên tay **sau khi bấm bắn**. Lúc ngắm và tích lực, nhân vật vẫn ở dáng thường.
+
+### Gunny 4.1 (DDTank41 `7fcb552`)
+
+- **Bắn hay ném theo đạn**, không theo vũ khí: trường `ActionType` trong `BallList.xml`. Lu gạch 381 và 391 có `ActionType="0"` (ném). Sấm sét 141 và 151 có `ActionType="1"` (bắn).
+- **Dãy khung thân**, 25 khung/giây, số là chỉ số khung trong tờ hình của nhân vật:
+
+  | Pha | Bắn | Ném |
+  | --- | --- | --- |
+  | Chuẩn bị | `SHOWGUN` 19, 20, 21, 21, 21 | `SHOWTHROWS` 28, 29, 30, 30, 30 |
+  | Ra đòn | `SHOT` 22, 23, 26, 27 | `THROWS` 31, 32, 33, 34, 35 |
+  | Thu | `HIDEGUN` 27 | `HIDETHROWS` 35 |
+
+- **Trình tự sau khi máy chủ báo bắn.** `__shoot` xếp liền `PrepareShootAction` rồi `ShootBombAction`.
+  1. Thân chạy dãy chuẩn bị. Clip `shootMovie<mã đạn>` nhảy tới nhãn `start`.
+  2. Thân chạy dãy ra đòn. Clip nhảy tới `shot`.
+  3. Đạn sinh khi dãy ra đòn chạy hết (`executeImp`), cùng lúc phát âm bắn. Tính từ lúc bấm, bắn mất 9 khung (360 ms), ném mất 10 khung (400 ms).
+  4. Chờ `shootInterval` 24 khung (khoảng 1 s; bắn nhiều phát thì giảm còn 12, 9, 5), rồi chạy dãy thu. Clip về `end`.
+- **Hình vũ khí** có hai phần. Lớp `arm` (`_recordStyle[6]`) vẽ cùng chỉ số khung với thân. Clip `shootMovie<mã đạn>` thêm hiệu ứng. Repo không có SWF của lớp và clip này, nên chưa đếm được khung clip.
+
+[Dãy khung](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/GameCharacter.as#L49-L65) · [Chuẩn bị](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/actions/PrepareShootAction.as#L71-L91) · [Ra đòn và thu](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/actions/ShootBombAction.as#L49-L116) · [Nhận lệnh bắn](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/GamePlayer.as#L653-L667) · [`SHOOT_INTERVAL`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/model/Player.as#L50)
+
+### gunny-online-main (`65a65c7`)
+
+- **Bắn hay ném theo vũ khí**: `Battle.isThrown`. Lu gạch (id 3) là ném, Sấm sét (id 9) là bắn. Một tick dài 33 ms (`BattlePlaybackPacer.NORMAL_MS`).
+- **Hình cầm tay** (`StudioWeaponPose.frame`): súng có 4 pha × 25 góc = 100 hình. 25 góc là 13 mức góc dương (bước 7,5°) và 12 mức góc âm. Vật ném chỉ có 4 hình, là chính viên đạn ở 4 góc xoay. Sấm sét có thêm lớp tay phủ ở cả 4 pha (`ARM`).
+- **Sấm sét.** Bấm bắn là đạn ra ở tick sau, Pow ra cả 3 tia một lúc. Sau đó giữ dáng bắn 8 tick (khoảng 270 ms) qua khung thân 10→15 (pha 0, 0, 1, 1, 2, 2, 2, 3), rồi về dáng đứng. **Súng không giật thật**: ở cùng góc, 4 pha dùng chung một hình súng (`MUZZLE` cũng không đổi), điểm cầm cố định (−2, −7). Khác biệt chỉ là tay và thân lệch khoảng 1 px giữa các khung, cộng chấm chớp nòng xanh `#8ceaff` trong 3 tick đầu (`attackTicks ≥ 6`). Lớp `studio-arm` vẽ lại tay đè lên báng súng.
+- **Lu gạch.** Lấy đà 6 tick (`THROW_WINDUP`, 200 ms) theo pha 0, 0, 1, 1, 2, 2, rồi ném. Sau đó thân giữ khung 21 (pha 3) trong 8 tick, vật trên tay ẩn vì viên gạch đã bay. **Phần xoay** gồm 4 hình viên gạch ở 4 góc khác nhau. Điểm cầm đi theo `THROW_HAND_X/Y`: (−10, −7) thấp sau lưng, rồi (−5, −9) giơ dọc ngang mặt, rồi (−1, −8) đưa ra trước. Một ô 4×4 của thân vẽ đè lên chỗ cầm (`restoreHandClip`). Chú thích trong mã ghi dãy này lấy từ khung 32→35 của bản PC.
+
+[`unitAnimation`](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/client/src/PhoneCanvas.java#L2943-L2956) · [`fire` và `emit`](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/client/src/Battle.java#L278) · [`StudioWeaponPose`](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/client/src/StudioWeaponPose.java)
+
+### So với Skyline và gợi ý
+
+Skyline rút vũ khí trong lúc tích lực (0,18–0,23 s, hằng `MOTION` trong `equipment/battle_avatar.gd`). Đạn ra ngay khi thả (`MatchRules.fire` gọi `_launch_round`), sau đó giữ 0,09–0,13 s rồi thu.
+
+| | Gunny 4.1 | gunny-online | Skyline hiện tại |
+| --- | --- | --- | --- |
+| Từ lúc bấm tới lúc đạn ra | bắn 360 ms, ném 400 ms | bắn 33 ms, ném 200 ms | 0 ms |
+| Thời gian còn hiện vũ khí sau khi đạn ra | khoảng 1 s | 270 ms | 0,27–0,38 s |
+| Hình cần vẽ | 14 khung thân cho mỗi áo, cộng clip vũ khí | 4 pha cho mỗi vũ khí, súng thêm 25 góc | không cần thêm: rig dựng động tác |
+| Đổi luật trận | có (trễ đạn) | có với ném (trễ 200 ms) | không |
+
+- **Dễ làm nhất: theo gunny-online, chỉ lấy phần hình.** Bắn giữ nguyên đạn ra ngay, thêm chớp nòng 3 tick và giữ dáng bắn khoảng 270 ms (gunny-online gần như không có giật). Với ném, dùng 4 góc xoay của vật trên tay, ẩn vật lúc thả và giữ tay ở tư thế cuối thêm 270 ms. Chỉ sửa `battle_avatar.gd`, không đụng `match_rules.gd`.
+- **Cơ chế tốt nhất cho Skyline: giữ đạn ra ngay khi thả.** Pha lấy đà và chuẩn bị nằm trong lúc tích lực, như bản hiện tại. Cả hai bản Gunny đều làm đạn ra trễ sau khi bấm. Trễ 200–400 ms làm cú thả lực có cảm giác chậm. Muốn có trễ thì phải đổi luật trận và mạng.
+- **Gunny 4.1 khó làm nhất.** Mỗi áo cần thêm 14 khung thân, và lượt đứng chờ 1 s sau mỗi phát làm trận chậm. Chỉ nên mượn thứ tự chuẩn bị, ra đòn, thu.
+
+GIF so nhịp lưu ở `captures/2026-12-11/gunny-ban-nem/`, không commit vì có ảnh Gunny: `sam-set-thuc.gif`, `sam-set-cham.gif`, `lu-gach-thuc.gif`, `lu-gach-cham.gif`. Mỗi GIF có hình cầm tay gunny-online theo từng tick ở góc 45°, viên đạn bay ra và ba thanh thời gian. Thanh Gunny 4.1 chỉ có nhịp, không có hình, vì repo thiếu tờ hình thân. Bản `cham` chạy chậm 4 lần. Thêm `sam-set-nhan-vat-*.gif`, `lu-gach-nhan-vat-*.gif` và `*-khung.png` ghép đủ thân (`bot-look-0`), vật cầm, lớp tay và chớp nòng theo đúng thứ tự vẽ của `PhoneCanvas`.
+
 ## Chưa làm
 
 - Chưa có ảnh SWF gốc độ phân giải cao, chỉ có atlas đã thu nhỏ cho điện thoại E72.

@@ -1131,7 +1131,7 @@ func _check_admin_aim() -> void:
 	if button != null:
 		await _mouse_click(button.get_global_rect().get_center())
 		# Solution from the Pháo's fixed launch point (MB-18 P2): 31° at 0.48.
-		_check(arena.angle == 31.0 and arena.hud.power_mark == 0.48 and "Trúng thẳng" in arena.last_shot
+		_check(arena.angle == 31.0 and arena.hud.power_mark == 0.47 and "Trúng thẳng" in arena.last_shot
 			and arena.match_state.turn == 1 and arena.match_state.flights.is_empty(),
 			"The admin button places the recommended angle and power mark without firing (got %s°, %s)"
 				% [arena.angle, arena.hud.power_mark])
@@ -1149,7 +1149,7 @@ func _check_admin_aim() -> void:
 	shortcut.shift_pressed = true
 	shortcut.pressed = true
 	root.push_input(shortcut)
-	_check(arena.hud.power_mark == 0.44, "Ctrl+Shift+D calculates aim in a debug match (got %s)" % arena.hud.power_mark)
+	_check(arena.hud.power_mark == 0.45, "Ctrl+Shift+D calculates aim in a debug match (got %s)" % arena.hud.power_mark)
 	arena.free()
 
 

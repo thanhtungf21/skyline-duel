@@ -2,6 +2,7 @@ extends "res://equipment/avatar_rig.gd"
 
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
 const Rules = preload("res://battle/match_rules.gd")
+const HandLayer = preload("res://equipment/hand_layer.gd")
 const BAY_PLANE = preload("res://art/items/teleport_plane.png")
 const BAY_PLANE_REGION := Rect2(154, 52, 1548, 720)
 const STRAP_SHADOW := Color("#26282e")
@@ -15,12 +16,15 @@ const MOTION := {
 	"cannon": Vector3(0.23, 0.13, 0.25),
 	"grenade": Vector3(0.23, 0.13, 0.20),
 	"lightning": Vector3(0.18, 0.09, 0.18),
+	"brick": Vector3(0.23, 0.13, 0.25),
 }
 const CRAWL_STRIDE := 62.0
 var _crawl_distance := 0.0
 
 var _draw_time := 0.0
 var _charge_age := 0.0
+## Whether the shot being drawn or released is a Pow (latched while charging, kept through the release).
+var _pow_held := false
 var bay_equipped := false
 ## Set to a Dictionary to receive the weapon placement of the next draw (tools/weapon_fit_editor.gd).
 var fit_probe = null
@@ -83,13 +87,21 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	var travel := _weapon_travel(can_attack, fired, volley_pending)
 	var style: String = WeaponArt.item(id).get("style", "barrel")
 	var action := travel >= 0.26
+	var look := _profile_look()
+	var hand := {} if bay_equipped else HandLayer.weapon(Catalog.weapon(loadout))
+	# MB-19: B bodies with a hand layer hold the weapon in the hand strip from the first frame of the
+	# charge to the end of the return.
+	var hand_layer: bool = not hand.is_empty() and StyleB.applies(look) and HandLayer.applies(look.body)
+	if hand_layer:
+		action = charging or fired or volley_pending
+		if charging:
+			_pow_held = options.get("pow", false)
 	var pose_options := _ground_options(options)
 	pose_options.external_weapon = true
 	pose_options.hide_battle_arm = action
 	var p := pose(feet, facing, angle, scale_factor, pose_options)
 	var tint: Color = p.tint
 	var local: Transform2D = p.world
-	var look := _profile_look()
 	if not look.is_empty():
 		p.profile_look = look
 		# The side atlas has no bones: the hit slide reaches it through the body's world transform, which
@@ -154,8 +166,10 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	if travel >= 0.5:
 		transfer = side.interpolate_with(front, smoothstep(0.5, 1.0, travel))
 
-	if alive and (not action or style == "quiver"):
-		var carrier := mount if style == "quiver" else transfer
+	# Lu Gạch keeps its jar on the back while one brick is thrown (not on a Pow: the jar is in the hand).
+	var stays_on_back: bool = hand_layer and hand.get("carry", "") == "stay" and not _pow_held
+	if alive and (not action or style == "quiver" or stays_on_back):
+		var carrier := mount if style == "quiver" or stays_on_back else transfer
 		# A slung weapon rides with the side atlas body when a hit slides it.
 		_draw_carried(canvas, id, p.get("profile_world", local), carrier, style, tint, travel)
 	if look.is_empty():
@@ -164,7 +178,12 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 		_draw_profile_body(canvas, p, scale_factor, false, options)
 	if alive and look.is_empty():
 		_draw_attachment(canvas, p, style)
-	if alive and action:
+	if alive and action and hand_layer:
+		_draw_hand_layer(canvas, p, id, hand, charging, volley_pending, timing, scale_factor, options)
+		if id == "lightning" and charging and travel >= 0.86:
+			WeaponArt.staff_charge(canvas, local * tip, aim, options.get("charge", 0.0),
+				_charge_age, reduced_motion)
+	elif alive and action:
 		if not look.is_empty():
 			_draw_profile_body(canvas, p, scale_factor, true, options)
 		if fixed.is_empty():
@@ -186,6 +205,9 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 			ProfileArt.draw_head(canvas, ProfileArt.battle_space(p.profile_head), look, tint, tilt,
 				is_crying())
 		_draw_item_glow(canvas, p.drawn_feet, scale_factor)
+	if p.has("hand_over_head"):
+		var late: Array = p.hand_over_head
+		HandLayer.draw_held(canvas, p.profile_world, late[0], hand, late[1], late[2], tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -388,6 +410,45 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 		canvas.draw_circle(local * tip, 2.3 * local.x.length(), Color(WeaponArt.payload_color(id), 0.55), true, -1, true)
 
 
+## MB-19 hand layer: far arm, armless torso, held item, near arm and fingers, then the frame's effect.
+## The frame comes from the throw or shot strip (HandLayer.frame) by the charge or release time.
+func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dictionary, charging: bool,
+		volley_pending: bool, timing: Vector3, scale_factor: float, options: Dictionary) -> void:
+	var world: Transform2D = p.profile_world
+	var body: int = p.profile_look.body
+	var tint: Color = p.tint
+	var entry := HandLayer.frame(hand.action, "draw" if charging else "fire",
+		_charge_age if charging else _fire, timing.y, volley_pending and not charging)
+	if fit_probe != null:
+		fit_probe.merge({"hand_layer": true, "hand_frame": entry.id, "style_b": true}, true)
+	if not options.get("hide_shadow", false):
+		_draw_shadow(canvas, p.contact, scale_factor, 0.0)
+	HandLayer.draw_arm(canvas, world, body, entry.id, "xa", tint)
+	HandLayer.draw_torso(canvas, world, body, tint)
+	var travel: float = entry.weapon_travel
+	# A thrown brick does not come back to the hand: the jar on the back holds the next one.
+	var stays: bool = hand.get("carry", "") == "stay"
+	if travel >= 0.0 and (charging or not stays or travel >= 1.0):
+		var held := HandLayer.held_art(id, hand, _pow_held)
+		# A short thrown item (Lu Gạch) would vanish behind the head while winding up: it is raised
+		# beside the cheek, drawn after the head (_draw_weapon_pose).
+		if hand.get("over_head", false) and entry.id in HandLayer.WIND_UP:
+			p.hand_over_head = [held, entry, travel]
+		else:
+			HandLayer.draw_held(canvas, world, held, hand, entry, travel, tint)
+	HandLayer.draw_arm(canvas, world, body, entry.id, "gan", tint)
+	if float(entry.travel) == 1.0 and HandLayer.has_fingers(entry.id):
+		HandLayer.draw_arm(canvas, world, body, entry.id, "ngon", tint)
+	var effect: String = entry.effect
+	if effect.begins_with("flash") and hand.has("flash_point"):
+		HandLayer.draw_effect(canvas, world, effect.replace("flash", "flash-pow") if _pow_held else effect,
+			Vector2(hand.flash_point[0], hand.flash_point[1]), tint)
+	elif effect == "halo" and _pow_held:
+		HandLayer.draw_effect(canvas, world, "pow-halo", Vector2(entry.grip[0], entry.grip[1]), tint)
+	elif effect.begins_with("swing"):
+		HandLayer.draw_effect(canvas, world, effect, HandLayer.throw_release(), tint)
+
+
 ## MB-18 P2 fixed hold of the equipped weapon from its catalog "hold": frame, tilt (degrees above
 ## the ground, right-facing), fist (battle units from the feet), grip (texture pixels) and
 ## launch_point. Empty for weapons still held by the MB-13 rig, and for the Bay plane.
@@ -397,12 +458,30 @@ func fixed_pose() -> Dictionary:
 	var hold: Dictionary = Catalog.weapon(loadout).get("hold", {})
 	var pose: Dictionary = hold.get("pose", {})
 	var point: Array = hold.get("launch_point", [])
+	var hand: Dictionary = hold.get("hand", {})
+	if not hand.is_empty() and not hand.has("held") and point.size() == 2:
+		return _hand_pose(hand, Vector2(point[0], point[1]))
 	if pose.is_empty() or point.size() != 2:
 		return {}
 	return {"frame": pose.get("frame", "gun"), "tilt": float(pose.tilt),
 		"fist": Vector2(pose.fist[0], pose.fist[1]), "grip": Vector2(pose.grip[0], pose.grip[1]),
 		"launch_point": Vector2(point[0], point[1]),
 		"bounds": Rect2(pose.bounds[0], pose.bounds[1], pose.bounds[2], pose.bounds[3])}
+
+
+## The fixed pose of a hand weapon at its aiming frame: bodies without a hand layer reach this fist with
+## their separate arms, and the arena keeps the HUD clear of `bounds`.
+func _hand_pose(hand: Dictionary, launch_point: Vector2) -> Dictionary:
+	var id := _weapon_id()
+	var art := HandLayer.held_art(id, hand, false)
+	var fist := HandLayer.fist("nem_ngam" if hand.action == "throw" else "ban_ngam")
+	var place := Transform2D(deg_to_rad(float(hand.angle)), Vector2.ONE * art.scale, 0.0, fist)
+	var size: Vector2 = art.texture.get_size()
+	var area := Rect2(place * -art.grip, Vector2.ZERO)
+	for corner: Vector2 in [Vector2(size.x, 0), size, Vector2(0, size.y)]:
+		area = area.expand(place * (corner - art.grip))
+	return {"frame": "hand", "tilt": -float(hand.angle), "fist": fist, "grip": art.grip,
+		"launch_point": launch_point, "bounds": area}
 
 
 ## Draws a weapon held in its fixed pose: the weapon travels from the back onto the fist, the B body

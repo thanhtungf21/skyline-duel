@@ -1,0 +1,48 @@
+{
+ "name": "huong-b",
+ "note": "Năm khối, nóc y=610. Toa giữa hai tầng cao hơn 90 px, hai đầu là dốc 45° leo được. Đứng trên nóc toa giữa là chỗ cao duy nhất; khoét dốc thì mất đường lên.",
+ "cars": [
+  [
+   20,
+   290
+  ],
+  [
+   314,
+   560
+  ],
+  [
+   584,
+   856
+  ],
+  [
+   880,
+   1126
+  ],
+  [
+   1150,
+   1420
+  ]
+ ],
+ "spawns": [
+  200,
+  1240
+ ],
+ "gaps": [
+  [
+   290,
+   314
+  ],
+  [
+   560,
+   584
+  ],
+  [
+   856,
+   880
+  ],
+  [
+   1126,
+   1150
+  ]
+ ]
+}

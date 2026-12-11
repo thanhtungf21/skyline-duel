@@ -78,6 +78,8 @@ Cập nhật 2026-12-11. Bảng dưới là trạng thái từng hạng mục. V
 
 ## Bàn giao
 
+- **2026-12-11 · SD-02 · Dọn sảnh cũ và nền Phòng chờ (vào `main`, `ccc8d3e`)** — Màn mở đầu vẫn là Sảnh đảo nổi (`ui/lobby.tscn`); người dùng thấy bản cũ vì thư mục gốc đang ở nhánh chậm `main` 9 commit. Đã merge `origin/main` vào `sd-09/leo-7px-ddtank` rồi fast-forward vào `main` (`62942b9`), xóa nhánh đó. Chuyển `lobby_chibi.webp`, `lobby_island.webp`, `lobby_deck.webp`, `courier_turn.png` vào `art/archive/sanh-cu/`. Phòng chờ (`ui/hub.gd`) đổi nền sang `art/lobby_map.webp` phóng 2,2 lần vào Sân Đấu hoặc Phòng Tập và làm mờ (phương án A theo `ui-flow`, [room-rework](design/room-rework.md#nền-là-tranh-sảnh-làm-mờ-2026-12-11)). `ui_smoke`, `room_state`, `art_import` đạt. Ảnh trước, sau: `captures/2026-12-11/phong-cho-nen/`. Đã xóa nhánh `sd-02/phong-cho-nen`, worktree `skyline-duel-phongnen` và `sd-merge`. Checkout chính đang ở `main` với 14 tệp sửa dở của phiên khác: phiên đó cần tạo nhánh trước khi commit. Còn: chơi thử Phòng trên desktop; phương án C (tranh đấu trường mới, mở khung Phòng) nếu muốn.
+
 - **2026-12-11 · SD-11 · Phi Tiêu (tạm dừng)** — A1 chọn B cánh liềm, A2 đã duyệt ([A1](../captures/2026-12-11/vu-khi-phi-tieu-kunai/out/a1/DUYET.md), [A2](../captures/2026-12-11/vu-khi-phi-tieu-kunai/out/a2/DUYET.md)). Cổng B đã dựng 5 tờ và 8 GIF Godot, **chưa duyệt, kể cả phần hố** (vòng 18 px, tầm 82). Người dùng tạm dừng để làm xong rework map. Khi quay lại: dựng lại ảnh bằng `out/b/preview/`, trả lời 4 câu trong [ghi chú B](../captures/2026-12-11/vu-khi-phi-tieu-kunai/out/b/GHI-CHU-INGAME.md), cân nhắc chuyển sang dải ném MB-19/MB-21 trước khi tích hợp.
 
 Giữ các mục gần nhất. Bàn giao cũ tra bằng `git log -p -- docs/STATUS.md`.

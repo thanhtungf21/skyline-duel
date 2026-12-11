@@ -1,0 +1,1484 @@
+{
+	"phai-pow-bay": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					195.00244140625,
+					514.593811035156
+				]
+			}
+		],
+		"giay": 0.15,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-bay-640.png",
+			"960": "godot/phai-pow-bay-960.png"
+		},
+		"tam": [
+			195.00244140625,
+			514.593811035156
+		],
+		"thuoc": false,
+		"variant": "pow"
+	},
+	"phai-pow-bui": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-bui-640.png",
+			"960": "godot/phai-pow-bui-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.341
+		},
+		"variant": "pow"
+	},
+	"phai-pow-chop": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-chop-640.png",
+			"960": "godot/phai-pow-chop-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.056
+		},
+		"variant": "pow"
+	},
+	"phai-pow-giu": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.47,
+		"goc": 65.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-giu-640.png",
+			"960": "godot/phai-pow-giu-960.png"
+		},
+		"thuoc": true,
+		"variant": "pow"
+	},
+	"phai-pow-go-a": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.06,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-go-a-640.png",
+			"960": "godot/phai-pow-go-a-960.png"
+		},
+		"thuoc": false,
+		"variant": "pow"
+	},
+	"phai-pow-go-b": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.17,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-go-b-640.png",
+			"960": "godot/phai-pow-go-b-960.png"
+		},
+		"thuoc": false,
+		"variant": "pow"
+	},
+	"phai-pow-ho": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-ho-640.png",
+			"960": "godot/phai-pow-ho-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.551
+		},
+		"variant": "pow"
+	},
+	"phai-pow-ho-ban-kinh": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-ho-ban-kinh-640.png",
+			"960": "godot/phai-pow-ho-ban-kinh-960.png"
+		},
+		"tam": [
+			196.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				196.0,
+				549.0
+			],
+			"tuoi": 0.7
+		},
+		"variant": "pow-ca-do"
+	},
+	"phai-pow-manh": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-manh-640.png",
+			"960": "godot/phai-pow-manh-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.221
+		},
+		"variant": "pow"
+	},
+	"phai-pow-nha": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					163.0,
+					532.0
+				]
+			}
+		],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-nha-640.png",
+			"960": "godot/phai-pow-nha-960.png"
+		},
+		"tam": [
+			163.0,
+			532.0
+		],
+		"thuoc": true,
+		"variant": "pow"
+	},
+	"phai-pow-rung": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.34,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-rung-640.png",
+			"960": "godot/phai-pow-rung-960.png"
+		},
+		"thuoc": false,
+		"variant": "pow"
+	},
+	"phai-pow-tan": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-pow-tan-640.png",
+			"960": "godot/phai-pow-tan-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.501
+		},
+		"variant": "pow"
+	},
+	"phai-st-bay": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					195.00244140625,
+					514.593811035156
+				]
+			}
+		],
+		"giay": 0.15,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-st-bay-640.png",
+			"960": "godot/phai-st-bay-960.png"
+		},
+		"tam": [
+			195.00244140625,
+			514.593811035156
+		],
+		"thuoc": false,
+		"variant": "st"
+	},
+	"phai-thuong-bay": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					195.00244140625,
+					514.593811035156
+				]
+			}
+		],
+		"giay": 0.15,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-bay-640.png",
+			"960": "godot/phai-thuong-bay-960.png"
+		},
+		"tam": [
+			195.00244140625,
+			514.593811035156
+		],
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"phai-thuong-bo-a": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-bo-a-640.png",
+			"960": "godot/phai-thuong-bo-a-960.png"
+		},
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"phai-thuong-bo-b": {
+		"chan": [
+			144.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-bo-b-640.png",
+			"960": "godot/phai-thuong-bo-b-960.png"
+		},
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"phai-thuong-bui": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-bui-640.png",
+			"960": "godot/phai-thuong-bui-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.251
+		},
+		"variant": "thuong"
+	},
+	"phai-thuong-chop": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-chop-640.png",
+			"960": "godot/phai-thuong-chop-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.041
+		},
+		"variant": "thuong"
+	},
+	"phai-thuong-giu": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.14,
+		"goc": 25.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-giu-640.png",
+			"960": "godot/phai-thuong-giu-960.png"
+		},
+		"thuoc": true,
+		"variant": "thuong"
+	},
+	"phai-thuong-ho": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-ho-640.png",
+			"960": "godot/phai-thuong-ho-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.401
+		},
+		"variant": "thuong"
+	},
+	"phai-thuong-ho-ban-kinh": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-ho-ban-kinh-640.png",
+			"960": "godot/phai-thuong-ho-ban-kinh-960.png"
+		},
+		"tam": [
+			196.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				196.0,
+				549.0
+			],
+			"tuoi": 0.7
+		},
+		"variant": "thuong-ca-do"
+	},
+	"phai-thuong-manh": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-manh-640.png",
+			"960": "godot/phai-thuong-manh-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.161
+		},
+		"variant": "thuong"
+	},
+	"phai-thuong-nghi": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-nghi-640.png",
+			"960": "godot/phai-thuong-nghi-960.png"
+		},
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"phai-thuong-nha": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					163.0,
+					532.0
+				]
+			}
+		],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-nha-640.png",
+			"960": "godot/phai-thuong-nha-960.png"
+		},
+		"tam": [
+			163.0,
+			532.0
+		],
+		"thuoc": true,
+		"variant": "thuong"
+	},
+	"phai-thuong-rut": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.1,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-rut-640.png",
+			"960": "godot/phai-thuong-rut-960.png"
+		},
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"phai-thuong-tan": {
+		"chan": [
+			132.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			0.0,
+			190.0
+		],
+		"huong": 1.0,
+		"khung": {
+			"640": "godot/phai-thuong-tan-640.png",
+			"960": "godot/phai-thuong-tan-960.png"
+		},
+		"tam": [
+			318.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				318.0,
+				549.0
+			],
+			"tuoi": 0.361
+		},
+		"variant": "thuong"
+	},
+	"trai-pow-bay": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					1244.99755859375,
+					514.593811035156
+				]
+			}
+		],
+		"giay": 0.15,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-bay-640.png",
+			"960": "godot/trai-pow-bay-960.png"
+		},
+		"tam": [
+			1244.99755859375,
+			514.593811035156
+		],
+		"thuoc": false,
+		"variant": "pow"
+	},
+	"trai-pow-bui": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-bui-640.png",
+			"960": "godot/trai-pow-bui-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.341
+		},
+		"variant": "pow"
+	},
+	"trai-pow-chop": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-chop-640.png",
+			"960": "godot/trai-pow-chop-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.056
+		},
+		"variant": "pow"
+	},
+	"trai-pow-giu": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.47,
+		"goc": 65.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-giu-640.png",
+			"960": "godot/trai-pow-giu-960.png"
+		},
+		"thuoc": true,
+		"variant": "pow"
+	},
+	"trai-pow-go-a": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.06,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-go-a-640.png",
+			"960": "godot/trai-pow-go-a-960.png"
+		},
+		"thuoc": false,
+		"variant": "pow"
+	},
+	"trai-pow-go-b": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.17,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-go-b-640.png",
+			"960": "godot/trai-pow-go-b-960.png"
+		},
+		"thuoc": false,
+		"variant": "pow"
+	},
+	"trai-pow-ho": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-ho-640.png",
+			"960": "godot/trai-pow-ho-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.551
+		},
+		"variant": "pow"
+	},
+	"trai-pow-ho-ban-kinh": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-ho-ban-kinh-640.png",
+			"960": "godot/trai-pow-ho-ban-kinh-960.png"
+		},
+		"tam": [
+			1244.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1244.0,
+				549.0
+			],
+			"tuoi": 0.7
+		},
+		"variant": "pow-ca-do"
+	},
+	"trai-pow-manh": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-manh-640.png",
+			"960": "godot/trai-pow-manh-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.221
+		},
+		"variant": "pow"
+	},
+	"trai-pow-nha": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					1277.0,
+					532.0
+				]
+			}
+		],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-nha-640.png",
+			"960": "godot/trai-pow-nha-960.png"
+		},
+		"tam": [
+			1277.0,
+			532.0
+		],
+		"thuoc": true,
+		"variant": "pow"
+	},
+	"trai-pow-rung": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.34,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-rung-640.png",
+			"960": "godot/trai-pow-rung-960.png"
+		},
+		"thuoc": false,
+		"variant": "pow"
+	},
+	"trai-pow-tan": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-pow-tan-640.png",
+			"960": "godot/trai-pow-tan-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.501
+		},
+		"variant": "pow"
+	},
+	"trai-st-bay": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					1244.99755859375,
+					514.593811035156
+				]
+			}
+		],
+		"giay": 0.15,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-st-bay-640.png",
+			"960": "godot/trai-st-bay-960.png"
+		},
+		"tam": [
+			1244.99755859375,
+			514.593811035156
+		],
+		"thuoc": false,
+		"variant": "st"
+	},
+	"trai-thuong-bay": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					1244.99755859375,
+					514.593811035156
+				]
+			}
+		],
+		"giay": 0.15,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-bay-640.png",
+			"960": "godot/trai-thuong-bay-960.png"
+		},
+		"tam": [
+			1244.99755859375,
+			514.593811035156
+		],
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"trai-thuong-bo-a": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-bo-a-640.png",
+			"960": "godot/trai-thuong-bo-a-960.png"
+		},
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"trai-thuong-bo-b": {
+		"chan": [
+			1296.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-bo-b-640.png",
+			"960": "godot/trai-thuong-bo-b-960.png"
+		},
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"trai-thuong-bui": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-bui-640.png",
+			"960": "godot/trai-thuong-bui-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.251
+		},
+		"variant": "thuong"
+	},
+	"trai-thuong-chop": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-chop-640.png",
+			"960": "godot/trai-thuong-chop-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.041
+		},
+		"variant": "thuong"
+	},
+	"trai-thuong-giu": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.14,
+		"goc": 25.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-giu-640.png",
+			"960": "godot/trai-thuong-giu-960.png"
+		},
+		"thuoc": true,
+		"variant": "thuong"
+	},
+	"trai-thuong-ho": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-ho-640.png",
+			"960": "godot/trai-thuong-ho-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.401
+		},
+		"variant": "thuong"
+	},
+	"trai-thuong-ho-ban-kinh": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-ho-ban-kinh-640.png",
+			"960": "godot/trai-thuong-ho-ban-kinh-960.png"
+		},
+		"tam": [
+			1244.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1244.0,
+				549.0
+			],
+			"tuoi": 0.7
+		},
+		"variant": "thuong-ca-do"
+	},
+	"trai-thuong-manh": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-manh-640.png",
+			"960": "godot/trai-thuong-manh-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.161
+		},
+		"variant": "thuong"
+	},
+	"trai-thuong-nghi": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-nghi-640.png",
+			"960": "godot/trai-thuong-nghi-960.png"
+		},
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"trai-thuong-nha": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [
+			{
+				"lane": 0,
+				"round": 0,
+				"tam": [
+					1277.0,
+					532.0
+				]
+			}
+		],
+		"giay": 0.0,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-nha-640.png",
+			"960": "godot/trai-thuong-nha-960.png"
+		},
+		"tam": [
+			1277.0,
+			532.0
+		],
+		"thuoc": true,
+		"variant": "thuong"
+	},
+	"trai-thuong-rut": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.1,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-rut-640.png",
+			"960": "godot/trai-thuong-rut-960.png"
+		},
+		"thuoc": false,
+		"variant": "thuong"
+	},
+	"trai-thuong-tan": {
+		"chan": [
+			1308.0,
+			549.0
+		],
+		"dan": [],
+		"giay": 0.65,
+		"goc": 37.0,
+		"goc_nhin": [
+			480.0,
+			190.0
+		],
+		"huong": -1.0,
+		"khung": {
+			"640": "godot/trai-thuong-tan-640.png",
+			"960": "godot/trai-thuong-tan-960.png"
+		},
+		"tam": [
+			1121.0,
+			549.0
+		],
+		"thuoc": false,
+		"va_cham": {
+			"ho": 18.0,
+			"sat_thuong": 82.0,
+			"tam": [
+				1121.0,
+				549.0
+			],
+			"tuoi": 0.361
+		},
+		"variant": "thuong"
+	}
+}

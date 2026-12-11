@@ -1,0 +1,160 @@
+{
+ "ghi_chu": "Đơn vị: đơn vị sân (1 đơn vị = 1 px ở khung 960×540). Điểm nắm, xoay, neo tính bằng px trên sprite gốc, đo từ góc trái trên.",
+ "p2": {
+  "chan_lop": [
+   48,
+   58
+  ],
+  "ty_le_lop": 4,
+  "tay": {
+   "nghi": [
+    7,
+    -4.5
+   ],
+   "rut": [
+    -6,
+    -15
+   ],
+   "chuyen": [
+    -0.25,
+    -13.5
+   ],
+   "giu": [
+    18.156821282642547,
+    -8.1
+   ],
+   "nha": [
+    16,
+    -12.5
+   ]
+  },
+  "tay_do": [
+   13.1,
+   -5.2
+  ],
+  "eo": [
+   -13,
+   -12
+  ],
+  "eo_bo": [
+   -13,
+   -11
+  ],
+  "nha": [
+   31,
+   -17
+  ]
+ },
+ "kunai": {
+  "file": "kunai.png",
+  "kich_thuoc": [
+   669,
+   235
+  ],
+  "canh_dai_cam": 14.0,
+  "canh_dai_bay": 14.0,
+  "nam": [
+   195,
+   117
+  ],
+  "tam": [
+   330,
+   117
+  ],
+  "mui": [
+   669,
+   117
+  ],
+  "vong_giay": 0.0,
+  "goc_sprite": 0.0
+ },
+ "shuriken": {
+  "file": "shuriken.png",
+  "kich_thuoc": [
+   645,
+   651
+  ],
+  "canh_dai_cam": 20.0,
+  "canh_dai_bay": 25.0,
+  "nam": [
+   300,
+   345
+  ],
+  "tam": [
+   322,
+   325
+  ],
+  "vong_giay": 2.5,
+  "goc_sprite": 0.0,
+  "goc_cam": -14.0
+ },
+ "deo": {
+  "shuriken": {
+   "neo": [
+    322,
+    325
+   ],
+   "canh_dai": 20.0,
+   "nghieng": -10.0,
+   "vi_tri": [
+    -13,
+    -12
+   ],
+   "vi_tri_bo": [
+    -13,
+    -11
+   ]
+  },
+  "kunai": {
+   "neo": [
+    110,
+    117
+   ],
+   "canh_dai": 14.0,
+   "nghieng": 125.0,
+   "lech": [
+    -6,
+    3
+   ]
+  }
+ },
+ "nhip": {
+  "rut": 0.14,
+  "go": 0.22,
+  "xoay_tay": 0.25,
+  "ra_don": 0.1,
+  "thu_thuong": 0.18,
+  "thu_pow": 0.22,
+  "no_thuong": [
+   0.04,
+   0.16,
+   0.25,
+   0.36,
+   0.4
+  ],
+  "no_pow": [
+   0.055,
+   0.22,
+   0.34,
+   0.5,
+   0.55
+  ],
+  "chop_phong": 0.1,
+  "ghi_chu_no": "Bốn mốc đầu là tuổi hiệu ứng ở các khung chớp, vết chém, bụi, khói; mốc cuối là tổng thời lượng."
+ },
+ "vet": {
+  "kunai": {
+   "dai": 46.0,
+   "rong": 3.2,
+   "mau": "#ffffff",
+   "gio": "#eaf4ff"
+  },
+  "shuriken": {
+   "dai": 70.0,
+   "he_so_rong": 1.15,
+   "mau_loi": "#fff3c4",
+   "mau_trang": "#ffffff",
+   "cung_quet_do": 70
+  }
+ }
+}

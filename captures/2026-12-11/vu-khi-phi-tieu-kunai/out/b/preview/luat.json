@@ -1,0 +1,134 @@
+{
+	"ca_do": {
+		"0-pow": {
+			"ho": 18.0,
+			"khoet": true,
+			"sat_thuong": 82.0
+		},
+		"0-thuong": {
+			"ho": 18.0,
+			"khoet": true,
+			"sat_thuong": 82.0
+		},
+		"1-pow": {
+			"ho": 18.0,
+			"khoet": true,
+			"sat_thuong": 82.0
+		},
+		"1-thuong": {
+			"ho": 18.0,
+			"khoet": true,
+			"sat_thuong": 82.0
+		}
+	},
+	"loat": {
+		"0-pow": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 18.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				}
+			]
+		},
+		"0-st": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 18.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				}
+			]
+		},
+		"0-thuong": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 18.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						318.0,
+						549.0
+					]
+				}
+			]
+		},
+		"1-pow": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 18.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				}
+			]
+		},
+		"1-st": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 18.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				}
+			]
+		},
+		"1-thuong": {
+			"dan_dong_thoi": 1,
+			"phat": [
+				0.0
+			],
+			"roi": [],
+			"va_cham": [
+				{
+					"ho": 18.0,
+					"khoet": true,
+					"sat_thuong": 82.0,
+					"tam": [
+						1121.0,
+						549.0
+					]
+				}
+			]
+		}
+	}
+}

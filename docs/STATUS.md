@@ -78,6 +78,8 @@ Cập nhật 2026-12-11. Bảng dưới là trạng thái từng hạng mục. V
 
 ## Bàn giao
 
+- **2026-12-11 · SD-11 · Phi Tiêu (tạm dừng)** — A1 chọn B cánh liềm, A2 đã duyệt ([A1](../captures/2026-12-11/vu-khi-phi-tieu-kunai/out/a1/DUYET.md), [A2](../captures/2026-12-11/vu-khi-phi-tieu-kunai/out/a2/DUYET.md)). Cổng B đã dựng 5 tờ và 8 GIF Godot, **chưa duyệt, kể cả phần hố** (vòng 18 px, tầm 82). Người dùng tạm dừng để làm xong rework map. Khi quay lại: dựng lại ảnh bằng `out/b/preview/`, trả lời 4 câu trong [ghi chú B](../captures/2026-12-11/vu-khi-phi-tieu-kunai/out/b/GHI-CHU-INGAME.md), cân nhắc chuyển sang dải ném MB-19/MB-21 trước khi tích hợp.
+
 Giữ các mục gần nhất. Bàn giao cũ tra bằng `git log -p -- docs/STATUS.md`.
 
 - **2026-12-11 · SD-18 · Búa Minotaur và Boomerang vào Rương Thần Tài (nhánh `sd-18/rương-boomerang`)** — Hai dòng Hiếm trọng số 3 (bảng 39 dòng, 15 Hiếm; quay đủ 8 lượt: 87 % ra món Hiếm, 4,4 % ra một trong hai vũ khí). Trúng lần hai đổi 150 Vàng. Cờ `acquisition: "chest"`: khách mới không được tặng, ghế người chơi ở phòng thường và Túi chỉ hiện khi đã trúng, Phòng Công bằng vẫn chọn được. Test `fortune_chest`, `ui_smoke` cập nhật. Ảnh kiểm `captures/2026-12-11/ruong-boomerang/`. Còn: `tests/combat_item_gallery.gd` hỏng sẵn trên `main` (`detail_icon`).

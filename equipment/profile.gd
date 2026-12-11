@@ -239,6 +239,18 @@ static func _grant_wardrobe(data: Dictionary) -> void:
 				owned[part] = true
 
 
+## Whether `_grant_wardrobe` would hand this item back on the next load if it were deleted
+## (default hair and hats, Set pieces of an owned Set, pants and boots of an owned shirt). The admin
+## bag refuses to delete these, because the delete would not last.
+static func regranted(profile: Dictionary, item_id: String) -> bool:
+	var probe := {"items": profile.get("items", []).duplicate(true)}
+	for index in range(probe.items.size() - 1, -1, -1):
+		if probe.items[index] is Dictionary and probe.items[index].get("item_id") == item_id:
+			probe.items.remove_at(index)
+	_grant_wardrobe(probe)
+	return not item_record(probe, item_id).is_empty()
+
+
 static func save_reduced_motion(enabled: bool) -> Error:
 	return update(_set_reduced_motion.bind(enabled))
 

@@ -85,6 +85,10 @@ func _run() -> void:
 	await _mouse_click(room.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
 	_check(room.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
 	_check(not room.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
+	var temple_button: Button = room.map_buttons[Maps.Id.WIND_TEMPLE]
+	_check(room.map_buttons.size() == 5 and temple_button.position.y > room.map_buttons[Maps.Id.RAINBOW].position.y
+		and temple_button.get_rect().end.y < room.info_rows[0].position.y,
+		"Five map buttons fit in two rows above the room info")
 	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
 	_check(not room.play_button.disabled and room.weapon_selectors[1].disabled
 		and room.seat_cards[room.state.seat_of(1)].get_node("Ready").visible, "P2 Chuẩn bị unlocks Bắt đầu and locks P2's weapon")
@@ -2435,7 +2439,7 @@ func _check_default_demo_map() -> void:
 	_check(direct.map_id == Maps.Id.RAINBOW, "Running the default arena scene opens Rainbow")
 	direct.free()
 	var duel = await _play_from_room()
-	_check(duel.match_state.map_id == last_found_map and duel.get_node(["Rooftop", "Skyport", "Rainbow"][last_found_map]).visible,
+	_check(duel.match_state.map_id == last_found_map and duel.get_node(duel.MAP_NODES[last_found_map]).visible,
 		"Trận đơn plays the map the search found")
 	duel._restart()
 	_check(duel.match_state.map_id == last_found_map, "Restart keeps the found map")

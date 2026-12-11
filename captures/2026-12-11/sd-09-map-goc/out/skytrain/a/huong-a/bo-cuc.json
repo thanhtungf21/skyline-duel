@@ -1,0 +1,40 @@
+{
+ "name": "huong-a",
+ "note": "Bốn khối, nóc phẳng y=600. Chắn giữa là hai chồng thùng cao 112 hai bên khe giữa: đạn thẳng chạm thùng, bắn vòng phải qua 'cổng hẹp'. Khe giữa thành hố bẫy khi thùng bị khoét.",
+ "cars": [
+  [
+   24,
+   352
+  ],
+  [
+   376,
+   708
+  ],
+  [
+   732,
+   1064
+  ],
+  [
+   1088,
+   1416
+  ]
+ ],
+ "spawns": [
+  200,
+  1240
+ ],
+ "gaps": [
+  [
+   352,
+   376
+  ],
+  [
+   708,
+   732
+  ],
+  [
+   1064,
+   1088
+  ]
+ ]
+}

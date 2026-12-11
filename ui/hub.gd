@@ -26,16 +26,26 @@ const LOBBY_DATA := "res://ui/lobby_map.json"  # building rects in its 960×540 
 const BACKDROP_ZOOM := 2.2
 const BACKDROP_BLUR := 10  # shrink factor before scaling back up
 const ARENAS := [preload("res://battle/rooftop.tscn"), preload("res://battle/skyport.tscn"),
-	preload("res://battle/rainbow.tscn")]
+	preload("res://battle/rainbow.tscn"), preload("res://battle/skytrain.tscn"), preload("res://battle/wind_temple.tscn")]
 const PREVIEWS := [preload("res://battle/rooftop_art.gd"), preload("res://battle/skyport_art.gd"),
-	preload("res://battle/rainbow_art.gd")]
-const NAMES := ["Mái nhà hoàng hôn", "Bến Mây", "Cầu Vồng"]
-const SHORT_NAMES := ["Mái nhà", "Bến Mây", "Cầu Vồng"]
-const SUBTITLES := ["Sân phẳng · Chướng ngại thấp", "Hai bệ · Tháp chắn cao", "Vòm cong · Sân thử chính"]
+	preload("res://battle/rainbow_art.gd"), preload("res://battle/skytrain_art.gd"), preload("res://battle/wind_temple_art.gd")]
+const NAMES := ["Mái nhà hoàng hôn", "Bến Mây", "Cầu Vồng", "Đoàn Tàu Mây", "Đền Đỉnh Gió"]
+const SHORT_NAMES := ["Mái nhà", "Bến Mây", "Cầu Vồng", "Tàu Mây", "Đền Gió"]
+const SUBTITLES := ["Sân phẳng · Chướng ngại thấp", "Hai bệ · Tháp chắn cao", "Vòm cong · Sân thử chính",
+	"Năm toa · Rơi khe là thua", "Hai đỉnh · Cổng chắn giữa"]
+## Card pixels a map preview moves up so its ground clears the caption (the train sits low in its field).
+const PREVIEW_LIFT := {Maps.Id.SKYTRAIN: 22.0}
+## Map buttons in the room, left to right then top to bottom.
+const MAP_ORDER := [Maps.Id.RAINBOW, Maps.Id.SKYPORT, Maps.Id.ROOFTOP, Maps.Id.SKYTRAIN, Maps.Id.WIND_TEMPLE]
+const MAP_ROW_Y := 192.0
+const MAP_ROW_STEP := 30.0
+const MAP_BUTTON_HEIGHT := 26.0
 const MAP_TIPS := [
 	"Canh lực để vượt qua cụm thông gió giữa sân.",
 	"Nâng góc để vượt tháp, rồi chỉnh lực theo gió.",
-	"Đỉnh vòm che giữa sân. Đi lên dốc để đổi góc, bắn khoét vòm để mở đường."
+	"Đỉnh vòm che giữa sân. Đi lên dốc để đổi góc, bắn khoét vòm để mở đường.",
+	"Toa giữa cao nhất, leo dốc hai đầu để lên. Khoét mép toa đối thủ để họ rơi xuống khe.",
+	"Cổng giữa chặn lối đi. Bắn vòng qua mái cổng, khoét thủng cầu để đối thủ rơi."
 ]
 
 ## Mode values match `Room.Kind` and what the arena passes back.
@@ -289,9 +299,9 @@ func _build_middle(pane: Panel) -> void:
 	mid_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	map_card = Kit.panel(pane, Rect2(10, 36, 296, 150), Color("#9cc8cf"), Bag.BAG_PARCH_EDGE, 10)
 	map_card.clip_contents = true
-	for source in PREVIEWS:
-		var art: Node2D = source.new()
-		art.position = Vector2(0, -12)
+	for index in PREVIEWS.size():
+		var art: Node2D = PREVIEWS[index].new()
+		art.position = Vector2(0, -12 - PREVIEW_LIFT.get(index, 0.0))
 		art.scale = Vector2.ONE * (296.0 / Maps.WIDTH)
 		map_card.add_child(art)
 		map_art.append(art)
@@ -303,9 +313,11 @@ func _build_middle(pane: Panel) -> void:
 	map_tip = Kit.text(caption, Rect2(120, 0, 152, 28), "", 13, Color("#e8c98f"))
 	map_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var group := ButtonGroup.new()
-	for slot in 3:
-		var id: Maps.Id = [Maps.Id.RAINBOW, Maps.Id.SKYPORT, Maps.Id.ROOFTOP][slot]
-		var map_button := Kit.button(pane, Rect2(10 + slot * 100, 194, 96, 30), SHORT_NAMES[id], "teal", 14)
+	# Two rows of three (SD-09: five maps): the old test maps on top, the painted maps below.
+	for slot in MAP_ORDER.size():
+		var id: Maps.Id = MAP_ORDER[slot]
+		var cell := Rect2(10 + (slot % 3) * 100, MAP_ROW_Y + (slot / 3) * MAP_ROW_STEP, 96, MAP_BUTTON_HEIGHT)
+		var map_button := Kit.button(pane, cell, SHORT_NAMES[id], "teal", 14)
 		map_button.toggle_mode = true
 		map_button.button_group = group
 		map_button.tooltip_text = "%s · %s" % [NAMES[id], MAP_TIPS[id]]
@@ -317,7 +329,7 @@ func _build_middle(pane: Panel) -> void:
 		var line := Kit.text(pane, Rect2(10, 232 + row * 30, 296, 26), "", 14)
 		info_rows.append(line)
 	fair_row = Control.new()
-	fair_row.position = Vector2(10, 292)
+	fair_row.position = Vector2(10, 316)
 	pane.add_child(fair_row)
 	Kit.text(fair_row, Rect2(0, 0, 96, 30), "Luật chỉ số", 14, Bag.BAG_MUTED)
 	var rules := ButtonGroup.new()
@@ -782,9 +794,9 @@ func _refresh_middle() -> void:
 		map_title.text = NAMES[selected_map]
 		map_tip.text = SUBTITLES[selected_map]
 		info_rows[0].text = "Thời gian lượt:  %d giây" % TURN_SECONDS
-		info_rows[0].position.y = 232
+		info_rows[0].position.y = 254
 		info_rows[1].text = ""
-		info_rows[1].position.y = 260
+		info_rows[1].position.y = 282
 		info_rows[1].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info_rows[1].size.y = 60
 		info_rows[2].text = ""

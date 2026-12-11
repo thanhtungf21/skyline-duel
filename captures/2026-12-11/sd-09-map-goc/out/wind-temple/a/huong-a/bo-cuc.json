@@ -1,0 +1,61 @@
+{
+ "name": "huong-a",
+ "note": "Hai mỏm núi nổi y=470, bậc thang 22 bậc (8 × 7 px) xuống cầu đá y=624 dày 32. Cổng vòm giữa chặn đi bộ và đạn thẳng (có ý); khoét chân cột mở đường. Một hố r28 trên cầu chưa thủng, hai hố chồng thì rơi; chân núi bất hoại.",
+ "spawns": [
+  200,
+  1240
+ ],
+ "top": 470,
+ "floor": 624,
+ "bridge": [
+  476,
+  964
+ ],
+ "bridge_thick": 32,
+ "stairs": [
+  [
+   300,
+   476
+  ],
+  [
+   964,
+   1140
+  ]
+ ],
+ "step": [
+  8,
+  7
+ ],
+ "arch": {
+  "pillars": [
+   [
+    650,
+    682
+   ],
+   [
+    758,
+    790
+   ]
+  ],
+  "lintel": [
+   636,
+   804,
+   448,
+   484
+  ],
+  "roof_top": 412
+ },
+ "columns": [
+  [
+   84,
+   118,
+   410
+  ],
+  [
+   1322,
+   1356,
+   410
+  ]
+ ],
+ "gaps": []
+}

@@ -916,6 +916,23 @@ func _check_basic_weapons() -> void:
 		dig.reset_target()
 		_check(dig.terrain == Maps.terrain(map), "Resetting practice restores damaged cover")
 
+	# SD-09 image maps: terrain comes from the ground PNG's alpha; "dead" shapes survive every crater.
+	for map in [Maps.Id.SKYTRAIN, Maps.Id.WIND_TEMPLE]:
+		var image_map := Rules.new(P1_OPENING_SEED, map)
+		var dead := Maps.indestructible(map)
+		var spawn := Maps.spawn(map, 0)
+		_check(not dead.is_empty() and is_equal_approx(image_map._ground_below(spawn.x, spawn.y - 40.0), spawn.y),
+			"Image maps load solid shapes and stand both seats on their ground")
+		var hard: Rect2 = dead[dead.size() / 2]
+		image_map._cut_platform(hard.get_center(), 40.0)
+		_check(dead.all(func(shape: Rect2) -> bool: return shape in image_map.terrain),
+			"A crater on an image map leaves its unbreakable shapes whole")
+	var train := Rules.new(P1_OPENING_SEED, Maps.Id.SKYTRAIN)
+	train.feet[0] = Vector2(1108, 610)
+	train._cut_platform(Vector2(1091, 610), 25.0)
+	train._cut_platform(Vector2(1122, 610), 25.0)
+	_check(train.fallen[0] and train.health[0] == 0, "Losing the car roof over a gap drops the fighter out of the train")
+
 	var speed := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [dart, cannon])
 	_check(speed.active == 0 and dart.agi == 275 and cannon.agi == 44, "Opening uses full agility")
 	_check(speed.turn_delay(0, 0) < speed.turn_delay(1, 0), "Phi Tiêu gains less delay per turn than Pháo")

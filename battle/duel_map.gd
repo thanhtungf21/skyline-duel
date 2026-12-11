@@ -1,6 +1,6 @@
 extends RefCounted
 
-enum Id { ROOFTOP, SKYPORT, RAINBOW }
+enum Id { ROOFTOP, SKYPORT, RAINBOW, SKYTRAIN, WIND_TEMPLE }
 
 const DEFAULT_MAP := Id.RAINBOW
 
@@ -33,6 +33,14 @@ const RAINBOW_COLUMN := 4.0
 const RAINBOW_FLOOR_Y := 630.0
 const RAINBOW_FLOOR := Rect2(0, RAINBOW_FLOOR_Y, WIDTH, HEIGHT - RAINBOW_FLOOR_Y)
 const RAINBOW_SPAWN_X := 225.0
+## SD-09 image maps: the ground PNG's alpha (> 100) is the one source for both the look and the collision.
+## tools/alpha_to_terrain.py turns it into 4 px Rect2 columns in terrain.json: "fore" can be cut, "dead" cannot.
+## There is no single main floor; a fighter with nothing below falls out and loses (MatchRules._settle).
+const IMAGE_MAP_DIRS := {Id.SKYTRAIN: "res://art/maps/skytrain", Id.WIND_TEMPLE: "res://art/maps/wind-temple"}
+## Standing spots from the approved layouts (gate A): train car roofs at y 610, temple plateaus at y 470.
+const IMAGE_MAP_SPAWN := {Id.SKYTRAIN: Vector2(200, 610), Id.WIND_TEMPLE: Vector2(200, 470)}
+
+static var _image_terrain := {}
 
 
 static func terrain(map_id: Id) -> Array:
@@ -41,7 +49,33 @@ static func terrain(map_id: Id) -> Array:
 			return SKYPORT_TERRAIN
 		Id.RAINBOW:
 			return rainbow_terrain()
+		Id.SKYTRAIN, Id.WIND_TEMPLE:
+			var layers := _image_layers(map_id)
+			return layers.fore + layers.dead
 	return ROOFTOP_TERRAIN
+
+
+## Shapes no crater can cut (the temple's mountain foot, the train's cloud cushions).
+static func indestructible(map_id: Id) -> Array:
+	if IMAGE_MAP_DIRS.has(map_id):
+		return _image_layers(map_id).dead.duplicate()
+	return []
+
+
+static func is_image_map(map_id: Id) -> bool:
+	return IMAGE_MAP_DIRS.has(map_id)
+
+
+static func _image_layers(map_id: Id) -> Dictionary:
+	if not _image_terrain.has(map_id):
+		var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+			String(IMAGE_MAP_DIRS[map_id]).path_join("terrain.json")))
+		var layers := {"fore": [], "dead": []}
+		for key: String in layers:
+			for r: Array in source[key]:
+				layers[key].append(Rect2(r[0], r[1], r[2], r[3]))
+		_image_terrain[map_id] = layers
+	return _image_terrain[map_id]
 
 
 static func floor_bounds(map_id: Id) -> Rect2:
@@ -50,6 +84,8 @@ static func floor_bounds(map_id: Id) -> Rect2:
 			return SKYPORT_FLOOR
 		Id.RAINBOW:
 			return RAINBOW_FLOOR
+		Id.SKYTRAIN, Id.WIND_TEMPLE:
+			return Rect2()
 	return ROOFTOP_FLOOR
 
 
@@ -65,6 +101,8 @@ static func spawn(map_id: Id, index: int) -> Vector2:
 		left = Vector2(258, SKYPORT_LEFT.position.y)
 	elif map_id == Id.RAINBOW:
 		left = Vector2(RAINBOW_SPAWN_X, rainbow_ground(RAINBOW_SPAWN_X, 14.0))
+	elif IMAGE_MAP_SPAWN.has(map_id):
+		left = IMAGE_MAP_SPAWN[map_id]
 	return left if index == 0 else Vector2(WIDTH - left.x, left.y)
 
 

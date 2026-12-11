@@ -1,0 +1,48 @@
+{
+ "name": "huong-c",
+ "note": "Năm khối, hai đầu cao y=560, dốc nhẹ xuống toa giữa y=620. Khung cẩu hình cổng trên toa giữa: đạn thấp xuyên qua lòng cổng, đạn cao chạm xà. Chân cổng chặn đi bộ; lòng cổng (cao 84) chỉ cho đạn thấp lọt qua.",
+ "cars": [
+  [
+   20,
+   300
+  ],
+  [
+   324,
+   584
+  ],
+  [
+   608,
+   832
+  ],
+  [
+   856,
+   1116
+  ],
+  [
+   1140,
+   1420
+  ]
+ ],
+ "spawns": [
+  200,
+  1240
+ ],
+ "gaps": [
+  [
+   300,
+   324
+  ],
+  [
+   584,
+   608
+  ],
+  [
+   832,
+   856
+  ],
+  [
+   1116,
+   1140
+  ]
+ ]
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "label": "Trúng trực tiếp P2",
+    "target": [
+      1226.0,
+      582.0
+    ],
+    "angle": 61.0,
+    "power": 54.25,
+    "seat": 0,
+    "impact": [
+      1226.0,
+      582.083312988281
+    ],
+    "lost": [
+      0,
+      225
+    ],
+    "cut": false
+  },
+  {
+    "label": "Vòm kính",
+    "target": [
+      719.0,
+      482.0
+    ],
+    "angle": 51.0,
+    "power": 36.25,
+    "seat": 1,
+    "impact": [
+      719.0,
+      482.0
+    ],
+    "lost": [
+      0,
+      0
+    ],
+    "cut": true
+  },
+  {
+    "label": "Dốc trái toa giữa",
+    "target": [
+      622.0,
+      570.0
+    ],
+    "angle": 32.0,
+    "power": 32.5,
+    "seat": 0,
+    "impact": [
+      624.0,
+      570.0
+    ],
+    "lost": [
+      0,
+      0
+    ],
+    "cut": true
+  },
+  {
+    "label": "Lu Gạch trên nóc toa giữa",
+    "target": [
+      761.0,
+      521.0
+    ],
+    "weapon": "weapon_brick",
+    "angle": 75.0,
+    "power": 48.25,
+    "seat": 1,
+    "impact": [
+      761.0,
+      520.0
+    ],
+    "lost": [
+      0,
+      0
+    ],
+    "cut": true
+  },
+  {
+    "label": "Hố cạnh khe nối",
+    "target": [
+      1091.0,
+      610.0
+    ],
+    "weapon": "weapon_fruit",
+    "angle": 44,
+    "power": 43.5,
+    "seat": 0,
+    "impact": [
+      1091.0,
+      610.0
+    ],
+    "lost": [
+      0,
+      0
+    ],
+    "cut": true
+  },
+  {
+    "label": "Hố liền làm P1 rơi",
+    "target": [
+      1122.0,
+      610.0
+    ],
+    "stage": {
+      "0": [
+        1108.0,
+        590.0
+      ],
+      "1": [
+        1192.0,
+        590.0
+      ]
+    },
+    "angle": 48,
+    "power": 7.5,
+    "seat": 1,
+    "impact": [
+      1122.0,
+      610.0
+    ],
+    "lost": [
+      337,
+      70
+    ],
+    "cut": true
+  }
+]

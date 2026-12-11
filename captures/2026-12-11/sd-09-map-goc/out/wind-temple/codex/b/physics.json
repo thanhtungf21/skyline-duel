@@ -1,0 +1,108 @@
+{
+  "units": "ms",
+  "engine": "4.7.2-stable (official)",
+  "preview": {
+    "terrain_rects": 610,
+    "walk_per_px": {
+      "samples": 868,
+      "avg": 0.0880253456221197,
+      "max": 0.2
+    },
+    "projectile_tick": {
+      "samples": 866,
+      "avg": 0.123674364896074,
+      "max": 0.94
+    },
+    "simultaneous_projectiles_max": 3,
+    "terrain_cut_rules": {
+      "samples": 24,
+      "avg": 0.256708333333333,
+      "max": 0.426
+    },
+    "terrain_cut_image_cpu_no_upload": {
+      "samples": 24,
+      "avg": 2.38504166666667,
+      "max": 5.63
+    },
+    "admin_search": {
+      "samples": 2,
+      "avg": 8.8795,
+      "max": 8.961
+    },
+    "walk_to": [
+      {
+        "seat": 1,
+        "x": 634.0,
+        "y": 624.0
+      },
+      {
+        "seat": 2,
+        "x": 806.0,
+        "y": 624.0
+      }
+    ],
+    "fairness": [
+      {
+        "seat": 1,
+        "power_at_45_degrees": 48,
+        "admin_found": true
+      },
+      {
+        "seat": 2,
+        "power_at_45_degrees": 48,
+        "admin_found": true
+      }
+    ],
+    "indestructible_pixels_unchanged": true
+  },
+  "rainbow": {
+    "terrain_rects": 361,
+    "walk_per_px": {
+      "samples": 1800,
+      "avg": 0.055363888888889,
+      "max": 0.155
+    },
+    "projectile_tick": {
+      "samples": 704,
+      "avg": 0.105524147727273,
+      "max": 1.121
+    },
+    "simultaneous_projectiles_max": 3,
+    "terrain_cut_rules": {
+      "samples": 24,
+      "avg": 0.213166666666667,
+      "max": 0.421
+    },
+    "terrain_cut_image_cpu_no_upload": {},
+    "admin_search": {
+      "samples": 2,
+      "avg": 5.8415,
+      "max": 5.923
+    },
+    "walk_to": [
+      {
+        "seat": 1,
+        "x": 1125.0,
+        "y": 440.0
+      },
+      {
+        "seat": 2,
+        "x": 315.0,
+        "y": 440.0
+      }
+    ],
+    "fairness": [
+      {
+        "seat": 1,
+        "power_at_45_degrees": 47,
+        "admin_found": true
+      },
+      {
+        "seat": 2,
+        "power_at_45_degrees": 47,
+        "admin_found": true
+      }
+    ],
+    "indestructible_pixels_unchanged": true
+  }
+}

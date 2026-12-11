@@ -35,7 +35,7 @@ func _check_single() -> void:
 	_check(room.cancel() and room.phase == Room.Phase.WAITING and room.searched == 0.0, "Hủy stops the search")
 	room.start()
 	room.search_seconds = 0.5
-	_check(not room.tick(0.6) and room.phase == Room.Phase.COUNTDOWN and room.found_map in [0, 1, 2],
+	_check(not room.tick(0.6) and room.phase == Room.Phase.COUNTDOWN and room.found_map in range(Room.MAP_COUNT),
 		"A found match picks a map and counts down")
 	_check(not room.cancel() and room.loadout_locked(0), "A found match cannot be cancelled and locks the bag")
 	_check(not room.tick(2.0) and room.tick(1.1), "The countdown lasts three seconds")

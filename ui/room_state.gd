@@ -30,6 +30,8 @@ var searched := 0.0
 ## Seconds until the match is found; tests may shorten it.
 var search_seconds := 3.0
 var countdown := 0.0
+## Maps Trận đơn can land on: every Maps.Id (battle/duel_map.gd), Rooftop to Wind Temple.
+const MAP_COUNT := 5
 ## Map chosen when Trận đơn finds a match; -1 until then.
 var found_map := -1
 var rng := RandomNumberGenerator.new()
@@ -191,7 +193,7 @@ func tick(delta: float) -> bool:
 		Phase.SEARCHING:
 			searched += delta
 			if searched >= search_seconds:
-				found_map = rng.randi_range(0, 2)
+				found_map = rng.randi_range(0, MAP_COUNT - 1)
 				_begin_countdown()
 				changed.emit()
 		Phase.COUNTDOWN:

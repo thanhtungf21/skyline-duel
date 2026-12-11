@@ -140,6 +140,8 @@ var terrain: Array:
 		terrain = value
 		_contact_feet.fill(Vector2.INF)
 var _contact_feet := PackedVector2Array([Vector2.INF, Vector2.INF])
+## SD-09: shapes no crater cuts (Maps.indestructible), keyed by Rect2. Empty on the drawn maps.
+var _indestructible := {}
 var _contacts: Array[Transform2D] = [Transform2D.IDENTITY, Transform2D.IDENTITY]
 ## Every blast that cut terrain, as Vector4(x, y, radius, depth), oldest first. depth 0 is a circle; above 0 it is
 ## the trapezoid hole (radius = half mouth). Art layers draw holes from it.
@@ -235,6 +237,8 @@ func _init(
 ) -> void:
 	map_id = selected_map
 	terrain = Maps.terrain(map_id)
+	for shape: Rect2 in Maps.indestructible(map_id):
+		_indestructible[shape] = true
 	feet = PackedVector2Array([Maps.spawn(map_id, 0), Maps.spawn(map_id, 1)])
 	practice = practice_mode
 	if not practice:
@@ -1042,7 +1046,7 @@ func _cut_platform(point: Vector2, radius: float, depth := 0.0) -> bool:
 	var updated: Array = []
 	var floor_shape := Maps.floor_bounds(map_id)
 	for shape: Rect2 in terrain:
-		if (shape == floor_shape and not _floor_breakable()) or point.distance_to(point.clamp(shape.position, shape.end)) >= radius:
+		if shape in _indestructible or (shape == floor_shape and not _floor_breakable()) or point.distance_to(point.clamp(shape.position, shape.end)) >= radius:
 			updated.append(shape)
 			continue
 		var left := maxf(shape.position.x, floorf((point.x - radius) / 4.0) * 4.0)

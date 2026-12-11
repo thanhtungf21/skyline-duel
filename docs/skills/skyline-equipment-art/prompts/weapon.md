@@ -24,7 +24,7 @@ Một tờ `<id>-dang.png`:
 
 - 2–3 phương án khác nhau về **silhouette**, không chỉ khác màu.
 - Mỗi phương án: đứng riêng nằm ngang, cầm trên ma-nơ-canh chuẩn (`body_hold`), ô trang bị vuông ở cỡ lớn và 48 px, một ô thu nhỏ 640×360.
-- Khi dựng dáng cầm, dùng tay ngắn và hai khung thân cầm cố định của MB-18 (súng, vật ném; ma-nơ-canh `fit/body_hold_gun.png`). **Che mặt không còn là lỗi (người dùng chốt 2026-12-11):** vũ khí ở dáng cầm cố định được phép chồng vùng đầu, miễn tư thế cầm hợp lý (tay đúng chiều dài ma-nơ-canh, nắm ngang ngực hoặc dưới cằm, vật nằm ở chỗ một người thật sẽ ôm hoặc cầm, không treo lơ lửng hay vặn tay). Vẫn đo và ghi số px chồng vùng đầu ở 960, 640 và ×4, hai hướng, nhưng số đó không phải điều kiện duyệt; không được che hai nắm tay hay điểm nhả. Món quá lớn mà tư thế hết hợp lý thì thu nhỏ hoặc dời chỗ cầm. Ghi góc nghiêng, tâm nắm và điểm phóng ở mép ngoài miệng nòng ([quyết định](../../../plan/sd-11-model-b-migration.md#quyết-định-cổng-a-của-p2-2026-12-10)).
+- Khi dựng dáng cầm, dùng tay ngắn và hai khung thân cầm cố định của MB-18 (súng, vật ném; ma-nơ-canh `fit/body_hold_gun.png`). **Che mặt không còn là lỗi (người dùng chốt 2026-12-11):** vũ khí ở dáng cầm cố định được phép chồng vùng đầu, miễn tư thế cầm hợp lý (tay đúng chiều dài ma-nơ-canh, nắm ngang ngực hoặc dưới cằm, vật nằm ở chỗ một người thật sẽ ôm hoặc cầm, không treo lơ lửng hay vặn tay). Vẫn đo và ghi số px chồng vùng đầu ở 960, 640 và ×4, hai hướng, nhưng số đó không phải điều kiện duyệt; giữ điểm nhả dễ đọc và để tay khuất tự nhiên theo thứ tự lớp. Món quá lớn mà tư thế hết hợp lý thì thu nhỏ hoặc dời chỗ cầm. Ghi góc nghiêng, tâm nắm và điểm phóng ở mép ngoài miệng nòng ([quyết định](../../../plan/sd-11-model-b-migration.md#quyết-định-cổng-a-của-p2-2026-12-10)).
 - Vũ khí dạng ống, thân dài (pháo, súng sét) đặt **chéo 45°** trong ô trang bị, đầu nòng lên góc trên phải; món gọn giữ thẳng.
 - Thước chiều dài theo H (súng ≤ 2H, vật ném ≤ 0,8H).
 - Pow biến hình: mỗi phương án vẽ đủ cặp dạng thường và dạng Pow.
@@ -46,6 +46,7 @@ Giao Codex thì dùng [brief vũ khí điền sẵn](weapon-brief.md).
 
 ## Quy tắc tay cầm súng ở góc ngang 2D
 
+- **Nắm tay chibi cho súng và vật ném.** Vẽ một nắm tròn hoặc bầu nhẹ, một mảng có viền, nối cổ tay áo. Bỏ vạch ngón và mảnh ngón rời. Đặt vũ khí chồng nhẹ lên nắm theo lớp che của tư thế. Tay bị che thì để khuất tự nhiên. Kiểm bóng dáng và chỗ tiếp xúc ở 960×540 và 640×360. [Luật hiển thị](../../../rules/architecture.md#tay-cầm-vũ-khí-của-nhân-vật-chibi)
 - **Khi nâng, ngắm, bắn, giật và hạ súng**, chỉ thể hiện tay gần máy quay nắm báng. Tay xa khuất sau thân và súng. Lật toàn bộ tư thế và điểm nắm khi nhân vật đổi hướng.
 - **Khi đeo lưng**, súng bám neo đeo và tay rời báng. Tay gần dùng cùng điểm nắm để rút và đưa súng về neo.
 - **Khi đổi trang phục**, rig lấy tay áo từ bộ đang mặc. Vẽ sprite súng riêng, ghi mốc báng và mốc đeo trên sprite. Kiểm điểm nắm, lớp che tay xa và tay áo ở cả hai hướng với các bộ trang phục đại diện.
@@ -99,6 +100,7 @@ Hố, vòng bán kính và vệt bay dựng bằng script trên nền sân thậ
 <dán khóa phong cách>
 Nhân vật trên ma-nơ-canh tham chiếu, giữ nguyên khung, tỉ lệ và góc ngang 2D, đang <nhịp:
 rút | giữ lực | nhả | giật | hạ> súng tham chiếu. Chỉ thấy tay gần máy quay nắm báng.
+Vẽ nắm tay chibi dạng tròn hoặc bầu nhẹ, một mảng màu có viền, bỏ vạch ngón và mảnh ngón rời.
 Tay xa khuất sau thân và súng. Giữ nguyên mặt và trang phục. Lớp tay thuộc trang phục,
 súng ở lớp riêng. Khi đeo lưng, gắn súng vào neo đeo và để tay rời báng.
 ```

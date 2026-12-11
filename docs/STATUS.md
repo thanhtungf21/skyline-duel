@@ -78,6 +78,8 @@ Cập nhật 2026-12-11. Bảng dưới là trạng thái từng hạng mục. V
 
 ## Bàn giao
 
+- **2026-12-11 · SD-11 · Phi Tiêu (tạm dừng)** — A1 chọn B cánh liềm, A2 đã duyệt ([A1](../captures/2026-12-11/vu-khi-phi-tieu-kunai/out/a1/DUYET.md), [A2](../captures/2026-12-11/vu-khi-phi-tieu-kunai/out/a2/DUYET.md)). Cổng B đã dựng 5 tờ và 8 GIF Godot, **chưa duyệt, kể cả phần hố** (vòng 18 px, tầm 82). Người dùng tạm dừng để làm xong rework map. Khi quay lại: dựng lại ảnh bằng `out/b/preview/`, trả lời 4 câu trong [ghi chú B](../captures/2026-12-11/vu-khi-phi-tieu-kunai/out/b/GHI-CHU-INGAME.md), cân nhắc chuyển sang dải ném MB-19/MB-21 trước khi tích hợp.
+
 Giữ các mục gần nhất. Bàn giao cũ tra bằng `git log -p -- docs/STATUS.md`.
 
 - **2026-12-11 · SD-11 · Vệt chém tím khi nhả Pow Minotaur (nhánh `sd-11/minotaur-vet-chem`)** — Người dùng chọn phương án 1 và duyệt bản nháp cổng B (`captures/2026-12-11/minotaur-vet-chem/`). Catalog `weapon_minotaur` thêm `hold.hand.pow_slash`: `vet_chem.png` đã duyệt từ cổng B Minotaur cũ, đặt trên cung vệt vung (tâm (29; −18,5), xoay 35°, 0,17 đơn vị/px), mờ tuyến tính 0,12 s từ lúc nhả, thay vệt trắng `swing-1/2`; đòn thường giữ vệt trắng. `HandLayer.draw_pow_slash`, nhánh vẽ trong `BattleRig._draw_hand_layer`, test trong `_check_minotaur_pow`. Test đạt: `avatar_layers`, `art_density`, `art_import`, `body_fit`, `match_rules_items`, `combat_power`, `ui_smoke`.

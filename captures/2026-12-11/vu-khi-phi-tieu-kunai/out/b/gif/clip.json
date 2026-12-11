@@ -1,0 +1,82 @@
+{
+	"pow-dan-bay": {
+		"giay": [
+			0.0,
+			0.649
+		],
+		"khung": 33,
+		"ms": 40,
+		"tieu_de": "Pow · shuriken · đạn bay ×4 · chậm ×0,5",
+		"toc_do": 0.5
+	},
+	"pow-nhan-vat": {
+		"giay": [
+			-1.27,
+			0.4
+		],
+		"khung": 84,
+		"ms": 40,
+		"tieu_de": "Pow · shuriken · nhân vật ×4 · chậm ×0,5",
+		"toc_do": 0.5
+	},
+	"pow-toan": {
+		"giay": [
+			-1.27,
+			1.8
+		],
+		"khung": 154,
+		"ms": 20,
+		"tieu_de": "Pow · shuriken · toàn lượt ×2.0",
+		"toc_do": 1.0
+	},
+	"pow-va-cham": {
+		"giay": [
+			0.49,
+			1.5
+		],
+		"khung": 51,
+		"ms": 40,
+		"tieu_de": "Pow · shuriken · va chạm ×4 · chậm ×0,5",
+		"toc_do": 0.5
+	},
+	"thuong-dan-bay": {
+		"giay": [
+			0.0,
+			0.649
+		],
+		"khung": 33,
+		"ms": 40,
+		"tieu_de": "Thường · kunai · đạn bay ×4 · chậm ×0,5",
+		"toc_do": 0.5
+	},
+	"thuong-nhan-vat": {
+		"giay": [
+			-1.04,
+			0.4
+		],
+		"khung": 73,
+		"ms": 40,
+		"tieu_de": "Thường · kunai · nhân vật ×4 · chậm ×0,5",
+		"toc_do": 0.5
+	},
+	"thuong-toan": {
+		"giay": [
+			-1.04,
+			1.65
+		],
+		"khung": 135,
+		"ms": 20,
+		"tieu_de": "Thường · kunai · toàn lượt ×2.0",
+		"toc_do": 1.0
+	},
+	"thuong-va-cham": {
+		"giay": [
+			0.49,
+			1.35
+		],
+		"khung": 44,
+		"ms": 40,
+		"tieu_de": "Thường · kunai · va chạm ×4 · chậm ×0,5",
+		"toc_do": 0.5
+	}
+}

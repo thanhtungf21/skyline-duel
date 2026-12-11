@@ -41,7 +41,7 @@ Làm đúng mục "A1 · Chọn dáng" của mẫu vũ khí. Yêu cầu riêng: 
 Trình xong, nêu khuyến nghị chọn phương án nào và vì sao, rồi **dừng**.
 
 ## A2 (`out/a2/`)
-Làm đúng mục "A2 · Cơ chế" và "Quy tắc tay cầm súng ở góc ngang 2D" của mẫu vũ khí. Yêu cầu riêng: <...>.
+Làm đúng mục "A2 · Cơ chế" và "Quy tắc tay cầm súng ở góc ngang 2D" của mẫu vũ khí. Yêu cầu riêng: <...>. Dùng nắm tay chibi tròn hoặc bầu nhẹ, một mảng có viền, bỏ vạch ngón và mảnh ngón rời.
 Trình xong, liệt kê điểm cần người dùng chọn, rồi **dừng**.
 
 ## B (`out/b/`)

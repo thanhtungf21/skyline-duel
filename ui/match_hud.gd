@@ -628,7 +628,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		_slide_in_plate()
 	if not practice and seat_loadouts.size() > active_seat:
 		var weapon := Catalog.weapon(seat_loadouts[active_seat])
-		var title: String = "Súng chuẩn" if weapon.get("weapon_id") == "standard" else weapon.get("name", "Súng chuẩn")
+		var title: String = weapon.get("name", "Sấm Sét")
 		active_name.text = "P%d · %s" % [active_seat + 1, title]
 		active_name.add_theme_color_override("font_color", UI.PLAYERS[active_seat])
 	countdown.visible = aiming and not practice

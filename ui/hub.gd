@@ -926,7 +926,7 @@ func _refresh_weapon_display(seat: int) -> void:
 	var offered := PackedStringArray()
 	var tiers := {}
 	for id in Catalog.DEMO_WEAPONS:
-		if seat == 0 and not fair_mode and id not in [Catalog.DEMO_DEFAULT_WEAPON, "weapon_lightning"] and not Profile.is_active(Profile.item_record(profile, id)):
+		if seat == 0 and not fair_mode and id not in [Catalog.DEMO_DEFAULT_WEAPON, "weapon_cannon"] and not Profile.is_active(Profile.item_record(profile, id)):
 			continue
 		offered.append(id)
 		if seat == 0 and not fair_mode:

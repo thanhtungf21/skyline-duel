@@ -124,13 +124,13 @@ static func add_stones(id: String, amount: int) -> Error:
 		return OK)
 
 
-## Owned items the Workshop can enhance (weapons share one record for the standard styles).
+## Owned items the Workshop can enhance.
 static func forgeable_items(profile: Dictionary) -> Array[String]:
 	var ids: Array[String] = []
 	for record in profile.items:
 		if record is not Dictionary or not Profile.is_active(record):
 			continue
-		var id := Catalog.weapon_base_id(str(record.get("item_id", "")))
+		var id := str(record.get("item_id", ""))
 		if Economy.can_enhance(Catalog.item(id)) and id not in ids:
 			ids.append(id)
 	return ids
@@ -141,7 +141,7 @@ static func max_enhance_level(item_id: String) -> int:
 
 
 static func set_enhance_level(item_id: String, level: int) -> Error:
-	var id := Catalog.weapon_base_id(item_id)
+	var id: String = item_id
 	if not Economy.can_enhance(Catalog.item(id)) or level < 0 or level > max_enhance_level(id):
 		return ERR_INVALID_PARAMETER
 	return Profile.update(func(profile: Dictionary) -> Error:
@@ -210,7 +210,7 @@ static func bag_entries(profile: Dictionary) -> Array[Dictionary]:
 		if definition.is_empty() or seen.has(id):
 			continue
 		seen[id] = true
-		var base := Catalog.weapon_base_id(id)
+		var base: String = id
 		var can_enhance := Economy.can_enhance(Catalog.item(base)) and not Profile.item_record(profile, base).is_empty()
 		entries.append({"id": id, "name": str(definition.get("name", id)), "group": group_of(id), "kind": "gear",
 			"count": Profile.owned_count(profile, id), "equipped": id in worn, "locked": Profile.regranted(profile, id),
@@ -278,7 +278,7 @@ static func remove_item(id: String, amount: int) -> Error:
 
 ## Moves an item's enhancement level by `delta`, stopping at 0 and its maximum.
 static func step_enhance_level(item_id: String, delta: int) -> Error:
-	var id := Catalog.weapon_base_id(item_id)
+	var id: String = item_id
 	var record := Profile.item_record(Profile.load_profile(), id)
 	if record.is_empty():
 		return ERR_DOES_NOT_EXIST

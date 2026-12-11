@@ -513,22 +513,26 @@ func _check_complete_armor_and_standard_styles() -> void:
 	_check(Economy._transact(profile, Economy.Action.BUY, armor) == OK and profile.wallet.bound == 0
 		and parts.all(func(id: String) -> bool: return Profile.is_active(Profile.item_record(profile, id))),
 		"One purchase grants shirt, pants and boots together")
-	var old_skin := Profile.item_record(profile, "weapon_clay")
-	old_skin.enhance_level = 2
-	old_skin.composition = {"luck": 3}
+	# Legacy save: the Ống gió carried an upgrade and were worn; they retire and Sấm Sét inherits it.
+	profile.items.append({"instance_id": "old-clay", "item_id": "weapon_clay", "enhance_level": 2, "composition": {"luck": 3}})
+	profile.items.append({"instance_id": "old-standard", "item_id": "weapon_standard"})
+	profile.loadouts[0].slots.weapon = "weapon_clay"
+	profile.blowpipes_retired = false
 	var migrated := Profile._upgrade(profile)
-	var standard := Economy.upgrade_stats(migrated, {"weapon": "weapon_standard"})
-	_check(standard.attack == 0 and standard.luck == 30
-		and standard == Economy.upgrade_stats(migrated, {"weapon": "weapon_clay"})
-		and Economy.weapon_combat(migrated, {"weapon": "weapon_standard"}).damage == 266
-		and _without_hold(Economy.weapon_combat(migrated, {"weapon": "weapon_clay"}))
-			== _without_hold(Economy.weapon_combat(migrated, {"weapon": "weapon_standard"})),
-		"Standard weapon skins share migrated enhancement and composition")
+	var heir := Economy.upgrade_stats(migrated, {"weapon": "weapon_lightning"})
+	_check(heir.attack == 0 and heir.luck == 30
+		and Economy.weapon_level(migrated, Catalog.item("weapon_lightning")) == 2
+		and Economy.weapon_combat(migrated, {"weapon": "weapon_lightning"}).damage == 266
+		and Profile.item_record(migrated, "weapon_clay").is_empty()
+		and Profile.item_record(migrated, "weapon_standard").is_empty()
+		and migrated.loadouts[0].slots.weapon == "weapon_lightning",
+		"The retired Ống gió hand their upgrade to Sấm Sét and leave the save")
+	_check(Profile._upgrade(migrated.duplicate(true)) == migrated, "Retiring the Ống gió twice changes nothing")
 	for weapon: Dictionary in Catalog.options("weapon"):
 		var expected := 225 if weapon.item_id == "weapon_cannon" else (230 if weapon.item_id == "weapon_minotaur" else 220)
 		_check(Economy.weapon_damage(weapon, 0) == expected, "Base damage matches the Gunny baseline for %s" % weapon.name)
 		# Special weapons (Búa Minotaur, from the chest) sit outside the WOW point budget.
-		if not Catalog.is_standard_weapon(weapon.item_id) and not weapon.get("special", false):
+		if not weapon.get("special", false):
 			var base := Economy.weapon_attributes(weapon, 0)
 			var last := Economy.weapon_attributes(weapon, 12)
 			_check(base.attack + base.defence + base.agility + base.luck == 418
@@ -765,12 +769,12 @@ func _check_stones() -> void:
 		and Stones.count(Profile.load_profile(), merge_source) == 0
 		and Stones.count(Profile.load_profile(), merge_product) == products,
 		"A missed Dung luyện spends all four stones and makes nothing")
-	var standard := Catalog.item("weapon_standard")
+	var standard := Catalog.item("weapon_lightning")
 	var weapon_stone := Stones.key("enhance", 5)
 	_check(Profile.update(func(data: Dictionary) -> Error:
-		var weapon := Profile.item_record(data, "weapon_standard")
+		var weapon := Profile.item_record(data, "weapon_lightning")
 		if weapon.is_empty():
-			weapon = Profile.new_item("weapon_standard")
+			weapon = Profile.new_item("weapon_lightning")
 			data.items.append(weapon)
 		weapon.enhance_level = 5
 		weapon.enhance_xp = 153
@@ -779,43 +783,44 @@ func _check_stones() -> void:
 		return OK) == OK, "The weapon fixture starts with a saved old +5 upgrade")
 	for attempt in 7:
 		_check(Profile.update(func(data: Dictionary) -> Error:
-			return Economy._enhance(data, "weapon_clay", Economy.enhance_request(weapon_stone), "weapon-milestone-%d" % attempt, 0.0)) == OK,
+			return Economy._enhance(data, "weapon_lightning", Economy.enhance_request(weapon_stone), "weapon-milestone-%d" % attempt, 0.0)) == OK,
 			"A weapon enhancement goes through a real forge transaction")
 		var data := Profile.load_profile()
 		var level := Economy.weapon_level(data, standard)
 		_check(level == 6 + attempt, "Weapon levels survive reloading at every milestone")
-		var expected_attack := 176 if level == 12 else (140 if level >= 8 else 120)
-		_check(Economy.gear_stats(data, {"weapon": "weapon_clay"}).attack == expected_attack,
-			"The milestone scales weapon points, then adds composition across skins")
+		var attributes := Economy.weapon_attributes(standard, level)
+		var expected_attack: int = attributes.attack + 20
+		_check(Economy.gear_stats(data, {"weapon": "weapon_lightning"}).attack == expected_attack,
+			"The milestone scales weapon points, then adds composition")
 		if level == 12:
-			var combat := Economy.weapon_combat(data, {"weapon": "weapon_clay"})
-			_check(combat.damage == 690 and is_equal_approx(combat.attack_multiplier, 1.176)
-				and is_equal_approx(combat.armor, Rules.damage_reduction(combat.guard, 156.0))
-				and combat.agi == 156
-				and is_equal_approx(combat.crit, 0.08 + 0.22 * 156.0 / (156.0 + 176.0)),
-				"The +12 shared weapon upgrade reaches the combat config on all four attributes")
-	_check(Economy.use_stone(enhance, "weapon_standard", weapon_stone, "weapon-cap") != OK
+			var combat := Economy.weapon_combat(data, {"weapon": "weapon_lightning"})
+			_check(combat.damage == 690 and is_equal_approx(combat.attack_multiplier, 1.0 + expected_attack / 1000.0)
+				and is_equal_approx(combat.armor, Rules.damage_reduction(combat.guard, float(attributes.defence)))
+				and combat.agi == attributes.agility
+				and combat.luck == attributes.luck and is_equal_approx(combat.crit, Rules.crit_chance(attributes.luck, expected_attack)),
+				"The +12 weapon upgrade reaches the combat config on all four attributes")
+	_check(Economy.use_stone(enhance, "weapon_lightning", weapon_stone, "weapon-cap") != OK
 		and Stones.count(Profile.load_profile(), weapon_stone) == 1, "Weapon +12 rejects another stone")
 	_check(Profile.update(func(data: Dictionary) -> Error:
-		var weapon := Profile.item_record(data, "weapon_standard")
+		var weapon := Profile.item_record(data, "weapon_lightning")
 		weapon.enhance_level = 6
 		weapon.enhance_xp = Stones.LEVEL_XP[6]
 		data.stones[Stones.key("enhance", 1)] = 3
 		data.stones[Stones.LUCKY] = 1
 		data.stones[Stones.PROTECT] = 1
-		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true, true),
+		return Economy._enhance(data, "weapon_lightning", Economy.enhance_request(Stones.key("enhance", 1), 1, true, true),
 			"weapon-protected", 0.99)) == OK, "A protected attempt records its transaction")
 	var guarded := Profile.load_profile()
 	_check(Economy.weapon_level(guarded, standard) == 6 and Stones.count(guarded, Stones.LUCKY) == 0
 		and Stones.count(guarded, Stones.PROTECT) == 0, "Protection keeps +6 on a miss and both charms are spent")
-	_check(Economy.enhance_problem(guarded, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, true)) != "",
+	_check(Economy.enhance_problem(guarded, "weapon_lightning", Economy.enhance_request(Stones.key("enhance", 1), 1, true)) != "",
 		"A charm cannot be used without stock")
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.stones[Stones.key("enhance", 1)] = 3
 		data.stones[Stones.LUCKY_15] = 2
 		data.stones[Stones.LUCKY_50] = 2
 		data.stones[Stones.PROTECT] = 1
-		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 1, Stones.LUCKY_50, true),
+		return Economy._enhance(data, "weapon_lightning", Economy.enhance_request(Stones.key("enhance", 1), 1, Stones.LUCKY_50, true),
 			"weapon-luck-50", 0.99)) == OK, "An attempt with the 50% luck charm records its transaction")
 	var one_charm := Profile.load_profile()
 	_check(Stones.count(one_charm, Stones.LUCKY_50) == 1 and Stones.count(one_charm, Stones.LUCKY_15) == 2
@@ -835,7 +840,7 @@ func _check_stones() -> void:
 		data.stones[Stones.PROTECT] = 0
 		return OK)
 	_check(Profile.update(func(data: Dictionary) -> Error:
-		return Economy._enhance(data, "weapon_standard", Economy.enhance_request(Stones.key("enhance", 1), 2),
+		return Economy._enhance(data, "weapon_lightning", Economy.enhance_request(Stones.key("enhance", 1), 2),
 			"weapon-drop", 0.99)) == OK
 		and Economy.weapon_level(Profile.load_profile(), standard) == 5
 		and Stones.count(Profile.load_profile(), Stones.key("enhance", 1)) == 0,
@@ -1111,15 +1116,6 @@ func _check_camera_and_minimap() -> void:
 	await process_frame
 
 
-## Combat values without the hold data, which follows each skin's own art (MB-13 grip vector,
-## MB-18 fixed pose and launch point).
-func _without_hold(combat: Dictionary) -> Dictionary:
-	var stats := combat.duplicate()
-	for key in ["muzzle_from_grip", "pose", "launch_point"]:
-		stats.erase(key)
-	return stats
-
-
 func _check_admin_aim() -> void:
 	var arena = load("res://battle/skyport.tscn").instantiate()
 	root.add_child(arena)
@@ -1130,8 +1126,8 @@ func _check_admin_aim() -> void:
 	_check(button != null and button.visible and not button.disabled, "The debug HUD exposes the aim calculator")
 	if button != null:
 		await _mouse_click(button.get_global_rect().get_center())
-		# Solution from the Pháo's fixed launch point (MB-18 P2): 31° at 0.48.
-		_check(arena.angle == 31.0 and arena.hud.power_mark == 0.47 and "Trúng thẳng" in arena.last_shot
+		# Solution from the default Sấm Sét's fixed launch point (MB-19): 29° at 0.49.
+		_check(arena.angle == 29.0 and arena.hud.power_mark == 0.49 and "Trúng thẳng" in arena.last_shot
 			and arena.match_state.turn == 1 and arena.match_state.flights.is_empty(),
 			"The admin button places the recommended angle and power mark without firing (got %s°, %s)"
 				% [arena.angle, arena.hud.power_mark])
@@ -1444,7 +1440,7 @@ func _check_lobby() -> void:
 	_check(_filters_fit(browser) and compare.begins_with("Đang" if forge_worn else "Nếu mặc")
 		and browser.detail_panel.get_global_rect().encloses(browser.detail_compare.get_global_rect())
 		and browser.detail_panel.visible and not browser.detail_panel.get_global_rect().intersects(
-			browser.cards[browser.visible_ids.find(browser._bag_row(browser.selected_id))].get_global_rect()),
+			browser.cards[browser.visible_ids.find(browser.selected_id)].get_global_rect()),
 		"The item menu shows the stat change of the selected garment beside its cell, not over it (Pha E)")
 	var fitted := Economy.profile_summary(browser.profile, Catalog.demo_loadout(browser.draft))
 	var totals_match: bool = browser.bag_tabs.clothes.get_meta("title") == "Trang phục" and browser.slots.size() == 6
@@ -1486,7 +1482,7 @@ func _check_lobby() -> void:
 		"Once worn (and saved) the stat arrows clear")
 	await _restore_bag(browser, saved)
 	await _mouse_click(browser.fit_tiles[5].get_global_rect().get_center())
-	_check(browser.bag_tab == "weapons" and browser._bag_row(browser.selected_id) == browser._bag_row(Catalog.demo_loadout(browser.draft).weapon),
+	_check(browser.bag_tab == "weapons" and browser.selected_id == Catalog.demo_loadout(browser.draft).weapon,
 		"The weapon slot opens the Weapons tab on the staged weapon")
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
@@ -1512,7 +1508,7 @@ func _check_lobby() -> void:
 		"The featured rotation repeats within a day and turns the next day")
 	await _mouse_click(shop.section_tabs.apparel.get_global_rect().get_center())
 	_check(shop.section == "apparel" and shop.card_ids.has("hair_swept") and shop.card_ids.has("outfit_male_wind_ninja")
-		and not shop.card_ids.has("weapon_brass") and not shop.card_ids.has("glasses_mist"),
+		and not shop.card_ids.has("glasses_mist"),
 		"Apparel lists compatible cosmetics and sets, never archived ones")
 	shop.search.text = "Kính Sương"
 	shop.search.text_changed.emit(shop.search.text)
@@ -1886,7 +1882,7 @@ func _check_lobby() -> void:
 		data.stones[Stones.key("enhance", 1)] = Stones.MERGE_COUNT
 		data.wallet.gold = maxi(Economy.balance(data, "gold"), 1000)
 		for record in data.items:
-			if record is Dictionary and Catalog.weapon_base_id(record.item_id) == compose_target:
+			if record is Dictionary and record.item_id == compose_target:
 				record.composition = {}
 		return OK)
 	workshop.profile = Profile.load_profile()
@@ -2201,17 +2197,17 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 	browser.show_owned("weapon_cannon")
 	_check(browser.visible_ids == PackedStringArray(Catalog.DEMO_WEAPONS),
 		"The wide weapons tab shows only the demo weapons")
-	browser.show_owned("weapon_standard")
+	browser.show_owned(Catalog.DEMO_DEFAULT_WEAPON)
 	await _frames(2)
 	var weapon_column: Array[Control] = [browser.detail_note, browser.detail_status,
 		browser.detail_action, browser.secondary_action]
-	var column_clear: bool = not browser.skin_picker.visible and browser.selected_id == Catalog.DEMO_DEFAULT_WEAPON
+	var column_clear: bool = browser.selected_id == Catalog.DEMO_DEFAULT_WEAPON
 	for i in weapon_column.size():
 		column_clear = column_clear and browser.detail_panel.get_global_rect().encloses(weapon_column[i].get_global_rect())
 		for j in range(i + 1, weapon_column.size()):
 			column_clear = column_clear and not weapon_column[i].get_global_rect().intersects(weapon_column[j].get_global_rect())
 	_check(column_clear and browser.secondary_action.size.y >= 30,
-		"The archived standard weapon redirects to Cannon and its detail controls stay apart")
+		"The default weapon opens its detail controls apart from each other")
 	_check(_bag_sizes(browser).is_empty(), "Weapons tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
 	browser.show_owned("weapon_cannon")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
@@ -2320,7 +2316,7 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 			break
 	browser.show_owned(lapsed)
 	await _frames(2)
-	var lapsed_card: Button = browser.cards[browser.visible_ids.find(browser._bag_row(lapsed))]
+	var lapsed_card: Button = browser.cards[browser.visible_ids.find(lapsed)]
 	_check(browser.detail_compare.get_parsed_text().begins_with("Hết hạn")
 		and lapsed_card.tooltip_text.contains("Hết hạn") and not browser._wears_hint(),
 		"An expired item says why it cannot be worn, on the tile and in the detail strip")
@@ -2329,14 +2325,14 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 	browser.show_page(Profile.load_profile())
 	await _frames(2)
 
-	browser.draft.weapon = "weapon_standard"
-	browser.committed.weapon = "weapon_standard"
+	browser.draft.weapon = "weapon_dart"
+	browser.committed.weapon = "weapon_dart"
 	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
 	browser.show_owned(Catalog.DEMO_DEFAULT_WEAPON)
 	await _frames(2)
 	var fallback_tile: Button = browser.cards[browser.visible_ids.find(Catalog.DEMO_DEFAULT_WEAPON)]
 	_check(browser.detail_status.text == "Đang dùng · vũ khí mặc định" and fallback_tile.is_visible_in_tree(),
-		"A hidden saved weapon shows Cannon as the weapon in use, as the match does")
+		"A hidden saved weapon shows the default weapon as the weapon in use, as the match does")
 	browser.show_page(Profile.load_profile())
 	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
 	await _frames(2)
@@ -2640,7 +2636,7 @@ func _check_fixed_terrain_movement() -> void:
 		_check(landed_on_loading and position.y == Maps.SKYPORT_Y, "Walking off the deck lands on the loading block and then the floor")
 		_check(absf(position.x - spawn.x) == WALK and duel.walk_left() == 0.0 and duel.stamina[shooter] == 0
 			and not duel.can_move(), "Walking spends one stamina per unit and stops when stamina runs out")
-		_check(duel.fighter(shooter).end.y == position.y and duel.muzzle(20.0) == position + duel.muzzle_offset(shooter, 20.0) * Vector2(inward, 1),
+		_check(duel.fighter(shooter).end.y == position.y and duel.muzzle() == position + duel.muzzle_offset(shooter) * Vector2(inward, 1),
 			"Fighter collision and muzzle follow the new position")
 		duel.wind = 0.0
 		duel.fire(20.0, 0.75)

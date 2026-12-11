@@ -84,7 +84,7 @@ func _ready() -> void:
 				stone_id = initial_item
 				mode = Economy.StoneAction.COMPOSE
 		elif Catalog.is_demo_visible(initial_item) and Economy.can_forge(Catalog.item(initial_item)):
-			target_id = Catalog.weapon_base_id(initial_item)
+			target_id = initial_item
 	if Stones.count(profile, last_enhance_stone) == 0:
 		for tier in range(1, Stones.MAX_TIER + 1):
 			var id := Stones.key("enhance", tier)
@@ -480,14 +480,14 @@ func _forgeable_ids() -> PackedStringArray:
 	for record in profile.items:
 		if record is Dictionary and Profile.is_active(record) and Catalog.is_demo_visible(record.item_id) \
 				and Economy.can_forge(Catalog.item(record.item_id)):
-			var id := Catalog.weapon_base_id(record.item_id)
+			var id: String = record.item_id
 			if not ids.has(id):
 				ids.append(id)
 	return ids
 
 
 func _target_name(id: String) -> String:
-	return "Súng chuẩn" if id == "weapon_standard" else str(Catalog.item(id).get("name", ""))
+	return str(Catalog.item(id).get("name", ""))
 
 
 func _enhance_request() -> Dictionary:

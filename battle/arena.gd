@@ -28,7 +28,7 @@ const AIM_REPEAT_DELAY := 0.30
 const AIM_REPEAT_INTERVAL := 0.15
 const POWER_STEP := 0.01
 ## Time to fill the power bar from 0 to 100%.
-const CHARGE_SECONDS := 3.3
+const CHARGE_SECONDS := 3.9
 const FREEZE_COLOR := Color("#9fe3ff")
 ## The approved 4.2-second preview is played at 37.5% duration (twice as fast as the first integration).
 const TELEPORT_ARRIVAL_DURATION := 3.15 * 0.25

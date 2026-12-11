@@ -176,9 +176,9 @@ Sảnh dùng phương án chibi tối giản đã duyệt. Đảo chính có đ�
 | Cụm người chơi | Chân dung mở Nhân vật. Vàng, Xu và Xu khóa hiện bên phải tên game. |
 | Thanh công cụ | Mở Sảnh, Nhân vật, Túi, Cửa hàng, Xưởng, Nạp Xu và Cài đặt. Esc đóng trang trên cùng và về màn bên dưới (SD-15 Pha D). |
 
-Godot vẽ chữ, nút, viền focus và các biểu tượng phía trên [tranh nền WebP 1440×810](../../art/lobby_chibi.webp). Noto Serif Bold được đóng gói cùng [giấy phép OFL](../../art/fonts/OFL-Noto.txt) để giữ kiểu tiêu đề tiếng Việt trên các thiết bị. [Ảnh Godot 960×540](../../screenshots/sanh-chibi/sanh-960x540.png) · [Ảnh 640×360](../../screenshots/sanh-chibi/sanh-640x360.png)
+Godot vẽ chữ, nút, viền focus và các biểu tượng phía trên [tranh nền WebP 1440×810](../../art/archive/sanh-cu/lobby_chibi.webp). Noto Serif Bold được đóng gói cùng [giấy phép OFL](../../art/fonts/OFL-Noto.txt) để giữ kiểu tiêu đề tiếng Việt trên các thiết bị. [Ảnh Godot 960×540](../../screenshots/sanh-chibi/sanh-960x540.png) · [Ảnh 640×360](../../screenshots/sanh-chibi/sanh-640x360.png)
 
-Mẫu bảy công trình, khung trò chuyện và thanh công cụ thuộc [lần triển khai trước](../../screenshots/sd-04/01-sanh-chinh.png), dùng [tranh nền cũ](../../art/lobby_island.webp).
+Mẫu bảy công trình, khung trò chuyện và thanh công cụ thuộc [lần triển khai trước](../../screenshots/sd-04/01-sanh-chinh.png), dùng [tranh nền cũ](../../art/archive/sanh-cu/lobby_island.webp).
 
 <details>
 <summary>Prompt ImageGen tích hợp để tách tranh nền từ mẫu đã duyệt</summary>

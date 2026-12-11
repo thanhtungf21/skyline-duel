@@ -18,6 +18,7 @@ const MOTION := {
 	"lightning": Vector3(0.18, 0.09, 0.18),
 	"brick": Vector3(0.23, 0.13, 0.25),
 	"minotaur": Vector3(0.23, 0.13, 0.25),
+	"boomerang": Vector3(0.23, 0.13, 0.25),
 }
 const CRAWL_STRIDE := 62.0
 var _crawl_distance := 0.0
@@ -424,6 +425,9 @@ func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dicti
 		# pow_morph (Búa Minotaur): the hammer leaves the back as itself and turns into the Pow art in the fist.
 		var pow_art: bool = _pow_held and (travel >= 1.0 or not hand.get("pow_morph", false))
 		var held := HandLayer.held_art(id, hand, pow_art)
+		# pow_assemble (Boomerang): the Pow's lobes fly in and lock round the fist once it reaches the hand.
+		if pow_art and charging and hand.has("pow_assemble"):
+			held.assemble = clampf((_charge_age - HandLayer.reach(hand.action)) / float(hand.pow_assemble), 0.0, 1.0)
 		# A short thrown item (Lu Gạch) would vanish behind the head while winding up: it is raised
 		# beside the cheek, drawn after the head (_draw_weapon_pose).
 		var glow := {}

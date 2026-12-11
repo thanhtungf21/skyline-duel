@@ -1,5 +1,5 @@
 extends SceneTree
-## MB-19 tích hợp: dải khung tay vẽ bằng BattleRig thật (Búa Minotaur, Lu Gạch, Pháo, Sấm Sét), Phi công nam, nữ
+## MB-19 tích hợp: dải khung tay vẽ bằng BattleRig thật (Búa Minotaur, Boomerang, Lu Gạch, Pháo, Sấm Sét, Lựu Đạn), Phi công nam, nữ
 ## và Nhẫn Giả Gió, Thường và Pow. Thêm một tờ cỡ thật 960 và 640.
 ## Chạy: tools/capture-script.sh res://tools/captures/sd11_mb19_tich_hop.gd captures/<ngày>/mb19-tich-hop
 const Rig = preload("res://equipment/battle_avatar.gd")
@@ -7,9 +7,9 @@ const FONT = preload("res://art/fonts/baloo_extrabold.tres")
 
 const SIZE := Vector2i(1920, 1080)
 const ZOOM := 2.0
-const WEAPONS := {"minotaur": "weapon_minotaur", "brick": "weapon_brick", "cannon": "weapon_cannon", "lightning": "weapon_lightning",
+const WEAPONS := {"minotaur": "weapon_minotaur", "boomerang": "weapon_boomerang", "brick": "weapon_brick", "cannon": "weapon_cannon", "lightning": "weapon_lightning",
 	"grenade": "weapon_grenade"}
-const NAMES := {"minotaur": "Búa Minotaur", "brick": "Lu Gạch", "cannon": "Pháo", "lightning": "Sấm Sét", "grenade": "Lựu Đạn"}
+const NAMES := {"minotaur": "Búa Minotaur", "boomerang": "Boomerang", "brick": "Lu Gạch", "cannon": "Pháo", "lightning": "Sấm Sét", "grenade": "Lựu Đạn"}
 const OUTFITS := [[{"outfit": "outfit_male_pilot"}, "Phi công nam", 1.0],
 	[{"outfit": "outfit_male_pilot", "frame": "female"}, "Phi công nữ", -1.0],
 	[{"outfit": "outfit_male_wind_ninja"}, "Nhẫn Giả Gió", 1.0]]

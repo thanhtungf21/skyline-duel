@@ -529,9 +529,9 @@ func _check_complete_armor_and_standard_styles() -> void:
 		"The retired Ống gió hand their upgrade to Sấm Sét and leave the save")
 	_check(Profile._upgrade(migrated.duplicate(true)) == migrated, "Retiring the Ống gió twice changes nothing")
 	for weapon: Dictionary in Catalog.options("weapon"):
-		var expected := 225 if weapon.item_id == "weapon_cannon" else (230 if weapon.item_id == "weapon_minotaur" else 220)
+		var expected := 225 if weapon.item_id == "weapon_cannon" else (230 if weapon.item_id in ["weapon_minotaur", "weapon_boomerang"] else 220)
 		_check(Economy.weapon_damage(weapon, 0) == expected, "Base damage matches the Gunny baseline for %s" % weapon.name)
-		# Special weapons (Búa Minotaur, from the chest) sit outside the WOW point budget.
+		# Special weapons (Búa Minotaur, Boomerang, from the chest) sit outside the WOW point budget.
 		if not weapon.get("special", false):
 			var base := Economy.weapon_attributes(weapon, 0)
 			var last := Economy.weapon_attributes(weapon, 12)
@@ -604,8 +604,9 @@ func _check_profile_migration() -> void:
 			"A saved hidden hat stays owned but is excluded from the active look: %s" % id)
 	var basic_weapons: Array = migrated.items.filter(func(record: Dictionary) -> bool:
 		return Catalog.item(record.item_id).has("combat"))
-	_check(basic_weapons.size() == 9 and Profile.item_record(migrated, "weapon_minotaur").is_empty(),
-		"Existing profiles receive all nine basic weapons once, never the chest-only Búa Minotaur")
+	_check(basic_weapons.size() == 9 and Profile.item_record(migrated, "weapon_minotaur").is_empty()
+		and Profile.item_record(migrated, "weapon_boomerang").is_empty(),
+		"Existing profiles receive all nine basic weapons once, never the chest-only Búa Minotaur or Boomerang")
 	var outfit_id := "outfit_male_wind_ninja"
 	var outfit_instance: String = Profile.item_record(migrated, outfit_id).instance_id
 	var dressed := Profile.loadout(migrated)

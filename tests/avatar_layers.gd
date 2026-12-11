@@ -12,6 +12,7 @@ const StyleArt = preload("res://equipment/style_b_art.gd")
 const HeadLayers = preload("res://equipment/head_layers.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const HandLayer = preload("res://equipment/hand_layer.gd")
+const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
 
 var failed := false
 
@@ -365,7 +366,7 @@ func _check_held_arm() -> void:
 	var canvas := Node2D.new()
 	root.add_child(canvas)
 	for weapon: String in ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_brick",
-			"weapon_minotaur"]:
+			"weapon_minotaur", "weapon_boomerang"]:
 		for facing: float in [1.0, -1.0]:
 			for angle: float in [0.0, 15.0, 45.0, 65.0, 78.0, 90.0]:
 				var rig := BattleRig.new({"outfit": "outfit_male_pilot", "weapon": weapon}, Color.WHITE)
@@ -396,6 +397,7 @@ func _check_held_arm() -> void:
 	canvas.queue_free()
 	_check_hand_strips()
 	_check_minotaur_pow()
+	await _check_boomerang()
 
 
 ## MB-19 strips and release timing N1: the throw draws, aims, then winds up while the power charges, and
@@ -449,6 +451,41 @@ func _check_minotaur_pow() -> void:
 		var swing: Array = HandLayer.DATA.data.effects["swing-1"]
 		var swing_rect := Rect2(HandLayer.throw_release() + Vector2(swing[0], swing[1]), Vector2(swing[2], swing[3]))
 		_check(swing_rect.has_point(at), "The purple slash is centred in the white swing it replaces (%s)" % at)
+
+
+## Boomerang (2026-12-11): held at 60° on the throw strip; the Pow star is held 20° back and its lobes fly in over
+## 0.25 s once the Boomerang reaches the fist. Flight, trail and blast draw for both forms.
+func _check_boomerang() -> void:
+	var hand := HandLayer.weapon(Catalog.weapon({"weapon": "weapon_boomerang"}))
+	_check(hand.get("action", "") == "throw" and is_equal_approx(float(hand.get("angle", 0.0)), 60.0)
+		and hand.get("pow_morph", false) and is_equal_approx(float(hand.get("pow_assemble", 0.0)), 0.25),
+		"Boomerang throws at 60° and assembles its Pow over 0.25 s (%s)" % hand)
+	var art := HandLayer.held_art("boomerang", hand, true)
+	var texture: Texture2D = art.texture
+	_check(texture.resource_path.ends_with("boomerang/boomerang_pow.png") and is_equal_approx(float(art.turn), -20.0),
+		"Boomerang Pow holds the star turned -20° (%s, %s)" % [texture.resource_path, art.turn])
+	var length: float = maxf(texture.get_width(), texture.get_height()) * art.scale
+	_check(absf(length - 20.86) < 0.1, "The held Pow star is 20.86 battle units long (%.2f)" % length)
+	_check(is_equal_approx(float(HandLayer.held_art("boomerang", hand, false).get("turn", 0.0)), 0.0),
+		"The normal Boomerang keeps the hand angle")
+	var combat: Dictionary = Catalog.weapon({"weapon": "weapon_boomerang"}).combat
+	_check(not combat.has("pow_crater") and float(combat.crater) == 24.0, "Boomerang Pow digs the plain 24 crater")
+	var canvas := Node2D.new()
+	root.add_child(canvas)
+	var drawn := []
+	canvas.draw.connect(func() -> void:
+		for pow_shot: bool in [false, true]:
+			WeaponArt.shot(canvas, "boomerang", Vector2(100, 100), Vector2(120, -80), 0, 1.0, pow_shot, false, true,
+				0.7, false)
+			WeaponArt.trail_point(canvas, "boomerang", Vector2(90, 110), Vector2(100, 100), 0.5, 4, 9, 0, pow_shot,
+				false, 0.3, false)
+			for progress: float in [0.0, 0.3, 0.6, 0.99]:
+				WeaponArt.blast(canvas, "boomerang", Vector2(200, 200), progress, 24.0, true, 0.2, false, pow_shot)
+		drawn.append(true), CONNECT_ONE_SHOT)
+	canvas.queue_redraw()
+	await process_frame
+	_check(drawn.size() == 1, "Boomerang flight, trail and blast draw in both forms")
+	canvas.queue_free()
 
 
 func _area(pieces: Array) -> float:

@@ -210,7 +210,7 @@ Ba quy luật lặp lại:
 - **Lệch:** Túi Vũ Khí của Skyline Pow một viên, còn DDTank `371` có `Amount` 3.
 - Góc Skyline đã chỉnh riêng (ví dụ Lựu Đạn 45–78, TV 50–76), không theo P5–P6.
 
-Các vũ khí Gunny chưa có trong Skyline: Thương Cổ, Boomerang, Búa Minotaure, Kiếm Thánh, Bazooka, Ná Thần, Túc cầu, Búa phá đá, Tên nỏ, AK-48.
+Các vũ khí Gunny chưa có trong Skyline: Thương Cổ, Kiếm Thánh, Bazooka, Ná Thần, Túc cầu, Búa phá đá, Tên nỏ, AK-48.
 
 ## Gợi ý mở rộng và rework
 

@@ -887,6 +887,16 @@ func _check_basic_weapons() -> void:
 	minotaur_shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
 	_check(is_equal_approx(float(minotaur_shell.take_events().back().crater), 16.0),
 		"Búa Minotaur Pow digs 16 px, the plain shot 20")
+	var boomerang := Economy.weapon_combat(stock, {"weapon": "weapon_boomerang"})
+	_check(boomerang.id == "boomerang" and float(boomerang.crater) == 24.0 and not boomerang.has("pow_crater")
+		and float(boomerang.damage) == 230.0 and is_equal_approx(float(boomerang.pow), 1.4) and int(boomerang.shots) == 1,
+		"Boomerang: damage 230, crater 24, Pow x1.4 on the same crater, one shot")
+	var boomerang_shell := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [boomerang, {}] as Array[Dictionary])
+	boomerang_shell.rage[0] = Rules.MAX_RAGE
+	boomerang_shell.toggle_rage()
+	boomerang_shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
+	_check(is_equal_approx(float(boomerang_shell.take_events().back().crater), 24.0),
+		"Boomerang Pow digs the plain 24 px crater")
 
 	for map in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
 		var cover := Maps.SKYPORT_TOWER if map == Maps.Id.SKYPORT else Maps.ROOFTOP_COVER

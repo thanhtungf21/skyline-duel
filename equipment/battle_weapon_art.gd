@@ -6,6 +6,7 @@ const OUTLINE := Color("#26263b")
 const ITEMS := {
 	"brick": {"style": "kit", "size": 23.76, "color": Color("#ee996b")},
 	"minotaur": {"style": "kit", "size": 25.08, "color": Color("#9a63c9")},
+	"boomerang": {"style": "kit", "size": 24.42, "color": Color("#f0609a")},
 	# Cast-iron cannon slung on a strap; one near hand on the grip. Bomb on a normal shot, torpedo on Pow.
 	"grenade": {"style": "barrel", "size": 28.0, "color": Color("#6b7079"), "pivot": Vector2(0.855, 0.419),
 		"one_hand": true},
@@ -64,6 +65,28 @@ const MINOTAUR_BLAST := {
 		preload("res://art/equipment/arsenal/minotaur/no_pow_1.png"),
 		preload("res://art/equipment/arsenal/minotaur/no_pow_2.png"),
 		preload("res://art/equipment/arsenal/minotaur/no_pow_3.png")],
+}
+## Boomerang (SD-11, approved 2026-12-11): a normal shot throws the three-wing Y (2 turns/s), a Pow throws the
+## four-lobe star (4 turns/s) inside a pink halo that does not spin. Same crater for both. Hit frames hang 62% down.
+const BOOMERANG_ART := {
+	"normal": {"texture": preload("res://art/equipment/arsenal/boomerang/boomerang.png"), "length": 24.42,
+		"spin": 2.0, "angle": 0.0, "trail": Color("#ff8ec0"), "trail_width": 1.4},
+	"pow": {"texture": preload("res://art/equipment/arsenal/boomerang/boomerang_pow.png"), "length": 26.07,
+		"spin": 4.0, "angle": 0.0, "trail": Color("#ffd65c"), "trail_width": 2.4},
+}
+const BOOMERANG_HALO := Color("#ff6fb0")
+const BOOMERANG_HALO_RADIUS := 0.67
+const BOOMERANG_BLAST_TIMES := {"normal": [0.0, 0.08, 0.18, 0.32, 0.46], "pow": [0.0, 0.12, 0.20, 0.42, 0.58]}
+const BOOMERANG_BLAST_WIDTHS := {"normal": [51.0, 50.0, 50.0, 51.7], "pow": [62.8, 63.5, 61.6, 66.0]}
+const BOOMERANG_BLAST := {
+	"normal": [preload("res://art/equipment/arsenal/boomerang/no_thuong_0.png"),
+		preload("res://art/equipment/arsenal/boomerang/no_thuong_1.png"),
+		preload("res://art/equipment/arsenal/boomerang/no_thuong_2.png"),
+		preload("res://art/equipment/arsenal/boomerang/no_thuong_3.png")],
+	"pow": [preload("res://art/equipment/arsenal/boomerang/no_pow_0.png"),
+		preload("res://art/equipment/arsenal/boomerang/no_pow_1.png"),
+		preload("res://art/equipment/arsenal/boomerang/no_pow_2.png"),
+		preload("res://art/equipment/arsenal/boomerang/no_pow_3.png")],
 }
 ## Beam art drawn as the shot head (SD-11 shot effects): the glowing ball's place in the sprite
 ## (0–1, lands on the flight point) and the trail colour.
@@ -180,6 +203,8 @@ static func shot(canvas: CanvasItem, id: String, point: Vector2, velocity: Vecto
 		brick_shot(canvas, point, velocity, pow_shot, boosted, spin, reduced)
 	elif id == "minotaur":
 		minotaur_shot(canvas, point, velocity, pow_shot, boosted, spin, reduced)
+	elif id == "boomerang":
+		boomerang_shot(canvas, point, velocity, pow_shot, boosted, spin)
 	else:
 		projectile(canvas, id, point, velocity, lane, power_shot, 1.0, spin)
 
@@ -197,6 +222,9 @@ static func trail_point(canvas: CanvasItem, id: String, previous: Variant, point
 		# Sấm Sét draws its tail from the whole path (lightning_tail), not per segment.
 		if not reduced and id != "lightning":
 			beam_trail(canvas, id, previous, point, alpha, pow_shot, index % 3 == 0)
+	elif id == "boomerang":
+		var art: Dictionary = BOOMERANG_ART["pow" if pow_shot else "normal"]
+		canvas.draw_line(previous, point, Color(art.trail, alpha * 0.85), art.trail_width, true)
 	elif id in SHOT_STYLES:
 		if index >= count - (5 if id == "lightning" else 3):
 			flight_trail(canvas, id, previous, point, alpha, reduced, age, index, lane, index == count - 1, pow_shot)
@@ -212,6 +240,9 @@ static func blast(canvas: CanvasItem, id: String, point: Vector2, progress: floa
 		return
 	if id == "minotaur":
 		minotaur_blast(canvas, point, progress, pow_shot)
+		return
+	if id == "boomerang":
+		boomerang_blast(canvas, point, progress, pow_shot)
 		return
 	impact(canvas, id, point, progress, size, terrain_hit, age, reduced)
 	if id == "grenade":
@@ -266,6 +297,8 @@ static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: 
 				_brick_sprite(canvas, point, direction.angle(), "brick", size, 0.0)
 			"minotaur":
 				_brick_sprite(canvas, point, direction.angle(), "hammer", size, 0.0, MINOTAUR_ART)
+			"boomerang":
+				_brick_sprite(canvas, point, direction.angle(), "normal", size, 0.0, BOOMERANG_ART)
 			"dart":
 				var dart := PackedVector2Array([Vector2(-8, -3), Vector2(-3, -1.5), Vector2(7, 0),
 					Vector2(-3, 1.5), Vector2(-8, 3), Vector2(-6, 0), Vector2(-8, -3)])
@@ -346,6 +379,38 @@ static func minotaur_blast(canvas: CanvasItem, point: Vector2, progress: float, 
 	var width: float = MINOTAUR_BLAST_WIDTHS[kind][frame]
 	var extent := texture.get_size() * (width / maxf(texture.get_width(), texture.get_height()))
 	canvas.draw_texture_rect(texture, Rect2(point - Vector2(extent.x * 0.5, extent.y * 0.9), extent), false)
+
+
+## Flying Boomerang: spins about its centre (2 turns/s, Pow 4); `spin` is 0 in reduced motion, then the sprite
+## keeps its heading. The Pow halo stays still around the star. A damage item adds the +ST ring.
+static func boomerang_shot(canvas: CanvasItem, point: Vector2, velocity: Vector2, pow_shot: bool, boosted: bool,
+		spin: float) -> void:
+	var key := "pow" if pow_shot else "normal"
+	var art: Dictionary = BOOMERANG_ART[key]
+	if pow_shot:
+		var radius: float = art.length * BOOMERANG_HALO_RADIUS
+		canvas.draw_circle(point, radius, Color(BOOMERANG_HALO, 0.1), true, -1.0, true)
+		canvas.draw_arc(point, radius, 0.0, TAU, 48, Color(BOOMERANG_HALO, 0.9), 1.2, true)
+	if boosted:
+		canvas.draw_arc(point, art.length * 0.78, deg_to_rad(28.0), deg_to_rad(334.0), 32, BOOST_RING, 1.25, true)
+	_brick_sprite(canvas, point, velocity.angle(), key, 1.0, spin * art.spin / (12.0 / TAU), BOOMERANG_ART)
+
+
+## Boomerang impact: four firework frames, thường 0.46 s and Pow 0.58 s, hung 62% down; the last frame fades to 58%.
+static func boomerang_blast(canvas: CanvasItem, point: Vector2, progress: float, pow_shot: bool) -> void:
+	var kind := "pow" if pow_shot else "normal"
+	var span: float = BOOMERANG_BLAST_TIMES[kind].back()
+	var age := progress * span
+	if age >= span:
+		return
+	var frame := 0
+	while frame < 3 and age >= float(BOOMERANG_BLAST_TIMES[kind][frame + 1]):
+		frame += 1
+	var texture: Texture2D = BOOMERANG_BLAST[kind][frame]
+	var width: float = BOOMERANG_BLAST_WIDTHS[kind][frame]
+	var extent := texture.get_size() * (width / texture.get_width())
+	canvas.draw_texture_rect(texture, Rect2(point - Vector2(extent.x * 0.5, extent.y * 0.62), extent), false,
+		Color(1.0, 1.0, 1.0, 0.58 if frame == 3 else 1.0))
 
 
 ## Lu Gạch impact: four sprite frames on the clock of the approved draft, thường 0.46 s and Pow 0.60 s.

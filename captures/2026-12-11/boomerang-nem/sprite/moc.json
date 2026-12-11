@@ -1,0 +1,40 @@
+{
+ "density": 0.111,
+ "boomerang": {
+  "size": [
+   220,
+   211
+  ],
+  "grip": [
+   39.3,
+   37.8
+  ],
+  "scale": 0.111,
+  "length": 24.42,
+  "source_angle": 80
+ },
+ "boomerang_pow": {
+  "size": [
+   222,
+   235
+  ],
+  "grip": [
+   11.9,
+   165.9
+  ],
+  "scale": 0.111,
+  "length": 26.07,
+  "source_angle": -27,
+  "held_scale": 0.08875
+ },
+ "blast_widths": {
+  "no_thuong_0": 51.0,
+  "no_thuong_1": 50.0,
+  "no_thuong_2": 50.0,
+  "no_thuong_3": 51.7,
+  "no_pow_0": 62.8,
+  "no_pow_1": 63.5,
+  "no_pow_2": 61.6,
+  "no_pow_3": 66.0
+ }
+}

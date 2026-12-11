@@ -847,7 +847,7 @@ func _check_room_weapons(room) -> void:
 		and legacy.weapon == "weapon_fruit", "A legacy weapon falls back to Cannon for the demo without rewriting the loadout")
 	for seat in 2:
 		var row = room.weapon_selectors[seat]
-		_check(row.ids.size() == Catalog.DEMO_WEAPONS.size(), "The room lists exactly three demo weapons as icon slots")
+		_check(row.ids.size() == Catalog.DEMO_WEAPONS.size(), "The room lists every demo weapon as an icon slot")
 		var wanted := ["weapon_lightning", "weapon_grenade"][seat] as String
 		row.choose(wanted)
 		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
@@ -2198,7 +2198,7 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
 	browser.show_owned("weapon_cannon")
 	_check(browser.visible_ids == PackedStringArray(Catalog.DEMO_WEAPONS),
-		"The wide weapons tab shows only the three demo weapons")
+		"The wide weapons tab shows only the demo weapons")
 	browser.show_owned("weapon_standard")
 	await _frames(2)
 	var weapon_column: Array[Control] = [browser.detail_note, browser.detail_status,

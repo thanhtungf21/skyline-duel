@@ -4,7 +4,7 @@ extends RefCounted
 const Catalog = preload("res://equipment/catalog.gd")
 const OUTLINE := Color("#26263b")
 const ITEMS := {
-	"brick": {"style": "kit", "size": 18.0, "color": Color("#ee996b")},
+	"brick": {"style": "kit", "size": 23.76, "color": Color("#ee996b")},
 	# Cast-iron cannon slung on a strap; one near hand on the grip. Bomb on a normal shot, torpedo on Pow.
 	"grenade": {"style": "barrel", "size": 28.0, "color": Color("#6b7079"), "pivot": Vector2(0.855, 0.419),
 		"one_hand": true},
@@ -20,6 +20,28 @@ const ITEMS := {
 	"fruit": {"style": "kit", "size": 19.0, "color": Color("#ffc581")},
 }
 const SHOT_STYLES := ["cannon", "grenade", "lightning"]
+## Lu Gạch (SD-11, approved 2026-12-11): a normal shot throws one hot brick, a Pow throws the whole jar as a
+## single projectile. `length` is the long side in battle px, `spin` turns per second, `angle` offsets the
+## sprite so the brick flies along its length. Hit frames hang off the bottom centre of the sprite.
+const BRICK_ART := {
+	"brick": {"texture": preload("res://art/equipment/arsenal/brick/gach.png"), "length": 15.0,
+		"spin": 2.0, "angle": 20.0, "tail": 2.15},
+	"jar": {"texture": preload("res://art/equipment/arsenal/brick/lu_pow.png"), "length": 25.41,
+		"spin": 1.0, "angle": 0.0, "tail": 1.95},
+}
+const BRICK_TRAIL := preload("res://art/equipment/arsenal/brick/vet.png")
+const BRICK_BLAST_TIMES := {"normal": [0.0, 0.08, 0.17, 0.31, 0.46], "pow": [0.0, 0.14, 0.25, 0.42, 0.60]}
+const BRICK_BLAST_WIDTHS := {"normal": [34.0, 43.0, 53.0, 59.0], "pow": [52.0, 61.0, 66.0, 71.0]}
+const BRICK_BLAST := {
+	"normal": [preload("res://art/equipment/arsenal/brick/no_thuong_0.png"),
+		preload("res://art/equipment/arsenal/brick/no_thuong_1.png"),
+		preload("res://art/equipment/arsenal/brick/no_thuong_2.png"),
+		preload("res://art/equipment/arsenal/brick/no_thuong_3.png")],
+	"pow": [preload("res://art/equipment/arsenal/brick/no_pow_0.png"),
+		preload("res://art/equipment/arsenal/brick/no_pow_1.png"),
+		preload("res://art/equipment/arsenal/brick/no_pow_2.png"),
+		preload("res://art/equipment/arsenal/brick/no_pow_3.png")],
+}
 ## Beam art drawn as the shot head (SD-11 shot effects): the glowing ball's place in the sprite
 ## (0–1, lands on the flight point) and the trail colour.
 const SHOT_ART := {
@@ -103,9 +125,6 @@ static func sprite(canvas: CanvasItem, id: String, transform: Transform2D,
 
 static func opened_kit(canvas: CanvasItem, id: String, transform: Transform2D, tint: Color) -> void:
 	var size := art_size(id)
-	if id == "brick":
-		_draw_open_jar(canvas, transform, size, tint)
-		return
 	sprite(canvas, id, transform, Vector2(0.5, 1), tint)
 	if KIT_LIDS.has(id):
 		var hinge := Vector2(size.x * 0.37, -size.y * 0.82)
@@ -114,21 +133,6 @@ static func opened_kit(canvas: CanvasItem, id: String, transform: Transform2D, t
 			hinge + Vector2(-size.x * 0.74, 1), hinge + Vector2(-1, 2), hinge])
 		canvas.draw_colored_polygon(lid, KIT_LIDS[id] * tint)
 		canvas.draw_polyline(lid, OUTLINE * tint, 1.1, true)
-
-
-static func _draw_open_jar(canvas: CanvasItem, transform: Transform2D, size: Vector2, tint: Color) -> void:
-	var jar := Catalog.texture("weapon_brick")
-	# Keep the bowl and rope from the icon. The brick above its rim becomes the payload.
-	var lip := 0.28
-	canvas.draw_set_transform_matrix(transform)
-	canvas.draw_texture_rect_region(jar, Rect2(-size.x * 0.5, -size.y * (1.0 - lip),
-		size.x, size.y * (1.0 - lip)), Rect2(0.0, jar.get_height() * lip, jar.get_width(),
-		jar.get_height() * (1.0 - lip)), tint)
-	canvas.draw_set_transform_matrix(transform * Transform2D(0.0, Vector2(1.0, 0.39), 0.0,
-		Vector2(0, -size.y * (1.0 - lip))))
-	canvas.draw_circle(Vector2.ZERO, size.x * 0.40, OUTLINE * tint, true, -1.0, true)
-	canvas.draw_circle(Vector2.ZERO, size.x * 0.35, Color("#d77a38") * tint, true, -1.0, true)
-	canvas.draw_circle(Vector2.ZERO, size.x * 0.27, Color("#522b2c") * tint, true, -1.0, true)
 
 
 static func payload_color(id: String, lane := 0, power_shot := false) -> Color:
@@ -149,6 +153,8 @@ static func shot(canvas: CanvasItem, id: String, point: Vector2, velocity: Vecto
 			bomb(canvas, point, spin, scale, boosted)
 	elif SHOT_ART.has(id):
 		beam_shot(canvas, id, point, velocity, pow_shot, reduced, boosted)
+	elif id == "brick":
+		brick_shot(canvas, point, velocity, pow_shot, boosted, spin, reduced)
 	else:
 		projectile(canvas, id, point, velocity, lane, power_shot, 1.0, spin)
 
@@ -176,6 +182,9 @@ static func trail_point(canvas: CanvasItem, id: String, previous: Variant, point
 ## Impact of the weapon `id` with its Pow layer on top. `size` is the crater radius.
 static func blast(canvas: CanvasItem, id: String, point: Vector2, progress: float, size: float,
 		terrain_hit: bool, age: float, reduced: bool, pow_shot: bool) -> void:
+	if id == "brick":
+		brick_blast(canvas, point, progress, pow_shot)
+		return
 	impact(canvas, id, point, progress, size, terrain_hit, age, reduced)
 	if id == "grenade":
 		if pow_shot:
@@ -226,9 +235,7 @@ static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: 
 		canvas.draw_set_transform(point, direction.angle(), Vector2.ONE * size)
 		match id:
 			"brick":
-				canvas.draw_rect(Rect2(-6, -3.5, 12, 7), OUTLINE)
-				canvas.draw_rect(Rect2(-5, -2.5, 10, 5), Color("#c86448"))
-				canvas.draw_line(Vector2(-4, -1.5), Vector2(4, -1.5), color, 1.3, true)
+				_brick_sprite(canvas, point, direction.angle(), "brick", size, 0.0)
 			"dart":
 				var dart := PackedVector2Array([Vector2(-8, -3), Vector2(-3, -1.5), Vector2(7, 0),
 					Vector2(-3, 1.5), Vector2(-8, 3), Vector2(-6, 0), Vector2(-8, -3)])
@@ -247,6 +254,52 @@ static func projectile(canvas: CanvasItem, id: String, point: Vector2, heading: 
 			_:
 				_draw_orb(canvas, id, lane, power_shot, color)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## One brick or jar sprite centred on `point`, its long side `length` battle px × `size`. `turn` is the spin in radians.
+static func _brick_sprite(canvas: CanvasItem, point: Vector2, heading: float, key: String, size: float,
+		turn: float) -> void:
+	var art: Dictionary = BRICK_ART[key]
+	var texture: Texture2D = art.texture
+	var length: float = art.length * size
+	var scale := length / maxf(texture.get_width(), texture.get_height())
+	var extent := texture.get_size() * scale
+	canvas.draw_set_transform(point, heading + deg_to_rad(art.angle) + turn, Vector2.ONE)
+	canvas.draw_texture_rect(texture, Rect2(-extent * 0.5, extent), false)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Flying Lu Gạch: a brick (2 turns/s) or, on a Pow, the whole jar (1 turn/s) with a longer tail. `spin` is the
+## arena's turn at 12 rad/s, 0 in reduced motion (the sprite then follows the heading). A damage item adds the +ST ring.
+static func brick_shot(canvas: CanvasItem, point: Vector2, velocity: Vector2, pow_shot: bool, boosted: bool,
+		spin: float, reduced: bool) -> void:
+	var key := "jar" if pow_shot else "brick"
+	var art: Dictionary = BRICK_ART[key]
+	var heading := velocity.angle()
+	var tail: float = art.length * art.tail * (0.55 if reduced else 1.0)
+	canvas.draw_set_transform(point, heading, Vector2.ONE)
+	canvas.draw_texture_rect(BRICK_TRAIL, Rect2(-tail, -maxf(1.3, art.length * 0.12) * 0.5, tail,
+		maxf(1.3, art.length * 0.12)), false)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	if boosted:
+		canvas.draw_arc(point, art.length * 0.73, deg_to_rad(23.0), deg_to_rad(337.0), 32, BOOST_RING, 1.25, true)
+	_brick_sprite(canvas, point, heading, key, 1.0, spin * art.spin / (12.0 / TAU))
+
+
+## Lu Gạch impact: four sprite frames on the clock of the approved draft, thường 0.46 s and Pow 0.60 s.
+static func brick_blast(canvas: CanvasItem, point: Vector2, progress: float, pow_shot: bool) -> void:
+	var kind := "pow" if pow_shot else "normal"
+	var span: float = BRICK_BLAST_TIMES[kind].back()
+	var age := progress * (0.60 if pow_shot else 0.46)
+	var frame := 0
+	while frame < 3 and age >= float(BRICK_BLAST_TIMES[kind][frame + 1]):
+		frame += 1
+	if age >= span:
+		return
+	var texture: Texture2D = BRICK_BLAST[kind][frame]
+	var width: float = BRICK_BLAST_WIDTHS[kind][frame]
+	var extent := texture.get_size() * (width / texture.get_width())
+	canvas.draw_texture_rect(texture, Rect2(point - Vector2(extent.x * 0.5, extent.y), extent), false)
 
 
 ## Round iron bomb of a normal Lựu Đạn shot. `spin` turns it; reduced motion passes 0.

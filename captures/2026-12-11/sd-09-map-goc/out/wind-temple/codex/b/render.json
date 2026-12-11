@@ -1,0 +1,202 @@
+{
+  "shots": [
+    {
+      "tag": "1",
+      "falls": [],
+      "patch_ms": 2.037,
+      "impact": [
+        1226.0,
+        442.083343505859
+      ],
+      "radius": 17.0,
+      "depth": 0.0,
+      "lost": [
+        0.0,
+        225.0
+      ],
+      "cut": false,
+      "dirty": [
+        1201.0,
+        417.0,
+        1251.0,
+        468.0
+      ]
+    },
+    {
+      "tag": "2",
+      "falls": [],
+      "patch_ms": 1.469,
+      "impact": [
+        800.0,
+        444.0
+      ],
+      "radius": 25.0,
+      "depth": 0.0,
+      "lost": [
+        0.0,
+        0.0
+      ],
+      "cut": true,
+      "dirty": [
+        767.0,
+        411.0,
+        833.0,
+        477.0
+      ]
+    },
+    {
+      "tag": "3",
+      "falls": [],
+      "patch_ms": 1.24,
+      "impact": [
+        792.0,
+        617.0
+      ],
+      "radius": 17.0,
+      "depth": 0.0,
+      "lost": [
+        160.0,
+        0.0
+      ],
+      "cut": true,
+      "dirty": [
+        767.0,
+        592.0,
+        817.0,
+        642.0
+      ]
+    },
+    {
+      "tag": "4",
+      "falls": [],
+      "patch_ms": 2.09,
+      "impact": [
+        779.1943359375,
+        626.643676757812
+      ],
+      "radius": 25.0,
+      "depth": 0.0,
+      "lost": [
+        67.0,
+        0.0
+      ],
+      "cut": true,
+      "dirty": [
+        746.0,
+        593.0,
+        813.0,
+        660.0
+      ]
+    },
+    {
+      "tag": "5",
+      "falls": [],
+      "patch_ms": 1.504,
+      "impact": [
+        877.0,
+        624.0
+      ],
+      "radius": 25.0,
+      "depth": 0.0,
+      "lost": [
+        177.0,
+        0.0
+      ],
+      "cut": true,
+      "dirty": [
+        844.0,
+        591.0,
+        910.0,
+        657.0
+      ]
+    },
+    {
+      "tag": "6",
+      "falls": [
+        {
+          "player": 1.0,
+          "out": true,
+          "from": [
+            878.0,
+            645.354187011719
+          ],
+          "to": [
+            878.0,
+            930.0
+          ]
+        }
+      ],
+      "patch_ms": 1.628,
+      "impact": [
+        892.100891113281,
+        642.330322265625
+      ],
+      "radius": 39.0,
+      "depth": 0.0,
+      "lost": [
+        220.0,
+        134.0
+      ],
+      "cut": true,
+      "dirty": [
+        845.0,
+        595.0,
+        940.0,
+        690.0
+      ]
+    }
+  ],
+  "finish": {
+    "winner": 1.0,
+    "reason": "fall",
+    "fallen": [
+      true,
+      false
+    ],
+    "hp": [
+      0.0,
+      641.0
+    ],
+    "hard_pixels_unchanged": true
+  },
+  "supplement": {
+    "tag": "phu",
+    "falls": [],
+    "patch_ms": 2.488,
+    "impact": [
+      1062.0,
+      540.0
+    ],
+    "radius": 28.0,
+    "depth": 24.0,
+    "lost": [
+      0.0,
+      0.0
+    ],
+    "cut": true,
+    "dirty": [
+      1026.0,
+      524.0,
+      1098.0,
+      564.0
+    ]
+  },
+  "frame": {
+    "preview_after_six_shots": {
+      "samples": 72,
+      "cpu_avg_ms": 1.08951389292876,
+      "cpu_max_ms": 1.87699997425079,
+      "gpu_avg_ms": 20.4965833557977,
+      "gpu_max_ms": 27.1070003509521
+    },
+    "rainbow": {
+      "samples": 72,
+      "cpu_avg_ms": 42.0331530570984,
+      "cpu_max_ms": 53.1730003356934,
+      "gpu_avg_ms": 67.3822224405077,
+      "gpu_max_ms": 84.1529998779297
+    },
+    "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "method": "Xvfb 1440×810. Godot viewport instrumentation, CPU and GPU recorded independently. No PNG or readback in samples."
+  }
+}

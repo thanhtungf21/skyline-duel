@@ -139,7 +139,9 @@ Chép khuôn [BRIEF-CODEX-CONG-B.md](../../../captures/2026-12-11/sd-09-map-goc/
   vụ nổ. Ảnh và `Rect2` lệch ≤ 1 cột 4 px.
 - Kịch bản sáu phát tất định, có ca rơi khỏi sân. Chụp 960 × 540 và 640 × 360 trên màn hình ảo, GIF mỗi phía, GIF lia
   camera.
-- Bench: nhịp đạn nặng nhất < 2 ms, một khung vẽ cả sân < 4 ms, so với Cầu Vồng.
+- Bench: nhịp đạn nặng nhất < 2 ms. Khung vẽ cả sân: CPU < 4 ms. Nếu máy đo dựng hình bằng phần mềm (llvmpipe), GPU
+  chỉ so tỉ lệ với Cầu Vồng cùng máy, không thấp hơn Cầu Vồng là đạt; đo lại trên GPU thật khi tích hợp.
+- Có một hố Lu Gạch trên bậc hoặc dốc. Phóng to ×4 mép hố: không sọc kéo dọc, không mẩu đất lơ lửng sau khoét.
 
 ## 7. Tích hợp (Claude, sau cổng B)
 
@@ -147,6 +149,9 @@ Theo [brief hai sân mục 7](../../../captures/2026-12-11/sd-09-map-goc/BRIEF.m
 `tools/alpha_to_terrain.py`, ảnh vào `art/maps/<map-id>/`, `duel_map.gd` (`Id`, terrain, `floor_bounds`,
 `floor_breakable`, `spawn`), luật biết lớp bất hoại, cảnh vẽ sân khoét ảnh theo `blast`, `arena.gd`, nút chọn sân
 `ui/hub.gd`, test `ui_smoke` và `match_rules_items`, tài liệu. Hỏi người dùng sân nào thay hoặc lưu trữ.
+
+Việc tồn từ cổng B SD-09 (làm lúc tích hợp): viền hố thang trên bậc đá của đền bị sọc dọc và sót mẩu đá lơ lửng
+(`wind-temple/codex/b/07-lu-gach.png`); vệt gió 1 px trên trời tàu trông như vạch lỗi; vết nứt dọc sườn phải đền.
 
 ## 8. Quy ước tệp
 
@@ -183,3 +188,5 @@ Khi gặp vấn đề mới (người dùng chê, số đo sai, Codex làm lệc
 | 2026-12-11 | Đền | Hoa văn mây lặp | Một mẫu đóng nhiều lần | Không lặp hoa văn (mục 4) |
 | 2026-12-11 | Đền | Công cụ báo bậc ở mép mái | Mái rộng hơn khoảng `chan.json` | Khoảng chặn phủ cả mái, xà (mục 3) |
 | 2026-12-11 | Đền | Cầu 40 px không thủng | Sàn dày hơn hố r28 | Bảng độ dày sàn (mục 2) |
+| 2026-12-11 | Tàu, đền | Khung vẽ GPU 16–20 ms, không đạt 4 ms | Máy đo dựng hình phần mềm; Cầu Vồng 67 ms | CPU < 4 ms, GPU so tỉ lệ Cầu Vồng (mục 6) |
+| 2026-12-11 | Đền | Viền hố Lu Gạch trên bậc bị sọc dọc | Mẫu viền thang kéo theo cột | Kiểm hố thang trên bậc, phóng ×4 (mục 6) |

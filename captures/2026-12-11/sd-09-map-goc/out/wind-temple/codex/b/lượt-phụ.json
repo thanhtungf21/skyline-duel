@@ -1,0 +1,22 @@
+[
+  {
+    "label": "Lu Gạch trên bậc thang",
+    "target": [
+      1062.0,
+      540.0
+    ],
+    "weapon": "weapon_brick",
+    "angle": 34,
+    "power": 41.75,
+    "seat": 0,
+    "impact": [
+      1062.0,
+      540.0
+    ],
+    "lost": [
+      0,
+      0
+    ],
+    "cut": true
+  }
+]

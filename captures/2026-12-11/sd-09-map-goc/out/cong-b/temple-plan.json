@@ -1,0 +1,87 @@
+[
+  {
+    "label": "Trúng trực tiếp P2",
+    "target": [
+      1226,
+      442
+    ],
+    "angle": 61,
+    "power": 54.25
+  },
+  {
+    "label": "Mái và xà cổng",
+    "target": [
+      798,
+      448
+    ],
+    "angle": 43,
+    "power": 29.75
+  },
+  {
+    "label": "Chân cột phải 1",
+    "target": [
+      790,
+      617
+    ],
+    "stage": {
+      "0": [
+        850,
+        615
+      ],
+      "1": [
+        1000,
+        500
+      ]
+    },
+    "facing": -1
+  },
+  {
+    "label": "Chân cột phải 2",
+    "target": [
+      779,
+      620
+    ],
+    "stage": {
+      "1": [
+        920,
+        620
+      ]
+    }
+  },
+  {
+    "label": "Hố trên cầu 1",
+    "target": [
+      877,
+      624
+    ],
+    "stage": {
+      "0": [
+        824,
+        620
+      ],
+      "1": [
+        1240,
+        440
+      ]
+    },
+    "weapon": "weapon_fruit"
+  },
+  {
+    "label": "Hố chồng trên cầu 2",
+    "target": [
+      890,
+      645
+    ],
+    "stage": {
+      "0": [
+        878,
+        624
+      ],
+      "1": [
+        952,
+        620
+      ]
+    },
+    "weapon": "weapon_tv"
+  }
+]

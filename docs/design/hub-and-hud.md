@@ -248,6 +248,15 @@ Tham chiếu Gunny cho vị trí đồng hồ góc cạnh thước lực, vạch
 - Khung P1/P2 ở góc trên ghép tên vũ khí, HP hiện tại/tối đa, thanh HP và Nộ. Nhãn nhỏ ở trên nhân vật giữ nhận diện khi theo dõi quỹ đạo; hiệu ứng có thời hạn như Băng gắn cạnh nhãn của người chịu hiệu ứng. Dùng màu và chữ cho ghế và trạng thái. Lượt, đồng hồ và hướng gió nằm giữa; minimap bên phải.
 - Mẫu tích lực có +1 đã chọn, thể lực 170/240, góc 42°, lực đang tích 62%, lực trước 58%. Mẫu nạp Băng có thể lực 90/240 và lực hiện tại 0%. Thanh di chuyển giữ ngân sách riêng. [HUD tích lực](../../screenshots/sd-02/hud-tich-luc-preview.png) · [HUD nạp Băng](../../screenshots/sd-02/hud-dan-bang-preview.png) · [Luật Hỗ trợ trận](../rules/health-and-skills.md)
 
+### Thước ngắm cạnh nhân vật (MB-18)
+
+Từ MB-18 P2 (2026-12-10) vũ khí giữ dáng cầm cố định nên góc ngắm không còn thấy qua hình vũ khí hay nét đứt từ nòng. `Arena._draw_aim_gauge` vẽ một cung 0–90° có vạch mỗi 15°, kim và nhãn góc làm tròn cạnh người đang ngắm:
+
+- Chỉ **hiển thị**; `angle_dial` ở dock vẫn là chỗ chỉnh góc. Hiện khi đang ngắm và khi còn chỉnh được góc viên +1/+2 kế tiếp; ẩn lúc đạn bay, khi hết trận, khi người bắn đã gục hoặc ngoài khung nhìn, và không vẽ cho bia ở Phòng tập.
+- Cung và nhãn dời qua khỏi vũ khí dài rồi nâng từng 8 px cho tới khi nằm trong sân (tránh thanh trên, dock) và tránh hai người, vũ khí, huy hiệu máu (`_fit_aim_gauge`).
+- Màu theo dock (`DOCK_TRACK`, `DOCK_FILL`, `GAUGE_MUTED`, `AMBER`): kim vàng cam. Trận local coi mọi ghế là lượt của mình, nên nhánh xanh nhạt "xem đối thủ" chưa dùng tới.
+- Không thêm nhánh giảm chuyển động.
+
 ## HUD phòng tập
 
 - Thẻ P2 thành thẻ **Bia**, với máu, số lần trúng và trạng thái vỡ trên các dòng riêng. Thẻ P1 ghi "Kỹ năng tắt" và làm mờ thanh thể lực khi kỹ năng tắt.

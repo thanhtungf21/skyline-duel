@@ -26,11 +26,13 @@ Tầm đo từ đầu nòng, và bệ có thể khác cao độ. Trên Bến Mâ
 
 ## Điểm phóng
 
-Súng cầm tay (Pháo, Lựu Đạn, Sấm Sét và năm mẫu cơ bản) xoay quanh nắm tay ([SD-11 MB-13](../plan/sd-11-model-b-migration.md), chốt R1 ngày 2026-12-10), nên điểm phóng đi theo góc ngắm như đầu nòng nhìn thấy:
+Có ba cách, chọn theo dữ liệu `hold` của vũ khí trong catalog (`MatchRules.muzzle_offset`):
 
-- Nắm tay cách vai `(3,5; −5,75)` một khoảng 20,5 đơn vị. Tay nâng 14° khi ngắm 0° và hạ dần tuyến tính còn 8° khi ngắm 90° (`MatchRules.hold_fist`).
-- Điểm phóng là nắm tay cộng vectơ nắm tay → đầu nòng của vũ khí, xoay theo góc ngắm (`MatchRules.hold_muzzle`). Vectơ nằm ở khóa `hold.muzzle_from_grip` của món trong catalog, đo từ ảnh vũ khí. Test `avatar_layers` chặn khi số trong catalog lệch ảnh. Pháo là `(16,24; −3,16)`: điểm phóng chạy từ `(39,6; −13,9)` ở 0° tới `(20,6; −24,8)` ở 90°.
-- Món ném, ống tiêu và màn hình (`hold.launch = "fixed"`) giữ điểm phóng cố định `(31, −17)` (`MatchRules.MUZZLE_OFFSET`).
+- **Dáng cầm cố định** ([SD-11 MB-18 P2](../plan/sd-11-model-b-migration.md#mb-18--tay-ngắn-theo-tỉ-lệ-ddtank-41), duyệt 2026-12-10): vũ khí có `hold.launch_point` giữ một điểm phóng cố định ở miệng nòng của dáng cầm, mọi góc ngắm. Hình vũ khí không xoay theo góc; góc chỉ đổi hướng bay. Hiện có Pháo `(42,158; −10,316)` (nghiêng 9°), Lựu Đạn `(41,222; −14,443)` và Sấm Sét `(35,659; −12,043)` (cùng nghiêng 15°), tính từ chân ở lưới 960×540. Dữ liệu `hold.pose` (`frame`, `tilt`, `fist`, `grip`, `bounds`) mô tả dáng để vẽ; không còn `muzzle_from_grip`. Test `avatar_layers` chặn khi nắm tay của dáng lệch tay vẽ hoặc luật không phóng từ `launch_point`.
+- **Súng cầm tay chưa có dáng cố định** (năm ống gió cơ bản) vẫn xoay quanh nắm tay ([SD-11 MB-13](../plan/sd-11-model-b-migration.md), R1 ngày 2026-12-10): nắm tay cách vai `(3,5; −5,75)` một khoảng 20,5 đơn vị, tay nâng 14° khi ngắm 0° và hạ tuyến tính còn 8° ở 90° (`MatchRules.hold_fist`). Điểm phóng là nắm tay cộng vectơ nắm tay → đầu nòng xoay theo góc (`MatchRules.hold_muzzle`), lấy từ `hold.muzzle_from_grip`. Nhánh này bỏ khi năm ống gió theo dáng cố định.
+- **Món ném, ống tiêu và màn hình** (`hold.launch = "fixed"`) giữ điểm phóng `(31, −17)` (`MatchRules.MUZZLE_OFFSET`).
+
+Vì hình vũ khí đứng yên, góc ngắm hiện bằng **thước ngắm** vẽ cạnh người đang ngắm (`Arena._draw_aim_gauge`, xem [HUD](../design/hub-and-hud.md#thước-ngắm-cạnh-nhân-vật-mb-18)); nét đứt từ nòng cũ đã bỏ. Vạch Rải của +1/+2 và đạn tỏa vẫn vẽ từ điểm phóng.
 
 Tọa độ tính khi nhìn sang phải, gốc ở chân, Y tăng xuống dưới. Khi nhìn sang trái, trục X lật. Loạt +1/+2 phóng từ góc của từng lượt.
 

@@ -953,11 +953,12 @@ func _check_charge_cycle(arena) -> void:
 	await _wait_for_turn_controls(arena)
 	arena.match_state.aim_ticks = 2
 	_key(KEY_SPACE, true)
-	await _frames(66)
+	var third_frames := roundi(arena.CHARGE_SECONDS / 3.0 / Rules.STEP)
+	await _frames(third_frames)
 	_check(absf(arena.power - 1.0 / 3.0) < 0.02 and not arena.charge_returning,
-		"After 1.1 seconds the power bar reaches one third at the slower speed")
+		"After a third of the charge time the power bar reaches one third")
 	var peak_frames := roundi(arena.CHARGE_SECONDS / Rules.STEP)
-	await _frames(peak_frames - 66 + 20)
+	await _frames(peak_frames - third_frames + 20)
 	_check(arena.charge_returning and arena.power > 0.0 and arena.power < 1.0 and arena.match_state.aim_ticks == 2,
 		"A held charge rebounds from full power even when the turn clock is nearly out")
 	var shown_power: float = arena.hud.power_value

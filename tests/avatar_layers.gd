@@ -376,7 +376,8 @@ func _check_held_arm() -> void:
 				"%s muzzle_from_grip %s matches its art %s" % [item.item_id, vector, art])
 	var canvas := Node2D.new()
 	root.add_child(canvas)
-	for weapon: String in ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_standard", "weapon_brick"]:
+	for weapon: String in ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_standard", "weapon_brick",
+			"weapon_minotaur"]:
 		for facing: float in [1.0, -1.0]:
 			for angle: float in [0.0, 15.0, 45.0, 65.0, 78.0, 90.0]:
 				var rig := BattleRig.new({"outfit": "outfit_male_pilot", "weapon": weapon}, Color.WHITE)
@@ -429,6 +430,7 @@ func _check_held_arm() -> void:
 					"%s reaches the grip at the drawn arm length" % label)
 	canvas.queue_free()
 	_check_hand_strips()
+	_check_minotaur_pow()
 
 
 ## MB-19 strips and release timing N1: the throw draws, aims, then winds up while the power charges, and
@@ -452,6 +454,24 @@ func _check_hand_strips() -> void:
 		"The thrown item leaves the hand on the release frame")
 	_check(HandLayer.frame("throw", "fire", 0.5, 0.13, true).id == "nem_theo_da",
 		"A pending volley keeps the follow-through")
+
+
+## Búa Minotaur Pow (2026-12-11): the hammer reaches the fist at the end of the draw, then the held art is
+## the upright bull head (dau_bo_cam.png, not the flying dau_bo.png), with a charge glow colour.
+func _check_minotaur_pow() -> void:
+	var hand := HandLayer.weapon(Catalog.weapon({"weapon": "weapon_minotaur"}))
+	_check(is_equal_approx(HandLayer.reach("throw"), 0.23), "The throw reaches the fist at 0.23 s")
+	_check(hand.get("pow_morph", false) and hand.has("pow_glow"), "Minotaur morphs and glows on a Pow")
+	var art := HandLayer.held_art("minotaur", hand, true)
+	var texture: Texture2D = art.texture
+	_check(texture.resource_path.ends_with("minotaur/dau_bo_cam.png"),
+		"Minotaur Pow holds the bull head drawn for the hand (%s)" % texture.resource_path)
+	var length: float = maxf(texture.get_width(), texture.get_height()) * art.scale
+	_check(absf(length - 24.0) < 0.1, "The held bull head is 24 battle units long (%.2f)" % length)
+	var entry := HandLayer.frame("throw", "draw", 0.6, 0.13)
+	var center := HandLayer.held_center(art, hand, entry, 1.0)
+	_check(center.distance_to(HandLayer._point(entry.grip)) < length,
+		"The Pow glow is centred on the bull head near the fist (%s)" % center)
 
 
 func _area(pieces: Array) -> float:

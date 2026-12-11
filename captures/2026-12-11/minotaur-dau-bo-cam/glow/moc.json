@@ -1,0 +1,12 @@
+{
+ "texture": "res://art/equipment/arsenal/minotaur/dau_bo_cam.png",
+ "size": [
+  172,
+  215
+ ],
+ "grip": [
+  84.4,
+  193.0
+ ],
+ "scale": 0.11163
+}

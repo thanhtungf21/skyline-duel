@@ -1,0 +1,366 @@
+{
+  "xoay": {
+    "960": {
+      "Ảnh bay": {
+        "Phi công nam": [
+          {
+            "covered": 77,
+            "skin": 235
+          },
+          {
+            "covered": 61,
+            "skin": 235
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 40,
+            "skin": 114
+          },
+          {
+            "covered": 33,
+            "skin": 114
+          }
+        ]
+      },
+      "P1 · Đuốc": {
+        "Phi công nam": [
+          {
+            "covered": 50,
+            "skin": 235
+          },
+          {
+            "covered": 2,
+            "skin": 235
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 49,
+            "skin": 114
+          },
+          {
+            "covered": 22,
+            "skin": 114
+          }
+        ]
+      },
+      "P2 · Gọn": {
+        "Phi công nam": [
+          {
+            "covered": 65,
+            "skin": 235
+          },
+          {
+            "covered": 2,
+            "skin": 235
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 55,
+            "skin": 114
+          },
+          {
+            "covered": 24,
+            "skin": 114
+          }
+        ]
+      },
+      "P3 · Cán búa hóa bò": {
+        "Phi công nam": [
+          {
+            "covered": 55,
+            "skin": 235
+          },
+          {
+            "covered": 2,
+            "skin": 235
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 47,
+            "skin": 114
+          },
+          {
+            "covered": 14,
+            "skin": 114
+          }
+        ]
+      }
+    },
+    "640": {
+      "Ảnh bay": {
+        "Phi công nam": [
+          {
+            "covered": 37,
+            "skin": 102
+          },
+          {
+            "covered": 25,
+            "skin": 96
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 15,
+            "skin": 43
+          },
+          {
+            "covered": 13,
+            "skin": 38
+          }
+        ]
+      },
+      "P1 · Đuốc": {
+        "Phi công nam": [
+          {
+            "covered": 21,
+            "skin": 102
+          },
+          {
+            "covered": 0,
+            "skin": 96
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 18,
+            "skin": 43
+          },
+          {
+            "covered": 9,
+            "skin": 38
+          }
+        ]
+      },
+      "P2 · Gọn": {
+        "Phi công nam": [
+          {
+            "covered": 28,
+            "skin": 102
+          },
+          {
+            "covered": 0,
+            "skin": 96
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 19,
+            "skin": 43
+          },
+          {
+            "covered": 9,
+            "skin": 38
+          }
+        ]
+      },
+      "P3 · Cán búa hóa bò": {
+        "Phi công nam": [
+          {
+            "covered": 23,
+            "skin": 102
+          },
+          {
+            "covered": 0,
+            "skin": 96
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 16,
+            "skin": 43
+          },
+          {
+            "covered": 5,
+            "skin": 38
+          }
+        ]
+      }
+    }
+  },
+  "upright": {
+    "960": {
+      "Ảnh bay": {
+        "Phi công nam": [
+          {
+            "covered": 77,
+            "skin": 235
+          },
+          {
+            "covered": 61,
+            "skin": 235
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 40,
+            "skin": 114
+          },
+          {
+            "covered": 33,
+            "skin": 114
+          }
+        ]
+      },
+      "P1 · Đuốc": {
+        "Phi công nam": [
+          {
+            "covered": 132,
+            "skin": 235
+          },
+          {
+            "covered": 91,
+            "skin": 235
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 64,
+            "skin": 114
+          },
+          {
+            "covered": 55,
+            "skin": 114
+          }
+        ]
+      },
+      "P2 · Gọn": {
+        "Phi công nam": [
+          {
+            "covered": 133,
+            "skin": 235
+          },
+          {
+            "covered": 96,
+            "skin": 235
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 79,
+            "skin": 114
+          },
+          {
+            "covered": 58,
+            "skin": 114
+          }
+        ]
+      },
+      "P3 · Cán búa hóa bò": {
+        "Phi công nam": [
+          {
+            "covered": 131,
+            "skin": 235
+          },
+          {
+            "covered": 95,
+            "skin": 235
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 76,
+            "skin": 114
+          },
+          {
+            "covered": 53,
+            "skin": 114
+          }
+        ]
+      }
+    },
+    "640": {
+      "Ảnh bay": {
+        "Phi công nam": [
+          {
+            "covered": 37,
+            "skin": 102
+          },
+          {
+            "covered": 25,
+            "skin": 96
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 15,
+            "skin": 43
+          },
+          {
+            "covered": 13,
+            "skin": 38
+          }
+        ]
+      },
+      "P1 · Đuốc": {
+        "Phi công nam": [
+          {
+            "covered": 49,
+            "skin": 102
+          },
+          {
+            "covered": 34,
+            "skin": 96
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 27,
+            "skin": 43
+          },
+          {
+            "covered": 20,
+            "skin": 38
+          }
+        ]
+      },
+      "P2 · Gọn": {
+        "Phi công nam": [
+          {
+            "covered": 60,
+            "skin": 102
+          },
+          {
+            "covered": 36,
+            "skin": 96
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 33,
+            "skin": 43
+          },
+          {
+            "covered": 19,
+            "skin": 38
+          }
+        ]
+      },
+      "P3 · Cán búa hóa bò": {
+        "Phi công nam": [
+          {
+            "covered": 55,
+            "skin": 102
+          },
+          {
+            "covered": 40,
+            "skin": 96
+          }
+        ],
+        "Nhẫn Giả Gió": [
+          {
+            "covered": 30,
+            "skin": 43
+          },
+          {
+            "covered": 21,
+            "skin": 38
+          }
+        ]
+      }
+    }
+  }
+}

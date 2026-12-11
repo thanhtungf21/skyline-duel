@@ -125,6 +125,76 @@ static func draw_held(canvas: CanvasItem, world: Transform2D, art: Dictionary, h
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+## Centre of the held item as draw_held places it, in battle units (before the fighter's world transform).
+static func held_center(art: Dictionary, hand: Dictionary, entry: Dictionary, travel: float) -> Vector2:
+	var degrees := lerpf(float(hand.back_angle), float(hand.angle), travel) + float(entry.swivel)
+	var at := _point(hand.back_mount).lerp(_point(entry.grip), travel)
+	var texture: Texture2D = art.texture
+	return at + ((texture.get_size() * 0.5 - art.grip) * art.scale).rotated(deg_to_rad(degrees))
+
+
+## Seconds into the charge at which the held item reaches the fist (end of the draw, before the wind-up).
+static func reach(action: String) -> float:
+	var total := 0.0
+	var strip: Array = DATA.data.strips[action]
+	for entry: Dictionary in strip.slice(1, _index(strip, RELEASE[action])):
+		if not entry.id in WIND_UP:
+			total += entry.ms / 1000.0
+	return total
+
+
+## Pow charge glow behind a held item (Búa Minotaur, "pow_glow" in the catalog hand): a soft radial glow
+## pulsing at 4 Hz that grows and brightens with the charge (0..1), and four embers rising from it.
+static func draw_pow_glow(canvas: CanvasItem, world: Transform2D, center: Vector2, radius: float, color: Color,
+		charge: float, age: float) -> void:
+	var pulse := 0.5 + 0.5 * sin(age * TAU * 4.0)
+	var size := radius * lerpf(0.85, 1.3, charge) * (1.0 + 0.1 * pulse)
+	var alpha := lerpf(0.55, 0.95, charge) * (0.75 + 0.25 * pulse)
+	canvas.draw_set_transform_matrix(world)
+	canvas.draw_texture_rect(_glow_texture(), Rect2(center - Vector2.ONE * size, Vector2.ONE * size * 2.0), false,
+		Color(color, alpha))
+	var ember := color.lightened(0.45)
+	for index in 4:
+		var phase := fposmod(age * 1.1 + index * 0.25, 1.0)
+		var x := center.x + (index - 1.5) * radius * 0.45 + sin(index * 2.3 + age * 5.0) * radius * 0.08
+		var y := center.y - radius * 0.2 - phase * radius * 1.3
+		canvas.draw_circle(Vector2(x, y), lerpf(1.2, 0.4, phase), Color(ember, (1.0 - phase) * alpha), true, -1.0, true)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Burst when the held item turns into its Pow art: a white-hot flash and a ring that widen over 0.12 s.
+static func draw_pow_burst(canvas: CanvasItem, world: Transform2D, center: Vector2, radius: float, color: Color,
+		age: float) -> void:
+	if age < 0.0 or age >= 0.12:
+		return
+	var k := age / 0.12
+	var size := radius * (0.6 + 1.0 * k)
+	canvas.draw_set_transform_matrix(world)
+	canvas.draw_texture_rect(_glow_texture(), Rect2(center - Vector2.ONE * size, Vector2.ONE * size * 2.0), false,
+		Color(1.0, 0.95, 0.88, (1.0 - k) * 0.9))
+	canvas.draw_arc(center, radius * (0.5 + 1.1 * k), 0.0, TAU, 40, Color(color.lightened(0.5), 1.0 - k),
+		0.3 + 1.2 * (1.0 - k), true)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+static var _glow: GradientTexture2D
+
+
+static func _glow_texture() -> GradientTexture2D:
+	if _glow == null:
+		var gradient := Gradient.new()
+		gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		gradient.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.45), Color(1, 1, 1, 0)])
+		_glow = GradientTexture2D.new()
+		_glow.gradient = gradient
+		_glow.fill = GradientTexture2D.FILL_RADIAL
+		_glow.fill_from = Vector2(0.5, 0.5)
+		_glow.fill_to = Vector2(1.0, 0.5)
+		_glow.width = 64
+		_glow.height = 64
+	return _glow
+
+
 static func fist(frame_id: String) -> Vector2:
 	return _point(DATA.data.frames[frame_id].near_fist)
 

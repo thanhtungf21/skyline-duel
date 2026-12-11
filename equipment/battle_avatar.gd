@@ -17,6 +17,7 @@ const MOTION := {
 	"grenade": Vector3(0.23, 0.13, 0.20),
 	"lightning": Vector3(0.18, 0.09, 0.18),
 	"brick": Vector3(0.23, 0.13, 0.25),
+	"minotaur": Vector3(0.23, 0.13, 0.25),
 }
 const CRAWL_STRIDE := 62.0
 var _crawl_distance := 0.0
@@ -207,7 +208,7 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 		_draw_item_glow(canvas, p.drawn_feet, scale_factor)
 	if p.has("hand_over_head"):
 		var late: Array = p.hand_over_head
-		HandLayer.draw_held(canvas, p.profile_world, late[0], hand, late[1], late[2], tint)
+		_draw_held_with_glow(canvas, p.profile_world, late[0], hand, late[1], late[2], tint, late[3], "item")
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -388,9 +389,7 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 			"style_b": p.get("style_b", false)}, true)
 	if not item.get("one_hand", false):
 		_draw_prone_arm(canvas, p, far_palm, true, tint.darkened(0.15))
-	if id == "minotaur" and holding:
-		pass # The hammer leaves the back and is drawn in the hand as the payload below.
-	elif style == "kit" and holding:
+	if style == "kit" and holding:
 		WeaponArt.opened_kit(canvas, id, local * transfer, tint)
 	elif style != "quiver":
 		var anchor_shift := size * (pivot - Vector2(0.5, 0.55)) * (1.0 - settled)
@@ -429,13 +428,22 @@ func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dicti
 	# A thrown brick does not come back to the hand: the jar on the back holds the next one.
 	var stays: bool = hand.get("carry", "") == "stay"
 	if travel >= 0.0 and (charging or not stays or travel >= 1.0):
-		var held := HandLayer.held_art(id, hand, _pow_held)
+		# pow_morph (Búa Minotaur): the hammer leaves the back as itself and turns into the Pow art in the fist.
+		var pow_art: bool = _pow_held and (travel >= 1.0 or not hand.get("pow_morph", false))
+		var held := HandLayer.held_art(id, hand, pow_art)
 		# A short thrown item (Lu Gạch) would vanish behind the head while winding up: it is raised
 		# beside the cheek, drawn after the head (_draw_weapon_pose).
+		var glow := {}
+		if pow_art and charging and hand.has("pow_glow"):
+			glow = {"color": Color(hand.pow_glow), "charge": clampf(float(options.get("charge", 0.0)), 0.0, 1.0),
+				"age": _charge_age, "morph": _charge_age - HandLayer.reach(hand.action)}
 		if hand.get("over_head", false) and entry.id in HandLayer.WIND_UP:
-			p.hand_over_head = [held, entry, travel]
+			# The glow stays behind the head (it would tint the face); the item and the burst go over it.
+			if not glow.is_empty():
+				_draw_held_with_glow(canvas, world, held, hand, entry, travel, tint, glow, "glow")
+			p.hand_over_head = [held, entry, travel, glow]
 		else:
-			HandLayer.draw_held(canvas, world, held, hand, entry, travel, tint)
+			_draw_held_with_glow(canvas, world, held, hand, entry, travel, tint, glow)
 	HandLayer.draw_arm(canvas, world, body, entry.id, "gan", tint)
 	if float(entry.travel) == 1.0 and HandLayer.has_fingers(entry.id):
 		HandLayer.draw_arm(canvas, world, body, entry.id, "ngon", tint)
@@ -447,6 +455,23 @@ func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dicti
 		HandLayer.draw_effect(canvas, world, "pow-halo", Vector2(entry.grip[0], entry.grip[1]), tint)
 	elif effect.begins_with("swing"):
 		HandLayer.draw_effect(canvas, world, effect, HandLayer.throw_release(), tint)
+
+
+## The held item of the hand layer, with the Pow charge glow behind it and the morph burst over it
+## when `glow` is set (Búa Minotaur). `part` draws only the glow ("glow") or only the item and burst ("item").
+func _draw_held_with_glow(canvas: CanvasItem, world: Transform2D, held: Dictionary, hand: Dictionary,
+		entry: Dictionary, travel: float, tint: Color, glow: Dictionary, part := "all") -> void:
+	if glow.is_empty():
+		HandLayer.draw_held(canvas, world, held, hand, entry, travel, tint)
+		return
+	var center := HandLayer.held_center(held, hand, entry, travel)
+	var texture: Texture2D = held.texture
+	var radius: float = maxf(texture.get_width(), texture.get_height()) * held.scale * 0.85
+	if part != "item":
+		HandLayer.draw_pow_glow(canvas, world, center, radius, glow.color * tint, glow.charge, glow.age)
+	if part != "glow":
+		HandLayer.draw_held(canvas, world, held, hand, entry, travel, tint)
+		HandLayer.draw_pow_burst(canvas, world, center, radius, glow.color * tint, glow.morph)
 
 
 ## MB-18 P2 fixed hold of the equipped weapon from its catalog "hold": frame, tilt (degrees above

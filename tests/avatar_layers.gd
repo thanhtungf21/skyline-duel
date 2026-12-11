@@ -222,7 +222,7 @@ func _check_prone_ground_pose() -> void:
 	for gear: Dictionary in [
 		{"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"},
 		{"outfit": "outfit_female_courier", "weapon": "weapon_fruit"},
-		{"frame": "male", "hat": "hat_aviator", "weapon": "weapon_standard"},
+		{"frame": "male", "hat": "hat_aviator", "weapon": "weapon_lightning"},
 	]:
 		var rig := BattleRig.new(gear, Color.WHITE)
 		for direction in [-1.0, 1.0]:
@@ -333,50 +333,38 @@ func _check_b_frame_aspect() -> void:
 
 func _check_weapon_transfer() -> void:
 	var rig := BattleRig.new(Catalog.starter())
-	rig.advance_weapon(BattleRig.DRAW_TIME * 0.5, true)
+	var draw: float = rig._timing(rig._weapon_id()).x
+	rig.advance_weapon(draw * 0.5, true)
 	_check(is_equal_approx(rig._weapon_travel(true, false, false), 0.5),
-		"The standard weapon moves through the shoulder on its way to the hand")
-	rig.advance_weapon(BattleRig.DRAW_TIME * 0.5, false)
-	_check(rig._weapon_travel(true, false, false) == 0.0, "Cancelling charge returns the standard weapon to its mount")
+		"A carried weapon moves through the shoulder on its way to the hand")
+	rig.advance_weapon(draw * 0.5, false)
+	_check(rig._weapon_travel(true, false, false) == 0.0, "Cancelling charge returns the weapon to its mount")
 	rig.play_fire(45.0)
 	rig.advance_ground(0.4, true, 0.0)
 	_check(rig._weapon_travel(true, false, true) == 1.0, "The weapon stays in hand between extra shots")
 	rig.play_fire(45.0)
-	rig.advance_ground(0.2, true, 0.0)
+	var timing: Vector3 = rig._timing(rig._weapon_id())
+	rig.advance_ground(timing.y + timing.z * 0.5, true, 0.0)
 	_check(is_equal_approx(rig._weapon_travel(true, true, false), 0.5), "The final shot returns the weapon through the shoulder")
 
 
-## MB-13 (R1): held guns without a fixed pose turn about the fist. The rules' shoulder is the B body's,
-## each weapon's catalog grip vector matches its art, the grip lands on the rules' fist at every aim
-## angle, and the two arm pieces reach it at their drawn length (no stretching).
-## MB-18 P2: weapons with a fixed pose keep it at every angle: the grip sits on the pose's fist, the
-## Pilot body uses the frame with the arm drawn in, and the rules launch from the pose's muzzle lip.
+## MB-18 P2, MB-19: every held gun (barrel, staff) is drawn by the hand layer and carries a launch point;
+## it keeps its pose at every angle, and the rules launch from that point. Weapons that are not held keep
+## the rules' fixed launch point.
 func _check_held_arm() -> void:
-	_check(MatchRules.HOLD_SHOULDER.distance_to(StyleArt.shoulder()) < 0.01,
-		"The rules' hold shoulder %s is the B body's %s" % [MatchRules.HOLD_SHOULDER, StyleArt.shoulder()])
-	var lengths := StyleArt.arm_lengths(false)
-	_check(MatchRules.HOLD_REACH < lengths.x + lengths.y,
-		"The fist reach %.2f fits the drawn arm %.2f" % [MatchRules.HOLD_REACH, lengths.x + lengths.y])
-	var weapons := []
 	for item: Dictionary in Catalog.options("weapon"):
-		weapons.append(item.item_id)
 		var rig := BattleRig.new({"outfit": "outfit_male_pilot", "weapon": item.item_id}, Color.WHITE)
 		var id := rig._weapon_id()
 		var held: bool = BattleRig.WeaponArt.item(id).get("style", "barrel") in ["barrel", "staff"]
 		var hold: Dictionary = item.get("hold", {})
-		_check(hold.get("launch", "fist") == ("fist" if held else "fixed"),
-			"%s declares how it is held (%s)" % [item.item_id, "fist" if held else "fixed"])
-		if held and (hold.has("pose") or hold.has("hand")):
-			_check(hold.get("launch_point", []).size() == 2 and not hold.has("muzzle_from_grip"),
-				"%s has a fixed pose with a launch point and no grip vector" % item.item_id)
-		elif held:
-			var vector: Array = hold.get("muzzle_from_grip", [])
-			var art := rig.muzzle_from_grip(id)
-			_check(vector.size() == 2 and Vector2(vector[0], vector[1]).distance_to(art) < 0.01,
-				"%s muzzle_from_grip %s matches its art %s" % [item.item_id, vector, art])
+		if held:
+			_check(hold.has("hand") and hold.get("launch_point", []).size() == 2,
+				"%s is a held gun with a hand layer and a launch point" % item.item_id)
+		_check(not hold.has("pose") and not hold.has("muzzle_from_grip") and not hold.has("launch"),
+			"%s carries no data of the old fist-turning hold" % item.item_id)
 	var canvas := Node2D.new()
 	root.add_child(canvas)
-	for weapon: String in ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_standard", "weapon_brick"]:
+	for weapon: String in ["weapon_cannon", "weapon_grenade", "weapon_lightning", "weapon_brick"]:
 		for facing: float in [1.0, -1.0]:
 			for angle: float in [0.0, 15.0, 45.0, 65.0, 78.0, 90.0]:
 				var rig := BattleRig.new({"outfit": "outfit_male_pilot", "weapon": weapon}, Color.WHITE)
@@ -401,32 +389,9 @@ func _check_held_arm() -> void:
 					duel.weapons[0] = Catalog.weapon({"weapon": weapon}).get("combat", {}).duplicate()
 					duel.weapons[0].merge(Catalog.weapon({"weapon": weapon}).get("hold", {}), true)
 					var launch: Vector2 = HandLayer.throw_release() if hand.action == "throw" else fixed.launch_point
-					_check(duel.muzzle_offset(0, angle).distance_to(launch) < 0.001,
+					_check(duel.muzzle_offset(0).distance_to(launch) < 0.001,
 						"%s launches from the hand layer's point %s" % [label, launch])
 					continue
-				if not fixed.is_empty():
-					_check(probe.get("fixed", false) and probe.get("hold_gun", false),
-						"%s draws the fixed pose on the Pilot holding frame" % label)
-					_check(Vector2(probe.get("grip", Vector2.INF)).distance_to(fixed.fist) < 0.01,
-						"%s keeps the grip %s on the pose's fist %s" % [label, probe.get("grip"), fixed.fist])
-					var duel := MatchRules.new(1)
-					duel.weapons[0] = Catalog.weapon({"weapon": weapon}).get("combat", {}).duplicate()
-					duel.weapons[0].merge(Catalog.weapon({"weapon": weapon}).get("hold", {}), true)
-					_check(duel.muzzle_offset(0, angle).distance_to(fixed.launch_point) < 0.001,
-						"%s launches from the pose's muzzle lip %s" % [label, fixed.launch_point])
-					continue
-				if not probe.has("near_palm"):
-					_check(false, "%s draws the held arm" % label)
-					continue
-				var local: Transform2D = probe.local
-				var fist: Vector2 = local.affine_inverse() * (rig.visual_feet(feet)
-					+ MatchRules.hold_fist(angle) * Vector2(facing, 1.0))
-				var palm: Vector2 = probe.near_palm
-				_check(probe.style_b and palm.distance_to(fist) < 0.05,
-					"%s puts the grip %s on the rules' fist %s" % [label, palm, fist])
-				var joints := StyleArt.arm_joints(probe.near_shoulder, palm)
-				_check(joints[1].distance_to(palm) < 0.05,
-					"%s reaches the grip at the drawn arm length" % label)
 	canvas.queue_free()
 	_check_hand_strips()
 
@@ -585,19 +550,19 @@ func _check_hair_under_hats() -> void:
 
 
 func _check_weapon_poses() -> void:
-	var rig := Rig.new({"weapon": "weapon_brass", "shirt": "shirt_commander"})
+	var rig := Rig.new({"weapon": "weapon_lightning", "shirt": "shirt_commander"})
 	var idle := rig.pose(Vector2.ZERO)
 	var aiming := rig.pose(Vector2.ZERO, -1.0, 60.0, 1.0, {"aiming": true})
 	_check(idle.weapon_art.is_empty() and idle.arm == idle.body
 		and aiming.weapon_art.is_empty() and aiming.arm == aiming.body,
 		"Preview and angle adjustment leave the arm at rest with the sleeve")
 	var charging := rig.pose(Vector2.ZERO, -1.0, 60.0, 1.0, {"charging": true})
-	_check(charging.weapon_art == "weapon_brass" and charging.arm != charging.body,
+	_check(charging.weapon_art == "weapon_lightning" and charging.arm != charging.body,
 		"The equipped weapon is raised from the start of the charge")
 	_check(rig.pose(Vector2.ZERO).weapon_art.is_empty(), "Cancelling the charge puts the weapon away")
 	rig.play_fire(60.0)
 	var firing := rig.pose(Vector2.ZERO)
-	_check(firing.weapon_art == "weapon_brass" and is_equal_approx(firing.weapon.get_rotation(), -deg_to_rad(60.0)),
+	_check(firing.weapon_art == "weapon_lightning" and is_equal_approx(firing.weapon.get_rotation(), -deg_to_rad(60.0)),
 		"The firing pose keeps the angle of the shot")
 	for blocked in [{"frozen": true}, {"finished": true}]:
 		_check(rig.pose(Vector2.ZERO, 1.0, 60.0, 1.0, blocked).weapon_art.is_empty(),
@@ -609,7 +574,7 @@ func _check_weapon_poses() -> void:
 	_check(rig.visible_art("weapon").is_empty() and rig.pose(Vector2.ZERO).weapon_art.is_empty(),
 		"An empty weapon slot has no preview art")
 	rig.play_fire()
-	_check(rig.pose(Vector2.ZERO).weapon_art == "weapon_standard", "An empty slot still uses the standard attack")
+	_check(rig.pose(Vector2.ZERO).weapon_art == "weapon_lightning", "An empty slot still uses the default weapon, Sấm Sét")
 	rig.advance(0.01, false)
 	var down := rig.pose(Vector2.ZERO)
 	_check(down.weapon_art.is_empty() and down.arm == down.body, "A KO ends the weapon pose")

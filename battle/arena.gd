@@ -1321,7 +1321,7 @@ func _draw() -> void:
 
 	_draw_aim_gauge()
 	if match_state.phase == MatchRules.Phase.AIM:
-		var origin := match_state.muzzle(angle)
+		var origin := match_state.muzzle()
 		var facing := _facing(match_state.active)
 		var active_color: Color = UI.PLAYERS[match_state.active]
 		if match_state.ammo == MatchRules.Ammo.FREEZE:

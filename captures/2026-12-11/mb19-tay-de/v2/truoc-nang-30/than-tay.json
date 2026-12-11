@@ -1,0 +1,2085 @@
+{
+  "canvas": [
+    740,
+    500
+  ],
+  "origin": [
+    174,
+    457
+  ],
+  "px_per_unit": 21.7421,
+  "H": 33.0,
+  "shoulders": {
+    "gan": [
+      3.5,
+      -5.75
+    ],
+    "xa": [
+      2.0,
+      -6.6
+    ]
+  },
+  "throw_release": [
+    21.4,
+    -8.6
+  ],
+  "palette": {
+    "cloth": [
+      "#1b798f",
+      "#07627b",
+      "#021f3c"
+    ],
+    "skin": [
+      "#fbc09c",
+      "#e99575",
+      "#492b2a"
+    ],
+    "cloth_samples": [
+      [
+        247,
+        124
+      ],
+      [
+        265,
+        132
+      ],
+      [
+        210,
+        99
+      ]
+    ],
+    "skin_samples": [
+      [
+        248,
+        159
+      ],
+      [
+        245,
+        405
+      ]
+    ],
+    "skin_highlight": "#ffdbc2",
+    "cloth_source": "art/equipment/body/chuan/body_hold.png",
+    "skin_source": "art/equipment/body/chuan/head_side.png"
+  },
+  "body": {
+    "rect": [
+      -21.020568,
+      -15.775836,
+      30.539828259459757,
+      16.281775909410776
+    ],
+    "file": "sprite/pilot-torso.png",
+    "image_size": [
+      332,
+      177
+    ],
+    "hold_origin": [
+      137,
+      177
+    ],
+    "source_rect": [
+      137,
+      177,
+      664,
+      354
+    ]
+  },
+  "head": [
+    {
+      "rect": [
+        -18.25583925072046,
+        -48.6275517077252,
+        51.306221671469736,
+        48.150302939481264
+      ],
+      "file": "sprite/pilot-head_side.png",
+      "source": null,
+      "image_size": [
+        569,
+        534
+      ]
+    },
+    {
+      "rect": [
+        -18.25583925072046,
+        -48.6275517077252,
+        51.306221671469736,
+        48.150302939481264
+      ],
+      "file": "sprite/pilot-hair_side.png",
+      "source": null,
+      "image_size": [
+        569,
+        534
+      ]
+    }
+  ],
+  "arms": {
+    "chong_cam": {
+      "near_fist": [
+        12.0,
+        -8.6
+      ],
+      "far_fist": [
+        9.6,
+        -8.2
+      ],
+      "elbow_side": "down",
+      "near_elbow": [
+        8.825,
+        -2.44
+      ],
+      "far_elbow": [
+        6.347,
+        -2.081
+      ],
+      "reach_H": 0.272,
+      "fingers": false,
+      "ddtank": "STAND 0",
+      "seconds": null,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            166,
+            543,
+            454
+          ],
+          "cloth_mask": "sprite/chong_cam-gan-vai.png",
+          "file": "sprite/chong_cam-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            175,
+            490,
+            433
+          ],
+          "cloth_mask": "sprite/chong_cam-xa-vai.png",
+          "file": "sprite/chong_cam-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            283,
+            441,
+            454
+          ],
+          "file": "sprite/chong_cam-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            265,
+            388,
+            433
+          ],
+          "file": "sprite/chong_cam-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            328,
+            166,
+            543,
+            375
+          ],
+          "file": "sprite/chong_cam-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "ban_rut": {
+      "near_fist": [
+        13.6,
+        -6.9
+      ],
+      "far_fist": [
+        10.6,
+        -6.6
+      ],
+      "elbow_side": "down",
+      "near_elbow": [
+        8.6,
+        -2.102
+      ],
+      "far_elbow": [
+        5.793,
+        -1.608
+      ],
+      "reach_H": 0.308,
+      "fingers": true,
+      "ddtank": "SHOWGUN 19-20",
+      "seconds": 0.09,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            203,
+            577,
+            463
+          ],
+          "cloth_mask": "sprite/ban_rut-gan-vai.png",
+          "file": "sprite/ban_rut-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            210,
+            512,
+            439
+          ],
+          "cloth_mask": "sprite/ban_rut-xa-vai.png",
+          "file": "sprite/ban_rut-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            284,
+            440,
+            463
+          ],
+          "file": "sprite/ban_rut-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            265,
+            380,
+            439
+          ],
+          "file": "sprite/ban_rut-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "ngon": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            526,
+            227,
+            581,
+            373
+          ],
+          "file": "sprite/ban_rut-ngon.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            363,
+            203,
+            577,
+            412
+          ],
+          "file": "sprite/ban_rut-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "ban_ngam": {
+      "near_fist": [
+        15.03,
+        -5.09
+      ],
+      "far_fist": [
+        11.4,
+        -5.0
+      ],
+      "elbow_side": "down",
+      "near_elbow": [
+        8.706,
+        -2.256
+      ],
+      "far_elbow": [
+        5.486,
+        -1.388
+      ],
+      "reach_H": 0.35,
+      "fingers": true,
+      "ddtank": "SHOWGUN 21",
+      "seconds": 0.09,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            243,
+            608,
+            463
+          ],
+          "cloth_mask": "sprite/ban_ngam-gan-vai.png",
+          "file": "sprite/ban_ngam-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            245,
+            530,
+            458
+          ],
+          "cloth_mask": "sprite/ban_ngam-xa-vai.png",
+          "file": "sprite/ban_ngam-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            284,
+            434,
+            463
+          ],
+          "file": "sprite/ban_ngam-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            265,
+            368,
+            458
+          ],
+          "file": "sprite/ban_ngam-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "ngon": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            557,
+            266,
+            613,
+            412
+          ],
+          "file": "sprite/ban_ngam-ngon.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            394,
+            243,
+            608,
+            451
+          ],
+          "file": "sprite/ban_ngam-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "ban_giat": {
+      "near_fist": [
+        13.05,
+        -5.2
+      ],
+      "far_fist": [
+        10.2,
+        -5.05
+      ],
+      "elbow_side": "down",
+      "near_elbow": [
+        7.56,
+        -0.972
+      ],
+      "far_elbow": [
+        4.64,
+        -0.913
+      ],
+      "reach_H": 0.29,
+      "fingers": true,
+      "ddtank": "SHOT 22",
+      "seconds": 0.045,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            240,
+            565,
+            486
+          ],
+          "cloth_mask": "sprite/ban_giat-gan-vai.png",
+          "file": "sprite/ban_giat-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            168,
+            244,
+            503,
+            462
+          ],
+          "cloth_mask": "sprite/ban_giat-xa-vai.png",
+          "file": "sprite/ban_giat-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            284,
+            416,
+            486
+          ],
+          "file": "sprite/ban_giat-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            168,
+            264,
+            352,
+            462
+          ],
+          "file": "sprite/ban_giat-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "ngon": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            514,
+            264,
+            570,
+            410
+          ],
+          "file": "sprite/ban_giat-ngon.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            351,
+            240,
+            565,
+            449
+          ],
+          "file": "sprite/ban_giat-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "ban_giu": {
+      "near_fist": [
+        14.04,
+        -5.15
+      ],
+      "far_fist": [
+        10.8,
+        -5.0
+      ],
+      "elbow_side": "down",
+      "near_elbow": [
+        8.133,
+        -1.526
+      ],
+      "far_elbow": [
+        5.055,
+        -1.125
+      ],
+      "reach_H": 0.32,
+      "fingers": true,
+      "ddtank": "STOPSHOT 23",
+      "seconds": 0.045,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            241,
+            587,
+            477
+          ],
+          "cloth_mask": "sprite/ban_giu-gan-vai.png",
+          "file": "sprite/ban_giu-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            168,
+            245,
+            516,
+            461
+          ],
+          "cloth_mask": "sprite/ban_giu-xa-vai.png",
+          "file": "sprite/ban_giu-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            284,
+            426,
+            477
+          ],
+          "file": "sprite/ban_giu-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            168,
+            265,
+            360,
+            461
+          ],
+          "file": "sprite/ban_giu-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "ngon": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            535,
+            265,
+            591,
+            411
+          ],
+          "file": "sprite/ban_giu-ngon.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            372,
+            241,
+            587,
+            450
+          ],
+          "file": "sprite/ban_giu-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "nem_rut": {
+      "near_fist": [
+        13.5,
+        -8.1
+      ],
+      "far_fist": [
+        10.6,
+        -6.8
+      ],
+      "elbow_side": "down",
+      "near_elbow": [
+        9.033,
+        -2.801
+      ],
+      "far_elbow": [
+        5.91,
+        -1.698
+      ],
+      "reach_H": 0.311,
+      "fingers": true,
+      "ddtank": "SHOWTHROWS 28-29",
+      "seconds": 0.115,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            177,
+            575,
+            448
+          ],
+          "cloth_mask": "sprite/nem_rut-gan-vai.png",
+          "file": "sprite/nem_rut-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            206,
+            512,
+            437
+          ],
+          "cloth_mask": "sprite/nem_rut-xa-vai.png",
+          "file": "sprite/nem_rut-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            283,
+            450,
+            448
+          ],
+          "file": "sprite/nem_rut-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            265,
+            382,
+            437
+          ],
+          "file": "sprite/nem_rut-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "ngon": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            523,
+            201,
+            579,
+            347
+          ],
+          "file": "sprite/nem_rut-ngon.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            361,
+            177,
+            575,
+            386
+          ],
+          "file": "sprite/nem_rut-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "nem_ngam": {
+      "near_fist": [
+        14.9,
+        -7.58
+      ],
+      "far_fist": [
+        11.2,
+        -6.2
+      ],
+      "elbow_side": "down",
+      "near_elbow": [
+        9.334,
+        -3.452
+      ],
+      "far_elbow": [
+        5.923,
+        -1.709
+      ],
+      "reach_H": 0.35,
+      "fingers": true,
+      "ddtank": "SHOWTHROWS 30",
+      "seconds": 0.115,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            189,
+            606,
+            436
+          ],
+          "cloth_mask": "sprite/nem_ngam-gan-vai.png",
+          "file": "sprite/nem_ngam-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            219,
+            525,
+            440
+          ],
+          "cloth_mask": "sprite/nem_ngam-xa-vai.png",
+          "file": "sprite/nem_ngam-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            283,
+            455,
+            436
+          ],
+          "file": "sprite/nem_ngam-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            265,
+            382,
+            440
+          ],
+          "file": "sprite/nem_ngam-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "ngon": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            554,
+            212,
+            610,
+            358
+          ],
+          "file": "sprite/nem_ngam-ngon.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            391,
+            189,
+            606,
+            397
+          ],
+          "file": "sprite/nem_ngam-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "nem_lay_da_1": {
+      "near_fist": [
+        8.0,
+        -11.0
+      ],
+      "far_fist": [
+        13.4,
+        -5.6
+      ],
+      "elbow_side": "forward",
+      "near_elbow": [
+        9.589,
+        -4.255
+      ],
+      "far_elbow": [
+        7.608,
+        -9.405
+      ],
+      "reach_H": 0.21,
+      "fingers": true,
+      "ddtank": "THROWS 31",
+      "seconds": 0.025,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            200,
+            114,
+            456,
+            417
+          ],
+          "cloth_mask": "sprite/nem_lay_da_1-gan-vai.png",
+          "file": "sprite/nem_lay_da_1-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            217,
+            573,
+            440
+          ],
+          "cloth_mask": "sprite/nem_lay_da_1-xa-vai.png",
+          "file": "sprite/nem_lay_da_1-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            200,
+            283,
+            436,
+            417
+          ],
+          "file": "sprite/nem_lay_da_1-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            169,
+            217,
+            416,
+            363
+          ],
+          "file": "sprite/nem_lay_da_1-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "ngon": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            404,
+            138,
+            460,
+            284
+          ],
+          "file": "sprite/nem_lay_da_1-ngon.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            241,
+            114,
+            456,
+            323
+          ],
+          "file": "sprite/nem_lay_da_1-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "nem_lay_da_2": {
+      "near_fist": [
+        0.2,
+        -12.0
+      ],
+      "far_fist": [
+        15.0,
+        -5.4
+      ],
+      "elbow_side": "forward",
+      "near_elbow": [
+        7.046,
+        -10.921
+      ],
+      "far_elbow": [
+        8.257,
+        -7.0
+      ],
+      "reach_H": 0.214,
+      "fingers": true,
+      "ddtank": "THROWS 32",
+      "seconds": 0.025,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            71,
+            93,
+            375,
+            381
+          ],
+          "cloth_mask": "sprite/nem_lay_da_2-gan-vai.png",
+          "file": "sprite/nem_lay_da_2-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            167,
+            236,
+            608,
+            445
+          ],
+          "cloth_mask": "sprite/nem_lay_da_2-xa-vai.png",
+          "file": "sprite/nem_lay_da_2-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            202,
+            158,
+            375,
+            381
+          ],
+          "file": "sprite/nem_lay_da_2-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            167,
+            253,
+            421,
+            370
+          ],
+          "file": "sprite/nem_lay_da_2-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "ngon": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            234,
+            116,
+            290,
+            262
+          ],
+          "file": "sprite/nem_lay_da_2-ngon.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            71,
+            93,
+            286,
+            301
+          ],
+          "file": "sprite/nem_lay_da_2-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "nem_nha": {
+      "near_fist": [
+        16.53,
+        -7.84
+      ],
+      "far_fist": [
+        10.0,
+        -5.6
+      ],
+      "elbow_side": "down",
+      "near_elbow": [
+        9.713,
+        -6.594
+      ],
+      "far_elbow": [
+        4.818,
+        -0.999
+      ],
+      "reach_H": 0.4,
+      "fingers": false,
+      "ddtank": "THROWS 33",
+      "seconds": 0.08,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            200,
+            184,
+            640,
+            392
+          ],
+          "cloth_mask": "sprite/nem_nha-gan-vai.png",
+          "file": "sprite/nem_nha-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            168,
+            233,
+            499,
+            454
+          ],
+          "cloth_mask": "sprite/nem_nha-xa-vai.png",
+          "file": "sprite/nem_nha-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            200,
+            251,
+            448,
+            382
+          ],
+          "file": "sprite/nem_nha-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            168,
+            265,
+            356,
+            454
+          ],
+          "file": "sprite/nem_nha-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            426,
+            184,
+            640,
+            392
+          ],
+          "file": "sprite/nem_nha-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    },
+    "nem_theo_da": {
+      "near_fist": [
+        15.8,
+        -6.4
+      ],
+      "far_fist": [
+        10.6,
+        -5.6
+      ],
+      "elbow_side": "down",
+      "near_elbow": [
+        9.422,
+        -3.69
+      ],
+      "far_elbow": [
+        5.226,
+        -1.224
+      ],
+      "reach_H": 0.373,
+      "fingers": false,
+      "ddtank": "STOPTHROWS 34",
+      "seconds": null,
+      "layers": {
+        "gan": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            215,
+            625,
+            433
+          ],
+          "cloth_mask": "sprite/nem_theo_da-gan-vai.png",
+          "file": "sprite/nem_theo_da-gan.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            168,
+            233,
+            512,
+            452
+          ],
+          "cloth_mask": "sprite/nem_theo_da-xa-vai.png",
+          "file": "sprite/nem_theo_da-xa.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "gan-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            201,
+            283,
+            448,
+            433
+          ],
+          "file": "sprite/nem_theo_da-gan-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "xa-vai": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            168,
+            265,
+            365,
+            452
+          ],
+          "file": "sprite/nem_theo_da-xa-vai.png",
+          "image_size": [
+            740,
+            500
+          ]
+        },
+        "palm": {
+          "rect": [
+            -8.002906802930719,
+            -21.019128787007695,
+            34.035350771084666,
+            22.996858629111262
+          ],
+          "alpha_bounds": [
+            410,
+            215,
+            625,
+            424
+          ],
+          "file": "sprite/nem_theo_da-palm.png",
+          "image_size": [
+            740,
+            500
+          ]
+        }
+      }
+    }
+  },
+  "frames": {
+    "shot": [
+      {
+        "id": "chong_cam",
+        "ms": 0,
+        "grip": [
+          12.0,
+          -8.6
+        ],
+        "travel": 0,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "ban_rut",
+        "ms": 90.0,
+        "grip": [
+          13.6,
+          -6.9
+        ],
+        "travel": 1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "ban_ngam",
+        "ms": 90.0,
+        "grip": [
+          15.03,
+          -5.09
+        ],
+        "travel": 1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "ban_giat",
+        "ms": 22.5,
+        "grip": [
+          13.05,
+          -5.2
+        ],
+        "travel": 1,
+        "swivel": 0,
+        "effect": "flash-1",
+        "effect_offset": 0
+      },
+      {
+        "id": "ban_giat",
+        "ms": 22.5,
+        "grip": [
+          13.05,
+          -5.2
+        ],
+        "travel": 1,
+        "swivel": 0,
+        "effect": "flash-2",
+        "effect_offset": 0
+      },
+      {
+        "id": "ban_giu",
+        "ms": 45.0,
+        "grip": [
+          14.04,
+          -5.15
+        ],
+        "travel": 1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "ban_rut",
+        "ms": 90.0,
+        "grip": [
+          13.6,
+          -6.9
+        ],
+        "travel": 0.5,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "chong_cam",
+        "ms": 90.0,
+        "grip": [
+          12.0,
+          -8.6
+        ],
+        "travel": 0,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      }
+    ],
+    "throw": [
+      {
+        "id": "chong_cam",
+        "ms": 0,
+        "grip": [
+          12.0,
+          -8.6
+        ],
+        "travel": 0,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "nem_rut",
+        "ms": 115.0,
+        "grip": [
+          13.5,
+          -8.1
+        ],
+        "travel": 1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "nem_ngam",
+        "ms": 115.0,
+        "grip": [
+          14.9,
+          -7.58
+        ],
+        "travel": 1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "nem_lay_da_1",
+        "ms": 25.0,
+        "grip": [
+          8.0,
+          -11.0
+        ],
+        "travel": 1,
+        "swivel": -32,
+        "effect": "halo",
+        "effect_offset": 0
+      },
+      {
+        "id": "nem_lay_da_2",
+        "ms": 25.0,
+        "grip": [
+          0.2,
+          -12.0
+        ],
+        "travel": 1,
+        "swivel": -55,
+        "effect": "halo",
+        "effect_offset": 0
+      },
+      {
+        "id": "nem_nha",
+        "ms": 40.0,
+        "grip": [
+          16.53,
+          -7.84
+        ],
+        "travel": -1,
+        "swivel": 0,
+        "effect": "swing-1",
+        "effect_offset": 0
+      },
+      {
+        "id": "nem_nha",
+        "ms": 40.0,
+        "grip": [
+          16.53,
+          -7.84
+        ],
+        "travel": -1,
+        "swivel": 0,
+        "effect": "swing-2",
+        "effect_offset": 1
+      },
+      {
+        "id": "nem_theo_da",
+        "ms": 0,
+        "grip": [
+          15.8,
+          -6.4
+        ],
+        "travel": -1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "nem_rut",
+        "ms": 125.0,
+        "grip": [
+          13.5,
+          -8.1
+        ],
+        "travel": 0.5,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      },
+      {
+        "id": "chong_cam",
+        "ms": 125.0,
+        "grip": [
+          12.0,
+          -8.6
+        ],
+        "travel": 0,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0
+      }
+    ]
+  },
+  "effects": {
+    "swing-1": {
+      "rect": [
+        -8.5,
+        -17.3125,
+        25.875,
+        18.6875
+      ],
+      "file": "sprite/swing-1.png",
+      "image_size": [
+        414,
+        299
+      ]
+    },
+    "swing-2": {
+      "rect": [
+        -8.5,
+        -17.3125,
+        25.875,
+        18.6875
+      ],
+      "file": "sprite/swing-2.png",
+      "image_size": [
+        414,
+        299
+      ]
+    },
+    "flash-1": {
+      "rect": [
+        -0.5,
+        -3.0,
+        13.25,
+        5.3125
+      ],
+      "file": "sprite/flash-1.png",
+      "image_size": [
+        212,
+        85
+      ]
+    },
+    "flash-2": {
+      "rect": [
+        -0.6875,
+        -2.8125,
+        9.4375,
+        5.0625
+      ],
+      "file": "sprite/flash-2.png",
+      "image_size": [
+        151,
+        81
+      ]
+    },
+    "flash-pow-1": {
+      "rect": [
+        -0.875,
+        -8.8125,
+        13.625,
+        15.0
+      ],
+      "file": "sprite/flash-pow-1.png",
+      "image_size": [
+        218,
+        240
+      ]
+    },
+    "flash-pow-2": {
+      "rect": [
+        -1.0625,
+        -8.625,
+        9.8125,
+        14.8125
+      ],
+      "file": "sprite/flash-pow-2.png",
+      "image_size": [
+        157,
+        237
+      ]
+    },
+    "pow-halo": {
+      "rect": [
+        -8.375,
+        -9.0,
+        16.6875,
+        17.0625
+      ],
+      "file": "sprite/pow-halo.png",
+      "image_size": [
+        267,
+        273
+      ]
+    }
+  },
+  "weapons": {
+    "cannon": {
+      "name": "Pháo",
+      "main": {
+        "grip": [
+          111.3,
+          114.1
+        ],
+        "scale": 0.0880503144654088,
+        "angle": 13,
+        "source": "captures/2026-12-10/mb18-tay-ngan/out/b2/sprite/weapon-cannon.png",
+        "file": "sprite/cannon.png",
+        "image_size": [
+          318,
+          163
+        ]
+      },
+      "action": "throw",
+      "back_mount": [
+        -10.75,
+        -12.75
+      ],
+      "back_angle": -64,
+      "launch_point": [
+        21.4,
+        -8.6
+      ],
+      "projectile": {
+        "grip": [
+          96.0,
+          53.5
+        ],
+        "scale": 0.052083333333333336,
+        "file": "sprite/cannon-dan.png",
+        "image_size": [
+          192,
+          107
+        ]
+      },
+      "pow": {
+        "held": "sprite/cannon.png",
+        "swirl": "pow-halo",
+        "shots": 3
+      }
+    },
+    "lightning": {
+      "name": "Sấm Sét",
+      "main": {
+        "grip": [
+          111.65,
+          86.8
+        ],
+        "scale": 0.0877742946708464,
+        "angle": 3.18,
+        "source": "captures/2026-12-10/mb18-tay-ngan/out/b2/sprite/weapon-lightning.png",
+        "rim": [
+          319.5,
+          51.0
+        ],
+        "tip": [
+          333.5,
+          51.0
+        ],
+        "file": "sprite/lightning.png",
+        "image_size": [
+          319,
+          124
+        ]
+      },
+      "action": "shot",
+      "back_mount": [
+        -14.0,
+        -16.0
+      ],
+      "back_angle": -58,
+      "launch_point": [
+        32.66705678857738,
+        -7.257270958833872
+      ],
+      "flash_point": [
+        31.440108845054475,
+        -7.325438382563626
+      ],
+      "projectile": {
+        "grip": [
+          96.0,
+          48.0
+        ],
+        "scale": 0.0625,
+        "file": "sprite/lightning-dan.png",
+        "image_size": [
+          192,
+          96
+        ]
+      },
+      "pow": {
+        "held": "sprite/lightning.png",
+        "flash": [
+          "flash-pow-1",
+          "flash-pow-2"
+        ],
+        "shots": 3
+      }
+    }
+  },
+  "strips": {
+    "ban": {
+      "rut": [
+        "chong_cam",
+        "ban_rut",
+        "ban_ngam"
+      ],
+      "ban": [
+        "ban_giat",
+        "ban_giu"
+      ],
+      "thu": [
+        "ban_giu",
+        "ban_rut",
+        "chong_cam"
+      ],
+      "seconds": {
+        "rut": 0.18,
+        "ban": 0.09,
+        "thu": 0.18
+      },
+      "launch": "đầu nòng từng súng (hold.launch_point), đo lại ở cổng B"
+    },
+    "nem": {
+      "rut": [
+        "chong_cam",
+        "nem_rut",
+        "nem_ngam"
+      ],
+      "nem": [
+        "nem_lay_da_1",
+        "nem_lay_da_2",
+        "nem_nha",
+        "nem_theo_da"
+      ],
+      "thu": [
+        "nem_theo_da",
+        "nem_rut",
+        "chong_cam"
+      ],
+      "seconds": {
+        "rut": 0.23,
+        "nem": 0.13,
+        "thu": 0.25
+      },
+      "launch": [
+        21.4,
+        -8.6
+      ]
+    }
+  }
+}

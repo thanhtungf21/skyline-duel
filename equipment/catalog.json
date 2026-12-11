@@ -1,8 +1,8 @@
 {
-  "catalog_revision": 19,
+  "catalog_revision": 20,
   "slots": {
     "hat": [
-      {"item_id": "hat_cloud_cap", "name": "Mũ lưỡi trai NY", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap"},
+      {"item_id": "hat_cloud_cap", "name": "Mũ lưỡi trai Mây", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_cloud_cap"},
       {"item_id": "hat_scout", "name": "Mũ Trinh sát", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_scout"},
       {"item_id": "hat_compass", "name": "Mũ La bàn", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_compass"},
       {"item_id": "hat_aviator", "name": "Mũ Phi công", "kind": "stat_gear", "slot_type": "hat", "appearance_id": "hat_aviator"},

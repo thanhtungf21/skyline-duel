@@ -26,15 +26,12 @@ Tầm đo từ đầu nòng, và bệ có thể khác cao độ. Trên Bến Mâ
 
 ## Điểm phóng
 
-Có ba cách, chọn theo dữ liệu `hold` của vũ khí trong catalog (`MatchRules.muzzle_offset`):
+Hai cách đặt điểm phóng theo cấu hình vũ khí:
 
-- **Dáng cầm cố định** ([SD-11 MB-18 P2](../plan/sd-11-model-b-migration.md#mb-18--tay-ngắn-theo-tỉ-lệ-ddtank-41), duyệt 2026-12-10): vũ khí có `hold.launch_point` giữ một điểm phóng cố định ở miệng nòng của dáng cầm, mọi góc ngắm. Hình vũ khí không xoay theo góc; góc chỉ đổi hướng bay. Hiện có Pháo `(42,158; −10,316)` (nghiêng 9°), Lựu Đạn `(41,222; −14,443)` và Sấm Sét `(35,659; −12,043)` (cùng nghiêng 15°), tính từ chân ở lưới 960×540. Dữ liệu `hold.pose` (`frame`, `tilt`, `fist`, `grip`, `bounds`) mô tả dáng để vẽ; không còn `muzzle_from_grip`. Test `avatar_layers` chặn khi nắm tay của dáng lệch tay vẽ hoặc luật không phóng từ `launch_point`.
-- **Súng cầm tay chưa có dáng cố định** (năm ống gió cơ bản) vẫn xoay quanh nắm tay ([SD-11 MB-13](../plan/sd-11-model-b-migration.md), R1 ngày 2026-12-10): nắm tay cách vai `(3,5; −5,75)` một khoảng 20,5 đơn vị, tay nâng 14° khi ngắm 0° và hạ tuyến tính còn 8° ở 90° (`MatchRules.hold_fist`). Điểm phóng là nắm tay cộng vectơ nắm tay → đầu nòng xoay theo góc (`MatchRules.hold_muzzle`), lấy từ `hold.muzzle_from_grip`. Nhánh này bỏ khi năm ống gió theo dáng cố định.
-- **Món ném, ống tiêu và màn hình** (`hold.launch = "fixed"`) giữ điểm phóng `(31, −17)` (`MatchRules.MUZZLE_OFFSET`).
+- **Có `launch_point`** — Lấy mốc cục bộ quay phải của dáng cầm. Với vũ khí ném, thân có dáng quỳ dùng mốc riêng của thân. Cả vũ khí ném lẫn súng cầm tay cộng **2,0 đơn vị vào Y** khi tạo loadout để bù `GROUND_SINK`. Ví dụ Lu Gạch của Phi công nhận (15,0; −22,25), Nhẫn Giả Gió nhận (21,4; −6,6). Mốc cục bộ phải nằm **ngoài `HITBOX`** của người ném (nửa rộng 14): luật không miễn trừ người ném, đạn sinh trong hitbox sẽ trúng chính họ ngay bước đầu. Test `_check_launch_clears_own_hitbox` chặn việc này.
+- **Không có `launch_point`** — Dùng `MatchRules.MUZZLE_OFFSET` (31; −17), lật X khi quay trái.
 
-Vì hình vũ khí đứng yên, góc ngắm hiện bằng **thước ngắm** vẽ cạnh người đang ngắm (`Arena._draw_aim_gauge`, xem [HUD](../design/hub-and-hud.md#thước-ngắm-cạnh-nhân-vật-mb-18)); nét đứt từ nòng cũ đã bỏ. Vạch Rải của +1/+2 và đạn tỏa vẫn vẽ từ điểm phóng.
-
-Tọa độ tính khi nhìn sang phải, gốc ở chân, Y tăng xuống dưới. Khi nhìn sang trái, trục X lật. Loạt +1/+2 phóng từ góc của từng lượt.
+Với mốc tường minh, `MatchRules.muzzle_at` lật X theo hướng mặt, xoay vectơ theo **góc** của `ground_contact(index)` rồi cộng vị trí chân theo luật. Góc ngắm và hướng bay vẫn tính theo phương ngang sân. Luật chỉ đọc số đã có trong loadout. Vạch rải, đường bắn thử và phát đạn đầu dùng cùng điểm phóng. Loạt +1/+2 đọc góc ngắm ở từng phát. [Kiểm thử mốc trên dốc](../../tests/match_rules_items.gd)
 
 ## Camera và bản đồ nhỏ
 

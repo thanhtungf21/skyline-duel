@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Catalog = preload("res://equipment/catalog.gd")
+const HandLayer = preload("res://equipment/hand_layer.gd")
+const AvatarRig = preload("res://equipment/avatar_rig.gd")
 const Profile = preload("res://equipment/profile.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 const Level = preload("res://equipment/character_level.gd")
@@ -216,13 +218,28 @@ static func combat_power(profile: Dictionary, loadout: Dictionary, level := 0) -
 	return fight_power(total, weapon_damage(weapon, weapon_level(profile, weapon)), float(stats.get("guard", 0)), hp)
 
 
+## Fair and progression rooms use the same hold geometry.
+static func weapon_config(loadout: Dictionary) -> Dictionary:
+	var weapon := Catalog.weapon(loadout)
+	var combat: Dictionary = weapon.get("combat", {}).duplicate(true)
+	combat.merge(weapon.get("hold", {}).duplicate(true), true)
+	if HandLayer.weapon(weapon).get("action") == "throw":
+		var look := Catalog.ProfileArt.look(Catalog.fitting_look(loadout))
+		var body: int = look.get("body", -1)
+		if Catalog.StyleB.applies(look) and HandLayer.can_kneel(body):
+			var point := HandLayer.throw_release(body)
+			combat.launch_point = [point.x, point.y]
+	var launch: Array = combat.get("launch_point", [])
+	if launch.size() == 2:
+		combat.launch_point = [launch[0], float(launch[1]) + AvatarRig.GROUND_SINK]
+	return combat
+
+
 ## Seat config for MatchRules. level > 0 adds max_hp from the level table, Defence and gear (SD-13);
 ## level 0 leaves max_hp out so the rules use the Fair room value.
 static func weapon_combat(profile: Dictionary, loadout: Dictionary, level := 0) -> Dictionary:
 	var weapon := Catalog.weapon(loadout)
-	var combat: Dictionary = weapon.get("combat", {}).duplicate()
-	# How the weapon is held sets the launch point (MB-13): the fist's grip vector, or fixed.
-	combat.merge(weapon.get("hold", {}).duplicate(true), true)
+	var combat := weapon_config(loadout)
 	var combat_loadout := loadout.duplicate()
 	combat_loadout.weapon = weapon.item_id
 	var stats := gear_stats(profile, combat_loadout)

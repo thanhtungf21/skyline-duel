@@ -5,12 +5,14 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/avatar_layers.gd
 
 const Catalog = preload("res://equipment/catalog.gd")
+const Economy = preload("res://equipment/economy.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const BattleRig = preload("res://equipment/battle_avatar.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const StyleArt = preload("res://equipment/style_b_art.gd")
 const HeadLayers = preload("res://equipment/head_layers.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
+const Maps = preload("res://battle/duel_map.gd")
 const HandLayer = preload("res://equipment/hand_layer.gd")
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
 
@@ -27,6 +29,7 @@ func _run() -> void:
 	_check_layers()
 	_check_hair_under_hats()
 	_check_prone_ground_pose()
+	_check_ground_sink()
 	_check_idle_and_hit()
 	await _check_b_frame_aspect()
 	_check_weapon_transfer()
@@ -251,6 +254,33 @@ func _check_prone_ground_pose() -> void:
 			rig.advance_ground(0.4, true, 0.0)
 
 
+func _check_ground_sink() -> void:
+	var duel := MatchRules.new(1, Maps.Id.RAINBOW)
+	var rig := BattleRig.new(Catalog.starter(), Color.WHITE)
+	for seat in 2:
+		var feet: Vector2 = duel.feet[seat]
+		var contact := duel.ground_contact(seat)
+		var hitbox := duel.fighter(seat)
+		var options := rig._ground_options({"ground_contact": contact})
+		var pose := rig.pose(feet, duel.facing[seat], 45.0, 1.0, options)
+		var world: Transform2D = pose.world
+		_check(world.origin.distance_to(contact * Vector2(0.0, 2.0)) <= 0.01,
+			"Grounded sprite P%d sinks 2 units along the terrain normal" % (seat + 1))
+		_check(pose.contact == contact and pose.drawn_feet == contact.origin,
+			"The shadow retains the unshifted ground contact")
+		_check(duel.ground_contact(seat) == contact and duel.fighter(seat) == hitbox
+			and duel.feet[seat] == feet, "Visual sink leaves the rules' ground contact, hitbox and feet unchanged")
+	var feet: Vector2 = duel.feet[0]
+	var options := rig._ground_options({"ground_contact": duel.ground_contact(0)})
+	rig.start_fall(feet - Vector2(0.0, 15.0), feet)
+	var falling := rig.pose(feet, 1.0, 45.0, 1.0, options)
+	_check(falling.world.origin == rig.visual_feet(feet), "A falling sprite does not sink")
+	rig = BattleRig.new(Catalog.starter(), Color.WHITE)
+	rig.start_fly(feet, feet + Vector2(30.0, 0.0))
+	var flying := rig.pose(feet, 1.0, 45.0, 1.0, options)
+	_check(flying.world.origin == rig.visual_feet(feet), "A flying sprite does not sink")
+
+
 ## MB-16: no breathing; the idle loop shakes the head once and blinks twice; a hit slides the lying
 ## body, shows pain and cries for CRY_TIME; model B frames only move, turn and scale evenly.
 func _check_idle_and_hit():
@@ -384,18 +414,19 @@ func _check_held_arm() -> void:
 				var hand := HandLayer.weapon(Catalog.weapon({"weapon": weapon}))
 				if not hand.is_empty():
 					# MB-19: 0.6 s into the charge the throw has wound up (N1), the gun aims.
-					var ready := "nem_lay_da_2" if hand.action == "throw" else "ban_ngam"
+					var ready := "nem_lay_da_2_nhom" if hand.action == "throw" else "ban_ngam"
 					_check(probe.get("hand_layer", false) and probe.get("hand_frame", "") == ready,
 						"%s draws the hand layer at %s (%s)" % [label, ready, probe.get("hand_frame")])
 					var duel := MatchRules.new(1)
-					duel.weapons[0] = Catalog.weapon({"weapon": weapon}).get("combat", {}).duplicate()
-					duel.weapons[0].merge(Catalog.weapon({"weapon": weapon}).get("hold", {}), true)
-					var launch: Vector2 = HandLayer.throw_release() if hand.action == "throw" else fixed.launch_point
-					_check(duel.muzzle_offset(0).distance_to(launch) < 0.001,
+					duel.weapons[0] = Economy.weapon_config(rig.loadout)
+					var launch: Vector2 = HandLayer.throw_release(0) if hand.action == "throw" else fixed.launch_point
+					_check(fixed.get("launch_point") == launch, "%s avatar launches from %s" % [label, launch])
+					_check(duel.muzzle_offset(0).distance_to(launch + Vector2(0.0, 2.0)) < 0.001,
 						"%s launches from the hand layer's point %s" % [label, launch])
 					continue
 	canvas.queue_free()
 	_check_hand_strips()
+	_check_kneeling_throw()
 	_check_minotaur_pow()
 	await _check_boomerang()
 
@@ -414,13 +445,46 @@ func _check_hand_strips() -> void:
 	]
 	for case: Array in cases:
 		var hold: float = BattleRig.MOTION["cannon" if case[0] == "throw" else "lightning"].y
-		var entry := HandLayer.frame(case[0], case[1], case[2], hold)
+		var entry := HandLayer.frame(case[0], case[1], case[2], hold, false, 3)
 		_check(entry.get("id", "") == case[3], "%s %s at %.2f s shows %s (got %s)" % [case[0], case[1],
 			case[2], case[3], entry.get("id")])
 	_check(HandLayer.frame("throw", "fire", 0.0, 0.13).weapon_travel < 0.0,
 		"The thrown item leaves the hand on the release frame")
 	_check(HandLayer.frame("throw", "fire", 0.5, 0.13, true).id == "nem_theo_da",
 		"A pending volley keeps the follow-through")
+
+
+func _check_kneeling_throw() -> void:
+	var cases := [
+		["draw", 0.05, "nem_rut", "nam"],
+		["draw", 0.20, "nem_ngam_nua", "nua"],
+		["draw", 0.24, "nem_lay_da_1_nhom", "quy"],
+		["draw", 0.26, "nem_lay_da_2_nhom", "quy"],
+		["draw", 0.64, "nem_lay_da_2_nhom", "quy"],
+		["fire", 0.00, "nem_nha_nhom", "quy"],
+		["fire", 0.06, "nem_nha_nhom", "quy"],
+		["fire", 0.10, "nem_theo_da_nhom", "quy"],
+		["fire", 0.16, "nem_ngam_nua", "nua"],
+		["fire", 0.21, "nem_rut", "nam"],
+		["fire", 0.32, "chong_cam", "nam"],
+	]
+	for row: Array in cases:
+		var frame := HandLayer.frame("throw", row[0], row[1], 0.13, false, 0)
+		_check(frame.id == row[2] and frame.pose == row[3],
+			"Pilot's %s at %.2f s shows %s in pose %s" % row)
+	var release := HandLayer.frame("throw", "fire", 0.0, 0.13, false, 0)
+	_check(release.weapon_travel < 0.0 and release.effect == "swing-1",
+		"Pilot releases immediately at the first kneeling frame")
+	var returning := HandLayer.frame("throw", "fire", 0.16, 0.13, false, 0)
+	_check(returning.weapon_travel < 0.0, "Pilot keeps the hand empty on the first return frame")
+	var gun := HandLayer.frame("shot", "draw", 0.6, 0.13, false, 0)
+	_check(gun.id == "ban_ngam" and not gun.has("pose"), "Pilot's gun keeps the prone strip")
+	_check(HandLayer.throw_release() == Vector2(15.0, -24.25), "The default throw release is the Pilot's")
+	for row: Array in [["outfit_male_pilot", [15.0, -22.25]], ["outfit_male_wind_ninja", [21.4, -6.6]]]:
+		var loadout := {"outfit": row[0], "weapon": "weapon_brick"}
+		_check(Economy.weapon_config(loadout).launch_point == row[1], "%s Fair Lu Gạch release" % row[0])
+		_check(Economy.weapon_combat({"items": []}, loadout).launch_point == row[1],
+			"%s progression Lu Gạch release" % row[0])
 
 
 ## Búa Minotaur Pow (2026-12-11): the hammer reaches the fist at the end of the draw, then the held art is
@@ -449,7 +513,7 @@ func _check_minotaur_pow() -> void:
 		_check(absf(chord - 32.1) < 0.5, "The purple slash spans the swing arc (%.1f units wide)" % chord)
 		var at := HandLayer._point(slash.at)
 		var swing: Array = HandLayer.DATA.data.effects["swing-1"]
-		var swing_rect := Rect2(HandLayer.throw_release() + Vector2(swing[0], swing[1]), Vector2(swing[2], swing[3]))
+		var swing_rect := Rect2(HandLayer.throw_release(3) + Vector2(swing[0], swing[1]), Vector2(swing[2], swing[3]))
 		_check(swing_rect.has_point(at), "The purple slash is centred in the white swing it replaces (%s)" % at)
 
 

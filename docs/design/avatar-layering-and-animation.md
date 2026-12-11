@@ -472,6 +472,23 @@ Với áo cùng phom, có thể dùng các hình thân đã căn làm mẫu đ�
 
 **Luồng đang chạy.** Skyline Duel chỉ cho bò khi ngắm, trước khi giữ lực. Lớp luật kiểm tra mặt đỡ và vật cản, trừ thể lực theo quãng dịch hợp lệ. Rig chọn nhịp bò theo quãng thực đi được. Giữ bắn đưa vũ khí từ điểm đeo qua vai đến tay, nhả gọi luật phát đạn. Sự kiện `launch` bật giật và hiệu ứng ở đúng ghế bắn. Loạt còn viên giữ vũ khí sẵn sàng, hết thì cất. Điểm xuất phát đạn lấy từ lớp luật. [Luật đi và bắn](../../battle/match_rules.gd) · [Đấu nối sự kiện](../../battle/arena.gd) · [Rig trận](../../equipment/battle_avatar.gd)
 
+### Dáng nửa và quỳ khi ném (MB-21)
+
+Vẽ từ sau ra trước theo thứ tự vật đeo lưng, tay xa, thân, vật cầm, tay gần, ngón, hiệu ứng tay rồi đầu. Gốc cổ đặt lại theo dáng, đầu vẫn dùng lớp tóc, kính và mũ đang mặc. Lu Gạch đòn thường đeo lu sau lưng và cầm viên gạch. Đòn Pow giữ cả lu trên tay. Búa Minotaur, Boomerang và Pháo ở tay trong lúc lấy đà, ẩn khi ném và hiện lại lúc thu tay.
+
+Trong hai khung lấy đà quỳ, mặc định vật cầm ở dưới lớp đầu để giữ rõ mặt. `hold.hand.kneel_over_head` có thể đưa vật cầm lên trên đầu, còn `kneel_wind_up_grip` đặt điểm cầm riêng. Dáng nằm vẫn đọc `over_head`. Vũ khí đeo có thể ghi đè `kneel_back_mount` và `kneel_back_angle`. Lu Pow dùng điểm bám riêng trên ảnh lu ở dáng nửa để giữ tay tại tâm nắm V3. Vệt vung và vệt chém tím dịch theo chênh lệch mốc ném hai dáng. [Số đo MB-21](body-size-chuan.md#dáng-quỳ-mb-21)
+
+Khi chạm đất, `AvatarRig.GROUND_SINK` hạ thân, đầu, tay và vũ khí **2,0 đơn vị dọc theo pháp tuyến dốc**. Bóng dùng điểm tiếp đất gốc. Thân bay hoặc đang rơi giữ độ cao hoạt ảnh. Vùng va chạm, chân theo luật, HP, huy hiệu và vùng chặn thước ngắm giữ mốc cũ. [Điểm phóng theo dốc](../rules/ballistics.md#điểm-phóng)
+
+Đo alpha thân Phi công ở ngưỡng 50% trên Cầu Vồng hai ghế (dốc ±12,91°), Sân Thượng và Bến Mây (bệ phẳng). Số âm là phần ảnh chìm qua mép đất, tính bằng đơn vị trận.
+
+| Sân | Điểm thấp nhất, nằm/quỳ tại 2,0 | Điểm thấp nhất, nằm/quỳ tại 0,75 | Khe trung vị, nằm/quỳ tại 0,75 |
+| --- | --- | --- | --- |
+| Cầu Vồng, hai ghế | −1,09 / −1,30 | 0,18 / −0,03 | 1,07 / 0,46 |
+| Sân Thượng và Bến Mây | −1,94 / −2,19 | −0,69 / −0,94 | 0,06 / −0,44 |
+
+Mức 2,0 vẫn dùng theo brief. Có thể thử mức chung 0,75 để giữ phần chìm dưới 1 đơn vị. Ở mức này dáng nằm trên Cầu Vồng còn hở trung vị 1,07 đơn vị, vượt mục tiêu 0,5.
+
 ## 18. Nhân vật trên dốc Cầu Vồng
 
 Ở bản mở màn trước khi sửa, phần thân nằm ngang trong khi mặt vòm nghiêng. Tại hai vị trí xuất phát, chân luật ở `y = 330`, bề mặt ngay tâm ở `y = 333`. Lấy bề mặt ở hai điểm cách tâm 30 đơn vị cho chênh khoảng 15 px, tương ứng dốc khoảng 14°. Hộp chặn đi tựa vào mặt cao nhất trong bề rộng 28 px. Hình thân dài hơn vùng đỡ đó, nên phần về phía dốc thấp thấy hở. [Hình học Cầu Vồng](../../battle/duel_map.gd) · [Mặt đỡ trong luật trận](../../battle/match_rules.gd) · [Biến đổi nhân vật](../../equipment/avatar_rig.gd)

@@ -24,6 +24,8 @@ const FLASH_TINT := Color(1.6, 1.6, 1.6)
 const ELBOW := Vector2(0.6, 7.5)
 const MUZZLE := Vector2(22, -37)
 const REST_ANGLE := 27.0
+## Depth of the grounded battle sprite along the terrain normal, in battle units.
+const GROUND_SINK := 2.0
 ## Decoration slots that may be hidden, as in Gunny's hide-hat and hide-glasses switches.
 const HIDEABLE := ["hat", "glasses"]
 
@@ -321,7 +323,12 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 	var contact: Transform2D = options.get("ground_contact", Transform2D(0.0, drawn_feet))
 	if is_flying() or (is_falling() and _fall < _fall_time):
 		contact = Transform2D(0.0, drawn_feet)
-	var world := contact.scaled_local(Vector2(facing, 1.0) * scale_factor)
+	var battle_pose: int = options.get("battle_pose", -1)
+	var prone := battle_pose >= 0
+	var draw_contact := contact
+	if prone and not is_flying() and not is_falling():
+		draw_contact = contact.translated_local(Vector2(0.0, GROUND_SINK))
+	var world := draw_contact.scaled_local(Vector2(facing, 1.0) * scale_factor)
 	var root := Transform2D(lean, squash, 0.0, offset + Vector2(0, lift))
 	var body := root
 	var head := root * Transform2D(0.0, Vector2(0, -0.18 * breath)) \
@@ -338,8 +345,6 @@ func pose(feet: Vector2, facing := 1.0, angle := REST_ANGLE, scale_factor := 1.0
 		shoulder_local = Wardrobe.SHOULDER
 		hand_local = Wardrobe.HAND
 		head = body * Transform2D(head_rot * 0.45, neck) * Transform2D(0.0, -neck)
-	var battle_pose: int = options.get("battle_pose", -1)
-	var prone := battle_pose >= 0
 	var stride := sin(_walk_phase) * _walk if battle_pose == 1 else 0.0
 	var palm := Vector2(14.0 + stride * 8.0, -3.4 - maxf(0.0, stride) * 0.8)
 	var far_palm := Vector2(14.0 - stride * 8.0, -4.5 + minf(0.0, stride) * 0.8)

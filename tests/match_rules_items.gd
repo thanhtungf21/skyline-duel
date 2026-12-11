@@ -45,6 +45,8 @@ func _initialize() -> void:
 	_check_rage()
 	_check_walking_stamina()
 	_check_ground_contact()
+	_check_sloped_launch_point()
+	_check_launch_clears_own_hitbox()
 	_check_seat_hp()
 	_check_crit()
 	_check_power_formula()
@@ -1343,6 +1345,38 @@ func _check_ground_contact() -> void:
 		"Flat ground keeps the upright box and original origin")
 
 
+func _check_sloped_launch_point() -> void:
+	var loadouts: Array[Dictionary] = [
+		Economy.weapon_config({"outfit": "outfit_male_pilot", "weapon": "weapon_brick"}),
+		Economy.weapon_config({"outfit": "outfit_male_wind_ninja", "weapon": "weapon_lightning"}),
+	]
+	var flat_offsets := [Vector2(15.0, -22.25), Vector2(29.0102, -14.7902)]
+	for seat in 2:
+		var state := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW, false, true, 0, 0, loadouts)
+		state.active = seat
+		var angle := state.ground_contact(seat).get_rotation()
+		_check(absf(angle) > 0.15, "The launch fixture is on the Rainbow slope")
+		var flat: Vector2 = flat_offsets[seat]
+		var direction: float = state.facing[seat]
+		var expected: Vector2 = state.feet[seat] + Vector2(flat.x * direction, flat.y).rotated(angle)
+		_check(state.muzzle().distance_to(expected) <= 0.01,
+			"Seat %d mirrors the flat launch offset before rotating with the slope" % (seat + 1))
+		state.fire(45.0, 0.45)
+		_check(state.projectile.distance_to(expected) <= 0.01,
+			"Seat %d fires from the rotated muzzle on the first frame" % (seat + 1))
+		var repeat := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW, false, true, 0, 0, loadouts)
+		repeat.active = seat
+		repeat.fire(45.0, 0.45)
+		for step in 8:
+			state.advance_shot()
+			repeat.advance_shot()
+			_check(state.projectile == repeat.projectile, "The sloped launch trajectory is deterministic")
+		var fallback := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+		fallback.active = seat
+		_check(fallback.muzzle() == fallback.feet[seat] + Rules.MUZZLE_OFFSET * Vector2(direction, 1.0),
+			"A weapon without a launch point keeps its horizontal offset on the slope")
+
+
 ## SD-13 LV-2: each seat starts at the max_hp of its config; a config without one uses the Fair value.
 func _check_seat_hp() -> void:
 	var loadouts: Array[Dictionary] = [{"max_hp": 527}, {"max_hp": 2450}]
@@ -1521,3 +1555,30 @@ func _solid(state: Rules, point: Vector2) -> bool:
 		if shape.has_point(point):
 			return true
 	return false
+
+
+## MB-21: a launch point inside the shooter's own HITBOX hits the shooter on the first step (the kneeling
+## release once sat at x 13.25 < 14). Every hand weapon must launch from outside it, on flat and sloped
+## ground, from both seats, for bodies with and without the kneeling pose.
+func _check_launch_clears_own_hitbox() -> void:
+	var weapons := ["weapon_brick", "weapon_minotaur", "weapon_boomerang", "weapon_cannon", "weapon_grenade",
+		"weapon_lightning"]
+	for outfit: String in ["outfit_male_pilot", "outfit_male_wind_ninja"]:
+		for weapon: String in weapons:
+			var config := Economy.weapon_config({"outfit": outfit, "weapon": weapon})
+			var point: Array = config.get("launch_point", [])
+			if point.size() != 2:
+				continue
+			var local := Vector2(point[0], point[1])
+			_check(not Rules.HITBOX.grow(0.5).has_point(local),
+				"%s %s launches outside its own hitbox (%s)" % [outfit, weapon, local])
+			for map: int in [Maps.Id.ROOFTOP, Maps.Id.RAINBOW]:
+				for seat in 2:
+					var state := Rules.new(P1_OPENING_SEED, map, false, true, 0, 0, [config, config.duplicate(true)])
+					state.active = seat
+					var health: int = state.health[seat]
+					state.fire(45.0, 0.6)
+					for step in 6:
+						state.advance_shot()
+					_check(state.health[seat] == health,
+						"%s %s does not hit its own thrower on map %d seat %d" % [outfit, weapon, map, seat + 1])

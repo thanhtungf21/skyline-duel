@@ -395,16 +395,21 @@ func _ground_below(x: float, min_y: float) -> float:
 
 ## Launch point of the active fighter.
 func muzzle() -> Vector2:
-	return _muzzle_at(active, facing[active])
+	return muzzle_at(active, facing[active])
 
 
-func _muzzle_at(index: int, direction: float) -> Vector2:
-	return feet[index] + muzzle_offset(index) * Vector2(direction, 1.0)
+## World-space launch point for a given seat and facing. The offset is mirrored first, then rotated
+## by the terrain angle for explicit launch points. The origin remains the rules' feet.
+func muzzle_at(index: int, direction: float) -> Vector2:
+	var offset := muzzle_offset(index) * Vector2(direction, 1.0)
+	var point: Array = weapons[index].get("launch_point", [])
+	if point.size() == 2:
+		offset = offset.rotated(ground_contact(index).get_rotation())
+	return feet[index] + offset
 
 
-## Launch point from the feet, right-facing. A weapon held in a fixed pose (SD-11 MB-18 P2, MB-19) launches
-## from the muzzle lip of that pose whatever the aim: its combat data carries "launch_point". The rest
-## keep MUZZLE_OFFSET.
+## Flat, right-facing launch offset from combat loadout, including any vertical art compensation.
+## Weapons without an explicit launch point use MUZZLE_OFFSET.
 func muzzle_offset(index: int) -> Vector2:
 	var point: Array = weapons[index].get("launch_point", [])
 	return Vector2(point[0], point[1]) if point.size() == 2 else MUZZLE_OFFSET
@@ -669,7 +674,7 @@ func _launch_round() -> void:
 	for lane: int in lanes:
 		var angle := _volley_angle + lane * SPREAD_DEGREES
 		flights.append({
-			"position": _muzzle_at(_volley_shooter, direction),
+			"position": muzzle_at(_volley_shooter, direction),
 			"velocity": _launch_velocity(angle, speed * multipliers[lane + 1], direction),
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,

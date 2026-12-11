@@ -59,6 +59,7 @@ const FIELD_BOTTOM_INSET := 112.0
 ## The arena node itself is offset by the camera, not a Camera2D, so the scroll never shifts other canvases (the
 ## room behind a test arena, for instance); the HUD sits on its own CanvasLayer and stays still.
 const VIEW := Maps.VIEW_SIZE
+const KNEEL_HUD_RISE := 4.0
 ## MB-18 P2 aim gauge, at 960×540 from the feet of a right-facing fighter. Colours follow the match
 ## dock (ui/match_hud.gd: DOCK_TRACK, DOCK_FILL, GAUGE_MUTED, AMBER, MAP_FRAME).
 const AIM_GAUGE_PIVOT := Vector2(43, -14)
@@ -459,12 +460,9 @@ func _start_rules() -> void:
 	seat_levels = PackedInt32Array([level, level])
 	for seat in fighter_loadouts.size():
 		var profile := _inventory_profile if seat == 0 else {"items": []}
-		var weapon := Catalog.weapon(fighter_loadouts[seat])
-		var config: Dictionary = Economy.weapon_combat(profile, fighter_loadouts[seat], level)
-		if fair_mode and not practice:
-			# The Fair room plays the catalog's combat values; the hold still sets the launch point (MB-13).
-			config = weapon.get("combat", {}).duplicate(true)
-			config.merge(weapon.get("hold", {}).duplicate(true), true)
+		# The Fair room keeps catalog combat stats and uses the same body-specific launch point.
+		var config := Economy.weapon_config(fighter_loadouts[seat]) if fair_mode and not practice \
+			else Economy.weapon_combat(profile, fighter_loadouts[seat], level)
 		configs.append(config)
 	if practice:
 		configs[1] = {}
@@ -1119,8 +1117,11 @@ func _fit_aim_gauge(seat: int, feet: Vector2, facing: float, view: Rect2) -> Vec
 		if practice and index == 1:
 			continue
 		var at: Vector2 = rigs[index].visual_feet(_feet(index))
-		blocked.append(Rect2(at + Vector2(-31, -51), Vector2(62, 54)))
-		blocked.append(Rect2(at + Vector2(-26, -76), Vector2(52, 30)))
+		var kneeling: bool = rigs[index].kneeling_throw()
+		var actor_bounds := Rect2(-44.5, -58, 89, 65) if kneeling else Rect2(-31, -51, 62, 54)
+		blocked.append(Rect2(at + actor_bounds.position, actor_bounds.size))
+		var hud_rise := KNEEL_HUD_RISE if kneeling else 0.0
+		blocked.append(Rect2(at + Vector2(-26, -76 - hud_rise), Vector2(52, 30)))
 		var weapon: Rect2 = rigs[index].fixed_pose().get("bounds", Rect2())
 		if weapon.has_area():
 			var x := weapon.position.x if _facing(index) > 0 else -weapon.end.x
@@ -1288,7 +1289,7 @@ func _draw() -> void:
 			"frozen": frozen,
 			"finished": finished,
 			"winner": finished and alive and match_state.winner == index,
-			"muzzle": MatchRules.MUZZLE_OFFSET,
+			"muzzle_world": match_state.muzzle_at(index, facing),
 			})
 		if shown:
 			PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], true)
@@ -1298,6 +1299,8 @@ func _draw() -> void:
 		if frozen and alive:
 			_draw_ice(Rect2(feet + Vector2(-27, -24), Vector2(54, 24)), match_state.frozen[index])
 		var badge := feet + Vector2(0, -52 if rig._profile_look().is_empty() else -64)
+		if rig.kneeling_throw():
+			badge.y -= KNEEL_HUD_RISE
 		draw_circle(badge, 11, Color("#17263c"), true, -1, true)
 		if current and match_state.phase != MatchRules.Phase.FINISHED:
 			draw_arc(badge, 11, 0, TAU, 24, color, 1.5, true)

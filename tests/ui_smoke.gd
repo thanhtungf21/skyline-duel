@@ -1137,8 +1137,8 @@ func _check_admin_aim() -> void:
 	_check(button != null and button.visible and not button.disabled, "The debug HUD exposes the aim calculator")
 	if button != null:
 		await _mouse_click(button.get_global_rect().get_center())
-		# Solution from the default Sấm Sét's fixed launch point (MB-19): 29° at 0.49.
-		_check(arena.angle == 29.0 and arena.hud.power_mark == 0.49 and "Trúng thẳng" in arena.last_shot
+		# The default Sấm Sét's launch point includes the MB-21 ground sink.
+		_check(arena.angle == 30.0 and arena.hud.power_mark == 0.48 and "Trúng thẳng" in arena.last_shot
 			and arena.match_state.turn == 1 and arena.match_state.flights.is_empty(),
 			"The admin button places the recommended angle and power mark without firing (got %s°, %s)"
 				% [arena.angle, arena.hud.power_mark])

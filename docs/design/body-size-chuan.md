@@ -148,6 +148,23 @@ Tích hợp 2026-12-04 cho bộ Phi công ([`equipment/style_b_art.gd`](../../eq
 ![Giới thiệu phòng](../../screenshots/sd-11/than-chinh-dien/06-phong-gioi-thieu-d1-960.png)
 - Rig chuyển động và luật trận không đổi. Bảng `HAIR`, `HATS`, `GLASSES`, `OUTFITS` của atlas còn dùng cho các món chưa vẽ lại.
 
+## Hợp đồng lớp tay (MB-19)
+
+Tay xa, tay gần và ngón là ảnh tách lớp. `art/equipment/body/chuan/hand/hand_layer.json` ghi thứ tự khung, thời lượng, hình chữ nhật lớp ảnh và các mốc tay. Số đo dùng đơn vị trận, gốc tại chân, trục Y hướng xuống, mẫu quay phải. Khi quay trái, rig lật cả cụm lớp. Thân Phi công (0) và Nhẫn Giả Gió (3) có ảnh tay riêng. Dải bắn và dải ném dùng ảnh thân nằm cho các khung MB-19.
+
+## Dáng quỳ MB-21
+
+V3 được duyệt 2026-12-11. Gối ở **(−10,07; −0,26)**. Trục gối đến cổ ở dáng quỳ là **90°**, dáng nửa là **49,58°**. So với nằm, cổ quỳ nâng **10,07** và lùi **14,07** đơn vị.
+
+| Dáng | Gốc cổ | Góc đầu | Mốc lưng | Góc lưng |
+| --- | --- | ---: | --- | ---: |
+| Nửa | (3,25; −15,90) | 0° | (−10,50; −14,30) | −31° |
+| Quỳ | (−10,07; −24,65) | 0° | (−21,30; −12,40) | −4° |
+
+`poses` khai báo ảnh thân và các mốc theo mã thân. `strips.throw[].kneel` thay khung, dáng và các mốc hoặc thời lượng khác biệt. Thu tay đi qua dáng nửa 60 ms, nằm 65 ms và chống cằm 125 ms. Vũ khí ném trên thân 0 phóng từ **(15,0; −24,25)** ngay khi thả. Nắm nhả vẽ ở x 13,25, mốc đẩy ra 1,75 đơn vị để nằm ngoài hitbox người ném (nửa rộng 14), tránh tự trúng đạn. Thân chưa có ảnh quỳ dùng các ID và nhịp MB-19, với mốc **(21,40; −8,60)**. Khi tạo loadout, cộng `GROUND_SINK` (2,0) vào Y của mốc. Khi phóng, lật X theo hướng nhìn rồi xoay theo góc mặt đỡ. [Điểm phóng](../rules/ballistics.md#điểm-phóng)
+
+Thân mới cần hai ảnh thân, năm khung tay, mặt nạ vải, gốc cổ, mốc đeo và mốc ném. Đo trên sàn ngang và dốc ở hai ghế, với cả đòn thường và Pow. Bản B3 có rect và lớp ảnh Phi công ở `captures/2026-12-11/mb21-nhom-nem/out/b3/` của checkout chính. Khi tái xuất dải MB-19 bằng `tools/export_hand_layer.py`, giữ lại dữ liệu `poses`, năm khung MB-21 và các mục `kneel` trong bảng tích hợp.
+
 ## Mở rộng nhiều dáng người
 
 Mỗi dáng có bảng số đo, ma-nơ-canh và `fit.json` riêng trong `art/equipment/body/<dáng>/`. Mỗi món khai báo dáng mà nó dùng. Áo vẽ riêng cho từng dáng. Tóc và mũ có thể vẽ một lần rồi co giãn giữa hai bảng số đo nếu preview đạt.

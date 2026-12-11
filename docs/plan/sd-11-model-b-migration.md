@@ -370,6 +370,7 @@ Quyết định của người dùng ngày 2026-12-11:
   - Hình vũ khí, đạn, nổ và Pow của Boomerang và Minotaur **đã duyệt**. Hai món này chỉ làm lại cơ chế ném và tay ném.
 - Phương án 1 của vòng 2b (vẽ dày tay) không vẽ lại trên tờ tay liền cũ. Số đo của phương án này dùng làm số đo cho lớp tay mới (bảng bên dưới).
 - **Chỉ duyệt bản cuối.** Concept và nháp ingame làm liền nhau, Claude tự kiểm theo tiêu chí. Người dùng duyệt **một lần** ở bản nháp ingame cuối.
+- **Cỡ thân** (chốt cùng ngày): avatar được co giãn theo trang phục trong một khoảng cố định. Trong trận, thân giữ một cỡ cố định: trang phục chủ yếu đổi màu, còn cơ chế và hoạt ảnh phần thân dưới dùng chung. Xem [luật cỡ thân](../design/body-size-chuan.md#avatar-co-giãn-trong-trận-cố-định-chốt-2026-12-11).
 - Mẫu hiệu ứng: dùng **ném của Pháo** và **bắn của Sấm Sét**.
 
 #### Đối chiếu DDTank 4.1 và Gunny Java
@@ -392,8 +393,8 @@ Kết luận:
 
 #### Lớp và thứ tự vẽ
 
-1. **Thân B không tay.** Tờ thân cầm hiện có bỏ phần tay. Riêng khung nằm chống cằm giữ nguyên.
-2. **Tay xa**, lấy theo khung của cơ chế.
+1. **Tay xa**, lấy theo khung của cơ chế. Lớp này nằm dưới thân, chỉ phần nắm thò ra trước ngực.
+2. **Thân B không tay.** Tờ thân cầm hiện có bỏ phần tay. Riêng khung nằm chống cằm giữ nguyên.
 3. **Vũ khí.** Dùng sprite đã duyệt, đặt `grip` của vũ khí vào mốc nắm của khung. Vũ khí không xoay theo góc ngắm, giữ như P2.
 4. **Tay gần**, gồm tay áo và nắm tay.
 5. **Ngón gần** ôm chuôi, một lớp mỏng.
@@ -407,6 +408,8 @@ Màu tay áo:
 - Ma-nơ-canh dùng bảng xám.
 
 #### Vị trí và kích thước
+
+Hợp đồng pixel (canvas, mốc từng khung, ma-nơ-canh, tay mẫu, bộ kiểm `fit_check`) nằm ở [hợp đồng lớp tay](../design/body-size-chuan.md#hợp-đồng-lớp-tay-mb-19). Bảng dưới là phần tóm tắt.
 
 H = 33 px ở lưới 960×540. Tọa độ tính từ chân, nhân vật quay phải. Vai gần giữ ở (3,5; −5,75).
 

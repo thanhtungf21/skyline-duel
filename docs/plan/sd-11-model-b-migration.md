@@ -482,7 +482,7 @@ Quy chuẩn: lớp đầu Model B (tóc, mũ, kính) crop bằng `tools/align_to
 
 **Bước 4 (xong 2026-12-11, nhánh `sd-11/mb20-kiem-tra`).** Test `tests/art_density.gd` (headless, khoảng 1 giây) chặn: lớp đầu trong `layers.json` khác `scale: 2`; icon đạo cụ khác ô 192×192; vũ khí `arsenal/` hiện ngoài 4–6,5 texel mỗi pixel màn hình ở 1080p (tính từ `scale` trong `catalog.json`: 1 / (2 × scale)); viền vũ khí ngoài 1,2–2,0 px màn hình (cùng cách đo với `tools/measure_outline.py`). Test bắt Lu Gạch, Búa Minotaur viền 1,1 px; đã làm đậm lên khoảng 1,5 px bằng `tools/thicken_outline.py`, người dùng duyệt ảnh `captures/2026-12-11/mb20-kiem-tra/`. Thân, tóc, đầu chỉ đo được khi render: chạy tay `tools/captures/sd11_mb20_do_texel.gd` khi thêm loại lớp mới. Atlas `weapon` kiểu A miễn kiểm đến khi dọn model cũ; ảnh đạn (`arsenal/shots/`, `brick/`, `minotaur/`) chưa kiểm.
 
-**Còn mở.** Viền đầu (2,9 px) dày hơn thân, tóc (0,9–1,3 px): làm mảnh phải vẽ lại đầu, làm đậm thân, tóc có thể lệch khớp và lớp tóc dưới mũ; làm thành bản nháp riêng nếu người dùng muốn. Mũ Bưu tá không hiện ở góc chính diện trong Túi (có từ trước bước 2, chưa xử lý).
+**Còn mở.** Viền đầu (2,9 px) dày hơn thân, tóc (0,9–1,3 px): làm mảnh phải vẽ lại đầu, làm đậm thân, tóc có thể lệch khớp và lớp tóc dưới mũ; làm thành bản nháp riêng nếu người dùng muốn. Ghi chú: ảnh bước 2 thiếu mũ Bưu tá ở Túi do kịch bản chụp dùng Set `outfit_male_courier`, chưa có bản Model B nên không mặc được (`Catalog.can_equip`), `fitting_look` thay bằng bộ Phi công không mũ. Mũ lẻ `piece_outfit_male_courier_hat` hiện đúng ở Túi và trong trận; `tools/captures/sd11_mb20_mu.gd` đã đổi sang mũ lẻ.
 
 ## Dọn model cũ
 

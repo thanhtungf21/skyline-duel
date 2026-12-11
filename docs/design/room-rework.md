@@ -275,3 +275,12 @@ Lệch so với concept: chưa có icon Mời, Đổi đội, Rời phòng, Ch�
 - **Một thẻ ghế cho cả Trận đơn, Khiêu chiến và Phòng tập**: lưới 2×2, 158×150 (Khiêu chiến 158×134, vì có hàng chip đội phía trên). Avatar ở nửa trái (đã thu 75% bằng `FigureStage.FIT_SHARE`), ô vũ khí 44×44 chỉ có icon ở bên phải avatar, tên người chơi và dòng "Lv · HP" ở đáy. Dòng chữ tên vũ khí đã bỏ; tag "Chủ phòng" và "Đã chuẩn bị" thu thành "Chủ" và "Sẵn" (tooltip giữ chữ đầy đủ). Thẻ lớn 160×302 cũ đã xóa.
 - **Đổi vũ khí chỉ ở khung Túi**: dropdown tên vũ khí đã thay bằng hàng ô icon (`ui/weapon_slots.gd`), ô đang chọn viền cam và mang viền hạng +4/+8/+12. Ô vũ khí trên thẻ ghế chỉ để xem, tooltip ghi "đổi trong Túi".
 - **Nguồn đối chiếu**: Gunny 4.1 `room/view/RoomPlayerItem.as` (ghế có nhân vật cầm súng, cấp, tên, biểu tượng chủ phòng và sẵn sàng). Gunny Mobile không tìm được nguồn.
+
+## Nền là tranh Sảnh làm mờ (2026-12-11)
+
+Phân tích theo `ui-flow`: khung gỗ che khoảng 95% màn, nền chỉ lộ viền khoảng 15 px (tỉ lệ khung cố định 16:9). Tranh boong khí cầu `lobby_deck.webp` thuộc sảnh cũ, lệch mạch với Sảnh đảo nổi. Người dùng chọn phương án A trong ba hướng (A dùng lại tranh Sảnh, B vẽ tranh trong Sân Đấu, C vẽ mới và mở khung Phòng).
+
+- `ui/hub.gd` vẽ `art/lobby_map.webp` phóng 2,2 lần vào công trình người chơi vừa bấm: Trận đơn và Khiêu chiến lấy Sân Đấu, Phòng tập lấy Phòng Tập (tâm `layer_rect` trong `ui/lobby_map.json`). Ảnh làm mờ một lần bằng thu nhỏ 10 lần rồi phóng lại (`_blurred_map`), giữ lớp phủ nâu 45%. Đổi tab vẽ lại nền.
+- `lobby_deck.webp` chuyển vào `art/archive/sanh-cu/`.
+- Không vẽ tài sản mới nên không qua hai cổng duyệt. Nếu sau này muốn Phòng có không khí đấu trường, làm phương án C.
+- Ảnh trước và sau: `captures/2026-12-11/phong-cho-nen/hien-tai/`, `moi/` (kịch bản `tools/captures/sd02_phong_cho.gd`).

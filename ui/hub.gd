@@ -19,7 +19,12 @@ const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const ItemIcon = preload("res://ui/item_icon.gd")
-const BACKDROP = preload("res://art/lobby_deck.webp")
+## The room sits inside the lobby building the player clicked: the backdrop is the lobby map,
+## zoomed on that building and blurred, so only its colours show around the wooden frame.
+const LOBBY_MAP = preload("res://art/lobby_map.webp")
+const LOBBY_DATA := "res://ui/lobby_map.json"  # building rects in its 960×540 frame
+const BACKDROP_ZOOM := 2.2
+const BACKDROP_BLUR := 10  # shrink factor before scaling back up
 const ARENAS := [preload("res://battle/rooftop.tscn"), preload("res://battle/skyport.tscn"),
 	preload("res://battle/rainbow.tscn")]
 const PREVIEWS := [preload("res://battle/rooftop_art.gd"), preload("res://battle/skyport_art.gd"),
@@ -470,6 +475,7 @@ func _select_mode(value: int) -> void:
 	hint_label.text = HINTS[mode]
 	_select_map(selected_map)
 	_refresh()
+	queue_redraw()
 
 
 func _select_map(map_id: Maps.Id) -> void:
@@ -978,6 +984,36 @@ func _draw_versus_fighter(stage: Control, side: int) -> void:
 	Stage.draw(stage, rigs[side], fit, rank_tiers[side], {"facing": 1.0 if side == 0 else -1.0, "angle": 37.0})
 
 
+static var _map_blurred: Texture2D
+static var _building_centers := {}
+
+
+static func _blurred_map() -> Texture2D:
+	if _map_blurred == null:
+		var image: Image = LOBBY_MAP.get_image()
+		if image.is_compressed():
+			image.decompress()
+		var full := image.get_size()
+		image.resize(maxi(1, full.x / BACKDROP_BLUR), maxi(1, full.y / BACKDROP_BLUR), Image.INTERPOLATE_BILINEAR)
+		image.resize(full.x, full.y, Image.INTERPOLATE_CUBIC)
+		_map_blurred = ImageTexture.create_from_image(image)
+	return _map_blurred
+
+
+static func _building_center(id: String) -> Vector2:
+	if _building_centers.is_empty():
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LOBBY_DATA))
+		for building: Dictionary in data.buildings:
+			var r: Array = building.layer_rect
+			_building_centers[building.id] = Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
+	return _building_centers.get(id, Vector2(480, 270))
+
+
 func _draw() -> void:
-	draw_texture_rect(BACKDROP, Rect2(Vector2.ZERO, size), false)
+	var map := _blurred_map()
+	var map_size := map.get_size()
+	var region_size := map_size / BACKDROP_ZOOM
+	var focus := _building_center("practice" if mode == Mode.PRACTICE else "arena") * map_size / Vector2(960, 540)
+	var origin := (focus - region_size / 2.0).clamp(Vector2.ZERO, map_size - region_size)
+	draw_texture_rect_region(map, Rect2(Vector2.ZERO, size), Rect2(origin, region_size))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.05, 0.02, 0.45))

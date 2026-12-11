@@ -1,0 +1,39 @@
+{
+  "cloth": [
+    "#1b798f",
+    "#07627b",
+    "#021f3c"
+  ],
+  "skin": [
+    "#fbc09c",
+    "#e99575",
+    "#492b2a"
+  ],
+  "cloth_samples": [
+    [
+      247,
+      124
+    ],
+    [
+      265,
+      132
+    ],
+    [
+      210,
+      99
+    ]
+  ],
+  "skin_samples": [
+    [
+      248,
+      159
+    ],
+    [
+      245,
+      405
+    ]
+  ],
+  "skin_highlight": "#ffdbc2",
+  "cloth_source": "art/equipment/body/chuan/body_hold.png",
+  "skin_source": "art/equipment/body/chuan/head_side.png"
+}

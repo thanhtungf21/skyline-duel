@@ -1,0 +1,101 @@
+{
+  "mannequin": {
+    "cloth": [
+      "#909090",
+      "#767676",
+      "#4a515f"
+    ],
+    "skin": [
+      "#b4b4b4",
+      "#929292",
+      "#545454"
+    ],
+    "cloth_source": "art/equipment/body/chuan/fit/body_hold.png",
+    "skin_source": "art/equipment/body/chuan/fit/body_hold.png",
+    "skin_samples": []
+  },
+  "pilot": {
+    "cloth": [
+      "#17738a",
+      "#0c536c",
+      "#07243b"
+    ],
+    "skin": [
+      "#fbc09c",
+      "#e99575",
+      "#182747"
+    ],
+    "cloth_source": "art/equipment/body/chuan/body_hold.png",
+    "skin_source": "art/equipment/body/chuan/head_side.png",
+    "skin_samples": [
+      [
+        248,
+        159
+      ],
+      [
+        245,
+        405
+      ],
+      [
+        100,
+        325
+      ]
+    ]
+  },
+  "ninja": {
+    "cloth": [
+      "#373655",
+      "#272740",
+      "#0a151f"
+    ],
+    "skin": [
+      "#fbc09c",
+      "#e99575",
+      "#182747"
+    ],
+    "cloth_source": "art/equipment/body/chuan/body_ninja_hold.png",
+    "skin_source": "art/equipment/body/chuan/head_side.png",
+    "skin_samples": [
+      [
+        248,
+        159
+      ],
+      [
+        245,
+        405
+      ],
+      [
+        100,
+        325
+      ]
+    ]
+  },
+  "female": {
+    "cloth": [
+      "#17738a",
+      "#0c536c",
+      "#07243b"
+    ],
+    "skin": [
+      "#fbc09c",
+      "#e99575",
+      "#182747"
+    ],
+    "cloth_source": "art/equipment/body/chuan/body_hold.png",
+    "skin_source": "art/equipment/body/chuan/head_female_side.png",
+    "skin_samples": [
+      [
+        248,
+        159
+      ],
+      [
+        245,
+        405
+      ],
+      [
+        100,
+        325
+      ]
+    ]
+  }
+}

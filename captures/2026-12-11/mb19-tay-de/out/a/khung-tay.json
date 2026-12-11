@@ -1,0 +1,1670 @@
+{
+  "H": 33,
+  "units": "px ở 960×540; gốc chân; Y đi xuống; quay phải",
+  "shoulder": [
+    3.5,
+    -5.75
+  ],
+  "throw_release": [
+    16.45,
+    -8.3
+  ],
+  "fist": 9.65,
+  "forearm": 4.62,
+  "frames": {
+    "shot": [
+      {
+        "id": "rut-1",
+        "ms": 60,
+        "grip": [
+          0,
+          -7
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          -1.5,
+          -3.0
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          6,
+          -4
+        ],
+        "far_grip": [
+          8,
+          -5
+        ],
+        "release": null,
+        "travel": 0.12,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              3.8125,
+              -10.5,
+              4.625,
+              8.4375
+            ],
+            "file": "sprite/shot-rut-1-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              4.5,
+              -8.25,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/shot-rut-1-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              -3.3125,
+              -8.3125,
+              6.3125,
+              6.6875
+            ],
+            "file": "sprite/shot-rut-1-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              -4.8125,
+              -11.5,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/shot-rut-1-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              1.75,
+              -9.5,
+              1.625,
+              4.25
+            ],
+            "file": "sprite/shot-rut-1-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              -4.8125,
+              -11.5,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/shot-rut-1-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "rut-2",
+        "ms": 60,
+        "grip": [
+          8,
+          -5.7
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          5,
+          -3
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          11,
+          -5
+        ],
+        "far_grip": [
+          14,
+          -6
+        ],
+        "release": null,
+        "travel": 0.62,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.125,
+              -10.5,
+              7.25,
+              7.4375
+            ],
+            "file": "sprite/shot-rut-2-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              10.5,
+              -9.25,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/shot-rut-2-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -8.3125,
+              6.8125,
+              7.0
+            ],
+            "file": "sprite/shot-rut-2-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              3.1875,
+              -10.1875,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/shot-rut-2-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              9.75,
+              -8.25,
+              1.625,
+              4.25
+            ],
+            "file": "sprite/shot-rut-2-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              3.1875,
+              -10.1875,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/shot-rut-2-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "rut-3",
+        "ms": 60,
+        "grip": [
+          15,
+          -5.1
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          9,
+          -4.8
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          14,
+          -7
+        ],
+        "far_grip": [
+          20,
+          -7.5
+        ],
+        "release": null,
+        "travel": 1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.125,
+              -10.5,
+              12.6875,
+              5.3125
+            ],
+            "file": "sprite/shot-rut-3-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              16.5,
+              -10.75,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/shot-rut-3-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -8.3125,
+              12.125,
+              5.6875
+            ],
+            "file": "sprite/shot-rut-3-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              10.1875,
+              -9.5625,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/shot-rut-3-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              16.75,
+              -7.625,
+              1.625,
+              4.25
+            ],
+            "file": "sprite/shot-rut-3-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              10.1875,
+              -9.5625,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/shot-rut-3-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "ngam",
+        "ms": 0,
+        "grip": [
+          15,
+          -5.1
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          9,
+          -4.8
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          14,
+          -7
+        ],
+        "far_grip": [
+          20,
+          -7.5
+        ],
+        "release": null,
+        "travel": 1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.125,
+              -10.5,
+              12.6875,
+              5.3125
+            ],
+            "file": "sprite/shot-ngam-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              16.5,
+              -10.75,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/shot-ngam-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -8.3125,
+              12.125,
+              5.6875
+            ],
+            "file": "sprite/shot-ngam-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              10.1875,
+              -9.5625,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/shot-ngam-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              16.75,
+              -7.625,
+              1.625,
+              4.25
+            ],
+            "file": "sprite/shot-ngam-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              10.1875,
+              -9.5625,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/shot-ngam-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "ban-1",
+        "ms": 45,
+        "grip": [
+          13.087,
+          -4.588
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          7.5,
+          -4.1
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          12.0,
+          -6.3
+        ],
+        "far_grip": [
+          18.087,
+          -6.988
+        ],
+        "release": null,
+        "travel": 1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.125,
+              -10.5,
+              10.8125,
+              5.9375
+            ],
+            "file": "sprite/shot-ban-1-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              14.5625,
+              -10.25,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/shot-ban-1-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -8.3125,
+              10.25,
+              6.3125
+            ],
+            "file": "sprite/shot-ban-1-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              8.25,
+              -9.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/shot-ban-1-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              14.8125,
+              -7.1875,
+              1.625,
+              4.3125
+            ],
+            "file": "sprite/shot-ban-1-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              8.25,
+              -9.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/shot-ban-1-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "ban-2",
+        "ms": 45,
+        "grip": [
+          13.087,
+          -4.588
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          7.5,
+          -4.1
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          12.0,
+          -6.3
+        ],
+        "far_grip": [
+          18.087,
+          -6.988
+        ],
+        "release": null,
+        "travel": 1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.125,
+              -10.5,
+              10.8125,
+              5.9375
+            ],
+            "file": "sprite/shot-ban-2-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              14.5625,
+              -10.25,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/shot-ban-2-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -8.3125,
+              10.25,
+              6.3125
+            ],
+            "file": "sprite/shot-ban-2-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              8.25,
+              -9.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/shot-ban-2-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              14.8125,
+              -7.1875,
+              1.625,
+              4.3125
+            ],
+            "file": "sprite/shot-ban-2-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              8.25,
+              -9.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/shot-ban-2-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "giu",
+        "ms": 0,
+        "grip": [
+          14.044,
+          -4.844
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          8.3,
+          -4.5
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          13.0,
+          -6.8
+        ],
+        "far_grip": [
+          19.044,
+          -7.244
+        ],
+        "release": null,
+        "travel": 1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.125,
+              -10.5,
+              11.6875,
+              5.5625
+            ],
+            "file": "sprite/shot-giu-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              15.5625,
+              -10.5,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/shot-giu-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -8.3125,
+              11.1875,
+              6.0
+            ],
+            "file": "sprite/shot-giu-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              9.25,
+              -9.3125,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/shot-giu-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              15.8125,
+              -7.375,
+              1.625,
+              4.25
+            ],
+            "file": "sprite/shot-giu-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              9.25,
+              -9.3125,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/shot-giu-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "thu",
+        "ms": 180,
+        "grip": [
+          8.8,
+          -9.4
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          4.6,
+          -4
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          8,
+          -4.8
+        ],
+        "far_grip": [
+          10,
+          -7.9
+        ],
+        "release": null,
+        "travel": 0.12,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              4.1875,
+              -10.5,
+              5.875,
+              7.1875
+            ],
+            "file": "sprite/shot-thu-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              6.5,
+              -11.125,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/shot-thu-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.5625,
+              -8.625,
+              8.3125,
+              5.75
+            ],
+            "file": "sprite/shot-thu-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              4.0,
+              -13.875,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/shot-thu-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              10.5625,
+              -11.9375,
+              1.625,
+              4.25
+            ],
+            "file": "sprite/shot-thu-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              4.0,
+              -13.875,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/shot-thu-fist_mask.png",
+            "source": null
+          }
+        }
+      }
+    ],
+    "throw": [
+      {
+        "id": "rut-1",
+        "ms": 75,
+        "grip": [
+          -0.4,
+          -6.6
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          -1.6,
+          -3.2
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          6,
+          -4
+        ],
+        "far_grip": [
+          8,
+          -4.5
+        ],
+        "release": null,
+        "travel": 0.12,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              3.75,
+              -10.5,
+              4.625,
+              8.625
+            ],
+            "file": "sprite/throw-rut-1-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              4.5,
+              -7.75,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-rut-1-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              -3.625,
+              -8.3125,
+              6.625,
+              6.875
+            ],
+            "file": "sprite/throw-rut-1-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              -5.25,
+              -11.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/throw-rut-1-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              1.3125,
+              -9.1875,
+              1.625,
+              4.3125
+            ],
+            "file": "sprite/throw-rut-1-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              -5.25,
+              -11.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/throw-rut-1-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "rut-2",
+        "ms": 75,
+        "grip": [
+          8.3,
+          -6.7
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          5.3,
+          -3.6
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          10,
+          -5
+        ],
+        "far_grip": [
+          12.8,
+          -4.6
+        ],
+        "release": null,
+        "travel": 0.62,
+        "swivel": -9,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              4.875,
+              -10.5,
+              7.125,
+              6.625
+            ],
+            "file": "sprite/throw-rut-2-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              9.3125,
+              -7.875,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-rut-2-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.5625,
+              -8.3125,
+              7.4375,
+              6.3125
+            ],
+            "file": "sprite/throw-rut-2-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              3.5,
+              -11.1875,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/throw-rut-2-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              10.0625,
+              -9.25,
+              1.625,
+              4.25
+            ],
+            "file": "sprite/throw-rut-2-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              3.5,
+              -11.1875,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/throw-rut-2-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "rut-3",
+        "ms": 80,
+        "grip": [
+          14.9,
+          -7.6
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          9,
+          -6.2
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          9.5,
+          -5
+        ],
+        "far_grip": [
+          12.5,
+          -3.8
+        ],
+        "release": null,
+        "travel": 1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              4.6875,
+              -10.5,
+              6.6875,
+              7.3125
+            ],
+            "file": "sprite/throw-rut-3-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              9.0,
+              -7.0625,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-rut-3-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -9.125,
+              12.4375,
+              5.5
+            ],
+            "file": "sprite/throw-rut-3-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              10.0625,
+              -12.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/throw-rut-3-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              16.625,
+              -10.1875,
+              1.625,
+              4.3125
+            ],
+            "file": "sprite/throw-rut-3-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              10.0625,
+              -12.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/throw-rut-3-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "ngam",
+        "ms": 0,
+        "grip": [
+          14.9,
+          -7.6
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          9,
+          -6.2
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          9.5,
+          -5
+        ],
+        "far_grip": [
+          12.5,
+          -3.8
+        ],
+        "release": null,
+        "travel": 1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              4.6875,
+              -10.5,
+              6.6875,
+              7.3125
+            ],
+            "file": "sprite/throw-ngam-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              9.0,
+              -7.0625,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-ngam-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -9.125,
+              12.4375,
+              5.5
+            ],
+            "file": "sprite/throw-ngam-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              10.0625,
+              -12.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/throw-ngam-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              16.625,
+              -10.1875,
+              1.625,
+              4.3125
+            ],
+            "file": "sprite/throw-ngam-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              10.0625,
+              -12.0625,
+              9.75,
+              9.0
+            ],
+            "file": "sprite/throw-ngam-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "lay-da-1",
+        "ms": 25,
+        "grip": [
+          3.2,
+          -12.7
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          -0.7,
+          -6.2
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          11,
+          -7
+        ],
+        "far_grip": [
+          16,
+          -8
+        ],
+        "release": null,
+        "travel": 1,
+        "swivel": -33,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.125,
+              -10.5,
+              8.875,
+              5.1875
+            ],
+            "file": "sprite/throw-lay-da-1-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              12.5,
+              -11.25,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-lay-da-1-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              -1.375,
+              -11.5,
+              5.125,
+              7.75
+            ],
+            "file": "sprite/throw-lay-da-1-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              -1.625,
+              -17.1875,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/throw-lay-da-1-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              4.9375,
+              -15.25,
+              1.625,
+              4.25
+            ],
+            "file": "sprite/throw-lay-da-1-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              -1.625,
+              -17.1875,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/throw-lay-da-1-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "lay-da-2",
+        "ms": 25,
+        "grip": [
+          0.2,
+          -15.4
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          -1.7,
+          -7
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          13,
+          -7
+        ],
+        "far_grip": [
+          19.4,
+          -10.1
+        ],
+        "release": null,
+        "travel": 1,
+        "swivel": -55,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.125,
+              -10.625,
+              12.8125,
+              4.875
+            ],
+            "file": "sprite/throw-lay-da-2-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              15.875,
+              -13.375,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-lay-da-2-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              -2.875,
+              -13.375,
+              5.875,
+              9.625
+            ],
+            "file": "sprite/throw-lay-da-2-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              -4.625,
+              -19.875,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/throw-lay-da-2-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              1.9375,
+              -18.0,
+              1.625,
+              4.3125
+            ],
+            "file": "sprite/throw-lay-da-2-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              -4.625,
+              -19.875,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/throw-lay-da-2-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "nha-1",
+        "ms": 40,
+        "grip": [
+          16.45,
+          -8.3
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          9.8,
+          -6.45
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          10,
+          -5.5
+        ],
+        "far_grip": [
+          13.3,
+          -4.4
+        ],
+        "release": [
+          16.45,
+          -8.3
+        ],
+        "travel": -1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.0,
+              -10.5,
+              6.6875,
+              7.0625
+            ],
+            "file": "sprite/throw-nha-1-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              9.8125,
+              -7.625,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-nha-1-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -9.75,
+              14.0625,
+              6.0
+            ],
+            "file": "sprite/throw-nha-1-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              11.625,
+              -12.8125,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/throw-nha-1-near_skin.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              11.625,
+              -12.8125,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/throw-nha-1-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "nha-2",
+        "ms": 40,
+        "grip": [
+          16.45,
+          -8.3
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          9.8,
+          -6.45
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          10,
+          -5.5
+        ],
+        "far_grip": [
+          13.3,
+          -4.4
+        ],
+        "release": [
+          16.45,
+          -8.3
+        ],
+        "travel": -1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.0,
+              -10.5,
+              6.6875,
+              7.0625
+            ],
+            "file": "sprite/throw-nha-2-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              9.8125,
+              -7.625,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-nha-2-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -9.75,
+              14.0625,
+              6.0
+            ],
+            "file": "sprite/throw-nha-2-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              11.625,
+              -12.8125,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/throw-nha-2-near_skin.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              11.625,
+              -12.8125,
+              9.6875,
+              9.0625
+            ],
+            "file": "sprite/throw-nha-2-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "theo-da",
+        "ms": 0,
+        "grip": [
+          14.4,
+          -4.0
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          9.8,
+          -4.3
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          9.8,
+          -6.4
+        ],
+        "far_grip": [
+          11.8,
+          -5.3
+        ],
+        "release": null,
+        "travel": -1,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              5.0625,
+              -10.5,
+              6.3125,
+              5.8125
+            ],
+            "file": "sprite/throw-theo-da-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              8.3125,
+              -8.5625,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-theo-da-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.625,
+              -8.3125,
+              11.625,
+              6.4375
+            ],
+            "file": "sprite/throw-theo-da-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              9.5625,
+              -8.5,
+              9.75,
+              9.0625
+            ],
+            "file": "sprite/throw-theo-da-near_skin.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              9.5625,
+              -8.5,
+              9.75,
+              9.0625
+            ],
+            "file": "sprite/throw-theo-da-fist_mask.png",
+            "source": null
+          }
+        }
+      },
+      {
+        "id": "thu",
+        "ms": 250,
+        "grip": [
+          8.8,
+          -9.4
+        ],
+        "shoulder": [
+          3.5,
+          -5.75
+        ],
+        "elbow": [
+          4.6,
+          -4
+        ],
+        "far_shoulder": [
+          8.0,
+          -8.25
+        ],
+        "far_elbow": [
+          7,
+          -4.3
+        ],
+        "far_grip": [
+          9.1,
+          -7.9
+        ],
+        "release": null,
+        "travel": 0.12,
+        "swivel": 0,
+        "layers": {
+          "far_cloth": {
+            "rect": [
+              3.9375,
+              -10.5,
+              5.4375,
+              7.3125
+            ],
+            "file": "sprite/throw-thu-far_cloth.png",
+            "source": null
+          },
+          "far_skin": {
+            "rect": [
+              5.625,
+              -11.125,
+              7.0625,
+              6.5625
+            ],
+            "file": "sprite/throw-thu-far_skin.png",
+            "source": null
+          },
+          "near_cloth": {
+            "rect": [
+              0.5625,
+              -8.625,
+              8.3125,
+              5.75
+            ],
+            "file": "sprite/throw-thu-near_cloth.png",
+            "source": null
+          },
+          "near_skin": {
+            "rect": [
+              4.0,
+              -13.875,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/throw-thu-near_skin.png",
+            "source": null
+          },
+          "fingers": {
+            "rect": [
+              10.5625,
+              -11.9375,
+              1.625,
+              4.25
+            ],
+            "file": "sprite/throw-thu-fingers.png",
+            "source": null
+          },
+          "fist_mask": {
+            "rect": [
+              4.0,
+              -13.875,
+              9.6875,
+              9.0
+            ],
+            "file": "sprite/throw-thu-fist_mask.png",
+            "source": null
+          }
+        }
+      }
+    ]
+  }
+}

@@ -68,3 +68,32 @@ https://github.com/thanhtungf21/skyline-duel/compare/<nhánh-đích>...<nhánh-c
 ```
 
 Ví dụ PR vào nhánh SD-15: `compare/sd-15/tui-thong-tin-nhan-vat...sd-02/phong-1v1-gon?expand=1`. Khi push nhánh mới, GitHub cũng in sẵn link `pull/new/<nhánh>` nhưng link đó đặt đích là `main`, nên đổi ô **base** nếu cần. `git request-pull` chỉ in bản tóm tắt để gửi qua thư, không tạo PR trên GitHub.
+
+## Lệnh nào cần GitHub, lệnh nào chỉ cần `git`
+
+| Việc | Công cụ | Ghi chú |
+| --- | --- | --- |
+| Commit | `git` | Chỉ ghi vào máy hiện tại. |
+| Push nhánh | `git` | `git push -u origin <nhánh>`. Đăng nhập GitHub qua Git credential là đủ. |
+| Merge vào `main` | `git` | Làm theo mục bên dưới, không cần PR. |
+| Tạo pull request | GitHub | Pull request là tính năng của GitHub, không phải của Git. Dùng link `compare` ở mục trên, hoặc `gh pr create` khi máy đã chạy `gh auth login`. |
+
+Vì vậy commit và push luôn chạy được, còn bước tạo PR báo lỗi khi `gh` chưa đăng nhập. Push qua `git` dùng thông tin đăng nhập lưu trong Git credential, còn `gh` có phiên đăng nhập riêng.
+
+## Hợp nhất vào `main` không cần `gh`
+
+Chỉ làm khi người dùng đồng ý merge. Checkout có thể dùng chung với phiên khác, nên không chuyển nhánh và không đụng tệp đang sửa dở.
+
+1. `git fetch origin`, rồi kiểm tra `git merge-base --is-ancestor origin/main HEAD`.
+2. Nếu đúng, tức là nhánh đã chứa toàn bộ `origin/main`, đẩy thẳng: `git push origin HEAD:main`. Đây là merge fast-forward, không tạo commit merge.
+3. Nếu sai, tức là `main` có commit mới mà nhánh chưa có, merge trong worktree tạm để không động vào checkout đang dùng:
+
+   ```sh
+   git worktree add /tmp/sd-merge origin/main
+   git -C /tmp/sd-merge merge --no-ff <nhánh>
+   # chạy kiểm thử trong /tmp/sd-merge nếu cần
+   git -C /tmp/sd-merge push origin HEAD:main
+   git worktree remove /tmp/sd-merge
+   ```
+
+4. Cập nhật `main` cục bộ mà không checkout: `git fetch origin main:main`. Đối chiếu bằng `git ls-remote origin refs/heads/main`.

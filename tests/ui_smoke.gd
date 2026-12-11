@@ -853,9 +853,18 @@ func _check_room_weapons(room) -> void:
 	var legacy := {"weapon": "weapon_fruit"}
 	_check(Catalog.demo_loadout(legacy).weapon == Catalog.DEMO_DEFAULT_WEAPON
 		and legacy.weapon == "weapon_fruit", "A legacy weapon falls back to Cannon for the demo without rewriting the loadout")
+	# Chest-only weapons (Búa Minotaur, Boomerang) show on the player's seat only once won; the guest seat lists all.
+	var chest_only := Catalog.DEMO_WEAPONS.filter(func(id: String) -> bool:
+		return Catalog.item(id).get("acquisition", "") == "chest")
+	_check(chest_only == ["weapon_minotaur", "weapon_boomerang"], "Búa Minotaur and Boomerang come only from the chest")
 	for seat in 2:
 		var row = room.weapon_selectors[seat]
-		_check(row.ids.size() == Catalog.DEMO_WEAPONS.size(), "The room lists every demo weapon as an icon slot")
+		var listed: Array = []
+		for id: String in Catalog.DEMO_WEAPONS:
+			if seat == 1 or room.fair_mode or id not in chest_only \
+					or not Profile.item_record(Profile.load_profile(), id).is_empty():
+				listed.append(id)
+		_check(Array(row.ids) == listed, "The room lists the demo weapons the seat may use (%s)" % [row.ids])
 		var wanted := ["weapon_lightning", "weapon_grenade"][seat] as String
 		row.choose(wanted)
 		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
@@ -2197,8 +2206,10 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 		"Removing the Set reveals all three kit pieces")
 	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
 	browser.show_owned("weapon_cannon")
-	_check(browser.visible_ids == PackedStringArray(Catalog.DEMO_WEAPONS),
-		"The wide weapons tab shows only the demo weapons")
+	var owned_demo: Array = Catalog.DEMO_WEAPONS.filter(func(id: String) -> bool:
+		return not Profile.item_record(Profile.load_profile(), id).is_empty())
+	_check(browser.visible_ids == PackedStringArray(owned_demo) and "weapon_boomerang" not in browser.visible_ids,
+		"The wide weapons tab shows only the owned demo weapons")
 	browser.show_owned(Catalog.DEMO_DEFAULT_WEAPON)
 	await _frames(2)
 	var weapon_column: Array[Control] = [browser.detail_note, browser.detail_status,

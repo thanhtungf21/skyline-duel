@@ -17,4 +17,4 @@ Quy ước chung:
 - Ảnh phải tách nền sạch. Viền bị lem xanh thì sinh lại, không sửa tay.
 - Phong cách B: món vẽ chồng lên ma-nơ-canh của ô trên đúng khung, rồi chạy `tools/fit_check.py`. [Body size chuẩn](../../../design/body-size-chuan.md)
 - Sau khi sinh, so cạnh ảnh tham chiếu ở cùng tỉ lệ. Lệch nét viền hoặc tỉ lệ đầu–thân thì bỏ và sinh lại.
-- Viền trong trận khoảng 1,5 px màn hình ở 1080p (chấp nhận 1,2–2,0). Đo bằng `tools/measure_outline.py` trên ảnh đã cắt; viền mảnh quá thì làm đậm bằng `tools/thicken_outline.py`. [Quy chuẩn](../../../workflow/asset-requests.md)
+- Viền trong trận khoảng 1,5 px màn hình ở 1080p (chấp nhận 1,2–2,0). Đo bằng `tools/measure_outline.py` trên ảnh đã cắt; viền mảnh quá thì làm đậm bằng `tools/thicken_outline.py`, dày quá thì làm mảnh bằng `tools/thin_outline.py`. [Quy chuẩn](../../../workflow/asset-requests.md)

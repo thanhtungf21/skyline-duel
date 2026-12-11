@@ -6,16 +6,21 @@ extends SceneTree
 ## - Arsenal weapon sprites draw at 4–6.5 source texels per screen pixel at 1080p
 ##   (nominal ratio = 1 / (2 × catalog scale): 1 world unit = 2 screen px at 1920×1080).
 ## - Their baked outline is 1.2–2.0 screen px at 1080p (median at the silhouette).
+## - So is the outline of the model B heads and faces (head_*.png, face_*.png), at the battle head
+##   density HEAD_RATIO (measured with tools/captures/sd11_mb20_do_texel.gd).
 ## Standard and tools: docs/workflow/asset-requests.md. Run with:
 ## godot --headless --path . --script res://tests/art_density.gd
 ## Fix: crop head layers with tools/align_to_mannequin.py crop --scale 2; fit icons with the
-## skyline-item-icon cell snippet; thicken outlines with tools/thicken_outline.py (width =
-## 1.5 × ratio); measure with tools/measure_outline.py.
+## skyline-item-icon cell snippet; thicken outlines with tools/thicken_outline.py or thin them with
+## tools/thin_outline.py (width = 1.5 × ratio); measure with tools/measure_outline.py.
 
 const LAYERS := "res://art/equipment/body/chuan/layers.json"
 const CATALOG := "res://equipment/catalog.json"
 const ICONS := "res://art/items/illustrated"
 const ARSENAL := "res://art/equipment/arsenal"
+const HEADS := "res://art/equipment/body/chuan"
+## Source texels per screen pixel of the side head in battle at 1080p.
+const HEAD_RATIO := 5.54
 ## Style A atlas, kept until the legacy weapons are removed (sd-11-model-b-migration, Dọn model cũ).
 const LEGACY_SHEETS := ["weapon"]
 const RATIO_MIN := 4.0
@@ -33,10 +38,11 @@ func _initialize() -> void:
 	var layers := _check_layers()
 	var icons := _check_icons()
 	var weapons := _check_weapons()
+	var heads := _check_heads()
 	for failure in failures:
 		push_error(failure)
 	if failures.is_empty():
-		print("PASS: %d head layers at scale 2, %d item icons at 192 px, %d arsenal weapons at 4–6.5 texels per pixel with 1.2–2.0 px outlines" % [layers, icons, weapons])
+		print("PASS: %d head layers at scale 2, %d item icons at 192 px, %d arsenal weapons at 4–6.5 texels per pixel with 1.2–2.0 px outlines, %d heads with 1.2–2.0 px outlines" % [layers, icons, weapons, heads])
 	quit(int(not failures.is_empty()))
 
 
@@ -88,6 +94,18 @@ func _check_weapons() -> int:
 		var width := _outline_width(image) / ratio
 		if width < OUTLINE_MIN or width > OUTLINE_MAX:
 			failures.append("%s outline is %.2f screen px at 1080p, outside %.1f–%.1f (thicken with tools/thicken_outline.py, width %.1f)" % [id, width, OUTLINE_MIN, OUTLINE_MAX, 1.5 * ratio])
+	return count
+
+
+func _check_heads() -> int:
+	var count := 0
+	for file in DirAccess.get_files_at(HEADS):
+		if not file.ends_with(".png") or not (file.begins_with("head_") or file.begins_with("face_")):
+			continue
+		count += 1
+		var width := _outline_width(Image.load_from_file(HEADS.path_join(file))) / HEAD_RATIO
+		if width < OUTLINE_MIN or width > OUTLINE_MAX:
+			failures.append("Head %s outline is %.2f screen px at 1080p, outside %.1f–%.1f (tools/thin_outline.py or tools/thicken_outline.py, width %.1f)" % [file, width, OUTLINE_MIN, OUTLINE_MAX, 1.5 * HEAD_RATIO])
 	return count
 
 

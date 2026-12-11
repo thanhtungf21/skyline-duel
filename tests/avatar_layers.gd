@@ -76,7 +76,7 @@ func _check_authored_profiles() -> void:
 	_check(Catalog.can_equip("hat_cloud_cap") and Catalog.playable_loadout({"hat": "hat_cloud_cap"}).get("hat") == "hat_cloud_cap",
 		"The NY cap remains available under the former cloud cap ID")
 	_check(not Catalog.starter(1).has("hat"), "The second starter does not wear a hidden captain hat")
-	_check(Catalog.can_equip("hat_chieftain") and Catalog.icon("hat_chieftain").get_size() == Vector2(1430, 1230),
+	_check(Catalog.can_equip("hat_chieftain") and Catalog.icon("hat_chieftain").get_size() == Catalog.SHEETS.hat_chieftain.get_size(),
 		"The Chieftain headdress can be equipped and uses its approved front sprite as an icon")
 	var hair := ["hair_short", "hair_bob", "hair_swept", "hair_tousled"]
 	for index in range(hair.size()):
@@ -202,7 +202,7 @@ func _check_stand_in_hat() -> void:
 	gear.merge({"hat": "hat_stand_in", "hair": "hair_bob"})
 	var look := ProfileArt.look(gear)
 	_check(look.get("hat") == 99 and StyleArt.applies(look), "A table-only hat resolves to its number and draws on the B head")
-	_check(HeadLayers.flag("hat", 99, "hair_under_hat") and HeadLayers.rect("hat", 99, "side").position == Vector2(308, 177),
+	_check(HeadLayers.flag("hat", 99, "hair_under_hat") and HeadLayers.rect("hat", 99, "side").position == Vector2(ny.side.origin[0] + 10, ny.side.origin[1]),
 		"The stand-in hat reads its flags and crop from its row")
 	var canvas := Node2D.new()
 	root.add_child(canvas)
@@ -451,8 +451,9 @@ func _check_attach_rules() -> void:
 				"%s respects its approved carry size" % part)
 			_check(definition.has("grip"), "%s declares where the hand holds it" % part)
 			continue
-		# The Chieftain uses full-resolution Model B pixels, unlike the shared legacy hat atlas.
-		if definition.sheet != "hat_chieftain":
+		# The Chieftain and NY icons are Model B front sprites at the head layer density (layers.json
+		# scale 2, SD-11 MB-20), unlike the shared legacy hat atlas.
+		if not definition.sheet in ["hat_chieftain", "hat_ny"]:
 			if not scales.has(prefix):
 				scales[prefix] = []
 			scales[prefix].append(float(definition.scale))

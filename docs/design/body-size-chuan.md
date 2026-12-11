@@ -148,6 +148,113 @@ Tích hợp 2026-12-04 cho bộ Phi công ([`equipment/style_b_art.gd`](../../eq
 ![Giới thiệu phòng](../../screenshots/sd-11/than-chinh-dien/06-phong-gioi-thieu-d1-960.png)
 - Rig chuyển động và luật trận không đổi. Bảng `HAIR`, `HATS`, `GLASSES`, `OUTFITS` của atlas còn dùng cho các món chưa vẽ lại.
 
+## Avatar co giãn, trong trận cố định (chốt 2026-12-11)
+
+Người dùng chốt hai mức tự do khác nhau cho hai nơi vẽ nhân vật.
+
+| Nơi vẽ | Thân theo trang phục | Giữ cố định |
+| --- | --- | --- |
+| **Avatar** (chính diện ở sảnh, trang Nhân vật, Túi, thẻ phòng, chân dung HUD) | Được co giãn theo trang phục, **trong khoảng cố định** (bảng dưới) | H, điểm cằm, đường đế giày, khung `body_front` |
+| **Trong trận** (nằm, bò, cầm, trúng, gục) | **Cố định một cỡ** cho mọi trang phục. Trang phục chủ yếu đổi màu và họa tiết trong hình bóng của ma-nơ-canh | Hình bóng các khung `body_ground_*`, thân cầm không tay, mốc vai, cổ, đế; lớp tay đè ([MB-19](#hợp-đồng-lớp-tay-mb-19)) |
+
+Trong trận, mọi trang phục dùng chung **cơ chế và hoạt ảnh phần thân dưới**: bò, nằm chống cằm, trúng đòn, gục. Tay cũng dùng chung theo cơ chế ném hoặc bắn. Trang phục khác nhau ở bảng màu (gồm bảng ba màu tay áo) và họa tiết. Phụ kiện lớn như cánh, áo choàng, đuôi là lớp riêng có mốc gắn, không làm đổi hình bóng thân.
+
+**Khoảng cho phép của avatar** (đề xuất 2026-12-11; dựng vùng cho `fit_check` khi vẽ món đầu tiên theo luật này):
+
+| Phần | Tối thiểu | Tối đa |
+| --- | --- | --- |
+| Hình bóng thân, quần, giày | Phủ ma-nơ-canh `body_front` co vào 0,05 H | Nằm trong ma-nơ-canh nở ra 0,10 H |
+| Cằm đến đế | 0,69 H, cố định | 0,69 H, cố định |
+| Váy, vạt áo | Như thân | Xuống tới đường đế, không qua đế |
+| Phụ kiện (cánh, áo choàng, đuôi) | — | Trong khung `body_front`, khai báo là phụ kiện để người duyệt xem riêng |
+
+**Kiểm trong trận:** alpha của thân trang phục khớp ma-nơ-canh của từng khung, lệch tối đa 2 px trên canvas `fit` ở đường viền. Rà lại tờ thân Nhẫn Giả Gió (`body_ninja_*`) theo luật này khi làm MB-19.
+
+## Hợp đồng lớp tay (MB-19)
+
+Tay được tách khỏi tờ thân thành một lớp đè. Một bộ khung tay dùng cho mọi trang phục, cả nam và nữ, và được chọn theo cơ chế của vũ khí (ném hoặc bắn). Lý do và đối chiếu DDTank nằm ở [kế hoạch MB-19](../plan/sd-11-model-b-migration.md#mb-19--lớp-tay-đè-theo-cơ-chế-ném-và-bắn).
+
+Bộ kiểm nằm ở [`art/equipment/body/chuan/fit/hand/`](../../art/equipment/body/chuan/fit/hand/hand.json), dựng bằng [`tools/build_hand_fit.py`](../../tools/build_hand_fit.py).
+
+**Canvas.**
+
+- Mọi khung dùng một canvas 1480×1000 px ở tỉ lệ `fit` (×2 so với ảnh trong game). Tỉ lệ là 43,484 px mỗi đơn vị trận, bằng hai lần tờ `body_hold_gun.png`.
+- Chân nằm ở (348, 914) px. Canvas phủ x từ −8,0 đến 26,0 đơn vị và y từ −21,0 đến 2,0 đơn vị.
+- Nhân vật quay phải, y hướng xuống. H = 33 đơn vị (1 435 px trên canvas, 717 px trong game).
+
+**Lớp.** Mỗi khung có tối đa ba ảnh cùng canvas: `<khung>-xa.png`, `<khung>-gan.png` và `<khung>-ngon.png`. Thứ tự vẽ như sau:
+
+1. Tay xa (dưới thân).
+2. Thân cầm không tay.
+3. Vũ khí.
+4. Tay gần, gồm tay áo và nắm.
+5. Ngón ôm chuôi.
+
+Ảnh `ngon` chỉ có ở các khung còn vũ khí trên tay.
+
+**Số đo.**
+
+| Số đo | Giá trị | Trên canvas `fit` |
+| --- | --- | --- |
+| Vai gần, vai xa | (3,5; −5,75), (2,0; −6,6) | (500, 664), (435, 627) px |
+| Vai đến tâm nắm, khi ngắm | 0,35 H | 502 px |
+| Tầm với lớn nhất (khi nhả ném) | 0,40 H. Bắp tay 0,19 H, cẳng tay 0,21 H | 574 px |
+| Đường kính nắm, gồm viền | 0,29 H (cho phép 0,28–0,30 H) | 416 px (402–431) |
+| Độ dày tay áo, gồm viền | 0,14 H (cho phép 0,12–0,16 H) | 201 px (172–230) |
+| Nét viền | 0,012 H | 17 px |
+| Mốc ném chung | (21,4; −8,6) | (1 279, 540) px |
+
+Khuỷu được tính từ hai đoạn tay. Khi nằm ngắm, khuỷu gập xuống như tì lên mặt đất. Ở hai khung lấy đà, khuỷu đưa ra trước.
+
+**Khung.**
+
+| Khung | Nắm gần | Nắm xa | DDTank | Thời lượng |
+| --- | --- | --- | --- | --- |
+| `chong_cam` | (12,0; −8,6) | (9,6; −8,2) | STAND | đầu và cuối dải |
+| `ban_rut` | (13,6; −6,9) | (10,6; −6,6) | SHOWGUN 19–20 | 0,09 s |
+| `ban_ngam` | (15,03; −5,09) | (11,4; −5,0) | SHOWGUN 21 | 0,09 s, rồi giữ khi tích lực |
+| `ban_giat` | (13,05; −5,20) | (10,2; −5,05) | SHOT 22 | 0,045 s |
+| `ban_giu` | (14,04; −5,15) | (10,8; −5,0) | STOPSHOT 23 | 0,045 s, rồi giữ khi đạn bay |
+| `nem_rut` | (13,5; −8,1) | (10,6; −6,8) | SHOWTHROWS 28–29 | 0,115 s |
+| `nem_ngam` | (14,90; −7,58) | (11,2; −6,2) | SHOWTHROWS 30 | 0,115 s, rồi giữ khi tích lực |
+| `nem_lay_da_1` | (8,0; −11,0) | (13,4; −5,6) | THROWS 31 | 0,025 s |
+| `nem_lay_da_2` | (0,2; −12,0) | (15,0; −5,4) | THROWS 32 | 0,025 s |
+| `nem_nha` | (16,53; −7,84) | (10,0; −5,6) | THROWS 33 | 0,08 s |
+| `nem_theo_da` | (15,8; −6,4) | (10,6; −5,6) | STOPTHROWS 34 | giữ khi đạn bay |
+
+Phần thu dùng lại khung theo chiều ngược: bắn đi `ban_giu → ban_rut → chong_cam` trong 0,18 s, ném đi `nem_theo_da → nem_rut → chong_cam` trong 0,25 s. Điểm phóng của súng là đầu nòng từng món (`hold.launch_point`), đo lại ở cổng B.
+
+**Ma-nơ-canh và mẫu.**
+
+- `mannequin.png` là thân cầm Phi công đã bỏ tay vẽ liền của MB-18, kèm đầu B, toàn bộ làm xám.
+- `mau/` là tay mẫu xám đúng cỡ hợp đồng. Người vẽ vẽ lên trên mẫu này rồi tách lớp, như cách làm với tóc và áo.
+- `guides/<khung>.png` đánh dấu:
+  - vai (đỏ), khuỷu (cam), vòng nắm tối thiểu và tối đa (xanh nhạt), tâm nắm xa;
+  - chân (xanh lá) và mốc ném (dấu cộng);
+  - thước 1 H và 0,35 H.
+
+- `tong-quan.png` ghép mọi khung trên một tờ.
+
+**Kiểm.** Mỗi khung và lớp là một kind của `fit_check`, đặt tên `hand_<khung>_<gan|xa|ngon>`:
+
+```sh
+tools/fit_check.py ve/ban_ngam-gan.png --fit art/equipment/body/chuan/fit/hand/hand.json \
+  --kind hand_ban_ngam_gan --preview captures/<ngày>/ban_ngam-gan.png
+```
+
+Đạt khi thỏa cả ba điều:
+
+- Không có `FAIL` hay `WARN`.
+- `nắm` phủ ít nhất 98%.
+- `tay áo` phủ ít nhất 98% (với lớp gần).
+
+Ví dụ hai mức sai:
+
+- Tay cỡ T1 cũ (nắm 0,22 H, tay áo 0,10 H) cho `nắm` 77% và `tay áo` 94%.
+- Tay quá to (0,36 H và 0,20 H) bị cảnh báo ở `ngoài nắm` và `ngoài tay áo`.
+
+`tools/build_hand_fit.py --self-test` kiểm cả 30 kind bằng tay mẫu. Khi đổi số đo, sửa hằng trong script rồi dựng lại, không sửa tay `hand.json`.
+
 ## Mở rộng nhiều dáng người
 
 Mỗi dáng có bảng số đo, ma-nơ-canh và `fit.json` riêng trong `art/equipment/body/<dáng>/`. Mỗi món khai báo dáng mà nó dùng. Áo vẽ riêng cho từng dáng. Tóc và mũ có thể vẽ một lần rồi co giãn giữa hai bảng số đo nếu preview đạt.

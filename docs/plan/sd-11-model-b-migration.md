@@ -57,6 +57,7 @@ Mỗi hạng mục dùng mã `MB-n`; hình mới đi qua [hai cổng duyệt](..
 | MB-16 | Rig không làm méo khung | **Đã làm 2026-12-10, phương án A.** Người dùng đổi hướng: bỏ thở, chỉ phân biệt sống/gục, mọi nhân vật như nhau. Bỏ `PRONE_FLATTEN`, `PRONE_BREATH_PITCH`, `prone_breath`, `PROFILE_BREATH_*`, mặt `sad` và `tired`, tùy chọn `low_health`; thêm vòng đứng yên 3,6 s (lắc đầu một lần, nháy hai lần) và khóc 1,2 s sau mỗi lần trúng (`AvatarRig.idle_head_turn`, `is_blinking`, `is_crying`, `cry_tremble`); hướng chính diện qua `AvatarRig.front_actor`. Trước đó trúng đòn ép dẹt khung B tới (1,055; 0,890), thở giãn dọc 1,5–2,25%, mặt khóc chỉ 0,25–0,4 s ([đo](#mb-16--đo-phép-co-của-rig-trên-khung-b)) | Theo [DDTank 4.1 `STAND`, `CRY`](#mb-16--đo-phép-co-của-rig-trên-khung-b) | Đạt: khung B không co không đều ở đứng yên, bò, trúng nặng, bạo kích, cầm vũ khí (`avatar_layers` đo qua `fit_probe`, sai số 0); vòng đứng yên nháy đúng hai lần, lắc đầu trong 0,64 s; khóc hết sau 1,2 s; hướng chính diện bỏ phép co của gốc thân; `ui_smoke` đạt. Khác tiêu chí cũ: không còn co 5% cho thở và trúng, vì người dùng bỏ cả hai. Ảnh trước/sau 960×540 và 640×360: `captures/mb16/truoc`, `captures/mb16/sau` | Không |
 | MB-17 | Ma-nơ-canh và bộ kiểm cho thân nằm, thân cầm | **Đã làm 2026-12-10** (chưa thay ảnh nào trong game): ma-nơ-canh `fit/body_ground_{0,1,2}.png`, `fit/body_hold.png` kèm ảnh hướng dẫn `-guide.png` và vùng đầu `zones/<khung>-đầu.png`; bốn loại kiểm trong `fit.json`; `tools/pack_body_sheet.py` (`build`, `split`, `extract`, `pack`); `tools/body_fit_layout.gd` xuất bố cục từ `StyleB`; test `tests/body_fit.gd`. Trước đó Nhẫn Giả Gió phải căn tay: đầu thu 0,84–0,89, chân nén còn 0,65 (L9) | Dùng cho brief MB-5, MB-7 và khung tay theo góc của MB-13 | Đạt: tách tờ Phi công rồi ghép lại trùng pixel (cả hai tờ); `--self-test` của `pack_body_sheet.py` và `fit_check.py` đạt; `body_fit` đạt; Phi công và Nhẫn Giả đạt `fit_check` cả bốn khung; khung nằm gốc của Nhẫn Giả đặt theo cổ và đế bị `fit_check` chặn (677 px rộng so với khung 660, 2295 px ngoài khung) thay vì nén âm thầm; ảnh giả lập imagegen (phóng 1,37 lần, dời) căn lại đúng tỉ lệ 0,730 với sai số 2,31 | Không |
 | MB-18 | Tay ngắn theo tỉ lệ DDTank 4.1 | **Mở 2026-12-10** ([phân tích](#mb-18--tay-ngắn-theo-tỉ-lệ-ddtank-41)): người dùng thấy tay dài khi rà dáng cầm Boomerang. Tay B duỗi khoảng 0,65 H; DDTank khoảng 0,35–0,4 H, nắm tay to, cầm ngang ngực. **Cổng A (tỉ lệ) duyệt 2026-12-10:** tay T1; chọn **P2, dáng cầm cố định như DDTank** ([quyết định](#quyết-định-cổng-a-2026-12-10)). **Cổng A của P2 duyệt 2026-12-10** ([quyết định](#quyết-định-cổng-a-của-p2-2026-12-10)) | **Cổng B duyệt 2026-12-10 cho Pháo, Lựu Đạn, Sấm Sét** ([kết quả vòng 2](#cổng-b-vòng-2-2026-12-10)); tiếp: vòng 2b Boomerang (task 7 `BRIEF-B2.md`, chờ Codex). **Ba súng đã tích hợp** trên nhánh `sd-11/mb18-tich-hop` (2026-12-10; mười hai bộ test đạt, chờ chơi thử và hỏi trước khi merge vào `main`, [chi tiết](#tích-hợp-ba-súng-2026-12-10)); 11 món ẩn tạm hoãn ([phạm vi](#cổng-b-vòng-1-và-phạm-vi-2026-12-10)) | Hai cổng đã duyệt; `UPPER_ARM`, `FOREARM`, `HOLD_*` đổi hoặc bỏ cùng đợt; vẽ lại tay áo trên `body_hold` của Phi công, Nhẫn Giả Gió và ma-nơ-canh; vũ khí ở dáng cố định không chồng vùng đầu; điểm phóng cố định cho 14 vũ khí; thước ngắm cạnh nhân vật; `avatar_layers`, `body_fit`, `match_rules_items`, `ui_smoke` đạt | Chặn cổng A tay áo của MB-5, MB-7 và dáng cầm Boomerang |
+| MB-19 | Lớp tay đè theo cơ chế ném và bắn | **Mở 2026-12-11** ([phân tích](#mb-19--lớp-tay-đè-theo-cơ-chế-ném-và-bắn)). Vòng 2b Boomerang đạt số đo nhưng tay dài, mảnh. Người dùng chọn tách tay thành lớp đè dùng chung theo cơ chế. Mẫu: ném của Pháo, bắn của Sấm Sét | Brief `captures/2026-12-11/mb19-tay-de/BRIEF.md` giao Codex. Chỉ duyệt bản nháp ingame cuối | Xem [tiêu chí MB-19](#tiêu-chí-nghiệm-thu) | Thay tay liền của MB-18. Chặn tích hợp Boomerang, Minotaur và tay ném của Lu Gạch |
 
 Thứ tự làm đề xuất: MB-1, MB-2, MB-13, MB-15, MB-16 và MB-17 đã xong; MB-10 đã rà xong; MB-11 đã làm phần dữ liệu, luật và Túi; MB-6 đã tích hợp và bật MB-12; tiếp theo MB-18 cổng B (chặn phần tay áo của MB-5, MB-7), rồi MB-5, MB-7; MB-3, MB-4, MB-14 chen khi có lượt Codex; MB-9 cuối cùng.
 
@@ -356,6 +357,140 @@ Còn mở:
 - **Vòng 2b Boomerang** và A2 (Codex), tích hợp Boomerang vào `DEMO_WEAPONS`.
 - Năm ống gió và các món tạm hoãn theo dáng cố định; khi đó bỏ `StyleB.UPPER_ARM`, `FOREARM`, `HOLD_*`, `MatchRules.hold_fist`, `hold_muzzle` và `muzzle_from_grip`.
 - MB-5, MB-7: tay áo của mọi bộ nay làm theo hai khung thân cầm (súng, ném), không còn chặn.
+- **Từ 2026-12-11, tay cầm chuyển sang [MB-19](#mb-19--lớp-tay-đè-theo-cơ-chế-ném-và-bắn)**: thay tay vẽ liền trên tờ thân bằng lớp tay đè dùng chung theo cơ chế.
+
+### MB-19 · Lớp tay đè theo cơ chế ném và bắn
+
+**Mở 2026-12-11.** Vòng 2b Boomerang được chụp ngày 2026-12-11 và đạt mọi số đo trong `captures/2026-12-10/mb18-tay-ngan/out/b2/boomerang/`, với 0 ca lỗi ở bốn nhóm: vùng đầu, thước ngắm, dáng cố định, đường bay. Người dùng vẫn thấy tay dài và mảnh.
+
+Quyết định của người dùng ngày 2026-12-11:
+
+- Tay tách khỏi tờ thân thành **lớp tay đè** riêng trên avatar. Một bộ khung tay được dùng chung theo **cơ chế** cho mọi trang phục. Có hai cơ chế: **ném** và **bắn**. Cách này giúp làm hiệu ứng ném và bắn dễ hơn.
+- Làm lại tay của sáu vũ khí trong **cùng một đợt**: Pháo, Lựu Đạn, Sấm Sét, Lu Gạch, Boomerang và Búa Minotaur.
+  - Hình vũ khí, đạn, nổ và Pow của Boomerang và Minotaur **đã duyệt**. Hai món này chỉ làm lại cơ chế ném và tay ném.
+- Phương án 1 của vòng 2b (vẽ dày tay) không vẽ lại trên tờ tay liền cũ. Số đo của phương án này dùng làm số đo cho lớp tay mới (bảng bên dưới).
+- **Chỉ duyệt bản cuối.** Concept và nháp ingame làm liền nhau, Claude tự kiểm theo tiêu chí. Người dùng duyệt **một lần** ở bản nháp ingame cuối.
+- **Cỡ thân** (chốt cùng ngày): avatar được co giãn theo trang phục trong một khoảng cố định. Trong trận, thân giữ một cỡ cố định: trang phục chủ yếu đổi màu, còn cơ chế và hoạt ảnh phần thân dưới dùng chung. Xem [luật cỡ thân](../design/body-size-chuan.md#avatar-co-giãn-trong-trận-cố-định-chốt-2026-12-11).
+- Mẫu hiệu ứng: dùng **ném của Pháo** và **bắn của Sấm Sét**.
+
+#### Đối chiếu DDTank 4.1 và Gunny Java
+
+Nguồn: [DDTank41 `7fcb552`](https://github.com/pnkl1999/DDTank41/tree/7fcb55290e4c7aabd6887d3c1ccd2621b5080924) và ảnh `tham-chieu/sd-11/04`, `05`, `06`, `10`. Ảnh cầm tay Gunny Java nằm trong `captures/gunny-vu-khi-tham-khao/` và không commit.
+
+| Nguồn | Kết quả |
+| --- | --- |
+| `Source Flash/src/ddt/view/character/GameCharacter.as`, các hằng `PlayerAction` | Thân có dải khung riêng cho từng cơ chế. Bắn: `SHOWGUN [19,20,21,21,21]`, `SHOT [22,23,26,27]`, `STOPSHOT [23]`, `HIDEGUN [27]`. Ném: `SHOWTHROWS [28,29,30,30,30]`, `THROWS [31,32,33,34,35]`, `STOPTHROWS [34]`, `HIDETHROWS [35]`. `STAND` là khung nằm chống cằm. Mỗi khung thân rộng 114×95, xếp lưới 3×13 (`initSizeAndPics`) |
+| `game/actions/PrepareShootAction.as:75`, `ShootBombAction.as:62-63` | Dải khung được chọn theo `BallInfo.ActionType`: giá trị 0 là ném, giá trị khác là bắn. Vũ khí là một movie riêng tạo bằng `BallManager.createShootMovieMovie`, chạy đồng bộ theo các nhãn `start`, `shot`, `end` (`GamePlayer.setWeaponMoiveActionSyc`) |
+| `game/objects/GamePlayer.as:803-804`, `GameCharacter.weaponX/weaponY` | Movie vũ khí gắn vào **một mốc chung** của thân tại (−width/2 − 5, −height + 12), tức (−62, −83). Mốc này không đổi theo vũ khí |
+| `Tank.Request/BallList.xml` với `bombconfig.xml` (`ActionType`) | **Ném:** Pháo 7015, Lu gạch 7019, Boomerang 7024, Búa Minotaure 7027, Phi tiêu 7017, Giỏ đồ 7020, Tủ thuốc 7021, TV 7023, Búa phá đá 7001. **Bắn:** Lựu đạn 7016, Sấm sét 7018, Túi vũ khí 7022, Tên nỏ 7002, AK-48 7003 |
+| Ảnh `04`, `05`, đo trên lưới 5 px | Khung cầm: H (đỉnh sọ đến cằm) khoảng 35 px. Nắm tay rộng 10–11 px (khoảng 0,30 H). Từ vai đến tâm nắm khoảng 12 px (0,35 H). Cẳng tay dày 4–5 px (0,13 H). Khung ném: tay trước duỗi khoảng 0,38 H, tay sau co nắm lên ngang má. Nam và nữ dùng cùng khung tay, chỉ khác đầu, tóc và áo. Vệt xanh ở hàng 1 là nước mắt (`CRY`), không phải hiệu ứng ném |
+| Gunny Java, ảnh `cam-tay.png` | Ảnh cầm chỉ có vũ khí, không có tay. Vũ khí ném có 4 khung, vũ khí bắn có 100 khung theo góc. Tay thuộc về thân |
+
+Kết luận:
+
+- Cả hai game đều để tay theo cơ chế và tách vũ khí thành một lớp gắn vào một mốc.
+- Skyline đi xa hơn: tách luôn tay khỏi thân. Như vậy một bộ khung tay dùng được cho mọi trang phục, không phải vẽ lại tay cho từng bộ như ở MB-18.
+
+#### Lớp và thứ tự vẽ
+
+1. **Tay xa**, lấy theo khung của cơ chế. Lớp này nằm dưới thân, chỉ phần nắm thò ra trước ngực.
+2. **Thân B không tay.** Tờ thân cầm hiện có bỏ phần tay. Riêng khung nằm chống cằm giữ nguyên.
+3. **Vũ khí.** Dùng sprite đã duyệt, đặt `grip` của vũ khí vào mốc nắm của khung. Vũ khí không xoay theo góc ngắm, giữ như P2.
+4. **Tay gần**, gồm tay áo và nắm tay.
+5. **Ngón gần** ôm chuôi, một lớp mỏng.
+
+Đầu giữ thứ tự vẽ như hiện tại.
+
+Màu tay áo:
+
+- Vẽ tay áo bằng thang xám chuẩn, rồi tô theo bảng ba màu (nền, bóng, viền) do từng trang phục khai báo.
+- Nắm tay lấy màu da của đầu. Găng tay tô theo bảng màu riêng nếu trang phục có găng.
+- Ma-nơ-canh dùng bảng xám.
+
+#### Vị trí và kích thước
+
+Hợp đồng pixel (canvas, mốc từng khung, ma-nơ-canh, tay mẫu, bộ kiểm `fit_check`) nằm ở [hợp đồng lớp tay](../design/body-size-chuan.md#hợp-đồng-lớp-tay-mb-19). Bảng dưới là phần tóm tắt.
+
+H = 33 px ở lưới 960×540. Tọa độ tính từ chân, nhân vật quay phải. Vai gần giữ ở (3,5; −5,75).
+
+| Mốc | T1 (MB-18) | DDTank đo | MB-19 |
+| --- | --- | --- | --- |
+| Vai đến tâm nắm, khi cầm | 0,45 H | 0,35 H | **0,35 H** (11,6 px) |
+| Đường kính nắm | 0,22 H | 0,30 H | **0,28–0,30 H** (9,2–9,9 px, còn 6,1–6,6 px ở 640×360) |
+| Độ dày cẳng tay và tay áo | mảnh | 0,13 H | **0,14 H** (4,6 px) |
+| Tay trước khi nhả (ném) | — | 0,38 H | **0,40 H** |
+| Tay sau khi lấy đà (ném) | — | nắm ngang má | tâm nắm ngang má, lùi sau vai 0,10 H |
+
+Tâm nắm cầm đề xuất:
+
+- Bắn: khoảng (15,0; −5,1).
+- Ném: khoảng (14,9; −7,6).
+
+Hai điểm này giữ hướng của T1 và rút tầm với từ 0,45 H xuống 0,35 H. Đo lại trên concept.
+
+Điểm phóng:
+
+- **Bắn:** đầu nòng của từng súng (`hold.launch_point`). Phải tính lại vì nắm lùi khoảng 3,3 px.
+- **Ném:** một mốc chung cho mọi vũ khí ném, đặt tại nắm trước ở khung nhả. Mốc này thay cho (31; −17).
+
+Khi tích hợp, cập nhật [điểm phóng](../rules/ballistics.md#điểm-phóng) và kỳ vọng Admin tính bắn trong `ui_smoke`.
+
+#### Dải khung theo cơ chế
+
+Thời lượng giữ theo bảng `BattleAvatar.MOTION` (rút, nhả, thu) và chia lại cho từng khung. Vũ khí không có số riêng dùng số của mẫu cùng cơ chế.
+
+**Bắn (mẫu Sấm Sét: rút 0,18 s, nhả 0,09 s, thu 0,18 s):**
+
+| Khung | DDTank | Tay | Vũ khí và hiệu ứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Rút | `SHOWGUN` 19, 20, 21 | Hai nắm rời cằm, đưa ra trước ngực. Nắm gần tới mốc cầm | Từ lưng ra tay (giữ cách di chuyển `travel` hiện có) | 0,18 s |
+| Ngắm | 21 | Đứng yên | Dáng cố định, thước cung cạnh nhân vật | khi tích lực |
+| Bắn 1 | `SHOT` 22 | Nắm và súng giật lùi 0,06 H theo trục nòng | Chớp nòng tại `launch_point`: tia điện trắng-xanh, 2 khung. Pow có 3 tia | 0,09 s |
+| Giữ khi đạn bay | `STOPSHOT` 23 | Nắm trở lại một nửa độ giật | Chớp tàn | đến khi hết đạn bay |
+| Thu | 26, 27, `HIDEGUN` 27 | Về chống cằm | Về lưng | 0,18 s |
+
+Lựu Đạn và Túi Vũ Khí dùng cùng dải này, chỉ đổi chớp nòng.
+
+**Ném (mẫu Pháo: rút 0,23 s, nhả 0,13 s, thu 0,25 s):**
+
+| Khung | DDTank | Tay | Vũ khí và hiệu ứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Rút | `SHOWTHROWS` 28, 29, 30 | Nắm gần đưa vật ra trước ngực | Vật từ lưng ra tay | 0,23 s |
+| Ngắm | 30 | Đứng yên | Vật cầm trước ngực | khi tích lực |
+| Lấy đà | `THROWS` 31, 32 | Nắm gần lùi lên ngang má, sau vai. Tay xa đẩy ra trước để giữ thăng bằng | Vật đi theo nắm, xoay ngược 30–60° | 0,05 s |
+| Nhả | 33 | Nắm gần vung ra trước, duỗi 0,40 H | Vệt vung: 3 nét cung trắng mờ trong 2 khung. Đạn sinh tại mốc ném. Nếu đạn chính là vật (Pháo, Lu Gạch, Boomerang, Minotaur) thì vật trên tay ẩn đi | 0,08 s |
+| Theo đà | `STOPTHROWS` 34 | Tay duỗi rồi hạ dần | Tay không | đến khi hết đạn bay |
+| Thu | `HIDETHROWS` 35 | Về chống cằm | Vật hiện lại ở lưng | 0,25 s |
+
+Pow của vũ khí ném thêm quầng sáng ở nắm trong khung lấy đà. Nhịp riêng đã duyệt của Boomerang (bung cánh) và Minotaur (giơ búa, chém tím) được gắn vào khung lấy đà và khung nhả, không thêm khung tay mới.
+
+#### Phạm vi, dữ liệu và phần bỏ
+
+- **Đợt này:**
+  - Pháo đổi từ khung `gun` sang **ném**, theo `ActionType` 0 của DDTank. Cảm giác bắn của Pháo đổi, nên phải ghi vào luật.
+  - Lựu Đạn và Sấm Sét: **bắn**.
+  - Lu Gạch, Boomerang và Minotaur: **ném**.
+- **Tạm hoãn:** năm ống gió, Phi Tiêu, Tủ Thuốc, Túi Vũ Khí, Tivi Tủ Lạnh, Giỏ Đồ. Khi làm, các món này nhận dải khung theo `ActionType` trong bảng đối chiếu.
+- **Dữ liệu:**
+  - `hold.pose.frame` được thay bằng `hold.action` (`"shot"` hoặc `"throw"`).
+  - Giữ `grip`, `tilt` và `launch_point` cho súng.
+  - Vũ khí ném dùng mốc chung của khung nhả.
+  - Bảng màu tay áo khai báo theo trang phục.
+- **Bỏ cùng đợt** ([quy trình thay giao diện](../workflow/ui-refactor.md)):
+  - Tờ thân: `body_hold_gun*.png`, `body_ninja_hold_gun*.png` và ma-nơ-canh `fit/body_hold_gun*`.
+  - Code: `StyleB.HOLD_GUN_SHEETS`, `HOLD_GUN_RECT`, `draw_hold_gun`.
+  - Khung ném nháp `out/b2/sprite/*-throw*` và kịch bản chụp, test gắn với tay liền.
+
+#### Tiêu chí nghiệm thu
+
+- Một bộ khung tay dùng cho ma-nơ-canh, Phi công, Nhẫn Giả Gió, cả nam và nữ. Tay áo đổi màu theo bảng của từng bộ.
+- Số đo nằm trong ±0,02 H so với bảng. Nắm rộng ít nhất 6 px ở 640×360.
+- Dáng ngắm không đổi giữa các góc 15°, 45° và 78° (0 px khác biệt). Lòng tay chạm chuôi ở cả sáu vũ khí.
+- Đường bay không cắt vũ khí sau điểm phóng và không chạm sàn trong 20 bước. Thước ngắm chồng nhân vật 0 px. Vùng đầu chỉ ghi số để tham khảo.
+- Có tờ nhịp và ảnh động của hai mẫu Pháo và Sấm Sét. Có ảnh Godot đủ các khung của hai cơ chế ở 960 và 640, hai hướng, cả nam và nữ.
+- `avatar_layers`, `body_fit`, `match_rules_items`, `ui_smoke` đạt.
+
+Brief: [`captures/2026-12-11/mb19-tay-de/BRIEF.md`](../../captures/2026-12-11/mb19-tay-de/BRIEF.md).
 
 ### MB-10 · Rà trang phục cũ trên model B
 

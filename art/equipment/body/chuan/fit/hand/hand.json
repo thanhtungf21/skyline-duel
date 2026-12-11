@@ -1,0 +1,1268 @@
+{
+ "about": "SD-11 MB-19 hand overlay contract. Built by tools/build_hand_fit.py; do not edit by hand. Units: battle units, feet at the origin, facing right, y down, H = 33 (skull top to chin). See docs/design/body-size-chuan.md#hợp-đồng-lớp-tay-mb-19",
+ "body": "chuan",
+ "texture_scale": 2,
+ "canvases": {
+  "hand": {
+   "size": [
+    1480,
+    1000
+   ],
+   "mannequin": "mannequin.png"
+  }
+ },
+ "units": {
+  "px_per_unit": 43.4842,
+  "game_px_per_unit": 21.7421,
+  "origin_px": [
+   348,
+   914
+  ],
+  "H": 33.0,
+  "rect": [
+   -8.0029,
+   -21.0191,
+   34.0353,
+   22.9968
+  ]
+ },
+ "sizes_H": {
+  "reach_hold": 0.35,
+  "reach_max": 0.4,
+  "upper_arm": 0.19,
+  "forearm": 0.21,
+  "fist": [
+   0.28,
+   0.29,
+   0.3
+  ],
+  "sleeve": [
+   0.12,
+   0.14,
+   0.16
+  ],
+  "outline": 0.012
+ },
+ "shoulders": {
+  "gan": [
+   3.5,
+   -5.75
+  ],
+  "xa": [
+   2.0,
+   -6.6
+  ]
+ },
+ "layers": [
+  "xa (dưới thân)",
+  "thân",
+  "vũ khí",
+  "gan (tay áo + nắm)",
+  "ngon (ôm chuôi)"
+ ],
+ "strips": {
+  "ban": {
+   "rut": [
+    "chong_cam",
+    "ban_rut",
+    "ban_ngam"
+   ],
+   "ban": [
+    "ban_giat",
+    "ban_giu"
+   ],
+   "thu": [
+    "ban_giu",
+    "ban_rut",
+    "chong_cam"
+   ],
+   "seconds": {
+    "rut": 0.18,
+    "ban": 0.09,
+    "thu": 0.18
+   },
+   "launch": "đầu nòng từng súng (hold.launch_point), đo lại ở cổng B"
+  },
+  "nem": {
+   "rut": [
+    "chong_cam",
+    "nem_rut",
+    "nem_ngam"
+   ],
+   "nem": [
+    "nem_lay_da_1",
+    "nem_lay_da_2",
+    "nem_nha",
+    "nem_theo_da"
+   ],
+   "thu": [
+    "nem_theo_da",
+    "nem_rut",
+    "chong_cam"
+   ],
+   "seconds": {
+    "rut": 0.23,
+    "nem": 0.13,
+    "thu": 0.25
+   },
+   "launch": [
+    21.4,
+    -8.6
+   ]
+  }
+ },
+ "frames": {
+  "chong_cam": {
+   "near_fist": [
+    12.0,
+    -8.6
+   ],
+   "far_fist": [
+    9.6,
+    -8.2
+   ],
+   "elbow_side": "down",
+   "near_elbow": [
+    8.825,
+    -2.44
+   ],
+   "far_elbow": [
+    6.347,
+    -2.081
+   ],
+   "reach_H": 0.272,
+   "fingers": false,
+   "ddtank": "STAND 0",
+   "seconds": null
+  },
+  "ban_rut": {
+   "near_fist": [
+    13.6,
+    -6.9
+   ],
+   "far_fist": [
+    10.6,
+    -6.6
+   ],
+   "elbow_side": "down",
+   "near_elbow": [
+    8.6,
+    -2.102
+   ],
+   "far_elbow": [
+    5.793,
+    -1.608
+   ],
+   "reach_H": 0.308,
+   "fingers": true,
+   "ddtank": "SHOWGUN 19-20",
+   "seconds": 0.09
+  },
+  "ban_ngam": {
+   "near_fist": [
+    15.03,
+    -5.09
+   ],
+   "far_fist": [
+    11.4,
+    -5.0
+   ],
+   "elbow_side": "down",
+   "near_elbow": [
+    8.706,
+    -2.256
+   ],
+   "far_elbow": [
+    5.486,
+    -1.388
+   ],
+   "reach_H": 0.35,
+   "fingers": true,
+   "ddtank": "SHOWGUN 21",
+   "seconds": 0.09
+  },
+  "ban_giat": {
+   "near_fist": [
+    13.05,
+    -5.2
+   ],
+   "far_fist": [
+    10.2,
+    -5.05
+   ],
+   "elbow_side": "down",
+   "near_elbow": [
+    7.56,
+    -0.972
+   ],
+   "far_elbow": [
+    4.64,
+    -0.913
+   ],
+   "reach_H": 0.29,
+   "fingers": true,
+   "ddtank": "SHOT 22",
+   "seconds": 0.045
+  },
+  "ban_giu": {
+   "near_fist": [
+    14.04,
+    -5.15
+   ],
+   "far_fist": [
+    10.8,
+    -5.0
+   ],
+   "elbow_side": "down",
+   "near_elbow": [
+    8.133,
+    -1.526
+   ],
+   "far_elbow": [
+    5.055,
+    -1.125
+   ],
+   "reach_H": 0.32,
+   "fingers": true,
+   "ddtank": "STOPSHOT 23",
+   "seconds": 0.045
+  },
+  "nem_rut": {
+   "near_fist": [
+    13.5,
+    -8.1
+   ],
+   "far_fist": [
+    10.6,
+    -6.8
+   ],
+   "elbow_side": "down",
+   "near_elbow": [
+    9.033,
+    -2.801
+   ],
+   "far_elbow": [
+    5.91,
+    -1.698
+   ],
+   "reach_H": 0.311,
+   "fingers": true,
+   "ddtank": "SHOWTHROWS 28-29",
+   "seconds": 0.115
+  },
+  "nem_ngam": {
+   "near_fist": [
+    14.9,
+    -7.58
+   ],
+   "far_fist": [
+    11.2,
+    -6.2
+   ],
+   "elbow_side": "down",
+   "near_elbow": [
+    9.334,
+    -3.452
+   ],
+   "far_elbow": [
+    5.923,
+    -1.709
+   ],
+   "reach_H": 0.35,
+   "fingers": true,
+   "ddtank": "SHOWTHROWS 30",
+   "seconds": 0.115
+  },
+  "nem_lay_da_1": {
+   "near_fist": [
+    8.0,
+    -11.0
+   ],
+   "far_fist": [
+    13.4,
+    -5.6
+   ],
+   "elbow_side": "forward",
+   "near_elbow": [
+    9.589,
+    -4.255
+   ],
+   "far_elbow": [
+    7.608,
+    -9.405
+   ],
+   "reach_H": 0.21,
+   "fingers": true,
+   "ddtank": "THROWS 31",
+   "seconds": 0.025
+  },
+  "nem_lay_da_2": {
+   "near_fist": [
+    0.2,
+    -12.0
+   ],
+   "far_fist": [
+    15.0,
+    -5.4
+   ],
+   "elbow_side": "forward",
+   "near_elbow": [
+    7.046,
+    -10.921
+   ],
+   "far_elbow": [
+    8.257,
+    -7.0
+   ],
+   "reach_H": 0.214,
+   "fingers": true,
+   "ddtank": "THROWS 32",
+   "seconds": 0.025
+  },
+  "nem_nha": {
+   "near_fist": [
+    16.53,
+    -7.84
+   ],
+   "far_fist": [
+    10.0,
+    -5.6
+   ],
+   "elbow_side": "down",
+   "near_elbow": [
+    9.713,
+    -6.594
+   ],
+   "far_elbow": [
+    4.818,
+    -0.999
+   ],
+   "reach_H": 0.4,
+   "fingers": false,
+   "ddtank": "THROWS 33",
+   "seconds": 0.08
+  },
+  "nem_theo_da": {
+   "near_fist": [
+    15.8,
+    -6.4
+   ],
+   "far_fist": [
+    10.6,
+    -5.6
+   ],
+   "elbow_side": "down",
+   "near_elbow": [
+    9.422,
+    -3.69
+   ],
+   "far_elbow": [
+    5.226,
+    -1.224
+   ],
+   "reach_H": 0.373,
+   "fingers": false,
+   "ddtank": "STOPTHROWS 34",
+   "seconds": null
+  }
+ },
+ "kinds": {
+  "hand_chong_cam_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     870,
+     540
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/chong_cam-gan-nam.png",
+    "tay áo": "zones/chong_cam-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/chong_cam-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/chong_cam-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    732,
+    808
+   ]
+  },
+  "hand_chong_cam_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     765,
+     557
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/chong_cam-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/chong_cam-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    624,
+    824
+   ]
+  },
+  "hand_ban_rut_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     939,
+     614
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/ban_rut-gan-nam.png",
+    "tay áo": "zones/ban_rut-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/ban_rut-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/ban_rut-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    722,
+    823
+   ]
+  },
+  "hand_ban_rut_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     809,
+     627
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/ban_rut-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/ban_rut-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    600,
+    844
+   ]
+  },
+  "hand_ban_rut_ngon": {
+   "canvas": "hand",
+   "frames": [
+    [
+     609,
+     284,
+     660,
+     660
+    ]
+   ],
+   "points": {
+    "nắm": [
+     939,
+     614
+    ]
+   },
+   "point_radius": {
+    "nắm": 215
+   }
+  },
+  "hand_ban_ngam_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     1002,
+     693
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/ban_ngam-gan-nam.png",
+    "tay áo": "zones/ban_ngam-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/ban_ngam-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/ban_ngam-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    727,
+    816
+   ]
+  },
+  "hand_ban_ngam_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     844,
+     697
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/ban_ngam-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/ban_ngam-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    587,
+    854
+   ]
+  },
+  "hand_ban_ngam_ngon": {
+   "canvas": "hand",
+   "frames": [
+    [
+     672,
+     363,
+     660,
+     660
+    ]
+   ],
+   "points": {
+    "nắm": [
+     1002,
+     693
+    ]
+   },
+   "point_radius": {
+    "nắm": 215
+   }
+  },
+  "hand_ban_giat_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     915,
+     688
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/ban_giat-gan-nam.png",
+    "tay áo": "zones/ban_giat-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/ban_giat-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/ban_giat-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    677,
+    872
+   ]
+  },
+  "hand_ban_giat_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     792,
+     694
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/ban_giat-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/ban_giat-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    550,
+    874
+   ]
+  },
+  "hand_ban_giat_ngon": {
+   "canvas": "hand",
+   "frames": [
+    [
+     585,
+     358,
+     660,
+     660
+    ]
+   ],
+   "points": {
+    "nắm": [
+     915,
+     688
+    ]
+   },
+   "point_radius": {
+    "nắm": 215
+   }
+  },
+  "hand_ban_giu_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     959,
+     690
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/ban_giu-gan-nam.png",
+    "tay áo": "zones/ban_giu-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/ban_giu-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/ban_giu-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    702,
+    848
+   ]
+  },
+  "hand_ban_giu_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     818,
+     697
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/ban_giu-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/ban_giu-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    568,
+    865
+   ]
+  },
+  "hand_ban_giu_ngon": {
+   "canvas": "hand",
+   "frames": [
+    [
+     628,
+     360,
+     660,
+     660
+    ]
+   ],
+   "points": {
+    "nắm": [
+     959,
+     690
+    ]
+   },
+   "point_radius": {
+    "nắm": 215
+   }
+  },
+  "hand_nem_rut_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     935,
+     562
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/nem_rut-gan-nam.png",
+    "tay áo": "zones/nem_rut-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_rut-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/nem_rut-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    741,
+    792
+   ]
+  },
+  "hand_nem_rut_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     809,
+     618
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/nem_rut-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_rut-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    605,
+    840
+   ]
+  },
+  "hand_nem_rut_ngon": {
+   "canvas": "hand",
+   "frames": [
+    [
+     605,
+     232,
+     660,
+     660
+    ]
+   ],
+   "points": {
+    "nắm": [
+     935,
+     562
+    ]
+   },
+   "point_radius": {
+    "nắm": 215
+   }
+  },
+  "hand_nem_ngam_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     996,
+     584
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/nem_ngam-gan-nam.png",
+    "tay áo": "zones/nem_ngam-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_ngam-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/nem_ngam-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    754,
+    764
+   ]
+  },
+  "hand_nem_ngam_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     835,
+     644
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/nem_ngam-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_ngam-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    606,
+    840
+   ]
+  },
+  "hand_nem_ngam_ngon": {
+   "canvas": "hand",
+   "frames": [
+    [
+     666,
+     254,
+     660,
+     660
+    ]
+   ],
+   "points": {
+    "nắm": [
+     996,
+     584
+    ]
+   },
+   "point_radius": {
+    "nắm": 215
+   }
+  },
+  "hand_nem_lay_da_1_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     696,
+     436
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/nem_lay_da_1-gan-nam.png",
+    "tay áo": "zones/nem_lay_da_1-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_lay_da_1-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/nem_lay_da_1-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    765,
+    729
+   ]
+  },
+  "hand_nem_lay_da_1_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     931,
+     670
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/nem_lay_da_1-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_lay_da_1-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    679,
+    505
+   ]
+  },
+  "hand_nem_lay_da_1_ngon": {
+   "canvas": "hand",
+   "frames": [
+    [
+     366,
+     106,
+     660,
+     660
+    ]
+   ],
+   "points": {
+    "nắm": [
+     696,
+     436
+    ]
+   },
+   "point_radius": {
+    "nắm": 215
+   }
+  },
+  "hand_nem_lay_da_2_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     357,
+     392
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/nem_lay_da_2-gan-nam.png",
+    "tay áo": "zones/nem_lay_da_2-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_lay_da_2-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/nem_lay_da_2-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    654,
+    439
+   ]
+  },
+  "hand_nem_lay_da_2_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     1000,
+     679
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/nem_lay_da_2-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_lay_da_2-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    707,
+    610
+   ]
+  },
+  "hand_nem_lay_da_2_ngon": {
+   "canvas": "hand",
+   "frames": [
+    [
+     27,
+     62,
+     660,
+     660
+    ]
+   ],
+   "points": {
+    "nắm": [
+     357,
+     392
+    ]
+   },
+   "point_radius": {
+    "nắm": 215
+   }
+  },
+  "hand_nem_nha_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     1067,
+     573
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/nem_nha-gan-nam.png",
+    "tay áo": "zones/nem_nha-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_nha-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/nem_nha-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    770,
+    627
+   ]
+  },
+  "hand_nem_nha_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     783,
+     670
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/nem_nha-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_nha-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    558,
+    871
+   ]
+  },
+  "hand_nem_theo_da_gan": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     1035,
+     636
+    ],
+    "vai": [
+     500,
+     664
+    ]
+   },
+   "point_radius": {
+    "nắm": 86,
+    "vai": 86
+   },
+   "report": {
+    "nắm": "zones/nem_theo_da-gan-nam.png",
+    "tay áo": "zones/nem_theo_da-gan-tay-ao.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_theo_da-gan-ngoai-nam.png",
+    "ngoài tay áo": "zones/nem_theo_da-gan-ngoai-tay-ao.png"
+   },
+   "elbow": [
+    758,
+    754
+   ]
+  },
+  "hand_nem_theo_da_xa": {
+   "canvas": "hand",
+   "frames": [
+    [
+     0,
+     0,
+     1480,
+     1000
+    ]
+   ],
+   "points": {
+    "nắm": [
+     809,
+     670
+    ]
+   },
+   "point_radius": {
+    "nắm": 86
+   },
+   "report": {
+    "nắm": "zones/nem_theo_da-xa-nam.png"
+   },
+   "keep_clear": {
+    "ngoài nắm": "zones/nem_theo_da-xa-ngoai-nam.png"
+   },
+   "elbow": [
+    575,
+    861
+   ]
+  }
+ }
+}

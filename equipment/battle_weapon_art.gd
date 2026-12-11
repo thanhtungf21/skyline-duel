@@ -20,6 +20,8 @@ const ITEMS := {
 	"tv": {"style": "screen", "size": 20.0, "color": Color("#6deeda")},
 	"fruit": {"style": "kit", "size": 19.0, "color": Color("#ffc581")},
 }
+## Lựu Đạn rounds are drawn 1.25 times larger than their first art (bomb and torpedo alike).
+const GRENADE_SHOT_SCALE := 1.25
 const SHOT_STYLES := ["cannon", "grenade", "lightning"]
 ## Lu Gạch (SD-11, approved 2026-12-11): a normal shot throws one hot brick, a Pow throws the whole jar as a
 ## single projectile. `length` is the long side in battle px, `spin` turns per second, `angle` offsets the
@@ -171,9 +173,9 @@ static func shot(canvas: CanvasItem, id: String, point: Vector2, velocity: Vecto
 		scale: float, pow_shot: bool, power_shot: bool, boosted: bool, spin: float, reduced: bool) -> void:
 	if id == "grenade":
 		if pow_shot:
-			torpedo(canvas, point, velocity, scale * 1.25)
+			torpedo(canvas, point, velocity, scale * 1.25 * GRENADE_SHOT_SCALE)
 		else:
-			bomb(canvas, point, spin, scale, boosted)
+			bomb(canvas, point, spin, scale * GRENADE_SHOT_SCALE, boosted)
 	elif SHOT_ART.has(id):
 		beam_shot(canvas, id, point, velocity, pow_shot, reduced, boosted)
 	elif id == "brick":
@@ -235,21 +237,55 @@ static func bomb_blast(canvas: CanvasItem, point: Vector2, progress: float, redu
 	canvas.draw_arc(point, radius, 0, TAU, 24, Color(1.0, 0.55, 0.15, alpha), 2.5)
 
 
-## Torpedo impact of a Pow Lựu Đạn: hot fireball, shock ring and streaking sparks. Reduced motion
-## keeps one still ring and short rays.
+## Torpedo impact of a Pow Lựu Đạn: white flash, a three-layer fireball (pale yellow, orange, ember red),
+## a fast shock ring, spark streaks that fall back, and smoke puffs that rise as the fire dies. Reduced
+## motion keeps one still ring and short rays.
 static func torpedo_blast(canvas: CanvasItem, point: Vector2, progress: float, reduced: bool) -> void:
 	var alpha := 1.0 - progress
-	var radius := 20.0 if reduced else 7.0 + progress * 28.0
-	canvas.draw_circle(point, radius, Color("#ff8a2a", alpha * 0.30), true, -1.0, true)
-	canvas.draw_arc(point, radius, 0.0, TAU, 32, Color("#ff5a1f", alpha), 3.0, true)
-	if progress < 0.4:
-		canvas.draw_circle(point, 9.0 * (1.0 - progress / 0.4) + 3.0, Color("#fff1b8", 1.0 - progress / 0.4), true, -1.0, true)
-	var rays := 5 if reduced else 10
-	for j in rays:
-		var direction := Vector2.from_angle(TAU * j / rays + 0.3)
-		var inner := radius * 0.55
-		var outer := radius + (6.0 if reduced else 8.0 + progress * 10.0)
-		canvas.draw_line(point + direction * inner, point + direction * outer, Color("#ffd27a", alpha), 2.0, true)
+	if reduced:
+		canvas.draw_circle(point, 20.0, Color("#ff8a2a", alpha * 0.30), true, -1.0, true)
+		canvas.draw_arc(point, 20.0, 0.0, TAU, 32, Color("#ff5a1f", alpha), 3.0, true)
+		for j in 5:
+			var direction := Vector2.from_angle(TAU * j / 5.0 + 0.3)
+			canvas.draw_line(point + direction * 11.0, point + direction * 26.0, Color("#ffd27a", alpha), 2.0, true)
+		return
+	var grow := 1.0 - pow(1.0 - progress, 2.2)
+	# Opening flash: a pale disc plus a horizontal and a vertical glint in the first 18% of the burst.
+	if progress < 0.18:
+		var flash := 1.0 - progress / 0.18
+		canvas.draw_circle(point, 14.0 + 10.0 * (1.0 - flash), Color("#fffbe6", flash), true, -1.0, true)
+		canvas.draw_line(point - Vector2(26.0 * flash + 6.0, 0), point + Vector2(26.0 * flash + 6.0, 0),
+			Color("#fff1b8", flash), 2.0, true)
+		canvas.draw_line(point - Vector2(0, 20.0 * flash + 4.0), point + Vector2(0, 20.0 * flash + 4.0),
+			Color("#fff1b8", flash), 2.0, true)
+	# Fireball: three nested layers that cool from the edge in.
+	var radius := 8.0 + grow * 30.0
+	var fire := clampf(1.0 - progress * 1.15, 0.0, 1.0)
+	canvas.draw_circle(point, radius, Color("#8a2412", fire * 0.55), true, -1.0, true)
+	canvas.draw_circle(point, radius * 0.78, Color("#ff5a1f", fire * 0.85), true, -1.0, true)
+	canvas.draw_circle(point, radius * 0.5, Color("#ffb13a", fire), true, -1.0, true)
+	canvas.draw_circle(point, radius * 0.24, Color("#fff1b8", fire), true, -1.0, true)
+	# Shock ring runs ahead of the fire and thins out.
+	var ring := 10.0 + grow * 46.0
+	canvas.draw_arc(point, ring, 0.0, TAU, 40, Color("#ffd9a0", alpha * 0.8), 3.2 * alpha + 0.6, true)
+	# Spark streaks: fixed directions, thrown out fast, then pulled down by gravity.
+	for j in 14:
+		var angle := TAU * j / 14.0 + 0.3 + 0.17 * (j % 3)
+		var speed := 30.0 + 18.0 * float(j % 4)
+		var head := point + Vector2.from_angle(angle) * speed * grow + Vector2(0, 26.0 * progress * progress)
+		var tail := point + Vector2.from_angle(angle) * speed * maxf(grow - 0.22, 0.0) \
+			+ Vector2(0, 26.0 * maxf(progress - 0.2, 0.0) ** 2)
+		canvas.draw_line(tail, head, Color("#ffd27a", alpha), 2.2 - progress, true)
+		if j % 2 == 0:
+			canvas.draw_circle(head, 1.5 * alpha + 0.4, Color("#fff1b8", alpha), true, -1.0, true)
+	# Smoke: grey puffs lift off the centre once the fire fades.
+	if progress > 0.3:
+		var smoke := (progress - 0.3) / 0.7
+		for j in 5:
+			var offset := Vector2((j - 2) * 9.0, -smoke * (14.0 + 5.0 * j) - 4.0)
+			canvas.draw_circle(point + offset, 7.0 + 8.0 * smoke, Color("#3a3f48", (1.0 - smoke) * 0.5), true, -1.0, true)
+			canvas.draw_circle(point + offset + Vector2(-1.5, -1.5), 4.5 + 5.0 * smoke,
+				Color("#7a808a", (1.0 - smoke) * 0.4), true, -1.0, true)
 
 
 ## Vector shot of the weapons without shot art (and the payload held in hand by kit and quiver weapons).

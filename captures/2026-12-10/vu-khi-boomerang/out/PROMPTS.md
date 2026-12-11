@@ -129,3 +129,20 @@ Sơ đồ hình học của bóng đen trước khi tô: tam giác đầu tròn 
 ```text
 Hình nhìn trực diện như bánh xe đặc ba múi tròn cân đều quanh tâm, một múi chĩa sang phải. Ba khoảng rỗng xuyên thủng lớn (màu xanh lá của nền) bố trí xen giữa ba múi. Viền ngoài nối qua cả ba khoảng rỗng như vòng gỗ tam giác khép kín, viền trong mỗi lỗ tách riêng. Các Y có thanh gỗ thẳng, sọc kem chéo sát đầu tù, mối ghép nhận ra từ mảng vàng. Dùng mảng phẳng rõ, viền xanh đen, giữ nét ngoài và lỗ đủ dày/rộng khi còn 20 px.
 ```
+
+## Đợt 1 · A2 cơ chế
+
+Dùng ImageGen tích hợp cho một tờ tám khung. Ảnh tham chiếu là `art/equipment/arsenal/dart.png`, `a1/nguon/b-thuong.png` và `a1/nguon/b-pow.png`. Kết quả gốc lưu ở [a2/nguon-no-a2.png](a2/nguon-no-a2.png). [Script Pillow](a2/dung-to.py) ghép ảnh nguồn đã chốt và vẽ chữ, số, hiệu ứng chỉ dẫn, quỹ đạo, hố và thước. Các tờ ghép được liệt kê trong [A2](a2/GHI-CHU-A2.md).
+
+```text
+Game sprite 2D, nhân vật chibi, đầu to thân nhỏ.
+Nét viền tối dày đều, tô màu phẳng kèm một lớp bóng đổ, bảng màu bão hòa vừa,
+ánh sáng từ trên trái. Cùng phong cách, tỉ lệ và độ dày nét với ảnh tham chiếu đính kèm.
+Nền đơn sắc xanh lá #00ff00 để tách nền, không dùng màu này trên đối tượng.
+
+Nổ (A2) cho Boomerang của Skyline Duel. Ảnh tham chiếu chỉ dùng để khóa phong cách và bảng màu, không vẽ lại vũ khí. Vẽ một tờ hiệu ứng có đúng tám ô không có lưới, bốn cột cách đều và hai hàng, mỗi hàng là bốn khung nổ xếp ngang cùng tỉ lệ: chớp, mảnh văng, bụi, khói tan. Tâm từng khung tại giữa ô, cách xa khung khác, có nhiều khoảng nền xanh quanh từng cụm. Hàng trên là pháo hoa hồng nhỏ gọn, chớp hồng rồi hạt hồng, bụi hồng và khói tan. Hàng dưới là Pow: chớp có lõi trắng-vàng đọc rõ, sau đó tung tia hồng-vàng, rồi bụi hồng-vàng và khói tan. Bốn pha phân biệt rõ. Tia ngắn, đầu hạt sáng, không motif trái tim hay linh vật. Hiệu ứng hoạt hình 2D nhìn ngang. Không mặt đất, hố, người, vũ khí, chữ, số, logo, đường lưới hoặc watermark.
+```
+
+## Đợt 2 · MB-18 P2 vòng 2b
+
+Ghép bằng Pillow từ hai ảnh A1 đã duyệt và ba khung ném P2 có sẵn. Đợt này dùng phép biến đổi mốc nắm trên ảnh. [Bàn giao và lệnh chụp](../../mb18-tay-ngan/out/b2/GHI-CHU-INGAME.md#boomerang--cổng-b-vòng-2b)

@@ -12,6 +12,10 @@
 
 Giữ lớp luật độc lập với scene, UI, âm thanh và mạng. Khi sửa logic, thêm hoặc cập nhật ca kiểm thử cho thay đổi quan sát được. Với mô phỏng, cố định seed và kiểm tra cả kết quả khi trúng, trượt hoặc không đủ điều kiện thao tác nếu nằm trong phạm vi thay đổi.
 
+## Tay cầm vũ khí của nhân vật chibi
+
+Tay cầm hiện bằng một nắm tròn hoặc bầu nhẹ, tô một mảng và có viền theo nhân vật. Bỏ vạch ngón, ngón rời và đường khớp bàn tay. Đặt nắm sát cổ tay áo và chồng nhẹ lên chỗ cầm của vũ khí. Nếu vũ khí che tay thì để tay khuất tự nhiên. Kiểm hình bóng và điểm tiếp xúc ở 960×540 và 640×360. Tâm nắm là mốc đồ họa, điểm phóng theo [luật góc và lực](ballistics.md#điểm-phóng). [Quy tắc thiết kế vũ khí](../skills/skyline-equipment-art/prompts/weapon.md#quy-tắc-tay-cầm-súng-ở-góc-ngang-2d)
+
 ## Sự kiện luật và hiệu ứng
 
 Luật không gọi giao diện. Mỗi thay đổi người chơi cần thấy được ghi vào `MatchRules.events`. `arena.gd` lấy chúng bằng `take_events()` trong `_consume_events()` rồi chạy hiệu ứng, ghi dòng thông báo. Hiệu ứng chỉ diễn lại kết quả luật đã chốt, không tự tính lại vị trí hay HP.

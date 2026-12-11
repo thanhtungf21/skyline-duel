@@ -7,9 +7,15 @@ description: Thiết kế, duyệt preview và tích hợp sprite trang phục, 
 
 Áp dụng tại repo có `project.godot`, `equipment/catalog.json` và `equipment/avatar_rig.gd`. Đọc [khung xương và luật gắn](../../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện) để lấy quy ước tọa độ, lớp atlas và tư thế đang chạy.
 
+Khi làm hoặc rà cả nhân vật mặc trang phục trong trận, dùng thêm [skill thiết kế nhân vật trong trận](../skyline-ingame-character/SKILL.md) để lập ma trận tư thế và phiếu nghiệm thu.
+
 ## Yêu cầu ngắn của người dùng
 
-Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm mũ …", làm theo [quy trình yêu cầu](../../workflow/asset-requests.md). Chọn mẫu prompt theo loại món: [áo](prompts/outfit.md), [vũ khí](prompts/weapon.md) (giao agent khác thì [brief vũ khí](prompts/weapon-brief.md)), [phụ kiện](prompts/accessory.md), và luôn dán [khóa phong cách](prompts/style-lock.md) vào prompt tạo ảnh.
+Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm mũ …", làm theo [quy trình yêu cầu](../../workflow/asset-requests.md). Chọn mẫu prompt theo loại món: [áo](prompts/outfit.md), [vũ khí](prompts/weapon.md) (giao agent khác thì [brief vũ khí](prompts/weapon-brief.md)), [lớp tay đè](prompts/hand-layer-brief.md) cho tay ném và bắn của một bộ, [phụ kiện](prompts/accessory.md), và luôn dán [khóa phong cách](prompts/style-lock.md) vào prompt tạo ảnh.
+
+## Tay cầm vũ khí chibi
+
+Vẽ tay cầm thành một nắm tròn hoặc bầu nhẹ, một mảng có viền. Bỏ vạch ngón và lớp ngón rời. Gắn nắm vào cổ tay áo, chồng nhẹ lên báng hoặc đầu vật ném. Cho tay khuất tự nhiên sau vật lớn. Duyệt hình bóng và tiếp xúc ở cả hai hướng, tại 960×540 và 640×360. Đặt điểm phóng theo đặc tả từng món. [Luật hiển thị](../../rules/architecture.md#tay-cầm-vũ-khí-của-nhân-vật-chibi) · [Mẫu prompt vũ khí](prompts/weapon.md#quy-tắc-tay-cầm-súng-ở-góc-ngang-2d)
 
 ## Duyệt preview
 

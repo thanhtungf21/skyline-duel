@@ -145,13 +145,26 @@ Chép khuôn [BRIEF-CODEX-CONG-B.md](../../../captures/2026-12-11/sd-09-map-goc/
 
 ## 7. Tích hợp (Claude, sau cổng B)
 
-Theo [brief hai sân mục 7](../../../captures/2026-12-11/sd-09-map-goc/BRIEF.md#7-khi-tích-hợp-claude-làm-sau-cổng-b-không-thuộc-brief-này):
-`tools/alpha_to_terrain.py`, ảnh vào `art/maps/<map-id>/`, `duel_map.gd` (`Id`, terrain, `floor_bounds`,
-`floor_breakable`, `spawn`), luật biết lớp bất hoại, cảnh vẽ sân khoét ảnh theo `blast`, `arena.gd`, nút chọn sân
-`ui/hub.gd`, test `ui_smoke` và `match_rules_items`, tài liệu. Hỏi người dùng sân nào thay hoặc lưu trữ.
+Khung sân ảnh đã có từ SD-09 (Đoàn Tàu Mây, Đền Đỉnh Gió). Thêm một sân mới:
+1. Ảnh và `terrain.json` (sinh bằng `tools/alpha_to_terrain.py`) vào `art/maps/<map-id>/`; chạy `godot --headless --import`.
+2. `battle/duel_map.gd`: thêm `Id` ở **cuối** enum, `IMAGE_MAP_DIRS`, `IMAGE_MAP_SPAWN`, nhánh `terrain` và `floor_bounds`.
+3. `battle/image_map_art.gd`: hệ số cuộn trong `PARALLAX`, chất liệu viền trong `_rim`. Tạo `battle/<id>_art.gd`
+   (đặt `map_id` trong `_init`) và `battle/<id>.tscn`; thêm nút cảnh vào `arena.tscn` và tên vào `MAP_NODES` của `arena.gd`.
+4. `ui/hub.gd`: `ARENAS`, `PREVIEWS`, `NAMES`, `SHORT_NAMES`, `SUBTITLES`, `MAP_TIPS`, `MAP_ORDER`, `PREVIEW_LIFT` nếu mặt
+   sân thấp hơn nhãn thẻ; `ui/room_state.gd` `MAP_COUNT`. Quá 6 sân thì hàng nút hai hàng không đủ: chạy `ui-flow`.
+5. Kiểm: `match_rules_items`, `room_state`, `ui_smoke`, kịch bản khớp ảnh và luật
+   ([`tich-hop/kiem.gd`](../../../captures/2026-12-11/sd-09-map-goc/out/tich-hop/kiem.gd)), chụp trận và phòng
+   ([`chup.gd`](../../../captures/2026-12-11/sd-09-map-goc/out/tich-hop/chup.gd),
+   [`chup-phong.gd`](../../../captures/2026-12-11/sd-09-map-goc/out/tich-hop/chup-phong.gd)).
+6. Hỏi người dùng sân nào thay hoặc lưu trữ. Cập nhật [Nhân vật và bản đồ](../../design/characters-and-arena.md).
 
-Việc tồn từ cổng B SD-09 (làm lúc tích hợp): viền hố thang trên bậc đá của đền bị sọc dọc và sót mẩu đá lơ lửng
-(`wind-temple/codex/b/07-lu-gach.png`); vệt gió 1 px trên trời tàu trông như vạch lỗi; vết nứt dọc sườn phải đền.
+Quy chuẩn khoét ảnh:
+- Chỉ xoá trên ảnh pixel mép mềm (alpha ≤ 100) lơ lửng. Mẩu đất đặc còn lại sau khoét vẫn là đất trong luật: xoá nó
+  trên ảnh sẽ thành đất vô hình.
+- Viền dạng dải (strip atlas) trải theo toạ độ sân, không theo góc quanh tâm hố: theo góc bị kéo sọc dọc ở thành hố thang.
+- Lớp mây gần chỉ vẽ trước nhân vật trong trận; ở thẻ xem trước phòng chờ phải nằm dưới nhãn.
+
+Việc tồn: vệt gió 1 px trên trời tàu trông như vạch lỗi; vết nứt dọc sườn phải đền. Cần Codex vẽ lại lớp tương ứng.
 
 ## 8. Quy ước tệp
 
@@ -190,3 +203,6 @@ Khi gặp vấn đề mới (người dùng chê, số đo sai, Codex làm lệc
 | 2026-12-11 | Đền | Cầu 40 px không thủng | Sàn dày hơn hố r28 | Bảng độ dày sàn (mục 2) |
 | 2026-12-11 | Tàu, đền | Khung vẽ GPU 16–20 ms, không đạt 4 ms | Máy đo dựng hình phần mềm; Cầu Vồng 67 ms | CPU < 4 ms, GPU so tỉ lệ Cầu Vồng (mục 6) |
 | 2026-12-11 | Đền | Viền hố Lu Gạch trên bậc bị sọc dọc | Mẫu viền thang kéo theo cột | Kiểm hố thang trên bậc, phóng ×4 (mục 6) |
+| 2026-12-11 | Đền | Sọc dọc ở viền hố thang (tích hợp) | Dải viền lấy u theo góc quanh tâm | Trải dải viền theo toạ độ sân (mục 7) |
+| 2026-12-11 | Đền | Vệt mảnh lơ lửng ở miệng hố | Mép mềm alpha ≤ 100 còn sót | Xoá mép mềm lơ lửng, giữ đất đặc (mục 7) |
+| 2026-12-11 | Tàu | Thẻ phòng chờ che toa, mây đè nhãn | Mặt sân thấp; mây gần z cao | `PREVIEW_LIFT`, mây gần z 0 ngoài trận (mục 7) |

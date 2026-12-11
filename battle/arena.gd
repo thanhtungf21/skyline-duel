@@ -59,6 +59,8 @@ const FIELD_BOTTOM_INSET := 112.0
 ## The arena node itself is offset by the camera, not a Camera2D, so the scroll never shifts other canvases (the
 ## room behind a test arena, for instance); the HUD sits on its own CanvasLayer and stays still.
 const VIEW := Maps.VIEW_SIZE
+## Map art node per Maps.Id, in that order.
+const MAP_NODES := ["Rooftop", "Skyport", "Rainbow", "Skytrain", "WindTemple"]
 ## MB-18 P2 aim gauge, at 960×540 from the feet of a right-facing fighter. Colours follow the match
 ## dock (ui/match_hud.gd: DOCK_TRACK, DOCK_FILL, GAUGE_MUTED, AMBER, MAP_FRAME).
 const AIM_GAUGE_PIVOT := Vector2(43, -14)
@@ -234,9 +236,8 @@ func _ready() -> void:
 	_start_rules()
 	_make_rigs()
 	_snap_camera()
-	$Rooftop.visible = map_id == Maps.Id.ROOFTOP
-	$Skyport.visible = map_id == Maps.Id.SKYPORT
-	$Rainbow.visible = map_id == Maps.Id.RAINBOW
+	for id in MAP_NODES.size():
+		get_node(MAP_NODES[id]).visible = id == map_id
 	hud.angle_selected.connect(_set_angle)
 	hud.skill_requested.connect(_use_skill)
 	hud.item_requested.connect(_toggle_item)
@@ -480,12 +481,15 @@ func _start_rules() -> void:
 				if MatchRules.AMMO_ITEMS.has(item):
 					match_state.item_charges[seat][item] = match_state.item_charges[seat].get(item, 0) + 1
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
-	$Skyport.match_state = match_state
-	$Rooftop.match_state = match_state
-	$Rainbow.match_state = match_state
-	$Skyport.queue_redraw()
-	$Rooftop.queue_redraw()
-	$Rainbow.queue_redraw()
+	for node: String in MAP_NODES:
+		get_node(node).match_state = match_state
+	_redraw_map()
+
+## Map art nodes in arena.tscn, indexed by Maps.Id.
+func _redraw_map() -> void:
+	for node: String in MAP_NODES:
+		get_node(node).queue_redraw()
+
 
 func _make_rigs() -> void:
 	rigs.clear()
@@ -821,9 +825,7 @@ func _consume_events() -> void:
 				if event.round > 0:
 					last_shot = _next_round_note() if match_state.next_round_pending() else "Đang chờ điểm rơi…"
 			"terrain_changed":
-				$Skyport.queue_redraw()
-				$Rooftop.queue_redraw()
-				$Rainbow.queue_redraw()
+				_redraw_map()
 			"blast":
 				if event.get("nuclear", false):
 					nuke_fx = {"point": event.point, "radius": event.radius, "age": 0.0}
@@ -915,6 +917,9 @@ func _miss_reason() -> String:
 			return "Chạm sàn"
 		if Maps.SKYPORT_LEFT.grow(0.1).has_point(point) or Maps.SKYPORT_RIGHT.grow(0.1).has_point(point):
 			return "Chạm bệ"
+	elif Maps.is_image_map(map_id):
+		if match_state.terrain.any(func(shape: Rect2) -> bool: return shape.grow(0.1).has_point(point)):
+			return "Chạm toa tàu" if map_id == Maps.Id.SKYTRAIN else "Chạm đá"
 	else:
 		if Maps.ROOFTOP_COVER.grow(0.1).has_point(point):
 			return "Chạm cụm thông gió"
@@ -958,9 +963,7 @@ func _restart() -> void:
 	teleport_visual.clear()
 	if practice:
 		match_state.reset_target()
-		$Skyport.queue_redraw()
-		$Rooftop.queue_redraw()
-		$Rainbow.queue_redraw()
+		_redraw_map()
 		ghost_path.clear()
 		ghost_label = ""
 		shot_path.clear()

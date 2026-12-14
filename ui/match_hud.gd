@@ -102,6 +102,7 @@ const PASS_RECT := Rect2(436, 130, 88, 26)
 const PREVIOUS_WIND_RECT := Rect2(178, -2, 64, 34)
 const PREVIOUS_WIND_TITLE_FONT := 11
 const PREVIOUS_WIND_VALUE_FONT := 15
+const WIND_VALUE_FONT := 21
 ## SD-02 2.2: each seat token in the top cluster carries a compact HP bar and the current HP, so the
 ## opponent's HP stays readable while the camera only shows one fighter. The seat on turn gets a gold frame.
 const SEAT_HP_BAR := Rect2(-8, 54, 60, 6)
@@ -234,6 +235,7 @@ var help_button: Button
 var help_panel: Panel
 var help_overlay: ColorRect
 var help_close: Button
+var help_bodies: Array[Label] = []
 var reward_overlay: ColorRect
 var reward_title: Label
 var reward_message: Label
@@ -979,18 +981,19 @@ func _build_help(items_enabled: bool) -> void:
 	help_overlay.color = Color("#081622", 0.72)
 	help_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(help_overlay)
-	help_panel = UI.panel(help_overlay, Rect2(90, 48, 780, 444))
+	# SD-02 2.4: wide and tall enough that the duel-with-items rules fit at 15 px (10 px at 640×360).
+	help_panel = UI.panel(help_overlay, Rect2(40, 24, 880, 492))
 	var style := UI.panel_style(Color(UI.PANEL, 0.97), AMBER)
 	style.set_border_width_all(2)
 	help_panel.add_theme_stylebox_override("panel", style)
 	UI.label(help_panel, Rect2(22, 12, 400, 30), "Hướng dẫn" + ("  ·  Phòng tập" if practice else ""), 21, AMBER)
-	help_close = UI.button(help_panel, Rect2(650, 12, 110, 34), "Đóng · H")
+	help_close = UI.button(help_panel, Rect2(750, 12, 110, 34), "Đóng · H")
 	help_close.add_theme_font_size_override("font_size", 15)
 	help_close.pressed.connect(func() -> void: set_help_open(false))
 	if not practice:
 		for seat in 2:
-			var surrender := UI.button(help_panel, Rect2(428 + seat * 106, 12, 100, 34), "P%d đầu hàng" % (seat + 1))
-			surrender.add_theme_font_size_override("font_size", 12)
+			var surrender := UI.button(help_panel, Rect2(510 + seat * 116, 12, 110, 34), "P%d đầu hàng" % (seat + 1))
+			surrender.add_theme_font_size_override("font_size", 15)
 			surrender.pressed.connect(func() -> void: surrender_requested.emit(seat))
 	var costs := Rules.ITEM_COSTS
 	var controls := [
@@ -1035,11 +1038,11 @@ func _build_help(items_enabled: bool) -> void:
 			])
 	if not practice:
 		rules.append("Nộ: +%d mỗi phát, +%d bỏ lượt, +1 mỗi %d HP mất. Cấm x3." % [Rules.SHOT_RAGE, Rules.PASS_RAGE, Rules.RAGE_HP_PER_POINT])
-	_help_column(Rect2(22, 56, 290, 372), "Điều khiển", "\n".join(controls))
+	_help_column(Rect2(22, 56, 310, 420), "Điều khiển", "\n".join(controls))
 	var rules_title := "Mẹo và hỗ trợ" if practice else "Thể lực"
 	if not practice and items_enabled:
 		rules_title += " và hỗ trợ"
-	_help_column(Rect2(330, 56, 430, 372), rules_title, "\n".join(rules))
+	_help_column(Rect2(350, 56, 510, 420), rules_title, "\n".join(rules))
 	help_overlay.hide()
 
 
@@ -1048,6 +1051,7 @@ func _help_column(bounds: Rect2, title: String, body: String) -> void:
 	var text := UI.label(help_panel, Rect2(bounds.position + Vector2(0, 28), bounds.size - Vector2(0, 28)), body, 15)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_theme_constant_override("line_spacing", 3)
+	help_bodies.append(text)
 
 
 func _add_player_card(index: int, x: int) -> void:
@@ -1496,9 +1500,9 @@ func _draw_wind_vane() -> void:
 	if direction != 0.0:
 		wind_vane.draw_line(center + Vector2(23 * direction, 0), center + Vector2(39 * direction, 0), tint, 1.0, true)
 	var value := _wind_value(vane_wind)
-	var value_width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+	var value_width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, WIND_VALUE_FONT).x
 	wind_vane.draw_string(font, center + Vector2(-value_width * 0.5 - 5 * direction, 7), value,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 21, GAUGE_INK if direction == 0.0 else Color("#f8e0a8"))
+		HORIZONTAL_ALIGNMENT_LEFT, -1, WIND_VALUE_FONT, GAUGE_INK if direction == 0.0 else Color("#f8e0a8"))
 	if vane_has_previous:
 		var chip := PREVIOUS_WIND_RECT
 		wind_vane.draw_rect(chip, GAUGE_BACK)

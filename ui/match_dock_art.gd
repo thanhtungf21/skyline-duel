@@ -8,6 +8,9 @@ const INSET := Color("#19262c")
 const HEALTH_METER := [Color("#ffc0a0"), Color("#ff8861"), Color("#f04427"), Color("#8a171e")]
 const STAMINA_METER := [Color("#eeffc0"), Color("#c6f377"), Color("#8ac735"), Color("#3f671f")]
 const METER_CAPTION_WIDTH := 39.0
+## SD-02 2.4: the HUD scales by 2/3 at 640×360, so a readout needs 15 px here to stay 10 px there.
+const METER_VALUE_FONT := 15
+const METER_CAPTION_FONT := 11
 
 static func draw_frame(frame: Control) -> void:
 	frame.draw_rect(Rect2(1, 1, 958, 538), Color("#41261b"), false, 5)
@@ -51,7 +54,9 @@ static func draw_dial(dial: Control, center: Vector2, angle: float, facing: floa
 ## track with a solid line; the previous shot is a dashed light line with a hollow notch below the track,
 ## drawn over the charge fill so it stays visible while charging. While charging, a chip at the fill head
 ## shows the exact %; the hold/release hint sits inside the track.
-const RULER_CHIP_FONT := 17
+## The strip is drawn at 0.88 height, so the chip needs 18 to read 10 px at 640×360 (SD-02 2.4).
+const RULER_CHIP_FONT := 18
+## The hint stays at 13 so it sits between the tick marks; the guide repeats it (SD-02 2.4).
 const RULER_HINT_FONT := 13
 const PREVIOUS_MARK := Color("#dff1ff")
 const CUSTOM_MARK := Color("#ff4d32")
@@ -110,7 +115,7 @@ static func ruler_chip_rect(track: Rect2, power: float) -> Rect2:
 		return Rect2()
 	var width := 46.0
 	var x := track.position.x + clampf(power, 0, 1) * track.size.x
-	return Rect2(clampf(x - width * 0.5, track.position.x - 4, track.end.x + 4 - width), -6, width, 21)
+	return Rect2(clampf(x - width * 0.5, track.position.x - 4, track.end.x + 4 - width), -7, width, 22)
 
 
 ## The hint sits in the empty part of the track: right of the charge head, or inside the fill near a full bar.
@@ -227,15 +232,15 @@ static func _draw_stamina_ticks(meter: ProgressBar, channel: Rect2, fill_width: 
 
 static func _draw_meter_text(meter: ProgressBar, gauge: Rect2, health: bool) -> void:
 	var font := ThemeDB.fallback_font
-	var value_size := 11
-	var caption_size := 10
+	var value_size := METER_VALUE_FONT
+	var caption_size := METER_CAPTION_FONT
 	var caption := "Máu" if health else "Thể lực"
 	# SD-02 2.2: HP reads current / max for the seat on turn without hovering.
 	var value := "%d/%d" % [roundi(meter.value), roundi(meter.max_value)] if health else str(roundi(meter.value))
 	var value_width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size).x
 	var caption_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size).x
-	var value_at := Vector2(roundf(gauge.get_center().x - value_width * 0.5), 12)
-	var caption_at := Vector2(roundf((gauge.end.x + meter.size.x - caption_width) * 0.5), 11)
+	var value_at := Vector2(roundf(gauge.get_center().x - value_width * 0.5), 13)
+	var caption_at := Vector2(roundf((gauge.end.x + meter.size.x - caption_width) * 0.5), 12)
 	meter.draw_string_outline(font, value_at, value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size, 3, Color("#111716"))
 	meter.draw_string(font, value_at, value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size, Color("#fff9e9"))
 	meter.draw_string(font, caption_at, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size,

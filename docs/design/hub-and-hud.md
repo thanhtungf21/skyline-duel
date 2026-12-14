@@ -250,6 +250,38 @@ Nghiệm thu khi tích hợp: chuyển lượt đổi đồng thời chân dung 
 
 Rãnh thước chứa lời nhắc. Khi ngắm, rãnh ghi "Giữ Space hoặc giữ thanh để tích lực". Khi tích, rãnh ghi "Thả để bắn" cạnh đầu thanh. Khi viên +1/+2 còn chờ (GM-14), rãnh ghi cách chỉnh góc cho viên tiếp. Hộp hướng dẫn thêm hai dòng giải thích hai loại mốc. Mở hướng dẫn khi đang tích sẽ hủy lực. Esc đóng hướng dẫn trước khi rời trận. Test `tests/hud_ruler_readout.gd`, kịch bản chụp `tools/captures/sd02_hud_goc_luc.gd`.
 
+**Cỡ chữ và vùng bấm (SD-02 2.4, 2026-12-14).** HUD dựng ở 960×540 và co theo `canvas_items`. Ở 640×360, mọi thứ thu còn 2/3. Vì vậy chữ quan trọng phải có cỡ ít nhất 15 px trong tọa độ 960 thì mới đạt 10 px thật ở 640. Cỡ chữ đã tính cả tỷ lệ của nút cha.
+
+| Chữ | Cỡ ở 960 | Ở 640 |
+|---|---|---|
+| Số gió | 21 | 14 px |
+| Gió hiệp trước | 15 | 10 px |
+| Đồng hồ | 62 | 41 px |
+| HP ghế | 15 | 10 px |
+| HP dock (trước 11) | 15 | 10 px |
+| Góc (11 × 1,4) | 15,4 | 10,3 px |
+| Chip % (trước 17, nay 18 × 0,88) | 15,8 | 10,6 px |
+
+Thay đổi khác:
+- Chữ nhắc trong rãnh thước giữ cỡ 13 (khoảng 7,6 px ở 640) để nằm lọt giữa các vạch chia. Dòng "Space / Thanh lực · Giữ rồi thả" trong hộp hướng dẫn cũng ghi lại nội dung này.
+- Hộp hướng dẫn nới từ 780×444 lên 880×492. Trước đó, ở trận có đạo cụ, cột luật tràn khỏi khung, cột Điều khiển cũng tràn 3 px. Nút đầu hàng dùng chữ 15.
+
+Test `tests/hud_readable_sizes.gd` chạy ở cả hai cỡ. Test đo cỡ chữ thật và kiểm hai cột hướng dẫn nằm gọn trong khung. Test còn đưa chuột qua phép co của cửa sổ và kiểm các nút sau:
+- thước: tích lực, thả để bắn, bấm hàng số đặt mốc;
+- mặt số;
+- Bỏ lượt;
+- Hướng dẫn và Đóng;
+- Chơi lại và Về phòng ở góc trên và trên bảng kết quả.
+
+Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7,3 px, chip 9,97 px và cả hai cột hướng dẫn tràn. Kịch bản chụp `tools/captures/sd02_hud_co_anh.gd` gồm:
+- P1 trên nền trời sáng;
+- đạn đang bay;
+- P2 đang ngắm;
+- P2 với tháp xanh đậm sau Bỏ lượt và dòng thông báo;
+- hộp hướng dẫn.
+
+Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Sân Đền Đỉnh Gió không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời.
+
 #### Bố cục thử trước khi nhận ảnh đối kháng
 
 Tham chiếu Gunny cho vị trí đồng hồ góc cạnh thước lực, vạch chia theo số, thông tin HP gần nhân vật và thao tác giữ–thả. Skyline dùng khung xanh đậm, giữ lực vừa bắn bằng phần xám và nét đứt trên cùng thước lực, còn lực đang tích tô vàng kèm chip %. Kim góc đổi theo hướng quay của người chơi. Phím lên/xuống và nút trên máy khách dùng chung giới hạn góc của món đang cầm. [Thước góc và lực của Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)

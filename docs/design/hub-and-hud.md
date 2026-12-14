@@ -282,6 +282,26 @@ Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7
 
 Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Sân Đền Đỉnh Gió không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời.
 
+#### Bằng chứng SD-02 pha 2 (2026-12-14)
+
+Các test sau đều đạt trên nhánh `sd-02/hud-pha-2` ở commit `9472f61`:
+- `tests/ui_smoke.gd`;
+- `tests/hud_wind_clock.gd`;
+- `tests/hud_seats_hp.gd`;
+- `tests/hud_ruler_readout.gd`;
+- `tests/hud_readable_sizes.gd`.
+
+Ảnh trước chụp trên `dev`, trước khi làm pha 2. Ảnh sau chụp lại ở commit trên, bằng các kịch bản `sd02_hud_gio_dong_ho.gd`, `sd02_hud_ghe_hp.gd` và `sd02_hud_goc_luc.gd`. Ảnh lưu ở `screenshots/sd-02/pha-2-nghiem-thu/`.
+
+| Ca | 960 | 640 |
+| --- | --- | --- |
+| Hiệp trước · trước: chip đè lên số đồng hồ | [01](../../screenshots/sd-02/pha-2-nghiem-thu/01-hiep-truoc-truoc-960.png) | [01](../../screenshots/sd-02/pha-2-nghiem-thu/01-hiep-truoc-truoc-640.png) |
+| Hiệp trước · sau: chip nằm giữa mũi gió và ghế P2 | [02](../../screenshots/sd-02/pha-2-nghiem-thu/02-hiep-truoc-sau-960.png) | [02](../../screenshots/sd-02/pha-2-nghiem-thu/02-hiep-truoc-sau-640.png) |
+| HP khi P2 ngoài camera · trước: không thấy HP P2 | [03](../../screenshots/sd-02/pha-2-nghiem-thu/03-hp-ngoai-camera-truoc-960.png) | [03](../../screenshots/sd-02/pha-2-nghiem-thu/03-hp-ngoai-camera-truoc-640.png) |
+| HP khi P2 ngoài camera · sau: P2 còn 323, dock ghi 506/506 | [04](../../screenshots/sd-02/pha-2-nghiem-thu/04-hp-ngoai-camera-sau-960.png) | [04](../../screenshots/sd-02/pha-2-nghiem-thu/04-hp-ngoai-camera-sau-640.png) |
+| Tích 71% có hai mốc · trước: phần đang tích che mất mốc phát trước, không có số % | [05](../../screenshots/sd-02/pha-2-nghiem-thu/05-tich-hai-moc-truoc-960.png) | [05](../../screenshots/sd-02/pha-2-nghiem-thu/05-tich-hai-moc-truoc-640.png) |
+| Tích 71% có hai mốc · sau: chip 71%, nét đứt và tam giác rỗng cho phát trước, tam giác đỏ cho mốc tự đặt | [06](../../screenshots/sd-02/pha-2-nghiem-thu/06-tich-hai-moc-sau-960.png) | [06](../../screenshots/sd-02/pha-2-nghiem-thu/06-tich-hai-moc-sau-640.png) |
+
 #### Bố cục thử trước khi nhận ảnh đối kháng
 
 Tham chiếu Gunny cho vị trí đồng hồ góc cạnh thước lực, vạch chia theo số, thông tin HP gần nhân vật và thao tác giữ–thả. Skyline dùng khung xanh đậm, giữ lực vừa bắn bằng phần xám và nét đứt trên cùng thước lực, còn lực đang tích tô vàng kèm chip %. Kim góc đổi theo hướng quay của người chơi. Phím lên/xuống và nút trên máy khách dùng chung giới hạn góc của món đang cầm. [Thước góc và lực của Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)

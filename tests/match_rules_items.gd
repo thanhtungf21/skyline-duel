@@ -54,8 +54,9 @@ func _initialize() -> void:
 	_check_terrain_falls()
 	_check_nuclear()
 	_check_shot_buffs()
+	_check_reward_balloon()
 	if not failed:
-		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear, shot buffs")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear, shot buffs, reward balloon")
 	quit(int(failed))
 
 
@@ -1642,3 +1643,98 @@ func _check_launch_clears_own_hitbox() -> void:
 						state.advance_shot()
 					_check(state.health[seat] == health,
 						"%s %s does not hit its own thrower on map %d seat %d" % [outfit, weapon, map, seat + 1])
+
+
+## SD-07 reward balloon: spawn chance and spot, pickup by a bullet passing through, free item use.
+func _check_reward_balloon() -> void:
+	# Spawn only after a turn that dealt damage, on a valid point of that volley's path.
+	var spawned := 0
+	var misses_spawned := 0
+	for seed_value in range(1, 41):
+		var state := Rules.new(seed_value, Maps.Id.SKYPORT)
+		for config in state.weapons:
+			config.crit = 0.0
+		var shooter := state.active
+		var events := _resolve(state, HIT)
+		var dealt := state.damage_dealt[shooter] > 0
+		if _count(events, "balloon_spawn") > 0:
+			_check(dealt, "A balloon floats only after a turn that dealt damage")
+			_check(state.has_balloon() and state.balloon_spot_ok(state.balloon), "The balloon sits on a valid spot")
+			spawned += 1
+		var missed := Rules.new(seed_value, Maps.Id.SKYPORT)
+		_resolve(missed, MISS)
+		if missed.has_balloon():
+			misses_spawned += 1
+	_check(misses_spawned == 0, "A volley with no damage never floats a balloon")
+	_check(spawned > 4 and spawned < 26, "About 35%% of damaging turns float a balloon (got %d of 40)" % spawned)
+
+	# Spot rules: 120 px from fighters, 60 px above ground, never inside terrain.
+	var spot_state := _duel()
+	_check(not spot_state.balloon_spot_ok(spot_state.fighter(0).get_center() + Vector2(0, -60)), "No balloon next to a fighter")
+	_check(not spot_state.balloon_spot_ok(Vector2(480, Maps.HEIGHT - 5)), "No balloon at the bottom edge")
+	for shape: Rect2 in spot_state.terrain:
+		_check(not spot_state.balloon_spot_ok(shape.get_center()), "No balloon inside terrain")
+		break
+
+	# A bullet flying through the box picks it and flies on to the same blast.
+	var reference := _duel()
+	reference.fire(HIT[0], HIT[1])
+	for step in 12:
+		reference.advance_shot()
+	var on_path: Vector2 = reference.flights[0].position
+	var plain := _duel()
+	var plain_events := _resolve(plain, HIT)
+	var state := _duel()
+	var shooter := state.active
+	state.balloon = on_path
+	var events := _resolve(state, HIT)
+	var picks := events.filter(func(event: Dictionary) -> bool: return event.type == "balloon_pickup")
+	_check(picks.size() == 1 and picks[0].player == shooter, "A bullet through the box picks the balloon")
+	_check(not state.has_balloon() and state.free_item[shooter] in Rules.BALLOON_REWARDS,
+		"The shooter holds one free item from the reward table")
+	var blast_a := plain_events.filter(func(event: Dictionary) -> bool: return event.type == "blast")
+	var blast_b := events.filter(func(event: Dictionary) -> bool: return event.type == "blast")
+	_check(blast_a.size() == blast_b.size() and blast_a[0].point == blast_b[0].point,
+		"The bullet keeps its path after the pickup")
+
+	# Freeze and Teleport shells fly through without picking it.
+	var frozen := _duel()
+	frozen.balloon = on_path
+	frozen.toggle_item(Item.FREEZE)
+	_resolve(frozen, HIT)
+	_check(frozen.has_balloon(), "A Freeze shell does not pick the balloon")
+
+	# Free use: no stamina, no delay, stays through a pass and goes once fired.
+	var free := _duel()
+	var seat := free.active
+	free.free_item[seat] = Item.PLUS_TWO
+	_check(free.item_cost(Item.PLUS_TWO) == 0 and free.item_cost(Item.PLUS_ONE) == Rules.ITEM_COSTS[Item.PLUS_ONE],
+		"Only the rewarded item is free")
+	_check(free.toggle_item(Item.PLUS_TWO) and free.stamina[seat] == Rules.MAX_STAMINA and free.item_spent() == 0,
+		"The free item costs no stamina")
+	_check(free.toggle_item(Item.PLUS_ONE) and free.stamina[seat] == Rules.MAX_STAMINA - Rules.ITEM_COSTS[Item.PLUS_ONE],
+		"Swapping the free +2 for +1 pays the full +1 cost")
+	_check(free.toggle_item(Item.PLUS_TWO) and free.stamina[seat] == Rules.MAX_STAMINA, "Swapping back refunds +1 only")
+	free.pass_turn()
+	_check(free.free_item[seat] == Item.PLUS_TWO and free.stamina[seat] == Rules.MAX_STAMINA,
+		"A pass keeps the free item and refunds nothing for it")
+	while free.active != seat:
+		_resolve(free, MISS)
+	free.stamina[seat] = 10
+	_check(free.toggle_item(Item.PLUS_TWO), "The free item works even with little stamina left")
+	var used := _resolve(free, MISS)
+	_check(_count(used, "free_item_used") == 1 and free.free_item[seat] == -1, "Firing uses the free item once")
+
+	var damage := _duel()
+	damage.free_item[damage.active] = Item.DAMAGE_30
+	damage.stamina[damage.active] = 0
+	_check(damage.can_toggle_item(Item.DAMAGE_30) and not damage.can_toggle_item(Item.DAMAGE_20),
+		"A free damage item needs no stamina")
+
+	# Practice and rooms without items never float a balloon.
+	for seed_value in range(1, 21):
+		var practice := Rules.new(seed_value, Maps.Id.SKYPORT, true)
+		_resolve(practice, HIT)
+		var no_items := Rules.new(seed_value, Maps.Id.SKYPORT, false, false)
+		_resolve(no_items, HIT)
+		_check(not practice.has_balloon() and not no_items.has_balloon(), "No balloon in practice or without items")

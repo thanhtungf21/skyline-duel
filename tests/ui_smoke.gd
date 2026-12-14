@@ -200,6 +200,22 @@ func _run() -> void:
 		"Walking below an item's cost names the items it priced out")
 	_check("Thiếu 1 thể lực (còn 109, cần 110)" in arena.hud.item_buttons[Rules.Item.PLUS_ONE].tooltip_text,
 		"A priced-out item says how much stamina is missing")
+	# SD-07 reward balloon: minimap mark, free slot framed and lit, the reward line flies to the toolbar.
+	arena.match_state.balloon = Vector2(480, 200)
+	arena.match_state.free_item[shooter] = Rules.Item.DAMAGE_30
+	arena.match_state.stamina[shooter] = 0
+	arena._refresh_hud()
+	var free_button: Button = arena.hud.damage_buttons[arena.hud.DAMAGE_ITEMS.find(Rules.Item.DAMAGE_30)]
+	_check(arena.hud.free_slot == free_button and not free_button.disabled
+		and not (free_button.get_child(0) as Control).dimmed and "Miễn thể lực" in free_button.tooltip_text,
+		"The free balloon item stays usable at zero stamina and its slot is marked")
+	arena.hud.play_balloon_reward(Vector2(480, 200), Rules.Item.DAMAGE_30, shooter)
+	await _frames(2)
+	_check(arena.hud.balloon_rewards.size() == 1, "A picked balloon plays its reward on the HUD")
+	arena._restart()
+	await _frames(2)
+	_check(not arena.match_state.has_balloon() and arena.match_state.free_item[shooter] == -1,
+		"Restart clears the balloon and the free item")
 	arena._restart()
 	await _wait_for_turn_controls(arena)
 	shooter = arena.match_state.active

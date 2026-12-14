@@ -109,6 +109,16 @@ const TELEPORT_SEARCH := 120.0
 const TELEPORT_SEARCH_STEP := 2.0
 const OPENING_SEED_SALT := 0x5455524E
 const CRIT_SEED_SALT := 0x43524954
+## SD-07 reward balloon (Q7, gate B approved 2026-12-14). After a turn that dealt damage, 35% to float one
+## balloon on a point of that volley's path, as DDTank41 BaseGame.CreateBox does. At most one on the field;
+## it stays still until a bullet flies through its 30×30 box (Box.cs Rectangle(-15,-15,30,30)).
+const BALLOON_SEED_SALT := 0x42414C4E
+const BALLOON_CHANCE := 0.35
+const BALLOON_BOX := Rect2(-15, -15, 30, 30)
+const BALLOON_FIGHTER_GAP := 120.0
+const BALLOON_GROUND_GAP := 60.0
+## Rewards drawn with equal weight; each is one stamina-free use of that item.
+const BALLOON_REWARDS: Array[int] = [Item.PLUS_ONE, Item.PLUS_TWO, Item.TRIPLE, Item.DAMAGE_20, Item.DAMAGE_30]
 ## Critical hits (SD-12 GM-9): a plain random draw per bullet that hits the opponent, like Gunny.
 ## Chance 0.08 + (0.30 - 0.08) × luck / (luck + max(attack, CRIT_ATTACK_FLOOR)): every weapon crits at least 8%, and luck weighed against
 ## the shooter's own attack lifts it toward 30%, so a heavy hitter needs more luck for the same rate.
@@ -228,6 +238,13 @@ var _rng := RandomNumberGenerator.new()
 var _wind_target := 0
 var _wind_locked := false
 var _crit_rng := RandomNumberGenerator.new()
+## Reward balloon centre, or Vector2.INF when none floats. Its own RNG keeps wind and crit draws unchanged.
+var balloon := Vector2.INF
+## Item each seat may use once without stamina (reward balloon), or -1. Held until used.
+var free_item := PackedInt32Array([-1, -1])
+var _balloon_rng := RandomNumberGenerator.new()
+var _volley_path := PackedVector2Array()
+var _volley_damage := 0
 var weapons: Array[Dictionary] = [{}, {}]
 var delay := PackedInt32Array([0, 0])
 var _agility := PackedInt32Array([0, 0])
@@ -269,6 +286,7 @@ func _init(
 		active = _opening_player(seed_value, _agility[0], _agility[1])
 	_rng.seed = seed_value
 	_crit_rng.seed = seed_value ^ CRIT_SEED_SALT
+	_balloon_rng.seed = seed_value ^ BALLOON_SEED_SALT
 	_roll_wind()
 
 
@@ -546,6 +564,20 @@ func teleport_turns_left(seat: int) -> int:
 	return maxi(0, teleport_ready_turn[seat] - turn)
 
 
+## Stamina the active seat pays for an item: 0 for the free use a reward balloon gave.
+func item_cost(item: int) -> int:
+	return 0 if free_item[active] == item else ITEM_COSTS[item]
+
+
+func has_balloon() -> bool:
+	return balloon != Vector2.INF
+
+
+## Pickup box of the floating balloon in field coordinates.
+func balloon_box() -> Rect2:
+	return Rect2(balloon + BALLOON_BOX.position, BALLOON_BOX.size)
+
+
 ## Selecting an item spends its stamina at once; deselecting it while aiming refunds it.
 ## Picking +1 while +2 is selected (or Freeze while Teleport is) swaps them.
 func can_toggle_item(item: int) -> bool:
@@ -561,14 +593,14 @@ func can_toggle_item(item: int) -> bool:
 	if charges_left(item) == 0:
 		return false
 	if DAMAGE_BONUS.has(item):
-		return ammo == Ammo.NORMAL and stamina[active] >= ITEM_COSTS[item]
+		return ammo == Ammo.NORMAL and stamina[active] >= item_cost(item)
 	var refund := 0
 	match item:
 		Item.PLUS_ONE, Item.PLUS_TWO:
 			if ammo != Ammo.NORMAL:
 				return false
 			if extra_shots > 0:
-				refund = ITEM_COSTS[Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO]
+				refund = item_cost(Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO)
 		Item.TRIPLE:
 			if ammo != Ammo.NORMAL or rage_armed:
 				return false
@@ -576,8 +608,8 @@ func can_toggle_item(item: int) -> bool:
 			if extra_shots > 0 or spread or not damage_items.is_empty() or rage_armed:
 				return false
 			if ammo != Ammo.NORMAL:
-				refund = ITEM_COSTS[ammo_item()]
-	return stamina[active] + refund >= ITEM_COSTS[item]
+				refund = item_cost(ammo_item())
+	return stamina[active] + refund >= item_cost(item)
 
 
 func toggle_item(item: int) -> bool:
@@ -586,13 +618,13 @@ func toggle_item(item: int) -> bool:
 	if DAMAGE_BONUS.has(item):
 		if item_selected(item):
 			damage_items.erase(item)
-			stamina[active] += ITEM_COSTS[item]
+			stamina[active] += item_cost(item)
 		else:
 			damage_items.append(item)
-			stamina[active] -= ITEM_COSTS[item]
+			stamina[active] -= item_cost(item)
 		return true
 	if item_selected(item):
-		stamina[active] += ITEM_COSTS[item]
+		stamina[active] += item_cost(item)
 		match item:
 			Item.PLUS_ONE, Item.PLUS_TWO:
 				extra_shots = 0
@@ -604,15 +636,15 @@ func toggle_item(item: int) -> bool:
 	match item:
 		Item.PLUS_ONE, Item.PLUS_TWO:
 			if extra_shots > 0:
-				stamina[active] += ITEM_COSTS[Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO]
+				stamina[active] += item_cost(Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO)
 			extra_shots = 1 if item == Item.PLUS_ONE else 2
 		Item.TRIPLE:
 			spread = true
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			if ammo != Ammo.NORMAL:
-				stamina[active] += ITEM_COSTS[ammo_item()]
+				stamina[active] += item_cost(ammo_item())
 			ammo = AMMO_ITEMS[item]
-	stamina[active] -= ITEM_COSTS[item]
+	stamina[active] -= item_cost(item)
 	return true
 
 
@@ -631,6 +663,11 @@ func fire(angle: float, power: float) -> void:
 	_volley_power = clampf(power, 0.0, 1.0)
 	_volley_spent = item_spent()
 	_volley_ammo = ammo
+	_volley_path.clear()
+	_volley_damage = 0
+	if free_item[active] >= 0 and item_selected(free_item[active]):
+		events.append({"type": "free_item_used", "player": active, "item": free_item[active]})
+		free_item[active] = -1
 	_lock_shot_buffs()
 	_volley_scale = EXTRA_SHOT_SCALE[extra_shots] * (SPREAD_SCALE if spread else 1.0)
 	_volley_round = 0
@@ -899,6 +936,7 @@ func advance_shot() -> bool:
 		flight.velocity = velocity
 		var hit_distance := minf(_terrain_hit_distance(from, next, terrain),
 			_fighter_hit_distance(from, next, _fighter_inverses()))
+		_try_pick_balloon(from, next, hit_distance, flight.ammo)
 		if hit_distance <= 1.0:
 			flights.remove_at(index)
 			_apply_blast(from.lerp(next, hit_distance), flight.scale, flight.ammo)
@@ -910,6 +948,7 @@ func advance_shot() -> bool:
 			flights.remove_at(index)
 		else:
 			flight.position = next_position
+			_volley_path.append(next)
 			index += 1
 	if not flights.is_empty():
 		projectile = flights[0].position
@@ -1033,6 +1072,7 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 			_volley_hit = true
 		var lost_hp := mini(health[index], roundi(damage))
 		lost[index] = lost_hp
+		_volley_damage += lost_hp
 		health[index] -= lost_hp
 		if index != _volley_shooter:
 			damage_dealt[_volley_shooter] += lost_hp
@@ -1316,6 +1356,9 @@ func pass_turn() -> bool:
 ## timed_out covers both a missed deadline and a voluntary pass: items return, skills already paid count.
 func _next_turn(timed_out := false) -> void:
 	last_aim_wind[active] = wind
+	# Only the volley that ends this turn can float a balloon; a pass or a timeout deals nothing.
+	var dealt := _volley_damage if not timed_out else 0
+	_volley_damage = 0
 	var spent := _volley_spent
 	if timed_out:
 		_refund_items()
@@ -1353,6 +1396,7 @@ func _next_turn(timed_out := false) -> void:
 	guarding[active] = false
 	stamina[active] = stamina_cap(active)
 	phase = Phase.AIM
+	_spawn_balloon(dealt)
 
 
 func _finish_turn_limit() -> void:
@@ -1372,13 +1416,13 @@ func _lower_delay(delays: PackedInt32Array, previous: int) -> int:
 
 func _refund_items() -> void:
 	if extra_shots > 0:
-		stamina[active] += ITEM_COSTS[Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO]
+		stamina[active] += item_cost(Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO)
 	if spread:
-		stamina[active] += ITEM_COSTS[Item.TRIPLE]
+		stamina[active] += item_cost(Item.TRIPLE)
 	if ammo != Ammo.NORMAL:
-		stamina[active] += ITEM_COSTS[ammo_item()]
+		stamina[active] += item_cost(ammo_item())
 	for item in damage_items:
-		stamina[active] += ITEM_COSTS[item]
+		stamina[active] += item_cost(item)
 	_clear_loadout()
 
 
@@ -1408,3 +1452,52 @@ func _roll_wind() -> void:
 	elif current == _wind_target:
 		_wind_target = _rng.randi_range(WIND_TARGET_MIN, WIND_TARGET_MAX)
 	wind = float(current + step) / WIND_TENTHS
+
+
+## A bullet that flies through the balloon box before it stops gives the shooter a free item and flies on.
+## Freeze and Teleport shells do not pick it (design doc: Đạn Bay và Băng không nhặt).
+func _try_pick_balloon(from: Vector2, to: Vector2, stop: float, kind: Ammo) -> void:
+	if not has_balloon() or kind == Ammo.FREEZE or kind == Ammo.TELEPORT:
+		return
+	var entry := _segment_entry(from, to, balloon_box())
+	if entry > minf(stop, 1.0):
+		return
+	var item: int = BALLOON_REWARDS[_balloon_rng.randi_range(0, BALLOON_REWARDS.size() - 1)]
+	free_item[_volley_shooter] = item
+	events.append({"type": "balloon_pickup", "player": _volley_shooter, "item": item, "point": balloon})
+	balloon = Vector2.INF
+
+
+## Start of a turn: if the last volley dealt damage, 35% to float a balloon on a valid point of its path.
+func _spawn_balloon(dealt: int) -> void:
+	var path := _volley_path
+	_volley_path = PackedVector2Array()
+	if practice or not items_enabled or has_balloon() or dealt <= 0:
+		return
+	if _balloon_rng.randf() >= BALLOON_CHANCE:
+		return
+	var spots := PackedVector2Array()
+	for point in path:
+		if balloon_spot_ok(point):
+			spots.append(point)
+	if spots.is_empty():
+		return
+	balloon = spots[_balloon_rng.randi_range(0, spots.size() - 1)]
+	events.append({"type": "balloon_spawn", "point": balloon})
+
+
+## A balloon spot keeps its whole box on the field, 120 px from each fighter, 60 px above the ground
+## under it and clear of solid terrain.
+func balloon_spot_ok(point: Vector2) -> bool:
+	var box := Rect2(point + BALLOON_BOX.position, BALLOON_BOX.size)
+	if box.position.x < 0.0 or box.end.x > WIDTH or box.position.y < 0.0 or box.end.y > Maps.HEIGHT:
+		return false
+	for index in range(2):
+		if fighter(index).get_center().distance_to(point) < BALLOON_FIGHTER_GAP:
+			return false
+	if _ground_below(point.x, point.y) - point.y < BALLOON_GROUND_GAP:
+		return false
+	for shape: Rect2 in terrain:
+		if shape.intersects(box):
+			return false
+	return true

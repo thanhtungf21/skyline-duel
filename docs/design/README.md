@@ -5,7 +5,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 ## Các chủ đề
 
 - [Danh mục đạo cụ và hiệu ứng Gunny](dao-cu-gunny.md) — Hình, công dụng, trạng thái Skyline và [quy trình vẽ icon theo mẫu đã duyệt](dao-cu-gunny.md#phong-cách-và-quy-trình-vẽ-icon-đạo-cụ).
-- [Bóng bay thưởng đạo cụ](bong-bay-thuong-dao-cu.md) — Hiện trạng (bóng Cầu Vồng chỉ là hình nền, quá to), hộp thưởng DDTank41, gunny-online không có, cơ chế đề xuất cho 1v1 và brief vẽ hai cổng.
+- [Bóng bay thưởng đạo cụ](bong-bay-thuong-dao-cu.md) — Hiện trạng (bóng Cầu Vồng chỉ là hình nền, quá to), hộp thưởng DDTank41, gunny-online không có, cơ chế đã chốt cho 1v1, brief vẽ hai cổng và phần tích hợp 2026-12-14.
 
 - [Set hóa thân](set-hoa-than.md) — Set đổi hẳn dáng nhân vật theo kiểu DDTank, năm concept và cách đưa vào trận.
 - [Set Nhẫn Giả Gió](set-nhan-gia-gio.md) — Set dáng người trên model B: ảnh cần vẽ, ảnh trong game và prompt cổng A.

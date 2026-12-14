@@ -92,3 +92,26 @@ Cổng A duyệt ngày 2026-12-14 với các quyết định: dáng **Giọt tí
 2. **Cổng B** theo mục 4, dùng Giọt tím đã sửa. Làm đủ sprite nền trong suốt (bóng, các khung nở, các khung nổ, dấu bản đồ nhỏ), kịch bản chụp trong `out/ingame/` và ảnh 960×540, 640×360 trên Cầu Vồng (đã bỏ bóng nền) và Bến Mây. Hoạt ảnh nở tại chỗ phải đúng A2: 280 ms, tia → vầng sáng → bóng, vượt 1,15 rồi 1,00. Lơ lửng nhún ±2,5 px mỗi 1,6 s, khung nhặt đứng yên.
 3. **Dừng** sau cổng B, trình người dùng và chờ duyệt. Không sửa `art/`, `battle/`, `ui/`, `equipment/`.
 
+
+## 6. Sửa cổng B sau lượt rà 2026-12-14
+
+Cổng A giữ nguyên, không sửa concept. Bản nháp cổng B chưa duyệt. Sửa bốn mục dưới đây trong `out/ingame/` (và `out/source/` nếu phải chụp lại nền), rồi dựng lại bằng các lệnh ở mục Dựng lại của `out/ingame/README.md`. Phạm vi như cũ: không sửa `art/`, `battle/`, `ui/`, `equipment/`.
+
+1. **Lỗi chặn: ảnh nhận thưởng Bến Mây chụp sai lượt.** `render/ben-may-960-nhan-thuong.png` chụp lúc HUD đã sang lượt P2: có đồng hồ 20, nút "Bỏ lượt" và chữ "Đến lượt P2!". Dòng "+ Tăng sát thương 30%" đè lên chữ "Đến lượt P2!". Ô +30% viền vàng hiện trên HUD lượt P2, trong khi người bắn là P1.
+   - Chụp lại nền ở mốc nhận thưởng (khoảng 420 ms sau khi đạn vào khung), **trước khi đạn chạm tháp và trước khi chuyển lượt**. Nếu đạn chạm tháp sớm hơn 420 ms, giữ trận ở lượt P1 (chặn chuyển lượt trong kịch bản chụp nguồn), không đổi điểm bắn.
+   - Kiểm cả bản 640 và hai sân: ảnh nhận thưởng phải là HUD lượt P1, không có banner đổi lượt, không có chữ nào khác đè lên dòng thưởng.
+2. **Vầng sáng mốc 118 ms trông như vết tối.** Trong `sprites/xuat-hien.png` (cột 3) và lớp `tia-va-vang.png`, đĩa sau thân bóng là màu xám mờ, trên nền trời đọc thành bóng tối. Đổi sang màu kem sáng (tông `#FFF4CF`), mờ dần ra mép (gradient tỏa tròn) hoặc trộn cộng sáng trong Godot. Trên nền trời xanh, vầng phải sáng hơn nền. Giữ nguyên nhịp 280 ms và thứ tự tia → vầng → thân.
+3. **Vụ nổ quá nhỏ và xỉn màu.** Trong `sprites/bung-no.png`, vòng nổ chỉ khoảng 40 px ở 960×540, ngang cỡ bóng. Từ khung 3 trở đi, vòng vàng mờ thành xám, và ở mốc 55 ms trên tờ B2 gần như không thấy.
+   - Phóng vòng nổ lớn nhất lên **36–44 px ở 960×540** (khoảng 1,6–2 lần bề ngang bóng), tia lấp lánh vươn xa hơn vòng.
+   - Giữ màu vàng và tím bão hòa đến khung cuối. Chỉ giảm alpha, không pha xám, không trộn về màu nền.
+   - Vẫn kết thúc ở 120 ms. Vụ nổ không chạm vùng HUD ở cả hai cỡ.
+4. **Viền vàng ô thưởng quá mảnh.** Viền ô +30% chỉ khoảng 1 px, ở cỡ 1× khó thấy. Icon trong ô vẫn tối như ô bị khóa.
+   - Viền vàng **2 px** ở 960×540 kèm quầng sáng vàng nhẹ 2–3 px ra ngoài ô.
+   - Icon trong ô đó sáng lên bằng màu gốc, không bị làm tối. Các ô khác giữ nguyên.
+   - Kiểm lại ở 640×360 xem viền còn thấy rõ không.
+
+Sau khi sửa:
+- Dựng lại tờ B2 và tám ảnh trận ở `render/`, cùng các ảnh cắt `render/moc/` bị ảnh hưởng.
+- Cập nhật `out/ingame/README.md`: ngày, mục "Khác với concept" và một mục "Sửa sau lượt rà 1" ghi bốn thay đổi kèm số đo mới (cỡ vòng nổ, độ dày viền, màu vầng sáng).
+
+**Dừng** sau khi sửa. Trình lại cổng B cho người dùng và chờ duyệt. Chưa tích hợp.

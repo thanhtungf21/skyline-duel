@@ -63,6 +63,18 @@ Trong phòng 1v1, mỗi ghế chọn tối đa ba ô Băng, Bay hoặc Hạt nh�
   - **Miễn Băng:** hiện không có miễn nhiễm (`FREEZE_IMMUNE_TURNS` bằng 0), kể cả khi mua nhiều ô Băng; cần đánh giá cân bằng khi chơi thử.
 - Phòng tập chỉ có +30%, +1, +2, x3, dùng được khi công tắc kỹ năng bật. Một loạt nhiều viên tính là một phát và tối đa một lần trúng.
 
+### Bóng thưởng (SD-07 Q7)
+
+Luật nằm trong `battle/match_rules.gd` (`_spawn_balloon`, `_try_pick_balloon`, `item_cost`). Hình và lý do ở [bóng bay thưởng](../design/bong-bay-thuong-dao-cu.md).
+
+- **Sinh:** khi đổi lượt, nếu loạt vừa bắn làm mất HP của bất kỳ ai, có 35% thả một bóng. Bỏ lượt, hết giờ, Phòng tập và phòng tắt đạo cụ không sinh. Sân có tối đa 1 bóng.
+- **Chỗ:** một điểm ngẫu nhiên trên đường bay của loạt đó (mỗi bước bay 1/25 s). Khung 30×30 nằm trọn trong sân, tâm cách tâm mỗi nhân vật ≥ 120 px, cách mặt đất bên dưới ≥ 60 px, không chạm khối địa hình. Không có điểm hợp lệ thì không sinh.
+- **Tồn tại:** đứng yên, không trôi theo gió, không hết hạn. Hố mới không làm bóng rơi.
+- **Nhặt:** đạn bay xuyên khung 30×30 trước khi chạm đất hay người thì nhặt, kể cả viên +1/+2, tia bên của x3, Pow và Hạt nhân. Đạn bay tiếp, không đổi đường. Băng và Bay không nhặt. Nổ gần không tính.
+- **Thưởng:** người bắn nhận 1 lượt dùng **miễn thể lực** của một món ngẫu nhiên đều nhau trong +1, +2, x3, +20%, +30%. Mỗi ghế giữ tối đa 1; nhặt món mới thì thay món cũ. Món miễn phí giữ qua các lượt, qua bỏ lượt và hết giờ, đến khi bắn một loạt có chọn món đó. Chọn món miễn phí không tốn thể lực và không cộng Delay. Đổi +2 miễn phí sang +1 thì trả đủ giá +1.
+- **Ngẫu nhiên:** bóng dùng bộ sinh số riêng theo hạt giống trận (`BALLOON_SEED_SALT`), nên gió và chí mạng không đổi khi thêm bóng.
+- **Sự kiện:** `balloon_spawn` (`point`), `balloon_pickup` (`player`, `item`, `point`), `free_item_used` (`player`, `item`).
+
 ## Nộ
 
 Trong 1v1, mỗi người bắt đầu với 0 Nộ, tối đa 100 ([GM-4](../plan/sd-12-gunny-mechanics.md#gm-4--cách-tích-nộ-theo-gunny-thay-g5)). Mỗi lần nhả hợp lệ cộng 10 Nộ cho người bắn, kể cả khi trượt. Một loạt +1, +2 hay x3 tính là một lần nhả. Cứ 4 HP thực mất do đạn của đối thủ cộng 1 điểm Nộ, tính theo từng vụ nổ. [Bỏ lượt](match-flow.md#bỏ-lượt-và-hết-giờ) chủ động cộng 20 Nộ. Hết giờ và bị Băng mất lượt không cộng. Hai bên đổi phát trúng thẳng thì đầy thanh trong khoảng 2 phát của mình. Bắn trượt liên tục thì đầy ở phát thứ 10. Khiên làm giảm cả sát thương nhận và Nộ thu được. Tự bắn trúng mình không sinh Nộ.

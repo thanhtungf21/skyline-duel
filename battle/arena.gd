@@ -6,6 +6,7 @@ const Rig = preload("res://equipment/battle_avatar.gd")
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
 const LightningArt = preload("res://equipment/lightning_art.gd")
 const PowAura = preload("res://equipment/pow_aura.gd")
+const RewardBalloonFx = preload("res://battle/reward_balloon_fx.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Profile = preload("res://equipment/profile.gd")
@@ -195,6 +196,8 @@ var lightning_clock := 0.0
 var lightning_marks: Array[Dictionary] = []
 var lightning_volley := 0
 var _lightning_glow: Node2D
+## SD-07 reward balloon, drawn behind the fighters and shots.
+var _balloon_fx: RewardBalloonFx
 ## Practice: full path of the shot in flight, and of the previous resolved shot.
 var shot_path := PackedVector2Array()
 var ghost_path := PackedVector2Array()
@@ -241,6 +244,9 @@ func _ready() -> void:
 	for index in range(fighter_loadouts.size()):
 		fighter_loadouts[index] = Catalog.demo_loadout(Catalog.playable_loadout(fighter_loadouts[index]))
 	_inventory_profile = Profile.load_profile()
+	_balloon_fx = RewardBalloonFx.new()
+	_balloon_fx.show_behind_parent = true
+	add_child(_balloon_fx)
 	_start_rules()
 	_make_rigs()
 	_snap_camera()
@@ -495,6 +501,8 @@ func _start_rules() -> void:
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	for node: String in MAP_NODES:
 		get_node(node).match_state = match_state
+	_balloon_fx.match_state = match_state
+	_balloon_fx.clear()
 	_redraw_map()
 
 ## Map art nodes in arena.tscn, indexed by Maps.Id.
@@ -888,6 +896,12 @@ func _consume_events() -> void:
 					volley_notes.append("P%d rơi khỏi sân" % (event.player + 1))
 			"extra_turn":
 				volley_notes.append("P%d đi liền nhờ Delay thấp" % (event.player + 1))
+			"balloon_spawn":
+				_balloon_fx.bloom()
+			"balloon_pickup":
+				_balloon_fx.pop(event.point)
+				hud.play_balloon_reward(get_global_transform_with_canvas() * event.point, event.item, event.player)
+				volley_notes.append("P%d nhặt bóng thưởng" % (event.player + 1))
 			"skip_turn":
 				volley_notes.append("P%d bỏ lượt vì đóng băng" % (event.player + 1))
 

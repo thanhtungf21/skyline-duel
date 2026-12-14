@@ -45,7 +45,7 @@ Người dùng đồng ý toàn bộ phương án đề xuất ngày 2026-12-02 
 | Q4 | Đạo cụ hỗ trợ | **Mỗi người 1 Băng mỗi trận và tối đa 1 lần Bay sẵn dùng. Bay hồi sau 2 lượt trận.** | Màn chọn tối đa 2 món khi có món thứ 3. |
 | Q5 | +2 với x3 | **Luật cho phép, ngân sách chưa đủ** (250 > 240) | |
 | Q6 | Mốc chơi thử 2 | **Chơi cả hai chế độ** bật và tắt đạo cụ | |
-| Q7 | Bóng bay thưởng đạo cụ (2026-12-14) | **Giọt tím đứng yên, không hết hạn như Gunny gốc; sinh 35% đầu lượt khi lượt trước có sát thương, tối đa 1; thưởng 1 lượt miễn thể lực của +1/+2/×3/+20%/+30%; bỏ bóng trang trí Cầu Vồng** | Cơ chế và hoạt ảnh ở [bóng bay thưởng](../design/bong-bay-thuong-dao-cu.md). Đang qua cổng B, chưa vào `match_rules.gd` |
+| Q7 | Bóng bay thưởng đạo cụ (2026-12-14) | **Giọt tím đứng yên, không hết hạn như Gunny gốc; sinh 35% đầu lượt khi lượt trước có sát thương, tối đa 1; thưởng 1 lượt miễn thể lực của +1/+2/×3/+20%/+30%; bỏ bóng trang trí Cầu Vồng** | Cơ chế và hoạt ảnh ở [bóng bay thưởng](../design/bong-bay-thuong-dao-cu.md). Cổng B duyệt 2026-12-14, đã tích hợp luật, hình và HUD; chờ chơi thử tỉ lệ. [Luật](../rules/health-and-skills.md#bóng-thưởng-sd-07-q7) |
 
 Nguồn thể lực và máu: [Kỹ năng tính turn theo thể lực](http://kynanggame.blogspot.com/2014/08/gunny-ky-nang-tinh-turn-theo-the-luc.html) · [Thuộc tính cơ bản Gunny PC](https://gamecuoi.com/pc-console/cach-toi-uu-thuoc-tinh-co-ban-de-the-hien-tinh-ca-nhan-trong-gunny-pc.html) · [Tu luyện, VNG](https://gunnypc.vnggames.com/tin-tuc/hang-ngay/tu-luyen-dau-tu-hop-ly-ket-qua-vuot-troi.html). Thể lực 240 chỉ có ở nguồn cộng đồng; chi phí của +1, +2, x3 và tăng sát thương không có trong các nguồn đã đọc.
 

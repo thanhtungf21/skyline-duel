@@ -1,7 +1,7 @@
 extends Node2D
 ## Rainbow test map (layout after Gunny's 1021 "Cầu vồng"): pastel sky, one rainbow arch over swirl clouds.
 ## Everything is our own drawing; no third-party image is used. Layers, back to front:
-## sky (shader), swirl clouds and balloons, arch (shader, craters cut per pixel), cloud bank.
+## sky (shader), swirl clouds (the decor balloons were removed for the SD-07 reward balloon), arch (shader, craters cut per pixel), cloud bank.
 ## Collision still uses the 4 px terrain columns in duel_map.gd; only the look is per pixel.
 
 const Rules = preload("res://battle/match_rules.gd")
@@ -78,9 +78,6 @@ func _draw_back(canvas: Node2D) -> void:
 	for cloud in [[Vector2(206, 150), 15.0, 0.7], [Vector2(452, 118), 19.0, 0.8], [Vector2(770, 96), 14.0, 0.65],
 			[Vector2(612, 210), 12.0, 0.6], [Vector2(330, 232), 11.0, 0.55], [Vector2(868, 214), 16.0, 0.75]]:
 		_swirl_cloud(canvas, cloud[0], cloud[1], cloud[2])
-	for balloon in [[Vector2(236, 196), 22.0, Color("#ffd166")], [Vector2(694, 160), 16.0, Color("#ff9fb8")],
-			[Vector2(812, 250), 11.0, Color("#9be7c4")]]:
-		_balloon(canvas, balloon[0], balloon[1], balloon[2])
 
 
 ## Cloud bank the arch stands on (the floor, which cannot be cut). Puffs stay deep enough under the arch top
@@ -136,27 +133,3 @@ func _spiral(canvas: Node2D, at: Vector2, radius: float, color: Color, width: fl
 		var angle := PI * 0.9 + t * turns * TAU
 		points.append(at + Vector2(cos(angle), sin(angle)) * radius * (1.0 - t * 0.85))
 	canvas.draw_polyline(points, color, width, true)
-
-
-## Round balloon with shading, a knot, a curved string and a small glass jar as basket.
-func _balloon(canvas: Node2D, center: Vector2, radius: float, color: Color) -> void:
-	var jar := center + Vector2(radius * 0.15, radius * 2.6)
-	var cord := PackedVector2Array()
-	for step in 9:
-		var t := step / 8.0
-		cord.append(center.lerp(jar, t) + Vector2(sin(t * PI) * radius * 0.25, radius * (1.0 - t) * 1.05))
-	canvas.draw_polyline(cord, Color("#6b6f86", 0.8), 1.0, true)
-	canvas.draw_circle(center + Vector2(1.5, 2.0), radius, Color(color.darkened(0.45), 0.25), true, -1, true)
-	canvas.draw_circle(center, radius, color.darkened(0.18), true, -1, true)
-	canvas.draw_circle(center + Vector2(-radius * 0.12, -radius * 0.14), radius * 0.86, color, true, -1, true)
-	canvas.draw_circle(center + Vector2(-radius * 0.3, -radius * 0.36), radius * 0.38, color.lightened(0.35), true, -1, true)
-	canvas.draw_circle(center + Vector2(-radius * 0.38, -radius * 0.44), radius * 0.14, Color(1, 1, 1, 0.8), true, -1, true)
-	canvas.draw_arc(center, radius, 0, TAU, 32, color.darkened(0.4), 1.0, true)
-	canvas.draw_colored_polygon(PackedVector2Array([center + Vector2(-3, radius - 1), center + Vector2(3, radius - 1),
-		center + Vector2(0, radius + 4)]), color.darkened(0.25))
-	var glass := Rect2(jar + Vector2(-radius * 0.38, 0), Vector2(radius * 0.76, radius * 0.66))
-	canvas.draw_rect(glass, Color(0.85, 0.95, 1.0, 0.55))
-	canvas.draw_rect(Rect2(glass.position + Vector2(2, glass.size.y * 0.45), Vector2(glass.size.x - 4, glass.size.y * 0.5)),
-		Color(color, 0.7))
-	canvas.draw_rect(glass, Color("#7a8db0", 0.9), false, 1.0)
-	canvas.draw_line(glass.position + Vector2(2, 2), glass.position + Vector2(2, glass.size.y - 2), Color(1, 1, 1, 0.7), 1.0)

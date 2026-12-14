@@ -1,10 +1,10 @@
 # Bóng bay thưởng đạo cụ
 
-Rà ngày 2026-12-14. Tài liệu này ghi hiện trạng, cách DDTank41 và gunny-online làm, đề xuất cơ chế cho Skyline và brief giao vẽ. Cơ chế chưa chốt; chọn xong thì ghi vào [SD-07](../plan/sd-07-items.md) trước khi sửa luật.
+Rà ngày 2026-12-14. Tài liệu này ghi hiện trạng, cách DDTank41 và gunny-online làm, cơ chế đã chốt cho Skyline và brief giao vẽ. **Đã tích hợp 2026-12-14** sau khi duyệt cổng B, xem [mục Tích hợp](#tích-hợp-2026-12-14). Luật chi tiết ở [Bóng thưởng](../rules/health-and-skills.md#bóng-thưởng-sd-07-q7).
 
 ## Hiện trạng trong Skyline
 
-**Skyline chưa có bóng bay thưởng.** Ba quả bóng trên sân Cầu Vồng chỉ là hình nền, vẽ trong [`battle/rainbow_art.gd`](../../battle/rainbow_art.gd) (`_draw_back`, `_balloon`). Đạn bay xuyên qua và không có gì xảy ra.
+Phần này ghi hiện trạng trước khi tích hợp. Ba quả bóng trang trí đã bỏ. **Trước đó Skyline chưa có bóng bay thưởng.** Ba quả bóng trên sân Cầu Vồng chỉ là hình nền, vẽ trong [`battle/rainbow_art.gd`](../../battle/rainbow_art.gd) (`_draw_back`, `_balloon`). Đạn bay xuyên qua và không có gì xảy ra.
 
 | Bóng | Tâm (tọa độ trang trí 960×540) | Bán kính trên sân (×1,5) | Cao cả dây và hũ |
 | --- | --- | --- | --- |
@@ -71,3 +71,21 @@ Cổng A còn ba lỗi Codex phải sửa trước khi sang cổng B: hộp tác
 ## Brief giao vẽ và thiết kế
 
 Brief đầy đủ cho Codex: [`captures/2026-12-14/bong-bay-thuong/BRIEF.md`](../../captures/2026-12-14/bong-bay-thuong/BRIEF.md). Brief đi theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau) và dừng ở cổng A.
+
+## Tích hợp 2026-12-14
+
+Người dùng duyệt cổng B lần 2 ([bản nháp](../../captures/2026-12-14/bong-bay-thuong/out/ingame/README.md)).
+
+| Phần | Tệp | Ghi chú |
+| --- | --- | --- |
+| Luật | `battle/match_rules.gd` | Sinh, chỗ, nhặt, món miễn phí. Ca kiểm `_check_reward_balloon` trong `tests/match_rules_items.gd` |
+| Hình trên sân | `battle/reward_balloon_fx.gd`, `art/items/reward_balloon/` | Ba atlas cổng B (`balloon`, `balloon_flare`, `balloon_burst`), ô 256 px vẽ 64 đơn vị sân. Nở 280 ms, nhún ±2,5 px mỗi 1,6 s, nổ 120 ms. Vẽ sau địa hình, trước nhân vật và đạn |
+| HUD | `ui/match_hud.gd` | Viền vàng 2 px kèm quầng 2,5 px quanh ô miễn phí, icon sáng màu gốc, tooltip "Miễn thể lực 1 lần nhờ bóng thưởng". Icon bay 300 ms sau vụ nổ, dòng "+ tên món" 1,6 s. Dấu bản đồ nhỏ hình thoi tím viền chàm, tâm trắng, vẽ vector |
+| Sân Cầu Vồng | `battle/rainbow_art.gd` | Bỏ ba bóng trang trí và hàm `_balloon` |
+| Arena | `battle/arena.gd` | Nhận `balloon_spawn`, `balloon_pickup`, ghi "P_ nhặt bóng thưởng" vào dòng kết quả |
+
+Ảnh nghiệm thu chụp bằng `tools/captures/sd07_bong_bay_thuong.gd`, cùng phát bắn và điểm nhặt với cổng B, ở Cầu Vồng và Bến Mây, 960×540 và 640×360.
+
+Khác cổng B: dấu bản đồ nhỏ vẽ vector thay cho PNG 10 và 7 px; bóng biến mất ngay khi đạn vào khung, vụ nổ bắt đầu cùng lúc; dòng thưởng hiện từ lúc nhặt chứ không đợi icon đáp.
+
+Còn chờ chơi thử: tỉ lệ 35%, bảng thưởng đều nhau và chỗ đặt dòng thưởng khi gần dòng "Đang chờ điểm rơi…".

@@ -64,6 +64,23 @@ const COMBAT_ORDER := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_O
 	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_40, Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_10]
 const SUPPORT_ORDER := [Rules.Item.FREEZE, Rules.Item.NUCLEAR, ItemIcon.GUARD]
 const COMBAT_ROW_STEP := 34.0
+## SD-07 reward balloon (gate B approved 2026-12-14): the free slot glows gold until used, the icon flies there
+## after the 120 ms burst and a reward line shows above the pickup point.
+const BALLOON_GOLD := Color("#ffcf65")
+const BALLOON_INK := Color("#161b36")
+const BALLOON_MARK := Color("#b988fd")
+const BALLOON_MARK_EDGE := Color("#3b2a74")
+const BALLOON_MARK_CORE := Color("#fcf4fe")
+const BALLOON_POP_MS := 120.0
+const BALLOON_FLIGHT_MS := 300.0
+const BALLOON_LINE_MS := 1600.0
+const BALLOON_REWARD_NAMES := {
+	Rules.Item.PLUS_ONE: "Bắn thêm 1 phát",
+	Rules.Item.PLUS_TWO: "Bắn thêm 2 phát",
+	Rules.Item.TRIPLE: "Tỏa 3 tia",
+	Rules.Item.DAMAGE_20: "Tăng sát thương 20%",
+	Rules.Item.DAMAGE_30: "Tăng sát thương 30%",
+}
 ## Buff strip (SD-11 HK-2): icons only, no caption; the "Đến lượt" plate already names the shooter.
 const BUFF_FIRST_ICON_X := 6.0
 ## After a shot the strip keeps that shot's buffs for both seats: lock-in pop and ring, Pow halo, and a
@@ -180,6 +197,10 @@ var ruler_dragging := false
 var strip_held := false
 var last_power := -1.0
 var map_state: Rules
+var balloon_layer: Control
+## Rewards on their way to the toolbar: {"from", "item", "ms"} in HUD coordinates.
+var balloon_rewards: Array[Dictionary] = []
+var free_slot: Button
 var practice := false
 var player_titles: Array[Label] = []
 var restart_button: Button
@@ -334,6 +355,12 @@ func _ready() -> void:
 	_build_combat_toolbar(dock)
 	_build_dock_stats(dock)
 	_build_buff_panel(dock)
+	balloon_layer = Control.new()
+	balloon_layer.size = Maps.VIEW_SIZE
+	balloon_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	balloon_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	balloon_layer.draw.connect(_draw_balloon_layer)
+	add_child(balloon_layer)
 	skills_toggle = UI.button(self, Rect2(12, 384, 103, 32), "Kỹ năng: Tắt")
 	skills_toggle.add_theme_font_size_override("font_size", 13)
 	skills_toggle.focus_mode = Control.FOCUS_NONE
@@ -725,16 +752,17 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 				blocked = "Hết lượt dùng."
 			elif not aiming:
 				blocked = "Chỉ chọn khi đang ngắm."
-			elif state.stamina[state.active] < Rules.ITEM_COSTS[item]:
+			elif state.stamina[state.active] < state.item_cost(item):
 				blocked = _stamina_shortfall(state, item)
 			else:
 				blocked = "Đang có hỗ trợ xung đột."
 		var shortcut := _combat_shortcut(item)
 		var key_hint := " · Phím %s" % shortcut if not shortcut.is_empty() else ""
-		button.tooltip_text = "%s%s · %d thể lực. %s" % [ITEM_EFFECTS[item], key_hint, Rules.ITEM_COSTS[item], blocked]
+		button.tooltip_text = "%s%s · %s. %s" % [ITEM_EFFECTS[item], key_hint, _cost_text(state, item), blocked]
 		if charges > 0:
 			button.tooltip_text += " Còn %d lần." % charges
 		item_icons[item].set_charge_count(charges)
+	_refresh_free_slot(state)
 	_refresh_buffs(state)
 	map_state = state
 	map_panel.queue_redraw()
@@ -1001,7 +1029,7 @@ func _add_player_card(index: int, x: int) -> void:
 ## Tooltip reason for an item the seat cannot afford, e.g. "Thiếu 23 thể lực (còn 87, cần 110)."
 func _stamina_shortfall(state: Rules, item: int) -> String:
 	var left: int = state.stamina[state.active]
-	var cost: int = Rules.ITEM_COSTS[item]
+	var cost: int = state.item_cost(item)
 	return "Thiếu %d thể lực (còn %d, cần %d)." % [cost - left, left, cost]
 
 
@@ -1264,12 +1292,12 @@ func _refresh_damage_items(state: Rules) -> void:
 		if button.disabled and not chosen:
 			if state.ammo != Rules.Ammo.NORMAL:
 				reason = " Không dùng cùng Băng hoặc Bay."
-			elif state.stamina[state.active] < Rules.ITEM_COSTS[item]:
+			elif state.stamina[state.active] < state.item_cost(item):
 				reason = " " + _stamina_shortfall(state, item)
 			else:
 				reason = " Chỉ chọn khi đang ngắm."
-		button.tooltip_text = "%s sát thương lên đối thủ cho mọi viên của phát này. Cộng dồn với món còn lại và Nộ. Tốn %d thể lực. Phím %s. Hệ số hiện tại ×%s.%s" % [
-			ITEM_TITLES[item], Rules.ITEM_COSTS[item], _combat_shortcut(item), String.num(total, 2), reason]
+		button.tooltip_text = "%s sát thương lên đối thủ cho mọi viên của phát này. Cộng dồn với món còn lại và Nộ. %s. Phím %s. Hệ số hiện tại ×%s.%s" % [
+			ITEM_TITLES[item], _cost_text(state, item), _combat_shortcut(item), String.num(total, 2), reason]
 
 
 func _set_tool_active(button: Button, active: bool) -> void:
@@ -1282,6 +1310,7 @@ func _set_tool_active(button: Button, active: bool) -> void:
 
 func _process(delta: float) -> void:
 	_advance_trails(delta)
+	_advance_balloon_rewards(delta)
 	# The turn marker pulses, so the minimap redraws each frame while a seat is on turn.
 	if not PortraitRig.reduced_motion and map_state != null and previous_active >= 0 and is_visible_in_tree():
 		map_panel.queue_redraw()
@@ -1324,6 +1353,8 @@ func _draw_map() -> void:
 				marker + Vector2(0, 5), marker + Vector2(-5, 0)]), color)
 		else:
 			map_panel.draw_circle(marker, 3.5, color, true, -1, true)
+	if map_state.has_balloon():
+		_draw_balloon_mark(_map_point(map_state.balloon))
 	if map_state.phase == Rules.Phase.FLIGHT:
 		for flight in map_state.flights:
 			map_panel.draw_circle(_map_point(flight.position), 2.5, AMBER, true, -1, true)
@@ -1502,3 +1533,84 @@ func _draw_portrait(panel: Control, seat: int) -> void:
 	# Authored for a 62 px tall portrait box; scale to the box actually given.
 	var fit := panel.size.y / 62.0
 	portraits[seat].draw(panel, Vector2(panel.size.x * 0.5, 94.0 * fit), 1.0, 25.0, 1.65 * fit, {"hide_shadow": true})
+
+
+## "110 thể lực", or the free use a reward balloon gave.
+func _cost_text(state: Rules, item: int) -> String:
+	if state.item_cost(item) == 0:
+		return "Miễn thể lực 1 lần nhờ bóng thưởng"
+	return "Tốn %d thể lực" % Rules.ITEM_COSTS[item]
+
+
+func _combat_slot(item: int) -> Button:
+	var damage := DAMAGE_ITEMS.find(item)
+	return damage_buttons[damage] if damage >= 0 else item_buttons[item]
+
+
+## The active seat's free item keeps its icon lit and its slot framed in gold until fired.
+func _refresh_free_slot(state: Rules) -> void:
+	var item: int = state.free_item[state.active] if not practice else -1
+	free_slot = _combat_slot(item) if item >= 0 else null
+	if free_slot != null:
+		(free_slot.get_child(0) as ItemIcon).set_dimmed(false)
+	balloon_layer.queue_redraw()
+
+
+## A bullet picked the balloon at `canvas_point` (arena canvas coordinates): fly its item to the toolbar.
+func play_balloon_reward(canvas_point: Vector2, item: int, _seat: int) -> void:
+	var local := get_global_transform_with_canvas().affine_inverse() * canvas_point
+	balloon_rewards.append({"from": local, "item": item, "ms": 0.0})
+	balloon_layer.queue_redraw()
+
+
+func _advance_balloon_rewards(delta: float) -> void:
+	if balloon_rewards.is_empty():
+		return
+	for reward in balloon_rewards:
+		reward.ms += delta * 1000.0
+	balloon_rewards = balloon_rewards.filter(func(reward: Dictionary) -> bool: return reward.ms < BALLOON_LINE_MS)
+	balloon_layer.queue_redraw()
+
+
+func _draw_balloon_layer() -> void:
+	var landing := false
+	for reward in balloon_rewards:
+		landing = landing or reward.ms < BALLOON_POP_MS + BALLOON_FLIGHT_MS
+		_draw_balloon_reward(reward)
+	if free_slot != null and free_slot.is_visible_in_tree() and not landing:
+		var frame := Rect2(free_slot.global_position - balloon_layer.global_position, free_slot.size)
+		balloon_layer.draw_rect(frame.grow(2.5), Color(BALLOON_GOLD, 0.18), false, 1.5, true)
+		balloon_layer.draw_rect(frame.grow(1.25), Color(BALLOON_GOLD, 0.42), false, 1.0, true)
+		balloon_layer.draw_rect(frame, BALLOON_GOLD, false, 2.0, true)
+
+
+## After the burst, the icon arcs from the pickup point into its slot (300 ms) while the reward line holds.
+func _draw_balloon_reward(reward: Dictionary) -> void:
+	var item: int = reward.item
+	var from: Vector2 = reward.from
+	var ms: float = reward.ms
+	var slot := _combat_slot(item)
+	if ms >= BALLOON_POP_MS and slot != null:
+		var t := clampf((ms - BALLOON_POP_MS) / BALLOON_FLIGHT_MS, 0.0, 1.0)
+		if t < 1.0:
+			var target := slot.global_position - balloon_layer.global_position + slot.size / 2.0
+			var bend := Vector2(lerpf(from.x, target.x, 0.6), minf(from.y, target.y) - 60.0)
+			var at := from.lerp(bend, t).lerp(bend.lerp(target, t), t)
+			var side := lerpf(27.0, 19.0, t)
+			balloon_layer.draw_texture_rect(ItemIcon.ICONS[item], Rect2(at - Vector2.ONE * side / 2.0, Vector2.ONE * side), false)
+	var fade := clampf((BALLOON_LINE_MS - ms) / 300.0, 0.0, 1.0)
+	var label := "+ %s" % BALLOON_REWARD_NAMES.get(item, ITEM_TITLES[item])
+	var font := ThemeDB.fallback_font
+	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var line := Vector2(clampf(from.x - width / 2.0, 8.0, Maps.VIEW_SIZE.x - 60.0 - width), maxf(from.y - 30.0, 120.0))
+	balloon_layer.draw_string_outline(font, line, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(BALLOON_INK, fade))
+	balloon_layer.draw_string(font, line, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(BALLOON_GOLD, fade))
+
+
+## Minimap balloon: purple diamond with an indigo edge and a white core, unlike the round seat dots.
+func _draw_balloon_mark(at: Vector2) -> void:
+	var diamond := func(radius: float) -> PackedVector2Array:
+		return PackedVector2Array([at + Vector2(0, -radius), at + Vector2(radius, 0), at + Vector2(0, radius), at + Vector2(-radius, 0)])
+	map_panel.draw_colored_polygon(diamond.call(5.0), BALLOON_MARK_EDGE)
+	map_panel.draw_colored_polygon(diamond.call(3.8), BALLOON_MARK)
+	map_panel.draw_colored_polygon(diamond.call(1.5), BALLOON_MARK_CORE)

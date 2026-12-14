@@ -26,7 +26,7 @@ func _run() -> void:
 	out_dir = args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://captures/hud-motion")
 	DirAccess.make_dir_recursive_absolute(out_dir + "/frames")
 	root.size = SIZE
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	root.add_child(arena)
 	arena.match_state.wind = 0.0
 	# 1. Turn intro and the "Đến lượt" plate for P1.

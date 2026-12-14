@@ -4,7 +4,7 @@ extends SceneTree
 ## 1. Real shots on Bến Mây, normal and Pow: in flight, impact, blast mid-way, blast end, crater, crater after
 ##    the next volley, at 960×540 and 640×360, each with a 3× crop around the shell or the impact.
 ## 2. One Sấm Sét blast on the ground of every other map, P2 standing beside the hole, 3× crop: checks the
-##    hole shape of each art layer (Rainbow shader, image maps, Rect2 maps) against the burnt rim.
+##    hole shape of each art layer (image maps) against the burnt rim.
 ## Run with tools/capture-script.sh res://tools/captures/sd11_sam_set_v2.gd [output-dir].
 const Rules = preload("res://battle/match_rules.gd")
 const Maps = preload("res://battle/duel_map.gd")
@@ -44,7 +44,7 @@ func _save(name: String, focus: Vector2, sizes := [Vector2i(960, 540), Vector2i(
 
 
 func _open(map_id: int) -> void:
-	arena = load("res://battle/skyport.tscn").instantiate()
+	arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.map_id = map_id
 	arena.fair_mode = false
 	var first := Catalog.starter()
@@ -78,7 +78,7 @@ func _shell() -> Vector2:
 
 
 func _shot(tag: String, use_pow: bool) -> void:
-	await _open(Maps.Id.SKYPORT)
+	await _open(Maps.DEFAULT_MAP)
 	if use_pow:
 		arena.match_state.rage[0] = Rules.MAX_RAGE
 		arena.match_state.rage_armed = true
@@ -137,7 +137,6 @@ func _run() -> void:
 	Rig.reduced_motion = false
 	await _shot("a-thuong", false)
 	await _shot("b-pow", true)
-	for entry in [["c-ho-ben-may", Maps.Id.SKYPORT], ["d-ho-cau-vong", Maps.Id.RAINBOW],
-			["e-ho-doan-tau", Maps.Id.SKYTRAIN], ["f-ho-den-gio", Maps.Id.WIND_TEMPLE], ["g-ho-mai-nha", Maps.Id.ROOFTOP]]:
+	for entry in [["e-ho-doan-tau", Maps.Id.SKYTRAIN], ["f-ho-den-gio", Maps.Id.WIND_TEMPLE]]:
 		await _map_hole(entry[0], entry[1])
 	quit()

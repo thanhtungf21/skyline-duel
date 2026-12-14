@@ -7,7 +7,7 @@ const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Maps = preload("res://battle/duel_map.gd")
-const Skyport = preload("res://battle/skyport_art.gd")
+const Backdrop = preload("res://battle/wind_temple_art.gd")
 const MatchHUD = preload("res://ui/match_hud.gd")
 const FONT = preload("res://art/fonts/baloo_extrabold.tres")
 
@@ -568,7 +568,7 @@ func _launch_details(name: String) -> void:
 
 func _capture_hud() -> void:
 	board.sheet = false
-	backdrop = Skyport.new()
+	backdrop = Backdrop.new()
 	backdrop.z_index = -1
 	backdrop.scale = Vector2.ONE / Maps.ART_SCALE
 	surface.add_child(backdrop)
@@ -591,17 +591,17 @@ func _hud_case(scenario: String) -> void:
 		var config: Dictionary = weapon.get("combat", {}).duplicate(true)
 		config.merge(weapon.get("hold", {}), true)
 		configs.append(config)
-	var state := Rules.new(18, Maps.Id.SKYPORT, false, true, 0, 0, configs)
+	var state := Rules.new(18, Maps.DEFAULT_MAP, false, true, 0, 0, configs)
 	var seat := 1 if scenario == "xem-doi-thu" else 0
 	state.active = seat
 	state.wind = 0
 	var facing := -1.0 if scenario in ["xem-doi-thu", "mep-trai"] else 1.0
-	var feet := Vector2(64 if facing > 0.0 else 885, Maps.SKYPORT_LEFT.position.y / Maps.ART_SCALE)
+	var feet := Vector2(64 if facing > 0.0 else 885, Maps.spawn(Maps.DEFAULT_MAP, 0).y / Maps.ART_SCALE)
 	match scenario:
 		"mep-phai": feet.x = 928
 		"mep-trai": feet.x = 32
 		"ra-khoi-khung": feet.x = -60
-	var other_feet := Vector2(658 if facing > 0 else 292, Maps.SKYPORT_LEFT_LOADING.position.y / Maps.ART_SCALE)
+	var other_feet := Vector2(658 if facing > 0 else 292, Maps.spawn(Maps.DEFAULT_MAP, 0).y / Maps.ART_SCALE)
 	if scenario == "gan-hp":
 		other_feet = feet + Vector2(69, 0)
 	if seat == 0:

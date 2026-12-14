@@ -62,7 +62,7 @@ const FIELD_BOTTOM_INSET := 112.0
 ## room behind a test arena, for instance); the HUD sits on its own CanvasLayer and stays still.
 const VIEW := Maps.VIEW_SIZE
 ## Map art node per Maps.Id, in that order.
-const MAP_NODES := ["Rooftop", "Skyport", "Rainbow", "Skytrain", "WindTemple"]
+const MAP_NODES := ["WindTemple", "Skytrain"]
 const KNEEL_HUD_RISE := 4.0
 ## MB-18 P2 aim gauge, at 960×540 from the feet of a right-facing fighter. Colours follow the match
 ## dock (ui/match_hud.gd: DOCK_TRACK, DOCK_FILL, GAUGE_MUTED, AMBER, MAP_FRAME).
@@ -196,6 +196,8 @@ var lightning_clock := 0.0
 var lightning_marks: Array[Dictionary] = []
 var lightning_volley := 0
 var _lightning_glow: Node2D
+## Whether the latest blast cut the ground; the terrain is already cut when the miss line is written.
+var _last_blast_hit_ground := false
 ## SD-07 reward balloon, drawn behind the fighters and shots.
 var _balloon_fx: RewardBalloonFx
 ## Practice: full path of the shot in flight, and of the previous resolved shot.
@@ -764,6 +766,7 @@ func _release_charge(source: ChargeSource) -> void:
 	volley_notes.clear()
 	volley_special_succeeded = false
 	volley_shooter = match_state.active
+	_last_blast_hit_ground = false
 	match_state.fire(angle, power)
 	_consume_events()
 	hud.last_power = power
@@ -859,6 +862,7 @@ func _consume_events() -> void:
 				var crit: Array = event.get("crit", [false, false])
 				if true in crit and not "Bạo kích" in volley_notes:
 					volley_notes.append("Bạo kích")
+				_last_blast_hit_ground = event.terrain_hit
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45),
 					"id": _volley_weapon(), "crater": event.crater, "terrain_hit": event.terrain_hit,
 					"pow": match_state.rage_armed})
@@ -935,29 +939,8 @@ func _report_damage(damage: Vector2i) -> void:
 
 
 func _miss_reason() -> String:
-	var point := match_state.impact
-	if map_id == Maps.Id.RAINBOW:
-		if point.y >= Maps.RAINBOW_FLOOR_Y - 0.1:
-			return "Chạm mây"
-		if point.y >= Maps.rainbow_column_top(point.x) - 0.1:
-			return "Chạm cầu vồng"
-	elif map_id == Maps.Id.SKYPORT:
-		if Maps.SKYPORT_TOWER.grow(0.1).has_point(point):
-			return "Chạm tháp"
-		if Maps.SKYPORT_LEFT_LOADING.grow(0.1).has_point(point) or Maps.SKYPORT_RIGHT_LOADING.grow(0.1).has_point(point):
-			return "Chạm bục hàng"
-		if absf(point.y - Maps.SKYPORT_Y) < 0.1:
-			return "Chạm sàn"
-		if Maps.SKYPORT_LEFT.grow(0.1).has_point(point) or Maps.SKYPORT_RIGHT.grow(0.1).has_point(point):
-			return "Chạm bệ"
-	elif Maps.is_image_map(map_id):
-		if match_state.terrain.any(func(shape: Rect2) -> bool: return shape.grow(0.1).has_point(point)):
-			return "Chạm toa tàu" if map_id == Maps.Id.SKYTRAIN else "Chạm đá"
-	else:
-		if Maps.ROOFTOP_COVER.grow(0.1).has_point(point):
-			return "Chạm cụm thông gió"
-		if absf(point.y - Maps.ROOFTOP_Y) < 0.1:
-			return "Chạm mặt mái"
+	if _last_blast_hit_ground:
+		return "Chạm toa tàu" if map_id == Maps.Id.SKYTRAIN else "Chạm đá"
 	return "Trượt bia" if practice else "Ngoài tầm sát thương"
 
 

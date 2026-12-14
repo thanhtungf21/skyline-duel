@@ -82,7 +82,7 @@ func _map_marks(layer: Control) -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	out_dir = args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://captures")
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.fighter_loadouts.assign([{"weapon": "weapon_fruit"}, {"weapon": "weapon_grenade"}])
 	root.add_child(arena)
 	for i in 4:

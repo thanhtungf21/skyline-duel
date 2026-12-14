@@ -11,8 +11,16 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
 const P1_OPENING_SEED := 2
 const P2_OPENING_SEED := 1
-## On Skyport with no wind, 45° at 45% hits the opponent; 20° at 75% hits the tower.
-const HIT := [45.0, 0.45]
+## Flat floor under the temple plateau spawns (y 470), for shot-shape tests that need no terrain features.
+const TEST_FLOOR := Rect2(0, 470.0, Maps.WIDTH, Maps.HEIGHT - 470.0)
+## Parabola arch in 4 px columns (the shape of the archived Cầu Vồng). The image maps spawn on flat plateaus, so the
+## slope code (tilted hitbox, climbing, Bay landing, sloped muzzle) runs on this synthetic terrain.
+const ARCH_APEX_Y := 405.0
+const ARCH_EDGE_Y := 525.0
+const ARCH_FLOOR_Y := 630.0
+const ARCH_SPAWN_X := 225.0
+## On the temple with no wind, 45° at 48% hits the opponent; 20° at 75% hits the tower.
+const HIT := [45.0, 0.48]
 const TOWER := [20.0, 0.75]
 ## Full power at 45° flies past the opponent and out of the field.
 const MISS := [45.0, 1.0]
@@ -67,27 +75,27 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _check_turn_limit() -> void:
-	var draw := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var draw := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	draw.turn = 30
 	draw.pass_turn()
 	_check(draw.phase == Rules.Phase.FINISHED and draw.winner == -1 and draw.finish_reason == "turn_limit", "30 turns without damage draw")
-	var unequal := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var unequal := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	unequal.max_hp = PackedInt32Array([1000, 2000])
 	unequal.health = PackedInt32Array([500, 1200])
 	unequal.turn = 30
 	unequal.expire_aim()
 	_check(unequal.winner == 1 and unequal.turn == 30, "Compare remaining HP percentages at turn limit")
-	var equal := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var equal := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	equal.health = PackedInt32Array([900, 900])
 	equal.turn = 30
 	equal.pass_turn()
 	_check(equal.winner == -1, "Equal remaining HP percentages draw after damage")
-	var frozen := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var frozen := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	frozen.turn = 29
 	frozen.frozen[1 - frozen.active] = 1
 	frozen.pass_turn()
 	_check(frozen.phase == Rules.Phase.FINISHED and frozen.turn == 30, "Frozen turn 30 ends the match")
-	var volley := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var volley := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	volley.turn = 30
 	volley.wind = 0.0
 	volley.fire(MISS[0], MISS[1])
@@ -97,12 +105,12 @@ func _check_turn_limit() -> void:
 			break
 		volley.advance_shot()
 	_check(volley.phase == Rules.Phase.FINISHED and volley.winner == -1, "Turn 30 missed shot draws after flight")
-	var ko := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var ko := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	ko.turn = 30
 	ko.health[1] = 0
 	ko._end_volley()
 	_check(ko.winner == 0 and ko.finish_reason == "ko", "Knockout takes priority on turn 30")
-	var surrender := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var surrender := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	surrender.fire(MISS[0], MISS[1])
 	_check(surrender.surrender(0) and surrender.winner == 1 and surrender.flights.is_empty()
 		and surrender.finish_reason == "surrender", "Surrender during flight cancels the volley")
@@ -114,7 +122,7 @@ func _check_power_formula() -> void:
 		and Rules.launch_speed(1.0) == 2000.0, "Launch force covers Gunny's 0–2000 scale")
 	_check(Maps.WIDTH == Maps.VIEW_SIZE.x * Maps.ART_SCALE and Maps.HEIGHT == Maps.VIEW_SIZE.y * Maps.ART_SCALE,
 		"The field is the view times the art scale")
-	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	state.wind = 0.0
 	state.fire(45.0, 0.0)
 	_check(state.flights[0].velocity.is_zero_approx(), "A 0% release has no launch speed")
@@ -153,8 +161,44 @@ func _range_at_muzzle_height(angle: float, power: float, relative_wind: float, s
 	return INF
 
 
+func _arch_column_top(x: float) -> float:
+	var left := floorf(clampf(x, 0.0, Maps.WIDTH - 0.001) / 4.0) * 4.0
+	var t := (left + 2.0 - Maps.WIDTH / 2.0) / (Maps.WIDTH / 2.0)
+	return roundf(ARCH_APEX_Y + (ARCH_EDGE_Y - ARCH_APEX_Y) * t * t)
+
+
+## Standing height for a body of the given half width centred on x: the highest column under it.
+func _arch_ground(x: float, half_width: float) -> float:
+	var ground := INF
+	var column := floorf((x - half_width) / 4.0) * 4.0
+	while column < x + half_width:
+		ground = minf(ground, _arch_column_top(column + 2.0))
+		column += 4.0
+	return ground
+
+
+func _arch_terrain() -> Array:
+	var shapes := [Rect2(0, ARCH_FLOOR_Y, Maps.WIDTH, Maps.HEIGHT - ARCH_FLOOR_Y)]
+	var x := 0.0
+	while x < Maps.WIDTH:
+		var top := _arch_column_top(x + 2.0)
+		shapes.append(Rect2(x, top, 4.0, ARCH_FLOOR_Y - top))
+		x += 4.0
+	return shapes
+
+
+## A duel whose seats stand on the arch slopes.
+func _arch_duel(seed_value: int, practice := false, loadouts: Array[Dictionary] = []) -> Rules:
+	var state := Rules.new(seed_value, Maps.DEFAULT_MAP, practice, true, 0, 0, loadouts)
+	state.terrain = _arch_terrain()
+	state.feet = PackedVector2Array([Vector2(ARCH_SPAWN_X, _arch_ground(ARCH_SPAWN_X, 14.0)),
+		Vector2(Maps.WIDTH - ARCH_SPAWN_X, _arch_ground(Maps.WIDTH - ARCH_SPAWN_X, 14.0))])
+	return state
+
+
+
 func _duel() -> Rules:
-	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	state.wind = 0.0
 	for config in state.weapons:
 		config.crit = 0.0
@@ -198,11 +242,11 @@ func _check_opening_turn() -> void:
 	var seeds := [P1_OPENING_SEED, P2_OPENING_SEED]
 	for seat in range(seeds.size()):
 		var seed_value: int = seeds[seat]
-		var duel := Rules.new(seed_value, Maps.Id.SKYPORT)
-		var same_seed := Rules.new(seed_value, Maps.Id.SKYPORT)
-		var p1_faster := Rules.new(seed_value, Maps.Id.SKYPORT, false, true, 180, 0)
-		var p2_faster := Rules.new(seed_value, Maps.Id.SKYPORT, false, true, 0, 180)
-		var drill := Rules.new(seed_value, Maps.Id.SKYPORT, true)
+		var duel := Rules.new(seed_value, Maps.DEFAULT_MAP)
+		var same_seed := Rules.new(seed_value, Maps.DEFAULT_MAP)
+		var p1_faster := Rules.new(seed_value, Maps.DEFAULT_MAP, false, true, 180, 0)
+		var p2_faster := Rules.new(seed_value, Maps.DEFAULT_MAP, false, true, 0, 180)
+		var drill := Rules.new(seed_value, Maps.DEFAULT_MAP, true)
 		_check(duel.active == seat and same_seed.active == seat and duel.turn == 1,
 			"Each seat can open a tied duel, reproducibly from its seed")
 		_check(p1_faster.active == 0 and p2_faster.active == 1 and drill.active == 0,
@@ -215,10 +259,10 @@ func _check_opening_turn() -> void:
 
 
 func _check_wind() -> void:
-	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
-	var same_seed := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
-	var rookie := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [], PackedInt32Array([10, 9]))
-	var ranked := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [], PackedInt32Array([10, 10]))
+	var state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
+	var same_seed := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
+	var rookie := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, [], PackedInt32Array([10, 9]))
+	var ranked := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, [], PackedInt32Array([10, 10]))
 	var saw_fraction := false
 	var saw_left := false
 	var saw_right := false
@@ -253,10 +297,10 @@ func _check_wind() -> void:
 func _check_admin_aim() -> void:
 	var duel := _duel()
 	var calm := duel.find_aim_solution(45.0)
-	# 45% from the fixed launch point of a weapon without its own pose.
-	_check(calm.get("angle") == 45.0 and calm.get("power") == 45 and calm.get("direct", false),
+	# 48% from the fixed launch point of a weapon without its own pose.
+	_check(calm.get("angle") == 45.0 and calm.get("power") == 48 and calm.get("direct", false),
 		"Admin aim keeps the preferred angle when it has a direct hit")
-	var trace := duel.aim_path(45.0, 0.45)
+	var trace := duel.aim_path(45.0, 0.48)
 	var path: PackedVector2Array = trace.get("path", PackedVector2Array())
 	_check(path.size() > 2 and path[0] == duel.muzzle() and path[path.size() - 1] == trace.impact
 		and trace.impact.distance_to(calm.point) < 0.01 and duel.flights.is_empty() and duel.phase == Rules.Phase.AIM,
@@ -267,9 +311,9 @@ func _check_admin_aim() -> void:
 	var stamina_before := duel.stamina.duplicate()
 	var winds_before := duel._rng.state
 	var criticals_before := duel._crit_rng.state
-	var around_tower := duel.find_aim_solution(20.0)
-	_check(not around_tower.is_empty() and around_tower.angle > 20.0 and around_tower.direct,
-		"Admin aim finds a higher angle past a tower from the other side in wind")
+	var around_tower := duel.find_aim_solution(10.0)
+	_check(not around_tower.is_empty() and around_tower.angle > 10.0 and around_tower.direct,
+		"Admin aim finds a higher angle past the gate from the other side in wind")
 	_check(duel.turn == 1 and duel.active == 1 and duel.wind == -3.4 and duel.flights.is_empty()
 		and duel.health[0] == Rules.MAX_HP and duel.events.is_empty() and duel.stamina == stamina_before
 		and duel._rng.state == winds_before and duel._crit_rng.state == criticals_before,
@@ -279,9 +323,9 @@ func _check_admin_aim() -> void:
 		_check(points.size() == 1 and points[0].is_equal_approx(around_tower.point)
 			and duel.health[0] < Rules.MAX_HP, "The real shot lands at the predicted point")
 
-	var rainbow := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW, true)
+	var rainbow := _arch_duel(P1_OPENING_SEED, true)
 	rainbow.wind = 2.3
-	_check(rainbow._cut_platform(Vector2(720.0, Maps.RAINBOW_APEX_Y), 42.0), "The aim test uses a cratered Rainbow slope")
+	_check(rainbow._cut_platform(Vector2(720.0, ARCH_APEX_Y), 42.0), "The aim test uses a cratered arch slope")
 	var cratered := rainbow.find_aim_solution(20.0)
 	_check(not cratered.is_empty(), "Admin aim can solve a shot on cratered terrain")
 	if not cratered.is_empty():
@@ -350,7 +394,7 @@ func _check_combinations() -> void:
 	paced.toggle_item(Item.DAMAGE_50)
 	_check(paced.pass_turn() and paced.delay[0] == 1600, "Passing refunds damage items")
 	var quick: Array[Dictionary] = [{"agi": 275}, {}]
-	var agile := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, quick)
+	var agile := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, quick)
 	_check(agile.stamina_cap(0) == 249 and agile.stamina[0] == 249 and agile.stamina_cap(1) == 240,
 		"Agility adds one stamina per 30 points")
 
@@ -462,28 +506,28 @@ func _check_spread_convergence() -> void:
 
 	# Near-vertical fans run out of budget and split: wide at high power, tight at low power.
 	var strong := _duel()
-	strong.terrain = [Maps.SKYPORT_FLOOR]
+	strong.terrain = [TEST_FLOOR]
 	strong.toggle_item(Item.TRIPLE)
 	var strong_points := _blast_points(strong, [78.0, 0.65], 0.0)
 	var weak := _duel()
-	weak.terrain = [Maps.SKYPORT_FLOOR]
+	weak.terrain = [TEST_FLOOR]
 	weak.toggle_item(Item.TRIPLE)
 	var weak_points := _blast_points(weak, [78.0, 0.18], 0.0)
 	_check(strong_points.size() == 3 and _x_spread(strong_points) > 120.0, "A strong near-vertical x3 fans out")
 	_check(weak_points.size() == 3 and _x_spread(weak_points) < _x_spread(strong_points) / 3.0, "A weak near-vertical x3 stays tight")
 
-	# Rooftop without the cover: a long 22° x3 onto P2 lands its three bullets together.
-	var flat := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
-	flat.terrain = [Maps.ROOFTOP_FLOOR]
+	# A flat floor: a long 22° x3 onto P2 lands its three bullets together.
+	var flat := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
+	flat.terrain = [TEST_FLOOR]
 	flat.active = 0
 	flat.toggle_item(Item.TRIPLE)
-	var flat_points := _blast_points(flat, [22.0, 0.53], 0.0)
+	var flat_points := _blast_points(flat, [22.0, 0.55], 0.0)
 	_check(flat_points.size() == 3 and _x_spread(flat_points) < 20.0, "Low-angle x3 converges along a flat flight")
 
-	# Skyport, no wind: 65° at 54% puts the centre bullet on P2.
+	# Temple, no wind: 65° at 58% puts the centre bullet on P2.
 	var high := _duel()
 	high.toggle_item(Item.TRIPLE)
-	var points := _blast_points(high, [65.0, 0.54], 0.0)
+	var points := _blast_points(high, [65.0, 0.58], 0.0)
 	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle x3 lands its three bullets together")
 	_check(high.health[1] == Rules.MAX_HP - 3 * roundi(Rules.BASE_DAMAGE * Rules.SPREAD_SCALE),
 		"All three high-angle x3 bullets hit for full spread damage")
@@ -495,12 +539,12 @@ func _check_spread_convergence() -> void:
 
 	var fruit := Catalog.weapon({"weapon": "weapon_fruit"}).combat as Dictionary
 	var pow_loadout: Array[Dictionary] = [fruit, {}]
-	var pow_state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, pow_loadout)
+	var pow_state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, pow_loadout)
 	_check(pow_state.active == 0, "Giỏ Đồ opens the Pow three-way test")
 	pow_state.rage[0] = Rules.MAX_RAGE
 	pow_state.toggle_rage()
 	_check(pow_state.pow_spread(), "Giỏ Đồ Pow is armed")
-	points = _blast_points(pow_state, [65.0, 0.54], 0.0)
+	points = _blast_points(pow_state, [65.0, 0.58], 0.0)
 	_check(points.size() == 3 and _x_spread(points) < 20.0, "High-angle Pow three-way lands together")
 
 
@@ -670,7 +714,7 @@ func _check_teleport() -> void:
 	_check(state.min_angle() == 0.0 and state.max_angle() == 90.0, "Teleport widens the angle range")
 	var events := _resolve(state, HIT)
 	var landed := state.feet[0]
-	_check(_count(events, "teleport") == 1 and landed != Maps.spawn(Maps.Id.SKYPORT, 0), "Teleport moves the shooter")
+	_check(_count(events, "teleport") == 1 and landed != Maps.spawn(Maps.DEFAULT_MAP, 0), "Teleport moves the shooter")
 	_check(state.health[1] == Rules.MAX_HP and state.rage[1] == 0, "Teleport deals no damage")
 	_check(not state.fighter(0).intersects(state.fighter(1)), "Teleport never lands inside the opponent")
 	_check(landed.x < state.feet[1].x, "Teleport steps back toward the shooter's side")
@@ -688,7 +732,7 @@ func _check_teleport() -> void:
 		if held.phase != Rules.Phase.FLIGHT or held.settle_hold:
 			break
 		held.advance_shot()
-	_check(held.settle_hold and held.phase == Rules.Phase.FLIGHT and held.active == 0 and held.feet[0] != Maps.spawn(Maps.Id.SKYPORT, 0),
+	_check(held.settle_hold and held.phase == Rules.Phase.FLIGHT and held.active == 0 and held.feet[0] != Maps.spawn(Maps.DEFAULT_MAP, 0),
 		"A landed Bay keeps the volley open until the front end finishes the animation")
 	for step in range(10):
 		_check(not held.advance_shot() and held.active == 0 and held.turn == 1, "Turn stays with the shooter while Bay is held")
@@ -696,30 +740,20 @@ func _check_teleport() -> void:
 		"Finishing the Bay animation changes the turn")
 	_check(not held.finish_settle(), "finish_settle does nothing when no Bay is held")
 
-	var wall := _duel()
-	wall.toggle_item(Item.TELEPORT)
-	_resolve(wall, TOWER)
-	var body := wall.fighter(0)
-	_check(wall.feet[0].y == Maps.SKYPORT_Y and body.end.x <= Maps.SKYPORT_TOWER.position.x,
-		"Hitting the tower face lands on the floor beside it")
-	for shape: Rect2 in wall.terrain:
-		_check(not body.intersects(shape), "Teleport never lands inside terrain")
-
 	var same_spot := _duel()
 	var feet := same_spot.feet[0]
 	same_spot._teleport_to(feet)
 	_check(same_spot.events[0].ok and same_spot.feet[0] == feet, "A valid landing on the spot is not blocked")
 	for seat in 2:
-		var slope := Rules.new(P1_OPENING_SEED if seat == 0 else P2_OPENING_SEED, Maps.Id.RAINBOW)
-		var from := slope.feet[seat]
-		slope.toggle_item(Item.TELEPORT)
-		var landed_events := _resolve(slope, HIT)
+		var far := Rules.new(P1_OPENING_SEED if seat == 0 else P2_OPENING_SEED, Maps.DEFAULT_MAP)
+		var from := far.feet[seat]
+		far.toggle_item(Item.TELEPORT)
+		var landed_events := _resolve(far, HIT)
 		_check(landed_events.any(func(event: Dictionary) -> bool: return event.type == "teleport" and event.ok)
-			and slope.feet[seat].distance_to(from) > 100.0, "A real Bay shot lands on the far Rainbow slope")
-		_check(is_equal_approx(slope.feet[seat].y, Maps.rainbow_ground(slope.feet[seat].x, Rules.FIGHTER_SIZE.x / 2.0)),
-			"Feet rest on the Rainbow surface")
-		for shape: Rect2 in slope.terrain:
-			_check(not slope.fighter(seat).intersects(shape), "A Rainbow landing clears terrain")
+			and far.feet[seat].distance_to(from) > 100.0, "A real Bay shot lands on the far plateau")
+		_check(is_equal_approx(far.feet[seat].y, Maps.spawn(Maps.DEFAULT_MAP, 0).y), "Feet rest on the plateau surface")
+		for shape: Rect2 in far.terrain:
+			_check(not far.fighter(seat).intersects(shape), "A landing on the plateau clears terrain")
 
 	var miss := _duel()
 	miss.toggle_item(Item.TELEPORT)
@@ -728,7 +762,7 @@ func _check_teleport() -> void:
 	miss.toggle_item(Item.TELEPORT)
 	miss.frozen[1] = 1
 	_resolve(miss, MISS)
-	_check(not miss.has_impact and miss.feet[0] == Maps.spawn(Maps.Id.SKYPORT, 0), "A shot out of bounds does not move the shooter")
+	_check(not miss.has_impact and miss.feet[0] == Maps.spawn(Maps.DEFAULT_MAP, 0), "A shot out of bounds does not move the shooter")
 	_check(miss.active == 0 and miss.turn == 3 and miss.can_toggle_item(Item.TELEPORT),
 		"A skipped turn counts even when Bay missed")
 
@@ -801,7 +835,7 @@ func _check_freeze() -> void:
 
 
 func _check_practice() -> void:
-	var drill := Rules.new(1, Maps.Id.SKYPORT, true)
+	var drill := Rules.new(1, Maps.DEFAULT_MAP, true)
 	_check(not drill.can_toggle_item(Item.PLUS_ONE), "Practice items follow the skill switch")
 	drill.set_skills_enabled(true)
 	_check(not drill.can_toggle_item(Item.FREEZE) and not drill.can_toggle_item(Item.TELEPORT),
@@ -820,7 +854,7 @@ func _check_basic_weapons() -> void:
 	var cannon := Economy.weapon_combat(stock, {"weapon": "weapon_cannon"})
 	var dart := Economy.weapon_combat(stock, {"weapon": "weapon_dart"})
 	var weapons: Array[Dictionary] = [fruit, grenade]
-	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, weapons)
+	var state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, weapons)
 	_check(state.active == 0 and state.min_angle() == 25, "Giỏ Đồ opens on agility with its own angle range")
 	state.move_active(-1)
 	var origin := state.muzzle()
@@ -836,10 +870,10 @@ func _check_basic_weapons() -> void:
 
 	# Pháo Pow fires three shots like Sấm Sét; a plain Pháo shot stays single.
 	var pow_cannon: Array[Dictionary] = [cannon, {}]
-	var cannon_state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, pow_cannon)
+	var cannon_state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, pow_cannon)
 	cannon_state.fire(45.0, 0.6)
 	_check(cannon_state.flights.size() == 1 and not cannon_state.pow_spread(), "A plain Pháo shot is one shell")
-	cannon_state = Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, pow_cannon)
+	cannon_state = Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, pow_cannon)
 	cannon_state.rage[0] = Rules.MAX_RAGE
 	cannon_state.toggle_rage()
 	cannon_state.fire(45.0, 0.6)
@@ -853,7 +887,7 @@ func _check_basic_weapons() -> void:
 	var lightning := Economy.weapon_combat(stock, {"weapon": "weapon_lightning"})
 	_check(is_equal_approx(float(lightning.pow_shot_scale), 0.40) and is_equal_approx(float(grenade.pow), 1.5),
 		"Sấm Sét Pow shells carry 0.40 and Lựu Đạn Pow is ×1.5")
-	state = Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, weapons)
+	state = Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, weapons)
 	state.rage[0] = Rules.MAX_RAGE
 	state.toggle_rage()
 	state.fire(45.0, 0.6)
@@ -862,7 +896,7 @@ func _check_basic_weapons() -> void:
 	# A one-shot Pow widens the crater by pow_crater: Lựu Đạn ×1.2, others unchanged.
 	var grenade_pow: Array[Dictionary] = [grenade, {}]
 	for armed in [false, true]:
-		var shell := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, grenade_pow)
+		var shell := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, grenade_pow)
 		if armed:
 			shell.rage[0] = Rules.MAX_RAGE
 			shell.toggle_rage()
@@ -871,7 +905,7 @@ func _check_basic_weapons() -> void:
 		_check(is_equal_approx(float(shell.take_events().back().crater), wanted),
 			"Lựu Đạn Pow crater is ×%.1f, a plain shot keeps the base size" % float(grenade.pow_crater))
 	var brick_pow: Array[Dictionary] = [Economy.weapon_combat(stock, {"weapon": "weapon_brick"}), {}]
-	var brick_shell := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, brick_pow)
+	var brick_shell := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, brick_pow)
 	brick_shell.rage[0] = Rules.MAX_RAGE
 	brick_shell.toggle_rage()
 	brick_shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
@@ -884,7 +918,7 @@ func _check_basic_weapons() -> void:
 	_check(minotaur.id == "minotaur" and float(minotaur.crater) == 20.0 and float(minotaur.pow_crater) == 0.8
 		and float(minotaur.damage) == 230.0 and float(minotaur.pow) == 1.5 and int(minotaur.shots) == 1,
 		"Búa Minotaur: damage 230, crater 20, Pow x1.5 with a 0.8 crater, one shot")
-	var minotaur_shell := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [minotaur, {}] as Array[Dictionary])
+	var minotaur_shell := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, [minotaur, {}] as Array[Dictionary])
 	minotaur_shell.rage[0] = Rules.MAX_RAGE
 	minotaur_shell.toggle_rage()
 	minotaur_shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
@@ -893,7 +927,7 @@ func _check_basic_weapons() -> void:
 	# Sấm Sét v2: pow_radius widens the damage reach of each Pow bullet (DDTank41 Radii 65 against 55).
 	_check(is_equal_approx(float(lightning.get("pow_radius", 0.0)), 1.18), "Sấm Sét sets pow_radius 1.18")
 	for armed in [false, true]:
-		var bolt := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [lightning, {}] as Array[Dictionary])
+		var bolt := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, [lightning, {}] as Array[Dictionary])
 		if armed:
 			bolt.rage[0] = Rules.MAX_RAGE
 			bolt.toggle_rage()
@@ -901,7 +935,7 @@ func _check_basic_weapons() -> void:
 		var reach := Rules.BLAST_RADIUS * (1.18 if armed else 1.0)
 		_check(is_equal_approx(float(bolt.take_events().back().radius), reach),
 			"Sấm Sét %s reaches %.1f px" % ["Pow" if armed else "plain", reach])
-	var cannon_pow := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [cannon, {}] as Array[Dictionary])
+	var cannon_pow := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, [cannon, {}] as Array[Dictionary])
 	cannon_pow.rage[0] = Rules.MAX_RAGE
 	cannon_pow.toggle_rage()
 	cannon_pow._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
@@ -911,30 +945,27 @@ func _check_basic_weapons() -> void:
 	_check(boomerang.id == "boomerang" and float(boomerang.crater) == 24.0 and not boomerang.has("pow_crater")
 		and float(boomerang.damage) == 230.0 and is_equal_approx(float(boomerang.pow), 1.4) and int(boomerang.shots) == 1,
 		"Boomerang: damage 230, crater 24, Pow x1.4 on the same crater, one shot")
-	var boomerang_shell := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [boomerang, {}] as Array[Dictionary])
+	var boomerang_shell := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, [boomerang, {}] as Array[Dictionary])
 	boomerang_shell.rage[0] = Rules.MAX_RAGE
 	boomerang_shell.toggle_rage()
 	boomerang_shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
 	_check(is_equal_approx(float(boomerang_shell.take_events().back().crater), 24.0),
 		"Boomerang Pow digs the plain 24 px crater")
 
-	for map in [Maps.Id.SKYPORT, Maps.Id.ROOFTOP]:
-		var cover := Maps.SKYPORT_TOWER if map == Maps.Id.SKYPORT else Maps.ROOFTOP_COVER
+	for map in [Maps.Id.WIND_TEMPLE, Maps.Id.SKYTRAIN]:
 		var wide: Array[Dictionary] = [grenade, {}]
 		var narrow: Array[Dictionary] = [cannon, {}]
 		var dig := Rules.new(P1_OPENING_SEED, map, true, true, 0, 0, wide)
 		var blast := Rules.new(P1_OPENING_SEED, map, true, true, 0, 0, narrow)
-		var point: Vector2 = Vector2(cover.get_center().x, cover.position.y)
+		var point: Vector2 = Maps.spawn(map, 0)
 		for sample: Rules in [dig, blast]:
 			sample._apply_blast(point, 1.0, Rules.Ammo.NORMAL)
-			_check(Maps.floor_bounds(map) in sample.terrain and not cover in sample.terrain,
-				"Weapon damage carves solid cover and preserves the main floor")
 			var event: Dictionary = sample.take_events().back()
 			_check(event.point == point and event.terrain_hit and event.crater == sample.weapons[0].crater,
 				"The impact event reports the location and size of the cut")
 		_check(_terrain_area(dig) < _terrain_area(blast), "Lựu Đạn carves a larger crater than Pháo")
 		dig.reset_target()
-		_check(dig.terrain == Maps.terrain(map), "Resetting practice restores damaged cover")
+		_check(dig.terrain == Maps.terrain(map), "Resetting practice restores damaged terrain")
 
 	# SD-09 image maps: terrain comes from the ground PNG's alpha; "dead" shapes survive every crater.
 	for map in [Maps.Id.SKYTRAIN, Maps.Id.WIND_TEMPLE]:
@@ -954,7 +985,7 @@ func _check_basic_weapons() -> void:
 	train._cut_platform(Vector2(1122, 610), 25.0 / Rules.CRATER_DEPTH_RATIO)
 	_check(train.fallen[0] and train.health[0] == 0, "Losing the car roof over a gap drops the fighter out of the train")
 
-	var speed := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [dart, cannon])
+	var speed := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, [dart, cannon])
 	_check(speed.active == 0 and dart.agi == 275 and cannon.agi == 44, "Opening uses full agility")
 	_check(speed.turn_delay(0, 0) < speed.turn_delay(1, 0), "Phi Tiêu gains less delay per turn than Pháo")
 	var turns := [0, 0]
@@ -1000,7 +1031,7 @@ func _check_delay() -> void:
 	_check(limit.forecast().is_empty(), "Turn 30 has no following turn")
 
 	var strong: Array[Dictionary] = [{"attack_multiplier": 1.275}, {}]
-	var attacker := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, strong)
+	var attacker := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, strong)
 	_check(attacker.turn_delay(0, 0) == 1628 and attacker.turn_delay(1, 0) == 1600, "Attack adds attack / 10 delay")
 
 	var passing := _duel()
@@ -1015,7 +1046,7 @@ func _check_delay() -> void:
 	timed.aim_ticks = 1
 	timed.advance_aim_clock()
 	_check(timed.rage[0] == 0 and timed.delay[0] == 1600, "A timeout gives no rage and refunds items")
-	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	var drill := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, true)
 	_check(not drill.pass_turn() and drill.forecast().is_empty(), "Practice has no pass or forecast")
 
 
@@ -1038,20 +1069,19 @@ func _falls(state: Rules) -> Array[Dictionary]:
 	return found
 
 
-## SD-09: Bến Mây digs through its main floor in duels. Landing on a lower surface keeps HP, falling out of the
-## map takes HP to 0, both seats at 0 from one blast is a draw, and the same craters give the same result.
+## SD-09: Landing on a lower surface keeps HP, falling out of the map takes HP to 0, both seats at 0 from one blast
+## is a draw, and the same craters give the same result. The image maps have no common floor, so two stacked plates
+## stand in for a shaft.
 func _check_terrain_falls() -> void:
 	var dig := {"damage": 0.0, "crater": 40.0}
-	var shaft := _duel()
-	shaft.active = 0
-	shaft._volley_shooter = 0
+	var plates := [Rect2(150, 600, 100, 24), Rect2(150, 690, 100, 24), Rect2(1190, 600, 100, 24)]
+	var shaft := _fall_duel(plates.duplicate(), Vector2(200, 600), Vector2(1240, 600), {"damage": 0.0, "crater": 40.0})
 	var start := shaft.feet[0]
 	var hp := shaft.health[0]
 	var events: Array[Dictionary] = []
-	for y in range(int(start.y), 850, 60):
+	for y in [600.0, 690.0]:
 		shaft._cut_platform(Vector2(start.x, y), 40.0)
 		events.append_array(_falls(shaft))
-	_check(not Maps.SKYPORT_FLOOR in shaft.terrain, "Craters dig into the Bến Mây main floor in a duel")
 	_check(events.size() >= 2 and not events[0].out and events[0].to.y > start.y,
 		"A crater first drops the seat onto the surface below")
 	_check(events.back().out and shaft.fallen[0] and shaft.health[0] == 0 and events.back().lost == hp,
@@ -1061,22 +1091,11 @@ func _check_terrain_falls() -> void:
 	_check(is_inf(shaft._terrain_hit_distance(Vector2(start.x, 500.0), Vector2(start.x, Maps.HEIGHT - 1.0), shaft.terrain)),
 		"A bullet passes through the shaft that the craters dug")
 
-	var again := _duel()
-	again.active = 0
-	again._volley_shooter = 0
-	for y in range(int(start.y), 850, 60):
+	var again := _fall_duel(plates.duplicate(), Vector2(200, 600), Vector2(1240, 600), {"damage": 0.0, "crater": 40.0})
+	for y in [600.0, 690.0]:
 		again._cut_platform(Vector2(start.x, y), 40.0)
 	_check(again.terrain == shaft.terrain and again.feet == shaft.feet and again.health == shaft.health,
 		"The same craters give the same terrain, positions and HP")
-
-	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
-	drill._cut_platform(Vector2(720.0, Maps.SKYPORT_Y + 20.0), 60.0)
-	_check(Maps.SKYPORT_FLOOR in drill.terrain, "Practice keeps the Bến Mây main floor")
-	var rainbow := _duel()
-	rainbow.map_id = Maps.Id.RAINBOW
-	rainbow.terrain = Maps.terrain(Maps.Id.RAINBOW)
-	rainbow._cut_platform(Vector2(720.0, Maps.RAINBOW_FLOOR_Y + 20.0), 60.0)
-	_check(Maps.RAINBOW_FLOOR in rainbow.terrain, "Cầu Vồng keeps its unbreakable cloud floor")
 
 	# One blast takes the floor from under P1 only: P1 falls out and P2 wins.
 	var single := _fall_duel([Rect2(180, 600, 60, 20), Rect2(900, 600, 100, 20)],
@@ -1150,9 +1169,9 @@ func _check_nuclear() -> void:
 	_check(not state.can_toggle_item(Item.NUCLEAR), "+1 blocks Nuclear")
 	state.toggle_item(Item.PLUS_ONE)
 
-	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	var drill := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, true)
 	_check(not drill.can_toggle_item(Item.NUCLEAR), "Practice has no Nuclear, like Freeze and Bay")
-	var off := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, false)
+	var off := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, false)
 	_check(not off.can_toggle_item(Item.NUCLEAR), "The room switch turns Nuclear off")
 
 	# 100 px from P2's hitbox: out of reach for a normal blast, about 30% damage for Nuclear.
@@ -1230,7 +1249,7 @@ func _check_rage() -> void:
 	timed.advance_aim_clock()
 	_check(timed.rage[0] == 0, "A timeout gives no rage")
 
-	var practice := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	var practice := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, true)
 	_resolve(practice, MISS)
 	_check(practice.rage[0] == 0, "Practice shots give no rage")
 
@@ -1264,7 +1283,7 @@ func _shots_to_full_rage(shot: Array) -> int:
 
 ## SD-12 GM-7: walking spends 1 stamina per unit from the shared budget and never adds delay.
 func _check_walking_stamina() -> void:
-	var walker := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+	var walker := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	var cap := walker.stamina_cap(0)
 	_check(walker.walk_left() == cap, "A fresh turn can walk one unit per stamina point")
 	for step in range(30):
@@ -1278,7 +1297,7 @@ func _check_walking_stamina() -> void:
 	_check(walker.toggle_item(Item.PLUS_ONE) and walker.stamina[0] == cap - 30,
 		"Deselecting an item refunds it but not the distance walked")
 
-	var tired := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+	var tired := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	tired.toggle_item(Item.PLUS_ONE)
 	tired.toggle_item(Item.TRIPLE)
 	var rest := tired.stamina[0]
@@ -1296,7 +1315,7 @@ func _check_walking_stamina() -> void:
 		and tired.pending_delay() == tired.turn_delay(0, tired.item_spent()),
 		"After walking out the budget, delay still counts only the items")
 
-	var timed := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+	var timed := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	timed.toggle_item(Item.PLUS_ONE)
 	for step in range(20):
 		timed.move_active(-1)
@@ -1306,31 +1325,31 @@ func _check_walking_stamina() -> void:
 	_check(timed.active == 1 and timed.walk_spent == 0 and timed.walk_left() == timed.stamina_cap(1),
 		"The next seat starts with a full walking budget")
 
-	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	var drill := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, true)
 	_check(not drill.can_move(), "Practice keeps walking locked")
 
-	# Rainbow arch: fighters spawn on the arch, walk up its slope (steps under MAX_CLIMB) and down again.
-	var arch := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+	# Arch: fighters spawn on the arch, walk up its slope (steps under MAX_CLIMB) and down again.
+	var arch := _arch_duel(P1_OPENING_SEED)
 	var half := Rules.FIGHTER_SIZE.x / 2.0
 	for seat in range(2):
 		var spot := arch.feet[seat]
-		_check(spot.y == Maps.rainbow_ground(spot.x, half) and spot.y < Maps.RAINBOW_FLOOR_Y,
-			"Rainbow seat %d stands on the arch" % (seat + 1))
+		_check(spot.y == _arch_ground(spot.x, half) and spot.y < ARCH_FLOOR_Y,
+			"Arch seat %d stands on the arch" % (seat + 1))
 	var start := arch.feet[0]
 	for step in range(60):
 		arch.move_active(1)
 	_check(arch.feet[0].x == start.x + 60.0 and arch.feet[0].y < start.y,
 		"Walking towards the apex climbs the arch")
-	_check(arch.feet[0].y == Maps.rainbow_ground(arch.feet[0].x, half), "The climber stays on the arch surface")
+	_check(arch.feet[0].y == _arch_ground(arch.feet[0].x, half), "The climber stays on the arch surface")
 	for step in range(60):
 		arch.move_active(-1)
 	_check(arch.feet[0] == start, "Walking back down returns to the same spot")
 
 	# A ledge taller than MAX_CLIMB still blocks; one at the limit is climbed.
 	for rise in [Rules.MAX_CLIMB, Rules.MAX_CLIMB + 2.0]:
-		var ledge := Rules.new(P1_OPENING_SEED, Maps.Id.ROOFTOP)
+		var ledge := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 		var feet := ledge.feet[0]
-		ledge.terrain = [Maps.ROOFTOP_FLOOR, Rect2(feet.x + half + 0.5, feet.y - rise, 40, rise)]
+		ledge.terrain = [TEST_FLOOR, Rect2(feet.x + half + 0.5, feet.y - rise, 40, rise)]
 		ledge.move_active(1)
 		var climbed: bool = ledge.feet[0].y == feet.y - rise
 		_check(climbed == (rise <= Rules.MAX_CLIMB),
@@ -1338,20 +1357,20 @@ func _check_walking_stamina() -> void:
 
 
 func _check_ground_contact() -> void:
-	var state := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+	var state := _arch_duel(P1_OPENING_SEED)
 	var left := state.ground_contact(0)
 	var right := state.ground_contact(1)
 	_check(left.get_rotation() < -0.15 and right.get_rotation() > 0.15,
-		"Rainbow slopes tilt the combat hitbox with opposite signs")
+		"Arch slopes tilt the combat hitbox with opposite signs")
 	_check(absf(left.get_rotation() + right.get_rotation()) < 0.03,
-		"Mirrored Rainbow spawns have nearly equal slopes")
+		"Mirrored arch spawns have nearly equal slopes")
 	for seat in 2:
 		var contact := state.ground_contact(seat)
 		for x in range(-13, 14):
 			var bottom := contact * Vector2(x, 0)
-			var gap := Maps.rainbow_column_top(bottom.x) - bottom.y
+			var gap := _arch_column_top(bottom.x) - bottom.y
 			_check(gap >= -0.001 and gap < 2.0, "Hitbox bottom fits above the stepped surface")
-	state.feet[1] = Vector2(Maps.WIDTH / 2.0, Maps.RAINBOW_APEX_Y)
+	state.feet[1] = Vector2(Maps.WIDTH / 2.0, ARCH_APEX_Y)
 	_check(is_zero_approx(state.ground_contact(1).get_rotation()), "The apex is flat")
 
 	# A projectile over the downhill edge of the old upright footprint now meets the tilted body.
@@ -1370,14 +1389,14 @@ func _check_ground_contact() -> void:
 		"The projectile hits the tilted box outside the upright footprint")
 
 	# A fresh cut changes the surface even if the fighter still has the same support height.
-	state = Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+	state = _arch_duel(P1_OPENING_SEED)
 	var before := state.feet[0]
 	state.ground_contact(0)
 	_check(state._cut_platform(Vector2(before.x - 23.0, before.y), 13.0 / Rules.CRATER_DEPTH_RATIO),
 		"Cut 13 px deep under the downhill edge")
 	_check(state.feet[0] == before and state.ground_contact(0).is_equal_approx(Transform2D(0.0, before)),
 		"A discontinuous cut drops the cached slope without moving the feet")
-	var flat := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var flat := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	_check(flat.ground_contact(0).is_equal_approx(Transform2D(0.0, flat.feet[0])),
 		"Flat ground keeps the upright box and original origin")
 
@@ -1389,10 +1408,10 @@ func _check_sloped_launch_point() -> void:
 	]
 	var flat_offsets := [Vector2(15.0, -22.25), Vector2(29.0102, -14.7902)]
 	for seat in 2:
-		var state := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW, false, true, 0, 0, loadouts)
+		var state := _arch_duel(P1_OPENING_SEED, false, loadouts)
 		state.active = seat
 		var angle := state.ground_contact(seat).get_rotation()
-		_check(absf(angle) > 0.15, "The launch fixture is on the Rainbow slope")
+		_check(absf(angle) > 0.15, "The launch fixture is on the arch slope")
 		var flat: Vector2 = flat_offsets[seat]
 		var direction: float = state.facing[seat]
 		var expected: Vector2 = state.feet[seat] + Vector2(flat.x * direction, flat.y).rotated(angle)
@@ -1401,14 +1420,14 @@ func _check_sloped_launch_point() -> void:
 		state.fire(45.0, 0.45)
 		_check(state.projectile.distance_to(expected) <= 0.01,
 			"Seat %d fires from the rotated muzzle on the first frame" % (seat + 1))
-		var repeat := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW, false, true, 0, 0, loadouts)
+		var repeat := _arch_duel(P1_OPENING_SEED, false, loadouts)
 		repeat.active = seat
 		repeat.fire(45.0, 0.45)
 		for step in 8:
 			state.advance_shot()
 			repeat.advance_shot()
 			_check(state.projectile == repeat.projectile, "The sloped launch trajectory is deterministic")
-		var fallback := Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
+		var fallback := _arch_duel(P1_OPENING_SEED)
 		fallback.active = seat
 		_check(fallback.muzzle() == fallback.feet[seat] + Rules.MUZZLE_OFFSET * Vector2(direction, 1.0),
 			"A weapon without a launch point keeps its horizontal offset on the slope")
@@ -1417,7 +1436,7 @@ func _check_sloped_launch_point() -> void:
 ## SD-13 LV-2: each seat starts at the max_hp of its config; a config without one uses the Fair value.
 func _check_seat_hp() -> void:
 	var loadouts: Array[Dictionary] = [{"max_hp": 527}, {"max_hp": 2450}]
-	var levelled := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, loadouts)
+	var levelled := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, loadouts)
 	_check(levelled.max_hp == PackedInt32Array([527, 2450]) and levelled.health == levelled.max_hp,
 		"Seats start full at their own max HP")
 	levelled.wind = 0.0
@@ -1427,16 +1446,16 @@ func _check_seat_hp() -> void:
 		"Damage dealt to the opponent is counted per seat for experience")
 	var fair := _duel()
 	_check(fair.max_hp == PackedInt32Array([Rules.MAX_HP, Rules.MAX_HP]), "Configs without max_hp play the Fair 1000 HP")
-	var drill := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, true)
+	var drill := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, true)
 	drill.health[1] = 10
 	drill.reset_target()
 	_check(drill.health[1] == Rules.MAX_HP, "The practice target resets to its own max HP")
 
 
-## A duel on Skyport whose P1 config carries the given crit fields, with no wind.
+## A duel on the default map whose P1 config carries the given crit fields, with no wind.
 func _crit_duel(p1: Dictionary, practice := false) -> Rules:
 	var loadouts: Array[Dictionary] = [p1, {}]
-	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, practice, true, 0, 0, loadouts)
+	var state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, practice, true, 0, 0, loadouts)
 	state.wind = 0.0
 	return state
 
@@ -1529,7 +1548,7 @@ func _check_crit() -> void:
 	_check(winds[0] == winds[1], "Critical draws never change the wind sequence")
 	_check(crits > 70 and crits < 130, "A 25%% chance lands about one bullet in four (%d of 400)" % crits)
 	var critical_seats: Array[Dictionary] = [{"crit": 0.25}, {}]
-	var opening := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, critical_seats)
+	var opening := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, critical_seats)
 	_check(opening.active == _duel().active, "Critical chance never changes who opens the match")
 
 
@@ -1565,7 +1584,7 @@ func _check_shot_buffs() -> void:
 ## A weapon with `crater_depth` digs a shallow trapezoid: mouth 56, floor 75% of it (42), depth 24, mouth a third
 ## of the depth above the blast point. Slanted walls; a circle weapon (depth 0) keeps its round hole.
 func _test_trapezoid_crater() -> void:
-	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	state.terrain = [Rect2(0.0, 300.0, 1440.0, 200.0)]
 	_check(state._cut_platform(Vector2(700.0, 308.0), 28.0, 24.0), "A trapezoid cut changes the terrain")
 	_check(state.craters.back() == Vector4(700.0, 308.0, 28.0, 24.0), "The hole is recorded with its depth")
@@ -1580,7 +1599,7 @@ func _test_trapezoid_crater() -> void:
 		"The floor is narrower than the mouth (42)")
 	_check(not _solid(state, Vector2(682.0, 322.0)) and not _solid(state, Vector2(718.0, 322.0)),
 		"The floor still opens 42 wide")
-	var round := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var round := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	round.terrain = [Rect2(0.0, 300.0, 1440.0, 200.0)]
 	round._cut_platform(Vector2(700.0, 300.0), 28.0)
 	_check(round.craters.back().w == 0.0 and not _solid(round, Vector2(700.0, 321.0)),
@@ -1592,7 +1611,7 @@ func _test_trapezoid_crater() -> void:
 ## flattened crater masks; a fighter standing on it drops by that depth, not the full radius.
 func _test_shallow_crater() -> void:
 	_check(is_equal_approx(Rules.CRATER_DEPTH_RATIO, 0.8), "Round holes are 0.8 of the radius deep")
-	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	state.terrain = [Rect2(0.0, 300.0, 1440.0, 200.0)]
 	state._cut_platform(Vector2(700.0, 300.0), 24.0)
 	_check(not _solid(state, Vector2(700.0, 318.0)), "A 24 px hole is open 18 px down")
@@ -1601,7 +1620,7 @@ func _test_shallow_crater() -> void:
 		"The hole still opens 48 wide at the surface")
 	_check(_solid(state, Vector2(673.0, 301.0)) and _solid(state, Vector2(727.0, 301.0)),
 		"Outside the 48 px mouth stays solid")
-	var standing := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var standing := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	standing.terrain = [Rect2(0.0, 300.0, 1440.0, 200.0)]
 	standing.feet[0] = Vector2(700.0, 300.0)
 	standing._settle(0)
@@ -1651,7 +1670,7 @@ func _check_reward_balloon() -> void:
 	var spawned := 0
 	var misses_spawned := 0
 	for seed_value in range(1, 41):
-		var state := Rules.new(seed_value, Maps.Id.SKYPORT)
+		var state := Rules.new(seed_value, Maps.DEFAULT_MAP)
 		for config in state.weapons:
 			config.crit = 0.0
 		var shooter := state.active
@@ -1661,7 +1680,7 @@ func _check_reward_balloon() -> void:
 			_check(dealt, "A balloon floats only after a turn that dealt damage")
 			_check(state.has_balloon() and state.balloon_spot_ok(state.balloon), "The balloon sits on a valid spot")
 			spawned += 1
-		var missed := Rules.new(seed_value, Maps.Id.SKYPORT)
+		var missed := Rules.new(seed_value, Maps.DEFAULT_MAP)
 		_resolve(missed, MISS)
 		if missed.has_balloon():
 			misses_spawned += 1
@@ -1733,8 +1752,8 @@ func _check_reward_balloon() -> void:
 
 	# Practice and rooms without items never float a balloon.
 	for seed_value in range(1, 21):
-		var practice := Rules.new(seed_value, Maps.Id.SKYPORT, true)
+		var practice := Rules.new(seed_value, Maps.DEFAULT_MAP, true)
 		_resolve(practice, HIT)
-		var no_items := Rules.new(seed_value, Maps.Id.SKYPORT, false, false)
+		var no_items := Rules.new(seed_value, Maps.DEFAULT_MAP, false, false)
 		_resolve(no_items, HIT)
 		_check(not practice.has_balloon() and not no_items.has_balloon(), "No balloon in practice or without items")

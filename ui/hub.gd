@@ -24,27 +24,21 @@ const LOBBY_MAP = preload("res://art/lobby_map.webp")
 const LOBBY_DATA := "res://ui/lobby_map.json"  # building rects in its 960×540 frame
 const BACKDROP_ZOOM := 2.2
 const BACKDROP_BLUR := 10  # shrink factor before scaling back up
-const ARENAS := [preload("res://battle/rooftop.tscn"), preload("res://battle/skyport.tscn"),
-	preload("res://battle/rainbow.tscn"), preload("res://battle/skytrain.tscn"), preload("res://battle/wind_temple.tscn")]
-const PREVIEWS := [preload("res://battle/rooftop_art.gd"), preload("res://battle/skyport_art.gd"),
-	preload("res://battle/rainbow_art.gd"), preload("res://battle/skytrain_art.gd"), preload("res://battle/wind_temple_art.gd")]
-const NAMES := ["Mái nhà hoàng hôn", "Bến Mây", "Cầu Vồng", "Đoàn Tàu Mây", "Đền Đỉnh Gió"]
-const SHORT_NAMES := ["Mái nhà", "Bến Mây", "Cầu Vồng", "Tàu Mây", "Đền Gió"]
-const SUBTITLES := ["Sân phẳng · Chướng ngại thấp", "Hai bệ · Tháp chắn cao", "Vòm cong · Sân thử chính",
-	"Năm toa · Rơi khe là thua", "Hai đỉnh · Cổng chắn giữa"]
+const ARENAS := [preload("res://battle/wind_temple.tscn"), preload("res://battle/skytrain.tscn")]
+const PREVIEWS := [preload("res://battle/wind_temple_art.gd"), preload("res://battle/skytrain_art.gd")]
+const NAMES := ["Đền Đỉnh Gió", "Đoàn Tàu Mây"]
+const SHORT_NAMES := ["Đền Gió", "Tàu Mây"]
+const SUBTITLES := ["Hai đỉnh · Cổng chắn giữa", "Năm toa · Rơi khe là thua"]
 ## Card pixels a map preview moves up so its ground clears the caption (the train sits low in its field).
 const PREVIEW_LIFT := {Maps.Id.SKYTRAIN: 22.0}
 ## Map buttons in the room, left to right then top to bottom.
-const MAP_ORDER := [Maps.Id.RAINBOW, Maps.Id.SKYPORT, Maps.Id.ROOFTOP, Maps.Id.SKYTRAIN, Maps.Id.WIND_TEMPLE]
+const MAP_ORDER := [Maps.Id.WIND_TEMPLE, Maps.Id.SKYTRAIN]
 const MAP_ROW_Y := 192.0
 const MAP_ROW_STEP := 30.0
 const MAP_BUTTON_HEIGHT := 26.0
 const MAP_TIPS := [
-	"Canh lực để vượt qua cụm thông gió giữa sân.",
-	"Nâng góc để vượt tháp, rồi chỉnh lực theo gió.",
-	"Đỉnh vòm che giữa sân. Đi lên dốc để đổi góc, bắn khoét vòm để mở đường.",
-	"Toa giữa cao nhất, leo dốc hai đầu để lên. Khoét mép toa đối thủ để họ rơi xuống khe.",
-	"Cổng giữa chặn lối đi. Bắn vòng qua mái cổng, khoét thủng cầu để đối thủ rơi."
+	"Cổng giữa chặn lối đi. Bắn vòng qua mái cổng, khoét thủng cầu để đối thủ rơi.",
+	"Toa giữa cao nhất, leo dốc hai đầu để lên. Khoét mép toa đối thủ để họ rơi xuống khe."
 ]
 
 ## Mode values match `Room.Kind` and what the arena passes back.

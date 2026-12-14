@@ -3,4 +3,4 @@
 [ext_resource type="PackedScene" path="res://battle/arena.tscn" id="1"]
 
 [node name="Arena" instance=ExtResource("1")]
-map_id = 4
+map_id = 0

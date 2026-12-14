@@ -51,7 +51,7 @@ func _run() -> void:
 	await _shoot(Vector2i(1920, 540), Vector2i(1920, 540), "sd11-mao-toc.png")
 	sheet.queue_free()
 
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.fighter_loadouts.assign([_gear("hair_bob", "hat_chieftain"), _gear("hair_short", "hat_cloud_cap")])
 	root.add_child(arena)
 	await _shoot(Vector2i(960, 540), Vector2i(960, 540), "sd11-mao-hud-960.png")

@@ -22,7 +22,7 @@ func _initialize() -> void:
 
 
 func _open() -> void:
-	arena = load("res://battle/rainbow.tscn").instantiate()
+	arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.map_id = 2
 	arena.fair_mode = false
 	for seat in 2:

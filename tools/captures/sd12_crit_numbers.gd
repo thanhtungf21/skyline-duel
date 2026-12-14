@@ -57,7 +57,7 @@ func _run() -> void:
 	out_dir = args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://captures")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	root.size = Vector2i(960, 540)
-	arena = load("res://battle/skyport.tscn").instantiate()
+	arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.fighter_loadouts.assign([{"weapon": "weapon_fruit"}, {"weapon": "weapon_grenade"}])
 	root.add_child(arena)
 	await process_frame
@@ -112,7 +112,7 @@ func _run() -> void:
 	await process_frame
 
 	# 5. Practice target critical hit.
-	arena = load("res://battle/skyport.tscn").instantiate()
+	arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.practice = true
 	arena.fighter_loadouts.assign([{"weapon": "weapon_fruit"}, {"weapon": "weapon_grenade"}])
 	root.add_child(arena)

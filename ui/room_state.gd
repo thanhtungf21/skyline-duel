@@ -30,8 +30,8 @@ var searched := 0.0
 ## Seconds until the match is found; tests may shorten it.
 var search_seconds := 3.0
 var countdown := 0.0
-## Maps Trận đơn can land on: every Maps.Id (battle/duel_map.gd), Rooftop to Wind Temple.
-const MAP_COUNT := 5
+## Maps Trận đơn can land on: every Maps.Id (battle/duel_map.gd).
+const MAP_COUNT := 2
 ## Map chosen when Trận đơn finds a match; -1 until then.
 var found_map := -1
 var rng := RandomNumberGenerator.new()

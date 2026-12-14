@@ -140,7 +140,7 @@ Chép khuôn [BRIEF-CODEX-CONG-B.md](../../../captures/2026-12-11/sd-09-map-goc/
 - Kịch bản sáu phát tất định, có ca rơi khỏi sân. Chụp 960 × 540 và 640 × 360 trên màn hình ảo, GIF mỗi phía, GIF lia
   camera.
 - Bench: nhịp đạn nặng nhất < 2 ms. Khung vẽ cả sân: CPU < 4 ms. Nếu máy đo dựng hình bằng phần mềm (llvmpipe), GPU
-  chỉ so tỉ lệ với Cầu Vồng cùng máy, không thấp hơn Cầu Vồng là đạt; đo lại trên GPU thật khi tích hợp.
+  chỉ so tỉ lệ với một sân đã đo cùng máy: Cầu Vồng đã lưu trữ (`art/archive/map-cu/`), nên lấy Đền Đỉnh Gió làm mốc từ 2026-12-14; đo lại trên GPU thật khi tích hợp.
 - Có một hố Lu Gạch trên bậc hoặc dốc. Phóng to ×4 mép hố: không sọc kéo dọc, không mẩu đất lơ lửng sau khoét.
 
 ## 7. Tích hợp (Claude, sau cổng B)

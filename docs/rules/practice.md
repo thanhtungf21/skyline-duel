@@ -11,4 +11,4 @@ Phòng tập dùng chung mô phỏng đạn, gió và sát thương với trận
 | Đặt lại bia | `reset_target()` hồi bia về HP tối đa của bia (1000), đưa thể lực về 240, xóa bộ đếm và hủy đạo cụ đang chờ. |
 | Kỹ năng | Tắt mặc định để buổi chơi thử chỉ đo cơ chế bắn. `set_skills_enabled()` bật hoặc tắt khi đang ngắm. Mỗi lần đổi, thể lực về 240 và hủy đạo cụ đang chờ. Khi bật, dùng được +30% cùng +1, +2, x3; không có Khiên, Băng, Bay vì bia không bắn trả. Thể lực hồi đầy sau mỗi phát. |
 
-Các lệnh của phòng tập không có tác dụng trong trận 1v1. Smoke test kiểm tra các ca trên với seed cố định trên Bến Mây.
+Các lệnh của phòng tập không có tác dụng trong trận 1v1. Smoke test kiểm tra các ca trên với seed cố định trên Đền Đỉnh Gió.

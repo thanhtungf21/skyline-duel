@@ -24,7 +24,7 @@ func _run() -> void:
 		await _save("07-hub", size)
 	hub.queue_free()
 	await process_frame
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.fighter_loadouts.assign([{"weapon": "weapon_fruit"}, {"weapon": "weapon_grenade"}])
 	root.add_child(arena)
 	for size in [Vector2i(960, 540), Vector2i(640, 360)]:

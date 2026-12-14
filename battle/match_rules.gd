@@ -254,7 +254,7 @@ var _volley_shooter := 0
 
 
 func _init(
-	seed_value: int, selected_map := Maps.Id.ROOFTOP, practice_mode := false, allow_items := true,
+	seed_value: int, selected_map := Maps.DEFAULT_MAP, practice_mode := false, allow_items := true,
 	p1_agility := 0, p2_agility := 0, weapon_loadouts: Array[Dictionary] = [],
 	seat_levels := PackedInt32Array()
 ) -> void:
@@ -390,7 +390,7 @@ func move_active(direction: int) -> void:
 	position.x = clampf(position.x + distance, half_width, WIDTH - half_width)
 	if position.x == feet[active].x:
 		return
-	# Step onto ground up to MAX_CLIMB above the feet (slopes such as the Rainbow arch); higher edges block.
+	# Step onto ground up to MAX_CLIMB above the feet (slopes such as the Skytrain ramps); higher edges block.
 	var ground := _ground_below(position.x, position.y - MAX_CLIMB)
 	if not is_finite(ground):
 		return
@@ -1097,9 +1097,8 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 
 func _cut_platform(point: Vector2, radius: float, depth := 0.0) -> bool:
 	var updated: Array = []
-	var floor_shape := Maps.floor_bounds(map_id)
 	for shape: Rect2 in terrain:
-		if shape in _indestructible or (shape == floor_shape and not _floor_breakable()) or point.distance_to(point.clamp(shape.position, shape.end)) >= radius:
+		if shape in _indestructible or point.distance_to(point.clamp(shape.position, shape.end)) >= radius:
 			updated.append(shape)
 			continue
 		var left := maxf(shape.position.x, floorf((point.x - radius) / 4.0) * 4.0)
@@ -1141,12 +1140,6 @@ func _cut_platform(point: Vector2, radius: float, depth := 0.0) -> bool:
 	return true
 
 
-## SD-09 G7: the main floor of a breakable map digs through in duels. Practice keeps it, so the
-## shooter cannot drop out of a drill.
-func _floor_breakable() -> bool:
-	return Maps.floor_breakable(map_id) and not practice
-
-
 ## After a crater, put a seat on the next surface below its feet. Landing keeps HP; with nothing left
 ## below, the seat falls out of the map and its HP goes to 0 (SD-09, G14: falling always loses).
 func _settle(index: int) -> void:
@@ -1179,15 +1172,11 @@ func _teleport_to(point: Vector2) -> void:
 	if back == 0.0:
 		back = -1.0 if active == 0 else 1.0
 	var opponent := fighter(1 - active)
-	var on_rainbow := map_id == Maps.Id.RAINBOW and point.y <= Maps.rainbow_ground(point.x, 1.0) + MAX_CLIMB
 	var offset := 0.0
 	while offset <= TELEPORT_SEARCH:
 		var x := clampf(point.x + back * offset, half_width, WIDTH - half_width)
 		offset += TELEPORT_SEARCH_STEP
 		var min_y := point.y - 1.0
-		if on_rainbow:
-			# A slope can support one edge of the fighter's feet above the projectile's impact.
-			min_y = minf(min_y, Maps.rainbow_ground(x, half_width))
 		var ground := _ground_below(x, min_y)
 		if not is_finite(ground):
 			continue

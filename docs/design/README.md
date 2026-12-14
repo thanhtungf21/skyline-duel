@@ -31,6 +31,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Skill icon đạo cụ](../skills/skyline-item-icon/SKILL.md) — Phong cách SD-07, brief, mẫu prompt, duyệt ở 19 px và tích hợp ô 192×192.
 - [Skill thiết kế sân đấu](../skills/skyline-map-design/SKILL.md) — Quy chuẩn làm map đúc rút từ SD-09: hằng số và cơ chế đã đo, bố cục khối, tranh Codex, rà, cổng B, bảng bài học.
 - [Skill thiết kế trang bị Skyline Duel](../skills/skyline-equipment-art/SKILL.md) — Duyệt preview, đo vị trí đeo theo concept và đối chiếu cùng bộ phối trong Godot.
+- [Skill thiết kế nhân vật trong trận](../skills/skyline-ingame-character/SKILL.md) — Kích thước, hình bóng, ma-nơ-canh và phiếu nghiệm thu Godot cho trang phục và Set.
 - [Sảnh bản đồ đảo nổi](lobby-map-brief.md) — Brief giao Codex vẽ mới sảnh chín công trình, vùng chừa giao diện, hai cổng duyệt và prompt ảnh.
 - [Áo Tù trưởng Cuồng Nộ](shirt-chieftain-brief.md) — Brief đã duyệt và prompt tạo ảnh, chờ ảnh từ người dùng.
 - [Quy trình triển khai](implementation.md) — Từ tiêu chí nghiệm thu đến smoke test và ảnh bàn giao.

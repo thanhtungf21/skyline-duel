@@ -392,6 +392,8 @@ Khởi đầu bằng một Phi công và Ống gió Mây. Dựng ba hình ngang 
 
 ### Quy tắc vai áo và vũ khí
 
+- **Tay cầm chibi.** Vẽ một nắm tròn hoặc bầu nhẹ, một mảng màu có viền, gắn với cổ tay áo và chồng nhẹ lên tay cầm. Tay có thể khuất sau vũ khí. Dùng neo nắm để ghép lớp. Bỏ chi tiết từng ngón và mảnh ngón rời. [Luật hiển thị](../rules/architecture.md#tay-cầm-vũ-khí-của-nhân-vật-chibi)
+
 - **Sprite Áo gốc.** Xuất thân từ cổ đến giày với cả hai vai và khớp tay nguyên vẹn. Vẽ đủ đường viền và chi tiết ở những chỗ vũ khí che trong ảnh mẫu. Giữ mốc cổ, hai vai và đường đế giày theo khung chuẩn. Cầu vai, giáp và dây đeo thuộc thiết kế áo có thể bất đối xứng theo mẫu duyệt.
 - **Sprite vũ khí.** Xuất riêng để gắn vào neo lưng hoặc tay theo tư thế. Khi preview ẩn vũ khí, chỉ ẩn lớp vũ khí và giữ nguyên hình áo. Vùng che khi ghép phải giữ đủ đường viền vai ở trạng thái tháo vũ khí.
 - **Cầm súng ở góc ngang 2D.** Khi nâng, ngắm, bắn, giật và hạ súng, tay gần máy quay nắm báng, tay xa khuất sau thân và súng. Khi súng đeo lưng, tay rời báng. Rig dùng lớp tay áo của trang phục đang mặc và lật tư thế khi đổi hướng. [Quy tắc và prompt vũ khí](../skills/skyline-equipment-art/prompts/weapon.md#quy-tắc-tay-cầm-súng-ở-góc-ngang-2d)

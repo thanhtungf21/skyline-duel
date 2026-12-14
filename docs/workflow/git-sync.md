@@ -6,7 +6,7 @@
 - `dev` được cắt từ `main` và là nhánh tích hợp. Mọi thay đổi đi qua `dev`.
 - Mỗi fix hoặc tính năng mới: checkout từ `dev` (`git switch -c <mã-task>/<chủ-đề> origin/dev`), làm xong thì merge hoặc mở PR **vào `dev`**.
 - Khi `dev` đã ổn định và người dùng đồng ý, merge `dev` vào `main`.
-- PR của nhánh công việc có đích (base) là `dev`, không phải `main`. Link `pull/new/<nhánh>` của GitHub mặc định đích là `main`, nên đổi ô **base** thành `dev`.
+- **Mặc định merge bằng `git`, không dùng PR và không dùng `gh`.** Khi người dùng đồng ý merge, làm theo [Hợp nhất vào `dev`](#hợp-nhất-vào-dev-không-cần-gh): fast-forward bằng `git push origin HEAD:dev`, hoặc merge trong worktree tạm nếu `dev` có commit mới. Xong thì xóa nhánh công việc (cục bộ và origin) khi người dùng đồng ý. Chỉ mở PR khi người dùng yêu cầu rõ. Khi đó đích (base) là `dev`, không phải `main`.
 - Vẫn hỏi người dùng trước mỗi lần commit, push, merge hoặc xóa nhánh.
 
 ## Thiết lập lần đầu
@@ -69,9 +69,9 @@ Gọi [`$caveman-commit`](../../.agents/skills/caveman-commit/SKILL.md) để so
 - Script cần Python 3 và Pillow.
 
 
-## Mở pull request không cần `gh`
+## Mở pull request không cần `gh` (chỉ khi người dùng yêu cầu)
 
-Lệnh `git` chỉ đẩy nhánh lên, không tạo được pull request vì pull request là tính năng của GitHub. Không cần cài `gh`: sau `git push -u origin <nhánh>`, mở link so sánh trên trình duyệt rồi bấm **Create pull request**.
+Luồng mặc định là merge bằng `git` ở mục dưới, không cần PR. Mục này chỉ dùng khi người dùng muốn PR. Lệnh `git` chỉ đẩy nhánh lên, không tạo được pull request vì pull request là tính năng của GitHub. Không cần cài `gh`: sau `git push -u origin <nhánh>`, mở link so sánh trên trình duyệt rồi bấm **Create pull request**.
 
 ```text
 https://github.com/thanhtungf21/skyline-duel/compare/<nhánh-đích>...<nhánh-của-bạn>?expand=1
@@ -106,4 +106,5 @@ Chỉ làm khi người dùng đồng ý merge. Các lệnh dưới đây lấy 
    git worktree remove /tmp/sd-merge
    ```
 
-4. Cập nhật `dev` cục bộ mà không checkout: `git fetch origin dev:dev`. Đối chiếu bằng `git ls-remote origin refs/heads/dev`.
+4. Cập nhật `dev` cục bộ mà không checkout: `git fetch origin dev:dev` (bỏ qua nếu đang đứng trên `dev`, dùng `git pull --ff-only`). Đối chiếu bằng `git ls-remote origin refs/heads/dev`.
+5. Xóa nhánh công việc khi người dùng đồng ý: `git branch -d <nhánh>` rồi `git push origin --delete <nhánh>`. Nếu đang đứng trên nhánh đó, `git switch dev` trước; thay đổi chưa commit sẽ đi theo sang `dev`.

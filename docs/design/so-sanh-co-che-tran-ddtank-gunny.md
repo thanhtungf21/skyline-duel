@@ -165,6 +165,19 @@ Nhờ luật `max(...)`, Skyline luôn cho đối thủ chen đúng một lượ
 
 **Skyline** chỉ kẹp tích hệ số đạo cụ, Pow và chí mạng ở ×2,5 (`DAMAGE_MULT_CAP`). Không có trần theo HP. Ở 1.000 HP, đòn +2, +50% và Nộ trúng thẳng cả ba viên chưa tới mức hạ ngay. Khi chỉ số thật và cấp đẩy sát thương lên, nên cân nhắc trần kiểu gunny-online: dễ thêm trong `_apply_blast`, chỉ cần bộ đếm theo ghế và xóa ở `_pass_turn`.
 
+## 5b. Chí mạng (chỉ tham khảo, không áp dụng)
+
+Người dùng chốt ngày 2026-12-14: phần chí mạng ở đây và công thức trong [luật máu, thể lực](../rules/health-and-skills.md) chỉ để tham khảo. Không đổi mã hay luật theo mục này. Hành vi đang chạy là mã trong `match_rules.gd`.
+
+| | DDTank41 | gunny-online | Skyline (mã hiện tại) |
+| --- | --- | --- | --- |
+| Tỉ lệ | `May × 45 / (800 + May) ≥ Random.Next(100)`, May 0 vẫn có 1% | `min(May, 1500) / 10000`, tối đa 15% | `0,08 + 0,22 × May / (May + max(Công, 100))` (`crit_chance`) |
+| Sát thương thêm | `+(0,5 + May × 0,00015) × sát thương`, trừ % giảm chí mạng của mục tiêu | ×1,5 | `×(1,5 + 0,3 × May / (800 + May))` (`crit_multiplier`) |
+| Rút ngẫu nhiên | `Random` dùng chung của trận | Hàm băm theo lượt, viên, tọa độ và gió, tái lập được | Luồng riêng theo seed (`CRIT_SEED_SALT`) |
+| Mã | [D `Living.MakeCriticalDamage` :722](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L722) | [G `CombatBalance.java:3-18`](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/CombatBalance.java#L3-L18) | [`match_rules.gd:446`](../../battle/match_rules.gd#L446) |
+
+Ví dụ phòng Công bằng (May 100, Công 100): DDTank khoảng 6%, gunny-online 1%, Skyline 19%.
+
 ## 6. Góc bắn trên dốc (gunny-online)
 
 Skyline đặt dáng và hộp trúng đạn theo mặt dốc, nhưng góc bắn vẫn đo theo phương ngang của sân. gunny-online cộng góc dốc vào góc bắn.
@@ -259,12 +272,11 @@ Nguồn hiệu ứng: [D `Spells/`](https://github.com/pnkl1999/DDTank41/tree/7f
 
 ## 8. Việc đề xuất theo thứ tự
 
-1. Sửa [luật chí mạng](../rules/health-and-skills.md) cho khớp mã: mã từ `04f4e3e` tính `0,08 + 0,22 × May / (May + max(Công, 100))`, không có trần May 800, phòng Công bằng 19%.
-2. Chốt có giữ tự trúng tối đa còn 1 HP như DDTank không.
-3. Thử sát thương mép nổ 75% (`1 − d / R / 4`) so với tuyến tính về 0.
-4. Thử bảng Delay riêng từng món (mục 2) và bỏ lượt +100.
-5. Chốt luật Băng: ai bị Băng, và bắn vào người bị Băng thì mất bao nhiêu.
-6. Thêm Chống đào hố, Hồi máu, Xuyên giáp vào ứng viên GM-8c.
-7. Thử góc cộng dốc trên Cầu Vồng (mục 6).
-8. Cân nhắc trần 80% HP mỗi lượt khi chỉ số thật làm sát thương tăng.
-9. SD-06: xử lý rớt mạng và treo máy (gunny-online giao bot đánh thay và hỏi đối thủ), giới hạn số lần hết giờ liên tiếp, và để máy chủ mô phỏng phát bắn (D8).
+1. Chốt có giữ tự trúng tối đa còn 1 HP như DDTank không.
+2. Thử sát thương mép nổ 75% (`1 − d / R / 4`) so với tuyến tính về 0.
+3. Thử bảng Delay riêng từng món (mục 2) và bỏ lượt +100.
+4. Chốt luật Băng: ai bị Băng, và bắn vào người bị Băng thì mất bao nhiêu.
+5. Thêm Chống đào hố, Hồi máu, Xuyên giáp vào ứng viên GM-8c.
+6. Thử góc cộng dốc trên Cầu Vồng (mục 6).
+7. Cân nhắc trần 80% HP mỗi lượt khi chỉ số thật làm sát thương tăng.
+8. SD-06: xử lý rớt mạng và treo máy (gunny-online giao bot đánh thay và hỏi đối thủ), giới hạn số lần hết giờ liên tiếp, và để máy chủ mô phỏng phát bắn (D8).

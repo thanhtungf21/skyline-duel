@@ -282,6 +282,25 @@ Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7
 
 Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Ảnh chụp trên sân Bến Mây, trước khi `dev` lưu trữ sân này. Bến Mây không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời. Từ khi merge, test và kịch bản chụp mở Đền Đỉnh Gió (`battle/wind_temple.tscn`). `DARK_POINT` chưa được chỉnh lại cho sân này.
 
+**Số lượt và Dự kiến tiếp (SD-02 3.1, 2026-12-14).** Hàng 216×28 ngay dưới thẻ "Đến lượt" (x12–228, y67–95) đọc từ trái sang phải: "Lượt 7/30", chữ "Dự kiến tiếp", rồi tối đa hai chip P1/P2 màu ghế. Thẻ trên ghi người đang ngắm, hàng dưới ghi ai đi sau, nên hai thông tin đặt liền nhau. Người dùng chọn chỗ này trong ba phương án: hàng dưới thẻ, khe giữa thẻ và ghế P1, hoặc dưới cụm gió và đồng hồ.
+
+- **Nguồn số liệu:** số lượt lấy từ `MatchRules.turn`, chip lấy đúng thứ tự và số phần tử của `forecast(2)`. Hàm này tính phát hiện tại theo món đang chọn, các phát sau tính là đạn thường, và bỏ qua lượt bị Băng.
+- **Lặp ghế và cuối trận:** cùng một ghế có thể hiện hai lần. Còn một lượt thì chỉ còn một chip. Ở lượt cuối, chip ẩn và chữ đổi thành "Lượt cuối".
+- **Khi nào hiện:** hàng hiện trong pha ngắm, kể cả lúc đang tích lực. Hàng ẩn khi đạn bay, khi trận kết thúc và ở phòng tập.
+- **Tooltip:** ghi người đang ngắm và thứ tự dự kiến.
+- **Nút Admin:** "Admin · Tính bắn" (chỉ có ở chế độ admin) dời xuống dưới hàng.
+
+Test `tests/hud_turn_forecast.gd` kiểm:
+- ca bắn thật: hàng ẩn khi đạn bay, hiện lại với lượt mới;
+- trận mới;
+- lặp ghế;
+- đối thủ bị Băng;
+- còn một lượt và lượt cuối;
+- trận kết thúc;
+- hàng không đè thẻ, ghế P1, đồng hồ hay nút Admin.
+
+Khi sửa HUD dùng `forecast(1)` và không ẩn khi đạn bay, test báo 17 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_luot_du_bao.gd`. Còn cho 3.3: chữ "Dự kiến tiếp" cỡ 11 chỉ còn khoảng 7 px ở 640.
+
 #### Bằng chứng SD-02 pha 2 (2026-12-14)
 
 Các test sau đều đạt trên nhánh `sd-02/hud-pha-2` ở commit `9472f61`:

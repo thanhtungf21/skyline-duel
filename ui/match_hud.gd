@@ -109,6 +109,12 @@ const SEAT_HP_BAR := Rect2(-8, 54, 60, 6)
 const SEAT_HP_TEXT := Rect2(-8, 60, 60, 18)
 const SEAT_HP_FONT := 15
 const SEAT_ACTIVE_EDGE := Color("#ffd475")
+## Turn count and the next seats from MatchRules.forecast() (SD-02 3.1), right under the "Đến lượt" plate
+## so the row reads now → next from left to right. Shown while aiming only.
+const FORECAST_RECT := Rect2(12, 67, 216, 28)
+const FORECAST_COUNT := 2
+const FORECAST_FONT := 15
+const FORECAST_CHIP := Vector2(26, 22)
 ## HUD motion (ui-flow 2026-12-07). Bars set their value at once; a pale trail holds the lost part, then catches up.
 const TRAIL_HOLD := 0.35
 const TRAIL_RATE := 8.0
@@ -177,6 +183,13 @@ var seat_frames: Array[Control] = []
 var seat_hp_bars: Array[ProgressBar] = []
 var seat_hp_labels: Array[Label] = []
 var seat_highlight := -1
+var forecast_panel: Panel
+var turn_count_label: Label
+var forecast_caption: Label
+var forecast_chips: Array[Panel] = []
+var forecast_chip_labels: Array[Label] = []
+## Seats the row shows, in order; matches forecast(FORECAST_COUNT) of the state being aimed.
+var forecast_order: Array[int] = []
 var turn_intro: ColorRect
 var turn_intro_label: Label
 var countdown: Label
@@ -300,8 +313,9 @@ func _ready() -> void:
 	active_portrait.draw.connect(func() -> void: _draw_portrait(active_portrait, active_seat))
 	UI.label(active_plate, Rect2(52, 5, 118, 16), "Đến lượt", 12)
 	active_name = Style.label(active_plate, Rect2(52, 23, 120, 26), "", 13)
+	_build_forecast_row()
 	if Admin.enabled():
-		admin_aim_button = UI.button(self, Rect2(12, 69, 128, 30), "Admin · Tính bắn")
+		admin_aim_button = UI.button(self, Rect2(12, FORECAST_RECT.end.y + 4, 128, 30), "Admin · Tính bắn")
 		admin_aim_button.add_theme_font_size_override("font_size", 13)
 		admin_aim_button.focus_mode = Control.FOCUS_NONE
 		admin_aim_button.tooltip_text = "Tính góc và lực cho đạn thường · Ctrl+Shift+D"
@@ -578,6 +592,45 @@ func _layout_combat_toolbar() -> void:
 	combat_panel.size.y = y + 1.0
 
 
+func _build_forecast_row() -> void:
+	forecast_panel = UI.panel(self, FORECAST_RECT, FIELD_PANEL)
+	forecast_panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	turn_count_label = UI.label(forecast_panel, Rect2(8, 2, 78, 24), "", FORECAST_FONT)
+	turn_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	forecast_caption = UI.label(forecast_panel, Rect2(88, 2, 66, 24), "Dự kiến tiếp", 11, UI.MUTED)
+	forecast_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	for slot in FORECAST_COUNT:
+		var chip := UI.panel(forecast_panel, Rect2(Vector2(156 + slot * (FORECAST_CHIP.x + 4), 3), FORECAST_CHIP), Color("#142c42dc"))
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		forecast_chips.append(chip)
+		forecast_chip_labels.append(_centered_label(chip, Rect2(Vector2.ZERO, FORECAST_CHIP), FORECAST_FONT))
+	forecast_panel.hide()
+
+
+## Turn count and the seats expected next. Hidden in flight so a stale guess never shows; the rules
+## recompute it on every refresh, so items picked while aiming move it at once.
+func _refresh_forecast(state: Rules, aiming: bool) -> void:
+	forecast_panel.visible = aiming and not practice
+	if not forecast_panel.visible:
+		forecast_order = []
+		return
+	forecast_order = state.forecast(FORECAST_COUNT)
+	turn_count_label.text = "Lượt %d/%d" % [state.turn, Rules.MAX_TURNS]
+	forecast_caption.text = "Dự kiến tiếp" if not forecast_order.is_empty() else "Lượt cuối"
+	var names: Array[String] = []
+	for slot in forecast_chips.size():
+		var shown := slot < forecast_order.size()
+		forecast_chips[slot].visible = shown
+		if shown:
+			var seat := forecast_order[slot]
+			forecast_chip_labels[slot].text = "P%d" % (seat + 1)
+			forecast_chip_labels[slot].add_theme_color_override("font_color", UI.PLAYERS[seat])
+			names.append("P%d" % (seat + 1))
+	forecast_panel.tooltip_text = "Lượt %d/%d · đang ngắm P%d" % [state.turn, Rules.MAX_TURNS, state.active + 1]
+	if not names.is_empty():
+		forecast_panel.tooltip_text += "\nDự kiến tiếp: %s (theo món đang chọn, các phát sau là đạn thường)" % " → ".join(names)
+
+
 ## Switch the HUD between the 1v1 layout and the practice range layout.
 func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Dictionary]) -> void:
 	seat_loadouts = loadouts
@@ -688,6 +741,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		rage_button.set_pressed_no_signal(state.rage_armed)
 		pass_button.disabled = not state.can_pass_turn() or charging
 	_refresh_seat_cluster(state, highlighted, seat_switched)
+	_refresh_forecast(state, aiming)
 	if active_seat != state.active:
 		active_seat = state.active
 		active_portrait.queue_redraw()

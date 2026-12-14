@@ -79,3 +79,16 @@ Chỉ làm sau khi cổng A được duyệt:
 - Chụp 960×540 và 640×360 trên Cầu Vồng và Bến Mây. Ghi chỗ lệch so với concept.
 
 **Dừng**, trình và chờ duyệt. Claude tích hợp luật (`battle/match_rules.gd`) và hình sau khi người dùng chốt cơ chế.
+
+## 5. Cổng A đã duyệt, sửa rồi làm cổng B
+
+Cổng A duyệt ngày 2026-12-14 với các quyết định: dáng **Giọt tím** 22×40 px, sinh 35%, bảng thưởng +1/+2/×3/+20%/+30%, **bỏ** bóng trang trí Cầu Vồng. Làm theo thứ tự:
+
+1. **Sửa concept** (cùng thư mục `out/concept/`, dựng lại bằng `dung_to.py`):
+   - A4 ô "SO CỠ ×3": hộp quà đang tách khỏi bóng và không có dây. Vẽ nguyên hình như A1 (bóng, dây, gói liền).
+   - A4 ở 640×360 (bóng ≈15×27 px) và sân tối, sân tím (Sân thượng): thêm ảnh cắt ×1 trên Bến Mây, Sân thượng, Tàu trời để chứng minh độc được. Nếu bóng chìm, đề xuất chỉnh (viền sáng mảnh hoặc đổi tông tím) và vẽ lại A1 cho bản sửa.
+   - A5: dấu bóng gần màu chấm P2. Đổi màu hoặc thêm viền để khác hẳn P2, thử ở 7×7 px (640×360).
+   - A4: bỏ phương án "thu nhỏ bóng trang trí" khỏi các tờ chính, chỉ giữ ảnh so sánh hiện tại và bỏ.
+2. **Cổng B** theo mục 4, dùng Giọt tím đã sửa. Làm đủ sprite nền trong suốt (bóng, các khung nở, các khung nổ, dấu bản đồ nhỏ), kịch bản chụp trong `out/ingame/` và ảnh 960×540, 640×360 trên Cầu Vồng (đã bỏ bóng nền) và Bến Mây. Hoạt ảnh nở tại chỗ phải đúng A2: 280 ms, tia → vầng sáng → bóng, vượt 1,15 rồi 1,00. Lơ lửng nhún ±2,5 px mỗi 1,6 s, khung nhặt đứng yên.
+3. **Dừng** sau cổng B, trình người dùng và chờ duyệt. Không sửa `art/`, `battle/`, `ui/`, `equipment/`.
+

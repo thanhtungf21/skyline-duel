@@ -56,7 +56,17 @@ Bóng trang trí trên Cầu Vồng nên thu nhỏ còn ≤ 12 px bán kính và
 
 **Hoạt ảnh đã chốt 2026-12-14 (phương án A, nở tại chỗ):** xuất hiện nở tại chỗ (scale 0 → 1,15 → 1, ~280 ms, out-back, kèm vòng sáng); lơ lửng nhún ±2–3 px chu kỳ 1,6 s, khung nhặt đứng yên; bị nhặt thì nổ ~120 ms (Gunny: `asset.game.pickBoxAsset`), icon bay vào ô thanh đạo cụ ~300 ms, chữ "+ tên món". Gunny gốc xuất hiện bằng 14 khung: sao lấp lánh, vầng sáng trắng phồng dần, rồi hộp hiện ra; sau đó nhấp sáng viền. Skyline học thứ tự này cho pha nở. Không có pha nhấp nháy sắp hết hạn hay bay đi vì bóng không hết hạn.
 
-**Cần người dùng chốt:** tỉ lệ sinh, bảng thưởng, và bỏ hay thu nhỏ bóng trang trí. Đã chốt: không trôi theo gió, không hết hạn.
+**Đã chốt 2026-12-14 (duyệt cổng A, theo đề xuất):**
+
+| Mục | Quyết định |
+| --- | --- |
+| Dáng bóng | **Giọt tím** 22×40 px (thân, dây, gói treo) |
+| Sinh | 35% đầu lượt nếu lượt trước có sát thương, tối đa 1 bóng trên sân |
+| Bảng thưởng | +1, +2, ×3, +20%, +30%, mỗi món 1 lượt miễn thể lực; trọng số đều nhau (chưa cân) |
+| Đứng yên, tồn tại | Đứng yên như Gunny gốc, không hết hạn |
+| Bóng trang trí Cầu Vồng | **Bỏ** để không nhầm với bóng thưởng |
+
+Cổng A còn ba lỗi Codex phải sửa trước khi sang cổng B: hộp tách khỏi bóng ở ô so cỡ A4, bóng khó đọc ở 640×360 trên nền tối và tím, dấu bản đồ nhỏ gần màu chấm P2. Chi tiết trong [BRIEF](../../captures/2026-12-14/bong-bay-thuong/BRIEF.md#5-cổng-a-đã-duyệt-sửa-rồi-làm-cổng-b). Luật (`match_rules.gd`) và hình chỉ tích hợp sau cổng B.
 
 ## Brief giao vẽ và thiết kế
 

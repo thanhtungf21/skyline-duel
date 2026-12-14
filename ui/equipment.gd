@@ -548,6 +548,7 @@ func _worn_slot(parent: Control, entry: Array, at: Vector2, live: Dictionary) ->
 		tile.set("accessibility_name", entry[1])
 		tile.tooltip_text = entry[1]
 		tile.pressed.connect(_filter_fit_slot.bind(slot))
+		tile.gui_input.connect(_quick_unequip.bind(tile, slot))
 		parent.add_child(tile)
 		tile.draw.connect(_draw_slot_body.bind(tile, slot))
 		if slot == "kit":
@@ -694,6 +695,8 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 		var slot: String = FIT_SLOTS[index]
 		var worn_id: String = demo_gear.get("shirt" if slot == "kit" else slot, "")
 		var hint := "Mở tab Vũ khí" if slot == "weapon" else "Bấm để lọc %s trong túi" % SLOT_NAMES[slot]
+		if not worn_id.is_empty():
+			hint += " · chuột phải để tháo"
 		fit_tiles[index].tooltip_text = "%s · %s\n%s" % [SLOT_NAMES[slot],
 			"Trống" if worn_id.is_empty() else Catalog.item(worn_id).get("name", worn_id), hint]
 		fit_tiles[index].queue_redraw()
@@ -748,7 +751,7 @@ func _draw_fit_slot(overlay: Control, slot: String) -> void:
 
 func _filter_fit_slot(slot: String) -> void:
 	if slot == "weapon":
-		show_owned(Catalog.demo_loadout(draft).weapon)
+		show_owned(Catalog.demo_loadout(draft).get("weapon", ""))
 		return
 	if bag_tab != "clothes":
 		_set_bag_tab("clothes")
@@ -943,6 +946,31 @@ func _wears_hint() -> bool:
 	if slot.is_empty() or not Catalog.can_equip(selected_id) or not _fits(selected_id) or not Profile.is_active(record):
 		return false
 	return not (Catalog.wears_clothing_parts(draft, selected_id) if slot == "kit" else draft.get(slot) == selected_id)
+
+
+## Right click on a worn slot takes that item off and saves at once, like the Tháo button (2026-12-14).
+## Taking the weapon off leaves the slot empty; the room then refuses to start until one is worn.
+func _quick_unequip(event: InputEvent, tile: Button, slot: String) -> void:
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	tile.accept_event()
+	if event.pressed:
+		unequip_slot(slot)
+
+
+## Takes off what the slot wears; false when it is already empty.
+func unequip_slot(slot: String) -> bool:
+	var key := "shirt" if slot == "kit" else slot
+	var worn_id: String = draft.get(key, "")
+	if worn_id.is_empty():
+		return false
+	if slot == "kit":
+		for part in ["shirt", "pants", "boots"]:
+			draft.erase(part)
+	else:
+		draft.erase(key)
+	_save("Đã tháo %s." % String(_definition(worn_id).get("name", worn_id)).get_slice(" · ", 0))
+	return true
 
 
 func _quick_equip(event: InputEvent, card: Button, index: int) -> void:
@@ -1213,7 +1241,7 @@ func _refresh_bag() -> void:
 		if bag_tab == "weapons":
 			detail_status.text = "Đang trang bị" if worn else ""
 			# A hidden saved weapon falls back to the demo default, which the match then uses.
-			if not worn and demo_gear.weapon == selected_id:
+			if not worn and demo_gear.get("weapon") == selected_id:
 				detail_status.text = "Đang dùng · vũ khí mặc định"
 	if not weapon.is_empty():
 		detail_type.text = "Góc bắn %d–%d°" % [weapon.angles[0], weapon.angles[1]]

@@ -273,8 +273,20 @@ Lệch so với concept: chưa có icon Mời, Đổi đội, Rời phòng, Ch�
 ## Thẻ ghế gọn và vũ khí trong Túi (2026-12-10)
 
 - **Một thẻ ghế cho cả Trận đơn, Khiêu chiến và Phòng tập**: lưới 2×2, 158×150 (Khiêu chiến 158×134, vì có hàng chip đội phía trên). Avatar ở nửa trái (đã thu 75% bằng `FigureStage.FIT_SHARE`), ô vũ khí 44×44 chỉ có icon ở bên phải avatar, tên người chơi và dòng "Lv · HP" ở đáy. Dòng chữ tên vũ khí đã bỏ; tag "Chủ phòng" và "Đã chuẩn bị" thu thành "Chủ" và "Sẵn" (tooltip giữ chữ đầy đủ). Thẻ lớn 160×302 cũ đã xóa.
-- **Đổi vũ khí chỉ ở khung Túi**: dropdown tên vũ khí đã thay bằng hàng ô icon (`ui/weapon_slots.gd`), ô đang chọn viền cam và mang viền hạng +4/+8/+12. Ô vũ khí trên thẻ ghế chỉ để xem, tooltip ghi "đổi trong Túi".
+- **Đổi vũ khí chỉ ở khung Túi** (đã thay bởi [vũ khí lấy từ Túi](#vũ-khí-lấy-từ-túi-2026-12-14)): dropdown tên vũ khí đã thay bằng hàng ô icon (`ui/weapon_slots.gd`, đã xóa), ô đang chọn viền cam và mang viền hạng +4/+8/+12. Ô vũ khí trên thẻ ghế chỉ để xem, tooltip ghi "đổi trong Túi".
 - **Nguồn đối chiếu**: Gunny 4.1 `room/view/RoomPlayerItem.as` (ghế có nhân vật cầm súng, cấp, tên, biểu tượng chủ phòng và sẵn sàng). Gunny Mobile không tìm được nguồn.
+
+## Vũ khí lấy từ Túi (2026-12-14)
+
+Người dùng chốt phương án A qua `ui-flow`: vũ khí vào trận là vũ khí đang trang bị trong Túi (màn `ui/equipment.gd`), Phòng chờ không chọn vũ khí. Đối chiếu Gunny 4.1 `room/view/RoomPlayerItem.as`: ghế hiện nhân vật cầm sẵn súng đang trang bị, súng đổi ở Túi.
+
+- **P1** đọc `Profile.loadout` mỗi lần mở Phòng, kể cả khi về từ trận. Vũ khí ẩn khỏi demo vẫn quy về Sấm Sét (`Catalog.demo_loadout`). Không đeo vũ khí thì loadout để trống.
+- **P2** không có Túi, dùng Sấm Sét (`Catalog.DEMO_DEFAULT_WEAPON`). Tooltip ô vũ khí ghi "vũ khí mặc định của P2".
+- **Công bằng** dùng chính vũ khí trong Túi với chỉ số chuẩn, không còn cho chọn vũ khí chưa sở hữu.
+- **Chưa trang bị vũ khí**: nút Bắt đầu (hoặc Vào phòng tập) khóa ở mọi chế độ, nhãn dưới nút ghi "Chưa trang bị vũ khí · trang bị trong Túi", tooltip chỉ cách mở Túi. Ô vũ khí trên thẻ ghế P1 viền cam, có dấu "!". Bấm Enter khi khóa chỉ hiện thông báo.
+- **Túi**: chuột phải vào ô đang đeo (mũ, tóc, áo, kính, Set, vũ khí) để tháo và lưu ngay, như nút Tháo (`unequip_slot`). Tooltip ô đeo thêm "chuột phải để tháo".
+- Khung Túi của Phòng bỏ hàng "Vũ khí · bấm để đổi"; phần "Mang vào trận" và Đạo cụ dời lên. Đã xóa `ui/weapon_slots.gd`, `_choose_weapon`, `_refresh_weapon_display` và phần giữ vũ khí Công bằng trong `battle/arena.gd`.
+- Kiểm thử trong `tests/ui_smoke.gd`: Phòng không có hàng chọn vũ khí và P1 lấy vũ khí của Túi; P2 dùng Sấm Sét; chuột phải tháo vũ khí và mũ; Phòng khóa Bắt đầu khi không có vũ khí.
 
 ## Nền là tranh Sảnh làm mờ (2026-12-11)
 

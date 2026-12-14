@@ -10,7 +10,6 @@ const Kit = preload("res://ui/room_kit.gd")
 const Bag = preload("res://ui/equipment.gd")
 const Room = preload("res://ui/room_state.gd")
 const Maps = preload("res://battle/duel_map.gd")
-const WeaponSlots = preload("res://ui/weapon_slots.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Stage = preload("res://equipment/figure_stage.gd")
 const GearRank = preload("res://equipment/gear_rank.gd")
@@ -125,7 +124,6 @@ var seat_level_labels: Array[Label] = []
 var bag_title: Label
 var purchase_seat := 0
 var purchase_seat_buttons: Array[Button] = []
-var weapon_selectors: Array[Control] = []
 var setup: Control
 var purchase_buttons: Array[Button] = []
 var purchase_shop_buttons: Array[Button] = []
@@ -147,10 +145,10 @@ var _last_guest_seat := -1
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	if fighter_loadouts.is_empty():
-		fighter_loadouts = [Profile.loadout(Profile.load_profile()), Catalog.starter(1)]
-		for loadout in fighter_loadouts:
-			loadout.weapon = "weapon_lightning"
+	# P1 fights with the weapon worn in the bag, P2 has no bag and takes Sấm Sét (2026-12-14). The
+	# room has no weapon picker: with no weapon worn, Bắt đầu stays locked (`_weapon_problem`).
+	fighter_loadouts = [Profile.loadout(Profile.load_profile()), Catalog.starter(1)]
+	fighter_loadouts[1].weapon = Catalog.DEMO_DEFAULT_WEAPON
 	for index in range(fighter_loadouts.size()):
 		fighter_loadouts[index] = Catalog.demo_loadout(Catalog.playable_loadout(fighter_loadouts[index]))
 	for player in 2:
@@ -395,20 +393,12 @@ func _build_bag(pane: Panel) -> void:
 		_lit_when_pressed(chip)
 		chip.pressed.connect(_select_purchase_seat.bind(seat))
 		purchase_seat_buttons.append(chip)
-	Kit.text(pane, Rect2(10, 32, 200, 20), "Vũ khí · bấm để đổi", 13, Bag.BAG_MUTED)
-	for seat in 2:
-		var row: Control = WeaponSlots.new()
-		row.position = Vector2(10, 54)
-		row.chosen.connect(_choose_weapon.bind(seat))
-		pane.add_child(row)
-		weapon_selectors.append(row)
-		_refresh_weapon_display(seat)
 	setup = Control.new()
 	pane.add_child(setup)
-	Kit.text(setup, Rect2(10, 104, 200, 20), "Mang vào trận · tối đa 3 món", 13, Bag.BAG_MUTED)
+	Kit.text(setup, Rect2(10, 32, 200, 20), "Mang vào trận · tối đa 3 món", 13, Bag.BAG_MUTED)
 	for seat in 2:
 		for slot in 3:
-			var button := Kit.button(setup, Rect2(10 + slot * 68, 126, 62, 54), "+", "slot", 22)
+			var button := Kit.button(setup, Rect2(10 + slot * 68, 54, 62, 54), "+", "slot", 22)
 			button.add_theme_color_override("font_color", Color("#b2905f"))
 			button.set("accessibility_name", "Ô %d túi P%d" % [slot + 1, seat + 1])
 			button.pressed.connect(_remove_purchase.bind(seat, slot))
@@ -421,10 +411,10 @@ func _build_bag(pane: Panel) -> void:
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.add_child(icon)
 			purchase_buttons.append(button)
-	Kit.text(setup, Rect2(10, 186, 200, 20), "Đạo cụ · %d vàng / món" % Economy.BATTLE_ITEM_PRICE, 13, Bag.BAG_MUTED)
+	Kit.text(setup, Rect2(10, 114, 200, 20), "Đạo cụ · %d vàng / món" % Economy.BATTLE_ITEM_PRICE, 13, Bag.BAG_MUTED)
 	for slot in SHOP_ITEMS.size():
 		var item: int = SHOP_ITEMS[slot]
-		var button := Kit.button(setup, Rect2(10 + slot * 68, 208, 62, 66), "", "slot", 13)
+		var button := Kit.button(setup, Rect2(10 + slot * 68, 136, 62, 66), "", "slot", 13)
 		button.tooltip_text = "%s · %d vàng · bấm để thêm vào túi đang xem" % [ITEM_TITLES[item], Economy.BATTLE_ITEM_PRICE]
 		button.set("accessibility_name", "Thêm %s" % ITEM_TITLES[item])
 		button.pressed.connect(_add_purchase.bind(item))
@@ -434,13 +424,13 @@ func _build_bag(pane: Panel) -> void:
 		var title := Kit.text(button, Rect2(0, 40, 62, 20), ITEM_TITLES[item], 13)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		purchase_shop_buttons.append(button)
-	wallet_label = Kit.text(setup, Rect2(10, 278, 200, 20), "", 13)
-	purchase_status = Kit.text(setup, Rect2(10, 298, 200, 42), "", 12, Bag.BAG_MUTED)
+	wallet_label = Kit.text(setup, Rect2(10, 206, 200, 20), "", 13)
+	purchase_status = Kit.text(setup, Rect2(10, 226, 200, 42), "", 12, Bag.BAG_MUTED)
 	purchase_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	purchase_status.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	purchase_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	purchase_status.tooltip_text = "Ví P1 trả cho cả hai túi khi vào trận. Mỗi ô dùng một lần; không hoàn khi thoát hoặc chơi lại."
-	practice_note = Kit.text(pane, Rect2(10, 100, 200, 120), "Phòng tập không mang đạo cụ mua. Bật kỹ năng và đổi gió ngay trong trận.", 14, Bag.BAG_MUTED)
+	practice_note = Kit.text(pane, Rect2(10, 32, 200, 120), "Phòng tập không mang đạo cụ mua. Bật kỹ năng và đổi gió ngay trong trận.", 14, Bag.BAG_MUTED)
 	practice_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	practice_note.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	practice_note.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -510,8 +500,6 @@ func _set_fair_mode(enabled: bool) -> void:
 	fair_mode = enabled
 	for index in fair_buttons.size():
 		fair_buttons[index].set_pressed_no_signal(index == (1 if enabled else 0))
-	for seat in weapon_selectors.size():
-		_refresh_weapon_display(seat)
 	_refresh_levels()
 
 
@@ -528,6 +516,9 @@ func _on_main_pressed() -> void:
 		return
 	match state.phase:
 		Room.Phase.WAITING:
+			if not _weapon_problem().is_empty():
+				_show_toast(_weapon_problem())
+				return
 			if state.start():
 				_launch()
 		Room.Phase.SEARCHING:
@@ -561,10 +552,10 @@ func _remove_purchase(seat: int, slot: int) -> void:
 	_refresh_purchases()
 
 
-func _choose_weapon(id: String, seat: int) -> void:
-	fighter_loadouts[seat]["weapon"] = id
-	_refresh_weapon_display(seat)
-	_refresh_levels()
+## Why P1 may not start yet because of the weapon, or "" when a weapon is worn. The weapon comes
+## only from the bag (2026-12-14).
+func _weapon_problem() -> String:
+	return "" if fighter_loadouts[0].has("weapon") else "Chưa trang bị vũ khí · trang bị trong Túi"
 
 
 func launching() -> bool:
@@ -710,8 +701,14 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 		# The weapon slot sits right of the figure, level with its middle.
 		var middle := (CARD_EDGE + card.size.y - CARD_FOOT) * 0.5
 		weapon.position = Vector2(card.size.x - WEAPON_SLOT.x - CARD_EDGE, middle - WEAPON_SLOT.y * 0.5 + 8.0)
-		weapon.tooltip_text = "%s · đổi trong Túi" % Catalog.item(fighter_loadouts[player].weapon).name
-		weapon.set("accessibility_name", "Vũ khí P%d: %s" % [player + 1, Catalog.item(fighter_loadouts[player].weapon).name])
+		var weapon_name: String = Catalog.item(fighter_loadouts[player].get("weapon", "")).get("name", "")
+		if weapon_name.is_empty():
+			weapon.tooltip_text = "Chưa trang bị vũ khí · trang bị trong Túi"
+		elif player == 0:
+			weapon.tooltip_text = "%s · đổi trong Túi" % weapon_name
+		else:
+			weapon.tooltip_text = "%s · vũ khí mặc định của P%d" % [weapon_name, player + 1]
+		weapon.set("accessibility_name", "Vũ khí P%d: %s" % [player + 1, weapon_name if not weapon_name.is_empty() else "chưa trang bị"])
 		weapon.queue_redraw()
 	else:
 		empty.position = Vector2(0, 26 if info.state == Room.Seat.OPEN else 0)
@@ -845,8 +842,6 @@ func _refresh_bag() -> void:
 	for seat in 2:
 		purchase_seat_buttons[seat].visible = challenge
 		purchase_seat_buttons[seat].set_pressed_no_signal(seat == purchase_seat)
-		weapon_selectors[seat].visible = seat == purchase_seat
-		weapon_selectors[seat].disabled = state.loadout_locked(seat)
 	setup.visible = not practice
 	practice_note.visible = practice
 	var locked := state.loadout_locked(purchase_seat)
@@ -883,7 +878,12 @@ func _refresh_main() -> void:
 	play_button.disabled = false
 	match phase:
 		Room.Phase.WAITING:
-			if mode == Mode.PRACTICE:
+			if not _weapon_problem().is_empty():
+				play_button.text = "Bắt đầu" if mode != Mode.PRACTICE else "Vào phòng tập  ›"
+				play_button.disabled = true
+				Kit.set_tone(play_button, "gold")
+				play_caption.text = _weapon_problem()
+			elif mode == Mode.PRACTICE:
 				play_button.text = "Vào phòng tập  ›"
 				Kit.set_tone(play_button, "gold")
 				play_caption.text = "Bắn bia · %s" % NAMES[selected_map]
@@ -897,7 +897,8 @@ func _refresh_main() -> void:
 				play_button.disabled = true
 				Kit.set_tone(play_button, "gold")
 				play_caption.text = state.block_reason()
-			play_button.tooltip_text = "Enter"
+			play_button.tooltip_text = "Enter" if _weapon_problem().is_empty() \
+				else "%s.\nMở Túi ở Sảnh, chọn vũ khí rồi bấm Trang bị." % _weapon_problem()
 		Room.Phase.SEARCHING:
 			play_button.text = "Hủy  %s" % Room.clock(state.searched)
 			Kit.set_tone(play_button, "red")
@@ -938,27 +939,6 @@ func _refresh_motion() -> void:
 	_last_guest_seat = guest_seat
 
 
-func _refresh_weapon_display(seat: int) -> void:
-	var row: Control = weapon_selectors[seat]
-	var profile := Profile.load_profile() if seat == 0 else {}
-	var offered := PackedStringArray()
-	var tiers := {}
-	for id in Catalog.DEMO_WEAPONS:
-		if seat == 0 and not fair_mode and id not in [Catalog.DEMO_DEFAULT_WEAPON, "weapon_cannon"] and not Profile.is_active(Profile.item_record(profile, id)):
-			continue
-		offered.append(id)
-		if seat == 0 and not fair_mode:
-			tiers[id] = GearRank.tier_for(Economy.weapon_level(profile, Catalog.item(id)))
-	var chosen: String = fighter_loadouts[seat].weapon
-	if chosen not in offered:
-		chosen = Catalog.DEMO_DEFAULT_WEAPON
-		fighter_loadouts[seat].weapon = chosen
-	row.set_options(offered, chosen, tiers)
-	var look := fighter_loadouts[seat].duplicate(true)
-	look.weapon = chosen
-	rigs[seat].loadout = Catalog.fitting_look(look)
-
-
 # --- Draw -----------------------------------------------------------------------------------------
 
 func _draw_seat(card: Panel, seat: int) -> void:
@@ -985,8 +965,14 @@ func _draw_weapon_slot(slot: Control, card: Panel) -> void:
 	if player < 0 or player >= fighter_loadouts.size():
 		return
 	var rect := Rect2(Vector2.ZERO, slot.size)
+	var weapon: String = fighter_loadouts[player].get("weapon", "")
+	if weapon.is_empty():
+		# No weapon worn: an orange-rimmed empty slot with "!", matching the locked Bắt đầu.
+		slot.draw_style_box(Kit.box(Bag.BAG_CREAM, Bag.BAG_ORANGE, 8, 2), rect)
+		slot.draw_string(Kit.SERIF, Vector2(0, rect.size.y * 0.5 + 9), "!", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 26, Bag.BAG_ORANGE)
+		return
 	slot.draw_style_box(Kit.box(Bag.BAG_CREAM, Bag.BAG_SLOT_EDGE, 8, 2), rect)
-	slot.draw_texture_rect(Catalog.icon(fighter_loadouts[player].weapon), rect.grow(-5), false)
+	slot.draw_texture_rect(Catalog.icon(weapon), rect.grow(-5), false)
 	GearRank.slot_border(slot, rank_tiers[player])
 
 

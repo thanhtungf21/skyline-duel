@@ -7,7 +7,7 @@
 | Mục | Cài đặt mặc định |
 | --- | --- |
 | Người chơi | Hai người thật dùng chung máy theo lượt. P1 và P2 là hai ghế khách của trận. Bên đang ngắm nhận điều khiển. |
-| Phòng | **Đấu 1v1 · Chỉ số thật · Đạo cụ bật**. Công bằng là lựa chọn thứ hai, dùng chỉ số chuẩn và 1.000 HP; cả hai ghế được chọn vũ khí demo với cơ chế gốc. Người tổ chức có thể tắt đạo cụ cho cả hai để so đối chứng. [Ba vũ khí demo](sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
+| Phòng | **Đấu 1v1 · Chỉ số thật · Đạo cụ bật**. Công bằng là lựa chọn thứ hai, dùng chỉ số chuẩn và 1.000 HP; P1 dùng vũ khí đang trang bị trong Túi, P2 dùng Sấm Sét, cả hai giữ cơ chế gốc của vũ khí. Người tổ chức có thể tắt đạo cụ cho cả hai để so đối chứng. [Ba vũ khí demo](sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 | Sân | **Cầu Vồng** mặc định trong phòng 1v1 mới, Phòng tập mới và khi mở cảnh trận trực tiếp. Hai ghế xuất phát ở hai sườn vòm và quay vào giữa. Bến Mây và Mái nhà hoàng hôn vẫn chọn được trong phòng. |
 | Chỉ số ban đầu | Mỗi người HP **1.000/1.000**, thể lực **240/240**, Nộ **0/100**, Delay **0**, ATK/DEF/AGI **0**. Góc ngắm ban đầu 45°, chưa tích lực. Khiên, Băng, miễn Băng, Tăng sát thương, Nộ đã bật và lựa chọn đạn đều ở trạng thái trống. |
 | Tài nguyên | Vũ khí chuẩn **220** sát thương nền, bán kính nổ **82**, bán kính hố **34** khi bật phá địa hình. Di chuyển **180** mỗi pha ngắm. Mỗi người có **1 Băng và 1 Bay** khi đạo cụ bật. Chi phí và hệ số lấy từ luật gói cùng bản. |

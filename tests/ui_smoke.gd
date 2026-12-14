@@ -69,7 +69,8 @@ func _run() -> void:
 	_check(current_scene.fair_mode and current_scene.fair_buttons[1].button_pressed
 		and not current_scene.fair_buttons[0].button_pressed and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "The room can switch to fair stats")
 	_check(current_scene.mode_buttons[0].button_pressed, "The stat rule does not change the mode tab")
-	_check(not current_scene.weapon_selectors[0].disabled, "Fair mode permits weapon selection")
+	_check(current_scene.get("weapon_selectors") == null and current_scene.fighter_loadouts[0].get("weapon")
+		== Profile.loadout(Profile.load_profile()).get("weapon"), "The room has no weapon picker and P1 takes the bag's weapon")
 	await _mouse_click(current_scene.fair_buttons[0].get_global_rect().get_center())
 	await _mouse_click(room.play_button.get_global_rect().get_center())
 	_check(room.state.phase == Room.Phase.SEARCHING and room.play_button.text.begins_with("Hủy") and room.versus.visible
@@ -90,8 +91,8 @@ func _run() -> void:
 		and temple_button.get_rect().end.y < room.info_rows[0].position.y,
 		"Five map buttons fit in two rows above the room info")
 	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
-	_check(not room.play_button.disabled and room.weapon_selectors[1].disabled
-		and room.seat_cards[room.state.seat_of(1)].get_node("Ready").visible, "P2 Chuẩn bị unlocks Bắt đầu and locks P2's weapon")
+	_check(not room.play_button.disabled
+		and room.seat_cards[room.state.seat_of(1)].get_node("Ready").visible, "P2 Chuẩn bị unlocks Bắt đầu")
 	room.map_buttons[Maps.Id.SKYPORT].grab_focus()
 	_key(KEY_ENTER, true)
 	_key(KEY_ENTER, false)
@@ -876,32 +877,20 @@ func _check_room_weapons(room) -> void:
 	var legacy := {"weapon": "weapon_fruit"}
 	_check(Catalog.demo_loadout(legacy).weapon == Catalog.DEMO_DEFAULT_WEAPON
 		and legacy.weapon == "weapon_fruit", "A legacy weapon falls back to Cannon for the demo without rewriting the loadout")
+	_check(not Catalog.demo_loadout({"hat": "hat_chieftain"}).has("weapon"), "No worn weapon stays empty for the room to refuse")
 	# Chest-only weapons (Búa Minotaur, Boomerang) show on the player's seat only once won; the guest seat lists all.
 	var chest_only := Catalog.DEMO_WEAPONS.filter(func(id: String) -> bool:
 		return Catalog.item(id).get("acquisition", "") == "chest")
 	_check(chest_only == ["weapon_minotaur", "weapon_boomerang"], "Búa Minotaur and Boomerang come only from the chest")
-	for seat in 2:
-		var row = room.weapon_selectors[seat]
-		var listed: Array = []
-		for id: String in Catalog.DEMO_WEAPONS:
-			if seat == 1 or room.fair_mode or id not in chest_only \
-					or not Profile.item_record(Profile.load_profile(), id).is_empty():
-				listed.append(id)
-		_check(Array(row.ids) == listed, "The room lists the demo weapons the seat may use (%s)" % [row.ids])
-		var wanted := ["weapon_lightning", "weapon_grenade"][seat] as String
-		row.choose(wanted)
-		_check(room.fighter_loadouts[seat].get("weapon") == wanted, "Room selects weapon per seat")
+	# P1 fights with the bag's weapon, P2 with Sấm Sét; the room offers no picker (2026-12-14).
+	_check(room.fighter_loadouts[1].get("weapon") == Catalog.DEMO_DEFAULT_WEAPON, "P2 takes Sấm Sét by default")
+	room.fighter_loadouts[0].weapon = "weapon_lightning"
+	room.fighter_loadouts[1].weapon = "weapon_grenade"
 	_check(Profile.update(func(data: Dictionary) -> Error:
 		data.stones[Stones.key("enhance", 2)] = Stones.count(data, Stones.key("enhance", 2)) + 1
 		return OK) == OK, "The room fixture holds a sure-hit enhancement stone")
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_lightning",
-		Stones.key("enhance", 2), "room-weapon-enhancement") == OK, "The selected weapon can be enhanced")
-	room._set_fair_mode(true)
-	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].selected == "weapon_lightning",
-		"Fair room keeps the selected weapon available")
-	room._set_fair_mode(false)
-	_check(not room.weapon_selectors[0].disabled and room.weapon_selectors[0].selected == "weapon_lightning",
-		"Actual-stats mode restores the chosen weapon")
+		Stones.key("enhance", 2), "room-weapon-enhancement") == OK, "The worn weapon can be enhanced")
 	var fair = load("res://battle/skyport.tscn").instantiate()
 	fair.fair_mode = true
 	fair.fighter_loadouts = room.fighter_loadouts.duplicate(true)
@@ -1518,6 +1507,24 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.fit_tiles[5].get_global_rect().get_center())
 	_check(browser.bag_tab == "weapons" and browser.selected_id == Catalog.demo_loadout(browser.draft).weapon,
 		"The weapon slot opens the Weapons tab on the staged weapon")
+	var worn_weapon: String = browser.draft.get("weapon", "")
+	await _mouse_click(browser.fit_tiles[5].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(not worn_weapon.is_empty() and not browser.draft.has("weapon")
+		and not Profile.loadout(Profile.load_profile()).has("weapon") and browser.status.text.begins_with("Đã tháo"),
+		"Right click on the worn weapon slot takes the weapon off and saves")
+	_check(not browser.unequip_slot("weapon"), "An empty slot has nothing to take off")
+	var bare = load("res://ui/hub.tscn").instantiate()
+	root.add_child(bare)
+	await _frames(2)
+	_check(bare.play_button.disabled and bare.play_caption.text == "Chưa trang bị vũ khí · trang bị trong Túi"
+		and "Túi" in bare.play_button.tooltip_text, "With no weapon worn the room locks Bắt đầu and says why")
+	bare._on_main_pressed()
+	_check(bare.state.phase == Room.Phase.WAITING and bare.toast.visible, "Pressing Bắt đầu without a weapon only shows the reason")
+	bare.queue_free()
+	await _frames(2)
+	await _mouse_click(browser.fit_tiles[0].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	_check(not browser.draft.has("hat") or saved.get("hat", "").is_empty(), "Right click takes off the worn hat too")
+	await _restore_bag(browser, saved)
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	# SD-16: the shop is its own full-screen panel with a fitting room and a cart.

@@ -22,7 +22,7 @@ Tầm dưới đây nội suy tại cao độ nòng khi gió lặng. Một ô tr
 | 80% | 2.346 · 24,4 ô | 2.469 · 25,7 ô | 1.736 · 18,1 ô | 1.105 · 11,5 ô |
 | 90% | 2.885 · 30,1 ô | 3.004 · 31,3 ô | 2.095 · 21,8 ô | 1.330 · 13,9 ô |
 
-Tầm đo từ đầu nòng, và bệ có thể khác cao độ. Trên Bến Mây, cầm Pháo, 45° ở 44% và 65° ở 54% trúng thẳng đối thủ khi gió lặng. [Kiểm thử](../../tests/match_rules_items.gd)
+Tầm đo từ đầu nòng, và bệ có thể khác cao độ. Trên Đền Đỉnh Gió, cầm Sấm Sét, 45° ở 48% và 65° ở 58% trúng thẳng đối thủ khi gió lặng. [Kiểm thử](../../tests/match_rules_items.gd)
 
 ## Điểm phóng
 
@@ -48,6 +48,6 @@ x3 và Pow ba tia (Pháo, Sấm Sét, Giỏ Đồ khi bật Nộ) phóng ba viê
 - Mỗi viên bên dò tầm theo cùng mô hình lực cản để chụm với viên giữa trên mặt phẳng ngang nòng khi không gió.
 - Mỗi viên bên chỉ được lệch tối đa ±17% so với vận tốc viên giữa. Khi một viên cần lệch hơn mức này, cả hai viên bên cùng chỉ nhận một phần phần bù theo cùng tỉ lệ, nên ba viên chỉ chụm một phần.
 - Góc gần giới hạn cần bù nhiều hơn và ba viên có thể tách khi chạm trần ±17%. Lực cản làm độ bù phụ thuộc cả góc lẫn lực.
-- Gió và chênh cao vẫn tách ba viên vì thời gian bay khác nhau. Tháp ở Bến Mây vẫn chặn viên thấp khi bắn góc thấp.
+- Gió và chênh cao vẫn tách ba viên vì thời gian bay khác nhau. Cổng giữa Đền Đỉnh Gió vẫn chặn viên thấp khi bắn góc thấp (20° ở 40% chạm mái cổng).
 
 [Ảnh luật đồng bộ ở mọi góc](../../screenshots/sd-08/dong-bo-3-tia/00-tong-hop.png) · [Ảnh bản bù từ 45°](../../screenshots/sd-08/dan-3-tia/0-tong-hop.png) · [Kiểm thử](../../tests/match_rules_items.gd)

@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Capture scenario (docs/workflow/screenshots.md): Cannon and Lightning beam shots on Skyport,
+## Capture scenario (docs/workflow/screenshots.md): Cannon and Lightning beam shots on the default map,
 ## normal and Pow, full and reduced motion, in flight and at impact; then Freeze and Teleport
 ## ammo to show they keep their own look. Uses the real match rules for flight and impact.
 ## Run with tools/capture-script.sh res://tools/captures/sd11_dan_tia.gd [output-dir].
@@ -30,7 +30,7 @@ func _save(name: String) -> void:
 
 
 func _open(weapon: String) -> void:
-	arena = load("res://battle/skyport.tscn").instantiate()
+	arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.map_id = 1
 	arena.fair_mode = false
 	var first := Catalog.starter()

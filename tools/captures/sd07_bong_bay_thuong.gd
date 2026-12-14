@@ -30,12 +30,12 @@ func _save(name: String) -> void:
 		assert(image.save_png("%s/%s-%d.png" % [output, name, size.x]) == OK)
 
 
-func _capture(is_rainbow: bool) -> void:
-	var tag := "cau-vong" if is_rainbow else "ben-may"
-	arena = load("res://battle/rainbow.tscn" if is_rainbow else "res://battle/skyport.tscn").instantiate()
+func _capture(is_primary: bool) -> void:
+	var tag := "den-gio" if is_primary else "tau-may"
+	arena = load("res://battle/wind_temple.tscn" if is_primary else "res://battle/skytrain.tscn").instantiate()
 	arena.fair_mode = false
 	var first := Catalog.starter()
-	first.weapon = "weapon_cannon" if is_rainbow else "weapon_lightning"
+	first.weapon = "weapon_cannon" if is_primary else "weapon_lightning"
 	arena.fighter_loadouts.append(first)
 	arena.fighter_loadouts.append(Catalog.starter(1))
 	root.add_child(arena)
@@ -46,14 +46,14 @@ func _capture(is_rainbow: bool) -> void:
 	arena._snap_camera()
 	arena.angle = 45.0
 	arena._start_charge(arena.ChargeSource.BUTTON)
-	arena.power = 0.50 if is_rainbow else 0.36
+	arena.power = 0.50 if is_primary else 0.36
 	arena._release_charge(arena.ChargeSource.BUTTON)
-	for frame in (20 if is_rainbow else 30):
+	for frame in (20 if is_primary else 30):
 		await physics_frame
 	arena.set_physics_process(false)
 	var camera_offset: Vector2 = arena.position
 	var camera_center: Vector2 = arena.camera_center
-	var anchor: Vector2 = (Vector2(421, 226) if is_rainbow else Vector2(480, 275)) - camera_offset
+	var anchor: Vector2 = (Vector2(421, 226) if is_primary else Vector2(480, 275)) - camera_offset
 	var fx = arena._balloon_fx
 	var hud = arena.hud
 	fx.set_process(false)

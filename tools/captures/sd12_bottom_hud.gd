@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Capture the bottom toolbar in a duel and the practice range.
-const Arena = preload("res://battle/rainbow.tscn")
+const Arena = preload("res://battle/wind_temple.tscn")
 const Rules = preload("res://battle/match_rules.gd")
 const SIZES := [Vector2i(960, 540), Vector2i(640, 360)]
 

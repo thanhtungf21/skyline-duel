@@ -6,7 +6,7 @@ const Rules = preload("res://battle/match_rules.gd")
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out_dir := args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://captures")
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	root.add_child(arena)
 	for i in 4:
 		await process_frame

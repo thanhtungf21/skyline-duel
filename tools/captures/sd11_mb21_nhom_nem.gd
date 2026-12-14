@@ -1,8 +1,8 @@
 extends SceneTree
-## MB-21 B3 · isolated preview using RainbowArt, MatchRules and the current avatar painters.
+## MB-21 B3 · isolated preview using the default map art, MatchRules and the current avatar painters.
 const MAP = preload("res://battle/duel_map.gd")
 const RULES = preload("res://battle/match_rules.gd")
-const RAINBOW = preload("res://battle/rainbow_art.gd")
+const RAINBOW = preload("res://battle/wind_temple_art.gd")
 const RIG = preload("res://equipment/battle_avatar.gd")
 const HAND = preload("res://equipment/hand_layer.gd")
 const CATALOG = preload("res://equipment/catalog.gd")
@@ -300,7 +300,7 @@ func _rules(seat: int, launch: Array, pow_shot: bool) -> RULES:
 	combat.launch_point = launch
 	combat.crit = 0.0
 	var loadouts: Array[Dictionary] = [combat, combat]
-	var state := RULES.new(21, MAP.Id.RAINBOW, false, true, 0, 0, loadouts)
+	var state := RULES.new(21, MAP.DEFAULT_MAP, false, true, 0, 0, loadouts)
 	state.active = seat
 	state.wind = 0.0
 	if pow_shot:

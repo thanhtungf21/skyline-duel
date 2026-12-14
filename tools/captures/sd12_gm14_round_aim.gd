@@ -37,7 +37,7 @@ func _run() -> void:
 	out_dir = args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://captures")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	root.size = Vector2i(960, 540)
-	arena = load("res://battle/skyport.tscn").instantiate()
+	arena = load("res://battle/wind_temple.tscn").instantiate()
 	root.add_child(arena)
 	await process_frame
 	arena.set_physics_process(true)

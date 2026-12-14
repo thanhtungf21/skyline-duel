@@ -6,7 +6,7 @@ Game bắn tọa độ 2D theo lượt. Hai người chơi trên cùng thiết b
 
 ## Chạy và chơi
 
-Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lệnh ngay sau khi clone, chạy `godot --headless --path . --editor --import` một lần để nhập tài nguyên, rồi chạy `godot --path .`. Phòng mới và cảnh trận mở mặc định trên **Cầu Vồng**; có thể đổi sang **Bến Mây** hoặc **Mái nhà hoàng hôn** trong phòng chọn sân rồi nhấn **Vào trận**.
+Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lệnh ngay sau khi clone, chạy `godot --headless --path . --editor --import` một lần để nhập tài nguyên, rồi chạy `godot --path .`. Phòng mới và cảnh trận mở mặc định trên **Đền Đỉnh Gió**; có thể đổi sang **Đoàn Tàu Mây** trong phòng chọn sân (ba sân cũ Cầu Vồng, Bến Mây, Mái nhà đã [lưu trữ](art/archive/map-cu/README.md)) rồi nhấn **Vào trận**.
 
 | Thao tác | Bàn phím | Nút trên màn hình |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Mở `project.godot` bằng Godot 4 rồi nhấn **F5**. Nếu dùng dòng lện
 
 HUD hiển thị lượt, máu, thể lực và hướng gió. Sân rộng gấp 1,5 màn hình và camera cuộn theo lượt và theo đạn. Bản đồ nhỏ đánh dấu hai người chơi, vật cản, viên đạn và khung màn hình chia 10 ô để đo khoảng cách. Bấm hoặc kéo bản đồ nhỏ, hoặc bấm V, để xem chỗ khác. Thanh lực lưu vạch của phát vừa bắn để căn phát tiếp theo. Gió tác động theo chiều chỉ trên HUD và sát thương giảm theo khoảng cách đến điểm nổ.
 
-[Xem phòng chọn sân](screenshots/sd-02/phong-va-tran/01-phong-chon-san-960.png) · [Xem trận ở Cầu Vồng](screenshots/sd-02/phong-va-tran/02-tran-cau-vong-960.png) · [Xem HUD khi tích lực](screenshots/hud/02-tich-luc.png)
+[Xem phòng chọn sân](screenshots/sd-02/phong-va-tran/01-phong-chon-san-960.png) · [Xem trận ở Cầu Vồng cũ](screenshots/sd-02/phong-va-tran/02-tran-cau-vong-960.png) · [Xem HUD khi tích lực](screenshots/hud/02-tich-luc.png)
 
 ## Cơ chế gameplay
 
@@ -36,7 +36,7 @@ HUD hiển thị lượt, máu, thể lực và hướng gió. Sân rộng gấp
 | **Đạo cụ, Khiên và Băng** | +1/+2 tăng số lần bắn, x3 tỏa ba tia, Bay đổi vị trí, Băng khóa tối đa hai lượt, Hạt nhân nổ rộng ×1,75 và khoét hố 90 px. Khiên giảm một nửa sát thương nhận vào và tốn 85 thể lực. +30% và +50% cộng dồn. [Chi phí và tổ hợp](docs/rules/health-and-skills.md#đạo-cụ) | [Danh mục và đối chiếu SD-12](docs/plan/sd-12-gunny-mechanics.md#gm-8--danh-mục-đạo-cụ-theo-gunny) |
 | **Nộ, Pow, sát thương và chí mạng** | Bắn, mất HP do đối thủ và chủ động bỏ lượt tích Nộ. Khi đầy, Nộ kích hoạt Pow của vũ khí. Công, Thủ và May mắn tác động lên sát thương. [Luật Nộ](docs/rules/health-and-skills.md#nộ) · [Máu và chí mạng](docs/rules/health-and-skills.md) | [DDTank 4.1 · Sát thương và chí mạng](docs/design/gunny-reference-sources.md#ddtank-41-cho-skyline-duel) · [Gunny Java · Bpow và hiệu ứng nổ](docs/design/gunny-reference-sources.md#gunny-java-7922-cho-skyline-duel) |
 | **HP, kinh nghiệm, trang bị và cường hóa** | 1v1 local đọc HP theo cấp và trang bị. Cấu hình mặc định và bia tập dùng 1.000 HP. Phòng Công bằng đã có, mặc định bật. Túi, Xưởng và thưởng sau trận đã có. [Cấp và HP](docs/plan/sd-13-level-and-hp.md) · [Trang bị và Xưởng](docs/plan/sd-11-equipment.md) | [Hai Xưởng rèn và đá cấp 5](docs/design/gunny-reference-sources.md#cường-hóa-trang-bị) · [Bảng HP và kinh nghiệm DDTank](docs/plan/sd-13-level-and-hp.md#cơ-chế-gunny-ddtank) |
-| **Địa hình phá được và PvP qua mạng** | Đạn khoét vật cản và cập nhật va chạm. Trong 1v1, sàn chính Bến Mây khoét xuyên được: hết mặt đỡ thì rơi khỏi sân và thua, hai bên cùng về 0 trong một vụ nổ thì hòa. Mặt nạ lưới và PvP qua mạng còn trong kế hoạch. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) · [Địa hình SD-09](docs/plan/sd-09-terrain-interface.md) · [PvP SD-06](docs/plan/sd-06-room-pvp.md) | [Gunny Java · Hố nổ, đồng bộ phát bắn và nối lại](docs/design/gunny-reference-sources.md#gunny-java-7922-cho-skyline-duel) |
+| **Địa hình phá được và PvP qua mạng** | Đạn khoét vật cản và cập nhật va chạm. Trong 1v1, hai sân ảnh không có sàn chung: hết mặt đỡ thì rơi khỏi sân và thua, hai bên cùng về 0 trong một vụ nổ thì hòa. Mặt nạ lưới và PvP qua mạng còn trong kế hoạch. [Luật rơi](docs/rules/match-flow.md#rơi-sau-vụ-nổ-sd-09) · [Địa hình SD-09](docs/plan/sd-09-terrain-interface.md) · [PvP SD-06](docs/plan/sd-06-room-pvp.md) | [Gunny Java · Hố nổ, đồng bộ phát bắn và nối lại](docs/design/gunny-reference-sources.md#gunny-java-7922-cho-skyline-duel) |
 
 [Các cơ chế Gunny còn thiếu hoặc mới có một phần](docs/design/gunny-reference-sources.md#các-cơ-chế-trận-còn-thiếu).
 

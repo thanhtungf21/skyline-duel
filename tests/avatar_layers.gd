@@ -255,7 +255,7 @@ func _check_prone_ground_pose() -> void:
 
 
 func _check_ground_sink() -> void:
-	var duel := MatchRules.new(1, Maps.Id.RAINBOW)
+	var duel := MatchRules.new(1, Maps.DEFAULT_MAP)
 	var rig := BattleRig.new(Catalog.starter(), Color.WHITE)
 	for seat in 2:
 		var feet: Vector2 = duel.feet[seat]

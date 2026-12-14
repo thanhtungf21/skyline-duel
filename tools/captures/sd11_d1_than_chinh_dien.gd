@@ -119,7 +119,7 @@ func _run() -> void:
 		await process_frame
 
 	# 07 · match HUD portraits.
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.fighter_loadouts.assign([PILOT_GLASSES, PILOT])
 	root.add_child(arena)
 	await process_frame

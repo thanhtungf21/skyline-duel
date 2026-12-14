@@ -31,6 +31,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Body size chuẩn và ma-nơ-canh trang bị](body-size-chuan.md) — Khung cố định và ma-nơ-canh cho tóc, mũ, kính, áo phong cách B; `tools/fit_check.py` chặn lỗi khung, báo phần trăm phủ.
 - [Tỉ lệ nam và nữ từ ảnh tham chiếu](nam-nu-ti-le-tham-chieu.md) — Số đo đầu nam, nữ theo H từ Gunny Java, kết luận cho đầu nữ B (MB-6).
 - [Skill icon đạo cụ](../skills/skyline-item-icon/SKILL.md) — Phong cách SD-07, brief, mẫu prompt, duyệt ở 19 px và tích hợp ô 192×192.
+- [Đánh giá map, chốt Đền Đỉnh Gió (2026-12-14)](map-danh-gia-2026-12-14.md) — Đối chiếu năm map với yêu cầu thiết kế và map cơ bản DDTank41, lý do lưu trữ ba map cũ.
 - [Skill thiết kế sân đấu](../skills/skyline-map-design/SKILL.md) — Quy chuẩn làm map đúc rút từ SD-09: hằng số và cơ chế đã đo, bố cục khối, tranh Codex, rà, cổng B, bảng bài học.
 - [Skill thiết kế trang bị Skyline Duel](../skills/skyline-equipment-art/SKILL.md) — Duyệt preview, đo vị trí đeo theo concept và đối chiếu cùng bộ phối trong Godot.
 - [Skill thiết kế nhân vật trong trận](../skills/skyline-ingame-character/SKILL.md) — Kích thước, hình bóng, ma-nơ-canh và phiếu nghiệm thu Godot cho trang phục và Set.

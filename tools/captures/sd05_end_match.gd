@@ -26,7 +26,7 @@ func _run() -> void:
 	await _save("02-phong-chi-so-that")
 	room.queue_free()
 	await process_frame
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	root.add_child(arena)
 	arena.set_physics_process(false)
 	arena.match_state.turn = 29

@@ -25,7 +25,7 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	out_dir = args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://captures")
 
-	var arena = load("res://battle/rainbow.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.fighter_loadouts.assign([{"weapon": "weapon_fruit"}, {"weapon": "weapon_grenade"}])
 	root.add_child(arena)
 	arena.match_state.wind = 0.0
@@ -58,16 +58,13 @@ func _run() -> void:
 	arena.queue_free()
 	await process_frame
 
-	for scene in ["res://battle/skyport.tscn", "res://battle/rooftop.tscn"]:
-		var other = load(scene).instantiate()
-		root.add_child(other)
-		var name := "06-ben-may" if "skyport" in scene else "07-mai-nha"
-		await _save(name, Vector2i(960, 540))
-		if "skyport" in scene:
-			other.hud.set_help_open(true)
-			await _save("08-huong-dan", Vector2i(960, 540))
-		other.queue_free()
-		await process_frame
+	var other = load("res://battle/skytrain.tscn").instantiate()
+	root.add_child(other)
+	await _save("06-tau-may", Vector2i(960, 540))
+	other.hud.set_help_open(true)
+	await _save("08-huong-dan", Vector2i(960, 540))
+	other.queue_free()
+	await process_frame
 	quit()
 
 

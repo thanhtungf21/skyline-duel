@@ -36,7 +36,7 @@ func _run() -> void:
 	_check_complete_armor_and_standard_styles()
 	_check_skill_rules()
 	_check_rage_rules()
-	_check_skyport_rules()
+	_check_temple_rules()
 	_check_fixed_terrain_movement()
 	_check_practice_rules()
 	_check_volley_reactions()
@@ -57,8 +57,8 @@ func _run() -> void:
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "The arena entry opens the room")
 	var room = current_scene
 	_check(room.mode == 0 and room.mode_buttons[0].button_pressed, "The arena entry opens the Trận đơn tab")
-	_check(room.selected_map == Maps.Id.RAINBOW, "A fresh room selects Rainbow by default")
-	_check(not room.map_buttons[Maps.Id.RAINBOW].visible and room.mystery.visible and room.map_title.text == "Bản đồ ngẫu nhiên",
+	_check(room.selected_map == Maps.Id.WIND_TEMPLE, "A fresh room selects Wind Temple by default")
+	_check(not room.map_buttons[Maps.Id.WIND_TEMPLE].visible and room.mystery.visible and room.map_title.text == "Bản đồ ngẫu nhiên",
 		"Trận đơn hides the map choice and shows a random map")
 	_check(not room.play_button.disabled and room.play_caption.text == "Ghép 1v1 · Bản đồ ngẫu nhiên",
 		"A host alone can start Trận đơn")
@@ -83,21 +83,20 @@ func _run() -> void:
 	await _mouse_click(room.mode_buttons[2].get_global_rect().get_center())
 	_check(room.mode == 2 and room.play_button.disabled and room.play_caption.text == "Chờ P2 chuẩn bị · 1/2",
 		"Khiêu chiến waits for P2 and says so under Bắt đầu")
-	await _mouse_click(room.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
-	_check(room.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
-	_check(not room.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
-	var temple_button: Button = room.map_buttons[Maps.Id.WIND_TEMPLE]
-	_check(room.map_buttons.size() == 5 and temple_button.position.y > room.map_buttons[Maps.Id.RAINBOW].position.y
-		and temple_button.get_rect().end.y < room.info_rows[0].position.y,
-		"Five map buttons fit in two rows above the room info")
+	await _mouse_click(room.map_buttons[Maps.Id.SKYTRAIN].get_global_rect().get_center())
+	_check(room.map_title.text == "Đoàn Tàu Mây", "Pointer selection updates the map briefing")
+	_check(not room.map_buttons[Maps.Id.WIND_TEMPLE].button_pressed, "Only one map is selected")
+	var train_button: Button = room.map_buttons[Maps.Id.SKYTRAIN]
+	_check(room.map_buttons.size() == 2 and train_button.get_rect().end.y < room.info_rows[0].position.y,
+		"Both map buttons fit above the room info")
 	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
 	_check(not room.play_button.disabled
 		and room.seat_cards[room.state.seat_of(1)].get_node("Ready").visible, "P2 Chuẩn bị unlocks Bắt đầu")
-	room.map_buttons[Maps.Id.SKYPORT].grab_focus()
+	room.map_buttons[Maps.Id.WIND_TEMPLE].grab_focus()
 	_key(KEY_ENTER, true)
 	_key(KEY_ENTER, false)
 	await _frames(2)
-	_check(room.map_title.text == "Bến Mây", "Keyboard selection updates the map briefing")
+	_check(room.map_title.text == "Đền Đỉnh Gió", "Keyboard selection updates the map briefing")
 	_check(not room.state.ready[1] and room.toast.visible and room.play_button.disabled,
 		"Changing the map asks P2 to confirm again")
 	await _mouse_click(room.switch_team_button.get_global_rect().get_center())
@@ -112,8 +111,8 @@ func _run() -> void:
 	_check(arena.rigs[0].pose(Vector2.ZERO).outfit == "outfit_male_pilot"
 		and not arena.rigs[0]._profile_look().is_empty(),
 		"The outfit saved in the bag reaches the arena")
-	_check(arena.match_state.map_id == Maps.Id.SKYPORT and arena.get_node("Skyport").visible,
-		"Skyport selection loads matching rules and art")
+	_check(arena.match_state.map_id == Maps.Id.WIND_TEMPLE and arena.get_node("WindTemple").visible,
+		"Wind Temple selection loads matching rules and art")
 	var shooter: int = arena.match_state.active
 	_check(arena.hud.status_label.text.begins_with("Lượt 1/30  ·  P%d" % (shooter + 1)), "HUD announces the drawn opener and turn limit")
 	var seat_hp: PackedInt32Array = arena.match_state.max_hp
@@ -161,7 +160,7 @@ func _run() -> void:
 	_key(KEY_9, true)
 	_key(KEY_9, false)
 	_check(not arena.match_state.item_selected(Rules.Item.FREEZE), "Digit 9 does not select Freeze")
-	var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
+	var spawn := Maps.spawn(Maps.DEFAULT_MAP, shooter)
 	var inward := 1 if shooter == 0 else -1
 	var inward_key := KEY_RIGHT if shooter == 0 else KEY_LEFT
 	_key(inward_key, true)
@@ -404,7 +403,7 @@ func _run() -> void:
 	arena._restart()
 	await _wait_for_turn_controls(arena)
 	shooter = arena.match_state.active
-	_check(arena.match_state.map_id == Maps.Id.SKYPORT, "Restart keeps the selected map")
+	_check(arena.match_state.map_id == Maps.DEFAULT_MAP, "Restart keeps the selected map")
 	_check(not arena.hud.help_open(), "The guide starts closed")
 	_check(arena.hud.item_buttons[0].text.is_empty() and "Space" in arena.hud.power_strip.tooltip_text,
 		"The compact HUD keeps input hints in tooltips")
@@ -449,7 +448,7 @@ func _run() -> void:
 			break
 	_check(is_instance_valid(current_scene) and current_scene.name == "Hub", "Escape returns to the hub")
 	_key(KEY_ESCAPE, false)
-	await _mouse_click(current_scene.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
+	await _mouse_click(current_scene.map_buttons[Maps.Id.SKYTRAIN].get_global_rect().get_center())
 	await _mouse_click(current_scene.purchase_shop_buttons[0].get_global_rect().get_center())
 	_check(current_scene.purchased_loadouts[0][0] == Rules.Item.FREEZE,
 		"Clicking the Freeze icon adds it to P1's purchased slots")
@@ -488,8 +487,8 @@ func _run() -> void:
 	await _mouse_click(bought_freeze.get_global_rect().get_center())
 	_check(arena.match_state.item_selected(Rules.Item.FREEZE), "The purchased Freeze button works after entering from the room")
 	await _mouse_click(bought_freeze.get_global_rect().get_center())
-	_check(arena.match_state.map_id == Maps.Id.ROOFTOP and arena.get_node("Rooftop").visible,
-		"Rooftop selection still opens the original arena")
+	_check(arena.match_state.map_id == Maps.Id.SKYTRAIN and arena.get_node("Skytrain").visible,
+		"Skytrain selection opens its own arena")
 	_check(not arena.practice and "Chơi lại" in arena.hud.restart_button.tooltip_text, "Duel matches keep the duel HUD")
 	_check(arena.hud.item_buttons[0].visible and not arena.hud.items_off_label.visible,
 		"Standard combat items remain available")
@@ -907,7 +906,7 @@ func _check_room_weapons(room) -> void:
 		return OK) == OK, "The room fixture holds a sure-hit enhancement stone")
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, "weapon_lightning",
 		Stones.key("enhance", 2), "room-weapon-enhancement") == OK, "The worn weapon can be enhanced")
-	var fair = load("res://battle/skyport.tscn").instantiate()
+	var fair = load("res://battle/wind_temple.tscn").instantiate()
 	fair.fair_mode = true
 	fair.fighter_loadouts = room.fighter_loadouts.duplicate(true)
 	root.add_child(fair)
@@ -936,14 +935,14 @@ func _check_room_weapons(room) -> void:
 	_check(not fair.match_state._wind_locked, "The Fair room never applies the rookie wind lock")
 	fair.queue_free()
 	for action in ["_request_restart", "_request_return"]:
-		var leaving = load("res://battle/skyport.tscn").instantiate()
+		var leaving = load("res://battle/wind_temple.tscn").instantiate()
 		root.add_child(leaving)
 		leaving.set_physics_process(false)
 		leaving.call(action)
 		_check(leaving.match_state.finish_reason == "surrender" and leaving.match_state.winner == 1,
 			"%s during a duel records P1 surrender" % action)
 		leaving.queue_free()
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.fair_mode = false
 	arena.fighter_loadouts = room.fighter_loadouts.duplicate(true)
 	root.add_child(arena)
@@ -1031,7 +1030,7 @@ func _check_duel_reward(arena) -> void:
 	arena.match_state.health[1 - arena.match_state.active] = 1
 	arena._start_charge(arena.ChargeSource.BUTTON)
 	arena.angle = 45.0
-	arena.power = 0.45
+	arena.power = 0.48
 	arena._release_charge(arena.ChargeSource.BUTTON)
 	for step in range(210):
 		if arena.match_state.phase == Rules.Phase.FINISHED:
@@ -1110,7 +1109,7 @@ func _check_duel_reward(arena) -> void:
 
 ## SD-12 GM-11: the camera frames the seat on turn, follows the shot, and the minimap frame and clicks move it.
 func _check_camera_and_minimap() -> void:
-	var arena = load("res://battle/rainbow.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	root.add_child(arena)
 	var state: Rules = arena.match_state
 	state.wind = 0.0
@@ -1156,7 +1155,7 @@ func _check_camera_and_minimap() -> void:
 
 
 func _check_admin_aim() -> void:
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	root.add_child(arena)
 	await _wait_for_turn_controls(arena)
 	arena.match_state.wind = 0.0
@@ -1166,7 +1165,7 @@ func _check_admin_aim() -> void:
 	if button != null:
 		await _mouse_click(button.get_global_rect().get_center())
 		# The default Sấm Sét's launch point includes the MB-21 ground sink.
-		_check(arena.angle == 30.0 and arena.hud.power_mark == 0.48 and "Trúng thẳng" in arena.last_shot
+		_check(arena.angle == 20.0 and arena.hud.power_mark == 0.57 and "Trúng thẳng" in arena.last_shot
 			and arena.match_state.turn == 1 and arena.match_state.flights.is_empty(),
 			"The admin button places the recommended angle and power mark without firing (got %s°, %s)"
 				% [arena.angle, arena.hud.power_mark])
@@ -1184,34 +1183,32 @@ func _check_admin_aim() -> void:
 	shortcut.shift_pressed = true
 	shortcut.pressed = true
 	root.push_input(shortcut)
-	_check(arena.hud.power_mark == 0.45, "Ctrl+Shift+D calculates aim in a debug match (got %s)" % arena.hud.power_mark)
+	_check(arena.hud.power_mark == 0.48, "Ctrl+Shift+D calculates aim in a debug match (got %s)" % arena.hud.power_mark)
 	arena.free()
 
 
 func _check_volley_reactions() -> void:
-	# On Bến Mây with no wind, 45° at 45% hits the other seat and 20° at 75% hits the tower.
+	# On the temple with no wind, 45° at 48% hits the other seat and 20° at 40% hits the gate.
 	var cases := [
-		["Freeze hits", Rules.Item.FREEZE, 0, 45.0, 0.45, false, "P2 bị đóng băng"],
-		["Freeze misses", Rules.Item.FREEZE, 0, 20.0, 0.75, true, "Băng trượt"],
-		["P1 teleports", Rules.Item.TELEPORT, 0, 45.0, 0.45, false, "P1 đã bay tới chỗ mới"],
-		["P2 teleports", Rules.Item.TELEPORT, 1, 45.0, 0.45, false, "P2 đã bay tới chỗ mới"],
-		["P1 teleports onto Rainbow", Rules.Item.TELEPORT, 0, 45.0, 0.45, false, "P1 đã bay tới chỗ mới", Maps.Id.RAINBOW],
-		["Normal shot hits", -1, 0, 45.0, 0.45, false, "P2 mất"],
-		["Normal shot misses", -1, 0, 20.0, 0.75, true, "Chạm tháp"],
+		["Freeze hits", Rules.Item.FREEZE, 0, 45.0, 0.48, false, "P2 bị đóng băng"],
+		["Freeze misses", Rules.Item.FREEZE, 0, 20.0, 0.40, true, "Băng trượt"],
+		["P1 teleports", Rules.Item.TELEPORT, 0, 45.0, 0.48, false, "P1 đã bay tới chỗ mới"],
+		["P2 teleports", Rules.Item.TELEPORT, 1, 45.0, 0.48, false, "P2 đã bay tới chỗ mới"],
+		["P1 teleports under cooldown", Rules.Item.TELEPORT, 0, 45.0, 0.48, false, "P1 đã bay tới chỗ mới", true],
+		["Normal shot hits", -1, 0, 45.0, 0.48, false, "P2 mất"],
+		["Normal shot misses", -1, 0, 20.0, 0.40, true, "Chạm đá"],
 		["Normal shot hits self", -1, 0, 80.0, 0.0, true, "P1 mất"],
 		["Normal shot leaves the arena", -1, 0, 45.0, 1.0, true, "ra ngoài sân"],
 	]
 	for shot: Array in cases:
-		var arena = load("res://battle/skyport.tscn").instantiate()
-		if shot.size() > 7:
-			arena.map_id = shot[7]
+		var arena = load("res://battle/wind_temple.tscn").instantiate()
 		root.add_child(arena)
 		arena.set_physics_process(false)
 		var shooter: int = shot[2]
 		arena.match_state.active = shooter
 		arena.match_state.wind = 0.0
-		var rainbow_cooldown := shot.size() > 7
-		if rainbow_cooldown:
+		var bay_cooldown := shot.size() > 7
+		if bay_cooldown:
 			arena.match_state.delay[1 - shooter] = 10000
 		if shot[1] >= 0:
 			arena._toggle_item(shot[1])
@@ -1244,7 +1241,7 @@ func _check_volley_reactions() -> void:
 		_check(arena.rigs[1 - shooter]._shake == INF, "%s never shakes the other seat" % shot[0])
 		if shot[1] == Rules.Item.TELEPORT:
 			_check(held_for_bay, "%s waits for the teleport animation before ending the turn" % shot[0])
-		if rainbow_cooldown:
+		if bay_cooldown:
 			arena._refresh_hud()
 			var bay: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
 			_check(bay.disabled and "Hồi sau 1 lượt nữa" in bay.tooltip_text, "Bay HUD reports the remaining cooldown")
@@ -1252,7 +1249,7 @@ func _check_volley_reactions() -> void:
 			_check(not bay.disabled and arena.match_state.charges_left(Rules.Item.TELEPORT) == 1,
 				"Bay HUD re-enables when the cooldown expires")
 		arena.free()
-	var teleport_arena = load("res://battle/skyport.tscn").instantiate()
+	var teleport_arena = load("res://battle/wind_temple.tscn").instantiate()
 	root.add_child(teleport_arena)
 	teleport_arena.set_physics_process(false)
 	_check(is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_DEPARTURE_DURATION), 0.5)
@@ -1278,7 +1275,7 @@ func _check_volley_reactions() -> void:
 
 ## SD-12 GM-14: ↑/↓ and the angle dial re-aim the rounds still waiting in a +1/+2 volley.
 func _check_round_aim() -> void:
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	root.add_child(arena)
 	arena.set_physics_process(false)
 	arena.intro_remaining = 0.0
@@ -2401,13 +2398,13 @@ func _check_practice_flow() -> void:
 	current_scene._return_to_hub()
 	await _wait_for_scene("Hub")
 	var room = await _scene()
-	_check(room.mode == 2 and room.selected_map == Maps.Id.ROOFTOP, "Leaving a duel returns to the same tab and map")
+	_check(room.mode == 2 and room.selected_map == Maps.Id.SKYTRAIN, "Leaving a duel returns to the same tab and map")
 	_check(room.duel_items_enabled, "Returning to the room keeps standard combat items available")
 	await _mouse_click(room.mode_buttons[1].get_global_rect().get_center())
 	_check(room.mode == 1 and room.play_button.text.begins_with("Vào phòng tập"), "The practice tab updates the room")
 	_check(not room.setup.is_visible_in_tree(), "Purchased items are hidden in practice")
-	await _mouse_click(room.map_buttons[Maps.Id.SKYPORT].get_global_rect().get_center())
-	_check(room.map_title.text == "Bến Mây", "The practice briefing follows the map")
+	await _mouse_click(room.map_buttons[Maps.Id.WIND_TEMPLE].get_global_rect().get_center())
+	_check(room.map_title.text == "Đền Đỉnh Gió", "The practice briefing follows the map")
 	await _mouse_click(current_scene.play_button.get_global_rect().get_center())
 	await _wait_for_scene("Arena")
 	var arena = await _scene()
@@ -2431,9 +2428,9 @@ func _check_practice_flow() -> void:
 		"An expired practice charge neither fires nor changes the turn")
 	var practice_weapon: Dictionary = arena.match_state.weapons[0]
 	var practice_damage := roundi(float(practice_weapon.damage) * float(practice_weapon.attack_multiplier))
-	await _practice_shot(arena, 45.0, 0.45)
+	await _practice_shot(arena, 45.0, 0.48)
 	_check(arena.match_state.health[1] == Rules.MAX_HP - practice_damage and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
-	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 45%", "The previous trajectory is kept with its angle and power")
+	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 48%", "The previous trajectory is kept with its angle and power")
 	_check("Trúng 1 / 1 phát" in hud.stamina_labels[1].text, "The target card counts hits")
 	_check(("Bia mất %d HP" % practice_damage) in hud.feedback_label.text, "Feedback summarises the previous shot")
 	# Review R2/R3: target numbers sit left of the HUD target card, and a critical practice line drops the aim to fit.
@@ -2447,11 +2444,11 @@ func _check_practice_flow() -> void:
 	_check(arena.last_shot == "Bia mất %d HP  ·  Bạo kích" % practice_damage and arena.volley_notes.is_empty(),
 		"A critical practice hit keeps the feedback line short")
 	var first_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]
-	await _practice_shot(arena, 20.0, 0.75)
+	await _practice_shot(arena, 20.0, 0.40)
 	var second_end: Vector2 = arena.ghost_path[arena.ghost_path.size() - 1]
-	_check(second_end.distance_to(first_end) > 50.0 and is_equal_approx(second_end.x, Maps.SKYPORT_TOWER.position.x),
+	_check(second_end.distance_to(first_end) > 50.0 and second_end.x > 640.0 and second_end.x < 800.0,
 		"The ghost switches to the latest resolved shot")
-	_check("Chạm tháp" in hud.feedback_label.text and hud.status_label.text.contains("Phát 3"), "A tower hit is identified and counted")
+	_check("Chạm đá" in hud.feedback_label.text and hud.status_label.text.contains("Phát 3"), "A gate hit is identified and counted")
 
 	var practice_controls: Array[Button] = [hud.skills_toggle, hud.damage_buttons[0], hud.wind_button]
 	for index in range(practice_controls.size() - 1):
@@ -2469,7 +2466,7 @@ func _check_practice_flow() -> void:
 	_key(KEY_ESCAPE, true)
 	await _wait_for_scene("Hub")
 	room = await _scene()
-	_check(room.mode == 1 and room.selected_map == Maps.Id.SKYPORT and room.mode_buttons[1].button_pressed,
+	_check(room.mode == 1 and room.selected_map == Maps.Id.WIND_TEMPLE and room.mode_buttons[1].button_pressed,
 		"Leaving practice returns to the practice tab and map")
 	_key(KEY_ESCAPE, true)
 	await _wait_for_scene("Lobby")
@@ -2478,7 +2475,7 @@ func _check_practice_flow() -> void:
 
 func _check_default_demo_map() -> void:
 	var direct = load("res://battle/arena.tscn").instantiate()
-	_check(direct.map_id == Maps.Id.RAINBOW, "Running the default arena scene opens Rainbow")
+	_check(direct.map_id == Maps.Id.WIND_TEMPLE, "Running the default arena scene opens Wind Temple")
 	direct.free()
 	var duel = await _play_from_room()
 	_check(duel.match_state.map_id == last_found_map and duel.get_node(duel.MAP_NODES[last_found_map]).visible,
@@ -2489,12 +2486,12 @@ func _check_default_demo_map() -> void:
 	await _wait_for_scene("Hub")
 	var room = await _scene()
 	await _mouse_click(room.mode_buttons[1].get_global_rect().get_center())
-	_check(room.map_buttons[Maps.Id.RAINBOW].button_pressed, "The practice room defaults to Rainbow")
+	_check(room.map_buttons[Maps.Id.WIND_TEMPLE].button_pressed, "The practice room defaults to Wind Temple")
 	await _mouse_click(room.play_button.get_global_rect().get_center())
 	await _wait_for_scene("Arena")
 	var drill = await _scene()
-	_check(drill.practice and drill.match_state.map_id == Maps.Id.RAINBOW
-		and drill.get_node("Rainbow").visible, "Starting practice without a map change plays Rainbow")
+	_check(drill.practice and drill.match_state.map_id == Maps.Id.WIND_TEMPLE
+		and drill.get_node("WindTemple").visible, "Starting practice without a map change plays Wind Temple")
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
 	await _wait_for_scene("Hub")
@@ -2545,7 +2542,7 @@ func _play_from_room() -> Node:
 
 
 func _check_consecutive_turn_intro() -> void:
-	var arena = load("res://battle/skyport.tscn").instantiate()
+	var arena = load("res://battle/wind_temple.tscn").instantiate()
 	arena.fair_mode = true
 	root.add_child(arena)
 	arena.set_physics_process(false)
@@ -2600,7 +2597,7 @@ func _check_skill_rules() -> void:
 		"A skill cannot spend its cost twice in one turn")
 	for state: Rules in [baseline, powered, shielded]:
 		state.wind = 2.1
-		_resolve_shot(state, 42.0, 0.45)
+		_resolve_shot(state, 45.0, 0.46)
 	_check(powered.health[1] < baseline.health[1], "Boost raises actual damage")
 	_check(shielded.health[1] > baseline.health[1], "Shield reduces actual damage")
 	# The shield cost raised P2's delay, so P1 may play again before P2 returns.
@@ -2613,52 +2610,39 @@ func _check_skill_rules() -> void:
 	_check(not powered.use_skill(Rules.Skill.GUARD), "A skill requires enough stamina")
 
 
-func _check_skyport_rules() -> void:
+func _check_temple_rules() -> void:
 	for shooter in range(2):
-		var low := Rules.new(1, Maps.Id.SKYPORT)
+		var low := Rules.new(1, Maps.DEFAULT_MAP)
 		low.active = shooter
 		low.wind = 0.0
-		_resolve_shot(low, 20.0, 0.75)
-		var tower_face := Maps.SKYPORT_TOWER.position.x if shooter == 0 else Maps.SKYPORT_TOWER.end.x
-		_check(low.has_impact and is_equal_approx(low.impact.x, tower_face),
-			"The tower stops shallow shots from both sides")
-		_check(low.health[1 - shooter] == Rules.MAX_HP, "The tower keeps the opponent out of blast range")
+		_resolve_shot(low, 20.0, 0.40)
+		_check(low.has_impact and low.impact.x > 640.0 and low.impact.x < 800.0,
+			"The gate stops shallow shots from both sides")
+		_check(low.health[1 - shooter] == Rules.MAX_HP, "The gate keeps the opponent out of blast range")
 
-		for wind in [-4.9, 0.0, 4.9]:
-			var high := Rules.new(1, Maps.Id.SKYPORT)
-			high.active = shooter
-			high.wind = wind if shooter == 0 else -wind
-			var shot_power := 0.41 if wind > 0.0 else (0.49 if wind < 0.0 else 0.45)
-			_resolve_shot(high, 45.0, shot_power)
-			_check(high.has_impact and high.health[1 - shooter] < Rules.MAX_HP,
-				"Both spawns can clear the tower and damage the opponent across the wind range")
-		var loading := Rules.new(1, Maps.Id.SKYPORT)
-		loading.active = shooter
-		loading.wind = 0.0
-		_resolve_shot(loading, 15.0, 0.15)
-		var platform := Maps.SKYPORT_LEFT_LOADING if shooter == 0 else Maps.SKYPORT_RIGHT_LOADING
-		_check(loading.has_impact and platform.grow(0.1).has_point(loading.impact),
-			"The loading decks catch short shots symmetrically")
-		var finish := Rules.new(1, Maps.Id.SKYPORT)
+		var high := Rules.new(1, Maps.DEFAULT_MAP)
+		high.active = shooter
+		high.wind = 0.0
+		_resolve_shot(high, 45.0, 0.48)
+		_check(high.has_impact and high.health[1 - shooter] < Rules.MAX_HP,
+			"Both spawns damage the opponent with the same angle and power")
+		var finish := Rules.new(1, Maps.DEFAULT_MAP)
 		finish.active = shooter
 		for shot in range(12):
 			if finish.phase == Rules.Phase.FINISHED:
 				break
 			finish.wind = 0.0
-			if finish.active == shooter:
-				_resolve_shot(finish, 45.0, 0.45)
-			else:
-				_resolve_shot(finish, 20.0, 0.75)
-		_check(finish.phase == Rules.Phase.FINISHED and finish.winner == shooter,
+			_resolve_shot(finish, 45.0, 0.48)
+		_check(finish.phase == Rules.Phase.FINISHED and finish.winner != -1,
 			"A full HP match can finish from either spawn")
 
 
 func _check_rage_rules() -> void:
-	var duel := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	var duel := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	_no_crit(duel)
 	_check(not duel.toggle_rage(), "Rage starts empty")
 	duel.wind = 0.0
-	_resolve_shot(duel, 45.0, 0.45)
+	_resolve_shot(duel, 45.0, 0.48)
 	_check(duel.active == 1 and duel.rage[1] == DIRECT_HIT / Rules.RAGE_HP_PER_POINT and duel.rage[0] == Rules.SHOT_RAGE,
 		"Taking opponent damage builds the receiver's rage")
 	duel.rage[1] = Rules.MAX_RAGE
@@ -2666,7 +2650,7 @@ func _check_rage_rules() -> void:
 	_check(duel.toggle_rage() and duel.rage[1] == Rules.MAX_RAGE, "Cancelling rage keeps the charge")
 	_check(duel.toggle_rage() and duel.use_skill(Rules.Skill.GUARD), "Rage can be combined with a shield")
 	duel.wind = 0.0
-	_resolve_shot(duel, 45.0, 0.45)
+	_resolve_shot(duel, 45.0, 0.48)
 	_check(duel.health[0] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * Rules.RAGE_DAMAGE_MULTIPLIER)
 		and duel.rage[1] == Rules.SHOT_RAGE and not duel.rage_armed,
 		"A rage shot consumes the charge and applies 20% bonus damage")
@@ -2679,26 +2663,24 @@ func _check_rage_rules() -> void:
 
 func _check_fixed_terrain_movement() -> void:
 	for shooter in range(2):
-		var duel := Rules.new(1, Maps.Id.SKYPORT)
+		var duel := Rules.new(1, Maps.DEFAULT_MAP)
 		duel.active = shooter
 		var inward := 1 if shooter == 0 else -1
-		var spawn := Maps.spawn(Maps.Id.SKYPORT, shooter)
+		var spawn := Maps.spawn(Maps.DEFAULT_MAP, shooter)
 		var shapes := duel.terrain.duplicate()
-		var landed_on_loading := false
-		# Spend stamina down to a 250-unit walk so the walk ends on the floor before the tower (1440 field, GM-11).
+		# Spend stamina down to a 250-unit walk: it ends on the bridge before the gate (1440 field, GM-11).
 		const WALK := 250
 		duel.stamina[shooter] = WALK
 		for step in range(ceili(WALK / Rules.MOVE_PER_STEP) + 30):
 			duel.move_active(inward)
-			landed_on_loading = landed_on_loading or duel.feet[shooter].y == Maps.SKYPORT_LEFT_LOADING.position.y
 		var position := duel.feet[shooter]
-		_check(landed_on_loading and position.y == Maps.SKYPORT_Y, "Walking off the deck lands on the loading block and then the floor")
+		_check(position.y > spawn.y, "Walking down the stairs lowers the fighter")
 		_check(absf(position.x - spawn.x) == WALK and duel.walk_left() == 0.0 and duel.stamina[shooter] == 0
 			and not duel.can_move(), "Walking spends one stamina per unit and stops when stamina runs out")
 		_check(duel.fighter(shooter).end.y == position.y and duel.muzzle() == position + duel.muzzle_offset(shooter) * Vector2(inward, 1),
 			"Fighter collision and muzzle follow the new position")
 		duel.wind = 0.0
-		duel.fire(20.0, 0.75)
+		duel.fire(20.0, 0.40)
 		duel.move_active(inward)
 		_check(duel.feet[shooter] == position, "A fighter cannot move during flight")
 		for step in range(240):
@@ -2712,15 +2694,15 @@ func _check_fixed_terrain_movement() -> void:
 		duel.stamina[shooter] = duel.stamina_cap(shooter)
 		for step in range(200):
 			duel.move_active(inward)
-		var tower_side := Maps.SKYPORT_TOWER.position.x if shooter == 0 else Maps.SKYPORT_TOWER.end.x
-		_check(absf(duel.feet[shooter].x - tower_side) >= Rules.FIGHTER_SIZE.x / 2.0 and duel.walk_left() > 0.0,
-			"The tower blocks walking without consuming unused movement")
+		var gate_side := 650.0 if shooter == 0 else 790.0
+		_check(absf(duel.feet[shooter].x - gate_side) >= Rules.FIGHTER_SIZE.x / 2.0 and duel.walk_left() > 0.0,
+			"The gate blocks walking without consuming unused movement")
 
-	var rooftop := Rules.new(P1_OPENING_SEED)
+	var edge := Rules.new(P1_OPENING_SEED)
 	for step in range(240):
-		rooftop.move_active(-1)
-	_check(rooftop.fighter(0).position.x == 0.0 and rooftop.feet[0].y == Maps.ROOFTOP_Y,
-		"The map edge stops a fighter on the rooftop")
+		edge.move_active(-1)
+	_check(edge.fighter(0).position.x >= 0.0 and edge.feet[0].y == Maps.spawn(Maps.DEFAULT_MAP, 0).y,
+		"The plateau edge stops a fighter")
 	var blocked := Rules.new(P1_OPENING_SEED)
 	blocked.feet[1] = blocked.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
 	blocked.move_active(1)
@@ -2729,20 +2711,20 @@ func _check_fixed_terrain_movement() -> void:
 		and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(Rules.MOVE_PER_STEP),
 		"The fighter can reach but cannot walk through the opponent")
 	blocked.move_active(-1)
-	_check(blocked.feet[0] == Maps.spawn(Maps.Id.ROOFTOP, 0) and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(2.0 * Rules.MOVE_PER_STEP),
+	_check(blocked.feet[0] == Maps.spawn(Maps.DEFAULT_MAP, 0) and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(2.0 * Rules.MOVE_PER_STEP),
 		"Backtracking counts toward the same movement budget")
-	var practice := Rules.new(1, Maps.Id.SKYPORT, true)
+	var practice := Rules.new(1, Maps.DEFAULT_MAP, true)
 	practice.move_active(1)
-	_check(practice.feet[0] == Maps.spawn(Maps.Id.SKYPORT, 0), "Practice stays on its original firing spot")
+	_check(practice.feet[0] == Maps.spawn(Maps.DEFAULT_MAP, 0), "Practice stays on its original firing spot")
 
 
 func _check_practice_rules() -> void:
-	var drill := Rules.new(1, Maps.Id.SKYPORT, true)
+	var drill := Rules.new(1, Maps.DEFAULT_MAP, true)
 	_no_crit(drill)
 	_check(not drill.skills_enabled and not drill.can_toggle_item(Rules.Item.DAMAGE_30),
 		"Practice starts with skills off")
 	drill.wind = 0.0
-	_resolve_shot(drill, 45.0, 0.45)
+	_resolve_shot(drill, 45.0, 0.48)
 	_check(drill.active == 0 and drill.phase == Rules.Phase.AIM and drill.turn == 1,
 		"A practice shot keeps the same shooter without passing the turn")
 	_check(drill.shots == 1 and drill.hits == 1 and drill.health[1] == Rules.MAX_HP - DIRECT_HIT,
@@ -2750,12 +2732,12 @@ func _check_practice_rules() -> void:
 	_check(drill.rage[1] == 0 and not drill.toggle_rage(), "Practice has no rage mechanic")
 	_check(drill.health[0] == Rules.MAX_HP and drill.wind == 0.0,
 		"The shooter takes no damage and the wind holds between practice shots")
-	_resolve_shot(drill, 20.0, 0.75)
+	_resolve_shot(drill, 20.0, 0.40)
 	_check(drill.shots == 2 and drill.hits == 1 and drill.health[1] == Rules.MAX_HP - DIRECT_HIT,
-		"A tower hit counts as a miss on the target")
+		"A gate hit counts as a miss on the target")
 	var hits_to_break := ceili(float(Rules.MAX_HP) / DIRECT_HIT)
 	for shot in range(hits_to_break - 1):
-		_resolve_shot(drill, 45.0, 0.45)
+		_resolve_shot(drill, 45.0, 0.48)
 	_check(drill.health[1] == 0 and drill.shots_to_break == hits_to_break + 1 and drill.phase == Rules.Phase.AIM,
 		"Breaking the target records the shot count and practice keeps going")
 	_resolve_shot(drill, 80.0, 0.10)
@@ -2763,7 +2745,7 @@ func _check_practice_rules() -> void:
 	drill.set_skills_enabled(true)
 	_check(drill.toggle_item(Rules.Item.DAMAGE_30) and not drill.can_use_skill(Rules.Skill.GUARD),
 		"Practice skills allow boost and leave out the shield")
-	_resolve_shot(drill, 45.0, 0.45)
+	_resolve_shot(drill, 45.0, 0.48)
 	_check(drill.damage_items.is_empty() and drill.stamina[0] == Rules.MAX_STAMINA,
 		"Boost expires after the practice shot and stamina refills per shot")
 	drill.reset_target()

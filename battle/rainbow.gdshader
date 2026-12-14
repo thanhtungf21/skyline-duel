@@ -13,6 +13,8 @@ uniform float band_depth = 12.0;
 uniform vec2 sun = vec2(177.0, 123.0);
 uniform int crater_count = 0;
 uniform vec4 craters[128];
+// GM-16: round holes are this share of the radius deep (MatchRules.CRATER_DEPTH_RATIO, set by rainbow_art.gd).
+uniform float crater_depth_ratio = 0.8;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -100,7 +102,11 @@ vec4 arch(vec2 pos) {
 			float half_at = mix(craters[i].z, half_floor, t);
 			d = max(abs(q.x) - half_at, max(-q.y, q.y - craters[i].w));
 		} else {
-			d = length(pos - craters[i].xy) - craters[i].z;
+			// Half ellipse: full width, depth = radius × ratio. Distance ≈ (k − r) / |∇k| keeps the rim even.
+			vec2 delta = pos - craters[i].xy;
+			float k = max(length(vec2(delta.x, delta.y / crater_depth_ratio)), 0.0001);
+			vec2 grad = vec2(delta.x, delta.y / (crater_depth_ratio * crater_depth_ratio)) / k;
+			d = (k - craters[i].z) / max(length(grad), 0.0001);
 		}
 		alpha *= clamp(d / aa + 0.5, 0.0, 1.0);
 		edge = min(edge, d);

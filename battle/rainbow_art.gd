@@ -46,6 +46,7 @@ func _sync_craters() -> void:
 		packed[index - start] = holes[index]
 	_arch_material.set_shader_parameter("craters", packed)
 	_arch_material.set_shader_parameter("crater_count", holes.size() - start)
+	_arch_material.set_shader_parameter("crater_depth_ratio", Rules.CRATER_DEPTH_RATIO)
 
 
 func _add_shader_layer(layer: int) -> ShaderMaterial:

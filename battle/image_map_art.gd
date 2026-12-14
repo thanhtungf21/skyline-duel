@@ -112,7 +112,7 @@ func _image(name: String) -> Image:
 	return image
 
 
-## Erase the ground in the rule's hole shape (circle, or the trapezoid when depth > 0), soften the inner edge to
+## Erase the ground in the rule's hole shape (half ellipse, or the trapezoid when depth > 0), soften the inner edge to
 ## alpha ≤ 100 so it stays out of the collision, and paint the material's rim on the ground around it.
 func cut(hole: Vector4) -> Rect2i:
 	if _soil == null:
@@ -139,7 +139,10 @@ func cut(hole: Vector4) -> Rect2i:
 				continue
 			var world := Vector2(dirty.position.x + x + 0.5, dirty.position.y + y + 0.5)
 			var dy := world.y - center.y
-			var distance := Vector2(dx, dy).length() - radius
+			# GM-16 half ellipse, depth = radius × CRATER_DEPTH_RATIO; distance ≈ (k − r) / |∇k|.
+			var ratio := Rules.CRATER_DEPTH_RATIO
+			var k := maxf(Vector2(dx, dy / ratio).length(), 0.0001)
+			var distance := (k - radius) / maxf(Vector2(dx, dy / (ratio * ratio)).length() / k, 0.0001)
 			if depth > 0.0:
 				var incline := (absf(dx) - radius + (world.y - top) * slope / depth)
 				incline /= Vector2(1.0, slope / depth).length()

@@ -515,3 +515,16 @@ HUD dưới có mặt số góc và Bay, thước lực, HP, Thể lực và N�
 | GM-15.5 | Bay đổi chỗ thành công thì lượt chỉ đổi sau khi đáp xong và hoạt ảnh kết thúc. Hoạt ảnh nhanh gấp đôi bản đầu, tổng 1,18 giây (cất 0,39, hạ 0,79). |
 
 **Nghiệm thu.** `tests/match_rules_items.gd` → `_check_purchased_teleport`: có Bay ở lượt đầu khi không mua gì; sau khi bắn không dùng lại ngay; ô mua chỉ bị trừ khi còn chờ; bắn bằng ô mua vẫn đặt lại hồi chiêu. Luật: [Bay nội tại và Bay mua kèm](../rules/health-and-skills.md#đạo-cụ). Còn thiếu ảnh render HUD (máy thiếu `xvfb-run`); huy hiệu số lần trên ô Bay đang cộng cả bản nội tại và ô mua.
+
+## GM-16 · Hố nông theo mặt nạ DDTank41
+
+**Chốt 2026-12-14, đang làm trên nhánh `sd-11/sam-set-v2`.** Hố tròn trước đây sâu bằng bán kính (nửa hình tròn). Mặt nạ hố của DDTank41 (`Fighting.Service/bin/Debug/net48/bomb/<mã đạn>.bomb`, đọc bằng `Tile(string, bool)`, khoét bằng `Map.Dig` trong `SimpleBomb.BombImp`, repo DDTank41 `7fcb552`) đều là bầu dục dẹt: Sấm Sét 141 rộng 103 × cao 85 (0,83), Pow 151 rộng 92 × cao 68 (0,74), Hạt nhân rộng 245 × cao 195 (0,80). Người dùng duyệt bản nháp hố nông 0,8 so với nhân vật ngày 2026-12-14.
+
+| Mã | Quyết định |
+| --- | --- |
+| GM-16.1 | Mọi hố tròn thành nửa hình bầu dục: rộng giữ `2 × crater`, độ sâu bằng `crater × CRATER_DEPTH_RATIO` (0,8). Áp cho mọi vũ khí, đạo cụ tỏa, Pow và Hạt nhân. |
+| GM-16.2 | Hố hình thang của Lu Gạch (`crater_depth`) không đổi. |
+| GM-16.3 | `craters` vẫn ghi `Vector4(x, y, bán kính, độ sâu)`. Độ sâu 0 nghĩa là hố bầu dục theo tỉ lệ chung, nên các lớp hình đọc cùng hằng số `MatchRules.CRATER_DEPTH_RATIO`. |
+| GM-16.4 | Trúng người vẫn nổ tại điểm chạm thân như DDTank41 (`Living.CollidedByObject` gọi `Bomb()`). Không đổi bán kính hố, nên trúng ngực hoặc đầu (điểm nổ cao hơn chân từ 0,8 × bán kính) không đào xuống đất. |
+
+**Nghiệm thu.** `tests/match_rules_items.gd`: hố Sấm Sét trên sàn Bến Mây rộng 48 px và sâu 19 px (không còn 24), nhân vật đứng giữa hố hạ xuống khoảng 19 px; hố Lu Gạch vẫn sâu 24 px. Ba lớp hình khớp mặt cắt: `skyport_art.gd` (vẽ từ cột va chạm), `image_map_art.gd` (khoét ảnh đất) và `rainbow.gdshader`. Ảnh chụp nháp: `captures/2026-12-14/sam-set-pow-b/ho-nong-08/so-sanh-ho-nong-08.png`. Luật: [kiến trúc luật, Hình học](../rules/architecture.md).

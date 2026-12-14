@@ -4,6 +4,7 @@ const Maps = preload("res://battle/duel_map.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const Rig = preload("res://equipment/battle_avatar.gd")
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
+const LightningArt = preload("res://equipment/lightning_art.gd")
 const PowAura = preload("res://equipment/pow_aura.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Economy = preload("res://equipment/economy.gd")
@@ -185,6 +186,15 @@ var volley_shooter := 0
 var round_age := 0.0
 ## Recent positions by flight lane, one snapshot per simulation step.
 var trail: Array[Dictionary] = []
+## Sấm Sét v2 (SD-11): trail particles {pos, born, pow, dir, key} on `lightning_clock`, the last emit time per
+## flight key, burnt crater marks {point, radius, pow, volley, shape}, the volleys fired so far (soot and
+## embers fade per later volley, since the turn passes the moment a shot lands), and the additive glow layer.
+var lightning_particles: Array[Dictionary] = []
+var lightning_emit := {}
+var lightning_clock := 0.0
+var lightning_marks: Array[Dictionary] = []
+var lightning_volley := 0
+var _lightning_glow: Node2D
 ## Practice: full path of the shot in flight, and of the previous resolved shot.
 var shot_path := PackedVector2Array()
 var ghost_path := PackedVector2Array()
@@ -234,6 +244,12 @@ func _ready() -> void:
 	_start_rules()
 	_make_rigs()
 	_snap_camera()
+	_lightning_glow = Node2D.new()
+	var glow_material := CanvasItemMaterial.new()
+	glow_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_lightning_glow.material = glow_material
+	_lightning_glow.draw.connect(func() -> void: _draw_lightning(_lightning_glow, true))
+	add_child(_lightning_glow)
 	for id in MAP_NODES.size():
 		get_node(MAP_NODES[id]).visible = id == map_id
 	hud.angle_selected.connect(_set_angle)
@@ -357,6 +373,7 @@ func _physics_process(_delta: float) -> void:
 		if teleport_visual.age >= TELEPORT_VISUAL_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
 			teleport_visual.clear()
 	_advance_pow_aura()
+	_advance_lightning()
 	if not nuke_fx.is_empty():
 		nuke_fx.age += MatchRules.STEP
 		if nuke_fx.age >= (NUKE_REDUCED_RING if Rig.reduced_motion else NUKE_DURATION):
@@ -809,6 +826,8 @@ func _consume_events() -> void:
 		match event.type:
 			"launch":
 				round_age = 0.0
+				if event.round == 0:
+					lightning_volley += 1
 				rigs[volley_shooter].play_fire(angle)
 				var id := _volley_weapon()
 				if (id == "standard" or WeaponArt.ITEMS.has(id)) and match_state.flights[0].ammo == MatchRules.Ammo.NORMAL:
@@ -821,6 +840,8 @@ func _consume_events() -> void:
 					last_shot = _next_round_note() if match_state.next_round_pending() else "Đang chờ điểm rơi…"
 			"terrain_changed":
 				_redraw_map()
+				for mark in lightning_marks:
+					mark.erase("shape")
 			"blast":
 				if event.get("nuclear", false):
 					nuke_fx = {"point": event.point, "radius": event.radius, "age": 0.0}
@@ -833,6 +854,9 @@ func _consume_events() -> void:
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45),
 					"id": _volley_weapon(), "crater": event.crater, "terrain_hit": event.terrain_hit,
 					"pow": match_state.rage_armed})
+				if _volley_weapon() == "lightning" and event.terrain_hit and event.crater > 0.0 and not event.nuclear:
+					lightning_marks.append({"point": event.point, "radius": event.crater, "pow": match_state.rage_armed,
+						"volley": lightning_volley})
 				for index in range(2):
 					if event.lost[index] > 0:
 						var side := signf(_feet(index).x - event.point.x)
@@ -967,6 +991,7 @@ func _restart() -> void:
 		charge_source = ChargeSource.NONE
 		impact_time = 0.0
 		blasts.clear()
+		_clear_lightning()
 		nuke_fx.clear()
 		hit_stop = 0.0
 		shake_time = 0.0
@@ -994,6 +1019,7 @@ func _restart() -> void:
 	charge_source = ChargeSource.NONE
 	impact_time = 0.0
 	blasts.clear()
+	_clear_lightning()
 	nuke_fx.clear()
 	hit_stop = 0.0
 	shake_time = 0.0
@@ -1183,13 +1209,20 @@ func _apply_camera() -> void:
 	position = VIEW / 2.0 - camera_center + _shake_offset()
 
 
-## Decaying shake after a Nuclear impact. Deterministic per frame so captures repeat.
+## Decaying shake after a Nuclear impact, plus the light Sấm Sét shake (2 px, Pow 4 px).
+## Deterministic per frame so captures repeat.
 func _shake_offset() -> Vector2:
-	if shake_time <= 0.0 or Rig.reduced_motion:
+	if Rig.reduced_motion:
 		return Vector2.ZERO
+	var offset := Vector2.ZERO
+	for blast in blasts:
+		if blast.get("id", "") == "lightning":
+			offset += LightningArt.shake(IMPACT_DURATION - blast.time, blast.get("pow", false))
+	if shake_time <= 0.0:
+		return offset
 	var strength := NUKE_SHAKE_PIXELS * shake_time / NUKE_SHAKE
 	var phase := (NUKE_SHAKE - shake_time) * 60.0
-	return Vector2(sin(phase * 2.3), cos(phase * 1.7)) * strength
+	return offset + Vector2(sin(phase * 2.3), cos(phase * 1.7)) * strength
 
 
 ## Jump straight to the seat on turn, for a new match or a practice reset.
@@ -1243,6 +1276,7 @@ func _claim_duel_reward(card: int) -> void:
 
 
 func _draw() -> void:
+	_draw_lightning_marks(self, false)
 	if practice:
 		_draw_ghost()
 	_draw_admin_path()
@@ -1331,6 +1365,7 @@ func _draw() -> void:
 				draw_dashed_line(origin + (tip - origin).normalized() * 5.0, tip, Color(active_color, 0.55), 1.5, 4.0, true, true)
 	elif match_state.phase == MatchRules.Phase.FLIGHT:
 		_draw_projectile()
+	_draw_lightning(self, false)
 	if not launch_flash.is_empty():
 		WeaponArt.launch_flash(self, launch_flash.id, launch_flash.point, launch_flash.direction,
 			launch_flash.time / launch_flash.duration, launch_flash.duration - launch_flash.time,
@@ -1355,6 +1390,8 @@ func _draw() -> void:
 						var shard := center + direction * (15.0 + progress * IMPACT_DURATION * 55.0)
 						draw_colored_polygon(PackedVector2Array([shard + direction * 6.0,
 							shard + direction.orthogonal() * 3.0, shard - direction * 3.0]), Color(0.7, 0.95, 1.0, fade))
+		elif blast.get("id", "") == "lightning":
+			LightningArt.blast(self, blast.point, progress, blast.get("pow", false), false)
 		elif WeaponArt.ITEMS.has(blast.get("id", "")):
 			WeaponArt.blast(self, blast.id, blast.point, progress, blast.crater, blast.terrain_hit,
 				IMPACT_DURATION - blast.time, Rig.reduced_motion, blast.get("pow", false))
@@ -1611,7 +1648,8 @@ func _draw_projectile() -> void:
 	var power_shot := match_state.pow_spread()
 	var pow_shot := match_state.rage_armed
 	var field := _field()
-	for index in range(trail.size()):
+	# Sấm Sét draws its particle trail and head in _draw_lightning instead.
+	for index in range(0 if id == "lightning" else trail.size()):
 		var alpha := float(index + 1) / trail.size()
 		for key: Vector2i in trail[index]:
 			var lane := key.y
@@ -1635,8 +1673,6 @@ func _draw_projectile() -> void:
 			WeaponArt.trail_point(self, id, previous, point, alpha, index, trail.size(), lane, pow_shot,
 				power_shot, round_age, Rig.reduced_motion)
 
-	if id == "lightning" and not Rig.reduced_motion:
-		_draw_lightning_tails(field, pow_shot)
 	for flight in match_state.flights:
 		var point: Vector2 = flight.position
 		var color := Color("#ffedba")
@@ -1660,6 +1696,8 @@ func _draw_projectile() -> void:
 				draw_set_transform(point, flight.velocity.angle(), Vector2.ONE * flight.scale)
 				draw_texture_rect(FREEZE_PROJECTILE, Rect2(-32, -10, 40, 20), false)
 				draw_set_transform_matrix(Transform2D.IDENTITY)
+		elif flight.ammo == MatchRules.Ammo.NORMAL and id == "lightning":
+			pass
 		elif flight.ammo == MatchRules.Ammo.NORMAL and WeaponArt.ITEMS.has(id):
 			var spin: float = 0.0 if Rig.reduced_motion else round_age * 12.0 * signf(flight.velocity.x)
 			WeaponArt.shot(self, id, point, flight.velocity, flight.lane, flight.scale, pow_shot, power_shot,
@@ -1668,19 +1706,66 @@ func _draw_projectile() -> void:
 			draw_circle(point, 5.0 if flight.scale >= 1.0 else 4.0, color)
 
 
-## Sấm Sét: one jagged tail per flying shot, along that shot's recent flight path.
-func _draw_lightning_tails(field: Rect2, pow_shot: bool) -> void:
-	var tick := floori(round_age * WeaponArt.ELECTRIC_TICKS)
-	for flight in match_state.flights:
-		if flight.ammo != MatchRules.Ammo.NORMAL or not field.has_point(flight.position):
-			continue
-		var key := Vector2i(flight.get("round", 0), flight.lane)
-		var path := PackedVector2Array([flight.position])
-		for index in range(trail.size() - 1, -1, -1):
-			if trail[index].has(key) and trail[index][key] != path[-1]:
-				path.append(trail[index][key])
-		WeaponArt.lightning_tail(self, path, flight.velocity, pow_shot, tick,
-			int(key.x) * 7 + int(key.y) + 3)
+## Sấm Sét v2: trail particles and, in flight, the plasma heads. Runs on the arena (real colour) and on the
+## additive glow layer. Particles outlive the flight, so _draw calls this outside the flight phase too.
+func _draw_lightning(canvas: CanvasItem, additive: bool) -> void:
+	if additive:
+		_draw_lightning_marks(canvas, true)
+	if not lightning_particles.is_empty():
+		LightningArt.trail(canvas, lightning_particles, lightning_clock, additive)
+	var id := _volley_weapon() if match_state.ammo == MatchRules.Ammo.NORMAL else ""
+	if id == "lightning" and match_state.phase == MatchRules.Phase.FLIGHT:
+		var tick := 0 if Rig.reduced_motion else int(lightning_clock / LightningArt.CRACKLE_STEP)
+		var field := _field()
+		for flight in match_state.flights:
+			if flight.ammo == MatchRules.Ammo.NORMAL and field.has_point(flight.position):
+				LightningArt.head(canvas, flight.position, match_state.rage_armed, tick, additive)
+	if additive:
+		for blast in blasts:
+			if blast.get("id", "") == "lightning":
+				LightningArt.blast(canvas, blast.point, 1.0 - blast.time / IMPACT_DURATION, blast.get("pow", false), true)
+
+
+## Burnt rim and cracks of every Sấm Sét crater, shape cached until the terrain changes.
+func _draw_lightning_marks(canvas: CanvasItem, additive: bool) -> void:
+	for mark in lightning_marks:
+		if not mark.has("shape"):
+			mark.shape = LightningArt.crater_shape(mark.point, mark.radius, MatchRules.CRATER_DEPTH_RATIO,
+				mark.pow, _solid_ground)
+		LightningArt.crater(canvas, mark.point, mark.shape, mark.pow, lightning_volley - int(mark.volley), additive)
+
+
+func _solid_ground(point: Vector2) -> bool:
+	for shape in match_state.terrain:
+		if shape is Rect2 and shape.has_point(point):
+			return true
+	return false
+
+
+## Emit Sấm Sét trail particles every LightningArt.EMIT seconds per flight and drop the expired ones.
+func _advance_lightning() -> void:
+	lightning_clock += MatchRules.STEP
+	if _volley_weapon() == "lightning" and match_state.ammo == MatchRules.Ammo.NORMAL \
+			and match_state.phase == MatchRules.Phase.FLIGHT:
+		for flight in match_state.flights:
+			var key := Vector2i(flight.get("round", 0), flight.lane)
+			if lightning_clock - float(lightning_emit.get(key, -1.0)) >= LightningArt.EMIT - 0.001:
+				lightning_emit[key] = lightning_clock
+				lightning_particles.append({"pos": flight.position, "born": lightning_clock,
+					"pow": match_state.rage_armed, "dir": flight.velocity.normalized(), "key": key})
+	elif not lightning_emit.is_empty():
+		lightning_emit.clear()
+	if not lightning_particles.is_empty():
+		lightning_particles = lightning_particles.filter(func(p: Dictionary) -> bool:
+			return lightning_clock - p.born < LightningArt.life(p.pow))
+	if _lightning_glow != null:
+		_lightning_glow.queue_redraw()
+
+
+func _clear_lightning() -> void:
+	lightning_particles.clear()
+	lightning_emit.clear()
+	lightning_marks.clear()
 
 
 func _draw_ice(body: Rect2, turns: int) -> void:

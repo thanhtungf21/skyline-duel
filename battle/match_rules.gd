@@ -75,6 +75,12 @@ const POW_SHOT_SCALE := 0.52
 ## A weapon with `crater_depth` digs a trapezoid instead of a circle: `crater` is the half width of the
 ## mouth, the floor is TRAPEZOID_FLOOR of the mouth, and the hole is shallow (Lu Gạch: mouth 56, depth 24).
 ## The mouth sits a third of the depth above the blast point so it opens on the surface it hit.
+## GM-16: a round hole is a half ellipse, as wide as before (2 × crater) but only this share of the radius deep,
+## like DDTank41's flattened crater masks (Sấm Sét 103 × 85, Pow 92 × 68, Nuclear 245 × 195).
+## Art layers read the same constant for every hole whose depth field is 0.
+const CRATER_DEPTH_RATIO := 0.8
+## A weapon's `pow_radius` scales the damage reach while Pow is armed (default 1). Sấm Sét sets 1.18 (82 → 97 px
+## per bullet), like DDTank41's Pow ball 151 with Radii 65 against 55.
 const TRAPEZOID_FLOOR := 0.75
 const TRAPEZOID_RISE := 1.0 / 3.0
 const SPREAD_DEGREES := 6.0
@@ -999,6 +1005,8 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 	var weapon := weapons[_volley_shooter]
 	var nuclear := kind == Ammo.NUCLEAR
 	var radius := BLAST_RADIUS * (NUCLEAR_RADIUS_SCALE if nuclear else 1.0)
+	if rage_armed and not nuclear:
+		radius *= float(weapon.get("pow_radius", 1.0))
 	var lost := PackedInt32Array([0, 0])
 	var crit: Array[bool] = [false, false]
 	for index in range(health.size()):
@@ -1070,7 +1078,7 @@ func _cut_platform(point: Vector2, radius: float, depth := 0.0) -> bool:
 				var slope := radius * (1.0 - TRAPEZOID_FLOOR)
 				cut_base = cut_top + depth * clampf((radius - absf(dx)) / slope, 0.0, 1.0)
 			else:
-				var height := sqrt(maxf(0.0, radius * radius - dx * dx))
+				var height := sqrt(maxf(0.0, radius * radius - dx * dx)) * CRATER_DEPTH_RATIO
 				cut_top = point.y - height
 				cut_base = point.y + height
 			var top := clampf(cut_top, shape.position.y, shape.end.y)

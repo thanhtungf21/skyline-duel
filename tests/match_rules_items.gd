@@ -889,6 +889,23 @@ func _check_basic_weapons() -> void:
 	minotaur_shell._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
 	_check(is_equal_approx(float(minotaur_shell.take_events().back().crater), 16.0),
 		"Búa Minotaur Pow digs 16 px, the plain shot 20")
+	# Sấm Sét v2: pow_radius widens the damage reach of each Pow bullet (DDTank41 Radii 65 against 55).
+	_check(is_equal_approx(float(lightning.get("pow_radius", 0.0)), 1.18), "Sấm Sét sets pow_radius 1.18")
+	for armed in [false, true]:
+		var bolt := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [lightning, {}] as Array[Dictionary])
+		if armed:
+			bolt.rage[0] = Rules.MAX_RAGE
+			bolt.toggle_rage()
+		bolt._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
+		var reach := Rules.BLAST_RADIUS * (1.18 if armed else 1.0)
+		_check(is_equal_approx(float(bolt.take_events().back().radius), reach),
+			"Sấm Sét %s reaches %.1f px" % ["Pow" if armed else "plain", reach])
+	var cannon_pow := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [cannon, {}] as Array[Dictionary])
+	cannon_pow.rage[0] = Rules.MAX_RAGE
+	cannon_pow.toggle_rage()
+	cannon_pow._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
+	_check(is_equal_approx(float(cannon_pow.take_events().back().radius), Rules.BLAST_RADIUS),
+		"A Pow without pow_radius keeps the 82 px reach")
 	var boomerang := Economy.weapon_combat(stock, {"weapon": "weapon_boomerang"})
 	_check(boomerang.id == "boomerang" and float(boomerang.crater) == 24.0 and not boomerang.has("pow_crater")
 		and float(boomerang.damage) == 230.0 and is_equal_approx(float(boomerang.pow), 1.4) and int(boomerang.shots) == 1,
@@ -931,8 +948,9 @@ func _check_basic_weapons() -> void:
 			"A crater on an image map leaves its unbreakable shapes whole")
 	var train := Rules.new(P1_OPENING_SEED, Maps.Id.SKYTRAIN)
 	train.feet[0] = Vector2(1108, 610)
-	train._cut_platform(Vector2(1091, 610), 25.0)
-	train._cut_platform(Vector2(1122, 610), 25.0)
+	# GM-16: holes are 0.8 of the radius deep, so these keep the old 25 px depth through the roof.
+	train._cut_platform(Vector2(1091, 610), 25.0 / Rules.CRATER_DEPTH_RATIO)
+	train._cut_platform(Vector2(1122, 610), 25.0 / Rules.CRATER_DEPTH_RATIO)
 	_check(train.fallen[0] and train.health[0] == 0, "Losing the car roof over a gap drops the fighter out of the train")
 
 	var speed := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT, false, true, 0, 0, [dart, cannon])
@@ -1354,7 +1372,8 @@ func _check_ground_contact() -> void:
 	state = Rules.new(P1_OPENING_SEED, Maps.Id.RAINBOW)
 	var before := state.feet[0]
 	state.ground_contact(0)
-	_check(state._cut_platform(Vector2(before.x - 23.0, before.y), 13.0), "Cut under the downhill edge")
+	_check(state._cut_platform(Vector2(before.x - 23.0, before.y), 13.0 / Rules.CRATER_DEPTH_RATIO),
+		"Cut 13 px deep under the downhill edge")
 	_check(state.feet[0] == before and state.ground_contact(0).is_equal_approx(Transform2D(0.0, before)),
 		"A discontinuous cut drops the cached slope without moving the feet")
 	var flat := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
@@ -1563,8 +1582,32 @@ func _test_trapezoid_crater() -> void:
 	var round := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
 	round.terrain = [Rect2(0.0, 300.0, 1440.0, 200.0)]
 	round._cut_platform(Vector2(700.0, 300.0), 28.0)
-	_check(round.craters.back().w == 0.0 and not _solid(round, Vector2(700.0, 326.0)),
-		"Without a depth the hole stays a circle")
+	_check(round.craters.back().w == 0.0 and not _solid(round, Vector2(700.0, 321.0)),
+		"Without a depth the hole is the shared half ellipse")
+	_test_shallow_crater()
+
+
+## GM-16: a round hole keeps its width but is only CRATER_DEPTH_RATIO (0.8) of the radius deep, like DDTank41's
+## flattened crater masks; a fighter standing on it drops by that depth, not the full radius.
+func _test_shallow_crater() -> void:
+	_check(is_equal_approx(Rules.CRATER_DEPTH_RATIO, 0.8), "Round holes are 0.8 of the radius deep")
+	var state := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	state.terrain = [Rect2(0.0, 300.0, 1440.0, 200.0)]
+	state._cut_platform(Vector2(700.0, 300.0), 24.0)
+	_check(not _solid(state, Vector2(700.0, 318.0)), "A 24 px hole is open 18 px down")
+	_check(_solid(state, Vector2(700.0, 320.5)), "A 24 px hole stops near 19 px, not 24")
+	_check(not _solid(state, Vector2(678.0, 301.0)) and not _solid(state, Vector2(722.0, 301.0)),
+		"The hole still opens 48 wide at the surface")
+	_check(_solid(state, Vector2(673.0, 301.0)) and _solid(state, Vector2(727.0, 301.0)),
+		"Outside the 48 px mouth stays solid")
+	var standing := Rules.new(P1_OPENING_SEED, Maps.Id.SKYPORT)
+	standing.terrain = [Rect2(0.0, 300.0, 1440.0, 200.0)]
+	standing.feet[0] = Vector2(700.0, 300.0)
+	standing._settle(0)
+	var before := standing.feet[0].y
+	standing._cut_platform(Vector2(700.0, 300.0), 24.0)
+	var drop := standing.feet[0].y - before
+	_check(drop > 15.0 and drop < 20.0, "A fighter in a 24 px hole sinks about 19 px, got %.1f" % drop)
 
 
 func _solid(state: Rules, point: Vector2) -> bool:

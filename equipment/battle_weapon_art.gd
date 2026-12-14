@@ -2,6 +2,7 @@ extends RefCounted
 ## Battle-only presentation. Sizes and attachment points are in the avatar's right-facing space.
 
 const Catalog = preload("res://equipment/catalog.gd")
+const LightningArt = preload("res://equipment/lightning_art.gd")
 const OUTLINE := Color("#26263b")
 const ITEMS := {
 	"brick": {"style": "kit", "size": 23.76, "color": Color("#ee996b")},
@@ -23,7 +24,7 @@ const ITEMS := {
 }
 ## Lựu Đạn rounds are drawn 1.25 times larger than their first art (bomb and torpedo alike).
 const GRENADE_SHOT_SCALE := 1.25
-const SHOT_STYLES := ["cannon", "grenade", "lightning"]
+const SHOT_STYLES := ["cannon", "grenade"]
 ## Lu Gạch (SD-11, approved 2026-12-11): a normal shot throws one hot brick, a Pow throws the whole jar as a
 ## single projectile. `length` is the long side in battle px, `spin` turns per second, `angle` offsets the
 ## sprite so the brick flies along its length. Hit frames hang off the bottom centre of the sprite.
@@ -95,8 +96,6 @@ const BOOMERANG_BLAST := {
 const SHOT_ART := {
 	"cannon": {"texture": preload("res://art/equipment/arsenal/shots/cannon.png"),
 		"ball": Vector2(0.683, 0.504), "trail": Color("#ff9d31")},
-	"lightning": {"texture": preload("res://art/equipment/arsenal/shots/lightning.png"),
-		"ball": Vector2(0.665, 0.503), "trail": Color("#59e9ff")},
 }
 const SHOT_LENGTH := 40.0
 ## Pow reads from the first frame: bigger head with a halo, thicker and brighter trail.
@@ -194,7 +193,10 @@ static func payload_color(id: String, lane := 0, power_shot := false) -> Color:
 ## is on (+ST ring); `spin` already 0 in reduced motion.
 static func shot(canvas: CanvasItem, id: String, point: Vector2, velocity: Vector2, lane: int,
 		scale: float, pow_shot: bool, power_shot: bool, boosted: bool, spin: float, reduced: bool) -> void:
-	if id == "grenade":
+	if id == "lightning":
+		# Sấm Sét v2: the arena also draws the glow layer and the particle trail (LightningArt).
+		LightningArt.head(canvas, point, pow_shot, 0, false)
+	elif id == "grenade":
 		if pow_shot:
 			torpedo(canvas, point, velocity, scale * 1.25 * GRENADE_SHOT_SCALE)
 		else:
@@ -220,15 +222,17 @@ static func trail_point(canvas: CanvasItem, id: String, previous: Variant, point
 		return
 	if previous == null:
 		return
+	if id == "lightning":
+		# Sấm Sét v2 trails are particles the arena emits over time (LightningArt.trail).
+		return
 	if SHOT_ART.has(id):
-		# Sấm Sét draws its tail from the whole path (lightning_tail), not per segment.
-		if not reduced and id != "lightning":
+		if not reduced:
 			beam_trail(canvas, id, previous, point, alpha, pow_shot, index % 3 == 0)
 	elif id == "boomerang":
 		var art: Dictionary = BOOMERANG_ART["pow" if pow_shot else "normal"]
 		canvas.draw_line(previous, point, Color(art.trail, alpha * 0.85), art.trail_width, true)
 	elif id in SHOT_STYLES:
-		if index >= count - (5 if id == "lightning" else 3):
+		if index >= count - 3:
 			flight_trail(canvas, id, previous, point, alpha, reduced, age, index, lane, index == count - 1, pow_shot)
 	else:
 		canvas.draw_line(previous, point, Color(payload_color(id, lane, power_shot), alpha * 0.70), 1.8, true)
@@ -237,6 +241,9 @@ static func trail_point(canvas: CanvasItem, id: String, previous: Variant, point
 ## Impact of the weapon `id` with its Pow layer on top. `size` is the crater radius.
 static func blast(canvas: CanvasItem, id: String, point: Vector2, progress: float, size: float,
 		terrain_hit: bool, age: float, reduced: bool, pow_shot: bool) -> void:
+	if id == "lightning":
+		LightningArt.blast(canvas, point, progress, pow_shot, false)
+		return
 	if id == "brick":
 		brick_blast(canvas, point, progress, pow_shot)
 		return
@@ -604,9 +611,6 @@ static func flight_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vect
 					canvas.draw_circle(from + Vector2(0, -2.0 * alpha), 1.3 * alpha, Color("#ffd27a", alpha * 0.8), true, -1.0, true)
 			else:
 				canvas.draw_line(from.lerp(to, 0.65), to, Color("#8fe6d6", alpha * 0.82), 2.7, true)
-		"lightning":
-			var phase := _electric_phase(age, reduced, segment + (lane + 1) * 3)
-			_arc(canvas, from, to, alpha, 2.1 if reduced else 5.8, phase, is_tip and not reduced)
 
 
 ## One trail segment of a beam shot; `sparkle` marks every third point with a spark.
@@ -620,82 +624,6 @@ static func beam_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vector
 	if sparkle:
 		canvas.draw_circle(to, 1.4 * alpha * (1.5 if pow_shot else 1.0), Color(SHOT_SPARK, alpha * 0.8),
 			true, -1.0, true)
-
-
-## Jagged lightning tail of a Sấm Sét shot. `path` runs from the head backwards along the real flight
-## path; the shape is re-rolled every 1/ELECTRIC_TICKS second (`tick`) while the head stays put.
-## Main bolt cyan; side branches yellow like the muzzle and impact arcs.
-const TAIL_LENGTH := 46.0
-const TAIL_LENGTH_POW := 62.0
-const TAIL_STEP := 4.0
-
-
-static func lightning_tail(canvas: CanvasItem, path: PackedVector2Array, heading: Vector2,
-		pow_shot: bool, tick: int, seed: int) -> void:
-	var length := TAIL_LENGTH_POW if pow_shot else TAIL_LENGTH
-	var line := _resample_back(path, heading, length)
-	if line.size() < 3:
-		return
-	var rng := RandomNumberGenerator.new()
-	var amp := 5.4 if pow_shot else 4.0
-	var jagged := PackedVector2Array([line[0]])
-	for i in range(1, line.size()):
-		rng.seed = hash(Vector3i(seed, tick, i))
-		var along := (line[mini(i + 1, line.size() - 1)] - line[i - 1]).normalized()
-		var grow := minf(1.0, float(i) / (line.size() * 0.35))
-		var fade := 1.0 - 0.35 * float(i) / line.size()
-		jagged.append(line[i] + along.orthogonal() * rng.randf_range(-1.0, 1.0) * amp * grow * fade)
-	var scale := 1.25 if pow_shot else 1.0
-	var color: Color = SHOT_ART.lightning.trail
-	var widths := [5.75, 3.75, 1.3]
-	var tints := [SHOT_INK, color, Color.WHITE]
-	for layer in 3:
-		for i in range(jagged.size() - 1):
-			var taper := 1.0 - 0.7 * float(i) / (jagged.size() - 1)
-			canvas.draw_line(jagged[i], jagged[i + 1], tints[layer], widths[layer] * scale * taper, true)
-	var forks := [[0.5, 1.0]]
-	var fork_length := 18.0 if pow_shot else 13.0
-	for index in forks.size():
-		var at_fraction: float = forks[index][0]
-		var side: float = forks[index][1]
-		var at := clampi(int(jagged.size() * at_fraction), 1, jagged.size() - 2)
-		var angle: float = (jagged[at + 1] - jagged[at - 1]).angle() + side * deg_to_rad(38.0)
-		rng.seed = hash(Vector3i(seed + 77, tick, index))
-		var branch := PackedVector2Array([jagged[at]])
-		for step in 3:
-			angle += rng.randf_range(-0.5, 0.5)
-			branch.append(branch[-1] + Vector2.from_angle(angle) * fork_length / 3.0)
-		canvas.draw_polyline(branch, ELECTRIC_EDGE, 3.0 * scale, true)
-		canvas.draw_polyline(branch, ELECTRIC, 1.8 * scale, true)
-		canvas.draw_polyline(branch, ELECTRIC_CORE, 0.8 * scale, true)
-	for bead in (3 if pow_shot else 2):
-		rng.seed = hash(Vector3i(seed + 9, tick, bead))
-		canvas.draw_circle(jagged[mini(3 + bead * 3, jagged.size() - 1)], rng.randf_range(1.1, 1.9),
-			ELECTRIC_CORE, true, -1.0, true)
-
-
-## `path` (head first) resampled every TAIL_STEP up to `length`. A path shorter than that, such as
-## right after launch, continues straight back along `heading`.
-static func _resample_back(path: PackedVector2Array, heading: Vector2, length: float) -> PackedVector2Array:
-	var points := path.duplicate()
-	if points.is_empty():
-		return points
-	var total := 0.0
-	for i in range(1, points.size()):
-		total += points[i].distance_to(points[i - 1])
-	if total < length:
-		var back := -heading.normalized() if points.size() < 2 else (points[-1] - points[-2]).normalized()
-		points.append(points[-1] + back * (length - total))
-	var out := PackedVector2Array([points[0]])
-	var travelled := 0.0
-	var next := TAIL_STEP
-	for i in range(1, points.size()):
-		var segment := points[i].distance_to(points[i - 1])
-		while segment > 0.0 and travelled + segment >= next and next <= length:
-			out.append(points[i - 1].lerp(points[i], (next - travelled) / segment))
-			next += TAIL_STEP
-		travelled += segment
-	return out
 
 
 ## Beam shot head along its heading. Reduced motion draws a still outlined dot instead.
@@ -723,7 +651,7 @@ static func beam_shot(canvas: CanvasItem, id: String, point: Vector2, heading: V
 
 
 ## Extra blast of a Pow shot, drawn over the normal impact: Pháo throws a firework burst of gold and
-## red sparks, Sấm Sét a starburst of long cyan arcs. Reduced motion keeps a still ring and short rays.
+## red sparks. Reduced motion keeps a still ring and short rays.
 static func pow_impact(canvas: CanvasItem, id: String, point: Vector2, progress: float, reduced: bool,
 		age: float) -> void:
 	var alpha := 1.0 - progress
@@ -737,14 +665,6 @@ static func pow_impact(canvas: CanvasItem, id: String, point: Vector2, progress:
 			var tint := Color("#ffd27a", alpha) if j % 2 == 0 else Color("#ff6a4a", alpha)
 			canvas.draw_line(point + direction * radius * 0.5, point + direction * (radius + 7.0 + progress * 8.0),
 				tint, 2.0, true)
-	elif id == "lightning":
-		canvas.draw_arc(point, radius, 0.0, TAU, 32, Color(ELECTRIC_EDGE, alpha * 0.8), 3.0, true)
-		canvas.draw_arc(point, radius, 0.0, TAU, 32, Color(ELECTRIC, alpha), 1.6, true)
-		var arcs := 3 if reduced else 6
-		for j in arcs:
-			var direction := Vector2.from_angle(TAU * j / arcs - PI * 0.5)
-			var phase := _electric_phase(age, reduced, j)
-			_arc(canvas, point, point + direction * (radius + 10.0), alpha, 4.0, phase, false)
 
 
 static func impact(canvas: CanvasItem, id: String, point: Vector2, progress: float, size: float,
@@ -759,11 +679,6 @@ static func impact(canvas: CanvasItem, id: String, point: Vector2, progress: flo
 		"grenade":
 			if terrain_hit:
 				canvas.draw_arc(point, maxf(3.0, spread), PI, TAU, 18, Color(IMPACT_DUST, alpha), 2.4, true)
-		"lightning":
-			for side in [-1.0, 1.0]:
-				var phase := _electric_phase(age, reduced, 1 if side < 0 else 0)
-				_arc(canvas, point, point + Vector2(side * spread * 1.5, -spread), alpha,
-					4.4, phase, not reduced)
 	for lane in range(-2, 3):
 		var offset := Vector2(spread * lane * 0.5, -sin(progress * PI * 0.82) * (12.0 - absf(lane) * 2.0) * strength)
 		var chip := point + offset
@@ -771,7 +686,7 @@ static func impact(canvas: CanvasItem, id: String, point: Vector2, progress: flo
 			canvas.draw_rect(Rect2(chip - Vector2.ONE * 1.4, Vector2.ONE * 2.8), Color(IMPACT_DUST, alpha))
 		if id == "tv":
 			canvas.draw_rect(Rect2(chip - Vector2.ONE, Vector2.ONE * 2.5), Color(color, alpha))
-		elif id == "lightning" or id == "dart" or id == "fruit" or id == "arsenal":
+		elif id == "dart" or id == "fruit" or id == "arsenal":
 			canvas.draw_line(chip - Vector2(2, 0), chip + Vector2(2, 0), Color(color, alpha), 1.3, true)
 			canvas.draw_line(chip - Vector2(0, 2), chip + Vector2(0, 2), Color(color, alpha), 1.3, true)
 		else:

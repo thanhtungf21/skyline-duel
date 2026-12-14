@@ -58,6 +58,8 @@ const HINTS := ["↑ ↓ Chỉnh góc  ·  Giữ–thả Space để bắn", "B�
 const SHOP_ITEMS := [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR]
 const ITEM_TITLES := {Rules.Item.FREEZE: "Băng", Rules.Item.TELEPORT: "Bay", Rules.Item.NUCLEAR: "Hạt nhân"}
 const TURN_SECONDS := Rules.AIM_TICKS * Rules.STEP
+## The turn clock is a fixed match rule, shown as a read-only line rather than a choice.
+const TURN_TEXT := "Thời gian:  %d giây/lượt · cố định"
 
 ## Window layout (window coordinates, 928×512 at 16,14).
 const WINDOW := Rect2(16, 14, 928, 512)
@@ -331,7 +333,8 @@ func _build_middle(pane: Panel) -> void:
 	pane.add_child(fair_row)
 	Kit.text(fair_row, Rect2(0, 0, 96, 30), "Luật chỉ số", 14, Bag.BAG_MUTED)
 	var rules := ButtonGroup.new()
-	var rule_tips := ["Chỉ số thật: dùng vũ khí và chỉ số đã chọn.", "Công bằng: chọn vũ khí, hai bên dùng chỉ số chuẩn."]
+	var rule_tips := ["Chỉ số thật: dùng vũ khí đang đeo với cấp, trang bị và cường hóa thật.",
+		"Công bằng: dùng vũ khí đang đeo, hai bên cùng chỉ số chuẩn, bỏ qua cường hóa."]
 	for index in 2:
 		var rule := Kit.button(fair_row, Rect2(100 + index * 98, 0, 94, 30), ["Chỉ số thật", "Công bằng"][index], "teal", 14)
 		rule.toggle_mode = true
@@ -339,6 +342,7 @@ func _build_middle(pane: Panel) -> void:
 		rule.tooltip_text = rule_tips[index]
 		rule.set("accessibility_name", "Luật chỉ số · " + rule.text)
 		_lit_when_pressed(rule)
+		rule.draw.connect(_draw_rule_tick.bind(rule))
 		rule.toggled.connect(func(on: bool) -> void:
 			if on and fair_mode != (index == 1):
 				_set_fair_mode(index == 1)
@@ -456,6 +460,17 @@ func _build_footer(window: Panel) -> void:
 
 
 ## Toggle choices light up like the shop's chips: teal turns bright teal, the room tabs turn from gold to red.
+## The chosen stat rule wears a tick badge on its corner, so the choice reads without colour.
+func _draw_rule_tick(button: Button) -> void:
+	if not button.button_pressed:
+		return
+	var center := Vector2(button.size.x - 4.0, 3.0)
+	button.draw_circle(center, 8.0, Kit.OUTLINE)
+	button.draw_circle(center, 6.5, Kit.WHITE)
+	button.draw_polyline(PackedVector2Array([center + Vector2(-3.5, 0.0), center + Vector2(-1.0, 2.5),
+		center + Vector2(3.5, -2.5)]), Kit.OUTLINE, 2.0, true)
+
+
 func _lit_when_pressed(button: Button, tone := "teal_on") -> void:
 	var lit: Array = Kit.TONES[tone]
 	var radius := 10 if button.size.y >= 36 else 7
@@ -799,7 +814,7 @@ func _refresh_middle() -> void:
 		map_tip.text = "Chốt khi ghép xong"
 		info_rows[0].text = "Kiểu ghép:  1v1 · đối thủ là P2 cùng máy"
 		info_rows[0].position.y = 194
-		info_rows[1].text = "Thời gian lượt:  %d giây" % TURN_SECONDS
+		info_rows[1].text = TURN_TEXT % TURN_SECONDS
 		info_rows[1].position.y = 226
 		info_rows[2].text = ""
 	else:
@@ -807,7 +822,7 @@ func _refresh_middle() -> void:
 		mid_hint.text = "Đổi sân: P2 chuẩn bị lại" if mode == Mode.CHALLENGE else ""
 		map_title.text = NAMES[selected_map]
 		map_tip.text = SUBTITLES[selected_map]
-		info_rows[0].text = "Thời gian lượt:  %d giây" % TURN_SECONDS
+		info_rows[0].text = TURN_TEXT % TURN_SECONDS
 		info_rows[0].position.y = 254
 		info_rows[1].text = ""
 		info_rows[1].position.y = 282

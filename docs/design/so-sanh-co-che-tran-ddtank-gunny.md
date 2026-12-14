@@ -270,13 +270,138 @@ Nguồn hiệu ứng: [D `Spells/`](https://github.com/pnkl1999/DDTank41/tree/7f
   - Máy chủ tin tọa độ, lực và góc client gửi (`CheckShootPoint` luôn trả `true`).
   - Hiệu ứng Ẩn thân gỡ handler bằng `+=` khi dừng.
 
-## 8. Việc đề xuất theo thứ tự
+## 8. Sát thương theo mép vùng nổ
+
+| | DDTank41 | Skyline |
+| --- | --- | --- |
+| Hệ số | `1 − d / R / 4` trong bán kính, 0 ngoài bán kính. [D `SimpleBomb.cs:509`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L509) | `max(0, 1 − d / R)`. [`_hitbox_falloff`](../../battle/match_rules.gd) |
+| Bán kính R | Theo đạn (`Radii` trong `BallList.xml`): 306 đạn dùng 55, 117 đạn dùng 65, vài đạn 45–120 | 82 cho mọi vũ khí, Hạt nhân 143,5 |
+| Đo d tới đâu | Điểm gần nhất trong các điểm lấy mẫu cách nhau 10 px trên **viền** khung thân. [D `Living.Distance` :921](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L921) | Điểm gần nhất của **khung** thân 28×42, xoay theo dốc |
+| Nổ trong thân | d vẫn khác 0 (khoảng cách tới viền), nên trúng giữa thân 30×30 còn khoảng 93% | d = 0, đủ 100% |
+| Ở mép | 75%, ra ngoài là mất hẳn | 0%, giảm đều |
+| Chọn mục tiêu | `BoundDistance < R` ([D `Map.FindHitByHitPiont` :480](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Maps/Map.cs#L480)) | Ai có hệ số > 0 |
+
+Hệ số theo khoảng cách, mỗi bên lấy R thường gặp:
+
+| d (px) | 0 | 20 | 41 | 55 | 82 |
+| --- | --- | --- | --- | --- | --- |
+| DDTank (R 55) | 93–100% | 91% | 81% | 75%, rồi 0 | 0 |
+| Skyline (R 82) | 100% | 76% | 50% | 33% | 0 |
+
+DDTank có vùng nổ hẹp nhưng gần như đủ sát thương, nên điều quan trọng là có trúng hay không. Skyline có vùng nổ rộng hơn và thưởng nhiều cho phát rơi sát người. Nếu thử mép 75% (đề xuất 2 ở mục 11), nên giảm R cùng lúc. Giữ R 82 mà mép còn 75% thì sát thương trung bình tăng mạnh.
+
+## 9. Vũ khí và đạo cụ chuẩn để test cơ chế
+
+Chọn theo số nhánh luật mỗi món chạy qua trong [`match_rules.gd`](../../battle/match_rules.gd), số chỗ có test và mức hoàn thiện hình, tại `dev` `382399f`.
+
+**Vũ khí chuẩn: Sấm Sét (`lightning`).**
+
+- Là vũ khí duy nhất có `pierce` > 0 (0,65).
+- Pow ba tia có `pow_shot_scale` riêng (0,4).
+- Có giới hạn góc riêng 20–65°.
+- Có hình đạn, đuôi sét, chớp nòng và hiệu ứng va chạm riêng.
+- Đã kiểm với +1, +2, ×3 và bảy bộ đồ.
+- Là vũ khí P2 mặc định, có mặt trong 5 tệp test.
+
+Các trường Sấm Sét không có, test bằng món khác:
+
+| Trường | Món dùng thay |
+| --- | --- |
+| `crater_depth` (hố hình thang) | Lu Gạch |
+| `pow_crater` (Nộ đổi cỡ hố) | Lựu Đạn (1,2), Búa Minotaur (0,8) |
+| Pow ba tia không có `pow_shot_scale` (dùng mặc định 0,52) | Giỏ Đồ |
+| `crit`, `attack_multiplier` | Không món nào khai trong catalog; giá trị lấy từ chỉ số nhân vật, dùng món nào cũng được |
+
+**Đạo cụ chuẩn theo nhóm.**
+
+| Nhóm | Món chuẩn | Lý do |
+| --- | --- | --- |
+| Đạn gây hiệu ứng | Băng | Có lượt dùng, bỏ lượt, miễn Băng, tan Băng kể cả khi mất 0 HP, sự kiện `freeze` và `thaw` ở cảnh trận và HUD |
+| Đạn di chuyển | Bay | Nhiều chỗ test nhất (92), góc 0–90°, hồi sau 2 lượt |
+| Thêm phát | +2 | Chạy đủ nhánh loạt: 3 viên cách 1 giây, chỉnh góc từng viên (GM-14), hệ số 0,6. +1 là trường hợp đơn giản hơn |
+| Tỏa tia | ×3 | Món duy nhất có bù vận tốc ±17% cho ba tia rơi chụm |
+| Tăng sát thương | +50% | Năm món dùng chung một hàm. +50% có hệ số lớn nhất nên dễ chạm trần `DAMAGE_MULT_CAP` 2,5 |
+| Vùng nổ lớn | Hạt nhân | Món duy nhất đổi bán kính (×1,75) và đào sàn chính |
+
+Bộ test chuẩn: Sấm Sét, Băng, +2 và +50%. Thêm Lu Gạch để test hố, Bay để test di chuyển.
+
+## 10. Sấm Sét: DDTank41 so với Skyline
+
+### Sấm Sét trong DDTank41
+
+- Template `7106`, loại 7 (vũ khí). Bản VIP `7009` và WOW `7018` dùng cùng đạn. Chỉ số: Công 18, Thủ 24, Nhanh 16, May 150, cần cấp 5. [D `TemplateAlllist.xml:1430`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/GameAdmin/Backup/XMLReader/XMLImport/TemplateAlllist.xml#L1430)
+- `Property7 = 200` là sát thương gốc, đọc ở [`GamePlayer.GetBaseAttack` :2458](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Server/GamePlayer.cs#L2458). Lựu Đạn và Lu cũng 200, Pháo 205, Phi tiêu 190.
+- Bộ đạn trong [`bombconfig.xml:100`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/GameAdmin/Backup/XMLReader/XMLImport/bombconfig.xml#L100): đạn thường `141`, đạn ×3 `1411`, đạn tăng sát thương `1412`, Pow `151`.
+
+| Đạn | Power | Radii | Số viên | Hình bay / nổ / hố | Âm thanh bắn / nổ | Rung |
+| --- | --- | --- | --- | --- | --- | --- |
+| [141 thường](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/GameAdmin/Backup/XMLReader/XMLImport/BallList.xml#L92) | 1 | 55 | 1 | 6 / 141 / 141 | 035 / 091 | Có |
+| [1411, 1412](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/GameAdmin/Backup/XMLReader/XMLImport/BallList.xml#L301) | 1 | 55 | 1 | 214, 215 / 141 / 141 | 035 / 091 | Có |
+| [151 Pow](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/GameAdmin/Backup/XMLReader/XMLImport/BallList.xml#L96) | 0,6 | 65 | 3 | 16 / 151 / 151 | 081 / 092 | Có |
+
+Cách chạy:
+
+- Đạn 1411 và 1412 chỉ thay hình bay. Máy chủ đổi sang hai đạn này khi bắn một viên, không phải Pow, kèm đạo cụ `20002` hoặc `20008`. [D `Player.cs:2428`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2428)
+- Pow (lệnh 15): cần Nộ ≥ 200, nạp đạn 151, số viên = `Amount` 3, Nộ về 0, `ShootMinus ×= Power` (0,6), tắt dẫn đường, thêm 2 giây chờ cho hoạt cảnh. [D `Player.UseSpecialSkill` :2851](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2851), [`Cmd/StuntCommand.cs:13`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/StuntCommand.cs#L13)
+- Ba viên lệch như ×3 (mục 3): viên 1 lực ×0,9 góc −5°, viên 2 lực ×1,1 góc +5°.
+- Trúng đủ ba viên được 1,8 lần một phát thường. **Không có xuyên giáp.**
+- Mỗi lần bắn xong +20 Nộ.
+- Hố theo hình riêng (`Crater="141"`, `"151"`), không phải hình tròn.
+- `Shake="true"`: client rung màn khi nổ, máy chủ không đọc trường này.
+
+### So với Skyline
+
+| Mục | DDTank41 | Skyline | Nhận xét |
+| --- | --- | --- | --- |
+| Sát thương gốc | 200, ngang Lựu Đạn | 220, ngang Lựu Đạn | Cùng nhóm |
+| Pow mỗi viên | 0,6 | 0,40 × 1,49 ≈ 0,596 | Khớp |
+| Pow trúng đủ | 1,8 | 1,79 | Khớp |
+| Ba viên lệch | Lực ×0,9 và ×1,1, góc ±5° | Góc ±6°, bù vận tốc để rơi chụm | Skyline dễ trúng đủ hơn |
+| Bán kính Pow | 65, lớn hơn đạn thường (55) 18% | 82, bằng đạn thường | Thiếu |
+| Xuyên giáp | Không | Bỏ qua 65% phần giáp khi bật Nộ | Thiết kế riêng của Skyline |
+| Hố | Hình riêng, Pow có hình khác | Tròn 24 px, Pow cùng cỡ | Thiếu nét riêng |
+| Rung màn khi nổ | Mọi phát | Chỉ Hạt nhân | Thiếu |
+| Âm thanh | Riêng cho bắn thường và Pow | Cả dự án chưa có âm thanh | Việc chung |
+| Đạn ×3, +1, +2 | Hình bay riêng | Dùng đạn thường | Chỉ là hình |
+| Góc | Không giới hạn riêng | 20–65° | Thiết kế riêng |
+
+### Việc cần làm để Sấm Sét đủ cơ chế
+
+Đây là đề xuất, chưa chốt. Chọn mục nào thì ghi vào [SD-11](../plan/sd-11-equipment.md) hoặc [SD-12](../plan/sd-12-gunny-mechanics.md) rồi mới sửa luật.
+
+**Luật trận**
+
+1. Chốt có giữ xuyên giáp 0,65 không. Đây là nét riêng duy nhất của Sấm Sét, cũng là món duy nhất test được nhánh `pierce`.
+2. Thêm trường `pow_radius` (ví dụ ×1,18 như 55 → 65) để Pow nổ rộng hơn. Cần thêm trường vào catalog, hàm `_apply_blast` và test.
+3. Chọn hố riêng: giữ tròn, hoặc dùng `crater_depth` như Lu Gạch, hoặc tăng cỡ hố khi Pow bằng `pow_crater`.
+
+**Trình diễn (không đổi luật)**
+
+4. Rung màn nhẹ khi đạn Sấm Sét nổ, mạnh hơn khi Pow. Có thể dùng lại rung của Hạt nhân trong [`arena.gd`](../../battle/arena.gd) với biên độ nhỏ hơn.
+5. Âm thanh bắn, nổ và Pow, khi dự án làm phần âm thanh.
+
+### Cần vẽ thêm
+
+Mọi hình mới đều qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
+
+| Hình | Hiện có | Cần thêm |
+| --- | --- | --- |
+| Súng khi bật Pow | Không có. Lu Gạch, Búa Minotaur, Boomerang đã có dạng Pow (`held_pow`, `pow_morph`) | Dạng súng Pow, hoặc hiệu ứng tụ điện trên nòng |
+| Đầu đạn Pow | Phóng to đạn thường 1,4 lần, đuôi dày hơn | Đầu đạn Pow riêng, như DDTank đổi hình bay 6 → 16 |
+| Nổ Pow | Vòng điện và tia vẽ bằng code, chung với phát thường | Hình nổ Pow lớn hơn, khớp `pow_radius` nếu làm mục 2 |
+| Vết cháy sém | Storyboard Pow có vết sẫm, nhưng trong trận chưa vẽ | Vết sẫm quanh hố, nếu chọn làm mục 3 |
+| Đạn ×3, +1, +2 | Dùng đạn thường | Không cần, DDTank chỉ đổi hình bay |
+
+Icon (`art/equipment/arsenal/icons/lightning.png`), hình đạn (`shots/lightning.png`), đuôi sét giật và chớp nòng đã có.
+
+## 11. Việc đề xuất theo thứ tự
 
 1. Chốt có giữ tự trúng tối đa còn 1 HP như DDTank không.
-2. Thử sát thương mép nổ 75% (`1 − d / R / 4`) so với tuyến tính về 0.
+2. Thử sát thương mép nổ 75% (`1 − d / R / 4`) so với tuyến tính về 0, cân lại R cùng lúc (mục 8).
 3. Thử bảng Delay riêng từng món (mục 2) và bỏ lượt +100.
 4. Chốt luật Băng: ai bị Băng, và bắn vào người bị Băng thì mất bao nhiêu.
 5. Thêm Chống đào hố, Hồi máu, Xuyên giáp vào ứng viên GM-8c.
 6. Thử góc cộng dốc trên Cầu Vồng (mục 6).
 7. Cân nhắc trần 80% HP mỗi lượt khi chỉ số thật làm sát thương tăng.
 8. SD-06: xử lý rớt mạng và treo máy (gunny-online giao bot đánh thay và hỏi đối thủ), giới hạn số lần hết giờ liên tiếp, và để máy chủ mô phỏng phát bắn (D8).
+9. Sấm Sét: chốt xuyên giáp, bán kính Pow và hố riêng (mục 10), rồi vẽ dạng Pow, đầu đạn và nổ Pow.

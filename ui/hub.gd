@@ -60,6 +60,10 @@ const ITEM_TITLES := {Rules.Item.FREEZE: "Băng", Rules.Item.TELEPORT: "Bay", Ru
 const TURN_SECONDS := Rules.AIM_TICKS * Rules.STEP
 ## The turn clock is a fixed match rule, shown as a read-only line rather than a choice.
 const TURN_TEXT := "Thời gian:  %d giây/lượt · cố định"
+## No weapon worn: the caption names the problem, the hint line says where the weapon is equipped.
+const NO_WEAPON := "Chưa trang bị vũ khí · trang bị trong Túi"
+const NO_WEAPON_HELP := "Về ‹ Sảnh, mở Túi,\nchọn vũ khí rồi bấm Trang bị"
+const BAG_SLOTS := 3
 
 ## Window layout (window coordinates, 928×512 at 16,14).
 const WINDOW := Rect2(16, 14, 928, 512)
@@ -129,6 +133,7 @@ var purchase_seat_buttons: Array[Button] = []
 var setup: Control
 var purchase_buttons: Array[Button] = []
 var purchase_shop_buttons: Array[Button] = []
+var bag_count_label: Label
 var wallet_label: Label
 var purchase_status: Label
 var practice_note: Label
@@ -399,7 +404,7 @@ func _build_bag(pane: Panel) -> void:
 		purchase_seat_buttons.append(chip)
 	setup = Control.new()
 	pane.add_child(setup)
-	Kit.text(setup, Rect2(10, 32, 200, 20), "Mang vào trận · tối đa 3 món", 13, Bag.BAG_MUTED)
+	bag_count_label = Kit.text(setup, Rect2(10, 32, 200, 20), "", 13, Bag.BAG_MUTED)
 	for seat in 2:
 		for slot in 3:
 			var button := Kit.button(setup, Rect2(10 + slot * 68, 54, 62, 54), "+", "slot", 22)
@@ -453,6 +458,9 @@ func _build_footer(window: Panel) -> void:
 	switch_team_button.tooltip_text = "Đưa P2 sang ghế trống của đội kia"
 	switch_team_button.pressed.connect(func() -> void: state.switch_team(Room.GUEST))
 	hint_label = Kit.outlined(window, Rect2(174, 430, 440, 42), "", 13, Kit.WHITE, 4)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	play_button = Kit.button(window, CTA, "", "gold", 24)
 	play_button.pressed.connect(_on_main_pressed)
 	play_caption = Kit.outlined(window, Rect2(CTA.position.x - 20, CTA.end.y + 6, CTA.size.x + 40, 22), "", 14, Kit.WHITE, 4)
@@ -552,7 +560,9 @@ func _add_purchase(item: int) -> void:
 		purchased_loadouts[purchase_seat].append(-1)
 	var slot: int = purchased_loadouts[purchase_seat].find(-1)
 	if slot < 0:
-		purchase_status.text = "Túi P%d đã đầy · bấm ô đang mang để bỏ." % (purchase_seat + 1)
+		# A fourth pick: nothing changes, the full row and its note nudge to show why.
+		Kit.pop(bag_count_label, 1.25, 0.2)
+		Kit.pop(purchase_status, 1.15, 0.2)
 		return
 	purchased_loadouts[purchase_seat][slot] = item
 	_refresh_purchases()
@@ -568,9 +578,14 @@ func _remove_purchase(seat: int, slot: int) -> void:
 
 
 ## Why P1 may not start yet because of the weapon, or "" when a weapon is worn. The weapon comes
-## only from the bag (2026-12-14).
+## only from the gear bag in the lobby (2026-12-14), not from this room's item bag.
 func _weapon_problem() -> String:
-	return "" if fighter_loadouts[0].has("weapon") else "Chưa trang bị vũ khí · trang bị trong Túi"
+	return "" if fighter_loadouts[0].has("weapon") else NO_WEAPON
+
+
+## True when the seat's three carry slots all hold an item.
+func _bag_full(seat: int) -> bool:
+	return purchased_loadouts[seat].size() >= 3 and not purchased_loadouts[seat].has(-1)
 
 
 ## The bags this mode takes into the match: the preview, the payment and the arena all read this
@@ -673,6 +688,8 @@ func _refresh_seats() -> void:
 	range_card.get_node("Tip").text = "Gió giữ nguyên giữa các phát.\n\n" + MAP_TIPS[selected_map]
 	_refresh_guest_button()
 	hint_label.position.x = 354 if challenge else 12
+	# The hint ends before Bắt đầu and wraps to a second line rather than running under it.
+	hint_label.size.x = CTA.position.x - 12.0 - hint_label.position.x
 	for seat in Room.SEATS:
 		var card := seat_cards[seat]
 		var bounds: Rect2 = GRID_SEATS[seat] if challenge else ROOM_SEATS[seat]
@@ -735,7 +752,7 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 		weapon.position = Vector2(card.size.x - WEAPON_SLOT.x - CARD_EDGE, middle - WEAPON_SLOT.y * 0.5 + 8.0)
 		var weapon_name: String = Catalog.item(fighter_loadouts[player].get("weapon", "")).get("name", "")
 		if weapon_name.is_empty():
-			weapon.tooltip_text = "Chưa trang bị vũ khí · trang bị trong Túi"
+			weapon.tooltip_text = NO_WEAPON_HELP
 		elif player == 0:
 			weapon.tooltip_text = "%s · đổi trong Túi" % weapon_name
 		else:
@@ -887,19 +904,36 @@ func _refresh_bag() -> void:
 
 func _refresh_purchases() -> void:
 	for seat in 2:
-		while purchased_loadouts[seat].size() < 3:
+		while purchased_loadouts[seat].size() < BAG_SLOTS:
 			purchased_loadouts[seat].append(-1)
-		for slot in 3:
+		for slot in BAG_SLOTS:
 			var item: int = purchased_loadouts[seat][slot]
-			var button := purchase_buttons[seat * 3 + slot]
+			var button := purchase_buttons[seat * BAG_SLOTS + slot]
 			button.visible = seat == purchase_seat
 			button.text = "+" if item < 0 else ""
 			var icon: TextureRect = button.get_node("Icon")
 			icon.texture = ItemIcon.ICONS.get(item) if item >= 0 else null
-			button.tooltip_text = "Ô trống · bấm đạo cụ bên dưới để thêm." if item < 0 else "%s · bấm để bỏ" % ITEM_TITLES[item]
+			# Slot numbers are positions in the bag, left to right.
+			var place := "Ô %d/%d túi P%d" % [slot + 1, BAG_SLOTS, seat + 1]
+			button.tooltip_text = "%s · trống · bấm đạo cụ bên dưới để thêm" % place if item < 0 \
+				else "%s · %s · bấm để bỏ" % [place, ITEM_TITLES[item]]
+			button.set("accessibility_name", "%s: %s" % [place, "trống" if item < 0 else ITEM_TITLES[item]])
+	var held: int = BAG_SLOTS - purchased_loadouts[purchase_seat].count(-1)
+	var full := _bag_full(purchase_seat)
+	bag_count_label.text = "Mang vào trận · %d/%d · đầy" % [held, BAG_SLOTS] if full \
+		else "Mang vào trận · %d/%d món" % [held, BAG_SLOTS]
+	bag_count_label.add_theme_color_override("font_color", Bag.BAG_ORANGE if full else Bag.BAG_MUTED)
+	for slot in purchase_shop_buttons.size():
+		var shop := purchase_shop_buttons[slot]
+		# Full bag: the shop dims but still answers a click with the full-bag note.
+		shop.modulate.a = 0.5 if full else 1.0
+		shop.tooltip_text = "Túi P%d đã đầy · bấm ô đang mang để bỏ bớt" % (purchase_seat + 1) if full \
+			else "%s · %d vàng · bấm để thêm vào túi P%d" % [ITEM_TITLES[SHOP_ITEMS[slot]], Economy.BATTLE_ITEM_PRICE, purchase_seat + 1]
 	var gold := Economy.balance(Profile.load_profile(), "gold")
 	wallet_label.text = "Ví P1: %d vàng · Trừ khi vào: %d" % [gold, battle_item_count() * Economy.BATTLE_ITEM_PRICE]
-	purchase_status.text = "Bấm món để thêm, bấm ô để bỏ. Mỗi món dùng một lần trong trận."
+	purchase_status.text = "Túi P%d đã đầy · bấm ô đang mang để bỏ bớt." % (purchase_seat + 1) if full \
+		else "Bấm món để thêm, bấm ô để bỏ. Mỗi món dùng một lần trong trận."
+	purchase_status.add_theme_color_override("font_color", Bag.BAG_ORANGE if full else Bag.BAG_MUTED)
 
 
 func _refresh_main() -> void:
@@ -926,8 +960,8 @@ func _refresh_main() -> void:
 				play_button.disabled = true
 				Kit.set_tone(play_button, "gold")
 				play_caption.text = state.block_reason()
-			play_button.tooltip_text = "Enter" if _weapon_problem().is_empty() \
-				else "%s.\nMở Túi ở Sảnh, chọn vũ khí rồi bấm Trang bị." % _weapon_problem()
+			play_button.tooltip_text = "Enter" if _weapon_problem().is_empty() else NO_WEAPON_HELP
+			hint_label.text = HINTS[mode] if _weapon_problem().is_empty() else NO_WEAPON_HELP
 		Room.Phase.SEARCHING:
 			play_button.text = "Hủy  %s" % Room.clock(state.searched)
 			Kit.set_tone(play_button, "red")

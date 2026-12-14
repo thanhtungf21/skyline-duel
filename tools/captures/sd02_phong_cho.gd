@@ -58,6 +58,17 @@ func _run() -> void:
 
 	hub = await _room(1)
 	await _save("08-phong-tap", [SIZES[0]])
+	hub.queue_free()
+	await process_frame
+
+	# SD-02 1.3: a full carry bag, then a room with no weapon worn (in memory only, the profile is untouched).
+	hub = await _room(2)
+	for item in hub.SHOP_ITEMS:
+		hub._add_purchase(item)
+	await _save("09-kc-tui-day")
+	hub.fighter_loadouts[0].erase("weapon")
+	hub._refresh()
+	await _save("10-chua-co-vu-khi")
 	quit()
 
 

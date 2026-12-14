@@ -283,9 +283,10 @@ Người dùng chốt phương án A qua `ui-flow`: vũ khí vào trận là vũ
 - **P1** đọc `Profile.loadout` mỗi lần mở Phòng, kể cả khi về từ trận. Vũ khí ẩn khỏi demo vẫn quy về Sấm Sét (`Catalog.demo_loadout`). Không đeo vũ khí thì loadout để trống.
 - **P2** không có Túi, dùng Sấm Sét (`Catalog.DEMO_DEFAULT_WEAPON`). Tooltip ô vũ khí ghi "vũ khí mặc định của P2".
 - **Công bằng** dùng chính vũ khí trong Túi với chỉ số chuẩn, không còn cho chọn vũ khí chưa sở hữu.
-- **Chưa trang bị vũ khí**: nút Bắt đầu (hoặc Vào phòng tập) khóa ở mọi chế độ, nhãn dưới nút ghi "Chưa trang bị vũ khí · trang bị trong Túi", tooltip chỉ cách mở Túi. Ô vũ khí trên thẻ ghế P1 viền cam, có dấu "!". Bấm Enter khi khóa chỉ hiện thông báo.
+- **Chưa trang bị vũ khí**: nút Bắt đầu (hoặc Vào phòng tập) khóa ở mọi chế độ, nhãn dưới nút ghi "Chưa trang bị vũ khí · trang bị trong Túi", dòng gợi ý cạnh nút và tooltip ghi đủ bước "Về ‹ Sảnh, mở Túi, chọn vũ khí rồi bấm Trang bị" để không nhầm với túi đạo cụ của Phòng (SD-02 1.3). Ô vũ khí trên thẻ ghế P1 viền cam, có dấu "!". Bấm Enter khi khóa chỉ hiện thông báo.
 - **Túi**: chuột phải vào ô đang đeo (mũ, tóc, áo, kính, Set, vũ khí) để tháo và lưu ngay, như nút Tháo (`unequip_slot`). Tooltip ô đeo thêm "chuột phải để tháo".
-- Khung Túi của Phòng bỏ hàng "Vũ khí · bấm để đổi"; phần "Mang vào trận" và Đạo cụ dời lên. Đã xóa `ui/weapon_slots.gd`, `_choose_weapon`, `_refresh_weapon_display` và phần giữ vũ khí Công bằng trong `battle/arena.gd`.
+- Khung Túi của Phòng bỏ hàng "Vũ khí · bấm để đổi"; phần "Mang vào trận" và Đạo cụ dời lên.
+- **Ô mang vào trận** (SD-02 1.3): tiêu đề đếm "Mang vào trận · n/3 món". Ô trống có dấu "+", ô đã chọn hiện icon, tooltip và tên đọc ghi vị trí "Ô 2/3 túi P1". Túi đầy thì tiêu đề thành "3/3 · đầy" màu cam, ba nút đạo cụ mờ đi, dòng trạng thái cam "Túi P1 đã đầy · bấm ô đang mang để bỏ bớt"; bấm món thứ tư không đổi túi, chỉ nảy tiêu đề và dòng trạng thái. Túi P2 đã chuẩn bị có lớp khóa "P2 đã chuẩn bị · Hủy chuẩn bị để đổi". Kiểm ở `tests/room_bag.gd`. Đã xóa `ui/weapon_slots.gd`, `_choose_weapon`, `_refresh_weapon_display` và phần giữ vũ khí Công bằng trong `battle/arena.gd`.
 - Kiểm thử trong `tests/ui_smoke.gd`: Phòng không có hàng chọn vũ khí và P1 lấy vũ khí của Túi; P2 dùng Sấm Sét; chuột phải tháo vũ khí và mũ; Phòng khóa Bắt đầu khi không có vũ khí.
 
 ## Nền là tranh Sảnh làm mờ (2026-12-11)

@@ -227,10 +227,7 @@ func _ready() -> void:
 		reward_match_id = Profile.new_id()
 	if fighter_loadouts.is_empty():
 		fighter_loadouts = [Catalog.starter(), Catalog.starter(1)]
-	var fair_weapon: String = fighter_loadouts[0].get("weapon", Catalog.DEMO_DEFAULT_WEAPON)
 	Profile.remove_expired_items(fighter_loadouts[0])
-	if fair_mode and not practice:
-		fighter_loadouts[0].weapon = fair_weapon
 	for index in range(fighter_loadouts.size()):
 		fighter_loadouts[index] = Catalog.demo_loadout(Catalog.playable_loadout(fighter_loadouts[index]))
 	_inventory_profile = Profile.load_profile()
@@ -1020,11 +1017,6 @@ func _return_to_hub() -> void:
 	room.selected_map = room_map if room_map >= 0 else map_id
 	room.duel_items_enabled = duel_items_enabled
 	room.fair_mode = fair_mode
-	room.fighter_loadouts = fighter_loadouts.duplicate(true)
-	var fair_weapon: String = room.fighter_loadouts[0].get("weapon", Catalog.DEMO_DEFAULT_WEAPON)
-	Profile.remove_expired_items(room.fighter_loadouts[0])
-	if fair_mode and not practice:
-		room.fighter_loadouts[0].weapon = fair_weapon
 	get_tree().change_scene_to_node(room)
 
 

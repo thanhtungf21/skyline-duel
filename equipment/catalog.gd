@@ -77,10 +77,14 @@ static func is_demo_visible(id: String) -> bool:
 	return item(id).get("slot_type") != "weapon" or id in DEMO_WEAPONS
 
 
-## Resolve the weapon for presentation and play without rewriting the saved loadout.
+## Resolve the weapon for presentation and play without rewriting the saved loadout. A saved weapon
+## the demo hides falls back to the demo default; no weapon stays empty, so the room can refuse to
+## start until the player equips one in the bag.
 static func demo_loadout(loadout: Dictionary) -> Dictionary:
 	var result := loadout.duplicate()
-	if result.get("weapon") not in DEMO_WEAPONS:
+	if String(result.get("weapon", "")).is_empty():
+		result.erase("weapon")
+	elif result.weapon not in DEMO_WEAPONS:
 		result.weapon = DEMO_DEFAULT_WEAPON
 	return result
 

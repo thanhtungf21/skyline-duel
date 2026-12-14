@@ -1,0 +1,5292 @@
+{
+  "schema": "MB-21-B3",
+  "source": "MatchRules + PNG Godot",
+  "1_launch": {
+    "ghe-0-thuong-20": {
+      "status": "pass",
+      "expected": [
+        238.25,
+        434.75
+      ],
+      "actual": [
+        238.25,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-0-pow-20": {
+      "status": "pass",
+      "expected": [
+        238.25,
+        434.75
+      ],
+      "actual": [
+        238.25,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "expected": [
+        238.25,
+        434.75
+      ],
+      "actual": [
+        238.25,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-0-pow-45": {
+      "status": "pass",
+      "expected": [
+        238.25,
+        434.75
+      ],
+      "actual": [
+        238.25,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-0-thuong-70": {
+      "status": "pass",
+      "expected": [
+        238.25,
+        434.75
+      ],
+      "actual": [
+        238.25,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-0-pow-70": {
+      "status": "pass",
+      "expected": [
+        238.25,
+        434.75
+      ],
+      "actual": [
+        238.25,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-1-thuong-20": {
+      "status": "pass",
+      "expected": [
+        1201.75,
+        434.75
+      ],
+      "actual": [
+        1201.75,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-1-pow-20": {
+      "status": "pass",
+      "expected": [
+        1201.75,
+        434.75
+      ],
+      "actual": [
+        1201.75,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "expected": [
+        1201.75,
+        434.75
+      ],
+      "actual": [
+        1201.75,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-1-pow-45": {
+      "status": "pass",
+      "expected": [
+        1201.75,
+        434.75
+      ],
+      "actual": [
+        1201.75,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-1-thuong-70": {
+      "status": "pass",
+      "expected": [
+        1201.75,
+        434.75
+      ],
+      "actual": [
+        1201.75,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    },
+    "ghe-1-pow-70": {
+      "status": "pass",
+      "expected": [
+        1201.75,
+        434.75
+      ],
+      "actual": [
+        1201.75,
+        434.75
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 7.5973
+    }
+  },
+  "2_flight": {
+    "ghe-0-thuong-20": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 425
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": false,
+      "forward_distance": 730.5,
+      "impact": [
+        968.75,
+        419.0
+      ]
+    },
+    "ghe-0-pow-20": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 777
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": false,
+      "forward_distance": 730.5,
+      "impact": [
+        968.75,
+        419.0
+      ]
+    },
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 285
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": false,
+      "forward_distance": 1140.75,
+      "impact": [
+        1379.0,
+        505.0
+      ]
+    },
+    "ghe-0-pow-45": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 845
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": false,
+      "forward_distance": 1140.75,
+      "impact": [
+        1379.0,
+        505.0
+      ]
+    },
+    "ghe-0-thuong-70": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 146
+          }
+        },
+        {
+          "age_ms": 5,
+          "overlap_4x_px": {
+            "arms": 96
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": true,
+      "forward_distance": 646.718,
+      "impact": [
+        884.967712402344,
+        411.0
+      ]
+    },
+    "ghe-0-pow-70": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 1092
+          }
+        },
+        {
+          "age_ms": 5,
+          "overlap_4x_px": {
+            "arms": 572
+          }
+        },
+        {
+          "age_ms": 10,
+          "overlap_4x_px": {
+            "arms": 104
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": true,
+      "forward_distance": 646.718,
+      "impact": [
+        884.967712402344,
+        411.0
+      ]
+    },
+    "ghe-1-thuong-20": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 382
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": false,
+      "forward_distance": 731.5,
+      "impact": [
+        470.25,
+        419.0
+      ]
+    },
+    "ghe-1-pow-20": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 920
+          }
+        },
+        {
+          "age_ms": 10,
+          "overlap_4x_px": {
+            "arms": 7
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": false,
+      "forward_distance": 731.5,
+      "impact": [
+        470.25,
+        419.0
+      ]
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 231
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": false,
+      "forward_distance": 1141.75,
+      "impact": [
+        60.0,
+        505.0
+      ]
+    },
+    "ghe-1-pow-45": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 1177,
+            "head_below_hat": 6
+          }
+        },
+        {
+          "age_ms": 10,
+          "overlap_4x_px": {
+            "arms": 146
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": false,
+      "forward_distance": 1141.75,
+      "impact": [
+        60.0,
+        505.0
+      ]
+    },
+    "ghe-1-thuong-70": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 114
+          }
+        },
+        {
+          "age_ms": 5,
+          "overlap_4x_px": {
+            "arms": 27
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": true,
+      "forward_distance": 647.718,
+      "impact": [
+        554.032287597656,
+        411.0
+      ]
+    },
+    "ghe-1-pow-70": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "arms": 1369,
+            "head_below_hat": 3
+          }
+        },
+        {
+          "age_ms": 5,
+          "overlap_4x_px": {
+            "arms": 935
+          }
+        },
+        {
+          "age_ms": 10,
+          "overlap_4x_px": {
+            "arms": 414
+          }
+        },
+        {
+          "age_ms": 15,
+          "overlap_4x_px": {
+            "arms": 29
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "separate_head_and_hat": true,
+      "forward_distance": 647.718,
+      "impact": [
+        554.032287597656,
+        411.0
+      ]
+    }
+  },
+  "3_ground": {
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "deepest": -0.125,
+      "failures": []
+    },
+    "ghe-0-pow-45": {
+      "status": "fail",
+      "deepest": 1.125,
+      "failures": [
+        {
+          "frame": 25,
+          "layer": "held",
+          "below_ground": 0.375,
+          "point": [
+            236.125,
+            459.375
+          ]
+        },
+        {
+          "frame": 26,
+          "layer": "held",
+          "below_ground": 1.125,
+          "point": [
+            240.125,
+            459.125
+          ]
+        }
+      ]
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "deepest": -0.125,
+      "failures": []
+    },
+    "ghe-1-pow-45": {
+      "status": "fail",
+      "deepest": 1.125,
+      "failures": [
+        {
+          "frame": 25,
+          "layer": "held",
+          "below_ground": 0.375,
+          "point": [
+            1203.625,
+            459.375
+          ]
+        },
+        {
+          "frame": 26,
+          "layer": "held",
+          "below_ground": 1.125,
+          "point": [
+            1199.375,
+            459.125
+          ]
+        }
+      ]
+    }
+  },
+  "4_motion": {
+    "status": "pass",
+    "max_same_body_unit": {
+      "neck": 0.0,
+      "grip": 3.7802
+    },
+    "same_body": [
+      {
+        "from": "chong_cam",
+        "to": "nem_rut",
+        "body_from": "nam",
+        "body_to": "nam",
+        "neck": 0.0,
+        "neck_delta_xy": [
+          0,
+          0.0
+        ],
+        "grip": 1.5811,
+        "grip_delta_xy": [
+          1.5,
+          0.5
+        ]
+      },
+      {
+        "from": "nem_lay_da_1_nhom",
+        "to": "nem_lay_da_2_nhom",
+        "body_from": "nhom",
+        "body_to": "nhom",
+        "neck": 0.0,
+        "neck_delta_xy": [
+          0.0,
+          0.0
+        ],
+        "grip": 2.6907,
+        "grip_delta_xy": [
+          1.8,
+          -2.0
+        ]
+      },
+      {
+        "from": "nem_lay_da_2_nhom",
+        "to": "nem_nha_nhom",
+        "body_from": "nhom",
+        "body_to": "nhom",
+        "neck": 0.0,
+        "neck_delta_xy": [
+          0.0,
+          0.0
+        ],
+        "grip": 2.5933,
+        "grip_delta_xy": [
+          2.15,
+          -1.45
+        ]
+      },
+      {
+        "from": "nem_nha_nhom",
+        "to": "nem_nha_nhom",
+        "body_from": "nhom",
+        "body_to": "nhom",
+        "neck": 0.0,
+        "neck_delta_xy": [
+          0.0,
+          0.0
+        ],
+        "grip": 0.0,
+        "grip_delta_xy": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "from": "nem_nha_nhom",
+        "to": "nem_theo_da_nhom",
+        "body_from": "nhom",
+        "body_to": "nhom",
+        "neck": 0.0,
+        "neck_delta_xy": [
+          0.0,
+          0.0
+        ],
+        "grip": 3.7802,
+        "grip_delta_xy": [
+          -3.0,
+          2.3
+        ]
+      },
+      {
+        "from": "nem_rut",
+        "to": "chong_cam",
+        "body_from": "nam",
+        "body_to": "nam",
+        "neck": 0.0,
+        "neck_delta_xy": [
+          0,
+          0.0
+        ],
+        "grip": 1.5811,
+        "grip_delta_xy": [
+          -1.5,
+          -0.5
+        ]
+      },
+      {
+        "from": "chong_cam",
+        "to": "chong_cam",
+        "body_from": "nam",
+        "body_to": "nam",
+        "neck": 0.0,
+        "neck_delta_xy": [
+          0,
+          0.0
+        ],
+        "grip": 0.0,
+        "grip_delta_xy": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "body_changes": [
+      {
+        "from": "nem_rut",
+        "to": "nem_ngam_nua",
+        "body_from": "nam",
+        "body_to": "nua",
+        "neck": 1.5182,
+        "neck_delta_xy": [
+          -0.75,
+          -1.32
+        ],
+        "grip": 2.5807,
+        "grip_delta_xy": [
+          1.5,
+          -2.1
+        ]
+      },
+      {
+        "from": "nem_ngam_nua",
+        "to": "nem_lay_da_1_nhom",
+        "body_from": "nua",
+        "body_to": "nhom",
+        "neck": 15.9403,
+        "neck_delta_xy": [
+          -13.3241,
+          -8.75
+        ],
+        "grip": 12.8703,
+        "grip_delta_xy": [
+          -7.65,
+          -10.35
+        ]
+      },
+      {
+        "from": "nem_theo_da_nhom",
+        "to": "nem_ngam_nua",
+        "body_from": "nhom",
+        "body_to": "nua",
+        "neck": 15.9403,
+        "neck_delta_xy": [
+          13.3241,
+          8.75
+        ],
+        "grip": 13.3094,
+        "grip_delta_xy": [
+          6.7,
+          11.5
+        ]
+      },
+      {
+        "from": "nem_ngam_nua",
+        "to": "nem_rut",
+        "body_from": "nua",
+        "body_to": "nam",
+        "neck": 1.5182,
+        "neck_delta_xy": [
+          0.75,
+          1.32
+        ],
+        "grip": 2.5807,
+        "grip_delta_xy": [
+          -1.5,
+          2.1
+        ]
+      }
+    ]
+  },
+  "5_head": {
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "frames": [
+        {
+          "frame": 0,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 14,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 15,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 20,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 21,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            224.61619924008846,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 26,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            224.61619924008846,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 27,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 28,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 46,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 47,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 48,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 49,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 50,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 51,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 53,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 54,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            224.61619924008846,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 56,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            224.61619924008846,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 57,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 59,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 60,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        }
+      ],
+      "visual_review": "Xem cằm và cổ ở ảnh cận ×4 khi duyệt."
+    },
+    "ghe-0-pow-45": {
+      "status": "pass",
+      "frames": [
+        {
+          "frame": 0,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 14,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 15,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 20,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 21,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            224.61619924008846,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 26,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            224.61619924008846,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 27,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 28,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 46,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 47,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 48,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 49,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 50,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 51,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 53,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            209.67426250150038,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 54,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            224.61619924008846,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 56,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            224.61619924008846,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 57,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 59,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 60,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        }
+      ],
+      "visual_review": "Xem cằm và cổ ở ảnh cận ×4 khi duyệt."
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "frames": [
+        {
+          "frame": 0,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 14,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 15,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 20,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 21,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            1215.3838007599115,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 26,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            1215.3838007599115,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 27,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 28,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 46,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 47,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 48,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 49,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 50,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 51,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 53,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 54,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            1215.3838007599115,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 56,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            1215.3838007599115,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 57,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        },
+        {
+          "frame": 59,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        },
+        {
+          "frame": 60,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        }
+      ],
+      "visual_review": "Xem cằm và cổ ở ảnh cận ×4 khi duyệt."
+    },
+    "ghe-1-pow-45": {
+      "status": "pass",
+      "frames": [
+        {
+          "frame": 0,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 14,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 15,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 20,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 21,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            1215.3838007599115,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 26,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            1215.3838007599115,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 27,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 28,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 46,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 47,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 48,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 49,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 50,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 51,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 53,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 257,
+          "anchor_world": [
+            1230.3257374984996,
+            438.99399686259187
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 54,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            1215.3838007599115,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 56,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 646,
+          "anchor_world": [
+            1215.3838007599115,
+            444.54662680625876
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 0.9892
+        },
+        {
+          "frame": 57,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        },
+        {
+          "frame": 59,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        },
+        {
+          "frame": 60,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        }
+      ],
+      "visual_review": "Xem cằm và cổ ở ảnh cận ×4 khi duyệt."
+    }
+  },
+  "6_readability": {
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "knee_angle_deg": 90.0,
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "actor_world_bounds": [
+            205.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 14,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "actor_world_bounds": [
+            205.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 15,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 20,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 21,
+          "pose": "nua",
+          "world_bounds": [
+            200.75,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 26,
+          "pose": "nua",
+          "world_bounds": [
+            200.75,
+            414.75,
+            248.75,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            414.75,
+            242.25,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 27,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            240.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            232.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 28,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            241.75,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            233.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 46,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            241.75,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            233.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 47,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 48,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 49,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 50,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 51,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            233.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            233.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 53,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            233.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            233.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 54,
+          "pose": "nua",
+          "world_bounds": [
+            200.75,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 56,
+          "pose": "nua",
+          "world_bounds": [
+            200.75,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 57,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 59,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 60,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        }
+      ],
+      "selection_bounds": [
+        194.0,
+        408.0,
+        256.0,
+        462.0
+      ],
+      "actor_bounds_by_pose": {
+        "nam": [
+          204.5,
+          416.0,
+          242.0,
+          465.25
+        ],
+        "nua": [
+          204.5,
+          414.75,
+          242.25,
+          465.25
+        ],
+        "nhom": [
+          191.0,
+          409.25,
+          235.5,
+          465.25
+        ]
+      },
+      "expansion_vs_actual_prone_world": {
+        "nam": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "nua": {
+          "left": 0,
+          "top": 1.25,
+          "right": 0.25,
+          "bottom": 0
+        },
+        "nhom": {
+          "left": 13.5,
+          "top": 6.75,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "existing_prone_overflow_world": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 3.25
+      },
+      "actor_rect_expand_world": {
+        "left": 3,
+        "top": 0,
+        "right": 0,
+        "bottom": 4
+      },
+      "actor_rect_expand_game_px": {
+        "left": {
+          "960": 3.0,
+          "640": 2.0
+        },
+        "top": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "right": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "bottom": {
+          "960": 4.0,
+          "640": 2.667
+        }
+      },
+      "proposed_actor_rect_relative_to_feet": [
+        -34.0,
+        -51.0,
+        65.0,
+        58.0
+      ],
+      "hat_rise_game_px": {
+        "960": 6.75,
+        "640": 4.5
+      },
+      "visual_review": "Xem bóng quỳ và cẳng chân ở 960/640. HP và huy hiệu ở mục 8."
+    },
+    "ghe-0-pow-45": {
+      "status": "pass",
+      "knee_angle_deg": 90.0,
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "actor_world_bounds": [
+            205.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 14,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "actor_world_bounds": [
+            205.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 15,
+          "pose": "nam",
+          "world_bounds": [
+            203.0,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 20,
+          "pose": "nam",
+          "world_bounds": [
+            204.5,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 21,
+          "pose": "nua",
+          "world_bounds": [
+            204.5,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 26,
+          "pose": "nua",
+          "world_bounds": [
+            204.5,
+            414.75,
+            246.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            414.75,
+            242.25,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 27,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            237.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            232.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 28,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            238.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            233.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 46,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            238.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            233.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 47,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 48,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 49,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 50,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 51,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            233.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            233.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 53,
+          "pose": "nhom",
+          "world_bounds": [
+            191.0,
+            409.25,
+            233.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            191.0,
+            409.25,
+            233.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 54,
+          "pose": "nua",
+          "world_bounds": [
+            204.5,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 56,
+          "pose": "nua",
+          "world_bounds": [
+            204.5,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            414.75,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 57,
+          "pose": "nam",
+          "world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 59,
+          "pose": "nam",
+          "world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 60,
+          "pose": "nam",
+          "world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        }
+      ],
+      "selection_bounds": [
+        194.0,
+        408.0,
+        256.0,
+        462.0
+      ],
+      "actor_bounds_by_pose": {
+        "nam": [
+          204.5,
+          416.0,
+          242.0,
+          465.25
+        ],
+        "nua": [
+          204.5,
+          414.75,
+          242.25,
+          465.25
+        ],
+        "nhom": [
+          191.0,
+          409.25,
+          235.5,
+          465.25
+        ]
+      },
+      "expansion_vs_actual_prone_world": {
+        "nam": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "nua": {
+          "left": 0,
+          "top": 1.25,
+          "right": 0.25,
+          "bottom": 0
+        },
+        "nhom": {
+          "left": 13.5,
+          "top": 6.75,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "existing_prone_overflow_world": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 3.25
+      },
+      "actor_rect_expand_world": {
+        "left": 3,
+        "top": 0,
+        "right": 0,
+        "bottom": 4
+      },
+      "actor_rect_expand_game_px": {
+        "left": {
+          "960": 3.0,
+          "640": 2.0
+        },
+        "top": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "right": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "bottom": {
+          "960": 4.0,
+          "640": 2.667
+        }
+      },
+      "proposed_actor_rect_relative_to_feet": [
+        -34.0,
+        -51.0,
+        65.0,
+        58.0
+      ],
+      "hat_rise_game_px": {
+        "960": 6.75,
+        "640": 4.5
+      },
+      "visual_review": "Xem bóng quỳ và cẳng chân ở 960/640. HP và huy hiệu ở mục 8."
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "knee_angle_deg": 90.0,
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.75,
+            464.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            416.0,
+            1234.75,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 14,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.75,
+            464.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            416.0,
+            1234.75,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 15,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.75,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 20,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.75,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 21,
+          "pose": "nua",
+          "world_bounds": [
+            1198.0,
+            414.75,
+            1239.25,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 26,
+          "pose": "nua",
+          "world_bounds": [
+            1191.25,
+            414.75,
+            1239.25,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1197.75,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 27,
+          "pose": "nhom",
+          "world_bounds": [
+            1199.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1207.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 28,
+          "pose": "nhom",
+          "world_bounds": [
+            1198.25,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1206.25,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 46,
+          "pose": "nhom",
+          "world_bounds": [
+            1198.25,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1206.25,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 47,
+          "pose": "nhom",
+          "world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 48,
+          "pose": "nhom",
+          "world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 49,
+          "pose": "nhom",
+          "world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 50,
+          "pose": "nhom",
+          "world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 51,
+          "pose": "nhom",
+          "world_bounds": [
+            1207.0,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1207.0,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 53,
+          "pose": "nhom",
+          "world_bounds": [
+            1207.0,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1207.0,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 54,
+          "pose": "nua",
+          "world_bounds": [
+            1198.0,
+            414.75,
+            1239.25,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 56,
+          "pose": "nua",
+          "world_bounds": [
+            1198.0,
+            414.75,
+            1239.25,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 57,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1237.75,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 59,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1237.75,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 60,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1237.75,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        }
+      ],
+      "selection_bounds": [
+        1184.0,
+        408.0,
+        1246.0,
+        462.0
+      ],
+      "actor_bounds_by_pose": {
+        "nam": [
+          1198.0,
+          416.0,
+          1235.5,
+          465.25
+        ],
+        "nua": [
+          1197.75,
+          414.75,
+          1235.5,
+          465.25
+        ],
+        "nhom": [
+          1204.5,
+          409.25,
+          1249.0,
+          465.25
+        ]
+      },
+      "expansion_vs_actual_prone_world": {
+        "nam": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "nua": {
+          "left": 0.25,
+          "top": 1.25,
+          "right": 0,
+          "bottom": 0
+        },
+        "nhom": {
+          "left": 0,
+          "top": 6.75,
+          "right": 13.5,
+          "bottom": 0
+        }
+      },
+      "existing_prone_overflow_world": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 3.25
+      },
+      "actor_rect_expand_world": {
+        "left": 0,
+        "top": 0,
+        "right": 3,
+        "bottom": 4
+      },
+      "actor_rect_expand_game_px": {
+        "left": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "top": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "right": {
+          "960": 3.0,
+          "640": 2.0
+        },
+        "bottom": {
+          "960": 4.0,
+          "640": 2.667
+        }
+      },
+      "proposed_actor_rect_relative_to_feet": [
+        -31.0,
+        -51.0,
+        65.0,
+        58.0
+      ],
+      "hat_rise_game_px": {
+        "960": 6.75,
+        "640": 4.5
+      },
+      "visual_review": "Xem bóng quỳ và cẳng chân ở 960/640. HP và huy hiệu ở mục 8."
+    },
+    "ghe-1-pow-45": {
+      "status": "pass",
+      "knee_angle_deg": 90.0,
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.75,
+            464.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            416.0,
+            1234.75,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 14,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.75,
+            464.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            416.0,
+            1234.75,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 15,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 20,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 21,
+          "pose": "nua",
+          "world_bounds": [
+            1198.0,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 26,
+          "pose": "nua",
+          "world_bounds": [
+            1193.5,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1197.75,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 27,
+          "pose": "nhom",
+          "world_bounds": [
+            1203.0,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1207.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 28,
+          "pose": "nhom",
+          "world_bounds": [
+            1201.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1206.25,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 46,
+          "pose": "nhom",
+          "world_bounds": [
+            1201.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1206.25,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 47,
+          "pose": "nhom",
+          "world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 48,
+          "pose": "nhom",
+          "world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 49,
+          "pose": "nhom",
+          "world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 50,
+          "pose": "nhom",
+          "world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1204.5,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 51,
+          "pose": "nhom",
+          "world_bounds": [
+            1207.0,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1207.0,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 53,
+          "pose": "nhom",
+          "world_bounds": [
+            1207.0,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1207.0,
+            409.25,
+            1249.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 54,
+          "pose": "nua",
+          "world_bounds": [
+            1198.0,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 56,
+          "pose": "nua",
+          "world_bounds": [
+            1198.0,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.0,
+            414.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 57,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 59,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        },
+        {
+          "frame": 60,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "actor_world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_current_actor_rect": false,
+          "gauge_overlap_4x_px": 0
+        }
+      ],
+      "selection_bounds": [
+        1184.0,
+        408.0,
+        1246.0,
+        462.0
+      ],
+      "actor_bounds_by_pose": {
+        "nam": [
+          1198.0,
+          416.0,
+          1235.5,
+          465.25
+        ],
+        "nua": [
+          1197.75,
+          414.75,
+          1235.5,
+          465.25
+        ],
+        "nhom": [
+          1204.5,
+          409.25,
+          1249.0,
+          465.25
+        ]
+      },
+      "expansion_vs_actual_prone_world": {
+        "nam": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "nua": {
+          "left": 0.25,
+          "top": 1.25,
+          "right": 0,
+          "bottom": 0
+        },
+        "nhom": {
+          "left": 0,
+          "top": 6.75,
+          "right": 13.5,
+          "bottom": 0
+        }
+      },
+      "existing_prone_overflow_world": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 3.25
+      },
+      "actor_rect_expand_world": {
+        "left": 0,
+        "top": 0,
+        "right": 3,
+        "bottom": 4
+      },
+      "actor_rect_expand_game_px": {
+        "left": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "top": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "right": {
+          "960": 3.0,
+          "640": 2.0
+        },
+        "bottom": {
+          "960": 4.0,
+          "640": 2.667
+        }
+      },
+      "proposed_actor_rect_relative_to_feet": [
+        -31.0,
+        -51.0,
+        65.0,
+        58.0
+      ],
+      "hat_rise_game_px": {
+        "960": 6.75,
+        "640": 4.5
+      },
+      "visual_review": "Xem bóng quỳ và cẳng chân ở 960/640. HP và huy hiệu ở mục 8."
+    }
+  },
+  "7_mirror": {
+    "thuong": {
+      "status": "pass",
+      "errors_world": {
+        "launch": 0.0,
+        "head": 0.0,
+        "foot": 0.0
+      },
+      "basis": "Bỏ phép xoay theo dốc ở từng ghế trước khi đối xứng đầu và chân."
+    },
+    "pow": {
+      "status": "pass",
+      "errors_world": {
+        "launch": 0.0,
+        "head": 0.0,
+        "foot": 0.0
+      },
+      "basis": "Bỏ phép xoay theo dốc ở từng ghế trước khi đối xứng đầu và chân."
+    }
+  },
+  "8_hud_clearance": {
+    "ghe-0-thuong-45": {
+      "status": "fail",
+      "seat": 0,
+      "hp": {
+        "min_gap_world": -2.75,
+        "min_gap_game_px": {
+          "960": -2.75,
+          "640": -1.833
+        },
+        "raise_world": 4,
+        "raise_game_px": {
+          "960": 4.0,
+          "640": 2.667
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 14,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 15,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 20,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 21,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 26,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 27,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 28,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 46,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 47,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 48,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 49,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 50,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 51,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 53,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 54,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 56,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 57,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 59,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 60,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          }
+        ]
+      },
+      "badge": {
+        "min_gap_world": 7.0,
+        "min_gap_game_px": {
+          "960": 7.0,
+          "640": 4.667
+        },
+        "raise_world": 0,
+        "raise_game_px": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 14,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 15,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 20,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 21,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 26,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 27,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 28,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 46,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 47,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 48,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 49,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 50,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 51,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 53,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 54,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 56,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 57,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 59,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 60,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          }
+        ]
+      }
+    },
+    "ghe-0-pow-45": {
+      "status": "fail",
+      "seat": 0,
+      "hp": {
+        "min_gap_world": -2.75,
+        "min_gap_game_px": {
+          "960": -2.75,
+          "640": -1.833
+        },
+        "raise_world": 4,
+        "raise_game_px": {
+          "960": 4.0,
+          "640": 2.667
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 14,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 15,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 20,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 21,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 26,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 27,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 28,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 46,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 47,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 48,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 49,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 50,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 51,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 53,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 54,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 56,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 57,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 59,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 60,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          }
+        ]
+      },
+      "badge": {
+        "min_gap_world": 7.0,
+        "min_gap_game_px": {
+          "960": 7.0,
+          "640": 4.667
+        },
+        "raise_world": 0,
+        "raise_game_px": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 14,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 15,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 20,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 21,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 26,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 27,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 28,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 46,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 47,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 48,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 49,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 50,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 51,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 53,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 54,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 56,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 57,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 59,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 60,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          }
+        ]
+      }
+    },
+    "ghe-1-thuong-45": {
+      "status": "fail",
+      "seat": 1,
+      "hp": {
+        "min_gap_world": -2.75,
+        "min_gap_game_px": {
+          "960": -2.75,
+          "640": -1.833
+        },
+        "raise_world": 4,
+        "raise_game_px": {
+          "960": 4.0,
+          "640": 2.667
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 14,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 15,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 20,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 21,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 26,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 27,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 28,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 46,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 47,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 48,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 49,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 50,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 51,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 53,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 54,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 56,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 57,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 59,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 60,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          }
+        ]
+      },
+      "badge": {
+        "min_gap_world": 7.0,
+        "min_gap_game_px": {
+          "960": 7.0,
+          "640": 4.667
+        },
+        "raise_world": 0,
+        "raise_game_px": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 14,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 15,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 20,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 21,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 26,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 27,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 28,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 46,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 47,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 48,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 49,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 50,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 51,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 53,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 54,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 56,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 57,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 59,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 60,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          }
+        ]
+      }
+    },
+    "ghe-1-pow-45": {
+      "status": "fail",
+      "seat": 1,
+      "hp": {
+        "min_gap_world": -2.75,
+        "min_gap_game_px": {
+          "960": -2.75,
+          "640": -1.833
+        },
+        "raise_world": 4,
+        "raise_game_px": {
+          "960": 4.0,
+          "640": 2.667
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 14,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 15,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 20,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 21,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 26,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 27,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 28,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 46,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 47,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 48,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 49,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 50,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 51,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 53,
+            "body": "nhom",
+            "gap_world": -2.75,
+            "overlap_4x_px": 403
+          },
+          {
+            "frame": 54,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 56,
+            "body": "nua",
+            "gap_world": 2.75,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 57,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 59,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 60,
+            "body": "nam",
+            "gap_world": 4.0,
+            "overlap_4x_px": 0
+          }
+        ]
+      },
+      "badge": {
+        "min_gap_world": 7.0,
+        "min_gap_game_px": {
+          "960": 7.0,
+          "640": 4.667
+        },
+        "raise_world": 0,
+        "raise_game_px": {
+          "960": 0.0,
+          "640": 0.0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 14,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 15,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 20,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 21,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 26,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 27,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 28,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 46,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 47,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 48,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 49,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 50,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 51,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 53,
+            "body": "nhom",
+            "gap_world": 7.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 54,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 56,
+            "body": "nua",
+            "gap_world": 8.0,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 57,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 59,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          },
+          {
+            "frame": 60,
+            "body": "nam",
+            "gap_world": 9.25,
+            "overlap_4x_px": 0
+          }
+        ]
+      }
+    }
+  },
+  "9_impact_delta": {
+    "ghe-0-thuong-20": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 20.0,
+      "pow": false,
+      "impact": [
+        968.75,
+        419.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            905.0,
+            413.0
+          ],
+          "impact_delta_world": [
+            63.75,
+            6.0
+          ],
+          "impact_distance_world": 64.0317,
+          "forward_delta_world": 63.75,
+          "impact_delta_ms": 116,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            937.444458007812,
+            416.0
+          ],
+          "impact_delta_world": [
+            31.3055,
+            3.0
+          ],
+          "impact_distance_world": 31.4489,
+          "forward_delta_world": 31.3055,
+          "impact_delta_ms": 83,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            948.599975585938,
+            417.0
+          ],
+          "impact_delta_world": [
+            20.15,
+            2.0
+          ],
+          "impact_distance_world": 20.249,
+          "forward_delta_world": 20.15,
+          "impact_delta_ms": 33,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-pow-20": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 20.0,
+      "pow": true,
+      "impact": [
+        968.75,
+        419.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            905.0,
+            413.0
+          ],
+          "impact_delta_world": [
+            63.75,
+            6.0
+          ],
+          "impact_distance_world": 64.0317,
+          "forward_delta_world": 63.75,
+          "impact_delta_ms": 116,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            937.444458007812,
+            416.0
+          ],
+          "impact_delta_world": [
+            31.3055,
+            3.0
+          ],
+          "impact_distance_world": 31.4489,
+          "forward_delta_world": 31.3055,
+          "impact_delta_ms": 83,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            948.599975585938,
+            417.0
+          ],
+          "impact_delta_world": [
+            20.15,
+            2.0
+          ],
+          "impact_distance_world": 20.249,
+          "forward_delta_world": 20.15,
+          "impact_delta_ms": 33,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 45.0,
+      "pow": false,
+      "impact": [
+        1379.0,
+        505.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            1375.03698730469,
+            504.0
+          ],
+          "impact_delta_world": [
+            3.963,
+            1.0
+          ],
+          "impact_distance_world": 4.0872,
+          "forward_delta_world": 3.963,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            1383.69226074219,
+            506.0
+          ],
+          "impact_delta_world": [
+            -4.6923,
+            -1.0
+          ],
+          "impact_distance_world": 4.7977,
+          "forward_delta_world": -4.6923,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            1385.4814453125,
+            508.0
+          ],
+          "impact_delta_world": [
+            -6.4814,
+            -3.0
+          ],
+          "impact_distance_world": 7.142,
+          "forward_delta_world": -6.4814,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-pow-45": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 45.0,
+      "pow": true,
+      "impact": [
+        1379.0,
+        505.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            1375.03698730469,
+            504.0
+          ],
+          "impact_delta_world": [
+            3.963,
+            1.0
+          ],
+          "impact_distance_world": 4.0872,
+          "forward_delta_world": 3.963,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            1383.69226074219,
+            506.0
+          ],
+          "impact_delta_world": [
+            -4.6923,
+            -1.0
+          ],
+          "impact_distance_world": 4.7977,
+          "forward_delta_world": -4.6923,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            1385.4814453125,
+            508.0
+          ],
+          "impact_delta_world": [
+            -6.4814,
+            -3.0
+          ],
+          "impact_distance_world": 7.142,
+          "forward_delta_world": -6.4814,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-thuong-70": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 70.0,
+      "pow": false,
+      "impact": [
+        884.967712402344,
+        411.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            889.599975585938,
+            412.0
+          ],
+          "impact_delta_world": [
+            -4.6323,
+            -1.0
+          ],
+          "impact_distance_world": 4.739,
+          "forward_delta_world": -4.6323,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            894.387084960938,
+            412.0
+          ],
+          "impact_delta_world": [
+            -9.4194,
+            -1.0
+          ],
+          "impact_distance_world": 9.4723,
+          "forward_delta_world": -9.4194,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            894.0,
+            412.0
+          ],
+          "impact_delta_world": [
+            -9.0323,
+            -1.0
+          ],
+          "impact_distance_world": 9.0875,
+          "forward_delta_world": -9.0323,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-pow-70": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 70.0,
+      "pow": true,
+      "impact": [
+        884.967712402344,
+        411.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            889.599975585938,
+            412.0
+          ],
+          "impact_delta_world": [
+            -4.6323,
+            -1.0
+          ],
+          "impact_distance_world": 4.739,
+          "forward_delta_world": -4.6323,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            894.387084960938,
+            412.0
+          ],
+          "impact_delta_world": [
+            -9.4194,
+            -1.0
+          ],
+          "impact_distance_world": 9.4723,
+          "forward_delta_world": -9.4194,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            894.0,
+            412.0
+          ],
+          "impact_delta_world": [
+            -9.0323,
+            -1.0
+          ],
+          "impact_distance_world": 9.0875,
+          "forward_delta_world": -9.0323,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-thuong-20": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 20.0,
+      "pow": false,
+      "impact": [
+        470.25,
+        419.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            534.0,
+            413.0
+          ],
+          "impact_delta_world": [
+            -63.75,
+            6.0
+          ],
+          "impact_distance_world": 64.0317,
+          "forward_delta_world": 63.75,
+          "impact_delta_ms": 116,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            501.555541992188,
+            416.0
+          ],
+          "impact_delta_world": [
+            -31.3055,
+            3.0
+          ],
+          "impact_distance_world": 31.4489,
+          "forward_delta_world": 31.3055,
+          "impact_delta_ms": 83,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            490.399993896484,
+            417.0
+          ],
+          "impact_delta_world": [
+            -20.15,
+            2.0
+          ],
+          "impact_distance_world": 20.249,
+          "forward_delta_world": 20.15,
+          "impact_delta_ms": 33,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-pow-20": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 20.0,
+      "pow": true,
+      "impact": [
+        470.25,
+        419.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            534.0,
+            413.0
+          ],
+          "impact_delta_world": [
+            -63.75,
+            6.0
+          ],
+          "impact_distance_world": 64.0317,
+          "forward_delta_world": 63.75,
+          "impact_delta_ms": 116,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            501.555541992188,
+            416.0
+          ],
+          "impact_delta_world": [
+            -31.3055,
+            3.0
+          ],
+          "impact_distance_world": 31.4489,
+          "forward_delta_world": 31.3055,
+          "impact_delta_ms": 83,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            490.399993896484,
+            417.0
+          ],
+          "impact_delta_world": [
+            -20.15,
+            2.0
+          ],
+          "impact_distance_world": 20.249,
+          "forward_delta_world": 20.15,
+          "impact_delta_ms": 33,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 45.0,
+      "pow": false,
+      "impact": [
+        60.0,
+        505.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            63.2592582702637,
+            505.0
+          ],
+          "impact_delta_world": [
+            -3.2593,
+            0.0
+          ],
+          "impact_distance_world": 3.2593,
+          "forward_delta_world": 3.2593,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            53.8461532592773,
+            508.0
+          ],
+          "impact_delta_world": [
+            6.1538,
+            -3.0
+          ],
+          "impact_distance_world": 6.8461,
+          "forward_delta_world": -6.1538,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            53.5185165405273,
+            508.0
+          ],
+          "impact_delta_world": [
+            6.4815,
+            -3.0
+          ],
+          "impact_distance_world": 7.1421,
+          "forward_delta_world": -6.4815,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-pow-45": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 45.0,
+      "pow": true,
+      "impact": [
+        60.0,
+        505.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            63.2592582702637,
+            505.0
+          ],
+          "impact_delta_world": [
+            -3.2593,
+            0.0
+          ],
+          "impact_distance_world": 3.2593,
+          "forward_delta_world": 3.2593,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            53.8461532592773,
+            508.0
+          ],
+          "impact_delta_world": [
+            6.1538,
+            -3.0
+          ],
+          "impact_distance_world": 6.8461,
+          "forward_delta_world": -6.1538,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            53.5185165405273,
+            508.0
+          ],
+          "impact_delta_world": [
+            6.4815,
+            -3.0
+          ],
+          "impact_distance_world": 7.1421,
+          "forward_delta_world": -6.4815,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-thuong-70": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 70.0,
+      "pow": false,
+      "impact": [
+        554.032287597656,
+        411.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            549.400024414062,
+            412.0
+          ],
+          "impact_delta_world": [
+            4.6323,
+            -1.0
+          ],
+          "impact_distance_world": 4.739,
+          "forward_delta_world": -4.6323,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            544.612915039062,
+            412.0
+          ],
+          "impact_delta_world": [
+            9.4194,
+            -1.0
+          ],
+          "impact_distance_world": 9.4723,
+          "forward_delta_world": -9.4194,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            545.0,
+            412.0
+          ],
+          "impact_delta_world": [
+            9.0323,
+            -1.0
+          ],
+          "impact_distance_world": 9.0875,
+          "forward_delta_world": -9.0323,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-pow-70": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 70.0,
+      "pow": true,
+      "impact": [
+        554.032287597656,
+        411.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            549.400024414062,
+            412.0
+          ],
+          "impact_delta_world": [
+            4.6323,
+            -1.0
+          ],
+          "impact_distance_world": 4.739,
+          "forward_delta_world": -4.6323,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 17.645,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            544.612915039062,
+            412.0
+          ],
+          "impact_delta_world": [
+            9.4194,
+            -1.0
+          ],
+          "impact_distance_world": 9.4723,
+          "forward_delta_world": -9.4194,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 16.4488,
+          "paired_impacts": true
+        },
+        "v2": {
+          "impact": [
+            545.0,
+            412.0
+          ],
+          "impact_delta_world": [
+            9.0323,
+            -1.0
+          ],
+          "impact_distance_world": 9.0875,
+          "forward_delta_world": -9.0323,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 12.7602,
+          "paired_impacts": true
+        }
+      }
+    }
+  },
+  "status": "fail"
+}

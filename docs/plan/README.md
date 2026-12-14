@@ -57,6 +57,8 @@ Khi chốt, ghi điều đã chốt, lý do và ảnh hưởng vào [luật](../
 
 ## Mốc chơi thử
 
+Kế hoạch [SD-02 · SD-12 · Phòng chờ và HUD 1v1](sd-02-phong-cho-hud-nghiem-thu.md) chia các đợt sửa theo tiêu chí nghiệm thu và bằng chứng cần thu ở mốc desktop.
+
 Mời 3–5 người ngoài người làm sau mỗi mốc bằng link bản web. Ghi kết quả vào [bàn giao](../STATUS.md#bàn-giao) và chuyển điều cần sửa thành tiêu chí của mốc kế tiếp.
 
 | Mốc | Sau | Câu hỏi cần trả lời |

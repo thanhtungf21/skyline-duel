@@ -336,3 +336,59 @@ Từ MB-18 P2 (2026-12-10) vũ khí giữ dáng cầm cố định nên góc ng�
 - **Menu hướng dẫn:** nút **?** cạnh Về phòng hoặc phím **H** mở bảng hướng dẫn giữa màn hình. Bảng gom toàn bộ phím tắt, chi phí và hiệu lực kỹ năng, đạo cụ, Nộ, nên nút trên HUD chỉ ghi tên, chi phí và trạng thái. Phím tắt còn trong tooltip khi rê chuột. Đóng bằng nút **Đóng · H**, nút **×**, phím H hoặc Esc; Esc khi bảng đang mở chỉ đóng bảng, không về phòng. Phòng tập hiện bản rút gọn không có Khiên, Băng, Bay, Nộ và di chuyển. Lần đầu vào trận, dòng phản hồi nhắc "Bấm ? hoặc H để xem hướng dẫn." [Đấu 960×540](../../screenshots/huong-dan/huong-dan-960x540-duel-open.png) · [Đấu 640×360](../../screenshots/huong-dan/huong-dan-640x360-duel-open.png) · [Tập 640×360](../../screenshots/huong-dan/huong-dan-640x360-practice-open.png) · [HUD đóng 960×540](../../screenshots/huong-dan/huong-dan-960x540-duel-closed.png)
 - Minimap hiển thị bệ, bục hàng, tháp chắn, P1/P2 hoặc hình thoi cho bia. Chấm hổ phách chạy theo viên đạn, vòng hổ phách giữ điểm va chạm của phát vừa xong đến khi bắn tiếp.
 - Nếu phát không gây sát thương, dòng phản hồi phân biệt chạm tháp, bục, bệ, sàn và bay ra ngoài sân. Các dấu va chạm giúp người chơi biết nên xem lại góc hay lực trước. [Đối chiếu thiết kế với Gunny](references.md#sd-04--hud-chiến-đấu-và-bến-mây)
+
+## Đối chiếu concept và HUD đang chạy 2026-12-14
+
+Các đợt sửa và ca nghiệm thu nằm trong [kế hoạch Phòng chờ và HUD 1v1](../plan/sd-02-phong-cho-hud-nghiem-thu.md).
+
+**SD-02 · SD-12 · Tiêu chí của đợt rà.** Đối chiếu vị trí, dữ liệu và độ đọc ở 960×540 và 640×360 trong các pha ngắm, tích lực, đạn bay và đổi lượt. Concept gốc là hai ảnh đối kháng Bến Mây. Mẫu SD-12 về gió, góc và bản đồ là vòng thiết kế sau, cùng với các quyết định về HUD kim loại và cột đạo cụ. Bản chạy lấy từ nhánh `feat/bong-bay-thuong` HEAD `fb53a1a` cùng working tree lúc chụp, đi từ Khiêu chiến → Công bằng → Bến Mây. Ảnh gió so sánh đặt số theo kịch bản để kiểm khoảng cách giữa ô gió và đồng hồ. [Concept P1](../../screenshots/sd-02/hud-doi-khang-p1-preview.png) · [Concept P2](../../screenshots/sd-02/hud-doi-khang-p2-preview.png) · [Mẫu SD-12](../../screenshots/sd-12/hud-gunny-thiet-ke/12-phuong-an-2-goc-ban-do-960.png) · [Phòng chờ](room-rework.md#đối-chiếu-concept-và-bản-chạy-2026-12-14)
+
+### 1. Thành phần và vị trí
+
+Concept có thẻ người đến lượt trên trái, dải P1 • 1v1 • P2 với gió và số lượt trên giữa, đồng hồ lớn ở vùng trời, minimap và nhóm hỗ trợ phải, dải đáy chứa Góc/Lực/HP/Thể lực/Nộ, nút Giữ để bắn. Bản chạy giữ các cụm theo bốn mép, bỏ tấm nền chung ở giữa trên, đưa đồng hồ lên vùng y≈52–118 và Bỏ lượt ngay dưới. Góc phải gồm nút Chơi lại/Về phòng ở y≈9, minimap 160×110 ở (790,33), cột phím tắt 1–8 bắt đầu tại y≈145. Dải đáy y≈480–531, có mặt đồng hồ góc và Nộ nhô lên hai đầu. [Thực tế 960](../../screenshots/sd-02/doi-chieu-concept/luong-that/02-p1-dau-luot-960.png) · [Thực tế 640](../../screenshots/sd-02/doi-chieu-concept/luong-that/02-p1-dau-luot-640.png)
+
+### 2. Chức năng và trạng thái
+
+- Thẻ “Đến lượt” đổi chân dung, ghế, màu và vũ khí. Đồng hồ 20 giây đổi màu ở ngưỡng gấp, tạm dừng khi tích lực, ẩn khi đạn bay cùng Bỏ lượt. Cụm dưới phải đọc HP/Thể lực/Nộ của ghế đang điều khiển. HP tối đa đọc từ luật; số hiện tại nằm trên thanh, cặp hiện tại/tối đa ở tooltip. Trên nhân vật có badge P1/P2, cấp và thanh HP màu đội.
+- Minimap biểu diễn toàn sân 1440×810 ở tỉ lệ 1/10, khung trắng là phần camera đang thấy, 10 cột trong khung cho phép ước khoảng cách. Có dấu ghế, vòng người đến lượt, dấu đạn và vòng điểm chạm nếu có. Bấm/kéo hoặc phím V để xem ở pha ngắm. Sân chính theo người bắn và viên đạn. [Đạn bay và camera](../../screenshots/sd-02/doi-chieu-concept/luong-that/04-dan-bay-960.png)
+- Giữ Space hoặc giữ phần dưới thanh lực để tích, thả để bắn. Bấm hàng số đặt mốc lực. Kéo mặt số hoặc ↑/↓ đổi góc, đọc thêm góc ngay cạnh nhân vật. Di chuyển bằng phím. Ô buff ngay trên thước phản ánh lựa chọn đã bật, giữ trong loạt bắn. Icon mờ khi thiếu điều kiện, giải thích trong tooltip. [Tích lực](../../screenshots/sd-02/doi-chieu-concept/luong-that/03-p1-tich-luc-960.png) · [Hành vi trong code](../../ui/match_hud.gd#L575)
+
+### 3. Điểm lệch và ưu tiên
+
+| Hạng mục | Concept | Bản chạy | Đề xuất |
+| --- | --- | --- | --- |
+| Gió và đồng hồ | Hướng gió ở hàng riêng, bản SD-12 có dòng so lượt trước, đồng hồ nằm thấp hơn | Gió có số lẻ, mũi tên lật và giá trị “Hiệp trước” của cùng ghế. Dòng “Hiệp trước” chạm/đè mép trên số đồng hồ khi có dữ liệu. Nhãn “Lực gió” nhỏ ở 640 | **Ưu tiên cao.** Chia khoảng dọc giữa gió hiện tại, gió lần trước của người bắn và đồng hồ. Dành tối thiểu 6 px ở hệ tọa độ 960 giữa các vùng chữ, kiểm gió âm/dương/0, 19 và 05 giây |
+| Số người và thứ tự lượt | P1 • 1v1 • P2 và số lượt, mẫu SD-12 còn có dải “Tiếp” | Hai chân dung rời ở hai bên gió, bên trái lại có chân dung người bắn. Dòng trạng thái ẩn. Không thấy số lượt, 1v1 hay dải dự báo. Luật có `forecast()` | **Ưu tiên cao.** Gom nhận diện hai ghế, lượt hiện tại và “Tiếp” vào một cụm, giữ chỉ báo đang bắn bằng viền/nhãn. Lấy dự báo từ MatchRules và cập nhật theo lựa chọn đạo cụ |
+| HP, Thể lực và Nộ | HP và thể lực dạng hiện tại/tối đa, Nộ có số + thanh. Hai người cùng nằm trong khung concept | Camera chỉ thấy một phần sân. Khi đối thủ ngoài khung, HUD không có HP cố định của họ. Thanh HP của người bắn có số hiện tại, còn số tối đa phải rê chuột. Nộ là đồng hồ tròn bên phải | **Ưu tiên cao.** Thêm vạch HP nhỏ cùng tên hai ghế cố định, đủ đọc khi đổi camera. Giữ cụm dưới cho nguồn lực ghế đang chơi và hiện rõ HP hiện tại/tối đa |
+| Minimap và điều hướng | Thumbnail gọn mang tên Bến Mây, hai chấm. Mẫu sau đề xuất vòng người chơi và dấu điểm rơi | Có vòng ghế, khung camera, lưới, đạn và điểm chạm. Ở 640 vùng vẽ chỉ ~96×54 px, chấm thường chỉ ~5 px. Nhãn “1 ô = 1/10 màn” chiếm chỗ, không cho biết có thể xem đối thủ | **Đợt sau.** Dùng tên sân và gợi ý ngắn cho phím V. Tăng độ phân biệt viền camera, hai ghế, tâm đạn và điểm chạm. Giữ tỉ lệ sân và thao tác click/drag hiện có |
+| Góc, lực, nút bắn | Nhãn số lực lớn, mốc phát trước có chữ, nút Giữ để bắn rõ | Thước dày vạch tới 100, lực tích thể hiện bằng dải màu; số % hiện tại và phát trước ở tooltip. Kéo góc và thước được. Thiếu lời nhắc bắn trong vùng nhìn chính của dock | **Ưu tiên cao.** Hiện phần trăm lực khi tích, làm dấu mốc phát trước nhìn được trong cả hai cỡ, gắn lời nhắc “Giữ Space / thả để bắn” vào dải. Giữ vùng đặt mốc và vùng tích lực phân biệt |
+| Đạo cụ và buff | Cột tên/phím/giá và dải nút bổ trợ có nhãn | Cột nút icon mở rộng từ 1–8, Băng cạnh cụm hỗ trợ dưới khi lượt có mang. Bay nằm cạnh góc, Hạt nhân/Khiên dưới phải. Số Bay gộp nội tại và mua. Giá và lý do khóa chủ yếu trong tooltip | **Đợt sau.** Phân biệt ô món mua với kỹ năng nội tại, làm rõ “không mang”, “đã hết”, “thiếu thể lực”. Giữ phím theo luật hiện có. Công cụ debug “Admin · Tính bắn” xuất hiện trong hồ sơ chụp, đọc HUD người chơi theo các cụm còn lại |
+
+Điểm lệch gió và đồng hồ ở cả hai kích cỡ đến từ bố cục, xem [960](../../screenshots/sd-02/doi-chieu-concept/luong-that/06-gio-so-sanh-960.png) và [640](../../screenshots/sd-02/doi-chieu-concept/luong-that/06-gio-so-sanh-640.png). Trạng thái ngoài khung nhìn xuất hiện ngay khi đổi từ [P1](../../screenshots/sd-02/doi-chieu-concept/luong-that/02-p1-dau-luot-960.png) sang [P2](../../screenshots/sd-02/doi-chieu-concept/luong-that/05-p2-dau-luot-960.png).
+
+### 4. Cách dựng đồ họa
+
+Concept dùng khung xanh bo nhẹ, thước lực và thanh HP vẽ phẳng, icon minh họa và chữ rõ trên panel. Godot dùng `StyleBoxFlat` và Control vẽ trực tiếp cho khung camera, gió và gauge. `match_dock_art.gd` vẽ gờ kim loại, mặt số, thước và thanh máu/thể lực. `arena.gd` vẽ badge và thước ngắm theo vị trí nhân vật. Minimap lấy hình va chạm trong MatchRules, có thể đổi cách vẽ dấu bằng UI. Các thông tin đọc nhanh và vùng va chữ sửa được bằng code. [HUD](../../ui/match_hud.gd) · [Đồ họa thanh đáy](../../ui/match_dock_art.gd)
+
+### 5. Màu và phong cách
+
+Mẫu lượng tử hóa toàn ảnh 960×540, 8 cụm màu mỗi ảnh. Tỷ lệ chịu ảnh hưởng của khung camera và diện tích tranh sân.
+
+| Ảnh | Màu và tỷ lệ diện tích |
+| --- | --- |
+| Concept Bến Mây P1 | `#3D6E96` 17,5% · `#162F44` 15,8% · `#0E2335` 15,6% · `#628099` 14,7% · `#A8A696` 9,4% · `#264C62` 9,1% · `#495767` 9,1% · `#537491` 8,8% |
+| Godot Bến Mây P1 | `#274350` 23,4% · `#46759F` 19,6% · `#668193` 12,2% · `#505858` 11,8% · `#1C3143` 10,8% · `#A19F95` 9,9% · `#5D7A93` 8,6% · `#374A57` 3,9% |
+
+Concept dùng nền navy, nét mảnh và nhấn cyan/hổ phách. Bản chạy dùng nền navy nổi trên sân, kết hợp chân đế kim loại dày màu `METAL_LIGHT` #E8C88B và `METAL_MID` #9E7848. Hai màu này cùng họ vàng/nâu với `BAG_TRIM` và `BAG_WOOD` ở phòng, nhưng bề mặt và cảm giác khác nhau. Mật độ vạch và chữ nhỏ là khác biệt lớn hơn màu. Nên giữ màu đội thống nhất giữa chân dung, badge và minimap, ưu tiên chữ sáng trên nền đậm cho số cần đọc.
+
+### 6. Prompt chỉnh HUD theo concept
+
+> Đọc mục này, mẫu HUD SD-02/SD-12, [luật trận](../rules/README.md) và [màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành). Trên khung 960×540, giữ minimap góc trên phải và dock đáy gần y=480, dành vùng x≈300–660 phía trên cho hai ghế, gió và lượt. Bố trí gió hiện tại, gió trước và đồng hồ theo ba hàng có khoảng hở. Hiện HP hai bên và chỉ thị người bắn kể cả khi nhân vật ở ngoài camera. Lấy thông tin lịch từ `forecast()`. Rà cột đạo cụ 1–8, nhóm ô mua, dải buff ngay trên thước, giữ phím và thao tác điều khiển hiện hành. Trên thước hiện % tức thời và mốc phát trước, gợi ý giữ/thả gần điểm thao tác. Dùng nền đậm hiện có, vàng cho thông tin thao tác, màu đội cho nhận diện, viền chữ đơn giản. Đặt chữ quan trọng ít nhất 12 px tại 960 và ưu tiên 10 px thực tại 640. Giữ các pha ngắm/tích lực/đạn bay/đổi lượt, Phòng tập, Giảm chuyển động và menu hướng dẫn. Kiểm P1/P2, sát thương và đổi HP, lịch Delay, gió lặng/trái/phải và gió trước, xem đối thủ bằng minimap, nạp Băng/Bay, ngắm và tích lực. Chạy `tests/ui_smoke.gd` và render cả hai cỡ qua Xvfb. Nếu phát sinh tài sản hình, trình concept, dừng đợi duyệt, trình bản nháp Godot rồi dừng đợi duyệt tiếp trước tích hợp.
+
+### Phương án tiếp theo
+
+1. **Chỉnh khả năng đọc trên khung hiện tại.** Sửa nhãn phòng local, ưu tiên gió–đồng hồ, HP hai bên và phản hồi lực. Đây là đề xuất cho mốc chơi thử gameplay.
+2. **Dựng lại dải thông tin trên và chuẩn hóa các nhóm dưới.** Thêm lịch Delay trực quan, nối màu đội giữa phòng và trận, tạo cấp thứ bậc cho minimap và công cụ. Phù hợp sau khi bố cục chữ đã được duyệt.
+3. **Đồng bộ bộ hình Phòng và HUD.** Làm sau khi chốt bố cục, bàn giao theo hai cổng của UI kit. Tập trung nẹp, chất liệu và trạng thái nút.
+
+`tests/ui_smoke.gd` đạt với hồ sơ tạm. Ảnh kịch bản xác nhận bố cục và đường truyền hai đạo cụ P1 từ phòng, chưa thay cho đánh giá thao tác trực tiếp khi thi đấu.

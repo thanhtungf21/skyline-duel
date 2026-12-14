@@ -324,3 +324,51 @@ Bản ghi ví và lượt dùng của ca 1.4, in từ `tests/room_purchases.gd` 
 | Trận đơn · túi P2 từ Khiêu chiến | 50 | 1000 | 950 | 50 | Bay ×1 | — |
 | Trận đơn · chỉ túi P2 | 0 | 1000 | 1000 | 0 | — | — |
 | Phòng tập · cả hai túi | 0 | 1000 | 1000 | 0 | — | — |
+
+## Đối chiếu concept và bản chạy 2026-12-14
+
+Các đợt sửa và ca nghiệm thu nằm trong [kế hoạch Phòng chờ và HUD 1v1](../plan/sd-02-phong-cho-hud-nghiem-thu.md).
+
+**SD-02 · Tiêu chí của đợt rà.** So trạng thái chờ, tìm, khóa túi, chuẩn bị và vào trận ở 960×540 và 640×360. Đối chiếu vũ khí, ô mang theo, tổng tiền, cấu hình và nhãn trạng thái với dữ liệu đi vào HUD. Mốc code là `feat/bong-bay-thuong`, HEAD `fb53a1a` cùng working tree lúc chụp. Mốc thiết kế là concept A ngày 09/12. [Concept Trận đơn](../../captures/2026-12-09/phong-cho-concept/don-1-960.png) · [Concept Khiêu chiến](../../captures/2026-12-09/phong-cho-concept/kc-1-960.png) · [Godot Trận đơn](../../screenshots/sd-02/doi-chieu-concept/room/01-don-bat-dau-960.png) · [Godot Khiêu chiến 640](../../screenshots/sd-02/doi-chieu-concept/luong-that/01-khieu-chien-da-chon-mon-640.png)
+
+### 1. Thành phần và vị trí
+
+Hai bản chia ba cột tương đương trên khung 960×540: ghế x≈30–374, sân và luật x≈384–700, đạo cụ x≈710–932. Nút chính vàng ở dưới phải. Concept Trận đơn dành thẻ cao cho chủ phòng, hai thẻ phải cho ghế mời và ghế đóng. Bản chạy dùng lưới thẻ đồng cỡ, dời ghế đóng xuống trái, để một khoảng trống dưới phải. Concept đặt lựa chọn luật ngay sau thời gian lượt. Bản chạy neo lựa chọn luật xuống đáy cột giữa, có khoảng trắng giữa thông tin và nút. Khiêu chiến đã có năm sân theo hai hàng 3 + 2. Nền mờ là tranh Sảnh hiện hành. [Ảnh Trận đơn đang tìm](../../screenshots/sd-02/doi-chieu-concept/room/02-don-dang-tim-960.png)
+
+### 2. Chức năng và trạng thái
+
+- Trận đơn báo sân ngẫu nhiên, chuyển cột giữa sang VS và đồng hồ khi tìm, rồi hiện tên sân khi đếm vào trận. Hủy hoặc Esc dừng tìm. Khớp trạng thái concept của chủ phòng. Ghép là mô phỏng hai người cùng máy.
+- Khiêu chiến có P2 Chuẩn bị/Hủy chuẩn bị ở chân phòng, khóa túi P2 khi đã sẵn, mở lại khi hủy hoặc khi chủ đổi sân/luật. Đội trống và thiếu vũ khí chặn nút chính, kèm lý do. Khi thiếu vũ khí, tooltip hướng ra Sảnh để mở Túi. [Ảnh túi P2 bị khóa](../../screenshots/sd-02/doi-chieu-concept/room/06-kc-tui-p2-khoa-960.png)
+- Chạm món Băng, Bay hoặc Hạt nhân để thêm, chạm ô mang theo để bỏ. Tối đa ba ô cho mỗi bên, 50 vàng/món, ví P1 trả khi vào trận. Trong ảnh thử, P1 mang Băng + Bay, dự chi 100 vàng. HUD có Băng ×1 và Bay ×2 vì có thêm lượt Bay nội tại. P2 không mang Băng nên ô Băng biến mất khi đổi lượt. [Phòng đã chọn món](../../screenshots/sd-02/doi-chieu-concept/luong-that/01-khieu-chien-da-chon-mon-960.png) · [Trận P1](../../screenshots/sd-02/doi-chieu-concept/luong-that/02-p1-dau-luot-960.png) · [Trận P2](../../screenshots/sd-02/doi-chieu-concept/luong-that/05-p2-dau-luot-960.png)
+
+### 3. Điểm lệch và ưu tiên
+
+| Hạng mục | Concept | Bản chạy | Đề xuất |
+| --- | --- | --- | --- |
+| Số người | Khiêu chiến mẫu 2v2, có ba người sẵn sàng trong bốn ghế | Tiêu đề hiện “2v2 · hai người cùng máy” và CTA “2/4 ghế”. Luật chỉ có P1/P2, hai ghế dưới chỉ chuyển chỗ P2 | **Ưu tiên cao.** Ghi “1v1 cùng máy”, trạng thái “Đã sẵn sàng 2/2”. Nếu giữ lưới, ghi rõ ghế chuyển vị trí hoặc ghế dành cho chế độ sau |
+| Cấu hình | Sân, 20 giây, Chỉ số thật/Công bằng đặt liền thành nhóm | Trận đơn đúng sân ngẫu nhiên, Khiêu chiến chọn được hai sân (từ 2026-12-14; trước đó năm). Thời gian chỉ đọc, luật nằm sát đáy với hai nút xanh gần nhau. Tooltip Công bằng vẫn ghi “chọn vũ khí” | **Ưu tiên cao.** Gom Thời gian và Luật thành một nhóm, dùng dấu chọn kèm màu, sửa tooltip theo vũ khí đang đeo. Cho biết 20 giây là giá trị cố định |
+| Vũ khí | Dropdown trong cột phải | Icon trên thẻ ghế. P1 lấy vũ khí đã đeo từ Túi, P2 dùng Sấm Sét, theo quyết định 14/12 | Giữ luồng đã chốt. **Ưu tiên cao.** Đổi nhãn cột phải thành “Đạo cụ mang vào” để phân biệt với Túi trang bị, đồng thời làm hướng dẫn ở trạng thái thiếu vũ khí dễ thấy hơn |
+| Ô và giá đạo cụ | Mỗi ô có số, mỗi món có giá, ví và tổng tiền tách hai vế | Icon đủ rõ ở 960. Ô có dấu cộng nhưng thiếu số ổn định. Ví, dự chi và giải thích dùng một lần bị dồn vào 2–3 dòng chữ nhỏ | **Ưu tiên cao.** Đánh dấu ô 1–3 để nhận diện bằng mắt, tách “Ví P1” và “Trừ khi vào trận”, ghép trạng thái khóa/đầy vào cùng vị trí. Chỉ ghi là phím tắt nếu đúng phím trong HUD |
+| Ghế, CTA và styling | Avatar chủ phòng lớn, vai ghi đầy đủ, tab cam/nâu, nền gỗ giản lược | Avatar thu nhỏ để có ô vũ khí, chip “Chủ”/“Sẵn”, mái sọc và nút nổi từ bộ gỗ Cửa hàng. Nút chính dễ tìm, chữ phụ khoảng 8–9 px ở 640. Trận đơn có câu “Thường dưới 1 phút” dù tìm mô phỏng | **Đợt sau.** Tăng cấp bậc cho ảnh chibi và trạng thái ghế, làm dịu sọc phía sau tiêu đề, ưu tiên cỡ chữ lý do khóa. Đổi thông điệp thời gian cho đúng bản cùng máy |
+| Chức năng mạng | Mời, khách rời phòng, đủ nhiều người trong hai đội | Ghế mời báo cần đấu mạng, P2 là khách local | Mời thật thuộc SD-06, 2v2 cần luật hỗ trợ. Giữ nhánh local rõ ràng trong lần chỉnh này |
+
+Công tắc bật/tắt đạo cụ ở phòng có trong lịch sử thiết kế. Màn đang chạy chỉ có lựa chọn đạo cụ mang vào, chế độ chỉ số và sân ở nơi được phép. Công tắc kỹ năng và Đổi gió nằm trong Phòng tập. Nếu sau này cần một luật phòng mới, quyết định riêng theo SD-07. [Cấu hình truyền vào trận](../../ui/hub.gd#L565) · [Công cụ Phòng tập](hub-and-hud.md#hud-phòng-tập)
+
+### 4. Cách dựng đồ họa
+
+Concept HTML có nền ảnh, panel giấy, nút gradient, Baloo 2 và tiêu đề Noto Serif, chibi cắt ảnh và icon PNG. Godot dùng rig thông qua `FigureStage`, icon PNG, style và khung gỗ vẽ bằng `room_kit.gd` và `wood_kit.gd`. Nhãn ghế, nút và phân cấp chữ có thể chỉnh bằng code. Vân gỗ, cạnh và góc vẽ tay thuộc brief UI kit, cần duyệt concept rồi duyệt bản thử trong Godot trước khi tích hợp. [Brief UI kit](ui-kit-brief.md)
+
+### 5. Màu và phong cách
+
+Mẫu lượng tử hóa toàn ảnh 960×540, 8 cụm màu mỗi ảnh. Các cụm dưới đây gồm cả nền và sân xem trước.
+
+| Ảnh | Màu và tỷ lệ diện tích |
+| --- | --- |
+| Concept Trận đơn | `#F3E2BD` 27,5% · `#6E4120` 23,3% · `#3D251A` 13,5% · `#D2D6C0` 10,7% · `#FBF2DE` 10,0% · `#A08156` 7,4% · `#FBD46D` 5,2% · `#F4E2B2` 2,4% |
+| Godot Trận đơn | `#F6EEDB` 28,2% · `#A47940` 26,9% · `#5B3C20` 13,0% · `#C3CFBE` 11,9% · `#FBF3E0` 6,5% · `#FFF2C8` 4,9% · `#547675` 4,5% · `#F7DD88` 4,2% |
+
+Cùng hướng cartoon gỗ–giấy. Concept gần `BAG_WOOD` và `BAG_PARCH`, tab dùng cam gần `BAG_ORANGE`. Bản chạy sáng hơn ở giấy, thêm nẹp và mái sọc, chip luật xanh ngọc có tông gần màu đội xanh. Vì màu xanh đang dùng cho cả lựa chọn luật lẫn đội, cần trạng thái chọn bằng nét viền hoặc dấu ✓ để đọc được khi thu nhỏ.
+
+### 6. Prompt chỉnh Phòng chờ theo concept A
+
+> Đọc mục này, [màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành), `ui/hub.gd`, `ui/room_state.gd`, `ui/room_kit.gd` và luồng vũ khí đã chốt ngày 14/12. Giữ ba cột ghế x≈30–374, thông tin x≈384–700, đạo cụ x≈710–932 trên khung 960×540, cùng nút chính bên dưới phải. Làm rõ nhãn 1v1 local và tỷ lệ sẵn sàng. Gom sân, thời gian và luật trong cột giữa. Đổi tiêu đề cột phải, tách ví/dự chi, tăng chữ cần đọc lên ít nhất 12 px ở 960 và ưu tiên 10 px thực ở 640 cho thông tin quyết định. Dùng Baloo 2, Noto Serif và token `BAG_*` hiện có. Giữ dấu riêng cho vai, sẵn sàng, khóa và đang chọn. Kiểm Enter/Esc, chờ P2, P2 khóa túi, đổi cấu hình, tìm/hủy, đếm ngược, thiếu vũ khí và trạng thái có hai món. Chạy `tests/room_state.gd` và `tests/ui_smoke.gd`, chụp Godot qua Xvfb ở hai cỡ và kiểm tổng tiền/túi khi vào HUD. Nếu sửa tài sản hình, dừng tại từng cổng duyệt của UI kit. Trình ảnh và chờ chọn hướng trước khi tích hợp.

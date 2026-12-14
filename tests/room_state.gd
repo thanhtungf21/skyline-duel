@@ -46,12 +46,14 @@ func _check_challenge() -> void:
 	var room := Room.new(Room.Kind.CHALLENGE)
 	_check(room.players() == [0, 1] and Room.team_of(room.seat_of(1)) == 1 and room.open_seats() == 4,
 		"Khiêu chiến opens 2v2 seats with P1 and P2 on opposite teams")
-	_check(not room.can_start() and room.block_reason() == "Chờ P2 chuẩn bị · 1/2", "The host waits for the guest and says who")
+	_check(not room.can_start() and room.block_reason() == "Chờ P2 chuẩn bị · 1/2 sẵn sàng", "The host waits for the guest and says who")
 	room.set_ready(1, true)
 	_check(room.can_start() and room.loadout_locked(1) and not room.loadout_locked(0),
 		"A ready guest unlocks Bắt đầu and locks the guest's bag only")
 	_check(room.settings_changed() == [1] and not room.ready[1], "A host setting change un-readies guests")
 	_check(room.switch_team(1) and room.team_size(1) == 0 and not room.ready[1], "Đổi đội moves the guest and resets ready")
+	_check(room.players() == [0, 1] and room.seat_of(0) == 0 and room.block_reason() == "Đội Cam chưa có người",
+		"Đổi đội moves the guest only, the head count stays two")
 	room.set_ready(1, true)
 	_check(not room.can_start() and room.block_reason() == "Đội Cam chưa có người", "An empty team blocks Bắt đầu")
 	_check(room.move_player(1, 3) and room.team_size(1) == 1, "Clicking an open seat on the other team moves the guest")

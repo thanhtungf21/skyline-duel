@@ -122,7 +122,7 @@ func block_reason() -> String:
 	var waiting := guests().filter(func(player: int) -> bool: return not ready[player])
 	if not waiting.is_empty():
 		var done := players().size() - waiting.size()
-		return "Chờ %s chuẩn bị · %d/%d" % [PLAYER_NAMES[waiting[0]], done, players().size()]
+		return "Chờ %s chuẩn bị · %d/%d sẵn sàng" % [PLAYER_NAMES[waiting[0]], done, players().size()]
 	return ""
 
 

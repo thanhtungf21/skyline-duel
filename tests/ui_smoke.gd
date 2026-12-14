@@ -81,8 +81,12 @@ func _run() -> void:
 	_check(current_scene == room and room.state.phase == Room.Phase.WAITING and room.play_button.text == "Bắt đầu",
 		"Escape cancels the search and stays in the room")
 	await _mouse_click(room.mode_buttons[2].get_global_rect().get_center())
-	_check(room.mode == 2 and room.play_button.disabled and room.play_caption.text == "Chờ P2 chuẩn bị · 1/2",
+	_check(room.mode == 2 and room.play_button.disabled and room.play_caption.text == "Chờ P2 chuẩn bị · 1/2 sẵn sàng",
 		"Khiêu chiến waits for P2 and says so under Bắt đầu")
+	_check(room.room_subtitle.text == "1v1 cùng máy", "Khiêu chiến says it is 1v1 on one machine")
+	var gap: float = room.play_caption.get_rect().position.y - room.play_button.get_rect().end.y
+	_check(gap >= 0.0 and gap <= 12.0 and room.play_caption.get_rect().get_center().x
+		== room.play_button.get_rect().get_center().x, "The blocking reason sits right under Bắt đầu")
 	await _mouse_click(room.map_buttons[Maps.Id.ROOFTOP].get_global_rect().get_center())
 	_check(room.map_title.text == "Mái nhà hoàng hôn", "Pointer selection updates the map briefing")
 	_check(not room.map_buttons[Maps.Id.SKYPORT].button_pressed, "Only one map is selected")
@@ -93,6 +97,7 @@ func _run() -> void:
 	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
 	_check(not room.play_button.disabled
 		and room.seat_cards[room.state.seat_of(1)].get_node("Ready").visible, "P2 Chuẩn bị unlocks Bắt đầu")
+	_check(room.play_caption.text == "2/2 sẵn sàng · Mái nhà hoàng hôn", "A ready P2 shows 2/2 and the map")
 	room.map_buttons[Maps.Id.SKYPORT].grab_focus()
 	_key(KEY_ENTER, true)
 	_key(KEY_ENTER, false)
@@ -101,6 +106,9 @@ func _run() -> void:
 	_check(not room.state.ready[1] and room.toast.visible and room.play_button.disabled,
 		"Changing the map asks P2 to confirm again")
 	await _mouse_click(room.switch_team_button.get_global_rect().get_center())
+	var seated: Array = room.seat_cards.filter(func(card: Panel) -> bool: return card.visible and card.get_meta("player") >= 0)
+	_check(room.state.players() == [0, 1] and seated.size() == 2 and room.state.seat_of(0) == 0
+		and Room.team_of(room.state.seat_of(1)) == 0, "Đổi đội moves P2 only, nobody is added or dropped")
 	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
 	_check(room.play_button.disabled and room.play_caption.text == "Đội Cam chưa có người", "An empty team blocks Bắt đầu")
 	await _mouse_click(room.seat_cards[3].get_global_rect().get_center())

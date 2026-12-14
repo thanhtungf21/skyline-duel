@@ -50,7 +50,7 @@ const MAP_TIPS := [
 ## Mode values match `Room.Kind` and what the arena passes back.
 enum Mode { SINGLE, PRACTICE, CHALLENGE }
 const MODE_TITLES := ["Trận đơn", "Phòng tập", "Khiêu chiến"]
-const MODE_SUBTITLES := ["1v1 · ghép trận", "Bắn bia", "2v2 · hai người cùng máy"]
+const MODE_SUBTITLES := ["1v1 · ghép trận", "Bắn bia", "1v1 cùng máy"]
 ## Tabs left to right.
 const TAB_ORDER := [Mode.SINGLE, Mode.CHALLENGE, Mode.PRACTICE]
 const HINTS := ["↑ ↓ Chỉnh góc  ·  Giữ–thả Space để bắn", "Bắn liên tiếp vào bia  ·  R đặt lại bia",
@@ -905,7 +905,7 @@ func _refresh_main() -> void:
 				play_button.text = "Bắt đầu"
 				Kit.set_tone(play_button, "gold")
 				play_caption.text = "Ghép 1v1 · Bản đồ ngẫu nhiên" if mode == Mode.SINGLE \
-					else "Mọi người đã chuẩn bị · %d/%d ghế" % [state.players().size(), state.open_seats()]
+					else "%d/%d sẵn sàng · %s" % [state.players().size(), state.players().size(), NAMES[selected_map]]
 			else:
 				play_button.text = "Bắt đầu"
 				play_button.disabled = true

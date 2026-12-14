@@ -2480,7 +2480,28 @@ func _check_default_demo_map() -> void:
 	var direct = load("res://battle/arena.tscn").instantiate()
 	_check(direct.map_id == Maps.Id.RAINBOW, "Running the default arena scene opens Rainbow")
 	direct.free()
+	var single_room = current_scene
+	await _mouse_click(single_room.mode_buttons[2].get_global_rect().get_center())
+	await _mouse_click(single_room.purchase_seat_buttons[1].get_global_rect().get_center())
+	await _mouse_click(single_room.purchase_shop_buttons[0].get_global_rect().get_center())
+	_check(single_room.purchased_loadouts[1][0] == Rules.Item.FREEZE and single_room.battle_item_count() == 1
+		and single_room.wallet_label.text.ends_with("Trừ khi vào: %d" % Economy.BATTLE_ITEM_PRICE),
+		"Khiêu chiến prices P2's Freeze before entering")
+	await _mouse_click(single_room.mode_buttons[1].get_global_rect().get_center())
+	_check(single_room.battle_loadouts().is_empty() and single_room.battle_item_count() == 0,
+		"Phòng tập carries neither bag")
+	await _mouse_click(single_room.mode_buttons[2].get_global_rect().get_center())
+	_check(single_room.purchased_loadouts[1][0] == Rules.Item.FREEZE and single_room.battle_item_count() == 1,
+		"Returning to Khiêu chiến brings P2's pick back")
+	await _mouse_click(single_room.mode_buttons[0].get_global_rect().get_center())
+	_check(single_room.battle_loadouts()[1].is_empty() and single_room.wallet_label.text.ends_with("Trừ khi vào: 0"),
+		"Trận đơn drops P2's bag from the preview")
+	var single_gold: int = Economy.balance(Profile.load_profile(), "gold")
 	var duel = await _play_from_room()
+	_check(Economy.balance(Profile.load_profile(), "gold") == single_gold
+		and duel.match_state.item_charges[1].get(Rules.Item.FREEZE, 0) == 0
+		and duel.purchased_loadouts[1].is_empty(),
+		"Trận đơn charges nothing for P2's Khiêu chiến bag and gives P2 no bought Freeze (SD-02 1.4)")
 	_check(duel.match_state.map_id == last_found_map and duel.get_node(duel.MAP_NODES[last_found_map]).visible,
 		"Trận đơn plays the map the search found")
 	duel._restart()

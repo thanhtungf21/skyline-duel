@@ -558,6 +558,27 @@ func _weapon_problem() -> String:
 	return "" if fighter_loadouts[0].has("weapon") else "Chưa trang bị vũ khí · trang bị trong Túi"
 
 
+## The bags this mode takes into the match: the preview, the payment and the arena all read this
+## one list. Trận đơn carries only P1's bag, Phòng tập carries none, Khiêu chiến carries both. P2's
+## picks stay in `purchased_loadouts` so they come back when the room returns to Khiêu chiến.
+func battle_loadouts() -> Array:
+	if mode == Mode.PRACTICE:
+		return []
+	var seats: Array = purchased_loadouts.duplicate(true)
+	if mode != Mode.CHALLENGE:
+		seats[1] = []
+	return seats
+
+
+func battle_item_count() -> int:
+	var count := 0
+	for slots: Array in battle_loadouts():
+		for item: int in slots:
+			if item >= 0:
+				count += 1
+	return count
+
+
 func launching() -> bool:
 	return state.busy() or _launching
 
@@ -566,13 +587,9 @@ func _launch() -> void:
 	if _launching:
 		return
 	var duel := mode != Mode.PRACTICE
+	var carried := battle_loadouts()
 	if duel:
-		var count := 0
-		for slots in purchased_loadouts:
-			for item in slots:
-				if item >= 0:
-					count += 1
-		if Economy.buy_battle_items(count) != OK:
+		if Economy.buy_battle_items(battle_item_count()) != OK:
 			state.set_kind(mode as Room.Kind)
 			purchase_status.text = "Không đủ vàng để mua đạo cụ đã chọn."
 			return
@@ -583,7 +600,7 @@ func _launch() -> void:
 	arena.room_mode = mode
 	arena.room_map = selected_map
 	arena.duel_items_enabled = duel_items_enabled
-	arena.purchased_loadouts = purchased_loadouts.duplicate(true) if duel else []
+	arena.purchased_loadouts = carried
 	arena.fair_mode = fair_mode
 	arena.fighter_loadouts = fighter_loadouts.duplicate(true)
 	get_tree().change_scene_to_node(arena)
@@ -854,7 +871,6 @@ func _refresh_bag() -> void:
 
 
 func _refresh_purchases() -> void:
-	var count := 0
 	for seat in 2:
 		while purchased_loadouts[seat].size() < 3:
 			purchased_loadouts[seat].append(-1)
@@ -866,10 +882,8 @@ func _refresh_purchases() -> void:
 			var icon: TextureRect = button.get_node("Icon")
 			icon.texture = ItemIcon.ICONS.get(item) if item >= 0 else null
 			button.tooltip_text = "Ô trống · bấm đạo cụ bên dưới để thêm." if item < 0 else "%s · bấm để bỏ" % ITEM_TITLES[item]
-			if item >= 0 and (seat == 0 or mode == Mode.CHALLENGE):
-				count += 1
 	var gold := Economy.balance(Profile.load_profile(), "gold")
-	wallet_label.text = "Ví P1: %d vàng · Trừ khi vào: %d" % [gold, count * Economy.BATTLE_ITEM_PRICE]
+	wallet_label.text = "Ví P1: %d vàng · Trừ khi vào: %d" % [gold, battle_item_count() * Economy.BATTLE_ITEM_PRICE]
 	purchase_status.text = "Bấm món để thêm, bấm ô để bỏ. Mỗi món dùng một lần trong trận."
 
 

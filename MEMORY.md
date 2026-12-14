@@ -58,11 +58,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-14 · Đối chiếu cơ chế trận DDTank41 / gunny-online** — [Tài liệu](docs/design/so-sanh-co-che-tran-ddtank-gunny.md): Delay theo từng món (DDTank cộng `Property5` lúc bấm, bỏ lượt +100), +1/+2 dùng 2 lần, Băng trúng cả người bắn và người bị Băng mất 0 HP, DDTank không có trần sát thương (gunny-online 80% HP/lượt), góc cộng dốc của gunny-online, bảng 25 đạo cụ. Phát hiện tài liệu chí mạng lệch mã từ `04f4e3e`. Chưa sửa luật; chờ người dùng chọn mục làm.
 - **2026-12-14 · Ưu tiên gameplay** — Ghi quyết định vào [lộ trình](docs/plan/README.md#đã-chốt) và [tiến độ](docs/STATUS.md): hoàn thiện cơ chế trận, đóng băng mở rộng tính năng khác. Đã rà tab Di chuyển: hoán đổi Hợp thành, không ghi đè; còn lệch nhỏ ở phép so XP và thiếu ca test một món rỗng.
 - **2026-12-14 · SD-02 · SD-15 · Vũ khí lấy từ Túi** — Phòng chờ không chọn vũ khí nữa: P1 dùng `Profile.loadout` (vũ khí trong Túi), P2 Sấm Sét. Không đeo vũ khí thì khóa Bắt đầu, có nhãn lý do. Túi chuột phải ô đang đeo để tháo (`unequip_slot`). Đã merge vào `dev` (nhánh `sd-15/vu-khi-tu-tui`), chờ chơi thử. [Thiết kế](docs/design/room-rework.md#vũ-khí-lấy-từ-túi-2026-12-14)
 - **2026-12-14 · SD-11 · Sửa mất bậc Hợp thành khi chuyển Ống gió** — `Profile._retire_blowpipes` gộp bậc cao nhất từng hệ từ bảng sẵn có của Sấm Sét (trước đó ghi đè), ba ca hồi quy ở `tests/ui_smoke.gd`, nhánh `sd-11/fix-hop-thanh-ong-gio`. Hợp thành là +10 cố định mỗi bậc (`Stones.COMPOSE_PER_TIER`), không nhân. Kèm [bản phân tích review BA/Dev](docs/phan-tich-review-ba-dev-2026-12-11.md): đối chiếu SHA và sáu bộ test trên `5bafd15`, XR-N6 luật chưa có code.
 - **2026-12-11 · SD-11 · MB-21** — V3 dùng thân quỳ 90°, điểm ném (15,0; −24,25) cho Phi công (đẩy ra ngoài hitbox 14 để không tự trúng đạn, test `_check_launch_clears_own_hitbox`), HUD lên 4 đơn vị, vùng chặn thước ngắm được nới. Mốc cầm tay xoay theo dốc và thân lún 2,0 đơn vị khi chạm đất. Bốn bộ test yêu cầu đạt. Đang chờ bộ ảnh Arena chuẩn.
-- **2026-12-11 · Dọn thay đổi local trên `main`** — Merge `sd-11/mb19-tay-de` (bộ kiểm lớp tay `art/equipment/body/chuan/fit/hand/`, `tools/build_hand_fit.py`, hợp đồng lớp tay) thành `e294b3f`; commit luật tay chibi, mẫu `prompts/hand-layer-brief.md`, `crater_depth` trong `architecture.md`, script MB-20, prompt A2 Boomerang (`bfff1ab`); đã push, xóa hai nhánh. Bỏ chế độ xem trước Boomerang 2b trong kịch bản MB-18 và bản sao kịch bản GIF Lựu Đạn. [Bàn giao](docs/STATUS.md#bàn-giao)
 
 ## Duy trì bộ nhớ
 

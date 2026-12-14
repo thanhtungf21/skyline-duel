@@ -1,0 +1,270 @@
+# Cơ chế trận: Skyline Duel so với DDTank41 và gunny-online
+
+Tra ngày 2026-12-14 trên [DDTank41 · `7fcb552`](https://github.com/pnkl1999/DDTank41/tree/7fcb55290e4c7aabd6887d3c1ccd2621b5080924) và [gunny-online · `65a65c7`](https://github.com/khang001108/gunny-online-main/tree/65a65c7c599a550249f15be5bfb136cac5163145), đối chiếu với [`battle/match_rules.gd`](../../battle/match_rules.gd) trên `dev` (`2d34da7`). Cách mở hai repo ở [hướng dẫn tra mã](gunny-reference-sources.md#tra-hai-repo-bằng-codex-hoặc-claude).
+
+Trang này chỉ ghi tham chiếu. Phần nào được chọn để làm thì chốt trong [SD-12](../plan/sd-12-gunny-mechanics.md) hoặc [SD-07](../plan/sd-07-items.md), rồi mới cập nhật [luật hiện hành](../rules/README.md).
+
+**Nguồn số liệu.** Thông số đạo cụ DDTank41 lấy từ bản sao lưu `GameAdmin/Backup/XMLReader/XMLImport/TemplateAlllist.xml`. Dữ liệu chạy thật nằm trong tệp `.bak` của SQL Server nên có thể khác. Bản sao lưu `BallList.xml` không có cột `Delay` của đạn. `Property8` (Delay của vũ khí) bằng 0 ở mọi vũ khí trong bản sao lưu.
+
+Viết tắt trong liên kết: **D** là DDTank41, **G** là gunny-online. Đường dẫn DDTank41 bắt đầu từ `Game.Logic/`.
+
+## 1. Tóm tắt khác biệt
+
+| Cơ chế | DDTank41 | gunny-online | Skyline hiện tại |
+| --- | --- | --- | --- |
+| Thứ tự lượt | Delay | Xoay vòng, không có Delay | Delay |
+| Delay của đạo cụ | Cộng ngay lúc bấm, mỗi món một mức (`Property5`) | – | `6 × thể lực đã tiêu`, cộng lúc nhả |
+| Delay khi bỏ lượt | +100 | – | Cộng nguyên Delay gốc như bắn thường |
+| Delay theo thời gian ngắm | +20 mỗi giây, tối đa `timeType × 20` | – | Không có |
+| +1/+2 | Mỗi món tối đa 2 lần, cộng dồn số lượt bắn | +2 tối đa 2 lần | Loại trừ nhau, mỗi món 1 lần |
+| Băng trúng người bắn | Có | Không | Không |
+| Người đang bị Băng bị bắn | Mất 0 HP, tan băng | Mất ½, tan băng | Mất đủ, tan băng |
+| Sát thương ở mép vùng nổ | Còn 75% | Còn 35% | Còn 0% |
+| Tự trúng hoặc trúng đồng đội | Tối đa còn 1 HP | Chết được | Chết được |
+| Trần sát thương | Không có | 80% HP tối đa mỗi lượt khi hai bên tương đương | Trần hệ số ×2,5 |
+| Góc bắn trên dốc | Không cộng dốc | Cộng góc dốc 0–65° | Đo theo phương ngang sân |
+| Hoàn đạo cụ | Không, bấm là mất thể lực và Delay | Không | Bỏ chọn trước khi nhả thì hoàn |
+
+## 2. Delay (DDTank41)
+
+### Công thức gốc
+
+`GetTurnDelay = (int)(1600 − 1200 × Nhanh / (Nhanh + 1200) + Công / 10)`. [D `Phy/Object/TurnedLiving.cs:161`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/TurnedLiving.cs#L161)
+
+Skyline dùng cùng công thức (`turn_delay`), nhưng Công lấy từ `(attack_multiplier − 1) × 1000`.
+
+### Các lần cộng Delay trong một lượt
+
+Mọi khoản đi qua `AddDelay`. [D `TurnedLiving.cs:132`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/TurnedLiving.cs#L132)
+
+| Thời điểm | Cộng | Mã |
+| --- | --- | --- |
+| Đầu trận | Đặt Delay bằng `GetTurnDelay()`, nên người Nhanh cao hoặc Công thấp đi trước | [`TurnedLiving.Reset` :119](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/TurnedLiving.cs#L119) |
+| Bắt đầu lượt của mình | `+GetTurnDelay()` | [`Player.StartAttacking` :2640](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2640) |
+| Bấm một đạo cụ | `+Property5` của món, cộng ngay và không hoàn | [`Player.UseItem` :2784](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2784) |
+| Bắt đầu tích lực (lệnh 96) | `+min(số giây đã ngắm, timeType) × 20` | [`Player.PrepareShoot` :2169](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2169) |
+| Viên cuối của loạt rời nòng | `+Delay của đạn + Property8 của vũ khí` | [`Player.Shoot` :2493](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2493) |
+| Bỏ lượt (lệnh 12) | `+100`, kèm +20 Nộ | [`Player.Skip` :2546](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2546) |
+| Lượt bị bỏ vì Băng | `+GetTurnDelay()` | [`TurnedLiving.PrepareSelfTurn` :144](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/TurnedLiving.cs#L144) |
+
+**Giới hạn thời gian ngắm** dùng `GetTurnWaitTime()`. Hàm này trả về `m_timeType` (1–6), không phải số giây, nên khoản cộng tối đa chỉ 20–120. [D `BaseGame.cs:1594`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/BaseGame.cs#L1594). Có thể đây là lỗi: hàm cùng tên có tham số ở dòng 1580 trả về số giây.
+
+### Chọn người đi kế
+
+[D `BaseGame.FindNextTurnedLiving` :491](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/BaseGame.cs#L491)
+
+1. Lấy ngẫu nhiên một người còn sống làm mốc.
+2. Duyệt danh sách, đổi sang người có Delay **nhỏ hơn hẳn**. Khi bằng nhau, người được lấy ngẫu nhiên giữ lượt nếu thuộc nhóm thấp nhất; nếu không, người đứng trước trong danh sách giữ lượt.
+3. `MinusDelays(current.Delay)` trừ Delay của người được chọn khỏi tất cả. [D `PVPGame.cs:618`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L618)
+4. Gió chỉ đổi khi người nhận lượt có `VaneOpen` (cấp ≥ 9 hoặc bot).
+
+### So với Skyline
+
+- Trong 1v1, cộng Delay gốc ở đầu lượt hay cuối lượt cho cùng kết quả. Skyline cộng sau loạt, DDTank cộng lúc bắt đầu lượt.
+- Hòa Delay: Skyline cho người vừa được chọn nhường lượt, không có ngẫu nhiên. Cách này dễ dự báo hơn cho dải **Tiếp**.
+- **Bỏ lượt:** DDTank cộng gốc + 100, còn bắn cộng gốc + Delay của đạn. Bỏ lượt vì vậy rẻ hơn bắn. Skyline cộng gốc như nhau nên bỏ lượt không có lợi gì về thứ tự lượt.
+- **Đạo cụ:** DDTank cộng Delay ngay lúc bấm và không hoàn. Skyline cho bỏ chọn và hoàn thể lực trước khi nhả, rồi mới tính Delay.
+
+So sánh Delay của từng món (Skyline tính `6 × thể lực`):
+
+| Món | Thể lực | Delay DDTank41 | Delay Skyline |
+| --- | --- | --- | --- |
+| +1 | 110 | 500 | 660 |
+| +2 | 110 | 600 | 660 |
+| x3 | 110 | 600 | 660 |
+| +50% | 85 | 400 | 510 |
+| +40% | 80 | 340 | 480 |
+| +30% | 70 | 200 | 420 |
+| +20% | 55 (Skyline 60) | 150 | 360 |
+| +10% | 50 | 70 | 300 |
+| Băng | 150 | 700 | 900 |
+| Bay | 150 | 200 | 900 |
+| Hạt nhân | 110 (Skyline 150) | 700 | 900 |
+
+Chênh nhiều nhất ở Bay (×4,5) và các mức tăng sát thương nhỏ. Muốn bám DDTank thì thêm bảng `ITEM_DELAYS` cạnh `ITEM_COSTS` và cộng theo món thay cho `DELAY_STAMINA_WEIGHT`.
+
+## 3. +1 và +2 (DDTank41)
+
+**Dữ liệu.** 10001 (+2) và 10002 (+1) cùng có `Property1 = 14` (ADDATTACK), 110 thể lực. `Property2` là số lượt bắn thêm. Delay lần lượt 600 và 500.
+
+**Hiệu ứng** ([D `Spells/FightingSpell/AddAttackSpell.cs`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/AddAttackSpell.cs)):
+
+- Tăng `ShootCount` thêm `Property2`.
+- Nhân `CurrentShootMinus` với 0,6 cho +2 hoặc 0,9 cho +1. Hệ số này **nhân dồn**: dùng +1 hai lần còn 0,81, dùng +2 hai lần còn 0,36.
+- Khi đạn đang nạp là Băng (1), Bay (3) hoặc đạn hồi máu (5), món không cộng lượt mà đặt lại `ShootCount = 1`.
+
+**Giới hạn tổ hợp** ([D `Player.CheckCanUseItem` :605](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L605)):
+
+| Món | Bị chặn khi |
+| --- | --- |
+| +2 | Đã dùng +2 hai lần, hoặc đã dùng cả x3 và +1 |
+| +1 | Đã dùng +1 hai lần, hoặc đã dùng cả x3 và +2 |
+| x3 | Đã có POW (10024) hoặc Bay (10025), hoặc đã dùng cả +1 và +2 |
+| Bay 10025 | Đã có x3 hoặc POW |
+
+- Bộ đếm `ItemFightBag` chỉ tạo một lần khi khởi tạo người chơi ([:463](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L463)) và không thấy chỗ xóa. Theo mã, giới hạn "2 lần" vì vậy tính **cho cả trận**, không phải mỗi lượt. Chưa rõ đây là chủ ý hay lỗi. `CheckCanUseItem` còn tăng bộ đếm trước khi kiểm thể lực.
+- Dùng +1, +2 hoặc x3 thì tắt Bay trong lượt (`CanFly = false`). [D `Cmd/PropUseCommand.cs:68`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/PropUseCommand.cs#L68)
+- Đầu lượt đặt lại `ShootCount = 1` và `BallCount = 1` ([`Player.cs:2123`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2123)). `PrepareNewTurn` đặt lại `CurrentDamagePlus` và `CurrentShootMinus` về 1 ([`Living.cs:1570`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L1570)).
+
+**Bắn nhiều lượt.** Mỗi lệnh bắn từ client trừ `m_shootCount` một lần. Chỉ khi về 0 mới kết thúc lượt, cộng Delay của đạn và +20 Nộ, nên một loạt chỉ tính một lần nhả. [D `Player.Shoot` :2414](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2414). Máy chủ không kiểm khoảng cách giữa các lượt bắn. Nhịp 1.000 ms do client giữ, như Skyline đã làm ở GM-14.
+
+**x3 (10003, ADDBALL)** ([D `AddBallSpell.cs`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/FightingSpell/AddBallSpell.cs)):
+
+- Đặt `BallCount = 3` và nhân `CurrentDamagePlus` với 0,5.
+- Các mức tăng sát thương lại **cộng** vào `CurrentDamagePlus`, nên thứ tự bấm đổi kết quả: +50% rồi x3 cho `(1 + 0,5) × 0,5 = 0,75`, còn x3 rồi +50% cho `0,5 + 0,5 = 1,0`.
+- Ba viên trong `Living.ShootImp`: viên 0 giữ lực và góc; viên 1 lực ×0,9, góc −5°; viên 2 lực ×1,1, góc +5°. [D `Living.cs:1761`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L1761)
+
+**So với Skyline.** Skyline chỉ cho một trong +1/+2, mỗi món một lần. +1/+2 tính theo bảng `EXTRA_SHOT_SCALE` cố định, x3 nhân 0,5 riêng, nên không phụ thuộc thứ tự bấm. Ba tia Skyline lệch ±6° và chỉnh vận tốc để rơi cùng chỗ. Nếu muốn mở cho dùng +1/+2 hai lần, phải chốt trần số lượt bắn: DDTank cho tối đa 1 + 2 + 2 = 5 lượt, gunny-online cũng dừng ở 5.
+
+## 4. Đạn Băng (DDTank41)
+
+**Dữ liệu.** 10015, `Property1 = 2` (FROST), 150 thể lực, Delay 700. Hiệu ứng nạp đạn số 1 bằng `SetBall(1)` ([D `Spells/NormalSpell/FrostSpell.cs`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/NormalSpell/FrostSpell.cs)). Đạn 1 thuộc loại `FORZEN` và là đạn đặc biệt (`BallInfo.IsSpecial`), nên không đào hố.
+
+**Khi nổ** ([D `SimpleBomb.cs:118`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L118)):
+
+- Gọi `IceFronzeEffect(2).Start` cho **mọi người chơi trong bán kính**, kể cả người bắn và đồng đội. Đạn Băng không gây sát thương. [:145](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L145)
+- Người đang bị Băng mà trúng thêm Băng thì chỉ đặt lại bộ đếm về 2. Không có miễn Băng.
+
+**Đếm lượt** ([D `Effects/IceFronzeEffect.cs`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Effects/IceFronzeEffect.cs)):
+
+- Mỗi lần tới lượt người bị Băng, `PrepareSelfTurn` cộng `GetTurnDelay()` trước. Sau đó `BeginSelfTurn` trừ bộ đếm, và hiệu ứng dừng khi bộ đếm < 0.
+- Bộ đếm 2 đi qua 2 → 1 (bỏ lượt) → 0 (bỏ lượt) → −1 (tan, được đánh), nên mất đúng 2 lượt.
+- Ở lượt tan băng, người đó vẫn bị cộng Delay của lượt bỏ, rồi `StartAttacking` cộng thêm Delay gốc lần nữa.
+- `PVPGame` chỉ gọi `StartAttacking` khi `!IsFrost`. Lượt bị bỏ không có thể lực, không bắn, không đi. [D `PVPGame.cs:618-626`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L618-L626)
+
+**Bị bắn khi đang Băng.** `Living.TakeDamage` chỉ trừ máu khi `!IsFrost`. Người bị Băng mất **0 HP**, rồi cuối hàm dừng Băng, Ẩn thân và Chống đào hố. [D `Living.cs:2124`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L2124). Hồi máu cũng làm tan Băng. Theo đó, Băng của DDTank là lớp khiên một lần: bắn vào người bị Băng chỉ phá băng mà không mất máu.
+
+**So với Skyline:**
+
+| Điểm | DDTank41 | Skyline |
+| --- | --- | --- |
+| Ai bị Băng | Mọi người trong vùng nổ, kể cả người bắn | Chỉ đối thủ |
+| Trúng đạn khi đang Băng | 0 HP, tan băng | Đủ sát thương, tan băng (GM-5) |
+| Delay lượt bị bỏ | `+gốc` | `max(delay + gốc, delay đối thủ)` |
+| Băng chồng Băng | Đặt lại 2 lượt | `FREEZE_IMMUNE_TURNS = 0`, cũng đặt lại |
+
+Nhờ luật `max(...)`, Skyline luôn cho đối thủ chen đúng một lượt giữa hai lần bị bỏ. DDTank không có khóa này: người bắn Nhanh cao có thể chen nhiều lượt hơn. Nếu đổi sang luật 0 HP của DDTank thì Băng thành món phòng thủ cho đối thủ, nên cân lại giá 150.
+
+## 5. Trần sát thương
+
+**DDTank41 không có trần sát thương mỗi lượt** và cũng không có trần hệ số. Các giới hạn có trong mã:
+
+- Mỗi lớp giáp giảm tối đa 95%: `0,95 × v / (k + v)`. [D `SimpleBomb.MakeDamage` :478](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L478)
+- Trong bán kính, sát thương nhân `1 − d / R / 4`, mép còn 75%. Ngoài bán kính bằng 0. [:509](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L509)
+- Tự trúng và trúng đồng đội tối đa còn 1 HP. [D `Player.TakeDamage` :2733](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2733)
+- Chí mạng cộng `(0,5 + May × 0,00015) × sát thương`. Tỉ lệ `May × 45 / (800 + May) ≥ Random.Next(100)`, nên May 0 vẫn có 1%. [D `Living.MakeCriticalDamage` :722](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L722)
+- Hệ số tổng là `CurrentDamagePlus × CurrentShootMinus`, không có trần.
+
+**gunny-online có trần theo lượt** ([G `CombatBalance.limitTurnDamage` :23](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/CombatBalance.java#L23), gọi ở [`Battle.java:415`](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L415)):
+
+- Mỗi mục tiêu có bộ đếm `pvpTurnDamage`, xóa về 0 khi đổi lượt.
+- Mỗi vụ nổ chỉ được trừ tối đa `maxHp × 80% − đã nhận trong lượt`. Mức 80% là `equalTurnCapPct`, chỉnh được từ 50 đến 100 ([G `BalanceSettings.java:4`](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/BalanceSettings.java#L4)).
+- Chỉ áp khi hai bên **tương đương**: chênh cấp ≤ 5, Công bên bắn ≤ 125% bên nhận, HP tối đa bên bắn ≤ 125% bên nhận. Bên mạnh hơn hẳn vẫn hạ được bằng một lượt.
+- Không áp cho đồng đội, phó bản, hoặc khi tắt chỉ số.
+- Mục đích ghi trong mã: người đầy máu luôn có cơ hội đáp trả.
+
+**Skyline** chỉ kẹp tích hệ số đạo cụ, Pow và chí mạng ở ×2,5 (`DAMAGE_MULT_CAP`). Không có trần theo HP. Ở 1.000 HP, đòn +2, +50% và Nộ trúng thẳng cả ba viên chưa tới mức hạ ngay. Khi chỉ số thật và cấp đẩy sát thương lên, nên cân nhắc trần kiểu gunny-online: dễ thêm trong `_apply_blast`, chỉ cần bộ đếm theo ghế và xóa ở `_pass_turn`.
+
+## 6. Góc bắn trên dốc (gunny-online)
+
+Skyline đặt dáng và hộp trúng đạn theo mặt dốc, nhưng góc bắn vẫn đo theo phương ngang của sân. gunny-online cộng góc dốc vào góc bắn.
+
+**Đo dốc** ([G `Battle.refreshAim` :214](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L214)):
+
+1. Chỉ đo khi chân đang chạm đất: một trong hai điểm `(x ± 2, y + 1)` là đất đặc.
+2. Lấy mặt đất ở `x − 6` và `x + 6`, tìm từ `y − 18` xuống.
+3. Bỏ qua nếu một bên lệch quá 20 px so với chân, coi đó là mép bệ hoặc tầng khác, không phải dốc.
+4. `rise = left − right`. Dò góc 0–65° để `rise` khớp `12 × tan(góc)` nhất. Kết quả mang dấu theo hướng dốc.
+5. Đo lại mỗi lần đi, chỉnh góc, tích lực và bắn.
+
+**Dùng dốc** ([G `Battle.java:202`](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L202)):
+
+- Người chơi chỉnh **góc cục bộ** `u.angle`, kẹp trong giới hạn vũ khí: `weaponMinAngle` / `weaponMaxAngle`, ví dụ 20–65° mặc định, 10–90° cho vũ khí 3. [G `Battle.java:17-18`](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/backend/src/Battle.java#L17-L18)
+- **Góc thật** là `aimAngle = clamp(góc cục bộ) + slope × face`. Đứng trên dốc lên phía trước thì góc thật cao hơn, đứng trên dốc xuống thì thấp hơn.
+- Bay dùng góc cục bộ 0–90° rồi cũng cộng dốc.
+- HUD: kim mặt số và nhãn "Góc" cạnh nhân vật hiện **góc thật**. Số giữa mặt số hiện **góc cục bộ** (`PhoneCanvas.java:2849, 3962, 3964`). Thân nhân vật được xoay theo dốc (`slopeBody`).
+
+**Áp vào Skyline.** `ground_contact(index)` đã có transform của mặt đỡ. Có thể lấy góc dốc từ đó, cộng vào `_volley_angle` trong `_launch_velocity`, và giữ `min_angle`/`max_angle` cho góc cục bộ. Cần chốt trước:
+
+- Mặt số HUD hiện góc nào.
+- `find_aim_solution` và bản đồ nhỏ có tính dốc không.
+- Đứng ở mép hố thì dốc bằng 0 như gunny-online (bỏ qua chênh > 20 px) hay theo luật mép hiện tại.
+
+Sân Cầu Vồng là nơi dễ thấy khác biệt nhất.
+
+## 7. Đạo cụ trận DDTank41: cách triển khai
+
+### Luồng dùng đạo cụ
+
+1. Client gửi lệnh 32 (`bag`, `place`, `templateId`). [D `Cmd/PropUseCommand.cs`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/PropUseCommand.cs)
+   - `bag = 1` (thanh chiến đấu, có sẵn) chỉ nhận 10001–10008.
+   - `bag = 2` (túi mang vào trận) nhận 10001–10022.
+   - Bị Phong ấn (`GetSealState`) thì từ chối mọi món.
+2. `CheckCanUseItem` kiểm giới hạn tổ hợp (mục 3). `CanUseItem` kiểm phần còn lại ([D `Player.cs:537`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L537)):
+   - Đủ thể lực (`Property4`) và đang trong lượt.
+   - Khi đạn đặc biệt đang nạp (Băng, Bay, hồi máu, POW…), chỉ còn dùng được 10009, 10010, 10011, 10012, 10018, 10021. [:116](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L116)
+3. `UseItem` trừ thể lực `Property4`, cộng Delay `Property5`, rồi gọi `SpellMgr.ExecuteSpell` theo `Property1`. Nếu `Property6 = 1` thì kết thúc lượt ngay. [:2784](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2784)
+4. Người đã chết (bóng ma) dùng được đạo cụ cho đồng đội đang lượt, trả bằng điểm tinh thần `Property7` thay thể lực. Delay cộng cho đồng đội.
+
+### Ý nghĩa các cột `Property`
+
+| Cột | Ý nghĩa |
+| --- | --- |
+| `Property1` | Loại phép (`eSpellType`): 1 hồi máu, 2 Băng, 3 Ẩn thân, 5 Bay, 7 Đổi gió, 8 Xuyên giáp, 9 Chống đào hố, 10 Hạt nhân, 11 Kích nộ, 12 Dẫn đường, 13 tăng sát thương, 14 thêm lượt bắn, 15 thêm viên |
+| `Property2` | Giá trị chính (số lượt, %, Nộ) hoặc cờ "cả nhóm" |
+| `Property3` | Giá trị phụ (HP hồi, số lượt hiệu lực) |
+| `Property4` | Thể lực |
+| `Property5` | Delay |
+| `Property6` | 1 thì kết thúc lượt sau khi dùng |
+| `Property7` | Điểm tinh thần khi bóng ma dùng hộ |
+
+### Từng món
+
+Nguồn hiệu ứng: [D `Spells/`](https://github.com/pnkl1999/DDTank41/tree/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells).
+
+| ID | Món | Thể lực / Delay | Cách hoạt động | Skyline |
+| --- | --- | --- | --- | --- |
+| 10001 | +2 | 110 / 600 | `ShootCount += 2`, `ShootMinus × 0,6` (mục 3) | Có, 1 lần |
+| 10002 | +1 | 110 / 500 | `ShootCount += 1`, `ShootMinus × 0,9` | Có, 1 lần |
+| 10003 | x3 | 110 / 600 | `BallCount = 3`, `DamagePlus × 0,5` | Có |
+| 10004–10008 | +50/40/30/20/10% | 85/400, 80/340, 70/200, 55/150, 50/70 | `AddWoudSpell`: `DamagePlus += P2/100` | Có (+20% giá 60) |
+| 10019 | +5% | 20 / 10 | Như trên | Chưa |
+| 10015 | Băng | 150 / 700 | `SetBall(1)` (mục 4) | Có |
+| 10016 | Chuyển đến (Bay mua) | 150 / 200 | `CarrySpell`: `SetBall(3)`. Khi nổ, nếu `y > 10` và đã bay > 0,04 s thì người bắn tới điểm nổ, lùi 5 px theo hướng ngược vận tốc nếu điểm nổ nằm trong đất ([D `SimpleBomb.cs:166`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L166)) | Có |
+| 10025 | Bay nội tại | 150 / 200 | Hồi 2 lượt (`m_flyCoolDown = 2` lúc vào trận, trừ 1 mỗi đầu lượt). Lệnh 40 `UseFlySkill` chỉ kiểm `CanFly` rồi `SetBall(3)`, không trừ thể lực, không cộng Delay và không kiểm hồi chiêu: hồi chiêu do client giữ ([D `Player.cs:2758`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2758)) | Có, 150 thể lực |
+| 10022 | Nguyên tử | 110 / 700 | `ABombSpell`: `SetBall(4)`, bán kính 120 (đạn thường 60) và rung màn hình | Hạt nhân ×1,75, giá 150 |
+| 10020 | Xuyên giáp ("Áo giáp") | 90 / 500 | `BreachDefenceSpell`: `IgnoreArmor = true` cho lượt này, `MakeDamage` đặt Hộ giáp = Thủ = 0. Khi đó `DR1 = 0,95 × (−3 × cấp) / (500 − 3 × cấp)` thành số âm, nên có thể cộng thêm sát thương (lỗi) | Chỉ có qua Pow Sấm Sét |
+| 10021 | Miễn kháng (Chống đào hố) | 50 / 550 | `NoHoleEffect(1)`: khi một vụ nổ có người mang hiệu ứng này trong vùng, cả vụ nổ không đào hố ([D `SimpleBomb.cs:98`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L98)). Hết sau 1 lượt hoặc khi nhận sát thương. Dùng được cả khi đang nạp đạn đặc biệt | Chưa có, chưa có trong tài liệu |
+| 10013 | Đổi gió | 50 / 200 | `VaneSpell`: `wind = −wind`, gửi ngay cho client | GM-8b |
+| 10018 | Kích nộ | 120 / 450 | `AttackUpSpell`: `AddDander(100)` trên thang 200 = +50% thanh | GM-8d (+50 trên thang 100) |
+| 10012 | Hồi máu | 150 / 600 | `AddLifeSpell` chế độ 0: `AddBlood(500)` (+ buff bang hội). Hồi máu làm tan Băng | Chưa |
+| 10009 | Hồi máu nhóm | 170 / 800 | Chế độ 1: +300 HP mọi đồng đội còn sống | Để chế độ đội |
+| 10023 | Bánh trung thu | 10 / 10 | +200 HP cả nhóm (đồ sự kiện) | – |
+| 10010 | Ẩn thân | 50 / 200 | `HideEffect(3)` bật cờ `IsHide`, trừ ở mỗi đầu lượt của người dùng, hết khi bộ đếm về 0 hoặc khi nhận sát thương. Máy chủ chỉ gửi cờ trong gói trạng thái; client đối thủ tự ẩn nhân vật. Máy chủ vẫn tính va chạm như thường | Chưa |
+| 10011 | Ẩn nhóm | 150 / 400 | `HideEffect(2)` cho cả nhóm | Để chế độ đội |
+| 10017 | Dẫn đường | 120 / 500 | `ShootStraightSpell`: `ControlBall = true`, `ShootMinus × 0,5`. Khi đạn đang rơi (`vy > 0`) và có đối thủ trong 150 px, đạn bỏ trọng lực, gió, lực cản và lao thẳng với tốc 1.000 | Chưa |
+| 10024 | POW | 0 / 600 | Nạp đạn đặc biệt của vũ khí khi Nộ đầy 200 (lệnh 15) | Nộ (Q) |
+| 10026–10028 | Thiên sứ | 0 / 1000 | Mô tả: hồi 3.000 HP, +1.000 Hộ giáp, +1.000 sát thương. Không có hàm xử lý trong `Spells/` | – |
+
+### Điểm triển khai đáng học
+
+- **Một bảng dữ liệu, một hàm theo loại.** Mỗi món là một dòng template (`Property1..7`), còn `SpellMgr` chọn hàm theo `Property1`. Các mức tăng sát thương chung một hàm, chỉ khác số. Skyline đang dùng `enum Item` cộng các mảng `ITEM_COSTS`, `DAMAGE_BONUS`, `AMMO_ITEMS`. Khi thêm đạo cụ hỗ trợ (GM-8c), nên gom thành một bảng mô tả gồm loại, giá, Delay, giá trị và số lượt.
+- **Trạng thái theo lượt nằm trên người chơi.** Các trường `CurrentDamagePlus`, `CurrentShootMinus`, `IgnoreArmor`, `ControlBall`, `NoHoleTurn` xóa ở `PrepareNewTurn`. Hiệu ứng nhiều lượt (Băng, Ẩn thân, Chống đào hố) là đối tượng `Effect` tự trừ bộ đếm ở `BeginSelfTurn`, và mọi sát thương nhận vào dừng cả ba ([D `Living.cs:2184`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L2184)).
+- **Đạn đặc biệt chặn đạo cụ tấn công** qua danh sách `AllowedItems`. Skyline đang làm cùng ý bằng luật "món đạn không đi cùng +1, +2, x3".
+- **Không hoàn.** Bấm là trừ thể lực, cộng Delay và áp hiệu ứng ngay. Skyline cho bỏ chọn và hoàn; nên giữ vì dễ học hơn, nhưng khi lên mạng phải gửi loadout cùng lệnh bắn để máy chủ kiểm.
+- **Lỗi nên tránh:**
+  - Xuyên giáp đặt giáp về 0 làm hạng trừ theo cấp thành số âm.
+  - Máy chủ tin tọa độ, lực và góc client gửi (`CheckShootPoint` luôn trả `true`).
+  - Hiệu ứng Ẩn thân gỡ handler bằng `+=` khi dừng.
+
+## 8. Việc đề xuất theo thứ tự
+
+1. Sửa [luật chí mạng](../rules/health-and-skills.md) cho khớp mã: mã từ `04f4e3e` tính `0,08 + 0,22 × May / (May + max(Công, 100))`, không có trần May 800, phòng Công bằng 19%.
+2. Chốt có giữ tự trúng tối đa còn 1 HP như DDTank không.
+3. Thử sát thương mép nổ 75% (`1 − d / R / 4`) so với tuyến tính về 0.
+4. Thử bảng Delay riêng từng món (mục 2) và bỏ lượt +100.
+5. Chốt luật Băng: ai bị Băng, và bắn vào người bị Băng thì mất bao nhiêu.
+6. Thêm Chống đào hố, Hồi máu, Xuyên giáp vào ứng viên GM-8c.
+7. Thử góc cộng dốc trên Cầu Vồng (mục 6).
+8. Cân nhắc trần 80% HP mỗi lượt khi chỉ số thật làm sát thương tăng.
+9. SD-06: xử lý rớt mạng và treo máy (gunny-online giao bot đánh thay và hỏi đối thủ), giới hạn số lần hết giờ liên tiếp, và để máy chủ mô phỏng phát bắn (D8).

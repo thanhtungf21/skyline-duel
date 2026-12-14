@@ -212,6 +212,8 @@ var power_mark := -1.0
 var ruler_dragging := false
 var strip_held := false
 var last_power := -1.0
+## SD-02 2.3: the hold/release prompt drawn inside the ruler track; empty when there is nothing to do there.
+var ruler_hint := ""
 var map_state: Rules
 var balloon_layer: Control
 ## Rewards on their way to the toolbar: {"from", "item", "ms"} in HUD coordinates.
@@ -757,6 +759,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	if power_mark >= 0.0:
 		power_strip.tooltip_text += " · Mốc %d%%" % roundi(power_mark * 100.0)
 	power_strip.tooltip_text += "\nBấm hàng số để đặt mốc. Giữ phần dưới thanh hoặc Space để tích lực."
+	ruler_hint = _ruler_hint(state, aiming, charging)
 	power_strip.modulate.a = 1.0 if aiming else 0.6
 	power_strip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if aiming else Control.CURSOR_ARROW
 	for skill in range(skill_buttons.size()):
@@ -993,6 +996,8 @@ func _build_help(items_enabled: bool) -> void:
 	var controls := [
 		"↑ ↓ / Mặt số    Chỉnh góc, 1° mỗi nấc",
 		"Space / Thanh lực    Giữ rồi thả",
+		"Hàng số    Mốc đỏ · chuột phải xóa",
+		"Nét đứt    Lực phát trước",
 		"4–8    Tăng sát thương từ +50% tới +10%",
 	]
 	var rules: Array[String] = []
@@ -1003,7 +1008,7 @@ func _build_help(items_enabled: bool) -> void:
 			"Bật Kỹ năng để dùng các ô 1–8. Thể lực hồi đầy sau mỗi phát.",
 		])
 	else:
-		controls.insert(2, "← →    Di chuyển, 1 thể lực mỗi bước")
+		controls.insert(4, "← →    Di chuyển, 1 thể lực mỗi bước")
 		if items_enabled:
 			controls.append("1–3    Chọn +2, x3, +1")
 			controls.append("Ô mang theo / F    Chọn đạo cụ / Bay")
@@ -1571,7 +1576,23 @@ func _set_power_mark(x: float) -> void:
 
 
 func _draw_power_strip() -> void:
-	DockArt.draw_ruler(power_strip, POWER_SCALE, last_power, power_value, power_mark)
+	DockArt.draw_ruler(power_strip, POWER_SCALE, last_power, power_value, power_mark, ruler_hint)
+
+
+func _ruler_hint(state: Rules, aiming: bool, charging: bool) -> String:
+	if charging:
+		return "Thả để bắn"
+	if aiming:
+		return "Giữ Space hoặc giữ thanh để tích lực"
+	if state.phase != Rules.Phase.FINISHED and state.next_round_pending():
+		return "Viên tiếp: chỉnh góc bằng ↑ ↓ hoặc mặt số"
+	return ""
+
+
+## Global rect of the % chip on the ruler, empty while nothing is charged.
+func power_chip_rect() -> Rect2:
+	var chip := DockArt.ruler_chip_rect(POWER_SCALE, power_value)
+	return power_strip.get_global_transform() * chip if chip.has_area() else Rect2()
 
 
 func _centered_label(parent: Control, bounds: Rect2, font_size: int, color: Color = UI.INK) -> Label:

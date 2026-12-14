@@ -104,7 +104,7 @@ Người dùng yêu cầu lấy sân Cầu Vồng 1021 làm sân thử, làm tha
 ## Căn góc, lực và gió
 
 - Góc hiện số độ nguyên. Một lần bấm chỉnh 1°, giữ 0,30 giây rồi mới bắt đầu lặp. Nhịp lặp do trận điều khiển để thao tác nhất quán giữa các bàn phím.
-- Dựa trên thước lực Gunny 4.1, Skyline giữ dải sáng cho lực đang tích, dải xám và nét đứt cho phát trước, tam giác và vạch xanh cho mục tiêu. Thước có vạch ở từng 1%, vạch trung ở 5%, vạch dài và nhãn ở 10%. Cả điểm bấm, dải lực và ba dấu dùng chung trục ngang. Vạch mục tiêu đặt bằng bấm hoặc kéo và dùng làm mốc khi giữ–thả.
+- Dựa trên thước lực Gunny 4.1, Skyline giữ dải sáng cho lực đang tích, dải xám và nét đứt kèm tam giác rỗng dưới thước cho phát trước, tam giác đỏ đặc phía trên kèm nét liền cho mục tiêu. Khi tích, chip % chạy theo đầu dải (SD-02 2.3). Thước có vạch ở từng 1%, vạch trung ở 5%, vạch dài và nhãn ở 10%. Cả điểm bấm, dải lực và ba dấu dùng chung trục ngang. Vạch mục tiêu đặt bằng bấm hoặc kéo và dùng làm mốc khi giữ–thả.
 - Ô gió hiện mũi tên trên sân, mức 0–3 và chữ Thuận, Ngược hoặc Lặng. Dãy ô đi từ tâm theo hướng gió giúp đọc mức bằng hình. Nhãn Trước giữ mũi tên và số của lượt trước trong 1v1. Mức hiển thị lấy từ gia tốc ngang trong [luật đạn đạo](../rules/ballistics.md).
 
 ## SD-12 · Thước trong dải lực và ô gió theo Gunny 4.1

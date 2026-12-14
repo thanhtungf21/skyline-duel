@@ -47,7 +47,17 @@ static func draw_dial(dial: Control, center: Vector2, angle: float, facing: floa
 	dial.draw_circle(center - Vector2(0.5, 0.5), 1.7, METAL_LIGHT, true, -1, true)
 
 
-static func draw_ruler(strip: Control, track: Rect2, previous: float, power: float, mark: float) -> void:
+## SD-02 2.3: the ruler reads three marks apart. The player's mark is a solid red pointer above the
+## track with a solid line; the previous shot is a dashed light line with a hollow notch below the track,
+## drawn over the charge fill so it stays visible while charging. While charging, a chip at the fill head
+## shows the exact %; the hold/release hint sits inside the track.
+const RULER_CHIP_FONT := 17
+const RULER_HINT_FONT := 13
+const PREVIOUS_MARK := Color("#dff1ff")
+const CUSTOM_MARK := Color("#ff4d32")
+
+
+static func draw_ruler(strip: Control, track: Rect2, previous: float, power: float, mark: float, hint: String) -> void:
 	var font := ThemeDB.fallback_font
 	var housing := Rect2(-27, 16, 552, 23)
 	strip.draw_style_box(_plate(METAL_DARK, METAL_MID, 5), housing)
@@ -56,6 +66,7 @@ static func draw_ruler(strip: Control, track: Rect2, previous: float, power: flo
 	strip.draw_rect(track, Color("#353a3c"))
 	_draw_force_fill(strip, track, previous, Color("#99988d"), Color("#454749"))
 	_draw_force_fill(strip, track, power, Color("#ffbd69"), Color("#a92d18"))
+	var chip := ruler_chip_rect(track, power)
 	for tick in range(101):
 		var x := track.position.x + tick * track.size.x / 100.0
 		var height := 8.0 if tick % 10 == 0 else (5.0 if tick % 5 == 0 else 3.0)
@@ -65,14 +76,56 @@ static func draw_ruler(strip: Control, track: Rect2, previous: float, power: flo
 			var caption := str(tick)
 			var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 			var baseline := Vector2(clampf(x - width * 0.5, 0.0, track.end.x - width), 16)
+			if chip.has_area() and chip.grow(2).intersects(Rect2(baseline - Vector2(0, 11), Vector2(width, 12))):
+				continue
 			strip.draw_string_outline(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color("#26201a"))
 			strip.draw_string(font, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#fff5e1"))
 	strip.draw_string(font, Vector2(-23, 32), "Lực", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#f3dfb9"))
+	# Mark lines first, the hint over them with its outline, then the pointer and the notch outside the track.
+	var previous_x := track.position.x + clampf(previous, 0, 1) * track.size.x
+	var mark_x := track.position.x + clampf(mark, 0, 1) * track.size.x
+	if previous >= 0:
+		strip.draw_dashed_line(Vector2(previous_x, track.position.y), Vector2(previous_x, track.end.y), Color("#14191c"), 3, 3)
+		strip.draw_dashed_line(Vector2(previous_x, track.position.y), Vector2(previous_x, track.end.y), PREVIOUS_MARK, 1.5, 3)
 	if mark >= 0:
-		var x := track.position.x + mark * track.size.x
-		var pointer := PackedVector2Array([Vector2(x - 6, 13), Vector2(x + 6, 13), Vector2(x, 20)])
-		strip.draw_colored_polygon(pointer, Color("#ff4d32"))
-		strip.draw_line(Vector2(x, 20), Vector2(x, 35), Color("#ffe195"), 1)
+		strip.draw_line(Vector2(mark_x, 20), Vector2(mark_x, 35), Color("#ffe195"), 1)
+	_draw_ruler_hint(strip, track, power, hint)
+	if previous >= 0:
+		var notch := PackedVector2Array([Vector2(previous_x - 5, 44), Vector2(previous_x + 5, 44), Vector2(previous_x, 37)])
+		strip.draw_colored_polygon(notch, Color("#14191c"))
+		strip.draw_polyline(notch + PackedVector2Array([notch[0]]), PREVIOUS_MARK, 1.5, true)
+	if mark >= 0:
+		var pointer := PackedVector2Array([Vector2(mark_x - 6, 13), Vector2(mark_x + 6, 13), Vector2(mark_x, 20)])
+		strip.draw_colored_polygon(pointer, CUSTOM_MARK)
+	if chip.has_area():
+		strip.draw_style_box(_plate(METAL_DARK, Color("#ffbd69"), 4), chip)
+		var text := "%d%%" % roundi(power * 100.0)
+		strip.draw_string(font, Vector2(chip.position.x, chip.end.y - 4), text, HORIZONTAL_ALIGNMENT_CENTER,
+			chip.size.x, RULER_CHIP_FONT, Color("#fff3d9"))
+
+
+## The % chip rides the charge head above the track; empty while nothing is charged.
+static func ruler_chip_rect(track: Rect2, power: float) -> Rect2:
+	if power <= 0:
+		return Rect2()
+	var width := 46.0
+	var x := track.position.x + clampf(power, 0, 1) * track.size.x
+	return Rect2(clampf(x - width * 0.5, track.position.x - 4, track.end.x + 4 - width), -6, width, 21)
+
+
+## The hint sits in the empty part of the track: right of the charge head, or inside the fill near a full bar.
+static func _draw_ruler_hint(strip: Control, track: Rect2, power: float, hint: String) -> void:
+	if hint.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	var width := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, RULER_HINT_FONT).x
+	var head := track.position.x + clampf(power, 0, 1) * track.size.x
+	var x := head + 10.0 if power > 0 else track.get_center().x - width * 0.5
+	if x + width > track.end.x - 6:
+		x = maxf(track.position.x + 6, head - 10.0 - width)
+	var baseline := Vector2(x, track.end.y - 3)
+	strip.draw_string_outline(font, baseline, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, RULER_HINT_FONT, 4, Color("#14191c"))
+	strip.draw_string(font, baseline, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, RULER_HINT_FONT, Color("#fff3d9"))
 
 
 static func _draw_force_fill(strip: Control, track: Rect2, ratio: float, light: Color, dark: Color) -> void:

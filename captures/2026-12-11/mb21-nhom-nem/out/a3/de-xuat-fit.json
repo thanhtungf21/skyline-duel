@@ -1,0 +1,997 @@
+{
+  "about": "SD-11 MB-21 · đề xuất fit cho Phi công / Lu Gạch",
+  "body": "chuan",
+  "texture_scale": 2,
+  "units": {
+    "px_per_unit": 43.4842,
+    "game_px_per_unit": 21.7421,
+    "origin_px": [
+      1304,
+      2480
+    ],
+    "H": 33.0,
+    "rect": [
+      -29.987903652361087,
+      -57.03220940019593,
+      65.86300311377465,
+      60.06779473923862
+    ]
+  },
+  "sizes_H": {
+    "reach_hold": 0.35,
+    "reach_max": 0.4,
+    "upper_arm": 0.19,
+    "forearm": 0.21,
+    "fist": [
+      0.28,
+      0.29,
+      0.3
+    ],
+    "sleeve": [
+      0.12,
+      0.14,
+      0.16
+    ],
+    "outline": 0.012
+  },
+  "shoulders": {
+    "gan": [
+      3.5,
+      -5.75
+    ],
+    "xa": [
+      2.0,
+      -6.6
+    ]
+  },
+  "layers": [
+    "xa (dưới thân)",
+    "thân",
+    "vũ khí",
+    "gan (tay áo + nắm)",
+    "ngon (ôm chuôi)"
+  ],
+  "strips": {
+    "ban": {
+      "rut": [
+        "chong_cam",
+        "ban_rut",
+        "ban_ngam"
+      ],
+      "ban": [
+        "ban_giat",
+        "ban_giu"
+      ],
+      "thu": [
+        "ban_giu",
+        "ban_rut",
+        "chong_cam"
+      ],
+      "seconds": {
+        "rut": 0.18,
+        "ban": 0.09,
+        "thu": 0.18
+      },
+      "launch": "đầu nòng từng súng (hold.launch_point), đo lại ở cổng B"
+    },
+    "nem": {
+      "rut": [
+        "chong_cam",
+        "nem_rut",
+        "nem_ngam"
+      ],
+      "nem": [
+        "nem_lay_da_1",
+        "nem_lay_da_2",
+        "nem_nha",
+        "nem_theo_da"
+      ],
+      "thu": [
+        "nem_theo_da",
+        "nem_rut",
+        "chong_cam"
+      ],
+      "seconds": {
+        "rut": 0.23,
+        "nem": 0.13,
+        "thu": 0.25
+      },
+      "launch": [
+        13.25,
+        -24.25
+      ],
+      "timeline": {
+        "fps": 50,
+        "idle_ms": 300,
+        "charge_ms": 640,
+        "strike_ms": 130,
+        "return_ms": 250,
+        "fire_delay_ms": 0,
+        "sections": {
+          "rut": [
+            {
+              "id": "chong_cam",
+              "ms": 0,
+              "grip": [
+                12.0,
+                -8.6
+              ],
+              "travel": 0,
+              "swivel": 0,
+              "effect": "",
+              "effect_offset": 0,
+              "source": "chong_cam",
+              "body": "nam"
+            },
+            {
+              "id": "nem_rut",
+              "ms": 115.0,
+              "grip": [
+                13.5,
+                -8.1
+              ],
+              "travel": 1,
+              "swivel": 0,
+              "effect": "",
+              "effect_offset": 0,
+              "source": "nem_rut",
+              "body": "nam"
+            },
+            {
+              "id": "nem_ngam_nua",
+              "ms": 115.0,
+              "grip": [
+                15.0,
+                -10.2
+              ],
+              "travel": 1,
+              "swivel": 4,
+              "effect": "",
+              "effect_offset": 0,
+              "source": "nem_ngam",
+              "body": "nua"
+            },
+            {
+              "id": "nem_lay_da_1_nhom",
+              "ms": 25.0,
+              "grip": [
+                7.35,
+                -20.55
+              ],
+              "travel": 1,
+              "swivel": 17,
+              "effect": "halo",
+              "effect_offset": 0,
+              "source": "nem_lay_da_1",
+              "body": "nhom"
+            },
+            {
+              "id": "nem_lay_da_2_nhom",
+              "ms": 25.0,
+              "grip": [
+                9.15,
+                -22.55
+              ],
+              "travel": 1,
+              "swivel": 17,
+              "effect": "halo",
+              "effect_offset": 0,
+              "source": "nem_lay_da_2",
+              "body": "nhom"
+            }
+          ],
+          "tha": [
+            {
+              "id": "nem_nha_nhom",
+              "ms": 40.0,
+              "grip": [
+                11.3,
+                -24.0
+              ],
+              "travel": -1,
+              "swivel": 0,
+              "effect": "swing-1",
+              "effect_offset": 0,
+              "source": "nem_nha",
+              "body": "nhom"
+            },
+            {
+              "id": "nem_nha_nhom",
+              "ms": 40.0,
+              "grip": [
+                11.3,
+                -24.0
+              ],
+              "travel": -1,
+              "swivel": 0,
+              "effect": "swing-2",
+              "effect_offset": 1,
+              "source": "nem_nha",
+              "body": "nhom"
+            },
+            {
+              "id": "nem_theo_da_nhom",
+              "ms": 50.0,
+              "grip": [
+                8.3,
+                -21.7
+              ],
+              "travel": -1,
+              "swivel": 0,
+              "effect": "",
+              "effect_offset": 0,
+              "source": "nem_theo_da",
+              "body": "nhom"
+            },
+            {
+              "id": "nem_ngam_nua",
+              "ms": 60.0,
+              "grip": [
+                15.0,
+                -10.2
+              ],
+              "travel": -1,
+              "swivel": 0,
+              "effect": "",
+              "effect_offset": 0,
+              "body": "nua",
+              "held_return": false
+            },
+            {
+              "id": "nem_rut",
+              "ms": 65.0,
+              "grip": [
+                13.5,
+                -8.1
+              ],
+              "travel": 0.5,
+              "swivel": 0,
+              "effect": "",
+              "effect_offset": 0,
+              "source": "nem_rut",
+              "body": "nam"
+            },
+            {
+              "id": "chong_cam",
+              "ms": 125.0,
+              "grip": [
+                12.0,
+                -8.6
+              ],
+              "travel": 0,
+              "swivel": 0,
+              "effect": "",
+              "effect_offset": 0,
+              "source": "chong_cam",
+              "body": "nam"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "knee": [
+    -10.07406329254304,
+    -0.25755579707572096
+  ],
+  "toe": [
+    -19.91671878580266,
+    -0.25755579707572096
+  ],
+  "knee_source_px": [
+    119,
+    168.7
+  ],
+  "toe_source_px": [
+    12,
+    168.7
+  ],
+  "poses": {
+    "nam": {
+      "neck": [
+        4,
+        -14.58
+      ],
+      "gan": [
+        3.5,
+        -5.75
+      ],
+      "xa": [
+        2,
+        -6.6
+      ],
+      "back": [
+        -9.75,
+        -13.875
+      ],
+      "back_angle": -14.32394487827058,
+      "head_angle": 0
+    },
+    "nua": {
+      "neck": [
+        3.25,
+        -15.9
+      ],
+      "gan": [
+        3.35,
+        -11.75
+      ],
+      "xa": [
+        2.1,
+        -13.15
+      ],
+      "hip": [
+        -5.5,
+        -5.7
+      ],
+      "back": [
+        -10.5,
+        -14.3
+      ],
+      "back_angle": -31,
+      "head_angle": 0,
+      "knee_axis": [
+        [
+          -10.07406329254304,
+          -0.25755579707572096
+        ],
+        [
+          3.25,
+          -15.9
+        ]
+      ]
+    },
+    "nhom": {
+      "neck": [
+        -10.07406329254304,
+        -24.65
+      ],
+      "gan": [
+        -1.1,
+        -19.65
+      ],
+      "xa": [
+        -4.25,
+        -20.85
+      ],
+      "hip": [
+        -9.55,
+        -10.4
+      ],
+      "back": [
+        -21.3,
+        -12.4
+      ],
+      "back_angle": -4,
+      "head_angle": 0,
+      "knee_axis": [
+        [
+          -10.07406329254304,
+          -0.25755579707572096
+        ],
+        [
+          -10.07406329254304,
+          -24.65
+        ]
+      ]
+    }
+  },
+  "launch": [
+    13.25,
+    -24.25
+  ],
+  "kinds": {
+    "body_pilot_nua": {
+      "canvas": "nua",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "vai": [
+          1450,
+          1969
+        ],
+        "cổ": [
+          1445,
+          1789
+        ],
+        "gối": [
+          866,
+          2469
+        ]
+      },
+      "point_radius": {
+        "cổ": 39
+      },
+      "sole": {
+        "y": 2480,
+        "frame": 0,
+        "tolerance": 22
+      }
+    },
+    "body_pilot_nhom": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "vai": [
+          1256,
+          1626
+        ],
+        "cổ": [
+          866,
+          1408
+        ],
+        "gối": [
+          866,
+          2469
+        ]
+      },
+      "point_radius": {
+        "cổ": 39
+      },
+      "sole": {
+        "y": 2480,
+        "frame": 0,
+        "tolerance": 22
+      }
+    },
+    "hand_nem_ngam_nua_gan": {
+      "canvas": "nua",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1956,
+          2036
+        ],
+        "vai": [
+          1450,
+          1969
+        ]
+      },
+      "point_radius": {
+        "nắm": 86,
+        "vai": 86
+      },
+      "report": {
+        "nắm": "zones/nem_ngam_nua-gan-nam.png",
+        "tay áo": "zones/nem_ngam_nua-gan-tay-ao.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_ngam_nua-gan-ngoai-nam.png",
+        "ngoài tay áo": "zones/nem_ngam_nua-gan-ngoai-tay-ao.png"
+      },
+      "elbow": [
+        1670,
+        2130
+      ]
+    },
+    "hand_nem_ngam_nua_xa": {
+      "canvas": "nua",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1800,
+          2045
+        ]
+      },
+      "point_radius": {
+        "nắm": 86
+      },
+      "report": {
+        "nắm": "zones/nem_ngam_nua-xa-nam.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_ngam_nua-xa-ngoai-nam.png"
+      },
+      "elbow": [
+        1518,
+        2152
+      ]
+    },
+    "hand_nem_ngam_nua_ngon": {
+      "canvas": "nua",
+      "frames": [
+        [
+          1626,
+          1706,
+          660,
+          660
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1956,
+          2036
+        ]
+      },
+      "point_radius": {
+        "nắm": 215
+      }
+    },
+    "hand_nem_lay_da_1_nhom_gan": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1624,
+          1586
+        ],
+        "vai": [
+          1256,
+          1626
+        ]
+      },
+      "point_radius": {
+        "nắm": 86,
+        "vai": 86
+      },
+      "report": {
+        "nắm": "zones/nem_lay_da_1_nhom-gan-nam.png",
+        "tay áo": "zones/nem_lay_da_1_nhom-gan-tay-ao.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_lay_da_1_nhom-gan-ngoai-nam.png",
+        "ngoài tay áo": "zones/nem_lay_da_1_nhom-gan-ngoai-tay-ao.png"
+      },
+      "elbow": [
+        1441,
+        1826
+      ]
+    },
+    "hand_nem_lay_da_1_nhom_xa": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1482,
+          1760
+        ]
+      },
+      "point_radius": {
+        "nắm": 86
+      },
+      "report": {
+        "nắm": "zones/nem_lay_da_1_nhom-xa-nam.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_lay_da_1_nhom-xa-ngoai-nam.png"
+      },
+      "elbow": [
+        1191,
+        1836
+      ]
+    },
+    "hand_nem_lay_da_1_nhom_ngon": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          1294,
+          1256,
+          660,
+          660
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1624,
+          1586
+        ]
+      },
+      "point_radius": {
+        "nắm": 215
+      }
+    },
+    "hand_nem_lay_da_2_nhom_gan": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1702,
+          1499
+        ],
+        "vai": [
+          1256,
+          1626
+        ]
+      },
+      "point_radius": {
+        "nắm": 86,
+        "vai": 86
+      },
+      "report": {
+        "nắm": "zones/nem_lay_da_2_nhom-gan-nam.png",
+        "tay áo": "zones/nem_lay_da_2_nhom-gan-tay-ao.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_lay_da_2_nhom-gan-ngoai-nam.png",
+        "ngoài tay áo": "zones/nem_lay_da_2_nhom-gan-ngoai-tay-ao.png"
+      },
+      "elbow": [
+        1508,
+        1730
+      ]
+    },
+    "hand_nem_lay_da_2_nhom_xa": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1517,
+          1710
+        ]
+      },
+      "point_radius": {
+        "nắm": 86
+      },
+      "report": {
+        "nắm": "zones/nem_lay_da_2_nhom-xa-nam.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_lay_da_2_nhom-xa-ngoai-nam.png"
+      },
+      "elbow": [
+        1236,
+        1820
+      ]
+    },
+    "hand_nem_lay_da_2_nhom_ngon": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          1372,
+          1169,
+          660,
+          660
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1702,
+          1499
+        ]
+      },
+      "point_radius": {
+        "nắm": 215
+      }
+    },
+    "hand_nem_nha_nhom_gan": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1795,
+          1436
+        ],
+        "vai": [
+          1256,
+          1626
+        ]
+      },
+      "point_radius": {
+        "nắm": 86,
+        "vai": 86
+      },
+      "report": {
+        "nắm": "zones/nem_nha_nhom-gan-nam.png",
+        "tay áo": "zones/nem_nha_nhom-gan-tay-ao.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_nha_nhom-gan-ngoai-nam.png",
+        "ngoài tay áo": "zones/nem_nha_nhom-gan-ngoai-tay-ao.png"
+      },
+      "elbow": [
+        1521,
+        1561
+      ]
+    },
+    "hand_nem_nha_nhom_xa": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1541,
+          1680
+        ]
+      },
+      "point_radius": {
+        "nắm": 86
+      },
+      "report": {
+        "nắm": "zones/nem_nha_nhom-xa-nam.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_nha_nhom-xa-ngoai-nam.png"
+      },
+      "elbow": [
+        1266,
+        1803
+      ]
+    },
+    "hand_nem_theo_da_nhom_gan": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1665,
+          1536
+        ],
+        "vai": [
+          1256,
+          1626
+        ]
+      },
+      "point_radius": {
+        "nắm": 86,
+        "vai": 86
+      },
+      "report": {
+        "nắm": "zones/nem_theo_da_nhom-gan-nam.png",
+        "tay áo": "zones/nem_theo_da_nhom-gan-tay-ao.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_theo_da_nhom-gan-ngoai-nam.png",
+        "ngoài tay áo": "zones/nem_theo_da_nhom-gan-ngoai-tay-ao.png"
+      },
+      "elbow": [
+        1483,
+        1777
+      ]
+    },
+    "hand_nem_theo_da_nhom_xa": {
+      "canvas": "nhom",
+      "frames": [
+        [
+          0,
+          0,
+          2864,
+          2612
+        ]
+      ],
+      "points": {
+        "nắm": [
+          1504,
+          1730
+        ]
+      },
+      "point_radius": {
+        "nắm": 86
+      },
+      "report": {
+        "nắm": "zones/nem_theo_da_nhom-xa-nam.png"
+      },
+      "keep_clear": {
+        "ngoài nắm": "zones/nem_theo_da_nhom-xa-ngoai-nam.png"
+      },
+      "elbow": [
+        1219,
+        1827
+      ]
+    }
+  },
+  "canvases": {
+    "nua": {
+      "size": [
+        2864,
+        2612
+      ],
+      "mannequin": "man/nua.png"
+    },
+    "nhom": {
+      "size": [
+        2864,
+        2612
+      ],
+      "mannequin": "man/nhom.png"
+    }
+  },
+  "frames": {
+    "nem_ngam_nua": {
+      "body": "nua",
+      "near_fist": [
+        15.0,
+        -10.2
+      ],
+      "far_fist": [
+        11.4,
+        -10.0
+      ],
+      "fingers": true,
+      "near_elbow": [
+        8.411936799060802,
+        -8.05004110261829
+      ],
+      "far_elbow": [
+        4.917940158451133,
+        -7.548918563046204
+      ],
+      "elbow_side": "down",
+      "swivel": 4,
+      "layers": {
+        "xa": "nem_ngam_nua-xa",
+        "gan": "nem_ngam_nua-gan",
+        "ngon": "nem_ngam_nua-ngon"
+      }
+    },
+    "nem_lay_da_1_nhom": {
+      "body": "nhom",
+      "near_fist": [
+        7.35,
+        -20.55
+      ],
+      "far_fist": [
+        4.1,
+        -16.55
+      ],
+      "fingers": true,
+      "near_elbow": [
+        3.148554236637283,
+        -15.038851889349964
+      ],
+      "far_elbow": [
+        -2.6052861306273156,
+        -14.799560653316727
+      ],
+      "elbow_side": "down",
+      "swivel": 17,
+      "layers": {
+        "xa": "nem_lay_da_1_nhom-xa",
+        "gan": "nem_lay_da_1_nhom-gan",
+        "ngon": "nem_lay_da_1_nhom-ngon"
+      }
+    },
+    "nem_lay_da_2_nhom": {
+      "body": "nhom",
+      "near_fist": [
+        9.15,
+        -22.55
+      ],
+      "far_fist": [
+        4.9,
+        -17.7
+      ],
+      "fingers": true,
+      "near_elbow": [
+        4.690587787589478,
+        -17.245422474899257
+      ],
+      "far_elbow": [
+        -1.5583616232021744,
+        -15.187140046888928
+      ],
+      "elbow_side": "down",
+      "swivel": 17,
+      "layers": {
+        "xa": "nem_lay_da_2_nhom-xa",
+        "gan": "nem_lay_da_2_nhom-gan",
+        "ngon": "nem_lay_da_2_nhom-ngon"
+      }
+    },
+    "nem_nha_nhom": {
+      "body": "nhom",
+      "near_fist": [
+        11.3,
+        -24.0
+      ],
+      "far_fist": [
+        5.45,
+        -18.4
+      ],
+      "fingers": false,
+      "near_elbow": [
+        4.993504656984001,
+        -21.127193621470894
+      ],
+      "far_elbow": [
+        -0.8741917962534145,
+        -15.566363092384446
+      ],
+      "elbow_side": "down",
+      "swivel": 0,
+      "layers": {
+        "xa": "nem_nha_nhom-xa",
+        "gan": "nem_nha_nhom-gan"
+      }
+    },
+    "nem_theo_da_nhom": {
+      "body": "nhom",
+      "near_fist": [
+        8.3,
+        -21.7
+      ],
+      "far_fist": [
+        4.6,
+        -17.25
+      ],
+      "fingers": false,
+      "near_elbow": [
+        4.118214440105926,
+        -16.173919152685023
+      ],
+      "far_elbow": [
+        -1.9591804115526084,
+        -15.013473154933175
+      ],
+      "elbow_side": "down",
+      "swivel": 0,
+      "layers": {
+        "xa": "nem_theo_da_nhom-xa",
+        "gan": "nem_theo_da_nhom-gan"
+      }
+    }
+  }
+}

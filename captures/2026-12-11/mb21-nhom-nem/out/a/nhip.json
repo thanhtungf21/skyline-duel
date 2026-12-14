@@ -1,0 +1,168 @@
+{
+  "fps": 50,
+  "idle_ms": 300,
+  "charge_ms": 640,
+  "strike_ms": 130,
+  "return_ms": 250,
+  "fire_delay_ms": 0,
+  "sections": {
+    "rut": [
+      {
+        "id": "chong_cam",
+        "ms": 0,
+        "grip": [
+          12.0,
+          -8.6
+        ],
+        "travel": 0,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0,
+        "source": "chong_cam",
+        "body": "nam"
+      },
+      {
+        "id": "nem_rut",
+        "ms": 115.0,
+        "grip": [
+          13.5,
+          -8.1
+        ],
+        "travel": 1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0,
+        "source": "nem_rut",
+        "body": "nam"
+      },
+      {
+        "id": "nem_ngam_nua",
+        "ms": 115.0,
+        "grip": [
+          16.5,
+          -10.1
+        ],
+        "travel": 1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0,
+        "source": "nem_ngam",
+        "body": "nua"
+      },
+      {
+        "id": "nem_lay_da_1_nhom",
+        "ms": 25.0,
+        "grip": [
+          18,
+          -13.5
+        ],
+        "travel": 1,
+        "swivel": -28,
+        "effect": "halo",
+        "effect_offset": 0,
+        "source": "nem_lay_da_1",
+        "body": "nhom"
+      },
+      {
+        "id": "nem_lay_da_2_nhom",
+        "ms": 25.0,
+        "grip": [
+          20,
+          -14.2
+        ],
+        "travel": 1,
+        "swivel": -52,
+        "effect": "halo",
+        "effect_offset": 0,
+        "source": "nem_lay_da_2",
+        "body": "nhom"
+      }
+    ],
+    "tha": [
+      {
+        "id": "nem_nha_nhom",
+        "ms": 40.0,
+        "grip": [
+          23.4,
+          -13.5
+        ],
+        "travel": -1,
+        "swivel": 0,
+        "effect": "swing-1",
+        "effect_offset": 0,
+        "source": "nem_nha",
+        "body": "nhom"
+      },
+      {
+        "id": "nem_nha_nhom",
+        "ms": 40.0,
+        "grip": [
+          23.4,
+          -13.5
+        ],
+        "travel": -1,
+        "swivel": 0,
+        "effect": "swing-2",
+        "effect_offset": 1,
+        "source": "nem_nha",
+        "body": "nhom"
+      },
+      {
+        "id": "nem_theo_da_nhom",
+        "ms": 50.0,
+        "grip": [
+          20,
+          -11.9
+        ],
+        "travel": -1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0,
+        "source": "nem_theo_da",
+        "body": "nhom"
+      },
+      {
+        "id": "nem_ngam_nua",
+        "ms": 60.0,
+        "grip": [
+          16.5,
+          -10.1
+        ],
+        "travel": -1,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0,
+        "body": "nua",
+        "held_return": false
+      },
+      {
+        "id": "nem_rut",
+        "ms": 65.0,
+        "grip": [
+          13.5,
+          -8.1
+        ],
+        "travel": 0.5,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0,
+        "source": "nem_rut",
+        "body": "nam"
+      },
+      {
+        "id": "chong_cam",
+        "ms": 125.0,
+        "grip": [
+          12.0,
+          -8.6
+        ],
+        "travel": 0,
+        "swivel": 0,
+        "effect": "",
+        "effect_offset": 0,
+        "source": "chong_cam",
+        "body": "nam"
+      }
+    ]
+  }
+}

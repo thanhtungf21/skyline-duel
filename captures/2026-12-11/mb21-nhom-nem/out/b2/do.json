@@ -1,0 +1,2880 @@
+{
+  "schema": "MB-21-B2",
+  "source": "MatchRules + PNG Godot",
+  "1_launch": {
+    "ghe-0-thuong-20": {
+      "status": "pass",
+      "expected": [
+        248.5,
+        442.35
+      ],
+      "actual": [
+        248.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-0-pow-20": {
+      "status": "pass",
+      "expected": [
+        248.5,
+        442.35
+      ],
+      "actual": [
+        248.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "expected": [
+        248.5,
+        442.35
+      ],
+      "actual": [
+        248.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-0-pow-45": {
+      "status": "pass",
+      "expected": [
+        248.5,
+        442.35
+      ],
+      "actual": [
+        248.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-0-thuong-70": {
+      "status": "pass",
+      "expected": [
+        248.5,
+        442.35
+      ],
+      "actual": [
+        248.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-0-pow-70": {
+      "status": "pass",
+      "expected": [
+        248.5,
+        442.35
+      ],
+      "actual": [
+        248.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-1-thuong-20": {
+      "status": "pass",
+      "expected": [
+        1191.5,
+        442.35
+      ],
+      "actual": [
+        1191.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-1-pow-20": {
+      "status": "pass",
+      "expected": [
+        1191.5,
+        442.35
+      ],
+      "actual": [
+        1191.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "expected": [
+        1191.5,
+        442.35
+      ],
+      "actual": [
+        1191.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-1-pow-45": {
+      "status": "pass",
+      "expected": [
+        1191.5,
+        442.35
+      ],
+      "actual": [
+        1191.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-1-thuong-70": {
+      "status": "pass",
+      "expected": [
+        1191.5,
+        442.35
+      ],
+      "actual": [
+        1191.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    },
+    "ghe-1-pow-70": {
+      "status": "pass",
+      "expected": [
+        1191.5,
+        442.35
+      ],
+      "actual": [
+        1191.5,
+        442.350006103516
+      ],
+      "error": 0.0,
+      "visual_fist_distance": 5.7602
+    }
+  },
+  "2_flight": {
+    "ghe-0-thuong-20": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 700.1,
+      "impact": [
+        948.599975585938,
+        417.0
+      ]
+    },
+    "ghe-0-pow-20": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 700.1,
+      "impact": [
+        948.599975585938,
+        417.0
+      ]
+    },
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 1136.981,
+      "impact": [
+        1385.4814453125,
+        508.0
+      ]
+    },
+    "ghe-0-pow-45": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 1136.981,
+      "impact": [
+        1385.4814453125,
+        508.0
+      ]
+    },
+    "ghe-0-thuong-70": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 645.5,
+      "impact": [
+        894.0,
+        412.0
+      ]
+    },
+    "ghe-0-pow-70": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 645.5,
+      "impact": [
+        894.0,
+        412.0
+      ]
+    },
+    "ghe-1-thuong-20": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 701.1,
+      "impact": [
+        490.399993896484,
+        417.0
+      ]
+    },
+    "ghe-1-pow-20": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 701.1,
+      "impact": [
+        490.399993896484,
+        417.0
+      ]
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 1137.981,
+      "impact": [
+        53.5185165405273,
+        508.0
+      ]
+    },
+    "ghe-1-pow-45": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "head": 20
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "forward_distance": 1137.981,
+      "impact": [
+        53.5185165405273,
+        508.0
+      ]
+    },
+    "ghe-1-thuong-70": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [],
+      "floor_before_30": null,
+      "forward_distance": 646.5,
+      "impact": [
+        545.0,
+        412.0
+      ]
+    },
+    "ghe-1-pow-70": {
+      "status": "pass",
+      "sprite_center_collisions": {},
+      "projectile_silhouette_overlap": [
+        {
+          "age_ms": 0,
+          "overlap_4x_px": {
+            "head": 1
+          }
+        }
+      ],
+      "floor_before_30": null,
+      "forward_distance": 646.5,
+      "impact": [
+        545.0,
+        412.0
+      ]
+    }
+  },
+  "3_ground": {
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "deepest": -0.125,
+      "failures": []
+    },
+    "ghe-0-pow-45": {
+      "status": "fail",
+      "deepest": 0.125,
+      "failures": [
+        {
+          "frame": 26,
+          "layer": "held",
+          "below_ground": 0.125,
+          "point": [
+            240.125,
+            458.125
+          ]
+        }
+      ]
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "deepest": -0.125,
+      "failures": []
+    },
+    "ghe-1-pow-45": {
+      "status": "fail",
+      "deepest": 0.125,
+      "failures": [
+        {
+          "frame": 26,
+          "layer": "held",
+          "below_ground": 0.125,
+          "point": [
+            1199.125,
+            458.125
+          ]
+        }
+      ]
+    }
+  },
+  "4_motion": {
+    "status": "pass",
+    "max_unit": {
+      "neck": 3.9845,
+      "grip": 3.9437
+    },
+    "transitions": [
+      {
+        "from": "chong_cam",
+        "to": "nem_rut",
+        "neck": 0.0,
+        "grip": 1.5811
+      },
+      {
+        "from": "nem_rut",
+        "to": "nem_ngam_nua",
+        "neck": 3.2688,
+        "grip": 3.9437
+      },
+      {
+        "from": "nem_ngam_nua",
+        "to": "nem_lay_da_1_nhom",
+        "neck": 3.9845,
+        "grip": 3.6892
+      },
+      {
+        "from": "nem_lay_da_1_nhom",
+        "to": "nem_lay_da_2_nhom",
+        "neck": 0.0,
+        "grip": 3.189
+      },
+      {
+        "from": "nem_lay_da_2_nhom",
+        "to": "nem_nha_nhom",
+        "neck": 0.0,
+        "grip": 2.2142
+      },
+      {
+        "from": "nem_nha_nhom",
+        "to": "nem_nha_nhom",
+        "neck": 0.0,
+        "grip": 0.0
+      },
+      {
+        "from": "nem_nha_nhom",
+        "to": "nem_theo_da_nhom",
+        "neck": 0.0,
+        "grip": 3.8471
+      },
+      {
+        "from": "nem_theo_da_nhom",
+        "to": "nem_ngam_nua",
+        "neck": 3.9845,
+        "grip": 3.8539
+      },
+      {
+        "from": "nem_ngam_nua",
+        "to": "nem_rut",
+        "neck": 3.2688,
+        "grip": 3.9437
+      },
+      {
+        "from": "nem_rut",
+        "to": "chong_cam",
+        "neck": 0.0,
+        "grip": 1.5811
+      },
+      {
+        "from": "chong_cam",
+        "to": "chong_cam",
+        "neck": 0.0,
+        "grip": 0.0
+      }
+    ]
+  },
+  "5_head": {
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "frames": [
+        {
+          "frame": 0,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 14,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 15,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 20,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 21,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            225.25728883445262,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 26,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            225.25728883445262,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 27,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 28,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 46,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 47,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 48,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 49,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 50,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 51,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 53,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 54,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            225.25728883445262,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 56,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            225.25728883445262,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 57,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 59,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 60,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        }
+      ],
+      "visual_review": "Xem cằm và cổ ở ảnh cận ×4 khi duyệt."
+    },
+    "ghe-0-pow-45": {
+      "status": "pass",
+      "frames": [
+        {
+          "frame": 0,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 14,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 15,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 20,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 21,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            225.25728883445262,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 26,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            225.25728883445262,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 27,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 28,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 46,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 47,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 48,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 49,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 50,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 51,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 53,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            222.2844497315985,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 54,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            225.25728883445262,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 56,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            225.25728883445262,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 57,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 59,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        },
+        {
+          "frame": 60,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            225.64210501909255,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9897
+        }
+      ],
+      "visual_review": "Xem cằm và cổ ở ảnh cận ×4 khi duyệt."
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "frames": [
+        {
+          "frame": 0,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 14,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 15,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 20,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 21,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            1214.7427111655475,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 26,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            1214.7427111655475,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 27,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 28,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 46,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 47,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 48,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 49,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 50,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 51,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 53,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 54,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            1214.7427111655475,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 56,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            1214.7427111655475,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 57,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        },
+        {
+          "frame": 59,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        },
+        {
+          "frame": 60,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        }
+      ],
+      "visual_review": "Xem cằm và cổ ở ảnh cận ×4 khi duyệt."
+    },
+    "ghe-1-pow-45": {
+      "status": "pass",
+      "frames": [
+        {
+          "frame": 0,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 14,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 478,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 15,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 20,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 110,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": 0.0,
+          "normalized_iou": 1.0
+        },
+        {
+          "frame": 21,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            1214.7427111655475,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 26,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            1214.7427111655475,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 27,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 28,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 46,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 47,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 48,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 49,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 50,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 51,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 53,
+          "body": "nhom",
+          "overlap_under_chin_4x_px": 690,
+          "anchor_world": [
+            1217.7155502684016,
+            439.76670643259365
+          ],
+          "tilt_deg": -1.5,
+          "normalized_iou": 0.99
+        },
+        {
+          "frame": 54,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            1214.7427111655475,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 56,
+          "body": "nua",
+          "overlap_under_chin_4x_px": 716,
+          "anchor_world": [
+            1214.7427111655475,
+            442.4196796208616
+          ],
+          "tilt_deg": -0.75,
+          "normalized_iou": 0.9903
+        },
+        {
+          "frame": 57,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        },
+        {
+          "frame": 59,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        },
+        {
+          "frame": 60,
+          "body": "nam",
+          "overlap_under_chin_4x_px": 108,
+          "anchor_world": [
+            1214.3578949809075,
+            445.6657413780685
+          ],
+          "tilt_deg": -2.00535228295788,
+          "normalized_iou": 0.9898
+        }
+      ],
+      "visual_review": "Xem cằm và cổ ở ảnh cận ×4 khi duyệt."
+    }
+  },
+  "6_readability": {
+    "ghe-0-thuong-45": {
+      "status": "fail",
+      "knee_angle_deg": 59.8,
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 15,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 21,
+          "pose": "nua",
+          "world_bounds": [
+            200.75,
+            412.75,
+            243.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 27,
+          "pose": "nhom",
+          "world_bounds": [
+            199.0,
+            410.0,
+            250.25,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 28,
+          "pose": "nhom",
+          "world_bounds": [
+            199.0,
+            410.0,
+            249.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 47,
+          "pose": "nhom",
+          "world_bounds": [
+            199.0,
+            410.0,
+            247.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 49,
+          "pose": "nhom",
+          "world_bounds": [
+            199.0,
+            410.0,
+            247.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 51,
+          "pose": "nhom",
+          "world_bounds": [
+            199.0,
+            410.0,
+            245.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 54,
+          "pose": "nua",
+          "world_bounds": [
+            200.75,
+            412.75,
+            243.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 57,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 60,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        }
+      ],
+      "selection_bounds": [
+        194.0,
+        408.0,
+        256.0,
+        462.0
+      ],
+      "by_view_width": {
+        "960": {
+          "hat_rise_px": 6.0
+        },
+        "640": {
+          "hat_rise_px": 4.0
+        }
+      },
+      "visual_review": "Xem độ đọc ở ảnh 960 và 640. Chồng thanh HP báo riêng ở mục 8."
+    },
+    "ghe-0-pow-45": {
+      "status": "fail",
+      "knee_angle_deg": 59.8,
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "nam",
+          "world_bounds": [
+            202.25,
+            416.0,
+            242.0,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 15,
+          "pose": "nam",
+          "world_bounds": [
+            203.0,
+            416.0,
+            242.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 21,
+          "pose": "nua",
+          "world_bounds": [
+            204.5,
+            412.75,
+            243.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 27,
+          "pose": "nhom",
+          "world_bounds": [
+            203.25,
+            410.0,
+            250.25,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 28,
+          "pose": "nhom",
+          "world_bounds": [
+            203.25,
+            410.0,
+            253.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 47,
+          "pose": "nhom",
+          "world_bounds": [
+            203.25,
+            410.0,
+            247.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 49,
+          "pose": "nhom",
+          "world_bounds": [
+            203.25,
+            410.0,
+            247.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 51,
+          "pose": "nhom",
+          "world_bounds": [
+            203.25,
+            410.0,
+            245.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 54,
+          "pose": "nua",
+          "world_bounds": [
+            204.5,
+            412.75,
+            243.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 57,
+          "pose": "nam",
+          "world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 60,
+          "pose": "nam",
+          "world_bounds": [
+            204.5,
+            416.0,
+            241.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        }
+      ],
+      "selection_bounds": [
+        194.0,
+        408.0,
+        256.0,
+        462.0
+      ],
+      "by_view_width": {
+        "960": {
+          "hat_rise_px": 6.0
+        },
+        "640": {
+          "hat_rise_px": 4.0
+        }
+      },
+      "visual_review": "Xem độ đọc ở ảnh 960 và 640. Chồng thanh HP báo riêng ở mục 8."
+    },
+    "ghe-1-thuong-45": {
+      "status": "fail",
+      "knee_angle_deg": 59.8,
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.75,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 15,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 21,
+          "pose": "nua",
+          "world_bounds": [
+            1197.0,
+            412.75,
+            1239.25,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 27,
+          "pose": "nhom",
+          "world_bounds": [
+            1189.75,
+            410.0,
+            1241.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 28,
+          "pose": "nhom",
+          "world_bounds": [
+            1190.5,
+            410.0,
+            1241.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 47,
+          "pose": "nhom",
+          "world_bounds": [
+            1192.25,
+            410.0,
+            1241.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 49,
+          "pose": "nhom",
+          "world_bounds": [
+            1192.25,
+            410.0,
+            1241.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 51,
+          "pose": "nhom",
+          "world_bounds": [
+            1195.0,
+            410.0,
+            1241.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 54,
+          "pose": "nua",
+          "world_bounds": [
+            1197.0,
+            412.75,
+            1239.25,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 57,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1237.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 60,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1237.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        }
+      ],
+      "selection_bounds": [
+        1184.0,
+        408.0,
+        1246.0,
+        462.0
+      ],
+      "by_view_width": {
+        "960": {
+          "hat_rise_px": 6.0
+        },
+        "640": {
+          "hat_rise_px": 4.0
+        }
+      },
+      "visual_review": "Xem độ đọc ở ảnh 960 và 640. Chồng thanh HP báo riêng ở mục 8."
+    },
+    "ghe-1-pow-45": {
+      "status": "fail",
+      "knee_angle_deg": 59.8,
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.75,
+            464.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 15,
+          "pose": "nam",
+          "world_bounds": [
+            1198.0,
+            416.0,
+            1237.0,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 21,
+          "pose": "nua",
+          "world_bounds": [
+            1197.0,
+            412.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 27,
+          "pose": "nhom",
+          "world_bounds": [
+            1189.75,
+            410.0,
+            1236.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 28,
+          "pose": "nhom",
+          "world_bounds": [
+            1187.0,
+            410.0,
+            1236.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 47,
+          "pose": "nhom",
+          "world_bounds": [
+            1192.25,
+            410.0,
+            1236.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 49,
+          "pose": "nhom",
+          "world_bounds": [
+            1192.25,
+            410.0,
+            1236.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 51,
+          "pose": "nhom",
+          "world_bounds": [
+            1195.0,
+            410.0,
+            1236.75,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 198
+        },
+        {
+          "frame": 54,
+          "pose": "nua",
+          "world_bounds": [
+            1197.0,
+            412.75,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 57,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        },
+        {
+          "frame": 60,
+          "pose": "nam",
+          "world_bounds": [
+            1198.5,
+            416.0,
+            1235.5,
+            465.25
+          ],
+          "inside_view": true,
+          "inside_selection_bounds": false,
+          "gauge_overlap_4x_px": 0,
+          "badge_overlap_4x_px": 0
+        }
+      ],
+      "selection_bounds": [
+        1184.0,
+        408.0,
+        1246.0,
+        462.0
+      ],
+      "by_view_width": {
+        "960": {
+          "hat_rise_px": 6.0
+        },
+        "640": {
+          "hat_rise_px": 4.0
+        }
+      },
+      "visual_review": "Xem độ đọc ở ảnh 960 và 640. Chồng thanh HP báo riêng ở mục 8."
+    }
+  },
+  "7_mirror": {
+    "thuong": {
+      "status": "pass",
+      "errors_world": {
+        "launch": 0.0,
+        "head": 0.0,
+        "foot": 0.0
+      },
+      "basis": "Bỏ phép xoay theo dốc ở từng ghế trước khi đối xứng đầu và chân."
+    },
+    "pow": {
+      "status": "pass",
+      "errors_world": {
+        "launch": 0.0,
+        "head": 0.0,
+        "foot": 0.0
+      },
+      "basis": "Bỏ phép xoay theo dốc ở từng ghế trước khi đối xứng đầu và chân."
+    }
+  },
+  "8_hp_clearance": {
+    "ghe-0-thuong-45": {
+      "status": "fail",
+      "seat": 0,
+      "min_gap_world": -2.0,
+      "min_gap_game_px": {
+        "960": -2.0,
+        "640": -1.333
+      },
+      "raise_hp_world": 3,
+      "raise_hp_game_px": {
+        "960": 3.0,
+        "640": 2.0
+      },
+      "frames": [
+        {
+          "frame": 27,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 28,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 46,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 47,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 48,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 49,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 50,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 51,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 53,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        }
+      ]
+    },
+    "ghe-0-pow-45": {
+      "status": "fail",
+      "seat": 0,
+      "min_gap_world": -2.0,
+      "min_gap_game_px": {
+        "960": -2.0,
+        "640": -1.333
+      },
+      "raise_hp_world": 3,
+      "raise_hp_game_px": {
+        "960": 3.0,
+        "640": 2.0
+      },
+      "frames": [
+        {
+          "frame": 27,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 28,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 46,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 47,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 48,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 49,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 50,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 51,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 53,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        }
+      ]
+    },
+    "ghe-1-thuong-45": {
+      "status": "fail",
+      "seat": 1,
+      "min_gap_world": -2.0,
+      "min_gap_game_px": {
+        "960": -2.0,
+        "640": -1.333
+      },
+      "raise_hp_world": 3,
+      "raise_hp_game_px": {
+        "960": 3.0,
+        "640": 2.0
+      },
+      "frames": [
+        {
+          "frame": 27,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 28,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 46,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 47,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 48,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 49,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 50,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 51,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 53,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        }
+      ]
+    },
+    "ghe-1-pow-45": {
+      "status": "fail",
+      "seat": 1,
+      "min_gap_world": -2.0,
+      "min_gap_game_px": {
+        "960": -2.0,
+        "640": -1.333
+      },
+      "raise_hp_world": 3,
+      "raise_hp_game_px": {
+        "960": 3.0,
+        "640": 2.0
+      },
+      "frames": [
+        {
+          "frame": 27,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 28,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 46,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 47,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 48,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 49,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 50,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 51,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        },
+        {
+          "frame": 53,
+          "gap_world": -2.0,
+          "overlap_4x_px": 184,
+          "hat_top_world_y": 410.0,
+          "hp_bottom_world_y": 412.0
+        }
+      ]
+    }
+  },
+  "9_impact_delta": {
+    "ghe-0-thuong-20": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 20.0,
+      "pow": false,
+      "impact": [
+        948.599975585938,
+        417.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            905.0,
+            413.0
+          ],
+          "impact_delta_world": [
+            43.6,
+            4.0
+          ],
+          "impact_distance_world": 43.7831,
+          "forward_delta_world": 43.6,
+          "impact_delta_ms": 83,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            937.444458007812,
+            416.0
+          ],
+          "impact_delta_world": [
+            11.1555,
+            1.0
+          ],
+          "impact_distance_world": 11.2002,
+          "forward_delta_world": 11.1555,
+          "impact_delta_ms": 50,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-pow-20": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 20.0,
+      "pow": true,
+      "impact": [
+        948.599975585938,
+        417.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            905.0,
+            413.0
+          ],
+          "impact_delta_world": [
+            43.6,
+            4.0
+          ],
+          "impact_distance_world": 43.7831,
+          "forward_delta_world": 43.6,
+          "impact_delta_ms": 83,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            937.444458007812,
+            416.0
+          ],
+          "impact_delta_world": [
+            11.1555,
+            1.0
+          ],
+          "impact_distance_world": 11.2002,
+          "forward_delta_world": 11.1555,
+          "impact_delta_ms": 50,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-thuong-45": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 45.0,
+      "pow": false,
+      "impact": [
+        1385.4814453125,
+        508.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            1375.03698730469,
+            504.0
+          ],
+          "impact_delta_world": [
+            10.4445,
+            4.0
+          ],
+          "impact_distance_world": 11.1843,
+          "forward_delta_world": 10.4445,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            1383.69226074219,
+            506.0
+          ],
+          "impact_delta_world": [
+            1.7892,
+            2.0
+          ],
+          "impact_distance_world": 2.6835,
+          "forward_delta_world": 1.7892,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-pow-45": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 45.0,
+      "pow": true,
+      "impact": [
+        1385.4814453125,
+        508.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            1375.03698730469,
+            504.0
+          ],
+          "impact_delta_world": [
+            10.4445,
+            4.0
+          ],
+          "impact_distance_world": 11.1843,
+          "forward_delta_world": 10.4445,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            1383.69226074219,
+            506.0
+          ],
+          "impact_delta_world": [
+            1.7892,
+            2.0
+          ],
+          "impact_distance_world": 2.6835,
+          "forward_delta_world": 1.7892,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-thuong-70": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 70.0,
+      "pow": false,
+      "impact": [
+        894.0,
+        412.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            889.599975585938,
+            412.0
+          ],
+          "impact_delta_world": [
+            4.4,
+            0.0
+          ],
+          "impact_distance_world": 4.4,
+          "forward_delta_world": 4.4,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            894.387084960938,
+            412.0
+          ],
+          "impact_delta_world": [
+            -0.3871,
+            0.0
+          ],
+          "impact_distance_world": 0.3871,
+          "forward_delta_world": -0.3871,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-0-pow-70": {
+      "status": "pass",
+      "seat": 0,
+      "angle": 70.0,
+      "pow": true,
+      "impact": [
+        894.0,
+        412.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            889.599975585938,
+            412.0
+          ],
+          "impact_delta_world": [
+            4.4,
+            0.0
+          ],
+          "impact_distance_world": 4.4,
+          "forward_delta_world": 4.4,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            894.387084960938,
+            412.0
+          ],
+          "impact_delta_world": [
+            -0.3871,
+            0.0
+          ],
+          "impact_distance_world": 0.3871,
+          "forward_delta_world": -0.3871,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-thuong-20": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 20.0,
+      "pow": false,
+      "impact": [
+        490.399993896484,
+        417.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            534.0,
+            413.0
+          ],
+          "impact_delta_world": [
+            -43.6,
+            4.0
+          ],
+          "impact_distance_world": 43.7831,
+          "forward_delta_world": 43.6,
+          "impact_delta_ms": 83,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            501.555541992188,
+            416.0
+          ],
+          "impact_delta_world": [
+            -11.1555,
+            1.0
+          ],
+          "impact_distance_world": 11.2002,
+          "forward_delta_world": 11.1555,
+          "impact_delta_ms": 50,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-pow-20": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 20.0,
+      "pow": true,
+      "impact": [
+        490.399993896484,
+        417.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            534.0,
+            413.0
+          ],
+          "impact_delta_world": [
+            -43.6,
+            4.0
+          ],
+          "impact_distance_world": 43.7831,
+          "forward_delta_world": 43.6,
+          "impact_delta_ms": 83,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            501.555541992188,
+            416.0
+          ],
+          "impact_delta_world": [
+            -11.1555,
+            1.0
+          ],
+          "impact_distance_world": 11.2002,
+          "forward_delta_world": 11.1555,
+          "impact_delta_ms": 50,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-thuong-45": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 45.0,
+      "pow": false,
+      "impact": [
+        53.5185165405273,
+        508.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            63.2592582702637,
+            505.0
+          ],
+          "impact_delta_world": [
+            -9.7407,
+            3.0
+          ],
+          "impact_distance_world": 10.1922,
+          "forward_delta_world": 9.7407,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            53.8461532592773,
+            508.0
+          ],
+          "impact_delta_world": [
+            -0.3276,
+            0.0
+          ],
+          "impact_distance_world": 0.3276,
+          "forward_delta_world": 0.3276,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-pow-45": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 45.0,
+      "pow": true,
+      "impact": [
+        53.5185165405273,
+        508.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            63.2592582702637,
+            505.0
+          ],
+          "impact_delta_world": [
+            -9.7407,
+            3.0
+          ],
+          "impact_distance_world": 10.1922,
+          "forward_delta_world": 9.7407,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            53.8461532592773,
+            508.0
+          ],
+          "impact_delta_world": [
+            -0.3276,
+            0.0
+          ],
+          "impact_distance_world": 0.3276,
+          "forward_delta_world": 0.3276,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-thuong-70": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 70.0,
+      "pow": false,
+      "impact": [
+        545.0,
+        412.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            549.400024414062,
+            412.0
+          ],
+          "impact_delta_world": [
+            -4.4,
+            0.0
+          ],
+          "impact_distance_world": 4.4,
+          "forward_delta_world": 4.4,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            544.612915039062,
+            412.0
+          ],
+          "impact_delta_world": [
+            0.3871,
+            0.0
+          ],
+          "impact_distance_world": 0.3871,
+          "forward_delta_world": -0.3871,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    },
+    "ghe-1-pow-70": {
+      "status": "pass",
+      "seat": 1,
+      "angle": 70.0,
+      "pow": true,
+      "impact": [
+        545.0,
+        412.0
+      ],
+      "baselines": {
+        "mb19": {
+          "impact": [
+            549.400024414062,
+            412.0
+          ],
+          "impact_delta_world": [
+            -4.4,
+            0.0
+          ],
+          "impact_distance_world": 4.4,
+          "forward_delta_world": 4.4,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 8.3194,
+          "paired_impacts": true
+        },
+        "v1": {
+          "impact": [
+            544.612915039062,
+            412.0
+          ],
+          "impact_delta_world": [
+            0.3871,
+            0.0
+          ],
+          "impact_distance_world": 0.3871,
+          "forward_delta_world": -0.3871,
+          "impact_delta_ms": 0,
+          "max_equal_age_distance_world": 4.0478,
+          "paired_impacts": true
+        }
+      }
+    }
+  },
+  "status": "fail"
+}

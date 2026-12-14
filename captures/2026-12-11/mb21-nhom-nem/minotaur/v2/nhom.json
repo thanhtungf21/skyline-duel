@@ -1,0 +1,606 @@
+{
+  "units": {
+    "px_per_unit": 43.4842,
+    "game_px_per_unit": 21.7421,
+    "origin_px": [
+      1304,
+      2480
+    ],
+    "H": 33.0,
+    "rect": [
+      -29.987903652361087,
+      -57.03220940019593,
+      65.86300311377465,
+      60.06779473923862
+    ]
+  },
+  "poses": {
+    "nam": {
+      "neck": [
+        4,
+        -14.58
+      ],
+      "gan": [
+        3.5,
+        -5.75
+      ],
+      "xa": [
+        2,
+        -6.6
+      ],
+      "back": [
+        -9.75,
+        -13.875
+      ],
+      "back_angle": -14.32394487827058,
+      "head_angle": 0
+    },
+    "nua": {
+      "neck": [
+        4.35,
+        -17.83
+      ],
+      "gan": [
+        5.0,
+        -13.35
+      ],
+      "xa": [
+        4.45,
+        -14.8
+      ],
+      "back": [
+        -10.1,
+        -15.9
+      ],
+      "back_angle": -39,
+      "head_angle": -0.75,
+      "knee_axis": [
+        [
+          -10.07406329254304,
+          -0.25755579707572096
+        ],
+        [
+          4.35,
+          -17.83
+        ]
+      ]
+    },
+    "nhom": {
+      "neck": [
+        2.044888628754638,
+        -21.08
+      ],
+      "gan": [
+        9.05,
+        -17.1
+      ],
+      "xa": [
+        7.2,
+        -18.05
+      ],
+      "back": [
+        -10.4,
+        -18.2
+      ],
+      "back_angle": -60,
+      "head_angle": -1.5,
+      "knee_axis": [
+        [
+          -10.07406329254304,
+          -0.25755579707572096
+        ],
+        [
+          2.044888628754638,
+          -21.08
+        ]
+      ]
+    }
+  },
+  "knee": [
+    -10.07406329254304,
+    -0.25755579707572096
+  ],
+  "toe": [
+    -19.91671878580266,
+    -0.25755579707572096
+  ],
+  "launch_point": [
+    23.5,
+    -16.65
+  ],
+  "v1_launch": [
+    25.25,
+    -13.0
+  ],
+  "old_launch": [
+    21.4,
+    -8.6
+  ],
+  "palette": {
+    "cloth": [
+      "#1b798f",
+      "#07627b",
+      "#021f3c"
+    ],
+    "skin": [
+      "#fbc09c",
+      "#e99575",
+      "#492b2a"
+    ],
+    "cloth_samples": [
+      [
+        247,
+        124
+      ],
+      [
+        265,
+        132
+      ],
+      [
+        210,
+        99
+      ]
+    ],
+    "skin_samples": [
+      [
+        248,
+        159
+      ],
+      [
+        245,
+        405
+      ]
+    ],
+    "skin_highlight": "#ffdbc2",
+    "cloth_source": "art/equipment/body/chuan/body_hold.png",
+    "skin_source": "art/equipment/body/chuan/head_side.png",
+    "pilot_pocket": [
+      "#22829a",
+      "#efad2b",
+      "#ffdd61"
+    ]
+  },
+  "frames": {
+    "nem_ngam_nua": {
+      "body": "nua",
+      "near_fist": [
+        16,
+        -11.15
+      ],
+      "far_fist": [
+        12.4,
+        -11
+      ],
+      "fingers": true,
+      "near_elbow": [
+        9.438221467797188,
+        -8.921107338985943
+      ],
+      "far_elbow": [
+        5.865659650022645,
+        -8.691906373073692
+      ],
+      "elbow_side": "down",
+      "swivel": 5,
+      "layers": {
+        "xa": {
+          "file": "nem_ngam_nua-xa.png",
+          "rect": [
+            2.2536921456529035,
+            -16.971681668284113,
+            14.993951826180544,
+            10.716536121165849
+          ],
+          "fabric": "nem_ngam_nua-xa-vai.png"
+        },
+        "gan": {
+          "file": "nem_ngam_nua-gan.png",
+          "rect": [
+            2.8516104700097964,
+            -15.821838736828548,
+            17.98354344796501,
+            9.382718320677395
+          ],
+          "fabric": "nem_ngam_nua-gan-vai.png"
+        },
+        "ngon": {
+          "file": "nem_ngam_nua-ngon.png",
+          "rect": [
+            18.673449206838345,
+            -14.717989522631209,
+            2.3456795801693486,
+            6.485114133409376
+          ]
+        }
+      }
+    },
+    "nem_lay_da_1_nhom": {
+      "body": "nhom",
+      "near_fist": [
+        18.0,
+        -14.25
+      ],
+      "far_fist": [
+        13.15,
+        -14.9
+      ],
+      "fingers": true,
+      "near_elbow": [
+        14.486665982480591,
+        -20.223389664281157
+      ],
+      "far_elbow": [
+        12.246591105129557,
+        -21.770862563657417
+      ],
+      "elbow_side": "forward",
+      "swivel": -22,
+      "layers": {
+        "xa": {
+          "file": "nem_lay_da_1_nhom-xa.png",
+          "rect": [
+            5.059308898404478,
+            -23.824745539759267,
+            12.924234549560529,
+            13.66013402569209
+          ],
+          "fabric": "nem_lay_da_1_nhom-xa-vai.png"
+        },
+        "gan": {
+          "file": "nem_lay_da_1_nhom-gan.png",
+          "rect": [
+            6.8990575887333785,
+            -22.444934022012593,
+            15.959819888603217,
+            12.924234549560529
+          ],
+          "fabric": "nem_lay_da_1_nhom-gan-vai.png"
+        },
+        "ngon": {
+          "file": "nem_lay_da_1_nhom-ngon.png",
+          "rect": [
+            20.651179048941913,
+            -17.84556229619034,
+            2.3916732974275714,
+            6.531107850667599
+          ]
+        }
+      }
+    },
+    "nem_lay_da_2_nhom": {
+      "body": "nhom",
+      "near_fist": [
+        20.1,
+        -16.65
+      ],
+      "far_fist": [
+        14.8,
+        -15.25
+      ],
+      "fingers": true,
+      "near_elbow": [
+        14.327802289752528,
+        -20.484922892812033
+      ],
+      "far_elbow": [
+        12.291002152887792,
+        -21.70986298640972
+      ],
+      "elbow_side": "forward",
+      "swivel": -42,
+      "layers": {
+        "xa": {
+          "file": "nem_lay_da_2_nhom-xa.png",
+          "rect": [
+            5.059308898404478,
+            -23.824745539759267,
+            14.580008370856541,
+            13.29218428762631
+          ],
+          "fabric": "nem_lay_da_2_nhom-xa-vai.png"
+        },
+        "gan": {
+          "file": "nem_lay_da_2_nhom-gan.png",
+          "rect": [
+            6.8990575887333785,
+            -22.81288376007837,
+            18.02953716522323,
+            10.900510990198738
+          ],
+          "fabric": "nem_lay_da_2_nhom-gan-vai.png"
+        },
+        "ngon": {
+          "file": "nem_lay_da_2_nhom-ngon.png",
+          "rect": [
+            22.76689004282015,
+            -20.23723559361791,
+            2.3916732974275714,
+            6.531107850667599
+          ]
+        }
+      }
+    },
+    "nem_nha_nhom": {
+      "body": "nhom",
+      "near_fist": [
+        22.1,
+        -15.7
+      ],
+      "far_fist": [
+        15.55,
+        -15
+      ],
+      "fingers": false,
+      "near_elbow": [
+        15.17009973582842,
+        -15.737179680400642
+      ],
+      "far_elbow": [
+        9.24541140096711,
+        -12.123011540352573
+      ],
+      "elbow_side": "down",
+      "swivel": 0,
+      "layers": {
+        "xa": {
+          "file": "nem_nha_nhom-xa.png",
+          "rect": [
+            5.013315181146255,
+            -20.23723559361791,
+            15.361901564246324,
+            10.39458010035829
+          ],
+          "fabric": "nem_nha_nhom-xa-vai.png"
+        },
+        "gan": {
+          "file": "nem_nha_nhom-gan.png",
+          "rect": [
+            6.853063871475157,
+            -20.329223028134358,
+            20.05326072458502,
+            9.382718320677395
+          ],
+          "fabric": "nem_nha_nhom-gan-vai.png"
+        }
+      }
+    },
+    "nem_theo_da_nhom": {
+      "body": "nhom",
+      "near_fist": [
+        18.7,
+        -13.9
+      ],
+      "far_fist": [
+        13.95,
+        -14.1
+      ],
+      "fingers": false,
+      "near_elbow": [
+        12.146186151426322,
+        -11.647795737895006
+      ],
+      "far_elbow": [
+        7.418525406837619,
+        -11.783809239532644
+      ],
+      "elbow_side": "down",
+      "swivel": 0,
+      "layers": {
+        "xa": {
+          "file": "nem_theo_da_nhom-xa.png",
+          "rect": [
+            4.875334029371587,
+            -20.23723559361791,
+            13.890102611983203,
+            10.900510990198738
+          ],
+          "fabric": "nem_theo_da_nhom-xa-vai.png"
+        },
+        "gan": {
+          "file": "nem_theo_da_nhom-gan.png",
+          "rect": [
+            6.8990575887333785,
+            -19.225373813937015,
+            16.60373193021833,
+            10.072624079550733
+          ],
+          "fabric": "nem_theo_da_nhom-gan-vai.png"
+        }
+      }
+    }
+  },
+  "torso": {
+    "nua": {
+      "file": "pilot-nua.png",
+      "rect": [
+        -20.78916020071658,
+        -20.099254441843243,
+        31.183740301074874,
+        20.55919161442547
+      ],
+      "fabric": "pilot-nua-vai.png"
+    },
+    "nhom": {
+      "file": "pilot-nhom.png",
+      "rect": [
+        -20.78916020071658,
+        -23.08884606362771,
+        32.56355181882155,
+        23.548783236209932
+      ],
+      "fabric": "pilot-nhom-vai.png"
+    }
+  },
+  "timing": {
+    "fps": 50,
+    "idle_ms": 300,
+    "charge_ms": 640,
+    "strike_ms": 130,
+    "return_ms": 250,
+    "fire_delay_ms": 0,
+    "sections": {
+      "rut": [
+        {
+          "id": "chong_cam",
+          "ms": 0,
+          "grip": [
+            12.0,
+            -8.6
+          ],
+          "travel": 0,
+          "swivel": 0,
+          "effect": "",
+          "effect_offset": 0,
+          "source": "chong_cam",
+          "body": "nam"
+        },
+        {
+          "id": "nem_rut",
+          "ms": 115.0,
+          "grip": [
+            13.5,
+            -8.1
+          ],
+          "travel": 1,
+          "swivel": 0,
+          "effect": "",
+          "effect_offset": 0,
+          "source": "nem_rut",
+          "body": "nam"
+        },
+        {
+          "id": "nem_ngam_nua",
+          "ms": 115.0,
+          "grip": [
+            16,
+            -11.15
+          ],
+          "travel": 1,
+          "swivel": 5,
+          "effect": "",
+          "effect_offset": 0,
+          "source": "nem_ngam",
+          "body": "nua"
+        },
+        {
+          "id": "nem_lay_da_1_nhom",
+          "ms": 25.0,
+          "grip": [
+            18.0,
+            -14.25
+          ],
+          "travel": 1,
+          "swivel": -22,
+          "effect": "halo",
+          "effect_offset": 0,
+          "source": "nem_lay_da_1",
+          "body": "nhom"
+        },
+        {
+          "id": "nem_lay_da_2_nhom",
+          "ms": 25.0,
+          "grip": [
+            20.1,
+            -16.65
+          ],
+          "travel": 1,
+          "swivel": -42,
+          "effect": "halo",
+          "effect_offset": 0,
+          "source": "nem_lay_da_2",
+          "body": "nhom"
+        }
+      ],
+      "tha": [
+        {
+          "id": "nem_nha_nhom",
+          "ms": 40.0,
+          "grip": [
+            22.1,
+            -15.7
+          ],
+          "travel": -1,
+          "swivel": 0,
+          "effect": "swing-1",
+          "effect_offset": 0,
+          "source": "nem_nha",
+          "body": "nhom"
+        },
+        {
+          "id": "nem_nha_nhom",
+          "ms": 40.0,
+          "grip": [
+            22.1,
+            -15.7
+          ],
+          "travel": -1,
+          "swivel": 0,
+          "effect": "swing-2",
+          "effect_offset": 1,
+          "source": "nem_nha",
+          "body": "nhom"
+        },
+        {
+          "id": "nem_theo_da_nhom",
+          "ms": 50.0,
+          "grip": [
+            18.7,
+            -13.9
+          ],
+          "travel": -1,
+          "swivel": 0,
+          "effect": "",
+          "effect_offset": 0,
+          "source": "nem_theo_da",
+          "body": "nhom"
+        },
+        {
+          "id": "nem_ngam_nua",
+          "ms": 60.0,
+          "grip": [
+            16,
+            -11.15
+          ],
+          "travel": -1,
+          "swivel": 0,
+          "effect": "",
+          "effect_offset": 0,
+          "body": "nua",
+          "held_return": false
+        },
+        {
+          "id": "nem_rut",
+          "ms": 65.0,
+          "grip": [
+            13.5,
+            -8.1
+          ],
+          "travel": 0.5,
+          "swivel": 0,
+          "effect": "",
+          "effect_offset": 0,
+          "source": "nem_rut",
+          "body": "nam"
+        },
+        {
+          "id": "chong_cam",
+          "ms": 125.0,
+          "grip": [
+            12.0,
+            -8.6
+          ],
+          "travel": 0,
+          "swivel": 0,
+          "effect": "",
+          "effect_offset": 0,
+          "source": "chong_cam",
+          "body": "nam"
+        }
+      ]
+    }
+  },
+  "head_pivot_from_neck": [
+    -0.48,
+    2.831612903225807
+  ]
+}

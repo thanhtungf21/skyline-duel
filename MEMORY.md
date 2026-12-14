@@ -4,6 +4,8 @@
 
 ## Tiếp tục từ đây
 
+- **Phản hồi chơi thử 2026-12-14 · SD-02/05/09/11/12** — Mười mục về góc, bò và va chạm, trang phục, Sấm Sét, hiệu ứng ném bay, kết quả 1 HP và cỡ nhân vật Sảnh đang chờ tái hiện và sửa. [Danh sách và tiêu chí](docs/STATUS.md#phản-hồi-chơi-thử-2026-12-14). Làm rõ trình tự ca hòa và vùng đo 70% trước khi quyết định cách sửa.
+
 - **Ưu tiên gameplay (2026-12-14)** — Hoàn thiện cơ chế trận trước, các tính năng khác giữ ở mức bản mẫu (đóng băng Khảm nạm, Dát vàng, pet, nội dung mới, Bot nhiều mức, 2v2, PvE, ranked, backend ngoài trận). Làm theo thứ tự: chơi thử desktop mốc 1–2, hố và rơi trên hai sân PNG, Delay đọc được ở HUD, cân bằng chờ chơi thử, GM-8b–d, lún thân quỳ MB-21; song song thử một phát bắn qua `MatchRules` và chốt D8. [Quyết định](docs/plan/README.md#đã-chốt) · Lỗi Hợp thành khi chuyển Ống gió đã sửa (`2d34da7`).
 
 - **SD-11 · MB-21** — Đã merge vào `main` (2026-12-11). Còn mở: (1) độ lún `GROUND_SINK` 2,0 khít Cầu Vồng nhưng thân quỳ chìm tới 2,19 đơn vị trên bệ phẳng; Codex đề xuất 0,75, chờ người dùng chốt và chụp lại ở sân phẳng; (2) dáng quỳ cho thân khác (Nhẫn Giả Gió) làm brief riêng theo [hợp đồng](docs/design/body-size-chuan.md#dáng-quỳ-mb-21). [Bàn giao](docs/STATUS.md#bàn-giao)
@@ -58,11 +60,12 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-14 · Phản hồi chơi thử** — Ghi mười vấn đề cùng tiêu chí nghiệm thu trong [tiến độ](docs/STATUS.md#phản-hồi-chơi-thử-2026-12-14); chưa sửa game hoặc kiểm thử.
+
 - **2026-12-14 · SD-02 pha 2 · HUD đọc được** — Đã merge vào `dev`. Nhánh `sd-02/hud-pha-2`: 2.1 `31c82ed`, 2.2 `45607d7`, 2.3 `b113da3`, 2.4 `9472f61`, rồi bằng chứng. Năm test HUD và `ui_smoke` đạt; [bằng chứng](docs/design/hub-and-hud.md#bằng-chứng-sd-02-pha-2-2026-12-14). HUD co 2/3 ở 640 nên chữ quan trọng cần cỡ ≥15 trong tọa độ 960 (`tests/hud_readable_sizes.gd`). Tiếp: chơi thử, rồi pha 3 (số lượt và dự báo Delay).
 - **2026-12-14 · SD-09 · Chốt Đền Đỉnh Gió, lưu trữ ba sân cũ (nhánh `chore/map-archive`, đã merge vào `dev`)** — `DEFAULT_MAP` là `WIND_TEMPLE`; `Maps.Id` chỉ còn `WIND_TEMPLE`, `SKYTRAIN`. Mái nhà, Bến Mây, Cầu Vồng (mã, cảnh, shader, ảnh) vào `art/archive/map-cu/`; bỏ `floor_bounds`, `floor_breakable`, nhánh Cầu Vồng trong `MatchRules`; test `match_rules_items`, `ui_smoke` đổi sang Đền (mốc hai phía: 45° ở 48%, cổng 20° ở 40%; địa hình vòm dựng trong test cho ca dốc). Kịch bản chụp `sd09_*`, `sd12_rainbow_power` đã xóa, các kịch bản còn lại chuyển sang Đền (chưa chạy lại). [Đánh giá và số đo](docs/design/map-danh-gia-2026-12-14.md). Tiếp: người dùng duyệt, commit, PR vào `dev`; chơi thử hố và rơi trên Đền, đo GPU thật.
 - **2026-12-14 · SD-02 pha 1 · Phòng chuẩn bị và dự chi** — Đã merge vào `dev` (`f2a7ae2`). Nhánh `fix/sd02-du-chi`, commit 1.4 `78c86ae` `2466b50`, 1.1 `9e71428`, 1.2 `1301aa7`, 1.3 `3fc89be`, 1.5 `498712c`, rồi bằng chứng. Test phòng và `ui_smoke` đạt; [bằng chứng](docs/design/room-rework.md#bằng-chứng-sd-02-pha-1-2026-12-14). Tiếp: chơi thử, tích ô pha 1 trong kế hoạch SD-02 (tệp chưa commit ở checkout chính).
 - **2026-12-14 · SD-07 Q7 · Bóng bay thưởng** — Cổng B duyệt, đã tích hợp và merge vào `dev` (`ae44633`) và vào `main` (`d256af7`). Luật `match_rules.gd` (`_spawn_balloon`, `_try_pick_balloon`, `item_cost`, `free_item`), hình `battle/reward_balloon_fx.gd`, HUD `match_hud.gd`, bỏ bóng Cầu Vồng. Test rules/ui_smoke/art_import đạt. Chờ chơi thử tỉ lệ 35% (ảnh `captures/2026-12-14/sd07-bong-bay/`). [Luật](docs/rules/health-and-skills.md#bóng-thưởng-sd-07-q7)
-- **2026-12-14 · SD-11 · Sấm Sét v2 + GM-16 hố nông 0,8** — Nhánh `sd-11/sam-set-v2` (worktree `../skyline-duel-sam-set`, cắt từ `dev` `d7601a2`). Hình ở `equipment/lightning_art.gd`, luật `CRATER_DEPTH_RATIO` và `pow_radius` (Sấm Sét 1,18). Mặt nạ hố DDTank41 đọc từ `Fighting.Service/bin/Debug/net48/bomb/<id>.bomb` (int32 rộng, int32 cao, bitmap 1 bit). Chờ người dùng duyệt ảnh `captures/2026-12-14/sam-set-v2/` rồi commit. [Bàn giao](docs/STATUS.md#bàn-giao)
 
 ## Duy trì bộ nhớ
 

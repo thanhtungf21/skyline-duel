@@ -4,6 +4,8 @@ Cập nhật 2026-12-14. Bảng dưới là trạng thái từng hạng mục. V
 
 ## Đang mở
 
+- **SD-02 · SD-05 · SD-09 · SD-11 · SD-12 · Phản hồi chơi thử 2026-12-14** — Mười vấn đề về điều khiển, bò, trang phục, hiệu ứng, xử thắng và kích thước nhân vật ở Sảnh; chưa tái hiện hoặc sửa. [Danh sách và nghiệm thu](#phản-hồi-chơi-thử-2026-12-14)
+
 - **Ưu tiên gameplay, tính năng khác ở mức bản mẫu (2026-12-14)** — Người dùng chốt hoàn thiện cơ chế trận trước, đóng băng mở rộng (Khảm nạm, Dát vàng, pet, vũ khí hoặc trang phục mới, Bot, 2v2, PvE, ranked, backend ngoài trận). Việc làm trước: chơi thử desktop mốc 1–2, hố và rơi trên hai sân PNG, Delay đọc được ở HUD, cân bằng chờ chơi thử (Pow Pháo 3 viên, teleport tia xanh, Băng, Lựu Đạn, Chỉ số thật so với Công bằng), GM-8b–d, lún thân quỳ MB-21; song song thử một phát bắn qua `MatchRules` và chốt D8. [Quyết định](plan/README.md#đã-chốt)
 - **SD-11 · Xưởng rèn theo slot, Hộ giáp ×1,1, đá +10/bậc (2026-12-10)** — Chỉ nón, áo, vũ khí được Cường hóa; nón và áo cộng Hộ giáp `round(gốc × 1,1^cấp) − gốc` (DDTank41 `GetBaseDefence`), không cộng Thủ. Hợp thành (nón, áo, kính, nhẫn, vòng, vũ khí; Mào Tù Trưởng và 7 kính rèn được) cộng +10 mỗi bậc đá (+10…+50), đồ chưa ép đá có 5 mỗi chỉ số. Chỉ số mặc định theo slot, món có thể ghi đè bằng trường `stats` (chưa có test, chưa món nào dùng). Xưởng có tab lọc Nón/Áo/Kính/Vũ khí; tab Cường hóa không liệt kê kính. `ui_smoke`, `admin_tools`, `combat_power` đạt. Hộ giáp giảm sát thương trong trận (G17) do phiên khác làm, chưa commit. [Luật](plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) · ảnh `captures/2026-12-10/forge-loc-loai/`
 - **SD-16 · Cửa hàng, Túi, Xưởng theo concept (2026-12-10)** — Khung vẽ bằng code `ui/wood_kit.gd` cho cả ba màn và Phòng chờ; Cửa hàng hai cửa sổ, cột Mua nhiều, bỏ Tặng. Nhánh `sd-16/giao-dien-concept` (`aa1979a`, `4e6ab63` Phòng chờ, `df2eaec` viền chip đang chọn) đã merge vào `main` 2026-12-10, kéo theo 18 commit SD-11 tới `e07d548`; 11 bộ test đạt. Chờ chơi thử. [Phân tích](plan/sd-16-shop.md#giao-diện-theo-concept-2026-12-10)
@@ -77,7 +79,26 @@ Cập nhật 2026-12-14. Bảng dưới là trạng thái từng hạng mục. V
 | SD-05 · SD-11 | Chín vũ khí và vị trí đeo | Đã tích hợp local, cân bằng chờ chơi thử | Chọn chín món cho hai ghế, giữ tay trống khi bò và chờ, đeo theo hình dáng. Có giới hạn góc, hố, phòng thủ, chí mạng, Pow và lợi thế Nhanh theo cấu hình thử. [Kế hoạch](plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) |
 | SD-11 | Ba vũ khí chính của demo | Đã tích hợp local | Pháo, Lựu Đạn và Sấm Sét có thể chọn ở cả hai ghế phòng Công bằng; Chỉ số thật tôn trọng sở hữu P1. Công bằng giữ chỉ số chuẩn và đặc tính gốc vũ khí. Hồ sơ cũ giữ món ẩn và cấp rèn. Ngoại hình chốt 2026-12-04: ống pháo hoa, lựu đạn chốt cam, súng ngắn, đeo chéo lưng; hiệu ứng Lựu Đạn đã duyệt và tích hợp, còn kiểm render. [Phạm vi demo và phần chờ](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 
+## Phản hồi chơi thử 2026-12-14
+
+Các mục sau là quan sát của người chơi, chưa xác minh nguyên nhân. Khi bắt đầu từng mục, tái hiện và ghi cấu hình, sân, nhân vật, hướng nhìn và các bước liên quan; giữ luật trận độc lập giao diện.
+
+| Mã | Vấn đề và tiêu chí nghiệm thu khi sửa |
+| --- | --- |
+| SD-12 · Góc ngắm | Tăng tốc chỉnh góc lên/xuống 30% so với hiện tại; đo trong cùng khoảng thời gian, kiểm cả hai chiều và giới hạn góc vũ khí. |
+| SD-05 · SD-09 · Bò trên dốc | Nhân vật hiện nằm ngang khi bò trên mặt nghiêng. Kiểm dốc lên/xuống và hai hướng: tư thế bám theo mặt đất, không xuyên hoặc lơ lửng; vị trí và va chạm vẫn đúng. |
+| SD-11 · Tóc và bộ đồ | Tóc model bị lệch; cần một bộ trang phục hoàn chỉnh hơn. Xác định model, tóc và các tư thế bị lệch; kiểm khớp đầu, tóc và trang phục ở Sảnh và trận, hai hướng. Nếu tạo hoặc sửa tài sản hình, qua hai cổng duyệt trước khi tích hợp. |
+| SD-11 · Đeo Sấm Sét | Vũ khí đeo đang nhỏ và lệch so với nhân vật. Chỉnh tỷ lệ và vị trí cho vừa thân, kiểm khi chờ và bò, hai hướng và các model liên quan; duyệt theo quy trình trang bị. |
+| SD-11 · Tụ Sấm Sét | Hiệu ứng tụ ở trạng thái thường đang vàng như Pow. Kiểm lại và phân biệt rõ thường với Pow, kiểm cả lúc tích lực và trong trận; nếu sửa tài sản hình, qua hai cổng duyệt. |
+| SD-11 · Hiệu ứng ném bay | Hiệu ứng ném bay không khớp nhân vật. Xác định vũ khí, pha và model xảy ra; kiểm điểm đặt, tỷ lệ, hướng và nhịp hiệu ứng trong Godot với hai hướng. |
+| SD-05 · Kết quả khi còn 1 HP | Người chơi báo trường hợp còn 1 HP và tự bắn hoặc gây sát thương liên quan đối thủ bị báo hòa. Chưa rõ trình tự và HP hai bên: tái hiện, xác nhận luật mong muốn với người chơi trước khi sửa; kiểm riêng tự trúng, chỉ một bên về 0 và cả hai cùng về 0. |
+| SD-05 · Nhân vật bò vào nhau | Nhân vật bị chặn khi bò vào nhau. Tra cơ chế DDTank theo hướng dẫn repo, ghi nguồn và hành vi; chốt cơ chế mong muốn rồi kiểm hai phía và trường hợp gần mép sân. |
+| SD-09 · Bò qua lỗ hổng | Rà hitbox và điểm tựa khi bò vào bề mặt có lỗ hổng; kiểm khe hẹp/rộng, mép hố, hai hướng và rơi, đối chiếu hình đất với va chạm. |
+| SD-02 · Nhân vật ở Sảnh | Tăng kích thước nhân vật để chiếm khoảng 70% vùng hiển thị phù hợp. Cần xác nhận vùng đo và chiều đo 70% khi triển khai; kiểm bố cục và không che nút hoặc chữ ở 960×540 và 640×360. |
+
 ## Bàn giao
+
+- **2026-12-14 · Phản hồi chơi thử** — Đã ghi mười vấn đề và tiêu chí kiểm tra tại [danh sách trên](#phản-hồi-chơi-thử-2026-12-14). Chưa tái hiện, sửa hay chạy kiểm thử; làm rõ ca hòa 1 HP và vùng đo 70% khi bắt đầu hai mục đó.
 
 - **2026-12-14 · SD-02 · Pha 2 HUD đọc được khi ngắm và bắn (nhánh `sd-02/hud-pha-2`, đã merge vào `dev`)** — Xong 2.1–2.4: chip Hiệp trước nằm giữa mũi gió và ghế P2, không đè số đồng hồ (`31c82ed`); hai ghế ở cụm trên có vạch và số HP, ghế đang đi viền vàng, dock ghi HP hiện tại/tối đa (`45607d7`); thước có chip % theo đầu thanh, mốc phát trước là nét đứt và tam giác rỗng, mốc tự đặt là tam giác đỏ, lời nhắc giữ/thả nằm trong rãnh (`b113da3`); chữ quan trọng đạt 10 px ở 640×360, hộp hướng dẫn hết tràn, vùng bấm đúng sau phép co (`9472f61`). `ui_smoke`, `hud_wind_clock`, `hud_seats_hp`, `hud_ruler_readout`, `hud_readable_sizes` đạt. [Bằng chứng trước/sau](design/hub-and-hud.md#bằng-chứng-sd-02-pha-2-2026-12-14). Còn: chơi thử, tích ô pha 2 trong kế hoạch SD-02 (tệp chỉ có ở checkout chính). Dòng thông báo giữa sân còn khoảng 7 px ở 640, xem ở 3.3.
 

@@ -334,7 +334,7 @@ func _bench_compose(left: Control) -> void:
 	for index in 4:
 		var on := index == attr
 		var chip := S.panel(left, Rect2(30 + index * 76, 210, 72, 34), S.MINT if on else S.PAPER, S.TEAL if on else S.EDGE, 6)
-		_centered(chip, Rect2(0, 6, 72, 22), "%s +%d" % [ATTR_NAMES[index], int(ranks.get(ATTRS[index], 0)) * 2],
+		_centered(chip, Rect2(0, 6, 72, 22), "%s +%d" % [ATTR_NAMES[index], int(ranks.get(ATTRS[index], 0)) * Stones.COMPOSE_PER_TIER],
 			13, S.INK if on else S.MUTED)
 	var badge := S.panel(left, Rect2(350, 8, 128, 48), S.PAPER)
 	_centered(badge, Rect2(0, 2, 128, 16), ATTR_NAMES[attr])

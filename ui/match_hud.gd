@@ -97,6 +97,18 @@ const COUNTDOWN_URGENT := 5
 const COUNTDOWN_CALM := Color("#ffd475")
 const COUNTDOWN_ALARM := Color("#ff4117")
 const PASS_RECT := Rect2(436, 130, 88, 26)
+## SD-02 2.1: the same seat's previous wind sits right of the wind arrow, between it and the P2 token,
+## so it never overlaps the clock digits below the arrow (at least 6 px apart at 960×540).
+const PREVIOUS_WIND_RECT := Rect2(178, -2, 64, 34)
+const PREVIOUS_WIND_TITLE_FONT := 11
+const PREVIOUS_WIND_VALUE_FONT := 15
+const WIND_VALUE_FONT := 21
+## SD-02 2.2: each seat token in the top cluster carries a compact HP bar and the current HP, so the
+## opponent's HP stays readable while the camera only shows one fighter. The seat on turn gets a gold frame.
+const SEAT_HP_BAR := Rect2(-8, 54, 60, 6)
+const SEAT_HP_TEXT := Rect2(-8, 60, 60, 18)
+const SEAT_HP_FONT := 15
+const SEAT_ACTIVE_EDGE := Color("#ffd475")
 ## HUD motion (ui-flow 2026-12-07). Bars set their value at once; a pale trail holds the lost part, then catches up.
 const TRAIL_HOLD := 0.35
 const TRAIL_RATE := 8.0
@@ -160,6 +172,11 @@ var active_plate: Panel
 var active_name: Label
 var active_portrait: Control
 var active_seat := 0
+var seat_tokens: Array[Panel] = []
+var seat_frames: Array[Control] = []
+var seat_hp_bars: Array[ProgressBar] = []
+var seat_hp_labels: Array[Label] = []
+var seat_highlight := -1
 var turn_intro: ColorRect
 var turn_intro_label: Label
 var countdown: Label
@@ -196,6 +213,8 @@ var power_mark := -1.0
 var ruler_dragging := false
 var strip_held := false
 var last_power := -1.0
+## SD-02 2.3: the hold/release prompt drawn inside the ruler track; empty when there is nothing to do there.
+var ruler_hint := ""
 var map_state: Rules
 var balloon_layer: Control
 ## Rewards on their way to the toolbar: {"from", "item", "ms"} in HUD coordinates.
@@ -216,6 +235,7 @@ var help_button: Button
 var help_panel: Panel
 var help_overlay: ColorRect
 var help_close: Button
+var help_bodies: Array[Label] = []
 var reward_overlay: ColorRect
 var reward_title: Label
 var reward_message: Label
@@ -292,6 +312,20 @@ func _ready() -> void:
 		face.draw.connect(_draw_portrait.bind(face, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
 		_centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
+		token.mouse_filter = Control.MOUSE_FILTER_PASS
+		seat_tokens.append(token)
+		var seat_frame := Control.new()
+		seat_frame.position = token.position - Vector2(3, 3)
+		seat_frame.size = token.size + Vector2(6, 6)
+		seat_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		summary.add_child(seat_frame)
+		seat_frame.draw.connect(_draw_seat_frame.bind(seat_frame, seat))
+		seat_frames.append(seat_frame)
+		var bar := UI.meter(summary, Rect2(token.position + SEAT_HP_BAR.position, SEAT_HP_BAR.size), UI.PLAYERS[seat])
+		seat_hp_bars.append(bar)
+		var hp_text := _centered_label(summary, Rect2(token.position + SEAT_HP_TEXT.position, SEAT_HP_TEXT.size), SEAT_HP_FONT)
+		_text_depth(hp_text, Color("#fff3d9"), 4)
+		seat_hp_labels.append(hp_text)
 	map_panel = UI.panel(self, Rect2(790, 33, 160, 110), FIELD_PANEL)
 	UI.label(map_panel, Rect2(8, 2, 144, 18), "Bản đồ  ·  1 ô = 1/10 màn", 11, UI.MUTED)
 	map_panel.draw.connect(_draw_map)
@@ -552,6 +586,10 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 	active_plate.visible = not practice_mode
 	for card in player_cards:
 		card.visible = practice_mode
+	# Practice keeps its HP on the cards above the fighter and the target.
+	for seat in range(seat_hp_bars.size()):
+		seat_hp_bars[seat].visible = not practice_mode
+		seat_hp_labels[seat].visible = not practice_mode
 	practice = practice_mode
 	pass_button.visible = not practice
 	items_off_label.visible = not items_enabled and not practice
@@ -649,6 +687,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		rage_button.text = "Nộ\n%d%%" % state.rage[state.active]
 		rage_button.set_pressed_no_signal(state.rage_armed)
 		pass_button.disabled = not state.can_pass_turn() or charging
+	_refresh_seat_cluster(state, highlighted, seat_switched)
 	if active_seat != state.active:
 		active_seat = state.active
 		active_portrait.queue_redraw()
@@ -722,6 +761,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	if power_mark >= 0.0:
 		power_strip.tooltip_text += " · Mốc %d%%" % roundi(power_mark * 100.0)
 	power_strip.tooltip_text += "\nBấm hàng số để đặt mốc. Giữ phần dưới thanh hoặc Space để tích lực."
+	ruler_hint = _ruler_hint(state, aiming, charging)
 	power_strip.modulate.a = 1.0 if aiming else 0.6
 	power_strip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if aiming else Control.CURSOR_ARROW
 	for skill in range(skill_buttons.size()):
@@ -941,23 +981,26 @@ func _build_help(items_enabled: bool) -> void:
 	help_overlay.color = Color("#081622", 0.72)
 	help_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(help_overlay)
-	help_panel = UI.panel(help_overlay, Rect2(90, 48, 780, 444))
+	# SD-02 2.4: wide and tall enough that the duel-with-items rules fit at 15 px (10 px at 640×360).
+	help_panel = UI.panel(help_overlay, Rect2(40, 24, 880, 492))
 	var style := UI.panel_style(Color(UI.PANEL, 0.97), AMBER)
 	style.set_border_width_all(2)
 	help_panel.add_theme_stylebox_override("panel", style)
 	UI.label(help_panel, Rect2(22, 12, 400, 30), "Hướng dẫn" + ("  ·  Phòng tập" if practice else ""), 21, AMBER)
-	help_close = UI.button(help_panel, Rect2(650, 12, 110, 34), "Đóng · H")
+	help_close = UI.button(help_panel, Rect2(750, 12, 110, 34), "Đóng · H")
 	help_close.add_theme_font_size_override("font_size", 15)
 	help_close.pressed.connect(func() -> void: set_help_open(false))
 	if not practice:
 		for seat in 2:
-			var surrender := UI.button(help_panel, Rect2(428 + seat * 106, 12, 100, 34), "P%d đầu hàng" % (seat + 1))
-			surrender.add_theme_font_size_override("font_size", 12)
+			var surrender := UI.button(help_panel, Rect2(510 + seat * 116, 12, 110, 34), "P%d đầu hàng" % (seat + 1))
+			surrender.add_theme_font_size_override("font_size", 15)
 			surrender.pressed.connect(func() -> void: surrender_requested.emit(seat))
 	var costs := Rules.ITEM_COSTS
 	var controls := [
 		"↑ ↓ / Mặt số    Chỉnh góc, 1° mỗi nấc",
 		"Space / Thanh lực    Giữ rồi thả",
+		"Hàng số    Mốc đỏ · chuột phải xóa",
+		"Nét đứt    Lực phát trước",
 		"4–8    Tăng sát thương từ +50% tới +10%",
 	]
 	var rules: Array[String] = []
@@ -968,7 +1011,7 @@ func _build_help(items_enabled: bool) -> void:
 			"Bật Kỹ năng để dùng các ô 1–8. Thể lực hồi đầy sau mỗi phát.",
 		])
 	else:
-		controls.insert(2, "← →    Di chuyển, 1 thể lực mỗi bước")
+		controls.insert(4, "← →    Di chuyển, 1 thể lực mỗi bước")
 		if items_enabled:
 			controls.append("1–3    Chọn +2, x3, +1")
 			controls.append("Ô mang theo / F    Chọn đạo cụ / Bay")
@@ -995,11 +1038,11 @@ func _build_help(items_enabled: bool) -> void:
 			])
 	if not practice:
 		rules.append("Nộ: +%d mỗi phát, +%d bỏ lượt, +1 mỗi %d HP mất. Cấm x3." % [Rules.SHOT_RAGE, Rules.PASS_RAGE, Rules.RAGE_HP_PER_POINT])
-	_help_column(Rect2(22, 56, 290, 372), "Điều khiển", "\n".join(controls))
+	_help_column(Rect2(22, 56, 310, 420), "Điều khiển", "\n".join(controls))
 	var rules_title := "Mẹo và hỗ trợ" if practice else "Thể lực"
 	if not practice and items_enabled:
 		rules_title += " và hỗ trợ"
-	_help_column(Rect2(330, 56, 430, 372), rules_title, "\n".join(rules))
+	_help_column(Rect2(350, 56, 510, 420), rules_title, "\n".join(rules))
 	help_overlay.hide()
 
 
@@ -1008,6 +1051,7 @@ func _help_column(bounds: Rect2, title: String, body: String) -> void:
 	var text := UI.label(help_panel, Rect2(bounds.position + Vector2(0, 28), bounds.size - Vector2(0, 28)), body, 15)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_theme_constant_override("line_spacing", 3)
+	help_bodies.append(text)
 
 
 func _add_player_card(index: int, x: int) -> void:
@@ -1405,6 +1449,36 @@ func _set_angle_from_dial(local: Vector2) -> void:
 		angle_selected.emit(clampf(roundf(degrees), dial_min, dial_max))
 
 
+## Top seat cluster: HP from the rules for both seats, and the gold frame on the seat on turn (the winner
+## once the match ends).
+func _refresh_seat_cluster(state: Rules, highlighted: int, seat_switched: bool) -> void:
+	for seat in range(seat_hp_bars.size()):
+		var bar := seat_hp_bars[seat]
+		bar.max_value = state.max_hp[seat]
+		bar.value = state.health[seat]
+		_track_trail(bar)
+		seat_hp_labels[seat].text = str(state.health[seat])
+		var turn := "  ·  Đang đi" if seat == state.active and state.phase != Rules.Phase.FINISHED else ""
+		seat_tokens[seat].tooltip_text = "P%d%s\nMáu %d / %d" % [seat + 1, turn, state.health[seat], state.max_hp[seat]]
+	if seat_highlight != highlighted or seat_switched:
+		seat_highlight = highlighted
+		for frame in seat_frames:
+			frame.queue_redraw()
+
+
+func _draw_seat_frame(frame: Control, seat: int) -> void:
+	if practice or seat != seat_highlight:
+		return
+	var bounds := Rect2(Vector2.ZERO, frame.size)
+	frame.draw_rect(bounds.grow(-1.0), Color("#111824"), false, 2.0)
+	frame.draw_rect(bounds.grow(-2.0), SEAT_ACTIVE_EDGE, false, 2.0)
+
+
+## Global rect of a seat's top HP text, for layout checks.
+func seat_hp_rect(seat: int) -> Rect2:
+	return seat_hp_labels[seat].get_global_rect()
+
+
 func _draw_wind_vane() -> void:
 	var font := ThemeDB.fallback_font
 	var center := Vector2(126, 13)
@@ -1426,14 +1500,34 @@ func _draw_wind_vane() -> void:
 	if direction != 0.0:
 		wind_vane.draw_line(center + Vector2(23 * direction, 0), center + Vector2(39 * direction, 0), tint, 1.0, true)
 	var value := _wind_value(vane_wind)
-	var value_width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+	var value_width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, WIND_VALUE_FONT).x
 	wind_vane.draw_string(font, center + Vector2(-value_width * 0.5 - 5 * direction, 7), value,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 21, GAUGE_INK if direction == 0.0 else Color("#f8e0a8"))
+		HORIZONTAL_ALIGNMENT_LEFT, -1, WIND_VALUE_FONT, GAUGE_INK if direction == 0.0 else Color("#f8e0a8"))
 	if vane_has_previous:
-		wind_vane.draw_rect(Rect2(59, 29, 128, 18), GAUGE_BACK)
-		wind_vane.draw_string(font, Vector2(67, 42), "Hiệp trước", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GAUGE_MUTED)
+		var chip := PREVIOUS_WIND_RECT
+		wind_vane.draw_rect(chip, GAUGE_BACK)
+		wind_vane.draw_rect(chip, GAUGE_EDGE, false, 1.0)
+		wind_vane.draw_string(font, chip.position + Vector2(0, 13), "Hiệp trước", HORIZONTAL_ALIGNMENT_CENTER,
+			chip.size.x, PREVIOUS_WIND_TITLE_FONT, GAUGE_MUTED)
 		var previous_arrow := "← " if vane_previous < 0 else ("→ " if vane_previous > 0 else "")
-		wind_vane.draw_string(font, Vector2(137, 42), previous_arrow + _wind_value(vane_previous), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GAUGE_INK)
+		wind_vane.draw_string(font, chip.position + Vector2(0, 30), previous_arrow + _wind_value(vane_previous),
+			HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, PREVIOUS_WIND_VALUE_FONT, GAUGE_INK)
+
+
+## The same seat's previous wind, in HUD coordinates. Empty while that seat has no earlier turn.
+func previous_wind_rect() -> Rect2:
+	if not vane_has_previous:
+		return Rect2()
+	return Rect2(wind_vane.get_global_transform() * PREVIOUS_WIND_RECT.position, PREVIOUS_WIND_RECT.size)
+
+
+## The drawn digits of the turn clock, in HUD coordinates.
+func countdown_digits_rect() -> Rect2:
+	var font := countdown.get_theme_font("font")
+	var font_size := countdown.get_theme_font_size("font_size")
+	var text_size := font.get_string_size(countdown.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var box := countdown.get_global_rect()
+	return Rect2(box.get_center() - text_size * 0.5, text_size)
 
 
 func _wind_value(level: float) -> String:
@@ -1486,7 +1580,23 @@ func _set_power_mark(x: float) -> void:
 
 
 func _draw_power_strip() -> void:
-	DockArt.draw_ruler(power_strip, POWER_SCALE, last_power, power_value, power_mark)
+	DockArt.draw_ruler(power_strip, POWER_SCALE, last_power, power_value, power_mark, ruler_hint)
+
+
+func _ruler_hint(state: Rules, aiming: bool, charging: bool) -> String:
+	if charging:
+		return "Thả để bắn"
+	if aiming:
+		return "Giữ Space hoặc giữ thanh để tích lực"
+	if state.phase != Rules.Phase.FINISHED and state.next_round_pending():
+		return "Viên tiếp: chỉnh góc bằng ↑ ↓ hoặc mặt số"
+	return ""
+
+
+## Global rect of the % chip on the ruler, empty while nothing is charged.
+func power_chip_rect() -> Rect2:
+	var chip := DockArt.ruler_chip_rect(POWER_SCALE, power_value)
+	return power_strip.get_global_transform() * chip if chip.has_area() else Rect2()
 
 
 func _centered_label(parent: Control, bounds: Rect2, font_size: int, color: Color = UI.INK) -> Label:

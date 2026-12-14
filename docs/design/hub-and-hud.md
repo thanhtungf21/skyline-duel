@@ -240,9 +240,71 @@ Bản bố cục mới nhất dựa trên ảnh đối kháng người dùng g�
 
 Nghiệm thu khi tích hợp: chuyển lượt đổi đồng thời chân dung và bộ chỉ số đang điều khiển, giữ số đếm và gió ở vị trí cố định. Số đếm không che nhân vật hoặc đường ngắm. Đọc được vạch lực trước, số lực hiện tại, cung góc theo hướng quay và lý do khóa buff ở 960×540 và 640×360. Mẫu 1v1 hiển thị một chân dung cho mỗi phía, lấy danh sách ghế thực của mode khi mở rộng tổ đội. Ô chân dung cắt hình theo góc bo của khung (`clip_children`), nên mũ cao như Mào Tù Trưởng không đè lên góc; mặt giữ cùng cỡ với các mũ khác (chốt 2026-12-10).
 
+**Gió và đồng hồ (SD-02 2.1, 2026-12-14).** Ô "Hiệp trước" (gió ở lượt ngắm trước của cùng ghế) dời từ dưới mũi tên sang bên phải mũi tên, giữa mũi tên và chân dung P2 (`PREVIOUS_WIND_RECT` trong `ui/match_hud.gd`): tiêu đề cỡ 11, số cỡ 15, viền mảnh. Ô cách số đồng hồ khoảng 19 px ở 960×540 (tối thiểu 6 px, tương đương 4 px ở 640×360) và cách đầu mũi tên gió ít nhất 4 px ở mọi hướng. Lượt đầu của mỗi ghế ẩn ô. Đồng hồ giữ chỗ cũ: vàng khi còn giờ, từ 5 giây đổi số đỏ viền vàng, "Tạm dừng" khi tích lực, ẩn khi đạn bay, hết giờ báo "Hết thời gian ngắm." và sang lượt. Test `tests/hud_wind_clock.gd`, kịch bản chụp `tools/captures/sd02_hud_gio_dong_ho.gd`.
+
+**Ghế và HP (SD-02 2.2, 2026-12-14).** Dưới mỗi chân dung ở cụm ghế trên có vạch HP rộng 60 px theo màu đội và số HP hiện tại cỡ 15 (`SEAT_HP_*` trong `ui/match_hud.gd`). Nhờ đó HP đối thủ vẫn đọc được khi camera chỉ thấy người đang đi. Ghế đang đi có viền vàng quanh chân dung. Khi trận kết thúc, viền chuyển sang người thắng. Rê chuột lên chân dung để xem "P1 · Đang đi" và "Máu x / tối đa". Thanh Máu ở cụm dưới ghi số hiện tại/tối đa của ghế đang chơi. HP và HP tối đa lấy từ `MatchRules.health`/`max_hp`, nên trận Công bằng và trận Chỉ số thật có HP tối đa khác nhau đều đúng. Phòng tập giữ thẻ HP trên đầu nhân vật và bia, không hiện vạch ở cụm trên. Test `tests/hud_seats_hp.gd`, kịch bản chụp `tools/captures/sd02_hud_ghe_hp.gd`.
+
+**Góc và lực (SD-02 2.3, 2026-12-14).** Mặt số góc ghi góc hiện tại. Khi tích lực, một chip trên hàng số chạy theo đầu thanh và ghi % lực chính xác. Nhãn số nằm dưới chip được ẩn. Hai loại mốc phân biệt bằng hình và nét:
+- Mốc tự đặt: tam giác đỏ đặc phía trên thước, kèm nét liền.
+- Mốc phát trước: nét đứt màu sáng, kèm tam giác rỗng dưới thước. Phần xám mờ vẫn tô tới mức này. Nét đứt vẽ đè lên phần đang tích, nên vẫn thấy khi tích vượt qua.
+
+Rãnh thước chứa lời nhắc. Khi ngắm, rãnh ghi "Giữ Space hoặc giữ thanh để tích lực". Khi tích, rãnh ghi "Thả để bắn" cạnh đầu thanh. Khi viên +1/+2 còn chờ (GM-14), rãnh ghi cách chỉnh góc cho viên tiếp. Hộp hướng dẫn thêm hai dòng giải thích hai loại mốc. Mở hướng dẫn khi đang tích sẽ hủy lực. Esc đóng hướng dẫn trước khi rời trận. Test `tests/hud_ruler_readout.gd`, kịch bản chụp `tools/captures/sd02_hud_goc_luc.gd`.
+
+**Cỡ chữ và vùng bấm (SD-02 2.4, 2026-12-14).** HUD dựng ở 960×540 và co theo `canvas_items`. Ở 640×360, mọi thứ thu còn 2/3. Vì vậy chữ quan trọng phải có cỡ ít nhất 15 px trong tọa độ 960 thì mới đạt 10 px thật ở 640. Cỡ chữ đã tính cả tỷ lệ của nút cha.
+
+| Chữ | Cỡ ở 960 | Ở 640 |
+|---|---|---|
+| Số gió | 21 | 14 px |
+| Gió hiệp trước | 15 | 10 px |
+| Đồng hồ | 62 | 41 px |
+| HP ghế | 15 | 10 px |
+| HP dock (trước 11) | 15 | 10 px |
+| Góc (11 × 1,4) | 15,4 | 10,3 px |
+| Chip % (trước 17, nay 18 × 0,88) | 15,8 | 10,6 px |
+
+Thay đổi khác:
+- Chữ nhắc trong rãnh thước giữ cỡ 13 (khoảng 7,6 px ở 640) để nằm lọt giữa các vạch chia. Dòng "Space / Thanh lực · Giữ rồi thả" trong hộp hướng dẫn cũng ghi lại nội dung này.
+- Hộp hướng dẫn nới từ 780×444 lên 880×492. Trước đó, ở trận có đạo cụ, cột luật tràn khỏi khung, cột Điều khiển cũng tràn 3 px. Nút đầu hàng dùng chữ 15.
+
+Test `tests/hud_readable_sizes.gd` chạy ở cả hai cỡ. Test đo cỡ chữ thật và kiểm hai cột hướng dẫn nằm gọn trong khung. Test còn đưa chuột qua phép co của cửa sổ và kiểm các nút sau:
+- thước: tích lực, thả để bắn, bấm hàng số đặt mốc;
+- mặt số;
+- Bỏ lượt;
+- Hướng dẫn và Đóng;
+- Chơi lại và Về phòng ở góc trên và trên bảng kết quả.
+
+Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7,3 px, chip 9,97 px và cả hai cột hướng dẫn tràn. Kịch bản chụp `tools/captures/sd02_hud_co_anh.gd` gồm:
+- P1 trên nền trời sáng;
+- đạn đang bay;
+- P2 đang ngắm;
+- P2 với tháp xanh đậm sau Bỏ lượt và dòng thông báo;
+- hộp hướng dẫn.
+
+Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Ảnh chụp trên sân Bến Mây, trước khi `dev` lưu trữ sân này. Bến Mây không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời. Từ khi merge, test và kịch bản chụp mở Đền Đỉnh Gió (`battle/wind_temple.tscn`). `DARK_POINT` chưa được chỉnh lại cho sân này.
+
+#### Bằng chứng SD-02 pha 2 (2026-12-14)
+
+Các test sau đều đạt trên nhánh `sd-02/hud-pha-2` ở commit `9472f61`:
+- `tests/ui_smoke.gd`;
+- `tests/hud_wind_clock.gd`;
+- `tests/hud_seats_hp.gd`;
+- `tests/hud_ruler_readout.gd`;
+- `tests/hud_readable_sizes.gd`.
+
+Ảnh trước chụp trên `dev`, trước khi làm pha 2. Ảnh sau chụp lại ở commit trên, bằng các kịch bản `sd02_hud_gio_dong_ho.gd`, `sd02_hud_ghe_hp.gd` và `sd02_hud_goc_luc.gd`. Ảnh lưu ở `screenshots/sd-02/pha-2-nghiem-thu/`. Cả hai bộ ảnh đều chụp trên sân Bến Mây. Sau khi merge vào `dev`, các test chạy lại trên Đền Đỉnh Gió và vẫn đạt.
+
+| Ca | 960 | 640 |
+| --- | --- | --- |
+| Hiệp trước · trước: chip đè lên số đồng hồ | [01](../../screenshots/sd-02/pha-2-nghiem-thu/01-hiep-truoc-truoc-960.png) | [01](../../screenshots/sd-02/pha-2-nghiem-thu/01-hiep-truoc-truoc-640.png) |
+| Hiệp trước · sau: chip nằm giữa mũi gió và ghế P2 | [02](../../screenshots/sd-02/pha-2-nghiem-thu/02-hiep-truoc-sau-960.png) | [02](../../screenshots/sd-02/pha-2-nghiem-thu/02-hiep-truoc-sau-640.png) |
+| HP khi P2 ngoài camera · trước: không thấy HP P2 | [03](../../screenshots/sd-02/pha-2-nghiem-thu/03-hp-ngoai-camera-truoc-960.png) | [03](../../screenshots/sd-02/pha-2-nghiem-thu/03-hp-ngoai-camera-truoc-640.png) |
+| HP khi P2 ngoài camera · sau: P2 còn 323, dock ghi 506/506 | [04](../../screenshots/sd-02/pha-2-nghiem-thu/04-hp-ngoai-camera-sau-960.png) | [04](../../screenshots/sd-02/pha-2-nghiem-thu/04-hp-ngoai-camera-sau-640.png) |
+| Tích 71% có hai mốc · trước: phần đang tích che mất mốc phát trước, không có số % | [05](../../screenshots/sd-02/pha-2-nghiem-thu/05-tich-hai-moc-truoc-960.png) | [05](../../screenshots/sd-02/pha-2-nghiem-thu/05-tich-hai-moc-truoc-640.png) |
+| Tích 71% có hai mốc · sau: chip 71%, nét đứt và tam giác rỗng cho phát trước, tam giác đỏ cho mốc tự đặt | [06](../../screenshots/sd-02/pha-2-nghiem-thu/06-tich-hai-moc-sau-960.png) | [06](../../screenshots/sd-02/pha-2-nghiem-thu/06-tich-hai-moc-sau-640.png) |
+
 #### Bố cục thử trước khi nhận ảnh đối kháng
 
-Tham chiếu Gunny cho vị trí đồng hồ góc cạnh thước lực, vạch chia theo số, thông tin HP gần nhân vật và thao tác giữ–thả. Skyline dùng khung xanh đậm, giữ lực vừa bắn bằng vạch xanh trên cùng thước lực, còn lực đang tích tô vàng. Kim góc đổi theo hướng quay của người chơi. Phím lên/xuống và nút trên máy khách dùng chung giới hạn góc của món đang cầm. [Thước góc và lực của Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)
+Tham chiếu Gunny cho vị trí đồng hồ góc cạnh thước lực, vạch chia theo số, thông tin HP gần nhân vật và thao tác giữ–thả. Skyline dùng khung xanh đậm, giữ lực vừa bắn bằng phần xám và nét đứt trên cùng thước lực, còn lực đang tích tô vàng kèm chip %. Kim góc đổi theo hướng quay của người chơi. Phím lên/xuống và nút trên máy khách dùng chung giới hạn góc của món đang cầm. [Thước góc và lực của Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)
 
 - Hàng Hỗ trợ trận hiện +1/+2/×3/Băng/Bay, phí 70/130/120/150/150 thể lực, phím 3–7, một lượt dùng cho Băng/Bay. Dòng phản hồi nêu món đã chọn và phím bỏ. Món xung đột tô mờ và hiện lý do khi rê, focus hoặc chạm để xem. +30%, Khiên và Nộ ở hàng riêng. Luật hiện hành điều khiển khả năng chọn, hoàn phí, chỉ số và thời điểm chốt lượt dùng.
 - Khung P1/P2 ở góc trên ghép tên vũ khí, HP hiện tại/tối đa, thanh HP và Nộ. Nhãn nhỏ ở trên nhân vật giữ nhận diện khi theo dõi quỹ đạo; hiệu ứng có thời hạn như Băng gắn cạnh nhãn của người chịu hiệu ứng. Dùng màu và chữ cho ghế và trạng thái. Lượt, đồng hồ và hướng gió nằm giữa; minimap bên phải.
@@ -267,7 +329,7 @@ Từ MB-18 P2 (2026-12-10) vũ khí giữ dáng cầm cố định nên góc ng�
 
 ## Đọc phát bắn ở Bến Mây
 
-- Nhóm điều khiển dưới màn hình theo thứ tự chỉnh góc, bắn và dùng kỹ năng. Thước lực 0–100 dùng màu hổ phách cho lực hiện tại, màu xanh cho vạch và số lực phát trước. Giữ Space hoặc giữ trên thanh lực, rồi thả để chốt lực. Phần xám là phát trước, vạch xanh là vạch lực người chơi đặt trên thước (SD-12).
+- Nhóm điều khiển dưới màn hình theo thứ tự chỉnh góc, bắn và dùng kỹ năng. Thước lực 0–100 dùng màu hổ phách cho lực hiện tại, màu xanh cho vạch và số lực phát trước. Giữ Space hoặc giữ trên thanh lực, rồi thả để chốt lực. Phần xám và nét đứt có tam giác rỗng bên dưới là phát trước. Tam giác đỏ phía trên là mốc người chơi đặt (SD-12, nét và hình theo SD-02 2.3).
 - **Hàng đạo cụ** nằm dưới ô lượt và gió, giữa khung di chuyển và nút Chơi lại, để không che sân. Năm ô +1, +2, x3, Băng, Bay ghi tên và chi phí thể lực, phím 3–7. Ô đang chọn có viền vàng và dấu ✓. Ô không đủ thể lực, bị loại trừ hoặc hết lượt dùng thì mờ, chữ "hết" thay chi phí khi hết lượt. Phòng tập chỉ hiện ba ô đầu. Nhân vật bị băng có khối băng phủ kèm số lượt còn lại, thẻ người chơi ghi "Băng N". [Luật đạo cụ](../rules/health-and-skills.md#đạo-cụ) · [960×540](../../screenshots/sd-07/dao-cu-960x540-aim.png) · [640×360](../../screenshots/sd-07/dao-cu-640x360-aim.png) · [Loạt x3 đang bay](../../screenshots/sd-07/dao-cu-960x540-flight.png) · [Phòng tập](../../screenshots/sd-07/dao-cu-960x540-practice.png)
 - **Dải Tiếp** nằm ngay dưới ô lượt, trên đồng hồ: chữ "Tiếp" và hai ô P1/P2 theo màu ghế cho hai lượt ngắm kế tiếp. Khi đạo cụ đang chọn cho đối thủ thêm lượt, viền đổi hổ phách và ghi `+N lượt cho Px`. Khi người đang ngắm được đi liền, dải ghi `Px đi liền lượt nữa`. Tooltip hiện Delay hai bên. Nút **Bỏ lượt** (phím P) nằm giữa hàng kỹ năng và nút **?**, bấm là bỏ luôn như Gunny. Hàng kỹ năng gồm `+30% · 70` (phím 1), `+50% · 85` (phím 8), `Khiên · 85` (phím 2) và `Nộ` (Q). Hai món % đã chọn có viền vàng và dấu ✓, dòng phản hồi ghi hệ số tổng như `Sát thương ×1,8`. Phương án này được chọn qua ảnh so sánh ba bố cục 960×540 và 640×360. Ảnh kiểm tra 960×540 và 640×360 dựng bằng Xvfb trong phiên SD-12. [Luật Delay và bỏ lượt](../rules/match-flow.md#bỏ-lượt-và-hết-giờ)
 - Trong 1v1, mỗi người có thanh máu, thể lực và Nộ. Nút **Nộ** (phím Q) sáng khi có thể bật. Dòng phản hồi xác nhận món vừa chọn hoặc bật. [Luật Nộ](../rules/health-and-skills.md#nộ)

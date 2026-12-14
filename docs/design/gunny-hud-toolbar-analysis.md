@@ -104,13 +104,13 @@ Người dùng yêu cầu lấy sân Cầu Vồng 1021 làm sân thử, làm tha
 ## Căn góc, lực và gió
 
 - Góc hiện số độ nguyên. Một lần bấm chỉnh 1°, giữ 0,30 giây rồi mới bắt đầu lặp. Nhịp lặp do trận điều khiển để thao tác nhất quán giữa các bàn phím.
-- Dựa trên thước lực Gunny 4.1, Skyline giữ dải sáng cho lực đang tích, dải xám và nét đứt cho phát trước, tam giác và vạch xanh cho mục tiêu. Thước có vạch ở từng 1%, vạch trung ở 5%, vạch dài và nhãn ở 10%. Cả điểm bấm, dải lực và ba dấu dùng chung trục ngang. Vạch mục tiêu đặt bằng bấm hoặc kéo và dùng làm mốc khi giữ–thả.
+- Dựa trên thước lực Gunny 4.1, Skyline giữ dải sáng cho lực đang tích, dải xám và nét đứt kèm tam giác rỗng dưới thước cho phát trước, tam giác đỏ đặc phía trên kèm nét liền cho mục tiêu. Khi tích, chip % chạy theo đầu dải (SD-02 2.3). Thước có vạch ở từng 1%, vạch trung ở 5%, vạch dài và nhãn ở 10%. Cả điểm bấm, dải lực và ba dấu dùng chung trục ngang. Vạch mục tiêu đặt bằng bấm hoặc kéo và dùng làm mốc khi giữ–thả.
 - Ô gió hiện mũi tên trên sân, mức 0–3 và chữ Thuận, Ngược hoặc Lặng. Dãy ô đi từ tâm theo hướng gió giúp đọc mức bằng hình. Nhãn Trước giữ mũi tên và số của lượt trước trong 1v1. Mức hiển thị lấy từ gia tốc ngang trong [luật đạn đạo](../rules/ballistics.md).
 
 ## SD-12 · Thước trong dải lực và ô gió theo Gunny 4.1
 
 - **Thanh lực.** Đo asset Gunny 4.1 được dải màu 498×20 và thước 497×16. Quy đổi dải màu từ khung 1000×600 sang 960×540 cho phần tô 478×18 và chọn viền ngoài 486×25. Đặt cả vạch chia và số 0–100 bên trong dải. Vạch ngắn ở từng điểm, vạch trung ở 5 và vạch dài có số ở 10. Màu vàng cho lực đang tích, xám cho lực phát trước và xanh cho mốc đặt. Dùng chung trục ngang để đọc ba giá trị trên một thước. [Mã `EnergyView.as`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/view/EnergyView.as#L26-L108)
-- **Gió.** Đặt số trong thân mũi tên lớn, lật trái hoặc phải theo hướng gió trên sân. GM-12 hiển thị một chữ số thập phân, riêng gió lặng dùng số `0`. Dòng **Hiệp trước** nằm dưới, có hướng và số riêng, lấy từ lượt ngắm trước của cùng ghế. [Luật gió](../rules/ballistics.md)
+- **Gió.** Đặt số trong thân mũi tên lớn, lật trái hoặc phải theo hướng gió trên sân. GM-12 hiển thị một chữ số thập phân, riêng gió lặng dùng số `0`. Ô **Hiệp trước** nằm bên phải mũi tên, giữa mũi tên và chân dung P2, có hướng và số riêng, lấy từ lượt ngắm trước của cùng ghế (SD-02 2.1; trước đó dòng này nằm dưới mũi tên và đè số đồng hồ). [Luật gió](../rules/ballistics.md)
 - **Bản tích hợp.** Đã render cả 960×540 và 640×360. Ảnh Godot local ở `captures/2026-12-03/sd12-hud-live/`. Đồ họa của Skyline Duel dùng cách bố trí theo tham chiếu 4.1.
 - **Điều khiển đã triển khai.** Dải đổi chiều ở `100%`. Thả khi dải đi xuống thì bắn ở lực hiển thị. Về `0%` khi vẫn giữ thì mất lượt và lần nhả sau không sinh đạn. Giữ tích lực tạm dừng đồng hồ, hủy tích trong cùng lượt thì đồng hồ tiếp tục. [Luật trận](../rules/match-flow.md)
 

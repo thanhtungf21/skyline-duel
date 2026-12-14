@@ -177,7 +177,8 @@ static func _draw_meter_text(meter: ProgressBar, gauge: Rect2, health: bool) -> 
 	var value_size := 11
 	var caption_size := 10
 	var caption := "Máu" if health else "Thể lực"
-	var value := str(roundi(meter.value))
+	# SD-02 2.2: HP reads current / max for the seat on turn without hovering.
+	var value := "%d/%d" % [roundi(meter.value), roundi(meter.max_value)] if health else str(roundi(meter.value))
 	var value_width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size).x
 	var caption_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size).x
 	var value_at := Vector2(roundf(gauge.get_center().x - value_width * 0.5), 12)

@@ -102,6 +102,12 @@ const PASS_RECT := Rect2(436, 130, 88, 26)
 const PREVIOUS_WIND_RECT := Rect2(178, -2, 64, 34)
 const PREVIOUS_WIND_TITLE_FONT := 11
 const PREVIOUS_WIND_VALUE_FONT := 15
+## SD-02 2.2: each seat token in the top cluster carries a compact HP bar and the current HP, so the
+## opponent's HP stays readable while the camera only shows one fighter. The seat on turn gets a gold frame.
+const SEAT_HP_BAR := Rect2(-8, 54, 60, 6)
+const SEAT_HP_TEXT := Rect2(-8, 60, 60, 18)
+const SEAT_HP_FONT := 15
+const SEAT_ACTIVE_EDGE := Color("#ffd475")
 ## HUD motion (ui-flow 2026-12-07). Bars set their value at once; a pale trail holds the lost part, then catches up.
 const TRAIL_HOLD := 0.35
 const TRAIL_RATE := 8.0
@@ -165,6 +171,11 @@ var active_plate: Panel
 var active_name: Label
 var active_portrait: Control
 var active_seat := 0
+var seat_tokens: Array[Panel] = []
+var seat_frames: Array[Control] = []
+var seat_hp_bars: Array[ProgressBar] = []
+var seat_hp_labels: Array[Label] = []
+var seat_highlight := -1
 var turn_intro: ColorRect
 var turn_intro_label: Label
 var countdown: Label
@@ -297,6 +308,20 @@ func _ready() -> void:
 		face.draw.connect(_draw_portrait.bind(face, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
 		_centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
+		token.mouse_filter = Control.MOUSE_FILTER_PASS
+		seat_tokens.append(token)
+		var seat_frame := Control.new()
+		seat_frame.position = token.position - Vector2(3, 3)
+		seat_frame.size = token.size + Vector2(6, 6)
+		seat_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		summary.add_child(seat_frame)
+		seat_frame.draw.connect(_draw_seat_frame.bind(seat_frame, seat))
+		seat_frames.append(seat_frame)
+		var bar := UI.meter(summary, Rect2(token.position + SEAT_HP_BAR.position, SEAT_HP_BAR.size), UI.PLAYERS[seat])
+		seat_hp_bars.append(bar)
+		var hp_text := _centered_label(summary, Rect2(token.position + SEAT_HP_TEXT.position, SEAT_HP_TEXT.size), SEAT_HP_FONT)
+		_text_depth(hp_text, Color("#fff3d9"), 4)
+		seat_hp_labels.append(hp_text)
 	map_panel = UI.panel(self, Rect2(790, 33, 160, 110), FIELD_PANEL)
 	UI.label(map_panel, Rect2(8, 2, 144, 18), "Bản đồ  ·  1 ô = 1/10 màn", 11, UI.MUTED)
 	map_panel.draw.connect(_draw_map)
@@ -557,6 +582,10 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 	active_plate.visible = not practice_mode
 	for card in player_cards:
 		card.visible = practice_mode
+	# Practice keeps its HP on the cards above the fighter and the target.
+	for seat in range(seat_hp_bars.size()):
+		seat_hp_bars[seat].visible = not practice_mode
+		seat_hp_labels[seat].visible = not practice_mode
 	practice = practice_mode
 	pass_button.visible = not practice
 	items_off_label.visible = not items_enabled and not practice
@@ -654,6 +683,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		rage_button.text = "Nộ\n%d%%" % state.rage[state.active]
 		rage_button.set_pressed_no_signal(state.rage_armed)
 		pass_button.disabled = not state.can_pass_turn() or charging
+	_refresh_seat_cluster(state, highlighted, seat_switched)
 	if active_seat != state.active:
 		active_seat = state.active
 		active_portrait.queue_redraw()
@@ -1408,6 +1438,36 @@ func _set_angle_from_dial(local: Vector2) -> void:
 	if offset.length_squared() > 1.0:
 		var degrees := rad_to_deg(atan2(-offset.y, maxf(offset.x * dial_facing, 0.0)))
 		angle_selected.emit(clampf(roundf(degrees), dial_min, dial_max))
+
+
+## Top seat cluster: HP from the rules for both seats, and the gold frame on the seat on turn (the winner
+## once the match ends).
+func _refresh_seat_cluster(state: Rules, highlighted: int, seat_switched: bool) -> void:
+	for seat in range(seat_hp_bars.size()):
+		var bar := seat_hp_bars[seat]
+		bar.max_value = state.max_hp[seat]
+		bar.value = state.health[seat]
+		_track_trail(bar)
+		seat_hp_labels[seat].text = str(state.health[seat])
+		var turn := "  ·  Đang đi" if seat == state.active and state.phase != Rules.Phase.FINISHED else ""
+		seat_tokens[seat].tooltip_text = "P%d%s\nMáu %d / %d" % [seat + 1, turn, state.health[seat], state.max_hp[seat]]
+	if seat_highlight != highlighted or seat_switched:
+		seat_highlight = highlighted
+		for frame in seat_frames:
+			frame.queue_redraw()
+
+
+func _draw_seat_frame(frame: Control, seat: int) -> void:
+	if practice or seat != seat_highlight:
+		return
+	var bounds := Rect2(Vector2.ZERO, frame.size)
+	frame.draw_rect(bounds.grow(-1.0), Color("#111824"), false, 2.0)
+	frame.draw_rect(bounds.grow(-2.0), SEAT_ACTIVE_EDGE, false, 2.0)
+
+
+## Global rect of a seat's top HP text, for layout checks.
+func seat_hp_rect(seat: int) -> Rect2:
+	return seat_hp_labels[seat].get_global_rect()
 
 
 func _draw_wind_vane() -> void:

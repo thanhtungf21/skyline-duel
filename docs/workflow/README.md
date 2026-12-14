@@ -17,14 +17,14 @@ Mã nguồn, tài liệu và [bộ nhớ phiên](../../MEMORY.md) đi cùng nhau
 ## Bắt đầu một hạng mục
 
 1. Đọc [tiến độ](../STATUS.md), [kế hoạch](../plan/README.md) và [bộ nhớ](../../MEMORY.md). Chọn mã task, ghi tiêu chí nghiệm thu và xác định nhánh nền chứa các phụ thuộc cần thiết.
-2. Từ cây làm việc sạch, cập nhật nhánh nền nếu đã cấu hình remote. Ví dụ dưới đây dùng `main` cho SD-04.
+2. Từ cây làm việc sạch, cập nhật nhánh nền nếu đã cấu hình remote. Nhánh nền mặc định là `dev` (xem [luồng nhánh](git-sync.md#luồng-nhánh-main--dev--nhánh-công-việc)). Ví dụ dưới đây dùng `dev` cho SD-04.
 3. Khi sửa giao diện, tra [bảng Màn hiện hành](ui-refactor.md#màn-hiện-hành) trước. Đọc [guide thiết kế](../design/README.md) khi sửa giao diện hoặc đồ họa và [luật trận](../rules/README.md) khi sửa gameplay. Cập nhật tài liệu tương ứng cùng mã.
 
 ```sh
 git status -sb
-git switch main
+git switch dev
 git pull --ff-only
 git switch -c sd-04/phong-tap-ban
 ```
 
-Nếu chưa cấu hình remote, bỏ qua bước pull. Nếu phụ thuộc chưa hợp nhất vào `main`, lấy nhánh chứa phụ thuộc làm nền và ghi nhánh đó trong bộ nhớ.
+Nếu chưa cấu hình remote, bỏ qua bước pull. Nếu phụ thuộc chưa hợp nhất vào `dev`, lấy nhánh chứa phụ thuộc làm nền và ghi nhánh đó trong bộ nhớ.

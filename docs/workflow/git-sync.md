@@ -1,5 +1,14 @@
 # Đồng bộ và bàn giao qua Git
 
+## Luồng nhánh: `main` ← `dev` ← nhánh công việc
+
+- `main` là gốc, chỉ nhận merge từ `dev`. Không push, không commit thẳng lên `main`.
+- `dev` được cắt từ `main` và là nhánh tích hợp. Mọi thay đổi đi qua `dev`.
+- Mỗi fix hoặc tính năng mới: checkout từ `dev` (`git switch -c <mã-task>/<chủ-đề> origin/dev`), làm xong thì merge hoặc mở PR **vào `dev`**.
+- Khi `dev` đã ổn định và người dùng đồng ý, merge `dev` vào `main`.
+- PR của nhánh công việc có đích (base) là `dev`, không phải `main`. Link `pull/new/<nhánh>` của GitHub mặc định đích là `main`, nên đổi ô **base** thành `dev`.
+- Vẫn hỏi người dùng trước mỗi lần commit, push, merge hoặc xóa nhánh.
+
 ## Thiết lập lần đầu
 
 Tạo một repository riêng tư rỗng trên dịch vụ Git bạn dùng. Thay giá trị `repo_url` bằng URL của repo đó. Chạy lệnh đẩy nhánh hiện tại nếu đang làm trên một nhánh công việc.
@@ -10,6 +19,7 @@ Remote dùng chung hiện tại là `https://github.com/thanhtungf21/skyline-due
 repo_url='URL-REPO'
 git remote add origin "$repo_url"
 git push -u origin main
+git push origin main:dev   # tạo nhánh dev từ main, chỉ làm một lần
 git push -u origin HEAD
 ```
 
@@ -34,13 +44,13 @@ Nếu đã clone, chạy `git status -sb` để nhận diện thay đổi cục 
 
 ## Kết thúc phiên
 
-> **Hỏi trước khi ghi vào Git.** Agent không tự commit, push, merge hay xóa nhánh. Báo tệp đã đổi và kết quả kiểm thử, chờ người dùng đồng ý cho từng thao tác. Không commit thẳng lên `main`; tạo nhánh công việc trước.
+> **Hỏi trước khi ghi vào Git.** Agent không tự commit, push, merge hay xóa nhánh. Báo tệp đã đổi và kết quả kiểm thử, chờ người dùng đồng ý cho từng thao tác. Không commit thẳng lên `main` hay `dev`; tạo nhánh công việc từ `dev` trước.
 
 1. Chạy kiểm thử phù hợp với thay đổi và ghi kết quả thực tế. Khi đổi sảnh, điều khiển hoặc HUD, chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và kiểm tra bố cục trong bản render Godot.
 2. Cập nhật dòng hạng mục và phần Bàn giao trong [tiến độ](../STATUS.md). Cập nhật điểm tiếp tục và mục **Làm gần đây** trong [bộ nhớ](../../MEMORY.md). Giữ tối đa 5 dòng phiên và chuyển các quyết định còn dùng vào tài liệu tương ứng trước khi dọn.
 3. Sau khi người dùng đồng ý, commit phần đã làm cùng kiểm thử và tài liệu trên nhánh công việc. Nếu còn dở, ghi phần đang dở và cách xác minh ở đầu bộ nhớ. Stash và thay đổi chưa commit chỉ có ở máy hiện tại.
 4. Trước khi push, nén ảnh theo [mục bên dưới](#nén-ảnh-trước-khi-push). Khi người dùng đồng ý push và đã cấu hình remote, đẩy nhánh với `git push -u origin HEAD` lần đầu hoặc `git push` khi đã có upstream. Kiểm tra `git status -sb`, lấy mã commit bằng `git rev-parse --short HEAD` và đối chiếu ref máy chủ bằng `git ls-remote origin "refs/heads/$(git branch --show-current)"`. Nếu thiếu remote hoặc push gặp lỗi, ghi trạng thái thực tế vào bàn giao và giữ commit cục bộ.
-5. Khi đạt tiêu chí nghiệm thu và người dùng đồng ý, hợp nhất nhánh vào `main` và đồng bộ `main` theo quy trình repo. Tiếp tục trên nhánh công việc nếu hạng mục còn dở.
+5. Khi đạt tiêu chí nghiệm thu và người dùng đồng ý, hợp nhất nhánh vào `dev` (mục [Hợp nhất vào `dev`](#hợp-nhất-vào-dev-không-cần-gh)). Chỉ khi người dùng đồng ý riêng mới merge `dev` vào `main`. Tiếp tục trên nhánh công việc nếu hạng mục còn dở.
 
 ## Soạn thông điệp commit bằng Caveman
 
@@ -54,7 +64,7 @@ Gọi [`$caveman-commit`](../../.agents/skills/caveman-commit/SKILL.md) để so
 
 - Trước khi commit ảnh trong `screenshots/` hoặc `docs/`, chạy `tools/compress_images.py <thư mục ảnh>`. Script giảm ảnh PNG về bảng 256 màu và lưu với tối ưu PNG. Tên và đường dẫn ảnh giữ nguyên, nên liên kết Markdown không đổi. Ảnh chỉ được ghi lại khi nhỏ hơn ít nhất 5%. Ảnh chụp game thường giảm khoảng 70–75%.
 - Trước khi commit ảnh vào `screenshots/`, chạy `python3 -I tools/screenshots.py check` để chắc mỗi ảnh có loại trong [sổ đăng ký](../../screenshots/INDEX.md). Xem [quản lý ảnh chụp](screenshots.md).
-- Trước khi push, chạy `tools/compress_images.py --check --since origin/main`. Lệnh xét ảnh PNG đã thêm hoặc sửa từ `origin/main` đến `HEAD`, cùng ảnh chưa commit. Lệnh trả mã 1 nếu còn ảnh nén được. Khi đó, bỏ `--check` để nén, sửa commit chưa push rồi chạy lại. Ảnh lớn đã nằm trong commit trước vẫn bị đẩy lên dù commit sau có nén, nên phải sửa chính commit chứa ảnh.
+- Trước khi push, chạy `tools/compress_images.py --check --since origin/dev`. Lệnh xét ảnh PNG đã thêm hoặc sửa từ `origin/dev` đến `HEAD`, cùng ảnh chưa commit. Lệnh trả mã 1 nếu còn ảnh nén được. Khi đó, bỏ `--check` để nén, sửa commit chưa push rồi chạy lại. Ảnh lớn đã nằm trong commit trước vẫn bị đẩy lên dù commit sau có nén, nên phải sửa chính commit chứa ảnh.
 - Không nén asset game trong `art/`, như sprite, atlas và ảnh dùng trong trận, vì cần đủ màu. Script tự bỏ qua `art/`. Chỉ dùng `--allow-art` khi người dùng đồng ý giảm màu cho asset cụ thể.
 - Script cần Python 3 và Pillow.
 
@@ -67,7 +77,7 @@ Lệnh `git` chỉ đẩy nhánh lên, không tạo được pull request vì pu
 https://github.com/thanhtungf21/skyline-duel/compare/<nhánh-đích>...<nhánh-của-bạn>?expand=1
 ```
 
-Ví dụ PR vào nhánh SD-15: `compare/sd-15/tui-thong-tin-nhan-vat...sd-02/phong-1v1-gon?expand=1`. Khi push nhánh mới, GitHub cũng in sẵn link `pull/new/<nhánh>` nhưng link đó đặt đích là `main`, nên đổi ô **base** nếu cần. `git request-pull` chỉ in bản tóm tắt để gửi qua thư, không tạo PR trên GitHub.
+Ví dụ PR vào `dev`: `compare/dev...sd-02/phong-1v1-gon?expand=1`. Khi push nhánh mới, GitHub cũng in sẵn link `pull/new/<nhánh>` nhưng link đó đặt đích là `main`, nên luôn đổi ô **base** thành `dev`. `git request-pull` chỉ in bản tóm tắt để gửi qua thư, không tạo PR trên GitHub.
 
 ## Lệnh nào cần GitHub, lệnh nào chỉ cần `git`
 
@@ -75,25 +85,25 @@ Ví dụ PR vào nhánh SD-15: `compare/sd-15/tui-thong-tin-nhan-vat...sd-02/pho
 | --- | --- | --- |
 | Commit | `git` | Chỉ ghi vào máy hiện tại. |
 | Push nhánh | `git` | `git push -u origin <nhánh>`. Đăng nhập GitHub qua Git credential là đủ. |
-| Merge vào `main` | `git` | Làm theo mục bên dưới, không cần PR. |
+| Merge vào `dev` (hoặc `dev` vào `main`) | `git` | Làm theo mục bên dưới, không cần PR. |
 | Tạo pull request | GitHub | Pull request là tính năng của GitHub, không phải của Git. Dùng link `compare` ở mục trên, hoặc `gh pr create` khi máy đã chạy `gh auth login`. |
 
 Vì vậy commit và push luôn chạy được, còn bước tạo PR báo lỗi khi `gh` chưa đăng nhập. Push qua `git` dùng thông tin đăng nhập lưu trong Git credential, còn `gh` có phiên đăng nhập riêng.
 
-## Hợp nhất vào `main` không cần `gh`
+## Hợp nhất vào `dev` không cần `gh`
 
-Chỉ làm khi người dùng đồng ý merge. Checkout có thể dùng chung với phiên khác, nên không chuyển nhánh và không đụng tệp đang sửa dở.
+Chỉ làm khi người dùng đồng ý merge. Các lệnh dưới đây lấy `dev` làm đích. Để merge `dev` vào `main`, thay `dev` bằng `main` và nhánh nguồn bằng `dev`, và chỉ làm khi người dùng đồng ý riêng. Checkout có thể dùng chung với phiên khác, nên không chuyển nhánh và không đụng tệp đang sửa dở.
 
-1. `git fetch origin`, rồi kiểm tra `git merge-base --is-ancestor origin/main HEAD`.
-2. Nếu đúng, tức là nhánh đã chứa toàn bộ `origin/main`, đẩy thẳng: `git push origin HEAD:main`. Đây là merge fast-forward, không tạo commit merge.
-3. Nếu sai, tức là `main` có commit mới mà nhánh chưa có, merge trong worktree tạm để không động vào checkout đang dùng:
+1. `git fetch origin`, rồi kiểm tra `git merge-base --is-ancestor origin/dev HEAD`.
+2. Nếu đúng, tức là nhánh đã chứa toàn bộ `origin/dev`, đẩy thẳng: `git push origin HEAD:dev`. Đây là merge fast-forward, không tạo commit merge.
+3. Nếu sai, tức là `dev` có commit mới mà nhánh chưa có, merge trong worktree tạm để không động vào checkout đang dùng:
 
    ```sh
-   git worktree add /tmp/sd-merge origin/main
+   git worktree add /tmp/sd-merge origin/dev
    git -C /tmp/sd-merge merge --no-ff <nhánh>
    # chạy kiểm thử trong /tmp/sd-merge nếu cần
-   git -C /tmp/sd-merge push origin HEAD:main
+   git -C /tmp/sd-merge push origin HEAD:dev
    git worktree remove /tmp/sd-merge
    ```
 
-4. Cập nhật `main` cục bộ mà không checkout: `git fetch origin main:main`. Đối chiếu bằng `git ls-remote origin refs/heads/main`.
+4. Cập nhật `dev` cục bộ mà không checkout: `git fetch origin dev:dev`. Đối chiếu bằng `git ls-remote origin refs/heads/dev`.

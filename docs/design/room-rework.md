@@ -298,3 +298,29 @@ Phân tích theo `ui-flow`: khung gỗ che khoảng 95% màn, nền chỉ lộ v
 - `lobby_deck.webp` chuyển vào `art/archive/sanh-cu/`.
 - Không vẽ tài sản mới nên không qua hai cổng duyệt. Nếu sau này muốn Phòng có không khí đấu trường, làm phương án C.
 - Ảnh trước và sau: `captures/2026-12-11/phong-cho-nen/hien-tai/`, `moi/` (kịch bản `tools/captures/sd02_phong_cho.gd`).
+
+## Bằng chứng SD-02 pha 1 (2026-12-14)
+
+`tests/room_state.gd`, `tests/room_purchases.gd`, `tests/room_bag.gd`, `tests/room_wallet.gd`, `tests/room_config.gd` và `tests/ui_smoke.gd` đạt. Ảnh chụp bằng `tools/captures/sd02_phong_cho.gd` ở 960×540 và 640×360, lưu ở `screenshots/sd-02/pha-1-nghiem-thu/`.
+
+| Trạng thái | 960 | 640 |
+| --- | --- | --- |
+| Chờ P2 · 1/2 sẵn sàng | [04](../../screenshots/sd-02/pha-1-nghiem-thu/04-kc-cho-p2-960.png) | [04](../../screenshots/sd-02/pha-1-nghiem-thu/04-kc-cho-p2-640.png) |
+| Sẵn sàng · 2/2 | [05](../../screenshots/sd-02/pha-1-nghiem-thu/05-kc-san-sang-960.png) | [05](../../screenshots/sd-02/pha-1-nghiem-thu/05-kc-san-sang-640.png) |
+| Túi P2 khóa | [06](../../screenshots/sd-02/pha-1-nghiem-thu/06-kc-tui-p2-khoa-960.png) | [06](../../screenshots/sd-02/pha-1-nghiem-thu/06-kc-tui-p2-khoa-640.png) |
+| Cấu hình có dự chi (1 món mỗi bên, trừ 100) | [12](../../screenshots/sd-02/pha-1-nghiem-thu/12-kc-cau-hinh-du-chi-960.png) | [12](../../screenshots/sd-02/pha-1-nghiem-thu/12-kc-cau-hinh-du-chi-640.png) |
+| Khóa: Đội Cam chưa có người | [07](../../screenshots/sd-02/pha-1-nghiem-thu/07-kc-doi-trong-960.png) | [07](../../screenshots/sd-02/pha-1-nghiem-thu/07-kc-doi-trong-640.png) |
+| Khóa: chưa trang bị vũ khí | [10](../../screenshots/sd-02/pha-1-nghiem-thu/10-chua-co-vu-khi-960.png) | [10](../../screenshots/sd-02/pha-1-nghiem-thu/10-chua-co-vu-khi-640.png) |
+| Khóa: thiếu vàng (cần 100, ví có 50) | [11](../../screenshots/sd-02/pha-1-nghiem-thu/11-kc-thieu-vang-960.png) | [11](../../screenshots/sd-02/pha-1-nghiem-thu/11-kc-thieu-vang-640.png) |
+
+Bản ghi ví và lượt dùng của ca 1.4, in từ `tests/room_purchases.gd` (vào trận thật qua nút Bắt đầu, ví đặt 1000 vàng mỗi ca):
+
+| Ca | Báo trừ | Ví trước | Ví sau | Chênh | Lượt P1 | Lượt P2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Khiêu chiến · 0 món | 0 | 1000 | 1000 | 0 | — | — |
+| Khiêu chiến · 2 món P1 | 100 | 1000 | 900 | 100 | Băng ×1, Bay ×1 | — |
+| Khiêu chiến · 1 món mỗi bên | 100 | 1000 | 900 | 100 | Băng ×1 | Hạt nhân ×1 |
+| Khiêu chiến · 2 Băng P1 | 100 | 1000 | 900 | 100 | Băng ×2 | — |
+| Trận đơn · túi P2 từ Khiêu chiến | 50 | 1000 | 950 | 50 | Bay ×1 | — |
+| Trận đơn · chỉ túi P2 | 0 | 1000 | 1000 | 0 | — | — |
+| Phòng tập · cả hai túi | 0 | 1000 | 1000 | 0 | — | — |

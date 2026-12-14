@@ -49,11 +49,23 @@ func _run() -> void:
 	await _save("05-kc-san-sang")
 	hub.purchase_seat = 1
 	hub._refresh()
-	await _save("06-kc-tui-p2-khoa", [SIZES[0]])
+	await _save("06-kc-tui-p2-khoa")
 	hub.purchase_seat = 0
 	hub.state.set_ready(1, false)
 	hub.state.switch_team(1)
-	await _save("07-kc-doi-trong", [SIZES[0]])
+	await _save("07-kc-doi-trong")
+	hub.queue_free()
+	await process_frame
+
+	# SD-02 phase 1 evidence: the configuration panel with one carried item per side and its cost.
+	hub = await _room(2)
+	hub._add_purchase(hub.SHOP_ITEMS[0])
+	hub.purchase_seat = 1
+	hub._add_purchase(hub.SHOP_ITEMS[1])
+	hub.purchase_seat = 0
+	hub.state.set_ready(1, true)
+	hub._refresh()
+	await _save("12-kc-cau-hinh-du-chi")
 	hub.queue_free()
 	await process_frame
 

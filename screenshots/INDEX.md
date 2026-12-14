@@ -17,6 +17,7 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `hud/*` | nghiệm-thu | docs/STATUS.md | Ảnh HUD đợt đầu. |
 | `huong-dan/*` | nghiệm-thu | docs/design/hub-and-hud.md | Menu hướng dẫn. |
 | `sd-02-duyet/*` | duyệt | docs/design/gunny-ux-review.md | Ảnh duyệt SD-02. |
+| `sd-02/pha-1-nghiem-thu/*` | nghiệm-thu | docs/design/room-rework.md | Bằng chứng SD-02 pha 1: chờ P2, sẵn sàng, túi khóa, dự chi, lý do khóa. |
 | `sd-02/phong-va-tran/*` | nghiệm-thu | README.md | Phòng chọn sân và trận trên Cầu Vồng. |
 | `sd-02/*` | thiết-kế | docs/design/hub-and-hud.md | Preview bố cục Sảnh, phòng 1v1, HUD. |
 | `sd-04/*` | nghiệm-thu | docs/STATUS.md | Bến Mây 1v1 và phòng tập. |

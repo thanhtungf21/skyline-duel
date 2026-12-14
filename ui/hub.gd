@@ -64,6 +64,11 @@ const TURN_TEXT := "Thời gian:  %d giây/lượt · cố định"
 const NO_WEAPON := "Chưa trang bị vũ khí · trang bị trong Túi"
 const NO_WEAPON_HELP := "Về ‹ Sảnh, mở Túi,\nchọn vũ khí rồi bấm Trang bị"
 const BAG_SLOTS := 3
+## Not enough gold for the bags this mode carries: Bắt đầu locks, the caption gives the numbers and
+## the hint line says how to fix it. The wallet is only charged when the match loads.
+const NO_GOLD := "Thiếu vàng · cần %d, ví có %d"
+const NO_GOLD_HELP := "Bấm ô trong túi để bỏ bớt món,\nmỗi món %d vàng"
+const NO_GOLD_KEPT := "Không đủ vàng · ví giữ nguyên"
 
 ## Window layout (window coordinates, 928×512 at 16,14).
 const WINDOW := Rect2(16, 14, 928, 512)
@@ -197,9 +202,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			state.cancel()
 		elif not state.busy():
 			_return_to_lobby()
-	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER] and get_viewport().gui_get_focus_owner() == null:
+	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER] and _enter_reaches_room():
 		get_viewport().set_input_as_handled()
 		_on_main_pressed()
+
+
+## Enter belongs to the room when nothing has focus, and also when the focused Bắt đầu is locked:
+## a locked button swallows nothing, so the room answers with the reason instead of staying silent.
+func _enter_reaches_room() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus == null or (focus == play_button and play_button.disabled)
 
 
 # --- Build ----------------------------------------------------------------------------------------
@@ -542,6 +554,13 @@ func _on_main_pressed() -> void:
 			if not _weapon_problem().is_empty():
 				_show_toast(_weapon_problem())
 				return
+			if not _gold_problem().is_empty():
+				_show_toast(_gold_problem())
+				Kit.pop(wallet_label, 1.15, 0.2)
+				return
+			if not state.can_start() and mode != Mode.PRACTICE:
+				_show_toast(state.block_reason())
+				return
 			if state.start():
 				_launch()
 		Room.Phase.SEARCHING:
@@ -565,7 +584,8 @@ func _add_purchase(item: int) -> void:
 		Kit.pop(purchase_status, 1.15, 0.2)
 		return
 	purchased_loadouts[purchase_seat][slot] = item
-	_refresh_purchases()
+	# The whole room: the cost can lock or reopen Bắt đầu.
+	_refresh()
 	Kit.pop(purchase_buttons[purchase_seat * 3 + slot].get_node("Icon"), 1.3, 0.18)
 
 
@@ -574,13 +594,28 @@ func _remove_purchase(seat: int, slot: int) -> void:
 		return
 	if slot < purchased_loadouts[seat].size():
 		purchased_loadouts[seat][slot] = -1
-	_refresh_purchases()
+	_refresh()
 
 
 ## Why P1 may not start yet because of the weapon, or "" when a weapon is worn. The weapon comes
 ## only from the gear bag in the lobby (2026-12-14), not from this room's item bag.
 func _weapon_problem() -> String:
 	return "" if fighter_loadouts[0].has("weapon") else NO_WEAPON
+
+
+## Why the wallet cannot pay for the bags this mode carries, or "" when it can.
+func _gold_problem() -> String:
+	var cost := battle_cost()
+	var gold := _gold()
+	return "" if cost <= gold else NO_GOLD % [cost, gold]
+
+
+func _gold() -> int:
+	return Economy.balance(Profile.load_profile(), "gold")
+
+
+func battle_cost() -> int:
+	return battle_item_count() * Economy.BATTLE_ITEM_PRICE
 
 
 ## True when the seat's three carry slots all hold an item.
@@ -620,8 +655,10 @@ func _launch() -> void:
 	var carried := battle_loadouts()
 	if duel:
 		if Economy.buy_battle_items(battle_item_count()) != OK:
-			state.set_kind(mode as Room.Kind)
-			purchase_status.text = "Không đủ vàng để mua đạo cụ đã chọn."
+			# The wallet changed since Bắt đầu: stay in the room with seats and ready flags as they were.
+			state.abort()
+			_show_toast(NO_GOLD_KEPT)
+			Kit.pop(wallet_label, 1.15, 0.2)
 			return
 	_launching = true
 	var map_id: int = state.found_map if mode == Mode.SINGLE and state.found_map >= 0 else selected_map
@@ -929,8 +966,11 @@ func _refresh_purchases() -> void:
 		shop.modulate.a = 0.5 if full else 1.0
 		shop.tooltip_text = "Túi P%d đã đầy · bấm ô đang mang để bỏ bớt" % (purchase_seat + 1) if full \
 			else "%s · %d vàng · bấm để thêm vào túi P%d" % [ITEM_TITLES[SHOP_ITEMS[slot]], Economy.BATTLE_ITEM_PRICE, purchase_seat + 1]
-	var gold := Economy.balance(Profile.load_profile(), "gold")
-	wallet_label.text = "Ví P1: %d vàng · Trừ khi vào: %d" % [gold, battle_item_count() * Economy.BATTLE_ITEM_PRICE]
+	wallet_label.text = "Ví P1: %d vàng · Trừ khi vào: %d" % [_gold(), battle_cost()]
+	if _gold_problem().is_empty():
+		wallet_label.remove_theme_color_override("font_color")
+	else:
+		wallet_label.add_theme_color_override("font_color", Bag.BAG_ORANGE)
 	purchase_status.text = "Túi P%d đã đầy · bấm ô đang mang để bỏ bớt." % (purchase_seat + 1) if full \
 		else "Bấm món để thêm, bấm ô để bỏ. Mỗi món dùng một lần trong trận."
 	purchase_status.add_theme_color_override("font_color", Bag.BAG_ORANGE if full else Bag.BAG_MUTED)
@@ -946,6 +986,11 @@ func _refresh_main() -> void:
 				play_button.disabled = true
 				Kit.set_tone(play_button, "gold")
 				play_caption.text = _weapon_problem()
+			elif not _gold_problem().is_empty():
+				play_button.text = "Bắt đầu"
+				play_button.disabled = true
+				Kit.set_tone(play_button, "gold")
+				play_caption.text = _gold_problem()
 			elif mode == Mode.PRACTICE:
 				play_button.text = "Vào phòng tập  ›"
 				Kit.set_tone(play_button, "gold")
@@ -960,8 +1005,10 @@ func _refresh_main() -> void:
 				play_button.disabled = true
 				Kit.set_tone(play_button, "gold")
 				play_caption.text = state.block_reason()
-			play_button.tooltip_text = "Enter" if _weapon_problem().is_empty() else NO_WEAPON_HELP
-			hint_label.text = HINTS[mode] if _weapon_problem().is_empty() else NO_WEAPON_HELP
+			var help: String = NO_WEAPON_HELP if not _weapon_problem().is_empty() \
+				else NO_GOLD_HELP % Economy.BATTLE_ITEM_PRICE if not _gold_problem().is_empty() else ""
+			play_button.tooltip_text = "Enter" if help.is_empty() else help
+			hint_label.text = HINTS[mode] if help.is_empty() else help
 		Room.Phase.SEARCHING:
 			play_button.text = "Hủy  %s" % Room.clock(state.searched)
 			Kit.set_tone(play_button, "red")

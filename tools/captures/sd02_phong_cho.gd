@@ -3,6 +3,7 @@ extends SceneTree
 ## Capture the reworked waiting room (docs/design/room-rework.md) in each state of the main button.
 ## Run with tools/capture-script.sh res://tools/captures/sd02_phong_cho.gd [output-dir].
 const Room = preload("res://ui/room_state.gd")
+const Profile = preload("res://equipment/profile.gd")
 const SIZES := [Vector2i(960, 540), Vector2i(640, 360)]
 var out_dir := ""
 
@@ -69,7 +70,30 @@ func _run() -> void:
 	hub.fighter_loadouts[0].erase("weapon")
 	hub._refresh()
 	await _save("10-chua-co-vu-khi")
+	hub.queue_free()
+	await process_frame
+
+	# SD-02 1.5: a wallet short of the bags' cost. A throwaway profile holds 50 gold so the real
+	# profile is never touched; it is removed after the shot.
+	ProjectSettings.set_setting("application/config/use_custom_user_dir", true)
+	ProjectSettings.set_setting("application/config/custom_user_dir_name", "Skyline Duel Capture/%s" % Profile.new_id())
+	DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir())
+	Profile.update(_fifty_gold)
+	hub = await _room(2)
+	for item in hub.SHOP_ITEMS.slice(0, 2):
+		hub._add_purchase(item)
+	hub.guest_ready_button.pressed.emit()
+	await _save("11-kc-thieu-vang")
+	for path in [Profile.PATH, Profile.BACKUP]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(OS.get_user_data_dir())
 	quit()
+
+
+func _fifty_gold(profile: Dictionary) -> Error:
+	profile.wallet.gold = 50
+	return OK
 
 
 func _initialize() -> void:

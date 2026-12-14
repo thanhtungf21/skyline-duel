@@ -182,6 +182,17 @@ func cancel() -> bool:
 	return true
 
 
+## The match could not load (the wallet cannot pay): back to waiting, seats and ready flags kept.
+func abort() -> void:
+	if phase == Phase.WAITING:
+		return
+	phase = Phase.WAITING
+	searched = 0.0
+	countdown = 0.0
+	found_map = -1
+	changed.emit()
+
+
 func _begin_countdown() -> void:
 	phase = Phase.COUNTDOWN
 	countdown = COUNTDOWN_SECONDS

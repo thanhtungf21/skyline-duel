@@ -97,6 +97,11 @@ const COUNTDOWN_URGENT := 5
 const COUNTDOWN_CALM := Color("#ffd475")
 const COUNTDOWN_ALARM := Color("#ff4117")
 const PASS_RECT := Rect2(436, 130, 88, 26)
+## SD-02 2.1: the same seat's previous wind sits right of the wind arrow, between it and the P2 token,
+## so it never overlaps the clock digits below the arrow (at least 6 px apart at 960×540).
+const PREVIOUS_WIND_RECT := Rect2(178, -2, 64, 34)
+const PREVIOUS_WIND_TITLE_FONT := 11
+const PREVIOUS_WIND_VALUE_FONT := 15
 ## HUD motion (ui-flow 2026-12-07). Bars set their value at once; a pale trail holds the lost part, then catches up.
 const TRAIL_HOLD := 0.35
 const TRAIL_RATE := 8.0
@@ -1430,10 +1435,30 @@ func _draw_wind_vane() -> void:
 	wind_vane.draw_string(font, center + Vector2(-value_width * 0.5 - 5 * direction, 7), value,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 21, GAUGE_INK if direction == 0.0 else Color("#f8e0a8"))
 	if vane_has_previous:
-		wind_vane.draw_rect(Rect2(59, 29, 128, 18), GAUGE_BACK)
-		wind_vane.draw_string(font, Vector2(67, 42), "Hiệp trước", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GAUGE_MUTED)
+		var chip := PREVIOUS_WIND_RECT
+		wind_vane.draw_rect(chip, GAUGE_BACK)
+		wind_vane.draw_rect(chip, GAUGE_EDGE, false, 1.0)
+		wind_vane.draw_string(font, chip.position + Vector2(0, 13), "Hiệp trước", HORIZONTAL_ALIGNMENT_CENTER,
+			chip.size.x, PREVIOUS_WIND_TITLE_FONT, GAUGE_MUTED)
 		var previous_arrow := "← " if vane_previous < 0 else ("→ " if vane_previous > 0 else "")
-		wind_vane.draw_string(font, Vector2(137, 42), previous_arrow + _wind_value(vane_previous), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GAUGE_INK)
+		wind_vane.draw_string(font, chip.position + Vector2(0, 30), previous_arrow + _wind_value(vane_previous),
+			HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, PREVIOUS_WIND_VALUE_FONT, GAUGE_INK)
+
+
+## The same seat's previous wind, in HUD coordinates. Empty while that seat has no earlier turn.
+func previous_wind_rect() -> Rect2:
+	if not vane_has_previous:
+		return Rect2()
+	return Rect2(wind_vane.get_global_transform() * PREVIOUS_WIND_RECT.position, PREVIOUS_WIND_RECT.size)
+
+
+## The drawn digits of the turn clock, in HUD coordinates.
+func countdown_digits_rect() -> Rect2:
+	var font := countdown.get_theme_font("font")
+	var font_size := countdown.get_theme_font_size("font_size")
+	var text_size := font.get_string_size(countdown.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var box := countdown.get_global_rect()
+	return Rect2(box.get_center() - text_size * 0.5, text_size)
 
 
 func _wind_value(level: float) -> String:

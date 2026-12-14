@@ -240,6 +240,8 @@ Bản bố cục mới nhất dựa trên ảnh đối kháng người dùng g�
 
 Nghiệm thu khi tích hợp: chuyển lượt đổi đồng thời chân dung và bộ chỉ số đang điều khiển, giữ số đếm và gió ở vị trí cố định. Số đếm không che nhân vật hoặc đường ngắm. Đọc được vạch lực trước, số lực hiện tại, cung góc theo hướng quay và lý do khóa buff ở 960×540 và 640×360. Mẫu 1v1 hiển thị một chân dung cho mỗi phía, lấy danh sách ghế thực của mode khi mở rộng tổ đội. Ô chân dung cắt hình theo góc bo của khung (`clip_children`), nên mũ cao như Mào Tù Trưởng không đè lên góc; mặt giữ cùng cỡ với các mũ khác (chốt 2026-12-10).
 
+**Gió và đồng hồ (SD-02 2.1, 2026-12-14).** Ô "Hiệp trước" (gió ở lượt ngắm trước của cùng ghế) dời từ dưới mũi tên sang bên phải mũi tên, giữa mũi tên và chân dung P2 (`PREVIOUS_WIND_RECT` trong `ui/match_hud.gd`): tiêu đề cỡ 11, số cỡ 15, viền mảnh. Ô cách số đồng hồ khoảng 19 px ở 960×540 (tối thiểu 6 px, tương đương 4 px ở 640×360) và cách đầu mũi tên gió ít nhất 4 px ở mọi hướng. Lượt đầu của mỗi ghế ẩn ô. Đồng hồ giữ chỗ cũ: vàng khi còn giờ, từ 5 giây đổi số đỏ viền vàng, "Tạm dừng" khi tích lực, ẩn khi đạn bay, hết giờ báo "Hết thời gian ngắm." và sang lượt. Test `tests/hud_wind_clock.gd`, kịch bản chụp `tools/captures/sd02_hud_gio_dong_ho.gd`.
+
 #### Bố cục thử trước khi nhận ảnh đối kháng
 
 Tham chiếu Gunny cho vị trí đồng hồ góc cạnh thước lực, vạch chia theo số, thông tin HP gần nhân vật và thao tác giữ–thả. Skyline dùng khung xanh đậm, giữ lực vừa bắn bằng vạch xanh trên cùng thước lực, còn lực đang tích tô vàng. Kim góc đổi theo hướng quay của người chơi. Phím lên/xuống và nút trên máy khách dùng chung giới hạn góc của món đang cầm. [Thước góc và lực của Gunny PC](https://gunnypc.vnggames.com/huong-dan/tieu-hoc/cach-ban.html)

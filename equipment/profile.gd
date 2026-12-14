@@ -217,10 +217,12 @@ static func _retire_blowpipes(data: Dictionary) -> void:
 		xp = maxi(xp, Stones.enhancement_xp(heir, Stones.WEAPON_MAX_LEVEL))
 		heir.enhance_xp = xp
 		heir.enhance_level = Stones.level_for_xp(xp, Stones.WEAPON_MAX_LEVEL)
+		# Start from what Sấm Sét already carries so a family only it has (or none from the Ống gió) survives.
 		var kept: Variant = heir.get("composition", {})
+		var merged: Dictionary = (kept as Dictionary).duplicate() if kept is Dictionary else {}
 		for family: String in ranks:
-			ranks[family] = maxi(int(ranks[family]), int(kept.get(family, 0)) if kept is Dictionary else 0)
-		heir.composition = ranks
+			merged[family] = maxi(int(ranks[family]), int(merged.get(family, 0)))
+		heir.composition = merged
 	data.items = data.items.filter(func(record: Variant) -> bool:
 		return record is not Dictionary or not record.get("item_id", "") in RETIRED_BLOWPIPES)
 	for saved in data.get("loadouts", []):

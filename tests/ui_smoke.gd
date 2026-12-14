@@ -532,6 +532,25 @@ func _check_complete_armor_and_standard_styles() -> void:
 		and migrated.loadouts[0].slots.weapon == "weapon_lightning",
 		"The retired Ống gió hand their upgrade to Sấm Sét and leave the save")
 	_check(Profile._upgrade(migrated.duplicate(true)) == migrated, "Retiring the Ống gió twice changes nothing")
+	# Regression: Sấm Sét already composed in another family keeps it and takes the best rank per family.
+	var composed := {"loadouts": [], "blowpipes_retired": false, "items": [
+		{"instance_id": "basic-weapon_lightning", "item_id": "weapon_lightning", "composition": {"defence": 4, "luck": 1}},
+		{"instance_id": "old-clay", "item_id": "weapon_clay", "enhance_level": 2, "composition": {"luck": 3}},
+		{"instance_id": "old-brass", "item_id": "weapon_brass", "composition": {"luck": 2, "attack": 2}}]}
+	Profile._retire_blowpipes(composed)
+	var composed_heir := Profile.item_record(composed, "weapon_lightning")
+	_check(composed_heir.get("composition", {}) == {"defence": 4, "luck": 3, "attack": 2},
+		"Sấm Sét keeps a family only it had and takes the best rank per family from the Ống gió")
+	var composed_again: Dictionary = composed.duplicate(true)
+	composed_again.blowpipes_retired = false
+	Profile._retire_blowpipes(composed_again)
+	_check(composed_again.items == composed.items, "Retiring a composed Sấm Sét twice changes nothing")
+	var xp_only := {"loadouts": [], "blowpipes_retired": false, "items": [
+		{"instance_id": "basic-weapon_lightning", "item_id": "weapon_lightning", "composition": {"agility": 2}},
+		{"instance_id": "old-clay", "item_id": "weapon_clay", "enhance_level": 3}]}
+	Profile._retire_blowpipes(xp_only)
+	_check(Profile.item_record(xp_only, "weapon_lightning").get("composition", {}) == {"agility": 2},
+		"Ống gió with an upgrade but no Hợp thành leave the composition of Sấm Sét alone")
 	for weapon: Dictionary in Catalog.options("weapon"):
 		var expected := 225 if weapon.item_id == "weapon_cannon" else (230 if weapon.item_id in ["weapon_minotaur", "weapon_boomerang"] else 220)
 		_check(Economy.weapon_damage(weapon, 0) == expected, "Base damage matches the Gunny baseline for %s" % weapon.name)

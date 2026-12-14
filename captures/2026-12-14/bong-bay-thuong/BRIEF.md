@@ -1,0 +1,81 @@
+# Brief: thiết kế bóng bay thưởng đạo cụ trong trận
+
+Người dùng muốn có bóng bay thưởng đạo cụ trong trận 1v1. Quả bóng hiện tại trên sân Cầu Vồng quá to, che đạn và nội dung trận, lại chỉ là hình nền, không có tác dụng. Đợt này thiết kế lại hình bóng và trình cơ chế để duyệt. **Chưa tích hợp**: không sửa `art/`, `equipment/`, `battle/`, `ui/`. Mọi kết quả ghi vào `captures/2026-12-14/bong-bay-thuong/out/`.
+
+**Qua hai cổng duyệt.** Dừng ở mỗi cổng, trình người dùng và chờ trả lời.
+1. Cổng A · Concept: đủ các tờ ở mục 3. Sửa theo góp ý cho tới khi được duyệt.
+2. Cổng B · Bản nháp ingame: chỉ làm khi cổng A đã duyệt.
+
+## 1. Đọc trước
+
+- `docs/design/bong-bay-thuong-dao-cu.md`: hiện trạng, cách DDTank41 làm, cơ chế đề xuất, các điểm chờ chốt
+- `docs/workflow/asset-requests.md` (hai cổng duyệt)
+- `docs/skills/skyline-item-icon/SKILL.md`: biểu tượng đạo cụ trong bóng phải đọc được ở 19 px, cùng bộ icon `art/items/illustrated/`
+- `battle/rainbow_art.gd` (`_balloon`): bóng trang trí hiện tại, để so
+- `docs/rules/health-and-skills.md` mục Đạo cụ: các món có thể thưởng
+- Ảnh trận để đặt thử: chạy `tools/capture-script.sh res://tools/captures/sd11_sam_set_hien_trang.gd` (Bến Mây) và `res://tools/captures/sd11_phao_sam_set_pow.gd` (Cầu Vồng)
+
+Tham khảo DDTank41 (`7fcb552`) chỉ để học cách làm: hộp 30×30 lơ lửng trên đường bay cũ, nhặt khi đạn bay xuyên qua, có skin theo mùa (hộp vàng, đèn lồng). **Không chép hình, tên, bố cục của DDTank hay Gunny.**
+
+## 1b. Ảnh tham khảo hộp thưởng Gunny/DDTank
+
+Học kích thước, độ đọc và nhịp hoạt cảnh. Không chép hình.
+
+| Mục | Nguồn (DDTank41 `7fcb552`, clone tại `../DDTank41`) | Ghi chú |
+| --- | --- | --- |
+| Hộp đứng yên | `Source Flash/FlashSV1/ui/vietnam/swf/game.swf`, lớp `asset.game.simpleBoxPicAsset` (ảnh nhiều khung, `setFrame` chọn skin) | Căn giữa khung va chạm 30×30 |
+| Hoạt cảnh nhặt | cùng `game.swf`, lớp `asset.game.pickBoxAsset` (xóa sau khi chạy xong) | Kèm tiếng `018` |
+| Hộp hồn | `asset.game.GhostBox1…`, `asset.game.GhostBoxDie` | Chỉ để so, chưa dùng |
+| Mã | `Source Flash/src/game/objects/SimpleBox.as` (`creatMovie`, `die`, `setCollideRect`), `Game.Logic/Phy/Object/Box.cs` | Khung 30×30, hộp hồn 16×16 |
+
+Ảnh đã xuất, đã ghi vào [sổ ảnh tham chiếu](../../../tham-chieu/README.md): `tham-chieu/sd-07/hop-thuong-gunny/01…04` (xem từng tệp trước khi vẽ).
+
+Số đo và nhịp đo được từ ảnh (nguồn `gameii.swf`, không phải `game.swf`):
+
+| Mục | Gunny/DDTank | Dùng cho Skyline |
+| --- | --- | --- |
+| Hộp là gì | Rương mở màu vàng đỏ, không phải bóng bay. Các skin theo mùa: chuông Noel, bánh ú, đèn lồng. | Skyline vẽ **bóng bay riêng**, chỉ học cỡ và nhịp, không chép rương |
+| Cỡ hình | Hộp vàng 58×54 px, rương đỏ 50×50 px, khung va chạm 30×30. Hình to gần **gấp đôi** khung va chạm (≈ 1,9×). | Cỡ hình trên sân đề xuất 30–44 px, khung nhặt 30×30. Concept ghi số đo chốt |
+| Xuất hiện | 32 khung: ~14 khung đầu sao lấp lánh nở rộng, vầng sáng trắng phồng dần che kín, rồi rương hiện ra từ vầng sáng; 18 khung sau nhấp sáng viền vàng liên tục. | Pha nở tại chỗ của phương án A: tia sáng → vầng sáng → bóng hiện. Nhấp sáng viền làm pha lơ lửng |
+| Nhặt | `pickBoxAsset` 19 khung, tờ 200×186 px, to hơn hộp ≈ 3,4×. | Vụ nổ to hơn bóng, nhưng giới hạn trong vùng không che HUD |
+| Hiệu ứng phụ | `boxEffect` 3 khung 87×69 px. | Tham khảo tia sáng |
+
+Chỉ học bố cục nhịp, cỡ, thứ tự lớp sáng. Không chép hình ảnh rương, chuông, đèn lồng.
+
+## 2. Món
+
+| Mục | Bóng bay thưởng |
+| --- | --- |
+| Tên, `id` dự kiến | Bóng thưởng, `reward_balloon` |
+| Vai trò | Vật phẩm lơ lửng trên sân. Đạn bay xuyên qua thì người bắn được 1 lần dùng miễn thể lực của một đạo cụ (+1, +2, ×3, +20%, +30%). |
+| Cỡ trên sân | Khung nhặt 30×30, giống Gunny/DDTank (`Box.cs` `Rectangle(-15,-15,30,30)`, hình căn giữa khung). Bóng đường kính khoảng 22 px; cả dây và hộp treo ≤ 30–44 px cao. Đo lại theo ảnh tham khảo ở mục 1b rồi ghi số đo chốt. Nhân vật 28×42 để so. |
+| Đọc được | Nhận ra ngay là vật nhặt được, khác hẳn mây và trang trí nền. Thấy rõ trên cả 5 sân: trời sáng Cầu Vồng, Bến Mây, Sân thượng, Tàu trời, Đền Gió. |
+| Phong cách | Khớp style-lock của dự án: viền tối khoảng 1,5 px màn hình ở 1080p, khối màu phẳng có một mảng sáng, cùng tông với icon đạo cụ đã có |
+| Sửa món cũ? | Bóng trang trí trên Cầu Vồng: đề xuất thu nhỏ ≤ 12 px bán kính và đẩy lên cao khỏi tầm bay, hoặc bỏ. Trình cả hai cách. |
+
+## 3. Cổng A · Concept (`out/concept/`)
+
+| Tờ | Nội dung |
+| --- | --- |
+| A1 · Hình bóng | 3 phương án hình (ví dụ bóng tròn có hộp quà treo, bóng kèm dù nhỏ, bóng hình ngôi sao). Mỗi phương án ở cỡ lớn ×4 và cỡ trận ×1, nền trời sáng và nền tối. |
+| A2 · Trạng thái | **Đã chốt phương án A.** Xuất hiện: nở tại chỗ (scale 0 → 1,15 → 1 trong ~280 ms, easing out-back, vòng sáng lan rồi tắt, 4–5 khung). Lơ lửng: nhún 2–3 px, chu kỳ ~1,6 s, dây đung đưa nhẹ, **đứng yên, không trôi theo gió**. **Không có** hết hạn, nhấp nháy hay bay đi: bóng tồn tại đến khi có người nhặt, như Gunny gốc. |
+| A3 · Bị nhặt | Đạn xuyên qua: bóng nổ, biểu tượng đạo cụ bay vào ô trên thanh đạo cụ, chữ "+ <tên món>", ô đạo cụ sáng viền vàng khi đang miễn thể lực. 4–5 khung. |
+| A4 · Đặt trong trận | Ảnh trận 960×540 và 640×360 trên Cầu Vồng và Bến Mây, có cả nhân vật và đường đạn, cạnh ảnh bóng trang trí hiện tại. Đo và ghi rõ bóng mới chiếm bao nhiêu px so với nhân vật. |
+| A5 · Bản đồ nhỏ | Chấm bóng trên bản đồ nhỏ, phân biệt với chấm người chơi |
+| A6 · Cơ chế | Một tờ sơ đồ: chỗ sinh (điểm trên đường bay lượt trước, cách người ≥ 120 px, cách đất ≥ 60 px), khung nhặt 30×30, đạn xuyên qua, thưởng, tồn tại đến khi có người nhặt. Ghi các điểm chờ chốt trong tài liệu thiết kế. |
+
+Yêu cầu chung:
+- Nhãn, thước, số đo vẽ đè bằng script, không để AI tự vẽ chữ số.
+- Biểu tượng đạo cụ trong bóng (nếu có) dùng lại icon `art/items/illustrated/`, không vẽ icon mới.
+- Không vẽ đè lên vùng HUD.
+
+**Dừng ở đây**, trình người dùng các tờ A1–A6 và chờ duyệt.
+
+## 4. Cổng B · Bản nháp ingame (`out/ingame/`)
+
+Chỉ làm sau khi cổng A được duyệt:
+- Sprite nền trong suốt tách từ concept đã duyệt: bóng, các khung nổ, chấm bản đồ nhỏ.
+- Dựng thử trong Godot bằng một kịch bản chụp trong `out/ingame/`. Không sửa `battle/` hay `ui/`; vẽ chồng lên ảnh trận từ kịch bản có sẵn.
+- Chụp 960×540 và 640×360 trên Cầu Vồng và Bến Mây. Ghi chỗ lệch so với concept.
+
+**Dừng**, trình và chờ duyệt. Claude tích hợp luật (`battle/match_rules.gd`) và hình sau khi người dùng chốt cơ chế.

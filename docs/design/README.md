@@ -10,6 +10,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Set hóa thân](set-hoa-than.md) — Set đổi hẳn dáng nhân vật theo kiểu DDTank, năm concept và cách đưa vào trận.
 - [Set Nhẫn Giả Gió](set-nhan-gia-gio.md) — Set dáng người trên model B: ảnh cần vẽ, ảnh trong game và prompt cổng A.
 - [Sảnh và HUD](hub-and-hud.md) — Bố cục, cách hiển thị trạng thái và điều khiển.
+- [Đối chiếu Phòng chờ và HUD 1v1 theo pha](../plan/sd-02-phong-cho-hud-nghiem-thu.md) — Kế hoạch và tiêu chí nghiệm thu cho cấu hình phòng, gió/HP/lực, Delay, minimap và đạo cụ.
 - [Đối chiếu luồng chơi Gunny](gunny-ux-review.md) — Sảnh, phòng, thao tác, HUD và kết quả ở Gunny PC/Mobi so với Skyline Duel.
 - [Sảnh, danh sách phòng và phòng chờ DDTank 4.1](gunny-41-sanh-phong.md) — Mã client DDTank41 so với Sảnh và Phòng 1v1, khoảng cách và ba phương án.
 - [Rework phòng chờ trước trận](room-rework.md) — Trận đơn và Khiêu chiến theo ảnh Gunny, máy trạng thái Bắt đầu/Chuẩn bị/Hủy, phân tích concept theo mẫu, prompt chuẩn và phần đã làm.

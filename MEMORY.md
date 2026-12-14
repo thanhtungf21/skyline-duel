@@ -4,7 +4,7 @@
 
 ## Tiếp tục từ đây
 
-- **SD-11 · Hồ sơ Ống gió** — Đã tái hiện ca chuyển sang Sấm Sét làm mất bậc Hợp thành sẵn có ở hệ khác. [Ca tái hiện và tiêu chí nghiệm thu](docs/phan-tich-review-ba-dev-2026-12-11.md#sd-11--lỗi-mất-bậc-hợp-thành-khi-chuyển-ống-gió).
+- **Ưu tiên gameplay (2026-12-14)** — Hoàn thiện cơ chế trận trước, các tính năng khác giữ ở mức bản mẫu (đóng băng Khảm nạm, Dát vàng, pet, nội dung mới, Bot nhiều mức, 2v2, PvE, ranked, backend ngoài trận). Làm theo thứ tự: chơi thử desktop mốc 1–2, hố và rơi trên hai sân PNG, Delay đọc được ở HUD, cân bằng chờ chơi thử, GM-8b–d, lún thân quỳ MB-21; song song thử một phát bắn qua `MatchRules` và chốt D8. [Quyết định](docs/plan/README.md#đã-chốt) · Lỗi Hợp thành khi chuyển Ống gió đã sửa (`2d34da7`).
 
 - **SD-11 · MB-21** — Đã merge vào `main` (2026-12-11). Còn mở: (1) độ lún `GROUND_SINK` 2,0 khít Cầu Vồng nhưng thân quỳ chìm tới 2,19 đơn vị trên bệ phẳng; Codex đề xuất 0,75, chờ người dùng chốt và chụp lại ở sân phẳng; (2) dáng quỳ cho thân khác (Nhẫn Giả Gió) làm brief riêng theo [hợp đồng](docs/design/body-size-chuan.md#dáng-quỳ-mb-21). [Bàn giao](docs/STATUS.md#bàn-giao)
 Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEMORY.md docs/STATUS.md`.
@@ -58,11 +58,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-14 · Ưu tiên gameplay** — Ghi quyết định vào [lộ trình](docs/plan/README.md#đã-chốt) và [tiến độ](docs/STATUS.md): hoàn thiện cơ chế trận, đóng băng mở rộng tính năng khác. Đã rà tab Di chuyển: hoán đổi Hợp thành, không ghi đè; còn lệch nhỏ ở phép so XP và thiếu ca test một món rỗng.
 - **2026-12-14 · SD-02 · SD-15 · Vũ khí lấy từ Túi** — Phòng chờ không chọn vũ khí nữa: P1 dùng `Profile.loadout` (vũ khí trong Túi), P2 Sấm Sét. Không đeo vũ khí thì khóa Bắt đầu, có nhãn lý do. Túi chuột phải ô đang đeo để tháo (`unequip_slot`). Đã merge vào `dev` (nhánh `sd-15/vu-khi-tu-tui`), chờ chơi thử. [Thiết kế](docs/design/room-rework.md#vũ-khí-lấy-từ-túi-2026-12-14)
 - **2026-12-14 · SD-11 · Sửa mất bậc Hợp thành khi chuyển Ống gió** — `Profile._retire_blowpipes` gộp bậc cao nhất từng hệ từ bảng sẵn có của Sấm Sét (trước đó ghi đè), ba ca hồi quy ở `tests/ui_smoke.gd`, nhánh `sd-11/fix-hop-thanh-ong-gio`. Hợp thành là +10 cố định mỗi bậc (`Stones.COMPOSE_PER_TIER`), không nhân. Kèm [bản phân tích review BA/Dev](docs/phan-tich-review-ba-dev-2026-12-11.md): đối chiếu SHA và sáu bộ test trên `5bafd15`, XR-N6 luật chưa có code.
 - **2026-12-11 · SD-11 · MB-21** — V3 dùng thân quỳ 90°, điểm ném (15,0; −24,25) cho Phi công (đẩy ra ngoài hitbox 14 để không tự trúng đạn, test `_check_launch_clears_own_hitbox`), HUD lên 4 đơn vị, vùng chặn thước ngắm được nới. Mốc cầm tay xoay theo dốc và thân lún 2,0 đơn vị khi chạm đất. Bốn bộ test yêu cầu đạt. Đang chờ bộ ảnh Arena chuẩn.
 - **2026-12-11 · Dọn thay đổi local trên `main`** — Merge `sd-11/mb19-tay-de` (bộ kiểm lớp tay `art/equipment/body/chuan/fit/hand/`, `tools/build_hand_fit.py`, hợp đồng lớp tay) thành `e294b3f`; commit luật tay chibi, mẫu `prompts/hand-layer-brief.md`, `crater_depth` trong `architecture.md`, script MB-20, prompt A2 Boomerang (`bfff1ab`); đã push, xóa hai nhánh. Bỏ chế độ xem trước Boomerang 2b trong kịch bản MB-18 và bản sao kịch bản GIF Lựu Đạn. [Bàn giao](docs/STATUS.md#bàn-giao)
-- **2026-12-11 · SD-11 · Chuẩn nghiệm thu trang phục và Set trong trận** — Dùng [skill thiết kế nhân vật trong trận](docs/skills/skyline-ingame-character/SKILL.md) để lập brief và trình phiếu hai cổng, đo trên ma-nơ-canh và chụp Godot hai cỡ. Khi đổi dáng hoặc mốc, đo khe hở, độ chìm và mốc phóng trên dốc.
 
 ## Duy trì bộ nhớ
 

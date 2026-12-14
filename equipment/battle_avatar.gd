@@ -120,24 +120,42 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 			p.neck = StyleB.neck()
 			p.shoulder = StyleB.shoulder()
 			p.back_mount = StyleB.back_mount()
+	var entry := {}
+	var body_pose := {}
+	if action and hand_layer:
+		entry = HandLayer.frame(hand.action, "draw" if charging else "fire",
+			_charge_age if charging else _fire, timing.y, volley_pending and not charging, look.body)
+		body_pose = HandLayer.body_pose(look.body, entry.get("pose", "nam"))
+		if not body_pose.is_empty():
+			var neck: Array = body_pose.neck
+			p.profile_head = p.profile_world * Transform2D(0.0, Vector2(neck[0], neck[1]) - StyleB.neck())
+			if entry.pose == "quy":
+				hand = hand.duplicate()
+				hand.back_mount = hand.get("kneel_back_mount", body_pose.back)
+				hand.back_angle = hand.get("kneel_back_angle", body_pose.back_angle)
 	var mount := _mount(p, style)
+	if not body_pose.is_empty():
+		var back: Array = hand.back_mount if entry.pose == "quy" else body_pose.back
+		var back_angle: float = hand.back_angle if entry.pose == "quy" else body_pose.back_angle
+		mount = Transform2D(deg_to_rad(back_angle), Vector2(back[0], back[1]))
 	var mount_default := mount
 	var item := WeaponArt.item(id)
-	if item.has("mount_turn"):
+	if body_pose.is_empty() and item.has("mount_turn"):
 		mount = Transform2D(item.mount_turn, mount.origin + item.get("mount_shift", Vector2.ZERO))
 	var cast_angle := -deg_to_rad(_fire_angle if fired or volley_pending else angle)
 	# MB-18 P2: a weapon with a fixed pose keeps it whatever the aim and launches from its muzzle lip.
 	# Thrown kits, the quiver and the screen keep the fixed launch point.
 	var fixed := fixed_pose()
 	var muzzle: Vector2 = options.get("muzzle", Rules.MUZZLE_OFFSET)
-	if not fixed.is_empty():
-		muzzle = fixed.launch_point
-	# The body follows the ground. Aim and release still use the field's horizontal.
+	# Aim angles still refer to the field's horizontal. The Arena supplies the actual launch point.
 	var mirror := Vector2(facing, 1.0)
 	var aim := Vector2.from_angle(cast_angle) * mirror
 	var inverse := local.affine_inverse()
 	var direction := inverse.basis_xform(aim).normalized()
-	var tip := inverse * (visual_feet(feet) + muzzle * mirror * scale_factor)
+	var muzzle_world := visual_feet(feet) + muzzle * mirror * scale_factor
+	if not fixed.is_empty():
+		muzzle_world = local * fixed.launch_point
+	var tip := inverse * Vector2(options.get("muzzle_world", muzzle_world))
 	var kick := sin(clampf(_fire / timing.y, 0.0, 1.0) * PI) * 2.4 if fired else 0.0
 	if id == "cannon":
 		kick *= 1.15 if reduced_motion else 2.9
@@ -177,7 +195,7 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	if alive and look.is_empty():
 		_draw_attachment(canvas, p, style)
 	if alive and action and hand_layer:
-		_draw_hand_layer(canvas, p, id, hand, charging, volley_pending, timing, scale_factor, options)
+		_draw_hand_layer(canvas, p, id, hand, entry, charging, scale_factor, options)
 		if id == "lightning" and charging and travel >= 0.86:
 			WeaponArt.staff_charge(canvas, local * tip, aim, options.get("charge", 0.0),
 				_charge_age, reduced_motion)
@@ -193,7 +211,10 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 			WeaponArt.staff_charge(canvas, local * tip, aim, options.get("charge", 0.0),
 				_charge_age, reduced_motion)
 	if not look.is_empty():
-		var tilt: float = (-0.035 if fired else 0.0) - float(p.hit) * PRONE_HEAD_JOLT + cry_tremble()
+		var pose_tilt := -0.035 if fired else 0.0
+		if not body_pose.is_empty():
+			pose_tilt = deg_to_rad(float(body_pose.head_angle))
+		var tilt: float = pose_tilt - float(p.hit) * PRONE_HEAD_JOLT + cry_tremble()
 		if not action and not options.get("frozen", false):
 			tilt += idle_head_turn()
 		if p.get("style_b", false):
@@ -405,19 +426,18 @@ func _draw_action(canvas: CanvasItem, p: Dictionary, local: Transform2D, id: Str
 
 ## MB-19 hand layer: far arm, armless torso, held item, near arm and fingers, then the frame's effect.
 ## The frame comes from the throw or shot strip (HandLayer.frame) by the charge or release time.
-func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dictionary, charging: bool,
-		volley_pending: bool, timing: Vector3, scale_factor: float, options: Dictionary) -> void:
+func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dictionary, entry: Dictionary,
+		charging: bool, scale_factor: float, options: Dictionary) -> void:
 	var world: Transform2D = p.profile_world
 	var body: int = p.profile_look.body
 	var tint: Color = p.tint
-	var entry := HandLayer.frame(hand.action, "draw" if charging else "fire",
-		_charge_age if charging else _fire, timing.y, volley_pending and not charging)
+	var pose_name: String = entry.get("pose", "nam")
 	if fit_probe != null:
 		fit_probe.merge({"hand_layer": true, "hand_frame": entry.id, "style_b": true}, true)
 	if not options.get("hide_shadow", false):
 		_draw_shadow(canvas, p.contact, scale_factor, 0.0)
 	HandLayer.draw_arm(canvas, world, body, entry.id, "xa", tint)
-	HandLayer.draw_torso(canvas, world, body, tint)
+	HandLayer.draw_torso(canvas, world, body, tint, pose_name)
 	var travel: float = entry.weapon_travel
 	# A thrown brick does not come back to the hand: the jar on the back holds the next one.
 	var stays: bool = hand.get("carry", "") == "stay"
@@ -425,6 +445,12 @@ func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dicti
 		# pow_morph (Búa Minotaur): the hammer leaves the back as itself and turns into the Pow art in the fist.
 		var pow_art: bool = _pow_held and (travel >= 1.0 or not hand.get("pow_morph", false))
 		var held := HandLayer.held_art(id, hand, pow_art)
+		if pose_name == "nua" and pow_art and hand.has("half_pow_grip"):
+			var grip: Array = hand.half_pow_grip
+			held.grip = Vector2(grip[0], grip[1])
+		if pose_name == "quy" and HandLayer.is_wind_up(entry) and hand.has("kneel_wind_up_grip"):
+			entry = entry.duplicate()
+			entry.grip = hand.kneel_wind_up_grip
 		# pow_assemble (Boomerang): the Pow's lobes fly in and lock round the fist once it reaches the hand.
 		if pow_art and charging and hand.has("pow_assemble"):
 			held.assemble = clampf((_charge_age - HandLayer.reach(hand.action)) / float(hand.pow_assemble), 0.0, 1.0)
@@ -434,7 +460,8 @@ func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dicti
 		if pow_art and charging and hand.has("pow_glow"):
 			glow = {"color": Color(hand.pow_glow), "charge": clampf(float(options.get("charge", 0.0)), 0.0, 1.0),
 				"age": _charge_age, "morph": _charge_age - HandLayer.reach(hand.action)}
-		if hand.get("over_head", false) and entry.id in HandLayer.WIND_UP:
+		var over_head: bool = hand.get("kneel_over_head" if pose_name == "quy" else "over_head", false)
+		if over_head and HandLayer.is_wind_up(entry):
 			# The glow stays behind the head (it would tint the face); the item and the burst go over it.
 			if not glow.is_empty():
 				_draw_held_with_glow(canvas, world, held, hand, entry, travel, tint, glow, "glow")
@@ -446,8 +473,10 @@ func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dicti
 		HandLayer.draw_arm(canvas, world, body, entry.id, "ngon", tint)
 	var effect: String = entry.effect
 	# Búa Minotaur's Pow release draws its purple slash in place of the white swing.
+	var release := HandLayer.throw_release(body)
+	var slash_offset := release - HandLayer.throw_release(-1)
 	if not charging and _pow_held and hand.has("pow_slash") \
-			and HandLayer.draw_pow_slash(canvas, world, hand.pow_slash, _fire, tint):
+			and HandLayer.draw_pow_slash(canvas, world, hand.pow_slash, _fire, tint, slash_offset):
 		effect = ""
 	if effect.begins_with("flash") and hand.has("flash_point"):
 		HandLayer.draw_effect(canvas, world, effect.replace("flash", "flash-pow") if _pow_held else effect,
@@ -455,7 +484,7 @@ func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dicti
 	elif effect == "halo" and _pow_held:
 		HandLayer.draw_effect(canvas, world, "pow-halo", Vector2(entry.grip[0], entry.grip[1]), tint)
 	elif effect.begins_with("swing"):
-		HandLayer.draw_effect(canvas, world, effect, HandLayer.throw_release(), tint)
+		HandLayer.draw_effect(canvas, world, effect, release, tint)
 
 
 ## The held item of the hand layer, with the Pow charge glow behind it and the morph burst over it
@@ -475,6 +504,13 @@ func _draw_held_with_glow(canvas: CanvasItem, world: Transform2D, held: Dictiona
 		HandLayer.draw_pow_burst(canvas, world, center, radius, glow.color * tint, glow.morph)
 
 
+func kneeling_throw() -> bool:
+	if bay_equipped or HandLayer.weapon(Catalog.weapon(loadout)).get("action") != "throw":
+		return false
+	var look := _profile_look()
+	return StyleB.applies(look) and HandLayer.can_kneel(look.body)
+
+
 ## Fixed hold of the equipped weapon from its catalog "hold.hand" and "launch_point": tilt (degrees above
 ## the ground, right-facing), fist (battle units from the feet), grip (texture pixels), bounds and
 ## launch_point. Empty for weapons without a hand layer (thrown kits, quiver, screen), and for the Bay plane.
@@ -484,23 +520,26 @@ func fixed_pose() -> Dictionary:
 	var hold: Dictionary = Catalog.weapon(loadout).get("hold", {})
 	var point: Array = hold.get("launch_point", [])
 	var hand: Dictionary = hold.get("hand", {})
+	if kneeling_throw():
+		return _hand_pose(hand, HandLayer.throw_release(_profile_look().body), "nem_ngam_nua", 4.0)
 	if not hand.is_empty() and not hand.has("held") and point.size() == 2:
-		return _hand_pose(hand, Vector2(point[0], point[1]))
+		var frame_id := "nem_ngam" if hand.action == "throw" else "ban_ngam"
+		return _hand_pose(hand, Vector2(point[0], point[1]), frame_id)
 	return {}
 
 
 ## The fixed pose of a hand weapon at its aiming frame: bodies without a hand layer reach this fist with
 ## their separate arms, and the arena keeps the HUD clear of `bounds`.
-func _hand_pose(hand: Dictionary, launch_point: Vector2) -> Dictionary:
-	var id := _weapon_id()
-	var art := HandLayer.held_art(id, hand, false)
-	var fist := HandLayer.fist("nem_ngam" if hand.action == "throw" else "ban_ngam")
-	var place := Transform2D(deg_to_rad(float(hand.angle)), Vector2.ONE * art.scale, 0.0, fist)
+func _hand_pose(hand: Dictionary, launch_point: Vector2, frame_id: String, swivel := 0.0) -> Dictionary:
+	var art := HandLayer.held_art(_weapon_id(), hand, false)
+	var fist := HandLayer.fist(frame_id)
+	var angle := float(hand.angle) + swivel
+	var place := Transform2D(deg_to_rad(angle), Vector2.ONE * art.scale, 0.0, fist)
 	var size: Vector2 = art.texture.get_size()
 	var area := Rect2(place * -art.grip, Vector2.ZERO)
 	for corner: Vector2 in [Vector2(size.x, 0), size, Vector2(0, size.y)]:
 		area = area.expand(place * (corner - art.grip))
-	return {"frame": "hand", "tilt": -float(hand.angle), "fist": fist, "grip": art.grip,
+	return {"frame": "hand", "tilt": -angle, "fist": fist, "grip": art.grip,
 		"launch_point": launch_point, "bounds": area}
 
 

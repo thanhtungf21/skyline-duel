@@ -15,6 +15,7 @@ const DATA = preload("res://art/equipment/body/chuan/hand/hand_layer.json")
 const RELEASE := {"throw": "nem_nha", "shot": "ban_giat"}
 const WIND_UP := ["nem_lay_da_1", "nem_lay_da_2"]
 
+static var _poses: Dictionary = DATA.data.get("poses", {})
 static var _textures := {}
 
 
@@ -28,23 +29,54 @@ static func weapon(definition: Dictionary) -> Dictionary:
 	return definition.get("hold", {}).get("hand", {})
 
 
-static func throw_release() -> Vector2:
-	return _point(DATA.data.throw_release)
+static func can_kneel(body: int) -> bool:
+	return _poses.has(str(body))
+
+
+static func body_pose(body: int, name: String) -> Dictionary:
+	return _poses.get(str(body), {}).get(name, {})
+
+
+static func throw_release(body := 0) -> Vector2:
+	return _point(_poses.get(str(body), {}).get("throw_release", DATA.data.throw_release))
+
+
+static func is_wind_up(entry: Dictionary) -> bool:
+	return entry.get("base_id", entry.id) in WIND_UP
+
+
+static func _with_body_pose(entry: Dictionary) -> Dictionary:
+	var result := entry.duplicate()
+	var kneel: Dictionary = entry.get("kneel", {})
+	result.base_id = entry.id
+	result.pose = kneel.get("body", "nam")
+	result.merge(kneel, true)
+	return result
 
 
 ## The strip frame at `time` seconds into a phase. phase "draw" counts from the start of the charge,
 ## "fire" from the release. `hold` is the weapon's release time (MOTION.y): the last release frame
 ## holds until then, and the return frames follow. Returns the strip entry plus "weapon_travel",
 ## 0 on the back, 1 in the hand, -1 hidden (thrown).
-static func frame(action: String, phase: String, time: float, hold: float, volley := false) -> Dictionary:
+static func frame(action: String, phase: String, time: float, hold: float, volley := false,
+		body := -1) -> Dictionary:
 	var strip: Array = DATA.data.strips[action]
 	var release := _index(strip, RELEASE[action])
+	var return_start := strip.size() - 2
+	if action == "throw":
+		# The extra half-body return frame has zero duration on the original strip.
+		for index in range(release, strip.size()):
+			if strip[index].get("return_start", false):
+				return_start = index
+				break
+		if can_kneel(body):
+			strip = strip.map(_with_body_pose)
 	if phase == "draw":
 		var draw_frames := strip.slice(1, release)
 		var elapsed := 0.0
 		var reach := 0.0
 		for entry: Dictionary in draw_frames:
-			if not entry.id in WIND_UP:
+			if not is_wind_up(entry):
 				reach += entry.ms / 1000.0
 		for entry: Dictionary in draw_frames:
 			elapsed += entry.ms / 1000.0
@@ -52,8 +84,8 @@ static func frame(action: String, phase: String, time: float, hold: float, volle
 				var result := entry.duplicate()
 				result.weapon_travel = clampf(time / reach, 0.0, 1.0) if reach > 0.0 else 1.0
 				return result
-	var returning := strip.slice(strip.size() - 2)
-	var releasing := strip.slice(release, strip.size() - 2)
+	var returning := strip.slice(return_start)
+	var releasing := strip.slice(release, return_start)
 	if volley or time < hold:
 		var elapsed := 0.0
 		for entry: Dictionary in releasing:
@@ -86,10 +118,12 @@ static func draw_arm(canvas: CanvasItem, world: Transform2D, body: int, frame_id
 	return true
 
 
-static func draw_torso(canvas: CanvasItem, world: Transform2D, body: int, tint: Color) -> void:
+static func draw_torso(canvas: CanvasItem, world: Transform2D, body: int, tint: Color,
+		pose := "nam") -> void:
+	var shape := body_pose(body, pose)
+	var file: String = shape.get("torso", DATA.data.bodies[str(body)] + "/torso.png")
 	canvas.draw_set_transform_matrix(world)
-	canvas.draw_texture_rect(_texture(DATA.data.bodies[str(body)] + "/torso.png"), _rect(DATA.data.torso_rect),
-		false, tint)
+	canvas.draw_texture_rect(_texture(file), _rect(shape.get("rect", DATA.data.torso_rect)), false, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -203,13 +237,14 @@ static func draw_pow_burst(canvas: CanvasItem, world: Transform2D, center: Vecto
 ## Pow release slash (Búa Minotaur): `slash` from the catalog places its texture centre at `at` (battle
 ## units, like the throw release), turned by `angle` degrees, at `scale` units per pixel. It fades out
 ## linearly over `fade` seconds from the release; `age` is the time since the release.
-static func draw_pow_slash(canvas: CanvasItem, world: Transform2D, slash: Dictionary, age: float, tint: Color) -> bool:
+static func draw_pow_slash(canvas: CanvasItem, world: Transform2D, slash: Dictionary, age: float,
+		tint: Color, offset := Vector2.ZERO) -> bool:
 	var fade := float(slash.get("fade", 0.12))
 	if age < 0.0 or age >= fade:
 		return false
 	var texture := _texture_at(slash.texture)
 	canvas.draw_set_transform_matrix(world * Transform2D(deg_to_rad(float(slash.angle)),
-		Vector2.ONE * float(slash.scale), 0.0, _point(slash.at)))
+		Vector2.ONE * float(slash.scale), 0.0, _point(slash.at) + offset))
 	canvas.draw_texture(texture, -texture.get_size() * 0.5, Color(tint, tint.a * (1.0 - age / fade)))
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 	return true

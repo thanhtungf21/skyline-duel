@@ -4,6 +4,8 @@
 
 ## Tiếp tục từ đây
 
+- **SD-11 · Hồ sơ Ống gió** — Đã tái hiện ca chuyển sang Sấm Sét làm mất bậc Hợp thành sẵn có ở hệ khác. [Ca tái hiện và tiêu chí nghiệm thu](docs/phan-tich-review-ba-dev-2026-12-11.md#sd-11--lỗi-mất-bậc-hợp-thành-khi-chuyển-ống-gió).
+
 - **SD-11 · MB-21** — Đã merge vào `main` (2026-12-11). Còn mở: (1) độ lún `GROUND_SINK` 2,0 khít Cầu Vồng nhưng thân quỳ chìm tới 2,19 đơn vị trên bệ phẳng; Codex đề xuất 0,75, chờ người dùng chốt và chụp lại ở sân phẳng; (2) dáng quỳ cho thân khác (Nhẫn Giả Gió) làm brief riêng theo [hợp đồng](docs/design/body-size-chuan.md#dáng-quỳ-mb-21). [Bàn giao](docs/STATUS.md#bàn-giao)
 Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEMORY.md docs/STATUS.md`.
 
@@ -56,11 +58,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-14 · Review BA/Dev** — Đã lưu [bản phân tích](docs/phan-tich-review-ba-dev-2026-12-11.md) cùng SHA, kết quả sáu bộ kiểm thử và đối chiếu roadmap.
 - **2026-12-11 · SD-11 · MB-21** — V3 dùng thân quỳ 90°, điểm ném (15,0; −24,25) cho Phi công (đẩy ra ngoài hitbox 14 để không tự trúng đạn, test `_check_launch_clears_own_hitbox`), HUD lên 4 đơn vị, vùng chặn thước ngắm được nới. Mốc cầm tay xoay theo dốc và thân lún 2,0 đơn vị khi chạm đất. Bốn bộ test yêu cầu đạt. Đang chờ bộ ảnh Arena chuẩn.
 - **2026-12-11 · Dọn thay đổi local trên `main`** — Merge `sd-11/mb19-tay-de` (bộ kiểm lớp tay `art/equipment/body/chuan/fit/hand/`, `tools/build_hand_fit.py`, hợp đồng lớp tay) thành `e294b3f`; commit luật tay chibi, mẫu `prompts/hand-layer-brief.md`, `crater_depth` trong `architecture.md`, script MB-20, prompt A2 Boomerang (`bfff1ab`); đã push, xóa hai nhánh. Bỏ chế độ xem trước Boomerang 2b trong kịch bản MB-18 và bản sao kịch bản GIF Lựu Đạn. [Bàn giao](docs/STATUS.md#bàn-giao)
 - **2026-12-11 · SD-11 · Chuẩn nghiệm thu trang phục và Set trong trận** — Dùng [skill thiết kế nhân vật trong trận](docs/skills/skyline-ingame-character/SKILL.md) để lập brief và trình phiếu hai cổng, đo trên ma-nơ-canh và chụp Godot hai cỡ. Khi đổi dáng hoặc mốc, đo khe hở, độ chìm và mốc phóng trên dốc.
 - **2026-12-11 · SD-09 · Tích hợp hai sân ảnh (vào `main`)** — Đoàn Tàu Mây (`SKYTRAIN`) và Đền Đỉnh Gió (`WIND_TEMPLE`) chơi được, giữ Bến Mây. `art/maps/<id>/` + `terrain.json`; `duel_map.gd` nạp va chạm, `Maps.indestructible`; `match_rules._cut_platform` thêm một điều kiện bất hoại; `battle/image_map_art.gd` vẽ lớp, parallax, khoét ảnh theo `craters` (lệch ≤ 1 cột, ~2–3 ms/hố), sửa viền hố thang đền. Phòng chờ hai hàng nút 3+2 (người dùng chọn A qua `ui-flow`). Ba bộ test đạt. Còn: vệt gió 1 px trời tàu, vết nứt sườn phải đền (cần Codex).
-- **2026-12-11 · SD-11 · Boomerang vào dải ném MB-19 (nhánh `sd-11/boomerang-nem`, worktree `../skyline-duel-boom`)** — Cầm 60° (chữ Y trước ngực; −80° của A2 bị đầu che), `over_head`. Pow: `held_pow.turn` −20°, `pow_assemble` 0,25 s (`HandLayer._draw_assembling`: bốn góc ảnh bay vào khớp sau khi tới tay 0,23 s). Bay `WeaponArt.boomerang_shot` (2 / 4 vòng/s, quầng Pow đứng yên), vệt qua `trail_point`, nổ `boomerang_blast` (pha cuối mờ 58 %). Ảnh `art/equipment/arsenal/boomerang/` (mipmap). Test `avatar_layers` (`_check_boomerang`), `match_rules_items`, `ui_smoke`. Chưa commit.
 
 ## Duy trì bộ nhớ
 

@@ -4,6 +4,8 @@ Cập nhật 2026-12-15. Bảng dưới là trạng thái từng hạng mục. V
 
 ## Đang mở
 
+- **SD-02 · SD-05 · SD-07 · SD-09 · SD-11 · SD-12 · Phản hồi chơi thử 2026-12-15** — Sáu phản hồi về góc, sát thương, vòng +12, Bay và ẩn trang phục; chưa tái hiện hoặc sửa. [Danh sách và nghiệm thu](#phản-hồi-chơi-thử-2026-12-15)
+
 - **SD-02 · Dock HUD sáng theo DDTank41 (2026-12-15)** — Đã duyệt, merge vào `dev` từ nhánh `sd-02/hud-sang`. HUD không mờ về nét; làm sáng màu: dock kính xám xanh viền bạc, Máu đỏ cam tươi, Thể lực xanh lá sọc chéo, số nằm trong thanh, "Thể lực" không bị cắt, bỏ "%" ở chữ chỉ Lực; chữ Máu, Thể lực, "Trống", số thước Lực thu còn 85%. [Thiết kế](design/hub-and-hud.md#dock-sáng-theo-ddtank41-sd-02-2026-12-15)
 - **SD-02 · Hoạt cảnh đồng hồ Nộ theo DDTank41 (2026-12-15)** — Nhánh `sd-02/no-hoat-canh` (worktree `../skyline-duel-no`), người dùng duyệt ảnh, đã merge vào `dev`. Vòng Nộ chạy 0,3 giây khi tăng và giảm, vệt nhạt khi bắn Pow, vòng loé khi vừa đầy, quầng vàng nhịp 1,2 giây khi đầy. Sửa lỗi `triangulation failed` của tia Pow (`equipment/lightning_bolt.gd`). `hud_rage_dial`, `ui_smoke`, `hud_readable_sizes`, `hud_camera_look`, `hud_item_bag` đạt. Ảnh duyệt `captures/2026-12-15/no-hoat-canh/zoom-no-960.png`. Còn: chơi thử. [Thiết kế](design/hub-and-hud.md)
 - **SD-12 · GM-17 · Góc, lực và thước lực theo DDTank41 (2026-12-15)** — Người dùng duyệt ảnh, đã merge vào `dev` và push (nhánh `sd-12/gm17-luc-goc`). Lực theo bước 1% mỗi 0,04 giây (đầy 4,0 giây), giữ góc 25°/giây sau 0,1 giây, W/S và A/D, Đổi gió phòng tập sang G, chỉ Space tích lực, góc bắn cộng độ nghiêng thân và cắt nguyên như gói tin DDTank41, thước lực vẽ lại hướng A. `match_rules_items`, `ui_smoke`, `hud_ruler_readout`, `hud_readable_sizes`, `hud_camera_look` cùng các test HUD và Phòng trên `dev` đạt. Còn: chơi thử cảm giác tay, quyết có giới hạn độ nghiêng thân (bậc thang Đền 34°) không. [GM-17](plan/sd-12-gunny-mechanics.md#gm-17--góc-lực-và-thước-lực-theo-ddtank41)
@@ -86,6 +88,19 @@ Cập nhật 2026-12-15. Bảng dưới là trạng thái từng hạng mục. V
 | SD-05 · SD-11 | Chín vũ khí và vị trí đeo | Đã tích hợp local, cân bằng chờ chơi thử | Chọn chín món cho hai ghế, giữ tay trống khi bò và chờ, đeo theo hình dáng. Có giới hạn góc, hố, phòng thủ, chí mạng, Pow và lợi thế Nhanh theo cấu hình thử. [Kế hoạch](plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) |
 | SD-11 | Ba vũ khí chính của demo | Đã tích hợp local | Pháo, Lựu Đạn và Sấm Sét có thể chọn ở cả hai ghế phòng Công bằng; Chỉ số thật tôn trọng sở hữu P1. Công bằng giữ chỉ số chuẩn và đặc tính gốc vũ khí. Hồ sơ cũ giữ món ẩn và cấp rèn. Ngoại hình chốt 2026-12-04: ống pháo hoa, lựu đạn chốt cam, súng ngắn, đeo chéo lưng; hiệu ứng Lựu Đạn đã duyệt và tích hợp, còn kiểm render. [Phạm vi demo và phần chờ](plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) |
 
+## Phản hồi chơi thử 2026-12-15
+
+Các mục dưới đây là phản hồi của người chơi, chưa xác minh nguyên nhân hoặc triển khai.
+
+| Mã | Phản hồi và tiêu chí nghiệm thu |
+| --- | --- |
+| SD-05 · SD-12 · Góc khi bò trên dốc | Khi bò giữa dốc, góc hiển thị sai. Tái hiện khi lên và xuống dốc, cả hai hướng; góc hiển thị phải nhất quán với hướng bắn thực tế trong và sau khi bò. Đối chiếu GM-17 và phân biệt góc ngắm với độ nghiêng thân trước khi chọn cách sửa. |
+| SD-09 · Vùng sát thương và rãnh đục | Vùng sát thương lớn hơn rãnh đục khá nhiều. Đo phạm vi sát thương và rãnh thực tế theo loại đạn, vị trí nổ; xác định chênh lệch so với luật hiện hành và thống nhất mức mong muốn trước khi chỉnh. |
+| SD-02 · SD-11 · Vòng +12 ở Phòng chờ | Khi vào phòng, nhân vật có vòng sáng +12 trông quá to. Thử giảm kích thước hiển thị ở Phòng chờ 15%, so trước/sau và kiểm không tràn hoặc che nội dung ở 960×540 và 640×360; chờ người dùng đánh giá. |
+| SD-02 · SD-12 · Góc khi hai nhân vật ở sát nhau | Khi hai nhân vật đứng cạnh nhau, hiển thị góc bị glitch. Tái hiện cả hai ghế, hướng quay và trường hợp đứng chồng; góc của người đang ngắm phải ổn định, đọc được và khớp hướng bắn. |
+| SD-07 · SD-12 · Tốc độ dịch chuyển sau Bay | Dịch chuyển sau Bay còn chậm. Tra DDTank41 theo hướng dẫn nguồn tham khảo, ghi repo, commit, đường dẫn và hàm; đo các pha trước/sau rồi đề xuất nhịp phù hợp và kiểm chuyển lượt sau khi đáp. |
+| SD-11 · Ẩn trang phục | Cần cơ chế ẩn trang phục cho nhân vật. Xác định phạm vi ẩn, nơi bật/tắt và cách lưu với người dùng khi thiết kế; nghiệm thu phải có thể ẩn và hiện lại theo phạm vi đã chốt, giữ nguyên trang bị và chỉ số. |
+
 ## Phản hồi chơi thử 2026-12-14
 
 Các mục sau là quan sát của người chơi, chưa xác minh nguyên nhân. Khi bắt đầu từng mục, tái hiện và ghi cấu hình, sân, nhân vật, hướng nhìn và các bước liên quan; giữ luật trận độc lập giao diện.
@@ -104,6 +119,8 @@ Các mục sau là quan sát của người chơi, chưa xác minh nguyên nhân
 | SD-02 · Nhân vật ở Sảnh | **Đã sửa, commit `c0dc49a`.** Bản đồ Sảnh không vẽ nhân vật; người dùng chốt vùng đo là khung chân dung của thẻ Nhân vật (mở từ dock Sảnh, 159×185). Nhân vật chỉ cao ~55% khung vì `FigureStage.FIT_SHARE` 0,75 áp cho mọi khung. `FigureStage.layout` thêm tham số `share`; thẻ Nhân vật dùng `PERSON_SHARE` 1,0 (`ui/player_menu.gd`), nhân vật cao ~70% khung (73% tính cả đĩa), mũ Tù Trưởng vẫn cách mép trên ~7 px. Túi, Cửa hàng, Phòng chờ giữ 75%. Đã chụp 960×540 và 640×360, không che chữ hay nút; `ui_smoke` đạt. Còn: chơi thử. |
 
 ## Bàn giao
+
+- **2026-12-15 · Phản hồi chơi thử** — Đã ghi sáu mục và tiêu chí tại [danh sách trên](#phản-hồi-chơi-thử-2026-12-15); chưa tái hiện, sửa, tra DDTank41 hay chạy kiểm thử. Tiếp: xác minh từng ca, thử vòng +12 nhỏ hơn 15% ở Phòng chờ và làm rõ phạm vi ẩn trang phục khi thiết kế.
 
 - **2026-12-15 · SD-02 · Bốn icon khóa (commit `f1b27b0` trên `sd-02/icon-khoa`, merge vào `dev`, đã push)** — Cổng A chốt cột phải icon trần, giữ cuộn giấy, vẽ lại Bạn bè; cổng B duyệt và bỏ lớp mờ 0,42 cho ô đã xám. Tích hợp `art/ui/dock/dock_quest.png`, `dock_friends.png`, `art/ui/side/`, `Hud.side_button` thay `round_button`, xóa bốn glyph và đĩa dự phòng; ô khóa tạm của Phòng vẫn mờ. Test `ui_smoke`, `dock_pages` (thêm kiểm mọi ô có hình), `room_dock` đạt. Ảnh `captures/2026-12-15/side-icon/out/tich-hop/` của checkout chính. Tiếp: Codex vẽ lại Bạn bè theo prompt trong `PROMPTS.md`, rồi cắt lại và chụp lại. [Thiết kế](design/hub-and-hud.md#bốn-icon-khóa-nhiệm-vụ-bạn-bè-sự-kiện-xếp-hạng-2026-12-15)
 - **2026-12-15 · SD-09 · Độ nét map, Bước 1 (commit `3db19a2`, merge vào `dev` `08c0dee`, đã push)** — Map 1 texel/đơn vị bị GPU phóng 2× ở 1080p (0,5 texel/px) cạnh nhân vật 4–5,5. Đã đối chiếu DDTank41 (vẽ 1:1) và gunny-online (đổi cỡ sẵn). Người dùng duyệt hai cổng (mức `min`, giữ gờ viền hố).

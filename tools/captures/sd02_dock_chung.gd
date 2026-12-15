@@ -1,0 +1,48 @@
+extends SceneTree
+
+## Capture the shared dock over every page it serves (docs/design/hub-and-hud.md, "Thanh dock trên
+## các trang"): Lobby and Room, each with the bag, shop, forge and character pages open.
+## Run with tools/capture-script.sh res://tools/captures/sd02_dock_chung.gd [output-dir].
+const SIZES := [Vector2i(960, 540), Vector2i(640, 360)]
+const PAGES := ["bag", "shop", "forge", "person"]
+var out_dir := ""
+
+
+func _save(name: String) -> void:
+	for size in SIZES:
+		root.size = size
+		for frame in 8:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var path := "%s/%s-%d.png" % [out_dir, name, size.x]
+		root.get_texture().get_image().save_png(path)
+		print("Saved ", path)
+
+
+func _pages(scene: Control, prefix: String) -> void:
+	await _save("%s-00-home" % prefix)
+	for index in PAGES.size():
+		scene.player_menu.open_from_dock(PAGES[index])
+		await _save("%s-%02d-%s" % [prefix, index + 1, PAGES[index]])
+	scene.player_menu.close_page()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	out_dir = args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://captures")
+	var lobby: Control = load("res://ui/lobby.tscn").instantiate()
+	root.add_child(lobby)
+	await process_frame
+	await _pages(lobby, "sanh")
+	lobby.queue_free()
+	await process_frame
+	var hub: Control = load("res://ui/hub.tscn").instantiate()
+	hub.mode = 0
+	root.add_child(hub)
+	await process_frame
+	await _pages(hub, "phong")
+	quit()
+
+
+func _initialize() -> void:
+	_run.call_deferred()

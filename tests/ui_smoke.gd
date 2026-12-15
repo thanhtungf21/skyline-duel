@@ -1606,7 +1606,13 @@ func _check_lobby() -> void:
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
 	var shop = menu.shop
 	_check(menu.current_page == "shop" and shop.visible and not browser.visible and shop.section == "featured"
-		and not menu.toolbar_panel.visible, "The toolbar opens the full-screen shop on Featured")
+		and menu.toolbar_panel.visible, "The toolbar opens the full-screen shop on Featured")
+	# SD-02 2026-12-15: the dock stays on Túi and Cửa hàng, in the strip under the page (DDTank41 MainToolBar).
+	for tile: Control in [menu.person_tile, menu.toolbar.bag, menu.toolbar.shop, menu.toolbar.forge]:
+		_check(tile.visible and tile.get_global_rect().position.y >= 480.0 and tile.get_global_rect().end.y <= 540.0,
+			"The %s tile sits in the strip under the full-screen shop" % tile.name)
+	_check(menu.toolbar.shop.button_pressed and not menu.toolbar.settings.visible,
+		"The shop tile reads as open and the gear stays hidden over the shop")
 	var today := Shop.featured(shop.day)
 	var today_ids := PackedStringArray([today.hero]) + PackedStringArray(today.deals)
 	_check(shop.bulk_rows[0].visible and shop.bulk_ids == PackedStringArray(shop.BULK) and Catalog.item(today.hero).slot_type == "outfit"

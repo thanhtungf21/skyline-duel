@@ -141,7 +141,8 @@ static func held_art(id: String, hand: Dictionary, pow_shot: bool) -> Dictionary
 	var key := "held_pow" if pow_shot and hand.has("held_pow") else "held"
 	if hand.has(key):
 		var held: Dictionary = hand[key]
-		return {"texture": _texture_at(held.texture), "grip": _point(held.grip), "scale": float(held.scale),
+		var texture = held.texture
+		return {"texture": texture if texture is Texture2D else _texture_at(texture), "grip": _point(held.grip), "scale": float(held.scale),
 			"turn": float(held.get("turn", 0.0))}
 	var art: Dictionary = Catalog.DATA.data.art["weapon_" + id]
 	return {"texture": Catalog.texture("weapon_" + id), "grip": _point(art.grip) - Vector2(art.region[0], art.region[1]),

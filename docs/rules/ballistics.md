@@ -30,6 +30,7 @@ Hai cách đặt điểm phóng theo cấu hình vũ khí:
 
 - **Có `launch_point`** — Lấy mốc cục bộ quay phải của dáng cầm. Với vũ khí ném, thân có dáng quỳ dùng mốc riêng của thân. Cả vũ khí ném lẫn súng cầm tay cộng **2,0 đơn vị vào Y** khi tạo loadout để bù `GROUND_SINK`. Ví dụ Lu Gạch của Phi công nhận (15,0; −22,25), Nhẫn Giả Gió nhận (21,4; −6,6). Mốc cục bộ phải nằm **ngoài `HITBOX`** của người ném (nửa rộng 14): luật không miễn trừ người ném, đạn sinh trong hitbox sẽ trúng chính họ ngay bước đầu. Test `_check_launch_clears_own_hitbox` chặn việc này.
 - **Không có `launch_point`** — Dùng `MatchRules.MUZZLE_OFFSET` (31; −17), lật X khi quay trái.
+- **Đạn Bay** — Máy bay giấy luôn rời tay ném, dù đang cầm vũ khí gì, như DDTank41 ném đạn 3 bằng động tác ném (SD-11). Loadout ghi `throw_launch_point` theo thân, gồm mốc thả tay của thân quỳ hoặc (21,4; −8,6) cho thân khác, cộng 2,0 vào Y. Phát đang bay đọc loại đạn của loạt (`_volley_ammo`), không đọc ô đạn hiện tại.
 
 Với mốc tường minh, `MatchRules.muzzle_at` lật X theo hướng mặt, xoay vectơ theo **góc** của `ground_contact(index)` rồi cộng vị trí chân theo luật. Góc ngắm và hướng bay vẫn tính theo phương ngang sân. Luật chỉ đọc số đã có trong loadout. Vạch rải, đường bắn thử và phát đạn đầu dùng cùng điểm phóng. Loạt +1/+2 đọc góc ngắm ở từng phát. [Kiểm thử mốc trên dốc](../../tests/match_rules_items.gd)
 

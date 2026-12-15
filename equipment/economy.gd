@@ -223,12 +223,16 @@ static func weapon_config(loadout: Dictionary) -> Dictionary:
 	var weapon := Catalog.weapon(loadout)
 	var combat: Dictionary = weapon.get("combat", {}).duplicate(true)
 	combat.merge(weapon.get("hold", {}).duplicate(true), true)
-	if HandLayer.weapon(weapon).get("action") == "throw":
-		var look := Catalog.ProfileArt.look(Catalog.fitting_look(loadout))
-		var body: int = look.get("body", -1)
-		if Catalog.StyleB.applies(look) and HandLayer.can_kneel(body):
-			var point := HandLayer.throw_release(body)
-			combat.launch_point = [point.x, point.y]
+	# Where this body's throw lets go: thrown weapons launch there, and so does the Bay plane whatever
+	# the weapon (SD-11, MatchRules.muzzle_offset).
+	var throw_point := HandLayer.throw_release(-1)
+	var look := Catalog.ProfileArt.look(Catalog.fitting_look(loadout))
+	var body: int = look.get("body", -1)
+	if Catalog.StyleB.applies(look) and HandLayer.can_kneel(body):
+		throw_point = HandLayer.throw_release(body)
+		if HandLayer.weapon(weapon).get("action") == "throw":
+			combat.launch_point = [throw_point.x, throw_point.y]
+	combat.throw_launch_point = [throw_point.x, throw_point.y + AvatarRig.GROUND_SINK]
 	var launch: Array = combat.get("launch_point", [])
 	if launch.size() == 2:
 		combat.launch_point = [launch[0], float(launch[1]) + AvatarRig.GROUND_SINK]

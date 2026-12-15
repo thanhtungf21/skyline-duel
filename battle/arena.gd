@@ -540,6 +540,9 @@ func _advance_rigs() -> void:
 		rigs[index].advance_weapon(MatchRules.STEP, match_state.phase == MatchRules.Phase.AIM
 			and charge_source != ChargeSource.NONE and index == match_state.active)
 		rig_feet[index] = feet
+		# SD-11 draft: the Bay shot throws the paper plane from the hand (DDTank41/Gunny throw pose).
+		rigs[index].fly_throw = match_state.ammo == MatchRules.Ammo.TELEPORT and (index == match_state.active
+			or (match_state.phase == MatchRules.Phase.FLIGHT and index == volley_shooter))
 
 
 func _advance_aim() -> void:

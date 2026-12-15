@@ -5,6 +5,15 @@ const Rules = preload("res://battle/match_rules.gd")
 const HandLayer = preload("res://equipment/hand_layer.gd")
 const BAY_PLANE = preload("res://art/items/teleport_plane.png")
 const BAY_PLANE_REGION := Rect2(154, 52, 1548, 720)
+## Bay in the hand (SD-11 draft, 2026-12-15): the B throw strip holds the paper plane by its keel while
+## the equipped weapon stays slung, like DDTank41 (ball 3 has ActionType 0, the throw action) and Gunny
+## Java (`throwingActor` forces the throw pose, `drawHeldItem` draws the plane at the throw hand).
+## The plane comes off the back like Lu Gạch's brick; grip is in plane-region pixels, nose to the right.
+const FLY_HAND := {"action": "throw", "angle": 8, "back_angle": 0, "back_mount": [-9.0, -17.0],
+	"carry": "stay", "over_head": true, "held": {"grip": [520, 480], "scale": 0.018, "turn": -20}}
+## Set by the arena while the seat's shot is the Bay plane.
+var fly_throw := false
+static var _fly_plane: AtlasTexture
 const STRAP_SHADOW := Color("#26282e")
 const STRAP_LEATHER := Color("#b18554")
 const STRAP_BRASS := Color("#ffce80")
@@ -55,7 +64,31 @@ func _weapon_id() -> String:
 	return Catalog.weapon(loadout).get("combat", {}).get("id", "standard")
 
 
+## The hand layer data of the shot: the Bay plane while `fly_throw` is set on a B body that can throw,
+## else the equipped weapon's catalog "hand".
+func _hand() -> Dictionary:
+	var fly := _fly_hand()
+	return fly if not fly.is_empty() else HandLayer.weapon(Catalog.weapon(loadout))
+
+
+func _fly_hand() -> Dictionary:
+	if not fly_throw:
+		return {}
+	var look := _profile_look()
+	if not (StyleB.applies(look) and HandLayer.applies(look.body)):
+		return {}
+	if _fly_plane == null:
+		_fly_plane = AtlasTexture.new()
+		_fly_plane.atlas = BAY_PLANE
+		_fly_plane.region = BAY_PLANE_REGION
+	var hand := FLY_HAND.duplicate(true)
+	hand.held.texture = _fly_plane
+	return hand
+
+
 func _timing(id: String) -> Vector3:
+	if fly_throw and not _fly_hand().is_empty():
+		return MOTION.brick
 	return MOTION.get(id, Vector3(DRAW_TIME, ACTION_HOLD, ACTION_RETURN))
 
 
@@ -90,7 +123,8 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 	var style: String = WeaponArt.item(id).get("style", "barrel")
 	var action := travel >= 0.26
 	var look := _profile_look()
-	var hand := HandLayer.weapon(Catalog.weapon(loadout))
+	var hand := _hand()
+	var flying_plane := not _fly_hand().is_empty()
 	# MB-19: B bodies with a hand layer hold the weapon in the hand strip from the first frame of the
 	# charge to the end of the return.
 	var hand_layer: bool = not hand.is_empty() and StyleB.applies(look) and HandLayer.applies(look.body)
@@ -196,7 +230,7 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 		_draw_attachment(canvas, p, style)
 	if alive and action and hand_layer:
 		_draw_hand_layer(canvas, p, id, hand, entry, charging, scale_factor, options)
-		if id == "lightning" and charging and travel >= 0.86:
+		if id == "lightning" and charging and travel >= 0.86 and not flying_plane:
 			WeaponArt.staff_charge(canvas, local * tip, aim, options.get("charge", 0.0),
 				_charge_age, reduced_motion, options.get("pow", false))
 	elif alive and action:
@@ -207,7 +241,7 @@ func _draw_weapon_pose(canvas: CanvasItem, feet: Vector2, facing: float, angle: 
 				charging, fired)
 		else:
 			_draw_fixed_hold(canvas, p, local, id, transfer, travel, front)
-		if id == "lightning" and charging and travel >= 0.86:
+		if id == "lightning" and charging and travel >= 0.86 and not flying_plane:
 			WeaponArt.staff_charge(canvas, local * tip, aim, options.get("charge", 0.0),
 				_charge_age, reduced_motion, options.get("pow", false))
 	if not look.is_empty():
@@ -457,7 +491,7 @@ func _draw_hand_layer(canvas: CanvasItem, p: Dictionary, id: String, hand: Dicti
 		# A short thrown item (Lu Gạch) would vanish behind the head while winding up: it is raised
 		# beside the cheek, drawn after the head (_draw_weapon_pose).
 		# Sấm Sét Pow charge: gold rim round the staff (the tip glow turns gold too, WeaponArt.staff_charge).
-		if id == "lightning" and charging and _pow_held:
+		if id == "lightning" and charging and _pow_held and not hand.has("held"):
 			held.outline = WeaponArt.STAFF_GLOW_POW.rim
 			held.outline_width = 0.9
 		var glow := {}
@@ -509,7 +543,7 @@ func _draw_held_with_glow(canvas: CanvasItem, world: Transform2D, held: Dictiona
 
 
 func kneeling_throw() -> bool:
-	if HandLayer.weapon(Catalog.weapon(loadout)).get("action") != "throw":
+	if _hand().get("action") != "throw":
 		return false
 	var look := _profile_look()
 	return StyleB.applies(look) and HandLayer.can_kneel(look.body)
@@ -522,6 +556,8 @@ func fixed_pose() -> Dictionary:
 	var hold: Dictionary = Catalog.weapon(loadout).get("hold", {})
 	var point: Array = hold.get("launch_point", [])
 	var hand: Dictionary = hold.get("hand", {})
+	if not _fly_hand().is_empty():
+		hand = _fly_hand()
 	if kneeling_throw():
 		return _hand_pose(hand, HandLayer.throw_release(_profile_look().body), "nem_ngam_nua", 4.0)
 	if not hand.is_empty() and not hand.has("held") and point.size() == 2:

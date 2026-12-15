@@ -413,8 +413,10 @@ func _run() -> void:
 		"F uses Bay and shows it above the power ruler")
 	_check(arena.hud.dial_min == 0.0 and arena.hud.dial_max == 90.0, "Bay activates the expanded angle range")
 	arena._advance_rigs()
-	_check(arena.rigs[shooter]._weapon_id() == Catalog.weapon(arena.rigs[shooter].loadout).combat.id,
-		"Bay keeps the equipped weapon in hand, like DDTank41 (only the shell is a paper plane)")
+	var bay_rig = arena.rigs[shooter]
+	_check(bay_rig.fly_throw and bay_rig._hand().get("action") == "throw" and bay_rig._hand().has("held")
+		and bay_rig._weapon_id() == Catalog.weapon(bay_rig.loadout).combat.id,
+		"Bay throws the paper plane from the hand while the equipped weapon stays slung, like DDTank41")
 	_key(KEY_F, true)
 	_key(KEY_F, false)
 	_check(arena.match_state.item_used(Rules.Item.TELEPORT), "F does not cancel a used Bay")

@@ -1162,14 +1162,14 @@ func _settle(index: int) -> void:
 
 
 ## Move the shooter to the first valid standing spot at the landing point,
-## stepping back toward the shooter when the spot is inside a wall or the opponent.
+## stepping back toward the shooter when the spot is inside a wall. The shooter may land on the opponent,
+## like DDTank41 (SimpleBomb BombType.FLY sets the owner at the blast point).
 func _teleport_to(point: Vector2) -> void:
 	var half_width := FIGHTER_SIZE.x / 2.0
 	var from := feet[active]
 	var back := signf(from.x - point.x)
 	if back == 0.0:
 		back = -1.0 if active == 0 else 1.0
-	var opponent := fighter(1 - active)
 	var offset := 0.0
 	while offset <= TELEPORT_SEARCH:
 		var x := clampf(point.x + back * offset, half_width, WIDTH - half_width)
@@ -1180,8 +1180,6 @@ func _teleport_to(point: Vector2) -> void:
 			continue
 		var spot := Vector2(x, ground)
 		var body := _fighter_at(spot)
-		if body.intersects(opponent):
-			continue
 		var blocked := false
 		for shape: Rect2 in terrain:
 			if body.intersects(shape):

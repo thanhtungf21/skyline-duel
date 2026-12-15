@@ -465,7 +465,7 @@ Mã gán điểm cuối của bước mà không kiểm lại, nên có thể l�
 - **Ra ngoài sân.** Đứng yên chỗ cũ [Đ].
 - **Đáp mà dưới không có đất.** Rơi chết ([`LivingFallingAction`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Actions/LivingFallingAction.cs#L45-L52)) [Đ].
 
-**So với Skyline.** Dịch chuyển (`_teleport_to`) dò lùi từng bước tìm chỗ có mặt đỡ, không lẫn vào địa hình và không đè lên đối thủ. Nếu không tìm được chỗ thì đứng yên. Cách này chặt hơn DDTank và tránh được lỗi kẹt trong đất.
+**So với Skyline.** Dịch chuyển (`_teleport_to`) dò lùi từng bước tìm chỗ có mặt đỡ và không lẫn vào địa hình. Nếu không tìm được chỗ thì đứng yên. Cách này chặt hơn DDTank và tránh được lỗi kẹt trong đất. Từ phản hồi chơi thử 2026-12-14, Skyline cũng cho đáp đè lên đối thủ như DDTank.
 
 ### Bò
 
@@ -479,5 +479,5 @@ Skyline đã theo cách này từ `a27be20`.
 ### Điểm đáng cân nhắc
 
 1. **Hitbox người chơi.** DDTank dùng 30×30, Skyline dùng 28×42. Khác biệt này ảnh hưởng tỉ lệ trúng khi đạn bay sát đầu. Nên chốt cùng việc rà hitbox khi bò qua lỗ hổng (SD-09).
-2. **Dịch chuyển đè lên đối thủ.** Bò đã được đi xuyên, nhưng dịch chuyển vẫn tránh đáp lên đối thủ. Cần chốt có cho đè như DDTank không.
+2. **Dịch chuyển đè lên đối thủ.** Đã chốt cho đè như DDTank (2026-12-15).
 3. **Đạn có kích thước 6×6.** Skyline coi đạn là một điểm, nên hụt khi sượt mép. Thêm bề rộng đạn sẽ làm trúng dễ hơn một chút. Chỉ đổi nếu chơi thử thấy trúng quá khó.

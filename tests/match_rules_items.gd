@@ -717,7 +717,8 @@ func _check_teleport() -> void:
 	var landed := state.feet[0]
 	_check(_count(events, "teleport") == 1 and landed != Maps.spawn(Maps.DEFAULT_MAP, 0), "Teleport moves the shooter")
 	_check(state.health[1] == Rules.MAX_HP and state.rage[1] == 0, "Teleport deals no damage")
-	_check(not state.fighter(0).intersects(state.fighter(1)), "Teleport never lands inside the opponent")
+	_check(state.fighter(0).intersects(state.fighter(1)) and landed.y == state.feet[1].y,
+		"A Fly shell that hits the opponent lands the shooter on them, like DDTank41")
 	_check(landed.x < state.feet[1].x, "Teleport steps back toward the shooter's side")
 	_check(state.teleport_turns_left(0) == 1 and state.charges_left(Item.TELEPORT) == 1,
 		"Firing starts the shooter's cooldown and leaves the other seat's charge ready")

@@ -41,9 +41,9 @@ func _run() -> void:
 
 	# A 45° shot in flight: the camera leads the bullet.
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.47
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	await _steps(arena, 55)
 	for size in [Vector2i(960, 540), Vector2i(640, 360)]:
 		await _save("03-dan-bay", size)

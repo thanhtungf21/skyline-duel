@@ -115,13 +115,17 @@ static func item(item_id: String) -> Dictionary:
 	return _definitions.get(item_id, {})
 
 
+## The standard test characters (user, 2026-12-15): both wear the model B Pilot set, the one outfit
+## drawn for every B pose. P1 is male with Short hair under the Pilot hat; P2 is female, bare-headed
+## with Bob hair so the female head and hair read in every match.
 static func starter(index := 0) -> Dictionary:
-	var loadout := clothing_parts("shirt_pilot" if index == 0 else "shirt_utility")
-	loadout.merge({"hair": "hair_short",
-		"glasses": "glasses_round" if index == 0 else "glasses_gala",
+	var loadout := clothing_parts("shirt_pilot")
+	loadout.merge({"hair": "hair_short" if index == 0 else "hair_bob",
 		"weapon": DEMO_DEFAULT_WEAPON if index == 0 else "weapon_cannon"})
 	if index == 0:
 		loadout.hat = "piece_outfit_male_pilot_hat"
+	else:
+		loadout.frame = "female"
 	return loadout
 
 

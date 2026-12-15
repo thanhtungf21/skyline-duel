@@ -43,8 +43,8 @@
     "carry_flip": true,
     "mount_turn": -2.35619,
     "mount_shift": [
-      -6.0,
-      -2.5
+      1.0,
+      4.5
     ],
     "side_turn": -0.25,
     "side_shift": [

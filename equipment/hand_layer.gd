@@ -141,7 +141,8 @@ static func held_art(id: String, hand: Dictionary, pow_shot: bool) -> Dictionary
 	var key := "held_pow" if pow_shot and hand.has("held_pow") else "held"
 	if hand.has(key):
 		var held: Dictionary = hand[key]
-		return {"texture": _texture_at(held.texture), "grip": _point(held.grip), "scale": float(held.scale),
+		var texture = held.texture
+		return {"texture": texture if texture is Texture2D else _texture_at(texture), "grip": _point(held.grip), "scale": float(held.scale),
 			"turn": float(held.get("turn", 0.0))}
 	var art: Dictionary = Catalog.DATA.data.art["weapon_" + id]
 	return {"texture": Catalog.texture("weapon_" + id), "grip": _point(art.grip) - Vector2(art.region[0], art.region[1]),
@@ -160,8 +161,34 @@ static func draw_held(canvas: CanvasItem, world: Transform2D, art: Dictionary, h
 		_draw_assembling(canvas, base, art, float(art.assemble), tint)
 		return
 	canvas.draw_set_transform_matrix(base)
+	if art.has("outline"):
+		# Pow rim (Sấm Sét charge): the item's silhouette in one colour, nudged round it by `outline_width`
+		# battle units, under the item.
+		var rim: Color = art.outline
+		var step := float(art.get("outline_width", 1.0)) / float(art.scale)
+		var shape := silhouette(texture)
+		for k in 8:
+			canvas.draw_texture(shape, -art.grip + Vector2.from_angle(TAU * k / 8.0) * step, Color(rim, rim.a * tint.a))
 	canvas.draw_texture(texture, -art.grip, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+static var _silhouettes := {}
+
+
+## White copy of `texture` keeping only its alpha, cached per texture: modulated, it draws a flat rim.
+static func silhouette(texture: Texture2D) -> Texture2D:
+	var key := texture.get_rid()
+	if not _silhouettes.has(key):
+		var image := texture.get_image()
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		for y in image.get_height():
+			for x in image.get_width():
+				image.set_pixel(x, y, Color(1, 1, 1, image.get_pixel(x, y).a))
+		_silhouettes[key] = ImageTexture.create_from_image(image)
+	return _silhouettes[key]
 
 
 ## Pow lobes locking together (Boomerang): the texture splits into four quadrants round its centre that

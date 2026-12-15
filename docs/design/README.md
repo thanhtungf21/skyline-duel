@@ -19,7 +19,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Prompt thanh buff của lượt bắn (Nộ)](pow-buff-strip-prompt.md) — Hiện trạng dải "Đang bật", trạng thái cần vẽ cho cả hai bên, ràng buộc và prompt giao thiết kế (SD-11 HK-2).
 - [Thiết kế gameplay 1v1 đã duyệt](../plan/sd-08-gunny-core-systems.md) · [Cấu hình demo và dữ liệu](../plan/sd-05-demo-data.md).
 - [Review gameplay 1v1](gameplay-review-1v1.md) — Bản đối chiếu luật cũ với Gunny PC/DDTank và căn cứ của các quyết định cân bằng.
-- [Cơ chế trận so với DDTank41 và gunny-online](so-sanh-co-che-tran-ddtank-gunny.md) — Delay, +1/+2, đạn Băng, trần sát thương, sát thương mép nổ, góc cộng dốc, cách DDTank41 triển khai từng đạo cụ, bộ vũ khí và đạo cụ chuẩn để test, Sấm Sét so với DDTank41 (việc còn thiếu, cần vẽ), có đường dẫn mã và việc đề xuất.
+- [Cơ chế trận so với DDTank41 và gunny-online](so-sanh-co-che-tran-ddtank-gunny.md) — Delay, +1/+2, đạn Băng, trần sát thương, sát thương mép nổ, góc cộng dốc, cách DDTank41 triển khai từng đạo cụ, bộ vũ khí và đạo cụ chuẩn để test, Sấm Sét so với DDTank41 (việc còn thiếu, cần vẽ), đường bay, va chạm, đạo cụ Bay và bò xuyên người, có đường dẫn mã và việc đề xuất.
 - [Định hướng mở rộng trận sau mốc 1v1](gunny-reference-sources.md#định-hướng-mở-rộng-trận) — Đào hố và xử thua khi rơi, đạo cụ hỗ trợ, rương trong trận, vũ khí phụ và pet.
 - [Nhân vật và bản đồ](characters-and-arena.md) — Cấu tạo chibi, điểm đặt chân và nòng, các lớp sân.
 - [Vũ khí Gunny: thông số, hình đạn và gợi ý mở rộng](vu-khi-gunny.md) — 19 vũ khí Gunny Java đối chiếu DDTank 4.1: chỉ số, BallList, luật gunny-online, cách đạn đổi hình khi Bpow và gợi ý cho Thương Cổ, Boomerang, Minotaure.
@@ -33,6 +33,8 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Tỉ lệ nam và nữ từ ảnh tham chiếu](nam-nu-ti-le-tham-chieu.md) — Số đo đầu nam, nữ theo H từ Gunny Java, kết luận cho đầu nữ B (MB-6).
 - [Skill icon đạo cụ](../skills/skyline-item-icon/SKILL.md) — Phong cách SD-07, brief, mẫu prompt, duyệt ở 19 px và tích hợp ô 192×192.
 - [Đánh giá map, chốt Đền Đỉnh Gió (2026-12-14)](map-danh-gia-2026-12-14.md) — Đối chiếu năm map với yêu cầu thiết kế và map cơ bản DDTank41, lý do lưu trữ ba map cũ.
+- [Độ nét trong trận: map so với nhân vật (2026-12-15)](do-net-tran-dau-2026-12-15.md) — Map 0,5 texel/px ở 1080p, nhân vật 4–5,5; đối chiếu DDTank41, gunny-online. Bước 1 đã tích hợp: lớp đất 2× (`tools/upscale_map_layers.py`), khoét hố trên luồng phụ.
+- [Phân tích map Dây điện (2026-12-15)](map-day-dien-phan-tich.md) — Cơ chế ba tầng dây mỏng của map DDTank41 1024 và hướng làm sân gốc tương tự cho Skyline.
 - [Skill thiết kế sân đấu](../skills/skyline-map-design/SKILL.md) — Quy chuẩn làm map đúc rút từ SD-09: hằng số và cơ chế đã đo, bố cục khối, tranh Codex, rà, cổng B, bảng bài học.
 - [Skill thiết kế trang bị Skyline Duel](../skills/skyline-equipment-art/SKILL.md) — Duyệt preview, đo vị trí đeo theo concept và đối chiếu cùng bộ phối trong Godot.
 - [Skill thiết kế nhân vật trong trận](../skills/skyline-ingame-character/SKILL.md) — Kích thước, hình bóng, ma-nơ-canh và phiếu nghiệm thu Godot cho trang phục và Set.

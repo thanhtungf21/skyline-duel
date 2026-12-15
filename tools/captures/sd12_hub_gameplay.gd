@@ -30,7 +30,7 @@ func _run() -> void:
 	for size in [Vector2i(960, 540), Vector2i(640, 360)]:
 		await _save("08-gameplay-dau-tran", size)
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	for i in 30:
 		await physics_frame
 	await _save("09-gameplay-tich-luc", Vector2i(960, 540))

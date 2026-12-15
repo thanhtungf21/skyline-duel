@@ -67,7 +67,7 @@ func _run() -> void:
 		"The first stat rule selects actual stats")
 	await _mouse_click(current_scene.fair_buttons[1].get_global_rect().get_center())
 	_check(current_scene.fair_mode and current_scene.fair_buttons[1].button_pressed
-		and not current_scene.fair_buttons[0].button_pressed and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "The room can switch to fair stats")
+		and not current_scene.fair_buttons[0].button_pressed and current_scene.seat_cards[0].get_node("Meta").text.ends_with("1000 HP"), "The room can switch to fair stats")
 	_check(current_scene.mode_buttons[0].button_pressed, "The stat rule does not change the mode tab")
 	_check(current_scene.get("weapon_selectors") == null and current_scene.fighter_loadouts[0].get("weapon")
 		== Profile.loadout(Profile.load_profile()).get("weapon"), "The room has no weapon picker and P1 takes the bag's weapon")
@@ -85,9 +85,10 @@ func _run() -> void:
 		"Khiêu chiến waits for P2 and says so under Bắt đầu")
 	await _mouse_click(room.map_buttons[Maps.Id.SKYTRAIN].get_global_rect().get_center())
 	_check(room.room_subtitle.text == "1v1 cùng máy", "Khiêu chiến says it is 1v1 on one machine")
-	var gap: float = room.play_caption.get_rect().position.y - room.play_button.get_rect().end.y
-	_check(gap >= 0.0 and gap <= 12.0 and room.play_caption.get_rect().get_center().x
-		== room.play_button.get_rect().get_center().x, "The blocking reason sits right under Bắt đầu")
+	var caption_rect: Rect2 = room.play_caption.get_rect()
+	var gap: float = room.play_button.get_rect().position.x - caption_rect.end.x
+	_check(gap >= 0.0 and gap <= 12.0 and caption_rect.position.y >= room.play_button.get_rect().position.y
+		and caption_rect.end.y <= room.play_button.get_rect().end.y, "The blocking reason sits right beside Bắt đầu")
 	_check(room.map_title.text == "Đoàn Tàu Mây", "Pointer selection updates the map briefing")
 	_check(not room.map_buttons[Maps.Id.WIND_TEMPLE].button_pressed, "Only one map is selected")
 	var train_button: Button = room.map_buttons[Maps.Id.SKYTRAIN]
@@ -95,7 +96,7 @@ func _run() -> void:
 		"Both map buttons fit above the room info")
 	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
 	_check(not room.play_button.disabled
-		and room.seat_cards[room.state.seat_of(1)].get_node("Ready").visible, "P2 Chuẩn bị unlocks Bắt đầu")
+		and room.guest_ready_button.text == "Đã chuẩn bị", "P2 Chuẩn bị unlocks Bắt đầu")
 	_check(room.play_caption.text == "2/2 sẵn sàng · Đoàn Tàu Mây", "A ready P2 shows 2/2 and the map")
 	room.map_buttons[Maps.Id.WIND_TEMPLE].grab_focus()
 	_key(KEY_ENTER, true)
@@ -142,8 +143,9 @@ func _run() -> void:
 	var numbered_buttons: Array[Button] = [items[Rules.Item.PLUS_TWO], items[Rules.Item.TRIPLE], items[Rules.Item.PLUS_ONE],
 		arena.hud.damage_buttons[1], arena.hud.damage_buttons[4], arena.hud.damage_buttons[0],
 		arena.hud.damage_buttons[3], arena.hud.damage_buttons[2]]
-	_check(not items[Rules.Item.FREEZE].visible and items[Rules.Item.FREEZE].get_parent() == arena.hud.support_panel,
-		"Freeze only appears in the lower group when carried")
+	_check(items[Rules.Item.FREEZE] == null and arena.hud.bag_buttons.size() == 3
+		and arena.hud.bag_buttons.all(func(slot: Button) -> bool: return slot.get_parent() == arena.hud.support_panel),
+		"The lower group holds the three bag slots, not fixed items (SD-02 4.3)")
 	var last_y := -1.0
 	for slot in numbered_buttons.size():
 		var button := numbered_buttons[slot]
@@ -157,17 +159,32 @@ func _run() -> void:
 		and not items[Rules.Item.TELEPORT].get_global_rect().intersects(arena.hud.power_strip.get_global_rect())
 		and not arena.hud.support_panel.get_global_rect().intersects(arena.hud.dock_bars[0].get_global_rect()),
 		"Bay sits by the dial and the center tools fit beside the meters")
+	var guard_rect: Rect2 = arena.hud.skill_buttons[Rules.Skill.GUARD].get_global_rect()
+	_check(arena.hud.skill_buttons[Rules.Skill.GUARD].get_parent() == items[Rules.Item.TELEPORT].get_parent()
+		and not guard_rect.intersects(items[Rules.Item.TELEPORT].get_global_rect())
+		and not guard_rect.intersects(arena.hud.power_strip.get_global_rect()),
+		"Khiên sits next to Bay on the left of the dock (SD-02 4.3)")
 	var hotkeys := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8]
 	for slot in hotkeys.size():
 		_key(hotkeys[slot], true)
 		_key(hotkeys[slot], false)
-		_check(arena.match_state.item_selected(numbered_items[slot]), "Digit %d selects the labeled item" % (slot + 1))
+		var item: int = numbered_items[slot]
+		var state: Rules = arena.match_state
+		_check(state.item_used(item), "Digit %d uses the labeled item" % (slot + 1))
+		var left := state.stamina[state.active]
 		_key(hotkeys[slot], true)
 		_key(hotkeys[slot], false)
-		_check(not arena.match_state.item_selected(numbered_items[slot]), "Digit %d deselects the labeled item" % (slot + 1))
+		if item == Rules.Item.PLUS_ONE or item == Rules.Item.PLUS_TWO:
+			_check(state.item_uses(item) == 2, "Digit %d uses +1/+2 a second time (SD-07 D7b)" % (slot + 1))
+		else:
+			_check(state.item_used(item) and state.stamina[state.active] == left,
+				"Digit %d pressed again neither cancels nor refunds (SD-07)" % (slot + 1))
+		state._clear_loadout()
+		state.stamina[state.active] = state.stamina_cap(state.active)
+		arena._refresh_hud()
 	_key(KEY_9, true)
 	_key(KEY_9, false)
-	_check(not arena.match_state.item_selected(Rules.Item.FREEZE), "Digit 9 does not select Freeze")
+	_check(not arena.match_state.item_used(Rules.Item.FREEZE), "Digit 9 does not select Freeze")
 	var spawn := Maps.spawn(Maps.DEFAULT_MAP, shooter)
 	var inward := 1 if shooter == 0 else -1
 	var inward_key := KEY_RIGHT if shooter == 0 else KEY_LEFT
@@ -235,14 +252,16 @@ func _run() -> void:
 	_check(is_equal_approx(arena.angle, angle_before + 1.0) and arena.hud.angle_label.text == "%d°" % roundi(angle_before + 1.0),
 		"Even a tap between frames adjusts and displays exactly one degree")
 	_key(KEY_DOWN, true)
-	await _frames(12)
-	_check(is_equal_approx(arena.angle, angle_before), "Holding an arrow pauses after the first step")
-	await _frames(16)
+	await _frames(4)
+	_check(is_equal_approx(arena.angle, angle_before), "Holding an arrow pauses 0.1 s after the first step (GM-17)")
+	# 25 frames held (0.42 s): repeats every 0.04 s from 0.1 s, so about eight more degrees.
+	await _frames(21)
 	_key(KEY_DOWN, false)
 	var repeated_angle: float = arena.angle
 	await _frames(8)
-	_check(is_equal_approx(repeated_angle, angle_before - 2.0) and is_equal_approx(arena.angle, repeated_angle),
-		"Held aim repeats slowly and stops immediately at key release")
+	var turned: float = angle_before - repeated_angle
+	_check(turned >= 7.0 and turned <= 9.0 and is_equal_approx(arena.angle, repeated_angle),
+		"Held aim turns 1° per 0.04 s like DDTank41 and stops immediately at key release (got %s°)" % turned)
 	var dial_transform: Transform2D = arena.hud.angle_dial.get_global_transform()
 	var dial_point: Vector2 = arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-58.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
 	await _mouse_click(dial_transform * dial_point)
@@ -332,15 +351,14 @@ func _run() -> void:
 	_mouse(ruler_point, false)
 	await _mouse_click(ruler_point, MOUSE_BUTTON_RIGHT)
 	_check(arena.hud.power_mark < 0.0 and arena.power == 0.0, "Right click clears the mark without charging")
-	var strip_center: Vector2 = strip_transform * arena.hud.POWER_BAR.get_center()
 	aim_ticks = arena.match_state.aim_ticks
-	_mouse(strip_center, true)
+	_key(KEY_SPACE, true)
 	await _frames(6)
-	_check(arena.power > 0.0, "Holding the power strip charges power")
-	_check(arena.match_state.aim_ticks == aim_ticks, "Pointer charging pauses the same clock")
-	_mouse(strip_center, false)
+	_check(arena.power > 0.0, "Holding Space charges power")
+	_check(arena.match_state.aim_ticks == aim_ticks, "Charging pauses the aim clock")
+	_key(KEY_SPACE, false)
 	await _frames(2)
-	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing the power strip fires")
+	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing Space fires")
 
 	arena._restart()
 	await _wait_for_turn_controls(arena)
@@ -355,44 +373,72 @@ func _run() -> void:
 		"Full rage updates the meter and enables the button")
 	await _mouse_click(arena.hud.rage_button.get_global_rect().get_center())
 	_check(arena.match_state.rage_armed and arena.hud.buff_rage.visible, "The rage button arms the next shot and shows the buff")
+	_check(arena.match_state.rage[shooter] == 0, "SD-07 D1: arming Pow empties the bar at once")
 	_key(KEY_Q, true)
 	_key(KEY_Q, false)
-	_check(not arena.match_state.rage_armed, "Q cancels an armed rage shot")
-	_check(not arena.hud.buff_panel.visible, "Canceling rage hides the empty buff strip")
+	await _frames(1)
+	_check(arena.match_state.rage_armed and arena.hud.rage_button.disabled, "Q cannot cancel an armed Pow (SD-07)")
+	_check(arena.hud.item_icons[Rules.Item.TRIPLE].locked and arena.hud.item_buttons[Rules.Item.TRIPLE].disabled
+		and "Pow" in arena.hud.item_buttons[Rules.Item.TRIPLE].tooltip_text,
+		"Pow locks x3: black and white with a padlock and a tooltip naming Pow")
+	_check(not arena.hud.item_icons[Rules.Item.PLUS_ONE].locked and not arena.hud.item_buttons[Rules.Item.PLUS_ONE].disabled,
+		"SD-07 D2: +1 stays usable after Pow")
 	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
 	_check(arena.hud.buff_items[Rules.Item.PLUS_ONE].is_visible_in_tree(),
 		"Clicking +1 in the vertical toolbar updates the buff strip")
 	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
-	_check(not arena.hud.buff_panel.visible, "Clicking the selected tool again clears its buff")
-	arena.match_state.item_charges[shooter][Rules.Item.TELEPORT] = 1
-	arena.match_state.item_charges[shooter][Rules.Item.FREEZE] = 1
-	arena.purchased_loadouts[shooter] = [Rules.Item.TELEPORT, Rules.Item.FREEZE]
-	arena.hud.set_carried_loadouts(arena.purchased_loadouts)
+	_check(arena.match_state.item_uses(Rules.Item.PLUS_ONE) == 2 and arena.hud.buff_panel.visible,
+		"Clicking +1 again uses it a second time instead of clearing it (SD-07 D7b)")
+	_check(arena.hud.item_buttons[Rules.Item.PLUS_ONE].disabled and not arena.hud.item_icons[Rules.Item.PLUS_ONE].locked
+		and arena.hud.item_icons[Rules.Item.PLUS_TWO].locked, "A full +1/+2/x3 group locks the unused slots only")
+	arena.match_state._clear_loadout()
+	arena.match_state.rage_armed = false
+	arena.match_state.stamina[shooter] = arena.match_state.stamina_cap(shooter)
+	var bags := [[], []]
+	bags[shooter] = [Rules.Item.TELEPORT, Rules.Item.FREEZE]
+	arena.match_state.set_bags(bags)
 	arena._refresh_hud()
 	var fly_button: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
-	var freeze_button: Button = arena.hud.item_buttons[Rules.Item.FREEZE]
-	_check(freeze_button.is_visible_in_tree() and not freeze_button.disabled, "Carried Freeze fills the spare bottom slot")
+	var freeze_button: Button = arena.hud.bag_buttons[1]
+	_check(freeze_button.is_visible_in_tree() and not freeze_button.disabled and arena.hud.bag_icons[1].item == Rules.Item.FREEZE
+		and arena.hud.bag_icons[0].item == Rules.Item.TELEPORT and arena.hud.bag_empty_labels[2].visible,
+		"Bag slots follow the room bag in order and an empty slot says Trống")
 	await _mouse_click(freeze_button.get_global_rect().get_center())
-	_check(arena.match_state.item_selected(Rules.Item.FREEZE), "The bottom slot selects carried Freeze")
-	await _mouse_click(freeze_button.get_global_rect().get_center())
+	_check(arena.match_state.item_used(Rules.Item.FREEZE) and arena.match_state.bag_spent[shooter][1],
+		"The bag slot uses carried Freeze")
+	_check(arena.hud.bag_buttons[0].disabled and arena.hud.bag_icons[0].locked, "Freeze locks the bought Bay slot")
+	await _mouse_click(arena.hud.bag_buttons[2].get_global_rect().get_center())
+	_check(arena.last_shot.begins_with("Ô túi 3 · Trống"), "Clicking an empty bag slot says why")
+	_key(KEY_1, true)
+	_key(KEY_1, false)
+	_check(arena.last_shot.begins_with("+2 · Không dùng cùng Băng"), "A locked number key says why on the feedback line")
+	_check(fly_button.disabled and arena.hud.item_icons[Rules.Item.TELEPORT].locked
+		and arena.hud.item_icons[Rules.Item.PLUS_ONE].locked, "Freeze locks Bay and +1")
 	_key(KEY_F, true)
 	_key(KEY_F, false)
-	_check(arena.match_state.item_selected(Rules.Item.TELEPORT) and arena.hud.buff_items[Rules.Item.TELEPORT].is_visible_in_tree(),
-		"F selects Bay and shows it above the power ruler")
-	arena._advance_rigs()
-	_check(arena.rigs[shooter].bay_equipped and not arena.rigs[1 - shooter].bay_equipped,
-		"Only the Bay user holds the paper plane")
+	_check(arena.match_state.item_used(Rules.Item.FREEZE) and not arena.match_state.item_used(Rules.Item.TELEPORT),
+		"F cannot swap a used Freeze for Bay")
+	arena.match_state._clear_loadout()
+	arena.match_state.stamina[shooter] = arena.match_state.stamina_cap(shooter)
+	arena._refresh_hud()
 	_key(KEY_F, true)
 	_key(KEY_F, false)
-	_check(not arena.match_state.item_selected(Rules.Item.TELEPORT), "F also deselects Bay")
+	await _frames(1)
+	_check(arena.match_state.item_used(Rules.Item.TELEPORT) and arena.hud.buff_items[Rules.Item.TELEPORT].is_visible_in_tree(),
+		"F uses Bay and shows it above the power ruler")
+	_check(arena.hud.dial_min == 0.0 and arena.hud.dial_max == 90.0, "Bay activates the expanded angle range")
 	arena._advance_rigs()
-	_check(not arena.rigs[shooter].bay_equipped, "Canceling Bay restores the equipped weapon")
-	await _mouse_click(fly_button.get_global_rect().get_center())
-	_check(arena.match_state.item_selected(Rules.Item.TELEPORT) and arena.hud.dial_min == 0.0 and arena.hud.dial_max == 90.0,
-		"The Bay button activates the expanded angle range")
-	await _mouse_click(fly_button.get_global_rect().get_center())
-	_key(KEY_3, true)
-	_key(KEY_3, false)
+	var bay_rig = arena.rigs[shooter]
+	_check(bay_rig.fly_throw and bay_rig._hand().get("action") == "throw" and bay_rig._hand().has("held")
+		and bay_rig._weapon_id() == Catalog.weapon(bay_rig.loadout).combat.id,
+		"Bay throws the paper plane from the hand while the equipped weapon stays slung, like DDTank41")
+	_key(KEY_F, true)
+	_key(KEY_F, false)
+	_check(arena.match_state.item_used(Rules.Item.TELEPORT), "F does not cancel a used Bay")
+	# SD-07 D3 would carry Bay's stamina into the pass delay; start the pass checks from a plain loadout.
+	arena.match_state._clear_loadout()
+	arena.match_state.stamina[shooter] = arena.match_state.stamina_cap(shooter)
+	arena._refresh_hud()
 	arena.match_state.rage[shooter] = 0
 	arena.match_state.wind = 2.1
 	await _mouse_click(arena.hud.pass_button.get_global_rect().get_center())
@@ -435,7 +481,7 @@ func _run() -> void:
 	_key(KEY_UP, false)
 	_check(arena.angle == guide_angle and arena.match_state.feet[shooter] == guide_feet,
 		"The open guide blocks keyboard aiming and movement")
-	_check(arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM and not arena.match_state.item_selected(Rules.Item.PLUS_ONE),
+	_check(arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM and not arena.match_state.item_used(Rules.Item.PLUS_ONE),
 		"Opening the guide cancels a charge and blocks firing and item shortcuts")
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
@@ -485,16 +531,20 @@ func _run() -> void:
 	_check(Economy.balance(Profile.load_profile(), "gold") == gold_before - Economy.BATTLE_ITEM_PRICE
 		and arena.match_state.item_charges[0].get(Rules.Item.FREEZE, 0) == 1,
 		"Starting the match charges the selected item and carries one use")
+	var freeze_slot: int = arena.match_state.bags[0].find(Rules.Item.FREEZE)
 	if arena.match_state.active != 0:
-		_check(not arena.hud.item_buttons[Rules.Item.FREEZE].visible, "P2 does not see P1's purchased Freeze")
+		_check(arena.hud.bag_buttons.all(func(slot: Button) -> bool: return slot.disabled),
+			"P2 does not see P1's purchased Freeze")
 		await _mouse_click(arena.hud.pass_button.get_global_rect().get_center())
 		await _wait_for_turn_controls(arena)
-	var bought_freeze: Button = arena.hud.item_buttons[Rules.Item.FREEZE]
+	var bought_freeze: Button = arena.hud.bag_buttons[freeze_slot]
 	_check(arena.match_state.active == 0 and bought_freeze.is_visible_in_tree() and not bought_freeze.disabled,
 		"P1's purchased Freeze appears when P1 can use it")
 	await _mouse_click(bought_freeze.get_global_rect().get_center())
-	_check(arena.match_state.item_selected(Rules.Item.FREEZE), "The purchased Freeze button works after entering from the room")
-	await _mouse_click(bought_freeze.get_global_rect().get_center())
+	_check(arena.match_state.item_used(Rules.Item.FREEZE), "The purchased Freeze button works after entering from the room")
+	arena.match_state._clear_loadout()
+	arena.match_state.stamina[0] = arena.match_state.stamina_cap(0)
+	arena._refresh_hud()
 	_check(arena.match_state.map_id == Maps.Id.SKYTRAIN and arena.get_node("Skytrain").visible,
 		"Skytrain selection opens its own arena")
 	_check(not arena.practice and "Chơi lại" in arena.hud.restart_button.tooltip_text, "Duel matches keep the duel HUD")
@@ -504,14 +554,15 @@ func _run() -> void:
 	_key(KEY_3, false)
 	_key(KEY_F, true)
 	_key(KEY_F, false)
-	_check(not arena.match_state.item_selected(Rules.Item.TELEPORT), "F respects the room item switch")
-	_check(arena.match_state.can_toggle_item(Rules.Item.PLUS_ONE), "Standard combat items are available without purchase")
-	_check(arena.match_state.can_toggle_item(Rules.Item.DAMAGE_30) and arena.hud.damage_buttons[0].visible,
+	_check(not arena.match_state.item_used(Rules.Item.TELEPORT), "F respects the room item switch")
+	_check(arena.match_state.can_use_item(Rules.Item.PLUS_ONE), "Standard combat items are available without purchase")
+	_check(arena.match_state.can_use_item(Rules.Item.DAMAGE_30) and arena.hud.damage_buttons[0].visible,
 		"Damage items stay available when match items are off")
 	arena._restart()
 	_check(arena.match_state.items_enabled and arena.match_state.item_charges[0].get(Rules.Item.FREEZE, 0) == 0,
 		"Restart does not restore purchased items")
-	_check(not arena.hud.item_buttons[Rules.Item.FREEZE].visible, "Restart clears the purchased Freeze slot")
+	_check(arena.hud.bag_empty_labels.all(func(label: Label) -> bool: return label.visible),
+		"Restart clears the purchased Freeze slot")
 	await _wait_for_turn_controls(arena)
 	await _check_practice_flow()
 	if not failed:
@@ -1019,16 +1070,74 @@ func _check_charge_cycle(arena) -> void:
 	arena._restart()
 	await _wait_for_turn_controls(arena)
 	var shooter: int = arena.match_state.active
-	var center: Vector2 = arena.hud.power_strip.get_global_transform() * arena.hud.POWER_BAR.get_center()
-	_mouse(center, true)
-	await _frames(peak_frames * 2 + 2)
+	_key(KEY_SPACE, true)
+	await _frames(peak_frames * 2 + 4)
 	_check(arena.match_state.turn == 2 and arena.match_state.phase == Rules.Phase.AIM and arena.power == 0.0
 		and arena.match_state.rage[shooter] == 0 and arena.match_state.flights.is_empty() and arena.hud.last_power < 0.0,
 		"Returning to zero loses exactly one duel turn without a projectile or manual-pass rage")
-	_mouse(center, false)
+	_key(KEY_SPACE, false)
 	await _frames(4)
 	_check(arena.match_state.turn == 2 and arena.match_state.phase == Rules.Phase.AIM,
-		"Releasing the expired pointer charge cannot fire on the new turn")
+		"Releasing the expired charge cannot fire on the new turn")
+	await _check_ddtank_controls(arena)
+
+
+## SD-12 GM-17: DDTank41 controls. Space alone charges in whole 1% steps (4.0 s to full), a click on the
+## ruler only moves the mark, W/S turn like ↑/↓ (1° at once, then 25° a second after 0.1 s), A/D walk, and
+## Space held while walking waits for the fighter to stop.
+func _check_ddtank_controls(arena) -> void:
+	arena._restart()
+	await _wait_for_turn_controls(arena)
+	_check(is_equal_approx(arena.CHARGE_SECONDS, 4.0), "The bar fills in 4.0 s (got %s)" % arena.CHARGE_SECONDS)
+	_key(KEY_SPACE, true)
+	var whole := true
+	for frame in 50:
+		await _frames(1)
+		whole = whole and is_equal_approx(arena.power * 100.0, roundf(arena.power * 100.0))
+	_check(whole and absf(arena.power - 0.20) <= 0.011, "Charging moves in whole percents, 1%% per 0.04 s (got %s after 50 frames)" % arena.power)
+	_key(KEY_SPACE, false)
+	await _frames(1)
+	_check(arena.match_state.phase == Rules.Phase.FLIGHT and is_equal_approx(arena.hud.last_power * 100.0,
+		roundf(arena.hud.last_power * 100.0)), "Space fires a whole percent")
+
+	arena._restart()
+	await _wait_for_turn_controls(arena)
+	var bar: Vector2 = arena.hud.power_strip.get_global_transform() * arena.hud.POWER_BAR.get_center()
+	_mouse(bar, true)
+	await _frames(30)
+	_check(arena.power == 0.0 and arena.charge_source == arena.ChargeSource.NONE and arena.hud.power_mark > 0.0,
+		"Holding the mouse on the track sets the mark and does not charge")
+	_mouse(bar, false)
+	await _frames(2)
+	_check(arena.match_state.phase == Rules.Phase.AIM, "Releasing the mouse on the track does not fire")
+
+	var start: float = clampf(45.0, arena.match_state.min_angle(), arena.match_state.max_angle() - 20.0)
+	arena._set_angle(start)
+	_key(KEY_W, true)
+	await _frames(1)
+	_check(is_equal_approx(arena.angle, start + 1.0), "W turns the gun up 1° at once")
+	await _frames(30)
+	var held: float = arena.angle - start
+	_check(held >= 10.0 and held <= 14.0, "Holding W turns about 25° a second after 0.1 s (got %s° in 0.5 s)" % held)
+	_key(KEY_W, false)
+	var top: float = arena.angle
+	_key(KEY_S, true)
+	_key(KEY_S, false)
+	await _frames(1)
+	_check(is_equal_approx(arena.angle, top - 1.0), "S turns the gun down 1°")
+
+	var feet: Vector2 = arena.match_state.feet[arena.match_state.active]
+	_key(KEY_D, true)
+	await _frames(6)
+	_check(arena.match_state.feet[arena.match_state.active] != feet, "D walks like →")
+	_key(KEY_SPACE, true)
+	await _frames(6)
+	_check(arena.charge_source == arena.ChargeSource.NONE and arena.power == 0.0, "Space waits while the fighter walks")
+	_key(KEY_D, false)
+	await _frames(6)
+	_check(arena.charge_source == arena.ChargeSource.KEYBOARD, "The held Space charges once the fighter stops")
+	_key(KEY_SPACE, false)
+	await _frames(2)
 
 
 func _check_duel_reward(arena) -> void:
@@ -1036,10 +1145,10 @@ func _check_duel_reward(arena) -> void:
 	arena._restart()
 	arena.match_state.wind = 0.0
 	arena.match_state.health[1 - arena.match_state.active] = 1
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.angle = 45.0
 	arena.power = 0.48
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	for step in range(210):
 		if arena.match_state.phase == Rules.Phase.FINISHED:
 			break
@@ -1141,11 +1250,11 @@ func _check_camera_and_minimap() -> void:
 	for step in 120:
 		await physics_frame
 	_check(arena.view_rect().get_center().distance_to(Vector2(720, 400)) < 4.0, "The camera reaches the minimap point")
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	_check(not arena.camera_manual and not arena.camera_peek, "Charging brings the camera back to the shooter")
 	arena.angle = 45.0
 	arena.power = 0.6
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	var followed := true
 	for step in 400:
 		await physics_frame
@@ -1219,11 +1328,11 @@ func _check_volley_reactions() -> void:
 		if bay_cooldown:
 			arena.match_state.delay[1 - shooter] = 10000
 		if shot[1] >= 0:
-			arena._toggle_item(shot[1])
-		arena._start_charge(arena.ChargeSource.BUTTON)
+			arena._use_item(shot[1])
+		arena._start_charge(arena.ChargeSource.KEYBOARD)
 		arena.angle = shot[3]
 		arena.power = shot[4]
-		arena._release_charge(arena.ChargeSource.BUTTON)
+		arena._release_charge(arena.ChargeSource.KEYBOARD)
 		var held_for_bay := false
 		for _step in range(400):
 			if arena.match_state.phase != Rules.Phase.FLIGHT:
@@ -1252,7 +1361,8 @@ func _check_volley_reactions() -> void:
 		if bay_cooldown:
 			arena._refresh_hud()
 			var bay: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
-			_check(bay.disabled and "Hồi sau 1 lượt nữa" in bay.tooltip_text, "Bay HUD reports the remaining cooldown")
+			_check(bay.disabled and "Hồi sau 1 lượt nữa" in bay.tooltip_text and arena.hud.item_icons[Rules.Item.TELEPORT].charges == 1,
+				"Bay HUD reports the remaining cooldown on the slot and in its tooltip")
 			arena._pass_turn()
 			_check(not bay.disabled and arena.match_state.charges_left(Rules.Item.TELEPORT) == 1,
 				"Bay HUD re-enables when the cooldown expires")
@@ -1289,11 +1399,11 @@ func _check_round_aim() -> void:
 	arena.intro_remaining = 0.0
 	var state: Rules = arena.match_state
 	state.wind = 0.0
-	arena._toggle_item(Rules.Item.PLUS_TWO)
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._use_item(Rules.Item.PLUS_TWO)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.angle = 50.0
 	arena.power = 0.6
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	_check(state.next_round_pending() and "Viên 2/3" in arena.last_shot and arena.hud.dial_enabled,
 		"A +2 volley announces the second round and keeps the angle dial live")
 	var up := InputEventKey.new()
@@ -1555,7 +1665,13 @@ func _check_lobby() -> void:
 	await _mouse_click(menu.toolbar.shop.get_global_rect().get_center())
 	var shop = menu.shop
 	_check(menu.current_page == "shop" and shop.visible and not browser.visible and shop.section == "featured"
-		and not menu.toolbar_panel.visible, "The toolbar opens the full-screen shop on Featured")
+		and menu.toolbar_panel.visible, "The toolbar opens the full-screen shop on Featured")
+	# SD-02 2026-12-15: the dock stays on Túi and Cửa hàng, in the strip under the page (DDTank41 MainToolBar).
+	for tile: Control in [menu.person_tile, menu.toolbar.bag, menu.toolbar.shop, menu.toolbar.forge]:
+		_check(tile.visible and tile.get_global_rect().position.y >= 480.0 and tile.get_global_rect().end.y <= 540.0,
+			"The %s tile sits in the strip under the full-screen shop" % tile.name)
+	_check(menu.toolbar.shop.button_pressed and not menu.toolbar.settings.visible,
+		"The shop tile reads as open and the gear stays hidden over the shop")
 	var today := Shop.featured(shop.day)
 	var today_ids := PackedStringArray([today.hero]) + PackedStringArray(today.deals)
 	_check(shop.bulk_rows[0].visible and shop.bulk_ids == PackedStringArray(shop.BULK) and Catalog.item(today.hero).slot_type == "outfit"
@@ -1818,7 +1934,7 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	_check(menu.current_page == "shop" and shop.visible, "Closing a bag opened from the shop returns to the shop")
 	await _mouse_click(shop.close_button.get_global_rect().get_center())
-	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
+	_check(menu.toolbar.size() == 6 and not menu.toolbar.has("topup"), "The client has no top-up entry")
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
 	var workshop = menu.workshop
 	_check(workshop.item_cells.size() > 1 and workshop.prop_cells.size() > 0 and workshop.stone_slots.size() == 3,
@@ -2175,8 +2291,10 @@ func _check_lobby() -> void:
 	_check(map.player_menu.current_page == "shop", "The cloud market opens the shop")
 	map.player_menu.open("home")
 	await _frames(2)
-	_check(map.player_menu.side_buttons.size() == 4, "The right column has four coming-soon buttons")
-	await _mouse_click(map.player_menu.side_buttons.quest.get_global_rect().get_center())
+	_check(map.player_menu.side_buttons.size() == 2, "The right column keeps Sự kiện and Xếp hạng as coming soon")
+	await _mouse_click(map.player_menu.toolbar.quest.get_global_rect().get_center())
+	_check(map.player_menu.current_page == "home" and map.player_menu.hint.visible, "The locked Nhiệm vụ dock tile only shows its Sắp có card")
+	await _mouse_click(map.player_menu.side_buttons.event.get_global_rect().get_center())
 	_check(map.player_menu.current_page == "home" and map.player_menu.hint.visible, "A locked side button only shows its Sắp có card")
 	map.area_buttons.duel.grab_focus()
 	_key(KEY_TAB, true)
@@ -2423,7 +2541,7 @@ func _check_practice_flow() -> void:
 	_check(not hud.support_panel.visible and hud.damage_buttons[1].visible and hud.damage_buttons[4].visible
 		and hud.skills_toggle.text == "Kỹ năng: Tắt",
 		"Practice shows the damage ladder, hides duel support, and starts with skills off")
-	_check(not hud.item_buttons[Rules.Item.FREEZE].is_visible_in_tree() and not hud.rage_button.visible,
+	_check(not hud.bag_buttons[0].is_visible_in_tree() and not hud.rage_button.visible,
 		"Practice hides purchased items and Nộ")
 	_check(hud.status_label.text.begins_with("Phòng tập  ·  Phát 1"), "The status counts the next shot")
 
@@ -2438,7 +2556,7 @@ func _check_practice_flow() -> void:
 	var practice_damage := roundi(float(practice_weapon.damage) * float(practice_weapon.attack_multiplier))
 	await _practice_shot(arena, 45.0, 0.48)
 	_check(arena.match_state.health[1] == Rules.MAX_HP - practice_damage and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
-	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 48%", "The previous trajectory is kept with its angle and power")
+	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · Lực 48", "The previous trajectory is kept with its angle and power")
 	_check("Trúng 1 / 1 phát" in hud.stamina_labels[1].text, "The target card counts hits")
 	_check(("Bia mất %d HP" % practice_damage) in hud.feedback_label.text, "Feedback summarises the previous shot")
 	# Review R2/R3: target numbers sit left of the HUD target card, and a critical practice line drops the aim to fit.
@@ -2621,7 +2739,7 @@ func _check_skill_rules() -> void:
 	_check(shielded.use_skill(Rules.Skill.GUARD), "P2 can arm a shield")
 	_resolve_shot(shielded, 55.0, 0.0)
 	_check(shielded.active == 0 and shielded.guarding[1], "Shield stays armed on the opponent's turn")
-	_check(powered.toggle_item(Rules.Item.DAMAGE_30), "P1 can boost their shot")
+	_check(powered.use_item(Rules.Item.DAMAGE_30), "P1 can boost their shot")
 	_check(powered.use_skill(Rules.Skill.GUARD) and not powered.use_skill(Rules.Skill.GUARD),
 		"A skill cannot spend its cost twice in one turn")
 	for state: Rules in [baseline, powered, shielded]:
@@ -2669,22 +2787,22 @@ func _check_temple_rules() -> void:
 func _check_rage_rules() -> void:
 	var duel := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	_no_crit(duel)
-	_check(not duel.toggle_rage(), "Rage starts empty")
+	_check(not duel.use_rage(), "Rage starts empty")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.48)
 	_check(duel.active == 1 and duel.rage[1] == DIRECT_HIT / Rules.RAGE_HP_PER_POINT and duel.rage[0] == Rules.SHOT_RAGE,
 		"Taking opponent damage builds the receiver's rage")
 	duel.rage[1] = Rules.MAX_RAGE
-	_check(duel.toggle_rage() and duel.can_toggle_item(Rules.Item.DAMAGE_30), "Rage stacks with damage items")
-	_check(duel.toggle_rage() and duel.rage[1] == Rules.MAX_RAGE, "Cancelling rage keeps the charge")
-	_check(duel.toggle_rage() and duel.use_skill(Rules.Skill.GUARD), "Rage can be combined with a shield")
+	_check(duel.use_rage() and duel.can_use_item(Rules.Item.DAMAGE_30), "Rage stacks with damage items")
+	_check(not duel.use_rage() and duel.rage_armed and duel.rage[1] == 0, "Pow cannot be cancelled and spends the bar (SD-07)")
+	_check(duel.use_skill(Rules.Skill.GUARD), "Rage can be combined with a shield")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.48)
 	_check(duel.health[0] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * Rules.RAGE_DAMAGE_MULTIPLIER)
 		and duel.rage[1] == Rules.SHOT_RAGE and not duel.rage_armed,
 		"A rage shot consumes the charge and applies 20% bonus damage")
 	duel.rage[0] = Rules.MAX_RAGE
-	_check(duel.toggle_rage(), "A full bar arms rage")
+	_check(duel.use_rage(), "A full bar arms rage")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 1.0)
 	_check(duel.rage[0] == Rules.SHOT_RAGE and not duel.rage_armed, "A rage shot also consumes charge when it misses")
@@ -2732,15 +2850,17 @@ func _check_fixed_terrain_movement() -> void:
 		edge.move_active(-1)
 	_check(edge.fighter(0).position.x >= 0.0 and edge.feet[0].y == Maps.spawn(Maps.DEFAULT_MAP, 0).y,
 		"The plateau edge stops a fighter")
-	var blocked := Rules.new(P1_OPENING_SEED)
-	blocked.feet[1] = blocked.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
-	blocked.move_active(1)
-	blocked.move_active(1)
-	_check(blocked.fighter(0).end.x == blocked.fighter(1).position.x
-		and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(Rules.MOVE_PER_STEP),
-		"The fighter can reach but cannot walk through the opponent")
-	blocked.move_active(-1)
-	_check(blocked.feet[0] == Maps.spawn(Maps.DEFAULT_MAP, 0) and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(2.0 * Rules.MOVE_PER_STEP),
+	# Playtest 2026-12-14: fighters walk through each other like DDTank41.
+	var crossing := Rules.new(P1_OPENING_SEED)
+	crossing.feet[1] = crossing.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
+	crossing.move_active(1)
+	crossing.move_active(1)
+	_check(crossing.fighter(0).intersects(crossing.fighter(1))
+		and crossing.stamina[0] == crossing.stamina_cap(0) - roundi(2.0 * Rules.MOVE_PER_STEP),
+		"The fighter walks into the opponent's body instead of stopping at it")
+	crossing.move_active(-1)
+	_check(crossing.feet[0] == Maps.spawn(Maps.DEFAULT_MAP, 0) + Vector2(Rules.MOVE_PER_STEP, 0)
+		and crossing.stamina[0] == crossing.stamina_cap(0) - roundi(3.0 * Rules.MOVE_PER_STEP),
 		"Backtracking counts toward the same movement budget")
 	var practice := Rules.new(1, Maps.DEFAULT_MAP, true)
 	practice.move_active(1)
@@ -2750,7 +2870,7 @@ func _check_fixed_terrain_movement() -> void:
 func _check_practice_rules() -> void:
 	var drill := Rules.new(1, Maps.DEFAULT_MAP, true)
 	_no_crit(drill)
-	_check(not drill.skills_enabled and not drill.can_toggle_item(Rules.Item.DAMAGE_30),
+	_check(not drill.skills_enabled and not drill.can_use_item(Rules.Item.DAMAGE_30),
 		"Practice starts with skills off")
 	drill.wind = 0.0
 	_resolve_shot(drill, 45.0, 0.48)
@@ -2758,7 +2878,7 @@ func _check_practice_rules() -> void:
 		"A practice shot keeps the same shooter without passing the turn")
 	_check(drill.shots == 1 and drill.hits == 1 and drill.health[1] == Rules.MAX_HP - DIRECT_HIT,
 		"A direct practice hit counts the shot, the hit and damages the target")
-	_check(drill.rage[1] == 0 and not drill.toggle_rage(), "Practice has no rage mechanic")
+	_check(drill.rage[1] == 0 and not drill.use_rage(), "Practice has no rage mechanic")
 	_check(drill.health[0] == Rules.MAX_HP and drill.wind == 0.0,
 		"The shooter takes no damage and the wind holds between practice shots")
 	_resolve_shot(drill, 20.0, 0.40)
@@ -2772,7 +2892,7 @@ func _check_practice_rules() -> void:
 	_resolve_shot(drill, 80.0, 0.10)
 	_check(drill.shots_to_break == hits_to_break + 1 and drill.shots == hits_to_break + 2, "Later shots keep the break record")
 	drill.set_skills_enabled(true)
-	_check(drill.toggle_item(Rules.Item.DAMAGE_30) and not drill.can_use_skill(Rules.Skill.GUARD),
+	_check(drill.use_item(Rules.Item.DAMAGE_30) and not drill.can_use_skill(Rules.Skill.GUARD),
 		"Practice skills allow boost and leave out the shield")
 	_resolve_shot(drill, 45.0, 0.48)
 	_check(drill.damage_items.is_empty() and drill.stamina[0] == Rules.MAX_STAMINA,

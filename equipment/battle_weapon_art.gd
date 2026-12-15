@@ -104,9 +104,10 @@ const POW_TRAIL_WIDTH := 1.7
 const SHOT_SPARK := Color("#fff5cf")
 const BOOST_RING := Color("#ffc15a")
 const SHOT_INK := Color("#17284b")
-const ELECTRIC := Color("#ffd326")
-const ELECTRIC_CORE := Color("#fff5a3")
-const ELECTRIC_EDGE := Color("#60441d")
+## Sấm Sét arcs at the staff tip (charge and launch flash) follow the v2 shot palette: blue on a normal
+## shot, gold only on a Pow (playtest 2026-12-14: the normal charge read as Pow).
+const ELECTRIC := {"main": LightningArt.BLUE.main, "core": LightningArt.BLUE.core, "edge": Color("#123a6e")}
+const ELECTRIC_POW := {"main": Color("#ffd326"), "core": Color("#fff5a3"), "edge": Color("#60441d")}
 const ELECTRIC_TICKS := 12.0
 const KIT_LIDS := {"medicine": Color("#879254"), "arsenal": Color("#424e98")}
 const IMPACT_DUST := Color("#ddab79")
@@ -528,7 +529,7 @@ static func _draw_orb(canvas: CanvasItem, id: String, lane: int, power_shot: boo
 
 
 static func launch_flash(canvas: CanvasItem, id: String, point: Vector2, direction: Vector2,
-		opacity: float, age: float, reduced: bool) -> void:
+		opacity: float, age: float, reduced: bool, pow_shot := false) -> void:
 	var color := payload_color(id)
 	var axis := direction.normalized()
 	var normal := axis.orthogonal()
@@ -547,7 +548,8 @@ static func launch_flash(canvas: CanvasItem, id: String, point: Vector2, directi
 			return
 		"lightning":
 			var phase := _electric_phase(age, reduced)
-			_arc(canvas, point, point + axis * 34.0, opacity, 5.0, phase, not reduced)
+			_arc(canvas, point, point + axis * 34.0, opacity, 5.0, phase, not reduced,
+				ELECTRIC_POW if pow_shot else ELECTRIC)
 			return
 	for lane in range(-1, 2):
 		var ray := axis + normal * lane * 0.48
@@ -561,7 +563,7 @@ static func _electric_phase(age: float, reduced: bool, offset := 0) -> int:
 
 
 static func _arc(canvas: CanvasItem, start: Vector2, end: Vector2, alpha: float,
-		bend: float, phase: int, fork := false) -> void:
+		bend: float, phase: int, fork: bool, palette: Dictionary) -> void:
 	var delta := end - start
 	var normal := delta.normalized().orthogonal()
 	bend = minf(bend, delta.length() * 0.24)
@@ -570,23 +572,70 @@ static func _arc(canvas: CanvasItem, start: Vector2, end: Vector2, alpha: float,
 	var points := PackedVector2Array([start,
 		start.lerp(end, 0.24) + normal * bend * side, elbow,
 		start.lerp(end, 0.76) + normal * bend * side * 0.55, end])
-	canvas.draw_polyline(points, Color(ELECTRIC_EDGE, alpha * 0.9), 6.0, true)
-	canvas.draw_polyline(points, Color(ELECTRIC, alpha), 3.9, true)
-	canvas.draw_polyline(points, Color(ELECTRIC_CORE, alpha), 1.6, true)
+	canvas.draw_polyline(points, Color(palette.edge, alpha * 0.9), 6.0, true)
+	canvas.draw_polyline(points, Color(palette.main, alpha), 3.9, true)
+	canvas.draw_polyline(points, Color(palette.core, alpha), 1.6, true)
 	if fork:
 		var branch := PackedVector2Array([elbow, elbow + delta * 0.15 - normal * bend * side,
 			elbow + delta * 0.27 - normal * bend * side * 2.2])
-		canvas.draw_polyline(branch, Color(ELECTRIC_EDGE, alpha * 0.65), 3.5, true)
-		canvas.draw_polyline(branch, Color(ELECTRIC, alpha * 0.86), 1.9, true)
+		canvas.draw_polyline(branch, Color(palette.edge, alpha * 0.65), 3.5, true)
+		canvas.draw_polyline(branch, Color(palette.main, alpha * 0.86), 1.9, true)
 
 
-static func staff_charge(canvas: CanvasItem, point: Vector2, direction: Vector2,
-		power: float, age: float, reduced: bool) -> void:
-	var phase := _electric_phase(age, reduced)
-	canvas.draw_circle(point, lerpf(2.2, 4.0, power), Color(ELECTRIC_CORE, 0.90), true, -1.0, true)
-	if power >= 0.12:
-		_arc(canvas, point, point + direction * lerpf(10.0, 17.0, power),
-			lerpf(0.64, 0.86, power), 2.6, phase, not reduced)
+## Sấm Sét charge at the staff tip (playtest 2026-12-14): a lightning ball, a round glowing core in a
+## soft halo with short crackling tendrils round it, blue on a normal shot and gold on a Pow (the staff
+## then also gets a gold rim, battle_avatar.gd). It grows with the power; the tendrils jump every tick
+## and the halo breathes unless motion is reduced.
+const STAFF_GLOW := {"halo": Color("#4fb8ff"), "core": Color("#e9fbff"), "rim": Color("#7fd4ff"),
+	"main": LightningArt.BLUE.main, "edge": Color("#123a6e")}
+const STAFF_GLOW_POW := {"halo": Color("#ffc21f"), "core": Color("#fff6c4"), "rim": Color("#ffcf3a"),
+	"main": Color("#ffd326"), "edge": Color("#60441d")}
+## Size of the ball against its first draft (user, 2026-12-15: about 25% larger).
+const STAFF_BALL_SCALE := 1.25
+const STAFF_TENDRILS := 4
+static var _halo: GradientTexture2D
+
+
+static func staff_charge(canvas: CanvasItem, point: Vector2, _direction: Vector2,
+		power: float, age: float, reduced: bool, pow_shot := false) -> void:
+	var palette: Dictionary = STAFF_GLOW_POW if pow_shot else STAFF_GLOW
+	var breathe := 0.0 if reduced else 0.5 + 0.5 * sin(age * TAU * 2.2)
+	var halo := lerpf(7.0, 13.0, power) * STAFF_BALL_SCALE * (1.0 + 0.08 * breathe) * (1.25 if pow_shot else 1.0)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	canvas.draw_texture_rect(_halo_texture(), Rect2(point - Vector2.ONE * halo, Vector2.ONE * halo * 2.0), false,
+		Color(palette.halo, lerpf(0.35, 0.6, power) * (0.85 + 0.15 * breathe)))
+	var core := lerpf(1.8, 3.2, power) * STAFF_BALL_SCALE
+	# Tendrils: short zigzags from the ball's rim, re-aimed every electric tick, shorter than the halo.
+	var tick := _electric_phase(age, reduced)
+	var reach := core + lerpf(2.5, 5.0, power) * STAFF_BALL_SCALE
+	for index in STAFF_TENDRILS:
+		var seed := tick * 7 + index * 13
+		var turn := TAU * (index + 0.5 * fposmod(sin(seed * 12.9898) * 43758.5453, 1.0)) / STAFF_TENDRILS
+		var heading := Vector2.from_angle(turn)
+		var tip := point + heading * reach * (0.8 + 0.4 * fposmod(sin(seed * 78.233) * 12345.678, 1.0))
+		var mid := point.lerp(tip, 0.55) + heading.orthogonal() * (1.4 if seed % 2 == 0 else -1.4)
+		var bolt := PackedVector2Array([point + heading * core * 0.8, mid, tip])
+		var alpha := lerpf(0.55, 0.9, power)
+		canvas.draw_polyline(bolt, Color(palette.edge, alpha * 0.6), 2.2, true)
+		canvas.draw_polyline(bolt, Color(palette.main, alpha), 1.3, true)
+		canvas.draw_polyline(bolt, Color(palette.core, alpha), 0.6, true)
+	canvas.draw_circle(point, core + 0.9, Color(palette.rim, 0.9), true, -1.0, true)
+	canvas.draw_circle(point, core, palette.core, true, -1.0, true)
+
+
+static func _halo_texture() -> GradientTexture2D:
+	if _halo == null:
+		var gradient := Gradient.new()
+		gradient.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+		gradient.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0)])
+		_halo = GradientTexture2D.new()
+		_halo.gradient = gradient
+		_halo.fill = GradientTexture2D.FILL_RADIAL
+		_halo.fill_from = Vector2(0.5, 0.5)
+		_halo.fill_to = Vector2(1.0, 0.5)
+		_halo.width = 64
+		_halo.height = 64
+	return _halo
 
 
 static func flight_trail(canvas: CanvasItem, id: String, from: Vector2, to: Vector2,

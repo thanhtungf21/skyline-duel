@@ -29,6 +29,7 @@ Vị trí định hướng ở khung 960×540: Phòng giữ ghế x≈30–374, 
 | 3 | SD-12 GM-1 | Hiện số lượt và dự báo Delay dựa trên MatchRules | Dùng vùng HUD đã chốt ở pha 2 |
 | 4 | SD-12 GM-11 · SD-07 | Làm rõ minimap/camera và trạng thái đạo cụ trong trận | Sau pha 2. Kiểm cả trạng thái Q7 đã tích hợp |
 | 5 | SD-02 | Hoàn thiện chữ, vân, viền và nút từ bộ hình đã duyệt | Sau khi chơi thử bố cục. Có thể dời khỏi mốc gameplay |
+| 6 | SD-02 · SD-15 | Một thanh dock chung trên Sảnh, Phòng và các trang Túi, Cửa hàng, Xưởng, Nhân vật | Sau pha 5 (dock trong Phòng). Không cần hình mới |
 
 Đề xuất đưa **pha 1–3** vào mốc chơi thử desktop kế tiếp. Pha 4 cải thiện khả năng quan sát trong trận sau khi luồng chính đã đọc được. Pha 5 chỉ bắt đầu khi có vấn đề mỹ thuật cụ thể được duyệt từ bản chơi thử. [Mốc chơi thử](README.md#mốc-chơi-thử)
 
@@ -53,32 +54,74 @@ Vị trí định hướng ở khung 960×540: Phòng giữ ghế x≈30–374, 
 - [ ] **2.4 · Cỡ ảnh và vùng tương tác.** Số gió, thời gian, HP, góc và % lực đọc ở cả 960×540 lẫn 640×360. Mốc đề xuất cho chữ quan trọng là 10 px thực tại ảnh 640×360. Chụp P1 và P2, một nền sáng và một nền tối, đạn bay và hộp hướng dẫn. Kiểm thước, Bỏ lượt, Hướng dẫn, Chơi lại và Về phòng còn bấm đúng vùng.
 - [ ] **Bằng chứng.** `ui_smoke` đạt. Kèm ảnh trước/sau ca “Hiệp trước”, ảnh HP khi đối thủ ngoài camera và ảnh tích lực có hai loại mốc.
 
-## Pha 3 — Số lượt và dự báo Delay
+## Pha 3 — Số lượt, thứ tự lượt ẩn
 
-**Phạm vi.** Bổ sung số lượt từ MatchRules và tối đa hai lượt dự báo trong vùng trên. Ghi “Dự kiến tiếp” để phản ánh giả định phát hiện tại và các phát kế tiếp của `forecast()`. Hiện trong pha ngắm, kể cả khi tích lực. Ẩn khi đạn bay để tránh dùng số liệu giả định đã cũ, cập nhật khi trận sang lượt có thể ngắm.
+**Phạm vi.** Hiện số lượt từ MatchRules trong vùng trên. Thứ tự lượt là phép tính ẩn như DDTank41 và Gunny: không dự báo ai đi tiếp, chỉ báo sau khi một ghế được thêm lượt. Đổi 2026-12-15 theo người dùng sau khi rà hai repo; hàng "Dự kiến tiếp" làm ở 3.1–3.2 bản cũ đã bỏ. [Đối chiếu](../design/so-sanh-co-che-tran-ddtank-gunny.md#so-với-skyline) · [Thiết kế](../design/hub-and-hud.md#số-lượt-và-thứ-tự-lượt-ẩn-sd-02-pha-3-2026-12-15)
 
-- [ ] **3.1 · Nguồn dữ liệu.** Số lượt khớp `MatchRules.turn`. Danh sách hiển thị có cùng thứ tự và số phần tử với `forecast(2)` của trạng thái đang ngắm. Nếu dự báo có cùng ghế hai lần, hiển thị cả hai. Khi còn dưới hai lượt, chỉ hiện số luật trả về.
-- [ ] **3.2 · Cập nhật.** Thêm hoặc bỏ món cập nhật dự báo theo thể lực dùng cho hỗ trợ. Ca chỉ đi bộ không làm lệch dự báo nếu các dữ liệu luật khác giữ cố định. Kiểm Băng làm bỏ lượt, hai lượt liên tiếp cùng ghế, Bỏ lượt, hết giờ và bắt đầu lại. Lượt thật sau một phát làm đổi trạng thái có thể khác dự báo trước đó, HUD cập nhật theo kết quả mới.
-- [ ] **3.3 · Khả năng đọc.** Nhìn được ai đang ngắm và ai dự kiến đi tiếp ở 640×360, kể cả khi chân dung hai bên giống nhau. Cụm dự báo không lấn vùng gió, đồng hồ, thông báo giữa sân hoặc minimap. Phòng tập và màn kết quả không hiện lịch 1v1.
-- [ ] **Bằng chứng.** `match_rules_items` và `ui_smoke` đạt. Ghi ảnh và giá trị `turn`, ghế hiện tại, `forecast(2)` cho ca đổi món, ca Băng và ca lặp ghế. Dùng trạng thái kiểm soát khi so dự báo với chính lượt thực tế.
+- [ ] **3.1 · Số lượt.** Ô "Lượt x/30" dưới thẻ "Đến lượt" khớp `MatchRules.turn`, hiện trong pha ngắm kể cả khi tích lực, ẩn khi đạn bay, khi trận kết thúc và ở phòng tập. HUD không hiện ai đi tiếp.
+- [ ] **3.2 · Báo thêm lượt.** Khi cùng một ghế ngắm hai lượt liền (đối thủ bị Băng hoặc Delay), băng "Đến lượt" ghi thêm "Được thêm một lượt". Lượt xen kẽ, băng mở trận và sau khi chơi lại không ghi. Dòng phản hồi không nhắc Delay.
+- [ ] **3.3 · Khả năng đọc.** Ở 640×360 đọc được số lượt và dòng thêm lượt, nhận ra ai đang ngắm kể cả khi chân dung hai bên giống nhau. Ô số lượt không lấn vùng gió, đồng hồ, thông báo giữa sân hoặc minimap.
+- [ ] **Bằng chứng.** `match_rules_items`, `ui_smoke` và `hud_turn_count` đạt. Ảnh hai cỡ cho mở trận, lượt cuối, thêm lượt do Delay, đối thủ bị Băng và đạn bay.
 
 ## Pha 4 — Minimap, camera và đạo cụ trong trận
 
 **Phạm vi.** Hai nhóm có thể nghiệm thu riêng. Chỉnh hình dấu và gợi ý điều hướng trong nhóm bản đồ. Chỉnh thông tin nguồn, lượt dùng và trạng thái khóa trong nhóm đạo cụ. HUD đọc dữ liệu sẵn có của Arena và luật trận.
 
-- [ ] **4.1 · Minimap.** Tên sân đọc được. Có gợi ý ngắn cho thao tác xem đối thủ. Chấm P1/P2, vòng lượt, khung camera, đạn, vòng điểm chạm và dấu bóng thưởng Q7 phân biệt bằng hình hoặc nét. Khi dấu gần nhau vẫn nhận ra người đang đi. Giữ lưới tính theo tầm nhìn hiện tại. Kiểm Cầu Vồng, Bến Mây và một sân ảnh PNG đã khoét địa hình, ở hai cỡ.
-- [ ] **4.2 · Camera.** Click/kéo minimap và V xem vị trí khác trong pha ngắm, V quay về người đang đi. Khung minimap bám camera khi xem đối thủ, khi đạn bay và khi đổi lượt. Bật Giảm chuyển động thì dấu ghế và khung nhìn vẫn đọc được.
+- [ ] **4.1 · Minimap.** Tên sân đọc được. Có gợi ý ngắn cho thao tác xem đối thủ. Chấm P1/P2, vòng lượt, khung camera, đạn, vòng điểm chạm và dấu bóng thưởng Q7 phân biệt bằng hình hoặc nét. Khi dấu gần nhau vẫn nhận ra người đang đi. Giữ lưới tính theo tầm nhìn hiện tại. Kiểm Cầu Vồng, Bến Mây và một sân ảnh PNG đã khoét địa hình, ở hai cỡ. *Làm 2026-12-15: Cầu Vồng và Bến Mây đã lưu trữ nên kiểm Đền Đỉnh Gió và Đoàn Tàu Mây, `tests/hud_minimap_marks.gd`, [ghi chú](../design/hub-and-hud.md#minimap-đọc-bằng-hình-sd-02-pha-41-2026-12-15). Chờ chơi thử đánh dấu.*
+- [ ] **4.2 · Camera.** Click/kéo minimap và V xem vị trí khác trong pha ngắm, V quay về người đang đi. Khung minimap bám camera khi xem đối thủ, khi đạn bay và khi đổi lượt. Bật Giảm chuyển động thì dấu ghế và khung nhìn vẫn đọc được. *Làm 2026-12-15: cơ chế có từ SD-12; thêm nhãn "Đang xem… · V quay về", gợi ý minimap "V · quay về" và khung vàng khi nhìn chỗ khác, `tests/hud_camera_look.gd`, [ghi chú](../design/hub-and-hud.md#báo-đang-xem-chỗ-khác-sd-02-pha-42-2026-12-15). Chờ chơi thử đánh dấu.*
 - [ ] **4.3 · Đạo cụ và buff.** Nhìn được món nào sẵn, đang bật hoặc bị khóa. Tooltip hoặc phản hồi gần ô nêu đúng lý do: thiếu thể lực, chưa mang, đã dùng hết, hồi Bay hoặc xung đột. Giữ phím hiện hành. Thử P1 mang Băng + Bay, P2 túi trống, chuyển lượt rồi dùng một lượt mua. Số Bay thể hiện được đâu là lượt mua và đâu là lượt nội tại đang sẵn hoặc đang hồi. Dải buff phản ánh chọn/bỏ, tích lực, loạt đạn và đổi lượt.
-- [ ] **4.4 · Hồi quy bóng thưởng.** Khi bóng tồn tại, dấu của nó phân biệt với P2 và dấu va chạm. Nhặt bóng cập nhật dấu và chỉ báo lượt dùng 0 thể lực đúng người sở hữu. Sau khi dùng hoặc chơi lại, chỉ báo được xóa theo Q7. Kiểm cả Phòng tập và trận tắt đạo cụ bằng kịch bản hiện có.
-- [ ] **Bằng chứng.** `ui_smoke`, `match_rules_items` đạt. Hai cỡ ảnh có ngắm, xem đối thủ, đạn bay, điểm va chạm, Q7 và trạng thái ô khóa. Đính kèm ít nhất một lượt sử dụng đạo cụ mua khi xem quay lại.
+  - *Chốt 2026-12-15, chờ [SD-07 dùng là mất](sd-07-item-use-immediate.md) (`35e50c3` trên `fix/phan-hoi-choi-thu-20261214`) vào dev rồi merge dev vào nhánh 4.3:*
+    - *Ba ô cạnh thanh máu là đúng ba ô túi chọn ở Phòng chờ, cùng thứ tự; không cố định Băng/Bay/Hạt nhân. Món trùng (2 Băng) là hai ô riêng, mỗi ô một lần. Ô trống hiện khung trống có chữ, không ẩn.*
+    - *Ô phải nhận mọi món mua được. Danh mục sẽ thêm Ẩn thân, Hồi máu, Xuyên giáp… theo [SD-07 D3–D6](sd-07-items.md); 4.3 chỉ dựng khung ô chung, chưa thêm luật món mới.*
+    - *Khiên rời khỏi dải túi, sang ô riêng cạnh nút Bay sẵn có (F) ở dock trái: hai kỹ năng nội tại không mua.*
+    - *Bay mua là một ô túi riêng, không dính hồi chiêu của Bay sẵn có. Bay sẵn có tự hồi sau 2 lượt bắn; dùng Bay mua không làm Bay sẵn có hồi và ngược lại. Cần sửa `charges_left`/`fire` trong luật trận.*
+    - *Giữ từ phương án A: bấm phím hoặc chuột vào ô khóa thì dòng phản hồi nêu lý do (dùng chung `_block_text`).*
+  - *Đã làm 2026-12-15, chờ chơi thử: ô túi, Khiên cạnh Bay, Bay mua tách hồi chiêu, lý do khi bấm ô khóa. Test `hud_item_bag`. [Ghi chú](../design/hub-and-hud.md#túi-đạo-cụ-trong-trận-và-lý-do-khi-ô-bị-khóa-sd-02-pha-43-2026-12-15)*
+- [ ] **4.4 · Hồi quy bóng thưởng.** Khi bóng tồn tại, dấu của nó phân biệt với P2 và dấu va chạm. Nhặt bóng cập nhật dấu và chỉ báo lượt dùng 0 thể lực đúng người sở hữu. Sau khi dùng hoặc chơi lại, chỉ báo được xóa theo Q7. Kiểm cả Phòng tập và trận tắt đạo cụ bằng kịch bản hiện có. *Làm 2026-12-15: dấu, nhặt, chủ sở hữu, Phòng tập, tắt đạo cụ giữ đúng. Sửa hai chỗ: ô thưởng bị món khác khóa không còn viền vàng; Chơi lại xóa dòng thưởng còn bay. `tests/hud_reward_balloon.gd`, [ghi chú](../design/hub-and-hud.md#hồi-quy-bóng-thưởng-trên-hud-mới-sd-02-pha-44-2026-12-15). Chờ chơi thử đánh dấu.*
+- [ ] **Bằng chứng.** `ui_smoke`, `match_rules_items` đạt. Hai cỡ ảnh có ngắm, xem đối thủ, đạn bay, điểm va chạm, Q7 và trạng thái ô khóa. Đính kèm ít nhất một lượt sử dụng đạo cụ mua khi xem quay lại. *Làm 2026-12-15: hai ảnh ghép 960 và 640 đủ sáu cảnh, ảnh động 640 dùng Băng mua đến khi P2 bị đóng băng. `tools/captures/sd02_hud_pha4_bang_chung.gd`, [ghi chú](../design/hub-and-hud.md#bằng-chứng-pha-4-sd-02-2026-12-15). Chờ chơi thử đánh dấu.*
 
 ## Pha 5 — Hoàn thiện phong cách sau chơi thử
 
 **Phạm vi.** Dùng kết quả chơi thử để chốt mục cần chỉnh trong bộ gỗ–giấy của Phòng và dock kim loại HUD. Ưu tiên chữ, khoảng trống, viền focus, trạng thái chọn và khóa. Mảnh khung, icon hoặc tranh mới dùng brief và hai cổng duyệt đã có. [Brief UI kit](../design/ui-kit-brief.md) · [Hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau)
 
+**Đợt 1 (2026-12-15), làm trước khi có kết quả chơi thử theo yêu cầu người dùng, chỉ bằng code nên không qua 5.1–5.2.** Rà thang xám và so concept A cho hai loại phòng. Phòng: thẻ chủ phòng cao ở Trận đơn, avatar lớn hơn ở Khiêu chiến, nhãn "Chủ phòng"/"Đã chuẩn bị" có dấu vẽ, tên "Khách P1/P2", vũ khí thành huy hiệu 28 px, thanh Nhân vật · Túi · Cửa hàng · Xưởng mở đè lên Phòng, dấu tick cho mọi lựa chọn, Bắt đầu khóa có ổ khóa, ô túi đánh số, giá kèm đồng xu, sửa dòng ví mất màu. HUD: nền cho dòng phản hồi, ổ khóa lớn cho ô bị khóa. [Phòng](../design/room-rework.md#bố-cục-ghế-theo-concept-a-và-thanh-thao-tác-nhanh-sd-02-pha-5-2026-12-15) · [HUD](../design/hub-and-hud.md#dòng-phản-hồi-và-ô-khóa-đọc-được-trên-nền-sáng-sd-02-pha-5-2026-12-15). Chưa kiểm viền focus bằng bàn phím. Chờ chơi thử đánh dấu.
+
 - [ ] **5.1 · Cổng A nếu có hình mới.** Trình concept đủ cơ chế, có trạng thái thường, đang chọn, sẵn sàng và khóa. So hai cỡ với bản hiện tại. Dừng chờ duyệt trước khi dựng ingame.
 - [ ] **5.2 · Cổng B nếu có hình mới.** Đưa bản nháp Godot vào `captures/`. Rà chữ trên gỗ/giấy và nền sáng/tối, khoảng chữ, mép vát khi khung đổi cỡ, độ nét icon và trạng thái focus. Dừng chờ duyệt trước khi tích hợp asset.
 - [ ] **5.3 · Kiểm bản tích hợp.** Bố cục, vùng bấm và cách diễn đạt trạng thái tiếp tục qua các ca pha 1–4. Nhận ra trạng thái chọn và khóa khi nhìn thang xám. Nếu thay cách dựng màn, dọn mã, test và kịch bản chụp đã bị thay, cập nhật bảng màn hiện hành. [Quy trình thay giao diện](../workflow/ui-refactor.md)
+
+## Pha 6 — Thanh dock chung trên các trang
+
+Viết ngày 2026-12-15. Mục tiêu là người chơi luôn có cùng một lối tắt Nhân vật · Túi · Cửa hàng · Xưởng ở đáy màn, dù đang ở Sảnh, Phòng hay đang mở một trang. Như vậy họ chuyển thẳng từ Cửa hàng sang Túi mà không phải đóng trang về Sảnh. Pha này chỉ sửa code và dùng lại ô dock cùng icon trong `art/ui/dock/`, nên không qua hai cổng duyệt. Nút Thư, Nhiệm vụ và Bạn bè không thêm vì các tính năng đó đang đóng băng. [Ưu tiên gameplay](README.md#đã-chốt)
+
+**Đối chiếu DDTank41** (repo `7fcb552`, `Source Flash/src/`). DDTank41 chỉ có một `MainToolBar` ở góc phải dưới. Màn nào cần thanh này thì gọi `MainToolBar.Instance.show()` khi vào, `hide()` khi rời, và chỉ khóa bớt nút bên trong từng màn.
+
+| Màn | DDTank41 | Skyline trên `dev` `ffe9224` | Việc |
+| --- | --- | --- | --- |
+| Sảnh | Hiện (`hall/HallStateView.as:262`) | Hiện, `PlayerMenu` có `dock_origin` (660, 464) | Giữ |
+| Cửa hàng | Hiện, khóa nút Túi (`shop/ShopController.as:250`, `MainToolBar.setShopState`) | **Ẩn** dock và số dư (`player_menu.gd` `_show`, `full_screen`) | Hiện dock |
+| Túi | Khung nổi trên màn đang mở, thanh vẫn còn | **Ẩn** dock | Hiện dock |
+| Xưởng, Nhân vật | Xưởng khóa Túi (`setStoreEnableFalse`) | Hiện, ô của trang đang mở sáng | Giữ |
+| Phòng chờ | Hiện (`room/view/states/BaseRoomState.as:48`). Khi đã Sẵn sàng hoặc phòng bắt đầu thì khóa Túi, Cửa hàng, Thư, Cài đặt, Quay lại (`setRoomStartState`, gọi ở `BaseRoomView.as:433`, `:616`). Hủy thì mở lại (`enableAll`) | Hiện từ pha 5 (`compact`, `dock_origin` (40, 444)), khóa khi đang tìm hoặc đếm vào trận | Giữ, ghi lý do khóa |
+| Tải trận, trong trận | Ẩn (`roomLoading/RoomLoadingState.as:37`, `game/view/GameViewBase.as:149`) | Ẩn | Giữ |
+
+**Phạm vi.** `ui/player_menu.gd` (đặt và ẩn hiện dock theo trang), `ui/equipment.gd` và `ui/shop_panel.gd` (chừa dải dưới cho dock), `ui/hub.gd` (khóa trong Phòng), `ui/lobby_hud.gd` (`dock_tile` khi thu nhỏ). Đã làm (commit `39b82da`, merge vào `dev` `a3390de`): Túi và Cửa hàng kết thúc ở y 482, dock giữ x và hạ xuống dải dưới ở tỉ lệ 0,85.
+
+**Đã chốt (người dùng, 2026-12-15).**
+
+1. **Cửa hàng không khóa ô Túi**, khác DDTank41. Bấm Túi thì Túi thay Cửa hàng theo `open_from_dock`. Cửa hàng đã có Phòng thử riêng nên không cần chặn.
+2. **Phòng không khóa dock khi P2 đã Chuẩn bị**, vì các trang dock chỉ sửa hồ sơ P1 và không đổi cấu hình P2 đã xác nhận. Vẫn khóa khi đang tìm trận và đếm vào trận.
+3. **Bấm lại ô của trang đang mở thì đóng trang đó**, giống bấm ×.
+
+- [x] **6.1 · Một dock, một thứ tự.** Sảnh, Phòng và mọi trang mở từ hai màn đó đều có Nhân vật · Túi · Cửa hàng · Xưởng theo cùng thứ tự. Cài đặt chỉ có ở Sảnh. Trong một màn, dock không đổi x khi mở hay đóng trang. Ẩn khi tải trận và trong trận.
+- [x] **6.2 · Không đè trang.** Ở Túi và Cửa hàng, dock nằm trong dải dưới trang, không chồng vùng bấm của trang (nút ×, ô đồ, nút Mua, Trang bị) ở 960×540 và 640×360. Số dư ở Túi và Cửa hàng vẫn đọc được trong trang.
+- [x] **6.3 · Đang mở và chuyển trang.** Ô của trang trên cùng sáng. Bấm lại ô đó thì đóng trang như bấm ×. Bấm ô khác thì thay trang trên cùng theo `open_from_dock`, Nhân vật vẫn là đáy chồng. Ở Cửa hàng, ô Túi vẫn bấm được. Đóng trang cuối thì về đúng Sảnh hoặc Phòng như lúc mở. Phòng đọc lại vũ khí, ngoại hình, HP và ví.
+- [x] **6.4 · Khóa có lý do.** Ô bị khóa nhận ra được khi xem thang xám (mờ và ổ khóa, không chỉ đổi màu). Rê chuột hoặc focus vào ô khóa thì hiện lý do, ví dụ "Đang tìm trận". Bấm ô khóa không mở trang và không bắt đầu trận. Ở Phòng, dock chỉ khóa khi đang tìm trận và đếm vào trận, P2 đã Chuẩn bị thì vẫn mở.
+- [x] **6.5 · Đọc và bấm được ở 640×360.** Chú thích dưới icon không cắt chữ ở tỉ lệ 0,85. Vùng bấm mỗi ô tối thiểu 39×35 px ở 640×360, tương đương 70×62 × 0,85 ở 960×540.
+- [x] **6.6 · Bàn phím.** Tab và mũi tên đi qua dock theo thứ tự trái sang phải, viền focus thấy được trên gỗ, giấy và nền tối. Enter mở trang của ô có focus. Esc đóng trang trên cùng, và Esc khi không có trang thì ra như trước (Phòng về Sảnh). Enter khi có trang mở không bấm nút chính của Phòng.
+- [x] **6.7 · Kiểm thử và ảnh.** Mở rộng `tests/room_dock.gd`, thêm test cho dock trên từng trang của Sảnh: dock hiện, đúng thứ tự, không giao vùng bấm của trang, ô đang mở sáng, ô khóa không mở. Chạy `ui_smoke` và các test Phòng, Túi, Cửa hàng. Chụp bằng `tools/captures/sd02_dock_chung.gd` ở hai cỡ, ảnh nghiệm thu đưa vào `screenshots/sd-02/pha-6-dock-chung/`. Sửa mục "Thanh dock trên các trang" trong [HUD và Sảnh](../design/hub-and-hud.md) theo kết quả, gồm dòng Phòng chờ đã có dock từ pha 5.
+
+**Kết quả (2026-12-15).** Đạt 6.1–6.7 bằng test và ảnh, chưa chơi thử. 6.1–6.2 ở `39b82da` (merge `a3390de`), 6.3–6.7 ở nhánh `sd-02/dock-pha-6`. `dock_pages` và `room_dock` đạt, thử tắt hai tính năng mới thì hai test báo lỗi. Mép trái dock giữ nguyên khi thu 0,85; các ô dịch vào trong. [Hành vi dock](../design/hub-and-hud.md#thanh-dock-trên-các-trang-đối-chiếu-ddtank41) · [Ảnh](../../screenshots/sd-02/pha-6-dock-chung/)
 
 ## Phiếu bàn giao mỗi pha
 

@@ -33,7 +33,7 @@ Hồ sơ gốc: [brief hai sân](../../../captures/2026-12-11/sd-09-map-goc/BRIE
 | Ngưỡng đất | pixel alpha > 100 là đất | `alpha_to_terrain.py` |
 | Cột va chạm | `Rect2` rộng 4 px; một hàng của cột là đất khi ≥ 2 trong 4 pixel là đất | `alpha_to_terrain.py` |
 | Leo bậc | `MAX_CLIMB` 7 px giữa hai cột 4 px liền nhau. Dốc 45° (4 px lên mỗi cột) leo được | `match_rules.gd` |
-| Nhân vật | thân 28 × 42; khoảng trống chui qua phải cao > 42 | `FIGHTER_SIZE` |
+| Nhân vật | thân 28 × 42; khoảng trống chui qua phải cao > 42. Chân đứng trên đất dưới tâm ±2 px; khe không đáy hẹp hơn 28 px thì cả thân bắc qua | `FIGHTER_SIZE`, `FOOT_HALF_WIDTH` |
 | Thể lực | 240 mỗi lượt, 1 thể lực mỗi px đi | `MAX_STAMINA`, `MOVE_STAMINA_PER_UNIT` |
 | Gió | ±4.0 | `match_rules.gd` |
 | Hố thường | tròn r28: khoét sâu 28 px dưới điểm nổ | `_cut_platform` |
@@ -67,6 +67,7 @@ Quy chuẩn:
   hiểm, khe phải thông xuống đáy ảnh.
 - **Đi bộ** từ điểm đứng tới giữa sân tốn khoảng 1,8–2 lượt thể lực; chỗ chặn chỉ ở nơi có ý.
 - Đất bất hoại (`nen-cung.png`) không được tràn qua khe (lỗi đã gặp: mây tròn lấn khe làm khe còn 16 px).
+- **Đường cong mềm** (dây, cầu võng, sườn): một đường có đạo hàm liên tục, không ghép đoạn làm trơn riêng. Độ dốc chỉ đổi dấu ở chỗ có ý; chênh độ dốc giữa hai cột 4 px liền nhau ≤ 0,15 (lỗi đã gặp: dây ghép smoothstep có 5 chỗ phẳng mỗi nhịp, bị chê thô cứng).
 
 Các bước:
 1. Script `dung-bo-cuc.py` vẽ `dat.png`, `nen-cung.png`, `chan.json`, `bo-cuc.json` (điểm đứng, khe, mốc).
@@ -146,7 +147,10 @@ Chép khuôn [BRIEF-CODEX-CONG-B.md](../../../captures/2026-12-11/sd-09-map-goc/
 ## 7. Tích hợp (Claude, sau cổng B)
 
 Khung sân ảnh đã có từ SD-09 (Đoàn Tàu Mây, Đền Đỉnh Gió). Thêm một sân mới:
-1. Ảnh và `terrain.json` (sinh bằng `tools/alpha_to_terrain.py`) vào `art/maps/<map-id>/`; chạy `godot --headless --import`.
+1. Ảnh và `terrain.json` (sinh bằng `tools/alpha_to_terrain.py`) vào `art/maps/<map-id>/`. Tạo bản hiển thị 2× cho
+   đất, trang trí và viền hố: `tools/upscale_map_layers.py <lớp>.png <lớp>-2x.png --preset min` (viền `--preset mem`),
+   cần venv có numpy, opencv-python-headless, pillow. Chạy `godot --headless --import`, bật `mipmaps/generate=true`
+   trong `*-2x.png.import`, import lại; `tests/art_import.gd` kiểm. Ảnh 1440 giữ làm nguồn va chạm.
 2. `battle/duel_map.gd`: thêm `Id` ở **cuối** enum, `IMAGE_MAP_DIRS`, `IMAGE_MAP_SPAWN`, nhánh `terrain` và `floor_bounds`.
 3. `battle/image_map_art.gd`: hệ số cuộn trong `PARALLAX`, chất liệu viền trong `_rim`. Tạo `battle/<id>_art.gd`
    (đặt `map_id` trong `_init`) và `battle/<id>.tscn`; thêm nút cảnh vào `arena.tscn` và tên vào `MAP_NODES` của `arena.gd`.
@@ -158,7 +162,17 @@ Khung sân ảnh đã có từ SD-09 (Đoàn Tàu Mây, Đền Đỉnh Gió). Th
    [`chup-phong.gd`](../../../captures/2026-12-11/sd-09-map-goc/out/tich-hop/chup-phong.gd)).
 6. Hỏi người dùng sân nào thay hoặc lưu trữ. Cập nhật [Nhân vật và bản đồ](../../design/characters-and-arena.md).
 
+Quy chuẩn độ nét ([báo cáo 2026-12-15](../../design/do-net-tran-dau-2026-12-15.md)):
+- Ở 1080p mọi lớp trong trận có ít nhất 1 texel mỗi pixel màn hình. Đất, đất bất hoại, trang trí và viền hố vẽ từ bản
+  2× ở `ART_SCALE` của `image_map_art.gd`; trời, cảnh xa, mây gần giữ 1× vì độ mềm cho chiều sâu.
+- Mép alpha > 100 của bản 2× phải trùng ảnh 1440 dưới 1 đơn vị sân (tool kéo alpha quanh tâm 160/255 cho việc này).
+- Sân mới hoặc vẽ lại: Codex giao đất và trang trí ở 2880 × 1620, ghép nhiều mảnh ImageGen, giữ ảnh nguồn trong
+  `captures/.../nguon/` đến khi tích hợp. Khi có bản vẽ 2× thì bỏ bản phóng của tool.
+
 Quy chuẩn khoét ảnh:
+- Khoét ảnh chạy trên luồng phụ (`WorkerThreadPool`): luồng phụ không nạp resource, ảnh cần dùng giải nén sẵn ở
+  `_reset_ground()`. Kịch bản kiểm gọi `finish_cuts()` trước khi đọc `_soil`.
+- Pixel bị xoá chỉ hạ alpha, giữ màu; `Color.TRANSPARENT` (trắng) lan vệt sáng vào mép qua lọc và mipmap.
 - Chỉ xoá trên ảnh pixel mép mềm (alpha ≤ 100) lơ lửng. Mẩu đất đặc còn lại sau khoét vẫn là đất trong luật: xoá nó
   trên ảnh sẽ thành đất vô hình.
 - Viền dạng dải (strip atlas) trải theo toạ độ sân, không theo góc quanh tâm hố: theo góc bị kéo sọc dọc ở thành hố thang.
@@ -204,5 +218,7 @@ Khi gặp vấn đề mới (người dùng chê, số đo sai, Codex làm lệc
 | 2026-12-11 | Tàu, đền | Khung vẽ GPU 16–20 ms, không đạt 4 ms | Máy đo dựng hình phần mềm; Cầu Vồng 67 ms | CPU < 4 ms, GPU so tỉ lệ Cầu Vồng (mục 6) |
 | 2026-12-11 | Đền | Viền hố Lu Gạch trên bậc bị sọc dọc | Mẫu viền thang kéo theo cột | Kiểm hố thang trên bậc, phóng ×4 (mục 6) |
 | 2026-12-11 | Đền | Sọc dọc ở viền hố thang (tích hợp) | Dải viền lấy u theo góc quanh tâm | Trải dải viền theo toạ độ sân (mục 7) |
+| 2026-12-15 | Tàu, đền | Map mờ cạnh nhân vật ở 1080p | Lớp 1 texel/đơn vị bị GPU phóng 2× (0,5 texel/px), nhân vật 4–5,5 | Bản 2× `min` + `ART_SCALE`; Bước 2 giao 2× (mục 7) |
 | 2026-12-11 | Đền | Vệt mảnh lơ lửng ở miệng hố | Mép mềm alpha ≤ 100 còn sót | Xoá mép mềm lơ lửng, giữ đất đặc (mục 7) |
 | 2026-12-11 | Tàu | Thẻ phòng chờ che toa, mây đè nhãn | Mặt sân thấp; mây gần z cao | `PREVIEW_LIFT`, mây gần z 0 ngoài trận (mục 7) |
+| 2026-12-15 | Dây (tên tạm) | Dây thô cứng, thiếu mềm mại | Đường ghép 6 đoạn smoothstep, độ dốc về 0 ở mỗi điểm nối | Đường cong mềm, đo chênh dốc giữa cột (mục 3) |

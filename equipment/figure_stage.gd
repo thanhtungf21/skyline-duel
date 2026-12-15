@@ -32,10 +32,11 @@ const GearRank = preload("res://equipment/gear_rank.gd")
 
 ## Where and how large to draw the figure so the tallest hat and the rank light fit in `area`.
 ## Returns {"feet": Vector2, "scale": float}. The figure stands on the bottom of the area.
-static func layout(area: Rect2, max_scale := DEFAULT_MAX_SCALE) -> Dictionary:
+## `share` overrides FIT_SHARE for a frame that wants the figure larger (1.0 = the largest that fits).
+static func layout(area: Rect2, max_scale := DEFAULT_MAX_SCALE, share := FIT_SHARE) -> Dictionary:
 	var by_height := (area.size.y - 2.0 * MARGIN) / (HEAD_TOP + POOL_DEPTH)
 	var by_width := (area.size.x - 2.0 * MARGIN) / (2.0 * REACH)
-	var fit := maxf(0.1, minf(max_scale, minf(by_height, by_width)) * FIT_SHARE)
+	var fit := maxf(0.1, minf(max_scale, minf(by_height, by_width)) * share)
 	return {
 		"scale": fit,
 		"feet": Vector2(area.position.x + area.size.x * 0.5, area.end.y - MARGIN - POOL_DEPTH * fit),

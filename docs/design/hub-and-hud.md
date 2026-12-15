@@ -5,7 +5,7 @@
 - Phòng 1v1 đặt thẻ P1/P2 hai bên ảnh sân đã chọn. Dùng ba nút dưới ảnh để đổi sân. Dải cuối phòng đặt công tắc đạo cụ và nút Vào trận. Cầu Vồng là sân demo mặc định khi mở phòng 1v1 hoặc Phòng tập mới từ sảnh.
 - Phòng 1v1 có hai tab Đấu 1v1 và Phòng tập, lựa chọn Chỉ số thật/Công bằng. Phòng không chọn vũ khí: P1 dùng vũ khí đang trang bị trong Túi, P2 dùng Sấm Sét ([vũ khí lấy từ Túi](room-rework.md#vũ-khí-lấy-từ-túi-2026-12-14)). Khu đạo cụ có túi ba ô cho từng ghế và ba biểu tượng Băng, Bay, Hạt nhân: chọn P1/P2, bấm món để thêm vào ô trống, bấm ô đã mang để bỏ. Giá thử 50 vàng/ô (Bay mua kèm bỏ qua thời gian chờ của Bay nội tại, vốn có sẵn miễn phí), tổng và ví P1 hiện tại chỗ, thanh toán khi bắt đầu. Bắt đầu 1v1 mở màn đối đầu khoảng 1,1 giây; Esc ở lại phòng. Phòng tập vào thẳng. [Luật mua](../rules/health-and-skills.md#đạo-cụ) · [Đối chiếu DDTank41](gunny-41-sanh-phong.md#phòng-chờ-và-tìm-trận)
 - Tab 1v1 có nút bật/tắt đạo cụ cho cả hai người. Chơi lại và về phòng giữ lựa chọn của trận. HUD ghi trạng thái khi đạo cụ tắt.
-- HUD đặt gió, lượt và bản đồ nhỏ ở trên. Thanh đáy có mặt số góc bên trái, thước lực ở giữa, HP, Thể lực và Nộ bên phải. Chỉnh góc bằng ↑/↓ hoặc kéo kim. Di chuyển bằng ←/→. Giữ phần dưới thước lực hoặc Space để tích lực. [Đối chiếu và render](gunny-hud-toolbar-analysis.md#sd-12--hud-bo-cong-đã-tích-hợp)
+- HUD đặt gió, lượt và bản đồ nhỏ ở trên. Thanh đáy có mặt số góc bên trái, thước lực ở giữa, HP, Thể lực và Nộ bên phải. Chỉnh góc bằng ↑/↓, W/S hoặc kéo kim. Di chuyển bằng ←/→ hoặc A/D. Giữ Space để tích lực, bấm lên thước để đặt mốc. [Thước lực theo DDTank41](#thước-lực-theo-ddtank41-sd-12-gm-17) [Đối chiếu và render](gunny-hud-toolbar-analysis.md#sd-12--hud-bo-cong-đã-tích-hợp)
 - Cột dưới minimap đánh số 1–8 theo thứ tự +2, ×3, +1, +50%, +40%, +30%, +20%, +10%. Khiên nằm bên trái ba ô mua kèm; ba ô hiện món đã mua của ghế đang chơi và mờ khi đã dùng. Dải **Đang bật** hiện đạo cụ đã chọn, Khiên và Nộ. Phòng tập giữ công tắc kỹ năng và nút đổi gió.
 - Dùng màu nhận diện đi kèm nhãn P1/P2. Dùng cả mũi tên và số để đọc gió. Giữ chữ số góc/lực dễ thấy trong lúc thao tác và dùng trạng thái vô hiệu khi lệnh không hợp lệ.
 - Space luôn giữ–thả để bắn trong trận, kể cả khi một nút điều hướng đang có focus. Menu hướng dẫn làm mờ HUD, hủy lần tích lực đang giữ và khóa thao tác trận tới khi đóng. Đạn đã bắn tiếp tục bay.
@@ -13,7 +13,7 @@
 - Khi trận 1v1 kết thúc, màn kết quả tự mở và cho chọn một trong ba thẻ úp bằng chuột, chạm hoặc bàn phím. Ba thẻ được xáo vị trí, mỗi thẻ có 1 mảnh kính và lần lượt 40, 50 hoặc 60 Vàng. Lật một thẻ sẽ lưu thưởng vào hồ sơ local hiện tại đúng một lần, rồi mở nút Chơi lại và Về phòng. Nếu lưu lỗi, người chơi có thể thử lưu lại cùng thẻ hoặc về phòng. Phòng tập không có phần thưởng này.
 - Dưới ba thẻ có dải kinh nghiệm của P1 ([SD-13](../plan/sd-13-level-and-hp.md)): "Cấp N +X KN", thanh tiến độ màu hổ phách và số "đã có / cần". Kinh nghiệm được lưu ngay khi trận kết thúc, không chờ lật thẻ. Khi lên cấp, dải đổi màu hổ phách, ghi "Lên cấp N! +X KN · HP cũ → mới" (HP gốc theo cấp) và ẩn thanh để đủ chỗ. Lưu lỗi thì dải ghi "Chưa lưu được KN" màu mờ. Phương án A chọn qua `ui-flow` ngày 2026-12-03, đã xem render 960×540 và 640×360.
 - **Chuyển động HUD** (phương án 2 qua `ui-flow` ngày 2026-12-07, chờ chơi thử và render):
-  - Thanh HP trên đầu nhân vật, thanh HP và Thể lực ở thanh đáy và thẻ Phòng tập đổi giá trị ngay. Phần vừa mất để lại vệt nhạt, giữ 0,35 giây rồi thu dần về giá trị mới. Mất thêm trong lúc giữ thì đếm lại thời gian giữ. Trong 1v1, người bị trúng thấy vệt ở thanh trên đầu, vì thanh đáy hiện ghế đang đến lượt và xóa vệt khi đổi ghế. Thanh Nộ chưa có hiệu ứng.
+  - Thanh HP trên đầu nhân vật, thanh HP và Thể lực ở thanh đáy và thẻ Phòng tập đổi giá trị ngay. Phần vừa mất để lại vệt nhạt, giữ 0,35 giây rồi thu dần về giá trị mới. Mất thêm trong lúc giữ thì đếm lại thời gian giữ. Trong 1v1, người bị trúng thấy vệt ở thanh trên đầu, vì thanh đáy hiện ghế đang đến lượt và xóa vệt khi đổi ghế. Đồng hồ Nộ theo DDTank41 `DanderBar.setDander` (commit `7fcb552`): vòng chạy tới giá trị mới trong 0,3 giây, nhanh trước chậm sau, cả khi tăng lẫn giảm; số % chạy theo vòng. Phần vừa mất (bắn Pow) để vệt nhạt mờ dần trong 0,45 giây. Vừa đầy thì một vòng vàng lan ra 0,45 giây; còn đầy thì quầng vàng sáng dịu theo nhịp 1,2 giây (DDTank41 lặp clip `dander.animate`). Đổi ghế thì đồng hồ nhảy ngay. Test `tests/hud_rage_dial.gd`, kịch bản chụp `tools/captures/sd02_hud_no_hoat_canh.gd`.
   - Đổi lượt: chữ "Đến lượt P#!" mang màu ghế. Bảng "Đến lượt" ở trái trên trượt vào 14 px và hiện rõ dần trong 0,18 giây.
   - Dải **Đang bật**: dải hiện rõ dần khi có món đầu tiên. Mỗi món, Khiên hoặc Nộ vừa bật lớn từ 70% lên, nảy nhẹ qua 100% rồi về, trong 0,22 giây. Cùng lúc, một đĩa mờ và một vòng sáng theo màu của món lan từ tâm ô, bán kính 13 → 26 px, mờ dần trong 0,45 giây (người dùng yêu cầu 2026-12-07).
   - Màn kết quả: nền tối dần trong 0,2 giây, tiêu đề hiện ra, rồi ba thẻ lần lượt lớn dần từ 90%, mỗi thẻ cách nhau 0,06 giây. Thẻ bấm được ngay từ đầu.
@@ -119,9 +119,9 @@ Bốn mẫu dùng cùng bố cục bảy khu và khung giờ chiếu sáng tươ
 | Công trình khóa | Bến Khí Cầu, Tháp Vinh Danh, Học Viện Gió, Đấu Trường Đội, Hang Gió: xám nhẹ (bão hòa 40%, tối 15%), ổ khóa cạnh tên, thẻ "Sắp có · <chế độ>". Bấm không mở gì. |
 | Nhãn | Baloo 2 ExtraBold 18 px, chữ kem viền nâu `#3b2414`, bóng nhẹ, không tấm nền. |
 | Bàn phím | Sân Đấu nhận focus khi mở sảnh. Tab đi vòng Sân Đấu → Phòng Tập → Xưởng Rèn → Chợ Mây → Đấu Trường Đội → Hang Gió → Bến Khí Cầu → Học Viện Gió → Tháp Vinh Danh → Đấu ngay → ảnh đại diện. Mũi tên chọn công trình gần nhất theo hướng. Enter kích hoạt. |
-| HUD | Trên trái: ảnh đại diện tròn (mở Nhân vật), huy hiệu cấp, tên, thanh kinh nghiệm. Trên phải: ba ô số dư (rê để xem tên đơn vị) và nút bánh răng Cài đặt. Cột phải: Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè đang khóa. Đáy phải: Nhân vật, Túi, Cửa hàng, Xưởng. Đáy trái: "Đấu ngay" vào Đấu 1v1. Không có lối Nạp Xu. |
+| HUD | Trên trái: ảnh đại diện tròn (mở Nhân vật), huy hiệu cấp, tên, thanh kinh nghiệm. Trên phải: ba ô số dư (rê để xem tên đơn vị) và nút bánh răng Cài đặt. Cột phải: Sự kiện, Xếp hạng đang khóa, đen trắng. Đáy phải: dock Nhân vật, Túi, Cửa hàng, Xưởng, Nhiệm vụ, Bạn bè; hai ô cuối khóa, đen trắng (2026-12-15). Đáy trái: "Đấu ngay" vào Đấu 1v1. Không có lối Nạp Xu. |
 
-Biểu tượng cột phải do Godot vẽ. Dock đáy dùng icon minh họa (`art/ui/dock/`, commit `3cb4f14`). Ảnh kiểm tích hợp nằm ở `captures/2026-12-07/sanh-ban-do/out/tich-hop/`. [Concept icon dock](#concept-icon-dock-sd-02) đã duyệt và tích hợp.
+Dock đáy và cột phải dùng icon minh họa trần: `art/ui/dock/` (bốn ô đầu commit `3cb4f14`, Nhiệm vụ và Bạn bè 2026-12-15) và `art/ui/side/` ([bốn icon khóa](#bốn-icon-khóa-nhiệm-vụ-bạn-bè-sự-kiện-xếp-hạng-2026-12-15)). Ảnh kiểm tích hợp nằm ở `captures/2026-12-07/sanh-ban-do/out/tich-hop/`. [Concept icon dock](#concept-icon-dock-sd-02) đã duyệt và tích hợp.
 
 ### Concept icon dock SD-02
 
@@ -129,7 +129,7 @@ Biểu tượng cột phải do Godot vẽ. Dock đáy dùng icon minh họa (`a
 
 #### 1. Thành phần
 
-Dải đáy phải gồm bốn icon minh họa đứng trần trên thanh tối mờ (không ô, không đĩa), nhãn do Godot vẽ ở chân icon. Theo thứ tự từ trái sang phải là phi công bán thân, ba lô hai khóa, quầy mái sọc và đe có búa.
+Dải đáy phải gồm sáu icon minh họa đứng trần trên thanh tối mờ (không ô, không đĩa), nhãn do Godot vẽ ở chân icon. Theo thứ tự từ trái sang phải là phi công bán thân, ba lô hai khóa, quầy mái sọc, đe có búa, cuộn giấy có dấu tích (Nhiệm vụ) và hai chibi kề vai (Bạn bè).
 
 #### 2. Chức năng
 
@@ -164,6 +164,87 @@ Viền nâu ấm, mảng bóng rõ, ánh sáng từ trên trái và chi tiết v
 > Sau khi người dùng duyệt cổng A của cả bộ, đọc brief SD-02 tại `captures/2026-12-09/dock-icon/BRIEF.md`, bảng Màn hiện hành và mục này. Dùng concept đã duyệt xuất bốn sprite 128×128 theo tên trong brief. Khử viền hồng ở mép sprite và kiểm trên nền xanh, cam, đỏ, xanh ngọc và trắng. Dựng preview trong `captures/` với ô 46×46, tâm ở (683, 487), (757, 487), (831, 487), (905, 487) trên khung 960×540 và tâm icon cao hơn 3 px. Dùng màu ô, nhãn và trạng thái từ `Hud.dock_tile` và `DOCK`. Chụp thường, rê chuột và đang chọn ở 960×540 và 640×360 trên màn hình ảo. Ghi chỗ lệch và dừng chờ duyệt cổng B.
 >
 > Sau khi duyệt cổng B, thay hình trong `dock_tile` bằng sprite đã duyệt và để Godot vẽ đĩa kem theo thông số đã duyệt. Giữ hành vi chuột, bàn phím và trạng thái của bốn nút. Dọn bốn glyph nếu phần còn lại của HUD không dùng chúng. Chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và xem lại render hai cỡ. Cập nhật bảng Màn hiện hành, tiến độ và bộ nhớ. Báo thay đổi và chờ trước khi commit.
+
+### Phân tích concept sảnh Gunny PC và mobile (2026-12-15)
+
+Ảnh: [Gunny PC](../../tham-chieu/sd-02/01-gunny-sanh-pc.png), [Gunny mobile](../../tham-chieu/sd-02/03-gunny-sanh-mobile.jpg). Phân tích qua `ui-flow`, theo [mẫu sáu mục](../workflow/ui-concept-analysis.md). Chỉ học cơ chế, không chép hình hay tên.
+
+#### 1. Thành phần
+
+Sảnh gồm ba lớp chồng nhau:
+
+| Lớp | Gồm |
+| --- | --- |
+| Nền | Một tranh lớn: đảo nổi, quảng trường, cây, thác, mây, trời. Chỗ đặt nhà chỉ có nền đất và bóng. |
+| Công trình | Mỗi phòng là một hình cắt riêng (Phòng Thi Đấu, Tiệm Rèn, Mê Cung, Lễ Đường…), tên chữ viền đậm đặt cạnh. |
+| HUD đè | Trên trái: avatar, cấp, tên, chỉ số. Trên phải: số dư các loại tiền, bánh răng. Cột phải: huy hiệu tròn minh họa (Hàng Ngày, Cộng Đồng, Tính Năng, Phúc Lợi, giải đấu). Cột trái: Thư, Cẩm Nang, mục tiêu 7 ngày. Thanh đáy: Shop, Túi, Pet, Nhiệm Vụ, Phụ Kiện, Bạn Bè, Thư. Bản PC thêm khung chat góc trái dưới. |
+
+#### 2. Chức năng
+
+- Rê chuột lên công trình: viền sáng vàng quanh hình cắt (thấy rõ ở Tiệm Rèn bản mobile). Bấm: vào phòng. Vùng bấm theo dáng nhà, không theo khung chữ nhật (đoán, vì nhà sát nhau mà không bấm nhầm).
+- HUD không cuộn theo bản đồ, luôn ở bốn góc. Mỗi nút là icon minh họa cộng nhãn viền; bấm mở bảng tương ứng.
+
+#### 3. So với Sảnh hiện tại
+
+| Chức năng trong concept | Skyline hiện tại | Lệch | Ghi chú |
+| --- | --- | --- | --- |
+| Nền + công trình tách lớp | `art/lobby_map.webp` + 9 hình cắt `art/lobby_map/`, vùng bấm và nhãn trong `ui/lobby_map.json` | Có sẵn | |
+| Sáng viền khi rê | `ui/lobby_building.gdshader` (`outline`), `lobby.gd` `_refresh`, `_pop` | Có sẵn | Thêm phóng 3% và thẻ "Vào" |
+| Phòng khóa | Cùng shader: bão hòa 40%, tối 15%, ổ khóa | Có sẵn | |
+| Thanh đáy icon minh họa | `Hud.dock_tile`, sáu ô: bốn icon `art/ui/dock/`, Nhiệm vụ và Bạn bè khóa, vẽ tạm đĩa + glyph | Có sẵn | Nhiệm vụ, Bạn bè chờ icon, [brief](../../captures/2026-12-15/side-icon/BRIEF.md) |
+| Cột phải icon minh họa | `Hud.side_button` vẽ hộp quà và cúp trần (Sự kiện, Xếp hạng, đều khóa) | **Có** | Icon trần như dock, không huy hiệu tròn (2026-12-15) |
+| Cột trái (Thư, Cẩm nang) | Chưa có | Thiếu | Làm khi có tính năng |
+| Khung chat | Chưa có | Không làm | Chờ mạng SD-06 |
+
+#### 4. Dựng đồ họa
+
+Nền và công trình là tranh raster vẽ riêng, xếp lớp theo chiều sâu (nhà thấp hơn trên màn hình vẽ sau). Viền sáng và làm xám do engine làm trên alpha của hình cắt, nên hình cắt phải sạch mép. Tên phòng và nhãn nút là chữ engine (font + viền), không vẽ sẵn vào tranh. Icon HUD là sprite minh họa riêng. Skyline làm giống vậy; icon cột phải đi qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
+
+#### 5. Màu và phong cách
+
+Tranh sáng, bão hòa cao, viền nâu tối, bóng một lớp, sáng từ trên trái. Nhãn chữ kem hoặc trắng viền nâu dày. HUD nền tối trong mờ để không tranh màu với đảo. Skyline giữ tông ấm hơn và nhãn Baloo 2 viền `#3b2414`.
+
+#### 6. Prompt sửa theo concept
+
+> Đọc `captures/2026-12-15/side-icon/BRIEF.md`. Làm cổng A cho bốn icon: Nhiệm vụ, Bạn bè (ô dock, icon trần như bốn icon dock) và Sự kiện, Xếp hạng (cột phải Sảnh). Dùng lại đoạn phong cách chung trong `captures/2026-12-09/dock-icon/out/PROMPTS.md`, trình tờ cỡ thật có bản màu và bản xám khóa, ghép thử dock sáu ô và cột phải (hai phương án icon trần, huy hiệu tròn) ở 960×540 và 640×360. Không sửa `art/`, `ui/`. Dừng chờ duyệt.
+
+#### Thanh dock trên các trang (đối chiếu DDTank41)
+
+DDTank41 (`7fcb552`, `Source Flash/src/`) dùng **một** `MainToolBar` (Cửa hàng, Túi, Thư, Nhiệm vụ, Bạn bè, Cài đặt, Kênh, Quay lại) làm lối tắt ở góc phải dưới. Màn nào cần thì gọi `MainToolBar.Instance.show()` khi vào và `hide()` khi rời; trong từng màn chỉ khóa bớt nút.
+
+| Màn | DDTank41 | Skyline | Lệch |
+| --- | --- | --- | --- |
+| Sảnh | Hiện (`hall/HallStateView.as:262`) | Hiện, góc phải dưới | Có sẵn |
+| Cửa hàng | Hiện, khóa nút Túi (`shop/ShopController.as:250`, `MainToolBar.setShopState`) | Hiện ở dải đáy, nút Cửa hàng sáng (2026-12-15) | Có sẵn, khác: bấm Túi chuyển sang Túi thay vì khóa |
+| Túi | Là khung nổi trên màn đang mở, thanh vẫn còn | Hiện ở dải đáy, nút Túi sáng (2026-12-15) | Có sẵn |
+| Nhân vật, Xưởng, Cài đặt | (Xưởng: `setStoreEnableFalse` khóa Túi) | Hiện, nút đang mở sáng | Có sẵn |
+| Danh sách phòng | Hiện (`roomList/pvpRoomList/RoomListController.as:231`) | Chưa có màn này | Chờ SD-06 |
+| Phòng chờ | Hiện (`room/view/states/BaseRoomState.as:48`). Khi đã Sẵn sàng hoặc phòng bắt đầu: khóa Túi, Cửa hàng, Thư, Cài đặt, Quay lại (`setRoomStartState`, gọi ở `BaseRoomView.as:433`, `:616`); hủy thì mở lại (`enableAll`) | Hiện ở góc trái dưới, trang mở đè lên Phòng; khóa khi tìm hoặc đếm vào trận ([SD-02 pha 5](room-rework.md#bố-cục-ghế-theo-concept-a-và-thanh-thao-tác-nhanh-sd-02-pha-5-2026-12-15)) | Có sẵn |
+| Tải trận, trong trận | Ẩn (`roomLoading/RoomLoadingState.as:37`, `game/view/GameViewBase.as:149`) | Ẩn | Có sẵn |
+
+**Dock dùng chung (2026-12-15, phương án "chừa dải đáy").** Một bộ dock trong `ui/player_menu.gd` phục vụ cả Sảnh và Phòng (`compact`, `dock_origin`). Túi và Cửa hàng không còn ẩn dock: cả hai trang kết thúc ở y 482 (khung 960×540), dock giữ tọa độ x của màn, xuống `FULL_DOCK_Y` 484 và thu `FULL_DOCK_SCALE` 0,85 để nhãn nằm trong màn hình (`_place_dock`). Để chừa dải đáy:
+
+- Túi: cửa sổ `Rect2(16, 8, 928, 474)` (trước `Rect2(16, 26, 928, 488)`), bảng chỉ số thấp 120 px, hàng chỉ số cách 52, thanh cách 30. Lưới đồ cuộn nên chỉ thấy ít hơn khoảng một phần ba hàng.
+- Cửa hàng: hai cửa sổ cao 460 (trước 510). Lưới Nổi bật 3 hàng × 2 (`PAGE_SIZE` 6, trước 8). Mua nhiều giữ 5 hàng, mỗi hàng 76 px (`BULK_STEP`). Phòng thử: sân thử 174, ô thử cách 56, giỏ 150, nút Về sảnh/Mua cao 36.
+
+Kiểm: `ui_smoke` (dock hiện trên Cửa hàng, bốn ô trong dải y 480–540, nút Cửa hàng sáng, bánh răng ẩn), `room_dock` và các test khác đạt; `combat_item_gallery` và `avatar_layers` lỗi sẵn trên `dev`. Ảnh `tools/captures/sd02_dock_chung.gd` (Sảnh và Phòng, mỗi trang, 960 và 640).
+
+**Pha 6 · Hành vi dock (2026-12-15).** Theo ba quyết định trong [kế hoạch pha 6](../plan/sd-02-phong-cho-hud-nghiem-thu.md#pha-6--thanh-dock-chung-trên-các-trang): bấm lại ô của trang đang mở thì đóng trang như ×; ở Cửa hàng ô Túi vẫn bấm được và Túi thay Cửa hàng; trong Phòng dock chỉ khóa khi đang tìm hoặc đếm vào trận, P2 đã Chuẩn bị thì vẫn mở. Khi dock thu 0,85, mép trái ô Nhân vật giữ nguyên (`_place_dock`). Ô khóa vẽ icon mờ 42%, ổ khóa góc và chú thích tối (`Hud.dock_tile`), nên vẫn nhận ra ở thang xám. Từ 2026-12-15 lớp mờ chỉ còn cho ô khóa tạm (Phòng đang tìm); ô chưa có tính năng đã xám bằng shader nên vẽ đủ alpha. Rê chuột hoặc focus vào ô khóa thì thẻ phía trên ô ghi lý do, lấy từ `tooltip_text` (`PlayerMenu._show_lock_reason`). Ô có focus có vòng vàng viền nâu bán kính 27. Tab, ←/→ đi Nhân vật · Túi · Cửa hàng · Xưởng (`dock_tiles()`), Enter mở trang của ô, Esc đóng. Test `tests/dock_pages.gd` (Sảnh: thứ tự, mép trái, không che nút của trang, ô sáng, cỡ ô ≥ 39×35 px ở 640, phím) và thêm ca trong `tests/room_dock.gd`. [Cửa hàng 640](../../screenshots/sd-02/pha-6-dock-chung/dock-tren-cua-hang-640.png) · [Focus trong Phòng 640](../../screenshots/sd-02/pha-6-dock-chung/dock-focus-phong-640.png) · [Phòng đang tìm, dock khóa 960](../../screenshots/sd-02/pha-6-dock-chung/dock-khoa-ly-do-960.png)
+
+**Dock sáu ô (2026-12-15).** Người dùng chốt đưa Nhiệm vụ và Bạn bè vào dock vì sẽ dùng thường xuyên ở mọi màn, như `_goTaskBtn` và `_goFriendListBtn` trong `MainToolBar` của DDTank41; Sự kiện và Xếp hạng ở lại cột phải Sảnh. Hai ô mới hiện ngay ở trạng thái khóa: `PlayerMenu.SOON`, `disabled`, cả ô (chú thích kèm) đen trắng qua `ui/grayscale.gdshader` (`_grey_out`), ổ khóa góc, thẻ "Sắp có · <tên>" khi rê hoặc focus, bấm không mở gì. Icon minh họa của hai ô vào game cùng đợt [bốn icon khóa](#bốn-icon-khóa-nhiệm-vụ-bạn-bè-sự-kiện-xếp-hạng-2026-12-15). Cột phải còn hai nút, cũng đen trắng. Dock Sảnh dời trái (`dock_origin` (512, 464)) để mép phải giữ ở x 940; dock Phòng giữ góc trái dưới, dài tới x 468. Trên Túi và Cửa hàng dock vẫn thu 0,85 trong dải đáy. Phòng Khiêu chiến không còn chỗ cho hai nút P2 ở chân, nên người dùng chọn đưa "Đổi đội" và "Chuẩn bị" lên góc trên thẻ ghế của P2 ([Phòng](room-rework.md#bố-cục-ghế-theo-concept-a-và-thanh-thao-tác-nhanh-sd-02-pha-5-2026-12-15)). Test: `dock_pages` (sáu ô, hai ô khóa không mở trang, Enter trên ô khóa chỉ hiện "Sắp có"), `room_dock` (nút P2 trên thẻ, dock không che), `ui_smoke`. Ảnh `tools/captures/sd02_dock_chung.gd`.
+
+#### Bốn icon khóa: Nhiệm vụ, Bạn bè, Sự kiện, Xếp hạng (2026-12-15)
+
+Đã tích hợp sau hai cổng. [Brief](../../captures/2026-12-15/side-icon/BRIEF.md) · [Cổng B 960](../../captures/2026-12-15/side-icon/out/ingame/01-cong-b-960.png) · [Cổng B 640](../../captures/2026-12-15/side-icon/out/ingame/01-cong-b-640.png) · [Ghi chú cổng B](../../captures/2026-12-15/side-icon/out/ingame/GHI-CHU-INGAME.md)
+
+- Cổng A chốt: cột phải là **icon trần** như dock (không huy hiệu tròn), Nhiệm vụ là cuộn giấy có dấu tích, hộp quà nơ to cho Sự kiện, cúp vàng hai quai cho Xếp hạng. Bạn bè sẽ vẽ lại, bỏ mũ phi công vì lặp icon Nhân vật và trông nhỏ hơn bộ dock (prompt ở `captures/2026-12-15/side-icon/out/PROMPTS.md`, chưa chạy). Hình hiện tại là bản Cổng A.
+- Sprite 128×128 cắt bằng `key` của `tools/cut_dock_icons.py` (`captures/2026-12-15/side-icon/out/cat-ingame.py`), bật mipmaps. `DOCK_ICONS` thêm `scroll`, `friends`; `SIDE_ICONS` mới cho `gift`, `trophy`.
+- `Hud.side_button` thay `round_button`: icon 40 px tại tâm cũ (918, 116 + 68 × i), bóng bầu dục mờ dưới chân, nóng thì nhấc 3 px, phóng 42 px và quầng vàng; vòng focus bán kính 24.
+- Ô chưa có tính năng xám bằng `grayscale.gdshader` ở **đủ alpha** (người dùng duyệt bỏ lớp mờ 0,42, vì icon minh họa mờ thì tan vào mây và nền dock). Ô khóa tạm không có shader vẫn mờ 42%. Ổ khóa vẽ sau vòng focus ở cả hai hàm (`Hud.focus_ring`).
+- Nhãn khi rê hoặc focus vẫn xám vì shader phủ cả nút; thẻ "Sắp có · <tên>" và vòng focus báo trạng thái.
+- Xóa glyph `scroll`, `gift`, `trophy`, `friends`, đĩa glyph dự phòng và cột màu trong `DOCK`, `SOON`, `SIDE`. `dock_pages` kiểm mọi ô có hình. Ảnh: `tools/captures/sd02_icon_khoa.gd`.
+
+Khi tính năng mở thì bỏ `disabled`, shader và ổ khóa.
 
 ### Sảnh chibi tối giản (đã thay)
 
@@ -244,11 +325,11 @@ Nghiệm thu khi tích hợp: chuyển lượt đổi đồng thời chân dung 
 
 **Ghế và HP (SD-02 2.2, 2026-12-14).** Dưới mỗi chân dung ở cụm ghế trên có vạch HP rộng 60 px theo màu đội và số HP hiện tại cỡ 15 (`SEAT_HP_*` trong `ui/match_hud.gd`). Nhờ đó HP đối thủ vẫn đọc được khi camera chỉ thấy người đang đi. Ghế đang đi có viền vàng quanh chân dung. Khi trận kết thúc, viền chuyển sang người thắng. Rê chuột lên chân dung để xem "P1 · Đang đi" và "Máu x / tối đa". Thanh Máu ở cụm dưới ghi số hiện tại/tối đa của ghế đang chơi. HP và HP tối đa lấy từ `MatchRules.health`/`max_hp`, nên trận Công bằng và trận Chỉ số thật có HP tối đa khác nhau đều đúng. Phòng tập giữ thẻ HP trên đầu nhân vật và bia, không hiện vạch ở cụm trên. Test `tests/hud_seats_hp.gd`, kịch bản chụp `tools/captures/sd02_hud_ghe_hp.gd`.
 
-**Góc và lực (SD-02 2.3, 2026-12-14).** Mặt số góc ghi góc hiện tại. Khi tích lực, một chip trên hàng số chạy theo đầu thanh và ghi % lực chính xác. Nhãn số nằm dưới chip được ẩn. Hai loại mốc phân biệt bằng hình và nét:
+**Góc và lực (SD-02 2.3, 2026-12-14, đã thay bằng [GM-17](#thước-lực-theo-ddtank41-sd-12-gm-17)).** Mặt số góc ghi góc hiện tại. Khi tích lực, một chip trên hàng số chạy theo đầu thanh và ghi % lực chính xác. Nhãn số nằm dưới chip được ẩn. Hai loại mốc phân biệt bằng hình và nét:
 - Mốc tự đặt: tam giác đỏ đặc phía trên thước, kèm nét liền.
 - Mốc phát trước: nét đứt màu sáng, kèm tam giác rỗng dưới thước. Phần xám mờ vẫn tô tới mức này. Nét đứt vẽ đè lên phần đang tích, nên vẫn thấy khi tích vượt qua.
 
-Rãnh thước chứa lời nhắc. Khi ngắm, rãnh ghi "Giữ Space hoặc giữ thanh để tích lực". Khi tích, rãnh ghi "Thả để bắn" cạnh đầu thanh. Khi viên +1/+2 còn chờ (GM-14), rãnh ghi cách chỉnh góc cho viên tiếp. Hộp hướng dẫn thêm hai dòng giải thích hai loại mốc. Mở hướng dẫn khi đang tích sẽ hủy lực. Esc đóng hướng dẫn trước khi rời trận. Test `tests/hud_ruler_readout.gd`, kịch bản chụp `tools/captures/sd02_hud_goc_luc.gd`.
+Rãnh thước chứa lời nhắc. Khi ngắm, rãnh ghi "Giữ Space hoặc giữ thanh để tích lực". Khi tích, rãnh ghi "Thả để bắn" cạnh đầu thanh. Khi viên +1/+2 còn chờ (GM-14), rãnh ghi cách chỉnh góc cho viên tiếp. Hộp hướng dẫn thêm hai dòng giải thích hai loại mốc. Mở hướng dẫn khi đang tích sẽ hủy lực. Esc đóng hướng dẫn trước khi rời trận. Test `tests/hud_ruler_readout.gd`. Kịch bản chụp cũ `sd02_hud_goc_luc.gd` đã thay bằng `tools/captures/gm17_thanh_luc.gd`.
 
 **Cỡ chữ và vùng bấm (SD-02 2.4, 2026-12-14).** HUD dựng ở 960×540 và co theo `canvas_items`. Ở 640×360, mọi thứ thu còn 2/3. Vì vậy chữ quan trọng phải có cỡ ít nhất 15 px trong tọa độ 960 thì mới đạt 10 px thật ở 640. Cỡ chữ đã tính cả tỷ lệ của nút cha.
 
@@ -258,9 +339,9 @@ Rãnh thước chứa lời nhắc. Khi ngắm, rãnh ghi "Giữ Space hoặc gi
 | Gió hiệp trước | 15 | 10 px |
 | Đồng hồ | 62 | 41 px |
 | HP ghế | 15 | 10 px |
-| HP dock (trước 11) | 15 | 10 px |
+| Số Máu, Thể lực dock (trước 11, rồi 15; 2026-12-15 còn 13 rồi 85% → 11) | 11 | 7,3 px |
 | Góc (11 × 1,4) | 15,4 | 10,3 px |
-| Chip % (trước 17, nay 18 × 0,88) | 15,8 | 10,6 px |
+| Số thước Lực (chip % cũ 17; GM-17 18 × 0,88; 2026-12-15 còn 85% → 15 × 0,88) | 13,2 | 8,8 px |
 
 Thay đổi khác:
 - Chữ nhắc trong rãnh thước giữ cỡ 13 (khoảng 7,6 px ở 640) để nằm lọt giữa các vạch chia. Dòng "Space / Thanh lực · Giữ rồi thả" trong hộp hướng dẫn cũng ghi lại nội dung này.
@@ -281,6 +362,147 @@ Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7
 - hộp hướng dẫn.
 
 Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Ảnh chụp trên sân Bến Mây, trước khi `dev` lưu trữ sân này. Bến Mây không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời. Từ khi merge, test và kịch bản chụp mở Đền Đỉnh Gió (`battle/wind_temple.tscn`). `DARK_POINT` chưa được chỉnh lại cho sân này.
+
+#### Dòng phản hồi và ô khóa đọc được trên nền sáng (SD-02 pha 5, 2026-12-15)
+
+Rà thang xám ở 640×360 cho thấy dòng phản hồi dưới Bỏ lượt ("Đã dùng Băng.", "Bấm ? hoặc H…") là chữ nhỏ nằm thẳng trên trời, và ô đạo cụ bị món khác khóa chỉ có ổ khóa 9 px ở góc. Đã sửa bằng code, không thêm tài sản hình:
+
+- `feedback_label` có nền thuôn xanh đậm 78% viền kem mờ, ôm theo bề rộng chữ (`_fit_feedback`) và căn giữa trong dải 246 px. Dòng rỗng thì ẩn.
+- `ItemIcon` khi khóa: icon đen trắng mờ còn 42% (ô chỉ thiếu thể lực mờ 58%), ổ khóa 14 px đặt giữa icon thay cho huy hiệu góc.
+
+Kiểm: `ui_smoke`, `hud_item_bag`, `hud_turn_count`, `hud_camera_look` và các test HUD pha 2–4. Ảnh `tools/captures/sd02_hud_pha4_bang_chung.gd`, [ô khóa và dòng phản hồi ở 640, màu và xám](../../screenshots/sd-02/pha-5-phong-cach/hud-phan-hoi-o-khoa-640.png).
+
+#### Bằng chứng pha 4 (SD-02, 2026-12-15)
+
+Nhánh `sd-02/hud-pha-4`, sau commit 4.4 `ef30391`. Đền Đỉnh Gió, gió 0, P1 súng trái cây mang Băng + Bay từ Phòng chờ, P2 lựu đạn túi trống. Kịch bản `tools/captures/sd02_hud_pha4_bang_chung.gd`. `ui_smoke`, `match_rules_items` và 12 test HUD, Phòng chờ khác đạt.
+
+Ảnh ghép, đọc trái sang phải, trên xuống dưới:
+1. P1 ngắm, ba ô túi Băng, Bay, Trống
+2. V xem đối thủ: nhãn "Đang xem đối thủ · V quay về", minimap ghi "V · quay về", khung camera vàng
+3. P1 bấm ô Băng mua: các món chồng nhau hiện ổ khóa, F cũng khóa
+4. Đạn Băng đang bay, camera theo đạn, minimap có chấm đạn trắng
+5. Điểm chạm: P2 bị đóng băng, minimap có dấu ✕, P1 được thêm một lượt
+6. Lượt sau của P1: bóng thưởng trên sân và thoi tím trên minimap, ô +2 miễn phí viền vàng, ô Băng đã dùng mờ kèm 0
+
+Ảnh động 640 quay lại lượt dùng Băng mua: bấm ô túi, tích lực, đạn bay, trúng và đóng băng P2.
+
+[960, ghép](../../screenshots/sd-02/pha-4-nghiem-thu/bang-chung-960-ghep.png) · [640, ghép](../../screenshots/sd-02/pha-4-nghiem-thu/bang-chung-640-ghep.png) · [ảnh động dùng Băng mua, 640](../../screenshots/sd-02/pha-4-nghiem-thu/bang-chung-dung-bang-mua-640.gif)
+
+#### Hồi quy bóng thưởng trên HUD mới (SD-02 pha 4.4, 2026-12-15)
+
+Rà bóng thưởng Q7 ([tích hợp](bong-bay-thuong-dao-cu.md#tích-hợp-2026-12-14)) sau minimap 4.1, camera 4.2 và túi 4.3. Món thưởng chỉ là +1, +2, x3 và các mức sát thương, nên luôn nằm ở cột số bên phải, không đụng ba ô túi.
+
+- **Giữ nguyên:** dấu thoi tím trên minimap khác hình và màu với P2 (vuông) và điểm chạm (✕ trắng). Đạn đi qua bóng thì dấu mất, dòng "+ tên món" hiện, icon bay vào đúng ô ở cột số. Viền vàng chỉ hiện ở lượt của người sở hữu; người kia không thấy. Dùng món thì viền mất. Phòng tập và trận tắt đạo cụ không có bóng và không viền ô nào.
+- **Sửa 1, ô thưởng bị khóa:** từ SD-07 (dùng là mất, món chồng nhau thì khóa), Bay khóa +2. Trước đây ô +2 vừa có ổ khóa xám vừa có viền vàng, như thể vẫn bấm được. Nay ô bị khóa chỉ hiện ổ khóa, món thưởng vẫn giữ, và viền vàng hiện lại ở lượt sau khi ô hết khóa (`_free_frame_shown()`).
+- **Sửa 2, chơi lại:** dòng "+ tên món" của trận trước có thể còn bay tới 1,6 s sau khi bấm Chơi lại. Nay Chơi lại xóa luôn (`hud.clear_balloon_rewards()`).
+
+Test `tests/hud_reward_balloon.gd` chạy arena thật: bóng nở trên điểm hợp lệ, minimap vẽ dấu, đạn P1 nhặt bóng, HUD phát dòng thưởng, dấu mất, viền theo người sở hữu, ô bị Bay khóa ẩn viền rồi hiện lại lượt sau, phím 1 dùng +2 miễn phí, Chơi lại xóa hết; Phòng tập và trận tắt đạo cụ không có bóng. Thử phá: bỏ một trong hai chỗ sửa thì test báo lỗi đúng ca đó. Kịch bản chụp: `tools/captures/sd02_hud_reward_balloon.gd` (ô khóa) và `tools/captures/sd07_bong_bay_thuong.gd` (nở, nhặt).
+
+Ảnh nghiệm thu. Ảnh ghép 640: hàng trên là trước, hàng dưới là sau; ba cột là +2 miễn phí sẵn sàng, sau F (Bay khóa +2), lượt sau vẫn giữ. Ảnh cột số 960: trước sẵn sàng, trước khi khóa, sau sẵn sàng, sau khi khóa. Ảnh nhặt 960: Đền Đỉnh Gió ở trên, Đoàn Tàu Mây ở dưới; trái là bóng lơ lửng, phải là 1 s sau khi nhặt.
+
+[Ô khóa, 640](../../screenshots/sd-02/pha-4-nghiem-thu/bong-thuong-khoa-640-truoc-sau.png) · [cột số, 960](../../screenshots/sd-02/pha-4-nghiem-thu/bong-thuong-cot-960-truoc-sau.png) · [nở và nhặt, 960](../../screenshots/sd-02/pha-4-nghiem-thu/bong-thuong-nhat-960.png)
+
+#### Túi đạo cụ trong trận và lý do khi ô bị khóa (SD-02 pha 4.3, 2026-12-15)
+
+Rà hiện trạng (P1 mang Băng + Bay, P2 túi trống) cho thấy ba chỗ hụt:
+- Bấm 1–8, F hay chuột vào ô không dùng được thì không có phản hồi. Lý do chỉ có trong tooltip khi rê chuột.
+- Ô Băng không mang bị ẩn, để lại khung trống. Ô Hạt nhân không mang thì vẫn hiện mờ kèm số 0.
+- Số trên ô Bay cộng lượt mua với lượt nội tại, nên không biết lần tới tiêu lượt nào và bản nội tại có đang hồi không.
+
+Tham khảo: [Diigii's Ability Tracker](https://www.curseforge.com/wow/addons/diigiis-ability-tracker) báo bằng chữ giữa màn khi kỹ năng không dùng được. [Ghi chú vá Blink của Overwatch](https://us.forums.blizzard.com/en/overwatch/t/quality-of-life-dream-patch-notes/333009) tách số lần còn lại khỏi tiến độ hồi.
+
+Người dùng chốt (2026-12-15), làm sau khi [SD-07 dùng là mất](../plan/sd-07-item-use-immediate.md) vào `dev`:
+- **Ô túi:** ba ô cạnh thanh máu là đúng ba ô túi chọn ở Phòng chờ, giữ thứ tự. Món trùng là các ô riêng, mỗi ô dùng một lần. Ô trống ghi "Trống". Ô đã dùng ở lượt trước mờ và ghi 0. Ô nhận mọi món mua được, để thêm Ẩn thân, Hồi máu, Xuyên giáp… theo [SD-07](../plan/sd-07-items.md) sau này; 4.3 chưa thêm luật món mới.
+- **Khiên** rời dải túi, sang cạnh Bay sẵn có (F) ở đầu dock. Thước lực dời phải 30 px (`POWER_STRIP_AT` 185, rộng 493) để hai ô không đè chữ "Lực".
+- **Bay mua tách khỏi Bay sẵn có:** F chỉ dùng bản nội tại, tự hồi sau 2 lượt trận. Ô Bay mua dùng được khi F đang hồi và không làm F hồi lại. Ô F không còn ghi số lần; khi đang hồi, ô mờ và ghi số lượt còn chờ (số giữ đậm trên ô mờ). Luật ở [Bay nội tại và Bay mua](../rules/health-and-skills.md).
+- **Lý do khi bấm:** phím 1–8, F, Q và chuột vào ô khóa (kể cả ô Khiên, Nộ) đều ghi lý do lên dòng phản hồi, dạng "+2 · Không dùng cùng Bay." hay "Bay sẵn có · Hồi sau 1 lượt nữa.". Chữ ngắn để vừa dòng 246 px (cỡ 11). Chỉ báo khi đang ngắm. Lý do dùng chung hàm với tooltip (`item_block_text`, `bag_block_text`, `rage_block_text`, `skill_block_text`).
+
+Luật: `MatchRules.set_bags()`, `bags`, `bag_spent`, `bag_turn`, `bag_block()`, `use_bag()`, `Block.EMPTY`. Trong túi, `use_item(FREEZE)` tiêu ô đầu tiên chưa dùng chứa Băng. HUD: `bag_buttons`, `bag_icons`, `bag_empty_labels`, tín hiệu `bag_requested`. Bỏ `carried_loadouts` và `set_carried_loadouts`.
+
+Test `tests/hud_item_bag.gd` chạy arena thật theo kịch bản của kế hoạch. Test kiểm:
+- thứ tự ô, ô trống, Khiên cạnh Bay và cách thước;
+- F không tiêu ô mua, ô mua ghi đã dùng Bay sẵn có;
+- ô khóa, phím khóa, ô trống, Nộ khóa đều báo lý do vừa dòng;
+- P2 túi trống vẫn dùng được Bay sẵn có và cột số;
+- F đang hồi ghi số lượt, ô Bay mua vẫn dùng được và không đổi hồi chiêu;
+- dải buff giữ Bay lúc tích lực và khi đạn bay, xóa khi sang lượt;
+- ô đã dùng mờ kèm 0 ở lượt sau.
+
+`match_rules_items` thay ca Bay mua cũ bằng ca ô riêng. `ui_smoke` và `room_purchases` đọc túi theo ô.
+
+Thử phá: bỏ dòng báo lý do thì test báo 7 lỗi. Cho Bay mua làm F hồi lại thì test báo 1 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_bag_slots.gd`.
+
+Ảnh nghiệm thu. Ô của ảnh ghép, theo thứ tự:
+1. P1 ngắm
+2. P1 dùng F
+3. P2 túi trống
+4. P2 bấm ô trống
+5. P1 bấm F khi đang hồi
+6. P1 dùng Bay mua
+
+[Trước, 640](../../screenshots/sd-02/pha-4-nghiem-thu/dao-cu-truoc-640-ghep.png) · [sau, 640](../../screenshots/sd-02/pha-4-nghiem-thu/dao-cu-sau-640-ghep.png) · [dock 960: hai hàng trên là trước, bốn hàng dưới là sau](../../screenshots/sd-02/pha-4-nghiem-thu/dao-cu-dock-960-truoc-sau.png)
+
+#### Báo đang xem chỗ khác (SD-02 pha 4.2, 2026-12-15)
+
+Camera, bấm/kéo minimap và phím V có từ SD-12 GM-11. `ui_smoke` đã kiểm camera mở trên người đang đi, V xem đối thủ, bấm minimap, tích lực thì quay về, camera theo đạn và đổi lượt. Chỗ hụt: khi đang xem đối thủ hay chỗ khác, màn hình không báo gì. Dòng tiêu đề minimap vẫn ghi "V · đối thủ", dù lúc đó V đưa về người đang đi. DDTank41 (`7fcb552`, `smallMap`) cũng không báo. [Sims 4](https://thenerdstash.com/how-to-get-out-of-free-camera-in-the-sims-4) là ví dụ ngược: chế độ camera tự do không nói cách thoát, nên người chơi bị kẹt.
+
+- **Nhãn "Đang xem…":** viên nhãn cỡ 15 (khoảng 10 px ở 640) giữa màn, y198, dưới dòng phản hồi. Chữ là "Đang xem đối thủ · V quay về", "Đang xem bia · V quay về" ở phòng tập, hoặc "Đang xem chỗ khác · V quay về" sau khi bấm minimap. Nền tối, viền vàng `#ffd475`, rộng vừa chữ.
+- **Minimap:** gợi ý đổi thành "V · quay về" màu vàng, khung camera đổi từ kem sang vàng.
+- **Khi nào ẩn:** chỉ hiện trong pha ngắm khi `camera_peek` hoặc `camera_manual` bật. Arena gửi trạng thái qua `hud.camera_look` (`SEAT`, `OPPONENT`, `FIELD`). Nhãn ẩn dưới băng "Đến lượt" và khi đang báo thiếu thể lực di chuyển, nhưng gợi ý trên minimap vẫn đổi. Tích lực, đạn bay và đổi lượt đưa camera về nên mọi dấu hiệu tắt.
+- Bấm minimap khi đạn bay vẫn không có tác dụng: khung đang bám đạn nên người chơi thấy camera không đổi. Không thêm mũi tên ở mép màn hình chỉ người đang đi, vì minimap đã cho thấy vị trí.
+
+Test `tests/hud_camera_look.gd` chạy arena thật, cả thường lẫn Giảm chuyển động, rồi phòng tập. Test kiểm:
+- chữ của gợi ý minimap, màu vàng và nhãn khi bấm V, khi bấm minimap, khi bấm V lần nữa và khi bấm V sau minimap;
+- nhãn cỡ ≥15, nằm giữa màn, vừa chữ, không chạm minimap, dòng phản hồi hay chữ "Giây còn lại";
+- nhãn ẩn dưới băng lượt rồi hiện lại, tắt khi tích lực, khi đạn bay và khi sang lượt sau;
+- khung minimap bằng đúng khung camera khi xem đối thủ, khi đạn bay và khi đổi lượt.
+
+Thử phá: để HUD luôn coi là không xem chỗ khác thì test báo lỗi ở cả hai chế độ chuyển động. Kịch bản chụp: `tools/captures/sd02_hud_camera_look.gd`.
+
+Ảnh nghiệm thu, các ô theo thứ tự: ngắm, V đang chạy, V đã tới, bấm minimap, đạn bay, đổi lượt. [Trước, V xem đối thủ, 640](../../screenshots/sd-02/pha-4-nghiem-thu/camera-truoc-xem-doi-thu-640.png) · [sau, 640](../../screenshots/sd-02/pha-4-nghiem-thu/camera-sau-640-ghep.png) · [sau, Giảm chuyển động, 640](../../screenshots/sd-02/pha-4-nghiem-thu/camera-sau-giam-chuyen-dong-640-ghep.png) · [cận nhãn và minimap, cột trái 960, cột phải 640](../../screenshots/sd-02/pha-4-nghiem-thu/camera-nhan-dang-xem-960-640.png)
+
+#### Minimap đọc bằng hình (SD-02 pha 4.1, 2026-12-15)
+
+Minimap cũ chỉ phân biệt dấu bằng màu. Đạn và vòng điểm chạm dùng hổ phách `#ffc87c`, gần trùng P2 `#ffc17d`. Khi hai ghế sát nhau, chấm P2 đè mất người đang đi. Ở 640 cạnh dọc khung camera mảnh 1 px nên mất. Tiêu đề "Bản đồ · 1 ô = 1/10 màn" cỡ 11 (khoảng 7 px) không có tên sân. DDTank41 (`7fcb552`, `smallMap/SmallPlayer.as`, `SmallMapTitleBar.as`) có tên sân trên thanh tiêu đề nhưng cũng chỉ tách ghế bằng màu. Bản này theo hướng "màu chỉ củng cố hình" của [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/) và [Xbox XAG 103](https://devdocs.xbox.com/gaming/accessibility/xbox-accessibility-guidelines/103).
+
+- **Dòng tiêu đề:** tên ngắn của sân cỡ 13 bên trái ("Đền Gió", "Tàu Mây"), gợi ý "V · đối thủ" cỡ 12 bên phải. Tên sân chuyển từ `ui/hub.gd` sang `battle/duel_map.gd` (`Maps.NAMES`, `Maps.SHORT_NAMES`) để phòng và HUD dùng chung. Tooltip ghi tên đầy đủ, tỉ lệ "1 ô = 1/10 màn" và thao tác bấm/kéo/V.
+- **Dấu ghế:** P1 là chấm tròn, P2 ô vuông, bia phòng tập hình thoi. Mỗi dấu có viền tối `#07111f`. Ghế đang đi luôn vẽ sau cùng, cùng vòng nhịp và mũi tên có viền tối. Hai ghế cách nhau dưới 12 px trên minimap thì tách ngang cho đủ 12 px, giữ thứ tự trái phải như trên sân.
+- **Đạn và điểm chạm:** đạn là chấm trắng viền tối, điểm chạm là dấu ✕ trắng viền tối. Dấu ✕ vẽ trên ghế không đang đi, dưới ghế đang đi.
+- **Khung camera:** nét kem 2 px trên dải tối 3.5 px, có góc nhấn 5 px và vạch giữa. Khung vẽ trước các dấu nên không che dấu. Lưới vẫn tính theo khung camera.
+- Bóng thưởng Q7 giữ hình thoi tím.
+
+Kế hoạch ghi Cầu Vồng và Bến Mây, nhưng hai sân này đã lưu trữ. Bản này kiểm Đền Đỉnh Gió và Đoàn Tàu Mây. Cả hai là sân ảnh PNG có địa hình khoét được.
+
+Test `tests/hud_minimap_marks.gd` chạy arena thật trên cả hai sân và kiểm:
+- tên ngắn và tooltip tên đầy đủ, gợi ý V hiện trên màn, cỡ chữ ≥13 và ≥12;
+- tên sân không chạm gợi ý V, chữ nằm trên vùng bản đồ và trong khung;
+- màu đạn xa màu P1, P2 và màu bóng thưởng;
+- hai ghế xa nhau nằm đúng điểm của mình; ghế cách 12 px trên sân thì tách ít nhất 12 px trên minimap, đúng phía, vẫn trong vùng vẽ.
+
+Thử phá: bỏ bước tách ghế và bỏ tên sân thì test báo 6 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_minimap.gd`.
+
+Ảnh nghiệm thu, phóng 4 lần gồm các ca sát nhau, bóng thưởng cùng điểm chạm, đạn bay và Tàu Mây: [trước, 640](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-truoc-640-4x.png) · [sau, 640](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-sau-640-4x.png) · [sau, 960](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-sau-960-4x.png) · [sát nhau, toàn màn 640](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-sat-nhau-640.png) · [Tàu Mây, toàn màn 960](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-tau-may-960.png)
+
+#### Số lượt và thứ tự lượt ẩn (SD-02 pha 3, 2026-12-15)
+
+Thứ tự lượt là phép tính ẩn, như DDTank41 và Gunny: HUD không dự báo ai đi tiếp. DDTank41 giữ Delay ở máy chủ và gói sang lượt không gửi Delay hay thứ tự lượt. Khi một người được đi liền, máy chủ chỉ báo sau khi việc đã xảy ra. Gunny Java 7.9.22 không có Delay. [Đối chiếu nguồn](so-sanh-co-che-tran-ddtank-gunny.md#so-với-skyline)
+
+Hàng "Dự kiến tiếp" làm ở 3.1–3.2 (`6cbd69d`, `3d661b6`) đã bỏ cùng test `hud_turn_forecast`, `hud_forecast_updates` và kịch bản chụp `sd02_hud_luot_du_bao`. HUD giờ chỉ giữ:
+
+- **Số lượt:** ô 96×28 ngay dưới thẻ "Đến lượt" (x12–108, y67–95), chữ "Lượt 7/30" cỡ 15 (khoảng 10 px ở 640). Số lấy từ `MatchRules.turn`. Ô hiện trong pha ngắm, kể cả khi tích lực. Ô ẩn khi đạn bay, khi trận kết thúc và ở phòng tập. Tooltip ghi giới hạn 30 lượt và cách xử sau lượt cuối. Nút Admin nằm dưới ô.
+- **Báo thêm lượt sau khi xảy ra:** khi cùng một ghế ngắm hai lượt liền, vì đối thủ bị Băng hoặc vì Delay, băng "Đến lượt P1!" giữa sân có thêm dòng "Được thêm một lượt" cỡ 20 (khoảng 13 px ở 640). Dòng này mờ và trượt cùng băng. Arena nhớ ghế của băng trước (`intro_seat`) và xóa khi chơi lại, nên băng mở trận không bao giờ ghi thêm lượt. Dòng phản hồi đổi từ "Px đi liền nhờ Delay thấp" thành "Px được thêm một lượt" để không lộ cách tính.
+
+Hai ghế vẫn phân biệt được khi chân dung giống nhau: thẻ "Đến lượt" ghi "P1 · Sấm Sét" màu ghế, ghế đang đi có viền vàng và nhãn P1/P2, còn băng ghi tên ghế.
+
+Test `tests/hud_turn_count.gd` chạy arena thật và kiểm:
+- số lượt khớp `MatchRules.turn` lúc mở trận, sau phát thường, sau lượt bị Băng bỏ và sau khi chơi lại;
+- ô còn khi tích lực, ẩn khi đạn bay, khi trận kết thúc và ở phòng tập;
+- băng mở trận và lượt xen kẽ không có dòng thêm lượt; cùng ghế hai lượt liền (Delay) và đối thủ bị Băng thì có; sau Bỏ lượt dòng này khớp việc ghế có lặp hay không; chơi lại thì xóa;
+- ô không đè thẻ, ghế P1, đồng hồ, gió, minimap, dòng thông báo giữa hay nút Admin; HUD không còn chữ "Dự kiến".
+
+Thử phá: luôn tắt dòng thêm lượt thì test báo 2 lỗi; bỏ bước xóa khi chơi lại thì test báo 1 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_so_luot.gd`.
+
+Ảnh nghiệm thu: [mở trận 640](../../screenshots/sd-02/pha-3-nghiem-thu/01-mo-tran-640.png) · [lượt cuối 640](../../screenshots/sd-02/pha-3-nghiem-thu/02-luot-cuoi-640.png) · [thêm lượt 960](../../screenshots/sd-02/pha-3-nghiem-thu/03-them-luot-960.png) · [thêm lượt 640](../../screenshots/sd-02/pha-3-nghiem-thu/03-them-luot-640.png) · [đối thủ bị Băng 640](../../screenshots/sd-02/pha-3-nghiem-thu/04-doi-thu-bang-640.png) · [đạn bay 960](../../screenshots/sd-02/pha-3-nghiem-thu/05-dan-bay-960.png)
 
 #### Bằng chứng SD-02 pha 2 (2026-12-14)
 
@@ -319,12 +541,37 @@ Từ MB-18 P2 (2026-12-10) vũ khí giữ dáng cầm cố định nên góc ng�
 - Màu theo dock (`DOCK_TRACK`, `DOCK_FILL`, `GAUGE_MUTED`, `AMBER`): kim vàng cam. Trận local coi mọi ghế là lượt của mình, nên nhánh xanh nhạt "xem đối thủ" chưa dùng tới.
 - Không thêm nhánh giảm chuyển động.
 
+### Thước lực theo DDTank41 (SD-12 GM-17)
+
+Concept là ảnh ghép asset thước lực DDTank41 (`asset.game.power.back`, `rulingLightStripAsset`, `rulingGrayStripAsset`, `rulingAsset`, `rulingBtnAsset`, `power.ShootMsg` trong `Source Flash/FlashSV1/ui/vietnam/swf/game.swf`, repo `7fcb552`) theo tọa độ `game.xml`. Ảnh xuất chỉ để tham chiếu, nằm ở `captures/2026-12-15/thanh-luc-ddtank/` và không commit. Người dùng chọn hướng A (sát DDTank41) ngày 2026-12-15; có thể đổi sang tông Sảnh sau. Luật đi kèm ở [GM-17](../plan/sd-12-gunny-mechanics.md#gm-17--góc-lực-và-thước-lực-theo-ddtank41).
+
+1. **Giao diện gồm gì.** Khung nền 554×46 với chữ "Lực" lớn ở đầu trái và số 0–100 mỗi 10 in phía trên. Rãnh 498×20. Dải đang tích. Dải phát trước. Lớp vạch 497×16. Con trượt mốc 24×34. Dòng gợi ý "Nhấn giữ thanh ngang lấy lực bắn, buông phím để bắn" chỉ hiện tới phát đầu.
+2. **Chức năng.** Giữ Space để tích, thả để bắn. Lực tăng 20/2000 mỗi khung, chạm đỉnh thì dội ngược, về 0 thì bỏ lượt (`EnergyView.calcForce`). Dải phát trước đặt độ rộng lúc đầu lượt và giữ cả lượt. Bấm lên thước chỉ dời con trượt, không tích lực.
+3. **Lệch so với HUD trước GM-17.** Skyline tích bằng cả chuột; lực liên tục rồi làm tròn khi thả; phát trước là dải xám, nét đứt và tam giác rỗng dưới thước; có chip % theo đầu dải và chữ nhắc trong rãnh; vạch có thêm mức 5%; mốc chỉ có nét ngắn.
+4. **Đồ họa dựng bằng cách nào.** Bitmap xếp chồng: nền, dải sáng, dải "gray" (thật ra là lớp đỏ có alpha 56–243 phủ lên dải sáng), lớp vạch, con trượt. Độ rộng dải là `498 × lực / 2000`. Skyline vẽ lại bằng primitive Godot trong `DockArt.draw_ruler`, không dùng ảnh DDTank.
+5. **Màu và phong cách.** Khung đen xám viền bạc. Chữ "Lực" xanh băng viền tối. Số xám sáng. Dải tích vàng nhạt `#e0e775` xuống cam `#ab622a`. Phát trước đỏ `#f15935` trong suốt. Mốc tam giác đỏ có kim sáng. Vạch tối có viền sáng một điểm ảnh, treo từ mép trên, mỗi 1% (5 px) và dài hơn mỗi 10%.
+6. **Prompt chỉnh theo concept.** "Vẽ lại thước lực HUD trận theo DDTank41 `EnergyView`: khung tối viền bạc, 'Lực' lớn bên trái, số 0–100 mỗi 10 trên rãnh (đạt 10 px ở 640×360), dải tích vàng sang cam, lớp đỏ trong suốt cho phát trước phủ lên dải tích suốt lượt, vạch treo từ mép trên mỗi 1% và dài hơn mỗi 10%, mốc tam giác đỏ có kim xuyên rãnh. Bỏ chip %, nét đứt, tam giác rỗng, chữ trong rãnh. Chỉ Space tích lực; bấm hoặc kéo trên thước dời mốc, chuột phải xóa."
+
+**Đã làm.** `ui/match_dock_art.gd` (`draw_ruler`, `CHARGE_STOPS`, `PREVIOUS_STOPS`), `ui/match_hud.gd` (thước chỉ dời mốc, bỏ chip và lời nhắc). Số trên thước cỡ 18 thay vì nhỏ như DDTank; ngày 2026-12-15 người dùng giảm còn 15 (85%). Vòng ngắm cạnh nhân vật xoay theo độ nghiêng thân. Kịch bản chụp `tools/captures/gm17_thanh_luc.gd`.
+
+### Dock sáng theo DDTank41 (SD-02, 2026-12-15)
+
+Người dùng thấy HUD "mờ". Chụp ở 960, 1600, 1920 cho thấy nét vẽ và chữ sắc ngang nhân vật; cảm giác mờ đến từ màu: khung nâu đen, đỏ Máu ngả nâu, xanh Thể lực ngả ô liu, số Máu cỡ 15 tràn khỏi rãnh cao 14 px và chữ "Thể lực" bị cắt. Người dùng chọn phương án B: làm sáng cả dock theo DDTank41.
+
+- **Nguồn.** `asset.game.health.back`, `asset.game.blood.SelfBack`, `asset.game.energy.back` trong `Source Flash/FlashSV1/ui/vietnam/swf/game.swf`; chữ số theo `asset.toolHPStripTxt` (`game.leftPlayerViewZN_text`: Arial đậm 12, trắng, viền đen) trong `game.xml`; DDTank41 repo `7fcb552`.
+- **Khung.** Nền dock kính xám xanh `DOCK_GLASS` `#56789a`, viền bạc `DOCK_GLASS_EDGE` `#c9d2d8`, vệt sáng nửa trên. Mặt đồng hồ góc, mặt Nộ và dải đáy khung màn đổi từ đồng sang thép bạc (`METAL_*`). Khung thước Lực viền bạc.
+- **Máu.** Thanh cao 20 (rãnh 16), đỏ cam tươi `#ff8458` → `#f84a17` → `#b51d00`. Chú thích "Máu" vàng `#ffd65c` viền nâu.
+- **Thể lực.** Thanh cao 18, xanh lá `#8ff076` → `#37e01d` → `#0a8f00` với sọc chéo tối như DDTank41; vạch 10% giữ ở đáy. Chú thích xanh `#9dff7c`, tự thu nhỏ cho vừa cột 44 px.
+- **Cỡ chữ (người dùng chỉnh 85%, 2026-12-15).** Số Máu, Thể lực cỡ 11, trắng, viền đen 4, căn giữa theo chiều cao chữ; chú thích "Máu", "Thể lực" cỡ 9; "Trống" ở ô đạo cụ cỡ 9; số trên thước Lực cỡ 15. Các chữ này dưới sàn 10 px ở 640 theo quyết định của người dùng; test `hud_readable_sizes` đòi ≥ 7 px và chữ số lọt trong thanh.
+- **Bỏ "%" ở chữ chỉ Lực.** Chú thích thước ("Lực 62 · Phát trước 48 · Mốc 70"), nhãn đường bay phát trước ("45° · Lực 48"), dòng phản hồi ("Lực về 0 · Mất lượt.", "Phát trước: 45° · Lực 70 · …"). "%" của Nộ và đạo cụ giữ nguyên.
+- Mã: `ui/match_dock_art.gd` (`draw_meter`, `_draw_stamina_stripes`, `_draw_meter_text`, `draw_frame`, `draw_dock_rim`), `ui/match_hud.gd` (nền dock, cỡ thanh, chú thích thước), `battle/arena.gd` (chữ Lực). Kịch bản chụp `tools/captures/sd02_hud_sang.gd`.
+
 ## HUD phòng tập
 
 - Thẻ P2 thành thẻ **Bia**, với máu, số lần trúng và trạng thái vỡ trên các dòng riêng. Thẻ P1 ghi "Kỹ năng tắt" và làm mờ thanh thể lực khi kỹ năng tắt.
-- Ô giữa ghi "Phòng tập · Phát N", gió kèm "giữ nguyên" và tóm tắt phát trước, ví dụ "Phát trước: 45° · 70% · Bia mất 220 HP".
+- Ô giữa ghi "Phòng tập · Phát N", gió kèm "giữ nguyên" và tóm tắt phát trước, ví dụ "Phát trước: 45° · Lực 70 · Bia mất 220 HP".
 - Quỹ đạo trọn vẹn của phát trước là nét đứt nhạt, có dấu ✕ ở điểm rơi kèm góc và lực. Bóng mờ được thay khi phát kế tiếp chạm đích. Vạch trên thanh lực đánh dấu lực phát trước.
-- Nút **Đặt lại** (phím R) thay Chơi lại. Khung kỹ năng thành **Công cụ tập**: công tắc Kỹ năng, nút Tăng 30% (chỉ dùng được khi bật) và **Đổi gió** (phím W).
+- Nút **Đặt lại** (phím R) thay Chơi lại. Khung kỹ năng thành **Công cụ tập**: công tắc Kỹ năng, nút Tăng 30% (chỉ dùng được khi bật) và **Đổi gió** (phím G, trước GM-17 là W).
 - Bia vẽ ở vị trí P2 thay nhân vật, nứt khi mất máu và gạch chéo khi vỡ. Hình bia đánh dấu mục tiêu ngay trên sân và nhường chỗ cho nhãn góc/lực tại điểm rơi.
 
 ## Đọc phát bắn ở Bến Mây
@@ -334,7 +581,7 @@ Từ MB-18 P2 (2026-12-10) vũ khí giữ dáng cầm cố định nên góc ng�
 - **Dải Tiếp** nằm ngay dưới ô lượt, trên đồng hồ: chữ "Tiếp" và hai ô P1/P2 theo màu ghế cho hai lượt ngắm kế tiếp. Khi đạo cụ đang chọn cho đối thủ thêm lượt, viền đổi hổ phách và ghi `+N lượt cho Px`. Khi người đang ngắm được đi liền, dải ghi `Px đi liền lượt nữa`. Tooltip hiện Delay hai bên. Nút **Bỏ lượt** (phím P) nằm giữa hàng kỹ năng và nút **?**, bấm là bỏ luôn như Gunny. Hàng kỹ năng gồm `+30% · 70` (phím 1), `+50% · 85` (phím 8), `Khiên · 85` (phím 2) và `Nộ` (Q). Hai món % đã chọn có viền vàng và dấu ✓, dòng phản hồi ghi hệ số tổng như `Sát thương ×1,8`. Phương án này được chọn qua ảnh so sánh ba bố cục 960×540 và 640×360. Ảnh kiểm tra 960×540 và 640×360 dựng bằng Xvfb trong phiên SD-12. [Luật Delay và bỏ lượt](../rules/match-flow.md#bỏ-lượt-và-hết-giờ)
 - Trong 1v1, mỗi người có thanh máu, thể lực và Nộ. Nút **Nộ** (phím Q) sáng khi có thể bật. Dòng phản hồi xác nhận món vừa chọn hoặc bật. [Luật Nộ](../rules/health-and-skills.md#nộ)
 - **Menu hướng dẫn:** nút **?** cạnh Về phòng hoặc phím **H** mở bảng hướng dẫn giữa màn hình. Bảng gom toàn bộ phím tắt, chi phí và hiệu lực kỹ năng, đạo cụ, Nộ, nên nút trên HUD chỉ ghi tên, chi phí và trạng thái. Phím tắt còn trong tooltip khi rê chuột. Đóng bằng nút **Đóng · H**, nút **×**, phím H hoặc Esc; Esc khi bảng đang mở chỉ đóng bảng, không về phòng. Phòng tập hiện bản rút gọn không có Khiên, Băng, Bay, Nộ và di chuyển. Lần đầu vào trận, dòng phản hồi nhắc "Bấm ? hoặc H để xem hướng dẫn." [Đấu 960×540](../../screenshots/huong-dan/huong-dan-960x540-duel-open.png) · [Đấu 640×360](../../screenshots/huong-dan/huong-dan-640x360-duel-open.png) · [Tập 640×360](../../screenshots/huong-dan/huong-dan-640x360-practice-open.png) · [HUD đóng 960×540](../../screenshots/huong-dan/huong-dan-960x540-duel-closed.png)
-- Minimap hiển thị bệ, bục hàng, tháp chắn, P1/P2 hoặc hình thoi cho bia. Chấm hổ phách chạy theo viên đạn, vòng hổ phách giữ điểm va chạm của phát vừa xong đến khi bắn tiếp.
+- Minimap ghi tên sân và gợi ý V, hiển thị địa hình, P1 tròn, P2 vuông hoặc hình thoi cho bia. Chấm trắng chạy theo viên đạn, dấu ✕ trắng giữ điểm va chạm của phát vừa xong đến khi bắn tiếp. [SD-02 4.1](#minimap-đọc-bằng-hình-sd-02-pha-41-2026-12-15)
 - Nếu phát không gây sát thương, dòng phản hồi phân biệt chạm tháp, bục, bệ, sàn và bay ra ngoài sân. Các dấu va chạm giúp người chơi biết nên xem lại góc hay lực trước. [Đối chiếu thiết kế với Gunny](references.md#sd-04--hud-chiến-đấu-và-bến-mây)
 
 ## Đối chiếu concept và HUD đang chạy 2026-12-14
@@ -358,11 +605,11 @@ Concept có thẻ người đến lượt trên trái, dải P1 • 1v1 • P2 v
 | Hạng mục | Concept | Bản chạy | Đề xuất |
 | --- | --- | --- | --- |
 | Gió và đồng hồ | Hướng gió ở hàng riêng, bản SD-12 có dòng so lượt trước, đồng hồ nằm thấp hơn | Gió có số lẻ, mũi tên lật và giá trị “Hiệp trước” của cùng ghế. Dòng “Hiệp trước” chạm/đè mép trên số đồng hồ khi có dữ liệu. Nhãn “Lực gió” nhỏ ở 640 | **Ưu tiên cao.** Chia khoảng dọc giữa gió hiện tại, gió lần trước của người bắn và đồng hồ. Dành tối thiểu 6 px ở hệ tọa độ 960 giữa các vùng chữ, kiểm gió âm/dương/0, 19 và 05 giây |
-| Số người và thứ tự lượt | P1 • 1v1 • P2 và số lượt, mẫu SD-12 còn có dải “Tiếp” | Hai chân dung rời ở hai bên gió, bên trái lại có chân dung người bắn. Dòng trạng thái ẩn. Không thấy số lượt, 1v1 hay dải dự báo. Luật có `forecast()` | **Ưu tiên cao.** Gom nhận diện hai ghế, lượt hiện tại và “Tiếp” vào một cụm, giữ chỉ báo đang bắn bằng viền/nhãn. Lấy dự báo từ MatchRules và cập nhật theo lựa chọn đạo cụ |
+| Số người và thứ tự lượt | P1 • 1v1 • P2 và số lượt, mẫu SD-12 còn có dải “Tiếp” | Hai chân dung rời ở hai bên gió, bên trái lại có chân dung người bắn. Dòng trạng thái ẩn. Không thấy số lượt, 1v1 hay dải dự báo. Luật có `forecast()` | **Ưu tiên cao.** Gom nhận diện hai ghế, lượt hiện tại và “Tiếp” vào một cụm, giữ chỉ báo đang bắn bằng viền/nhãn. Lấy dự báo từ MatchRules và cập nhật theo lựa chọn đạo cụ **Đổi 2026-12-15:** thứ tự lượt để ẩn, chỉ còn số lượt ([SD-02 pha 3](#số-lượt-và-thứ-tự-lượt-ẩn-sd-02-pha-3-2026-12-15)) |
 | HP, Thể lực và Nộ | HP và thể lực dạng hiện tại/tối đa, Nộ có số + thanh. Hai người cùng nằm trong khung concept | Camera chỉ thấy một phần sân. Khi đối thủ ngoài khung, HUD không có HP cố định của họ. Thanh HP của người bắn có số hiện tại, còn số tối đa phải rê chuột. Nộ là đồng hồ tròn bên phải | **Ưu tiên cao.** Thêm vạch HP nhỏ cùng tên hai ghế cố định, đủ đọc khi đổi camera. Giữ cụm dưới cho nguồn lực ghế đang chơi và hiện rõ HP hiện tại/tối đa |
-| Minimap và điều hướng | Thumbnail gọn mang tên Bến Mây, hai chấm. Mẫu sau đề xuất vòng người chơi và dấu điểm rơi | Có vòng ghế, khung camera, lưới, đạn và điểm chạm. Ở 640 vùng vẽ chỉ ~96×54 px, chấm thường chỉ ~5 px. Nhãn “1 ô = 1/10 màn” chiếm chỗ, không cho biết có thể xem đối thủ | **Đợt sau.** Dùng tên sân và gợi ý ngắn cho phím V. Tăng độ phân biệt viền camera, hai ghế, tâm đạn và điểm chạm. Giữ tỉ lệ sân và thao tác click/drag hiện có |
+| Minimap và điều hướng | Thumbnail gọn mang tên Bến Mây, hai chấm. Mẫu sau đề xuất vòng người chơi và dấu điểm rơi | Có vòng ghế, khung camera, lưới, đạn và điểm chạm. Ở 640 vùng vẽ chỉ ~96×54 px, chấm thường chỉ ~5 px. Nhãn “1 ô = 1/10 màn” chiếm chỗ, không cho biết có thể xem đối thủ | **Đã làm ở SD-02 4.1–4.2.** Tên sân, gợi ý V, dấu khác hình, khung camera dày; nhãn "Đang xem… · V quay về" khi nhìn chỗ khác. [4.1](#minimap-đọc-bằng-hình-sd-02-pha-41-2026-12-15) · [4.2](#báo-đang-xem-chỗ-khác-sd-02-pha-42-2026-12-15) |
 | Góc, lực, nút bắn | Nhãn số lực lớn, mốc phát trước có chữ, nút Giữ để bắn rõ | Thước dày vạch tới 100, lực tích thể hiện bằng dải màu; số % hiện tại và phát trước ở tooltip. Kéo góc và thước được. Thiếu lời nhắc bắn trong vùng nhìn chính của dock | **Ưu tiên cao.** Hiện phần trăm lực khi tích, làm dấu mốc phát trước nhìn được trong cả hai cỡ, gắn lời nhắc “Giữ Space / thả để bắn” vào dải. Giữ vùng đặt mốc và vùng tích lực phân biệt |
-| Đạo cụ và buff | Cột tên/phím/giá và dải nút bổ trợ có nhãn | Cột nút icon mở rộng từ 1–8, Băng cạnh cụm hỗ trợ dưới khi lượt có mang. Bay nằm cạnh góc, Hạt nhân/Khiên dưới phải. Số Bay gộp nội tại và mua. Giá và lý do khóa chủ yếu trong tooltip | **Đợt sau.** Phân biệt ô món mua với kỹ năng nội tại, làm rõ “không mang”, “đã hết”, “thiếu thể lực”. Giữ phím theo luật hiện có. Công cụ debug “Admin · Tính bắn” xuất hiện trong hồ sơ chụp, đọc HUD người chơi theo các cụm còn lại |
+| Đạo cụ và buff | Cột tên/phím/giá và dải nút bổ trợ có nhãn | Cột nút icon mở rộng từ 1–8, Băng cạnh cụm hỗ trợ dưới khi lượt có mang. Bay nằm cạnh góc, Hạt nhân/Khiên dưới phải. Số Bay gộp nội tại và mua. Giá và lý do khóa chủ yếu trong tooltip | **Đã làm ở SD-02 4.3** ([ghi chú](#túi-đạo-cụ-trong-trận-và-lý-do-khi-ô-bị-khóa-sd-02-pha-43-2026-12-15)): ba ô túi theo Phòng chờ, Khiên cạnh Bay F, Bay mua tách hồi chiêu, bấm ô khóa báo lý do. Trước đó:  Phân biệt ô món mua với kỹ năng nội tại, làm rõ “không mang”, “đã hết”, “thiếu thể lực”. Giữ phím theo luật hiện có. Công cụ debug “Admin · Tính bắn” xuất hiện trong hồ sơ chụp, đọc HUD người chơi theo các cụm còn lại |
 
 Điểm lệch gió và đồng hồ ở cả hai kích cỡ đến từ bố cục, xem [960](../../screenshots/sd-02/doi-chieu-concept/luong-that/06-gio-so-sanh-960.png) và [640](../../screenshots/sd-02/doi-chieu-concept/luong-that/06-gio-so-sanh-640.png). Trạng thái ngoài khung nhìn xuất hiện ngay khi đổi từ [P1](../../screenshots/sd-02/doi-chieu-concept/luong-that/02-p1-dau-luot-960.png) sang [P2](../../screenshots/sd-02/doi-chieu-concept/luong-that/05-p2-dau-luot-960.png).
 
@@ -383,7 +630,7 @@ Concept dùng nền navy, nét mảnh và nhấn cyan/hổ phách. Bản chạy 
 
 ### 6. Prompt chỉnh HUD theo concept
 
-> Đọc mục này, mẫu HUD SD-02/SD-12, [luật trận](../rules/README.md) và [màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành). Trên khung 960×540, giữ minimap góc trên phải và dock đáy gần y=480, dành vùng x≈300–660 phía trên cho hai ghế, gió và lượt. Bố trí gió hiện tại, gió trước và đồng hồ theo ba hàng có khoảng hở. Hiện HP hai bên và chỉ thị người bắn kể cả khi nhân vật ở ngoài camera. Lấy thông tin lịch từ `forecast()`. Rà cột đạo cụ 1–8, nhóm ô mua, dải buff ngay trên thước, giữ phím và thao tác điều khiển hiện hành. Trên thước hiện % tức thời và mốc phát trước, gợi ý giữ/thả gần điểm thao tác. Dùng nền đậm hiện có, vàng cho thông tin thao tác, màu đội cho nhận diện, viền chữ đơn giản. Đặt chữ quan trọng ít nhất 12 px tại 960 và ưu tiên 10 px thực tại 640. Giữ các pha ngắm/tích lực/đạn bay/đổi lượt, Phòng tập, Giảm chuyển động và menu hướng dẫn. Kiểm P1/P2, sát thương và đổi HP, lịch Delay, gió lặng/trái/phải và gió trước, xem đối thủ bằng minimap, nạp Băng/Bay, ngắm và tích lực. Chạy `tests/ui_smoke.gd` và render cả hai cỡ qua Xvfb. Nếu phát sinh tài sản hình, trình concept, dừng đợi duyệt, trình bản nháp Godot rồi dừng đợi duyệt tiếp trước tích hợp.
+> Đọc mục này, mẫu HUD SD-02/SD-12, [luật trận](../rules/README.md) và [màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành). Trên khung 960×540, giữ minimap góc trên phải và dock đáy gần y=480, dành vùng x≈300–660 phía trên cho hai ghế, gió và lượt. Bố trí gió hiện tại, gió trước và đồng hồ theo ba hàng có khoảng hở. Hiện HP hai bên và chỉ thị người bắn kể cả khi nhân vật ở ngoài camera. Giữ thứ tự lượt ẩn như DDTank41 và Gunny: chỉ hiện số lượt, báo khi một ghế được thêm lượt sau khi việc đã xảy ra. Rà cột đạo cụ 1–8, nhóm ô mua, dải buff ngay trên thước, giữ phím và thao tác điều khiển hiện hành. Trên thước hiện % tức thời và mốc phát trước, gợi ý giữ/thả gần điểm thao tác. Dùng nền đậm hiện có, vàng cho thông tin thao tác, màu đội cho nhận diện, viền chữ đơn giản. Đặt chữ quan trọng ít nhất 12 px tại 960 và ưu tiên 10 px thực tại 640. Giữ các pha ngắm/tích lực/đạn bay/đổi lượt, Phòng tập, Giảm chuyển động và menu hướng dẫn. Kiểm P1/P2, sát thương và đổi HP, lịch Delay, gió lặng/trái/phải và gió trước, xem đối thủ bằng minimap, nạp Băng/Bay, ngắm và tích lực. Chạy `tests/ui_smoke.gd` và render cả hai cỡ qua Xvfb. Nếu phát sinh tài sản hình, trình concept, dừng đợi duyệt, trình bản nháp Godot rồi dừng đợi duyệt tiếp trước tích hợp.
 
 ### Phương án tiếp theo
 
@@ -392,3 +639,94 @@ Concept dùng nền navy, nét mảnh và nhấn cyan/hổ phách. Bản chạy 
 3. **Đồng bộ bộ hình Phòng và HUD.** Làm sau khi chốt bố cục, bàn giao theo hai cổng của UI kit. Tập trung nẹp, chất liệu và trạng thái nút.
 
 `tests/ui_smoke.gd` đạt với hồ sơ tạm. Ảnh kịch bản xác nhận bố cục và đường truyền hai đạo cụ P1 từ phòng, chưa thay cho đánh giá thao tác trực tiếp khi thi đấu.
+
+## Đối chiếu HUD trận Gunny PC, hai ảnh (2026-12-15)
+
+Ảnh: [sân nhà gỗ 960×602](../../tham-chieu/sd-02/10-gunny-tran-nha-go-gunnypc01.jpg) · [sân rừng 1013×627](../../tham-chieu/sd-02/11-gunny-tran-rung-chiko.jpg). Phiên bản client chưa xác minh. Số đo đọc bằng mắt từ ảnh (sai số vài px), quy về phần trăm khung. Skyline lấy từ code `ui/match_hud.gd` và ảnh [02-p1-dau-luot-960](../../screenshots/sd-02/doi-chieu-concept/luong-that/02-p1-dau-luot-960.png) (chụp 2026-12-14, trước GM-17, cần chụp lại trước khi sửa). Phân tích qua `ui-flow` (REVIEW, chưa sửa code); bỏ B3 tra web vì chính Gunny là nguồn tham khảo.
+
+### 1. Thành phần, vị trí, tỉ lệ
+
+Khung Gunny là **8:5** (1,60 và 1,62), Skyline là **16:9** (1,78): Gunny cao hơn 10%, nên dải đáy và cột phải của Gunny có thêm chỗ.
+
+| Cụm | Gunny (% khung, ảnh 1 / ảnh 2) | Skyline 960×540 | Lệch |
+| --- | --- | --- | --- |
+| Thẻ người chơi (góc trái trên) | x 0–17%, y 0–25% / x 0–12%, y 0–18%: chân dung lớn trong vòng phép, VIP, cấp, tên, nhãn "Gunner 13 Tuổi" | x 1–19%, y 2–12% (thẻ ngang "Đến lượt", tên, lượt) | Gunny to gấp 2 chiều cao, là điểm nhìn đầu tiên; Skyline mảnh, đúng vai chỉ báo lượt |
+| Gió | Giữa, y 0–8%, tâm x 50%; mũi tên gió + "Hiệp trước" nằm trong **cùng một tấm**, ô nhân vật P1 (ảnh 1) hoặc P1 và P2 (ảnh 2) kẹp hai bên | Tâm x 50%, y 0–10%; ô P1 x 33–37%, P2 x 63–67% ngoài tấm; "Hiệp trước" ở x 18–25% | Tương đương. Gunny gom gió lượt trước dưới mũi tên, Skyline đặt bên trái |
+| Đồng hồ lượt + PASS | Số lớn y 11–23%, PASS y 25–30%, tâm x 50% | Số y 10–23%, Bỏ lượt y 24–29%, tâm x 50% | **Khớp**, kể cả cỡ chữ lớn |
+| Bản đồ nhỏ | x 79–99%, y 1–20% (ảnh 1, có thanh "Dễ 4/200" + nút); x 84–98%, y 6–22% (ảnh 2, không tiêu đề). Rộng 14–20%, cao 16–19% | x 82–99%, y 6–26%, 160×110, có tiêu đề + lưới 10 cột | Rộng khớp, Skyline cao hơn một chút nhờ tiêu đề |
+| Nút hệ thống | Chỉ cài đặt và thoát, góc trên phải, trên minimap | Chơi lại + Về phòng, x 92–99%, y 2–7% | Khớp vị trí |
+| Cột buff/đạo cụ phải | x 95–99%, y 20–47%, **4 ô** (x2, x3, +1, Pow max) cao ~165 px | x 95–99%, y 27–79%, **8 ô** bước 34 px, cao 280 px | Skyline dài gấp 1,7 và kéo xuống sát dock; Gunny ngắn, nằm sát minimap |
+| Bảng INFO / nhiệm vụ | x 78–94%, y 25–41% (TURN 4/200, mục tiêu 0/16) trong ảnh 1; không có ở ảnh 2 | Không có (lượt nằm dưới thẻ người chơi) | Thiếu, không cần (chế độ phó bản) |
+| Khung chat/thông báo trái | x 1–30%, y 26–42% (ảnh 1), 4 nút xanh bên trái | Không có; dòng hướng dẫn nhỏ y 31% | Thiếu, ngoài phạm vi (chưa có mạng) |
+| Dải đáy | Cao **22%** (y 78–100%) / 20% (ảnh 2) | Cao **14%** (y 84–98%) | Skyline thấp hơn 8 điểm, chữ và icon nhỏ hơn |
+| Mặt số góc | Trái dưới, đường kính ~16% khung cao (95 px trên 602), nhô lên khỏi dải, số góc ở giữa mặt | Trái dưới, 70 px trên 540 (13%), nhô nhẹ | Gunny to hơn; khớp vị trí |
+| Thước lực | x 15–65%, thanh y 90–95% (rộng 50%), số 0–100 đặt **trên** thanh | x 15–64%, y 92–96% (rộng 49%), số đặt trên thanh | **Khớp** (GM-17 đã làm theo DDTank41) |
+| Hàng ô kỹ năng/đạo cụ trên thước | 2 hàng: F, R, G + 3 ô trống + 3 icon thuật (x 15–48%); T, Y, U + khóa (x 69–90%) | 1 cụm: Bay F (x 9–12%), 3 buff (x 65–77%) | Gunny có ~12 ô; Skyline 4–5 ô. Chỉ có ý nghĩa khi có thêm kỹ năng |
+| Thanh Ma pháp | x 73–89%, y 85–87%, tím | Không có | Không làm (Skyline có Nộ thay) |
+| Thể lực + Máu | x 78–89%, hai thanh xếp dọc: Thể xanh lá mảnh (y 89–91%), Máu đỏ dày (y 92–95%), số ở giữa, nhãn ở phải | x 78–91%, Thể xanh y 91%, Máu đỏ y 94% | **Khớp** |
+| POW/Nộ | Nút tròn đường kính ~15%, x 89–99%, chữ POW lấy nét, nhô lên khỏi dải | Vòng Nộ x 91–99%, 70 px (13%) | Gunny hiển thị nút bấm POW; Skyline là mặt đồng hồ % |
+| Thước ô 1–10 sát đáy | Dải y 96–100%, vạch + số 1…10 trên nền gỗ | Không có; lưới 10 ô chỉ trong minimap | Thiếu. Cột lưới chỉ có ý nghĩa nếu sân có 10 cột |
+| Nhân vật + tên + thanh máu | Cao ~7,5% khung (45 px/602), tên + máu dưới chân | Cao 7% (38 px/540), nhãn "P1 Lv1" trên đầu | **Khớp tỉ lệ** |
+
+### 2. Chức năng (đọc từ ảnh, "đoán" khi không rõ)
+
+- PASS: bỏ lượt, nằm ngay dưới số giây (đoán theo ảnh, khớp mã `GameView.as`). Skyline: `PASS_RECT`.
+- Bấm thước lực đặt vạch hoặc giữ Space tích lực; POW bật nộ (đoán). Skyline: đã có.
+- Hàng ô F R G / T Y U là phím tắt kỹ năng và đạo cụ, ô khóa chưa mở (đoán theo chữ cái và ổ khóa).
+- Cột phải là buff đang bật hoặc đạo cụ trận; ảnh 2 hiện "x2, x3" với khung xanh/đỏ, ảnh 1 thêm ô "Pow max".
+
+### 3. Khớp hiện tại
+
+| Chức năng | Skyline hiện tại | Lệch | Ghi chú |
+| --- | --- | --- | --- |
+| Đồng hồ + Bỏ lượt giữa | `COUNTDOWN_RECT`, `PASS_RECT` | Có sẵn | |
+| Gió + gió lượt trước | `PREVIOUS_WIND_RECT` | Có sẵn | Có thể gom vào tấm gió như Gunny (Khác nhẹ) |
+| Minimap tỉ lệ 1/10 | `MAP_AREA` | Có sẵn | |
+| Góc, lực, máu, thể lực | Dải đáy `match_dock_art.gd` | Có sẵn | |
+| Cột đạo cụ phải | `COMBAT_ORDER` 8 ô | Khác | Gunny chỉ 4 ô buff đang bật; 8 ô của Skyline là kho chọn, vai trò khác |
+| Thẻ người chơi lớn | Thẻ "Đến lượt" | Khác | Chờ SD-15 chân dung |
+| Chat, INFO, Ma pháp, F/R/G/T/Y/U | Chưa có | Thiếu / Không làm | Chat chờ SD-06 mạng; Ma pháp thay bằng Nộ |
+| Thước 1–10 đáy | Chưa có | Thiếu | Cần sân dựng theo 10 cột |
+
+### 4. Cách dựng đồ họa
+
+Khung đáy là tranh gỗ 9-slice vẽ tay (vân gỗ, viền vàng, đinh), thước lực và vòng góc là tranh kim loại; vòng POW là sprite sáng. Chữ có viền tối dày. Skyline dùng khung kim loại xanh vẽ bằng code (`DOCK_FILL`, `DOCK_EDGE`), nên **khác phong cách** (xanh thép so với gỗ nâu), không chỉ khác cách dựng.
+
+### 5. Màu và phong cách
+
+Mẫu 8 màu của dải đáy: ảnh 1 `#4f3c23` 14,9% · `#dbc782` 14,3% · `#a37b43` 14,0% · `#636e3a` 12,8% · `#313519` 12,5% · `#1d1409` 11,3% · `#9ab266` 10,3% · `#7f3c20` 9,9%; ảnh 2 `#3e3716` 18,5% · `#5c612d` 14,4% · `#272a17` 13,0% · `#907839` 13,0% · `#dec79c` 12,5% · `#a9a56b` 12,2% · `#110d05` 11,6% · `#703c1a` 4,7%. Lẫn cả cỏ nền, nhưng lõi là nâu gỗ + vàng kem + xanh lá (thanh Thể). Casual cartoon, nét viền tối dày, sáng từ trên, chữ có viền. Skyline dùng `#283b53` / `#aebecf`: lạnh hơn nhiều.
+
+### 6. Kết luận và phương án (chưa sửa code)
+
+Vị trí các cụm chính **đã khớp** Gunny (đồng hồ, gió, minimap, thước lực, Thể/Máu, POW). Lệch đáng kể còn lại:
+1. Dải đáy thấp hơn 8 điểm % và chữ nhỏ hơn (mức vừa).
+2. Cột phải 8 ô dài gấp 1,7 so với 4 ô của Gunny, che sân phía phải (vừa).
+3. Thẻ người chơi nhỏ hơn nhiều, không có chân dung lớn (thấp, chờ SD-15).
+4. Khác phong cách vật liệu: thép xanh so với gỗ nâu (thấp, hướng đã chọn là giữ).
+Phương án: **A** giữ nguyên, chỉ tăng dải đáy 14→17% và chữ lên; **B** như A + thu cột phải còn 4 ô buff đang bật, 8 ô đạo cụ vào dock; **C** đổi vật liệu sang gỗ nâu theo Gunny (cần hai cổng duyệt tài sản mới). Khuyến nghị **A**, rồi B nếu bạn thấy cột phải che tầm nhìn. Chờ bạn chọn.
+
+### Đối chiếu sâu: gió, lượt, thẻ người chơi, số người, ai đang đến lượt (2026-12-15)
+
+Ảnh zoom 3 lần: `captures/2026-12-15/hud-gunny-2anh/` (không commit). Đo từ ảnh 960 px, sai số vài px.
+
+| Cụm | Gunny | Skyline | Lệch |
+| --- | --- | --- | --- |
+| Mũi tên gió | Mũi tên lớn ~65×33 px, nền tím xanh có vạch chéo, số hai chữ vàng chéo ("0·1", "1·1", đọc là 0,1 và 1,1), đuôi có chấm tròn xám. Nhãn "Lực gió" trắng viền tối nằm trên, lệch phải | Mũi tên 90×28 px, đặc xanh, một số "0.9" ở giữa, không có nhãn lệch | Khác nhẹ: Gunny nhỏ hơn và có đuôi; nhãn cùng ý |
+| Gió lượt trước | Một dải tối ngang ~90 px ngay **dưới** mũi tên: "Hiệp trước" + mũi tên cyan + số (0.8) | Ô vuông 64×34 hai dòng nằm **bên trái** mũi tên, x 178–242 | Khác. Dải dưới mũi tên gọn hơn, nhưng Skyline đặt riêng để tránh đè số giây ([2.1](hub-and-hud.md)) |
+| Số giây + PASS | Số cam/đỏ bóng kim loại ~60 px cao; PASS xám nhạt, viền sáng | Số vàng, đỏ khi ≤5 giây; Bỏ lượt dạng viên thuốc | Khớp vị trí; Gunny đổi màu theo từng ảnh (đỏ "0", cam "5") |
+| "Thanh lượt" | Không có thanh riêng: chỉ số giây. Đếm lượt chỉ có ở bảng INFO "TURN 4/200" (ảnh 1, chế độ ải) | Số giây + dòng "Lượt n" dưới thẻ "Đến lượt" ([`TURN_RECT`](../../ui/match_hud.gd)) | Skyline thêm đếm lượt mọi chế độ; hợp lý |
+| Số người trong trận | **Ô chân dung nhỏ ~44×40 px + thanh máu đỏ 45×6 px** cho từng người, xếp hai bên mũi tên: ảnh 1 một ô (đánh quái), ảnh 2 hai ô (1v1). Tâm cách giữa khoảng ±80 px. Không có nhãn P1/P2, không có số máu | Hai ô cố định 44×50 có nhãn P1/P2 + thanh máu 60 px + số máu, tâm ±145 px | Khác: Skyline xa hơn gần gấp đôi, có số máu và nhãn (nhiều thông tin hơn). Gunny để ô tăng theo số người (đoán); Skyline chỉ có 2 ghế vì luật 1v1 |
+| Thẻ người chơi mình | Góc trái trên, **luôn hiện**: chân dung lớn trong vòng phép (ảnh 1 ~165×150 px, ảnh 2 ~125×110 px), nhãn tên + danh hiệu, huy hiệu VIP/cấp, hai nút tròn (thú cưng "LV:60", nâng cấp) | Thẻ "Đến lượt" 176×54 px, mất đi khi phòng tập | Khác hẳn vai trò: Gunny là danh tính của **mình**, Skyline là chỉ báo **ai đang bắn** |
+| Ai đang đến lượt | Không có thẻ riêng. Báo bằng: ngôi sao đỏ trên đầu và quầng sáng quanh nhân vật đang bắn (ảnh 2), số giây ở giữa. Ô chân dung không viền sáng | Ba nơi: thẻ "Đến lượt" trượt vào, viền vàng quanh ô chân dung, chữ "Đến lượt P%d!" lúc đổi lượt, thêm vòng P1 trên đầu nhân vật | Skyline thừa báo hiệu, nhưng rõ hơn. Có thể bỏ thẻ "Đến lượt" nếu có thẻ người chơi lớn kiểu Gunny |
+
+Phương án cho nhóm này (chưa sửa code):
+- **A (khuyến nghị):** giữ thẻ "Đến lượt", kéo hai ô chân dung vào ±100 px quanh mũi tên và đưa "Hiệp trước" xuống dải ngang dưới mũi tên. Sửa nhỏ ở [`match_hud.gd`](../../ui/match_hud.gd), có thể dọn khoảng trống dưới đồng hồ.
+- **B:** làm A, rồi thay thẻ "Đến lượt" bằng thẻ người chơi lớn góc trái (chân dung + tên + cấp), báo lượt chỉ bằng viền vàng ở ô chân dung và dấu trên đầu nhân vật. Cần chân dung lớn (SD-15), qua hai cổng duyệt.
+- **C:** giữ nguyên, chỉ thêm nhãn "Lực gió" lệch và đuôi mũi tên cho giống.
+
+**Đã làm phương án A (2026-12-15), chờ duyệt ảnh.** Ba cụm đổi ở [`ui/match_hud.gd`](../../ui/match_hud.gd):
+- Hai ô chân dung dời vào `SEAT_TOKEN_OFFSET` = 100 px quanh tâm gió (x 480), trước là ±145 px.
+- "Hiệp trước" thành một dải 120×20 ngay dưới mũi tên (`PREVIOUS_WIND_RECT`): chữ bên trái, mũi tên và số bên phải, số cỡ 15 px. Đồng hồ và Bỏ lượt dời xuống 16 px (`COUNTDOWN_RECT` y 68, `PASS_RECT` y 146), chú thích "Giây còn lại" và dòng phản hồi dời theo.
+- Thẻ góc trái đổi nhãn thành "Đang bắn", thêm vạch dọc và viền chân dung theo màu ghế (`_refresh_shooter_plate`), để thẻ đọc là người đang bắn. Số lượt, viền vàng ở ô chân dung và dấu P trên đầu nhân vật giữ nguyên.
+- Test: `hud_wind_clock` đo khoảng cách theo nét chữ của số giây (72% cỡ chữ) thay vì khung chữ; `hud_wind_clock`, `hud_seats_hp`, `hud_readable_sizes`, `hud_turn_count`, `ui_smoke` đều đạt. Kịch bản chụp: [`tools/captures/sd02_hud_dau_tran_a.gd`](../../tools/captures/sd02_hud_dau_tran_a.gd), ảnh ở `captures/2026-12-15/hud-top-a/`.
+- Dải đáy 14→17% (phương án A của lượt đầu) **chưa làm**.

@@ -1,0 +1,35 @@
+{
+ "name": "huong-a",
+ "note": "Ba tầng dây dày 18 px treo giữa trụ ngoài (x 24-96) và trụ giữa (x 684-756), võng 150 px, tầng cách nhau 190 px. Mặt dây dưới có mảng bất hoại dày 40. Trụ giữa chặn đi bộ, buộc bắn vòng.",
+ "spawns": [
+  200,
+  1240
+ ],
+ "tiers": [
+  200,
+  390,
+  580
+ ],
+ "center_drop": 100,
+ "thick": 18,
+ "safe": [
+  [
+   0.45,
+   0.88
+  ],
+  40
+ ],
+ "poles": {
+  "out": [
+   24,
+   96
+  ],
+  "mid": [
+   684,
+   756
+  ],
+  "out_top": 160,
+  "mid_top": 274
+ },
+ "gaps": []
+}

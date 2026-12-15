@@ -38,10 +38,13 @@ const CHIPS := {
 const FIT_SLOTS := [["hat", "Mũ"], ["hair", "Tóc"], ["glasses", "Kính"], ["shirt", "Áo"], ["outfit", "Set"]]
 const SLOT_NAMES := {"hat": "Mũ", "hair": "Tóc", "glasses": "Kính", "shirt": "Áo", "outfit": "Set trang phục", "weapon": "Vũ khí"}
 const STAT_ROWS := [["attack", "Công"], ["defence", "Thủ"], ["agility", "Nhanh"], ["luck", "May"]]
-const PAGE_SIZE := 8
+## Three rows of two: the window stops above the shared dock strip (SD-02, 2026-12-15).
+const PAGE_SIZE := 6
 const CARD := Vector2(204, 80)
 
 ## Mua nhiều: the stacks people buy by the dozen, each row opening the quantity picker.
+## Row pitch of the Mua nhiều column (five rows in 392 px).
+const BULK_STEP := 76
 const BULK := ["stone_enhance_1", "charm_lucky", "charm_protect", "box_lucky", "chest_fortune"]
 
 # Concept palette (ui/wood_kit.gd): tan wood, khaki fields, brown cards on dark icon wells, cream paper.
@@ -217,20 +220,20 @@ func _build() -> void:
 ## Left window like the concept: teal awning, a name bar, the figure on cream paper with the look
 ## slots on both sides, then the cart tab with the wallet and two big steel buttons.
 func _build_fitting() -> void:
-	var room := K.window(panel, Rect2(6, 24, 318, 510))
+	var room := K.window(panel, Rect2(6, 24, 318, 460))
 	K.awning(panel, Rect2(2, 2, 326, 50), "Phòng thử", K.AWNING_TEAL)
 	var bar := _panel(room, Rect2(10, 32, 298, 24), Color("#4a2e14"), K.OUTLINE, 6)
 	_label(bar, Rect2(10, 0, 150, 24), "Khách P1", 14, CREAM).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var hint := _label(bar, Rect2(130, 0, 158, 24), "Bấm món để thử", 12, ORANGE)
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var stage := K.paper(room, Rect2(10, 60, 298, 194))
-	preview = _panel(stage, Rect2(70, 6, 158, 182), Color.TRANSPARENT, Color.TRANSPARENT, 8)
+	var stage := K.paper(room, Rect2(10, 60, 298, 174))
+	preview = _panel(stage, Rect2(70, 6, 158, 162), Color.TRANSPARENT, Color.TRANSPARENT, 8)
 	preview.clip_contents = true
 	preview.draw.connect(_draw_preview)
 	for index in range(FIT_SLOTS.size()):
 		var entry: Array = FIT_SLOTS[index]
-		var at := Vector2(8, 8 + index * 62) if index < 3 else Vector2(238, 39 + (index - 3) * 62)
+		var at := Vector2(8, 6 + index * 56) if index < 3 else Vector2(238, 34 + (index - 3) * 56)
 		var tile := _slot_button(stage, Rect2(at, Vector2(52, 52)))
 		tile.set("accessibility_name", entry[1])
 		tile.draw.connect(_draw_fit_tile.bind(tile, entry[0], entry[1]))
@@ -240,11 +243,11 @@ func _build_fitting() -> void:
 		tile.mouse_exited.connect(_hide_info)
 		tile.focus_exited.connect(_hide_info)
 		fit_tiles[entry[0]] = tile
-	cart_title = K.tab_label(room, Rect2(14, 260, 130, 24), "")
-	clear_button = _button(room, Rect2(230, 261, 78, 22), "Bỏ hết", 13)
+	cart_title = K.tab_label(room, Rect2(14, 240, 130, 24), "")
+	clear_button = _button(room, Rect2(230, 241, 78, 22), "Bỏ hết", 13)
 	clear_button.pressed.connect(_clear_cart)
-	var pocket := K.field(room, Rect2(10, 284, 298, 172))
-	var list_box := _panel(pocket, Rect2(8, 9, 282, 90), Color("#c9ab72"), K.FIELD_EDGE, 6)
+	var pocket := K.field(room, Rect2(10, 264, 298, 150))
+	var list_box := _panel(pocket, Rect2(8, 8, 282, 72), Color("#c9ab72"), K.FIELD_EDGE, 6)
 	var scroller := ScrollContainer.new()
 	scroller.position = Vector2(4, 4)
 	scroller.size = Vector2(274, 82)
@@ -259,11 +262,11 @@ func _build_fitting() -> void:
 	cart_empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	cart_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cart_empty.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	total_label = K.outlined(pocket, Rect2(10, 100, 280, 22), "", 15, CREAM, 4, K.OUTLINE)
-	issue_label = K.outlined(pocket, Rect2(10, 120, 280, 18), "", 13, BAD, 4, K.OUTLINE)
+	total_label = K.outlined(pocket, Rect2(10, 82, 280, 22), "", 15, CREAM, 4, K.OUTLINE)
+	issue_label = K.outlined(pocket, Rect2(10, 102, 280, 18), "", 13, BAD, 4, K.OUTLINE)
 	for index in range(Bag.WALLET.size()):
 		var entry: Array = Bag.WALLET[index]
-		var chip_box := _panel(pocket, Rect2(Vector2(8 + index * 95, 140), Vector2(91, 24)), K.BAR, K.FIELD_EDGE, 5)
+		var chip_box := _panel(pocket, Rect2(Vector2(8 + index * 95, 120), Vector2(91, 24)), K.BAR, K.FIELD_EDGE, 5)
 		chip_box.mouse_filter = Control.MOUSE_FILTER_STOP
 		chip_box.tooltip_text = "Bạn có · %s · %s" % [entry[1], entry[2]]
 		chip_box.draw.connect(S.coin.bind(chip_box, Vector2(13, 12), entry[0], 8.5))
@@ -272,16 +275,16 @@ func _build_fitting() -> void:
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		wallet_values[entry[0]] = value
-	close_button = K.button(room, Rect2(10, 462, 118, 38), "Về sảnh", "steel", 18)
+	close_button = K.button(room, Rect2(10, 418, 118, 36), "Về sảnh", "steel", 18)
 	close_button.pressed.connect(close_requested.emit)
-	buy_button = K.button(room, Rect2(136, 462, 172, 38), "", "steel", 18)
+	buy_button = K.button(room, Rect2(136, 418, 172, 36), "", "steel", 18)
 	buy_button.pressed.connect(_ask_buy)
 
 
 ## Shop window: brown awning with the search, gold section tabs, the khaki field with teal filter
 ## chips and the 2 × 4 card grid, gold page buttons; Mua nhiều stands on its right.
 func _build_center() -> void:
-	center = K.window(panel, Rect2(332, 24, 622, 510))
+	center = K.window(panel, Rect2(332, 24, 622, 460))
 	K.awning(panel, Rect2(328, 2, 630, 50), "Cửa hàng", K.AWNING_WOOD)
 	search = S.search_field(panel, Rect2(704, 9, 182, 28), "Nhập tên vật phẩm")
 	search.text_changed.connect(_set_query)
@@ -294,7 +297,7 @@ func _build_center() -> void:
 		tab.button_group = group
 		tab.pressed.connect(_set_section.bind(entry[0]))
 		section_tabs[entry[0]] = tab
-	var grid := K.field(center, Rect2(8, 70, 424, 392))
+	var grid := K.field(center, Rect2(8, 70, 424, 342))
 	chip_row = Control.new()
 	chip_row.position = Vector2(10, 10)
 	chip_row.size = Vector2(404, 26)
@@ -309,14 +312,14 @@ func _build_center() -> void:
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	empty_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	empty_label.hide()
-	first_page = _page_button(Rect2(204, 468, 40, 26), -1, true)
-	previous_page = _page_button(Rect2(248, 468, 40, 26), -1, false)
-	var page_box := _panel(center, Rect2(292, 468, 52, 26), WOOD_DARK, K.OUTLINE, 5)
+	first_page = _page_button(Rect2(204, 418, 40, 26), -1, true)
+	previous_page = _page_button(Rect2(248, 418, 40, 26), -1, false)
+	var page_box := _panel(center, Rect2(292, 418, 52, 26), WOOD_DARK, K.OUTLINE, 5)
 	page_label = _label(page_box, Rect2(0, 0, 52, 26), "", 13, CREAM)
 	page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	page_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	next_page = _page_button(Rect2(348, 468, 40, 26), 1, false)
-	last_page = _page_button(Rect2(392, 468, 40, 26), 1, true)
+	next_page = _page_button(Rect2(348, 418, 40, 26), 1, false)
+	last_page = _page_button(Rect2(392, 418, 40, 26), 1, true)
 	first_page.set("accessibility_name", "Trang đầu")
 	previous_page.set("accessibility_name", "Trang trước")
 	next_page.set("accessibility_name", "Trang sau")
@@ -325,8 +328,8 @@ func _build_center() -> void:
 	previous_page.pressed.connect(_change_page.bind(-1))
 	next_page.pressed.connect(_change_page.bind(1))
 	last_page.pressed.connect(_change_page.bind(1000))
-	status = K.outlined(center, Rect2(12, 468, 188, 26), "", 13, CREAM, 4, K.OUTLINE)
-	bag_link = _button(center, Rect2(10, 468, 150, 26), "Xem trong Túi", 13, ORANGE)
+	status = K.outlined(center, Rect2(12, 418, 188, 26), "", 13, CREAM, 4, K.OUTLINE)
+	bag_link = _button(center, Rect2(10, 418, 150, 26), "Xem trong Túi", 13, ORANGE)
 	bag_link.pressed.connect(func() -> void: bag_requested.emit(bag_link_item))
 	bag_link.hide()
 
@@ -334,21 +337,21 @@ func _build_center() -> void:
 ## Mua nhiều: a tab over a khaki field, five rows of stacks with icon, name, price and Mua.
 func _build_bulk() -> void:
 	K.tab_label(center, Rect2(446, 36, 112, 26), "Mua nhiều")
-	var side := K.field(center, Rect2(440, 60, 174, 442))
+	var side := K.field(center, Rect2(440, 60, 174, 392))
 	side.draw.connect(func() -> void:
 		for index in range(1, BULK.size()):
-			var y := 8.0 + index * 86 - 3
+			var y := 8.0 + index * BULK_STEP - 3
 			side.draw_line(Vector2(10, y), Vector2(side.size.x - 10, y), K.FIELD_EDGE, 2.0)
 			side.draw_line(Vector2(10, y + 2), Vector2(side.size.x - 10, y + 2), Color(K.STITCH, 0.5), 1.0))
 	for index in range(BULK.size()):
-		var row := _card_button(side, Rect2(6, 8 + index * 86, 162, 80), Color.TRANSPARENT, Color.TRANSPARENT)
+		var row := _card_button(side, Rect2(6, 8 + index * BULK_STEP, 162, BULK_STEP - 4), Color.TRANSPARENT, Color.TRANSPARENT)
 		var slot := index
 		row.draw.connect(_draw_bulk.bind(row, slot))
 		row.pressed.connect(func() -> void:
 			if slot < bulk_ids.size():
 				_pick(bulk_ids[slot]))
 		_watch(row)
-		var buy := _button(row, Rect2(84, 52, 72, 24), "Mua", 14, ORANGE)
+		var buy := _button(row, Rect2(84, 46, 72, 24), "Mua", 14, ORANGE)
 		buy.pressed.connect(func() -> void:
 			if slot < bulk_ids.size():
 				_ask_buy_card(bulk_ids[slot]))
@@ -1454,7 +1457,7 @@ func _draw_bulk(row: Button, index: int) -> void:
 	if index >= bulk_ids.size():
 		return
 	var id := bulk_ids[index]
-	var plate := Rect2(4, 6, 54, 54)
+	var plate := Rect2(4, 4, 54, 54)
 	K.draw_well(row, plate)
 	_draw_art(row, id, plate.get_center(), plate.size - Vector2(10, 10))
 	var font := K.FONT

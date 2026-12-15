@@ -25,12 +25,18 @@ const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Colo
 	Color("#ff7b6b"), Color("#ff5d5d"), Color("#ffb347"), Color("#ff9b88"), Color("#ff8b79"), Color("#ff6b64")]
 const SKILL_COLORS := [Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
+## SD-12 GM-17: DDTank41 `ArrowView` turns the gun 1° on the key press (`WeaponInfo.ROTATITON_SPEED`),
+## waits `ANGLE_NEXTCHANGE_TIME` (100 ms), then turns 1° each frame while the key stays down. The Flash
+## client is taken at 25 fps, the rate of its 0.04 s flight step, so a held key turns 25° a second.
 const AIM_STEP := 1.0
-const AIM_REPEAT_DELAY := 0.30
-const AIM_REPEAT_INTERVAL := 0.15
+const AIM_REPEAT_DELAY := 0.1
+const AIM_REPEAT_INTERVAL := 0.04
+## SD-12 GM-17: `EnergyView` adds `SHOOT_FORCE_STEP` (20 of 2000, so 1%) each frame, so the force is always
+## a whole percent. At 25 fps one step lands every 0.04 s and the bar fills in 4.0 s.
 const POWER_STEP := 0.01
+const CHARGE_TICK := 0.04
 ## Time to fill the power bar from 0 to 100%.
-const CHARGE_SECONDS := 3.9
+const CHARGE_SECONDS := CHARGE_TICK / POWER_STEP
 const FREEZE_COLOR := Color("#9fe3ff")
 ## The approved 4.2-second preview is played at 37.5% duration (twice as fast as the first integration).
 const TELEPORT_ARRIVAL_DURATION := 3.15 * 0.25
@@ -131,7 +137,8 @@ const PRACTICE_CARD_HEIGHT := 60.0
 const PRACTICE_CARD_MAX_X := Maps.VIEW_SIZE.x - 170.0
 const PRACTICE_POPUP_GAP := 62.0
 
-enum ChargeSource { NONE, KEYBOARD, BUTTON }
+## SD-12 GM-17: only Space charges, as in DDTank41 `EnergyView`; a click on the ruler moves the mark.
+enum ChargeSource { NONE, KEYBOARD }
 const HEALTH_TRAIL_HOLD := 0.35
 const HEALTH_TRAIL_RATE := 8.0
 const HEALTH_TRAIL_COLOR := Color("#fff1d6", 0.85)
@@ -156,6 +163,10 @@ var aim_repeat_remaining := 0.0
 var power := 0.0
 var charge_source := ChargeSource.NONE
 var charge_returning := false
+## Time since the last 1% charge step.
+var charge_clock := 0.0
+## Space went down while the seat was walking; the charge starts once the walk keys are up.
+var charge_waiting := false
 var impact_time := 0.0
 ## Recent explosions and the launch flash are derived from simulation events.
 var blasts: Array[Dictionary] = []
@@ -262,28 +273,28 @@ func _ready() -> void:
 		get_node(MAP_NODES[id]).visible = id == map_id
 	hud.angle_selected.connect(_set_angle)
 	hud.skill_requested.connect(_use_skill)
-	hud.item_requested.connect(_toggle_item)
-	hud.charge_started.connect(_start_charge.bind(ChargeSource.BUTTON))
-	hud.charge_released.connect(_release_charge.bind(ChargeSource.BUTTON))
+	hud.item_requested.connect(_use_item)
+	hud.bag_requested.connect(_use_bag)
 	hud.restart_requested.connect(_request_restart)
 	hud.hub_requested.connect(_request_return)
 	hud.skills_toggled.connect(_toggle_skills)
 	hud.wind_requested.connect(_reroll_wind)
 	hud.admin_aim_requested.connect(_admin_calculate_aim)
-	hud.rage_requested.connect(_toggle_rage)
+	hud.rage_requested.connect(_use_rage)
 	hud.pass_requested.connect(_pass_turn)
 	hud.surrender_requested.connect(_surrender)
 	hud.help_opened.connect(_cancel_aim_input)
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.camera_requested.connect(_look_at_point)
 	hud.configure(practice, match_state.items_enabled, fighter_loadouts.duplicate(true))
-	if match_state.purchased_items:
-		hud.set_carried_loadouts(purchased_loadouts)
 	_refresh_hud()
 
 
 var intro_remaining := 0.0
 var intro_turn := -1
+## Seat of the last turn banner; the same seat again means it got an extra turn.
+var intro_seat := -1
+var intro_extra := false
 
 
 func _input(event: InputEvent) -> void:
@@ -308,10 +319,12 @@ func _input(event: InputEvent) -> void:
 			if event.is_pressed():
 				_start_charge(ChargeSource.KEYBOARD)
 			else:
+				charge_waiting = false
 				_release_charge(ChargeSource.KEYBOARD)
-	elif event.keycode in [KEY_UP, KEY_DOWN]:
+	elif event.keycode in [KEY_UP, KEY_DOWN, KEY_W, KEY_S] and not event.ctrl_pressed:
+		# SD-12 GM-17: W/S turn the gun like ↑/↓, as in DDTank41 `ArrowView`.
 		if not event.is_echo():
-			var direction := 1 if event.keycode == KEY_UP else -1
+			var direction := 1 if event.keycode in [KEY_UP, KEY_W] else -1
 			if event.is_pressed() and (match_state.phase == MatchRules.Phase.AIM or _can_aim_next_round()):
 				aim_key_direction = direction
 				aim_repeat_remaining = AIM_REPEAT_DELAY
@@ -344,13 +357,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				hud.request_combat_slot(event.keycode - KEY_1)
 		KEY_F:
 			if event.is_pressed():
-				_toggle_item(MatchRules.Item.TELEPORT)
-		KEY_W:
+				_use_item(MatchRules.Item.TELEPORT)
+		KEY_G:
+			# SD-12 GM-17: W turns the gun now, so the practice wind reroll moved to G.
 			if event.is_pressed():
 				_reroll_wind()
 		KEY_Q:
 			if event.is_pressed():
-				_toggle_rage()
+				_use_rage()
 		KEY_P:
 			if event.is_pressed():
 				_pass_turn()
@@ -367,6 +381,7 @@ func _notification(what: int) -> void:
 func _cancel_aim_input() -> void:
 	aim_key_direction = 0
 	charge_returning = false
+	charge_waiting = false
 	if charge_source != ChargeSource.NONE:
 		charge_source = ChargeSource.NONE
 		power = 0.0
@@ -494,12 +509,7 @@ func _start_rules() -> void:
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, rule_levels)
 	match_state.hold_turn_for_teleport = true
 	if not practice and purchased_loadouts.size() == 2:
-		match_state.purchased_items = true
-		for seat in 2:
-			match_state.item_charges[seat] = {}
-			for item: int in purchased_loadouts[seat]:
-				if MatchRules.AMMO_ITEMS.has(item):
-					match_state.item_charges[seat][item] = match_state.item_charges[seat].get(item, 0) + 1
+		match_state.set_bags(purchased_loadouts)
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	for node: String in MAP_NODES:
 		get_node(node).match_state = match_state
@@ -532,13 +542,15 @@ func _feet(index: int) -> Vector2:
 
 func _advance_rigs() -> void:
 	for index in range(2):
-		rigs[index].bay_equipped = match_state.ammo == MatchRules.Ammo.TELEPORT and (index == match_state.active or (match_state.phase == MatchRules.Phase.FLIGHT and index == volley_shooter))
 		var feet := _feet(index)
 		var distance := absf(feet.x - rig_feet[index].x) if match_state.phase == MatchRules.Phase.AIM and index == match_state.active else 0.0
 		rigs[index].advance_ground(MatchRules.STEP, match_state.health[index] > 0, distance)
 		rigs[index].advance_weapon(MatchRules.STEP, match_state.phase == MatchRules.Phase.AIM
 			and charge_source != ChargeSource.NONE and index == match_state.active)
 		rig_feet[index] = feet
+		# SD-11 draft: the Bay shot throws the paper plane from the hand (DDTank41/Gunny throw pose).
+		rigs[index].fly_throw = match_state.ammo == MatchRules.Ammo.TELEPORT and (index == match_state.active
+			or (match_state.phase == MatchRules.Phase.FLIGHT and index == volley_shooter))
 
 
 func _advance_aim() -> void:
@@ -549,8 +561,22 @@ func _advance_aim() -> void:
 			angle = clampf(angle + aim_key_direction * AIM_STEP, match_state.min_angle(), match_state.max_angle())
 	if charge_source != ChargeSource.NONE:
 		_advance_charge()
-	else:
-		_walk(int(Input.is_physical_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_LEFT)))
+		return
+	var walk := _walk_input()
+	if charge_waiting and walk == 0:
+		charge_waiting = false
+		_start_charge(ChargeSource.KEYBOARD)
+		return
+	_walk(walk)
+
+
+## SD-12 GM-17: ←/→ or A/D walk, as in DDTank41 `GameLocalPlayer` (`VK_LEFT`/`VK_A`, `VK_RIGHT`/`VK_D`).
+## Ctrl keeps D for the admin shot calculator.
+func _walk_input() -> int:
+	var letters := not Input.is_physical_key_pressed(KEY_CTRL)
+	var right := Input.is_physical_key_pressed(KEY_RIGHT) or (letters and Input.is_physical_key_pressed(KEY_D))
+	var left := Input.is_physical_key_pressed(KEY_LEFT) or (letters and Input.is_physical_key_pressed(KEY_A))
+	return int(right) - int(left)
 
 
 func _advance_round_aim() -> void:
@@ -565,9 +591,16 @@ func _advance_round_aim() -> void:
 		_adjust_angle(aim_key_direction * AIM_STEP)
 
 
+## One 1% step every CHARGE_TICK: up to 100%, back down from there, and the turn is lost at 0%, as
+## DDTank41 `EnergyView.calcForce` does each frame.
 func _advance_charge() -> void:
+	charge_clock += MatchRules.STEP
+	if charge_clock < CHARGE_TICK - 0.0001:
+		return
+	charge_clock -= CHARGE_TICK
 	var limit := 0.0 if charge_returning else 1.0
-	power = move_toward(power, limit, MatchRules.STEP / CHARGE_SECONDS)
+	var percent := roundi(power * 100.0) + (-1 if charge_returning else 1)
+	power = clampi(percent, 0, 100) / 100.0
 	if not is_equal_approx(power, limit):
 		return
 	power = limit
@@ -577,11 +610,11 @@ func _advance_charge() -> void:
 	_cancel_aim_input()
 	if match_state.expire_aim():
 		angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
-		last_shot = "Lực về 0% · Mất lượt."
+		last_shot = "Lực về 0 · Mất lượt."
 		_release_camera()
 		_consume_events()
 	else:
-		last_shot = "Lực về 0% · Thử lại."
+		last_shot = "Lực về 0 · Thử lại."
 
 
 ## Walk one step and say which items or skills the walk just priced out (SD-12 GM-7).
@@ -602,11 +635,11 @@ func _walk(direction: int) -> void:
 		last_shot = "Hết thể lực cho %s." % ", ".join(lost)
 
 
-## Names of the unselected items and skills the active seat could still pick.
+## Names of the items and skills the active seat could still use.
 func _affordable() -> Array[String]:
 	var names: Array[String] = []
 	for item in range(ITEM_NAMES.size()):
-		if not match_state.item_selected(item) and match_state.can_toggle_item(item):
+		if match_state.can_use_item(item):
 			names.append(ITEM_NAMES[item])
 	if match_state.can_use_skill(MatchRules.Skill.GUARD):
 		names.append("Khiên")
@@ -654,7 +687,7 @@ func _admin_calculate_aim() -> void:
 			angle = solution.angle
 			hud.power_mark = float(solution.power) / 100.0
 			var hit := "Trúng thẳng" if solution.direct else "Trúng vùng nổ"
-			last_shot = "%d° · Lực %d%% · %s" % [roundi(angle), solution.power, hit]
+			last_shot = "%d° · Lực %d · %s" % [roundi(angle), solution.power, hit]
 			if solution.self_hit:
 				last_shot += " · Có thể tự trúng"
 	admin_trace = true
@@ -691,24 +724,51 @@ func _update_admin_path() -> void:
 
 
 func _use_skill(skill: int) -> void:
-	if match_state.use_skill(skill):
-		rigs[match_state.active].play_item(SKILL_COLORS[skill])
-		last_shot = "Đã bật Khiên."
-		_refresh_hud()
-		queue_redraw()
-
-
-func _toggle_item(item: int) -> void:
-	if not match_state.toggle_item(item):
+	if not match_state.use_skill(skill):
+		_explain_block("Khiên", hud.skill_block_text(match_state, skill))
 		return
-	if not match_state.item_selected(item):
-		last_shot = "Đã bỏ %s." % ITEM_NAMES[item]
-	else:
-		last_shot = "Đã chọn %s." % ITEM_NAMES[item]
-		if item == MatchRules.Item.TELEPORT:
-			last_shot = "Đã chọn Bay. Giữ–thả Space để bắn."
-		rigs[match_state.active].play_item(ITEM_COLORS[item])
-	if not match_state.damage_items.is_empty():
+	rigs[match_state.active].play_item(SKILL_COLORS[skill])
+	last_shot = "Đã bật Khiên."
+	_refresh_hud()
+	queue_redraw()
+
+
+## SD-02 4.3: a key or click on a slot that cannot be used says why on the feedback line, while aiming.
+func _explain_block(title: String, reason: String) -> void:
+	if match_state.phase != MatchRules.Phase.AIM or reason.is_empty():
+		return
+	last_shot = "%s · %s" % [title, reason]
+	_refresh_hud()
+
+
+## SD-07: a used item is final; pressing its slot or key again only repeats why.
+func _use_item(item: int) -> void:
+	if not match_state.use_item(item):
+		var title: String = "Bay sẵn có" if item == MatchRules.Item.TELEPORT else ITEM_NAMES[item]
+		_explain_block(title, hud.item_block_text(match_state, item))
+		return
+	_item_used(item)
+
+
+## A carry slot from the room's bag: one use each; a bought Bay leaves the built-in recharge alone.
+func _use_bag(slot: int) -> void:
+	var item := match_state.bag_item(slot)
+	if not match_state.use_bag(slot):
+		var title: String = ITEM_NAMES[item] if item >= 0 else "Ô túi %d" % (slot + 1)
+		_explain_block(title, hud.bag_block_text(match_state, slot))
+		return
+	_item_used(item)
+	if item == MatchRules.Item.TELEPORT:
+		last_shot = "Đã dùng Bay mua. Giữ–thả Space để bắn."
+		_refresh_hud()
+
+
+func _item_used(item: int) -> void:
+	last_shot = "Đã dùng %s." % ITEM_NAMES[item]
+	if item == MatchRules.Item.TELEPORT:
+		last_shot = "Đã dùng Bay. Giữ–thả Space để bắn."
+	rigs[match_state.active].play_item(ITEM_COLORS[item])
+	if MatchRules.DAMAGE_BONUS.has(item):
 		var names := match_state.damage_items.map(func(picked: int) -> String: return ITEM_NAMES[picked])
 		last_shot = "%s  ·  Sát thương ×%s" % [" và ".join(names),
 			String.num(match_state.damage_multiplier(match_state.weapons[match_state.active]), 2).replace(".", ",")]
@@ -717,12 +777,13 @@ func _toggle_item(item: int) -> void:
 	queue_redraw()
 
 
-func _toggle_rage() -> void:
-	if match_state.toggle_rage():
-		last_shot = "Đã bật Nộ." if match_state.rage_armed else "Đã hủy Nộ."
-		if match_state.rage_armed:
-			rigs[match_state.active].play_item(RAGE_COLOR)
-		_refresh_hud()
+func _use_rage() -> void:
+	if not match_state.use_rage():
+		_explain_block("Nộ", hud.rage_block_text(match_state))
+		return
+	last_shot = "Đã bật Nộ."
+	rigs[match_state.active].play_item(RAGE_COLOR)
+	_refresh_hud()
 
 
 func _surrender(player: int) -> void:
@@ -748,8 +809,13 @@ func _pass_turn() -> void:
 
 func _start_charge(source: ChargeSource) -> void:
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE:
+		# DDTank41 starts the charge only once the fighter stands still (`!isMoving`).
+		if _walk_input() != 0:
+			charge_waiting = true
+			return
 		charge_source = source
 		charge_returning = false
+		charge_clock = 0.0
 		power = 0.0
 		_release_camera()
 		_refresh_hud()
@@ -775,7 +841,7 @@ func _release_charge(source: ChargeSource) -> void:
 	_snapshot_trail()
 	shot_path.clear()
 	shot_path.append(match_state.projectile)
-	shot_label = "%d° · %d%%" % [roundi(angle), roundi(power * 100.0)]
+	shot_label = "%d° · Lực %d" % [roundi(angle), roundi(power * 100.0)]
 	_refresh_hud()
 	queue_redraw()
 
@@ -844,7 +910,7 @@ func _consume_events() -> void:
 				if (id == "standard" or WeaponArt.ITEMS.has(id)) and match_state.flights[0].ammo == MatchRules.Ammo.NORMAL:
 					var flight: Dictionary = match_state.flights[match_state.flights.size() >> 1]
 					var duration := LIGHTNING_FLASH_DURATION if id == "lightning" else LAUNCH_FLASH_DURATION
-					launch_flash = {"id": id, "point": flight.position,
+					launch_flash = {"id": id, "point": flight.position, "pow": match_state.rage_armed,
 						"direction": flight.velocity, "time": duration, "duration": duration}
 				# GM-14: rounds overlap on a 1.0 s clock, so a launch neither pauses the flight nor clears trails.
 				if event.round > 0:
@@ -899,7 +965,7 @@ func _consume_events() -> void:
 				if event.out:
 					volley_notes.append("P%d rơi khỏi sân" % (event.player + 1))
 			"extra_turn":
-				volley_notes.append("P%d đi liền nhờ Delay thấp" % (event.player + 1))
+				volley_notes.append("P%d được thêm một lượt" % (event.player + 1))
 			"balloon_spawn":
 				_balloon_fx.bloom()
 			"balloon_pickup":
@@ -1006,11 +1072,12 @@ func _restart() -> void:
 	if purchased_loadouts.size() == 2:
 		purchased_loadouts = [[], []]
 	hud.close_rewards()
+	hud.clear_balloon_rewards()
 	angle = 45.0
 	_start_rules()
-	if match_state.purchased_items:
-		hud.set_carried_loadouts(purchased_loadouts)
 	intro_turn = -1
+	intro_seat = -1
+	intro_extra = false
 	intro_remaining = 0.0
 	power = 0.0
 	charge_source = ChargeSource.NONE
@@ -1047,6 +1114,8 @@ func _return_to_hub() -> void:
 func _sync_turn_intro() -> void:
 	if not practice and match_state.phase == MatchRules.Phase.AIM and intro_turn != match_state.turn:
 		intro_turn = match_state.turn
+		intro_extra = intro_seat == match_state.active
+		intro_seat = match_state.active
 		intro_remaining = TURN_INTRO_DURATION
 		_cancel_aim_input()
 		var focus_owner := get_viewport().gui_get_focus_owner()
@@ -1058,8 +1127,10 @@ func _sync_turn_intro() -> void:
 
 func _refresh_hud() -> void:
 	_sync_turn_intro()
-	hud.show_turn_intro(intro_remaining, TURN_INTRO_DURATION, match_state.active, Rig.reduced_motion)
+	hud.show_turn_intro(intro_remaining, TURN_INTRO_DURATION, match_state.active, Rig.reduced_motion, intro_extra)
 	hud.view_rect = view_rect()
+	hud.camera_look = (hud.CameraLook.OPPONENT if camera_peek
+			else hud.CameraLook.FIELD if camera_manual else hud.CameraLook.SEAT)
 	hud.refresh(match_state, angle, snappedf(power, POWER_STEP), charge_source != ChargeSource.NONE, last_shot)
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE and not rigs.is_empty():
 		if rigs[match_state.active]._walk > 0.15 and not hud.help_open():
@@ -1092,17 +1163,20 @@ func _draw_aim_gauge() -> void:
 	var pivot := feet + Vector2(AIM_GAUGE_PIVOT.x * facing, AIM_GAUGE_PIVOT.y) + shift
 	var label := feet + Vector2(AIM_GAUGE_LABEL.x * facing, AIM_GAUGE_LABEL.y) + shift
 	var ink := AIM_GAUGE_OWN if own else AIM_GAUGE_MUTED
+	# SD-12 GM-17: the gun angle is read from the body, so the arc turns with the body on a slope, as the
+	# DDTank41 aim sector does; the needle then points along the real shot.
+	var tilt := match_state.ground_contact(seat).get_rotation()
 	var arc := PackedVector2Array()
 	for step in range(25):
-		arc.append(pivot + _gauge_direction(step * 90.0 / 24.0, facing) * AIM_GAUGE_RADIUS)
+		arc.append(pivot + _gauge_direction(step * 90.0 / 24.0, facing, tilt) * AIM_GAUGE_RADIUS)
 	draw_polyline(arc, AIM_GAUGE_EDGE, 3.0, true)
 	draw_polyline(arc, AIM_GAUGE_MUTED, 1.0, true)
 	for degrees in range(0, 91, 15):
-		var direction := _gauge_direction(degrees, facing)
+		var direction := _gauge_direction(degrees, facing, tilt)
 		var inner := pivot + direction * (17.0 if degrees % 45 == 0 else 19.5)
 		draw_line(inner, pivot + direction * AIM_GAUGE_RADIUS, AIM_GAUGE_EDGE, 2.7, true)
 		draw_line(inner, pivot + direction * AIM_GAUGE_RADIUS, AIM_GAUGE_MUTED, 1.0, true)
-	var needle := _gauge_direction(value, facing) * AIM_GAUGE_NEEDLE
+	var needle := _gauge_direction(value, facing, tilt) * AIM_GAUGE_NEEDLE
 	draw_line(pivot, pivot + needle, AIM_GAUGE_EDGE, 4.0, true)
 	draw_line(pivot, pivot + needle, ink, 2.0, true)
 	draw_circle(pivot, 3.0, AIM_GAUGE_EDGE, true, -1, true)
@@ -1117,8 +1191,8 @@ func _draw_aim_gauge() -> void:
 		32, 14, AIM_GAUGE_TEXT if own else AIM_GAUGE_MUTED)
 
 
-func _gauge_direction(degrees: float, facing: float) -> Vector2:
-	return Vector2.from_angle(-deg_to_rad(degrees)) * Vector2(facing, 1)
+func _gauge_direction(degrees: float, facing: float, tilt := 0.0) -> Vector2:
+	return (Vector2.from_angle(-deg_to_rad(degrees)) * Vector2(facing, 1)).rotated(tilt)
 
 
 ## Shift of the gauge group: past a long weapon, then up in 8 px steps until the arc and the label
@@ -1356,8 +1430,9 @@ func _draw() -> void:
 		if match_state.ammo == MatchRules.Ammo.FREEZE:
 			active_color = FREEZE_COLOR
 		if match_state.spread or match_state.pow_spread():
+			var elevation := match_state.shot_angle(match_state.active, angle, facing)
 			for offset in [-MatchRules.SPREAD_DEGREES, MatchRules.SPREAD_DEGREES]:
-				var side := deg_to_rad(angle + offset)
+				var side := deg_to_rad(elevation + offset)
 				var tip := origin + Vector2(cos(side) * facing, -sin(side)) * 44.0
 				draw_dashed_line(origin + (tip - origin).normalized() * 5.0, tip, Color(active_color, 0.55), 1.5, 4.0, true, true)
 	elif match_state.phase == MatchRules.Phase.FLIGHT:
@@ -1366,7 +1441,7 @@ func _draw() -> void:
 	if not launch_flash.is_empty():
 		WeaponArt.launch_flash(self, launch_flash.id, launch_flash.point, launch_flash.direction,
 			launch_flash.time / launch_flash.duration, launch_flash.duration - launch_flash.time,
-			Rig.reduced_motion)
+			Rig.reduced_motion, launch_flash.pow)
 	for blast in blasts:
 		var progress: float = 1.0 - blast.time / IMPACT_DURATION
 		if blast.has("ice_thaw"):

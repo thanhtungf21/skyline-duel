@@ -110,7 +110,11 @@ func _check_previous_wind() -> void:
 
 func _check_gap(hud: Hud, title: String) -> void:
 	var box := hud.previous_wind_rect()
+	# The strip now sits right above the clock, so compare against the drawn ink of the digits (about 72% of the
+	# font height), not the taller text box.
 	var digits := hud.countdown_digits_rect()
+	var ink_height := hud.COUNTDOWN_FONT * 0.72
+	digits = Rect2(digits.position.x, digits.get_center().y - ink_height * 0.5, digits.size.x, ink_height)
 	var vane := Rect2(hud.wind_vane.get_global_transform() * Vector2(126 - 47, 13 - 15), Vector2(94, 30))
 	_check(box.size.x > 0.0, "%s: the previous wind box is shown" % title)
 	_check(_gap(box, digits) >= MIN_GAP,

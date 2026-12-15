@@ -1,14 +1,22 @@
 extends RefCounted
 ## Island-lobby HUD kit (SD-02, gate B round 2): outlined comic labels, round badges, dock tiles,
-## the "Sắp có" hint card and the badge glyphs. Shared by the lobby map and the player menu.
+## the "Sắp có" hint card and the small drawn glyphs. Shared by the lobby map and the player menu.
 
 const FONT = preload("res://art/fonts/baloo_extrabold.tres")
-## Painted dock icons (SD-02, gate A approved 2026-12-09), keyed by the glyph name the dock passes.
+## Painted dock icons, keyed by the glyph name the dock passes. Nhân vật to Xưởng approved 2026-12-09,
+## Nhiệm vụ and Bạn bè 2026-12-15 (SD-02 gates A and B).
 const DOCK_ICONS := {
 	"person": preload("res://art/ui/dock/dock_person.png"),
 	"bag": preload("res://art/ui/dock/dock_bag.png"),
 	"shop": preload("res://art/ui/dock/dock_shop.png"),
 	"anvil": preload("res://art/ui/dock/dock_forge.png"),
+	"scroll": preload("res://art/ui/dock/dock_quest.png"),
+	"friends": preload("res://art/ui/dock/dock_friends.png"),
+}
+## Painted right-column icons (SD-02 gate B approved 2026-12-15): bare like the dock, no disc.
+const SIDE_ICONS := {
+	"gift": preload("res://art/ui/side/side_event.png"),
+	"trophy": preload("res://art/ui/side/side_ranking.png"),
 }
 
 const INK := Color("#3b2414")
@@ -80,19 +88,24 @@ static func is_hot(node: Control) -> bool:
 	return node.has_focus() or (node is BaseButton and node.is_hovered())
 
 
-## Round badge button with a caption under it (right column). Locked badges carry a corner lock.
-static func round_button(parent: Control, center: Vector2, glyph_name: String, caption: String,
-		color: Color, locked: bool) -> Button:
+## Bare painted icon with its caption under it (right column). Locked: the owner greys the whole
+## button with the shader and a corner lock sits on the art.
+static func side_button(parent: Control, center: Vector2, glyph_name: String, caption: String,
+		locked: bool) -> Button:
 	var node := bare_button(parent, Rect2(center - Vector2(28, 24), Vector2(56, 64)), caption)
 	var label := outlined(node, Rect2(-10, 43, 76, 22), caption, 16, MUTED, 7)
 	node.draw.connect(func() -> void:
 		var hot := is_hot(node)
-		var at := Vector2(28, 24)
-		node.draw_circle(at + Vector2(0, 2), 23, SHADOW, true, -1, true)
-		disc(node, at, 22, GOLD if hot else BRASS, 2.2)
-		disc(node, at, 18, color.lightened(0.12) if hot else color, 1.4)
-		node.draw_arc(at, 14.5, PI * 1.1, PI * 1.6, 12, Color(1, 1, 1, 0.45), 2.4, true)
-		glyph(node, glyph_name, at, 1.05)
+		var at := Vector2(28, 24 - (3 if hot else 0))
+		node.draw_set_transform(Vector2(28, 42), 0, Vector2(1, 0.32))
+		node.draw_circle(Vector2.ZERO, 17.0, Color(0, 0, 0, 0.22), true, -1, true)
+		node.draw_set_transform(Vector2.ZERO)
+		if hot:
+			node.draw_circle(at, 23.0, Color(GOLD.r, GOLD.g, GOLD.b, 0.28), true, -1, true)
+		var size := 42.0 if hot else 40.0
+		node.draw_texture_rect(SIDE_ICONS[glyph_name], Rect2(at - Vector2(size, size) / 2.0, Vector2(size, size)), false)
+		if node.has_focus():
+			focus_ring(node, at, 24.0)
 		if locked:
 			lock_badge(node, at + Vector2(16, -15), 8.5)
 		label.add_theme_color_override("font_color", GOLD if hot else MUTED))
@@ -101,8 +114,10 @@ static func round_button(parent: Control, center: Vector2, glyph_name: String, c
 
 
 ## Bare painted dock icon with its caption overlapping the foot (bottom-right dock).
-## No tile or disc: the art carries its own dark outline, like the reference lobby.
-static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, caption: String, _color: Color) -> Button:
+## No tile or disc: the art carries its own dark outline, like the reference lobby. A locked tile has a
+## corner lock and a muted caption. Not-built features are greyed by the owner's shader at full opacity
+## (SD-02 gate B 2026-12-15); a tile locked only for a while (room searching) has no shader and fades.
+static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, caption: String) -> Button:
 	var node := bare_button(parent, Rect2(origin - Vector2(12, 0), Vector2(70, 62)), caption)
 	var label := outlined(node, Rect2(-4, 42, 78, 22), caption, 16, CREAM, 7)
 	node.draw.connect(func() -> void:
@@ -112,11 +127,22 @@ static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, capt
 		if hot:
 			node.draw_circle(center, 25.0, Color(GOLD.r, GOLD.g, GOLD.b, 0.28), true, -1, true)
 		var size := 48.0 if hot else 46.0
-		node.draw_texture_rect(DOCK_ICONS[glyph_name], Rect2(center - Vector2(size, size) / 2.0, Vector2(size, size)), false)
-		label.add_theme_color_override("font_color", GOLD if hot else CREAM))
+		var tint := Color(1, 1, 1, 0.42) if node.disabled and node.material == null else Color.WHITE
+		node.draw_texture_rect(DOCK_ICONS[glyph_name], Rect2(center - Vector2(size, size) / 2.0, Vector2(size, size)), false, tint)
+		if node.has_focus():
+			focus_ring(node, center, 27.0)
+		if node.disabled:
+			lock_badge(node, center + Vector2(17, -14), 9.0)
+		label.add_theme_color_override("font_color", MUTED.darkened(0.35) if node.disabled else (GOLD if hot else CREAM)))
 	_redraw_on_state(node)
 	node.toggled.connect(func(_on: bool) -> void: node.queue_redraw())
 	return node
+
+
+## Keyboard focus around a bare icon; drawn under the lock so the lock stays whole.
+static func focus_ring(canvas: CanvasItem, center: Vector2, radius: float) -> void:
+	canvas.draw_arc(center, radius, 0.0, TAU, 40, INK, 4.0, true)
+	canvas.draw_arc(center, radius, 0.0, TAU, 40, GOLD, 2.0, true)
 
 
 static func _redraw_on_state(node: Button) -> void:
@@ -172,29 +198,6 @@ static func glyph(canvas: CanvasItem, name: String, center: Vector2, scale := 1.
 		"person":
 			shape(canvas, [Vector2(-9, 10), Vector2(-7, 3), Vector2(-3, 1), Vector2(3, 1), Vector2(7, 3), Vector2(9, 10)], CREAM)
 			disc(canvas, Vector2(0, -4), 5.2, SKIN)
-		"friends":
-			shape(canvas, [Vector2(-1, 10), Vector2(0, 4), Vector2(4, 2), Vector2(9, 2), Vector2(12, 4), Vector2(13, 10)], Color("#d8f1d0"))
-			disc(canvas, Vector2(7, -3), 4.2, SKIN)
-			shape(canvas, [Vector2(-12, 10), Vector2(-10, 4), Vector2(-6, 2), Vector2(-1, 2), Vector2(2, 4), Vector2(4, 10)], CREAM)
-			disc(canvas, Vector2(-4, -3), 4.6, SKIN)
-		"scroll":
-			shape(canvas, [Vector2(-7, -9), Vector2(8, -9), Vector2(8, 10), Vector2(-7, 10)], Color("#f6e2b2"))
-			for y in [-4, 0, 4]:
-				canvas.draw_line(Vector2(-4, y), Vector2(5, y), Color("#a8673a"), 1.4, true)
-			disc(canvas, Vector2(-8, -9), 2.4, Color("#d9a95f"), 1.2)
-			disc(canvas, Vector2(8, 10), 2.4, Color("#d9a95f"), 1.2)
-		"gift":
-			shape(canvas, [Vector2(-9, -2), Vector2(9, -2), Vector2(9, 10), Vector2(-9, 10)], Color("#ff6b6f"))
-			shape(canvas, [Vector2(-11, -7), Vector2(11, -7), Vector2(11, -2), Vector2(-11, -2)], Color("#ff8a8d"))
-			shape(canvas, [Vector2(-2, -7), Vector2(2, -7), Vector2(2, 10), Vector2(-2, 10)], GOLD, 1.2)
-			disc(canvas, Vector2(-4, -10), 3, GOLD, 1.2)
-			disc(canvas, Vector2(4, -10), 3, GOLD, 1.2)
-		"trophy":
-			canvas.draw_arc(Vector2(-8, -4), 4, PI * 0.5, PI * 1.5, 12, INK, 2.2, true)
-			canvas.draw_arc(Vector2(8, -4), 4, -PI * 0.5, PI * 0.5, 12, INK, 2.2, true)
-			shape(canvas, [Vector2(-8, -10), Vector2(8, -10), Vector2(6, 0), Vector2(2, 3), Vector2(2, 6), Vector2(6, 10),
-				Vector2(-6, 10), Vector2(-2, 6), Vector2(-2, 3), Vector2(-6, 0)], GOLD)
-			canvas.draw_line(Vector2(-4, -7), Vector2(-3, -2), Color(1, 1, 1, 0.7), 1.6, true)
 		"gear":
 			var points := []
 			for k in 8:

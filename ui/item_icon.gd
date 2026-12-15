@@ -35,8 +35,15 @@ const COLORS := {
 	GUARD: Color("#d0c0ff"),
 }
 
+## Black-and-white for a slot another used item locks out (SD-07): the lock reads apart from a faded
+## slot that only lacks stamina, a charge or the aiming phase.
+const GRAYSCALE := preload("res://ui/grayscale.gdshader")
+const LOCK_BACK := Color("#1b2433", 0.9)
+const LOCK_FACE := Color("#e8edf5")
+
 var item := 0
 var dimmed := false
+var locked := false
 var charges := -1
 ## Edge length in pixels. Drawing uses this, not `size`, because a Control clamps `size` to its minimum size.
 var edge := 30.0
@@ -57,6 +64,19 @@ func set_dimmed(value: bool) -> void:
 		queue_redraw()
 
 
+func set_locked(value: bool) -> void:
+	if locked == value:
+		return
+	locked = value
+	if locked:
+		var shade := ShaderMaterial.new()
+		shade.shader = GRAYSCALE
+		material = shade
+	else:
+		material = null
+	queue_redraw()
+
+
 func set_charge_count(count: int) -> void:
 	if charges != count:
 		charges = count
@@ -64,12 +84,27 @@ func set_charge_count(count: int) -> void:
 
 
 func _draw() -> void:
-	var fade := 0.58 if dimmed else 1.0
+	# Locked fades further than a slot that only lacks stamina, under a larger padlock (SD-02 phase 5).
+	var fade := 0.42 if locked else (0.58 if dimmed else 1.0)
 	var base: Color = COLORS[item]
 	var tint := Color(base.lightened(0.15), fade)
 	draw_texture_rect(ICONS[item], Rect2(Vector2.ZERO, Vector2(edge, edge)), false, Color(1, 1, 1, fade))
 	if charges >= 0:
-		_centered_text(str(charges), Vector2(edge - 4, edge - 2), 10, tint)
+		# The count stays opaque on a faded icon: it is the reason the slot is off (e.g. Bay recharge turns).
+		_centered_text(str(charges), Vector2(edge - 4, edge - 2), 11, Color(base.lightened(0.45), 1.0))
+	if locked:
+		_draw_lock()
+
+
+## Padlock over the middle of the faded icon, scaled with it (14 px wide on a 26 px slot), so a locked
+## slot reads by shape at 640×360 and in grey (SD-02 phase 5; was a 9 px corner badge).
+func _draw_lock() -> void:
+	var k := edge / 26.0
+	var centre := Vector2(edge * 0.5, edge * 0.55)
+	draw_circle(centre, 8.0 * k, LOCK_BACK)
+	var body := Rect2(centre + Vector2(-4.5, -0.5) * k, Vector2(9.0, 6.5) * k)
+	draw_arc(centre + Vector2(0, -1.0) * k, 2.9 * k, PI, TAU, 12, LOCK_FACE, 1.7 * k, true)
+	draw_rect(body, LOCK_FACE)
 
 
 func _centered_text(value: String, baseline: Vector2, font_size: int, tint: Color) -> void:

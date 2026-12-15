@@ -41,6 +41,6 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Áo Tù trưởng Cuồng Nộ](shirt-chieftain-brief.md) — Brief đã duyệt và prompt tạo ảnh, chờ ảnh từ người dùng.
 - [Quy trình triển khai](implementation.md) — Từ tiêu chí nghiệm thu đến smoke test và ảnh bàn giao.
 - [Tham chiếu thiết kế](references.md) — Nguồn đối chiếu đã dùng cho SD-02.
-- [Nguồn tham khảo Gunny và hướng styling](gunny-reference-sources.md) — DDTank 4.1, Gunny Java 7.9.22, bộ Gunny 3.8 và hướng dẫn tra mã bằng Codex hoặc Claude. Có đối chiếu [Xưởng rèn và đá cấp 5](gunny-reference-sources.md#cường-hóa-trang-bị), sân Cầu Vồng, số chí mạng và biểu tượng đạo cụ.
+- [Nguồn tham khảo Gunny và hướng styling](gunny-reference-sources.md) — DDTank 4.1, Gunny Java 7.9.22, bộ Gunny 3.8 và hướng dẫn tra mã bằng Codex hoặc Claude. Có đối chiếu [Xưởng rèn và đá cấp 5](gunny-reference-sources.md#cường-hóa-trang-bị), [hào quang Nimbus theo cấp cường hóa](gunny-reference-sources.md#hào-quang-nimbus-theo-cấp-cường-hóa), sân Cầu Vồng, số chí mạng và biểu tượng đạo cụ.
 - [Thanh công cụ, gió và bản đồ nhỏ so với Gunny](gunny-hud-toolbar-analysis.md) — Cách Gunny làm thanh lực, mặt số góc, gió, thanh dưới và bản đồ nhỏ; khoảng cách với HUD hiện tại và ba phương án.
 - [3 tia, gió và lực bắn so với Gunny 4.1](gunny-reference-sources.md#đối-chiếu-3-tia-gió-và-lực-bắn) — Mốc mô phỏng định lượng và đường dẫn tới kế hoạch đo trước khi chỉnh.

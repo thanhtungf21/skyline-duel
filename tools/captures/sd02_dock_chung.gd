@@ -41,7 +41,20 @@ func _run() -> void:
 	root.add_child(hub)
 	await process_frame
 	await _pages(hub, "phong")
+	# Phase 6: focus ring on a tile, then the room searching with the dock locked and its reason shown.
+	scene_focus(hub.player_menu.toolbar.bag)
+	await _save("phong-05-focus")
+	hub.state.search_seconds = 999.0
+	hub._on_main_pressed()
+	await process_frame
+	scene_focus(hub.player_menu.toolbar.shop)
+	await _save("phong-06-khoa")
 	quit()
+
+
+func scene_focus(tile: Control) -> void:
+	tile.grab_focus()
+	await process_frame
 
 
 func _initialize() -> void:

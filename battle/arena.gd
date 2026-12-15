@@ -265,6 +265,7 @@ func _ready() -> void:
 	hud.angle_selected.connect(_set_angle)
 	hud.skill_requested.connect(_use_skill)
 	hud.item_requested.connect(_use_item)
+	hud.bag_requested.connect(_use_bag)
 	hud.charge_started.connect(_start_charge.bind(ChargeSource.BUTTON))
 	hud.charge_released.connect(_release_charge.bind(ChargeSource.BUTTON))
 	hud.restart_requested.connect(_request_restart)
@@ -279,8 +280,6 @@ func _ready() -> void:
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.camera_requested.connect(_look_at_point)
 	hud.configure(practice, match_state.items_enabled, fighter_loadouts.duplicate(true))
-	if match_state.purchased_items:
-		hud.set_carried_loadouts(purchased_loadouts)
 	_refresh_hud()
 
 
@@ -499,12 +498,7 @@ func _start_rules() -> void:
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, rule_levels)
 	match_state.hold_turn_for_teleport = true
 	if not practice and purchased_loadouts.size() == 2:
-		match_state.purchased_items = true
-		for seat in 2:
-			match_state.item_charges[seat] = {}
-			for item: int in purchased_loadouts[seat]:
-				if MatchRules.AMMO_ITEMS.has(item):
-					match_state.item_charges[seat][item] = match_state.item_charges[seat].get(item, 0) + 1
+		match_state.set_bags(purchased_loadouts)
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
 	for node: String in MAP_NODES:
 		get_node(node).match_state = match_state
@@ -696,17 +690,46 @@ func _update_admin_path() -> void:
 
 
 func _use_skill(skill: int) -> void:
-	if match_state.use_skill(skill):
-		rigs[match_state.active].play_item(SKILL_COLORS[skill])
-		last_shot = "Đã bật Khiên."
-		_refresh_hud()
-		queue_redraw()
+	if not match_state.use_skill(skill):
+		_explain_block("Khiên", hud.skill_block_text(match_state, skill))
+		return
+	rigs[match_state.active].play_item(SKILL_COLORS[skill])
+	last_shot = "Đã bật Khiên."
+	_refresh_hud()
+	queue_redraw()
 
 
-## SD-07: a used item is final; pressing its slot or key again does nothing.
+## SD-02 4.3: a key or click on a slot that cannot be used says why on the feedback line, while aiming.
+func _explain_block(title: String, reason: String) -> void:
+	if match_state.phase != MatchRules.Phase.AIM or reason.is_empty():
+		return
+	last_shot = "%s · %s" % [title, reason]
+	_refresh_hud()
+
+
+## SD-07: a used item is final; pressing its slot or key again only repeats why.
 func _use_item(item: int) -> void:
 	if not match_state.use_item(item):
+		var title: String = "Bay sẵn có" if item == MatchRules.Item.TELEPORT else ITEM_NAMES[item]
+		_explain_block(title, hud.item_block_text(match_state, item))
 		return
+	_item_used(item)
+
+
+## A carry slot from the room's bag: one use each; a bought Bay leaves the built-in recharge alone.
+func _use_bag(slot: int) -> void:
+	var item := match_state.bag_item(slot)
+	if not match_state.use_bag(slot):
+		var title: String = ITEM_NAMES[item] if item >= 0 else "Ô túi %d" % (slot + 1)
+		_explain_block(title, hud.bag_block_text(match_state, slot))
+		return
+	_item_used(item)
+	if item == MatchRules.Item.TELEPORT:
+		last_shot = "Đã dùng Bay mua. Giữ–thả Space để bắn."
+		_refresh_hud()
+
+
+func _item_used(item: int) -> void:
 	last_shot = "Đã dùng %s." % ITEM_NAMES[item]
 	if item == MatchRules.Item.TELEPORT:
 		last_shot = "Đã dùng Bay. Giữ–thả Space để bắn."
@@ -721,10 +744,12 @@ func _use_item(item: int) -> void:
 
 
 func _use_rage() -> void:
-	if match_state.use_rage():
-		last_shot = "Đã bật Nộ."
-		rigs[match_state.active].play_item(RAGE_COLOR)
-		_refresh_hud()
+	if not match_state.use_rage():
+		_explain_block("Nộ", hud.rage_block_text(match_state))
+		return
+	last_shot = "Đã bật Nộ."
+	rigs[match_state.active].play_item(RAGE_COLOR)
+	_refresh_hud()
 
 
 func _surrender(player: int) -> void:
@@ -1010,8 +1035,6 @@ func _restart() -> void:
 	hud.close_rewards()
 	angle = 45.0
 	_start_rules()
-	if match_state.purchased_items:
-		hud.set_carried_loadouts(purchased_loadouts)
 	intro_turn = -1
 	intro_seat = -1
 	intro_extra = false

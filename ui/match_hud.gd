@@ -5,6 +5,7 @@ signal charge_started
 signal charge_released
 signal skill_requested(skill: int)
 signal item_requested(item: int)
+signal bag_requested(slot: int)
 signal restart_requested
 signal hub_requested
 signal skills_toggled
@@ -59,8 +60,9 @@ const MAP_LOOK := Color("#ffd475")
 const LOOK_BADGE_FONT := 15
 ## What the arena camera shows during aim, set by the arena before refresh.
 enum CameraLook { SEAT, OPPONENT, FIELD }
-const POWER_STRIP_AT := Vector2(155, 7)
-const POWER_STRIP_SIZE := Vector2(523, 45)
+## SD-02 4.3: starts 30 px later so Bay (F) and Khiên fit between the dial and the ruler label.
+const POWER_STRIP_AT := Vector2(185, 7)
+const POWER_STRIP_SIZE := Vector2(493, 45)
 const POWER_BAR := Rect2(0, 19, POWER_STRIP_SIZE.x, 18)
 const POWER_SCALE := Rect2(1, 20, POWER_STRIP_SIZE.x - 2.0, 16)
 const POWER_RULER_H := 25.0
@@ -75,7 +77,6 @@ const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt n
 ## The same order drives the right-hand column and digits 1 through 8.
 const COMBAT_ORDER := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_ONE,
 	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_40, Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_10]
-const SUPPORT_ORDER := [Rules.Item.FREEZE, Rules.Item.NUCLEAR, ItemIcon.GUARD]
 const COMBAT_ROW_STEP := 34.0
 ## SD-07 reward balloon (gate B approved 2026-12-14): the free slot glows gold until used, the icon flies there
 ## after the 120 ms burst and a reward line shows above the pickup point.
@@ -145,11 +146,11 @@ const ITEM_EFFECTS := [
 	"Bắn thêm 1 lượt cùng góc và lực. Mỗi viên 90% sát thương",
 	"Bắn thêm 2 lượt cùng góc và lực. Mỗi viên 60% sát thương",
 	"Mỗi lượt bắn tỏa 3 tia. Mỗi tia 50% sát thương. Dùng kèm +1 hoặc +2",
-	"Không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt, tan băng khi bị bắn trúng. 1 lần mỗi trận",
-	"Không gây sát thương. Bay tới chỗ đạn đáp, góc mở rộng 0–90°. Hồi sau %d lượt trận" % Rules.TELEPORT_RECHARGE_TURNS,
+	"Không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt, tan băng khi bị bắn trúng",
+	"Không gây sát thương. Bay tới chỗ đạn đáp, góc mở rộng 0–90°",
 	"",
 	"",
-	"Nổ lớn: vùng sát thương rộng gấp 1,75, khoét hố 90 px, có thể làm rơi khỏi sân. Tự trúng nếu đứng gần. 1 lần mỗi trận",
+	"Nổ lớn: vùng sát thương rộng gấp 1,75, khoét hố 90 px, có thể làm rơi khỏi sân. Tự trúng nếu đứng gần",
 ]
 
 var hp_labels: Array[Label] = []
@@ -168,7 +169,10 @@ var item_buttons: Array[Button] = []
 var item_icons: Array[ItemIcon] = []
 var combat_panel: Panel
 var support_panel: Panel
-var carried_loadouts: Array = []
+## SD-02 4.3: the three carry slots of the active seat's room bag, in order; the icon follows the slot's item.
+var bag_buttons: Array[Button] = []
+var bag_icons: Array[ItemIcon] = []
+var bag_empty_labels: Array[Label] = []
 var selected_tool := _rounded_style(Color("#694a39"), RAGE_COLOR, 10)
 var disabled_tool := _rounded_style(DOCK_TRACK, Color(DOCK_EDGE, 0.35), 10)
 var selected_combat_tool := _rounded_style(Color("#694a39"), Color("#f5c17c"), 3)
@@ -508,16 +512,45 @@ func _build_combat_toolbar(dock: Panel) -> void:
 	damage_buttons.resize(DAMAGE_ITEMS.size())
 	for item: int in COMBAT_ORDER:
 		_add_combat_button(combat_panel, item, 30.0)
-	for slot in SUPPORT_ORDER.size():
+	for slot in Rules.BAG_SLOTS:
 		var bounds := Rect2(4 + slot * 38, 4, 34, 30)
 		var placeholder := _dock_panel(support_panel, bounds, 10, DOCK_TRACK, Color(DOCK_EDGE, 0.35))
 		placeholder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var item: int = SUPPORT_ORDER[slot]
-		_add_combat_button(support_panel, item, 34.0)
-		var button := skill_buttons[Rules.Skill.GUARD] if item == ItemIcon.GUARD else item_buttons[item]
-		button.position = bounds.position
+		_add_bag_button(slot, bounds)
+	# Built-in skills that are never bought sit together on the left of the dock: Bay (F) and Khiên.
 	_add_combat_button(dock, Rules.Item.TELEPORT, 34.0)
-	item_buttons[Rules.Item.TELEPORT].position = Vector2(77, 9)
+	item_buttons[Rules.Item.TELEPORT].position = Vector2(73, 9)
+	_add_combat_button(dock, ItemIcon.GUARD, 34.0)
+	skill_buttons[Rules.Skill.GUARD].position = Vector2(111, 9)
+
+
+func _add_bag_button(slot: int, bounds: Rect2) -> void:
+	var button := UI.button(support_panel, bounds, "")
+	button.focus_mode = Control.FOCUS_NONE
+	button.toggle_mode = true
+	var icon := ItemIcon.new(Rules.Item.FREEZE, 26.0)
+	icon.position = Vector2(bounds.size.x - icon.edge - 3.0, (30.0 - icon.edge) * 0.5)
+	button.add_child(icon)
+	var empty := _centered_label(button, Rect2(Vector2.ZERO, bounds.size), 11, UI.MUTED)
+	empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	empty.text = "Trống"
+	empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.pressed.connect(func() -> void: bag_requested.emit(slot))
+	_report_disabled_clicks(button, func() -> void: bag_requested.emit(slot))
+	button.add_theme_stylebox_override("pressed", selected_tool)
+	button.add_theme_stylebox_override("hover_pressed", selected_tool)
+	button.add_theme_stylebox_override("disabled", disabled_tool)
+	bag_buttons.append(button)
+	bag_icons.append(icon)
+	bag_empty_labels.append(empty)
+
+
+## A disabled button still takes the click so the arena can say why on the feedback line (SD-02 4.3).
+func _report_disabled_clicks(button: BaseButton, request: Callable) -> void:
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		if button.disabled and event is InputEventMouseButton and event.pressed \
+				and event.button_index == MOUSE_BUTTON_LEFT:
+			request.call())
 
 
 func _add_combat_button(parent: Panel, item: int, width: float) -> void:
@@ -537,6 +570,7 @@ func _add_combat_button(parent: Panel, item: int, width: float) -> void:
 			key.add_theme_color_override("font_outline_color", Color("#132536"))
 			key.add_theme_constant_override("outline_size", 2)
 	button.pressed.connect(_request_combat_tool.bind(item))
+	_report_disabled_clicks(button, _request_combat_tool.bind(item))
 	var tint: Color = ItemIcon.COLORS[item]
 	button.add_theme_stylebox_override("normal", _rounded_style(Color("#334a65"), Color("#bd8b59") if numbered else Color(tint, 0.55), 3 if numbered else 10))
 	button.add_theme_stylebox_override("hover", _rounded_style(Color("#455e7d"), tint, 3 if numbered else 10))
@@ -575,9 +609,6 @@ func _request_combat_tool(item: int) -> void:
 		item_requested.emit(item)
 
 
-func set_carried_loadouts(loadouts: Array) -> void:
-	carried_loadouts = loadouts.duplicate(true)
-
 
 func _build_dock_stats(dock: Panel) -> void:
 	for index in range(2):
@@ -607,6 +638,7 @@ func _build_dock_stats(dock: Panel) -> void:
 	rage_button.toggle_mode = true
 	rage_button.tooltip_text = "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí. Bật là tiêu hết thanh, không hủy được. Phím Q."
 	rage_button.pressed.connect(func() -> void: rage_requested.emit())
+	_report_disabled_clicks(rage_button, func() -> void: rage_requested.emit())
 	rage_button.mouse_entered.connect(rage_face.queue_redraw)
 	rage_button.mouse_exited.connect(rage_face.queue_redraw)
 
@@ -659,7 +691,6 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 	for item in range(item_buttons.size()):
 		if item_buttons[item] != null:
 			item_buttons[item].visible = items_enabled and (not practice or not Rules.AMMO_ITEMS.has(item))
-	item_buttons[Rules.Item.FREEZE].hide()
 	support_panel.visible = not practice
 	skills_toggle.visible = practice
 	wind_button.visible = practice
@@ -711,8 +742,6 @@ func show_turn_intro(remaining: float, duration: float, seat: int, reduced_motio
 
 func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot: String) -> void:
 	var aiming := state.phase == Rules.Phase.AIM
-	var freeze_carried: bool = carried_loadouts.size() == 2 and Rules.Item.FREEZE in carried_loadouts[state.active]
-	item_buttons[Rules.Item.FREEZE].visible = state.items_enabled and not practice and freeze_carried
 	if admin_aim_button != null:
 		admin_aim_button.disabled = not aiming or charging
 	var finished := state.phase == Rules.Phase.FINISHED
@@ -843,34 +872,35 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		var button := skill_buttons[skill]
 		button.disabled = not state.can_use_skill(skill)
 		_set_tool_active(button, armed)
-		button.tooltip_text = "Khiên · %d thể lực. Giảm 50%% sát thương nhận đến lượt sau." % Rules.SKILL_COSTS[skill]
-		if armed:
-			button.tooltip_text += " Đang bật."
+		button.tooltip_text = "Khiên · kỹ năng sẵn có · %d thể lực. Giảm 50%% sát thương nhận đến lượt sau. %s" % [
+			Rules.SKILL_COSTS[skill], "Đang bật." if armed else skill_block_text(state, skill)]
+		button.tooltip_text = button.tooltip_text.strip_edges()
 	_refresh_damage_items(state)
 	for item in range(item_buttons.size()):
 		var button := item_buttons[item]
 		if button == null:
 			continue
-		var chosen := state.item_used(item)
+		var chosen := state.item_used(item) and not state.bag_used_item(item)
 		var block := state.item_block(item)
 		button.disabled = block != Rules.Block.NONE
 		var charges := state.charges_left(item)
 		_set_tool_active(button, chosen, block)
-		var blocked := ""
-		if block == Rules.Block.CHARGES and state.purchased_items and Rules.AMMO_ITEMS.has(item) and item != Rules.Item.TELEPORT \
-				and not chosen:
-			var carried: bool = carried_loadouts.size() == 2 and item in carried_loadouts[state.active]
-			blocked = "Đã dùng hết." if carried else "Không mang theo."
-		elif block == Rules.Block.CHARGES and item == Rules.Item.TELEPORT and not chosen:
-			blocked = "Hồi sau %d lượt nữa." % state.teleport_turns_left(state.active)
-		else:
-			blocked = _block_text(state, item, block)
+		var blocked := _item_reason(state, item, block)
 		var shortcut := _combat_shortcut(item)
 		var key_hint := " · Phím %s" % shortcut if not shortcut.is_empty() else ""
+		if item == Rules.Item.TELEPORT:
+			# The built-in Bay shows its recharge, not a count: bought Bay lives in a bag slot (SD-02 4.3).
+			var wait := state.teleport_turns_left(state.active)
+			button.tooltip_text = "Bay sẵn có · %s%s · %s. Tự hồi sau %d lượt trận, không tính Bay mua trong túi. %s" % [
+				ITEM_EFFECTS[item], key_hint, _cost_text(state, item), Rules.TELEPORT_RECHARGE_TURNS,
+				"Sẵn sàng." if blocked.is_empty() and not chosen else blocked]
+			item_icons[item].set_charge_count(wait if wait > 0 and not chosen else -1)
+			continue
 		button.tooltip_text = "%s%s · %s. %s" % [ITEM_EFFECTS[item], key_hint, _cost_text(state, item), blocked]
 		if charges > 0:
 			button.tooltip_text += " Còn %d lần." % charges
 		item_icons[item].set_charge_count(charges)
+	_refresh_bag(state)
 	_refresh_free_slot(state)
 	_refresh_buffs(state)
 	map_state = state
@@ -1108,7 +1138,7 @@ func _build_help(items_enabled: bool) -> void:
 		controls.insert(4, "← →    Di chuyển, 1 thể lực mỗi bước")
 		if items_enabled:
 			controls.append("1–3    Dùng +2, x3, +1")
-			controls.append("Ô mang theo / F    Dùng đạo cụ / Bay")
+			controls.append("Ô túi / F    Dùng đạo cụ mang theo / Bay sẵn có")
 		controls.append_array(["Q    Bật Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE,
 			"V    Xem đối thủ / về chỗ mình", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append("Mỗi lượt có %d thể lực, thêm 1 cho mỗi 30 Nhanh. Thể lực đã tiêu làm lượt sau đến chậm hơn." % Rules.MAX_STAMINA)
@@ -1445,6 +1475,88 @@ func _set_tool_active(button: Button, active: bool, block := Rules.Block.NONE) -
 	icon.set_dimmed(button.disabled and not active and not locked)
 
 
+## Why the item cannot be used now, for the feedback line when its key or slot is pressed.
+func item_block_text(state: Rules, item: int) -> String:
+	return _item_reason(state, item, state.item_block(item))
+
+
+func _item_reason(state: Rules, item: int, block: Rules.Block) -> String:
+	if block == Rules.Block.USED and state.bag_used_item(item):
+		return "Đã dùng %s mua trong lượt này." % ITEM_TITLES[item]
+	if block == Rules.Block.CHARGES and item == Rules.Item.TELEPORT:
+		return "Hồi sau %d lượt nữa." % state.teleport_turns_left(state.active)
+	if block == Rules.Block.CHARGES and Rules.AMMO_ITEMS.has(item):
+		return "Không còn trong túi." if state.purchased_items else "Hết lượt dùng."
+	return _block_text(state, item, block)
+
+
+func bag_block_text(state: Rules, slot: int) -> String:
+	match state.bag_block(slot):
+		Rules.Block.EMPTY:
+			return "Trống. Mua ở Phòng chờ trước trận."
+		Rules.Block.CHARGES:
+			return "Đã dùng ô này ở lượt trước."
+		Rules.Block.USED:
+			var item := state.bag_item(slot)
+			if slot in state.bag_turn:
+				return "Đã dùng ô này trong lượt này."
+			if item == Rules.Item.TELEPORT and not state.bag_used_item(item):
+				return "Đã dùng Bay sẵn có trong lượt này."
+			return "Đã dùng %s trong lượt này." % ITEM_TITLES[item]
+	return _block_text(state, state.bag_item(slot), state.bag_block(slot))
+
+
+func rage_block_text(state: Rules) -> String:
+	match state.rage_block():
+		Rules.Block.USED:
+			return "Đã bật trong lượt này."
+		Rules.Block.CONFLICT:
+			return "Không dùng cùng %s." % _conflict_names(state.rage_conflicts())
+		Rules.Block.STAMINA:
+			return "Chưa đầy (%d%%)." % state.rage[state.active]
+	return ""
+
+
+func skill_block_text(state: Rules, skill: int) -> String:
+	if not state.skills_enabled or state.practice or state.phase != Rules.Phase.AIM:
+		return ""
+	if state.guarding[state.active]:
+		return "Đã bật trong lượt này."
+	var left: int = state.stamina[state.active]
+	var cost: int = Rules.SKILL_COSTS[skill]
+	return "Thiếu %d thể lực (còn %d, cần %d)." % [cost - left, left, cost] if left < cost else ""
+
+
+## The active seat's room bag: an item per slot, an empty slot says so, a spent slot fades with 0.
+func _refresh_bag(state: Rules) -> void:
+	for slot in Rules.BAG_SLOTS:
+		var button := bag_buttons[slot]
+		var item := state.bag_item(slot) if state.purchased_items else -1
+		var block := state.bag_block(slot)
+		var icon := bag_icons[slot]
+		icon.visible = item >= 0
+		bag_empty_labels[slot].visible = item < 0
+		button.disabled = block != Rules.Block.NONE
+		var used_now := slot in state.bag_turn
+		_set_tool_active(button, used_now, block)
+		if item < 0:
+			button.tooltip_text = "Ô túi %d · %s" % [slot + 1, bag_block_text(state, slot)]
+			button.set("accessibility_name", "Ô túi %d trống" % (slot + 1))
+			continue
+		if icon.item != item:
+			icon.item = item
+			icon.queue_redraw()
+		var tint: Color = ItemIcon.COLORS[item]
+		button.add_theme_stylebox_override("normal", _rounded_style(Color("#334a65"), Color(tint, 0.55), 10))
+		button.add_theme_stylebox_override("hover", _rounded_style(Color("#455e7d"), tint, 10))
+		icon.set_charge_count(0 if block == Rules.Block.CHARGES else -1)
+		var note := "Bay mua, không làm Bay sẵn có hồi lại. " if item == Rules.Item.TELEPORT else ""
+		var reason := "" if block == Rules.Block.NONE else bag_block_text(state, slot)
+		button.tooltip_text = ("Ô túi %d · %s · %s. %s. %sMỗi ô dùng 1 lần. %s" % [slot + 1, ITEM_TITLES[item],
+			ITEM_EFFECTS[item], _cost_text(state, item), note, reason]).strip_edges()
+		button.set("accessibility_name", "Ô túi %d · %s" % [slot + 1, ITEM_TITLES[item]])
+
+
 ## Why a slot cannot be used, for its tooltip; empty when it can.
 func _block_text(state: Rules, item: int, block: Rules.Block) -> String:
 	match block:
@@ -1475,14 +1587,8 @@ func _conflict_names(items: Array[int]) -> String:
 
 func _rage_tooltip(state: Rules) -> String:
 	var text := "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí. Bật là tiêu hết thanh, không hủy được. Phím Q."
-	match state.rage_block():
-		Rules.Block.USED:
-			text += " Đã bật trong lượt này."
-		Rules.Block.CONFLICT:
-			text += " Không dùng cùng %s." % _conflict_names(state.rage_conflicts())
-		Rules.Block.STAMINA:
-			text += " Nộ chưa đầy."
-	return text
+	var reason := rage_block_text(state)
+	return text + " " + reason if not reason.is_empty() else text
 
 
 func _process(delta: float) -> void:

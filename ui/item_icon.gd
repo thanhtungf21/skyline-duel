@@ -89,7 +89,8 @@ func _draw() -> void:
 	var tint := Color(base.lightened(0.15), fade)
 	draw_texture_rect(ICONS[item], Rect2(Vector2.ZERO, Vector2(edge, edge)), false, Color(1, 1, 1, fade))
 	if charges >= 0:
-		_centered_text(str(charges), Vector2(edge - 4, edge - 2), 10, tint)
+		# The count stays opaque on a faded icon: it is the reason the slot is off (e.g. Bay recharge turns).
+		_centered_text(str(charges), Vector2(edge - 4, edge - 2), 11, Color(base.lightened(0.45), 1.0))
 	if locked:
 		_draw_lock()
 

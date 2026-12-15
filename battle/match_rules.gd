@@ -209,6 +209,12 @@ var frozen := PackedInt32Array([0, 0])
 var freeze_immune := PackedInt32Array([0, 0])
 var item_charges := [{}, {}]
 var purchased_items := false
+## SD-02 4.3: the three carry slots each seat filled in the room, in order (-1 = empty). Each slot is one use;
+## two of the same item are two slots. `bag_spent` marks used slots, `bag_turn` the slots used this turn.
+const BAG_SLOTS := 3
+var bags := [[-1, -1, -1], [-1, -1, -1]]
+var bag_spent := [[false, false, false], [false, false, false]]
+var bag_turn: Array[int] = []
 ## Match turn at which each seat can fire Bay again. Skipped turns use the same turn counter.
 var teleport_ready_turn := PackedInt32Array([0, 0])
 ## A front end that animates Bay sets this so the volley (and the turn change) waits for finish_settle().
@@ -578,7 +584,7 @@ func use_skill(skill: int) -> bool:
 
 
 ## Why an item or Pow cannot be used now. The HUD greys out CONFLICT with a lock and only fades the rest.
-enum Block { NONE, PHASE, OFF, USED, CHARGES, CONFLICT, STAMINA }
+enum Block { NONE, PHASE, OFF, USED, CHARGES, CONFLICT, STAMINA, EMPTY }
 
 
 ## Pow (SD-07 D1–D2, like DDTank41 UseSpecialSkill): spends the whole bar at once and cannot be cancelled.
@@ -644,11 +650,10 @@ func ammo_item() -> int:
 	return AMMO_ITEMS.find_key(ammo) if ammo != Ammo.NORMAL else -1
 
 
-## Bay is a free built-in skill with a recharge; bought Bay items add charges that skip the wait.
+## Bay is a free built-in skill with a recharge (key F). A bought Bay is its own bag slot and never
+## counts here, so using one leaves the built-in recharge alone (SD-02 4.3, 2026-12-15).
 func charges_left(item: int) -> int:
-	if purchased_items and item == Item.TELEPORT:
-		return item_charges[active].get(item, 0) + int(teleport_turns_left(active) == 0)
-	if purchased_items and AMMO_ITEMS.has(item):
+	if purchased_items and AMMO_ITEMS.has(item) and item != Item.TELEPORT:
 		return item_charges[active].get(item, 0)
 	if item == Item.TELEPORT:
 		return int(teleport_turns_left(active) == 0)
@@ -680,6 +685,10 @@ func can_use_item(item: int) -> bool:
 
 
 func item_block(item: int) -> Block:
+	return _item_block(item, false)
+
+
+func _item_block(item: int, from_bag: bool) -> Block:
 	if phase != Phase.AIM or item < 0 or item >= ITEM_COSTS.size():
 		return Block.PHASE
 	# The room switch covers +1/+2/x3/Freeze/Teleport/Nuclear; damage items replace the old skill and stay on.
@@ -690,7 +699,7 @@ func item_block(item: int) -> Block:
 	var repeatable := item == Item.PLUS_ONE or item == Item.PLUS_TWO
 	if item_used(item) and (not repeatable or extra_group_uses() >= 2):
 		return Block.USED
-	if charges_left(item) == 0:
+	if not from_bag and charges_left(item) == 0:
 		return Block.CHARGES
 	if not item_conflicts(item).is_empty():
 		return Block.CONFLICT
@@ -738,10 +747,70 @@ func item_conflicts(item: int) -> Array[int]:
 	return found
 
 
+## Fills the carry slots from the room's bags (one list of item ids per seat). Ammo items in the bags
+## also set `item_charges`, which counts the unused slots of each.
+func set_bags(loadouts: Array) -> void:
+	purchased_items = true
+	for seat in 2:
+		var items: Array = loadouts[seat] if seat < loadouts.size() else []
+		bags[seat] = []
+		bag_spent[seat] = []
+		item_charges[seat] = {}
+		for slot in BAG_SLOTS:
+			var item: int = items[slot] if slot < items.size() else -1
+			bags[seat].append(item)
+			bag_spent[seat].append(false)
+			if item >= 0 and item != Item.TELEPORT and AMMO_ITEMS.has(item):
+				item_charges[seat][item] = item_charges[seat].get(item, 0) + 1
+
+
+## True when a bag slot holding `item` was used this turn (a bought Bay, not the built-in one).
+func bag_used_item(item: int) -> bool:
+	for slot in bag_turn:
+		if bags[active][slot] == item:
+			return true
+	return false
+
+
+func bag_item(slot: int) -> int:
+	return bags[active][slot] if slot >= 0 and slot < BAG_SLOTS else -1
+
+
+## Why the active seat's carry slot cannot be used now: EMPTY for an empty slot, CHARGES once spent, else
+## the item's own block, without the built-in Bay recharge.
+func bag_block(slot: int) -> Block:
+	var item := bag_item(slot)
+	if item < 0:
+		return Block.EMPTY
+	if bag_spent[active][slot]:
+		return Block.USED if slot in bag_turn else Block.CHARGES
+	return _item_block(item, true)
+
+
+func use_bag(slot: int) -> bool:
+	if bag_block(slot) != Block.NONE:
+		return false
+	var item := bag_item(slot)
+	bag_spent[active][slot] = true
+	bag_turn.append(slot)
+	_apply_item(item, true)
+	return true
+
+
 ## Spends the item for the shot being aimed. Charges, the Bay recharge and a balloon's free use go now too.
+## With bags, Freeze and Nuclear spend the first unused slot that holds them; F is always the built-in Bay.
 func use_item(item: int) -> bool:
 	if not can_use_item(item):
 		return false
+	if purchased_items and AMMO_ITEMS.has(item) and item != Item.TELEPORT:
+		for slot in BAG_SLOTS:
+			if bags[active][slot] == item and not bag_spent[active][slot]:
+				return use_bag(slot)
+	_apply_item(item, false)
+	return true
+
+
+func _apply_item(item: int, from_bag: bool) -> void:
 	stamina[active] -= item_cost(item)
 	if free_item[active] == item:
 		events.append({"type": "free_item_used", "player": active, "item": item})
@@ -755,16 +824,13 @@ func use_item(item: int) -> bool:
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			ammo = AMMO_ITEMS[item]
 			if item == Item.TELEPORT:
-				# The built-in Bay is used first when ready; a bought charge is spent only while it recharges.
-				# Either way the built-in recharge restarts.
-				if purchased_items and teleport_turns_left(active) > 0:
-					item_charges[active][Item.TELEPORT] -= 1
-				teleport_ready_turn[active] = turn + TELEPORT_RECHARGE_TURNS
-			else:
+				# Only the built-in Bay restarts its recharge; a bought Bay leaves it as it is.
+				if not from_bag:
+					teleport_ready_turn[active] = turn + TELEPORT_RECHARGE_TURNS
+			elif item_charges[active].has(item):
 				item_charges[active][item] -= 1
 		_:
 			damage_items.append(item)
-	return true
 
 
 ## Damage share of each bullet from the +1/+2 items used: 0.9 per +1 and 0.6 per +2, multiplied
@@ -1332,6 +1398,7 @@ func _end_volley() -> void:
 
 func _clear_loadout() -> void:
 	extra_items.clear()
+	bag_turn.clear()
 	extra_shots = 0
 	spread = false
 	ammo = Ammo.NORMAL

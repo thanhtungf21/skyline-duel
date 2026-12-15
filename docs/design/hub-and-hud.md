@@ -282,6 +282,46 @@ Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7
 
 Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Ảnh chụp trên sân Bến Mây, trước khi `dev` lưu trữ sân này. Bến Mây không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời. Từ khi merge, test và kịch bản chụp mở Đền Đỉnh Gió (`battle/wind_temple.tscn`). `DARK_POINT` chưa được chỉnh lại cho sân này.
 
+#### Túi đạo cụ trong trận và lý do khi ô bị khóa (SD-02 pha 4.3, 2026-12-15)
+
+Rà hiện trạng (P1 mang Băng + Bay, P2 túi trống) cho thấy ba chỗ hụt:
+- Bấm 1–8, F hay chuột vào ô không dùng được thì không có phản hồi. Lý do chỉ có trong tooltip khi rê chuột.
+- Ô Băng không mang bị ẩn, để lại khung trống. Ô Hạt nhân không mang thì vẫn hiện mờ kèm số 0.
+- Số trên ô Bay cộng lượt mua với lượt nội tại, nên không biết lần tới tiêu lượt nào và bản nội tại có đang hồi không.
+
+Tham khảo: [Diigii's Ability Tracker](https://www.curseforge.com/wow/addons/diigiis-ability-tracker) báo bằng chữ giữa màn khi kỹ năng không dùng được. [Ghi chú vá Blink của Overwatch](https://us.forums.blizzard.com/en/overwatch/t/quality-of-life-dream-patch-notes/333009) tách số lần còn lại khỏi tiến độ hồi.
+
+Người dùng chốt (2026-12-15), làm sau khi [SD-07 dùng là mất](../plan/sd-07-item-use-immediate.md) vào `dev`:
+- **Ô túi:** ba ô cạnh thanh máu là đúng ba ô túi chọn ở Phòng chờ, giữ thứ tự. Món trùng là các ô riêng, mỗi ô dùng một lần. Ô trống ghi "Trống". Ô đã dùng ở lượt trước mờ và ghi 0. Ô nhận mọi món mua được, để thêm Ẩn thân, Hồi máu, Xuyên giáp… theo [SD-07](../plan/sd-07-items.md) sau này; 4.3 chưa thêm luật món mới.
+- **Khiên** rời dải túi, sang cạnh Bay sẵn có (F) ở đầu dock. Thước lực dời phải 30 px (`POWER_STRIP_AT` 185, rộng 493) để hai ô không đè chữ "Lực".
+- **Bay mua tách khỏi Bay sẵn có:** F chỉ dùng bản nội tại, tự hồi sau 2 lượt trận. Ô Bay mua dùng được khi F đang hồi và không làm F hồi lại. Ô F không còn ghi số lần; khi đang hồi, ô mờ và ghi số lượt còn chờ (số giữ đậm trên ô mờ). Luật ở [Bay nội tại và Bay mua](../rules/health-and-skills.md).
+- **Lý do khi bấm:** phím 1–8, F, Q và chuột vào ô khóa (kể cả ô Khiên, Nộ) đều ghi lý do lên dòng phản hồi, dạng "+2 · Không dùng cùng Bay." hay "Bay sẵn có · Hồi sau 1 lượt nữa.". Chữ ngắn để vừa dòng 246 px (cỡ 11). Chỉ báo khi đang ngắm. Lý do dùng chung hàm với tooltip (`item_block_text`, `bag_block_text`, `rage_block_text`, `skill_block_text`).
+
+Luật: `MatchRules.set_bags()`, `bags`, `bag_spent`, `bag_turn`, `bag_block()`, `use_bag()`, `Block.EMPTY`. Trong túi, `use_item(FREEZE)` tiêu ô đầu tiên chưa dùng chứa Băng. HUD: `bag_buttons`, `bag_icons`, `bag_empty_labels`, tín hiệu `bag_requested`. Bỏ `carried_loadouts` và `set_carried_loadouts`.
+
+Test `tests/hud_item_bag.gd` chạy arena thật theo kịch bản của kế hoạch. Test kiểm:
+- thứ tự ô, ô trống, Khiên cạnh Bay và cách thước;
+- F không tiêu ô mua, ô mua ghi đã dùng Bay sẵn có;
+- ô khóa, phím khóa, ô trống, Nộ khóa đều báo lý do vừa dòng;
+- P2 túi trống vẫn dùng được Bay sẵn có và cột số;
+- F đang hồi ghi số lượt, ô Bay mua vẫn dùng được và không đổi hồi chiêu;
+- dải buff giữ Bay lúc tích lực và khi đạn bay, xóa khi sang lượt;
+- ô đã dùng mờ kèm 0 ở lượt sau.
+
+`match_rules_items` thay ca Bay mua cũ bằng ca ô riêng. `ui_smoke` và `room_purchases` đọc túi theo ô.
+
+Thử phá: bỏ dòng báo lý do thì test báo 7 lỗi. Cho Bay mua làm F hồi lại thì test báo 1 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_bag_slots.gd`.
+
+Ảnh nghiệm thu. Ô của ảnh ghép, theo thứ tự:
+1. P1 ngắm
+2. P1 dùng F
+3. P2 túi trống
+4. P2 bấm ô trống
+5. P1 bấm F khi đang hồi
+6. P1 dùng Bay mua
+
+[Trước, 640](../../screenshots/sd-02/pha-4-nghiem-thu/dao-cu-truoc-640-ghep.png) · [sau, 640](../../screenshots/sd-02/pha-4-nghiem-thu/dao-cu-sau-640-ghep.png) · [dock 960: hai hàng trên là trước, bốn hàng dưới là sau](../../screenshots/sd-02/pha-4-nghiem-thu/dao-cu-dock-960-truoc-sau.png)
+
 #### Báo đang xem chỗ khác (SD-02 pha 4.2, 2026-12-15)
 
 Camera, bấm/kéo minimap và phím V có từ SD-12 GM-11. `ui_smoke` đã kiểm camera mở trên người đang đi, V xem đối thủ, bấm minimap, tích lực thì quay về, camera theo đạn và đổi lượt. Chỗ hụt: khi đang xem đối thủ hay chỗ khác, màn hình không báo gì. Dòng tiêu đề minimap vẫn ghi "V · đối thủ", dù lúc đó V đưa về người đang đi. DDTank41 (`7fcb552`, `smallMap`) cũng không báo. [Sims 4](https://thenerdstash.com/how-to-get-out-of-free-camera-in-the-sims-4) là ví dụ ngược: chế độ camera tự do không nói cách thoát, nên người chơi bị kẹt.
@@ -424,7 +464,7 @@ Concept có thẻ người đến lượt trên trái, dải P1 • 1v1 • P2 v
 | HP, Thể lực và Nộ | HP và thể lực dạng hiện tại/tối đa, Nộ có số + thanh. Hai người cùng nằm trong khung concept | Camera chỉ thấy một phần sân. Khi đối thủ ngoài khung, HUD không có HP cố định của họ. Thanh HP của người bắn có số hiện tại, còn số tối đa phải rê chuột. Nộ là đồng hồ tròn bên phải | **Ưu tiên cao.** Thêm vạch HP nhỏ cùng tên hai ghế cố định, đủ đọc khi đổi camera. Giữ cụm dưới cho nguồn lực ghế đang chơi và hiện rõ HP hiện tại/tối đa |
 | Minimap và điều hướng | Thumbnail gọn mang tên Bến Mây, hai chấm. Mẫu sau đề xuất vòng người chơi và dấu điểm rơi | Có vòng ghế, khung camera, lưới, đạn và điểm chạm. Ở 640 vùng vẽ chỉ ~96×54 px, chấm thường chỉ ~5 px. Nhãn “1 ô = 1/10 màn” chiếm chỗ, không cho biết có thể xem đối thủ | **Đã làm ở SD-02 4.1–4.2.** Tên sân, gợi ý V, dấu khác hình, khung camera dày; nhãn "Đang xem… · V quay về" khi nhìn chỗ khác. [4.1](#minimap-đọc-bằng-hình-sd-02-pha-41-2026-12-15) · [4.2](#báo-đang-xem-chỗ-khác-sd-02-pha-42-2026-12-15) |
 | Góc, lực, nút bắn | Nhãn số lực lớn, mốc phát trước có chữ, nút Giữ để bắn rõ | Thước dày vạch tới 100, lực tích thể hiện bằng dải màu; số % hiện tại và phát trước ở tooltip. Kéo góc và thước được. Thiếu lời nhắc bắn trong vùng nhìn chính của dock | **Ưu tiên cao.** Hiện phần trăm lực khi tích, làm dấu mốc phát trước nhìn được trong cả hai cỡ, gắn lời nhắc “Giữ Space / thả để bắn” vào dải. Giữ vùng đặt mốc và vùng tích lực phân biệt |
-| Đạo cụ và buff | Cột tên/phím/giá và dải nút bổ trợ có nhãn | Cột nút icon mở rộng từ 1–8, Băng cạnh cụm hỗ trợ dưới khi lượt có mang. Bay nằm cạnh góc, Hạt nhân/Khiên dưới phải. Số Bay gộp nội tại và mua. Giá và lý do khóa chủ yếu trong tooltip | **Đợt sau.** Phân biệt ô món mua với kỹ năng nội tại, làm rõ “không mang”, “đã hết”, “thiếu thể lực”. Giữ phím theo luật hiện có. Công cụ debug “Admin · Tính bắn” xuất hiện trong hồ sơ chụp, đọc HUD người chơi theo các cụm còn lại |
+| Đạo cụ và buff | Cột tên/phím/giá và dải nút bổ trợ có nhãn | Cột nút icon mở rộng từ 1–8, Băng cạnh cụm hỗ trợ dưới khi lượt có mang. Bay nằm cạnh góc, Hạt nhân/Khiên dưới phải. Số Bay gộp nội tại và mua. Giá và lý do khóa chủ yếu trong tooltip | **Đã làm ở SD-02 4.3** ([ghi chú](#túi-đạo-cụ-trong-trận-và-lý-do-khi-ô-bị-khóa-sd-02-pha-43-2026-12-15)): ba ô túi theo Phòng chờ, Khiên cạnh Bay F, Bay mua tách hồi chiêu, bấm ô khóa báo lý do. Trước đó:  Phân biệt ô món mua với kỹ năng nội tại, làm rõ “không mang”, “đã hết”, “thiếu thể lực”. Giữ phím theo luật hiện có. Công cụ debug “Admin · Tính bắn” xuất hiện trong hồ sơ chụp, đọc HUD người chơi theo các cụm còn lại |
 
 Điểm lệch gió và đồng hồ ở cả hai kích cỡ đến từ bố cục, xem [960](../../screenshots/sd-02/doi-chieu-concept/luong-that/06-gio-so-sanh-960.png) và [640](../../screenshots/sd-02/doi-chieu-concept/luong-that/06-gio-so-sanh-640.png). Trạng thái ngoài khung nhìn xuất hiện ngay khi đổi từ [P1](../../screenshots/sd-02/doi-chieu-concept/luong-that/02-p1-dau-luot-960.png) sang [P2](../../screenshots/sd-02/doi-chieu-concept/luong-that/05-p2-dau-luot-960.png).
 

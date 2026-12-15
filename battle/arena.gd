@@ -1033,6 +1033,7 @@ func _restart() -> void:
 	if purchased_loadouts.size() == 2:
 		purchased_loadouts = [[], []]
 	hud.close_rewards()
+	hud.clear_balloon_rewards()
 	angle = 45.0
 	_start_rules()
 	intro_turn = -1

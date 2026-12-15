@@ -1962,6 +1962,18 @@ func _refresh_free_slot(state: Rules) -> void:
 	balloon_layer.queue_redraw()
 
 
+## The gold frame marks a free slot the seat can press now; a slot locked by another item keeps
+## its reward but shows only the padlock until the lock lifts (SD-02 4.4).
+func _free_frame_shown() -> bool:
+	return free_slot != null and free_slot.is_visible_in_tree() and not free_slot.disabled
+
+
+## Play again: drop reward lines still in the air from the last match.
+func clear_balloon_rewards() -> void:
+	balloon_rewards.clear()
+	balloon_layer.queue_redraw()
+
+
 ## A bullet picked the balloon at `canvas_point` (arena canvas coordinates): fly its item to the toolbar.
 func play_balloon_reward(canvas_point: Vector2, item: int, _seat: int) -> void:
 	var local := get_global_transform_with_canvas().affine_inverse() * canvas_point
@@ -1983,7 +1995,7 @@ func _draw_balloon_layer() -> void:
 	for reward in balloon_rewards:
 		landing = landing or reward.ms < BALLOON_POP_MS + BALLOON_FLIGHT_MS
 		_draw_balloon_reward(reward)
-	if free_slot != null and free_slot.is_visible_in_tree() and not landing:
+	if _free_frame_shown() and not landing:
 		var frame := Rect2(free_slot.global_position - balloon_layer.global_position, free_slot.size)
 		balloon_layer.draw_rect(frame.grow(2.5), Color(BALLOON_GOLD, 0.18), false, 1.5, true)
 		balloon_layer.draw_rect(frame.grow(1.25), Color(BALLOON_GOLD, 0.42), false, 1.0, true)

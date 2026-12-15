@@ -282,6 +282,20 @@ Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7
 
 Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Ảnh chụp trên sân Bến Mây, trước khi `dev` lưu trữ sân này. Bến Mây không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời. Từ khi merge, test và kịch bản chụp mở Đền Đỉnh Gió (`battle/wind_temple.tscn`). `DARK_POINT` chưa được chỉnh lại cho sân này.
 
+#### Hồi quy bóng thưởng trên HUD mới (SD-02 pha 4.4, 2026-12-15)
+
+Rà bóng thưởng Q7 ([tích hợp](bong-bay-thuong-dao-cu.md#tích-hợp-2026-12-14)) sau minimap 4.1, camera 4.2 và túi 4.3. Món thưởng chỉ là +1, +2, x3 và các mức sát thương, nên luôn nằm ở cột số bên phải, không đụng ba ô túi.
+
+- **Giữ nguyên:** dấu thoi tím trên minimap khác hình và màu với P2 (vuông) và điểm chạm (✕ trắng). Đạn đi qua bóng thì dấu mất, dòng "+ tên món" hiện, icon bay vào đúng ô ở cột số. Viền vàng chỉ hiện ở lượt của người sở hữu; người kia không thấy. Dùng món thì viền mất. Phòng tập và trận tắt đạo cụ không có bóng và không viền ô nào.
+- **Sửa 1, ô thưởng bị khóa:** từ SD-07 (dùng là mất, món chồng nhau thì khóa), Bay khóa +2. Trước đây ô +2 vừa có ổ khóa xám vừa có viền vàng, như thể vẫn bấm được. Nay ô bị khóa chỉ hiện ổ khóa, món thưởng vẫn giữ, và viền vàng hiện lại ở lượt sau khi ô hết khóa (`_free_frame_shown()`).
+- **Sửa 2, chơi lại:** dòng "+ tên món" của trận trước có thể còn bay tới 1,6 s sau khi bấm Chơi lại. Nay Chơi lại xóa luôn (`hud.clear_balloon_rewards()`).
+
+Test `tests/hud_reward_balloon.gd` chạy arena thật: bóng nở trên điểm hợp lệ, minimap vẽ dấu, đạn P1 nhặt bóng, HUD phát dòng thưởng, dấu mất, viền theo người sở hữu, ô bị Bay khóa ẩn viền rồi hiện lại lượt sau, phím 1 dùng +2 miễn phí, Chơi lại xóa hết; Phòng tập và trận tắt đạo cụ không có bóng. Thử phá: bỏ một trong hai chỗ sửa thì test báo lỗi đúng ca đó. Kịch bản chụp: `tools/captures/sd02_hud_reward_balloon.gd` (ô khóa) và `tools/captures/sd07_bong_bay_thuong.gd` (nở, nhặt).
+
+Ảnh nghiệm thu. Ảnh ghép 640: hàng trên là trước, hàng dưới là sau; ba cột là +2 miễn phí sẵn sàng, sau F (Bay khóa +2), lượt sau vẫn giữ. Ảnh cột số 960: trước sẵn sàng, trước khi khóa, sau sẵn sàng, sau khi khóa. Ảnh nhặt 960: Đền Đỉnh Gió ở trên, Đoàn Tàu Mây ở dưới; trái là bóng lơ lửng, phải là 1 s sau khi nhặt.
+
+[Ô khóa, 640](../../screenshots/sd-02/pha-4-nghiem-thu/bong-thuong-khoa-640-truoc-sau.png) · [cột số, 960](../../screenshots/sd-02/pha-4-nghiem-thu/bong-thuong-cot-960-truoc-sau.png) · [nở và nhặt, 960](../../screenshots/sd-02/pha-4-nghiem-thu/bong-thuong-nhat-960.png)
+
 #### Túi đạo cụ trong trận và lý do khi ô bị khóa (SD-02 pha 4.3, 2026-12-15)
 
 Rà hiện trạng (P1 mang Băng + Bay, P2 túi trống) cho thấy ba chỗ hụt:

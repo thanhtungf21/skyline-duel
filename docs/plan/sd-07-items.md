@@ -4,6 +4,8 @@
 
 Mục tiêu: thêm các lựa chọn chiến thuật trong lượt theo cấu trúc đạo cụ của game pháo kích, gồm bắn thêm phát (**+1**, **+2**), đạn tỏa (**x3**), **Băng**, **Bay**, và nối với thanh **Nộ** đã có. Lớp luật vẫn tất định, độc lập giao diện, để máy chủ SD-06 tái hiện đúng.
 
+> **Đã làm 2026-12-15 (chưa commit):** bỏ hoàn tác, dùng đạo cụ và Pow là chốt ngay, khóa món chồng chéo theo DDTank41. [Kế hoạch và quyết định](sd-07-item-use-immediate.md)
+
 Phần luật đang chạy hoàn tất giai đoạn 1–5. Phần điều chỉnh dưới đây làm cùng [SD-05](sd-05-full-turn.md) và [SD-08](sd-08-gunny-core-systems.md), lấy dữ liệu địa hình SD-09 trước khi định giá lại và khóa dữ liệu ở SD-05 bước 6.
 
 ## Cập nhật đã duyệt cho bản demo
@@ -102,7 +104,7 @@ Nghiệm thu: smoke test đạt; một phát trúng thẳng ≈ 22% HP; thể l�
 ### Giai đoạn 2 — Lõi bắn nhiều viên, +1 / +2 / x3 · Xong
 
 - `match_rules.gd`:
-  - Thêm `enum Item`, `enum Ammo`, `toggle_item()`, `can_toggle_item()`, `item_selected()`, `charges_left()`. Chọn món trừ thể lực ngay, bỏ chọn hoàn lại.
+  - Thêm `enum Item`, `enum Ammo`, `toggle_item()`, `can_toggle_item()`, `item_selected()`, `charges_left()`. Chọn món trừ thể lực ngay, bỏ chọn hoàn lại. *Từ 2026-12-15 thay bằng `use_item()`/`can_use_item()`/`item_used()`, dùng là chốt, không hoàn ([kế hoạch](sd-07-item-use-immediate.md)).*
   - `fire()` trừ số lần dùng, tạo lượt bắn đầu qua `_launch_round()`.
   - `advance_shot()` bước mọi `flights`. Viên va chạm gọi `_apply_blast(point, scale, ammo)`; viên ra sân thì bỏ. Hết `flights` và còn `rounds_left` thì phóng lượt kế; hết cả hai thì `_end_volley()`.
   - `_end_volley()` reset Tăng sát thương, Nộ, lựa chọn đạo cụ, rồi phân xử hoặc `_next_turn()`.

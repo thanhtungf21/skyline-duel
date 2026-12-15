@@ -20,7 +20,8 @@ Viết tắt trong liên kết: **D** là DDTank41, **G** là gunny-online. Đư
 | Băng trúng người bắn | Có | Không | Không |
 | Người đang bị Băng bị bắn | Mất 0 HP, tan băng | Mất ½, tan băng | Mất đủ, tan băng |
 | Sát thương ở mép vùng nổ | Còn 75% | Còn 35% | Còn 0% |
-| Tự trúng hoặc trúng đồng đội | Tối đa còn 1 HP | Chết được | Chết được |
+| Tự trúng hoặc trúng đồng đội | Tối đa còn 1 HP | Chết được | Tối đa còn 1 HP (2026-12-15) |
+| Cả hai về 0 cùng loạt | Người đang bắn thắng | Hòa | Người bắn thắng (2026-12-15) |
 | Trần sát thương | Không có | 80% HP tối đa mỗi lượt khi hai bên tương đương | Trần hệ số ×2,5 |
 | Góc bắn trên dốc | Không cộng dốc | Cộng góc dốc 0–65° | Đo theo phương ngang sân |
 | Hoàn đạo cụ | Không, bấm là mất thể lực và Delay | Không | Bỏ chọn trước khi nhả thì hoàn |
@@ -265,7 +266,7 @@ Nguồn hiệu ứng: [D `Spells/`](https://github.com/pnkl1999/DDTank41/tree/7f
 - **Một bảng dữ liệu, một hàm theo loại.** Mỗi món là một dòng template (`Property1..7`), còn `SpellMgr` chọn hàm theo `Property1`. Các mức tăng sát thương chung một hàm, chỉ khác số. Skyline đang dùng `enum Item` cộng các mảng `ITEM_COSTS`, `DAMAGE_BONUS`, `AMMO_ITEMS`. Khi thêm đạo cụ hỗ trợ (GM-8c), nên gom thành một bảng mô tả gồm loại, giá, Delay, giá trị và số lượt.
 - **Trạng thái theo lượt nằm trên người chơi.** Các trường `CurrentDamagePlus`, `CurrentShootMinus`, `IgnoreArmor`, `ControlBall`, `NoHoleTurn` xóa ở `PrepareNewTurn`. Hiệu ứng nhiều lượt (Băng, Ẩn thân, Chống đào hố) là đối tượng `Effect` tự trừ bộ đếm ở `BeginSelfTurn`, và mọi sát thương nhận vào dừng cả ba ([D `Living.cs:2184`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L2184)).
 - **Đạn đặc biệt chặn đạo cụ tấn công** qua danh sách `AllowedItems`. Skyline đang làm cùng ý bằng luật "món đạn không đi cùng +1, +2, x3".
-- **Không hoàn.** Bấm là trừ thể lực, cộng Delay và áp hiệu ứng ngay. Skyline cho bỏ chọn và hoàn; nên giữ vì dễ học hơn, nhưng khi lên mạng phải gửi loadout cùng lệnh bắn để máy chủ kiểm.
+- **Không hoàn.** Bấm là trừ thể lực, cộng Delay và áp hiệu ứng ngay. Skyline làm theo từ 2026-12-15: dùng là chốt, không hoàn ([SD-07](../plan/sd-07-item-use-immediate.md)). Khi lên mạng, mỗi lần dùng là một lệnh riêng như lệnh 32.
 - **Lỗi nên tránh:**
   - Xuyên giáp đặt giáp về 0 làm hạng trừ theo cấp thành số âm.
   - Máy chủ tin tọa độ, lực và góc client gửi (`CheckShootPoint` luôn trả `true`).
@@ -397,7 +398,7 @@ Icon (`art/equipment/arsenal/icons/lightning.png`), hình đạn (`shots/lightni
 
 ## 11. Việc đề xuất theo thứ tự
 
-1. Chốt có giữ tự trúng tối đa còn 1 HP như DDTank không.
+1. ~~Chốt có giữ tự trúng tối đa còn 1 HP như DDTank không.~~ Đã chốt 2026-12-15: giữ như DDTank41, cả hai về 0 thì người bắn thắng ([luật](../rules/match-flow.md#rơi-sau-vụ-nổ-sd-09)).
 2. Thử sát thương mép nổ 75% (`1 − d / R / 4`) so với tuyến tính về 0, cân lại R cùng lúc (mục 8).
 3. Thử bảng Delay riêng từng món (mục 2) và bỏ lượt +100.
 4. Chốt luật Băng: ai bị Băng, và bắn vào người bị Băng thì mất bao nhiêu.
@@ -406,3 +407,79 @@ Icon (`art/equipment/arsenal/icons/lightning.png`), hình đạn (`shots/lightni
 7. Cân nhắc trần 80% HP mỗi lượt khi chỉ số thật làm sát thương tăng.
 8. SD-06: xử lý rớt mạng và treo máy (gunny-online giao bot đánh thay và hỏi đối thủ), giới hạn số lần hết giờ liên tiếp, và để máy chủ mô phỏng phát bắn (D8).
 9. Sấm Sét: chốt xuyên giáp, bán kính Pow và hố riêng (mục 10), rồi vẽ dạng Pow, đầu đạn và nổ Pow.
+
+## 12. Đường bay, va chạm và bò (DDTank41)
+
+Tra ngày 2026-12-15 theo [phản hồi chơi thử 2026-12-14](../STATUS.md#phản-hồi-chơi-thử-2026-12-14). Đối chiếu với `battle/match_rules.gd` trên nhánh `fix/phan-hoi-choi-thu-20261214` (`a27be20`). [Đ] là đọc trực tiếp trong mã, [S] là suy ra.
+
+### Đường bay
+
+Máy chủ tính trước toàn bộ đường bay trong một lần gọi, rồi gửi cho client danh sách hành động có mốc thời gian. Client tính lại quỹ đạo chỉ để vẽ và không xét va chạm. [Vòng bay `SimpleBomb.StartMoving`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L550-L596) · [client `SimpleBomb.as`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/SimpleBomb.as#L190-L230)
+
+- **Bước tính.** Mỗi bước 0,04 s (25 bước/giây). Mỗi trục dùng Euler: `a = (f − arf·v) / m`, `v += a·dt`, `x += v·dt` [Đ]. [`EulerVector.ComputeOneEulerStep`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Maths/EulerVector.cs#L31-L36)
+- **Lực.** Theo [`BombObject.UpdateAGW`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/BombObject.cs#L165-L173):
+  - Trục x: `f = gió bản đồ × Wind của đạn`.
+  - Trục y: `f = trọng lực bản đồ × Weight × Mass`.
+  - Lực cản: `arf = lực cản bản đồ × DragIndex`.
+
+  Các hệ số của đạn lấy từ bảng `Ball`, hệ số bản đồ lấy từ `MapInfo` [Đ].
+- **Vận tốc đầu.** Bằng `lực × cos/sin góc`. Khi bắn ba viên, hai viên phụ lệch ±5° và nhân lực ×0,9 và ×1,1 [Đ]. [`Living.ShootImp`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L1784-L1802)
+
+### Va chạm trong một bước
+
+[`BombObject.MoveTo`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/BombObject.cs#L93-L144) chia đoạn đi trong một bước thành các điểm cách nhau 3 px theo trục dài hơn. Đạn là hình vuông 6×6. Ở mỗi điểm, mã xét theo thứ tự [Đ]:
+
+1. **Vật thể** ([`Map.FindPhysicalObjects`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Maps/Map.cs#L336-L357)): người chơi là hình chữ nhật 30×30 (`-15,-20`), NPC lấy kích thước từ dữ liệu, hộp quà 30×30.
+2. **Địa hình:** kiểm bốn góc của hình đạn trên lớp đất phá được và lớp không phá được.
+3. **Ra ngoài sân** ([`Map.IsOutMap`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Maps/Map.cs#L280-L287)): khi `x < 0`, `x > rộng` hoặc `y > cao`. Bay vượt mép trên vẫn tính là trong sân.
+
+Mã gán điểm cuối của bước mà không kiểm lại, nên có thể lọt va chạm khoảng 2 px [S].
+
+### Khi chạm
+
+| Chạm | DDTank41 | Skyline hiện tại |
+| --- | --- | --- |
+| Người chơi, NPC | Nổ ngay tại điểm chạm, rồi tính vùng nổ như khi chạm đất ([`Living.CollidedByObject`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L812-L818)). Không có đạn nào bay xuyên người | Nổ tại điểm vào hitbox 28×42, hitbox xoay theo dốc |
+| Hộp quà, bóng | Không nổ: chủ đạn nhặt món, đạn bay tiếp | Bóng thưởng SD-07 nhặt theo luật riêng |
+| Địa hình | Nổ, khoét hố theo mặt nạ `bomb/<id>.bomb`. Chỉ lớp đất bị khoét, đạn đặc biệt không khoét hố | Nổ, khoét hố hình thang (GM-16) |
+| Ra ngoài sân | Đạn biến mất: không nổ, không khoét hố, không gây sát thương ([`FlyoutMap`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L432-L436)) | Giống DDTank: bỏ viên đạn, không nổ |
+
+**Sát thương vùng nổ** ([`SimpleBomb.MakeDamage`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L478-L548)):
+
+- Chỉ tính mục tiêu đứng trong bán kính nổ. Khoảng cách đo tới cạnh thân mục tiêu.
+- Sát thương nhân `1 − d / R / 4`, nên ở mép bán kính vẫn còn 75%. Xem thêm [mục 8](#8-sát-thương-theo-mép-vùng-nổ).
+- `IsFriendly` luôn sai với người chơi, nên tự trúng và bắn trúng đồng đội đều mất máu [S].
+
+**Loại đạn có nhánh riêng** ([`BallMgr`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/BallMgr.cs#L45-L72)):
+
+- Băng: đóng băng, không gây sát thương.
+- Hồi máu: hồi máu thay vì trừ.
+- Bay: dịch chuyển chủ đạn, xem mục dưới.
+
+### Đạo cụ Bay (đạn số 3)
+
+- **Cách bật.** Đạo cụ 10016 hoặc kỹ năng gán đạn số 3 cho phát bắn. [`PropUseCommand`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/PropUseCommand.cs#L125-L130) · [`CarrySpell`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Spells/NormalSpell/CarrySpell.cs#L9-L19)
+- **Khi đạn nổ** ([nhánh `BombType.FLY`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L166-L182)), chỉ dịch chuyển nếu `y > 10` và đạn đã bay quá một bước [Đ]:
+  - Điểm nổ nằm trong đất thì lùi 5 px ngược hướng bay, chỉ lùi một lần và không kiểm lại.
+  - Sau đó đặt người chơi vào điểm đó rồi cho rơi nếu dưới chân trống.
+  - Không khoét hố, không gây sát thương.
+- **Chạm đối thủ.** Người chơi đáp đè lên chỗ đối thủ đứng [S].
+- **Ra ngoài sân.** Đứng yên chỗ cũ [Đ].
+- **Đáp mà dưới không có đất.** Rơi chết ([`LivingFallingAction`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Actions/LivingFallingAction.cs#L45-L52)) [Đ].
+
+**So với Skyline.** Dịch chuyển (`_teleport_to`) dò lùi từng bước tìm chỗ có mặt đỡ và không lẫn vào địa hình. Nếu không tìm được chỗ thì đứng yên. Cách này chặt hơn DDTank và tránh được lỗi kẹt trong đất. Từ phản hồi chơi thử 2026-12-14, Skyline cũng cho đáp đè lên đối thủ như DDTank.
+
+### Bò
+
+DDTank41 cho bò xuyên qua người chơi và NPC. Bước bò chỉ xét địa hình, mép sân và độ dốc tối đa:
+
+- Client: [`GameLiving.canMoveDirection`, `getNextWalkPoint`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/game/objects/GameLiving.as#L1091-L1108).
+- Máy chủ nhận tọa độ client gửi lên: [`MoveStartCommand`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Cmd/MoveStartCommand.cs#L12-L36).
+
+Skyline đã theo cách này từ `a27be20`.
+
+### Điểm đáng cân nhắc
+
+1. **Hitbox người chơi.** DDTank dùng 30×30, Skyline dùng 28×42. Khác biệt này ảnh hưởng tỉ lệ trúng khi đạn bay sát đầu. Nên chốt cùng việc rà hitbox khi bò qua lỗ hổng (SD-09).
+2. **Dịch chuyển đè lên đối thủ.** Đã chốt cho đè như DDTank (2026-12-15).
+3. **Đạn có kích thước 6×6.** Skyline coi đạn là một điểm, nên hụt khi sượt mép. Thêm bề rộng đạn sẽ làm trúng dễ hơn một chút. Chỉ đổi nếu chơi thử thấy trúng quá khó.

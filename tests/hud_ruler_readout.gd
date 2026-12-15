@@ -128,7 +128,7 @@ func _check_guide_cancels() -> void:
 func _check_volley_hint() -> void:
 	arena.set_physics_process(false)
 	var state: Rules = arena.match_state
-	arena._toggle_item(Rules.Item.PLUS_TWO)
+	arena._use_item(Rules.Item.PLUS_TWO)
 	arena._start_charge(arena.ChargeSource.BUTTON)
 	arena.power = 0.55
 	arena._release_charge(arena.ChargeSource.BUTTON)

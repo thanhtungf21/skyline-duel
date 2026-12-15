@@ -51,7 +51,12 @@ static func _ribbon(canvas: CanvasItem, points: PackedVector2Array, peak: float,
 		if a.distance_squared_to(b) < 0.0001:
 			continue
 		var n := (b - a).orthogonal().normalized()
-		canvas.draw_colored_polygon(PackedVector2Array([a + n * widths[i - 1], b + n * widths[i],
-			b - n * widths[i], a - n * widths[i - 1]]), color)
+		# The ribbon tapers to a point at both ends: a zero-width end is drawn as a triangle, because a
+		# quad with two equal corners fails to triangulate.
+		var start := PackedVector2Array([a]) if widths[i - 1] < 0.01 else PackedVector2Array([a - n * widths[i - 1], a + n * widths[i - 1]])
+		var finish := PackedVector2Array([b]) if widths[i] < 0.01 else PackedVector2Array([b + n * widths[i], b - n * widths[i]])
+		if start.size() + finish.size() < 3:
+			continue
+		canvas.draw_colored_polygon(start + finish, color)
 		if widths[i] > 0.0:
 			canvas.draw_circle(b, widths[i], color, true, -1.0, true)

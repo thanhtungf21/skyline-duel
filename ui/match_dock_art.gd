@@ -117,23 +117,47 @@ static func _draw_gradient_fill(strip: Control, track: Rect2, ratio: float, stop
 		strip.draw_rect(Rect2(track.position + Vector2(0, row), Vector2(width, 1)), tint)
 
 
-static func draw_rage(face: Control, percent: float, armed: bool, hovered: bool) -> void:
+## `motion` (from MatchHud._rage_motion): "trail"/"trail_alpha" pale arc of Rage just lost, "flash" 0–1 the
+## ring sent out when the dial fills, "beat" 0–1 the glow while it is full.
+static func draw_rage(face: Control, percent: float, armed: bool, hovered: bool, motion := {}) -> void:
 	var center := Vector2(38, 38)
+	var end := PI * 0.5
+	var beat: float = motion.get("beat", -1.0)
+	if beat >= 0.0:
+		face.draw_circle(center, 38.0, Color(RAGE_GLOW, 0.35 + 0.5 * beat), false, 3.0 + 3.0 * beat, true)
+		face.draw_circle(center, 36.5, Color(RAGE_GLOW_CORE, 0.3 + 0.6 * beat), false, 1.5, true)
 	_draw_bezel(face, center, 35)
 	_draw_round_face(face, center, 29, Color("#495159"), INSET)
 	face.draw_circle(center, 25, Color("#14191c"), false, 8, true)
 	face.draw_circle(center, 28.5, Color("#ab9366"), false, 1, true)
+	var trail: float = motion.get("trail", 0.0)
+	if trail > percent:
+		face.draw_arc(center, 25, end - TAU * trail / 100.0, end - TAU * percent / 100.0, 64,
+			Color(RAGE_TRAIL, float(motion.get("trail_alpha", 1.0)) * RAGE_TRAIL.a), 7, true)
 	if percent > 0:
-		var end := PI * 0.5
 		var start := end - TAU * percent / 100.0
 		face.draw_arc(center, 25, start, end, 64, Color("#aa461d"), 7, true)
 		face.draw_arc(center, 26, start, end, 64, Color("#ff9e4a"), 4, true)
 		face.draw_arc(center, 27.5, start, end, 64, Color("#ffd891"), 1.5, true)
+	if beat >= 0.0:
+		face.draw_arc(center, 25, 0.0, TAU, 64, Color(RAGE_GLOW_CORE, 0.45 * beat), 5, true)
+	var flash: float = motion.get("flash", -1.0)
+	if flash >= 0.0:
+		var grow := 1.0 - pow(1.0 - flash, 3.0)
+		var radius := 25.0 + 19.0 * grow
+		face.draw_arc(center, radius, 0.0, TAU, 64, Color(RAGE_GLOW, 1.0 - flash), 2.0 + 4.0 * (1.0 - flash), true)
+		face.draw_arc(center, radius, 0.0, TAU, 64, Color(RAGE_GLOW_CORE, 1.0 - flash), 1.0 + 1.5 * (1.0 - flash), true)
 	var cap := Color("#bd6939") if armed else Color("#59605c")
 	if hovered:
 		cap = cap.lightened(0.17)
 	_draw_round_face(face, center, 20, cap, METAL_DARK)
 	face.draw_arc(center, 19, PI * 1.12, PI * 1.88, 24, Color("#e8c88b96"), 1.3, true)
+
+
+## Rage dial motion colours: pale arc of Rage just lost, warm glow while full, bright ring when it fills.
+const RAGE_TRAIL := Color("#fff1d6", 0.75)
+const RAGE_GLOW := Color("#ffc21f")
+const RAGE_GLOW_CORE := Color("#fff3a8")
 
 
 static func _draw_bezel(surface: Control, center: Vector2, radius: float) -> void:

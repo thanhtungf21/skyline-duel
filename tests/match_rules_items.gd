@@ -1393,14 +1393,33 @@ func _check_ground_contact() -> void:
 	# A fresh cut changes the surface even if the fighter still has the same support height.
 	state = _arch_duel(P1_OPENING_SEED)
 	var before := state.feet[0]
-	state.ground_contact(0)
+	var cached := state.ground_contact(0)
 	_check(state._cut_platform(Vector2(before.x - 23.0, before.y), 13.0 / Rules.CRATER_DEPTH_RATIO),
 		"Cut 13 px deep under the downhill edge")
-	_check(state.feet[0] == before and state.ground_contact(0).is_equal_approx(Transform2D(0.0, before)),
-		"A discontinuous cut drops the cached slope without moving the feet")
+	var recut := state.ground_contact(0)
+	_check(state.feet[0] == before and not recut.is_equal_approx(cached)
+		and recut.is_equal_approx(state._sample_contact(before)) and recut.get_rotation() < 0.0,
+		"A cut refreshes the cached slope from the probes left outside the hole, without moving the feet")
 	var flat := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	_check(flat.ground_contact(0).is_equal_approx(Transform2D(0.0, flat.feet[0])),
 		"Flat ground keeps the upright box and original origin")
+
+	# Playtest 2026-12-14: crawling on the temple's 7 px stairs (about 41°) lay flat. Both mirrored flights tilt.
+	var temple := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
+	for x in range(322, 442, 8):
+		for side in 2:
+			var probe_x: float = x if side == 0 else Maps.WIDTH - x
+			temple.feet[0] = Vector2(probe_x, temple._ground_below(probe_x, -INF))
+			var contact := temple.ground_contact(0)
+			var degrees := rad_to_deg(contact.get_rotation()) * (1.0 if side == 0 else -1.0)
+			_check(degrees > 30.0 and degrees < 50.0,
+				"Temple stairs at x=%d tilt the body about 41° (got %.1f°)" % [probe_x, degrees])
+			for t in range(-13, 14):
+				var bottom := contact * Vector2(t, 0)
+				for shape: Rect2 in temple.terrain:
+					if shape.has_point(bottom - Vector2(0, 0.5)) and shape.position.y < bottom.y - 0.5:
+						_check(false, "The tilted body at x=%d stays above the stairs" % probe_x)
+						break
 
 
 func _check_sloped_launch_point() -> void:

@@ -18,9 +18,13 @@ const FLIGHT_STEP := 1.0 / FLIGHT_STEPS_PER_SECOND
 const WIDTH := Maps.WIDTH
 const FIGHTER_SIZE := Vector2(28, 42)
 const HITBOX := Rect2(Vector2(-FIGHTER_SIZE.x / 2.0, -FIGHTER_SIZE.y), FIGHTER_SIZE)
-const SUPPORT_OFFSETS := [-24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0]
-## Tolerate the map's pixel steps while rejecting ledges, crater walls and ceiling fragments.
-const SUPPORT_TOLERANCE := 2.5
+## Slope pose after DDTank41 PhysicalObj.calcObjectAngle: probe the surface every 2 px up to 15 px each side,
+## within CONTACT_SEARCH above or below the surface under the feet, and tilt along the best-fit line. A probe
+## into a wall or over a hole is skipped, not fatal, so stepped stairs and 45° ramps still tilt the body.
+## The search is centred on the surface under x (not on the feet, which sit on the highest column under the body).
+const CONTACT_REACH := 16
+const CONTACT_PROBE_STEP := 2
+const CONTACT_SEARCH := 10.0
 ## Launch point of a weapon without its own "launch_point" (thrown kits, quiver, screen): fixed, whatever the aim.
 const MUZZLE_OFFSET := Vector2(31, -17)
 const BLAST_RADIUS := 82.0
@@ -319,48 +323,71 @@ func ground_contact(index: int) -> Transform2D:
 
 func _sample_contact(position: Vector2) -> Transform2D:
 	var flat := Transform2D(0.0, position)
-	var radius: float = SUPPORT_OFFSETS.back()
-	if position.x - radius < 0.0 or position.x + radius >= WIDTH:
+	if position.x - CONTACT_REACH < 0.0 or position.x + CONTACT_REACH >= WIDTH:
 		return flat
-	var samples := PackedFloat32Array()
-	samples.resize(SUPPORT_OFFSETS.size())
-	samples.fill(INF)
 	var nearby: Array[Rect2] = []
-	# Look for the visible surface around the footprint, including the slightly higher uphill side.
+	var reach := maxf(CONTACT_REACH, FIGHTER_SIZE.x)
 	for shape: Rect2 in terrain:
-		if shape.end.x <= position.x - radius or shape.position.x > position.x + radius:
-			continue
-		if absf(shape.position.y - position.y) > 2.0 * MAX_CLIMB:
-			continue
-		nearby.append(shape)
-		for i in samples.size():
-			var x: float = position.x + SUPPORT_OFFSETS[i]
-			if x >= shape.position.x and x < shape.end.x:
-				samples[i] = minf(samples[i], shape.position.y)
-	if INF in samples:
+		if (shape.end.x > position.x - reach and shape.position.x <= position.x + reach
+				and shape.position.y <= position.y + FIGHTER_SIZE.y and shape.end.y > position.y - FIGHTER_SIZE.y):
+			nearby.append(shape)
+	var reference := _contact_surface(position.x, position.y, position.y + FIGHTER_SIZE.y, nearby)
+	if not is_finite(reference):
+		reference = position.y
+	var points: Array[Vector2] = []
+	for offset in range(-CONTACT_REACH + 1, CONTACT_REACH, CONTACT_PROBE_STEP):
+		var x := position.x + offset
+		var surface := _contact_surface(x, reference - CONTACT_SEARCH, reference + CONTACT_SEARCH, nearby)
+		if is_finite(surface):
+			points.append(Vector2(x, surface))
+	if points.size() < 2:
 		return flat
-	var first := samples[0]
-	var last := samples[-1]
-	var slope := (last - first) / (2.0 * radius)
-	if is_zero_approx(slope) and is_equal_approx(position.y, first):
+	# Least-squares line through the surface points.
+	var mean := Vector2.ZERO
+	for point in points:
+		mean += point
+	mean /= points.size()
+	var spread := 0.0
+	var covariance := 0.0
+	for point in points:
+		spread += (point.x - mean.x) * (point.x - mean.x)
+		covariance += (point.x - mean.x) * (point.y - mean.y)
+	if is_zero_approx(spread):
 		return flat
-	for i in samples.size():
-		var expected: float = first + slope * (SUPPORT_OFFSETS[i] + radius)
-		if absf(samples[i] - expected) > SUPPORT_TOLERANCE:
-			return flat
-		if i > 0 and absf(samples[i] - samples[i - 1]) > MAX_CLIMB:
-			return flat
+	var slope := covariance / spread
+	if is_zero_approx(slope):
+		return flat
+	# Rest the tilted bottom edge on the highest column under it so the body never sinks into a step.
 	var rotation := atan(slope)
 	var half_width := FIGHTER_SIZE.x * 0.5 * cos(rotation)
+	var ceiling := position.y - half_width * absf(slope) - 1.0
 	var y := INF
 	for shape in nearby:
-		var left := maxf(-half_width, shape.position.x - position.x)
-		var right := minf(half_width, shape.end.x - position.x)
-		if left < right:
-			y = minf(y, shape.position.y - maxf(left * slope, right * slope))
+		if shape.position.y < ceiling:
+			continue
+		var low := maxf(-half_width, shape.position.x - position.x)
+		var high := minf(half_width, shape.end.x - position.x)
+		if low < high:
+			y = minf(y, shape.position.y - maxf(low * slope, high * slope))
 	if not is_finite(y):
 		return flat
 	return Transform2D(rotation, Vector2(position.x, y))
+
+
+## Highest terrain top at x between top_limit and bottom_limit, or INF over a hole or when terrain
+## still fills x at top_limit (a wall).
+func _contact_surface(x: float, top_limit: float, bottom_limit: float, shapes: Array[Rect2]) -> float:
+	var top := INF
+	for shape in shapes:
+		if x < shape.position.x or x >= shape.end.x:
+			continue
+		if shape.position.y < top_limit:
+			if shape.end.y > top_limit:
+				return INF
+			continue
+		if shape.position.y <= bottom_limit:
+			top = minf(top, shape.position.y)
+	return top
 
 
 func take_events() -> Array[Dictionary]:

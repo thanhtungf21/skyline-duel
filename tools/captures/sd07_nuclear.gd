@@ -45,9 +45,9 @@ func _prepare() -> void:
 
 func _fire() -> void:
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.45
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 
 
 ## Run until the Nuclear blast starts on screen.

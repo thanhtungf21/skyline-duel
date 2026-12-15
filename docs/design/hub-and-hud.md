@@ -5,7 +5,7 @@
 - Phòng 1v1 đặt thẻ P1/P2 hai bên ảnh sân đã chọn. Dùng ba nút dưới ảnh để đổi sân. Dải cuối phòng đặt công tắc đạo cụ và nút Vào trận. Cầu Vồng là sân demo mặc định khi mở phòng 1v1 hoặc Phòng tập mới từ sảnh.
 - Phòng 1v1 có hai tab Đấu 1v1 và Phòng tập, lựa chọn Chỉ số thật/Công bằng. Phòng không chọn vũ khí: P1 dùng vũ khí đang trang bị trong Túi, P2 dùng Sấm Sét ([vũ khí lấy từ Túi](room-rework.md#vũ-khí-lấy-từ-túi-2026-12-14)). Khu đạo cụ có túi ba ô cho từng ghế và ba biểu tượng Băng, Bay, Hạt nhân: chọn P1/P2, bấm món để thêm vào ô trống, bấm ô đã mang để bỏ. Giá thử 50 vàng/ô (Bay mua kèm bỏ qua thời gian chờ của Bay nội tại, vốn có sẵn miễn phí), tổng và ví P1 hiện tại chỗ, thanh toán khi bắt đầu. Bắt đầu 1v1 mở màn đối đầu khoảng 1,1 giây; Esc ở lại phòng. Phòng tập vào thẳng. [Luật mua](../rules/health-and-skills.md#đạo-cụ) · [Đối chiếu DDTank41](gunny-41-sanh-phong.md#phòng-chờ-và-tìm-trận)
 - Tab 1v1 có nút bật/tắt đạo cụ cho cả hai người. Chơi lại và về phòng giữ lựa chọn của trận. HUD ghi trạng thái khi đạo cụ tắt.
-- HUD đặt gió, lượt và bản đồ nhỏ ở trên. Thanh đáy có mặt số góc bên trái, thước lực ở giữa, HP, Thể lực và Nộ bên phải. Chỉnh góc bằng ↑/↓ hoặc kéo kim. Di chuyển bằng ←/→. Giữ phần dưới thước lực hoặc Space để tích lực. [Đối chiếu và render](gunny-hud-toolbar-analysis.md#sd-12--hud-bo-cong-đã-tích-hợp)
+- HUD đặt gió, lượt và bản đồ nhỏ ở trên. Thanh đáy có mặt số góc bên trái, thước lực ở giữa, HP, Thể lực và Nộ bên phải. Chỉnh góc bằng ↑/↓, W/S hoặc kéo kim. Di chuyển bằng ←/→ hoặc A/D. Giữ Space để tích lực, bấm lên thước để đặt mốc. [Thước lực theo DDTank41](#thước-lực-theo-ddtank41-sd-12-gm-17) [Đối chiếu và render](gunny-hud-toolbar-analysis.md#sd-12--hud-bo-cong-đã-tích-hợp)
 - Cột dưới minimap đánh số 1–8 theo thứ tự +2, ×3, +1, +50%, +40%, +30%, +20%, +10%. Khiên nằm bên trái ba ô mua kèm; ba ô hiện món đã mua của ghế đang chơi và mờ khi đã dùng. Dải **Đang bật** hiện đạo cụ đã chọn, Khiên và Nộ. Phòng tập giữ công tắc kỹ năng và nút đổi gió.
 - Dùng màu nhận diện đi kèm nhãn P1/P2. Dùng cả mũi tên và số để đọc gió. Giữ chữ số góc/lực dễ thấy trong lúc thao tác và dùng trạng thái vô hiệu khi lệnh không hợp lệ.
 - Space luôn giữ–thả để bắn trong trận, kể cả khi một nút điều hướng đang có focus. Menu hướng dẫn làm mờ HUD, hủy lần tích lực đang giữ và khóa thao tác trận tới khi đóng. Đạn đã bắn tiếp tục bay.
@@ -314,11 +314,11 @@ Nghiệm thu khi tích hợp: chuyển lượt đổi đồng thời chân dung 
 
 **Ghế và HP (SD-02 2.2, 2026-12-14).** Dưới mỗi chân dung ở cụm ghế trên có vạch HP rộng 60 px theo màu đội và số HP hiện tại cỡ 15 (`SEAT_HP_*` trong `ui/match_hud.gd`). Nhờ đó HP đối thủ vẫn đọc được khi camera chỉ thấy người đang đi. Ghế đang đi có viền vàng quanh chân dung. Khi trận kết thúc, viền chuyển sang người thắng. Rê chuột lên chân dung để xem "P1 · Đang đi" và "Máu x / tối đa". Thanh Máu ở cụm dưới ghi số hiện tại/tối đa của ghế đang chơi. HP và HP tối đa lấy từ `MatchRules.health`/`max_hp`, nên trận Công bằng và trận Chỉ số thật có HP tối đa khác nhau đều đúng. Phòng tập giữ thẻ HP trên đầu nhân vật và bia, không hiện vạch ở cụm trên. Test `tests/hud_seats_hp.gd`, kịch bản chụp `tools/captures/sd02_hud_ghe_hp.gd`.
 
-**Góc và lực (SD-02 2.3, 2026-12-14).** Mặt số góc ghi góc hiện tại. Khi tích lực, một chip trên hàng số chạy theo đầu thanh và ghi % lực chính xác. Nhãn số nằm dưới chip được ẩn. Hai loại mốc phân biệt bằng hình và nét:
+**Góc và lực (SD-02 2.3, 2026-12-14, đã thay bằng [GM-17](#thước-lực-theo-ddtank41-sd-12-gm-17)).** Mặt số góc ghi góc hiện tại. Khi tích lực, một chip trên hàng số chạy theo đầu thanh và ghi % lực chính xác. Nhãn số nằm dưới chip được ẩn. Hai loại mốc phân biệt bằng hình và nét:
 - Mốc tự đặt: tam giác đỏ đặc phía trên thước, kèm nét liền.
 - Mốc phát trước: nét đứt màu sáng, kèm tam giác rỗng dưới thước. Phần xám mờ vẫn tô tới mức này. Nét đứt vẽ đè lên phần đang tích, nên vẫn thấy khi tích vượt qua.
 
-Rãnh thước chứa lời nhắc. Khi ngắm, rãnh ghi "Giữ Space hoặc giữ thanh để tích lực". Khi tích, rãnh ghi "Thả để bắn" cạnh đầu thanh. Khi viên +1/+2 còn chờ (GM-14), rãnh ghi cách chỉnh góc cho viên tiếp. Hộp hướng dẫn thêm hai dòng giải thích hai loại mốc. Mở hướng dẫn khi đang tích sẽ hủy lực. Esc đóng hướng dẫn trước khi rời trận. Test `tests/hud_ruler_readout.gd`, kịch bản chụp `tools/captures/sd02_hud_goc_luc.gd`.
+Rãnh thước chứa lời nhắc. Khi ngắm, rãnh ghi "Giữ Space hoặc giữ thanh để tích lực". Khi tích, rãnh ghi "Thả để bắn" cạnh đầu thanh. Khi viên +1/+2 còn chờ (GM-14), rãnh ghi cách chỉnh góc cho viên tiếp. Hộp hướng dẫn thêm hai dòng giải thích hai loại mốc. Mở hướng dẫn khi đang tích sẽ hủy lực. Esc đóng hướng dẫn trước khi rời trận. Test `tests/hud_ruler_readout.gd`. Kịch bản chụp cũ `sd02_hud_goc_luc.gd` đã thay bằng `tools/captures/gm17_thanh_luc.gd`.
 
 **Cỡ chữ và vùng bấm (SD-02 2.4, 2026-12-14).** HUD dựng ở 960×540 và co theo `canvas_items`. Ở 640×360, mọi thứ thu còn 2/3. Vì vậy chữ quan trọng phải có cỡ ít nhất 15 px trong tọa độ 960 thì mới đạt 10 px thật ở 640. Cỡ chữ đã tính cả tỷ lệ của nút cha.
 
@@ -530,12 +530,25 @@ Từ MB-18 P2 (2026-12-10) vũ khí giữ dáng cầm cố định nên góc ng�
 - Màu theo dock (`DOCK_TRACK`, `DOCK_FILL`, `GAUGE_MUTED`, `AMBER`): kim vàng cam. Trận local coi mọi ghế là lượt của mình, nên nhánh xanh nhạt "xem đối thủ" chưa dùng tới.
 - Không thêm nhánh giảm chuyển động.
 
+### Thước lực theo DDTank41 (SD-12 GM-17)
+
+Concept là ảnh ghép asset thước lực DDTank41 (`asset.game.power.back`, `rulingLightStripAsset`, `rulingGrayStripAsset`, `rulingAsset`, `rulingBtnAsset`, `power.ShootMsg` trong `Source Flash/FlashSV1/ui/vietnam/swf/game.swf`, repo `7fcb552`) theo tọa độ `game.xml`. Ảnh xuất chỉ để tham chiếu, nằm ở `captures/2026-12-15/thanh-luc-ddtank/` và không commit. Người dùng chọn hướng A (sát DDTank41) ngày 2026-12-15; có thể đổi sang tông Sảnh sau. Luật đi kèm ở [GM-17](../plan/sd-12-gunny-mechanics.md#gm-17--góc-lực-và-thước-lực-theo-ddtank41).
+
+1. **Giao diện gồm gì.** Khung nền 554×46 với chữ "Lực" lớn ở đầu trái và số 0–100 mỗi 10 in phía trên. Rãnh 498×20. Dải đang tích. Dải phát trước. Lớp vạch 497×16. Con trượt mốc 24×34. Dòng gợi ý "Nhấn giữ thanh ngang lấy lực bắn, buông phím để bắn" chỉ hiện tới phát đầu.
+2. **Chức năng.** Giữ Space để tích, thả để bắn. Lực tăng 20/2000 mỗi khung, chạm đỉnh thì dội ngược, về 0 thì bỏ lượt (`EnergyView.calcForce`). Dải phát trước đặt độ rộng lúc đầu lượt và giữ cả lượt. Bấm lên thước chỉ dời con trượt, không tích lực.
+3. **Lệch so với HUD trước GM-17.** Skyline tích bằng cả chuột; lực liên tục rồi làm tròn khi thả; phát trước là dải xám, nét đứt và tam giác rỗng dưới thước; có chip % theo đầu dải và chữ nhắc trong rãnh; vạch có thêm mức 5%; mốc chỉ có nét ngắn.
+4. **Đồ họa dựng bằng cách nào.** Bitmap xếp chồng: nền, dải sáng, dải "gray" (thật ra là lớp đỏ có alpha 56–243 phủ lên dải sáng), lớp vạch, con trượt. Độ rộng dải là `498 × lực / 2000`. Skyline vẽ lại bằng primitive Godot trong `DockArt.draw_ruler`, không dùng ảnh DDTank.
+5. **Màu và phong cách.** Khung đen xám viền bạc. Chữ "Lực" xanh băng viền tối. Số xám sáng. Dải tích vàng nhạt `#e0e775` xuống cam `#ab622a`. Phát trước đỏ `#f15935` trong suốt. Mốc tam giác đỏ có kim sáng. Vạch tối có viền sáng một điểm ảnh, treo từ mép trên, mỗi 1% (5 px) và dài hơn mỗi 10%.
+6. **Prompt chỉnh theo concept.** "Vẽ lại thước lực HUD trận theo DDTank41 `EnergyView`: khung tối viền bạc, 'Lực' lớn bên trái, số 0–100 mỗi 10 trên rãnh (đạt 10 px ở 640×360), dải tích vàng sang cam, lớp đỏ trong suốt cho phát trước phủ lên dải tích suốt lượt, vạch treo từ mép trên mỗi 1% và dài hơn mỗi 10%, mốc tam giác đỏ có kim xuyên rãnh. Bỏ chip %, nét đứt, tam giác rỗng, chữ trong rãnh. Chỉ Space tích lực; bấm hoặc kéo trên thước dời mốc, chuột phải xóa."
+
+**Đã làm.** `ui/match_dock_art.gd` (`draw_ruler`, `CHARGE_STOPS`, `PREVIOUS_STOPS`), `ui/match_hud.gd` (thước chỉ dời mốc, bỏ chip và lời nhắc). Số trên thước cỡ 18 thay vì nhỏ như DDTank, vì số giờ là chỗ đọc lực duy nhất và phải đạt 10 px ở 640×360. Vòng ngắm cạnh nhân vật xoay theo độ nghiêng thân. Kịch bản chụp `tools/captures/gm17_thanh_luc.gd`.
+
 ## HUD phòng tập
 
 - Thẻ P2 thành thẻ **Bia**, với máu, số lần trúng và trạng thái vỡ trên các dòng riêng. Thẻ P1 ghi "Kỹ năng tắt" và làm mờ thanh thể lực khi kỹ năng tắt.
 - Ô giữa ghi "Phòng tập · Phát N", gió kèm "giữ nguyên" và tóm tắt phát trước, ví dụ "Phát trước: 45° · 70% · Bia mất 220 HP".
 - Quỹ đạo trọn vẹn của phát trước là nét đứt nhạt, có dấu ✕ ở điểm rơi kèm góc và lực. Bóng mờ được thay khi phát kế tiếp chạm đích. Vạch trên thanh lực đánh dấu lực phát trước.
-- Nút **Đặt lại** (phím R) thay Chơi lại. Khung kỹ năng thành **Công cụ tập**: công tắc Kỹ năng, nút Tăng 30% (chỉ dùng được khi bật) và **Đổi gió** (phím W).
+- Nút **Đặt lại** (phím R) thay Chơi lại. Khung kỹ năng thành **Công cụ tập**: công tắc Kỹ năng, nút Tăng 30% (chỉ dùng được khi bật) và **Đổi gió** (phím G, trước GM-17 là W).
 - Bia vẽ ở vị trí P2 thay nhân vật, nứt khi mất máu và gạch chéo khi vỡ. Hình bia đánh dấu mục tiêu ngay trên sân và nhường chỗ cho nhãn góc/lực tại điểm rơi.
 
 ## Đọc phát bắn ở Bến Mây

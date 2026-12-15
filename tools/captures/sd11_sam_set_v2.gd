@@ -83,9 +83,9 @@ func _shot(tag: String, use_pow: bool) -> void:
 		arena.match_state.rage[0] = Rules.MAX_RAGE
 		arena.match_state.rage_armed = true
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.36
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	await _steps(30)
 	await _save(tag + "-1-bay", _shell())
 	await _steps(400, true)

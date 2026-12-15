@@ -1,8 +1,6 @@
 extends Control
 
 signal angle_selected(value: float)
-signal charge_started
-signal charge_released
 signal skill_requested(skill: int)
 signal item_requested(item: int)
 signal bag_requested(slot: int)
@@ -65,7 +63,6 @@ const POWER_STRIP_AT := Vector2(185, 7)
 const POWER_STRIP_SIZE := Vector2(493, 45)
 const POWER_BAR := Rect2(0, 19, POWER_STRIP_SIZE.x, 18)
 const POWER_SCALE := Rect2(1, 20, POWER_STRIP_SIZE.x - 2.0, 16)
-const POWER_RULER_H := 25.0
 const MOVEMENT_SHORTFALL := "Thể lực không đủ để di chuyển."
 const GAUGE_BACK := Color("#12202c")
 const GAUGE_EDGE := Color("#5f8290")
@@ -233,8 +230,10 @@ var look_badge: PanelContainer
 var look_label: Label
 ## Field rectangle the arena camera shows; the minimap frame and the practice card follow it.
 var view_rect := Rect2(Vector2.ZERO, Maps.VIEW_SIZE)
-## Click the tick row to set the mark. Hold the lower part of the strip to charge.
+## SD-12 GM-17: a click or drag anywhere on the ruler moves the mark, as on DDTank41's ruling slider.
+## Only Space charges.
 var power_strip: Control
+## Whether aiming controls are live (the seat on turn may charge).
 var power_enabled := false
 ## Whether the angle dial takes drags: while aiming, and while +1/+2 rounds wait (GM-14).
 var dial_enabled := false
@@ -242,10 +241,7 @@ var power_value := 0.0
 ## Player-set force mark (0–1), or -1 when unset. Kept between turns like Gunny's ruling slider.
 var power_mark := -1.0
 var ruler_dragging := false
-var strip_held := false
 var last_power := -1.0
-## SD-02 2.3: the hold/release prompt drawn inside the ruler track; empty when there is nothing to do there.
-var ruler_hint := ""
 var map_state: Rules
 var balloon_layer: Control
 ## Rewards on their way to the toolbar: {"from", "item", "ms"} in HUD coordinates.
@@ -464,7 +460,7 @@ func _ready() -> void:
 	wind_button = UI.button(self, Rect2(119, 384, 91, 32), "Đổi gió")
 	wind_button.add_theme_font_size_override("font_size", 13)
 	wind_button.focus_mode = Control.FOCUS_NONE
-	wind_button.tooltip_text = "Lấy gió mới. Gió giữ nguyên nếu không đổi. Phím W."
+	wind_button.tooltip_text = "Lấy gió mới. Gió giữ nguyên nếu không đổi. Phím G."
 	wind_button.pressed.connect(func() -> void: wind_requested.emit())
 	skills_toggle.visible = false
 	wind_button.visible = false
@@ -865,16 +861,13 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		angle_dragging = false
 	dial_enabled = dial_live
 	power_enabled = aiming
-	if not charging:
-		strip_held = false
 	power_value = power
 	power_strip.tooltip_text = "Lực %d%%" % roundi(power_value * 100.0)
 	if last_power >= 0.0:
 		power_strip.tooltip_text += " · Phát trước %d%%" % roundi(last_power * 100.0)
 	if power_mark >= 0.0:
 		power_strip.tooltip_text += " · Mốc %d%%" % roundi(power_mark * 100.0)
-	power_strip.tooltip_text += "\nBấm hàng số để đặt mốc. Giữ phần dưới thanh hoặc Space để tích lực."
-	ruler_hint = _ruler_hint(state, aiming, charging)
+	power_strip.tooltip_text += "\nBấm lên thước để đặt mốc, chuột phải để xóa. Giữ Space để tích lực, thả để bắn."
 	power_strip.modulate.a = 1.0 if aiming else 0.6
 	power_strip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if aiming else Control.CURSOR_ARROW
 	for skill in range(skill_buttons.size()):
@@ -1131,21 +1124,21 @@ func _build_help(items_enabled: bool) -> void:
 			surrender.pressed.connect(func() -> void: surrender_requested.emit(seat))
 	var costs := Rules.ITEM_COSTS
 	var controls := [
-		"↑ ↓ / Mặt số    Chỉnh góc, 1° mỗi nấc",
-		"Space / Thanh lực    Giữ rồi thả",
-		"Hàng số    Mốc đỏ · chuột phải xóa",
-		"Nét đứt    Lực phát trước",
+		"↑ ↓ / W S / Mặt số    Chỉnh góc, 1° mỗi nấc",
+		"Space    Giữ để tích lực, thả để bắn",
+		"Bấm thước    Mốc đỏ · chuột phải xóa",
+		"Dải đỏ    Lực phát trước",
 		"4–8    Tăng sát thương từ +50% tới +10%",
 	]
 	var rules: Array[String] = []
 	if practice:
-		controls.append_array(["1–3    Chọn +2, x3, +1", "W    Đổi gió", "V    Xem bia / về chỗ mình", "R    Đặt lại bia", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
+		controls.append_array(["1–3    Chọn +2, x3, +1", "G    Đổi gió", "V    Xem bia / về chỗ mình", "R    Đặt lại bia", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append_array([
 			"Gió giữ nguyên giữa các phát. Bắn thử rồi chỉnh.",
 			"Bật Kỹ năng để dùng các ô 1–8. Thể lực hồi đầy sau mỗi phát.",
 		])
 	else:
-		controls.insert(4, "← →    Di chuyển, 1 thể lực mỗi bước")
+		controls.insert(4, "← → / A D    Di chuyển, 1 thể lực mỗi bước")
 		if items_enabled:
 			controls.append("1–3    Dùng +2, x3, +1")
 			controls.append("Ô túi / F    Dùng đạo cụ mang theo / Bay sẵn có")
@@ -1846,7 +1839,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		angle_dragging = false
 		ruler_dragging = false
-		strip_held = false
 
 
 func _power_strip_input(event: InputEvent) -> void:
@@ -1857,7 +1849,7 @@ func _power_strip_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton:
 		return
 	var button := event as InputEventMouseButton
-	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and button.position.y < POWER_RULER_H:
+	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
 		power_mark = -1.0
 		power_strip.queue_redraw()
 		power_strip.accept_event()
@@ -1866,18 +1858,11 @@ func _power_strip_input(event: InputEvent) -> void:
 		return
 	power_strip.accept_event()
 	if button.pressed:
-		if button.position.y < POWER_RULER_H:
-			ruler_dragging = true
-			_set_power_mark(button.position.x)
-		elif power_enabled:
-			strip_held = true
-			charge_started.emit()
+		ruler_dragging = true
+		_set_power_mark(button.position.x)
 	elif ruler_dragging:
 		ruler_dragging = false
 		_set_power_mark(button.position.x)
-	elif strip_held:
-		strip_held = false
-		charge_released.emit()
 
 
 func _set_power_mark(x: float) -> void:
@@ -1886,23 +1871,7 @@ func _set_power_mark(x: float) -> void:
 
 
 func _draw_power_strip() -> void:
-	DockArt.draw_ruler(power_strip, POWER_SCALE, last_power, power_value, power_mark, ruler_hint)
-
-
-func _ruler_hint(state: Rules, aiming: bool, charging: bool) -> String:
-	if charging:
-		return "Thả để bắn"
-	if aiming:
-		return "Giữ Space hoặc giữ thanh để tích lực"
-	if state.phase != Rules.Phase.FINISHED and state.next_round_pending():
-		return "Viên tiếp: chỉnh góc bằng ↑ ↓ hoặc mặt số"
-	return ""
-
-
-## Global rect of the % chip on the ruler, empty while nothing is charged.
-func power_chip_rect() -> Rect2:
-	var chip := DockArt.ruler_chip_rect(POWER_SCALE, power_value)
-	return power_strip.get_global_transform() * chip if chip.has_area() else Rect2()
+	DockArt.draw_ruler(power_strip, POWER_SCALE, last_power, power_value, power_mark)
 
 
 ## The feedback pill hugs its words and stays centred in the 246 px line under the clock.

@@ -51,9 +51,9 @@ func _fire(use_pow: bool, item := -1) -> void:
 	if item >= 0:
 		arena._toggle_item(item)
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.45
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 
 
 func _steps(count: int, until_impact := false) -> void:

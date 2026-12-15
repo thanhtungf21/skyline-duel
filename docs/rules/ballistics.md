@@ -1,7 +1,7 @@
 # Góc, lực và va chạm
 
-- Pháo, Lựu Đạn và Sấm Sét có [giới hạn góc riêng](../plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) trong cả hai chế độ. Góc tính từ phương ngang theo hướng nhân vật nhìn. Hướng được khóa khi nhả bắn và giữ qua cả loạt.
-- Giao diện hiển thị lực 0–100%. Luật nhận lực chuẩn hóa `p` từ 0 đến 1 và quy đổi thành `round(2000 × p)`. Hai thành phần vận tốc đầu theo góc ngắm được cắt phần lẻ về 0. Đạn xuất phát từ đầu nòng, tính từ vị trí chân của nhân vật. [Điểm phóng](#điểm-phóng) · [Bảng lực và khoảng cách](#lực-và-khoảng-cách)
+- Pháo, Lựu Đạn và Sấm Sét có [giới hạn góc riêng](../plan/sd-11-equipment.md#chín-vũ-khí-cơ-bản-và-cách-đeo-trong-trận) trong cả hai chế độ. Góc ngắm là góc súng so với thân, giới hạn của vũ khí áp lên góc này. Hướng được khóa khi nhả bắn và giữ qua cả loạt. [Độ dốc](#độ-dốc-và-góc-bắn)
+- Giao diện hiển thị lực 0–100%. Lực tích theo bước 1% (SD-12 GM-17), nên `p` luôn là số nguyên phần trăm. Luật nhận lực chuẩn hóa `p` từ 0 đến 1 và quy đổi thành `round(2000 × p)`. Hai thành phần vận tốc đầu theo góc ngắm được cắt phần lẻ về 0. Đạn xuất phát từ đầu nòng, tính từ vị trí chân của nhân vật. [Điểm phóng](#điểm-phóng) · [Bảng lực và khoảng cách](#lực-và-khoảng-cách)
 - Sân rộng 1.440 × 810, gấp 1,5 lần khung nhìn 960 × 540, như sân Gunny rộng hơn màn hình. Nhân vật và hộp trúng 28 × 42 giữ nguyên cỡ. Camera cuộn theo lượt và theo đạn. [Camera và bản đồ nhỏ](#camera-và-bản-đồ-nhỏ)
 - Điều khiển và đồng hồ chạy ở 60 Hz, đạn tích phân Euler ở 25 Hz (bước 0,04 giây). Gia tốc là `a_x = 24 × gió − 0,2 × v_x` và `a_y = 700 − 0,2 × v_y`, với Y tăng xuống dưới. Mỗi bước cập nhật vận tốc rồi dùng vận tốc mới để cập nhật vị trí. Gió 1v1 dùng nấc 0,1 và dịch từng bước tối đa 1,0 về mốc theo seed.
 - Mũi tên gió chỉ hướng gia tốc trên sân. Độ lớn nằm trong thân mũi tên, riêng gió lặng hiện `0`. Trong 1v1, dòng **Hiệp trước** hiện hướng và mức gió ở lượt ngắm trước của cùng người chơi. Lượt bị Băng bỏ qua không ghi mốc gió mới.
@@ -23,6 +23,15 @@ Tầm dưới đây nội suy tại cao độ nòng khi gió lặng. Một ô tr
 | 90% | 2.885 · 30,1 ô | 3.004 · 31,3 ô | 2.095 · 21,8 ô | 1.330 · 13,9 ô |
 
 Tầm đo từ đầu nòng, và bệ có thể khác cao độ. Trên Đền Đỉnh Gió, cầm Sấm Sét, 45° ở 48% và 65° ở 58% trúng thẳng đối thủ khi gió lặng. [Kiểm thử](../../tests/match_rules_items.gd)
+
+## Độ dốc và góc bắn
+
+Như DDTank41 (`LocalPlayer.calcBombAngle`, `GameInSocketOut.sendGameCMDShoot`, repo `7fcb552`), góc bắn là góc súng cộng độ nghiêng thân rồi cắt phần lẻ của góc thế giới (SD-12 GM-17). `MatchRules.shot_angle(ghế, góc súng, hướng)` trả góc nâng so với phương ngang theo hướng nhìn:
+
+- Hướng phải: `−int(nghiêng − góc súng)`.
+- Hướng trái: `int(nghiêng + góc súng − 180) + 180`.
+
+`nghiêng` là góc độ của `ground_contact(ghế)`, Y hướng xuống, dương khi mặt đất đi xuống về bên phải. Đứng hướng lên dốc thì góc bắn dốc hơn góc súng, hướng xuống dốc thì thấp hơn. Trên sân phẳng góc bắn bằng góc súng. Ba tia, loạt +1/+2, giải ngắm admin và đường bắn thử đều đọc góc bắn này. Hàm cắt phần lẻ làm hướng phải làm tròn xuống, hướng trái làm tròn lên khi nghiêng có phần lẻ, giống gói tin `int` của DDTank41. [Kiểm thử](../../tests/match_rules_items.gd)
 
 ## Điểm phóng
 

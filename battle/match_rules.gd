@@ -103,6 +103,16 @@ const MOVE_PER_STEP := 1.0
 ## Highest step a fighter walks up in one move (SD-09 terrain plan). Flat maps are unaffected.
 ## 7 px as DDTank41 Living.STEP_Y: Gunny maps have 7 px steps on 4 px columns (1026 Xe lửa cars).
 const MAX_CLIMB := 7.0
+## Fighters stand on the terrain under their centre, like DDTank41 (Map.FindYLineNotEmptyPointDown and
+## GameLiving.canStand test x − 1 and x + 1), not under the whole 28 px body: a fighter sinks into a crater and
+## drops into a pit once its centre is over it instead of hanging on the last column under its side.
+## 2 px each side covers DDTank's 3 px probe on 4 px columns. Over a bottomless gap the whole body still bridges
+## (Skytrain car gaps are 20–24 px, and walking never enters a bottomless gap).
+const FOOT_HALF_WIDTH := 2.0
+## Terrain this high above the feet ahead of the centre is walked onto: it is the slope the prone body tilts along
+## (45° over the half width). Taller terrain ahead, or any terrain over the centre, blocks the step. Terrain behind
+## never blocks, so walking down into a crater is not stopped by the wall left behind.
+const WALL_CLEARANCE := FIGHTER_SIZE.x / 2.0 + 2.0
 ## SD-09: where a fighter who falls out of the bottom of the map ends up, below the field.
 const FALL_OUT_DEPTH := 120.0
 ## Walking draws from the turn's stamina budget (SD-12 GM-7): one stamina per unit walked.
@@ -422,10 +432,8 @@ func move_active(direction: int) -> void:
 	if not is_finite(ground):
 		return
 	position.y = ground
-	var body := _fighter_at(position)
-	for shape: Rect2 in terrain:
-		if body.intersects(shape):
-			return
+	if _body_blocked(position, signi(direction)):
+		return
 	# Fighters walk through each other like DDTank41 (GameLiving.getNextWalkPoint checks only terrain and map edges).
 	walked += absf(position.x - feet[active].x)
 	if position.y > feet[active].y + MAX_CLIMB:
@@ -436,14 +444,35 @@ func move_active(direction: int) -> void:
 	walk_spent += charge
 
 
-## Highest supporting surface at or below min_y under a fighter centred on x, or INF.
+## Highest supporting surface at or below min_y under the centre of a fighter at x; under the whole body when
+## nothing is below the centre down to the bottom of the field; or INF.
 func _ground_below(x: float, min_y: float) -> float:
 	var half_width := FIGHTER_SIZE.x / 2.0
-	var ground := INF
+	var centre := INF
+	var body := INF
 	for shape: Rect2 in terrain:
-		if x - half_width < shape.end.x and x + half_width > shape.position.x and shape.position.y >= min_y:
-			ground = minf(ground, shape.position.y)
-	return ground
+		if shape.position.y < min_y or x - half_width >= shape.end.x or x + half_width <= shape.position.x:
+			continue
+		body = minf(body, shape.position.y)
+		if x - FOOT_HALF_WIDTH < shape.end.x and x + FOOT_HALF_WIDTH > shape.position.x:
+			centre = minf(centre, shape.position.y)
+	return centre if is_finite(centre) else body
+
+
+## Whether terrain fills the head room over the centre, or rises more than WALL_CLEARANCE on the body's side
+## toward direction (both sides when direction is 0).
+func _body_blocked(position: Vector2, direction := 0) -> bool:
+	var centre := Rect2(position.x - FOOT_HALF_WIDTH, position.y - FIGHTER_SIZE.y,
+		FOOT_HALF_WIDTH * 2.0, FIGHTER_SIZE.y)
+	var upper := Rect2(position + HITBOX.position, Vector2(FIGHTER_SIZE.x, FIGHTER_SIZE.y - WALL_CLEARANCE))
+	if direction != 0:
+		upper.size.x /= 2.0
+		if direction > 0:
+			upper.position.x = position.x
+	for shape: Rect2 in terrain:
+		if centre.intersects(shape) or upper.intersects(shape):
+			return true
+	return false
 
 
 ## Launch point of the active fighter.
@@ -1206,13 +1235,7 @@ func _teleport_to(point: Vector2) -> void:
 		if not is_finite(ground):
 			continue
 		var spot := Vector2(x, ground)
-		var body := _fighter_at(spot)
-		var blocked := false
-		for shape: Rect2 in terrain:
-			if body.intersects(shape):
-				blocked = true
-				break
-		if blocked:
+		if _body_blocked(spot):
 			continue
 		events.append({"type": "teleport", "from": from, "to": spot, "ok": true})
 		feet[active] = spot

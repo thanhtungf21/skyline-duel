@@ -33,7 +33,7 @@ Hồ sơ gốc: [brief hai sân](../../../captures/2026-12-11/sd-09-map-goc/BRIE
 | Ngưỡng đất | pixel alpha > 100 là đất | `alpha_to_terrain.py` |
 | Cột va chạm | `Rect2` rộng 4 px; một hàng của cột là đất khi ≥ 2 trong 4 pixel là đất | `alpha_to_terrain.py` |
 | Leo bậc | `MAX_CLIMB` 7 px giữa hai cột 4 px liền nhau. Dốc 45° (4 px lên mỗi cột) leo được | `match_rules.gd` |
-| Nhân vật | thân 28 × 42; khoảng trống chui qua phải cao > 42 | `FIGHTER_SIZE` |
+| Nhân vật | thân 28 × 42; khoảng trống chui qua phải cao > 42. Chân đứng trên đất dưới tâm ±2 px; khe không đáy hẹp hơn 28 px thì cả thân bắc qua | `FIGHTER_SIZE`, `FOOT_HALF_WIDTH` |
 | Thể lực | 240 mỗi lượt, 1 thể lực mỗi px đi | `MAX_STAMINA`, `MOVE_STAMINA_PER_UNIT` |
 | Gió | ±4.0 | `match_rules.gd` |
 | Hố thường | tròn r28: khoét sâu 28 px dưới điểm nổ | `_cut_platform` |

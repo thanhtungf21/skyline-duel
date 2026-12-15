@@ -61,6 +61,7 @@ func _initialize() -> void:
 	_check_admin_aim()
 	_check_terrain_falls()
 	_check_walk_through()
+	_check_walk_over_holes()
 	_check_nuclear()
 	_check_shot_buffs()
 	_check_reward_balloon()
@@ -168,7 +169,7 @@ func _arch_column_top(x: float) -> float:
 	return roundf(ARCH_APEX_Y + (ARCH_EDGE_Y - ARCH_APEX_Y) * t * t)
 
 
-## Standing height for a body of the given half width centred on x: the highest column under it.
+## Standing height for a foot of the given half width centred on x: the highest column under it.
 func _arch_ground(x: float, half_width: float) -> float:
 	var ground := INF
 	var column := floorf((x - half_width) / 4.0) * 4.0
@@ -192,8 +193,8 @@ func _arch_terrain() -> Array:
 func _arch_duel(seed_value: int, practice := false, loadouts: Array[Dictionary] = []) -> Rules:
 	var state := Rules.new(seed_value, Maps.DEFAULT_MAP, practice, true, 0, 0, loadouts)
 	state.terrain = _arch_terrain()
-	state.feet = PackedVector2Array([Vector2(ARCH_SPAWN_X, _arch_ground(ARCH_SPAWN_X, 14.0)),
-		Vector2(Maps.WIDTH - ARCH_SPAWN_X, _arch_ground(Maps.WIDTH - ARCH_SPAWN_X, 14.0))])
+	state.feet = PackedVector2Array([Vector2(ARCH_SPAWN_X, _arch_ground(ARCH_SPAWN_X, Rules.FOOT_HALF_WIDTH)),
+		Vector2(Maps.WIDTH - ARCH_SPAWN_X, _arch_ground(Maps.WIDTH - ARCH_SPAWN_X, Rules.FOOT_HALF_WIDTH))])
 	return state
 
 
@@ -1333,26 +1334,28 @@ func _check_walking_stamina() -> void:
 	# Arch: fighters spawn on the arch, walk up its slope (steps under MAX_CLIMB) and down again.
 	var arch := _arch_duel(P1_OPENING_SEED)
 	var half := Rules.FIGHTER_SIZE.x / 2.0
+	var foot := Rules.FOOT_HALF_WIDTH
 	for seat in range(2):
 		var spot := arch.feet[seat]
-		_check(spot.y == _arch_ground(spot.x, half) and spot.y < ARCH_FLOOR_Y,
+		_check(spot.y == _arch_ground(spot.x, foot) and spot.y < ARCH_FLOOR_Y,
 			"Arch seat %d stands on the arch" % (seat + 1))
 	var start := arch.feet[0]
 	for step in range(60):
 		arch.move_active(1)
 	_check(arch.feet[0].x == start.x + 60.0 and arch.feet[0].y < start.y,
 		"Walking towards the apex climbs the arch")
-	_check(arch.feet[0].y == _arch_ground(arch.feet[0].x, half), "The climber stays on the arch surface")
+	_check(arch.feet[0].y == _arch_ground(arch.feet[0].x, foot), "The climber stays on the arch surface under its centre")
 	for step in range(60):
 		arch.move_active(-1)
 	_check(arch.feet[0] == start, "Walking back down returns to the same spot")
 
-	# A ledge taller than MAX_CLIMB still blocks; one at the limit is climbed.
+	# A ledge taller than MAX_CLIMB still blocks; one at the limit is climbed once the centre reaches it.
 	for rise in [Rules.MAX_CLIMB, Rules.MAX_CLIMB + 2.0]:
 		var ledge := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 		var feet := ledge.feet[0]
 		ledge.terrain = [TEST_FLOOR, Rect2(feet.x + half + 0.5, feet.y - rise, 40, rise)]
-		ledge.move_active(1)
+		for step in half + 4.0:
+			ledge.move_active(1)
 		var climbed: bool = ledge.feet[0].y == feet.y - rise
 		_check(climbed == (rise <= Rules.MAX_CLIMB),
 			"A %d px ledge is %s" % [rise, "climbed" if rise <= Rules.MAX_CLIMB else "blocked"])
@@ -1802,3 +1805,52 @@ func _check_walk_through() -> void:
 		edge.move_active(1)
 	_check(is_equal_approx(edge.feet[0].x, edge_x) and edge.fighter(0).intersects(edge.fighter(1)),
 		"At the field edge both fighters can stand on the same x")
+
+
+## Walk a seat on a real map from start_x in direction for up to steps px or until it stops;
+## returns [lowest y reached, final feet].
+func _walk_until_stopped(state: Rules, start_x: float, direction: int, steps := 120) -> Array:
+	state.active = 0
+	state.stamina[0] = 9999
+	state.feet[0] = Vector2(start_x, state._ground_below(start_x, -INF))
+	var lowest := state.feet[0].y
+	for step in steps:
+		var before := state.feet[0]
+		state.move_active(direction)
+		lowest = maxf(lowest, state.feet[0].y)
+		if state.feet[0] == before:
+			break
+	return [lowest, state.feet[0]]
+
+
+## Playtest 2026-12-14: fighters stand on the ground under their centre like DDTank41, so they walk down into
+## craters instead of hanging over them on the last column under the body side; bottomless car gaps still bridge.
+func _check_walk_over_holes() -> void:
+	for direction in [1, -1]:
+		var start := 150.0 if direction > 0 else 270.0
+		var small := Rules.new(P1_OPENING_SEED, Maps.Id.WIND_TEMPLE)
+		small._cut_platform(Vector2(210, 470), 17.0)
+		var bottom := small._ground_below(210.0, 470.0)
+		var crossed := _walk_until_stopped(small, start, direction)
+		_check(is_equal_approx(crossed[0], bottom) and crossed[1].y == 470.0 and absf(crossed[1].x - 210.0) > 50.0,
+			"A shallow crater is walked down to its bottom and out again (direction %d)" % direction)
+
+		var deep := Rules.new(P1_OPENING_SEED, Maps.Id.WIND_TEMPLE)
+		deep._cut_platform(Vector2(210, 470), 47.0)
+		var trapped := _walk_until_stopped(deep, start, direction)
+		var stop: Vector2 = trapped[1]
+		_check(trapped[0] >= deep._ground_below(210.0, 470.0) and stop.y > 470.0
+			and not deep._body_blocked(stop) and absf(stop.x - 210.0) < 47.0,
+			"A deep crater is walked down to its floor; its steep far wall stops the body without overlap (direction %d)"
+			% direction)
+
+	var dropped := Rules.new(P1_OPENING_SEED, Maps.Id.WIND_TEMPLE)
+	dropped.feet[0] = Vector2(210, 470)
+	dropped._cut_platform(Vector2(210, 470), 10.0)
+	_check(dropped.feet[0].y > 470.0 and dropped.feet[0].y == dropped._ground_below(210.0, 470.0),
+		"A crater narrower than the body under the centre drops the feet into it")
+
+	var train := Rules.new(P1_OPENING_SEED, Maps.Id.SKYTRAIN)
+	var bridged := _walk_until_stopped(train, 240.0, 1)
+	_check(bridged[0] == 610.0 and bridged[1].x > 312.0 and not train.fallen[0],
+		"The bottomless 20 px gap between two cars is bridged by the whole body")

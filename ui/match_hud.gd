@@ -132,6 +132,14 @@ const PLATE_X := 12.0
 const PLATE_SLIDE := 14.0
 const PLATE_SECONDS := 0.18
 const BUFF_POP_SECONDS := 0.22
+## Rage dial motion like DDTank41 DanderBar.setDander: the arc runs to the new value in 0.3 s (TweenLite's
+## default quad ease-out) when Rage rises or falls. A fall leaves the lost part as a pale arc that fades.
+## Filling up flashes a ring once; while full the dial glows in a slow beat, like DanderBar's looping
+## "dander.animate" clip.
+const RAGE_TWEEN := 0.3
+const RAGE_TRAIL_SECONDS := 0.45
+const RAGE_FLASH_SECONDS := 0.45
+const RAGE_BEAT_SECONDS := 1.2
 const BUFF_POP_FROM := 0.7
 ## Ring that spreads from a buff that just turned on, in the item's colour.
 const BUFF_RING_SECONDS := 0.45
@@ -256,6 +264,15 @@ var wind_button: Button
 var admin_aim_button: Button
 var rage_button: Button
 var rage_face: Control
+## Rage the dial shows while it runs to the rules' value (RAGE_TWEEN).
+var rage_shown := 0.0
+var _rage_from := 0.0
+var _rage_to := 0.0
+var _rage_clock := -1.0
+var _rage_trail := 0.0
+var _rage_trail_clock := -1.0
+var _rage_flash := -1.0
+var _rage_beat := 0.0
 var pass_button: Button
 var target_break_label: Label
 var help_button: Button
@@ -650,8 +667,8 @@ func _build_dock_stats(dock: Panel) -> void:
 
 func _draw_rage_face() -> void:
 	var percent := float(map_state.rage[map_state.active]) if map_state != null else 0.0
-	DockArt.draw_rage(rage_face, percent, rage_button.button_pressed,
-		rage_button.is_hovered() and not rage_button.disabled)
+	DockArt.draw_rage(rage_face, rage_shown if map_state != null else percent, rage_button.button_pressed,
+		rage_button.is_hovered() and not rage_button.disabled, _rage_motion())
 
 
 func _layout_combat_toolbar() -> void:
@@ -791,7 +808,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	else:
 		rage_button.disabled = not state.can_use_rage()
 		rage_button.tooltip_text = _rage_tooltip(state)
-		rage_button.text = "Nộ\n%d%%" % state.rage[state.active]
+		_set_rage_target(float(state.rage[state.active]), seat_switched)
 		rage_button.set_pressed_no_signal(state.rage_armed)
 		pass_button.disabled = not state.can_pass_turn() or charging
 	_refresh_seat_cluster(state, highlighted, seat_switched)
@@ -1588,6 +1605,76 @@ func _conflict_names(items: Array[int]) -> String:
 	return ", ".join(names)
 
 
+## A new Rage value for the dial. A seat change snaps, so the dial never runs from the other seat's Rage.
+func _set_rage_target(value: float, snap: bool) -> void:
+	if snap:
+		rage_shown = value
+		_rage_to = value
+		_rage_clock = -1.0
+		_rage_trail_clock = -1.0
+		_rage_flash = -1.0
+		_show_rage_text()
+		return
+	_show_rage_text()
+	if is_equal_approx(value, _rage_to):
+		return
+	_rage_from = rage_shown
+	_rage_to = value
+	_rage_clock = 0.0
+	if value < rage_shown:
+		_rage_trail = maxf(rage_shown, _rage_trail if _rage_trail_clock >= 0.0 else 0.0)
+		_rage_trail_clock = 0.0
+
+
+func _advance_rage(delta: float) -> void:
+	var moving := false
+	if _rage_clock >= 0.0:
+		_rage_clock += delta
+		var t := minf(1.0, _rage_clock / RAGE_TWEEN)
+		var before := rage_shown
+		rage_shown = lerpf(_rage_from, _rage_to, 1.0 - (1.0 - t) * (1.0 - t))
+		if t >= 1.0:
+			_rage_clock = -1.0
+		if before < Rules.MAX_RAGE and rage_shown >= Rules.MAX_RAGE:
+			_rage_flash = 0.0
+			_rage_beat = 0.0
+		_show_rage_text()
+		moving = true
+	if _rage_trail_clock >= 0.0:
+		_rage_trail_clock += delta
+		if _rage_trail_clock > RAGE_TRAIL_SECONDS:
+			_rage_trail_clock = -1.0
+		moving = true
+	if _rage_flash >= 0.0:
+		_rage_flash += delta
+		if _rage_flash > RAGE_FLASH_SECONDS:
+			_rage_flash = -1.0
+		moving = true
+	if rage_shown >= Rules.MAX_RAGE:
+		_rage_beat = fmod(_rage_beat + delta, RAGE_BEAT_SECONDS)
+		moving = true
+	if moving and rage_face != null and rage_face.is_visible_in_tree():
+		rage_face.queue_redraw()
+
+
+func _show_rage_text() -> void:
+	if rage_button != null:
+		rage_button.text = "Nộ\n%d%%" % roundi(rage_shown)
+
+
+## What the dial draws on top of its arc: the pale lost part, the fill flash and the full beat (0–1 each).
+func _rage_motion() -> Dictionary:
+	var motion := {}
+	if _rage_trail_clock >= 0.0:
+		motion["trail"] = _rage_trail
+		motion["trail_alpha"] = 1.0 - _rage_trail_clock / RAGE_TRAIL_SECONDS
+	if _rage_flash >= 0.0:
+		motion["flash"] = _rage_flash / RAGE_FLASH_SECONDS
+	if rage_shown >= Rules.MAX_RAGE:
+		motion["beat"] = 0.5 - 0.5 * cos(TAU * _rage_beat / RAGE_BEAT_SECONDS)
+	return motion
+
+
 func _rage_tooltip(state: Rules) -> String:
 	var text := "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí. Bật là tiêu hết thanh, không hủy được. Phím Q."
 	var reason := rage_block_text(state)
@@ -1596,6 +1683,7 @@ func _rage_tooltip(state: Rules) -> String:
 
 func _process(delta: float) -> void:
 	_advance_trails(delta)
+	_advance_rage(delta)
 	_advance_balloon_rewards(delta)
 	# The turn marker pulses, so the minimap redraws each frame while a seat is on turn.
 	if not PortraitRig.reduced_motion and map_state != null and previous_active >= 0 and is_visible_in_tree():

@@ -49,7 +49,10 @@ func _check_seats() -> void:
 	room._select_mode(SINGLE)
 	await process_frame
 	var host: Control = room.seat_cards[0]
-	_check(host.size == Hub.ROOM_SEATS[0].size and host.size.y > 300.0, "Trận đơn: the host stands in one tall card")
+	_check(host.size == Hub.ROOM_SEATS[0].size and host.size.y > 240.0, "Trận đơn: the host stands in one tall card")
+	var row: Array = room.seat_cards.filter(func(card: Control) -> bool: return card.visible)
+	_check(row.size() == 4 and row.all(func(card: Control) -> bool: return card.position.y == host.position.y),
+		"Trận đơn: the four seats stand in one row, as in Gunny")
 	_check(host.get_node("Host").visible and host.get_node("Host").text == "Chủ phòng", "The host tag reads 'Chủ phòng'")
 	_check(host.get_node("Name").text == "Khách P1 (bạn)", "The host is named as on the lobby plate")
 	var badge: Control = host.get_node("Weapon")

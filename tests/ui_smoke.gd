@@ -67,7 +67,7 @@ func _run() -> void:
 		"The first stat rule selects actual stats")
 	await _mouse_click(current_scene.fair_buttons[1].get_global_rect().get_center())
 	_check(current_scene.fair_mode and current_scene.fair_buttons[1].button_pressed
-		and not current_scene.fair_buttons[0].button_pressed and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "The room can switch to fair stats")
+		and not current_scene.fair_buttons[0].button_pressed and current_scene.seat_cards[0].get_node("Meta").text.ends_with("1000 HP"), "The room can switch to fair stats")
 	_check(current_scene.mode_buttons[0].button_pressed, "The stat rule does not change the mode tab")
 	_check(current_scene.get("weapon_selectors") == null and current_scene.fighter_loadouts[0].get("weapon")
 		== Profile.loadout(Profile.load_profile()).get("weapon"), "The room has no weapon picker and P1 takes the bag's weapon")
@@ -85,9 +85,10 @@ func _run() -> void:
 		"Khiêu chiến waits for P2 and says so under Bắt đầu")
 	await _mouse_click(room.map_buttons[Maps.Id.SKYTRAIN].get_global_rect().get_center())
 	_check(room.room_subtitle.text == "1v1 cùng máy", "Khiêu chiến says it is 1v1 on one machine")
-	var gap: float = room.play_caption.get_rect().position.y - room.play_button.get_rect().end.y
-	_check(gap >= 0.0 and gap <= 12.0 and room.play_caption.get_rect().get_center().x
-		== room.play_button.get_rect().get_center().x, "The blocking reason sits right under Bắt đầu")
+	var caption_rect: Rect2 = room.play_caption.get_rect()
+	var gap: float = room.play_button.get_rect().position.x - caption_rect.end.x
+	_check(gap >= 0.0 and gap <= 12.0 and caption_rect.position.y >= room.play_button.get_rect().position.y
+		and caption_rect.end.y <= room.play_button.get_rect().end.y, "The blocking reason sits right beside Bắt đầu")
 	_check(room.map_title.text == "Đoàn Tàu Mây", "Pointer selection updates the map briefing")
 	_check(not room.map_buttons[Maps.Id.WIND_TEMPLE].button_pressed, "Only one map is selected")
 	var train_button: Button = room.map_buttons[Maps.Id.SKYTRAIN]

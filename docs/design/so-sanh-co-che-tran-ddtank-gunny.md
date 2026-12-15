@@ -265,7 +265,7 @@ Nguồn hiệu ứng: [D `Spells/`](https://github.com/pnkl1999/DDTank41/tree/7f
 - **Một bảng dữ liệu, một hàm theo loại.** Mỗi món là một dòng template (`Property1..7`), còn `SpellMgr` chọn hàm theo `Property1`. Các mức tăng sát thương chung một hàm, chỉ khác số. Skyline đang dùng `enum Item` cộng các mảng `ITEM_COSTS`, `DAMAGE_BONUS`, `AMMO_ITEMS`. Khi thêm đạo cụ hỗ trợ (GM-8c), nên gom thành một bảng mô tả gồm loại, giá, Delay, giá trị và số lượt.
 - **Trạng thái theo lượt nằm trên người chơi.** Các trường `CurrentDamagePlus`, `CurrentShootMinus`, `IgnoreArmor`, `ControlBall`, `NoHoleTurn` xóa ở `PrepareNewTurn`. Hiệu ứng nhiều lượt (Băng, Ẩn thân, Chống đào hố) là đối tượng `Effect` tự trừ bộ đếm ở `BeginSelfTurn`, và mọi sát thương nhận vào dừng cả ba ([D `Living.cs:2184`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L2184)).
 - **Đạn đặc biệt chặn đạo cụ tấn công** qua danh sách `AllowedItems`. Skyline đang làm cùng ý bằng luật "món đạn không đi cùng +1, +2, x3".
-- **Không hoàn.** Bấm là trừ thể lực, cộng Delay và áp hiệu ứng ngay. Skyline cho bỏ chọn và hoàn; nên giữ vì dễ học hơn, nhưng khi lên mạng phải gửi loadout cùng lệnh bắn để máy chủ kiểm.
+- **Không hoàn.** Bấm là trừ thể lực, cộng Delay và áp hiệu ứng ngay. Skyline làm theo từ 2026-12-15: dùng là chốt, không hoàn ([SD-07](../plan/sd-07-item-use-immediate.md)). Khi lên mạng, mỗi lần dùng là một lệnh riêng như lệnh 32.
 - **Lỗi nên tránh:**
   - Xuyên giáp đặt giáp về 0 làm hạng trừ theo cấp thành số âm.
   - Máy chủ tin tọa độ, lực và góc client gửi (`CheckShootPoint` luôn trả `true`).

@@ -35,8 +35,15 @@ const COLORS := {
 	GUARD: Color("#d0c0ff"),
 }
 
+## Black-and-white for a slot another used item locks out (SD-07): the lock reads apart from a faded
+## slot that only lacks stamina, a charge or the aiming phase.
+const GRAYSCALE := preload("res://ui/grayscale.gdshader")
+const LOCK_BACK := Color("#1b2433", 0.9)
+const LOCK_FACE := Color("#e8edf5")
+
 var item := 0
 var dimmed := false
+var locked := false
 var charges := -1
 ## Edge length in pixels. Drawing uses this, not `size`, because a Control clamps `size` to its minimum size.
 var edge := 30.0
@@ -57,6 +64,19 @@ func set_dimmed(value: bool) -> void:
 		queue_redraw()
 
 
+func set_locked(value: bool) -> void:
+	if locked == value:
+		return
+	locked = value
+	if locked:
+		var shade := ShaderMaterial.new()
+		shade.shader = GRAYSCALE
+		material = shade
+	else:
+		material = null
+	queue_redraw()
+
+
 func set_charge_count(count: int) -> void:
 	if charges != count:
 		charges = count
@@ -70,6 +90,18 @@ func _draw() -> void:
 	draw_texture_rect(ICONS[item], Rect2(Vector2.ZERO, Vector2(edge, edge)), false, Color(1, 1, 1, fade))
 	if charges >= 0:
 		_centered_text(str(charges), Vector2(edge - 4, edge - 2), 10, tint)
+	if locked:
+		_draw_lock()
+
+
+## Small padlock in the top-right corner, scaled with the icon (9 px wide on a 26 px slot).
+func _draw_lock() -> void:
+	var k := edge / 26.0
+	var centre := Vector2(edge - 5.5 * k, 6.0 * k)
+	draw_circle(centre, 6.0 * k, LOCK_BACK)
+	var body := Rect2(centre + Vector2(-3.5, -0.5) * k, Vector2(7.0, 5.5) * k)
+	draw_arc(centre + Vector2(0, -0.8) * k, 2.2 * k, PI, TAU, 10, LOCK_FACE, 1.4 * k, true)
+	draw_rect(body, LOCK_FACE)
 
 
 func _centered_text(value: String, baseline: Vector2, font_size: int, tint: Color) -> void:

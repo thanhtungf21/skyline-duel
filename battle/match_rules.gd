@@ -65,8 +65,10 @@ const AMMO_ITEMS := {Item.FREEZE: Ammo.FREEZE, Item.TELEPORT: Ammo.TELEPORT, Ite
 ## full damage at the centre, and a 90 px crater that digs the main floor where the map allows it.
 const NUCLEAR_RADIUS_SCALE := 1.75
 const NUCLEAR_CRATER := 90.0
-## Damage multiplier per bullet for +1, +2 and the three-way spread.
+## Damage multiplier per bullet for +1, +2 and the three-way spread. Using both, or one twice (SD-07 D7),
+## multiplies the per-item scales: +1 with +2 is 0.9 × 0.6 = 0.54.
 const EXTRA_SHOT_SCALE := [1.0, 0.9, 0.6]
+const EXTRA_SHOT_ITEM_SCALE := {Item.PLUS_ONE: 0.9, Item.PLUS_TWO: 0.6}
 ## +1/+2 rounds leave the muzzle on a fixed 1.0 s clock from the previous launch, even while
 ## earlier rounds are still flying, like Gunny 4.1's 1000 ms shoot timer (SD-12 GM-14).
 const ROUND_INTERVAL_STEPS := FLIGHT_STEPS_PER_SECOND
@@ -196,7 +198,9 @@ var rage_armed := false
 const BUFF_GUARD := -1
 const BUFF_RAGE := -2
 var shot_buffs: Array[int] = []
-## Loadout of the shot being aimed: extra sequential rounds (0-2), three-way spread and ammo type.
+## Loadout of the shot being aimed: extra sequential rounds, three-way spread and ammo type.
+## extra_items lists each +1/+2 used (two at most, a repeat allowed); extra_shots is their total rounds.
+var extra_items: Array[int] = []
 var extra_shots := 0
 var spread := false
 var ammo := Ammo.NORMAL
@@ -573,29 +577,66 @@ func use_skill(skill: int) -> bool:
 	return true
 
 
-## Rage and x3 exclude each other in either order (G5, like Gunny's three-way with a Pow shot).
-func can_toggle_rage() -> bool:
-	return not practice and phase == Phase.AIM and ammo == Ammo.NORMAL and not spread and rage[active] == MAX_RAGE
+## Why an item or Pow cannot be used now. The HUD greys out CONFLICT with a lock and only fades the rest.
+enum Block { NONE, PHASE, OFF, USED, CHARGES, CONFLICT, STAMINA }
 
 
-func toggle_rage() -> bool:
-	if not can_toggle_rage():
+## Pow (SD-07 D1–D2, like DDTank41 UseSpecialSkill): spends the whole bar at once and cannot be cancelled.
+## x3 and the ammo items exclude it in either order; +1, +2 and damage items stay usable before or after.
+func can_use_rage() -> bool:
+	return rage_block() == Block.NONE
+
+
+func rage_block() -> Block:
+	if practice or phase != Phase.AIM:
+		return Block.PHASE
+	if rage_armed:
+		return Block.USED
+	if not rage_conflicts().is_empty():
+		return Block.CONFLICT
+	return Block.NONE if rage[active] == MAX_RAGE else Block.STAMINA
+
+
+## Used items that keep Pow off: x3 and any ammo item.
+func rage_conflicts() -> Array[int]:
+	var found: Array[int] = []
+	if spread:
+		found.append(Item.TRIPLE)
+	if ammo != Ammo.NORMAL:
+		found.append(ammo_item())
+	return found
+
+
+func use_rage() -> bool:
+	if not can_use_rage():
 		return false
-	rage_armed = not rage_armed
+	rage_armed = true
+	rage[active] = 0
 	return true
 
 
-func item_selected(item: int) -> bool:
+## True once the active seat has used the item this turn.
+func item_used(item: int) -> bool:
 	match item:
-		Item.PLUS_ONE:
-			return extra_shots == 1
-		Item.PLUS_TWO:
-			return extra_shots == 2
+		Item.PLUS_ONE, Item.PLUS_TWO:
+			return item in extra_items
 		Item.TRIPLE:
 			return spread
 	if AMMO_ITEMS.has(item):
 		return ammo == AMMO_ITEMS[item]
 	return item in damage_items
+
+
+## Times the item was used this turn: +1 and +2 may be used twice (SD-07 D7b, like DDTank41).
+func item_uses(item: int) -> int:
+	if item == Item.PLUS_ONE or item == Item.PLUS_TWO:
+		return extra_items.count(item)
+	return int(item_used(item))
+
+
+## Uses of the +1/+2/x3 group this turn; DDTank41 allows two (CheckCanUseItem, pushUseProp).
+func extra_group_uses() -> int:
+	return extra_items.size() + int(spread)
 
 
 ## The item that loaded the current ammo, or -1 for a normal bullet.
@@ -632,74 +673,107 @@ func balloon_box() -> Rect2:
 	return Rect2(balloon + BALLOON_BOX.position, BALLOON_BOX.size)
 
 
-## Selecting an item spends its stamina at once; deselecting it while aiming refunds it.
-## Picking +1 while +2 is selected (or Freeze while Teleport is) swaps them.
-func can_toggle_item(item: int) -> bool:
+## SD-07 (2026-12-15): using an item is final. Stamina goes at once, nothing is refunded, and an item that
+## would undo or waste one already used is blocked (see docs/plan/sd-07-item-use-immediate.md).
+func can_use_item(item: int) -> bool:
+	return item_block(item) == Block.NONE
+
+
+func item_block(item: int) -> Block:
 	if phase != Phase.AIM or item < 0 or item >= ITEM_COSTS.size():
-		return false
+		return Block.PHASE
 	# The room switch covers +1/+2/x3/Freeze/Teleport/Nuclear; damage items replace the old skill and stay on.
 	if not items_enabled and not DAMAGE_BONUS.has(item):
-		return false
-	if item_selected(item):
-		return true
+		return Block.OFF
 	if practice and (not skills_enabled or AMMO_ITEMS.has(item)):
-		return false
+		return Block.OFF
+	var repeatable := item == Item.PLUS_ONE or item == Item.PLUS_TWO
+	if item_used(item) and (not repeatable or extra_group_uses() >= 2):
+		return Block.USED
 	if charges_left(item) == 0:
-		return false
-	if DAMAGE_BONUS.has(item):
-		return ammo == Ammo.NORMAL and stamina[active] >= item_cost(item)
-	var refund := 0
-	match item:
-		Item.PLUS_ONE, Item.PLUS_TWO:
-			if ammo != Ammo.NORMAL:
-				return false
-			if extra_shots > 0:
-				refund = item_cost(Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO)
-		Item.TRIPLE:
-			if ammo != Ammo.NORMAL or rage_armed:
-				return false
-		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
-			if extra_shots > 0 or spread or not damage_items.is_empty() or rage_armed:
-				return false
-			if ammo != Ammo.NORMAL:
-				refund = item_cost(ammo_item())
-	return stamina[active] + refund >= item_cost(item)
+		return Block.CHARGES
+	if not item_conflicts(item).is_empty():
+		return Block.CONFLICT
+	if stamina[active] < item_cost(item):
+		return Block.STAMINA
+	return Block.NONE
 
 
-func toggle_item(item: int) -> bool:
-	if not can_toggle_item(item):
+## Used items (and BUFF_RAGE for Pow) that keep this item off this turn. Freeze and Bay replace the shot,
+## so they go alone; Nuclear goes with +1/+2/x3/damage like DDTank41's atom bomb but never with Pow.
+func item_conflicts(item: int) -> Array[int]:
+	var found: Array[int] = []
+	var swaps_shot := ammo == Ammo.FREEZE or ammo == Ammo.TELEPORT
+	match item:
+		Item.PLUS_ONE, Item.PLUS_TWO, Item.TRIPLE:
+			if extra_group_uses() >= 2:
+				for used in extra_items:
+					if not used in found:
+						found.append(used)
+				if spread:
+					found.append(Item.TRIPLE)
+			if item == Item.TRIPLE and rage_armed:
+				found.append(BUFF_RAGE)
+			if swaps_shot:
+				found.append(ammo_item())
+		Item.FREEZE, Item.TELEPORT:
+			for used in extra_items:
+				if not used in found:
+					found.append(used)
+			if spread:
+				found.append(Item.TRIPLE)
+			found.append_array(damage_items)
+			if rage_armed:
+				found.append(BUFF_RAGE)
+			if ammo != Ammo.NORMAL and ammo != AMMO_ITEMS[item]:
+				found.append(ammo_item())
+		Item.NUCLEAR:
+			if rage_armed:
+				found.append(BUFF_RAGE)
+			if swaps_shot:
+				found.append(ammo_item())
+		_:
+			if swaps_shot:
+				found.append(ammo_item())
+	return found
+
+
+## Spends the item for the shot being aimed. Charges, the Bay recharge and a balloon's free use go now too.
+func use_item(item: int) -> bool:
+	if not can_use_item(item):
 		return false
-	if DAMAGE_BONUS.has(item):
-		if item_selected(item):
-			damage_items.erase(item)
-			stamina[active] += item_cost(item)
-		else:
-			damage_items.append(item)
-			stamina[active] -= item_cost(item)
-		return true
-	if item_selected(item):
-		stamina[active] += item_cost(item)
-		match item:
-			Item.PLUS_ONE, Item.PLUS_TWO:
-				extra_shots = 0
-			Item.TRIPLE:
-				spread = false
-			_:
-				ammo = Ammo.NORMAL
-		return true
+	stamina[active] -= item_cost(item)
+	if free_item[active] == item:
+		events.append({"type": "free_item_used", "player": active, "item": item})
+		free_item[active] = -1
 	match item:
 		Item.PLUS_ONE, Item.PLUS_TWO:
-			if extra_shots > 0:
-				stamina[active] += item_cost(Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO)
-			extra_shots = 1 if item == Item.PLUS_ONE else 2
+			extra_items.append(item)
+			extra_shots += 1 if item == Item.PLUS_ONE else 2
 		Item.TRIPLE:
 			spread = true
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
-			if ammo != Ammo.NORMAL:
-				stamina[active] += item_cost(ammo_item())
 			ammo = AMMO_ITEMS[item]
-	stamina[active] -= item_cost(item)
+			if item == Item.TELEPORT:
+				# The built-in Bay is used first when ready; a bought charge is spent only while it recharges.
+				# Either way the built-in recharge restarts.
+				if purchased_items and teleport_turns_left(active) > 0:
+					item_charges[active][Item.TELEPORT] -= 1
+				teleport_ready_turn[active] = turn + TELEPORT_RECHARGE_TURNS
+			else:
+				item_charges[active][item] -= 1
+		_:
+			damage_items.append(item)
 	return true
+
+
+## Damage share of each bullet from the +1/+2 items used: 0.9 per +1 and 0.6 per +2, multiplied
+## like DDTank41 AddAttackSpell's CurrentShootMinus.
+func extra_shot_scale() -> float:
+	var scale := 1.0
+	for item in extra_items:
+		scale *= EXTRA_SHOT_ITEM_SCALE[item]
+	return scale
 
 
 func pow_spread() -> bool:
@@ -719,29 +793,15 @@ func fire(angle: float, power: float) -> void:
 	_volley_ammo = ammo
 	_volley_path.clear()
 	_volley_damage = 0
-	if free_item[active] >= 0 and item_selected(free_item[active]):
-		events.append({"type": "free_item_used", "player": active, "item": free_item[active]})
-		free_item[active] = -1
 	_lock_shot_buffs()
-	_volley_scale = EXTRA_SHOT_SCALE[extra_shots] * (SPREAD_SCALE if spread else 1.0)
+	_volley_scale = extra_shot_scale() * (SPREAD_SCALE if spread else 1.0)
 	_volley_round = 0
 	_round_steps = 0
 	_flight_step_progress = 0
 	rounds_left = extra_shots
-	if ammo == Ammo.TELEPORT:
-		# The built-in Bay is used first when ready; a bought charge is spent only while it recharges.
-		# Either way the built-in recharge restarts.
-		if purchased_items and teleport_turns_left(active) > 0:
-			item_charges[active][Item.TELEPORT] -= 1
-		teleport_ready_turn[active] = turn + TELEPORT_RECHARGE_TURNS
-	elif purchased_items and ammo != Ammo.NORMAL:
-		item_charges[active][ammo_item()] -= 1
-	elif ammo != Ammo.NORMAL:
-		item_charges[active][ammo_item()] -= 1
 	if practice:
 		shots += 1
-	if rage_armed:
-		rage[active] = 0
+	# Charges, the Bay recharge, the free item and a Pow's bar were all spent by use_item / use_rage.
 	if not practice:
 		rage[active] = mini(MAX_RAGE, rage[active] + SHOT_RAGE)
 	phase = Phase.FLIGHT
@@ -750,8 +810,7 @@ func fire(angle: float, power: float) -> void:
 
 func _lock_shot_buffs() -> void:
 	shot_buffs.clear()
-	if extra_shots > 0:
-		shot_buffs.append(Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO)
+	shot_buffs.append_array(extra_items)
 	if spread:
 		shot_buffs.append(Item.TRIPLE)
 	if ammo != Ammo.NORMAL:
@@ -1272,6 +1331,7 @@ func _end_volley() -> void:
 
 
 func _clear_loadout() -> void:
+	extra_items.clear()
 	extra_shots = 0
 	spread = false
 	ammo = Ammo.NORMAL
@@ -1395,7 +1455,7 @@ func pass_turn() -> bool:
 	return true
 
 
-## timed_out covers both a missed deadline and a voluntary pass: items return, skills already paid count.
+## timed_out covers both a missed deadline and a voluntary pass: nothing used is refunded (SD-07 D3).
 func _next_turn(timed_out := false) -> void:
 	last_aim_wind[active] = wind
 	# Only the volley that ends this turn can float a balloon; a pass or a timeout deals nothing.
@@ -1403,8 +1463,9 @@ func _next_turn(timed_out := false) -> void:
 	_volley_damage = 0
 	var spent := _volley_spent
 	if timed_out:
-		_refund_items()
+		# SD-07 D3: items and Pow used before a pass or a timeout are lost, and their stamina still counts.
 		spent = item_spent()
+		_clear_loadout()
 	delay[active] += turn_delay(active, spent)
 	_volley_spent = 0
 	if turn >= MAX_TURNS:
@@ -1454,18 +1515,6 @@ func _lower_delay(delays: PackedInt32Array, previous: int) -> int:
 	if delays[0] == delays[1]:
 		return 1 - previous
 	return 0 if delays[0] < delays[1] else 1
-
-
-func _refund_items() -> void:
-	if extra_shots > 0:
-		stamina[active] += item_cost(Item.PLUS_ONE if extra_shots == 1 else Item.PLUS_TWO)
-	if spread:
-		stamina[active] += item_cost(Item.TRIPLE)
-	if ammo != Ammo.NORMAL:
-		stamina[active] += item_cost(ammo_item())
-	for item in damage_items:
-		stamina[active] += item_cost(item)
-	_clear_loadout()
 
 
 func _pass_turn(next: int) -> void:

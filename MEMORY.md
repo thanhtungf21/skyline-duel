@@ -4,6 +4,8 @@
 
 ## Tiếp tục từ đây
 
+- **SD-07 · Dùng đạo cụ là chốt ngay (2026-12-15)** — Đã làm trên nhánh hiện tại, chưa commit ([kế hoạch](docs/plan/sd-07-item-use-immediate.md#kết-quả-triển-khai)). Tệp của phiên này: `battle/match_rules.gd`, `battle/arena.gd` (chỉ phần `_use_item`/`_use_rage`/`_affordable`, phần `bay_equipped`/`launch_flash.pow` là của phiên khác), `ui/match_hud.gd`, `ui/item_icon.gd`, `ui/grayscale.gdshader`, `tests/match_rules_items.gd`, `tests/ui_smoke.gd` (phần đạo cụ), `tests/hud_ruler_readout.gd`, `tools/captures/sd07_dao_cu_khoa.gd`, tài liệu luật. Còn: chơi thử, cân bằng.
+
 - **Phản hồi chơi thử 2026-12-14 · SD-02/05/09/11/12** — Mười mục về góc, bò và va chạm, trang phục, Sấm Sét, hiệu ứng ném bay, kết quả 1 HP và cỡ nhân vật Sảnh đang chờ tái hiện và sửa. [Danh sách và tiêu chí](docs/STATUS.md#phản-hồi-chơi-thử-2026-12-14). Ca hòa 1 HP và vùng đo 70% đã chốt và sửa; còn nhóm SD-11 hình.
 
 - **Ưu tiên gameplay (2026-12-14)** — Hoàn thiện cơ chế trận trước, các tính năng khác giữ ở mức bản mẫu (đóng băng Khảm nạm, Dát vàng, pet, nội dung mới, Bot nhiều mức, 2v2, PvE, ranked, backend ngoài trận). Làm theo thứ tự: chơi thử desktop mốc 1–2, hố và rơi trên hai sân PNG, Delay đọc được ở HUD, cân bằng chờ chơi thử, GM-8b–d, lún thân quỳ MB-21; song song thử một phát bắn qua `MatchRules` và chốt D8. [Quyết định](docs/plan/README.md#đã-chốt) · Lỗi Hợp thành khi chuyển Ống gió đã sửa (`2d34da7`).

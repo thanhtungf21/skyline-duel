@@ -557,7 +557,7 @@ func _build_dock_stats(dock: Panel) -> void:
 		rage_button.add_theme_stylebox_override(key, StyleBoxEmpty.new())
 	rage_button.focus_mode = Control.FOCUS_NONE
 	rage_button.toggle_mode = true
-	rage_button.tooltip_text = "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí. Bấm lại để hủy. Phím Q."
+	rage_button.tooltip_text = "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí. Bật là tiêu hết thanh, không hủy được. Phím Q."
 	rage_button.pressed.connect(func() -> void: rage_requested.emit())
 	rage_button.mouse_entered.connect(rage_face.queue_redraw)
 	rage_button.mouse_exited.connect(rage_face.queue_redraw)
@@ -683,7 +683,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		skills_toggle.disabled = not aiming
 		wind_button.disabled = not aiming
 	else:
-		rage_button.disabled = not state.can_toggle_rage()
+		rage_button.disabled = not state.can_use_rage()
+		rage_button.tooltip_text = _rage_tooltip(state)
 		rage_button.text = "Nộ\n%d%%" % state.rage[state.active]
 		rage_button.set_pressed_no_signal(state.rage_armed)
 		pass_button.disabled = not state.can_pass_turn() or charging
@@ -777,25 +778,20 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		var button := item_buttons[item]
 		if button == null:
 			continue
-		var chosen := state.item_selected(item)
-		button.disabled = not state.can_toggle_item(item)
+		var chosen := state.item_used(item)
+		var block := state.item_block(item)
+		button.disabled = block != Rules.Block.NONE
 		var charges := state.charges_left(item)
-		_set_tool_active(button, chosen)
+		_set_tool_active(button, chosen, block)
 		var blocked := ""
-		if button.disabled:
-			if state.purchased_items and Rules.AMMO_ITEMS.has(item) and item != Rules.Item.TELEPORT and charges == 0:
-				var carried: bool = carried_loadouts.size() == 2 and item in carried_loadouts[state.active]
-				blocked = "Đã dùng hết." if carried else "Không mang theo."
-			elif item == Rules.Item.TELEPORT and charges == 0:
-				blocked = "Hồi sau %d lượt nữa." % state.teleport_turns_left(state.active)
-			elif charges == 0:
-				blocked = "Hết lượt dùng."
-			elif not aiming:
-				blocked = "Chỉ chọn khi đang ngắm."
-			elif state.stamina[state.active] < state.item_cost(item):
-				blocked = _stamina_shortfall(state, item)
-			else:
-				blocked = "Đang có hỗ trợ xung đột."
+		if block == Rules.Block.CHARGES and state.purchased_items and Rules.AMMO_ITEMS.has(item) and item != Rules.Item.TELEPORT \
+				and not chosen:
+			var carried: bool = carried_loadouts.size() == 2 and item in carried_loadouts[state.active]
+			blocked = "Đã dùng hết." if carried else "Không mang theo."
+		elif block == Rules.Block.CHARGES and item == Rules.Item.TELEPORT and not chosen:
+			blocked = "Hồi sau %d lượt nữa." % state.teleport_turns_left(state.active)
+		else:
+			blocked = _block_text(state, item, block)
 		var shortcut := _combat_shortcut(item)
 		var key_hint := " · Phím %s" % shortcut if not shortcut.is_empty() else ""
 		button.tooltip_text = "%s%s · %s. %s" % [ITEM_EFFECTS[item], key_hint, _cost_text(state, item), blocked]
@@ -1013,13 +1009,13 @@ func _build_help(items_enabled: bool) -> void:
 	else:
 		controls.insert(4, "← →    Di chuyển, 1 thể lực mỗi bước")
 		if items_enabled:
-			controls.append("1–3    Chọn +2, x3, +1")
-			controls.append("Ô mang theo / F    Chọn đạo cụ / Bay")
-		controls.append_array(["Q    Bật hoặc hủy Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE,
+			controls.append("1–3    Dùng +2, x3, +1")
+			controls.append("Ô mang theo / F    Dùng đạo cụ / Bay")
+		controls.append_array(["Q    Bật Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE,
 			"V    Xem đối thủ / về chỗ mình", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append("Mỗi lượt có %d thể lực, thêm 1 cho mỗi 30 Nhanh. Thể lực đã tiêu làm lượt sau đến chậm hơn." % Rules.MAX_STAMINA)
 		if items_enabled:
-			rules.append("Kỹ năng và hỗ trợ trận dùng chung thể lực. Bỏ chọn trước khi bắn để hoàn lại.")
+			rules.append("Kỹ năng và hỗ trợ trận dùng chung thể lực. Bấm là dùng, không hoàn.")
 	rules.append("Các mức tăng sát thương cộng dồn với nhau và với Nộ. Rê ô để xem phí thể lực.")
 	if not practice:
 		rules.append("Khiên · %d: giảm 50%% sát thương nhận tới lượt sau." % Rules.SKILL_COSTS[Rules.Skill.GUARD])
@@ -1027,7 +1023,7 @@ func _build_help(items_enabled: bool) -> void:
 		rules.append_array([
 			"+1 · %d: thêm 1 lượt, mỗi viên 90%%." % costs[Rules.Item.PLUS_ONE],
 			"+2 · %d: thêm 2 lượt, mỗi viên 60%%." % costs[Rules.Item.PLUS_TWO],
-			"x3 · %d: tỏa 3 tia, mỗi tia 50%%. Đi kèm +1 hoặc +2." % costs[Rules.Item.TRIPLE],
+			"x3 · %d: tỏa 3 tia, mỗi tia 50%%. Tối đa 2 món nhóm +1/+2/x3." % costs[Rules.Item.TRIPLE],
 		])
 		if not practice:
 			rules.append_array([
@@ -1112,7 +1108,7 @@ func _refresh_buffs(state: Rules) -> void:
 	var locked := state.phase == Rules.Phase.FLIGHT and not state.shot_buffs.is_empty()
 	var shown := {}
 	for item: int in COMBAT_ORDER + [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR]:
-		shown[buff_items[item]] = item in state.shot_buffs if locked else state.item_selected(item)
+		shown[buff_items[item]] = item in state.shot_buffs if locked else state.item_used(item)
 	shown[buff_guard] = Rules.BUFF_GUARD in state.shot_buffs if locked else state.guarding[state.active]
 	shown[buff_rage] = Rules.BUFF_RAGE in state.shot_buffs if locked else state.rage_armed
 	var want: bool = shown.values().has(true) and state.phase != Rules.Phase.FINISHED
@@ -1329,27 +1325,66 @@ func _refresh_damage_items(state: Rules) -> void:
 	for slot in range(damage_buttons.size()):
 		var item: int = DAMAGE_ITEMS[slot]
 		var button := damage_buttons[slot]
-		var chosen := state.item_selected(item)
-		button.disabled = not state.can_toggle_item(item)
-		_set_tool_active(button, chosen)
-		var reason := ""
-		if button.disabled and not chosen:
-			if state.ammo != Rules.Ammo.NORMAL:
-				reason = " Không dùng cùng Băng hoặc Bay."
-			elif state.stamina[state.active] < state.item_cost(item):
-				reason = " " + _stamina_shortfall(state, item)
-			else:
-				reason = " Chỉ chọn khi đang ngắm."
+		var block := state.item_block(item)
+		button.disabled = block != Rules.Block.NONE
+		_set_tool_active(button, state.item_used(item), block)
+		var reason := _block_text(state, item, block)
+		if not reason.is_empty():
+			reason = " " + reason
 		button.tooltip_text = "%s sát thương lên đối thủ cho mọi viên của phát này. Cộng dồn với món còn lại và Nộ. %s. Phím %s. Hệ số hiện tại ×%s.%s" % [
 			ITEM_TITLES[item], _cost_text(state, item), _combat_shortcut(item), String.num(total, 2), reason]
 
 
-func _set_tool_active(button: Button, active: bool) -> void:
+## A used slot keeps the selected style (and, once it cannot be used again, stays pressed and disabled).
+## A slot that another used item locks out turns black and white with a padlock; other blocks only fade.
+func _set_tool_active(button: Button, active: bool, block := Rules.Block.NONE) -> void:
 	button.set_pressed_no_signal(active)
 	var numbered := button.get_parent() == combat_panel
 	button.add_theme_stylebox_override("disabled", (selected_combat_tool if active else disabled_combat_tool) if numbered else (selected_tool if active else disabled_tool))
 	var icon := button.get_child(0) as ItemIcon
-	icon.set_dimmed(button.disabled and not active)
+	var locked := block == Rules.Block.CONFLICT and not active
+	icon.set_locked(locked)
+	icon.set_dimmed(button.disabled and not active and not locked)
+
+
+## Why a slot cannot be used, for its tooltip; empty when it can.
+func _block_text(state: Rules, item: int, block: Rules.Block) -> String:
+	match block:
+		Rules.Block.USED:
+			var uses := state.item_uses(item)
+			return "Đã dùng %d lần trong lượt này." % uses if uses > 1 else "Đã dùng trong lượt này."
+		Rules.Block.CHARGES:
+			return "Hết lượt dùng."
+		Rules.Block.CONFLICT:
+			return "Không dùng cùng %s." % _conflict_names(state.item_conflicts(item))
+		Rules.Block.STAMINA:
+			return _stamina_shortfall(state, item)
+		Rules.Block.OFF:
+			return "Đang tắt trong phòng này."
+		Rules.Block.PHASE:
+			return "Chỉ dùng khi đang ngắm."
+	if state.item_uses(item) == 1:
+		return "Đã dùng 1 lần, dùng thêm được 1 lần."
+	return ""
+
+
+func _conflict_names(items: Array[int]) -> String:
+	var names: Array[String] = []
+	for used in items:
+		names.append("Pow" if used == Rules.BUFF_RAGE else ITEM_TITLES[used])
+	return ", ".join(names)
+
+
+func _rage_tooltip(state: Rules) -> String:
+	var text := "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí. Bật là tiêu hết thanh, không hủy được. Phím Q."
+	match state.rage_block():
+		Rules.Block.USED:
+			text += " Đã bật trong lượt này."
+		Rules.Block.CONFLICT:
+			text += " Không dùng cùng %s." % _conflict_names(state.rage_conflicts())
+		Rules.Block.STAMINA:
+			text += " Nộ chưa đầy."
+	return text
 
 
 func _process(delta: float) -> void:

@@ -1,0 +1,482 @@
+[
+  {
+    "frame": "male",
+    "hair": "",
+    "hat": "",
+    "height": 49.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_short",
+    "hat": "",
+    "height": 49.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_tousled",
+    "hat": "",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_bob",
+    "hat": "",
+    "height": 51.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_swept",
+    "hat": "",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_short",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_tousled",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_bob",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_swept",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "male",
+    "hair": "",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_short",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_tousled",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_bob",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_swept",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_short",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_tousled",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_bob",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_swept",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_short",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_tousled",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_bob",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_swept",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "male",
+    "hair": "",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_short",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_tousled",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_bob",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_swept",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_short",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_tousled",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_bob",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_swept",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "male",
+    "hair": "",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_short",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_tousled",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_bob",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "male",
+    "hair": "hair_swept",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "",
+    "hat": "",
+    "height": 51.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_short",
+    "hat": "",
+    "height": 49.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_tousled",
+    "hat": "",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_bob",
+    "hat": "",
+    "height": 51.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_swept",
+    "hat": "",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_short",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_tousled",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_bob",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_swept",
+    "hat": "hat_cloud_cap",
+    "height": 51.0
+  },
+  {
+    "frame": "female",
+    "hair": "",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_short",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_tousled",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_bob",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_swept",
+    "hat": "hat_aviator",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_short",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_tousled",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_bob",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_swept",
+    "hat": "hat_captain",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_short",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_tousled",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_bob",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_swept",
+    "hat": "hat_chieftain",
+    "height": 63.0
+  },
+  {
+    "frame": "female",
+    "hair": "",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_short",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_tousled",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_bob",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_swept",
+    "hat": "piece_outfit_male_pilot_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_short",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_tousled",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_bob",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_swept",
+    "hat": "piece_outfit_male_courier_hat",
+    "height": 52.0
+  },
+  {
+    "frame": "female",
+    "hair": "",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_short",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_tousled",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_bob",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  },
+  {
+    "frame": "female",
+    "hair": "hair_swept",
+    "hat": "piece_outfit_male_captain_hat",
+    "height": 53.0
+  }
+]

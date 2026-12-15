@@ -1,0 +1,779 @@
+{
+  "compared": [
+    {
+      "tier": 1,
+      "concept_d": 126.16189956665085,
+      "godot_d": 127.103021276596,
+      "concept_center": 168.05782127380388,
+      "godot_center": 167.497619628906
+    },
+    {
+      "tier": 2,
+      "concept_d": 126.16189956665085,
+      "godot_d": 127.103021276596,
+      "concept_center": 168.05782127380388,
+      "godot_center": 167.497619628906
+    },
+    {
+      "tier": 3,
+      "concept_d": 126.16189956665085,
+      "godot_d": 127.103021276596,
+      "concept_center": 168.05782127380388,
+      "godot_center": 167.497619628906
+    }
+  ],
+  "fits": {
+    "cua-hang-640-12": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        80,
+        92,
+        141,
+        153
+      ],
+      "lod": 256
+    },
+    "cua-hang-640-5": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        79,
+        91,
+        141,
+        153
+      ],
+      "lod": 256
+    },
+    "cua-hang-640-9": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        79,
+        91,
+        141,
+        153
+      ],
+      "lod": 256
+    },
+    "cua-hang-960-12": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        119,
+        137,
+        211,
+        229
+      ],
+      "lod": 256
+    },
+    "cua-hang-960-5": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        119,
+        137,
+        211,
+        229
+      ],
+      "lod": 256
+    },
+    "cua-hang-960-9": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        119,
+        137,
+        211,
+        229
+      ],
+      "lod": 256
+    },
+    "ghe-lon-640-12": {
+      "overflow_px": [
+        5,
+        2,
+        4,
+        0
+      ],
+      "tag_overlap_px2": 657,
+      "rotation_bounds": [
+        18,
+        65,
+        132,
+        179
+      ],
+      "lod": 256
+    },
+    "ghe-lon-640-12-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        29,
+        92,
+        121,
+        184
+      ],
+      "lod": 256
+    },
+    "ghe-lon-640-5": {
+      "overflow_px": [
+        5,
+        3,
+        5,
+        0
+      ],
+      "tag_overlap_px2": 640,
+      "rotation_bounds": [
+        18,
+        64,
+        133,
+        179
+      ],
+      "lod": 256
+    },
+    "ghe-lon-640-5-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        29,
+        92,
+        121,
+        184
+      ],
+      "lod": 256
+    },
+    "ghe-lon-640-9": {
+      "overflow_px": [
+        5,
+        3,
+        5,
+        0
+      ],
+      "tag_overlap_px2": 540,
+      "rotation_bounds": [
+        18,
+        64,
+        133,
+        179
+      ],
+      "lod": 256
+    },
+    "ghe-lon-640-9-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        29,
+        92,
+        121,
+        184
+      ],
+      "lod": 256
+    },
+    "ghe-lon-960-12": {
+      "overflow_px": [
+        6,
+        3,
+        7,
+        0
+      ],
+      "tag_overlap_px2": 1452,
+      "rotation_bounds": [
+        28,
+        97,
+        199,
+        268
+      ],
+      "lod": 256
+    },
+    "ghe-lon-960-12-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        45,
+        139,
+        181,
+        275
+      ],
+      "lod": 256
+    },
+    "ghe-lon-960-5": {
+      "overflow_px": [
+        7,
+        3,
+        7,
+        0
+      ],
+      "tag_overlap_px2": 1501,
+      "rotation_bounds": [
+        27,
+        97,
+        199,
+        269
+      ],
+      "lod": 256
+    },
+    "ghe-lon-960-5-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        44,
+        138,
+        182,
+        276
+      ],
+      "lod": 256
+    },
+    "ghe-lon-960-9": {
+      "overflow_px": [
+        6,
+        2,
+        6,
+        0
+      ],
+      "tag_overlap_px2": 1199,
+      "rotation_bounds": [
+        28,
+        98,
+        198,
+        268
+      ],
+      "lod": 256
+    },
+    "ghe-lon-960-9-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        45,
+        139,
+        181,
+        275
+      ],
+      "lod": 256
+    },
+    "ghe-nho-640-12": {
+      "overflow_px": [
+        0,
+        3,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 618,
+      "rotation_bounds": [
+        25,
+        81,
+        125,
+        181
+      ],
+      "lod": 256
+    },
+    "ghe-nho-640-12-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        36,
+        109,
+        114,
+        187
+      ],
+      "lod": 256
+    },
+    "ghe-nho-640-5": {
+      "overflow_px": [
+        0,
+        3,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 586,
+      "rotation_bounds": [
+        25,
+        81,
+        126,
+        182
+      ],
+      "lod": 256
+    },
+    "ghe-nho-640-5-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        36,
+        109,
+        114,
+        187
+      ],
+      "lod": 256
+    },
+    "ghe-nho-640-9": {
+      "overflow_px": [
+        0,
+        3,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 500,
+      "rotation_bounds": [
+        25,
+        81,
+        126,
+        182
+      ],
+      "lod": 256
+    },
+    "ghe-nho-640-9-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        36,
+        109,
+        114,
+        187
+      ],
+      "lod": 256
+    },
+    "ghe-nho-960-12": {
+      "overflow_px": [
+        0,
+        3,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 1342,
+      "rotation_bounds": [
+        39,
+        123,
+        188,
+        272
+      ],
+      "lod": 256
+    },
+    "ghe-nho-960-12-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        54,
+        163,
+        171,
+        280
+      ],
+      "lod": 256
+    },
+    "ghe-nho-960-5": {
+      "overflow_px": [
+        0,
+        5,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 1363,
+      "rotation_bounds": [
+        37,
+        121,
+        189,
+        273
+      ],
+      "lod": 256
+    },
+    "ghe-nho-960-5-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        54,
+        163,
+        171,
+        280
+      ],
+      "lod": 256
+    },
+    "ghe-nho-960-9": {
+      "overflow_px": [
+        0,
+        4,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 1114,
+      "rotation_bounds": [
+        38,
+        122,
+        188,
+        272
+      ],
+      "lod": 256
+    },
+    "ghe-nho-960-9-vua": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        55,
+        164,
+        170,
+        279
+      ],
+      "lod": 256
+    },
+    "nhan-vat-640-12": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        32,
+        97,
+        125,
+        190
+      ],
+      "lod": 256
+    },
+    "nhan-vat-640-5": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        32,
+        97,
+        125,
+        190
+      ],
+      "lod": 256
+    },
+    "nhan-vat-640-9": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        32,
+        97,
+        125,
+        190
+      ],
+      "lod": 256
+    },
+    "nhan-vat-960-12": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        49,
+        146,
+        186,
+        283
+      ],
+      "lod": 256
+    },
+    "nhan-vat-960-5": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        48,
+        145,
+        187,
+        284
+      ],
+      "lod": 256
+    },
+    "nhan-vat-960-9": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        49,
+        146,
+        186,
+        283
+      ],
+      "lod": 256
+    },
+    "tui-640-12": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        134,
+        69,
+        219,
+        154
+      ],
+      "lod": 256
+    },
+    "tui-640-5": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        134,
+        69,
+        220,
+        155
+      ],
+      "lod": 256
+    },
+    "tui-640-9": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        135,
+        70,
+        219,
+        154
+      ],
+      "lod": 256
+    },
+    "tui-960-12": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        201,
+        104,
+        328,
+        231
+      ],
+      "lod": 256
+    },
+    "tui-960-5": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        201,
+        103,
+        330,
+        232
+      ],
+      "lod": 256
+    },
+    "tui-960-9": {
+      "overflow_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tag_overlap_px2": 0,
+      "rotation_bounds": [
+        202,
+        104,
+        329,
+        231
+      ],
+      "lod": 256
+    }
+  },
+  "rotation": [
+    {
+      "tier": 1,
+      "part": 0,
+      "expected_deg_at_1s": 16.364,
+      "measured_deg_at_1s": 16.36,
+      "error_deg": 0.004
+    },
+    {
+      "tier": 2,
+      "part": 0,
+      "expected_deg_at_1s": 25.714,
+      "measured_deg_at_1s": 25.71,
+      "error_deg": 0.004
+    },
+    {
+      "tier": 3,
+      "part": 0,
+      "expected_deg_at_1s": -40,
+      "measured_deg_at_1s": -40.0,
+      "error_deg": 0.0
+    },
+    {
+      "tier": 3,
+      "part": 1,
+      "expected_deg_at_1s": 40,
+      "measured_deg_at_1s": 40.0,
+      "error_deg": 0.0
+    }
+  ],
+  "gif": {
+    "tui-5": {
+      "frames": 180,
+      "milliseconds": 6000,
+      "pix": [
+        186,
+        198
+      ]
+    },
+    "tui-9": {
+      "frames": 180,
+      "milliseconds": 6000,
+      "pix": [
+        186,
+        198
+      ]
+    },
+    "tui-12": {
+      "frames": 270,
+      "milliseconds": 9000,
+      "pix": [
+        186,
+        198
+      ]
+    },
+    "ghe-nho-5": {
+      "frames": 180,
+      "milliseconds": 6000,
+      "pix": [
+        186,
+        218
+      ]
+    },
+    "ghe-nho-9": {
+      "frames": 180,
+      "milliseconds": 6000,
+      "pix": [
+        186,
+        218
+      ]
+    },
+    "ghe-nho-12": {
+      "frames": 270,
+      "milliseconds": 9000,
+      "pix": [
+        186,
+        218
+      ]
+    }
+  }
+}

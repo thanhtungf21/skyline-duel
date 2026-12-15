@@ -99,6 +99,8 @@ Các mục sau là quan sát của người chơi, chưa xác minh nguyên nhân
 
 ## Bàn giao
 
+- **2026-12-15 · SD-09 · Sân dây ba tầng (tên tạm)** — Phân tích map DDTank41 1024 (chỉ cơ chế), dựng khối ba tầng dây 18 px, một trụ giữa, hai hướng A (trụ đặc) và B (trụ chỉ ở tầng 1); công cụ 0 lỗi, lệch lực 1%. Đo bắn chéo tầng: A chỉ tầng 1 đánh được nhau, B mở cùng tầng nhưng hẹp. Người dùng chê dây thô cứng: **ghi lại, chưa sửa**; làm lại đường dây trước khi chọn A/B, rồi đặt tên gốc và viết brief Codex. [Phân tích và việc còn mở](design/map-day-dien-phan-tich.md#việc-còn-mở-dây-thô-cứng) · hồ sơ `captures/2026-12-15/sd-09-map-day-dien/`
+
 - **2026-12-14 · Phản hồi chơi thử** — Đã ghi mười vấn đề và tiêu chí kiểm tra tại [danh sách trên](#phản-hồi-chơi-thử-2026-12-14). Chưa tái hiện, sửa hay chạy kiểm thử; làm rõ ca hòa 1 HP và vùng đo 70% khi bắt đầu hai mục đó.
 
 - **2026-12-14 · SD-02 · Pha 2 HUD đọc được khi ngắm và bắn (nhánh `sd-02/hud-pha-2`, đã merge vào `dev`)** — Xong 2.1–2.4: chip Hiệp trước nằm giữa mũi gió và ghế P2, không đè số đồng hồ (`31c82ed`); hai ghế ở cụm trên có vạch và số HP, ghế đang đi viền vàng, dock ghi HP hiện tại/tối đa (`45607d7`); thước có chip % theo đầu thanh, mốc phát trước là nét đứt và tam giác rỗng, mốc tự đặt là tam giác đỏ, lời nhắc giữ/thả nằm trong rãnh (`b113da3`); chữ quan trọng đạt 10 px ở 640×360, hộp hướng dẫn hết tràn, vùng bấm đúng sau phép co (`9472f61`). `ui_smoke`, `hud_wind_clock`, `hud_seats_hp`, `hud_ruler_readout`, `hud_readable_sizes` đạt. [Bằng chứng trước/sau](design/hub-and-hud.md#bằng-chứng-sd-02-pha-2-2026-12-14). Còn: chơi thử, tích ô pha 2 trong kế hoạch SD-02 (tệp chỉ có ở checkout chính). Dòng thông báo giữa sân còn khoảng 7 px ở 640, xem ở 3.3.

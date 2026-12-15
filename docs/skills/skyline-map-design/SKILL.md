@@ -67,6 +67,7 @@ Quy chuẩn:
   hiểm, khe phải thông xuống đáy ảnh.
 - **Đi bộ** từ điểm đứng tới giữa sân tốn khoảng 1,8–2 lượt thể lực; chỗ chặn chỉ ở nơi có ý.
 - Đất bất hoại (`nen-cung.png`) không được tràn qua khe (lỗi đã gặp: mây tròn lấn khe làm khe còn 16 px).
+- **Đường cong mềm** (dây, cầu võng, sườn): một đường có đạo hàm liên tục, không ghép đoạn làm trơn riêng. Độ dốc chỉ đổi dấu ở chỗ có ý; chênh độ dốc giữa hai cột 4 px liền nhau ≤ 0,15 (lỗi đã gặp: dây ghép smoothstep có 5 chỗ phẳng mỗi nhịp, bị chê thô cứng).
 
 Các bước:
 1. Script `dung-bo-cuc.py` vẽ `dat.png`, `nen-cung.png`, `chan.json`, `bo-cuc.json` (điểm đứng, khe, mốc).
@@ -206,3 +207,4 @@ Khi gặp vấn đề mới (người dùng chê, số đo sai, Codex làm lệc
 | 2026-12-11 | Đền | Sọc dọc ở viền hố thang (tích hợp) | Dải viền lấy u theo góc quanh tâm | Trải dải viền theo toạ độ sân (mục 7) |
 | 2026-12-11 | Đền | Vệt mảnh lơ lửng ở miệng hố | Mép mềm alpha ≤ 100 còn sót | Xoá mép mềm lơ lửng, giữ đất đặc (mục 7) |
 | 2026-12-11 | Tàu | Thẻ phòng chờ che toa, mây đè nhãn | Mặt sân thấp; mây gần z cao | `PREVIEW_LIFT`, mây gần z 0 ngoài trận (mục 7) |
+| 2026-12-15 | Dây (tên tạm) | Dây thô cứng, thiếu mềm mại | Đường ghép 6 đoạn smoothstep, độ dốc về 0 ở mỗi điểm nối | Đường cong mềm, đo chênh dốc giữa cột (mục 3) |

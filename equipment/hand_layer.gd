@@ -160,8 +160,34 @@ static func draw_held(canvas: CanvasItem, world: Transform2D, art: Dictionary, h
 		_draw_assembling(canvas, base, art, float(art.assemble), tint)
 		return
 	canvas.draw_set_transform_matrix(base)
+	if art.has("outline"):
+		# Pow rim (Sấm Sét charge): the item's silhouette in one colour, nudged round it by `outline_width`
+		# battle units, under the item.
+		var rim: Color = art.outline
+		var step := float(art.get("outline_width", 1.0)) / float(art.scale)
+		var shape := silhouette(texture)
+		for k in 8:
+			canvas.draw_texture(shape, -art.grip + Vector2.from_angle(TAU * k / 8.0) * step, Color(rim, rim.a * tint.a))
 	canvas.draw_texture(texture, -art.grip, tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+static var _silhouettes := {}
+
+
+## White copy of `texture` keeping only its alpha, cached per texture: modulated, it draws a flat rim.
+static func silhouette(texture: Texture2D) -> Texture2D:
+	var key := texture.get_rid()
+	if not _silhouettes.has(key):
+		var image := texture.get_image()
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		for y in image.get_height():
+			for x in image.get_width():
+				image.set_pixel(x, y, Color(1, 1, 1, image.get_pixel(x, y).a))
+		_silhouettes[key] = ImageTexture.create_from_image(image)
+	return _silhouettes[key]
 
 
 ## Pow lobes locking together (Boomerang): the texture splits into four quadrants round its centre that

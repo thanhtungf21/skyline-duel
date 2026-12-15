@@ -534,7 +534,6 @@ func _feet(index: int) -> Vector2:
 
 func _advance_rigs() -> void:
 	for index in range(2):
-		rigs[index].bay_equipped = match_state.ammo == MatchRules.Ammo.TELEPORT and (index == match_state.active or (match_state.phase == MatchRules.Phase.FLIGHT and index == volley_shooter))
 		var feet := _feet(index)
 		var distance := absf(feet.x - rig_feet[index].x) if match_state.phase == MatchRules.Phase.AIM and index == match_state.active else 0.0
 		rigs[index].advance_ground(MatchRules.STEP, match_state.health[index] > 0, distance)
@@ -843,7 +842,7 @@ func _consume_events() -> void:
 				if (id == "standard" or WeaponArt.ITEMS.has(id)) and match_state.flights[0].ammo == MatchRules.Ammo.NORMAL:
 					var flight: Dictionary = match_state.flights[match_state.flights.size() >> 1]
 					var duration := LIGHTNING_FLASH_DURATION if id == "lightning" else LAUNCH_FLASH_DURATION
-					launch_flash = {"id": id, "point": flight.position,
+					launch_flash = {"id": id, "point": flight.position, "pow": match_state.rage_armed,
 						"direction": flight.velocity, "time": duration, "duration": duration}
 				# GM-14: rounds overlap on a 1.0 s clock, so a launch neither pauses the flight nor clears trails.
 				if event.round > 0:
@@ -1365,7 +1364,7 @@ func _draw() -> void:
 	if not launch_flash.is_empty():
 		WeaponArt.launch_flash(self, launch_flash.id, launch_flash.point, launch_flash.direction,
 			launch_flash.time / launch_flash.duration, launch_flash.duration - launch_flash.time,
-			Rig.reduced_motion)
+			Rig.reduced_motion, launch_flash.pow)
 	for blast in blasts:
 		var progress: float = 1.0 - blast.time / IMPACT_DURATION
 		if blast.has("ice_thaw"):

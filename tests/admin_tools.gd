@@ -162,8 +162,8 @@ func _check_bag() -> void:
 	_check(Admin.remove_item("stone_luck_2", 999) == OK and Stones.count(Profile.load_profile(), "stone_luck_2") == 0
 		and Admin.remove_item("stone_luck_2", 1) == ERR_DOES_NOT_EXIST, "Stacks stop at 0 and an empty stack is refused")
 	var worn := Profile.loadout(Profile.load_profile())
-	_check(worn.get("glasses") == "glasses_round", "The starter loadout wears Round Glasses")
-	_check(Admin.remove_item("glasses_round", 1) == OK and Profile.loadout(Profile.load_profile()).get("glasses") != "glasses_round",
+	_check(worn.get("hair") == "hair_short", "The starter loadout wears Short hair")
+	_check(Admin.remove_item("hair_short", 1) == OK and Profile.loadout(Profile.load_profile()).get("hair") != "hair_short",
 		"Deleting a worn item takes it off the saved loadout")
 
 	_check(Admin.set_enhance_level("weapon_lightning", 5) == OK and Admin.step_enhance_level("weapon_lightning", 1) == OK

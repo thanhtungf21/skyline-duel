@@ -435,7 +435,7 @@ func _ready() -> void:
 	add_child(frame)
 	move_child(frame, 0)
 	frame.draw.connect(DockArt.draw_frame.bind(frame))
-	var dock := _dock_panel(self, Rect2(11, 480, 938, 51), 9, Color("#263036"), DockArt.METAL_MID)
+	var dock := _dock_panel(self, Rect2(11, 480, 938, 51), 9, DockArt.DOCK_GLASS, DockArt.DOCK_GLASS_EDGE)
 	dock.draw.connect(DockArt.draw_dock_rim.bind(dock))
 	angle_dial = Control.new()
 	angle_dial.position = Vector2(-4, -29)
@@ -553,7 +553,7 @@ func _add_bag_button(slot: int, bounds: Rect2) -> void:
 	var icon := ItemIcon.new(Rules.Item.FREEZE, 26.0)
 	icon.position = Vector2(bounds.size.x - icon.edge - 3.0, (30.0 - icon.edge) * 0.5)
 	button.add_child(icon)
-	var empty := _centered_label(button, Rect2(Vector2.ZERO, bounds.size), 11, UI.MUTED)
+	var empty := _centered_label(button, Rect2(Vector2.ZERO, bounds.size), 9, UI.MUTED)
 	empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	empty.text = "Trống"
 	empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -634,7 +634,7 @@ func _request_combat_tool(item: int) -> void:
 
 func _build_dock_stats(dock: Panel) -> void:
 	for index in range(2):
-		var meter := UI.meter(dock, Rect2(737, 26 if index == 0 else 8, 123, 16), [HP_COLOR, STAMINA_COLOR][index])
+		var meter := UI.meter(dock, Rect2(737, 25, 123, 20) if index == 0 else Rect2(737, 5, 123, 18), [HP_COLOR, STAMINA_COLOR][index])
 		meter.mouse_filter = Control.MOUSE_FILTER_PASS
 		meter.add_theme_stylebox_override("background", StyleBoxEmpty.new())
 		meter.add_theme_stylebox_override("fill", StyleBoxEmpty.new())
@@ -879,11 +879,11 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	dial_enabled = dial_live
 	power_enabled = aiming
 	power_value = power
-	power_strip.tooltip_text = "Lực %d%%" % roundi(power_value * 100.0)
+	power_strip.tooltip_text = "Lực %d" % roundi(power_value * 100.0)
 	if last_power >= 0.0:
-		power_strip.tooltip_text += " · Phát trước %d%%" % roundi(last_power * 100.0)
+		power_strip.tooltip_text += " · Phát trước %d" % roundi(last_power * 100.0)
 	if power_mark >= 0.0:
-		power_strip.tooltip_text += " · Mốc %d%%" % roundi(power_mark * 100.0)
+		power_strip.tooltip_text += " · Mốc %d" % roundi(power_mark * 100.0)
 	power_strip.tooltip_text += "\nBấm lên thước để đặt mốc, chuột phải để xóa. Giữ Space để tích lực, thả để bắn."
 	power_strip.modulate.a = 1.0 if aiming else 0.6
 	power_strip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if aiming else Control.CURSOR_ARROW

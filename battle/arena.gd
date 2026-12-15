@@ -610,11 +610,11 @@ func _advance_charge() -> void:
 	_cancel_aim_input()
 	if match_state.expire_aim():
 		angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
-		last_shot = "Lực về 0% · Mất lượt."
+		last_shot = "Lực về 0 · Mất lượt."
 		_release_camera()
 		_consume_events()
 	else:
-		last_shot = "Lực về 0% · Thử lại."
+		last_shot = "Lực về 0 · Thử lại."
 
 
 ## Walk one step and say which items or skills the walk just priced out (SD-12 GM-7).
@@ -687,7 +687,7 @@ func _admin_calculate_aim() -> void:
 			angle = solution.angle
 			hud.power_mark = float(solution.power) / 100.0
 			var hit := "Trúng thẳng" if solution.direct else "Trúng vùng nổ"
-			last_shot = "%d° · Lực %d%% · %s" % [roundi(angle), solution.power, hit]
+			last_shot = "%d° · Lực %d · %s" % [roundi(angle), solution.power, hit]
 			if solution.self_hit:
 				last_shot += " · Có thể tự trúng"
 	admin_trace = true
@@ -841,7 +841,7 @@ func _release_charge(source: ChargeSource) -> void:
 	_snapshot_trail()
 	shot_path.clear()
 	shot_path.append(match_state.projectile)
-	shot_label = "%d° · %d%%" % [roundi(angle), roundi(power * 100.0)]
+	shot_label = "%d° · Lực %d" % [roundi(angle), roundi(power * 100.0)]
 	_refresh_hud()
 	queue_redraw()
 

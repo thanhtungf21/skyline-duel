@@ -2556,7 +2556,7 @@ func _check_practice_flow() -> void:
 	var practice_damage := roundi(float(practice_weapon.damage) * float(practice_weapon.attack_multiplier))
 	await _practice_shot(arena, 45.0, 0.48)
 	_check(arena.match_state.health[1] == Rules.MAX_HP - practice_damage and arena.match_state.active == 0, "A practice hit damages the target without passing the turn")
-	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · 48%", "The previous trajectory is kept with its angle and power")
+	_check(arena.ghost_path.size() > 10 and arena.ghost_label == "45° · Lực 48", "The previous trajectory is kept with its angle and power")
 	_check("Trúng 1 / 1 phát" in hud.stamina_labels[1].text, "The target card counts hits")
 	_check(("Bia mất %d HP" % practice_damage) in hud.feedback_label.text, "Feedback summarises the previous shot")
 	# Review R2/R3: target numbers sit left of the HUD target card, and a critical practice line drops the aim to fit.

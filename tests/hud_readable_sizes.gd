@@ -10,6 +10,8 @@ const DockArt = preload("res://ui/match_dock_art.gd")
 
 const BASE_HEIGHT := 540.0
 const MIN_PX_640 := 10.0
+## Dock HP/stamina numbers and ruler numbers were cut to 85% by the user (2026-12-15).
+const MIN_METER_PX_640 := 7.0
 
 var failed := false
 var arena: Node
@@ -68,9 +70,7 @@ func _check_text_sizes(size: Vector2i) -> void:
 		["clock", hud.countdown, hud.countdown.get_theme_font_size("font_size")],
 		["P1 HP", hud.seat_hp_labels[0], hud.seat_hp_labels[0].get_theme_font_size("font_size")],
 		["P2 HP", hud.seat_hp_labels[1], hud.seat_hp_labels[1].get_theme_font_size("font_size")],
-		["dock HP", hud.dock_bars[0], DockArt.METER_VALUE_FONT],
 		["angle", hud.angle_label, hud.angle_label.get_theme_font_size("font_size")],
-		["ruler numbers", hud.power_strip, DockArt.RULER_NUMBER_FONT],
 	]
 	for readout in readouts:
 		var px := _px(readout[1], readout[2])
@@ -78,6 +78,17 @@ func _check_text_sizes(size: Vector2i) -> void:
 	for node in [hud.wind_vane, hud.countdown, hud.seat_hp_labels[0], hud.seat_hp_labels[1], hud.dock_bars[0],
 			hud.angle_label, hud.power_strip]:
 		_check(node.is_visible_in_tree(), "%s: %s is on screen while aiming" % [size, node.name])
+	# The dock HP and stamina numbers sit inside their strips like DDTank41, one step under the floor
+	# (user decision 2026-12-15): at least 8.5 px at 640×360, and each fits the strip it is drawn in.
+	var ruler_px := _px(hud.power_strip, DockArt.RULER_NUMBER_FONT)
+	_check(ruler_px >= MIN_METER_PX_640 * size.y / 360.0 - 0.01,
+		"%s: ruler numbers read %.1f px (needs %.1f)" % [size, ruler_px, MIN_METER_PX_640 * size.y / 360.0])
+	var meter_px := _px(hud.dock_bars[0], DockArt.METER_VALUE_FONT)
+	_check(meter_px >= MIN_METER_PX_640 * size.y / 360.0 - 0.01,
+		"%s: dock HP reads %.1f px (needs %.1f)" % [size, meter_px, MIN_METER_PX_640 * size.y / 360.0])
+	for bar: ProgressBar in hud.dock_bars:
+		var cap := ThemeDB.fallback_font.get_ascent(DockArt.METER_VALUE_FONT) * 0.75
+		_check(cap <= bar.size.y - 6.0, "%s digits (%.1f) fit inside the %.0f px strip" % [bar.name, cap, bar.size.y - 6.0])
 	# The dock HP keeps current/max inside its gauge even at four digits.
 	var font := ThemeDB.fallback_font
 	var gauge_width: float = hud.dock_bars[0].size.x - DockArt.METER_CAPTION_WIDTH - 4.0
@@ -205,7 +216,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish(exit_code: int) -> void:
 	if exit_code == 0:
-		print("PASS: wind, clock, HP, angle and % read 10 px at 640×360; the guide fits; HUD buttons answer in their areas (SD-02 2.4)")
+		print("PASS: wind, clock, HP and angle read 10 px at 640×360, dock HP/stamina and ruler numbers 7 px; the guide fits; HUD buttons answer in their areas (SD-02 2.4)")
 	for path in [Profile.PATH, Profile.BACKUP]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

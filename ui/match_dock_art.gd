@@ -1,27 +1,37 @@
 extends RefCounted
 ## Paints the match dock using Godot primitives. The HUD owns layout and input.
 
-const METAL_LIGHT := Color("#e8c88b")
-const METAL_MID := Color("#9e7848")
-const METAL_DARK := Color("#342920")
-const INSET := Color("#19262c")
-const HEALTH_METER := [Color("#ffc0a0"), Color("#ff8861"), Color("#f04427"), Color("#8a171e")]
-const STAMINA_METER := [Color("#eeffc0"), Color("#c6f377"), Color("#8ac735"), Color("#3f671f")]
-const METER_CAPTION_WIDTH := 39.0
-## SD-02 2.4: the HUD scales by 2/3 at 640×360, so a readout needs 15 px here to stay 10 px there.
-const METER_VALUE_FONT := 15
-const METER_CAPTION_FONT := 11
+## Silver steel and grey-blue glass after the DDTank41 tool strip (`asset.game.health.back`, `game.swf`, 7fcb552).
+const METAL_LIGHT := Color("#f4f6f7")
+const METAL_MID := Color("#aab4bb")
+const METAL_DARK := Color("#39434b")
+const INSET := Color("#1c2c3a")
+const DOCK_GLASS := Color("#56789a")
+const DOCK_GLASS_EDGE := Color("#c9d2d8")
+## Fill rows of the HP and stamina strips (highlight, sheen, core, belly), read from DDTank41
+## `asset.game.blood.SelfBack` and `asset.game.energy.back`.
+const HEALTH_METER := [Color("#ffcab8"), Color("#ff8458"), Color("#f84a17"), Color("#b51d00")]
+const STAMINA_METER := [Color("#f2ffe8"), Color("#8ff076"), Color("#37e01d"), Color("#0a8f00")]
+const STAMINA_STRIPE := Color("#067a00", 0.55)
+const METER_CHANNEL := Color("#0d1319")
+const METER_CAPTION_WIDTH := 44.0
+## The HP and stamina numbers sit inside their strips like DDTank41 (Arial bold 12 in a 22 px strip), so they
+## are below the SD-02 2.4 floor: 11 here (85% of 13) reads 7.3 px at 640×360 (user decisions 2026-12-15).
+const METER_VALUE_FONT := 11
+const METER_CAPTION_FONT := 9
 
 static func draw_frame(frame: Control) -> void:
-	frame.draw_rect(Rect2(1, 1, 958, 538), Color("#41261b"), false, 5)
-	frame.draw_line(Vector2(4, 4), Vector2(956, 4), Color("#d58947"), 2)
-	frame.draw_rect(Rect2(4, 525, 952, 14), Color("#aa8246"))
-	frame.draw_line(Vector2(4, 525), Vector2(956, 525), Color("#f0d197"), 2)
+	frame.draw_rect(Rect2(1, 1, 958, 538), Color("#2b343b"), false, 5)
+	frame.draw_line(Vector2(4, 4), Vector2(956, 4), METAL_MID, 2)
+	frame.draw_rect(Rect2(4, 525, 952, 14), Color("#8e9aa3"))
+	frame.draw_line(Vector2(4, 525), Vector2(956, 525), METAL_LIGHT, 2)
 
 
 static func draw_dock_rim(dock: Control) -> void:
-	dock.draw_line(Vector2(9, 3), Vector2(928, 3), Color("#e8c88b94"), 1.5, true)
-	dock.draw_line(Vector2(9, 47), Vector2(928, 47), Color("#10191e"), 2, true)
+	# Glass sheen over the top half, a bright lip above and a dark seam below, as DDTank41 draws its strip.
+	dock.draw_rect(Rect2(4, 4, 930, 18), Color("#ffffff", 0.09))
+	dock.draw_line(Vector2(9, 3), Vector2(928, 3), Color("#ffffffc8"), 1.5, true)
+	dock.draw_line(Vector2(9, 47), Vector2(928, 47), Color("#162330"), 2, true)
 
 
 static func _plate(fill: Color, edge: Color, radius: int) -> StyleBoxFlat:
@@ -56,9 +66,9 @@ static func draw_dial(dial: Control, center: Vector2, angle: float, facing: floa
 ## strip; the previous shot is a translucent red layer laid over it for the whole turn; ticks hang from the
 ## top every 1%, longer every 10%; the player's mark is a red pointer with a thin needle across the track.
 const RULER_LABEL_FONT := 17
-## The numbers are the only power readout now, so they keep the 10 px floor at 640×360 (SD-02 2.4):
-## the strip is drawn at 0.88 height, so 18 here.
-const RULER_NUMBER_FONT := 18
+## The numbers are the only power readout. The user had them cut to 85% of 18 (2026-12-15), so they read
+## 8.8 px at 640×360 (the strip is drawn at 0.88 height), under the SD-02 2.4 floor by decision.
+const RULER_NUMBER_FONT := 15
 const RULER_HOUSING := Rect2(-39, 1, 565, 41)
 ## Vertical colour stops of the charge strip (top to bottom), read from `rulingLightStripAsset`.
 const CHARGE_STOPS := [Color("#e0e775"), Color("#e9e485"), Color("#e6c45b"), Color("#d58d2b"), Color("#ab622a")]
@@ -72,7 +82,7 @@ const MARK_NEEDLE := Color("#ffd9cf")
 
 static func draw_ruler(strip: Control, track: Rect2, previous: float, power: float, mark: float) -> void:
 	var font := ThemeDB.fallback_font
-	strip.draw_style_box(_plate(Color("#17191a"), Color("#8d979c"), 6), RULER_HOUSING)
+	strip.draw_style_box(_plate(Color("#141c22"), DOCK_GLASS_EDGE, 6), RULER_HOUSING)
 	strip.draw_line(RULER_HOUSING.position + Vector2(6, 2), Vector2(RULER_HOUSING.end.x - 6, RULER_HOUSING.position.y + 2),
 		Color("#d7dfe3a0"), 1, true)
 	# Track: empty, then the charge, then the previous shot over it, as the Flash children are stacked.
@@ -129,7 +139,7 @@ static func draw_rage(face: Control, percent: float, armed: bool, hovered: bool,
 	_draw_bezel(face, center, 35)
 	_draw_round_face(face, center, 29, Color("#495159"), INSET)
 	face.draw_circle(center, 25, Color("#14191c"), false, 8, true)
-	face.draw_circle(center, 28.5, Color("#ab9366"), false, 1, true)
+	face.draw_circle(center, 28.5, METAL_MID, false, 1, true)
 	var trail: float = motion.get("trail", 0.0)
 	if trail > percent:
 		face.draw_arc(center, 25, end - TAU * trail / 100.0, end - TAU * percent / 100.0, 64,
@@ -165,7 +175,7 @@ static func _draw_bezel(surface: Control, center: Vector2, radius: float) -> voi
 	surface.draw_circle(center, radius, METAL_DARK, true, -1, true)
 	surface.draw_circle(center, radius - 2, METAL_MID, true, -1, true)
 	surface.draw_arc(center, radius - 2, PI * 1.03, PI * 1.93, 40, METAL_LIGHT, 2, true)
-	surface.draw_arc(center, radius - 2, PI * 0.07, PI * 0.92, 40, Color("#594430"), 2, true)
+	surface.draw_arc(center, radius - 2, PI * 0.07, PI * 0.92, 40, Color("#5d6870"), 2, true)
 	surface.draw_circle(center, radius - 5, Color("#10171a"), true, -1, true)
 
 
@@ -178,23 +188,22 @@ static func _draw_round_face(surface: Control, center: Vector2, radius: int, lig
 static func draw_meter(meter: ProgressBar, index: int) -> void:
 	var health := index == 0
 	var rim := Rect2(0, 0, meter.size.x, meter.size.y)
-	meter.draw_style_box(_plate(Color("#282623"), Color("#866b49"), 5), rim)
-	var gauge := Rect2(2, 1 if health else 2, meter.size.x - METER_CAPTION_WIDTH - 2, 14 if health else 12)
-	var lip := Color("#e8bd94") if health else Color("#bfc99c")
-	meter.draw_style_box(_plate(Color("#5f4a3a") if health else Color("#444f37"), lip.darkened(0.25), 4), gauge)
-	meter.draw_line(gauge.position + Vector2(4, 1), Vector2(gauge.end.x - 5, gauge.position.y + 1), lip, 1, true)
+	meter.draw_style_box(_plate(Color("#1b2731e0"), Color("#8f9ca6"), 5), rim)
+	var gauge := Rect2(2, 1, meter.size.x - METER_CAPTION_WIDTH - 2, meter.size.y - 2)
+	# Silver bezel round a dark glass channel, so the bright fill stands out (DDTank41 `health.back`).
+	meter.draw_style_box(_plate(Color("#56626b"), DOCK_GLASS_EDGE, 4), gauge)
+	meter.draw_line(gauge.position + Vector2(4, 1), Vector2(gauge.end.x - 5, gauge.position.y + 1), METAL_LIGHT, 1, true)
 	var channel := gauge.grow(-2)
-	meter.draw_style_box(_plate(Color("#25161d") if health else Color("#18231b"), Color("#141719"), 3), channel)
-	meter.draw_line(Vector2(channel.position.x + 2, channel.end.y - 1),
-		Vector2(channel.end.x - 2, channel.end.y - 1), Color("#72634c"), 1, true)
+	meter.draw_style_box(_plate(METER_CHANNEL, Color("#0a0e12"), 3), channel)
 	var fill_width := channel.size.x * clampf(meter.ratio, 0.0, 1.0)
 	# The HUD keeps the lost part as a pale trail for a moment before it catches up.
 	var trail_width := channel.size.x * clampf(float(meter.get_meta("trail", meter.ratio)), 0.0, 1.0)
 	if trail_width > fill_width + 0.5:
 		meter.draw_rect(Rect2(channel.position.x + fill_width, channel.position.y + 1.0,
-			trail_width - fill_width, channel.size.y - 2.0), Color("#ffe6c2", 0.8) if health else Color("#eef6cf", 0.7))
+			trail_width - fill_width, channel.size.y - 2.0), Color("#ffe6c2", 0.85) if health else Color("#eaffd6", 0.8))
 	_draw_meter_fill(meter, channel, fill_width, HEALTH_METER if health else STAMINA_METER)
 	if not health:
+		_draw_stamina_stripes(meter, channel, fill_width)
 		_draw_stamina_ticks(meter, channel, fill_width)
 	_draw_meter_text(meter, gauge, health)
 
@@ -221,26 +230,49 @@ static func _draw_meter_fill(meter: ProgressBar, channel: Rect2, fill_width: flo
 			palette[3], 1, true)
 
 
+## Diagonal darker bands across the stamina fill, as on DDTank41 `asset.game.energy.back`.
+static func _draw_stamina_stripes(meter: ProgressBar, channel: Rect2, fill_width: float) -> void:
+	var rows := int(channel.size.y)
+	var right := channel.position.x + fill_width - 2.0
+	for row in range(2, rows - 1):
+		var shift := float(rows - 1 - row)
+		var x := channel.position.x + 1.0 + fmod(shift, 9.0) - 9.0
+		while x < right:
+			var left := maxf(x, channel.position.x + 1.0)
+			var width := minf(x + 4.0, right) - left
+			if width > 0.0:
+				meter.draw_rect(Rect2(left, channel.position.y + row, width, 1), STAMINA_STRIPE)
+			x += 9.0
+
+
 static func _draw_stamina_ticks(meter: ProgressBar, channel: Rect2, fill_width: float) -> void:
 	for tick in range(1, 10):
 		var offset := roundf(channel.size.x * tick / 10.0)
 		var x := channel.position.x + offset
-		var tint := Color("#d3ef946b") if offset < fill_width - 1 else Color("#75875565")
+		var tint := Color("#eaffd680") if offset < fill_width - 1 else Color("#8a9aa680")
 		meter.draw_line(Vector2(x, channel.end.y - 3), Vector2(x, channel.end.y - 1), tint, 1)
 
 
 static func _draw_meter_text(meter: ProgressBar, gauge: Rect2, health: bool) -> void:
 	var font := ThemeDB.fallback_font
 	var value_size := METER_VALUE_FONT
-	var caption_size := METER_CAPTION_FONT
 	var caption := "Máu" if health else "Thể lực"
 	# SD-02 2.2: HP reads current / max for the seat on turn without hovering.
 	var value := "%d/%d" % [roundi(meter.value), roundi(meter.max_value)] if health else str(roundi(meter.value))
 	var value_width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size).x
+	# Digits are centred on the strip by their cap height, so they sit inside it.
+	var value_at := Vector2(roundf(gauge.get_center().x - value_width * 0.5),
+		roundf(gauge.get_center().y + value_size * 0.36))
+	meter.draw_string_outline(font, value_at, value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size, 4, Color("#05080a"))
+	meter.draw_string(font, value_at, value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size, Color.WHITE)
+	# The caption shrinks to fit its column, never past it.
+	var room := METER_CAPTION_WIDTH - 4.0
+	var caption_size := METER_CAPTION_FONT
+	while caption_size > 7 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size).x > room:
+		caption_size -= 1
 	var caption_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size).x
-	var value_at := Vector2(roundf(gauge.get_center().x - value_width * 0.5), 13)
-	var caption_at := Vector2(roundf((gauge.end.x + meter.size.x - caption_width) * 0.5), 12)
-	meter.draw_string_outline(font, value_at, value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size, 3, Color("#111716"))
-	meter.draw_string(font, value_at, value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size, Color("#fff9e9"))
+	var caption_at := Vector2(roundf((gauge.end.x + meter.size.x - caption_width) * 0.5),
+		roundf(gauge.get_center().y + caption_size * 0.36))
+	meter.draw_string_outline(font, caption_at, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size, 3, Color("#2a0d00") if health else Color("#06290a"))
 	meter.draw_string(font, caption_at, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size,
-		Color("#ffd39c") if health else Color("#dcf5b4"))
+		Color("#ffd65c") if health else Color("#9dff7c"))

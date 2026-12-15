@@ -109,6 +109,10 @@ const SEAT_HP_BAR := Rect2(-8, 54, 60, 6)
 const SEAT_HP_TEXT := Rect2(-8, 60, 60, 18)
 const SEAT_HP_FONT := 15
 const SEAT_ACTIVE_EDGE := Color("#ffd475")
+## Turn count from MatchRules.turn (SD-02 3.1), right under the "Đến lượt" plate. Shown while aiming only.
+## Turn order stays hidden like DDTank41 and Gunny: no forecast of who goes next (SD-02 3.3).
+const TURN_RECT := Rect2(12, 67, 96, 28)
+const TURN_FONT := 15
 ## HUD motion (ui-flow 2026-12-07). Bars set their value at once; a pale trail holds the lost part, then catches up.
 const TRAIL_HOLD := 0.35
 const TRAIL_RATE := 8.0
@@ -177,8 +181,12 @@ var seat_frames: Array[Control] = []
 var seat_hp_bars: Array[ProgressBar] = []
 var seat_hp_labels: Array[Label] = []
 var seat_highlight := -1
+var turn_panel: Panel
+var turn_count_label: Label
 var turn_intro: ColorRect
 var turn_intro_label: Label
+## Second line of the turn banner when the same seat aims again right after its own turn.
+var turn_intro_extra: Label
 var countdown: Label
 var countdown_caption: Label
 var dock_bars: Array[ProgressBar] = []
@@ -300,8 +308,9 @@ func _ready() -> void:
 	active_portrait.draw.connect(func() -> void: _draw_portrait(active_portrait, active_seat))
 	UI.label(active_plate, Rect2(52, 5, 118, 16), "Đến lượt", 12)
 	active_name = Style.label(active_plate, Rect2(52, 23, 120, 26), "", 13)
+	_build_turn_count()
 	if Admin.enabled():
-		admin_aim_button = UI.button(self, Rect2(12, 69, 128, 30), "Admin · Tính bắn")
+		admin_aim_button = UI.button(self, Rect2(12, TURN_RECT.end.y + 4, 128, 30), "Admin · Tính bắn")
 		admin_aim_button.add_theme_font_size_override("font_size", 13)
 		admin_aim_button.focus_mode = Control.FOCUS_NONE
 		admin_aim_button.tooltip_text = "Tính góc và lực cho đạn thường · Ctrl+Shift+D"
@@ -578,6 +587,21 @@ func _layout_combat_toolbar() -> void:
 	combat_panel.size.y = y + 1.0
 
 
+func _build_turn_count() -> void:
+	turn_panel = UI.panel(self, TURN_RECT, FIELD_PANEL)
+	turn_panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	turn_count_label = _centered_label(turn_panel, Rect2(Vector2.ZERO, TURN_RECT.size), TURN_FONT)
+	turn_panel.tooltip_text = "Tối đa %d lượt, sau lượt cuối so tỷ lệ máu còn lại" % Rules.MAX_TURNS
+	turn_panel.hide()
+
+
+## Hidden in flight, in practice and once the match ends.
+func _refresh_turn_count(state: Rules, aiming: bool) -> void:
+	turn_panel.visible = aiming and not practice
+	if turn_panel.visible:
+		turn_count_label.text = "Lượt %d/%d" % [state.turn, Rules.MAX_TURNS]
+
+
 ## Switch the HUD between the 1v1 layout and the practice range layout.
 func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Dictionary]) -> void:
 	seat_loadouts = loadouts
@@ -624,13 +648,22 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 	turn_intro_label = _centered_label(turn_intro, Rect2(230, 210, 500, 65), 34, AMBER)
 	turn_intro_label.add_theme_color_override("font_outline_color", Color("#132536"))
 	turn_intro_label.add_theme_constant_override("outline_size", 5)
+	# Child of the main line so it fades and slides with it.
+	turn_intro_extra = _centered_label(turn_intro_label, Rect2(0, 58, 500, 30), 20, UI.INK)
+	turn_intro_extra.text = "Được thêm một lượt"
+	turn_intro_extra.add_theme_color_override("font_outline_color", Color("#132536"))
+	turn_intro_extra.add_theme_constant_override("outline_size", 4)
+	turn_intro_extra.visible = false
 
 
-func show_turn_intro(remaining: float, duration: float, seat: int, reduced_motion: bool) -> void:
+## extra: the same seat aims again right after its own turn. Said only once it happens, like DDTank41's
+## "nhận được thêm 1 lần tấn công"; the order itself is never forecast (SD-02 3.3).
+func show_turn_intro(remaining: float, duration: float, seat: int, reduced_motion: bool, extra := false) -> void:
 	turn_intro.visible = remaining > 0.0
 	if not turn_intro.visible:
 		return
 	turn_intro_label.text = "Đến lượt P%d!" % (seat + 1)
+	turn_intro_extra.visible = extra
 	turn_intro_label.add_theme_color_override("font_color", UI.PLAYERS[seat])
 	var elapsed := duration - remaining
 	turn_intro_label.modulate.a = minf(clampf(elapsed / 0.2, 0.0, 1.0), clampf(remaining / 0.25, 0.0, 1.0))
@@ -688,6 +721,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		rage_button.set_pressed_no_signal(state.rage_armed)
 		pass_button.disabled = not state.can_pass_turn() or charging
 	_refresh_seat_cluster(state, highlighted, seat_switched)
+	_refresh_turn_count(state, aiming)
 	if active_seat != state.active:
 		active_seat = state.active
 		active_portrait.queue_redraw()

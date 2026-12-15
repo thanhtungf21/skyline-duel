@@ -53,14 +53,14 @@ Vị trí định hướng ở khung 960×540: Phòng giữ ghế x≈30–374, 
 - [ ] **2.4 · Cỡ ảnh và vùng tương tác.** Số gió, thời gian, HP, góc và % lực đọc ở cả 960×540 lẫn 640×360. Mốc đề xuất cho chữ quan trọng là 10 px thực tại ảnh 640×360. Chụp P1 và P2, một nền sáng và một nền tối, đạn bay và hộp hướng dẫn. Kiểm thước, Bỏ lượt, Hướng dẫn, Chơi lại và Về phòng còn bấm đúng vùng.
 - [ ] **Bằng chứng.** `ui_smoke` đạt. Kèm ảnh trước/sau ca “Hiệp trước”, ảnh HP khi đối thủ ngoài camera và ảnh tích lực có hai loại mốc.
 
-## Pha 3 — Số lượt và dự báo Delay
+## Pha 3 — Số lượt, thứ tự lượt ẩn
 
-**Phạm vi.** Bổ sung số lượt từ MatchRules và tối đa hai lượt dự báo trong vùng trên. Ghi “Dự kiến tiếp” để phản ánh giả định phát hiện tại và các phát kế tiếp của `forecast()`. Hiện trong pha ngắm, kể cả khi tích lực. Ẩn khi đạn bay để tránh dùng số liệu giả định đã cũ, cập nhật khi trận sang lượt có thể ngắm.
+**Phạm vi.** Hiện số lượt từ MatchRules trong vùng trên. Thứ tự lượt là phép tính ẩn như DDTank41 và Gunny: không dự báo ai đi tiếp, chỉ báo sau khi một ghế được thêm lượt. Đổi 2026-12-15 theo người dùng sau khi rà hai repo; hàng "Dự kiến tiếp" làm ở 3.1–3.2 bản cũ đã bỏ. [Đối chiếu](../design/so-sanh-co-che-tran-ddtank-gunny.md#so-với-skyline) · [Thiết kế](../design/hub-and-hud.md#số-lượt-và-thứ-tự-lượt-ẩn-sd-02-pha-3-2026-12-15)
 
-- [ ] **3.1 · Nguồn dữ liệu.** Số lượt khớp `MatchRules.turn`. Danh sách hiển thị có cùng thứ tự và số phần tử với `forecast(2)` của trạng thái đang ngắm. Nếu dự báo có cùng ghế hai lần, hiển thị cả hai. Khi còn dưới hai lượt, chỉ hiện số luật trả về.
-- [ ] **3.2 · Cập nhật.** Thêm hoặc bỏ món cập nhật dự báo theo thể lực dùng cho hỗ trợ. Ca chỉ đi bộ không làm lệch dự báo nếu các dữ liệu luật khác giữ cố định. Kiểm Băng làm bỏ lượt, hai lượt liên tiếp cùng ghế, Bỏ lượt, hết giờ và bắt đầu lại. Lượt thật sau một phát làm đổi trạng thái có thể khác dự báo trước đó, HUD cập nhật theo kết quả mới.
-- [ ] **3.3 · Khả năng đọc.** Nhìn được ai đang ngắm và ai dự kiến đi tiếp ở 640×360, kể cả khi chân dung hai bên giống nhau. Cụm dự báo không lấn vùng gió, đồng hồ, thông báo giữa sân hoặc minimap. Phòng tập và màn kết quả không hiện lịch 1v1.
-- [ ] **Bằng chứng.** `match_rules_items` và `ui_smoke` đạt. Ghi ảnh và giá trị `turn`, ghế hiện tại, `forecast(2)` cho ca đổi món, ca Băng và ca lặp ghế. Dùng trạng thái kiểm soát khi so dự báo với chính lượt thực tế.
+- [ ] **3.1 · Số lượt.** Ô "Lượt x/30" dưới thẻ "Đến lượt" khớp `MatchRules.turn`, hiện trong pha ngắm kể cả khi tích lực, ẩn khi đạn bay, khi trận kết thúc và ở phòng tập. HUD không hiện ai đi tiếp.
+- [ ] **3.2 · Báo thêm lượt.** Khi cùng một ghế ngắm hai lượt liền (đối thủ bị Băng hoặc Delay), băng "Đến lượt" ghi thêm "Được thêm một lượt". Lượt xen kẽ, băng mở trận và sau khi chơi lại không ghi. Dòng phản hồi không nhắc Delay.
+- [ ] **3.3 · Khả năng đọc.** Ở 640×360 đọc được số lượt và dòng thêm lượt, nhận ra ai đang ngắm kể cả khi chân dung hai bên giống nhau. Ô số lượt không lấn vùng gió, đồng hồ, thông báo giữa sân hoặc minimap.
+- [ ] **Bằng chứng.** `match_rules_items`, `ui_smoke` và `hud_turn_count` đạt. Ảnh hai cỡ cho mở trận, lượt cuối, thêm lượt do Delay, đối thủ bị Băng và đạn bay.
 
 ## Pha 4 — Minimap, camera và đạo cụ trong trận
 

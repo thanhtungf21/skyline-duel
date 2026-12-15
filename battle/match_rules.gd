@@ -27,6 +27,9 @@ const CONTACT_PROBE_STEP := 2
 const CONTACT_SEARCH := 10.0
 ## Launch point of a weapon without its own "launch_point" (thrown kits, quiver, screen): fixed, whatever the aim.
 const MUZZLE_OFFSET := Vector2(31, -17)
+## The Bay plane leaves the throwing hand whatever weapon is equipped (SD-11), as DDTank41 throws ball 3
+## with the throw action: the seat's "throw_launch_point", else this point of bodies without a kneel.
+const THROW_LAUNCH_POINT := Vector2(21.4, -6.6)
 const BLAST_RADIUS := 82.0
 ## DDTank41 map 1021 and standard shell: map weight 10, shell weight 70.
 const MAX_SPEED := 2000.0
@@ -492,17 +495,21 @@ func muzzle() -> Vector2:
 
 ## World-space launch point for a given seat and facing. The offset is mirrored first, then rotated
 ## by the terrain angle for explicit launch points. The origin remains the rules' feet.
-func muzzle_at(index: int, direction: float) -> Vector2:
-	var offset := muzzle_offset(index) * Vector2(direction, 1.0)
+## `shot_ammo` names the shell when it is not the loaded `ammo` (a volley already under way).
+func muzzle_at(index: int, direction: float, shot_ammo := -1) -> Vector2:
+	var offset := muzzle_offset(index, shot_ammo) * Vector2(direction, 1.0)
 	var point: Array = weapons[index].get("launch_point", [])
-	if point.size() == 2:
+	if point.size() == 2 or (ammo if shot_ammo < 0 else shot_ammo) == Ammo.TELEPORT:
 		offset = offset.rotated(ground_contact(index).get_rotation())
 	return feet[index] + offset
 
 
 ## Flat, right-facing launch offset from combat loadout, including any vertical art compensation.
-## Weapons without an explicit launch point use MUZZLE_OFFSET.
-func muzzle_offset(index: int) -> Vector2:
+## Weapons without an explicit launch point use MUZZLE_OFFSET; the Bay plane uses THROW_LAUNCH_POINT.
+func muzzle_offset(index: int, shot_ammo := -1) -> Vector2:
+	if (ammo if shot_ammo < 0 else shot_ammo) == Ammo.TELEPORT:
+		var throw: Array = weapons[index].get("throw_launch_point", [])
+		return Vector2(throw[0], throw[1]) if throw.size() == 2 else THROW_LAUNCH_POINT
 	var point: Array = weapons[index].get("launch_point", [])
 	return Vector2(point[0], point[1]) if point.size() == 2 else MUZZLE_OFFSET
 
@@ -900,7 +907,7 @@ func _launch_round() -> void:
 	for lane: int in lanes:
 		var angle := _volley_angle + lane * SPREAD_DEGREES
 		flights.append({
-			"position": muzzle_at(_volley_shooter, direction),
+			"position": muzzle_at(_volley_shooter, direction, _volley_ammo),
 			"velocity": _launch_velocity(angle, speed * multipliers[lane + 1], direction),
 			"scale": bullet_scale,
 			"ammo": _volley_ammo,

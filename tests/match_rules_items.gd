@@ -718,7 +718,19 @@ func _check_purchased_teleport() -> void:
 	_check(free.charges_left(Item.TELEPORT) == 1 and free.can_use_item(Item.TELEPORT),
 		"Bay is available at the start without buying it")
 	free.use_item(Item.TELEPORT)
+	var throw_point: Array = free.weapons[0].get("throw_launch_point", [Rules.THROW_LAUNCH_POINT.x, Rules.THROW_LAUNCH_POINT.y])
+	_check(free.muzzle_offset(0) == Vector2(throw_point[0], throw_point[1])
+		and free.muzzle_offset(0, Rules.Ammo.NORMAL) != free.muzzle_offset(0),
+		"SD-11: the Bay plane leaves the throwing hand, not the equipped gun's muzzle")
 	_resolve(free, HIT)
+	var thrown := _duel()
+	thrown.purchased_items = true
+	thrown.item_charges = [{}, {}]
+	thrown.use_item(Item.TELEPORT)
+	thrown.fire(45.0, 0.5)
+	var launch: Vector2 = thrown.flights[0].position if not thrown.flights.is_empty() else Vector2.INF
+	_check(launch.distance_to(thrown.muzzle_at(0, thrown.facing[0], Rules.Ammo.TELEPORT)) < 0.001,
+		"The Bay flight starts at the throw launch point")
 	_check(free.teleport_turns_left(0) == 1 and free.charges_left(Item.TELEPORT) == 0
 		and not free.can_use_item(Item.TELEPORT), "Built-in Bay recharges and cannot be reused at once")
 

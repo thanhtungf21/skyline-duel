@@ -69,10 +69,10 @@ func _pick(buffs: Array) -> void:
 
 func _fire(steps: int) -> void:
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.45
 	await _steps(6)
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	await _steps(steps)
 
 
@@ -155,7 +155,7 @@ func _run() -> void:
 		arena.match_state.aim_ticks = 4 * 60
 		await _steps(2)
 		await _save("dong-ho-02-giay-cuoi", [CLOCK_BOX])
-		arena._start_charge(arena.ChargeSource.BUTTON)
+		arena._start_charge(arena.ChargeSource.KEYBOARD)
 		arena.power = 0.3
 		await _steps(3)
 		await _save("dong-ho-03-tam-dung", [CLOCK_BOX])

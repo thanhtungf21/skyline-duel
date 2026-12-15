@@ -54,6 +54,7 @@ func _initialize() -> void:
 	_check_walking_stamina()
 	_check_ground_contact()
 	_check_sloped_launch_point()
+	_check_slope_shot_angle()
 	_check_launch_clears_own_hitbox()
 	_check_seat_hp()
 	_check_crit()
@@ -1548,6 +1549,32 @@ func _check_sloped_launch_point() -> void:
 		fallback.active = seat
 		_check(fallback.muzzle() == fallback.feet[seat] + Rules.MUZZLE_OFFSET * Vector2(direction, 1.0),
 			"A weapon without a launch point keeps its horizontal offset on the slope")
+
+
+## SD-12 GM-17: the gun angle is read from the body, so the body tilt adds to it, and the world angle is
+## truncated to a whole degree the way DDTank41 sends it (`calcBombAngle`, `sendGameCMDShoot`).
+func _check_slope_shot_angle() -> void:
+	var state := _arch_duel(P1_OPENING_SEED)
+	state.wind = 0.0
+	for seat in 2:
+		var tilt := rad_to_deg(state.ground_contact(seat).get_rotation())
+		var direction: float = state.facing[seat]
+		var expected := -float(int(tilt - 45.0)) if direction > 0.0 else float(int(tilt + 45.0 - 180.0)) + 180.0
+		var shot := state.shot_angle(seat, 45.0, direction)
+		_check(is_equal_approx(shot, expected), "Seat %d: 45° on a %.1f° tilt shoots at %s° (got %s)" % [seat + 1, tilt, expected, shot])
+		_check(absf(shot - (45.0 - direction * tilt)) < 1.0, "Seat %d: the tilt adds to the gun angle" % (seat + 1))
+	# Seat 1 stands on the left arch facing the slope up: the shot leaves steeper than the gun angle.
+	_check(state.shot_angle(0, 45.0, state.facing[0]) > 45.0 if state.facing[0] * state.ground_contact(0).get_rotation() < 0.0
+		else state.shot_angle(0, 45.0, state.facing[0]) < 45.0, "Facing uphill raises the shot, facing downhill lowers it")
+	state.active = 0
+	var speed := Rules.launch_speed(0.5)
+	state.fire(45.0, 0.5)
+	var velocity: Vector2 = state.flights[0].velocity
+	var expected_velocity := Rules._launch_velocity(state.shot_angle(0, 45.0, state.facing[0]), speed, state.facing[0])
+	_check(velocity == expected_velocity, "The shell leaves along the tilted shot angle (%s, expected %s)" % [velocity, expected_velocity])
+	var flat := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
+	_check(is_zero_approx(flat.ground_contact(0).get_rotation()) and flat.shot_angle(0, 45.0, 1.0) == 45.0
+		and flat.shot_angle(0, 45.0, -1.0) == 45.0, "On flat ground the shot angle is the gun angle")
 
 
 ## SD-13 LV-2: each seat starts at the max_hp of its config; a config without one uses the Fair value.

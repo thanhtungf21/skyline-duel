@@ -40,9 +40,9 @@ func _prepare(crit: float, p2_hp := 3000) -> Rules:
 ## Fire a real volley and stop shortly after the first number appears, while popups are still on screen.
 func _shoot(angle: float, power: float, hold_frames: int) -> void:
 	arena.angle = angle
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = power
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	for step in 400:
 		await physics_frame
 		if not arena.damage_popups.is_empty():

@@ -45,9 +45,9 @@ func _scenario(tag: String) -> void:
 	arena._toggle_peek()
 	await _steps(90)
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.47
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	await _steps(55)
 	await _save(tag + "-05-dan-bay", Vector2i(640, 360))
 	for i in 400:

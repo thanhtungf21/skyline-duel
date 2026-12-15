@@ -89,11 +89,11 @@ func _check_duel(arena: Node, tag: String) -> void:
 
 	# Charging returns the camera; in flight the frame follows the shot and nothing says "looking away".
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	await _frames(2)
 	_check_seat_view(hud, tag + ", charging")
 	arena.power = 0.47
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	await _frames(30)
 	_check(state.phase == Rules.Phase.FLIGHT, "%s: the shot is in flight" % tag)
 	_check_seat_view(hud, tag + ", flight")

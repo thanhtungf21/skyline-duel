@@ -53,6 +53,12 @@ const MAP_TITLE_FONT := 13
 ## Minimap pixels two seat marks keep apart sideways when the fighters stand together.
 const MAP_SEAT_GAP := 12.0
 const MAP_HINT := "V · đối thủ"
+## While the player looks away from the seat on turn (SD-02 4.2): title hint, frame and badge turn gold.
+const MAP_HINT_BACK := "V · quay về"
+const MAP_LOOK := Color("#ffd475")
+const LOOK_BADGE_FONT := 15
+## What the arena camera shows during aim, set by the arena before refresh.
+enum CameraLook { SEAT, OPPONENT, FIELD }
 const POWER_STRIP_AT := Vector2(155, 7)
 const POWER_STRIP_SIZE := Vector2(523, 45)
 const POWER_BAR := Rect2(0, 19, POWER_STRIP_SIZE.x, 18)
@@ -217,6 +223,10 @@ var angle_dragging := false
 var map_panel: Panel
 var map_name_label: Label
 var map_hint_label: Label
+var camera_look := CameraLook.SEAT
+## "Đang xem đối thủ · V quay về" under the turn clock while the camera is away from the shooter.
+var look_badge: PanelContainer
+var look_label: Label
 ## Field rectangle the arena camera shows; the minimap frame and the practice card follow it.
 var view_rect := Rect2(Vector2.ZERO, Maps.VIEW_SIZE)
 ## Click the tick row to set the mark. Hold the lower part of the strip to charge.
@@ -312,6 +322,24 @@ func _ready() -> void:
 	_text_depth(movement_warning, Color("#fff1bc"), 5)
 	movement_warning.text = "Không đủ thể lực để di chuyển"
 	movement_warning.hide()
+	look_badge = PanelContainer.new()
+	look_badge.position = Vector2(330, 198)
+	look_badge.size = Vector2(300, 28)
+	look_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look_box := StyleBoxFlat.new()
+	look_box.bg_color = Color("#132536", 0.86)
+	look_box.border_color = MAP_LOOK
+	look_box.set_border_width_all(2)
+	look_box.set_corner_radius_all(14)
+	look_badge.add_theme_stylebox_override("panel", look_box)
+	look_label = Label.new()
+	look_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	look_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	look_label.add_theme_font_size_override("font_size", LOOK_BADGE_FONT)
+	look_label.add_theme_color_override("font_color", UI.INK)
+	look_badge.add_child(look_label)
+	look_badge.hide()
+	add_child(look_badge)
 	active_plate = UI.panel(self, Rect2(12, 10, 176, 54), FIELD_PANEL)
 	active_portrait = _portrait_frame(UI.panel(active_plate, Rect2(6, 5, 38, 43), UI.EDGE))
 	active_portrait.draw.connect(func() -> void: _draw_portrait(active_portrait, active_seat))
@@ -854,9 +882,30 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	if map_name_label.text != map_name:
 		map_name_label.text = map_name
 		map_panel.tooltip_text = _map_tooltip(Maps.NAMES[state.map_id])
+	_refresh_camera_look(state)
 	map_panel.queue_redraw()
 	power_strip.queue_redraw()
 	rage_face.queue_redraw()
+
+
+## Away from the shooter: the minimap hint says how to come back, the frame turns gold and a badge names the view.
+func _refresh_camera_look(state: Rules) -> void:
+	var looking := looking_away(state)
+	map_hint_label.text = MAP_HINT_BACK if looking else MAP_HINT
+	map_hint_label.add_theme_color_override("font_color", MAP_LOOK if looking else UI.MUTED)
+	var target := ("bia" if practice else "đối thủ") if camera_look == CameraLook.OPPONENT else "chỗ khác"
+	var look_text := "Đang xem %s  ·  V quay về" % target
+	if look_label.text != look_text:
+		look_label.text = look_text
+		var width := look_label.get_theme_font("font").get_string_size(look_text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				LOOK_BADGE_FONT).x + 36.0
+		look_badge.size = Vector2(width, 28)
+		look_badge.position.x = Maps.VIEW_SIZE.x / 2.0 - width / 2.0
+	look_badge.visible = looking and not movement_warning.visible and not (turn_intro != null and turn_intro.visible)
+
+
+func looking_away(state: Rules) -> bool:
+	return camera_look != CameraLook.SEAT and state != null and state.phase == Rules.Phase.AIM
 
 
 func help_open() -> bool:
@@ -1427,7 +1476,7 @@ func _draw_map() -> void:
 		var top_left := _map_point(shape.position)
 		var bottom_right := _map_point(shape.end)
 		map_panel.draw_rect(Rect2(top_left, bottom_right - top_left), Color("#617a94"))
-	_draw_map_frame(frame)
+	_draw_map_frame(frame, MAP_LOOK if looking_away(map_state) else MAP_FRAME)
 	if map_state.has_balloon():
 		_draw_balloon_mark(_map_point(map_state.balloon))
 	var markers := _seat_markers()
@@ -1445,18 +1494,18 @@ func _draw_map() -> void:
 
 
 ## Camera frame: a dark band under a 2 px cream line with corner brackets, so its sides survive the 640 × 360 window.
-func _draw_map_frame(frame: Rect2) -> void:
+func _draw_map_frame(frame: Rect2, ink: Color) -> void:
 	map_panel.draw_rect(frame, Color(MAP_MARK_EDGE, 0.7), false, 3.5)
-	map_panel.draw_rect(frame, Color(MAP_FRAME, 0.9), false, 2.0)
+	map_panel.draw_rect(frame, Color(ink, 0.9), false, 2.0)
 	var arm := 5.0
 	for corner: Vector2 in [frame.position, Vector2(frame.end.x, frame.position.y), frame.end, Vector2(frame.position.x, frame.end.y)]:
 		var out := Vector2(signf(corner.x - frame.get_center().x), signf(corner.y - frame.get_center().y))
-		map_panel.draw_line(corner, corner - Vector2(out.x * arm, 0), MAP_FRAME, 3.0)
-		map_panel.draw_line(corner, corner - Vector2(0, out.y * arm), MAP_FRAME, 3.0)
+		map_panel.draw_line(corner, corner - Vector2(out.x * arm, 0), ink, 3.0)
+		map_panel.draw_line(corner, corner - Vector2(0, out.y * arm), ink, 3.0)
 	# Half-view tick on the frame's top and bottom, as the Gunny frame marks its centre.
 	for edge_y in [frame.position.y, frame.end.y]:
 		var mid := Vector2(frame.get_center().x, edge_y)
-		map_panel.draw_line(mid + Vector2(0, -3), mid + Vector2(0, 3), MAP_FRAME, 1.5)
+		map_panel.draw_line(mid + Vector2(0, -3), mid + Vector2(0, 3), ink, 1.5)
 
 
 ## Impact point: a white X on a dark edge, unlike the round seat on turn's ring.

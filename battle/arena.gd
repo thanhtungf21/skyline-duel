@@ -1067,6 +1067,8 @@ func _refresh_hud() -> void:
 	_sync_turn_intro()
 	hud.show_turn_intro(intro_remaining, TURN_INTRO_DURATION, match_state.active, Rig.reduced_motion, intro_extra)
 	hud.view_rect = view_rect()
+	hud.camera_look = (hud.CameraLook.OPPONENT if camera_peek
+			else hud.CameraLook.FIELD if camera_manual else hud.CameraLook.SEAT)
 	hud.refresh(match_state, angle, snappedf(power, POWER_STEP), charge_source != ChargeSource.NONE, last_shot)
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE and not rigs.is_empty():
 		if rigs[match_state.active]._walk > 0.15 and not hud.help_open():

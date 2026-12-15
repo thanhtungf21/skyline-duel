@@ -272,6 +272,8 @@ Lệch so với concept: chưa có icon Mời, Đổi đội, Rời phòng, Ch�
 
 ## Thẻ ghế gọn và vũ khí trong Túi (2026-12-10)
 
+*Cỡ thẻ và ô vũ khí 44×44 ở mục này đã thay bởi [bố cục theo concept A ngày 2026-12-15](#bố-cục-ghế-theo-concept-a-và-thanh-thao-tác-nhanh-sd-02-pha-5-2026-12-15). Phần vũ khí đổi ở Túi vẫn giữ.*
+
 - **Một thẻ ghế cho cả Trận đơn, Khiêu chiến và Phòng tập**: lưới 2×2, 158×150 (Khiêu chiến 158×134, vì có hàng chip đội phía trên). Avatar ở nửa trái (đã thu 75% bằng `FigureStage.FIT_SHARE`), ô vũ khí 44×44 chỉ có icon ở bên phải avatar, tên người chơi và dòng "Lv · HP" ở đáy. Dòng chữ tên vũ khí đã bỏ; tag "Chủ phòng" và "Đã chuẩn bị" thu thành "Chủ" và "Sẵn" (tooltip giữ chữ đầy đủ). Thẻ lớn 160×302 cũ đã xóa.
 - **Đổi vũ khí chỉ ở khung Túi** (đã thay bởi [vũ khí lấy từ Túi](#vũ-khí-lấy-từ-túi-2026-12-14)): dropdown tên vũ khí đã thay bằng hàng ô icon (`ui/weapon_slots.gd`, đã xóa), ô đang chọn viền cam và mang viền hạng +4/+8/+12. Ô vũ khí trên thẻ ghế chỉ để xem, tooltip ghi "đổi trong Túi".
 - **Nguồn đối chiếu**: Gunny 4.1 `room/view/RoomPlayerItem.as` (ghế có nhân vật cầm súng, cấp, tên, biểu tượng chủ phòng và sẵn sàng). Gunny Mobile không tìm được nguồn.
@@ -372,3 +374,25 @@ Cùng hướng cartoon gỗ–giấy. Concept gần `BAG_WOOD` và `BAG_PARCH`, 
 ### 6. Prompt chỉnh Phòng chờ theo concept A
 
 > Đọc mục này, [màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành), `ui/hub.gd`, `ui/room_state.gd`, `ui/room_kit.gd` và luồng vũ khí đã chốt ngày 14/12. Giữ ba cột ghế x≈30–374, thông tin x≈384–700, đạo cụ x≈710–932 trên khung 960×540, cùng nút chính bên dưới phải. Làm rõ nhãn 1v1 local và tỷ lệ sẵn sàng. Gom sân, thời gian và luật trong cột giữa. Đổi tiêu đề cột phải, tách ví/dự chi, tăng chữ cần đọc lên ít nhất 12 px ở 960 và ưu tiên 10 px thực ở 640 cho thông tin quyết định. Dùng Baloo 2, Noto Serif và token `BAG_*` hiện có. Giữ dấu riêng cho vai, sẵn sàng, khóa và đang chọn. Kiểm Enter/Esc, chờ P2, P2 khóa túi, đổi cấu hình, tìm/hủy, đếm ngược, thiếu vũ khí và trạng thái có hai món. Chạy `tests/room_state.gd` và `tests/ui_smoke.gd`, chụp Godot qua Xvfb ở hai cỡ và kiểm tổng tiền/túi khi vào HUD. Nếu sửa tài sản hình, dừng tại từng cổng duyệt của UI kit. Trình ảnh và chờ chọn hướng trước khi tích hợp.
+
+## Bố cục ghế theo concept A và thanh thao tác nhanh (SD-02 pha 5, 2026-12-15)
+
+Rà theo `ui-flow`, so concept A (`don-1`, `kc-1`, lưu ở `/data/archive-2026-12-14/skyline-duel-captures/captures/2026-12-09/phong-cho-concept/`) và ảnh Gunny ([trận đơn](../../tham-chieu/sd-02/04-gunny-phong-cho-tran-don.png), [khiêu chiến](../../tham-chieu/sd-02/05-gunny-phong-khieu-chien.png)). Người dùng chọn: vũ khí là huy hiệu nhỏ ở góc thẻ (a.1), bấm Túi/Nhân vật mở đè lên Phòng (b), bỏ quyết định 10/12 "một thẻ cho mọi chế độ" (c), các mục còn lại làm theo đề xuất.
+
+| Vùng | Trước | Sau |
+| --- | --- | --- |
+| Ghế Trận đơn và Phòng tập | Lưới 2×2, thẻ 158×150, avatar khoảng 55 px | Chủ phòng đứng trong một thẻ cao 158×306 ở cột trái, avatar khoảng 150 px. Cột phải: "Mời bạn vào" và "Ghế đóng" (Phòng tập: thẻ Tập với bia) |
+| Ghế Khiêu chiến | Avatar nhường nửa phải cho ô vũ khí | Avatar dùng cả bề ngang thẻ (khoảng 60 px), `FigureStage.layout` với tỷ lệ 1,0 |
+| Vai và sẵn sàng | Chip "Chủ", "Sẵn" 36×18, chữ 11 | "Chủ phòng" có vương miện vẽ, "Đã chuẩn bị" có dấu tick vẽ, chữ 12 |
+| Tên | "Người chơi 1 (bạn)" | "Khách P1 (bạn)", "Khách P2", trùng bảng tên ở Sảnh |
+| Vũ khí | Ô 44×44 cạnh avatar | Huy hiệu 28×28 ở góc dưới phải thẻ, giữ viền hạng và dấu "!" khi chưa đeo |
+| Ghế trống | Khung đặc | Ghế mở có viền nét đứt và dấu "+"; ghế đóng có dấu X |
+| Chân cửa sổ | Dòng phím của trận "↑↓ Chỉnh góc · Giữ–thả Space để bắn" | Thanh Nhân vật · Túi · Cửa hàng · Xưởng của Sảnh (`PlayerMenu` chế độ `compact`). Khiêu chiến đặt hai nút P2 bên phải thanh, dòng hướng dẫn khi khóa xuống dưới chúng |
+| Trạng thái chọn | Chỉ chip luật có dấu tick | Tab chế độ, chip sân, chip túi P1/P2 và chip luật đều có dấu tick ở góc |
+| Bắt đầu khi khóa | Nền nâu xám, còn gờ dưới | Nút chìm (không gờ) và có ổ khóa, dòng lý do giữ nguyên |
+| Túi đạo cụ | Ô không số, giá chỉ ở tiêu đề, dòng ví mất màu khi đủ vàng | Ô số 1–3, giá kèm đồng xu dưới mỗi món, dòng ví chữ mực nâu 14 (sửa lỗi gỡ màu ở `_refresh_purchases`) |
+
+**Thanh thao tác nhanh.** Bốn ô mở trang như ở Sảnh: Túi và Cửa hàng phủ cả màn, Xưởng là cửa sổ gỗ, Nhân vật là thẻ tóm tắt (đặt cao hơn để không đè thanh). Đóng bằng × hoặc Esc thì về đúng Phòng; Esc khi không có trang nào mở vẫn về Sảnh. Khi trang đóng, Phòng đọc lại hồ sơ: vũ khí, ngoại hình P1, cấp, HP và ví. Thanh khóa khi Phòng đang tìm hoặc đếm vào trận. Không có tên, ví và nút cài đặt của Sảnh vì Phòng đã có dòng ví và nút ‹ Sảnh. Thiếu vũ khí thì dòng hướng dẫn ghi "Bấm Túi ở góc dưới, chọn vũ khí rồi bấm Trang bị", bấm Bắt đầu thì ô Túi nảy.
+
+Kiểm: `tests/room_dock.gd` (thẻ cao, nhãn vai, tên, huy hiệu; ba trang mở rồi Esc về Phòng; Enter khi có trang mở không bắt đầu; tháo vũ khí trong Túi khóa Bắt đầu; thanh khóa khi tìm), cùng `room_bag`, `room_wallet`, `room_purchases`, `room_config`, `room_state`, `ui_smoke`. Ảnh: `tools/captures/sd02_phong_cho.gd` thêm `13-don-mo-tui`, `14-don-mo-nhan-vat`. [Concept, trước và sau ở hai phòng](../../screenshots/sd-02/pha-5-phong-cach/phong-concept-truoc-sau.png) · [Màu và thang xám 640](../../screenshots/sd-02/pha-5-phong-cach/phong-xam-640.png) · [Túi và Nhân vật mở đè lên Phòng](../../screenshots/sd-02/pha-5-phong-cach/phong-mo-trang-640.png)
+

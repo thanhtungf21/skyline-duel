@@ -84,7 +84,8 @@ func set_charge_count(count: int) -> void:
 
 
 func _draw() -> void:
-	var fade := 0.58 if dimmed else 1.0
+	# Locked fades further than a slot that only lacks stamina, under a larger padlock (SD-02 phase 5).
+	var fade := 0.42 if locked else (0.58 if dimmed else 1.0)
 	var base: Color = COLORS[item]
 	var tint := Color(base.lightened(0.15), fade)
 	draw_texture_rect(ICONS[item], Rect2(Vector2.ZERO, Vector2(edge, edge)), false, Color(1, 1, 1, fade))
@@ -95,13 +96,14 @@ func _draw() -> void:
 		_draw_lock()
 
 
-## Small padlock in the top-right corner, scaled with the icon (9 px wide on a 26 px slot).
+## Padlock over the middle of the faded icon, scaled with it (14 px wide on a 26 px slot), so a locked
+## slot reads by shape at 640×360 and in grey (SD-02 phase 5; was a 9 px corner badge).
 func _draw_lock() -> void:
 	var k := edge / 26.0
-	var centre := Vector2(edge - 5.5 * k, 6.0 * k)
-	draw_circle(centre, 6.0 * k, LOCK_BACK)
-	var body := Rect2(centre + Vector2(-3.5, -0.5) * k, Vector2(7.0, 5.5) * k)
-	draw_arc(centre + Vector2(0, -0.8) * k, 2.2 * k, PI, TAU, 10, LOCK_FACE, 1.4 * k, true)
+	var centre := Vector2(edge * 0.5, edge * 0.55)
+	draw_circle(centre, 8.0 * k, LOCK_BACK)
+	var body := Rect2(centre + Vector2(-4.5, -0.5) * k, Vector2(9.0, 6.5) * k)
+	draw_arc(centre + Vector2(0, -1.0) * k, 2.9 * k, PI, TAU, 12, LOCK_FACE, 1.7 * k, true)
 	draw_rect(body, LOCK_FACE)
 
 

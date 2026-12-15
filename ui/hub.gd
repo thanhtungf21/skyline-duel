@@ -18,6 +18,8 @@ const Profile = preload("res://equipment/profile.gd")
 const Economy = preload("res://equipment/economy.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const ItemIcon = preload("res://ui/item_icon.gd")
+const PlayerMenu = preload("res://ui/player_menu.gd")
+const Coins = preload("res://ui/player_ui.gd")
 ## The room sits inside the lobby building the player clicked: the backdrop is the lobby map,
 ## zoomed on that building and blurred, so only its colours show around the wooden frame.
 const LOBBY_MAP = preload("res://art/lobby_map.webp")
@@ -47,8 +49,6 @@ const MODE_TITLES := ["Trận đơn", "Phòng tập", "Khiêu chiến"]
 const MODE_SUBTITLES := ["1v1 · ghép trận", "Bắn bia", "1v1 cùng máy"]
 ## Tabs left to right.
 const TAB_ORDER := [Mode.SINGLE, Mode.CHALLENGE, Mode.PRACTICE]
-const HINTS := ["↑ ↓ Chỉnh góc  ·  Giữ–thả Space để bắn", "Bắn liên tiếp vào bia  ·  R đặt lại bia",
-	"↑ ↓ Chỉnh góc  ·  Giữ–thả Space để bắn"]
 const SHOP_ITEMS := [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR]
 const ITEM_TITLES := {Rules.Item.FREEZE: "Băng", Rules.Item.TELEPORT: "Bay", Rules.Item.NUCLEAR: "Hạt nhân"}
 const TURN_SECONDS := Rules.AIM_TICKS * Rules.STEP
@@ -56,7 +56,7 @@ const TURN_SECONDS := Rules.AIM_TICKS * Rules.STEP
 const TURN_TEXT := "Thời gian:  %d giây/lượt · cố định"
 ## No weapon worn: the caption names the problem, the hint line says where the weapon is equipped.
 const NO_WEAPON := "Chưa trang bị vũ khí · trang bị trong Túi"
-const NO_WEAPON_HELP := "Về ‹ Sảnh, mở Túi,\nchọn vũ khí rồi bấm Trang bị"
+const NO_WEAPON_HELP := "Bấm Túi ở góc dưới,\nchọn vũ khí rồi bấm Trang bị"
 const BAG_SLOTS := 3
 ## Not enough gold for the bags this mode carries: Bắt đầu locks, the caption gives the numbers and
 ## the hint line says how to fix it. The wallet is only charged when the match loads.
@@ -70,18 +70,25 @@ const SEAT_PANE := Rect2(12, 60, 346, 348)
 const MID_PANE := Rect2(368, 60, 316, 348)
 const BAG_PANE := Rect2(694, 60, 222, 348)
 const CTA := Rect2(626, 422, 290, 56)
-## Seat cards inside the seat pane: the same card for every seat, in a 2×2 grid. Challenge leaves room
-## for the team chips above and so the cards are shorter.
+## Seat cards inside the seat pane (concept A, SD-02 phase 5). Khiêu chiến: a 2×2 grid under the
+## team chips. Trận đơn and Phòng tập: the host stands in one tall card filling the left column, the
+## invite and closed seats share the right column (Phòng tập puts the range card there).
 const SEAT_W := 158.0
 const GRID_SEATS := [Rect2(10, 64, 158, 134), Rect2(10, 204, 158, 134), Rect2(178, 64, 158, 134),
 	Rect2(178, 204, 158, 134)]
-const ROOM_SEATS := [Rect2(10, 36, 158, 150), Rect2(178, 36, 158, 150), Rect2(10, 192, 158, 150),
+const ROOM_SEATS := [Rect2(10, 36, 158, 306), Rect2(178, 36, 158, 150), Rect2(178, 192, 158, 150),
 	Rect2(178, 192, 158, 150)]
-## Inside a card: the figure keeps the left part, the weapon slot sits to its right, name and stats below.
-const WEAPON_SLOT := Vector2(44, 44)
+## Inside a card: the figure fills the width above the name and stats; the worn weapon is a small
+## badge in the lower right corner (changed in the bag, opened from the dock below).
+const WEAPON_BADGE := Vector2(28, 28)
 const CARD_EDGE := 6.0
 const CARD_FOOT := 40.0
-const TAG_SIZE := Vector2(36, 18)  # "Chủ" and "Sẵn"; the tooltip has the full words
+const HOST_TAG := Vector2(86, 20)  # crown + "Chủ phòng"
+const READY_TAG := Vector2(96, 20)  # tick + "Đã chuẩn bị"
+## Footer, window coordinates: the dock of the lobby (Nhân vật, Túi, Cửa hàng, Xưởng) on the left,
+## then P2's two buttons in Khiêu chiến, then the main button.
+const DOCK_ORIGIN := Vector2(40, 444)  # screen position of the Nhân vật tile
+const FOOT_X := 326.0
 
 var mode := Mode.SINGLE
 var duel_items_enabled := true
@@ -140,6 +147,8 @@ var bag_lock: Panel
 var bag_lock_text: Label
 var switch_team_button: Button
 var hint_label: Label
+## Lobby dock and its pages (bag, shop, forge, character) opened over the room.
+var player_menu: PlayerMenu
 var play_button: Button
 var play_caption: Label
 var _launching := false
@@ -166,6 +175,12 @@ func _ready() -> void:
 	_build_middle(Kit.pane(window, MID_PANE))
 	_build_bag(Kit.pane(window, BAG_PANE))
 	_build_footer(window)
+	player_menu = PlayerMenu.new()
+	player_menu.compact = true
+	player_menu.dock_origin = DOCK_ORIGIN
+	player_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	player_menu.page_changed.connect(_menu_page_changed)
+	add_child(player_menu)
 	state.changed.connect(_refresh)
 	_set_fair_mode(fair_mode)
 	_select_mode(mode)
@@ -188,7 +203,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not event.is_pressed() or event.is_echo():
+	if not event.is_pressed() or event.is_echo() or menu_open():
 		return
 	if event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
@@ -208,6 +223,23 @@ func _enter_reaches_room() -> bool:
 	return focus == null or (focus == play_button and play_button.disabled)
 
 
+## True while a dock page (bag, shop, forge, character) covers the room.
+func menu_open() -> bool:
+	return player_menu != null and player_menu.current_page != "home"
+
+
+## A dock page closed: the bag may have changed the weapon or the look, the shop the wallet.
+func _menu_page_changed(page: String) -> void:
+	if page != "home" or play_button == null:
+		return
+	fighter_loadouts[0] = Catalog.demo_loadout(Catalog.playable_loadout(Profile.loadout(Profile.load_profile())))
+	rigs[0] = Rig.new(Catalog.fitting_look(fighter_loadouts[0]), UI.PLAYERS[0], 0.0)
+	_refresh_levels()
+	_refresh()
+	if get_viewport().gui_get_focus_owner() == null:
+		play_button.grab_focus()
+
+
 # --- Build ----------------------------------------------------------------------------------------
 
 func _build_header(window: Panel) -> void:
@@ -224,6 +256,7 @@ func _build_header(window: Panel) -> void:
 		tab.toggle_mode = true
 		tab.set("accessibility_name", "Loại phòng · " + MODE_TITLES[tab_mode])
 		_lit_when_pressed(tab, "red")
+		tab.draw.connect(_draw_rule_tick.bind(tab))
 		tab.pressed.connect(_select_mode.bind(tab_mode))
 		mode_buttons.append(null)
 	# Index the tabs by mode value so callers and tests can use `mode_buttons[mode]`.
@@ -250,7 +283,10 @@ func _build_seats(pane: Panel) -> void:
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	tip.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	guest_ready_button = Kit.button(pane.get_parent(), Rect2(172, 430, 170, 42), "P2 · Chuẩn bị", "green", 15)
+	guest_ready_button = Kit.button(pane.get_parent(), Rect2(FOOT_X + 128, 430, 158, 42), "P2 · Chuẩn bị", "green", 15)
+	guest_ready_button.draw.connect(func() -> void:
+		if state.ready[Room.GUEST]:
+			_draw_tick(guest_ready_button, Vector2(16, guest_ready_button.size.y * 0.5), 7.0))
 	guest_ready_button.set("accessibility_name", "P2 chuẩn bị")
 	guest_ready_button.tooltip_text = "P2 chốt vũ khí và đạo cụ. Bấm lại để đổi."
 	guest_ready_button.pressed.connect(func() -> void: state.set_ready(Room.GUEST, not state.ready[Room.GUEST]))
@@ -268,17 +304,27 @@ func _build_seat_card(pane: Panel, seat: int) -> Panel:
 	name_label.name = "Name"
 	var meta := Kit.text(card, Rect2(8, 0, 142, 18), "", 12, Bag.BAG_MUTED)
 	meta.name = "Meta"
-	var host := Kit.text(card, Rect2(CARD_EDGE, CARD_EDGE, TAG_SIZE.x, TAG_SIZE.y), "Chủ", 11)
+	# Role tags carry a drawn mark as well as the words, so they read without colour (concept A).
+	var host := Kit.text(card, Rect2(Vector2(CARD_EDGE, CARD_EDGE), HOST_TAG), "Chủ phòng", 12)
 	host.name = "Host"
-	host.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	host.add_theme_stylebox_override("normal", Kit.box(Bag.BAG_GOLD, Bag.BAG_GOLD_EDGE, 6, 2))
-	var stamp := Kit.outlined(card, Rect2(0, CARD_EDGE, TAG_SIZE.x, TAG_SIZE.y), "Sẵn", 11, Kit.WHITE, 0)
+	host.mouse_filter = Control.MOUSE_FILTER_PASS
+	host.tooltip_text = "Chủ phòng"
+	var host_style := Kit.box(Bag.BAG_GOLD, Bag.BAG_GOLD_EDGE, 6, 2)
+	host_style.content_margin_left = 20
+	host.add_theme_stylebox_override("normal", host_style)
+	host.draw.connect(_draw_crown.bind(host))
+	var stamp := Kit.outlined(card, Rect2(Vector2(0, CARD_EDGE), READY_TAG), "Đã chuẩn bị", 12, Kit.WHITE, 3,
+		Color("#134a22"))
 	stamp.name = "Ready"
-	stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stamp.add_theme_stylebox_override("normal", Kit.box(Bag.BAG_UP, Color("#134a22"), 6, 2))
+	stamp.mouse_filter = Control.MOUSE_FILTER_PASS
+	stamp.tooltip_text = "Đã chuẩn bị"
+	var stamp_style := Kit.box(Bag.BAG_UP, Color("#134a22"), 6, 2)
+	stamp_style.content_margin_left = 19
+	stamp.add_theme_stylebox_override("normal", stamp_style)
+	stamp.draw.connect(func() -> void: _draw_tick(stamp, Vector2(10, stamp.size.y * 0.5), 6.0, Kit.WHITE, Color("#134a22")))
 	var weapon := Control.new()
 	weapon.name = "Weapon"
-	weapon.size = WEAPON_SLOT
+	weapon.size = WEAPON_BADGE
 	weapon.mouse_filter = Control.MOUSE_FILTER_PASS
 	weapon.draw.connect(_draw_weapon_slot.bind(weapon, card))
 	card.add_child(weapon)
@@ -334,6 +380,7 @@ func _build_middle(pane: Panel) -> void:
 		map_button.tooltip_text = "%s · %s" % [NAMES[id], MAP_TIPS[id]]
 		map_button.set("accessibility_name", "Sân " + NAMES[id])
 		_lit_when_pressed(map_button)
+		map_button.draw.connect(_draw_rule_tick.bind(map_button))
 		map_button.pressed.connect(_select_map.bind(id))
 		map_buttons[id] = map_button
 	for row in 3:
@@ -406,6 +453,7 @@ func _build_bag(pane: Panel) -> void:
 		chip.set("accessibility_name", "Xem túi P%d" % (seat + 1))
 		chip.tooltip_text = "Xem và sửa túi của P%d" % (seat + 1)
 		_lit_when_pressed(chip)
+		chip.draw.connect(_draw_rule_tick.bind(chip, 6.0))
 		chip.pressed.connect(_select_purchase_seat.bind(seat))
 		purchase_seat_buttons.append(chip)
 	setup = Control.new()
@@ -415,6 +463,9 @@ func _build_bag(pane: Panel) -> void:
 		for slot in 3:
 			var button := Kit.button(setup, Rect2(10 + slot * 68, 54, 62, 54), "+", "slot", 22)
 			button.add_theme_color_override("font_color", Color("#b2905f"))
+			# Position number in the corner, as concept A (the order the match bar shows them in).
+			var number := Kit.text(button, Rect2(5, 2, 14, 14), str(slot + 1), 11, Bag.BAG_MUTED)
+			number.name = "Number"
 			button.set("accessibility_name", "Ô %d túi P%d" % [slot + 1, seat + 1])
 			button.pressed.connect(_remove_purchase.bind(seat, slot))
 			var icon := TextureRect.new()
@@ -426,20 +477,24 @@ func _build_bag(pane: Panel) -> void:
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.add_child(icon)
 			purchase_buttons.append(button)
-	Kit.text(setup, Rect2(10, 114, 200, 20), "Đạo cụ · %d vàng / món" % Economy.BATTLE_ITEM_PRICE, 13, Bag.BAG_MUTED)
+	Kit.text(setup, Rect2(10, 114, 200, 20), "Đạo cụ · bấm để thêm", 13, Bag.BAG_MUTED)
 	for slot in SHOP_ITEMS.size():
 		var item: int = SHOP_ITEMS[slot]
 		var button := Kit.button(setup, Rect2(10 + slot * 68, 136, 62, 66), "", "slot", 13)
 		button.tooltip_text = "%s · %d vàng · bấm để thêm vào túi đang xem" % [ITEM_TITLES[item], Economy.BATTLE_ITEM_PRICE]
 		button.set("accessibility_name", "Thêm %s" % ITEM_TITLES[item])
 		button.pressed.connect(_add_purchase.bind(item))
-		var icon := ItemIcon.new(item, 34.0)
-		icon.position = Vector2(14, 5)
+		var icon := ItemIcon.new(item, 30.0)
+		icon.position = Vector2(16, 3)
 		button.add_child(icon)
-		var title := Kit.text(button, Rect2(0, 40, 62, 20), ITEM_TITLES[item], 13)
+		var title := Kit.text(button, Rect2(0, 32, 62, 16), ITEM_TITLES[item], 13)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		# Price under the name with the gold coin, as concept A.
+		var price := Kit.text(button, Rect2(26, 48, 30, 15), str(Economy.BATTLE_ITEM_PRICE), 12, Bag.BAG_MUTED)
+		price.name = "Price"
+		price.draw.connect(func() -> void: Coins.coin(price, Vector2(-7, 7.5), "gold", 5.5))
 		purchase_shop_buttons.append(button)
-	wallet_label = Kit.text(setup, Rect2(10, 206, 200, 20), "", 13)
+	wallet_label = Kit.text(setup, Rect2(10, 206, 200, 20), "", 14)
 	purchase_status = Kit.text(setup, Rect2(10, 226, 200, 42), "", 12, Bag.BAG_MUTED)
 	purchase_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	purchase_status.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -459,30 +514,59 @@ func _build_bag(pane: Panel) -> void:
 
 
 func _build_footer(window: Panel) -> void:
-	switch_team_button = Kit.button(window, Rect2(12, 430, 150, 42), "Đổi đội P2", "cream", 15)
+	switch_team_button = Kit.button(window, Rect2(FOOT_X, 430, 120, 42), "Đổi đội P2", "cream", 15)
 	switch_team_button.set("accessibility_name", "P2 đổi đội")
 	switch_team_button.tooltip_text = "Đưa P2 sang ghế trống của đội kia"
 	switch_team_button.pressed.connect(func() -> void: state.switch_team(Room.GUEST))
-	hint_label = Kit.outlined(window, Rect2(174, 430, 440, 42), "", 13, Kit.WHITE, 4)
+	# Help for a locked Bắt đầu; empty otherwise (the dock fills the left of the footer).
+	hint_label = Kit.outlined(window, Rect2(FOOT_X, 430, CTA.position.x - 12.0 - FOOT_X, 42), "", 13, Kit.WHITE, 4)
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	play_button = Kit.button(window, CTA, "", "gold", 24)
 	play_button.pressed.connect(_on_main_pressed)
+	play_button.draw.connect(_draw_play_lock)
 	play_caption = Kit.outlined(window, Rect2(CTA.position.x - 20, CTA.end.y + 6, CTA.size.x + 40, 22), "", 14, Kit.WHITE, 4)
 	play_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## Toggle choices light up like the shop's chips: teal turns bright teal, the room tabs turn from gold to red.
-## The chosen stat rule wears a tick badge on its corner, so the choice reads without colour.
-func _draw_rule_tick(button: Button) -> void:
+## Every chosen toggle (room tab, map, stat rule, bag P1/P2) also wears a tick badge on its corner, so
+## the choice reads without colour (SD-02 phase 5, grey-scale check).
+func _draw_rule_tick(button: Button, radius := 8.0) -> void:
 	if not button.button_pressed:
 		return
-	var center := Vector2(button.size.x - 4.0, 3.0)
-	button.draw_circle(center, 8.0, Kit.OUTLINE)
-	button.draw_circle(center, 6.5, Kit.WHITE)
-	button.draw_polyline(PackedVector2Array([center + Vector2(-3.5, 0.0), center + Vector2(-1.0, 2.5),
-		center + Vector2(3.5, -2.5)]), Kit.OUTLINE, 2.0, true)
+	_draw_tick(button, Vector2(button.size.x - radius * 0.5, radius * 0.4), radius)
+
+
+## A white disc with a dark tick, or a bare tick in `ink` when `disc` is transparent.
+static func _draw_tick(canvas: CanvasItem, center: Vector2, radius: float, disc := Kit.WHITE, ink := Kit.OUTLINE) -> void:
+	canvas.draw_circle(center, radius, ink, true, -1, true)
+	canvas.draw_circle(center, radius - 1.5, disc, true, -1, true)
+	var k := radius / 8.0
+	canvas.draw_polyline(PackedVector2Array([center + Vector2(-3.5, 0.0) * k, center + Vector2(-1.0, 2.5) * k,
+		center + Vector2(3.5, -2.5) * k]), ink, maxf(1.5, 2.0 * k), true)
+
+
+## Small crown on the host tag, left of the words.
+func _draw_crown(tag: Label) -> void:
+	var base := Vector2(5, tag.size.y * 0.5 + 4)
+	var crown := PackedVector2Array([base, base + Vector2(0, -7), base + Vector2(3, -4), base + Vector2(5.5, -9),
+		base + Vector2(8, -4), base + Vector2(11, -7), base + Vector2(11, 0)])
+	tag.draw_colored_polygon(crown, Bag.BAG_ORANGE)
+	crown.append(base)
+	tag.draw_polyline(crown, Kit.OUTLINE, 1.2, true)
+
+
+## Padlock on a locked main button, so "locked" reads by shape as well as by the dim colour.
+func _draw_play_lock() -> void:
+	if not play_button.disabled or state.phase != Room.Phase.WAITING:
+		return
+	var center := Vector2(30, play_button.size.y * 0.5 + 2)
+	var ink: Color = Kit.TONES.dim[3]
+	play_button.draw_arc(center + Vector2(0, -5), 6.0, PI, TAU, 12, ink, 2.5, true)
+	play_button.draw_rect(Rect2(center + Vector2(-9, -5), Vector2(18, 14)), ink)
+	play_button.draw_circle(center + Vector2(0, 2), 2.2, Kit.TONES.dim[0], true, -1, true)
 
 
 func _lit_when_pressed(button: Button, tone := "teal_on") -> void:
@@ -503,7 +587,6 @@ func _select_mode(value: int) -> void:
 	_launching = false
 	state.set_kind(mode as Room.Kind)
 	purchase_seat = 0
-	hint_label.text = HINTS[mode]
 	_select_map(selected_map)
 	_refresh()
 	queue_redraw()
@@ -547,6 +630,7 @@ func _on_main_pressed() -> void:
 		Room.Phase.WAITING:
 			if not _weapon_problem().is_empty():
 				_show_toast(_weapon_problem())
+				Kit.pop(player_menu.toolbar.bag, 1.2, 0.22)
 				return
 			if not _gold_problem().is_empty():
 				_show_toast(_gold_problem())
@@ -690,6 +774,10 @@ func _refresh() -> void:
 	for value in mode_buttons.size():
 		mode_buttons[value].set_pressed_no_signal(value == mode)
 		mode_buttons[value].disabled = busy
+	# The dock pages change the loadout and wallet: closed while the room searches or counts down.
+	for tile: Button in [player_menu.person_tile, player_menu.toolbar.bag, player_menu.toolbar.shop, player_menu.toolbar.forge]:
+		tile.disabled = busy
+		tile.tooltip_text = "Khóa khi đang tìm hoặc vào trận" if busy else ""
 	room_title.text = MODE_TITLES[mode]
 	room_subtitle.text = MODE_SUBTITLES[mode]
 	var title_width := Kit.SERIF.get_string_size(room_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
@@ -718,9 +806,9 @@ func _refresh_seats() -> void:
 	range_card.visible = practice
 	range_card.get_node("Tip").text = "Gió giữ nguyên giữa các phát.\n\n" + MAP_TIPS[selected_map]
 	_refresh_guest_button()
-	hint_label.position.x = 354 if challenge else 12
-	# The hint ends before Bắt đầu and wraps to a second line rather than running under it.
-	hint_label.size.x = CTA.position.x - 12.0 - hint_label.position.x
+	# Khiêu chiến: P2's buttons hold the footer row, so the help line drops below them on one line.
+	hint_label.position.y = 476.0 if challenge else 430.0
+	hint_label.size.y = 30.0 if challenge else 42.0
 	for seat in Room.SEATS:
 		var card := seat_cards[seat]
 		var bounds: Rect2 = GRID_SEATS[seat] if challenge else ROOM_SEATS[seat]
@@ -745,7 +833,9 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 	if player == Room.HOST and not challenge:
 		edge = Bag.BAG_ORANGE
 	var fill := Bag.BAG_SLOT if info.state == Room.Seat.PLAYER else (Bag.BAG_SLOT_EMPTY if info.state == Room.Seat.OPEN else Color("#d9c7a1"))
-	card.add_theme_stylebox_override("panel", Kit.box(fill, edge, 10, 3 if player >= 0 else 2))
+	# Open seats draw a dashed edge instead (`_draw_seat`), as in concept A.
+	var width := 3 if player >= 0 else (0 if info.state == Room.Seat.OPEN else 2)
+	card.add_theme_stylebox_override("panel", Kit.box(fill, edge, 10, width))
 	var name_label: Label = card.get_node("Name")
 	var meta: Label = card.get_node("Meta")
 	var host: Label = card.get_node("Host")
@@ -765,22 +855,14 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 	var weapon: Control = card.get_node("Weapon")
 	weapon.visible = player >= 0
 	if player >= 0:
-		name_label.text = "Người chơi %d%s" % [player + 1, " (bạn)" if player == Room.HOST else ""]
+		# Same name as the lobby's plate and character card.
+		name_label.text = "Khách P%d%s" % [player + 1, " (bạn)" if player == Room.HOST else ""]
 		name_label.position = Vector2(8, card.size.y - CARD_FOOT)
 		meta.text = _seat_meta(player)
 		meta.position = Vector2(8, card.size.y - CARD_FOOT + 19)
-		for tag: Label in [host, stamp]:
-			tag.size = TAG_SIZE
-			tag.add_theme_font_size_override("font_size", 11)
-			tag.mouse_filter = Control.MOUSE_FILTER_PASS
-		stamp.text = "Sẵn"
-		stamp.tooltip_text = "Đã chuẩn bị"
-		host.text = "Chủ"
-		host.tooltip_text = "Chủ phòng"
 		stamp.position = Vector2(card.size.x - stamp.size.x - CARD_EDGE, CARD_EDGE)
-		# The weapon slot sits right of the figure, level with its middle.
-		var middle := (CARD_EDGE + card.size.y - CARD_FOOT) * 0.5
-		weapon.position = Vector2(card.size.x - WEAPON_SLOT.x - CARD_EDGE, middle - WEAPON_SLOT.y * 0.5 + 8.0)
+		# The weapon badge sits in the lower right corner, just above the name.
+		weapon.position = card.size - WEAPON_BADGE - Vector2(CARD_EDGE, CARD_FOOT + 2.0)
 		var weapon_name: String = Catalog.item(fighter_loadouts[player].get("weapon", "")).get("name", "")
 		if weapon_name.is_empty():
 			weapon.tooltip_text = NO_WEAPON_HELP
@@ -812,6 +894,10 @@ func _refresh_guest_button() -> void:
 	guest_ready_button.visible = mode == Mode.CHALLENGE
 	guest_ready_button.text = "P2 · Hủy chuẩn bị" if guest else "P2 · Chuẩn bị"
 	Kit.set_tone(guest_ready_button, "cream" if guest else "green")
+	# Ready: the tick on the left marks the state, so the words move right to clear it.
+	for style_name in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var style := guest_ready_button.get_theme_stylebox(style_name) as StyleBoxFlat
+		style.content_margin_left = 24.0 if guest else -1.0
 	var can_toggle := state.phase == Room.Phase.WAITING or state.phase == Room.Phase.COUNTDOWN
 	guest_ready_button.disabled = not can_toggle
 	guest_ready_button.set("accessibility_name", "P2 hủy chuẩn bị" if guest else "P2 chuẩn bị")
@@ -962,7 +1048,7 @@ func _refresh_purchases() -> void:
 			else "%s · %d vàng · bấm để thêm vào túi P%d" % [ITEM_TITLES[SHOP_ITEMS[slot]], Economy.BATTLE_ITEM_PRICE, purchase_seat + 1]
 	wallet_label.text = "Ví P1: %d vàng · Trừ khi vào: %d" % [_gold(), battle_cost()]
 	if _gold_problem().is_empty():
-		wallet_label.remove_theme_color_override("font_color")
+		wallet_label.add_theme_color_override("font_color", Bag.BAG_INK)
 	else:
 		wallet_label.add_theme_color_override("font_color", Bag.BAG_ORANGE)
 	purchase_status.text = "Túi P%d đã đầy · bấm ô đang mang để bỏ bớt." % (purchase_seat + 1) if full \
@@ -1002,7 +1088,7 @@ func _refresh_main() -> void:
 			var help: String = NO_WEAPON_HELP if not _weapon_problem().is_empty() \
 				else NO_GOLD_HELP % Economy.BATTLE_ITEM_PRICE if not _gold_problem().is_empty() else ""
 			play_button.tooltip_text = "Enter" if help.is_empty() else help
-			hint_label.text = HINTS[mode] if help.is_empty() else help
+			hint_label.text = help.replace("\n", " ") if mode == Mode.CHALLENGE else help
 		Room.Phase.SEARCHING:
 			play_button.text = "Hủy  %s" % Room.clock(state.searched)
 			Kit.set_tone(play_button, "red")
@@ -1048,22 +1134,47 @@ func _refresh_motion() -> void:
 func _draw_seat(card: Panel, seat: int) -> void:
 	var player: int = card.get_meta("player", -1)
 	if player < 0:
-		if state != null and state.seats[seat].state == Room.Seat.OPEN and card.size.y > 0:
-			var center := Vector2(card.size.x * 0.5, card.size.y * 0.5 - 26)
+		if state == null or card.size.y <= 0:
+			return
+		var open: bool = state.seats[seat].state == Room.Seat.OPEN
+		var center := Vector2(card.size.x * 0.5, card.size.y * 0.5 - (26 if open else 18))
+		if open:
+			_draw_dashed_edge(card, Bag.BAG_ORANGE if mode == Mode.CHALLENGE else Bag.BAG_SLOT_EDGE)
 			card.draw_circle(center, 17, Bag.BAG_SLOT, true, -1, true)
 			card.draw_arc(center, 17, 0, TAU, 32, Bag.BAG_SLOT_EDGE, 2, true)
 			card.draw_line(center - Vector2(7, 0), center + Vector2(7, 0), Bag.BAG_ORANGE, 3, true)
 			card.draw_line(center - Vector2(0, 7), center + Vector2(0, 7), Bag.BAG_ORANGE, 3, true)
+		else:
+			# Closed seat: a cross above "Ghế đóng".
+			var ink := Color(Bag.BAG_SLOT_EDGE, 0.9)
+			card.draw_line(center + Vector2(-11, -11), center + Vector2(11, 11), ink, 4, true)
+			card.draw_line(center + Vector2(11, -11), center + Vector2(-11, 11), ink, 4, true)
 		return
-	# The figure keeps the left part of the card; the weapon slot has the right part.
-	var area := Rect2(0, CARD_EDGE, card.size.x - WEAPON_SLOT.x - 2.0 * CARD_EDGE, card.size.y - CARD_FOOT - CARD_EDGE)
-	var fit := Stage.layout(area)
+	# The figure fills the card above the name line; its hat may pass behind the role tag. The tall
+	# host card of Trận đơn keeps the tag clear and draws the figure about 150 px high.
+	var top := CARD_EDGE + HOST_TAG.y + 2.0 if card.size.y > 200.0 else 4.0
+	var area := Rect2(0, top, card.size.x, card.size.y - CARD_FOOT - top)
+	var fit := Stage.layout(area, Stage.DEFAULT_MAX_SCALE, 1.0)
 	var facing := 1.0 if Room.team_of(seat) == 0 else -1.0
 	card.draw_circle(fit.feet + Vector2(0, -2), 14.0 * fit.scale, Color(Bag.BAG_SLOT_EDGE, 0.25), true, -1, true)
 	Stage.draw(card, rigs[player], fit, rank_tiers[player], {"facing": facing, "angle": 37.0})
 
 
-## Weapon slot beside the figure: icon only, ringed by its rank border. Changing it happens in the bag.
+## Rounded dashed edge of an open seat.
+func _draw_dashed_edge(card: Panel, color: Color) -> void:
+	var r := Rect2(Vector2(1.5, 1.5), card.size - Vector2(3, 3))
+	var c := 10.0
+	for edge in [[r.position + Vector2(c, 0), Vector2(r.end.x - c, r.position.y)],
+			[Vector2(r.end.x, r.position.y + c), r.end - Vector2(0, c)],
+			[r.end - Vector2(c, 0), Vector2(r.position.x + c, r.end.y)],
+			[Vector2(r.position.x, r.end.y - c), r.position + Vector2(0, c)]]:
+		card.draw_dashed_line(edge[0], edge[1], color, 2.0, 7.0, true, true)
+	for corner in [[r.position + Vector2(c, c), PI], [Vector2(r.end.x - c, r.position.y + c), PI * 1.5],
+			[r.end - Vector2(c, c), 0.0], [Vector2(r.position.x + c, r.end.y - c), PI * 0.5]]:
+		card.draw_arc(corner[0], c, corner[1], corner[1] + PI * 0.5, 6, color, 2.0, true)
+
+
+## Weapon badge in the card corner: icon only, ringed by its rank border. Changing it happens in the bag.
 func _draw_weapon_slot(slot: Control, card: Panel) -> void:
 	var player: int = card.get_meta("player", -1)
 	if player < 0 or player >= fighter_loadouts.size():
@@ -1073,10 +1184,10 @@ func _draw_weapon_slot(slot: Control, card: Panel) -> void:
 	if weapon.is_empty():
 		# No weapon worn: an orange-rimmed empty slot with "!", matching the locked Bắt đầu.
 		slot.draw_style_box(Kit.box(Bag.BAG_CREAM, Bag.BAG_ORANGE, 8, 2), rect)
-		slot.draw_string(Kit.SERIF, Vector2(0, rect.size.y * 0.5 + 9), "!", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 26, Bag.BAG_ORANGE)
+		slot.draw_string(Kit.SERIF, Vector2(0, rect.size.y * 0.5 + 7), "!", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 20, Bag.BAG_ORANGE)
 		return
 	slot.draw_style_box(Kit.box(Bag.BAG_CREAM, Bag.BAG_SLOT_EDGE, 8, 2), rect)
-	slot.draw_texture_rect(Catalog.icon(weapon), rect.grow(-5), false)
+	slot.draw_texture_rect(Catalog.icon(weapon), rect.grow(-3), false)
 	GearRank.slot_border(slot, rank_tiers[player])
 
 

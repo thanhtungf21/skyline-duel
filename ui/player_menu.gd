@@ -31,6 +31,12 @@ const BRASS := Color("#dca85c")
 ## Share of the fitted size the character card draws its figure at (FigureStage.FIT_SHARE elsewhere).
 const PERSON_SHARE := 1.0
 
+## Waiting room (SD-02 phase 5): only the dock and its pages, no name plate, wallet, side column or
+## gear; the room shows its own wallet and has Esc for leaving. Set before the node enters the tree.
+var compact := false
+## Where the Nhân vật tile stands; the other dock tiles follow it to the right.
+var dock_origin := Vector2(660, 464)
+const DOCK_STEP := 74.0
 var current_page := "home"
 ## Open pages, bottom first. Every page is a modal over the lobby: closing one shows the page
 ## under it (Bag over Person, Workshop over Bag), and closing the last returns to the lobby as it was.
@@ -102,6 +108,8 @@ func _ready() -> void:
 	_build_header()
 	_build_toolbar()
 	_accept_profile(profile)
+	if compact:
+		_show("home")
 
 
 func _build_header() -> void:
@@ -156,18 +164,18 @@ func _build_header() -> void:
 
 func _build_toolbar() -> void:
 	toolbar_panel = Panel.new()
-	toolbar_panel.position = Vector2(646, 480)
-	toolbar_panel.size = Vector2(308, 48)
+	toolbar_panel.position = dock_origin + Vector2(-14, 16)
+	toolbar_panel.size = Vector2(DOCK_STEP * (DOCK.size() + 1) + 12, 48)
 	toolbar_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toolbar_panel.add_theme_stylebox_override("panel", Hud.style(Color(0.08, 0.13, 0.2, 0.45), Color(1, 0.96, 0.86, 0.35), 14))
 	hud_layer.add_child(toolbar_panel)
 	hud_layer.move_child(toolbar_panel, 0)
-	person_tile = Hud.dock_tile(hud_layer, Vector2(660, 464), "person", "Nhân vật", Color("#4f8fd8"))
+	person_tile = Hud.dock_tile(hud_layer, dock_origin, "person", "Nhân vật", Color("#4f8fd8"))
 	person_tile.toggle_mode = true
 	person_tile.pressed.connect(_toggle_person)
 	for index in range(DOCK.size()):
 		var entry: Array = DOCK[index]
-		var button := Hud.dock_tile(hud_layer, Vector2(734 + 74 * index, 464), entry[1], entry[2], Color(entry[3]))
+		var button := Hud.dock_tile(hud_layer, dock_origin + Vector2(DOCK_STEP * (index + 1), 0), entry[1], entry[2], Color(entry[3]))
 		button.toggle_mode = true
 		button.pressed.connect(open_from_dock.bind(entry[0]))
 		toolbar[entry[0]] = button
@@ -264,6 +272,14 @@ func _show(page: String) -> void:
 		toolbar[key].visible = dock_visible
 	# The shop panel reaches the top edge; its × would sit under the gear.
 	toolbar.settings.visible = page not in ["bag", "shop"]
+	if compact:
+		identity.visible = false
+		guest_plate.visible = false
+		toolbar.settings.visible = false
+		for chip in wallet_chips:
+			chip.visible = false
+		for key in side_buttons:
+			side_buttons[key].visible = false
 	dim.visible = not on_island
 	browser.hide()
 	shop.hide()
@@ -367,7 +383,8 @@ func _make_bag_page(bounds: Rect2, title: String) -> Button:
 
 func _build_person() -> void:
 	# SD-15: same wood, parchment and gold as the bag window, so the card reads as its summary.
-	var back := _make_page(Rect2(22, 76, 390, 398), "Nhân vật", true)
+	# In the waiting room the dock sits bottom left, under where the card stands in the lobby: lift it clear.
+	var back := _make_page(Rect2(22, 40 if compact else 76, 390, 398), "Nhân vật", true)
 	var gear := Catalog.demo_loadout(Profile.loadout(profile))
 	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
 	person_tier = GearRank.tier_of(profile, gear)

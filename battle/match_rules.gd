@@ -1125,6 +1125,9 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 		if practice and roundi(damage) > 0:
 			_volley_hit = true
 		var lost_hp := mini(health[index], roundi(damage))
+		# Your own blast never kills you, like DDTank41 (Player.TakeDamage caps self-damage at blood − 1).
+		if index == _volley_shooter and not practice:
+			lost_hp = mini(lost_hp, maxi(health[index] - 1, 0))
 		lost[index] = lost_hp
 		_volley_damage += lost_hp
 		health[index] -= lost_hp
@@ -1258,8 +1261,12 @@ func _end_volley() -> void:
 	if health[0] == 0 or health[1] == 0:
 		phase = Phase.FINISHED
 		finish_reason = "fall" if true in fallen else "ko"
+		# Both down in one volley (only a fall can take the shooter): the shooter wins, like DDTank41
+		# (PVPGame.GameOver falls back to CurrentPlayer.Team when no one is left alive).
 		if health[0] != health[1]:
 			winner = 0 if health[0] > 0 else 1
+		else:
+			winner = _volley_shooter
 		return
 	_next_turn()
 

@@ -20,7 +20,8 @@ Viết tắt trong liên kết: **D** là DDTank41, **G** là gunny-online. Đư
 | Băng trúng người bắn | Có | Không | Không |
 | Người đang bị Băng bị bắn | Mất 0 HP, tan băng | Mất ½, tan băng | Mất đủ, tan băng |
 | Sát thương ở mép vùng nổ | Còn 75% | Còn 35% | Còn 0% |
-| Tự trúng hoặc trúng đồng đội | Tối đa còn 1 HP | Chết được | Chết được |
+| Tự trúng hoặc trúng đồng đội | Tối đa còn 1 HP | Chết được | Tối đa còn 1 HP (2026-12-15) |
+| Cả hai về 0 cùng loạt | Người đang bắn thắng | Hòa | Người bắn thắng (2026-12-15) |
 | Trần sát thương | Không có | 80% HP tối đa mỗi lượt khi hai bên tương đương | Trần hệ số ×2,5 |
 | Góc bắn trên dốc | Không cộng dốc | Cộng góc dốc 0–65° | Đo theo phương ngang sân |
 | Hoàn đạo cụ | Không, bấm là mất thể lực và Delay | Không | Bỏ chọn trước khi nhả thì hoàn |
@@ -396,7 +397,7 @@ Icon (`art/equipment/arsenal/icons/lightning.png`), hình đạn (`shots/lightni
 
 ## 11. Việc đề xuất theo thứ tự
 
-1. Chốt có giữ tự trúng tối đa còn 1 HP như DDTank không.
+1. ~~Chốt có giữ tự trúng tối đa còn 1 HP như DDTank không.~~ Đã chốt 2026-12-15: giữ như DDTank41, cả hai về 0 thì người bắn thắng ([luật](../rules/match-flow.md#rơi-sau-vụ-nổ-sd-09)).
 2. Thử sát thương mép nổ 75% (`1 − d / R / 4`) so với tuyến tính về 0, cân lại R cùng lúc (mục 8).
 3. Thử bảng Delay riêng từng món (mục 2) và bỏ lượt +100.
 4. Chốt luật Băng: ai bị Băng, và bắn vào người bị Băng thì mất bao nhiêu.

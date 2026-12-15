@@ -21,7 +21,7 @@ giảm  = g + d − g × d
 - Hộ giáp lấy từ mũ và áo (gốc 60 mỗi món, tăng ×1,1 mỗi cấp cường hóa). Thủ lấy từ mọi trang bị, cường hóa và Quản trị.
 - Công thức theo DDTank 4.1 `Living.MakeDamage`, bỏ hai điểm: cấp người bắn **không** trừ Hộ giáp, May mắn người bắn **không** trừ Thủ. Hai bên tính bằng chỉ số thật ([SD-10](../plan/sd-10-stats.md#công-thức-sát-thương-cxm)).
 - Xuyên giáp (`pierce`, chỉ khi Nộ đầy) bỏ phần đó của tổng `giảm`: `sát thương × (1 − giảm × (1 − pierce))`. `pierce` 1,0 bỏ hết giáp.
-- Tự trúng đạn của mình cũng bị giảm như thường. Khiên nhân thêm 0,5 sau bước này.
+- Tự trúng đạn của mình cũng bị giảm như thường. Khiên nhân thêm 0,5 sau bước này. Ngoài phòng tập, tự trúng không hạ HP xuống dưới 1, như DDTank41 ([rơi sau vụ nổ](match-flow.md#rơi-sau-vụ-nổ-sd-09)).
 - Ví dụ: Hộ giáp 120 và Thủ 100 cho `g` 18,4%, `d` 13,6%, giảm tổng 29,5%.
 - Mã: `MatchRules.damage_reduction`, `_apply_blast` ở [match_rules.gd](../../battle/match_rules.gd). `Economy.weapon_combat` đưa `guard` và `defence` vào ghế; `combat.armor` chỉ để hiển thị.
 

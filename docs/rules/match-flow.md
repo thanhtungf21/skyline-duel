@@ -4,7 +4,7 @@
 | --- | --- |
 | `AIM` | Người đang lượt có thể di chuyển trong 1v1, chọn góc, chọn đạo cụ, giữ–thả để bắn và dùng kỹ năng nếu đủ thể lực. |
 | `FLIGHT` | Mô phỏng tiến từng bước mọi viên của loạt. Từ chối lệnh đi, bắn, dùng kỹ năng và đạo cụ. |
-| `FINISHED` | Chốt kết quả khi ít nhất một bên về 0 HP, kể cả do rơi khỏi sân (`finish_reason` là `fall`). Một bên còn máu thì bên đó thắng. Cả hai cùng 0 HP thì hòa. |
+| `FINISHED` | Chốt kết quả khi ít nhất một bên về 0 HP, kể cả do rơi khỏi sân (`finish_reason` là `fall`). Một bên còn máu thì bên đó thắng. Cả hai cùng 0 HP trong một loạt thì người bắn thắng. |
 
 Trong 1v1, chênh lệch Nhanh từ cấu hình vũ khí quyết định ai mở trận. Nếu bằng nhau, seed trận bốc thăm người mở trận với cơ hội ngang nhau. Loạt đầu dùng sát thương bình thường. Bốc thăm dùng luồng ngẫu nhiên riêng để giữ chuỗi gió theo seed. Phòng tập luôn bắt đầu với P1.
 
@@ -30,7 +30,8 @@ Mỗi vụ nổ phân xử theo thứ tự: trừ HP của cả hai → khoét h
 
 - Còn mặt đỡ bên dưới: chân xuống mặt đỡ cao nhất phía dưới và giữ nguyên HP. Luật phát sự kiện `fall` với `out = false`.
 - Không còn gì bên dưới (chỉ xảy ra khi sàn phá được): nhân vật rơi khỏi sân, HP về 0, `fallen` của ghế đó bật, sự kiện `fall` có `out = true`. Rơi luôn tính thua, không áp sàn 1 HP (G14). HP mất do đối thủ khoét hố được tính vào sát thương gây ra của người bắn để tính kinh nghiệm.
-- Cả hai về 0 trong cùng vụ nổ, dù do sát thương hay rơi, thì hòa.
+- Đạn của mình không giết được mình: tự trúng tối đa còn 1 HP, như DDTank41 ([`Player.TakeDamage`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/Player.cs#L2733)). Vì vậy người bắn chỉ về 0 khi rơi khỏi sân.
+- Cả hai về 0 trong cùng loạt (người bắn rơi, đối thủ hết máu hoặc cũng rơi) thì **người bắn thắng**, như DDTank41 ([`PVPGame.GameOver`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/PVPGame.cs#L329) lấy đội của `CurrentPlayer` khi không còn ai sống). Hòa chỉ còn ở giới hạn 30 lượt. Phản hồi chơi thử 2026-12-14.
 - Màn hình vẽ cú rơi theo trọng lực từ `from` tới `to` của sự kiện. Thẻ thưởng chờ cú rơi chạy xong mới hiện.
 
 ## Di chuyển trên địa hình cố định

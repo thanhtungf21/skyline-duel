@@ -1110,23 +1110,31 @@ func _check_terrain_falls() -> void:
 	_check(single.phase == Rules.Phase.FINISHED and single.winner == 1 and single.finish_reason == "fall",
 		"Falling out of the map loses the duel")
 
-	# Both seats share a ledge that one blast removes: a draw.
+	# Both seats share a ledge that one blast removes: the shooter wins, like DDTank41.
 	var both := _fall_duel([Rect2(180, 600, 100, 20)], Vector2(200, 600), Vector2(260, 600),
 		{"damage": 0.0, "crater": 80.0})
 	both._apply_blast(Vector2(230, 610), 1.0, Rules.Ammo.NORMAL)
 	_check(both.fallen == [true, true], "One blast can drop both seats")
 	both._end_volley()
-	_check(both.phase == Rules.Phase.FINISHED and both.winner == -1, "Both seats falling in one blast is a draw")
+	_check(both.phase == Rules.Phase.FINISHED and both.winner == 0 and both.finish_reason == "fall",
+		"Both seats falling in one blast: the shooter wins")
+	var both_p2 := _fall_duel([Rect2(180, 600, 100, 20)], Vector2(200, 600), Vector2(260, 600), {})
+	both_p2.active = 1
+	both_p2._volley_shooter = 1
+	both_p2.weapons[1] = {"damage": 0.0, "crater": 80.0}
+	both_p2._apply_blast(Vector2(230, 610), 1.0, Rules.Ammo.NORMAL)
+	both_p2._end_volley()
+	_check(both_p2.fallen == [true, true] and both_p2.winner == 1, "P2 shooting both seats off the ledge wins too")
 
-	# P1 at 1 HP dies to the blast while P2 falls in the same blast: also a draw.
+	# P1 at 1 HP hits itself while P2 falls in the same blast: P1 keeps 1 HP and wins.
 	var mixed := _fall_duel([Rect2(180, 600, 50, 20), Rect2(250, 600, 50, 20)], Vector2(200, 600), Vector2(280, 600),
 		{"damage": 220.0, "crater": 0.0})
 	mixed.health[0] = 1
 	mixed.weapons[0] = {"damage": 220.0, "crater": 30.0}
 	mixed._apply_blast(Vector2(275, 610), 1.0, Rules.Ammo.NORMAL)
-	_check(mixed.health[0] == 0 and not mixed.fallen[0] and mixed.fallen[1], "One seat dies to damage while the other falls")
+	_check(mixed.health[0] == 1 and not mixed.fallen[0] and mixed.fallen[1], "The shooter's own blast leaves it 1 HP while the other falls")
 	mixed._end_volley()
-	_check(mixed.winner == -1, "Damage KO and a fall in the same blast is a draw")
+	_check(mixed.winner == 0 and mixed.finish_reason == "fall", "A self-hit at 1 HP and the opponent's fall: the shooter wins")
 	_check(mixed.damage_dealt[0] >= mixed.max_hp[1] - 1, "The opponent's fall counts as damage dealt for experience")
 
 	# A crater under a raised ledge lands the seat on the floor below with its HP.
@@ -1537,6 +1545,22 @@ func _check_crit() -> void:
 	event = _direct_blast(own, 0)
 	_check(event.crit == [true, false] and own.health[0] == Rules.MAX_HP - 352,
 		"A self-hit can land a critical hit with the shooter's luck")
+
+	# Playtest 2026-12-14: a self-hit never kills, like DDTank41 (Player.TakeDamage caps at blood − 1).
+	var last := _crit_duel({})
+	last.health[0] = 1
+	last.health[1] = 1
+	last.feet[1] = last.feet[0] + Vector2(16, 0)
+	event = _direct_blast(last, 0)
+	_check(last.health == PackedInt32Array([1, 0]) and event.lost[0] == 0 and event.lost[1] == 1,
+		"One blast on both seats at 1 HP spares the shooter and takes the opponent")
+	last._end_volley()
+	_check(last.phase == Rules.Phase.FINISHED and last.winner == 0 and last.finish_reason == "ko",
+		"The reported 1 HP case is a win for the shooter, not a draw")
+	var low := _crit_duel({})
+	low.health[0] = 100
+	_direct_blast(low, 0)
+	_check(low.health[0] == 1, "A self-hit deeper than the HP left stops at 1 HP")
 	var drill := _crit_duel(always, true)
 	event = _direct_blast(drill, 1)
 	_check(event.crit == [false, true] and drill.health[1] == Rules.MAX_HP - 352, "Practice shots can land critical hits")

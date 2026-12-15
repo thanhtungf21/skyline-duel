@@ -26,8 +26,10 @@ const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Colo
 const SKILL_COLORS := [Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
 const AIM_STEP := 1.0
-const AIM_REPEAT_DELAY := 0.30
-const AIM_REPEAT_INTERVAL := 0.15
+## Playtest 2026-12-14: holding ↑/↓ turns 30% faster than the old 0.30 s delay and 0.15 s repeat.
+const AIM_SPEEDUP := 1.3
+const AIM_REPEAT_DELAY := 0.30 / AIM_SPEEDUP
+const AIM_REPEAT_INTERVAL := 0.15 / AIM_SPEEDUP
 const POWER_STEP := 0.01
 ## Time to fill the power bar from 0 to 100%.
 const CHARGE_SECONDS := 3.9
@@ -262,7 +264,7 @@ func _ready() -> void:
 		get_node(MAP_NODES[id]).visible = id == map_id
 	hud.angle_selected.connect(_set_angle)
 	hud.skill_requested.connect(_use_skill)
-	hud.item_requested.connect(_toggle_item)
+	hud.item_requested.connect(_use_item)
 	hud.charge_started.connect(_start_charge.bind(ChargeSource.BUTTON))
 	hud.charge_released.connect(_release_charge.bind(ChargeSource.BUTTON))
 	hud.restart_requested.connect(_request_restart)
@@ -270,7 +272,7 @@ func _ready() -> void:
 	hud.skills_toggled.connect(_toggle_skills)
 	hud.wind_requested.connect(_reroll_wind)
 	hud.admin_aim_requested.connect(_admin_calculate_aim)
-	hud.rage_requested.connect(_toggle_rage)
+	hud.rage_requested.connect(_use_rage)
 	hud.pass_requested.connect(_pass_turn)
 	hud.surrender_requested.connect(_surrender)
 	hud.help_opened.connect(_cancel_aim_input)
@@ -347,13 +349,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				hud.request_combat_slot(event.keycode - KEY_1)
 		KEY_F:
 			if event.is_pressed():
-				_toggle_item(MatchRules.Item.TELEPORT)
+				_use_item(MatchRules.Item.TELEPORT)
 		KEY_W:
 			if event.is_pressed():
 				_reroll_wind()
 		KEY_Q:
 			if event.is_pressed():
-				_toggle_rage()
+				_use_rage()
 		KEY_P:
 			if event.is_pressed():
 				_pass_turn()
@@ -605,11 +607,11 @@ func _walk(direction: int) -> void:
 		last_shot = "Hết thể lực cho %s." % ", ".join(lost)
 
 
-## Names of the unselected items and skills the active seat could still pick.
+## Names of the items and skills the active seat could still use.
 func _affordable() -> Array[String]:
 	var names: Array[String] = []
 	for item in range(ITEM_NAMES.size()):
-		if not match_state.item_selected(item) and match_state.can_toggle_item(item):
+		if match_state.can_use_item(item):
 			names.append(ITEM_NAMES[item])
 	if match_state.can_use_skill(MatchRules.Skill.GUARD):
 		names.append("Khiên")
@@ -701,17 +703,15 @@ func _use_skill(skill: int) -> void:
 		queue_redraw()
 
 
-func _toggle_item(item: int) -> void:
-	if not match_state.toggle_item(item):
+## SD-07: a used item is final; pressing its slot or key again does nothing.
+func _use_item(item: int) -> void:
+	if not match_state.use_item(item):
 		return
-	if not match_state.item_selected(item):
-		last_shot = "Đã bỏ %s." % ITEM_NAMES[item]
-	else:
-		last_shot = "Đã chọn %s." % ITEM_NAMES[item]
-		if item == MatchRules.Item.TELEPORT:
-			last_shot = "Đã chọn Bay. Giữ–thả Space để bắn."
-		rigs[match_state.active].play_item(ITEM_COLORS[item])
-	if not match_state.damage_items.is_empty():
+	last_shot = "Đã dùng %s." % ITEM_NAMES[item]
+	if item == MatchRules.Item.TELEPORT:
+		last_shot = "Đã dùng Bay. Giữ–thả Space để bắn."
+	rigs[match_state.active].play_item(ITEM_COLORS[item])
+	if MatchRules.DAMAGE_BONUS.has(item):
 		var names := match_state.damage_items.map(func(picked: int) -> String: return ITEM_NAMES[picked])
 		last_shot = "%s  ·  Sát thương ×%s" % [" và ".join(names),
 			String.num(match_state.damage_multiplier(match_state.weapons[match_state.active]), 2).replace(".", ",")]
@@ -720,11 +720,10 @@ func _toggle_item(item: int) -> void:
 	queue_redraw()
 
 
-func _toggle_rage() -> void:
-	if match_state.toggle_rage():
-		last_shot = "Đã bật Nộ." if match_state.rage_armed else "Đã hủy Nộ."
-		if match_state.rage_armed:
-			rigs[match_state.active].play_item(RAGE_COLOR)
+func _use_rage() -> void:
+	if match_state.use_rage():
+		last_shot = "Đã bật Nộ."
+		rigs[match_state.active].play_item(RAGE_COLOR)
 		_refresh_hud()
 
 

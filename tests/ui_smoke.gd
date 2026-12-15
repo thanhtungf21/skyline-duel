@@ -161,13 +161,23 @@ func _run() -> void:
 	for slot in hotkeys.size():
 		_key(hotkeys[slot], true)
 		_key(hotkeys[slot], false)
-		_check(arena.match_state.item_selected(numbered_items[slot]), "Digit %d selects the labeled item" % (slot + 1))
+		var item: int = numbered_items[slot]
+		var state: Rules = arena.match_state
+		_check(state.item_used(item), "Digit %d uses the labeled item" % (slot + 1))
+		var left := state.stamina[state.active]
 		_key(hotkeys[slot], true)
 		_key(hotkeys[slot], false)
-		_check(not arena.match_state.item_selected(numbered_items[slot]), "Digit %d deselects the labeled item" % (slot + 1))
+		if item == Rules.Item.PLUS_ONE or item == Rules.Item.PLUS_TWO:
+			_check(state.item_uses(item) == 2, "Digit %d uses +1/+2 a second time (SD-07 D7b)" % (slot + 1))
+		else:
+			_check(state.item_used(item) and state.stamina[state.active] == left,
+				"Digit %d pressed again neither cancels nor refunds (SD-07)" % (slot + 1))
+		state._clear_loadout()
+		state.stamina[state.active] = state.stamina_cap(state.active)
+		arena._refresh_hud()
 	_key(KEY_9, true)
 	_key(KEY_9, false)
-	_check(not arena.match_state.item_selected(Rules.Item.FREEZE), "Digit 9 does not select Freeze")
+	_check(not arena.match_state.item_used(Rules.Item.FREEZE), "Digit 9 does not select Freeze")
 	var spawn := Maps.spawn(Maps.DEFAULT_MAP, shooter)
 	var inward := 1 if shooter == 0 else -1
 	var inward_key := KEY_RIGHT if shooter == 0 else KEY_LEFT
@@ -237,12 +247,13 @@ func _run() -> void:
 	_key(KEY_DOWN, true)
 	await _frames(12)
 	_check(is_equal_approx(arena.angle, angle_before), "Holding an arrow pauses after the first step")
-	await _frames(16)
+	# 25 frames held: repeats land near frames 14 and 21 (30% faster than the old 18 and 27), the next near 28.
+	await _frames(13)
 	_key(KEY_DOWN, false)
 	var repeated_angle: float = arena.angle
 	await _frames(8)
 	_check(is_equal_approx(repeated_angle, angle_before - 2.0) and is_equal_approx(arena.angle, repeated_angle),
-		"Held aim repeats slowly and stops immediately at key release")
+		"Held aim repeats 30% faster than before and stops immediately at key release")
 	var dial_transform: Transform2D = arena.hud.angle_dial.get_global_transform()
 	var dial_point: Vector2 = arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-58.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
 	await _mouse_click(dial_transform * dial_point)
@@ -355,15 +366,27 @@ func _run() -> void:
 		"Full rage updates the meter and enables the button")
 	await _mouse_click(arena.hud.rage_button.get_global_rect().get_center())
 	_check(arena.match_state.rage_armed and arena.hud.buff_rage.visible, "The rage button arms the next shot and shows the buff")
+	_check(arena.match_state.rage[shooter] == 0, "SD-07 D1: arming Pow empties the bar at once")
 	_key(KEY_Q, true)
 	_key(KEY_Q, false)
-	_check(not arena.match_state.rage_armed, "Q cancels an armed rage shot")
-	_check(not arena.hud.buff_panel.visible, "Canceling rage hides the empty buff strip")
+	await _frames(1)
+	_check(arena.match_state.rage_armed and arena.hud.rage_button.disabled, "Q cannot cancel an armed Pow (SD-07)")
+	_check(arena.hud.item_icons[Rules.Item.TRIPLE].locked and arena.hud.item_buttons[Rules.Item.TRIPLE].disabled
+		and "Pow" in arena.hud.item_buttons[Rules.Item.TRIPLE].tooltip_text,
+		"Pow locks x3: black and white with a padlock and a tooltip naming Pow")
+	_check(not arena.hud.item_icons[Rules.Item.PLUS_ONE].locked and not arena.hud.item_buttons[Rules.Item.PLUS_ONE].disabled,
+		"SD-07 D2: +1 stays usable after Pow")
 	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
 	_check(arena.hud.buff_items[Rules.Item.PLUS_ONE].is_visible_in_tree(),
 		"Clicking +1 in the vertical toolbar updates the buff strip")
 	await _mouse_click(arena.hud.item_buttons[Rules.Item.PLUS_ONE].get_global_rect().get_center())
-	_check(not arena.hud.buff_panel.visible, "Clicking the selected tool again clears its buff")
+	_check(arena.match_state.item_uses(Rules.Item.PLUS_ONE) == 2 and arena.hud.buff_panel.visible,
+		"Clicking +1 again uses it a second time instead of clearing it (SD-07 D7b)")
+	_check(arena.hud.item_buttons[Rules.Item.PLUS_ONE].disabled and not arena.hud.item_icons[Rules.Item.PLUS_ONE].locked
+		and arena.hud.item_icons[Rules.Item.PLUS_TWO].locked, "A full +1/+2/x3 group locks the unused slots only")
+	arena.match_state._clear_loadout()
+	arena.match_state.rage_armed = false
+	arena.match_state.stamina[shooter] = arena.match_state.stamina_cap(shooter)
 	arena.match_state.item_charges[shooter][Rules.Item.TELEPORT] = 1
 	arena.match_state.item_charges[shooter][Rules.Item.FREEZE] = 1
 	arena.purchased_loadouts[shooter] = [Rules.Item.TELEPORT, Rules.Item.FREEZE]
@@ -373,26 +396,32 @@ func _run() -> void:
 	var freeze_button: Button = arena.hud.item_buttons[Rules.Item.FREEZE]
 	_check(freeze_button.is_visible_in_tree() and not freeze_button.disabled, "Carried Freeze fills the spare bottom slot")
 	await _mouse_click(freeze_button.get_global_rect().get_center())
-	_check(arena.match_state.item_selected(Rules.Item.FREEZE), "The bottom slot selects carried Freeze")
-	await _mouse_click(freeze_button.get_global_rect().get_center())
+	_check(arena.match_state.item_used(Rules.Item.FREEZE), "The bottom slot uses carried Freeze")
+	_check(fly_button.disabled and arena.hud.item_icons[Rules.Item.TELEPORT].locked
+		and arena.hud.item_icons[Rules.Item.PLUS_ONE].locked, "Freeze locks Bay and +1")
 	_key(KEY_F, true)
 	_key(KEY_F, false)
-	_check(arena.match_state.item_selected(Rules.Item.TELEPORT) and arena.hud.buff_items[Rules.Item.TELEPORT].is_visible_in_tree(),
-		"F selects Bay and shows it above the power ruler")
+	_check(arena.match_state.item_used(Rules.Item.FREEZE) and not arena.match_state.item_used(Rules.Item.TELEPORT),
+		"F cannot swap a used Freeze for Bay")
+	arena.match_state._clear_loadout()
+	arena.match_state.stamina[shooter] = arena.match_state.stamina_cap(shooter)
+	arena._refresh_hud()
+	_key(KEY_F, true)
+	_key(KEY_F, false)
+	await _frames(1)
+	_check(arena.match_state.item_used(Rules.Item.TELEPORT) and arena.hud.buff_items[Rules.Item.TELEPORT].is_visible_in_tree(),
+		"F uses Bay and shows it above the power ruler")
+	_check(arena.hud.dial_min == 0.0 and arena.hud.dial_max == 90.0, "Bay activates the expanded angle range")
 	arena._advance_rigs()
 	_check(arena.rigs[shooter].bay_equipped and not arena.rigs[1 - shooter].bay_equipped,
 		"Only the Bay user holds the paper plane")
 	_key(KEY_F, true)
 	_key(KEY_F, false)
-	_check(not arena.match_state.item_selected(Rules.Item.TELEPORT), "F also deselects Bay")
-	arena._advance_rigs()
-	_check(not arena.rigs[shooter].bay_equipped, "Canceling Bay restores the equipped weapon")
-	await _mouse_click(fly_button.get_global_rect().get_center())
-	_check(arena.match_state.item_selected(Rules.Item.TELEPORT) and arena.hud.dial_min == 0.0 and arena.hud.dial_max == 90.0,
-		"The Bay button activates the expanded angle range")
-	await _mouse_click(fly_button.get_global_rect().get_center())
-	_key(KEY_3, true)
-	_key(KEY_3, false)
+	_check(arena.match_state.item_used(Rules.Item.TELEPORT), "F does not cancel a used Bay")
+	# SD-07 D3 would carry Bay's stamina into the pass delay; start the pass checks from a plain loadout.
+	arena.match_state._clear_loadout()
+	arena.match_state.stamina[shooter] = arena.match_state.stamina_cap(shooter)
+	arena._refresh_hud()
 	arena.match_state.rage[shooter] = 0
 	arena.match_state.wind = 2.1
 	await _mouse_click(arena.hud.pass_button.get_global_rect().get_center())
@@ -435,7 +464,7 @@ func _run() -> void:
 	_key(KEY_UP, false)
 	_check(arena.angle == guide_angle and arena.match_state.feet[shooter] == guide_feet,
 		"The open guide blocks keyboard aiming and movement")
-	_check(arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM and not arena.match_state.item_selected(Rules.Item.PLUS_ONE),
+	_check(arena.power == 0.0 and arena.match_state.phase == Rules.Phase.AIM and not arena.match_state.item_used(Rules.Item.PLUS_ONE),
 		"Opening the guide cancels a charge and blocks firing and item shortcuts")
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
@@ -493,8 +522,10 @@ func _run() -> void:
 	_check(arena.match_state.active == 0 and bought_freeze.is_visible_in_tree() and not bought_freeze.disabled,
 		"P1's purchased Freeze appears when P1 can use it")
 	await _mouse_click(bought_freeze.get_global_rect().get_center())
-	_check(arena.match_state.item_selected(Rules.Item.FREEZE), "The purchased Freeze button works after entering from the room")
-	await _mouse_click(bought_freeze.get_global_rect().get_center())
+	_check(arena.match_state.item_used(Rules.Item.FREEZE), "The purchased Freeze button works after entering from the room")
+	arena.match_state._clear_loadout()
+	arena.match_state.stamina[0] = arena.match_state.stamina_cap(0)
+	arena._refresh_hud()
 	_check(arena.match_state.map_id == Maps.Id.SKYTRAIN and arena.get_node("Skytrain").visible,
 		"Skytrain selection opens its own arena")
 	_check(not arena.practice and "Chơi lại" in arena.hud.restart_button.tooltip_text, "Duel matches keep the duel HUD")
@@ -504,9 +535,9 @@ func _run() -> void:
 	_key(KEY_3, false)
 	_key(KEY_F, true)
 	_key(KEY_F, false)
-	_check(not arena.match_state.item_selected(Rules.Item.TELEPORT), "F respects the room item switch")
-	_check(arena.match_state.can_toggle_item(Rules.Item.PLUS_ONE), "Standard combat items are available without purchase")
-	_check(arena.match_state.can_toggle_item(Rules.Item.DAMAGE_30) and arena.hud.damage_buttons[0].visible,
+	_check(not arena.match_state.item_used(Rules.Item.TELEPORT), "F respects the room item switch")
+	_check(arena.match_state.can_use_item(Rules.Item.PLUS_ONE), "Standard combat items are available without purchase")
+	_check(arena.match_state.can_use_item(Rules.Item.DAMAGE_30) and arena.hud.damage_buttons[0].visible,
 		"Damage items stay available when match items are off")
 	arena._restart()
 	_check(arena.match_state.items_enabled and arena.match_state.item_charges[0].get(Rules.Item.FREEZE, 0) == 0,
@@ -1219,7 +1250,7 @@ func _check_volley_reactions() -> void:
 		if bay_cooldown:
 			arena.match_state.delay[1 - shooter] = 10000
 		if shot[1] >= 0:
-			arena._toggle_item(shot[1])
+			arena._use_item(shot[1])
 		arena._start_charge(arena.ChargeSource.BUTTON)
 		arena.angle = shot[3]
 		arena.power = shot[4]
@@ -1289,7 +1320,7 @@ func _check_round_aim() -> void:
 	arena.intro_remaining = 0.0
 	var state: Rules = arena.match_state
 	state.wind = 0.0
-	arena._toggle_item(Rules.Item.PLUS_TWO)
+	arena._use_item(Rules.Item.PLUS_TWO)
 	arena._start_charge(arena.ChargeSource.BUTTON)
 	arena.angle = 50.0
 	arena.power = 0.6
@@ -2621,7 +2652,7 @@ func _check_skill_rules() -> void:
 	_check(shielded.use_skill(Rules.Skill.GUARD), "P2 can arm a shield")
 	_resolve_shot(shielded, 55.0, 0.0)
 	_check(shielded.active == 0 and shielded.guarding[1], "Shield stays armed on the opponent's turn")
-	_check(powered.toggle_item(Rules.Item.DAMAGE_30), "P1 can boost their shot")
+	_check(powered.use_item(Rules.Item.DAMAGE_30), "P1 can boost their shot")
 	_check(powered.use_skill(Rules.Skill.GUARD) and not powered.use_skill(Rules.Skill.GUARD),
 		"A skill cannot spend its cost twice in one turn")
 	for state: Rules in [baseline, powered, shielded]:
@@ -2669,22 +2700,22 @@ func _check_temple_rules() -> void:
 func _check_rage_rules() -> void:
 	var duel := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
 	_no_crit(duel)
-	_check(not duel.toggle_rage(), "Rage starts empty")
+	_check(not duel.use_rage(), "Rage starts empty")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.48)
 	_check(duel.active == 1 and duel.rage[1] == DIRECT_HIT / Rules.RAGE_HP_PER_POINT and duel.rage[0] == Rules.SHOT_RAGE,
 		"Taking opponent damage builds the receiver's rage")
 	duel.rage[1] = Rules.MAX_RAGE
-	_check(duel.toggle_rage() and duel.can_toggle_item(Rules.Item.DAMAGE_30), "Rage stacks with damage items")
-	_check(duel.toggle_rage() and duel.rage[1] == Rules.MAX_RAGE, "Cancelling rage keeps the charge")
-	_check(duel.toggle_rage() and duel.use_skill(Rules.Skill.GUARD), "Rage can be combined with a shield")
+	_check(duel.use_rage() and duel.can_use_item(Rules.Item.DAMAGE_30), "Rage stacks with damage items")
+	_check(not duel.use_rage() and duel.rage_armed and duel.rage[1] == 0, "Pow cannot be cancelled and spends the bar (SD-07)")
+	_check(duel.use_skill(Rules.Skill.GUARD), "Rage can be combined with a shield")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 0.48)
 	_check(duel.health[0] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * Rules.RAGE_DAMAGE_MULTIPLIER)
 		and duel.rage[1] == Rules.SHOT_RAGE and not duel.rage_armed,
 		"A rage shot consumes the charge and applies 20% bonus damage")
 	duel.rage[0] = Rules.MAX_RAGE
-	_check(duel.toggle_rage(), "A full bar arms rage")
+	_check(duel.use_rage(), "A full bar arms rage")
 	duel.wind = 0.0
 	_resolve_shot(duel, 45.0, 1.0)
 	_check(duel.rage[0] == Rules.SHOT_RAGE and not duel.rage_armed, "A rage shot also consumes charge when it misses")
@@ -2732,15 +2763,17 @@ func _check_fixed_terrain_movement() -> void:
 		edge.move_active(-1)
 	_check(edge.fighter(0).position.x >= 0.0 and edge.feet[0].y == Maps.spawn(Maps.DEFAULT_MAP, 0).y,
 		"The plateau edge stops a fighter")
-	var blocked := Rules.new(P1_OPENING_SEED)
-	blocked.feet[1] = blocked.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
-	blocked.move_active(1)
-	blocked.move_active(1)
-	_check(blocked.fighter(0).end.x == blocked.fighter(1).position.x
-		and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(Rules.MOVE_PER_STEP),
-		"The fighter can reach but cannot walk through the opponent")
-	blocked.move_active(-1)
-	_check(blocked.feet[0] == Maps.spawn(Maps.DEFAULT_MAP, 0) and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(2.0 * Rules.MOVE_PER_STEP),
+	# Playtest 2026-12-14: fighters walk through each other like DDTank41.
+	var crossing := Rules.new(P1_OPENING_SEED)
+	crossing.feet[1] = crossing.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
+	crossing.move_active(1)
+	crossing.move_active(1)
+	_check(crossing.fighter(0).intersects(crossing.fighter(1))
+		and crossing.stamina[0] == crossing.stamina_cap(0) - roundi(2.0 * Rules.MOVE_PER_STEP),
+		"The fighter walks into the opponent's body instead of stopping at it")
+	crossing.move_active(-1)
+	_check(crossing.feet[0] == Maps.spawn(Maps.DEFAULT_MAP, 0) + Vector2(Rules.MOVE_PER_STEP, 0)
+		and crossing.stamina[0] == crossing.stamina_cap(0) - roundi(3.0 * Rules.MOVE_PER_STEP),
 		"Backtracking counts toward the same movement budget")
 	var practice := Rules.new(1, Maps.DEFAULT_MAP, true)
 	practice.move_active(1)
@@ -2750,7 +2783,7 @@ func _check_fixed_terrain_movement() -> void:
 func _check_practice_rules() -> void:
 	var drill := Rules.new(1, Maps.DEFAULT_MAP, true)
 	_no_crit(drill)
-	_check(not drill.skills_enabled and not drill.can_toggle_item(Rules.Item.DAMAGE_30),
+	_check(not drill.skills_enabled and not drill.can_use_item(Rules.Item.DAMAGE_30),
 		"Practice starts with skills off")
 	drill.wind = 0.0
 	_resolve_shot(drill, 45.0, 0.48)
@@ -2758,7 +2791,7 @@ func _check_practice_rules() -> void:
 		"A practice shot keeps the same shooter without passing the turn")
 	_check(drill.shots == 1 and drill.hits == 1 and drill.health[1] == Rules.MAX_HP - DIRECT_HIT,
 		"A direct practice hit counts the shot, the hit and damages the target")
-	_check(drill.rage[1] == 0 and not drill.toggle_rage(), "Practice has no rage mechanic")
+	_check(drill.rage[1] == 0 and not drill.use_rage(), "Practice has no rage mechanic")
 	_check(drill.health[0] == Rules.MAX_HP and drill.wind == 0.0,
 		"The shooter takes no damage and the wind holds between practice shots")
 	_resolve_shot(drill, 20.0, 0.40)
@@ -2772,7 +2805,7 @@ func _check_practice_rules() -> void:
 	_resolve_shot(drill, 80.0, 0.10)
 	_check(drill.shots_to_break == hits_to_break + 1 and drill.shots == hits_to_break + 2, "Later shots keep the break record")
 	drill.set_skills_enabled(true)
-	_check(drill.toggle_item(Rules.Item.DAMAGE_30) and not drill.can_use_skill(Rules.Skill.GUARD),
+	_check(drill.use_item(Rules.Item.DAMAGE_30) and not drill.can_use_skill(Rules.Skill.GUARD),
 		"Practice skills allow boost and leave out the shield")
 	_resolve_shot(drill, 45.0, 0.48)
 	_check(drill.damage_items.is_empty() and drill.stamina[0] == Rules.MAX_STAMINA,

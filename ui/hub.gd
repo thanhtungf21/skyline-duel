@@ -85,10 +85,13 @@ const CARD_EDGE := 6.0
 const CARD_FOOT := 40.0
 const HOST_TAG := Vector2(86, 20)  # crown + "Chủ phòng"
 const READY_TAG := Vector2(96, 20)  # tick + "Đã chuẩn bị"
-## Footer, window coordinates: the dock of the lobby (Nhân vật, Túi, Cửa hàng, Xưởng) on the left,
-## then P2's two buttons in Khiêu chiến, then the main button.
+## Footer, window coordinates: the six-tile dock of the lobby on the left, the help line for a locked
+## Bắt đầu, then the main button. P2's own buttons sit on P2's seat card in Khiêu chiến (2026-12-15).
 const DOCK_ORIGIN := Vector2(40, 444)  # screen position of the Nhân vật tile
-const FOOT_X := 326.0
+const FOOT_X := 462.0  # right of the dock's last tile (screen x 468)
+## P2's hot-seat buttons on its card: Đổi đội top left, Chuẩn bị top right where the ready tag goes.
+const SWITCH_RECT := Rect2(CARD_EDGE, CARD_EDGE, 52, 22)
+const GUEST_READY_RECT := Rect2(SEAT_W - CARD_EDGE - 92, CARD_EDGE, 92, 22)
 
 var mode := Mode.SINGLE
 var duel_items_enabled := true
@@ -283,10 +286,10 @@ func _build_seats(pane: Panel) -> void:
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	tip.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	guest_ready_button = Kit.button(pane.get_parent(), Rect2(FOOT_X + 128, 430, 158, 42), "P2 · Chuẩn bị", "green", 15)
+	guest_ready_button = Kit.button(pane, GUEST_READY_RECT, "Chuẩn bị", "green", 12)
 	guest_ready_button.draw.connect(func() -> void:
 		if state.ready[Room.GUEST]:
-			_draw_tick(guest_ready_button, Vector2(16, guest_ready_button.size.y * 0.5), 7.0))
+			_draw_tick(guest_ready_button, Vector2(11, guest_ready_button.size.y * 0.5), 6.0, Kit.WHITE, Color("#134a22")))
 	guest_ready_button.set("accessibility_name", "P2 chuẩn bị")
 	guest_ready_button.tooltip_text = "P2 chốt vũ khí và đạo cụ. Bấm lại để đổi."
 	guest_ready_button.pressed.connect(func() -> void: state.set_ready(Room.GUEST, not state.ready[Room.GUEST]))
@@ -514,12 +517,12 @@ func _build_bag(pane: Panel) -> void:
 
 
 func _build_footer(window: Panel) -> void:
-	switch_team_button = Kit.button(window, Rect2(FOOT_X, 430, 120, 42), "Đổi đội P2", "cream", 15)
+	switch_team_button = Kit.button(seat_cards[0].get_parent(), SWITCH_RECT, "Đổi đội", "cream", 12)
 	switch_team_button.set("accessibility_name", "P2 đổi đội")
 	switch_team_button.tooltip_text = "Đưa P2 sang ghế trống của đội kia"
 	switch_team_button.pressed.connect(func() -> void: state.switch_team(Room.GUEST))
-	# Help for a locked Bắt đầu; empty otherwise (the dock fills the left of the footer).
-	hint_label = Kit.outlined(window, Rect2(FOOT_X, 430, CTA.position.x - 12.0 - FOOT_X, 42), "", 13, Kit.WHITE, 4)
+	# Help for a locked Bắt đầu between the dock and the main button; empty otherwise.
+	hint_label = Kit.outlined(window, Rect2(FOOT_X, 424, CTA.position.x - 8.0 - FOOT_X, 60), "", 13, Kit.WHITE, 4)
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -806,9 +809,6 @@ func _refresh_seats() -> void:
 	range_card.visible = practice
 	range_card.get_node("Tip").text = "Gió giữ nguyên giữa các phát.\n\n" + MAP_TIPS[selected_map]
 	_refresh_guest_button()
-	# Khiêu chiến: P2's buttons hold the footer row, so the help line drops below them on one line.
-	hint_label.position.y = 476.0 if challenge else 430.0
-	hint_label.size.y = 30.0 if challenge else 42.0
 	for seat in Room.SEATS:
 		var card := seat_cards[seat]
 		var bounds: Rect2 = GRID_SEATS[seat] if challenge else ROOM_SEATS[seat]
@@ -819,7 +819,15 @@ func _refresh_seats() -> void:
 		card.size = bounds.size
 		card.set_meta("home", bounds.position)
 		_fill_seat(card, seat, challenge)
-	switch_team_button.visible = challenge
+	# P2's two buttons ride on P2's card, wherever P2 sits.
+	var guest_seat := state.seat_of(Room.GUEST)
+	for button: Button in [switch_team_button, guest_ready_button]:
+		var holder: Control = seat_cards[guest_seat] if challenge and guest_seat >= 0 else seat_cards[0].get_parent()
+		if button.get_parent() != holder:
+			button.reparent(holder, false)
+	switch_team_button.position = SWITCH_RECT.position
+	guest_ready_button.position = GUEST_READY_RECT.position
+	switch_team_button.visible = challenge and guest_seat >= 0
 	switch_team_button.disabled = state.busy() or state.ready[Room.GUEST]
 	switch_team_button.tooltip_text = "Hủy chuẩn bị trước khi đổi đội" if state.ready[Room.GUEST] \
 		else "Đưa P2 sang ghế trống của đội kia"
@@ -846,7 +854,8 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 	name_label.visible = player >= 0
 	meta.visible = player >= 0
 	host.visible = player == Room.HOST and mode != Mode.PRACTICE
-	stamp.visible = player >= 0 and player != Room.HOST and state.ready[player]
+	# In Khiêu chiến P2's Chuẩn bị button takes the tag's place and shows the ready state itself.
+	stamp.visible = player >= 0 and player != Room.HOST and state.ready[player] and not (challenge and player == Room.GUEST)
 	empty.visible = player < 0
 	action.visible = player < 0 and challenge
 	action.size = card.size
@@ -888,16 +897,18 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 	card.set_meta("player", player)
 
 
-## Hot-seat stand-in for the guest's own main button: P2 readies from the footer.
+## Hot-seat stand-in for the guest's own main button: P2 readies from its seat card. Ready, it reads
+## as the "Đã chuẩn bị" tag (tick, cream) and pressing it again cancels.
 func _refresh_guest_button() -> void:
 	var guest: bool = state.ready[Room.GUEST]
-	guest_ready_button.visible = mode == Mode.CHALLENGE
-	guest_ready_button.text = "P2 · Hủy chuẩn bị" if guest else "P2 · Chuẩn bị"
+	guest_ready_button.visible = mode == Mode.CHALLENGE and state.seat_of(Room.GUEST) >= 0
+	guest_ready_button.text = "Đã chuẩn bị" if guest else "Chuẩn bị"
+	guest_ready_button.tooltip_text = "Bấm để hủy chuẩn bị" if guest else "P2 chốt vũ khí và đạo cụ. Bấm lại để đổi."
 	Kit.set_tone(guest_ready_button, "cream" if guest else "green")
 	# Ready: the tick on the left marks the state, so the words move right to clear it.
 	for style_name in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var style := guest_ready_button.get_theme_stylebox(style_name) as StyleBoxFlat
-		style.content_margin_left = 24.0 if guest else -1.0
+		style.content_margin_left = 20.0 if guest else -1.0
 	var can_toggle := state.phase == Room.Phase.WAITING or state.phase == Room.Phase.COUNTDOWN
 	guest_ready_button.disabled = not can_toggle
 	guest_ready_button.set("accessibility_name", "P2 hủy chuẩn bị" if guest else "P2 chuẩn bị")
@@ -1088,7 +1099,7 @@ func _refresh_main() -> void:
 			var help: String = NO_WEAPON_HELP if not _weapon_problem().is_empty() \
 				else NO_GOLD_HELP % Economy.BATTLE_ITEM_PRICE if not _gold_problem().is_empty() else ""
 			play_button.tooltip_text = "Enter" if help.is_empty() else help
-			hint_label.text = help.replace("\n", " ") if mode == Mode.CHALLENGE else help
+			hint_label.text = help.replace("\n", " ")
 		Room.Phase.SEARCHING:
 			play_button.text = "Hủy  %s" % Room.clock(state.searched)
 			Kit.set_tone(play_button, "red")
@@ -1122,7 +1133,7 @@ func _refresh_motion() -> void:
 	var ready: bool = state.ready[Room.GUEST]
 	var guest_seat := state.seat_of(Room.GUEST)
 	if ready and not _last_ready and guest_seat >= 0:
-		Kit.pop(seat_cards[guest_seat].get_node("Ready"), 1.3, 0.2)
+		Kit.pop(guest_ready_button if mode == Mode.CHALLENGE else seat_cards[guest_seat].get_node("Ready"), 1.3, 0.2)
 	if guest_seat != _last_guest_seat and _last_guest_seat >= 0 and guest_seat >= 0:
 		Kit.slide_in(seat_cards[guest_seat], Vector2(0, 10), 0.2)
 	_last_ready = ready

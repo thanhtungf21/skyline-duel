@@ -119,7 +119,7 @@ Bốn mẫu dùng cùng bố cục bảy khu và khung giờ chiếu sáng tươ
 | Công trình khóa | Bến Khí Cầu, Tháp Vinh Danh, Học Viện Gió, Đấu Trường Đội, Hang Gió: xám nhẹ (bão hòa 40%, tối 15%), ổ khóa cạnh tên, thẻ "Sắp có · <chế độ>". Bấm không mở gì. |
 | Nhãn | Baloo 2 ExtraBold 18 px, chữ kem viền nâu `#3b2414`, bóng nhẹ, không tấm nền. |
 | Bàn phím | Sân Đấu nhận focus khi mở sảnh. Tab đi vòng Sân Đấu → Phòng Tập → Xưởng Rèn → Chợ Mây → Đấu Trường Đội → Hang Gió → Bến Khí Cầu → Học Viện Gió → Tháp Vinh Danh → Đấu ngay → ảnh đại diện. Mũi tên chọn công trình gần nhất theo hướng. Enter kích hoạt. |
-| HUD | Trên trái: ảnh đại diện tròn (mở Nhân vật), huy hiệu cấp, tên, thanh kinh nghiệm. Trên phải: ba ô số dư (rê để xem tên đơn vị) và nút bánh răng Cài đặt. Cột phải: Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè đang khóa. Đáy phải: Nhân vật, Túi, Cửa hàng, Xưởng. Đáy trái: "Đấu ngay" vào Đấu 1v1. Không có lối Nạp Xu. |
+| HUD | Trên trái: ảnh đại diện tròn (mở Nhân vật), huy hiệu cấp, tên, thanh kinh nghiệm. Trên phải: ba ô số dư (rê để xem tên đơn vị) và nút bánh răng Cài đặt. Cột phải: Sự kiện, Xếp hạng đang khóa, đen trắng. Đáy phải: dock Nhân vật, Túi, Cửa hàng, Xưởng, Nhiệm vụ, Bạn bè; hai ô cuối khóa, đen trắng (2026-12-15). Đáy trái: "Đấu ngay" vào Đấu 1v1. Không có lối Nạp Xu. |
 
 Biểu tượng cột phải do Godot vẽ. Dock đáy dùng icon minh họa (`art/ui/dock/`, commit `3cb4f14`). Ảnh kiểm tích hợp nằm ở `captures/2026-12-07/sanh-ban-do/out/tich-hop/`. [Concept icon dock](#concept-icon-dock-sd-02) đã duyệt và tích hợp.
 
@@ -191,8 +191,8 @@ Sảnh gồm ba lớp chồng nhau:
 | Nền + công trình tách lớp | `art/lobby_map.webp` + 9 hình cắt `art/lobby_map/`, vùng bấm và nhãn trong `ui/lobby_map.json` | Có sẵn | |
 | Sáng viền khi rê | `ui/lobby_building.gdshader` (`outline`), `lobby.gd` `_refresh`, `_pop` | Có sẵn | Thêm phóng 3% và thẻ "Vào" |
 | Phòng khóa | Cùng shader: bão hòa 40%, tối 15%, ổ khóa | Có sẵn | |
-| Thanh đáy icon minh họa | `Hud.dock_tile`, `art/ui/dock/` (4 nút) | Có sẵn | Ít nút hơn vì chưa có tính năng |
-| Cột phải icon minh họa | `Hud.round_button` vẽ glyph bằng code (Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè, đều khóa) | **Khác** | Đang vẽ tay, [brief](../../captures/2026-12-15/side-icon/BRIEF.md) |
+| Thanh đáy icon minh họa | `Hud.dock_tile`, sáu ô: bốn icon `art/ui/dock/`, Nhiệm vụ và Bạn bè khóa, vẽ tạm đĩa + glyph | Có sẵn | Nhiệm vụ, Bạn bè chờ icon, [brief](../../captures/2026-12-15/side-icon/BRIEF.md) |
+| Cột phải icon minh họa | `Hud.round_button` vẽ glyph bằng code (Sự kiện, Xếp hạng, đều khóa) | **Khác** | Đang vẽ tay, cùng brief |
 | Cột trái (Thư, Cẩm nang) | Chưa có | Thiếu | Làm khi có tính năng |
 | Khung chat | Chưa có | Không làm | Chờ mạng SD-06 |
 
@@ -206,7 +206,7 @@ Tranh sáng, bão hòa cao, viền nâu tối, bóng một lớp, sáng từ tr�
 
 #### 6. Prompt sửa theo concept
 
-> Đọc `captures/2026-12-15/side-icon/BRIEF.md`. Làm cổng A cho bốn icon cột phải Sảnh (Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè): dùng lại đoạn phong cách chung trong `captures/2026-12-09/dock-icon/out/PROMPTS.md`, trình tờ cỡ thật có bản màu và bản xám khóa, ghép cột thử hai phương án (icon trần, huy hiệu tròn) ở 960×540 và 640×360. Không sửa `art/`, `ui/`. Dừng chờ duyệt.
+> Đọc `captures/2026-12-15/side-icon/BRIEF.md`. Làm cổng A cho bốn icon: Nhiệm vụ, Bạn bè (ô dock, icon trần như bốn icon dock) và Sự kiện, Xếp hạng (cột phải Sảnh). Dùng lại đoạn phong cách chung trong `captures/2026-12-09/dock-icon/out/PROMPTS.md`, trình tờ cỡ thật có bản màu và bản xám khóa, ghép thử dock sáu ô và cột phải (hai phương án icon trần, huy hiệu tròn) ở 960×540 và 640×360. Không sửa `art/`, `ui/`. Dừng chờ duyệt.
 
 #### Thanh dock trên các trang (đối chiếu DDTank41)
 
@@ -231,7 +231,9 @@ Kiểm: `ui_smoke` (dock hiện trên Cửa hàng, bốn ô trong dải y 480–
 
 **Pha 6 · Hành vi dock (2026-12-15).** Theo ba quyết định trong [kế hoạch pha 6](../plan/sd-02-phong-cho-hud-nghiem-thu.md#pha-6--thanh-dock-chung-trên-các-trang): bấm lại ô của trang đang mở thì đóng trang như ×; ở Cửa hàng ô Túi vẫn bấm được và Túi thay Cửa hàng; trong Phòng dock chỉ khóa khi đang tìm hoặc đếm vào trận, P2 đã Chuẩn bị thì vẫn mở. Khi dock thu 0,85, mép trái ô Nhân vật giữ nguyên (`_place_dock`). Ô khóa vẽ icon mờ 42%, ổ khóa góc và chú thích tối (`Hud.dock_tile`), nên vẫn nhận ra ở thang xám. Rê chuột hoặc focus vào ô khóa thì thẻ phía trên ô ghi lý do, lấy từ `tooltip_text` (`PlayerMenu._show_lock_reason`). Ô có focus có vòng vàng viền nâu bán kính 27. Tab, ←/→ đi Nhân vật · Túi · Cửa hàng · Xưởng (`dock_tiles()`), Enter mở trang của ô, Esc đóng. Test `tests/dock_pages.gd` (Sảnh: thứ tự, mép trái, không che nút của trang, ô sáng, cỡ ô ≥ 39×35 px ở 640, phím) và thêm ca trong `tests/room_dock.gd`. [Cửa hàng 640](../../screenshots/sd-02/pha-6-dock-chung/dock-tren-cua-hang-640.png) · [Focus trong Phòng 640](../../screenshots/sd-02/pha-6-dock-chung/dock-focus-phong-640.png) · [Phòng đang tìm, dock khóa 960](../../screenshots/sd-02/pha-6-dock-chung/dock-khoa-ly-do-960.png)
 
-Khi tích hợp (sau cổng B): `round_button` vẽ texture `art/ui/side/side_<khóa>.png` thay `glyph`; nút khóa dùng `ui/grayscale.gdshader`, giữ ổ khóa, nhãn mờ, thẻ "Sắp có", bàn phím và `accessibility_name`. Khi tính năng mở thì bỏ shader và ổ khóa.
+**Dock sáu ô (2026-12-15).** Người dùng chốt đưa Nhiệm vụ và Bạn bè vào dock vì sẽ dùng thường xuyên ở mọi màn, như `_goTaskBtn` và `_goFriendListBtn` trong `MainToolBar` của DDTank41; Sự kiện và Xếp hạng ở lại cột phải Sảnh. Hai ô mới hiện ngay ở trạng thái khóa: `PlayerMenu.SOON`, `disabled`, cả ô (chú thích kèm) đen trắng qua `ui/grayscale.gdshader` (`_grey_out`), ổ khóa góc, thẻ "Sắp có · <tên>" khi rê hoặc focus, bấm không mở gì. Chưa có tranh nên `Hud.dock_tile` vẽ đĩa màu + glyph cùng cỡ 46 px. Cột phải còn hai nút, cũng đen trắng. Dock Sảnh dời trái (`dock_origin` (512, 464)) để mép phải giữ ở x 940; dock Phòng giữ góc trái dưới, dài tới x 468. Trên Túi và Cửa hàng dock vẫn thu 0,85 trong dải đáy. Phòng Khiêu chiến không còn chỗ cho hai nút P2 ở chân, nên người dùng chọn đưa "Đổi đội" và "Chuẩn bị" lên góc trên thẻ ghế của P2 ([Phòng](room-rework.md#bố-cục-ghế-theo-concept-a-và-thanh-thao-tác-nhanh-sd-02-pha-5-2026-12-15)). Test: `dock_pages` (sáu ô, hai ô khóa không mở trang, Enter trên ô khóa chỉ hiện "Sắp có"), `room_dock` (nút P2 trên thẻ, dock không che), `ui_smoke`. Ảnh `tools/captures/sd02_dock_chung.gd`.
+
+Khi tích hợp icon (sau cổng B): Nhiệm vụ, Bạn bè vào `art/ui/dock/dock_<khóa>.png` và `DOCK_ICONS`; `round_button` vẽ texture `art/ui/side/side_<khóa>.png` thay `glyph`; nút khóa dùng `ui/grayscale.gdshader`, giữ ổ khóa, nhãn mờ, thẻ "Sắp có", bàn phím và `accessibility_name`. Khi tính năng mở thì bỏ shader và ổ khóa.
 
 ### Sảnh chibi tối giản (đã thay)
 

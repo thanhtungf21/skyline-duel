@@ -23,9 +23,12 @@ signal profile_changed(profile: Dictionary)
 const DOCK := [["bag", "bag", "Túi", "#e0913a"], ["shop", "shop", "Cửa hàng", "#d9574a"],
 	["forge", "anvil", "Xưởng", "#3fa39a"]]
 const CURRENCIES := [["gold", "Vàng"], ["premium", "Xu"], ["bound", "Xu khóa"]]
-## Right column: modes that are not built yet. Each shows a "Sắp có" card and does nothing else.
-const SIDE := [["quest", "scroll", "Nhiệm vụ", "#4f8fd8"], ["event", "gift", "Sự kiện", "#e0607a"],
-	["ranking", "trophy", "Xếp hạng", "#9b6bd6"], ["friends", "friends", "Bạn bè", "#4fae5c"]]
+## Dock tiles after Xưởng for features not built yet (2026-12-15): used from anywhere once they exist,
+## like the DDTank41 MainToolBar task and friend buttons. Locked, grey, and show "Sắp có" on hover or focus.
+const SOON := [["quest", "scroll", "Nhiệm vụ", "#4f8fd8"], ["friends", "friends", "Bạn bè", "#4fae5c"]]
+## Right column: lobby-only modes that are not built yet. Each shows a "Sắp có" card and does nothing else.
+const SIDE := [["event", "gift", "Sự kiện", "#e0607a"], ["ranking", "trophy", "Xếp hạng", "#9b6bd6"]]
+const GRAYSCALE := preload("res://ui/grayscale.gdshader")
 const NAVY := Color("#122a43")
 const BRASS := Color("#dca85c")
 ## Share of the fitted size the character card draws its figure at (FigureStage.FIT_SHARE elsewhere).
@@ -35,7 +38,7 @@ const PERSON_SHARE := 1.0
 ## gear; the room shows its own wallet and has Esc for leaving. Set before the node enters the tree.
 var compact := false
 ## Where the Nhân vật tile stands; the other dock tiles follow it to the right.
-var dock_origin := Vector2(660, 464)
+var dock_origin := Vector2(512, 464)
 const DOCK_STEP := 74.0
 ## Túi and Cửa hàng end at y 482 (equipment.gd BAG_WINDOW, shop_panel.gd); the dock stays on them in the
 ## strip below, shrunk so its captions fit, like the DDTank41 MainToolBar over its shop (SD-02, 2026-12-15).
@@ -159,6 +162,7 @@ func _build_header() -> void:
 		var entry: Array = SIDE[index]
 		var button := Hud.round_button(hud_layer, Vector2(918, 116 + 68 * index), entry[1], entry[2], Color(entry[3]), true)
 		button.set("accessibility_name", "%s · Sắp có" % entry[2])
+		_grey_out(button)
 		for signal_name in ["mouse_entered", "focus_entered", "pressed"]:
 			button.connect(signal_name, _show_hint.bind(button, entry[2]))
 		for signal_name in ["mouse_exited", "focus_exited"]:
@@ -170,7 +174,7 @@ func _build_header() -> void:
 func _build_toolbar() -> void:
 	toolbar_panel = Panel.new()
 	toolbar_panel.position = dock_origin + Vector2(-14, 16)
-	toolbar_panel.size = Vector2(DOCK_STEP * (DOCK.size() + 1) + 12, 48)
+	toolbar_panel.size = Vector2(DOCK_STEP * (DOCK.size() + SOON.size() + 1) + 12, 48)
 	toolbar_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toolbar_panel.add_theme_stylebox_override("panel", Hud.style(Color(0.08, 0.13, 0.2, 0.45), Color(1, 0.96, 0.86, 0.35), 14))
 	hud_layer.add_child(toolbar_panel)
@@ -183,6 +187,15 @@ func _build_toolbar() -> void:
 		var button := Hud.dock_tile(hud_layer, dock_origin + Vector2(DOCK_STEP * (index + 1), 0), entry[1], entry[2], Color(entry[3]))
 		button.toggle_mode = true
 		button.pressed.connect(open_from_dock.bind(entry[0]))
+		toolbar[entry[0]] = button
+	for index in range(SOON.size()):
+		var entry: Array = SOON[index]
+		var at := dock_origin + Vector2(DOCK_STEP * (DOCK.size() + index + 1), 0)
+		var button := Hud.dock_tile(hud_layer, at, entry[1], entry[2], Color(entry[3]))
+		button.disabled = true
+		button.tooltip_text = "Sắp có · %s" % entry[2]
+		button.set("accessibility_name", "%s · Sắp có" % entry[2])
+		_grey_out(button)
 		toolbar[entry[0]] = button
 	var settings := Hud.bare_button(hud_layer, Rect2(905, 6, 42, 42), "Cài đặt")
 	settings.toggle_mode = true
@@ -212,12 +225,22 @@ func _build_toolbar() -> void:
 			tile.connect(signal_name, _hide_hint.bind(tile))
 
 
-## Nhân vật, Túi, Cửa hàng, Xưởng, left to right.
+## Nhân vật, Túi, Cửa hàng, Xưởng, then the locked Nhiệm vụ and Bạn bè, left to right.
 func dock_tiles() -> Array[Button]:
 	var tiles: Array[Button] = [person_tile]
-	for entry in DOCK:
+	for entry in DOCK + SOON:
 		tiles.append(toolbar[entry[0]])
 	return tiles
+
+
+## Black and white, caption included, for a feature that is not built yet.
+static func _grey_out(button: Control) -> void:
+	var material := ShaderMaterial.new()
+	material.shader = GRAYSCALE
+	button.material = material
+	for child in button.get_children():
+		if child is CanvasItem:
+			child.use_parent_material = true
 
 
 ## Over a locked dock tile, the card above it carries the tile's tooltip (the reason it is locked).

@@ -58,7 +58,12 @@ func _check_seats() -> void:
 	room.guest_ready_button.pressed.emit()
 	await process_frame
 	var guest: Control = room.seat_cards[room.state.seat_of(Room.GUEST)]
-	_check(guest.get_node("Ready").visible and guest.get_node("Ready").text == "Đã chuẩn bị", "Ready P2 reads 'Đã chuẩn bị'")
+	_check(room.guest_ready_button.get_parent() == guest and room.guest_ready_button.text == "Đã chuẩn bị"
+		and room.switch_team_button.get_parent() == guest and not guest.get_node("Ready").visible,
+		"Ready P2 reads 'Đã chuẩn bị' on its own seat card, next to Đổi đội")
+	for tile in room.player_menu.dock_tiles():
+		for button: Button in [room.guest_ready_button, room.switch_team_button]:
+			_check(not tile.get_global_rect().intersects(button.get_global_rect()), "The dock clears P2's buttons")
 	_check(guest.get_node("Name").text == "Khách P2", "P2 is Khách P2")
 
 

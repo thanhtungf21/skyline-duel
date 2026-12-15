@@ -1,5 +1,6 @@
 extends SceneTree
-## SD-02 phase 6: one dock (Nhân vật, Túi, Cửa hàng, Xưởng) over the lobby and every page it opens.
+## SD-02 phase 6: one dock (Nhân vật, Túi, Cửa hàng, Xưởng, then the locked Nhiệm vụ and Bạn bè) over the
+## lobby and every page it opens.
 ## On each page the four tiles show in order, their left edge stays put, they cover no button of the
 ## page, the open page's tile is lit and pressing it again closes the page; Tab walks the dock left to
 ## right and each tile stays big enough to hit at 640×360.
@@ -32,6 +33,12 @@ func _run() -> void:
 	var menu: Control = lobby.player_menu
 	var tiles: Array[Button] = menu.dock_tiles()
 	var home_left := tiles[0].get_global_rect().position.x
+	_check(tiles.size() == 6, "The dock has six tiles")
+	for key in ["quest", "friends"]:
+		var soon: Button = menu.toolbar[key]
+		_check(soon in tiles and soon.disabled and soon.material != null, "%s is a locked grey dock tile" % key)
+		soon.pressed.emit()
+		_check(menu.current_page == "home", "%s opens nothing yet" % key)
 	_check_order(tiles, "home")
 	for page in PAGES:
 		menu.open_from_dock(page)
@@ -75,6 +82,12 @@ func _run() -> void:
 		_check(tiles[index].has_focus(), "Tab moves from dock tile %d to %d" % [index - 1, index])
 	await _press_key(KEY_LEFT)
 	_check(tiles[tiles.size() - 2].has_focus(), "← moves back along the dock")
+	await _press_key(KEY_ENTER)
+	_check(menu.current_page == "home" and menu.hint.visible
+		and menu.hint.get_node("Text").text == "Sắp có · Nhiệm vụ", "Enter on the locked Nhiệm vụ tile only says Sắp có")
+	for step in 2:
+		await _press_key(KEY_LEFT)
+	_check(menu.toolbar.shop.has_focus(), "← walks back to Cửa hàng")
 	await _press_key(KEY_ENTER)
 	_check(menu.current_page == "shop", "Enter opens the focused tile's page")
 	await _press_key(KEY_ESCAPE)

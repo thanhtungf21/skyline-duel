@@ -95,7 +95,7 @@ func _run() -> void:
 		"Both map buttons fit above the room info")
 	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
 	_check(not room.play_button.disabled
-		and room.seat_cards[room.state.seat_of(1)].get_node("Ready").visible, "P2 Chuẩn bị unlocks Bắt đầu")
+		and room.guest_ready_button.text == "Đã chuẩn bị", "P2 Chuẩn bị unlocks Bắt đầu")
 	_check(room.play_caption.text == "2/2 sẵn sàng · Đoàn Tàu Mây", "A ready P2 shows 2/2 and the map")
 	room.map_buttons[Maps.Id.WIND_TEMPLE].grab_focus()
 	_key(KEY_ENTER, true)
@@ -1875,7 +1875,7 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	_check(menu.current_page == "shop" and shop.visible, "Closing a bag opened from the shop returns to the shop")
 	await _mouse_click(shop.close_button.get_global_rect().get_center())
-	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
+	_check(menu.toolbar.size() == 6 and not menu.toolbar.has("topup"), "The client has no top-up entry")
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
 	var workshop = menu.workshop
 	_check(workshop.item_cells.size() > 1 and workshop.prop_cells.size() > 0 and workshop.stone_slots.size() == 3,
@@ -2232,8 +2232,10 @@ func _check_lobby() -> void:
 	_check(map.player_menu.current_page == "shop", "The cloud market opens the shop")
 	map.player_menu.open("home")
 	await _frames(2)
-	_check(map.player_menu.side_buttons.size() == 4, "The right column has four coming-soon buttons")
-	await _mouse_click(map.player_menu.side_buttons.quest.get_global_rect().get_center())
+	_check(map.player_menu.side_buttons.size() == 2, "The right column keeps Sự kiện and Xếp hạng as coming soon")
+	await _mouse_click(map.player_menu.toolbar.quest.get_global_rect().get_center())
+	_check(map.player_menu.current_page == "home" and map.player_menu.hint.visible, "The locked Nhiệm vụ dock tile only shows its Sắp có card")
+	await _mouse_click(map.player_menu.side_buttons.event.get_global_rect().get_center())
 	_check(map.player_menu.current_page == "home" and map.player_menu.hint.visible, "A locked side button only shows its Sắp có card")
 	map.area_buttons.duel.grab_focus()
 	_key(KEY_TAB, true)

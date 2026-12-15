@@ -58,7 +58,7 @@ So với Phòng trước rework (`ui/hub.gd` bản 2026-12-08) và sau rework.
 | Ghế mở, ghế đóng, huy hiệu Chủ phòng | Chỉ P1, P2 | Có | — |
 | 4 đấu 4 (ảnh 2) | 1v1 | Ghế 2v2, trận vẫn 1v1 | **Thiếu** luật trận hơn 2 người (`battle/match_rules.gd`) |
 | Mời, Liên server, chat, quan chiến | Không có | Không có | **Không làm** tới SD-06; không đặt nút giả |
-| Đổi đội | Không có | Bấm ghế trống hoặc "Đổi đội P2" | — |
+| Đổi đội | Không có | Bấm ghế trống hoặc nút "Đổi đội" trên thẻ P2 | — |
 | Vật phẩm 3 ô, lưới đạo cụ có giá | Dải dưới, chọn P1/P2 | Cột Túi: 3 ô mang theo, 3 món 50 vàng | Gunny có lưới cuộn nhiều món; Skyline mới có 3 món mua được |
 | Bản đồ ngẫu nhiên ở Trận đơn | Chọn sân mọi chế độ | Trận đơn ẩn chọn sân | — |
 | Thời gian lượt hiển thị | Không | "Thời gian lượt: 20 giây" | — |
@@ -265,7 +265,7 @@ Người dùng chọn phương án 3 của [khung giao diện so với tranh v�
 Bản local (chơi chung máy):
 
 - P1 luôn là chủ phòng. Trận đơn: P2 là đối thủ do lượt tìm giả 2–4 giây trả về, không ngồi trong phòng; ghế bạn bè ghi "Mời bạn vào · Cần đấu mạng".
-- Khiêu chiến: P2 là khách ngồi Đội Cam, bấm "P2 · Chuẩn bị" ở chân cửa sổ. Ghế trống bấm để P2 ngồi; nút "Đóng" trên ghế trống để chủ phòng đóng.
+- Khiêu chiến: P2 là khách ngồi Đội Cam, bấm "Chuẩn bị" ở góc trên phải thẻ ghế của P2 (từ 2026-12-15; trước đó ở chân cửa sổ). Ghế trống bấm để P2 ngồi; nút "Đóng" trên ghế trống để chủ phòng đóng.
 - Phòng tập: một ghế, thẻ "Tập với bia", không có đạo cụ mua.
 
 Lệch so với concept: chưa có icon Mời, Đổi đội, Rời phòng, Chủ phòng (dùng chữ); khung chưa có vân gỗ; chữ phụ ở 640×360 vẫn nhỏ như các màn theme Túi.
@@ -387,7 +387,7 @@ Rà theo `ui-flow`, so concept A (`don-1`, `kc-1`, lưu ở `/data/archive-2026-
 | Tên | "Người chơi 1 (bạn)" | "Khách P1 (bạn)", "Khách P2", trùng bảng tên ở Sảnh |
 | Vũ khí | Ô 44×44 cạnh avatar | Huy hiệu 28×28 ở góc dưới phải thẻ, giữ viền hạng và dấu "!" khi chưa đeo |
 | Ghế trống | Khung đặc | Ghế mở có viền nét đứt và dấu "+"; ghế đóng có dấu X |
-| Chân cửa sổ | Dòng phím của trận "↑↓ Chỉnh góc · Giữ–thả Space để bắn" | Thanh Nhân vật · Túi · Cửa hàng · Xưởng của Sảnh (`PlayerMenu` chế độ `compact`). Khiêu chiến đặt hai nút P2 bên phải thanh, dòng hướng dẫn khi khóa xuống dưới chúng |
+| Chân cửa sổ | Dòng phím của trận "↑↓ Chỉnh góc · Giữ–thả Space để bắn" | Dock sáu ô của Sảnh (`PlayerMenu` chế độ `compact`), dòng hướng dẫn khi Bắt đầu khóa nằm giữa dock và Bắt đầu. Từ 2026-12-15 Khiêu chiến đặt "Đổi đội" (góc trên trái) và "Chuẩn bị" (góc trên phải, khi sẵn sàng thành "Đã chuẩn bị" có tick, bấm lại để hủy) trên thẻ ghế của P2, đi theo P2 khi đổi ghế |
 | Trạng thái chọn | Chỉ chip luật có dấu tick | Tab chế độ, chip sân, chip túi P1/P2 và chip luật đều có dấu tick ở góc |
 | Bắt đầu khi khóa | Nền nâu xám, còn gờ dưới | Nút chìm (không gờ) và có ổ khóa, dòng lý do giữ nguyên |
 | Túi đạo cụ | Ô không số, giá chỉ ở tiêu đề, dòng ví mất màu khi đủ vàng | Ô số 1–3, giá kèm đồng xu dưới mỗi món, dòng ví chữ mực nâu 14 (sửa lỗi gỡ màu ở `_refresh_purchases`) |

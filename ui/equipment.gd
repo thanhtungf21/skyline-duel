@@ -98,9 +98,10 @@ const FILTER_GAP := 6
 const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit", "weapon"]
 const BAG_TABS := [["clothes", "Trang phục"], ["weapons", "Vũ khí"], ["props", "Đạo cụ"]]
 ## Window layout at 960×540, in window coordinates (SD-15 Pha E: personal sheet ~half the window).
-const BAG_WINDOW := Rect2(16, 26, 928, 488)
-const SHEET := Rect2(12, 46, 474, 432)
-const BAG_AREA := Rect2(494, 46, 378, 432)
+## The window ends at y 482 so the shared dock fits in the strip below it (SD-02, 2026-12-15).
+const BAG_WINDOW := Rect2(16, 8, 928, 474)
+const SHEET := Rect2(12, 46, 474, 418)
+const BAG_AREA := Rect2(494, 46, 378, 418)
 const BAG_TAB_X := 876.0
 const BAG_COLUMNS := 7
 const BAG_TILE := Vector2(48, 48)
@@ -485,7 +486,7 @@ func _build_fitting() -> void:
 	power_delta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 	# Totals plate: olive paper, cream inner line, a dashed divider, captions outlined in brown.
-	var plate_rect := Rect2(4, row_y + 26, SHEET.size.x - 8, SHEET.size.y - row_y - 30)
+	var plate_rect := Rect2(4, row_y + 24, SHEET.size.x - 8, SHEET.size.y - row_y - 26)
 	var plate := Panel.new()
 	plate.position = plate_rect.position
 	plate.size = plate_rect.size
@@ -498,7 +499,7 @@ func _build_fitting() -> void:
 	derived_values.clear()
 	for index in range(TOTAL_STATS.size()):
 		var key: String = TOTAL_STATS[index][0]
-		var at := Vector2(4 + (index % 2) * 128, 20 + (index / 2) * 54)
+		var at := Vector2(4 + (index % 2) * 128, 16 + (index / 2) * 52)
 		var name := _caption(plate, Rect2(at, Vector2(68, 34)), TOTAL_STATS[index][1])
 		var box := Panel.new()
 		box.position = at + Vector2(71, 0)
@@ -516,11 +517,11 @@ func _build_fitting() -> void:
 	var bar_x := 268.0
 	for index in range(DERIVED.size()):
 		var key: String = DERIVED[index][0]
-		var y := 8 + index * 30.0
+		var y := 5 + index * 30.0
 		var name := _caption(plate, Rect2(bar_x, y - 3, 84, 32), DERIVED[index][1])
 		var bar := Panel.new()
 		bar.position = Vector2(bar_x + 88, y + 1)
-		bar.size = Vector2(plate_rect.size.x - bar_x - 96, 25)
+		bar.size = Vector2(plate_rect.size.x - bar_x - 96, 24)
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var color: Color = DERIVED[index][2]
 		bar.add_theme_stylebox_override("panel", UI.panel_style(color, color.darkened(0.55), 5))

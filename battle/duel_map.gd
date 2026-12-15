@@ -5,6 +5,9 @@ extends RefCounted
 enum Id { WIND_TEMPLE, SKYTRAIN }
 
 const DEFAULT_MAP := Id.WIND_TEMPLE
+## Names per Id, shared by the room and the match HUD minimap.
+const NAMES := ["Đền Đỉnh Gió", "Đoàn Tàu Mây"]
+const SHORT_NAMES := ["Đền Gió", "Tàu Mây"]
 
 ## SD-12 GM-11: the field is 1.5 times the 960 × 540 view, as Gunny's maps are wider than its screen. Fighters keep
 ## their size; the camera scrolls.

@@ -77,7 +77,7 @@ func _run() -> void:
 		await _frames(10)
 		await _save(tag + "01-nghi")
 		arena.angle = 45.0
-		arena._start_charge(arena.ChargeSource.BUTTON)
+		arena._start_charge(arena.ChargeSource.KEYBOARD)
 		arena.power = 0.5
 		await _steps(8)
 		await _save(tag + "02-nang")
@@ -87,7 +87,7 @@ func _run() -> void:
 		await _look_blast()
 		await _save(tag + "04-ngam-78")
 		arena.angle = 45.0
-		arena._release_charge(arena.ChargeSource.BUTTON)
+		arena._release_charge(arena.ChargeSource.KEYBOARD)
 		await _steps(6)
 		await _save(tag + "05-nha-bom")
 		await _steps(25)
@@ -101,10 +101,10 @@ func _run() -> void:
 		arena.match_state.rage[0] = Rules.MAX_RAGE
 		arena.match_state.rage_armed = true
 		arena.angle = 45.0
-		arena._start_charge(arena.ChargeSource.BUTTON)
+		arena._start_charge(arena.ChargeSource.KEYBOARD)
 		arena.power = 0.5
 		await _steps(30)
-		arena._release_charge(arena.ChargeSource.BUTTON)
+		arena._release_charge(arena.ChargeSource.KEYBOARD)
 		await _steps(6)
 		await _save(tag + "08-nha-pow")
 		await _steps(25)
@@ -126,10 +126,10 @@ func _run() -> void:
 	await _open()
 	arena._toggle_item(Rules.Item.DAMAGE_30)
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.5
 	await _steps(30)
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	await _steps(12)
 	await _save("13-bom-st-bay")
 	await _steps(1500, true)
@@ -143,11 +143,11 @@ func _run() -> void:
 	arena.match_state.active = 1
 	arena._snap_camera()
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.5
 	await _steps(30)
 	await _save("11-quay-trai-ngam")
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	await _steps(25)
 	await _save("12-quay-trai-bay")
 	quit()

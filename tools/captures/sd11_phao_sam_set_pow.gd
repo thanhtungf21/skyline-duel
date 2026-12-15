@@ -58,10 +58,10 @@ func _shot(name: String, use_pow: bool, boost: bool) -> void:
 	if boost:
 		arena._toggle_item(Rules.Item.DAMAGE_30)
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.5
 	await _steps(30)
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	await _steps(14)
 	await _save(name + "-bay")
 	arena.queue_free()

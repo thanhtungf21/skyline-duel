@@ -54,6 +54,7 @@ func _initialize() -> void:
 	_check_walking_stamina()
 	_check_ground_contact()
 	_check_sloped_launch_point()
+	_check_slope_shot_angle()
 	_check_launch_clears_own_hitbox()
 	_check_seat_hp()
 	_check_crit()
@@ -709,7 +710,7 @@ func _check_purchased_ammo() -> void:
 	_check_purchased_teleport()
 
 
-## Built-in Bay is free with a 2-turn recharge; a bought Bay skips the wait but restarts the recharge.
+## Built-in Bay is free with a 2-turn recharge; a bought Bay is a separate bag slot (SD-02 4.3).
 func _check_purchased_teleport() -> void:
 	var free := _duel()
 	free.purchased_items = true
@@ -734,21 +735,34 @@ func _check_purchased_teleport() -> void:
 	_check(free.teleport_turns_left(0) == 1 and free.charges_left(Item.TELEPORT) == 0
 		and not free.can_use_item(Item.TELEPORT), "Built-in Bay recharges and cannot be reused at once")
 
+	# SD-02 4.3: a bought Bay is its own bag slot. It never adds to F, and using it leaves F's recharge alone.
 	var bought := _duel()
-	bought.purchased_items = true
-	bought.item_charges = [{Item.TELEPORT: 1}, {}]
+	bought.set_bags([[Item.TELEPORT, Item.FREEZE, Item.TELEPORT], []])
 	bought.delay[1] = 10000
-	_check(bought.charges_left(Item.TELEPORT) == 2, "A bought Bay adds a charge to the built-in one")
+	_check(bought.charges_left(Item.TELEPORT) == 1 and bought.bag_item(0) == Item.TELEPORT,
+		"A bought Bay sits in its bag slot and F still counts only the built-in one")
 	bought.use_item(Item.TELEPORT)
 	_resolve(bought, HIT)
-	_check(bought.item_charges[0][Item.TELEPORT] == 1 and bought.teleport_turns_left(0) == 1,
-		"A ready built-in Bay is used before the bought charge")
-	_check(bought.charges_left(Item.TELEPORT) == 1 and bought.can_use_item(Item.TELEPORT),
-		"A bought charge skips the recharge wait")
-	bought.use_item(Item.TELEPORT)
+	_check(bought.teleport_turns_left(0) == 1 and not bought.bag_spent[0][0] and not bought.bag_spent[0][2],
+		"F spends the built-in Bay, never a bought one")
+	_check(not bought.can_use_item(Item.TELEPORT) and bought.bag_block(0) == Rules.Block.NONE,
+		"While F recharges, the bought Bay slot is still usable")
+	var ready_turn: int = bought.teleport_ready_turn[0]
+	_check(bought.use_bag(0) and bought.ammo == Rules.Ammo.TELEPORT and bought.bag_spent[0][0]
+		and bought.teleport_ready_turn[0] == ready_turn, "Using a bought Bay spends its slot and leaves F's recharge as it was")
+	_check(bought.bag_block(0) == Rules.Block.USED and bought.bag_block(2) == Rules.Block.USED
+		and bought.bag_used_item(Item.TELEPORT), "A second Bay slot is blocked in the same turn")
 	_resolve(bought, HIT)
-	_check(bought.item_charges[0][Item.TELEPORT] == 0 and bought.teleport_turns_left(0) == 1,
-		"Using the bought charge consumes it and resets the built-in recharge")
+	_check(bought.bag_block(0) == Rules.Block.CHARGES and bought.bag_block(2) == Rules.Block.NONE
+		and bought.can_use_item(Item.TELEPORT), "Next turn: the spent slot stays spent, the other Bay slot and F are ready")
+	_check(bought.use_item(Item.TELEPORT) and not bought.bag_spent[0][2] and bought.teleport_turns_left(0) == 2,
+		"Using F with bought Bay in the bag still spends only the built-in Bay")
+	var bag := _duel()
+	bag.set_bags([[Item.FREEZE, -1, Item.FREEZE], [Item.NUCLEAR]])
+	_check(bag.bag_block(1) == Rules.Block.EMPTY and bag.charges_left(Item.FREEZE) == 2 and bag.bags[1] == [Item.NUCLEAR, -1, -1],
+		"Bags keep slot order, pad to three slots and count duplicates as separate uses")
+	_check(bag.use_item(Item.FREEZE) and bag.bag_spent[0][0] and not bag.bag_spent[0][2] and bag.charges_left(Item.FREEZE) == 1,
+		"Using Freeze by item spends the first unused slot that holds it")
 
 
 func _check_teleport() -> void:
@@ -1535,6 +1549,32 @@ func _check_sloped_launch_point() -> void:
 		fallback.active = seat
 		_check(fallback.muzzle() == fallback.feet[seat] + Rules.MUZZLE_OFFSET * Vector2(direction, 1.0),
 			"A weapon without a launch point keeps its horizontal offset on the slope")
+
+
+## SD-12 GM-17: the gun angle is read from the body, so the body tilt adds to it, and the world angle is
+## truncated to a whole degree the way DDTank41 sends it (`calcBombAngle`, `sendGameCMDShoot`).
+func _check_slope_shot_angle() -> void:
+	var state := _arch_duel(P1_OPENING_SEED)
+	state.wind = 0.0
+	for seat in 2:
+		var tilt := rad_to_deg(state.ground_contact(seat).get_rotation())
+		var direction: float = state.facing[seat]
+		var expected := -float(int(tilt - 45.0)) if direction > 0.0 else float(int(tilt + 45.0 - 180.0)) + 180.0
+		var shot := state.shot_angle(seat, 45.0, direction)
+		_check(is_equal_approx(shot, expected), "Seat %d: 45° on a %.1f° tilt shoots at %s° (got %s)" % [seat + 1, tilt, expected, shot])
+		_check(absf(shot - (45.0 - direction * tilt)) < 1.0, "Seat %d: the tilt adds to the gun angle" % (seat + 1))
+	# Seat 1 stands on the left arch facing the slope up: the shot leaves steeper than the gun angle.
+	_check(state.shot_angle(0, 45.0, state.facing[0]) > 45.0 if state.facing[0] * state.ground_contact(0).get_rotation() < 0.0
+		else state.shot_angle(0, 45.0, state.facing[0]) < 45.0, "Facing uphill raises the shot, facing downhill lowers it")
+	state.active = 0
+	var speed := Rules.launch_speed(0.5)
+	state.fire(45.0, 0.5)
+	var velocity: Vector2 = state.flights[0].velocity
+	var expected_velocity := Rules._launch_velocity(state.shot_angle(0, 45.0, state.facing[0]), speed, state.facing[0])
+	_check(velocity == expected_velocity, "The shell leaves along the tilted shot angle (%s, expected %s)" % [velocity, expected_velocity])
+	var flat := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP)
+	_check(is_zero_approx(flat.ground_contact(0).get_rotation()) and flat.shot_angle(0, 45.0, 1.0) == 45.0
+		and flat.shot_angle(0, 45.0, -1.0) == 45.0, "On flat ground the shot angle is the gun angle")
 
 
 ## SD-13 LV-2: each seat starts at the max_hp of its config; a config without one uses the Fair value.

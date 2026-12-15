@@ -49,9 +49,9 @@ func _run() -> void:
 	await _frames(2)
 	arena._toggle_item(Rules.Item.PLUS_TWO)
 	arena.angle = 50.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.6
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 
 	# 1. First round airborne, the shooter has turned the dial to 55° for round 2.
 	await _frames(20)

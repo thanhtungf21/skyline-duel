@@ -20,6 +20,10 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-02/doi-chieu-concept/*` | review | docs/design/hub-and-hud.md | Đối chiếu SD-02/SD-12 với concept 2026-12-14: luồng trận thật (HUD) và Phòng chờ ở 960/640. |
 | `sd-02/pha-1-nghiem-thu/*` | nghiệm-thu | docs/design/room-rework.md | Bằng chứng SD-02 pha 1: chờ P2, sẵn sàng, túi khóa, dự chi, lý do khóa. |
 | `sd-02/pha-2-nghiem-thu/*` | nghiệm-thu | docs/design/hub-and-hud.md | Bằng chứng SD-02 pha 2 trước/sau: Hiệp trước, HP khi đối thủ ngoài camera, tích lực có hai loại mốc. |
+| `sd-02/pha-3-nghiem-thu/*` | nghiệm-thu | docs/design/hub-and-hud.md | Bằng chứng SD-02 pha 3: số lượt, thứ tự lượt ẩn, báo thêm lượt. |
+| `sd-02/pha-6-dock-chung/*` | nghiệm-thu | docs/design/hub-and-hud.md | Bằng chứng SD-02 pha 6: dock chung trên Cửa hàng, viền focus, ô khóa có lý do trong Phòng. |
+| `sd-02/pha-5-phong-cach/*` | nghiệm-thu | docs/design/room-rework.md | Bằng chứng SD-02 pha 5 đợt 1: ghế theo concept A, thanh thao tác nhanh, thang xám, dòng phản hồi và ô khóa HUD. |
+| `sd-02/pha-4-nghiem-thu/*` | nghiệm-thu | docs/design/hub-and-hud.md | Bằng chứng SD-02 pha 4: minimap, camera, đạo cụ và buff. |
 | `sd-02/phong-va-tran/*` | nghiệm-thu | README.md | Phòng chọn sân và trận trên Cầu Vồng. |
 | `sd-02/*` | thiết-kế | docs/design/hub-and-hud.md | Preview bố cục Sảnh, phòng 1v1, HUD. |
 | `sd-04/*` | nghiệm-thu | docs/STATUS.md | Bến Mây 1v1 và phòng tập. |

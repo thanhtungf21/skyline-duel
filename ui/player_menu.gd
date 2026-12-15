@@ -23,14 +23,28 @@ signal profile_changed(profile: Dictionary)
 const DOCK := [["bag", "bag", "Túi", "#e0913a"], ["shop", "shop", "Cửa hàng", "#d9574a"],
 	["forge", "anvil", "Xưởng", "#3fa39a"]]
 const CURRENCIES := [["gold", "Vàng"], ["premium", "Xu"], ["bound", "Xu khóa"]]
-## Right column: modes that are not built yet. Each shows a "Sắp có" card and does nothing else.
-const SIDE := [["quest", "scroll", "Nhiệm vụ", "#4f8fd8"], ["event", "gift", "Sự kiện", "#e0607a"],
-	["ranking", "trophy", "Xếp hạng", "#9b6bd6"], ["friends", "friends", "Bạn bè", "#4fae5c"]]
+## Dock tiles after Xưởng for features not built yet (2026-12-15): used from anywhere once they exist,
+## like the DDTank41 MainToolBar task and friend buttons. Locked, grey, and show "Sắp có" on hover or focus.
+const SOON := [["quest", "scroll", "Nhiệm vụ", "#4f8fd8"], ["friends", "friends", "Bạn bè", "#4fae5c"]]
+## Right column: lobby-only modes that are not built yet. Each shows a "Sắp có" card and does nothing else.
+const SIDE := [["event", "gift", "Sự kiện", "#e0607a"], ["ranking", "trophy", "Xếp hạng", "#9b6bd6"]]
+const GRAYSCALE := preload("res://ui/grayscale.gdshader")
 const NAVY := Color("#122a43")
 const BRASS := Color("#dca85c")
 ## Share of the fitted size the character card draws its figure at (FigureStage.FIT_SHARE elsewhere).
 const PERSON_SHARE := 1.0
 
+## Waiting room (SD-02 phase 5): only the dock and its pages, no name plate, wallet, side column or
+## gear; the room shows its own wallet and has Esc for leaving. Set before the node enters the tree.
+var compact := false
+## Where the Nhân vật tile stands; the other dock tiles follow it to the right.
+var dock_origin := Vector2(512, 464)
+const DOCK_STEP := 74.0
+## Túi and Cửa hàng end at y 482 (equipment.gd BAG_WINDOW, shop_panel.gd); the dock stays on them in the
+## strip below, shrunk so its captions fit, like the DDTank41 MainToolBar over its shop (SD-02, 2026-12-15).
+const FULL_PAGES := ["bag", "shop"]
+const FULL_DOCK_SCALE := 0.85
+const FULL_DOCK_Y := 484.0
 var current_page := "home"
 ## Open pages, bottom first. Every page is a modal over the lobby: closing one shows the page
 ## under it (Bag over Person, Workshop over Bag), and closing the last returns to the lobby as it was.
@@ -102,6 +116,8 @@ func _ready() -> void:
 	_build_header()
 	_build_toolbar()
 	_accept_profile(profile)
+	if compact:
+		_show("home")
 
 
 func _build_header() -> void:
@@ -146,6 +162,7 @@ func _build_header() -> void:
 		var entry: Array = SIDE[index]
 		var button := Hud.round_button(hud_layer, Vector2(918, 116 + 68 * index), entry[1], entry[2], Color(entry[3]), true)
 		button.set("accessibility_name", "%s · Sắp có" % entry[2])
+		_grey_out(button)
 		for signal_name in ["mouse_entered", "focus_entered", "pressed"]:
 			button.connect(signal_name, _show_hint.bind(button, entry[2]))
 		for signal_name in ["mouse_exited", "focus_exited"]:
@@ -156,20 +173,29 @@ func _build_header() -> void:
 
 func _build_toolbar() -> void:
 	toolbar_panel = Panel.new()
-	toolbar_panel.position = Vector2(646, 480)
-	toolbar_panel.size = Vector2(308, 48)
+	toolbar_panel.position = dock_origin + Vector2(-14, 16)
+	toolbar_panel.size = Vector2(DOCK_STEP * (DOCK.size() + SOON.size() + 1) + 12, 48)
 	toolbar_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toolbar_panel.add_theme_stylebox_override("panel", Hud.style(Color(0.08, 0.13, 0.2, 0.45), Color(1, 0.96, 0.86, 0.35), 14))
 	hud_layer.add_child(toolbar_panel)
 	hud_layer.move_child(toolbar_panel, 0)
-	person_tile = Hud.dock_tile(hud_layer, Vector2(660, 464), "person", "Nhân vật", Color("#4f8fd8"))
+	person_tile = Hud.dock_tile(hud_layer, dock_origin, "person", "Nhân vật", Color("#4f8fd8"))
 	person_tile.toggle_mode = true
 	person_tile.pressed.connect(_toggle_person)
 	for index in range(DOCK.size()):
 		var entry: Array = DOCK[index]
-		var button := Hud.dock_tile(hud_layer, Vector2(734 + 74 * index, 464), entry[1], entry[2], Color(entry[3]))
+		var button := Hud.dock_tile(hud_layer, dock_origin + Vector2(DOCK_STEP * (index + 1), 0), entry[1], entry[2], Color(entry[3]))
 		button.toggle_mode = true
 		button.pressed.connect(open_from_dock.bind(entry[0]))
+		toolbar[entry[0]] = button
+	for index in range(SOON.size()):
+		var entry: Array = SOON[index]
+		var at := dock_origin + Vector2(DOCK_STEP * (DOCK.size() + index + 1), 0)
+		var button := Hud.dock_tile(hud_layer, at, entry[1], entry[2], Color(entry[3]))
+		button.disabled = true
+		button.tooltip_text = "Sắp có · %s" % entry[2]
+		button.set("accessibility_name", "%s · Sắp có" % entry[2])
+		_grey_out(button)
 		toolbar[entry[0]] = button
 	var settings := Hud.bare_button(hud_layer, Rect2(905, 6, 42, 42), "Cài đặt")
 	settings.toggle_mode = true
@@ -183,6 +209,66 @@ func _build_toolbar() -> void:
 		settings.connect(signal_name, settings.queue_redraw.unbind(1) if signal_name == "toggled" else settings.queue_redraw)
 	settings.pressed.connect(open_from_dock.bind("settings"))
 	toolbar["settings"] = settings
+	# Tab and the arrows walk the dock left to right; a locked tile says why on hover or focus.
+	var tiles := dock_tiles()
+	for index in tiles.size():
+		var tile: Button = tiles[index]
+		if index > 0:
+			tile.focus_previous = tile.get_path_to(tiles[index - 1])
+			tile.focus_neighbor_left = tile.focus_previous
+		if index < tiles.size() - 1:
+			tile.focus_next = tile.get_path_to(tiles[index + 1])
+			tile.focus_neighbor_right = tile.focus_next
+		for signal_name in ["mouse_entered", "focus_entered"]:
+			tile.connect(signal_name, _show_lock_reason.bind(tile))
+		for signal_name in ["mouse_exited", "focus_exited"]:
+			tile.connect(signal_name, _hide_hint.bind(tile))
+
+
+## Nhân vật, Túi, Cửa hàng, Xưởng, then the locked Nhiệm vụ and Bạn bè, left to right.
+func dock_tiles() -> Array[Button]:
+	var tiles: Array[Button] = [person_tile]
+	for entry in DOCK + SOON:
+		tiles.append(toolbar[entry[0]])
+	return tiles
+
+
+## Black and white, caption included, for a feature that is not built yet.
+static func _grey_out(button: Control) -> void:
+	var material := ShaderMaterial.new()
+	material.shader = GRAYSCALE
+	button.material = material
+	for child in button.get_children():
+		if child is CanvasItem:
+			child.use_parent_material = true
+
+
+## Over a locked dock tile, the card above it carries the tile's tooltip (the reason it is locked).
+func _show_lock_reason(tile: Button) -> void:
+	if not tile.disabled or tile.tooltip_text.is_empty():
+		return
+	var width := Hud.hint_width(tile.tooltip_text)
+	var anchor := tile.get_global_rect()
+	hint.size = Vector2(width, 24)
+	hint.global_position = Vector2(clampf(anchor.get_center().x - width / 2.0, 4.0, size.x - width - 4.0),
+		anchor.position.y - 28.0).round()
+	hint.get_node("Text").text = tile.tooltip_text
+	hint.show()
+
+
+## Normal place and size over the lobby, the room and the windowed pages; on Túi and Cửa hàng the
+## dock keeps its x and moves down into the strip under the page at FULL_DOCK_SCALE.
+func _place_dock(full_screen: bool) -> void:
+	var scale := FULL_DOCK_SCALE if full_screen else 1.0
+	# The left edge of the Nhân vật tile stays put; the rest of the dock shrinks towards it.
+	var left := dock_origin.x - 12.0
+	var top := FULL_DOCK_Y if full_screen else dock_origin.y
+	toolbar_panel.position = Vector2(left - 2.0 * scale, top + 16.0 * scale)
+	toolbar_panel.scale = Vector2.ONE * scale
+	var tiles := dock_tiles()
+	for index in tiles.size():
+		tiles[index].position = Vector2(left + DOCK_STEP * index * scale, top)
+		tiles[index].scale = Vector2.ONE * scale
 
 
 func _draw_identity() -> void:
@@ -225,6 +311,10 @@ func open(page: String) -> void:
 ## Dock and gear pages are peers: one replaces another, and only the Person card, which leaves the
 ## lobby in view, stays underneath. Links inside a page (Mở Túi, Mở Xưởng) stack with open().
 func open_from_dock(page: String) -> void:
+	# Pressing the tile of the page on top closes it, like its × (SD-02 phase 6).
+	if page == current_page and not page_stack.is_empty():
+		close_page()
+		return
 	if not page_stack.is_empty():
 		var base := page_stack.slice(0, 1) if page_stack[0] == "person" and page != "person" else []
 		if page_stack.has(page):
@@ -249,21 +339,25 @@ func _show(page: String) -> void:
 	var on_island := page in ["home", "person"]
 	identity.visible = page == "home"
 	guest_plate.visible = page == "home"
-	var full_screen := page in ["bag", "shop"]
+	var full_screen := page in FULL_PAGES
 	for chip in wallet_chips:
 		chip.visible = not full_screen
 	for key in side_buttons:
 		side_buttons[key].visible = on_island
 	hint.hide()
-	var dock_visible := not full_screen
-	toolbar_panel.visible = dock_visible
-	person_tile.visible = dock_visible
+	_place_dock(full_screen)
 	person_tile.set_pressed_no_signal(page == "person")
 	person_tile.queue_redraw()
-	for key in toolbar:
-		toolbar[key].visible = dock_visible
 	# The shop panel reaches the top edge; its × would sit under the gear.
 	toolbar.settings.visible = page not in ["bag", "shop"]
+	if compact:
+		identity.visible = false
+		guest_plate.visible = false
+		toolbar.settings.visible = false
+		for chip in wallet_chips:
+			chip.visible = false
+		for key in side_buttons:
+			side_buttons[key].visible = false
 	dim.visible = not on_island
 	browser.hide()
 	shop.hide()
@@ -367,7 +461,8 @@ func _make_bag_page(bounds: Rect2, title: String) -> Button:
 
 func _build_person() -> void:
 	# SD-15: same wood, parchment and gold as the bag window, so the card reads as its summary.
-	var back := _make_page(Rect2(22, 76, 390, 398), "Nhân vật", true)
+	# In the waiting room the dock sits bottom left, under where the card stands in the lobby: lift it clear.
+	var back := _make_page(Rect2(22, 40 if compact else 76, 390, 398), "Nhân vật", true)
 	var gear := Catalog.demo_loadout(Profile.loadout(profile))
 	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
 	person_tier = GearRank.tier_of(profile, gear)

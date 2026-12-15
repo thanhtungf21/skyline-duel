@@ -81,7 +81,7 @@ func _check_short_wallet() -> void:
 	_check(room.play_button.disabled and room.play_caption.text == Hub.NO_GOLD % [100, 50],
 		"Short wallet: Bắt đầu locks with the numbers (%s)" % room.play_caption.text)
 	var help: String = Hub.NO_GOLD_HELP % Economy.BATTLE_ITEM_PRICE
-	_check(room.hint_label.text == help and room.play_button.tooltip_text == help,
+	_check(room.hint_label.text.replace("\n", " ") == help.replace("\n", " ") and room.play_button.tooltip_text == help,
 		"Short wallet: the hint says how to fix it (%s)" % room.hint_label.text)
 	_check(room.wallet_label.get_theme_color("font_color") == preload("res://ui/equipment.gd").BAG_ORANGE,
 		"Short wallet: the wallet line turns orange")
@@ -101,7 +101,7 @@ func _check_short_wallet() -> void:
 	room._remove_purchase(1, 0)
 	room._remove_purchase(0, 1)
 	room.guest_ready_button.pressed.emit()
-	_check(not room.play_button.disabled and room.hint_label.text == Hub.HINTS[CHALLENGE],
+	_check(not room.play_button.disabled and room.hint_label.text.is_empty(),
 		"Short wallet: dropping an item reopens Bắt đầu (%s)" % room.play_caption.text)
 
 

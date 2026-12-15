@@ -112,8 +112,15 @@ static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, capt
 		if hot:
 			node.draw_circle(center, 25.0, Color(GOLD.r, GOLD.g, GOLD.b, 0.28), true, -1, true)
 		var size := 48.0 if hot else 46.0
-		node.draw_texture_rect(DOCK_ICONS[glyph_name], Rect2(center - Vector2(size, size) / 2.0, Vector2(size, size)), false)
-		label.add_theme_color_override("font_color", GOLD if hot else CREAM))
+		# Locked: faded art, a lock and a muted caption, so it reads without colour (SD-02 phase 6).
+		var tint := Color(1, 1, 1, 0.42) if node.disabled else Color.WHITE
+		node.draw_texture_rect(DOCK_ICONS[glyph_name], Rect2(center - Vector2(size, size) / 2.0, Vector2(size, size)), false, tint)
+		if node.disabled:
+			lock_badge(node, center + Vector2(17, -14), 9.0)
+		if node.has_focus():
+			node.draw_arc(center, 27.0, 0.0, TAU, 40, INK, 4.0, true)
+			node.draw_arc(center, 27.0, 0.0, TAU, 40, GOLD, 2.0, true)
+		label.add_theme_color_override("font_color", MUTED.darkened(0.35) if node.disabled else (GOLD if hot else CREAM)))
 	_redraw_on_state(node)
 	node.toggled.connect(func(_on: bool) -> void: node.queue_redraw())
 	return node

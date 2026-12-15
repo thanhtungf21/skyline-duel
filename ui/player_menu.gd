@@ -196,20 +196,55 @@ func _build_toolbar() -> void:
 		settings.connect(signal_name, settings.queue_redraw.unbind(1) if signal_name == "toggled" else settings.queue_redraw)
 	settings.pressed.connect(open_from_dock.bind("settings"))
 	toolbar["settings"] = settings
+	# Tab and the arrows walk the dock left to right; a locked tile says why on hover or focus.
+	var tiles := dock_tiles()
+	for index in tiles.size():
+		var tile: Button = tiles[index]
+		if index > 0:
+			tile.focus_previous = tile.get_path_to(tiles[index - 1])
+			tile.focus_neighbor_left = tile.focus_previous
+		if index < tiles.size() - 1:
+			tile.focus_next = tile.get_path_to(tiles[index + 1])
+			tile.focus_neighbor_right = tile.focus_next
+		for signal_name in ["mouse_entered", "focus_entered"]:
+			tile.connect(signal_name, _show_lock_reason.bind(tile))
+		for signal_name in ["mouse_exited", "focus_exited"]:
+			tile.connect(signal_name, _hide_hint.bind(tile))
+
+
+## Nhân vật, Túi, Cửa hàng, Xưởng, left to right.
+func dock_tiles() -> Array[Button]:
+	var tiles: Array[Button] = [person_tile]
+	for entry in DOCK:
+		tiles.append(toolbar[entry[0]])
+	return tiles
+
+
+## Over a locked dock tile, the card above it carries the tile's tooltip (the reason it is locked).
+func _show_lock_reason(tile: Button) -> void:
+	if not tile.disabled or tile.tooltip_text.is_empty():
+		return
+	var width := Hud.hint_width(tile.tooltip_text)
+	var anchor := tile.get_global_rect()
+	hint.size = Vector2(width, 24)
+	hint.global_position = Vector2(clampf(anchor.get_center().x - width / 2.0, 4.0, size.x - width - 4.0),
+		anchor.position.y - 28.0).round()
+	hint.get_node("Text").text = tile.tooltip_text
+	hint.show()
 
 
 ## Normal place and size over the lobby, the room and the windowed pages; on Túi and Cửa hàng the
 ## dock keeps its x and moves down into the strip under the page at FULL_DOCK_SCALE.
 func _place_dock(full_screen: bool) -> void:
 	var scale := FULL_DOCK_SCALE if full_screen else 1.0
-	var origin := Vector2(dock_origin.x, FULL_DOCK_Y) if full_screen else dock_origin
-	toolbar_panel.position = origin + Vector2(-14, 16) * scale
+	# The left edge of the Nhân vật tile stays put; the rest of the dock shrinks towards it.
+	var left := dock_origin.x - 12.0
+	var top := FULL_DOCK_Y if full_screen else dock_origin.y
+	toolbar_panel.position = Vector2(left - 2.0 * scale, top + 16.0 * scale)
 	toolbar_panel.scale = Vector2.ONE * scale
-	var tiles: Array[Control] = [person_tile]
-	for entry in DOCK:
-		tiles.append(toolbar[entry[0]])
+	var tiles := dock_tiles()
 	for index in tiles.size():
-		tiles[index].position = origin + Vector2(DOCK_STEP * index - 12, 0) * scale
+		tiles[index].position = Vector2(left + DOCK_STEP * index * scale, top)
 		tiles[index].scale = Vector2.ONE * scale
 
 
@@ -253,6 +288,10 @@ func open(page: String) -> void:
 ## Dock and gear pages are peers: one replaces another, and only the Person card, which leaves the
 ## lobby in view, stays underneath. Links inside a page (Mở Túi, Mở Xưởng) stack with open().
 func open_from_dock(page: String) -> void:
+	# Pressing the tile of the page on top closes it, like its × (SD-02 phase 6).
+	if page == current_page and not page_stack.is_empty():
+		close_page()
+		return
 	if not page_stack.is_empty():
 		var base := page_stack.slice(0, 1) if page_stack[0] == "person" and page != "person" else []
 		if page_stack.has(page):

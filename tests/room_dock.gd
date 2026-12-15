@@ -129,9 +129,32 @@ func _check_busy() -> void:
 	_check(room.state.phase == Room.Phase.SEARCHING, "Bắt đầu starts the search")
 	_check(room.player_menu.toolbar.bag.disabled and room.player_menu.person_tile.disabled,
 		"The dock locks while the room searches")
+	var menu: Control = room.player_menu
+	menu.toolbar.bag.grab_focus()
+	await process_frame
+	_check(menu.hint.visible and menu.hint.get_node("Text").text == menu.toolbar.bag.tooltip_text
+		and not menu.toolbar.bag.tooltip_text.is_empty(), "Focus on a locked tile shows why it is locked")
+	await _press_key(KEY_ENTER)
+	_check(not room.menu_open() and room.state.phase == Room.Phase.SEARCHING,
+		"Enter on a locked tile opens nothing and leaves the search running")
 	room.state.cancel()
 	await process_frame
 	_check(not room.player_menu.toolbar.bag.disabled, "Cancelling the search reopens the dock")
+	room.play_button.grab_focus()
+	await process_frame
+	_check(not menu.hint.visible, "The reason card goes when focus leaves the tile")
+	# Challenge: P2 ready does not lock the dock, its pages only change P1 (SD-02 phase 6, decision 2).
+	room._select_mode(CHALLENGE)
+	room.guest_ready_button.pressed.emit()
+	await process_frame
+	_check(not room.state.busy() and not menu.toolbar.bag.disabled and not menu.person_tile.disabled,
+		"With P2 ready the dock stays open")
+	# The tile of the open page closes it, back to the same room (decision 3).
+	menu.toolbar.shop.pressed.emit()
+	await process_frame
+	menu.toolbar.shop.pressed.emit()
+	await process_frame
+	_check(current_scene == room and not room.menu_open(), "Pressing Cửa hàng again closes it and stays in the room")
 
 
 func _wait_for(scene_name: String) -> Node:
@@ -151,7 +174,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish(exit_code: int) -> void:
 	if exit_code == 0:
-		print("PASS: room dock pages, seat tags and tall host card (SD-02 phase 5)")
+		print("PASS: room dock pages, lock reasons, seat tags and tall host card (SD-02 phases 5–6)")
 	for path in [Profile.PATH, Profile.BACKUP]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

@@ -138,7 +138,8 @@ static func set_tone(node: Button, tone: String, keep_when_disabled := false) ->
 	node.add_theme_stylebox_override("pressed", pressed)
 	node.add_theme_stylebox_override("hover_pressed", pressed)
 	var dim: Array = colors if keep_when_disabled else TONES.dim
-	node.add_theme_stylebox_override("disabled", box(dim[0], dim[1], radius, width, dim[2], lip_px))
+	# A locked button sits pressed into the wood (no lip), so it reads apart from a live one in grey too.
+	node.add_theme_stylebox_override("disabled", box(dim[0], dim[1], radius, width, dim[2], lip_px if keep_when_disabled else 0))
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		node.add_theme_color_override(state, colors[3])
 	node.add_theme_color_override("font_disabled_color", dim[3])

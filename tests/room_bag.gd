@@ -129,12 +129,12 @@ func _check_no_weapon() -> void:
 			room.guest_ready_button.pressed.emit()
 		await process_frame
 		_check(room.play_button.disabled and room.play_caption.text == Hub.NO_WEAPON
-			and room.hint_label.text == Hub.NO_WEAPON_HELP and room.play_button.tooltip_text == Hub.NO_WEAPON_HELP,
+			and room.hint_label.text.replace("\n", " ") == Hub.NO_WEAPON_HELP.replace("\n", " ") and room.play_button.tooltip_text == Hub.NO_WEAPON_HELP,
 			"Mode %d locks Bắt đầu and says where to equip a weapon" % kind)
 		room._on_main_pressed()
 		_check(room.state.phase == Room.Phase.WAITING and room.toast.visible, "Mode %d does not start without a weapon" % kind)
-	_check(Hub.NO_WEAPON_HELP.contains("Sảnh") and Hub.NO_WEAPON_HELP.contains("Trang bị"),
-		"The hint points to the gear bag in the lobby, not the room's item bag")
+	_check(Hub.NO_WEAPON_HELP.contains("Túi") and Hub.NO_WEAPON_HELP.contains("Trang bị"),
+		"The hint points to the gear bag (the dock's Túi), not the room's item bag")
 
 
 ## The shop dims and its tooltips point at the full bag exactly when the viewed bag is full.

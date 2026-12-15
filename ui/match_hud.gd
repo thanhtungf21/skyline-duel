@@ -298,6 +298,15 @@ func _ready() -> void:
 	feedback_label = _centered_label(summary, Rect2(50, 167, 246, 15), 11, UI.MUTED)
 	_text_depth(feedback_label, Color("#f6e7cc"), 2)
 	feedback_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# A dark pill sized to the words, so the line reads on bright sky as well as on dark ground
+	# (SD-02 phase 5). `_fit_feedback` sizes it each time the text changes.
+	var feedback_pill := StyleBoxFlat.new()
+	feedback_pill.bg_color = Color("#101a2b", 0.78)
+	feedback_pill.border_color = Color("#f6e7cc", 0.35)
+	feedback_pill.set_border_width_all(1)
+	feedback_pill.set_corner_radius_all(8)
+	feedback_pill.anti_aliasing = true
+	feedback_label.add_theme_stylebox_override("normal", feedback_pill)
 	# Hovering a trimmed line shows it in full.
 	feedback_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
@@ -836,7 +845,8 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	feedback_label.text = last_shot
 	feedback_label.tooltip_text = last_shot
 	movement_warning.visible = last_shot == MOVEMENT_SHORTFALL
-	feedback_label.visible = not movement_warning.visible
+	feedback_label.visible = not movement_warning.visible and not last_shot.is_empty()
+	_fit_feedback()
 	feedback_label.position.y = 170 if countdown_caption.visible else 154
 	angle_label.text = "%d°" % roundi(angle)
 	if not is_equal_approx(dial_min, state.min_angle()) or not is_equal_approx(dial_max, state.max_angle()):
@@ -1893,6 +1903,15 @@ func _ruler_hint(state: Rules, aiming: bool, charging: bool) -> String:
 func power_chip_rect() -> Rect2:
 	var chip := DockArt.ruler_chip_rect(POWER_SCALE, power_value)
 	return power_strip.get_global_transform() * chip if chip.has_area() else Rect2()
+
+
+## The feedback pill hugs its words and stays centred in the 246 px line under the clock.
+func _fit_feedback() -> void:
+	var font := feedback_label.get_theme_font("font")
+	var points := feedback_label.get_theme_font_size("font_size")
+	var width := minf(246.0, font.get_string_size(feedback_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x + 18.0)
+	feedback_label.size = Vector2(width, 17)
+	feedback_label.position.x = 50.0 + (246.0 - width) * 0.5
 
 
 func _centered_label(parent: Control, bounds: Rect2, font_size: int, color: Color = UI.INK) -> Label:

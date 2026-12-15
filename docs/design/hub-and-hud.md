@@ -282,6 +282,15 @@ Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7
 
 Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Ảnh chụp trên sân Bến Mây, trước khi `dev` lưu trữ sân này. Bến Mây không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời. Từ khi merge, test và kịch bản chụp mở Đền Đỉnh Gió (`battle/wind_temple.tscn`). `DARK_POINT` chưa được chỉnh lại cho sân này.
 
+#### Dòng phản hồi và ô khóa đọc được trên nền sáng (SD-02 pha 5, 2026-12-15)
+
+Rà thang xám ở 640×360 cho thấy dòng phản hồi dưới Bỏ lượt ("Đã dùng Băng.", "Bấm ? hoặc H…") là chữ nhỏ nằm thẳng trên trời, và ô đạo cụ bị món khác khóa chỉ có ổ khóa 9 px ở góc. Đã sửa bằng code, không thêm tài sản hình:
+
+- `feedback_label` có nền thuôn xanh đậm 78% viền kem mờ, ôm theo bề rộng chữ (`_fit_feedback`) và căn giữa trong dải 246 px. Dòng rỗng thì ẩn.
+- `ItemIcon` khi khóa: icon đen trắng mờ còn 42% (ô chỉ thiếu thể lực mờ 58%), ổ khóa 14 px đặt giữa icon thay cho huy hiệu góc.
+
+Kiểm: `ui_smoke`, `hud_item_bag`, `hud_turn_count`, `hud_camera_look` và các test HUD pha 2–4. Ảnh `tools/captures/sd02_hud_pha4_bang_chung.gd`, [ô khóa và dòng phản hồi ở 640, màu và xám](../../screenshots/sd-02/pha-5-phong-cach/hud-phan-hoi-o-khoa-640.png).
+
 #### Bằng chứng pha 4 (SD-02, 2026-12-15)
 
 Nhánh `sd-02/hud-pha-4`, sau commit 4.4 `ef30391`. Đền Đỉnh Gió, gió 0, P1 súng trái cây mang Băng + Bay từ Phòng chờ, P2 lựu đạn túi trống. Kịch bản `tools/captures/sd02_hud_pha4_bang_chung.gd`. `ui_smoke`, `match_rules_items` và 12 test HUD, Phòng chờ khác đạt.

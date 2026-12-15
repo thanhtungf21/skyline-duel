@@ -74,6 +74,16 @@ func _run() -> void:
 	hub.queue_free()
 	await process_frame
 
+	# SD-02 phase 5: the lobby dock in the room opens its pages over the room (bag, then character card).
+	hub = await _room(0)
+	hub.player_menu.toolbar.bag.pressed.emit()
+	await _save("13-don-mo-tui")
+	hub.player_menu.close_page()
+	hub.player_menu.person_tile.pressed.emit()
+	await _save("14-don-mo-nhan-vat")
+	hub.queue_free()
+	await process_frame
+
 	# SD-02 1.3: a full carry bag, then a room with no weapon worn (in memory only, the profile is untouched).
 	hub = await _room(2)
 	for item in hub.SHOP_ITEMS:

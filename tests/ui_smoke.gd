@@ -237,12 +237,13 @@ func _run() -> void:
 	_key(KEY_DOWN, true)
 	await _frames(12)
 	_check(is_equal_approx(arena.angle, angle_before), "Holding an arrow pauses after the first step")
-	await _frames(16)
+	# 25 frames held: repeats land near frames 14 and 21 (30% faster than the old 18 and 27), the next near 28.
+	await _frames(13)
 	_key(KEY_DOWN, false)
 	var repeated_angle: float = arena.angle
 	await _frames(8)
 	_check(is_equal_approx(repeated_angle, angle_before - 2.0) and is_equal_approx(arena.angle, repeated_angle),
-		"Held aim repeats slowly and stops immediately at key release")
+		"Held aim repeats 30% faster than before and stops immediately at key release")
 	var dial_transform: Transform2D = arena.hud.angle_dial.get_global_transform()
 	var dial_point: Vector2 = arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-58.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
 	await _mouse_click(dial_transform * dial_point)

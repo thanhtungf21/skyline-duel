@@ -26,8 +26,10 @@ const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Colo
 const SKILL_COLORS := [Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
 const AIM_STEP := 1.0
-const AIM_REPEAT_DELAY := 0.30
-const AIM_REPEAT_INTERVAL := 0.15
+## Playtest 2026-12-14: holding ↑/↓ turns 30% faster than the old 0.30 s delay and 0.15 s repeat.
+const AIM_SPEEDUP := 1.3
+const AIM_REPEAT_DELAY := 0.30 / AIM_SPEEDUP
+const AIM_REPEAT_INTERVAL := 0.15 / AIM_SPEEDUP
 const POWER_STEP := 0.01
 ## Time to fill the power bar from 0 to 100%.
 const CHARGE_SECONDS := 3.9

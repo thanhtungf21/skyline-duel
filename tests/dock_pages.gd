@@ -34,6 +34,12 @@ func _run() -> void:
 	var tiles: Array[Button] = menu.dock_tiles()
 	var home_left := tiles[0].get_global_rect().position.x
 	_check(tiles.size() == 6, "The dock has six tiles")
+	# Every dock and right-column button draws painted art; there is no glyph fallback any more.
+	for entry in [["person", "person", "Nhân vật"]] + menu.DOCK + menu.SOON:
+		_check(Hud.DOCK_ICONS.has(entry[1]), "%s has a painted dock icon" % entry[2])
+	for entry in menu.SIDE:
+		_check(Hud.SIDE_ICONS.has(entry[1]), "%s has a painted right-column icon" % entry[2])
+		_check(menu.side_buttons[entry[0]].material != null, "%s is greyed while locked" % entry[2])
 	for key in ["quest", "friends"]:
 		var soon: Button = menu.toolbar[key]
 		_check(soon in tiles and soon.disabled and soon.material != null, "%s is a locked grey dock tile" % key)

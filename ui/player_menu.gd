@@ -20,14 +20,14 @@ signal page_changed(page: String)
 signal profile_changed(profile: Dictionary)
 
 ## Bottom-right dock (SD-02 gate B round 2). Settings sits in the top-right gear instead.
-const DOCK := [["bag", "bag", "Túi", "#e0913a"], ["shop", "shop", "Cửa hàng", "#d9574a"],
-	["forge", "anvil", "Xưởng", "#3fa39a"]]
+const DOCK := [["bag", "bag", "Túi"], ["shop", "shop", "Cửa hàng"],
+	["forge", "anvil", "Xưởng"]]
 const CURRENCIES := [["gold", "Vàng"], ["premium", "Xu"], ["bound", "Xu khóa"]]
 ## Dock tiles after Xưởng for features not built yet (2026-12-15): used from anywhere once they exist,
 ## like the DDTank41 MainToolBar task and friend buttons. Locked, grey, and show "Sắp có" on hover or focus.
-const SOON := [["quest", "scroll", "Nhiệm vụ", "#4f8fd8"], ["friends", "friends", "Bạn bè", "#4fae5c"]]
+const SOON := [["quest", "scroll", "Nhiệm vụ"], ["friends", "friends", "Bạn bè"]]
 ## Right column: lobby-only modes that are not built yet. Each shows a "Sắp có" card and does nothing else.
-const SIDE := [["event", "gift", "Sự kiện", "#e0607a"], ["ranking", "trophy", "Xếp hạng", "#9b6bd6"]]
+const SIDE := [["event", "gift", "Sự kiện"], ["ranking", "trophy", "Xếp hạng"]]
 const GRAYSCALE := preload("res://ui/grayscale.gdshader")
 const NAVY := Color("#122a43")
 const BRASS := Color("#dca85c")
@@ -160,7 +160,7 @@ func _build_header() -> void:
 		wallet_values.append(value)
 	for index in range(SIDE.size()):
 		var entry: Array = SIDE[index]
-		var button := Hud.round_button(hud_layer, Vector2(918, 116 + 68 * index), entry[1], entry[2], Color(entry[3]), true)
+		var button := Hud.side_button(hud_layer, Vector2(918, 116 + 68 * index), entry[1], entry[2], true)
 		button.set("accessibility_name", "%s · Sắp có" % entry[2])
 		_grey_out(button)
 		for signal_name in ["mouse_entered", "focus_entered", "pressed"]:
@@ -179,19 +179,19 @@ func _build_toolbar() -> void:
 	toolbar_panel.add_theme_stylebox_override("panel", Hud.style(Color(0.08, 0.13, 0.2, 0.45), Color(1, 0.96, 0.86, 0.35), 14))
 	hud_layer.add_child(toolbar_panel)
 	hud_layer.move_child(toolbar_panel, 0)
-	person_tile = Hud.dock_tile(hud_layer, dock_origin, "person", "Nhân vật", Color("#4f8fd8"))
+	person_tile = Hud.dock_tile(hud_layer, dock_origin, "person", "Nhân vật")
 	person_tile.toggle_mode = true
 	person_tile.pressed.connect(_toggle_person)
 	for index in range(DOCK.size()):
 		var entry: Array = DOCK[index]
-		var button := Hud.dock_tile(hud_layer, dock_origin + Vector2(DOCK_STEP * (index + 1), 0), entry[1], entry[2], Color(entry[3]))
+		var button := Hud.dock_tile(hud_layer, dock_origin + Vector2(DOCK_STEP * (index + 1), 0), entry[1], entry[2])
 		button.toggle_mode = true
 		button.pressed.connect(open_from_dock.bind(entry[0]))
 		toolbar[entry[0]] = button
 	for index in range(SOON.size()):
 		var entry: Array = SOON[index]
 		var at := dock_origin + Vector2(DOCK_STEP * (DOCK.size() + index + 1), 0)
-		var button := Hud.dock_tile(hud_layer, at, entry[1], entry[2], Color(entry[3]))
+		var button := Hud.dock_tile(hud_layer, at, entry[1], entry[2])
 		button.disabled = true
 		button.tooltip_text = "Sắp có · %s" % entry[2]
 		button.set("accessibility_name", "%s · Sắp có" % entry[2])

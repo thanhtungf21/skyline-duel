@@ -121,7 +121,7 @@ Bốn mẫu dùng cùng bố cục bảy khu và khung giờ chiếu sáng tươ
 | Bàn phím | Sân Đấu nhận focus khi mở sảnh. Tab đi vòng Sân Đấu → Phòng Tập → Xưởng Rèn → Chợ Mây → Đấu Trường Đội → Hang Gió → Bến Khí Cầu → Học Viện Gió → Tháp Vinh Danh → Đấu ngay → ảnh đại diện. Mũi tên chọn công trình gần nhất theo hướng. Enter kích hoạt. |
 | HUD | Trên trái: ảnh đại diện tròn (mở Nhân vật), huy hiệu cấp, tên, thanh kinh nghiệm. Trên phải: ba ô số dư (rê để xem tên đơn vị) và nút bánh răng Cài đặt. Cột phải: Sự kiện, Xếp hạng đang khóa, đen trắng. Đáy phải: dock Nhân vật, Túi, Cửa hàng, Xưởng, Nhiệm vụ, Bạn bè; hai ô cuối khóa, đen trắng (2026-12-15). Đáy trái: "Đấu ngay" vào Đấu 1v1. Không có lối Nạp Xu. |
 
-Biểu tượng cột phải do Godot vẽ. Dock đáy dùng icon minh họa (`art/ui/dock/`, commit `3cb4f14`). Ảnh kiểm tích hợp nằm ở `captures/2026-12-07/sanh-ban-do/out/tich-hop/`. [Concept icon dock](#concept-icon-dock-sd-02) đã duyệt và tích hợp.
+Dock đáy và cột phải dùng icon minh họa trần: `art/ui/dock/` (bốn ô đầu commit `3cb4f14`, Nhiệm vụ và Bạn bè 2026-12-15) và `art/ui/side/` ([bốn icon khóa](#bốn-icon-khóa-nhiệm-vụ-bạn-bè-sự-kiện-xếp-hạng-2026-12-15)). Ảnh kiểm tích hợp nằm ở `captures/2026-12-07/sanh-ban-do/out/tich-hop/`. [Concept icon dock](#concept-icon-dock-sd-02) đã duyệt và tích hợp.
 
 ### Concept icon dock SD-02
 
@@ -129,7 +129,7 @@ Biểu tượng cột phải do Godot vẽ. Dock đáy dùng icon minh họa (`a
 
 #### 1. Thành phần
 
-Dải đáy phải gồm bốn icon minh họa đứng trần trên thanh tối mờ (không ô, không đĩa), nhãn do Godot vẽ ở chân icon. Theo thứ tự từ trái sang phải là phi công bán thân, ba lô hai khóa, quầy mái sọc và đe có búa.
+Dải đáy phải gồm sáu icon minh họa đứng trần trên thanh tối mờ (không ô, không đĩa), nhãn do Godot vẽ ở chân icon. Theo thứ tự từ trái sang phải là phi công bán thân, ba lô hai khóa, quầy mái sọc, đe có búa, cuộn giấy có dấu tích (Nhiệm vụ) và hai chibi kề vai (Bạn bè).
 
 #### 2. Chức năng
 
@@ -192,7 +192,7 @@ Sảnh gồm ba lớp chồng nhau:
 | Sáng viền khi rê | `ui/lobby_building.gdshader` (`outline`), `lobby.gd` `_refresh`, `_pop` | Có sẵn | Thêm phóng 3% và thẻ "Vào" |
 | Phòng khóa | Cùng shader: bão hòa 40%, tối 15%, ổ khóa | Có sẵn | |
 | Thanh đáy icon minh họa | `Hud.dock_tile`, sáu ô: bốn icon `art/ui/dock/`, Nhiệm vụ và Bạn bè khóa, vẽ tạm đĩa + glyph | Có sẵn | Nhiệm vụ, Bạn bè chờ icon, [brief](../../captures/2026-12-15/side-icon/BRIEF.md) |
-| Cột phải icon minh họa | `Hud.round_button` vẽ glyph bằng code (Sự kiện, Xếp hạng, đều khóa) | **Khác** | Đang vẽ tay, cùng brief |
+| Cột phải icon minh họa | `Hud.side_button` vẽ hộp quà và cúp trần (Sự kiện, Xếp hạng, đều khóa) | **Có** | Icon trần như dock, không huy hiệu tròn (2026-12-15) |
 | Cột trái (Thư, Cẩm nang) | Chưa có | Thiếu | Làm khi có tính năng |
 | Khung chat | Chưa có | Không làm | Chờ mạng SD-06 |
 
@@ -229,11 +229,22 @@ DDTank41 (`7fcb552`, `Source Flash/src/`) dùng **một** `MainToolBar` (Cửa h
 
 Kiểm: `ui_smoke` (dock hiện trên Cửa hàng, bốn ô trong dải y 480–540, nút Cửa hàng sáng, bánh răng ẩn), `room_dock` và các test khác đạt; `combat_item_gallery` và `avatar_layers` lỗi sẵn trên `dev`. Ảnh `tools/captures/sd02_dock_chung.gd` (Sảnh và Phòng, mỗi trang, 960 và 640).
 
-**Pha 6 · Hành vi dock (2026-12-15).** Theo ba quyết định trong [kế hoạch pha 6](../plan/sd-02-phong-cho-hud-nghiem-thu.md#pha-6--thanh-dock-chung-trên-các-trang): bấm lại ô của trang đang mở thì đóng trang như ×; ở Cửa hàng ô Túi vẫn bấm được và Túi thay Cửa hàng; trong Phòng dock chỉ khóa khi đang tìm hoặc đếm vào trận, P2 đã Chuẩn bị thì vẫn mở. Khi dock thu 0,85, mép trái ô Nhân vật giữ nguyên (`_place_dock`). Ô khóa vẽ icon mờ 42%, ổ khóa góc và chú thích tối (`Hud.dock_tile`), nên vẫn nhận ra ở thang xám. Rê chuột hoặc focus vào ô khóa thì thẻ phía trên ô ghi lý do, lấy từ `tooltip_text` (`PlayerMenu._show_lock_reason`). Ô có focus có vòng vàng viền nâu bán kính 27. Tab, ←/→ đi Nhân vật · Túi · Cửa hàng · Xưởng (`dock_tiles()`), Enter mở trang của ô, Esc đóng. Test `tests/dock_pages.gd` (Sảnh: thứ tự, mép trái, không che nút của trang, ô sáng, cỡ ô ≥ 39×35 px ở 640, phím) và thêm ca trong `tests/room_dock.gd`. [Cửa hàng 640](../../screenshots/sd-02/pha-6-dock-chung/dock-tren-cua-hang-640.png) · [Focus trong Phòng 640](../../screenshots/sd-02/pha-6-dock-chung/dock-focus-phong-640.png) · [Phòng đang tìm, dock khóa 960](../../screenshots/sd-02/pha-6-dock-chung/dock-khoa-ly-do-960.png)
+**Pha 6 · Hành vi dock (2026-12-15).** Theo ba quyết định trong [kế hoạch pha 6](../plan/sd-02-phong-cho-hud-nghiem-thu.md#pha-6--thanh-dock-chung-trên-các-trang): bấm lại ô của trang đang mở thì đóng trang như ×; ở Cửa hàng ô Túi vẫn bấm được và Túi thay Cửa hàng; trong Phòng dock chỉ khóa khi đang tìm hoặc đếm vào trận, P2 đã Chuẩn bị thì vẫn mở. Khi dock thu 0,85, mép trái ô Nhân vật giữ nguyên (`_place_dock`). Ô khóa vẽ icon mờ 42%, ổ khóa góc và chú thích tối (`Hud.dock_tile`), nên vẫn nhận ra ở thang xám. Từ 2026-12-15 lớp mờ chỉ còn cho ô khóa tạm (Phòng đang tìm); ô chưa có tính năng đã xám bằng shader nên vẽ đủ alpha. Rê chuột hoặc focus vào ô khóa thì thẻ phía trên ô ghi lý do, lấy từ `tooltip_text` (`PlayerMenu._show_lock_reason`). Ô có focus có vòng vàng viền nâu bán kính 27. Tab, ←/→ đi Nhân vật · Túi · Cửa hàng · Xưởng (`dock_tiles()`), Enter mở trang của ô, Esc đóng. Test `tests/dock_pages.gd` (Sảnh: thứ tự, mép trái, không che nút của trang, ô sáng, cỡ ô ≥ 39×35 px ở 640, phím) và thêm ca trong `tests/room_dock.gd`. [Cửa hàng 640](../../screenshots/sd-02/pha-6-dock-chung/dock-tren-cua-hang-640.png) · [Focus trong Phòng 640](../../screenshots/sd-02/pha-6-dock-chung/dock-focus-phong-640.png) · [Phòng đang tìm, dock khóa 960](../../screenshots/sd-02/pha-6-dock-chung/dock-khoa-ly-do-960.png)
 
-**Dock sáu ô (2026-12-15).** Người dùng chốt đưa Nhiệm vụ và Bạn bè vào dock vì sẽ dùng thường xuyên ở mọi màn, như `_goTaskBtn` và `_goFriendListBtn` trong `MainToolBar` của DDTank41; Sự kiện và Xếp hạng ở lại cột phải Sảnh. Hai ô mới hiện ngay ở trạng thái khóa: `PlayerMenu.SOON`, `disabled`, cả ô (chú thích kèm) đen trắng qua `ui/grayscale.gdshader` (`_grey_out`), ổ khóa góc, thẻ "Sắp có · <tên>" khi rê hoặc focus, bấm không mở gì. Chưa có tranh nên `Hud.dock_tile` vẽ đĩa màu + glyph cùng cỡ 46 px. Cột phải còn hai nút, cũng đen trắng. Dock Sảnh dời trái (`dock_origin` (512, 464)) để mép phải giữ ở x 940; dock Phòng giữ góc trái dưới, dài tới x 468. Trên Túi và Cửa hàng dock vẫn thu 0,85 trong dải đáy. Phòng Khiêu chiến không còn chỗ cho hai nút P2 ở chân, nên người dùng chọn đưa "Đổi đội" và "Chuẩn bị" lên góc trên thẻ ghế của P2 ([Phòng](room-rework.md#bố-cục-ghế-theo-concept-a-và-thanh-thao-tác-nhanh-sd-02-pha-5-2026-12-15)). Test: `dock_pages` (sáu ô, hai ô khóa không mở trang, Enter trên ô khóa chỉ hiện "Sắp có"), `room_dock` (nút P2 trên thẻ, dock không che), `ui_smoke`. Ảnh `tools/captures/sd02_dock_chung.gd`.
+**Dock sáu ô (2026-12-15).** Người dùng chốt đưa Nhiệm vụ và Bạn bè vào dock vì sẽ dùng thường xuyên ở mọi màn, như `_goTaskBtn` và `_goFriendListBtn` trong `MainToolBar` của DDTank41; Sự kiện và Xếp hạng ở lại cột phải Sảnh. Hai ô mới hiện ngay ở trạng thái khóa: `PlayerMenu.SOON`, `disabled`, cả ô (chú thích kèm) đen trắng qua `ui/grayscale.gdshader` (`_grey_out`), ổ khóa góc, thẻ "Sắp có · <tên>" khi rê hoặc focus, bấm không mở gì. Icon minh họa của hai ô vào game cùng đợt [bốn icon khóa](#bốn-icon-khóa-nhiệm-vụ-bạn-bè-sự-kiện-xếp-hạng-2026-12-15). Cột phải còn hai nút, cũng đen trắng. Dock Sảnh dời trái (`dock_origin` (512, 464)) để mép phải giữ ở x 940; dock Phòng giữ góc trái dưới, dài tới x 468. Trên Túi và Cửa hàng dock vẫn thu 0,85 trong dải đáy. Phòng Khiêu chiến không còn chỗ cho hai nút P2 ở chân, nên người dùng chọn đưa "Đổi đội" và "Chuẩn bị" lên góc trên thẻ ghế của P2 ([Phòng](room-rework.md#bố-cục-ghế-theo-concept-a-và-thanh-thao-tác-nhanh-sd-02-pha-5-2026-12-15)). Test: `dock_pages` (sáu ô, hai ô khóa không mở trang, Enter trên ô khóa chỉ hiện "Sắp có"), `room_dock` (nút P2 trên thẻ, dock không che), `ui_smoke`. Ảnh `tools/captures/sd02_dock_chung.gd`.
 
-Khi tích hợp icon (sau cổng B): Nhiệm vụ, Bạn bè vào `art/ui/dock/dock_<khóa>.png` và `DOCK_ICONS`; `round_button` vẽ texture `art/ui/side/side_<khóa>.png` thay `glyph`; nút khóa dùng `ui/grayscale.gdshader`, giữ ổ khóa, nhãn mờ, thẻ "Sắp có", bàn phím và `accessibility_name`. Khi tính năng mở thì bỏ shader và ổ khóa.
+#### Bốn icon khóa: Nhiệm vụ, Bạn bè, Sự kiện, Xếp hạng (2026-12-15)
+
+Đã tích hợp sau hai cổng. [Brief](../../captures/2026-12-15/side-icon/BRIEF.md) · [Cổng B 960](../../captures/2026-12-15/side-icon/out/ingame/01-cong-b-960.png) · [Cổng B 640](../../captures/2026-12-15/side-icon/out/ingame/01-cong-b-640.png) · [Ghi chú cổng B](../../captures/2026-12-15/side-icon/out/ingame/GHI-CHU-INGAME.md)
+
+- Cổng A chốt: cột phải là **icon trần** như dock (không huy hiệu tròn), Nhiệm vụ là cuộn giấy có dấu tích, hộp quà nơ to cho Sự kiện, cúp vàng hai quai cho Xếp hạng. Bạn bè sẽ vẽ lại, bỏ mũ phi công vì lặp icon Nhân vật và trông nhỏ hơn bộ dock (prompt ở `captures/2026-12-15/side-icon/out/PROMPTS.md`, chưa chạy). Hình hiện tại là bản Cổng A.
+- Sprite 128×128 cắt bằng `key` của `tools/cut_dock_icons.py` (`captures/2026-12-15/side-icon/out/cat-ingame.py`), bật mipmaps. `DOCK_ICONS` thêm `scroll`, `friends`; `SIDE_ICONS` mới cho `gift`, `trophy`.
+- `Hud.side_button` thay `round_button`: icon 40 px tại tâm cũ (918, 116 + 68 × i), bóng bầu dục mờ dưới chân, nóng thì nhấc 3 px, phóng 42 px và quầng vàng; vòng focus bán kính 24.
+- Ô chưa có tính năng xám bằng `grayscale.gdshader` ở **đủ alpha** (người dùng duyệt bỏ lớp mờ 0,42, vì icon minh họa mờ thì tan vào mây và nền dock). Ô khóa tạm không có shader vẫn mờ 42%. Ổ khóa vẽ sau vòng focus ở cả hai hàm (`Hud.focus_ring`).
+- Nhãn khi rê hoặc focus vẫn xám vì shader phủ cả nút; thẻ "Sắp có · <tên>" và vòng focus báo trạng thái.
+- Xóa glyph `scroll`, `gift`, `trophy`, `friends`, đĩa glyph dự phòng và cột màu trong `DOCK`, `SOON`, `SIDE`. `dock_pages` kiểm mọi ô có hình. Ảnh: `tools/captures/sd02_icon_khoa.gd`.
+
+Khi tính năng mở thì bỏ `disabled`, shader và ổ khóa.
 
 ### Sảnh chibi tối giản (đã thay)
 

@@ -4,6 +4,7 @@
 
 ## Tiếp tục từ đây
 
+- **SD-02 · Dock HUD sáng (2026-12-15)** — Đã duyệt, merge vào `dev` (nhánh `sd-02/hud-sang`). Tệp: `ui/match_dock_art.gd`, `ui/match_hud.gd`, `battle/arena.gd` (bỏ "%" chữ Lực), `tests/hud_readable_sizes.gd` (sàn 7 px cho số dock và thước), `tests/ui_smoke.gd` (nhãn "45° · Lực 48"), `tests/hud_ruler_readout.gd` (chú thích không "%"), kịch bản `tools/captures/sd02_hud_sang.gd`, tài liệu. Chữ dock thu 85% (số 11, chú thích 9, "Trống" 9, thước 15).
 - **SD-02 · Hoạt cảnh đồng hồ Nộ (2026-12-15)** — Worktree `../skyline-duel-no`, nhánh `sd-02/no-hoat-canh` đã commit, merge vào `dev` và push; nhánh, worktree còn, chờ dọn. Tệp: `ui/match_hud.gd` (`_set_rage_target`, `_advance_rage`, `_rage_motion`), `ui/match_dock_art.gd` (`draw_rage` nhận `motion`), `equipment/lightning_bolt.gd` (đầu tia rộng 0 vẽ tam giác), test `hud_rage_dial.gd`, kịch bản `sd02_hud_no_hoat_canh.gd`. Việc kế: đổi HUD sang tông Phòng chờ (font Baloo, nền kem/gỗ) cần concept trước.
 - **SD-02 · Bốn icon khóa (2026-12-15)** — Commit `f1b27b0` trên `sd-02/icon-khoa` (worktree `../skyline-duel-iconkhoa`), đã merge vào `dev` và push; nhánh, worktree còn, chờ dọn. Tệp: `ui/lobby_hud.gd`, `ui/player_menu.gd`, `tests/dock_pages.gd`, `tools/captures/sd02_icon_khoa.gd`, `art/ui/dock/dock_{quest,friends}.png(.import)`, `art/ui/side/`, tài liệu. Còn: vẽ lại Bạn bè (Codex, chưa chạy). [Thiết kế](docs/design/hub-and-hud.md#bốn-icon-khóa-nhiệm-vụ-bạn-bè-sự-kiện-xếp-hạng-2026-12-15)
 

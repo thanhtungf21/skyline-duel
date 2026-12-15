@@ -339,9 +339,9 @@ Rãnh thước chứa lời nhắc. Khi ngắm, rãnh ghi "Giữ Space hoặc gi
 | Gió hiệp trước | 15 | 10 px |
 | Đồng hồ | 62 | 41 px |
 | HP ghế | 15 | 10 px |
-| HP dock (trước 11) | 15 | 10 px |
+| Số Máu, Thể lực dock (trước 11, rồi 15; 2026-12-15 còn 13 rồi 85% → 11) | 11 | 7,3 px |
 | Góc (11 × 1,4) | 15,4 | 10,3 px |
-| Chip % (trước 17, nay 18 × 0,88) | 15,8 | 10,6 px |
+| Số thước Lực (chip % cũ 17; GM-17 18 × 0,88; 2026-12-15 còn 85% → 15 × 0,88) | 13,2 | 8,8 px |
 
 Thay đổi khác:
 - Chữ nhắc trong rãnh thước giữ cỡ 13 (khoảng 7,6 px ở 640) để nằm lọt giữa các vạch chia. Dòng "Space / Thanh lực · Giữ rồi thả" trong hộp hướng dẫn cũng ghi lại nội dung này.
@@ -552,12 +552,24 @@ Concept là ảnh ghép asset thước lực DDTank41 (`asset.game.power.back`, 
 5. **Màu và phong cách.** Khung đen xám viền bạc. Chữ "Lực" xanh băng viền tối. Số xám sáng. Dải tích vàng nhạt `#e0e775` xuống cam `#ab622a`. Phát trước đỏ `#f15935` trong suốt. Mốc tam giác đỏ có kim sáng. Vạch tối có viền sáng một điểm ảnh, treo từ mép trên, mỗi 1% (5 px) và dài hơn mỗi 10%.
 6. **Prompt chỉnh theo concept.** "Vẽ lại thước lực HUD trận theo DDTank41 `EnergyView`: khung tối viền bạc, 'Lực' lớn bên trái, số 0–100 mỗi 10 trên rãnh (đạt 10 px ở 640×360), dải tích vàng sang cam, lớp đỏ trong suốt cho phát trước phủ lên dải tích suốt lượt, vạch treo từ mép trên mỗi 1% và dài hơn mỗi 10%, mốc tam giác đỏ có kim xuyên rãnh. Bỏ chip %, nét đứt, tam giác rỗng, chữ trong rãnh. Chỉ Space tích lực; bấm hoặc kéo trên thước dời mốc, chuột phải xóa."
 
-**Đã làm.** `ui/match_dock_art.gd` (`draw_ruler`, `CHARGE_STOPS`, `PREVIOUS_STOPS`), `ui/match_hud.gd` (thước chỉ dời mốc, bỏ chip và lời nhắc). Số trên thước cỡ 18 thay vì nhỏ như DDTank, vì số giờ là chỗ đọc lực duy nhất và phải đạt 10 px ở 640×360. Vòng ngắm cạnh nhân vật xoay theo độ nghiêng thân. Kịch bản chụp `tools/captures/gm17_thanh_luc.gd`.
+**Đã làm.** `ui/match_dock_art.gd` (`draw_ruler`, `CHARGE_STOPS`, `PREVIOUS_STOPS`), `ui/match_hud.gd` (thước chỉ dời mốc, bỏ chip và lời nhắc). Số trên thước cỡ 18 thay vì nhỏ như DDTank; ngày 2026-12-15 người dùng giảm còn 15 (85%). Vòng ngắm cạnh nhân vật xoay theo độ nghiêng thân. Kịch bản chụp `tools/captures/gm17_thanh_luc.gd`.
+
+### Dock sáng theo DDTank41 (SD-02, 2026-12-15)
+
+Người dùng thấy HUD "mờ". Chụp ở 960, 1600, 1920 cho thấy nét vẽ và chữ sắc ngang nhân vật; cảm giác mờ đến từ màu: khung nâu đen, đỏ Máu ngả nâu, xanh Thể lực ngả ô liu, số Máu cỡ 15 tràn khỏi rãnh cao 14 px và chữ "Thể lực" bị cắt. Người dùng chọn phương án B: làm sáng cả dock theo DDTank41.
+
+- **Nguồn.** `asset.game.health.back`, `asset.game.blood.SelfBack`, `asset.game.energy.back` trong `Source Flash/FlashSV1/ui/vietnam/swf/game.swf`; chữ số theo `asset.toolHPStripTxt` (`game.leftPlayerViewZN_text`: Arial đậm 12, trắng, viền đen) trong `game.xml`; DDTank41 repo `7fcb552`.
+- **Khung.** Nền dock kính xám xanh `DOCK_GLASS` `#56789a`, viền bạc `DOCK_GLASS_EDGE` `#c9d2d8`, vệt sáng nửa trên. Mặt đồng hồ góc, mặt Nộ và dải đáy khung màn đổi từ đồng sang thép bạc (`METAL_*`). Khung thước Lực viền bạc.
+- **Máu.** Thanh cao 20 (rãnh 16), đỏ cam tươi `#ff8458` → `#f84a17` → `#b51d00`. Chú thích "Máu" vàng `#ffd65c` viền nâu.
+- **Thể lực.** Thanh cao 18, xanh lá `#8ff076` → `#37e01d` → `#0a8f00` với sọc chéo tối như DDTank41; vạch 10% giữ ở đáy. Chú thích xanh `#9dff7c`, tự thu nhỏ cho vừa cột 44 px.
+- **Cỡ chữ (người dùng chỉnh 85%, 2026-12-15).** Số Máu, Thể lực cỡ 11, trắng, viền đen 4, căn giữa theo chiều cao chữ; chú thích "Máu", "Thể lực" cỡ 9; "Trống" ở ô đạo cụ cỡ 9; số trên thước Lực cỡ 15. Các chữ này dưới sàn 10 px ở 640 theo quyết định của người dùng; test `hud_readable_sizes` đòi ≥ 7 px và chữ số lọt trong thanh.
+- **Bỏ "%" ở chữ chỉ Lực.** Chú thích thước ("Lực 62 · Phát trước 48 · Mốc 70"), nhãn đường bay phát trước ("45° · Lực 48"), dòng phản hồi ("Lực về 0 · Mất lượt.", "Phát trước: 45° · Lực 70 · …"). "%" của Nộ và đạo cụ giữ nguyên.
+- Mã: `ui/match_dock_art.gd` (`draw_meter`, `_draw_stamina_stripes`, `_draw_meter_text`, `draw_frame`, `draw_dock_rim`), `ui/match_hud.gd` (nền dock, cỡ thanh, chú thích thước), `battle/arena.gd` (chữ Lực). Kịch bản chụp `tools/captures/sd02_hud_sang.gd`.
 
 ## HUD phòng tập
 
 - Thẻ P2 thành thẻ **Bia**, với máu, số lần trúng và trạng thái vỡ trên các dòng riêng. Thẻ P1 ghi "Kỹ năng tắt" và làm mờ thanh thể lực khi kỹ năng tắt.
-- Ô giữa ghi "Phòng tập · Phát N", gió kèm "giữ nguyên" và tóm tắt phát trước, ví dụ "Phát trước: 45° · 70% · Bia mất 220 HP".
+- Ô giữa ghi "Phòng tập · Phát N", gió kèm "giữ nguyên" và tóm tắt phát trước, ví dụ "Phát trước: 45° · Lực 70 · Bia mất 220 HP".
 - Quỹ đạo trọn vẹn của phát trước là nét đứt nhạt, có dấu ✕ ở điểm rơi kèm góc và lực. Bóng mờ được thay khi phát kế tiếp chạm đích. Vạch trên thanh lực đánh dấu lực phát trước.
 - Nút **Đặt lại** (phím R) thay Chơi lại. Khung kỹ năng thành **Công cụ tập**: công tắc Kỹ năng, nút Tăng 30% (chỉ dùng được khi bật) và **Đổi gió** (phím G, trước GM-17 là W).
 - Bia vẽ ở vị trí P2 thay nhân vật, nứt khi mất máu và gạch chéo khi vỡ. Hình bia đánh dấu mục tiêu ngay trên sân và nhường chỗ cho nhãn góc/lực tại điểm rơi.

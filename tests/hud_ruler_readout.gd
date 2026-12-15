@@ -85,8 +85,8 @@ func _check_mark() -> void:
 		hud.power_mark = -1.0
 	await _mouse_click(strip * Vector2(lerpf(scale_rect.position.x, scale_rect.end.x, 0.3), 6))
 	_check(not is_equal_approx(hud.power_mark, hud.last_power), "The custom mark and the previous shot sit apart")
-	_check("Phát trước %d%%" % roundi(hud.last_power * 100.0) in hud.power_strip.tooltip_text
-		and "Mốc 30%" in hud.power_strip.tooltip_text, "The ruler tooltip names both marks")
+	_check("Phát trước %d" % roundi(hud.last_power * 100.0) in hud.power_strip.tooltip_text
+		and "Mốc 30" in hud.power_strip.tooltip_text, "The ruler tooltip names both marks")
 	await _mouse_click(strip * hud.POWER_BAR.get_center(), MOUSE_BUTTON_RIGHT)
 	_check(hud.power_mark < 0.0, "A right click clears the mark")
 	await _mouse_click(strip * Vector2(lerpf(scale_rect.position.x, scale_rect.end.x, 0.3), 6))

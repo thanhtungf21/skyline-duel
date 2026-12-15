@@ -375,7 +375,13 @@ Người dùng chọn cơ chế, bố cục và cách triển khai của gunny-o
 
 ### Hạng vũ khí theo cường hóa (+4, +8, +12)
 
-Đã tích hợp 2026-12-09, người dùng duyệt. Vũ khí cường hóa tới mốc thì Túi đổi giao diện. Chỉ đổi ngoại hình, không luật hay chỉ số nào đọc hạng. Chỉ áp cho vũ khí; mũ, áo vẫn chỉ có nhãn "+N".
+Đã tích hợp 2026-12-09, người dùng duyệt. Vũ khí cường hóa tới mốc thì Túi đổi giao diện.
+
+> **Sẽ thay (người dùng chốt 2026-12-15, đã qua cổng A, chờ cổng B):**
+> - **Vũ khí:** ánh sáng hạng vũ khí dưới đây được thay bằng [vòng Nimbus](../design/gunny-reference-sources.md#hào-quang-nimbus-theo-cấp-cường-hóa) xoay sau lưng. Màu theo mốc: lam cho +4 đến +7, lá cho +8 đến +11, đỏ cho +12.
+> - **Concept đã duyệt (cổng A):** phong cách v3, nét sáng mảnh có dải rune. Lam là vành văn tự bản rộng hai hàng chữ. Lá là vòng đôi có sao tám cánh. Đỏ là vành chữ cộng ấn lục giác, hai lớp quay ngược chiều. Vòng nằm sau nhân vật: đáy cao hơn chân 10% chiều cao nhân vật, đỉnh cao hơn đầu 15%. Trên nền sáng, trộn thường với alpha theo độ sáng; lá và đỏ dùng màu đậm có viền tối mảnh bên dưới. [Ảnh duyệt](../../screenshots/sd-11/nimbus/v3-ba-moc-duyet.png); mã dựng `captures/2026-12-15/nimbus/v3-ba-moc/dung.py`.
+> - **Mũ và áo:** sét quanh người chuyển sang mũ và áo cường hóa.
+> - **Hiện trạng:** bảng dưới vẫn đúng với mã cho tới khi tích hợp. Brief cổng A: `captures/2026-12-15/nimbus/BRIEF.md`; brief cổng B: `captures/2026-12-15/nimbus/BRIEF-CONG-B.md`. Chỉ đổi ngoại hình, không luật hay chỉ số nào đọc hạng. Chỉ áp cho vũ khí; mũ, áo vẫn chỉ có nhãn "+N".
 
 | Mốc | Viền ô trong Túi | Ánh sáng dưới chân nhân vật |
 | --- | --- | --- |

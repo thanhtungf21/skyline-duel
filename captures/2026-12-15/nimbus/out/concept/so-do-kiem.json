@@ -1,0 +1,330 @@
+{
+  "refs": [
+    {
+      "band_pct": 18.85,
+      "outer_glow_pct": 0.0,
+      "core_luma_p90": 255.0,
+      "outer_radius": 61,
+      "diameter": 122.0
+    },
+    {
+      "band_pct": 1.48,
+      "outer_glow_pct": 2.95,
+      "core_luma_p90": 231.4,
+      "outer_radius": 61,
+      "diameter": 135.5
+    },
+    {
+      "band_pct": 2.21,
+      "outer_glow_pct": 1.47,
+      "core_luma_p90": 242.4,
+      "outer_radius": 66,
+      "diameter": 136.0
+    }
+  ],
+  "archive": [
+    {
+      "name": "Túi",
+      "source": "sd-11/tui-do-godot-960x540.png",
+      "avatar_px_approx": 134,
+      "disc_or_seat_px_approx": 137,
+      "backing": "#dceee2",
+      "ring_px_approx": 151.4
+    },
+    {
+      "name": "Thẻ Nhân vật",
+      "source": "sd-11/nhan-vat-godot-960x540.png",
+      "avatar_px_approx": 137,
+      "disc_or_seat_px_approx": 126,
+      "backing": "#dceee2",
+      "ring_px_approx": 154.8
+    },
+    {
+      "name": "Cửa hàng",
+      "source": "sd-11/cua-hang-godot-960x540.png",
+      "avatar_px_approx": 129,
+      "disc_or_seat_px_approx": 137,
+      "backing": "#dceee2",
+      "ring_px_approx": 145.8
+    },
+    {
+      "name": "Ghế lớn · ảnh lưu SD-02",
+      "source": "sd-02/pha-6-dock-chung/dock-khoa-ly-do-960.png",
+      "avatar_px_approx": 124,
+      "disc_or_seat_px_approx": 158,
+      "backing": "#fbf3e0",
+      "ring_px_approx": 140.1
+    }
+  ],
+  "lod": [
+    2.04,
+    3.48,
+    2.35
+  ],
+  "core_luma_p90": [
+    242.2,
+    250.4,
+    243.3
+  ],
+  "symmetry_pct": {
+    "01-vanh-lam-mau": 1.1,
+    "01-vanh-lam-sang": 1.6,
+    "02-tran-la-mau": 1.88,
+    "02-tran-la-sang": 1.94,
+    "03-vanh-do-mau": 1.15,
+    "03-vanh-do-sang": 1.71,
+    "03-sao-do-mau": 1.53,
+    "03-sao-do-sang": 1.61
+  },
+  "gray_silhouettes_pct": [
+    48.4,
+    39.9,
+    54.5
+  ],
+  "saturation_pct": [
+    [
+      "Giấy Túi",
+      [
+        87,
+        84,
+        71
+      ]
+    ],
+    [
+      "Sân bạc hà",
+      [
+        87,
+        84,
+        71
+      ]
+    ],
+    [
+      "Trời Bến Mây",
+      [
+        87,
+        85,
+        72
+      ]
+    ],
+    [
+      "Đền tối",
+      [
+        89,
+        87,
+        73
+      ]
+    ]
+  ],
+  "frames": {
+    "tui": {
+      "feet": [
+        265.0,
+        243.154190063477
+      ],
+      "frame": [
+        156.0,
+        88.0,
+        218.0,
+        174.0
+      ],
+      "scale": 2.28397163120567,
+      "slot": [
+        179.0,
+        266.0,
+        52.0,
+        52.0
+      ],
+      "side_margin_px": 42.2,
+      "side_glow_margin_px": 35.1,
+      "body_height_no_hat_px": 110.3,
+      "avatar_bbox": [
+        229,
+        123,
+        302,
+        248
+      ],
+      "diameter": 133.6,
+      "background_local_hex": "#F6EEDB",
+      "front_band_pixels": [
+        0,
+        0,
+        0
+      ]
+    },
+    "nhan-vat": {
+      "feet": [
+        117.5,
+        296.912506103516
+      ],
+      "frame": [
+        38.0,
+        132.0,
+        159.0,
+        185.0
+      ],
+      "scale": 2.475,
+      "slot": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "side_margin_px": 7.1,
+      "side_glow_margin_px": -0.6,
+      "body_height_no_hat_px": 119.5,
+      "avatar_bbox": [
+        78,
+        167,
+        158,
+        297
+      ],
+      "diameter": 144.8,
+      "background_local_hex": "#F3E2BD",
+      "front_band_pixels": [
+        0,
+        0,
+        0
+      ]
+    },
+    "cua-hang": {
+      "feet": [
+        165.0,
+        237.351058959961
+      ],
+      "frame": [
+        86.0,
+        90.0,
+        158.0,
+        162.0
+      ],
+      "scale": 1.63829787234043,
+      "slot": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "side_margin_px": 31.1,
+      "side_glow_margin_px": 26.0,
+      "body_height_no_hat_px": 79.1,
+      "avatar_bbox": [
+        139,
+        151,
+        192,
+        237
+      ],
+      "diameter": 95.8,
+      "background_local_hex": "#EEF4E9",
+      "front_band_pixels": [
+        0,
+        0,
+        0
+      ]
+    },
+    "ghe-lon": {
+      "feet": [
+        113.0,
+        284.085113525391
+      ],
+      "frame": [
+        34.0,
+        100.0,
+        158.0,
+        248.0
+      ],
+      "scale": 3.06382978723404,
+      "slot": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "side_margin_px": -10.6,
+      "side_glow_margin_px": -20.1,
+      "body_height_no_hat_px": 148.0,
+      "avatar_bbox": [
+        64,
+        123,
+        163,
+        291
+      ],
+      "diameter": 179.2,
+      "background_local_hex": "#FBF3E0",
+      "front_band_pixels": [
+        0,
+        0,
+        0
+      ]
+    },
+    "ghe-nho": {
+      "feet": [
+        113.0,
+        286.482269287109
+      ],
+      "frame": [
+        34.0,
+        126.0,
+        158.0,
+        222.0
+      ],
+      "scale": 2.69503546099291,
+      "slot": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "side_margin_px": 0.2,
+      "side_glow_margin_px": -8.2,
+      "body_height_no_hat_px": 130.1,
+      "avatar_bbox": [
+        70,
+        145,
+        157,
+        293
+      ],
+      "diameter": 157.7,
+      "background_local_hex": "#FBF3E0",
+      "front_band_pixels": [
+        0,
+        0,
+        0
+      ]
+    },
+    "ghe-nho-640": {
+      "feet": [
+        75.3333333333333,
+        190.98817952474
+      ],
+      "frame": [
+        22.6666666666667,
+        84.0,
+        105.333333333333,
+        148.0
+      ],
+      "scale": 1.79669030732861,
+      "slot": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "side_margin_px": 0.1,
+      "side_glow_margin_px": -5.5,
+      "body_height_no_hat_px": 86.8,
+      "avatar_bbox": [
+        47,
+        96,
+        105,
+        195
+      ],
+      "diameter": 105.1,
+      "background_local_hex": "#FBF3E0",
+      "front_band_pixels": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

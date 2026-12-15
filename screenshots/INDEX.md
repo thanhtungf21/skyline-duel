@@ -42,6 +42,7 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-11/can-lai-ao-co/*` | chi-tiết | MEMORY.md | So sánh trước và sau khi cân lại áo, cổ. |
 | `sd-11/trang-bi-trong-tran/*` | nghiệm-thu | docs/plan/sd-11-equipment.md | Ảnh kiểm trong Túi và trận. |
 | `sd-11/xep-lop/*` | nghiệm-thu | docs/STATUS.md | Rig xếp lớp trong Godot. |
+| `sd-11/nimbus/v3-ba-moc-duyet.png` | duyệt | docs/plan/sd-11-equipment.md | Nimbus cổng A đã duyệt: lam vành rune rộng, lá sao tám cánh, đỏ ấn lục giác, ghép khung avatar thật. |
 | `sd-11/nimbus/*` | thiết-kế | docs/design/gunny-reference-sources.md | Sơ đồ minh họa Nimbus DDTank 4.1: ba lớp và năm mốc. Tự dựng từ mã, chưa qua cổng duyệt. |
 | `sd-11/ngoai-hinh-ba-vu-khi/*` | nghiệm-thu | docs/plan/sd-11-equipment.md | Ngoại hình Pháo, Lựu Đạn, Sấm Sét đã chốt: đeo lưng, rút, Túi, trận. |
 | `sd-11/dan-tia/*` | duyệt | docs/STATUS.md | Đạn tia Pháo, Sấm Sét đã duyệt: thường/Pow, thường/giảm chuyển động, 960/640. |

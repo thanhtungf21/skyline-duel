@@ -160,11 +160,18 @@ Dùng cùng bộ ba vòng, nhưng **theo cấp VIP, không theo cường hóa**,
 
 ### So với Skyline Duel
 
-[Hạng vũ khí theo cường hóa](../plan/sd-11-equipment.md#hạng-vũ-khí-theo-cường-hóa-4-8-12) đã có ánh sáng dưới chân nhân vật theo mốc +4, +8, +12, nhưng không có vòng xoay sau lưng, chỉ lấy từ vũ khí và chưa phân hai lớp. Nếu học theo Nimbus: vũ khí cho vòng tròn xoay sau lưng (mốc cao thêm lớp, lớp ngược chiều, vòng xoay nhanh hơn), mũ và áo cho ánh sáng ở chân trước người, thêm mốc dát vàng. Cấp tối đa của Skyline (+12) khác bản gốc (+15), nên cần đặt lại bảng mốc. Chưa quyết, thuộc SD-11, cần người dùng duyệt.
+[Hạng vũ khí theo cường hóa](../plan/sd-11-equipment.md#hạng-vũ-khí-theo-cường-hóa-4-8-12) hiện có ánh sáng dưới chân nhân vật theo mốc +4, +8, +12, nhưng không có vòng xoay sau lưng.
+
+**Người dùng chốt 2026-12-15:**
+- **Vũ khí:** cường hóa vũ khí cho vòng Nimbus xoay sau lưng, thay ánh sáng hạng hiện tại.
+- **Mũ và áo:** sét quanh người chuyển sang mũ và áo cường hóa, làm ở đợt sau.
+- **Ba mốc màu:** xanh lam cho +4 đến +7, xanh lá cho +8 đến +11, đỏ cho +12 trở lên.
+- **Không có mốc dát vàng.** Cấp tối đa của Skyline là +12, của bản gốc là +15.
+- **Phạm vi hiện:** giống hạng hiện tại, Nimbus chỉ hiện ở avatar qua `FigureStage`, không hiện trong trận.
 
 ### Brief concept cho Codex
 
-[`captures/2026-12-15/nimbus/BRIEF.md`](../../captures/2026-12-15/nimbus/BRIEF.md) (đã sửa theo ba vòng xoay thật). Chưa chạy. Chỉ chạy khi người dùng yêu cầu rõ, theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau): cổng một là concept đủ cơ chế, dừng chờ duyệt; cổng hai là bản nháp ingame trong `captures/`, dừng chờ duyệt rồi mới tích hợp.
+[`captures/2026-12-15/nimbus/BRIEF.md`](../../captures/2026-12-15/nimbus/BRIEF.md) (bản v4: ba mốc lam, lá, đỏ; nét ba bậc; trộn hai lớp màu và sáng cho nền sáng; thử ở khung avatar thật). Bản v2 bị loại vì giống sticker. Bản v4 bị loại vì quá trơn. **Người dùng chọn phong cách v3** (nét sáng mảnh, dải rune, nhiều lớp), đổi màu theo ba mốc. Trên nền sáng, dùng trộn thường với alpha lấy theo độ sáng thay cho trộn cộng, để không bị bạc trắng. Bản thử nằm ở `captures/2026-12-15/nimbus/v3-ba-moc/`. **Cổng A đã duyệt 2026-12-15:** lam là vành rune bản rộng, lá là sao tám cánh, đỏ là ấn lục giác ([chi tiết](../plan/sd-11-equipment.md#hạng-vũ-khí-theo-cường-hóa-4-8-12)). Chỉ chạy khi người dùng yêu cầu rõ, theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau): cổng một là concept đủ cơ chế, dừng chờ duyệt; cổng hai là bản nháp ingame trong `captures/`, dừng chờ duyệt rồi mới tích hợp.
 
 ## Tài khoản và lưu dữ liệu người chơi
 

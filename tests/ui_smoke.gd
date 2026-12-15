@@ -142,8 +142,9 @@ func _run() -> void:
 	var numbered_buttons: Array[Button] = [items[Rules.Item.PLUS_TWO], items[Rules.Item.TRIPLE], items[Rules.Item.PLUS_ONE],
 		arena.hud.damage_buttons[1], arena.hud.damage_buttons[4], arena.hud.damage_buttons[0],
 		arena.hud.damage_buttons[3], arena.hud.damage_buttons[2]]
-	_check(not items[Rules.Item.FREEZE].visible and items[Rules.Item.FREEZE].get_parent() == arena.hud.support_panel,
-		"Freeze only appears in the lower group when carried")
+	_check(items[Rules.Item.FREEZE] == null and arena.hud.bag_buttons.size() == 3
+		and arena.hud.bag_buttons.all(func(slot: Button) -> bool: return slot.get_parent() == arena.hud.support_panel),
+		"The lower group holds the three bag slots, not fixed items (SD-02 4.3)")
 	var last_y := -1.0
 	for slot in numbered_buttons.size():
 		var button := numbered_buttons[slot]
@@ -157,6 +158,11 @@ func _run() -> void:
 		and not items[Rules.Item.TELEPORT].get_global_rect().intersects(arena.hud.power_strip.get_global_rect())
 		and not arena.hud.support_panel.get_global_rect().intersects(arena.hud.dock_bars[0].get_global_rect()),
 		"Bay sits by the dial and the center tools fit beside the meters")
+	var guard_rect: Rect2 = arena.hud.skill_buttons[Rules.Skill.GUARD].get_global_rect()
+	_check(arena.hud.skill_buttons[Rules.Skill.GUARD].get_parent() == items[Rules.Item.TELEPORT].get_parent()
+		and not guard_rect.intersects(items[Rules.Item.TELEPORT].get_global_rect())
+		and not guard_rect.intersects(arena.hud.power_strip.get_global_rect()),
+		"Khiên sits next to Bay on the left of the dock (SD-02 4.3)")
 	var hotkeys := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8]
 	for slot in hotkeys.size():
 		_key(hotkeys[slot], true)
@@ -387,16 +393,24 @@ func _run() -> void:
 	arena.match_state._clear_loadout()
 	arena.match_state.rage_armed = false
 	arena.match_state.stamina[shooter] = arena.match_state.stamina_cap(shooter)
-	arena.match_state.item_charges[shooter][Rules.Item.TELEPORT] = 1
-	arena.match_state.item_charges[shooter][Rules.Item.FREEZE] = 1
-	arena.purchased_loadouts[shooter] = [Rules.Item.TELEPORT, Rules.Item.FREEZE]
-	arena.hud.set_carried_loadouts(arena.purchased_loadouts)
+	var bags := [[], []]
+	bags[shooter] = [Rules.Item.TELEPORT, Rules.Item.FREEZE]
+	arena.match_state.set_bags(bags)
 	arena._refresh_hud()
 	var fly_button: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
-	var freeze_button: Button = arena.hud.item_buttons[Rules.Item.FREEZE]
-	_check(freeze_button.is_visible_in_tree() and not freeze_button.disabled, "Carried Freeze fills the spare bottom slot")
+	var freeze_button: Button = arena.hud.bag_buttons[1]
+	_check(freeze_button.is_visible_in_tree() and not freeze_button.disabled and arena.hud.bag_icons[1].item == Rules.Item.FREEZE
+		and arena.hud.bag_icons[0].item == Rules.Item.TELEPORT and arena.hud.bag_empty_labels[2].visible,
+		"Bag slots follow the room bag in order and an empty slot says Trống")
 	await _mouse_click(freeze_button.get_global_rect().get_center())
-	_check(arena.match_state.item_used(Rules.Item.FREEZE), "The bottom slot uses carried Freeze")
+	_check(arena.match_state.item_used(Rules.Item.FREEZE) and arena.match_state.bag_spent[shooter][1],
+		"The bag slot uses carried Freeze")
+	_check(arena.hud.bag_buttons[0].disabled and arena.hud.bag_icons[0].locked, "Freeze locks the bought Bay slot")
+	await _mouse_click(arena.hud.bag_buttons[2].get_global_rect().get_center())
+	_check(arena.last_shot.begins_with("Ô túi 3 · Trống"), "Clicking an empty bag slot says why")
+	_key(KEY_1, true)
+	_key(KEY_1, false)
+	_check(arena.last_shot.begins_with("+2 · Không dùng cùng Băng"), "A locked number key says why on the feedback line")
 	_check(fly_button.disabled and arena.hud.item_icons[Rules.Item.TELEPORT].locked
 		and arena.hud.item_icons[Rules.Item.PLUS_ONE].locked, "Freeze locks Bay and +1")
 	_key(KEY_F, true)
@@ -514,11 +528,13 @@ func _run() -> void:
 	_check(Economy.balance(Profile.load_profile(), "gold") == gold_before - Economy.BATTLE_ITEM_PRICE
 		and arena.match_state.item_charges[0].get(Rules.Item.FREEZE, 0) == 1,
 		"Starting the match charges the selected item and carries one use")
+	var freeze_slot: int = arena.match_state.bags[0].find(Rules.Item.FREEZE)
 	if arena.match_state.active != 0:
-		_check(not arena.hud.item_buttons[Rules.Item.FREEZE].visible, "P2 does not see P1's purchased Freeze")
+		_check(arena.hud.bag_buttons.all(func(slot: Button) -> bool: return slot.disabled),
+			"P2 does not see P1's purchased Freeze")
 		await _mouse_click(arena.hud.pass_button.get_global_rect().get_center())
 		await _wait_for_turn_controls(arena)
-	var bought_freeze: Button = arena.hud.item_buttons[Rules.Item.FREEZE]
+	var bought_freeze: Button = arena.hud.bag_buttons[freeze_slot]
 	_check(arena.match_state.active == 0 and bought_freeze.is_visible_in_tree() and not bought_freeze.disabled,
 		"P1's purchased Freeze appears when P1 can use it")
 	await _mouse_click(bought_freeze.get_global_rect().get_center())
@@ -542,7 +558,8 @@ func _run() -> void:
 	arena._restart()
 	_check(arena.match_state.items_enabled and arena.match_state.item_charges[0].get(Rules.Item.FREEZE, 0) == 0,
 		"Restart does not restore purchased items")
-	_check(not arena.hud.item_buttons[Rules.Item.FREEZE].visible, "Restart clears the purchased Freeze slot")
+	_check(arena.hud.bag_empty_labels.all(func(label: Label) -> bool: return label.visible),
+		"Restart clears the purchased Freeze slot")
 	await _wait_for_turn_controls(arena)
 	await _check_practice_flow()
 	if not failed:
@@ -1283,7 +1300,8 @@ func _check_volley_reactions() -> void:
 		if bay_cooldown:
 			arena._refresh_hud()
 			var bay: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
-			_check(bay.disabled and "Hồi sau 1 lượt nữa" in bay.tooltip_text, "Bay HUD reports the remaining cooldown")
+			_check(bay.disabled and "Hồi sau 1 lượt nữa" in bay.tooltip_text and arena.hud.item_icons[Rules.Item.TELEPORT].charges == 1,
+				"Bay HUD reports the remaining cooldown on the slot and in its tooltip")
 			arena._pass_turn()
 			_check(not bay.disabled and arena.match_state.charges_left(Rules.Item.TELEPORT) == 1,
 				"Bay HUD re-enables when the cooldown expires")
@@ -2454,7 +2472,7 @@ func _check_practice_flow() -> void:
 	_check(not hud.support_panel.visible and hud.damage_buttons[1].visible and hud.damage_buttons[4].visible
 		and hud.skills_toggle.text == "Kỹ năng: Tắt",
 		"Practice shows the damage ladder, hides duel support, and starts with skills off")
-	_check(not hud.item_buttons[Rules.Item.FREEZE].is_visible_in_tree() and not hud.rage_button.visible,
+	_check(not hud.bag_buttons[0].is_visible_in_tree() and not hud.rage_button.visible,
 		"Practice hides purchased items and Nộ")
 	_check(hud.status_label.text.begins_with("Phòng tập  ·  Phát 1"), "The status counts the next shot")
 

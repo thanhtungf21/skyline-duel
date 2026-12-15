@@ -709,7 +709,7 @@ func _check_purchased_ammo() -> void:
 	_check_purchased_teleport()
 
 
-## Built-in Bay is free with a 2-turn recharge; a bought Bay skips the wait but restarts the recharge.
+## Built-in Bay is free with a 2-turn recharge; a bought Bay is a separate bag slot (SD-02 4.3).
 func _check_purchased_teleport() -> void:
 	var free := _duel()
 	free.purchased_items = true
@@ -722,21 +722,34 @@ func _check_purchased_teleport() -> void:
 	_check(free.teleport_turns_left(0) == 1 and free.charges_left(Item.TELEPORT) == 0
 		and not free.can_use_item(Item.TELEPORT), "Built-in Bay recharges and cannot be reused at once")
 
+	# SD-02 4.3: a bought Bay is its own bag slot. It never adds to F, and using it leaves F's recharge alone.
 	var bought := _duel()
-	bought.purchased_items = true
-	bought.item_charges = [{Item.TELEPORT: 1}, {}]
+	bought.set_bags([[Item.TELEPORT, Item.FREEZE, Item.TELEPORT], []])
 	bought.delay[1] = 10000
-	_check(bought.charges_left(Item.TELEPORT) == 2, "A bought Bay adds a charge to the built-in one")
+	_check(bought.charges_left(Item.TELEPORT) == 1 and bought.bag_item(0) == Item.TELEPORT,
+		"A bought Bay sits in its bag slot and F still counts only the built-in one")
 	bought.use_item(Item.TELEPORT)
 	_resolve(bought, HIT)
-	_check(bought.item_charges[0][Item.TELEPORT] == 1 and bought.teleport_turns_left(0) == 1,
-		"A ready built-in Bay is used before the bought charge")
-	_check(bought.charges_left(Item.TELEPORT) == 1 and bought.can_use_item(Item.TELEPORT),
-		"A bought charge skips the recharge wait")
-	bought.use_item(Item.TELEPORT)
+	_check(bought.teleport_turns_left(0) == 1 and not bought.bag_spent[0][0] and not bought.bag_spent[0][2],
+		"F spends the built-in Bay, never a bought one")
+	_check(not bought.can_use_item(Item.TELEPORT) and bought.bag_block(0) == Rules.Block.NONE,
+		"While F recharges, the bought Bay slot is still usable")
+	var ready_turn: int = bought.teleport_ready_turn[0]
+	_check(bought.use_bag(0) and bought.ammo == Rules.Ammo.TELEPORT and bought.bag_spent[0][0]
+		and bought.teleport_ready_turn[0] == ready_turn, "Using a bought Bay spends its slot and leaves F's recharge as it was")
+	_check(bought.bag_block(0) == Rules.Block.USED and bought.bag_block(2) == Rules.Block.USED
+		and bought.bag_used_item(Item.TELEPORT), "A second Bay slot is blocked in the same turn")
 	_resolve(bought, HIT)
-	_check(bought.item_charges[0][Item.TELEPORT] == 0 and bought.teleport_turns_left(0) == 1,
-		"Using the bought charge consumes it and resets the built-in recharge")
+	_check(bought.bag_block(0) == Rules.Block.CHARGES and bought.bag_block(2) == Rules.Block.NONE
+		and bought.can_use_item(Item.TELEPORT), "Next turn: the spent slot stays spent, the other Bay slot and F are ready")
+	_check(bought.use_item(Item.TELEPORT) and not bought.bag_spent[0][2] and bought.teleport_turns_left(0) == 2,
+		"Using F with bought Bay in the bag still spends only the built-in Bay")
+	var bag := _duel()
+	bag.set_bags([[Item.FREEZE, -1, Item.FREEZE], [Item.NUCLEAR]])
+	_check(bag.bag_block(1) == Rules.Block.EMPTY and bag.charges_left(Item.FREEZE) == 2 and bag.bags[1] == [Item.NUCLEAR, -1, -1],
+		"Bags keep slot order, pad to three slots and count duplicates as separate uses")
+	_check(bag.use_item(Item.FREEZE) and bag.bag_spent[0][0] and not bag.bag_spent[0][2] and bag.charges_left(Item.FREEZE) == 1,
+		"Using Freeze by item spends the first unused slot that holds it")
 
 
 func _check_teleport() -> void:

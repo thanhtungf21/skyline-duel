@@ -88,4 +88,6 @@ Người dùng duyệt cổng B lần 2 ([bản nháp](../../captures/2026-12-14
 
 Khác cổng B: dấu bản đồ nhỏ vẽ vector thay cho PNG 10 và 7 px; bóng biến mất ngay khi đạn vào khung, vụ nổ bắt đầu cùng lúc; dòng thưởng hiện từ lúc nhặt chứ không đợi icon đáp.
 
+SD-02 pha 4.4 (2026-12-15): ô thưởng bị món khác khóa chỉ hiện ổ khóa, viền vàng hiện lại khi hết khóa; Chơi lại xóa dòng thưởng còn bay. [Ghi chú](hub-and-hud.md#hồi-quy-bóng-thưởng-trên-hud-mới-sd-02-pha-44-2026-12-15)
+
 Còn chờ chơi thử: tỉ lệ 35%, bảng thưởng đều nhau và chỗ đặt dòng thưởng khi gần dòng "Đang chờ điểm rơi…".

@@ -41,9 +41,7 @@ func _run() -> void:
 			return
 	var loadouts: Array = [[], []]
 	loadouts[seat] = [Rules.Item.FREEZE, Rules.Item.FREEZE, Rules.Item.TELEPORT]
-	arena.match_state.purchased_items = true
-	arena.match_state.item_charges[seat] = {Rules.Item.FREEZE: 2, Rules.Item.TELEPORT: 1}
-	arena.hud.set_carried_loadouts(loadouts)
+	arena.match_state.set_bags(loadouts)
 	arena.match_state.rage[seat] = Rules.MAX_RAGE
 	arena._refresh_hud()
 	if not await _save(output, "dao-cu-mua-kem", 960):

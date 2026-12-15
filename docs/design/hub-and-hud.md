@@ -282,6 +282,117 @@ Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7
 
 Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Ảnh chụp trên sân Bến Mây, trước khi `dev` lưu trữ sân này. Bến Mây không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời. Từ khi merge, test và kịch bản chụp mở Đền Đỉnh Gió (`battle/wind_temple.tscn`). `DARK_POINT` chưa được chỉnh lại cho sân này.
 
+#### Bằng chứng pha 4 (SD-02, 2026-12-15)
+
+Nhánh `sd-02/hud-pha-4`, sau commit 4.4 `ef30391`. Đền Đỉnh Gió, gió 0, P1 súng trái cây mang Băng + Bay từ Phòng chờ, P2 lựu đạn túi trống. Kịch bản `tools/captures/sd02_hud_pha4_bang_chung.gd`. `ui_smoke`, `match_rules_items` và 12 test HUD, Phòng chờ khác đạt.
+
+Ảnh ghép, đọc trái sang phải, trên xuống dưới:
+1. P1 ngắm, ba ô túi Băng, Bay, Trống
+2. V xem đối thủ: nhãn "Đang xem đối thủ · V quay về", minimap ghi "V · quay về", khung camera vàng
+3. P1 bấm ô Băng mua: các món chồng nhau hiện ổ khóa, F cũng khóa
+4. Đạn Băng đang bay, camera theo đạn, minimap có chấm đạn trắng
+5. Điểm chạm: P2 bị đóng băng, minimap có dấu ✕, P1 được thêm một lượt
+6. Lượt sau của P1: bóng thưởng trên sân và thoi tím trên minimap, ô +2 miễn phí viền vàng, ô Băng đã dùng mờ kèm 0
+
+Ảnh động 640 quay lại lượt dùng Băng mua: bấm ô túi, tích lực, đạn bay, trúng và đóng băng P2.
+
+[960, ghép](../../screenshots/sd-02/pha-4-nghiem-thu/bang-chung-960-ghep.png) · [640, ghép](../../screenshots/sd-02/pha-4-nghiem-thu/bang-chung-640-ghep.png) · [ảnh động dùng Băng mua, 640](../../screenshots/sd-02/pha-4-nghiem-thu/bang-chung-dung-bang-mua-640.gif)
+
+#### Hồi quy bóng thưởng trên HUD mới (SD-02 pha 4.4, 2026-12-15)
+
+Rà bóng thưởng Q7 ([tích hợp](bong-bay-thuong-dao-cu.md#tích-hợp-2026-12-14)) sau minimap 4.1, camera 4.2 và túi 4.3. Món thưởng chỉ là +1, +2, x3 và các mức sát thương, nên luôn nằm ở cột số bên phải, không đụng ba ô túi.
+
+- **Giữ nguyên:** dấu thoi tím trên minimap khác hình và màu với P2 (vuông) và điểm chạm (✕ trắng). Đạn đi qua bóng thì dấu mất, dòng "+ tên món" hiện, icon bay vào đúng ô ở cột số. Viền vàng chỉ hiện ở lượt của người sở hữu; người kia không thấy. Dùng món thì viền mất. Phòng tập và trận tắt đạo cụ không có bóng và không viền ô nào.
+- **Sửa 1, ô thưởng bị khóa:** từ SD-07 (dùng là mất, món chồng nhau thì khóa), Bay khóa +2. Trước đây ô +2 vừa có ổ khóa xám vừa có viền vàng, như thể vẫn bấm được. Nay ô bị khóa chỉ hiện ổ khóa, món thưởng vẫn giữ, và viền vàng hiện lại ở lượt sau khi ô hết khóa (`_free_frame_shown()`).
+- **Sửa 2, chơi lại:** dòng "+ tên món" của trận trước có thể còn bay tới 1,6 s sau khi bấm Chơi lại. Nay Chơi lại xóa luôn (`hud.clear_balloon_rewards()`).
+
+Test `tests/hud_reward_balloon.gd` chạy arena thật: bóng nở trên điểm hợp lệ, minimap vẽ dấu, đạn P1 nhặt bóng, HUD phát dòng thưởng, dấu mất, viền theo người sở hữu, ô bị Bay khóa ẩn viền rồi hiện lại lượt sau, phím 1 dùng +2 miễn phí, Chơi lại xóa hết; Phòng tập và trận tắt đạo cụ không có bóng. Thử phá: bỏ một trong hai chỗ sửa thì test báo lỗi đúng ca đó. Kịch bản chụp: `tools/captures/sd02_hud_reward_balloon.gd` (ô khóa) và `tools/captures/sd07_bong_bay_thuong.gd` (nở, nhặt).
+
+Ảnh nghiệm thu. Ảnh ghép 640: hàng trên là trước, hàng dưới là sau; ba cột là +2 miễn phí sẵn sàng, sau F (Bay khóa +2), lượt sau vẫn giữ. Ảnh cột số 960: trước sẵn sàng, trước khi khóa, sau sẵn sàng, sau khi khóa. Ảnh nhặt 960: Đền Đỉnh Gió ở trên, Đoàn Tàu Mây ở dưới; trái là bóng lơ lửng, phải là 1 s sau khi nhặt.
+
+[Ô khóa, 640](../../screenshots/sd-02/pha-4-nghiem-thu/bong-thuong-khoa-640-truoc-sau.png) · [cột số, 960](../../screenshots/sd-02/pha-4-nghiem-thu/bong-thuong-cot-960-truoc-sau.png) · [nở và nhặt, 960](../../screenshots/sd-02/pha-4-nghiem-thu/bong-thuong-nhat-960.png)
+
+#### Túi đạo cụ trong trận và lý do khi ô bị khóa (SD-02 pha 4.3, 2026-12-15)
+
+Rà hiện trạng (P1 mang Băng + Bay, P2 túi trống) cho thấy ba chỗ hụt:
+- Bấm 1–8, F hay chuột vào ô không dùng được thì không có phản hồi. Lý do chỉ có trong tooltip khi rê chuột.
+- Ô Băng không mang bị ẩn, để lại khung trống. Ô Hạt nhân không mang thì vẫn hiện mờ kèm số 0.
+- Số trên ô Bay cộng lượt mua với lượt nội tại, nên không biết lần tới tiêu lượt nào và bản nội tại có đang hồi không.
+
+Tham khảo: [Diigii's Ability Tracker](https://www.curseforge.com/wow/addons/diigiis-ability-tracker) báo bằng chữ giữa màn khi kỹ năng không dùng được. [Ghi chú vá Blink của Overwatch](https://us.forums.blizzard.com/en/overwatch/t/quality-of-life-dream-patch-notes/333009) tách số lần còn lại khỏi tiến độ hồi.
+
+Người dùng chốt (2026-12-15), làm sau khi [SD-07 dùng là mất](../plan/sd-07-item-use-immediate.md) vào `dev`:
+- **Ô túi:** ba ô cạnh thanh máu là đúng ba ô túi chọn ở Phòng chờ, giữ thứ tự. Món trùng là các ô riêng, mỗi ô dùng một lần. Ô trống ghi "Trống". Ô đã dùng ở lượt trước mờ và ghi 0. Ô nhận mọi món mua được, để thêm Ẩn thân, Hồi máu, Xuyên giáp… theo [SD-07](../plan/sd-07-items.md) sau này; 4.3 chưa thêm luật món mới.
+- **Khiên** rời dải túi, sang cạnh Bay sẵn có (F) ở đầu dock. Thước lực dời phải 30 px (`POWER_STRIP_AT` 185, rộng 493) để hai ô không đè chữ "Lực".
+- **Bay mua tách khỏi Bay sẵn có:** F chỉ dùng bản nội tại, tự hồi sau 2 lượt trận. Ô Bay mua dùng được khi F đang hồi và không làm F hồi lại. Ô F không còn ghi số lần; khi đang hồi, ô mờ và ghi số lượt còn chờ (số giữ đậm trên ô mờ). Luật ở [Bay nội tại và Bay mua](../rules/health-and-skills.md).
+- **Lý do khi bấm:** phím 1–8, F, Q và chuột vào ô khóa (kể cả ô Khiên, Nộ) đều ghi lý do lên dòng phản hồi, dạng "+2 · Không dùng cùng Bay." hay "Bay sẵn có · Hồi sau 1 lượt nữa.". Chữ ngắn để vừa dòng 246 px (cỡ 11). Chỉ báo khi đang ngắm. Lý do dùng chung hàm với tooltip (`item_block_text`, `bag_block_text`, `rage_block_text`, `skill_block_text`).
+
+Luật: `MatchRules.set_bags()`, `bags`, `bag_spent`, `bag_turn`, `bag_block()`, `use_bag()`, `Block.EMPTY`. Trong túi, `use_item(FREEZE)` tiêu ô đầu tiên chưa dùng chứa Băng. HUD: `bag_buttons`, `bag_icons`, `bag_empty_labels`, tín hiệu `bag_requested`. Bỏ `carried_loadouts` và `set_carried_loadouts`.
+
+Test `tests/hud_item_bag.gd` chạy arena thật theo kịch bản của kế hoạch. Test kiểm:
+- thứ tự ô, ô trống, Khiên cạnh Bay và cách thước;
+- F không tiêu ô mua, ô mua ghi đã dùng Bay sẵn có;
+- ô khóa, phím khóa, ô trống, Nộ khóa đều báo lý do vừa dòng;
+- P2 túi trống vẫn dùng được Bay sẵn có và cột số;
+- F đang hồi ghi số lượt, ô Bay mua vẫn dùng được và không đổi hồi chiêu;
+- dải buff giữ Bay lúc tích lực và khi đạn bay, xóa khi sang lượt;
+- ô đã dùng mờ kèm 0 ở lượt sau.
+
+`match_rules_items` thay ca Bay mua cũ bằng ca ô riêng. `ui_smoke` và `room_purchases` đọc túi theo ô.
+
+Thử phá: bỏ dòng báo lý do thì test báo 7 lỗi. Cho Bay mua làm F hồi lại thì test báo 1 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_bag_slots.gd`.
+
+Ảnh nghiệm thu. Ô của ảnh ghép, theo thứ tự:
+1. P1 ngắm
+2. P1 dùng F
+3. P2 túi trống
+4. P2 bấm ô trống
+5. P1 bấm F khi đang hồi
+6. P1 dùng Bay mua
+
+[Trước, 640](../../screenshots/sd-02/pha-4-nghiem-thu/dao-cu-truoc-640-ghep.png) · [sau, 640](../../screenshots/sd-02/pha-4-nghiem-thu/dao-cu-sau-640-ghep.png) · [dock 960: hai hàng trên là trước, bốn hàng dưới là sau](../../screenshots/sd-02/pha-4-nghiem-thu/dao-cu-dock-960-truoc-sau.png)
+
+#### Báo đang xem chỗ khác (SD-02 pha 4.2, 2026-12-15)
+
+Camera, bấm/kéo minimap và phím V có từ SD-12 GM-11. `ui_smoke` đã kiểm camera mở trên người đang đi, V xem đối thủ, bấm minimap, tích lực thì quay về, camera theo đạn và đổi lượt. Chỗ hụt: khi đang xem đối thủ hay chỗ khác, màn hình không báo gì. Dòng tiêu đề minimap vẫn ghi "V · đối thủ", dù lúc đó V đưa về người đang đi. DDTank41 (`7fcb552`, `smallMap`) cũng không báo. [Sims 4](https://thenerdstash.com/how-to-get-out-of-free-camera-in-the-sims-4) là ví dụ ngược: chế độ camera tự do không nói cách thoát, nên người chơi bị kẹt.
+
+- **Nhãn "Đang xem…":** viên nhãn cỡ 15 (khoảng 10 px ở 640) giữa màn, y198, dưới dòng phản hồi. Chữ là "Đang xem đối thủ · V quay về", "Đang xem bia · V quay về" ở phòng tập, hoặc "Đang xem chỗ khác · V quay về" sau khi bấm minimap. Nền tối, viền vàng `#ffd475`, rộng vừa chữ.
+- **Minimap:** gợi ý đổi thành "V · quay về" màu vàng, khung camera đổi từ kem sang vàng.
+- **Khi nào ẩn:** chỉ hiện trong pha ngắm khi `camera_peek` hoặc `camera_manual` bật. Arena gửi trạng thái qua `hud.camera_look` (`SEAT`, `OPPONENT`, `FIELD`). Nhãn ẩn dưới băng "Đến lượt" và khi đang báo thiếu thể lực di chuyển, nhưng gợi ý trên minimap vẫn đổi. Tích lực, đạn bay và đổi lượt đưa camera về nên mọi dấu hiệu tắt.
+- Bấm minimap khi đạn bay vẫn không có tác dụng: khung đang bám đạn nên người chơi thấy camera không đổi. Không thêm mũi tên ở mép màn hình chỉ người đang đi, vì minimap đã cho thấy vị trí.
+
+Test `tests/hud_camera_look.gd` chạy arena thật, cả thường lẫn Giảm chuyển động, rồi phòng tập. Test kiểm:
+- chữ của gợi ý minimap, màu vàng và nhãn khi bấm V, khi bấm minimap, khi bấm V lần nữa và khi bấm V sau minimap;
+- nhãn cỡ ≥15, nằm giữa màn, vừa chữ, không chạm minimap, dòng phản hồi hay chữ "Giây còn lại";
+- nhãn ẩn dưới băng lượt rồi hiện lại, tắt khi tích lực, khi đạn bay và khi sang lượt sau;
+- khung minimap bằng đúng khung camera khi xem đối thủ, khi đạn bay và khi đổi lượt.
+
+Thử phá: để HUD luôn coi là không xem chỗ khác thì test báo lỗi ở cả hai chế độ chuyển động. Kịch bản chụp: `tools/captures/sd02_hud_camera_look.gd`.
+
+Ảnh nghiệm thu, các ô theo thứ tự: ngắm, V đang chạy, V đã tới, bấm minimap, đạn bay, đổi lượt. [Trước, V xem đối thủ, 640](../../screenshots/sd-02/pha-4-nghiem-thu/camera-truoc-xem-doi-thu-640.png) · [sau, 640](../../screenshots/sd-02/pha-4-nghiem-thu/camera-sau-640-ghep.png) · [sau, Giảm chuyển động, 640](../../screenshots/sd-02/pha-4-nghiem-thu/camera-sau-giam-chuyen-dong-640-ghep.png) · [cận nhãn và minimap, cột trái 960, cột phải 640](../../screenshots/sd-02/pha-4-nghiem-thu/camera-nhan-dang-xem-960-640.png)
+
+#### Minimap đọc bằng hình (SD-02 pha 4.1, 2026-12-15)
+
+Minimap cũ chỉ phân biệt dấu bằng màu. Đạn và vòng điểm chạm dùng hổ phách `#ffc87c`, gần trùng P2 `#ffc17d`. Khi hai ghế sát nhau, chấm P2 đè mất người đang đi. Ở 640 cạnh dọc khung camera mảnh 1 px nên mất. Tiêu đề "Bản đồ · 1 ô = 1/10 màn" cỡ 11 (khoảng 7 px) không có tên sân. DDTank41 (`7fcb552`, `smallMap/SmallPlayer.as`, `SmallMapTitleBar.as`) có tên sân trên thanh tiêu đề nhưng cũng chỉ tách ghế bằng màu. Bản này theo hướng "màu chỉ củng cố hình" của [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/) và [Xbox XAG 103](https://devdocs.xbox.com/gaming/accessibility/xbox-accessibility-guidelines/103).
+
+- **Dòng tiêu đề:** tên ngắn của sân cỡ 13 bên trái ("Đền Gió", "Tàu Mây"), gợi ý "V · đối thủ" cỡ 12 bên phải. Tên sân chuyển từ `ui/hub.gd` sang `battle/duel_map.gd` (`Maps.NAMES`, `Maps.SHORT_NAMES`) để phòng và HUD dùng chung. Tooltip ghi tên đầy đủ, tỉ lệ "1 ô = 1/10 màn" và thao tác bấm/kéo/V.
+- **Dấu ghế:** P1 là chấm tròn, P2 ô vuông, bia phòng tập hình thoi. Mỗi dấu có viền tối `#07111f`. Ghế đang đi luôn vẽ sau cùng, cùng vòng nhịp và mũi tên có viền tối. Hai ghế cách nhau dưới 12 px trên minimap thì tách ngang cho đủ 12 px, giữ thứ tự trái phải như trên sân.
+- **Đạn và điểm chạm:** đạn là chấm trắng viền tối, điểm chạm là dấu ✕ trắng viền tối. Dấu ✕ vẽ trên ghế không đang đi, dưới ghế đang đi.
+- **Khung camera:** nét kem 2 px trên dải tối 3.5 px, có góc nhấn 5 px và vạch giữa. Khung vẽ trước các dấu nên không che dấu. Lưới vẫn tính theo khung camera.
+- Bóng thưởng Q7 giữ hình thoi tím.
+
+Kế hoạch ghi Cầu Vồng và Bến Mây, nhưng hai sân này đã lưu trữ. Bản này kiểm Đền Đỉnh Gió và Đoàn Tàu Mây. Cả hai là sân ảnh PNG có địa hình khoét được.
+
+Test `tests/hud_minimap_marks.gd` chạy arena thật trên cả hai sân và kiểm:
+- tên ngắn và tooltip tên đầy đủ, gợi ý V hiện trên màn, cỡ chữ ≥13 và ≥12;
+- tên sân không chạm gợi ý V, chữ nằm trên vùng bản đồ và trong khung;
+- màu đạn xa màu P1, P2 và màu bóng thưởng;
+- hai ghế xa nhau nằm đúng điểm của mình; ghế cách 12 px trên sân thì tách ít nhất 12 px trên minimap, đúng phía, vẫn trong vùng vẽ.
+
+Thử phá: bỏ bước tách ghế và bỏ tên sân thì test báo 6 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_minimap.gd`.
+
+Ảnh nghiệm thu, phóng 4 lần gồm các ca sát nhau, bóng thưởng cùng điểm chạm, đạn bay và Tàu Mây: [trước, 640](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-truoc-640-4x.png) · [sau, 640](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-sau-640-4x.png) · [sau, 960](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-sau-960-4x.png) · [sát nhau, toàn màn 640](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-sat-nhau-640.png) · [Tàu Mây, toàn màn 960](../../screenshots/sd-02/pha-4-nghiem-thu/minimap-tau-may-960.png)
+
 #### Số lượt và thứ tự lượt ẩn (SD-02 pha 3, 2026-12-15)
 
 Thứ tự lượt là phép tính ẩn, như DDTank41 và Gunny: HUD không dự báo ai đi tiếp. DDTank41 giữ Delay ở máy chủ và gói sang lượt không gửi Delay hay thứ tự lượt. Khi một người được đi liền, máy chủ chỉ báo sau khi việc đã xảy ra. Gunny Java 7.9.22 không có Delay. [Đối chiếu nguồn](so-sanh-co-che-tran-ddtank-gunny.md#so-với-skyline)
@@ -355,7 +466,7 @@ Từ MB-18 P2 (2026-12-10) vũ khí giữ dáng cầm cố định nên góc ng�
 - **Dải Tiếp** nằm ngay dưới ô lượt, trên đồng hồ: chữ "Tiếp" và hai ô P1/P2 theo màu ghế cho hai lượt ngắm kế tiếp. Khi đạo cụ đang chọn cho đối thủ thêm lượt, viền đổi hổ phách và ghi `+N lượt cho Px`. Khi người đang ngắm được đi liền, dải ghi `Px đi liền lượt nữa`. Tooltip hiện Delay hai bên. Nút **Bỏ lượt** (phím P) nằm giữa hàng kỹ năng và nút **?**, bấm là bỏ luôn như Gunny. Hàng kỹ năng gồm `+30% · 70` (phím 1), `+50% · 85` (phím 8), `Khiên · 85` (phím 2) và `Nộ` (Q). Hai món % đã chọn có viền vàng và dấu ✓, dòng phản hồi ghi hệ số tổng như `Sát thương ×1,8`. Phương án này được chọn qua ảnh so sánh ba bố cục 960×540 và 640×360. Ảnh kiểm tra 960×540 và 640×360 dựng bằng Xvfb trong phiên SD-12. [Luật Delay và bỏ lượt](../rules/match-flow.md#bỏ-lượt-và-hết-giờ)
 - Trong 1v1, mỗi người có thanh máu, thể lực và Nộ. Nút **Nộ** (phím Q) sáng khi có thể bật. Dòng phản hồi xác nhận món vừa chọn hoặc bật. [Luật Nộ](../rules/health-and-skills.md#nộ)
 - **Menu hướng dẫn:** nút **?** cạnh Về phòng hoặc phím **H** mở bảng hướng dẫn giữa màn hình. Bảng gom toàn bộ phím tắt, chi phí và hiệu lực kỹ năng, đạo cụ, Nộ, nên nút trên HUD chỉ ghi tên, chi phí và trạng thái. Phím tắt còn trong tooltip khi rê chuột. Đóng bằng nút **Đóng · H**, nút **×**, phím H hoặc Esc; Esc khi bảng đang mở chỉ đóng bảng, không về phòng. Phòng tập hiện bản rút gọn không có Khiên, Băng, Bay, Nộ và di chuyển. Lần đầu vào trận, dòng phản hồi nhắc "Bấm ? hoặc H để xem hướng dẫn." [Đấu 960×540](../../screenshots/huong-dan/huong-dan-960x540-duel-open.png) · [Đấu 640×360](../../screenshots/huong-dan/huong-dan-640x360-duel-open.png) · [Tập 640×360](../../screenshots/huong-dan/huong-dan-640x360-practice-open.png) · [HUD đóng 960×540](../../screenshots/huong-dan/huong-dan-960x540-duel-closed.png)
-- Minimap hiển thị bệ, bục hàng, tháp chắn, P1/P2 hoặc hình thoi cho bia. Chấm hổ phách chạy theo viên đạn, vòng hổ phách giữ điểm va chạm của phát vừa xong đến khi bắn tiếp.
+- Minimap ghi tên sân và gợi ý V, hiển thị địa hình, P1 tròn, P2 vuông hoặc hình thoi cho bia. Chấm trắng chạy theo viên đạn, dấu ✕ trắng giữ điểm va chạm của phát vừa xong đến khi bắn tiếp. [SD-02 4.1](#minimap-đọc-bằng-hình-sd-02-pha-41-2026-12-15)
 - Nếu phát không gây sát thương, dòng phản hồi phân biệt chạm tháp, bục, bệ, sàn và bay ra ngoài sân. Các dấu va chạm giúp người chơi biết nên xem lại góc hay lực trước. [Đối chiếu thiết kế với Gunny](references.md#sd-04--hud-chiến-đấu-và-bến-mây)
 
 ## Đối chiếu concept và HUD đang chạy 2026-12-14
@@ -381,9 +492,9 @@ Concept có thẻ người đến lượt trên trái, dải P1 • 1v1 • P2 v
 | Gió và đồng hồ | Hướng gió ở hàng riêng, bản SD-12 có dòng so lượt trước, đồng hồ nằm thấp hơn | Gió có số lẻ, mũi tên lật và giá trị “Hiệp trước” của cùng ghế. Dòng “Hiệp trước” chạm/đè mép trên số đồng hồ khi có dữ liệu. Nhãn “Lực gió” nhỏ ở 640 | **Ưu tiên cao.** Chia khoảng dọc giữa gió hiện tại, gió lần trước của người bắn và đồng hồ. Dành tối thiểu 6 px ở hệ tọa độ 960 giữa các vùng chữ, kiểm gió âm/dương/0, 19 và 05 giây |
 | Số người và thứ tự lượt | P1 • 1v1 • P2 và số lượt, mẫu SD-12 còn có dải “Tiếp” | Hai chân dung rời ở hai bên gió, bên trái lại có chân dung người bắn. Dòng trạng thái ẩn. Không thấy số lượt, 1v1 hay dải dự báo. Luật có `forecast()` | **Ưu tiên cao.** Gom nhận diện hai ghế, lượt hiện tại và “Tiếp” vào một cụm, giữ chỉ báo đang bắn bằng viền/nhãn. Lấy dự báo từ MatchRules và cập nhật theo lựa chọn đạo cụ **Đổi 2026-12-15:** thứ tự lượt để ẩn, chỉ còn số lượt ([SD-02 pha 3](#số-lượt-và-thứ-tự-lượt-ẩn-sd-02-pha-3-2026-12-15)) |
 | HP, Thể lực và Nộ | HP và thể lực dạng hiện tại/tối đa, Nộ có số + thanh. Hai người cùng nằm trong khung concept | Camera chỉ thấy một phần sân. Khi đối thủ ngoài khung, HUD không có HP cố định của họ. Thanh HP của người bắn có số hiện tại, còn số tối đa phải rê chuột. Nộ là đồng hồ tròn bên phải | **Ưu tiên cao.** Thêm vạch HP nhỏ cùng tên hai ghế cố định, đủ đọc khi đổi camera. Giữ cụm dưới cho nguồn lực ghế đang chơi và hiện rõ HP hiện tại/tối đa |
-| Minimap và điều hướng | Thumbnail gọn mang tên Bến Mây, hai chấm. Mẫu sau đề xuất vòng người chơi và dấu điểm rơi | Có vòng ghế, khung camera, lưới, đạn và điểm chạm. Ở 640 vùng vẽ chỉ ~96×54 px, chấm thường chỉ ~5 px. Nhãn “1 ô = 1/10 màn” chiếm chỗ, không cho biết có thể xem đối thủ | **Đợt sau.** Dùng tên sân và gợi ý ngắn cho phím V. Tăng độ phân biệt viền camera, hai ghế, tâm đạn và điểm chạm. Giữ tỉ lệ sân và thao tác click/drag hiện có |
+| Minimap và điều hướng | Thumbnail gọn mang tên Bến Mây, hai chấm. Mẫu sau đề xuất vòng người chơi và dấu điểm rơi | Có vòng ghế, khung camera, lưới, đạn và điểm chạm. Ở 640 vùng vẽ chỉ ~96×54 px, chấm thường chỉ ~5 px. Nhãn “1 ô = 1/10 màn” chiếm chỗ, không cho biết có thể xem đối thủ | **Đã làm ở SD-02 4.1–4.2.** Tên sân, gợi ý V, dấu khác hình, khung camera dày; nhãn "Đang xem… · V quay về" khi nhìn chỗ khác. [4.1](#minimap-đọc-bằng-hình-sd-02-pha-41-2026-12-15) · [4.2](#báo-đang-xem-chỗ-khác-sd-02-pha-42-2026-12-15) |
 | Góc, lực, nút bắn | Nhãn số lực lớn, mốc phát trước có chữ, nút Giữ để bắn rõ | Thước dày vạch tới 100, lực tích thể hiện bằng dải màu; số % hiện tại và phát trước ở tooltip. Kéo góc và thước được. Thiếu lời nhắc bắn trong vùng nhìn chính của dock | **Ưu tiên cao.** Hiện phần trăm lực khi tích, làm dấu mốc phát trước nhìn được trong cả hai cỡ, gắn lời nhắc “Giữ Space / thả để bắn” vào dải. Giữ vùng đặt mốc và vùng tích lực phân biệt |
-| Đạo cụ và buff | Cột tên/phím/giá và dải nút bổ trợ có nhãn | Cột nút icon mở rộng từ 1–8, Băng cạnh cụm hỗ trợ dưới khi lượt có mang. Bay nằm cạnh góc, Hạt nhân/Khiên dưới phải. Số Bay gộp nội tại và mua. Giá và lý do khóa chủ yếu trong tooltip | **Đợt sau.** Phân biệt ô món mua với kỹ năng nội tại, làm rõ “không mang”, “đã hết”, “thiếu thể lực”. Giữ phím theo luật hiện có. Công cụ debug “Admin · Tính bắn” xuất hiện trong hồ sơ chụp, đọc HUD người chơi theo các cụm còn lại |
+| Đạo cụ và buff | Cột tên/phím/giá và dải nút bổ trợ có nhãn | Cột nút icon mở rộng từ 1–8, Băng cạnh cụm hỗ trợ dưới khi lượt có mang. Bay nằm cạnh góc, Hạt nhân/Khiên dưới phải. Số Bay gộp nội tại và mua. Giá và lý do khóa chủ yếu trong tooltip | **Đã làm ở SD-02 4.3** ([ghi chú](#túi-đạo-cụ-trong-trận-và-lý-do-khi-ô-bị-khóa-sd-02-pha-43-2026-12-15)): ba ô túi theo Phòng chờ, Khiên cạnh Bay F, Bay mua tách hồi chiêu, bấm ô khóa báo lý do. Trước đó:  Phân biệt ô món mua với kỹ năng nội tại, làm rõ “không mang”, “đã hết”, “thiếu thể lực”. Giữ phím theo luật hiện có. Công cụ debug “Admin · Tính bắn” xuất hiện trong hồ sơ chụp, đọc HUD người chơi theo các cụm còn lại |
 
 Điểm lệch gió và đồng hồ ở cả hai kích cỡ đến từ bố cục, xem [960](../../screenshots/sd-02/doi-chieu-concept/luong-that/06-gio-so-sanh-960.png) và [640](../../screenshots/sd-02/doi-chieu-concept/luong-that/06-gio-so-sanh-640.png). Trạng thái ngoài khung nhìn xuất hiện ngay khi đổi từ [P1](../../screenshots/sd-02/doi-chieu-concept/luong-that/02-p1-dau-luot-960.png) sang [P2](../../screenshots/sd-02/doi-chieu-concept/luong-that/05-p2-dau-luot-960.png).
 

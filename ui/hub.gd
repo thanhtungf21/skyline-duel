@@ -26,8 +26,8 @@ const BACKDROP_ZOOM := 2.2
 const BACKDROP_BLUR := 10  # shrink factor before scaling back up
 const ARENAS := [preload("res://battle/wind_temple.tscn"), preload("res://battle/skytrain.tscn")]
 const PREVIEWS := [preload("res://battle/wind_temple_art.gd"), preload("res://battle/skytrain_art.gd")]
-const NAMES := ["Đền Đỉnh Gió", "Đoàn Tàu Mây"]
-const SHORT_NAMES := ["Đền Gió", "Tàu Mây"]
+const NAMES := Maps.NAMES
+const SHORT_NAMES := Maps.SHORT_NAMES
 const SUBTITLES := ["Hai đỉnh · Cổng chắn giữa", "Năm toa · Rơi khe là thua"]
 ## Card pixels a map preview moves up so its ground clears the caption (the train sits low in its field).
 const PREVIEW_LIFT := {Maps.Id.SKYTRAIN: 22.0}

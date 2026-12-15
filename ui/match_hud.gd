@@ -5,6 +5,7 @@ signal charge_started
 signal charge_released
 signal skill_requested(skill: int)
 signal item_requested(item: int)
+signal bag_requested(slot: int)
 signal restart_requested
 signal hub_requested
 signal skills_toggled
@@ -46,8 +47,22 @@ const MAP_AREA := Rect2(8, 21, 144, 81)
 const MAP_SCALE := 0.1
 const MAP_COLUMNS := 10
 const MAP_FRAME := Color("#fff4da")
-const POWER_STRIP_AT := Vector2(155, 7)
-const POWER_STRIP_SIZE := Vector2(523, 45)
+## SD-02 4.1: dark edge under every minimap mark so shape, not colour, tells them apart.
+const MAP_MARK_EDGE := Color("#07111f")
+const MAP_SHOT := Color("#ffffff")
+const MAP_TITLE_FONT := 13
+## Minimap pixels two seat marks keep apart sideways when the fighters stand together.
+const MAP_SEAT_GAP := 12.0
+const MAP_HINT := "V · đối thủ"
+## While the player looks away from the seat on turn (SD-02 4.2): title hint, frame and badge turn gold.
+const MAP_HINT_BACK := "V · quay về"
+const MAP_LOOK := Color("#ffd475")
+const LOOK_BADGE_FONT := 15
+## What the arena camera shows during aim, set by the arena before refresh.
+enum CameraLook { SEAT, OPPONENT, FIELD }
+## SD-02 4.3: starts 30 px later so Bay (F) and Khiên fit between the dial and the ruler label.
+const POWER_STRIP_AT := Vector2(185, 7)
+const POWER_STRIP_SIZE := Vector2(493, 45)
 const POWER_BAR := Rect2(0, 19, POWER_STRIP_SIZE.x, 18)
 const POWER_SCALE := Rect2(1, 20, POWER_STRIP_SIZE.x - 2.0, 16)
 const POWER_RULER_H := 25.0
@@ -62,7 +77,6 @@ const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt n
 ## The same order drives the right-hand column and digits 1 through 8.
 const COMBAT_ORDER := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_ONE,
 	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_40, Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_10]
-const SUPPORT_ORDER := [Rules.Item.FREEZE, Rules.Item.NUCLEAR, ItemIcon.GUARD]
 const COMBAT_ROW_STEP := 34.0
 ## SD-07 reward balloon (gate B approved 2026-12-14): the free slot glows gold until used, the icon flies there
 ## after the 120 ms burst and a reward line shows above the pickup point.
@@ -132,11 +146,11 @@ const ITEM_EFFECTS := [
 	"Bắn thêm 1 lượt cùng góc và lực. Mỗi viên 90% sát thương",
 	"Bắn thêm 2 lượt cùng góc và lực. Mỗi viên 60% sát thương",
 	"Mỗi lượt bắn tỏa 3 tia. Mỗi tia 50% sát thương. Dùng kèm +1 hoặc +2",
-	"Không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt, tan băng khi bị bắn trúng. 1 lần mỗi trận",
-	"Không gây sát thương. Bay tới chỗ đạn đáp, góc mở rộng 0–90°. Hồi sau %d lượt trận" % Rules.TELEPORT_RECHARGE_TURNS,
+	"Không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt, tan băng khi bị bắn trúng",
+	"Không gây sát thương. Bay tới chỗ đạn đáp, góc mở rộng 0–90°",
 	"",
 	"",
-	"Nổ lớn: vùng sát thương rộng gấp 1,75, khoét hố 90 px, có thể làm rơi khỏi sân. Tự trúng nếu đứng gần. 1 lần mỗi trận",
+	"Nổ lớn: vùng sát thương rộng gấp 1,75, khoét hố 90 px, có thể làm rơi khỏi sân. Tự trúng nếu đứng gần",
 ]
 
 var hp_labels: Array[Label] = []
@@ -155,7 +169,10 @@ var item_buttons: Array[Button] = []
 var item_icons: Array[ItemIcon] = []
 var combat_panel: Panel
 var support_panel: Panel
-var carried_loadouts: Array = []
+## SD-02 4.3: the three carry slots of the active seat's room bag, in order; the icon follows the slot's item.
+var bag_buttons: Array[Button] = []
+var bag_icons: Array[ItemIcon] = []
+var bag_empty_labels: Array[Label] = []
 var selected_tool := _rounded_style(Color("#694a39"), RAGE_COLOR, 10)
 var disabled_tool := _rounded_style(DOCK_TRACK, Color(DOCK_EDGE, 0.35), 10)
 var selected_combat_tool := _rounded_style(Color("#694a39"), Color("#f5c17c"), 3)
@@ -208,6 +225,12 @@ var vane_previous := 0.0
 var vane_has_previous := false
 var angle_dragging := false
 var map_panel: Panel
+var map_name_label: Label
+var map_hint_label: Label
+var camera_look := CameraLook.SEAT
+## "Đang xem đối thủ · V quay về" under the turn clock while the camera is away from the shooter.
+var look_badge: PanelContainer
+var look_label: Label
 ## Field rectangle the arena camera shows; the minimap frame and the practice card follow it.
 var view_rect := Rect2(Vector2.ZERO, Maps.VIEW_SIZE)
 ## Click the tick row to set the mark. Hold the lower part of the strip to charge.
@@ -303,6 +326,24 @@ func _ready() -> void:
 	_text_depth(movement_warning, Color("#fff1bc"), 5)
 	movement_warning.text = "Không đủ thể lực để di chuyển"
 	movement_warning.hide()
+	look_badge = PanelContainer.new()
+	look_badge.position = Vector2(330, 198)
+	look_badge.size = Vector2(300, 28)
+	look_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look_box := StyleBoxFlat.new()
+	look_box.bg_color = Color("#132536", 0.86)
+	look_box.border_color = MAP_LOOK
+	look_box.set_border_width_all(2)
+	look_box.set_corner_radius_all(14)
+	look_badge.add_theme_stylebox_override("panel", look_box)
+	look_label = Label.new()
+	look_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	look_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	look_label.add_theme_font_size_override("font_size", LOOK_BADGE_FONT)
+	look_label.add_theme_color_override("font_color", UI.INK)
+	look_badge.add_child(look_label)
+	look_badge.hide()
+	add_child(look_badge)
 	active_plate = UI.panel(self, Rect2(12, 10, 176, 54), FIELD_PANEL)
 	active_portrait = _portrait_frame(UI.panel(active_plate, Rect2(6, 5, 38, 43), UI.EDGE))
 	active_portrait.draw.connect(func() -> void: _draw_portrait(active_portrait, active_seat))
@@ -336,11 +377,13 @@ func _ready() -> void:
 		_text_depth(hp_text, Color("#fff3d9"), 4)
 		seat_hp_labels.append(hp_text)
 	map_panel = UI.panel(self, Rect2(790, 33, 160, 110), FIELD_PANEL)
-	UI.label(map_panel, Rect2(8, 2, 144, 18), "Bản đồ  ·  1 ô = 1/10 màn", 11, UI.MUTED)
+	map_name_label = UI.label(map_panel, Rect2(8, 3, 80, 18), "", MAP_TITLE_FONT)
+	map_hint_label = UI.label(map_panel, Rect2(78, 3, 74, 18), MAP_HINT, MAP_TITLE_FONT - 1, UI.MUTED)
+	map_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	map_panel.draw.connect(_draw_map)
 	map_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	map_panel.tooltip_text = "Bấm hoặc kéo để xem chỗ khác trên sân. V: xem đối thủ hoặc quay về."
+	map_panel.tooltip_text = _map_tooltip("")
 	map_panel.gui_input.connect(_on_map_input)
 	restart_button = _small_button(Rect2(881, 9, 31, 22), "↻", "Chơi lại  ·  R")
 	restart_button.pressed.connect(func() -> void: restart_requested.emit())
@@ -469,16 +512,45 @@ func _build_combat_toolbar(dock: Panel) -> void:
 	damage_buttons.resize(DAMAGE_ITEMS.size())
 	for item: int in COMBAT_ORDER:
 		_add_combat_button(combat_panel, item, 30.0)
-	for slot in SUPPORT_ORDER.size():
+	for slot in Rules.BAG_SLOTS:
 		var bounds := Rect2(4 + slot * 38, 4, 34, 30)
 		var placeholder := _dock_panel(support_panel, bounds, 10, DOCK_TRACK, Color(DOCK_EDGE, 0.35))
 		placeholder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var item: int = SUPPORT_ORDER[slot]
-		_add_combat_button(support_panel, item, 34.0)
-		var button := skill_buttons[Rules.Skill.GUARD] if item == ItemIcon.GUARD else item_buttons[item]
-		button.position = bounds.position
+		_add_bag_button(slot, bounds)
+	# Built-in skills that are never bought sit together on the left of the dock: Bay (F) and Khiên.
 	_add_combat_button(dock, Rules.Item.TELEPORT, 34.0)
-	item_buttons[Rules.Item.TELEPORT].position = Vector2(77, 9)
+	item_buttons[Rules.Item.TELEPORT].position = Vector2(73, 9)
+	_add_combat_button(dock, ItemIcon.GUARD, 34.0)
+	skill_buttons[Rules.Skill.GUARD].position = Vector2(111, 9)
+
+
+func _add_bag_button(slot: int, bounds: Rect2) -> void:
+	var button := UI.button(support_panel, bounds, "")
+	button.focus_mode = Control.FOCUS_NONE
+	button.toggle_mode = true
+	var icon := ItemIcon.new(Rules.Item.FREEZE, 26.0)
+	icon.position = Vector2(bounds.size.x - icon.edge - 3.0, (30.0 - icon.edge) * 0.5)
+	button.add_child(icon)
+	var empty := _centered_label(button, Rect2(Vector2.ZERO, bounds.size), 11, UI.MUTED)
+	empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	empty.text = "Trống"
+	empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.pressed.connect(func() -> void: bag_requested.emit(slot))
+	_report_disabled_clicks(button, func() -> void: bag_requested.emit(slot))
+	button.add_theme_stylebox_override("pressed", selected_tool)
+	button.add_theme_stylebox_override("hover_pressed", selected_tool)
+	button.add_theme_stylebox_override("disabled", disabled_tool)
+	bag_buttons.append(button)
+	bag_icons.append(icon)
+	bag_empty_labels.append(empty)
+
+
+## A disabled button still takes the click so the arena can say why on the feedback line (SD-02 4.3).
+func _report_disabled_clicks(button: BaseButton, request: Callable) -> void:
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		if button.disabled and event is InputEventMouseButton and event.pressed \
+				and event.button_index == MOUSE_BUTTON_LEFT:
+			request.call())
 
 
 func _add_combat_button(parent: Panel, item: int, width: float) -> void:
@@ -498,6 +570,7 @@ func _add_combat_button(parent: Panel, item: int, width: float) -> void:
 			key.add_theme_color_override("font_outline_color", Color("#132536"))
 			key.add_theme_constant_override("outline_size", 2)
 	button.pressed.connect(_request_combat_tool.bind(item))
+	_report_disabled_clicks(button, _request_combat_tool.bind(item))
 	var tint: Color = ItemIcon.COLORS[item]
 	button.add_theme_stylebox_override("normal", _rounded_style(Color("#334a65"), Color("#bd8b59") if numbered else Color(tint, 0.55), 3 if numbered else 10))
 	button.add_theme_stylebox_override("hover", _rounded_style(Color("#455e7d"), tint, 3 if numbered else 10))
@@ -536,9 +609,6 @@ func _request_combat_tool(item: int) -> void:
 		item_requested.emit(item)
 
 
-func set_carried_loadouts(loadouts: Array) -> void:
-	carried_loadouts = loadouts.duplicate(true)
-
 
 func _build_dock_stats(dock: Panel) -> void:
 	for index in range(2):
@@ -568,6 +638,7 @@ func _build_dock_stats(dock: Panel) -> void:
 	rage_button.toggle_mode = true
 	rage_button.tooltip_text = "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí. Bật là tiêu hết thanh, không hủy được. Phím Q."
 	rage_button.pressed.connect(func() -> void: rage_requested.emit())
+	_report_disabled_clicks(rage_button, func() -> void: rage_requested.emit())
 	rage_button.mouse_entered.connect(rage_face.queue_redraw)
 	rage_button.mouse_exited.connect(rage_face.queue_redraw)
 
@@ -620,7 +691,6 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 	for item in range(item_buttons.size()):
 		if item_buttons[item] != null:
 			item_buttons[item].visible = items_enabled and (not practice or not Rules.AMMO_ITEMS.has(item))
-	item_buttons[Rules.Item.FREEZE].hide()
 	support_panel.visible = not practice
 	skills_toggle.visible = practice
 	wind_button.visible = practice
@@ -672,8 +742,6 @@ func show_turn_intro(remaining: float, duration: float, seat: int, reduced_motio
 
 func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot: String) -> void:
 	var aiming := state.phase == Rules.Phase.AIM
-	var freeze_carried: bool = carried_loadouts.size() == 2 and Rules.Item.FREEZE in carried_loadouts[state.active]
-	item_buttons[Rules.Item.FREEZE].visible = state.items_enabled and not practice and freeze_carried
 	if admin_aim_button != null:
 		admin_aim_button.disabled = not aiming or charging
 	var finished := state.phase == Rules.Phase.FINISHED
@@ -804,40 +872,66 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		var button := skill_buttons[skill]
 		button.disabled = not state.can_use_skill(skill)
 		_set_tool_active(button, armed)
-		button.tooltip_text = "Khiên · %d thể lực. Giảm 50%% sát thương nhận đến lượt sau." % Rules.SKILL_COSTS[skill]
-		if armed:
-			button.tooltip_text += " Đang bật."
+		button.tooltip_text = "Khiên · kỹ năng sẵn có · %d thể lực. Giảm 50%% sát thương nhận đến lượt sau. %s" % [
+			Rules.SKILL_COSTS[skill], "Đang bật." if armed else skill_block_text(state, skill)]
+		button.tooltip_text = button.tooltip_text.strip_edges()
 	_refresh_damage_items(state)
 	for item in range(item_buttons.size()):
 		var button := item_buttons[item]
 		if button == null:
 			continue
-		var chosen := state.item_used(item)
+		var chosen := state.item_used(item) and not state.bag_used_item(item)
 		var block := state.item_block(item)
 		button.disabled = block != Rules.Block.NONE
 		var charges := state.charges_left(item)
 		_set_tool_active(button, chosen, block)
-		var blocked := ""
-		if block == Rules.Block.CHARGES and state.purchased_items and Rules.AMMO_ITEMS.has(item) and item != Rules.Item.TELEPORT \
-				and not chosen:
-			var carried: bool = carried_loadouts.size() == 2 and item in carried_loadouts[state.active]
-			blocked = "Đã dùng hết." if carried else "Không mang theo."
-		elif block == Rules.Block.CHARGES and item == Rules.Item.TELEPORT and not chosen:
-			blocked = "Hồi sau %d lượt nữa." % state.teleport_turns_left(state.active)
-		else:
-			blocked = _block_text(state, item, block)
+		var blocked := _item_reason(state, item, block)
 		var shortcut := _combat_shortcut(item)
 		var key_hint := " · Phím %s" % shortcut if not shortcut.is_empty() else ""
+		if item == Rules.Item.TELEPORT:
+			# The built-in Bay shows its recharge, not a count: bought Bay lives in a bag slot (SD-02 4.3).
+			var wait := state.teleport_turns_left(state.active)
+			button.tooltip_text = "Bay sẵn có · %s%s · %s. Tự hồi sau %d lượt trận, không tính Bay mua trong túi. %s" % [
+				ITEM_EFFECTS[item], key_hint, _cost_text(state, item), Rules.TELEPORT_RECHARGE_TURNS,
+				"Sẵn sàng." if blocked.is_empty() and not chosen else blocked]
+			item_icons[item].set_charge_count(wait if wait > 0 and not chosen else -1)
+			continue
 		button.tooltip_text = "%s%s · %s. %s" % [ITEM_EFFECTS[item], key_hint, _cost_text(state, item), blocked]
 		if charges > 0:
 			button.tooltip_text += " Còn %d lần." % charges
 		item_icons[item].set_charge_count(charges)
+	_refresh_bag(state)
 	_refresh_free_slot(state)
 	_refresh_buffs(state)
 	map_state = state
+	var map_name: String = Maps.SHORT_NAMES[state.map_id]
+	if map_name_label.text != map_name:
+		map_name_label.text = map_name
+		map_panel.tooltip_text = _map_tooltip(Maps.NAMES[state.map_id])
+	_refresh_camera_look(state)
 	map_panel.queue_redraw()
 	power_strip.queue_redraw()
 	rage_face.queue_redraw()
+
+
+## Away from the shooter: the minimap hint says how to come back, the frame turns gold and a badge names the view.
+func _refresh_camera_look(state: Rules) -> void:
+	var looking := looking_away(state)
+	map_hint_label.text = MAP_HINT_BACK if looking else MAP_HINT
+	map_hint_label.add_theme_color_override("font_color", MAP_LOOK if looking else UI.MUTED)
+	var target := ("bia" if practice else "đối thủ") if camera_look == CameraLook.OPPONENT else "chỗ khác"
+	var look_text := "Đang xem %s  ·  V quay về" % target
+	if look_label.text != look_text:
+		look_label.text = look_text
+		var width := look_label.get_theme_font("font").get_string_size(look_text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				LOOK_BADGE_FONT).x + 36.0
+		look_badge.size = Vector2(width, 28)
+		look_badge.position.x = Maps.VIEW_SIZE.x / 2.0 - width / 2.0
+	look_badge.visible = looking and not movement_warning.visible and not (turn_intro != null and turn_intro.visible)
+
+
+func looking_away(state: Rules) -> bool:
+	return camera_look != CameraLook.SEAT and state != null and state.phase == Rules.Phase.AIM
 
 
 func help_open() -> bool:
@@ -1044,7 +1138,7 @@ func _build_help(items_enabled: bool) -> void:
 		controls.insert(4, "← →    Di chuyển, 1 thể lực mỗi bước")
 		if items_enabled:
 			controls.append("1–3    Dùng +2, x3, +1")
-			controls.append("Ô mang theo / F    Dùng đạo cụ / Bay")
+			controls.append("Ô túi / F    Dùng đạo cụ mang theo / Bay sẵn có")
 		controls.append_array(["Q    Bật Nộ", "P    Bỏ lượt, +%d Nộ" % Rules.PASS_RAGE,
 			"V    Xem đối thủ / về chỗ mình", "R    Chơi lại", "Esc    Về phòng", "H    Mở hoặc đóng hướng dẫn"])
 		rules.append("Mỗi lượt có %d thể lực, thêm 1 cho mỗi 30 Nhanh. Thể lực đã tiêu làm lượt sau đến chậm hơn." % Rules.MAX_STAMINA)
@@ -1381,6 +1475,88 @@ func _set_tool_active(button: Button, active: bool, block := Rules.Block.NONE) -
 	icon.set_dimmed(button.disabled and not active and not locked)
 
 
+## Why the item cannot be used now, for the feedback line when its key or slot is pressed.
+func item_block_text(state: Rules, item: int) -> String:
+	return _item_reason(state, item, state.item_block(item))
+
+
+func _item_reason(state: Rules, item: int, block: Rules.Block) -> String:
+	if block == Rules.Block.USED and state.bag_used_item(item):
+		return "Đã dùng %s mua trong lượt này." % ITEM_TITLES[item]
+	if block == Rules.Block.CHARGES and item == Rules.Item.TELEPORT:
+		return "Hồi sau %d lượt nữa." % state.teleport_turns_left(state.active)
+	if block == Rules.Block.CHARGES and Rules.AMMO_ITEMS.has(item):
+		return "Không còn trong túi." if state.purchased_items else "Hết lượt dùng."
+	return _block_text(state, item, block)
+
+
+func bag_block_text(state: Rules, slot: int) -> String:
+	match state.bag_block(slot):
+		Rules.Block.EMPTY:
+			return "Trống. Mua ở Phòng chờ trước trận."
+		Rules.Block.CHARGES:
+			return "Đã dùng ô này ở lượt trước."
+		Rules.Block.USED:
+			var item := state.bag_item(slot)
+			if slot in state.bag_turn:
+				return "Đã dùng ô này trong lượt này."
+			if item == Rules.Item.TELEPORT and not state.bag_used_item(item):
+				return "Đã dùng Bay sẵn có trong lượt này."
+			return "Đã dùng %s trong lượt này." % ITEM_TITLES[item]
+	return _block_text(state, state.bag_item(slot), state.bag_block(slot))
+
+
+func rage_block_text(state: Rules) -> String:
+	match state.rage_block():
+		Rules.Block.USED:
+			return "Đã bật trong lượt này."
+		Rules.Block.CONFLICT:
+			return "Không dùng cùng %s." % _conflict_names(state.rage_conflicts())
+		Rules.Block.STAMINA:
+			return "Chưa đầy (%d%%)." % state.rage[state.active]
+	return ""
+
+
+func skill_block_text(state: Rules, skill: int) -> String:
+	if not state.skills_enabled or state.practice or state.phase != Rules.Phase.AIM:
+		return ""
+	if state.guarding[state.active]:
+		return "Đã bật trong lượt này."
+	var left: int = state.stamina[state.active]
+	var cost: int = Rules.SKILL_COSTS[skill]
+	return "Thiếu %d thể lực (còn %d, cần %d)." % [cost - left, left, cost] if left < cost else ""
+
+
+## The active seat's room bag: an item per slot, an empty slot says so, a spent slot fades with 0.
+func _refresh_bag(state: Rules) -> void:
+	for slot in Rules.BAG_SLOTS:
+		var button := bag_buttons[slot]
+		var item := state.bag_item(slot) if state.purchased_items else -1
+		var block := state.bag_block(slot)
+		var icon := bag_icons[slot]
+		icon.visible = item >= 0
+		bag_empty_labels[slot].visible = item < 0
+		button.disabled = block != Rules.Block.NONE
+		var used_now := slot in state.bag_turn
+		_set_tool_active(button, used_now, block)
+		if item < 0:
+			button.tooltip_text = "Ô túi %d · %s" % [slot + 1, bag_block_text(state, slot)]
+			button.set("accessibility_name", "Ô túi %d trống" % (slot + 1))
+			continue
+		if icon.item != item:
+			icon.item = item
+			icon.queue_redraw()
+		var tint: Color = ItemIcon.COLORS[item]
+		button.add_theme_stylebox_override("normal", _rounded_style(Color("#334a65"), Color(tint, 0.55), 10))
+		button.add_theme_stylebox_override("hover", _rounded_style(Color("#455e7d"), tint, 10))
+		icon.set_charge_count(0 if block == Rules.Block.CHARGES else -1)
+		var note := "Bay mua, không làm Bay sẵn có hồi lại. " if item == Rules.Item.TELEPORT else ""
+		var reason := "" if block == Rules.Block.NONE else bag_block_text(state, slot)
+		button.tooltip_text = ("Ô túi %d · %s · %s. %s. %sMỗi ô dùng 1 lần. %s" % [slot + 1, ITEM_TITLES[item],
+			ITEM_EFFECTS[item], _cost_text(state, item), note, reason]).strip_edges()
+		button.set("accessibility_name", "Ô túi %d · %s" % [slot + 1, ITEM_TITLES[item]])
+
+
 ## Why a slot cannot be used, for its tooltip; empty when it can.
 func _block_text(state: Rules, item: int, block: Rules.Block) -> String:
 	match block:
@@ -1411,14 +1587,8 @@ func _conflict_names(items: Array[int]) -> String:
 
 func _rage_tooltip(state: Rules) -> String:
 	var text := "Đầy Nộ để tăng sát thương phát kế theo Pow của vũ khí. Bật là tiêu hết thanh, không hủy được. Phím Q."
-	match state.rage_block():
-		Rules.Block.USED:
-			text += " Đã bật trong lượt này."
-		Rules.Block.CONFLICT:
-			text += " Không dùng cùng %s." % _conflict_names(state.rage_conflicts())
-		Rules.Block.STAMINA:
-			text += " Nộ chưa đầy."
-	return text
+	var reason := rage_block_text(state)
+	return text + " " + reason if not reason.is_empty() else text
 
 
 func _process(delta: float) -> void:
@@ -1447,35 +1617,92 @@ func _draw_map() -> void:
 		var top_left := _map_point(shape.position)
 		var bottom_right := _map_point(shape.end)
 		map_panel.draw_rect(Rect2(top_left, bottom_right - top_left), Color("#617a94"))
-	if map_state.has_impact:
-		var marker := _map_point(map_state.impact)
-		map_panel.draw_arc(marker, 6.0, 0.0, TAU, 16, AMBER, 1.0, true)
-	for index in range(2):
-		var color: Color = UI.PLAYERS[index]
-		var marker := _map_point(map_state.fighter(index).get_center())
-		if previous_active == index:
-			# Pulsing ring around the seat on turn, as Gunny's own marker does; still when motion is reduced.
-			var beat := 0.0 if PortraitRig.reduced_motion else 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
-			map_panel.draw_arc(marker, 5.0 + 2.5 * beat, 0, TAU, 20, Color(color, 1.0 - 0.5 * beat), 1.5, true)
-			if map_state.phase == Rules.Phase.AIM and not (practice and index == 1):
-				map_panel.draw_colored_polygon(PackedVector2Array([marker + Vector2(0, -7), marker + Vector2(3.5, -11),
-					marker + Vector2(-3.5, -11)]), color)
-		color = color if map_state.health[index] > 0 else UI.EDGE
-		if practice and index == 1:
-			map_panel.draw_colored_polygon(PackedVector2Array([marker + Vector2(0, -5), marker + Vector2(5, 0),
-				marker + Vector2(0, 5), marker + Vector2(-5, 0)]), color)
-		else:
-			map_panel.draw_circle(marker, 3.5, color, true, -1, true)
+	_draw_map_frame(frame, MAP_LOOK if looking_away(map_state) else MAP_FRAME)
 	if map_state.has_balloon():
 		_draw_balloon_mark(_map_point(map_state.balloon))
+	var markers := _seat_markers()
+	# The seat on turn is drawn last so a close opponent never hides it, its ring or its arrow.
+	var order := [1, 0] if previous_active == 0 else [0, 1]
+	_draw_seat_mark(order[0], markers[order[0]])
+	if map_state.has_impact:
+		_draw_impact_mark(_map_point(map_state.impact))
+	_draw_seat_mark(order[1], markers[order[1]])
 	if map_state.phase == Rules.Phase.FLIGHT:
 		for flight in map_state.flights:
-			map_panel.draw_circle(_map_point(flight.position), 2.5, AMBER, true, -1, true)
-	map_panel.draw_rect(frame, Color(MAP_FRAME, 0.85), false, 1.0)
+			var at := _map_point(flight.position)
+			map_panel.draw_circle(at, 3.2, MAP_MARK_EDGE, true, -1, true)
+			map_panel.draw_circle(at, 2.2, MAP_SHOT, true, -1, true)
+
+
+## Camera frame: a dark band under a 2 px cream line with corner brackets, so its sides survive the 640 × 360 window.
+func _draw_map_frame(frame: Rect2, ink: Color) -> void:
+	map_panel.draw_rect(frame, Color(MAP_MARK_EDGE, 0.7), false, 3.5)
+	map_panel.draw_rect(frame, Color(ink, 0.9), false, 2.0)
+	var arm := 5.0
+	for corner: Vector2 in [frame.position, Vector2(frame.end.x, frame.position.y), frame.end, Vector2(frame.position.x, frame.end.y)]:
+		var out := Vector2(signf(corner.x - frame.get_center().x), signf(corner.y - frame.get_center().y))
+		map_panel.draw_line(corner, corner - Vector2(out.x * arm, 0), ink, 3.0)
+		map_panel.draw_line(corner, corner - Vector2(0, out.y * arm), ink, 3.0)
 	# Half-view tick on the frame's top and bottom, as the Gunny frame marks its centre.
 	for edge_y in [frame.position.y, frame.end.y]:
 		var mid := Vector2(frame.get_center().x, edge_y)
-		map_panel.draw_line(mid + Vector2(0, -2), mid + Vector2(0, 2), MAP_FRAME, 1.0)
+		map_panel.draw_line(mid + Vector2(0, -3), mid + Vector2(0, 3), ink, 1.5)
+
+
+## Impact point: a white X on a dark edge, unlike the round seat on turn's ring.
+func _draw_impact_mark(at: Vector2) -> void:
+	for width_color: Array in [[3.5, MAP_MARK_EDGE], [1.5, MAP_SHOT]]:
+		map_panel.draw_line(at + Vector2(-4, -4), at + Vector2(4, 4), width_color[1], width_color[0], true)
+		map_panel.draw_line(at + Vector2(-4, 4), at + Vector2(4, -4), width_color[1], width_color[0], true)
+
+
+## P1 is a circle and P2 a square (the practice target a diamond), each on a dark edge; colour only repeats it.
+func _draw_seat_mark(index: int, marker: Vector2) -> void:
+	var color: Color = UI.PLAYERS[index]
+	if previous_active == index:
+		# Pulsing ring around the seat on turn, as Gunny's own marker does; still when motion is reduced.
+		var beat := 0.0 if PortraitRig.reduced_motion else 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
+		map_panel.draw_arc(marker, 6.5 + 2.5 * beat, 0, TAU, 24, MAP_MARK_EDGE, 3.0, true)
+		map_panel.draw_arc(marker, 6.5 + 2.5 * beat, 0, TAU, 24, Color(color, 1.0 - 0.4 * beat), 1.5, true)
+		if map_state.phase == Rules.Phase.AIM and not (practice and index == 1):
+			var arrow := PackedVector2Array([marker + Vector2(0, -8), marker + Vector2(4, -13), marker + Vector2(-4, -13)])
+			map_panel.draw_polyline(arrow + PackedVector2Array([arrow[0]]), MAP_MARK_EDGE, 2.0, true)
+			map_panel.draw_colored_polygon(arrow, color)
+	color = color if map_state.health[index] > 0 else UI.EDGE
+	if practice and index == 1:
+		var diamond := func(radius: float) -> PackedVector2Array:
+			return PackedVector2Array([marker + Vector2(0, -radius), marker + Vector2(radius, 0),
+				marker + Vector2(0, radius), marker + Vector2(-radius, 0)])
+		map_panel.draw_colored_polygon(diamond.call(6.0), MAP_MARK_EDGE)
+		map_panel.draw_colored_polygon(diamond.call(4.8), color)
+	elif index == 1:
+		map_panel.draw_rect(Rect2(marker - Vector2(4.5, 4.5), Vector2(9, 9)), MAP_MARK_EDGE)
+		map_panel.draw_rect(Rect2(marker - Vector2(3.5, 3.5), Vector2(7, 7)), color)
+	else:
+		map_panel.draw_circle(marker, 5.0, MAP_MARK_EDGE, true, -1, true)
+		map_panel.draw_circle(marker, 4.0, color, true, -1, true)
+
+
+## Seat marks on the minimap. Seats closer than MAP_SEAT_GAP are spread sideways, left to right as on the field,
+## so the one off turn still shows beside the one on turn.
+func _seat_markers() -> Array:
+	var markers := [_map_point(map_state.fighter(0).get_center()), _map_point(map_state.fighter(1).get_center())]
+	var apart: Vector2 = markers[1] - markers[0]
+	if absf(apart.x) < MAP_SEAT_GAP and absf(apart.y) < MAP_SEAT_GAP:
+		var side := 1.0 if map_state.fighter(1).get_center().x >= map_state.fighter(0).get_center().x else -1.0
+		var push := (MAP_SEAT_GAP - absf(apart.x)) / 2.0 * side
+		markers[0] = _clamp_map(markers[0] - Vector2(push, 0))
+		markers[1] = _clamp_map(markers[1] + Vector2(push, 0))
+	return markers
+
+
+func _clamp_map(point: Vector2) -> Vector2:
+	return point.clamp(MAP_AREA.position + Vector2(2, 2), MAP_AREA.end - Vector2(2, 2))
+
+
+func _map_tooltip(full_name: String) -> String:
+	var lead := "%s  ·  " % full_name if not full_name.is_empty() else ""
+	return lead + "1 ô = 1/10 màn. Bấm hoặc kéo để xem chỗ khác trên sân. V: xem đối thủ hoặc quay về."
 
 
 func _map_point(point: Vector2, clamped := true) -> Vector2:
@@ -1735,6 +1962,18 @@ func _refresh_free_slot(state: Rules) -> void:
 	balloon_layer.queue_redraw()
 
 
+## The gold frame marks a free slot the seat can press now; a slot locked by another item keeps
+## its reward but shows only the padlock until the lock lifts (SD-02 4.4).
+func _free_frame_shown() -> bool:
+	return free_slot != null and free_slot.is_visible_in_tree() and not free_slot.disabled
+
+
+## Play again: drop reward lines still in the air from the last match.
+func clear_balloon_rewards() -> void:
+	balloon_rewards.clear()
+	balloon_layer.queue_redraw()
+
+
 ## A bullet picked the balloon at `canvas_point` (arena canvas coordinates): fly its item to the toolbar.
 func play_balloon_reward(canvas_point: Vector2, item: int, _seat: int) -> void:
 	var local := get_global_transform_with_canvas().affine_inverse() * canvas_point
@@ -1756,7 +1995,7 @@ func _draw_balloon_layer() -> void:
 	for reward in balloon_rewards:
 		landing = landing or reward.ms < BALLOON_POP_MS + BALLOON_FLIGHT_MS
 		_draw_balloon_reward(reward)
-	if free_slot != null and free_slot.is_visible_in_tree() and not landing:
+	if _free_frame_shown() and not landing:
 		var frame := Rect2(free_slot.global_position - balloon_layer.global_position, free_slot.size)
 		balloon_layer.draw_rect(frame.grow(2.5), Color(BALLOON_GOLD, 0.18), false, 1.5, true)
 		balloon_layer.draw_rect(frame.grow(1.25), Color(BALLOON_GOLD, 0.42), false, 1.0, true)

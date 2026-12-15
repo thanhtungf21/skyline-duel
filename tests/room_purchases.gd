@@ -82,7 +82,11 @@ func _run_case(entry: Array) -> void:
 	var after := Economy.balance(Profile.load_profile(), "gold")
 	var uses: Array = [{}, {}]
 	if arena.match_state.purchased_items:
-		uses = [arena.match_state.item_charges[0], arena.match_state.item_charges[1]]
+		# SD-02 4.3: the arena keeps the bag slot by slot; count each bought item over its slots.
+		for seat in 2:
+			for item: int in arena.match_state.bags[seat]:
+				if item >= 0:
+					uses[seat][item] = uses[seat].get(item, 0) + 1
 	print("| %s | %d | %d | %d | %d | %s | %s |" % [title, announced, before, after, before - after, _uses_text(uses[0]), _uses_text(uses[1])])
 	_check(before - after == announced, "%s: the wallet drops by the announced %d" % [title, announced])
 	for seat in 2:

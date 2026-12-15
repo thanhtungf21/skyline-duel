@@ -28,6 +28,8 @@ const SIDE := [["quest", "scroll", "Nhiệm vụ", "#4f8fd8"], ["event", "gift",
 	["ranking", "trophy", "Xếp hạng", "#9b6bd6"], ["friends", "friends", "Bạn bè", "#4fae5c"]]
 const NAVY := Color("#122a43")
 const BRASS := Color("#dca85c")
+## Share of the fitted size the character card draws its figure at (FigureStage.FIT_SHARE elsewhere).
+const PERSON_SHARE := 1.0
 
 var current_page := "home"
 ## Open pages, bottom first. Every page is a modal over the lobby: closing one shows the page
@@ -466,8 +468,9 @@ func _process(delta: float) -> void:
 
 
 func _draw_person() -> void:
-	# Same framing, parchment floor and rank light as the bag preview.
-	var fit := Stage.layout(Rect2(Vector2.ZERO, portrait.size))
+	# Same framing, parchment floor and rank light as the bag preview, but drawn at the full fitted
+	# size so the figure stands about 70% of the portrait high (playtest 2026-12-14, SD-02).
+	var fit := Stage.layout(Rect2(Vector2.ZERO, portrait.size), Stage.DEFAULT_MAX_SCALE, PERSON_SHARE)
 	Stage.disc(portrait, fit, Bag.BAG_PARCH, Bag.BAG_SLOT_EDGE)
 	Stage.draw(portrait, person_rig, fit, person_tier, {"hide_shadow": true})
 

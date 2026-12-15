@@ -165,6 +165,72 @@ Viền nâu ấm, mảng bóng rõ, ánh sáng từ trên trái và chi tiết v
 >
 > Sau khi duyệt cổng B, thay hình trong `dock_tile` bằng sprite đã duyệt và để Godot vẽ đĩa kem theo thông số đã duyệt. Giữ hành vi chuột, bàn phím và trạng thái của bốn nút. Dọn bốn glyph nếu phần còn lại của HUD không dùng chúng. Chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và xem lại render hai cỡ. Cập nhật bảng Màn hiện hành, tiến độ và bộ nhớ. Báo thay đổi và chờ trước khi commit.
 
+### Phân tích concept sảnh Gunny PC và mobile (2026-12-15)
+
+Ảnh: [Gunny PC](../../tham-chieu/sd-02/01-gunny-sanh-pc.png), [Gunny mobile](../../tham-chieu/sd-02/03-gunny-sanh-mobile.jpg). Phân tích qua `ui-flow`, theo [mẫu sáu mục](../workflow/ui-concept-analysis.md). Chỉ học cơ chế, không chép hình hay tên.
+
+#### 1. Thành phần
+
+Sảnh gồm ba lớp chồng nhau:
+
+| Lớp | Gồm |
+| --- | --- |
+| Nền | Một tranh lớn: đảo nổi, quảng trường, cây, thác, mây, trời. Chỗ đặt nhà chỉ có nền đất và bóng. |
+| Công trình | Mỗi phòng là một hình cắt riêng (Phòng Thi Đấu, Tiệm Rèn, Mê Cung, Lễ Đường…), tên chữ viền đậm đặt cạnh. |
+| HUD đè | Trên trái: avatar, cấp, tên, chỉ số. Trên phải: số dư các loại tiền, bánh răng. Cột phải: huy hiệu tròn minh họa (Hàng Ngày, Cộng Đồng, Tính Năng, Phúc Lợi, giải đấu). Cột trái: Thư, Cẩm Nang, mục tiêu 7 ngày. Thanh đáy: Shop, Túi, Pet, Nhiệm Vụ, Phụ Kiện, Bạn Bè, Thư. Bản PC thêm khung chat góc trái dưới. |
+
+#### 2. Chức năng
+
+- Rê chuột lên công trình: viền sáng vàng quanh hình cắt (thấy rõ ở Tiệm Rèn bản mobile). Bấm: vào phòng. Vùng bấm theo dáng nhà, không theo khung chữ nhật (đoán, vì nhà sát nhau mà không bấm nhầm).
+- HUD không cuộn theo bản đồ, luôn ở bốn góc. Mỗi nút là icon minh họa cộng nhãn viền; bấm mở bảng tương ứng.
+
+#### 3. So với Sảnh hiện tại
+
+| Chức năng trong concept | Skyline hiện tại | Lệch | Ghi chú |
+| --- | --- | --- | --- |
+| Nền + công trình tách lớp | `art/lobby_map.webp` + 9 hình cắt `art/lobby_map/`, vùng bấm và nhãn trong `ui/lobby_map.json` | Có sẵn | |
+| Sáng viền khi rê | `ui/lobby_building.gdshader` (`outline`), `lobby.gd` `_refresh`, `_pop` | Có sẵn | Thêm phóng 3% và thẻ "Vào" |
+| Phòng khóa | Cùng shader: bão hòa 40%, tối 15%, ổ khóa | Có sẵn | |
+| Thanh đáy icon minh họa | `Hud.dock_tile`, `art/ui/dock/` (4 nút) | Có sẵn | Ít nút hơn vì chưa có tính năng |
+| Cột phải icon minh họa | `Hud.round_button` vẽ glyph bằng code (Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè, đều khóa) | **Khác** | Đang vẽ tay, [brief](../../captures/2026-12-15/side-icon/BRIEF.md) |
+| Cột trái (Thư, Cẩm nang) | Chưa có | Thiếu | Làm khi có tính năng |
+| Khung chat | Chưa có | Không làm | Chờ mạng SD-06 |
+
+#### 4. Dựng đồ họa
+
+Nền và công trình là tranh raster vẽ riêng, xếp lớp theo chiều sâu (nhà thấp hơn trên màn hình vẽ sau). Viền sáng và làm xám do engine làm trên alpha của hình cắt, nên hình cắt phải sạch mép. Tên phòng và nhãn nút là chữ engine (font + viền), không vẽ sẵn vào tranh. Icon HUD là sprite minh họa riêng. Skyline làm giống vậy; icon cột phải đi qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
+
+#### 5. Màu và phong cách
+
+Tranh sáng, bão hòa cao, viền nâu tối, bóng một lớp, sáng từ trên trái. Nhãn chữ kem hoặc trắng viền nâu dày. HUD nền tối trong mờ để không tranh màu với đảo. Skyline giữ tông ấm hơn và nhãn Baloo 2 viền `#3b2414`.
+
+#### 6. Prompt sửa theo concept
+
+> Đọc `captures/2026-12-15/side-icon/BRIEF.md`. Làm cổng A cho bốn icon cột phải Sảnh (Nhiệm vụ, Sự kiện, Xếp hạng, Bạn bè): dùng lại đoạn phong cách chung trong `captures/2026-12-09/dock-icon/out/PROMPTS.md`, trình tờ cỡ thật có bản màu và bản xám khóa, ghép cột thử hai phương án (icon trần, huy hiệu tròn) ở 960×540 và 640×360. Không sửa `art/`, `ui/`. Dừng chờ duyệt.
+
+#### Thanh dock trên các trang (đối chiếu DDTank41)
+
+DDTank41 (`7fcb552`, `Source Flash/src/`) dùng **một** `MainToolBar` (Cửa hàng, Túi, Thư, Nhiệm vụ, Bạn bè, Cài đặt, Kênh, Quay lại) làm lối tắt ở góc phải dưới. Màn nào cần thì gọi `MainToolBar.Instance.show()` khi vào và `hide()` khi rời; trong từng màn chỉ khóa bớt nút.
+
+| Màn | DDTank41 | Skyline | Lệch |
+| --- | --- | --- | --- |
+| Sảnh | Hiện (`hall/HallStateView.as:262`) | Hiện, góc phải dưới | Có sẵn |
+| Cửa hàng | Hiện, khóa nút Túi (`shop/ShopController.as:250`, `MainToolBar.setShopState`) | Hiện ở dải đáy, nút Cửa hàng sáng (2026-12-15) | Có sẵn, khác: bấm Túi chuyển sang Túi thay vì khóa |
+| Túi | Là khung nổi trên màn đang mở, thanh vẫn còn | Hiện ở dải đáy, nút Túi sáng (2026-12-15) | Có sẵn |
+| Nhân vật, Xưởng, Cài đặt | (Xưởng: `setStoreEnableFalse` khóa Túi) | Hiện, nút đang mở sáng | Có sẵn |
+| Danh sách phòng | Hiện (`roomList/pvpRoomList/RoomListController.as:231`) | Chưa có màn này | Chờ SD-06 |
+| Phòng chờ | Hiện (`room/view/states/BaseRoomState.as:48`). Khi đã Sẵn sàng hoặc phòng bắt đầu: khóa Túi, Cửa hàng, Thư, Cài đặt, Quay lại (`setRoomStartState`, gọi ở `BaseRoomView.as:433`, `:616`); hủy thì mở lại (`enableAll`) | Hiện ở góc trái dưới, trang mở đè lên Phòng; khóa khi tìm hoặc đếm vào trận ([SD-02 pha 5](room-rework.md#bố-cục-ghế-theo-concept-a-và-thanh-thao-tác-nhanh-sd-02-pha-5-2026-12-15)) | Có sẵn |
+| Tải trận, trong trận | Ẩn (`roomLoading/RoomLoadingState.as:37`, `game/view/GameViewBase.as:149`) | Ẩn | Có sẵn |
+
+**Dock dùng chung (2026-12-15, phương án "chừa dải đáy").** Một bộ dock trong `ui/player_menu.gd` phục vụ cả Sảnh và Phòng (`compact`, `dock_origin`). Túi và Cửa hàng không còn ẩn dock: cả hai trang kết thúc ở y 482 (khung 960×540), dock giữ tọa độ x của màn, xuống `FULL_DOCK_Y` 484 và thu `FULL_DOCK_SCALE` 0,85 để nhãn nằm trong màn hình (`_place_dock`). Để chừa dải đáy:
+
+- Túi: cửa sổ `Rect2(16, 8, 928, 474)` (trước `Rect2(16, 26, 928, 488)`), bảng chỉ số thấp 120 px, hàng chỉ số cách 52, thanh cách 30. Lưới đồ cuộn nên chỉ thấy ít hơn khoảng một phần ba hàng.
+- Cửa hàng: hai cửa sổ cao 460 (trước 510). Lưới Nổi bật 3 hàng × 2 (`PAGE_SIZE` 6, trước 8). Mua nhiều giữ 5 hàng, mỗi hàng 76 px (`BULK_STEP`). Phòng thử: sân thử 174, ô thử cách 56, giỏ 150, nút Về sảnh/Mua cao 36.
+
+Kiểm: `ui_smoke` (dock hiện trên Cửa hàng, bốn ô trong dải y 480–540, nút Cửa hàng sáng, bánh răng ẩn), `room_dock` và các test khác đạt; `combat_item_gallery` và `avatar_layers` lỗi sẵn trên `dev`. Ảnh `tools/captures/sd02_dock_chung.gd` (Sảnh và Phòng, mỗi trang, 960 và 640).
+
+Khi tích hợp (sau cổng B): `round_button` vẽ texture `art/ui/side/side_<khóa>.png` thay `glyph`; nút khóa dùng `ui/grayscale.gdshader`, giữ ổ khóa, nhãn mờ, thẻ "Sắp có", bàn phím và `accessibility_name`. Khi tính năng mở thì bỏ shader và ổ khóa.
+
 ### Sảnh chibi tối giản (đã thay)
 
 Sảnh dùng phương án chibi tối giản đã duyệt. Đảo chính có đấu trường và thác nước, cầu đá nối sang nhà tập với bia trên đảo nhỏ. Tranh dùng nét cọ mềm, mái đất nung và ánh sáng ấm. Vùng nền kem bên trái đặt tiêu đề serif và nhân vật P1 mặc bộ đã lưu.

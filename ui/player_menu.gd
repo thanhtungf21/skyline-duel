@@ -37,6 +37,11 @@ var compact := false
 ## Where the Nhân vật tile stands; the other dock tiles follow it to the right.
 var dock_origin := Vector2(660, 464)
 const DOCK_STEP := 74.0
+## Túi and Cửa hàng end at y 482 (equipment.gd BAG_WINDOW, shop_panel.gd); the dock stays on them in the
+## strip below, shrunk so its captions fit, like the DDTank41 MainToolBar over its shop (SD-02, 2026-12-15).
+const FULL_PAGES := ["bag", "shop"]
+const FULL_DOCK_SCALE := 0.85
+const FULL_DOCK_Y := 484.0
 var current_page := "home"
 ## Open pages, bottom first. Every page is a modal over the lobby: closing one shows the page
 ## under it (Bag over Person, Workshop over Bag), and closing the last returns to the lobby as it was.
@@ -193,6 +198,21 @@ func _build_toolbar() -> void:
 	toolbar["settings"] = settings
 
 
+## Normal place and size over the lobby, the room and the windowed pages; on Túi and Cửa hàng the
+## dock keeps its x and moves down into the strip under the page at FULL_DOCK_SCALE.
+func _place_dock(full_screen: bool) -> void:
+	var scale := FULL_DOCK_SCALE if full_screen else 1.0
+	var origin := Vector2(dock_origin.x, FULL_DOCK_Y) if full_screen else dock_origin
+	toolbar_panel.position = origin + Vector2(-14, 16) * scale
+	toolbar_panel.scale = Vector2.ONE * scale
+	var tiles: Array[Control] = [person_tile]
+	for entry in DOCK:
+		tiles.append(toolbar[entry[0]])
+	for index in tiles.size():
+		tiles[index].position = origin + Vector2(DOCK_STEP * index - 12, 0) * scale
+		tiles[index].scale = Vector2.ONE * scale
+
+
 func _draw_identity() -> void:
 	var center := Vector2(32, 32)
 	var hot := Hud.is_hot(identity) or current_page == "person"
@@ -257,19 +277,15 @@ func _show(page: String) -> void:
 	var on_island := page in ["home", "person"]
 	identity.visible = page == "home"
 	guest_plate.visible = page == "home"
-	var full_screen := page in ["bag", "shop"]
+	var full_screen := page in FULL_PAGES
 	for chip in wallet_chips:
 		chip.visible = not full_screen
 	for key in side_buttons:
 		side_buttons[key].visible = on_island
 	hint.hide()
-	var dock_visible := not full_screen
-	toolbar_panel.visible = dock_visible
-	person_tile.visible = dock_visible
+	_place_dock(full_screen)
 	person_tile.set_pressed_no_signal(page == "person")
 	person_tile.queue_redraw()
-	for key in toolbar:
-		toolbar[key].visible = dock_visible
 	# The shop panel reaches the top edge; its × would sit under the gear.
 	toolbar.settings.visible = page not in ["bag", "shop"]
 	if compact:

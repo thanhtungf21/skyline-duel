@@ -29,6 +29,7 @@ Vị trí định hướng ở khung 960×540: Phòng giữ ghế x≈30–374, 
 | 3 | SD-12 GM-1 | Hiện số lượt và dự báo Delay dựa trên MatchRules | Dùng vùng HUD đã chốt ở pha 2 |
 | 4 | SD-12 GM-11 · SD-07 | Làm rõ minimap/camera và trạng thái đạo cụ trong trận | Sau pha 2. Kiểm cả trạng thái Q7 đã tích hợp |
 | 5 | SD-02 | Hoàn thiện chữ, vân, viền và nút từ bộ hình đã duyệt | Sau khi chơi thử bố cục. Có thể dời khỏi mốc gameplay |
+| 6 | SD-02 · SD-15 | Một thanh dock chung trên Sảnh, Phòng và các trang Túi, Cửa hàng, Xưởng, Nhân vật | Sau pha 5 (dock trong Phòng). Không cần hình mới |
 
 Đề xuất đưa **pha 1–3** vào mốc chơi thử desktop kế tiếp. Pha 4 cải thiện khả năng quan sát trong trận sau khi luồng chính đã đọc được. Pha 5 chỉ bắt đầu khi có vấn đề mỹ thuật cụ thể được duyệt từ bản chơi thử. [Mốc chơi thử](README.md#mốc-chơi-thử)
 
@@ -88,6 +89,39 @@ Vị trí định hướng ở khung 960×540: Phòng giữ ghế x≈30–374, 
 - [ ] **5.1 · Cổng A nếu có hình mới.** Trình concept đủ cơ chế, có trạng thái thường, đang chọn, sẵn sàng và khóa. So hai cỡ với bản hiện tại. Dừng chờ duyệt trước khi dựng ingame.
 - [ ] **5.2 · Cổng B nếu có hình mới.** Đưa bản nháp Godot vào `captures/`. Rà chữ trên gỗ/giấy và nền sáng/tối, khoảng chữ, mép vát khi khung đổi cỡ, độ nét icon và trạng thái focus. Dừng chờ duyệt trước khi tích hợp asset.
 - [ ] **5.3 · Kiểm bản tích hợp.** Bố cục, vùng bấm và cách diễn đạt trạng thái tiếp tục qua các ca pha 1–4. Nhận ra trạng thái chọn và khóa khi nhìn thang xám. Nếu thay cách dựng màn, dọn mã, test và kịch bản chụp đã bị thay, cập nhật bảng màn hiện hành. [Quy trình thay giao diện](../workflow/ui-refactor.md)
+
+## Pha 6 — Thanh dock chung trên các trang
+
+Viết ngày 2026-12-15. Mục tiêu là người chơi luôn có cùng một lối tắt Nhân vật · Túi · Cửa hàng · Xưởng ở đáy màn, dù đang ở Sảnh, Phòng hay đang mở một trang. Như vậy họ chuyển thẳng từ Cửa hàng sang Túi mà không phải đóng trang về Sảnh. Pha này chỉ sửa code và dùng lại ô dock cùng icon trong `art/ui/dock/`, nên không qua hai cổng duyệt. Nút Thư, Nhiệm vụ và Bạn bè không thêm vì các tính năng đó đang đóng băng. [Ưu tiên gameplay](README.md#đã-chốt)
+
+**Đối chiếu DDTank41** (repo `7fcb552`, `Source Flash/src/`). DDTank41 chỉ có một `MainToolBar` ở góc phải dưới. Màn nào cần thanh này thì gọi `MainToolBar.Instance.show()` khi vào, `hide()` khi rời, và chỉ khóa bớt nút bên trong từng màn.
+
+| Màn | DDTank41 | Skyline trên `dev` `ffe9224` | Việc |
+| --- | --- | --- | --- |
+| Sảnh | Hiện (`hall/HallStateView.as:262`) | Hiện, `PlayerMenu` có `dock_origin` (660, 464) | Giữ |
+| Cửa hàng | Hiện, khóa nút Túi (`shop/ShopController.as:250`, `MainToolBar.setShopState`) | **Ẩn** dock và số dư (`player_menu.gd` `_show`, `full_screen`) | Hiện dock |
+| Túi | Khung nổi trên màn đang mở, thanh vẫn còn | **Ẩn** dock | Hiện dock |
+| Xưởng, Nhân vật | Xưởng khóa Túi (`setStoreEnableFalse`) | Hiện, ô của trang đang mở sáng | Giữ |
+| Phòng chờ | Hiện (`room/view/states/BaseRoomState.as:48`). Khi đã Sẵn sàng hoặc phòng bắt đầu thì khóa Túi, Cửa hàng, Thư, Cài đặt, Quay lại (`setRoomStartState`, gọi ở `BaseRoomView.as:433`, `:616`). Hủy thì mở lại (`enableAll`) | Hiện từ pha 5 (`compact`, `dock_origin` (40, 444)), khóa khi đang tìm hoặc đếm vào trận | Giữ, ghi lý do khóa |
+| Tải trận, trong trận | Ẩn (`roomLoading/RoomLoadingState.as:37`, `game/view/GameViewBase.as:149`) | Ẩn | Giữ |
+
+**Phạm vi.** `ui/player_menu.gd` (đặt và ẩn hiện dock theo trang), `ui/equipment.gd` và `ui/shop_panel.gd` (chừa dải dưới cho dock), `ui/hub.gd` (khóa trong Phòng), `ui/lobby_hud.gd` (`dock_tile` khi thu nhỏ). Hướng đang thử ở nhánh `sd-02/dock-chung`: Túi và Cửa hàng kết thúc ở y 482, dock giữ x và hạ xuống dải dưới ở tỉ lệ 0,85.
+
+**Đã chốt (người dùng, 2026-12-15).**
+
+1. **Cửa hàng không khóa ô Túi**, khác DDTank41. Bấm Túi thì Túi thay Cửa hàng theo `open_from_dock`. Cửa hàng đã có Phòng thử riêng nên không cần chặn.
+2. **Phòng không khóa dock khi P2 đã Chuẩn bị**, vì các trang dock chỉ sửa hồ sơ P1 và không đổi cấu hình P2 đã xác nhận. Vẫn khóa khi đang tìm trận và đếm vào trận.
+3. **Bấm lại ô của trang đang mở thì đóng trang đó**, giống bấm ×.
+
+- [x] **6.1 · Một dock, một thứ tự.** Sảnh, Phòng và mọi trang mở từ hai màn đó đều có Nhân vật · Túi · Cửa hàng · Xưởng theo cùng thứ tự. Cài đặt chỉ có ở Sảnh. Trong một màn, dock không đổi x khi mở hay đóng trang. Ẩn khi tải trận và trong trận.
+- [x] **6.2 · Không đè trang.** Ở Túi và Cửa hàng, dock nằm trong dải dưới trang, không chồng vùng bấm của trang (nút ×, ô đồ, nút Mua, Trang bị) ở 960×540 và 640×360. Số dư ở Túi và Cửa hàng vẫn đọc được trong trang.
+- [x] **6.3 · Đang mở và chuyển trang.** Ô của trang trên cùng sáng. Bấm lại ô đó thì đóng trang như bấm ×. Bấm ô khác thì thay trang trên cùng theo `open_from_dock`, Nhân vật vẫn là đáy chồng. Ở Cửa hàng, ô Túi vẫn bấm được. Đóng trang cuối thì về đúng Sảnh hoặc Phòng như lúc mở. Phòng đọc lại vũ khí, ngoại hình, HP và ví.
+- [x] **6.4 · Khóa có lý do.** Ô bị khóa nhận ra được khi xem thang xám (mờ và ổ khóa, không chỉ đổi màu). Rê chuột hoặc focus vào ô khóa thì hiện lý do, ví dụ "Đang tìm trận". Bấm ô khóa không mở trang và không bắt đầu trận. Ở Phòng, dock chỉ khóa khi đang tìm trận và đếm vào trận, P2 đã Chuẩn bị thì vẫn mở.
+- [x] **6.5 · Đọc và bấm được ở 640×360.** Chú thích dưới icon không cắt chữ ở tỉ lệ 0,85. Vùng bấm mỗi ô tối thiểu 39×35 px ở 640×360, tương đương 70×62 × 0,85 ở 960×540.
+- [x] **6.6 · Bàn phím.** Tab và mũi tên đi qua dock theo thứ tự trái sang phải, viền focus thấy được trên gỗ, giấy và nền tối. Enter mở trang của ô có focus. Esc đóng trang trên cùng, và Esc khi không có trang thì ra như trước (Phòng về Sảnh). Enter khi có trang mở không bấm nút chính của Phòng.
+- [x] **6.7 · Kiểm thử và ảnh.** Mở rộng `tests/room_dock.gd`, thêm test cho dock trên từng trang của Sảnh: dock hiện, đúng thứ tự, không giao vùng bấm của trang, ô đang mở sáng, ô khóa không mở. Chạy `ui_smoke` và các test Phòng, Túi, Cửa hàng. Chụp bằng `tools/captures/sd02_dock_chung.gd` ở hai cỡ, ảnh nghiệm thu đưa vào `screenshots/sd-02/pha-6-dock-chung/`. Sửa mục "Thanh dock trên các trang" trong [HUD và Sảnh](../design/hub-and-hud.md) theo kết quả, gồm dòng Phòng chờ đã có dock từ pha 5.
+
+**Kết quả (2026-12-15).** Đạt 6.1–6.7 bằng test và ảnh, chưa chơi thử. 6.1–6.2 ở `39b82da` (nhánh `sd-02/dock-chung`), 6.3–6.7 ở nhánh `sd-02/dock-pha-6`. `dock_pages` và `room_dock` đạt, thử tắt hai tính năng mới thì hai test báo lỗi. Mép trái dock giữ nguyên khi thu 0,85; các ô dịch vào trong. [Hành vi dock](../design/hub-and-hud.md#thanh-dock-trên-các-trang-đối-chiếu-ddtank41) · [Ảnh](../../screenshots/sd-02/pha-6-dock-chung/)
 
 ## Phiếu bàn giao mỗi pha
 

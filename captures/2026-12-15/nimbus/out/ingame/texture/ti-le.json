@@ -1,0 +1,108 @@
+{
+  "512": {
+    "layers": [
+      {
+        "name": "nimbus_lam",
+        "bounds_alpha25": [
+          41,
+          41,
+          471,
+          471
+        ],
+        "width_ratio": 0.83984375,
+        "height_ratio": 0.83984375
+      },
+      {
+        "name": "nimbus_la",
+        "bounds_alpha25": [
+          40,
+          40,
+          472,
+          472
+        ],
+        "width_ratio": 0.84375,
+        "height_ratio": 0.84375
+      },
+      {
+        "name": "nimbus_do_vanh",
+        "bounds_alpha25": [
+          30,
+          30,
+          482,
+          482
+        ],
+        "width_ratio": 0.8828125,
+        "height_ratio": 0.8828125
+      },
+      {
+        "name": "nimbus_do_an",
+        "bounds_alpha25": [
+          100,
+          110,
+          412,
+          402
+        ],
+        "width_ratio": 0.609375,
+        "height_ratio": 0.5703125
+      }
+    ],
+    "tier_visible_ratio": [
+      0.83984375,
+      0.84375,
+      0.8828125
+    ]
+  },
+  "256": {
+    "layers": [
+      {
+        "name": "nimbus_lam",
+        "bounds_alpha25": [
+          20,
+          20,
+          236,
+          236
+        ],
+        "width_ratio": 0.84375,
+        "height_ratio": 0.84375
+      },
+      {
+        "name": "nimbus_la",
+        "bounds_alpha25": [
+          20,
+          20,
+          236,
+          236
+        ],
+        "width_ratio": 0.84375,
+        "height_ratio": 0.84375
+      },
+      {
+        "name": "nimbus_do_vanh",
+        "bounds_alpha25": [
+          16,
+          16,
+          240,
+          240
+        ],
+        "width_ratio": 0.875,
+        "height_ratio": 0.875
+      },
+      {
+        "name": "nimbus_do_an",
+        "bounds_alpha25": [
+          50,
+          55,
+          205,
+          200
+        ],
+        "width_ratio": 0.60546875,
+        "height_ratio": 0.56640625
+      }
+    ],
+    "tier_visible_ratio": [
+      0.84375,
+      0.84375,
+      0.875
+    ]
+  }
+}

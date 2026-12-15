@@ -1,0 +1,50 @@
+[
+  {
+    "avatars": 0,
+    "canvas_draw_calls": 0,
+    "scale": 2.0,
+    "tier": 0
+  },
+  {
+    "avatars": 1,
+    "canvas_draw_calls": 1,
+    "scale": 2.0,
+    "tier": 1
+  },
+  {
+    "avatars": 1,
+    "canvas_draw_calls": 1,
+    "scale": 2.0,
+    "tier": 2
+  },
+  {
+    "avatars": 1,
+    "canvas_draw_calls": 2,
+    "scale": 2.0,
+    "tier": 3
+  },
+  {
+    "avatars": 8,
+    "canvas_draw_calls": 1,
+    "scale": 2.0,
+    "tier": 1
+  },
+  {
+    "avatars": 8,
+    "canvas_draw_calls": 1,
+    "scale": 2.0,
+    "tier": 2
+  },
+  {
+    "avatars": 8,
+    "canvas_draw_calls": 16,
+    "scale": 2.0,
+    "tier": 3
+  },
+  {
+    "avatars": 1,
+    "canvas_draw_calls": 2,
+    "scale": 4.0,
+    "tier": 3
+  }
+]

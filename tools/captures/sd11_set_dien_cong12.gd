@@ -20,7 +20,7 @@ const BAG_CELL := Vector2(150, 190)
 const PLAY_CELL := Vector2(150, 104)
 const BACKGROUND := Color(1, 0, 1)
 
-# Name, then per-version settings (segs = kinks, forks = twigs). "old" draws the current lightning from gear_rank.gd.
+# Name, then per-version settings (segs = kinks, forks = twigs). "old" draws the lightning kept in gear_rank.gd (GearRank.lightning).
 const VERSIONS := [
 	{"name": "Hiện tại", "old": true},
 	{"name": "B · vừa", "count": 3, "period": 0.65, "skip": 0.15, "ax0": 0.06, "ax1": 0.12, "lean0": 0.0, "lean1": 0.6,
@@ -44,17 +44,17 @@ class Sheet extends Node2D:
 			draw_rect(Rect2(origin, cell.size), cell.fill)
 			var fit: Dictionary = Stage.layout(Rect2(Vector2.ZERO, cell.size), cell.max_scale)
 			fit.feet += origin
-			var h: float = Stage.LIGHT_UNIT * fit.scale
+			# Figure height the lightning is sized from (the former FigureStage.LIGHT_UNIT).
+			var h: float = 50.0 * fit.scale
 			var t: float = cell.time
 			if cell.fill_disc:
 				Stage.disc(self, fit, Color("#e8d9b0"), Color("#b09468"))
 			var version: Dictionary = cell.version
 			if version.get("old", false):
-				GearRank.figure_aura(self, fit.feet, h, 3, t, false)
+				GearRank.lightning(self, fit.feet, h, t, false)
 				cell.rig.draw(self, fit.feet, 1.0, 26.0, fit.scale, {"hide_shadow": true})
-				GearRank.figure_aura(self, fit.feet, h, 3, t, true)
+				GearRank.lightning(self, fit.feet, h, t, true)
 			else:
-				GearRank._ground_light(self, fit.feet, h, 3, t)
 				arcs(self, fit.feet, h, t, false, version)
 				cell.rig.draw(self, fit.feet, 1.0, 26.0, fit.scale, {"hide_shadow": true})
 				arcs(self, fit.feet, h, t, true, version)

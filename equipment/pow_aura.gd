@@ -6,7 +6,7 @@ extends RefCounted
 ## `MatchRules.rage[seat] == MAX_RAGE` and passes `strength` (0..1, eased in and out by the caller); the
 ## aura goes when the Pow shot spends the bar. No rule reads this file. Reference: tham-chieu/sd-11/11-*.png and 12-*.png; Gunny Java 7.9.22 `65a65c7`,
 ## `client/src/PhoneCanvas.java` (`hudPowAura` drawn behind the unit while rage is full).
-## Call with front = false before the rig and front = true after it, like `GearRank.figure_aura`.
+## Call with front = false before the rig and front = true after it, like `GearRank.lightning`.
 const LightningBolt = preload("res://equipment/lightning_bolt.gd")
 
 const GOLD := Color("#ffc21f")

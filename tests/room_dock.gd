@@ -49,7 +49,10 @@ func _check_seats() -> void:
 	room._select_mode(SINGLE)
 	await process_frame
 	var host: Control = room.seat_cards[0]
-	_check(host.size == Hub.ROOM_SEATS[0].size and host.size.y > 300.0, "Trận đơn: the host stands in one tall card")
+	_check(host.size == Hub.ROOM_SEATS[0].size and host.size.y > 240.0, "Trận đơn: the host stands in one tall card")
+	var row: Array = room.seat_cards.filter(func(card: Control) -> bool: return card.visible)
+	_check(row.size() == 4 and row.all(func(card: Control) -> bool: return card.position.y == host.position.y),
+		"Trận đơn: the four seats stand in one row, as in Gunny")
 	_check(host.get_node("Host").visible and host.get_node("Host").text == "Chủ phòng", "The host tag reads 'Chủ phòng'")
 	_check(host.get_node("Name").text == "Khách P1 (bạn)", "The host is named as on the lobby plate")
 	var badge: Control = host.get_node("Weapon")
@@ -58,7 +61,12 @@ func _check_seats() -> void:
 	room.guest_ready_button.pressed.emit()
 	await process_frame
 	var guest: Control = room.seat_cards[room.state.seat_of(Room.GUEST)]
-	_check(guest.get_node("Ready").visible and guest.get_node("Ready").text == "Đã chuẩn bị", "Ready P2 reads 'Đã chuẩn bị'")
+	_check(room.guest_ready_button.get_parent() == guest and room.guest_ready_button.text == "Đã chuẩn bị"
+		and room.switch_team_button.get_parent() == guest and not guest.get_node("Ready").visible,
+		"Ready P2 reads 'Đã chuẩn bị' on its own seat card, next to Đổi đội")
+	for tile in room.player_menu.dock_tiles():
+		for button: Button in [room.guest_ready_button, room.switch_team_button]:
+			_check(not tile.get_global_rect().intersects(button.get_global_rect()), "The dock clears P2's buttons")
 	_check(guest.get_node("Name").text == "Khách P2", "P2 is Khách P2")
 
 

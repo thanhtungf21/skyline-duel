@@ -70,7 +70,7 @@ func _check_text_sizes(size: Vector2i) -> void:
 		["P2 HP", hud.seat_hp_labels[1], hud.seat_hp_labels[1].get_theme_font_size("font_size")],
 		["dock HP", hud.dock_bars[0], DockArt.METER_VALUE_FONT],
 		["angle", hud.angle_label, hud.angle_label.get_theme_font_size("font_size")],
-		["% power", hud.power_strip, DockArt.RULER_CHIP_FONT],
+		["ruler numbers", hud.power_strip, DockArt.RULER_NUMBER_FONT],
 	]
 	for readout in readouts:
 		var px := _px(readout[1], readout[2])
@@ -123,15 +123,14 @@ func _check_areas(size: Vector2i) -> void:
 		var box: Rect2 = target.get_global_rect()
 		_check(_hovered(box.get_center()) == target, "%s: the mouse over %s lands on it" % [size, label])
 		_check(_hovered(box.position + Vector2(-4, box.size.y * 0.5)) != target, "%s: %s does not reach past its left edge" % [size, label])
-	# Ruler: the lower part charges, releasing fires.
+	# Ruler (GM-17): holding the mouse on the track only moves the mark; Space charges.
 	var bar: Vector2 = hud.power_strip.get_global_transform() * hud.POWER_BAR.get_center()
 	_mouse(bar, true)
 	await _frames(20)
-	_check(arena.power > 0.0, "%s: holding the ruler charges" % size)
+	_check(arena.power == 0.0, "%s: holding the ruler does not charge" % size)
 	_mouse(bar, false)
 	await _frames(1)
-	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "%s: releasing the ruler fires" % size)
-	await _wait_aim()
+	_check(arena.match_state.phase == Rules.Phase.AIM, "%s: releasing the ruler does not fire" % size)
 	# The number row sets the mark without charging.
 	var row: Vector2 = hud.power_strip.get_global_transform() * Vector2(lerpf(hud.POWER_SCALE.position.x, hud.POWER_SCALE.end.x, 0.4), 6)
 	await _mouse_click(row)

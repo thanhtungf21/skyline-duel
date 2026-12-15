@@ -102,7 +102,9 @@ static func round_button(parent: Control, center: Vector2, glyph_name: String, c
 
 ## Bare painted dock icon with its caption overlapping the foot (bottom-right dock).
 ## No tile or disc: the art carries its own dark outline, like the reference lobby.
-static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, caption: String, _color: Color) -> Button:
+## A glyph without painted art (Nhiệm vụ, Bạn bè until their icons pass the gates) draws as a coloured
+## disc in the same 46 px footprint.
+static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, caption: String, color: Color) -> Button:
 	var node := bare_button(parent, Rect2(origin - Vector2(12, 0), Vector2(70, 62)), caption)
 	var label := outlined(node, Rect2(-4, 42, 78, 22), caption, 16, CREAM, 7)
 	node.draw.connect(func() -> void:
@@ -114,7 +116,12 @@ static func dock_tile(parent: Control, origin: Vector2, glyph_name: String, capt
 		var size := 48.0 if hot else 46.0
 		# Locked: faded art, a lock and a muted caption, so it reads without colour (SD-02 phase 6).
 		var tint := Color(1, 1, 1, 0.42) if node.disabled else Color.WHITE
-		node.draw_texture_rect(DOCK_ICONS[glyph_name], Rect2(center - Vector2(size, size) / 2.0, Vector2(size, size)), false, tint)
+		if DOCK_ICONS.has(glyph_name):
+			node.draw_texture_rect(DOCK_ICONS[glyph_name], Rect2(center - Vector2(size, size) / 2.0, Vector2(size, size)), false, tint)
+		else:
+			disc(node, center, size * 0.45, GOLD if hot else BRASS, 2.2)
+			disc(node, center, size * 0.37, color.lightened(0.12) if hot else color, 1.4)
+			glyph(node, glyph_name, center, 1.2)
 		if node.disabled:
 			lock_badge(node, center + Vector2(17, -14), 9.0)
 		if node.has_focus():

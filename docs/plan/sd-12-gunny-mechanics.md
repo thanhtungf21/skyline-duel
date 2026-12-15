@@ -528,3 +528,23 @@ HUD dưới có mặt số góc và Bay, thước lực, HP, Thể lực và N�
 | GM-16.4 | Trúng người vẫn nổ tại điểm chạm thân như DDTank41 (`Living.CollidedByObject` gọi `Bomb()`). Không đổi bán kính hố, nên trúng ngực hoặc đầu (điểm nổ cao hơn chân từ 0,8 × bán kính) không đào xuống đất. |
 
 **Nghiệm thu.** `tests/match_rules_items.gd`: hố Sấm Sét trên sàn Bến Mây rộng 48 px và sâu 19 px (không còn 24), nhân vật đứng giữa hố hạ xuống khoảng 19 px; hố Lu Gạch vẫn sâu 24 px. Ba lớp hình khớp mặt cắt: `skyport_art.gd` (vẽ từ cột va chạm), `image_map_art.gd` (khoét ảnh đất) và `rainbow.gdshader`. Ảnh chụp nháp: `captures/2026-12-14/sam-set-pow-b/ho-nong-08/so-sanh-ho-nong-08.png`. Luật: [kiến trúc luật, Hình học](../rules/architecture.md).
+
+## GM-17 · Góc, lực và thước lực theo DDTank41
+
+**Chốt 2026-12-15, đang làm trên nhánh `sd-12/gm17-luc-goc` (worktree `../skyline-duel-luc`).** Người dùng duyệt bốn cơ chế và hướng hình A (sát DDTank41). Có thể đổi sang tông Sảnh sau. Nguồn: DDTank41 `7fcb552`, `Source Flash/src/game/view/EnergyView.as`, `game/view/arrow/ArrowView.as`, `game/model/LocalPlayer.as` (`calcBombAngle`), `ddt/manager/GameInSocketOut.as` (`sendGameCMDShoot`), `room/model/WeaponInfo.as`, asset `game.swf` và bố cục `FlashSV1/ui/vietnam/xml/game.xml`.
+
+| Mã | Quyết định |
+| --- | --- |
+| GM-17.1 | Lực tăng hoặc giảm đúng 1% mỗi 0,04 giây (`SHOOT_FORCE_STEP` 20/2000 mỗi khung, giả định client Flash 25 khung/giây như bước bay 0,04 giây). Đầy sau 4,0 giây, dội ngược, về 0% thì mất lượt. Lực bắn luôn là số nguyên %, tốc độ đầu `20 × %`. |
+| GM-17.2 | Đổi góc: bấm đổi 1° ngay; giữ 0,1 giây (`ANGLE_NEXTCHANGE_TIME`) rồi mỗi 0,04 giây thêm 1° (25°/giây). Thay nhịp 0,23/0,115 giây của phản hồi chơi thử 2026-12-14. |
+| GM-17.3 | Phím: W/S chỉnh góc như ↑/↓, A/D đi như ←/→ (Ctrl+D vẫn là công cụ admin). Đổi gió ở phòng tập chuyển sang G. Chỉ Space tích lực; bấm hoặc kéo trên thước chỉ dời mốc, chuột phải xóa mốc. Giữ Space lúc đang đi thì chờ dừng đi mới tích (`!isMoving`). |
+| GM-17.4 | Góc ngắm là góc súng so với thân. Góc bắn = góc súng ∓ độ nghiêng thân (`ground_contact`), rồi cắt phần lẻ góc thế giới về 0 như `int` của gói tin. Hướng phải: `−int(nghiêng − góc)`; hướng trái: `int(nghiêng + góc − 180) + 180`. Giới hạn góc của vũ khí áp lên góc súng. Mặt số HUD hiện góc súng; vòng ngắm trên sân xoay theo thân nên kim chỉ đúng hướng bay. |
+| GM-17.5 | Thước lực hướng A: khung tối viền bạc, chữ "Lực" lớn bên trái, số 0–100 mỗi 10 phía trên rãnh (cỡ 18 để đạt 10 px ở 640×360), dải đang tích vàng sang cam, phát trước là lớp đỏ trong suốt phủ lên trên cả lượt, vạch treo từ mép trên mỗi 1% và dài hơn mỗi 10%, mốc là tam giác đỏ kèm kim mảnh. Bỏ chip %, nét đứt, tam giác rỗng và lời nhắc trong rãnh. |
+
+**Nghiệm thu.**
+- `tests/match_rules_items.gd` → `_check_slope_shot_angle`: trên dốc cầu vồng, 45° bắn ra góc đã cộng độ nghiêng và cắt nguyên; vận tốc đầu theo góc đó; sân phẳng giữ nguyên góc.
+- `tests/ui_smoke.gd` → `_check_ddtank_controls`: đầy 4,0 giây, lực luôn nguyên %, 50 khung được 20%; giữ chuột trên thước không tích, không bắn; W đổi 1° ngay, giữ 0,5 giây được 10–14°; S hạ 1°; D đi; giữ Space khi đi thì chờ. Nhịp giữ ↑/↓ 25 khung được 7–9°.
+- `tests/hud_ruler_readout.gd`, `tests/hud_readable_sizes.gd`: bấm cả hàng số lẫn rãnh đều đặt mốc, chuột phải xóa, mốc giữ qua lượt; số trên thước đạt 10 px ở 640×360.
+- Ảnh nháp `tools/captures/gm17_thanh_luc.gd` (thay `sd02_hud_goc_luc.gd`) ở 960×540 và 640×360: trống, phát trước và mốc, tích dưới và qua phát trước, đầy, đứng bậc thang Đền Đỉnh Gió.
+
+**Còn mở.** Tốc độ khung của client Flash chưa đọc được từ mã nguồn; 4,0 giây và 25°/giây là giả định. Bậc thang Đền Đỉnh Gió cho thân nghiêng tới 34°, nên đứng trên thang góc 52° bắn ra 87°: cần chơi thử xem có giữ nguyên như DDTank41 hay giới hạn độ nghiêng.

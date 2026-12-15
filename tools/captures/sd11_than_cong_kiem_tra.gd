@@ -79,10 +79,10 @@ func _volley(name: String, items: Array) -> void:
 	for item in items:
 		arena._toggle_item(item)
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.5
 	await _steps(30)
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	await _steps(8)
 	await _save(name + "-nha")
 	await _steps(20)

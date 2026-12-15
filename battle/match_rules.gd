@@ -901,11 +901,12 @@ func _launch_round() -> void:
 	var three_way := pow_spread()
 	var fan := spread or three_way
 	var lanes := [-1, 0, 1] if fan else [0]
-	var multipliers := spread_speed_scales(_volley_angle, speed) if fan else Vector3.ONE
+	var elevation := shot_angle(_volley_shooter, _volley_angle, direction)
+	var multipliers := spread_speed_scales(elevation, speed) if fan else Vector3.ONE
 	var pow_share := float(weapons[_volley_shooter].get("pow_shot_scale", POW_SHOT_SCALE))
 	var bullet_scale := _volley_scale * (pow_share if three_way and not spread else 1.0)
 	for lane: int in lanes:
-		var angle := _volley_angle + lane * SPREAD_DEGREES
+		var angle := elevation + lane * SPREAD_DEGREES
 		flights.append({
 			"position": muzzle_at(_volley_shooter, direction, _volley_ammo),
 			"velocity": _launch_velocity(angle, speed * multipliers[lane + 1], direction),
@@ -942,6 +943,18 @@ func aim_next_round(seat: int, angle: float) -> bool:
 		return false
 	_volley_angle = clampf(angle, min_angle(), max_angle())
 	return true
+
+
+## SD-12 GM-17: shot elevation of a gun angle, as DDTank41 sends it. The gun angle is measured from the
+## body, so the body tilt on a slope adds to it (`LocalPlayer.calcBombAngle`: `playerAngle − gunAngle`
+## facing right, `playerAngle + gunAngle − 180` facing left, y down), and the client sends that world
+## angle as an `int` (`GameInSocketOut.sendGameCMDShoot`), truncated toward zero. Returns the elevation
+## above the horizontal in the facing direction, the convention `_launch_velocity` expects.
+func shot_angle(index: int, gun_angle: float, direction: float) -> float:
+	var tilt := rad_to_deg(ground_contact(index).get_rotation())
+	if direction > 0.0:
+		return -float(int(tilt - gun_angle))
+	return float(int(tilt + gun_angle - 180.0)) + 180.0
 
 
 ## Launch force of the centre bullet in the same integer units as the reference.
@@ -1023,8 +1036,9 @@ func find_aim_solution(preferred_angle: float) -> Dictionary:
 	var best_score := 0.0
 	for degrees in angles:
 		var origin := muzzle()
+		var elevation := shot_angle(active, degrees, direction)
 		for percent in range(101):
-			var launch := _launch_velocity(degrees, launch_speed(percent / 100.0), direction)
+			var launch := _launch_velocity(elevation, launch_speed(percent / 100.0), direction)
 			var point := _aim_impact(origin, launch, acceleration, terrain_buckets, inverses)
 			if not point.is_finite():
 				continue
@@ -1061,7 +1075,7 @@ func aim_path(angle_degrees: float, power: float) -> Dictionary:
 		return {}
 	var angle := clampf(angle_degrees, min_angle(), max_angle())
 	var origin := muzzle()
-	var launch := _launch_velocity(angle, launch_speed(power), facing[active])
+	var launch := _launch_velocity(shot_angle(active, angle, facing[active]), launch_speed(power), facing[active])
 	var points: Array[Vector2] = [origin]
 	var impact := _aim_impact(origin, launch, Vector2(wind * WIND_ACCELERATION, GRAVITY),
 		_aim_terrain_buckets(), _fighter_inverses(), points)

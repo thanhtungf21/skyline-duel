@@ -110,10 +110,10 @@ func _run() -> void:
 		await _fill(12)
 		arena._toggle_rage()
 		arena.angle = 45.0
-		arena._start_charge(arena.ChargeSource.BUTTON)
+		arena._start_charge(arena.ChargeSource.KEYBOARD)
 		arena.power = 0.4
 		await _steps(10)
-		arena._release_charge(arena.ChargeSource.BUTTON)
+		arena._release_charge(arena.ChargeSource.KEYBOARD)
 		await _steps(2)
 		arena._snap_camera()
 		await _save("04-p1-vua-ban-pow-tat-dan")

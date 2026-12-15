@@ -28,7 +28,7 @@ func _run() -> void:
 	arena.angle = 51.0
 	arena.hud.last_power = 0.78
 	arena.hud.power_mark = 0.71
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.63
 	arena._refresh_hud()
 	arena.set_physics_process(false)

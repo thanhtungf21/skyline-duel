@@ -1,7 +1,8 @@
 extends Control
-## Waiting room before a match (SD-02 room rework, concept A approved 2026-12-09,
-## docs/design/room-rework.md). Three columns on the wood window: seats, match info or map, and the
-## bag; one main button whose label follows role and phase. Rules live in `ui/room_state.gd`.
+## Waiting room before a match (SD-02 room rework, docs/design/room-rework.md). Since the
+## 2026-12-15 concept the seats take ~70% of the width in one row of four tall cards, as in Gunny;
+## the map and rules shrink to a strip under the seats, the bag keeps the right column and the main
+## button is a square in the lower right corner, beside the lobby dock. Rules live in `ui/room_state.gd`.
 ## Local build: P1 hosts; in Khiêu chiến P2 is the guest on the same machine with its own Chuẩn bị
 ## button, in Trận đơn P2 is the opponent the simulated search finds.
 
@@ -35,9 +36,6 @@ const SUBTITLES := ["Hai đỉnh · Cổng chắn giữa", "Năm toa · Rơi khe
 const PREVIEW_LIFT := {Maps.Id.SKYTRAIN: 22.0}
 ## Map buttons in the room, left to right then top to bottom.
 const MAP_ORDER := [Maps.Id.WIND_TEMPLE, Maps.Id.SKYTRAIN]
-const MAP_ROW_Y := 192.0
-const MAP_ROW_STEP := 30.0
-const MAP_BUTTON_HEIGHT := 26.0
 const MAP_TIPS := [
 	"Cổng giữa chặn lối đi. Bắn vòng qua mái cổng, khoét thủng cầu để đối thủ rơi.",
 	"Toa giữa cao nhất, leo dốc hai đầu để lên. Khoét mép toa đối thủ để họ rơi xuống khe."
@@ -64,31 +62,43 @@ const NO_GOLD := "Thiếu vàng · cần %d, ví có %d"
 const NO_GOLD_HELP := "Bấm ô trong túi để bỏ bớt món,\nmỗi món %d vàng"
 const NO_GOLD_KEPT := "Không đủ vàng · ví giữ nguyên"
 
-## Window layout (window coordinates, 928×512 at 16,14).
+## Window layout (window coordinates, 928×512 at 16,14). Concept 2026-12-15: seats ~70% of the
+## screen width, bag ~24%, the map and rules strip under the seats, the dock and main button below.
 const WINDOW := Rect2(16, 14, 928, 512)
-const SEAT_PANE := Rect2(12, 60, 346, 348)
-const MID_PANE := Rect2(368, 60, 316, 348)
-const BAG_PANE := Rect2(694, 60, 222, 348)
-const CTA := Rect2(626, 422, 290, 56)
-## Seat cards inside the seat pane (concept A, SD-02 phase 5). Khiêu chiến: a 2×2 grid under the
-## team chips. Trận đơn and Phòng tập: the host stands in one tall card filling the left column, the
-## invite and closed seats share the right column (Phòng tập puts the range card there).
+const SEAT_PANE := Rect2(8, 52, 674, 290)
+const ROOM_PANE := Rect2(8, 350, 674, 70)
+const BAG_PANE := Rect2(690, 52, 228, 368)
+const CTA := Rect2(806, 428, 112, 74)
+## Seat cards inside the seat pane: one row of four, seats 0–1 are Đội Xanh, 2–3 Đội Cam. Khiêu
+## chiến leaves room for the team chips above the cards; Phòng tập puts the range card after the host.
 const SEAT_W := 158.0
-const GRID_SEATS := [Rect2(10, 64, 158, 134), Rect2(10, 204, 158, 134), Rect2(178, 64, 158, 134),
-	Rect2(178, 204, 158, 134)]
-const ROOM_SEATS := [Rect2(10, 36, 158, 306), Rect2(178, 36, 158, 150), Rect2(178, 192, 158, 150),
-	Rect2(178, 192, 158, 150)]
+const SEAT_STEP := 166.0
+const GRID_SEATS := [Rect2(10, 60, 158, 222), Rect2(176, 60, 158, 222), Rect2(342, 60, 158, 222),
+	Rect2(508, 60, 158, 222)]
+const ROOM_SEATS := [Rect2(10, 34, 158, 248), Rect2(176, 34, 158, 248), Rect2(342, 34, 158, 248),
+	Rect2(508, 34, 158, 248)]
+## Map and rules strip: thumbnail on the left, map name and turn clock beside it, the choices on the right.
+const THUMB := Rect2(6, 6, 120, 58)
+const CHOICES_X := 348.0
 ## Inside a card: the figure fills the width above the name and stats; the worn weapon is a small
 ## badge in the lower right corner (changed in the bag, opened from the dock below).
 const WEAPON_BADGE := Vector2(28, 28)
 const CARD_EDGE := 6.0
 const CARD_FOOT := 40.0
+## Seat figure size: as tall as the card allows below the role tag and P2's buttons, about 63% of
+## the card (Gunny ~75%, concept 2026-12-15 ~73%; larger hides the hat behind the tag).
+const FIGURE_HEADROOM := 16.0
+const FIGURE_MAX_SCALE := 3.2
 const HOST_TAG := Vector2(86, 20)  # crown + "Chủ phòng"
 const READY_TAG := Vector2(96, 20)  # tick + "Đã chuẩn bị"
-## Footer, window coordinates: the dock of the lobby (Nhân vật, Túi, Cửa hàng, Xưởng) on the left,
-## then P2's two buttons in Khiêu chiến, then the main button.
+## Footer, window coordinates: the six-tile dock of the lobby on the left, then the caption and the
+## help for a locked Bắt đầu right-aligned beside the square main button. P2's own buttons sit on P2's
+## seat card in Khiêu chiến (2026-12-15).
 const DOCK_ORIGIN := Vector2(40, 444)  # screen position of the Nhân vật tile
-const FOOT_X := 326.0
+const FOOT_X := 462.0  # right of the dock's last tile (screen x 468)
+## P2's hot-seat buttons on its card: Đổi đội top left, Chuẩn bị top right where the ready tag goes.
+const SWITCH_RECT := Rect2(CARD_EDGE, CARD_EDGE, 52, 22)
+const GUEST_READY_RECT := Rect2(SEAT_W - CARD_EDGE - 92, CARD_EDGE, 92, 22)
 
 var mode := Mode.SINGLE
 var duel_items_enabled := true
@@ -113,8 +123,6 @@ var seat_cards: Array[Panel] = []
 var guest_ready_button: Button
 var range_card: Panel
 var toast: Label
-var mid_header: Label
-var mid_hint: Label
 var map_card: Panel
 var map_art: Array[Node2D] = []
 var mystery: Label
@@ -125,14 +133,9 @@ var info_rows: Array[Label] = []
 var fair_row: Control
 var fair_buttons: Array[Button] = []
 var versus: Control
-var versus_stages: Array[Control] = []
-var versus_word: Label
 var count_label: Label
-var unknown_fighter: Panel
 var clock_label: Label
 var clock_caption: Label
-## Level and max HP of each player, shown under the fighters on the versus panel (SD-13 LV-4).
-var seat_level_labels: Array[Label] = []
 var bag_title: Label
 var purchase_seat := 0
 var purchase_seat_buttons: Array[Button] = []
@@ -172,7 +175,7 @@ func _ready() -> void:
 	var window := Kit.window(self, WINDOW)
 	_build_header(window)
 	_build_seats(Kit.pane(window, SEAT_PANE))
-	_build_middle(Kit.pane(window, MID_PANE))
+	_build_middle(Kit.pane(window, ROOM_PANE))
 	_build_bag(Kit.pane(window, BAG_PANE))
 	_build_footer(window)
 	player_menu = PlayerMenu.new()
@@ -192,9 +195,6 @@ func _process(delta: float) -> void:
 		rig.advance(delta)
 	for card in seat_cards:
 		card.queue_redraw()
-	if versus.visible:
-		for stage in versus_stages:
-			stage.queue_redraw()
 	if state.busy() and not _launching:
 		if state.tick(delta):
 			_launch()
@@ -267,30 +267,32 @@ func _build_header(window: Panel) -> void:
 
 func _build_seats(pane: Panel) -> void:
 	seat_header = Kit.heading(pane, Rect2(10, 6, 200, 24), "")
-	seat_hint = Kit.text(pane, Rect2(150, 6, 186, 24), "", 13, Bag.BAG_MUTED)
+	seat_hint = Kit.text(pane, Rect2(330, 6, 334, 24), "", 13, Bag.BAG_MUTED)
 	seat_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	for team in 2:
-		var chip := Kit.outlined(pane, Rect2(10 + team * 168, 36, 158, 22), Room.TEAM_NAMES[team], 14, Kit.WHITE, 0)
+		# Each chip spans its team's two cards.
+		var chip := Kit.outlined(pane, Rect2(10 + team * SEAT_STEP * 2, 34, SEAT_W + SEAT_STEP, 22),
+			Room.TEAM_NAMES[team], 14, Kit.WHITE, 0)
 		chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chip.add_theme_stylebox_override("normal", Kit.box(Kit.TEAMS[team], Kit.TEAMS[team].darkened(0.3), 6, 2))
 		team_chips.append(chip)
 	for seat in Room.SEATS:
 		seat_cards.append(_build_seat_card(pane, seat))
-	range_card = Kit.panel(pane, Rect2(178, 36, 158, 302), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE, 10)
-	Kit.heading(range_card, Rect2(10, 8, 140, 26), "Tập với bia")
-	var tip := Kit.text(range_card, Rect2(10, 40, 138, 250), "", 14, Bag.BAG_MUTED)
+	range_card = Kit.panel(pane, Rect2(176, 34, 490, 248), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE, 10)
+	Kit.heading(range_card, Rect2(14, 10, 300, 26), "Tập với bia")
+	var tip := Kit.text(range_card, Rect2(14, 44, 460, 190), "", 15, Bag.BAG_MUTED)
 	tip.name = "Tip"
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	tip.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	guest_ready_button = Kit.button(pane.get_parent(), Rect2(FOOT_X + 128, 430, 158, 42), "P2 · Chuẩn bị", "green", 15)
+	guest_ready_button = Kit.button(pane, GUEST_READY_RECT, "Chuẩn bị", "green", 12)
 	guest_ready_button.draw.connect(func() -> void:
 		if state.ready[Room.GUEST]:
-			_draw_tick(guest_ready_button, Vector2(16, guest_ready_button.size.y * 0.5), 7.0))
+			_draw_tick(guest_ready_button, Vector2(11, guest_ready_button.size.y * 0.5), 6.0, Kit.WHITE, Color("#134a22")))
 	guest_ready_button.set("accessibility_name", "P2 chuẩn bị")
 	guest_ready_button.tooltip_text = "P2 chốt vũ khí và đạo cụ. Bấm lại để đổi."
 	guest_ready_button.pressed.connect(func() -> void: state.set_ready(Room.GUEST, not state.ready[Room.GUEST]))
-	toast = Kit.text(pane, Rect2(40, 314, 266, 26), "", 13, Bag.BAG_CREAM)
+	toast = Kit.text(pane, Rect2(170, 252, 334, 26), "", 13, Bag.BAG_CREAM)
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.add_theme_stylebox_override("normal", Kit.box(Bag.BAG_TITLE_BAR, Kit.LIP, 8, 1))
 	toast.hide()
@@ -328,7 +330,7 @@ func _build_seat_card(pane: Panel, seat: int) -> Panel:
 	weapon.mouse_filter = Control.MOUSE_FILTER_PASS
 	weapon.draw.connect(_draw_weapon_slot.bind(weapon, card))
 	card.add_child(weapon)
-	var empty := Kit.text(card, Rect2(0, 0, 158, 134), "", 14, Bag.BAG_MUTED)
+	var empty := Kit.text(card, Rect2(0, 0, SEAT_W, 222), "", 14, Bag.BAG_MUTED)
 	empty.name = "Empty"
 	empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -351,50 +353,47 @@ func _build_seat_card(pane: Panel, seat: int) -> Panel:
 
 
 func _build_middle(pane: Panel) -> void:
-	mid_header = Kit.heading(pane, Rect2(10, 6, 200, 24), "")
-	mid_hint = Kit.text(pane, Rect2(110, 6, 196, 24), "", 13, Bag.BAG_MUTED)
-	mid_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	map_card = Kit.panel(pane, Rect2(10, 36, 296, 150), Color("#9cc8cf"), Bag.BAG_PARCH_EDGE, 10)
+	# Small map thumbnail; Trận đơn shows a "?" until the search finds the map.
+	map_card = Kit.panel(pane, THUMB, Color("#9cc8cf"), Kit.OUTLINE, 8)
 	map_card.clip_contents = true
 	for index in PREVIEWS.size():
 		var art: Node2D = PREVIEWS[index].new()
-		art.position = Vector2(0, -12 - PREVIEW_LIFT.get(index, 0.0))
-		art.scale = Vector2.ONE * (296.0 / Maps.WIDTH)
+		art.scale = Vector2.ONE * (THUMB.size.x / Maps.WIDTH)
+		# PREVIEW_LIFT was measured on a 296 px card; scale it to the thumbnail.
+		art.position = Vector2(0, -5 - PREVIEW_LIFT.get(index, 0.0) * THUMB.size.x / 296.0)
 		map_card.add_child(art)
 		map_art.append(art)
-	mystery = Kit.outlined(map_card, Rect2(0, 0, 296, 118), "?", 72, Kit.WHITE, 8, Color("#3c5a64"))
+	mystery = Kit.outlined(map_card, Rect2(Vector2.ZERO, THUMB.size), "?", 36, Kit.WHITE, 5, Color("#3c5a64"))
 	mystery.add_theme_font_override("font", Kit.SERIF)
 	mystery.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var caption := Kit.panel(map_card, Rect2(8, 116, 280, 28), Color(Bag.BAG_TITLE_BAR, 0.9), Kit.LIP, 7, 1)
-	map_title = Kit.text(caption, Rect2(10, 0, 140, 28), "", 15, Bag.BAG_CREAM)
-	map_tip = Kit.text(caption, Rect2(120, 0, 152, 28), "", 13, Color("#e8c98f"))
-	map_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	map_title = Kit.text(pane, Rect2(134, 4, 206, 22), "", 15)
+	map_tip = Kit.text(pane, Rect2(134, 25, 206, 18), "", 12, Bag.BAG_MUTED)
 	var group := ButtonGroup.new()
-	# Two rows of three (SD-09: five maps): the old test maps on top, the painted maps below.
 	for slot in MAP_ORDER.size():
 		var id: Maps.Id = MAP_ORDER[slot]
-		var cell := Rect2(10 + (slot % 3) * 100, MAP_ROW_Y + (slot / 3) * MAP_ROW_STEP, 96, MAP_BUTTON_HEIGHT)
+		var cell := Rect2(CHOICES_X + slot * 100, 6, 96, 26)
 		var map_button := Kit.button(pane, cell, SHORT_NAMES[id], "teal", 14)
 		map_button.toggle_mode = true
 		map_button.button_group = group
-		map_button.tooltip_text = "%s · %s" % [NAMES[id], MAP_TIPS[id]]
+		map_button.tooltip_text = "%s · %s\nĐổi sân thì P2 chuẩn bị lại." % [NAMES[id], MAP_TIPS[id]]
 		map_button.set("accessibility_name", "Sân " + NAMES[id])
 		_lit_when_pressed(map_button)
 		map_button.draw.connect(_draw_rule_tick.bind(map_button))
 		map_button.pressed.connect(_select_map.bind(id))
 		map_buttons[id] = map_button
+	# Row 0: Trận đơn's match kind on the choices row. Rows 1–2: the turn clock under the map name.
 	for row in 3:
-		var line := Kit.text(pane, Rect2(10, 232 + row * 30, 296, 26), "", 14)
+		var line := Kit.text(pane, Rect2(134, 44, 206, 20), "", 12)
 		info_rows.append(line)
 	fair_row = Control.new()
-	fair_row.position = Vector2(10, 316)
+	fair_row.position = Vector2(CHOICES_X, 36)
 	pane.add_child(fair_row)
-	Kit.text(fair_row, Rect2(0, 0, 96, 30), "Luật chỉ số", 14, Bag.BAG_MUTED)
+	Kit.text(fair_row, Rect2(0, 0, 96, 28), "Luật chỉ số", 13, Bag.BAG_MUTED)
 	var rules := ButtonGroup.new()
 	var rule_tips := ["Chỉ số thật: dùng vũ khí đang đeo với cấp, trang bị và cường hóa thật.",
 		"Công bằng: dùng vũ khí đang đeo, hai bên cùng chỉ số chuẩn, bỏ qua cường hóa."]
 	for index in 2:
-		var rule := Kit.button(fair_row, Rect2(100 + index * 98, 0, 94, 30), ["Chỉ số thật", "Công bằng"][index], "teal", 14)
+		var rule := Kit.button(fair_row, Rect2(100 + index * 100, 0, 96, 28), ["Chỉ số thật", "Công bằng"][index], "teal", 14)
 		rule.toggle_mode = true
 		rule.button_group = rules
 		rule.tooltip_text = rule_tips[index]
@@ -410,39 +409,18 @@ func _build_middle(pane: Panel) -> void:
 	_build_versus(pane)
 
 
+## Search and countdown take the strip right of the thumbnail: the clock (or the matched map) and
+## its caption, the countdown number at the right end.
 func _build_versus(pane: Panel) -> void:
 	versus = Control.new()
-	versus.position = Vector2(10, 36)
-	versus.size = Vector2(296, 302)
+	versus.position = Vector2(134, 0)
+	versus.size = Vector2(pane.size.x - 140, pane.size.y)
 	pane.add_child(versus)
-	var stage_area := Kit.panel(versus, Rect2(0, 0, 296, 206), Color("#fbf0d2"), Bag.BAG_PARCH_EDGE, 10)
-	stage_area.draw.connect(func() -> void:
-		stage_area.draw_circle(Vector2(148, 103), 92, Color("#fff6d8", 0.85), true, -1, true))
-	for side in 2:
-		var stage := Control.new()
-		stage.position = Vector2([6, 182][side], 8)
-		stage.size = Vector2(108, 166)
-		stage.set_meta("home", stage.position)
-		stage.draw.connect(_draw_versus_fighter.bind(stage, side))
-		versus.add_child(stage)
-		versus_stages.append(stage)
-		var level := Kit.text(versus, Rect2([0, 176][side], 178, 120, 22), "", 12, Bag.BAG_MUTED)
-		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		seat_level_labels.append(level)
-	unknown_fighter = Kit.panel(versus, Rect2(196, 40, 80, 110), Color("#d8c39b"), Color("#b09468"), 12)
-	var question := Kit.text(unknown_fighter, Rect2(0, 0, 80, 110), "?", 40, Color("#b09468"))
-	question.add_theme_font_override("font", Kit.SERIF)
-	question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	versus_word = Kit.outlined(versus, Rect2(98, 60, 100, 70), "VS", 46, Bag.BAG_ORANGE, 6, Color("#7a3a0a"))
-	versus_word.add_theme_font_override("font", Kit.SERIF)
-	versus_word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	count_label = Kit.outlined(versus, Rect2(98, 30, 100, 130), "", 96, Bag.BAG_ORANGE, 10, Color("#7a3a0a"))
+	clock_label = Kit.heading(versus, Rect2(0, 2, 360, 40), "", 30)
+	clock_caption = Kit.text(versus, Rect2(0, 42, 400, 22), "", 13, Bag.BAG_MUTED)
+	count_label = Kit.outlined(versus, Rect2(versus.size.x - 80, -4, 70, 74), "", 52, Bag.BAG_ORANGE, 8, Color("#7a3a0a"))
 	count_label.add_theme_font_override("font", Kit.SERIF)
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	clock_label = Kit.heading(versus, Rect2(0, 212, 296, 44), "", 32)
-	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	clock_caption = Kit.text(versus, Rect2(0, 258, 296, 24), "", 14, Bag.BAG_MUTED)
-	clock_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _build_bag(pane: Panel) -> void:
@@ -461,7 +439,7 @@ func _build_bag(pane: Panel) -> void:
 	bag_count_label = Kit.text(setup, Rect2(10, 32, 200, 20), "", 13, Bag.BAG_MUTED)
 	for seat in 2:
 		for slot in 3:
-			var button := Kit.button(setup, Rect2(10 + slot * 68, 54, 62, 54), "+", "slot", 22)
+			var button := Kit.button(setup, Rect2(10 + slot * 64, 54, 56, 50), "+", "slot", 22)
 			button.add_theme_color_override("font_color", Color("#b2905f"))
 			# Position number in the corner, as concept A (the order the match bar shows them in).
 			var number := Kit.text(button, Rect2(5, 2, 14, 14), str(slot + 1), 11, Bag.BAG_MUTED)
@@ -470,43 +448,43 @@ func _build_bag(pane: Panel) -> void:
 			button.pressed.connect(_remove_purchase.bind(seat, slot))
 			var icon := TextureRect.new()
 			icon.name = "Icon"
-			icon.position = Vector2(11, 7)
-			icon.size = Vector2(40, 40)
+			icon.position = Vector2(9, 6)
+			icon.size = Vector2(38, 38)
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.add_child(icon)
 			purchase_buttons.append(button)
-	Kit.text(setup, Rect2(10, 114, 200, 20), "Đạo cụ · bấm để thêm", 13, Bag.BAG_MUTED)
+	Kit.text(setup, Rect2(10, 110, 200, 20), "Đạo cụ · bấm để thêm", 13, Bag.BAG_MUTED)
 	for slot in SHOP_ITEMS.size():
 		var item: int = SHOP_ITEMS[slot]
-		var button := Kit.button(setup, Rect2(10 + slot * 68, 136, 62, 66), "", "slot", 13)
+		var button := Kit.button(setup, Rect2(10 + slot * 64, 132, 56, 64), "", "slot", 13)
 		button.tooltip_text = "%s · %d vàng · bấm để thêm vào túi đang xem" % [ITEM_TITLES[item], Economy.BATTLE_ITEM_PRICE]
 		button.set("accessibility_name", "Thêm %s" % ITEM_TITLES[item])
 		button.pressed.connect(_add_purchase.bind(item))
 		var icon := ItemIcon.new(item, 30.0)
-		icon.position = Vector2(16, 3)
+		icon.position = Vector2(13, 3)
 		button.add_child(icon)
-		var title := Kit.text(button, Rect2(0, 32, 62, 16), ITEM_TITLES[item], 13)
+		var title := Kit.text(button, Rect2(0, 32, 56, 16), ITEM_TITLES[item], 13)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		# Price under the name with the gold coin, as concept A.
-		var price := Kit.text(button, Rect2(26, 48, 30, 15), str(Economy.BATTLE_ITEM_PRICE), 12, Bag.BAG_MUTED)
+		var price := Kit.text(button, Rect2(23, 48, 30, 15), str(Economy.BATTLE_ITEM_PRICE), 12, Bag.BAG_MUTED)
 		price.name = "Price"
 		price.draw.connect(func() -> void: Coins.coin(price, Vector2(-7, 7.5), "gold", 5.5))
 		purchase_shop_buttons.append(button)
-	wallet_label = Kit.text(setup, Rect2(10, 206, 200, 20), "", 14)
-	purchase_status = Kit.text(setup, Rect2(10, 226, 200, 42), "", 12, Bag.BAG_MUTED)
+	wallet_label = Kit.text(setup, Rect2(10, 204, 208, 20), "", 14)
+	purchase_status = Kit.text(setup, Rect2(10, 226, 208, 42), "", 12, Bag.BAG_MUTED)
 	purchase_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	purchase_status.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	purchase_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	purchase_status.tooltip_text = "Ví P1 trả cho cả hai túi khi vào trận. Mỗi ô dùng một lần; không hoàn khi thoát hoặc chơi lại."
-	practice_note = Kit.text(pane, Rect2(10, 32, 200, 120), "Phòng tập không mang đạo cụ mua. Bật kỹ năng và đổi gió ngay trong trận.", 14, Bag.BAG_MUTED)
+	practice_note = Kit.text(pane, Rect2(10, 32, 208, 120), "Phòng tập không mang đạo cụ mua. Bật kỹ năng và đổi gió ngay trong trận.", 14, Bag.BAG_MUTED)
 	practice_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	practice_note.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	practice_note.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	bag_lock = Kit.panel(pane, Rect2(6, 32, 210, 310), Color(Bag.BAG_PARCH, 0.78), Color.TRANSPARENT, 8, 0)
+	bag_lock = Kit.panel(pane, Rect2(6, 32, 216, 330), Color(Bag.BAG_PARCH, 0.78), Color.TRANSPARENT, 8, 0)
 	bag_lock.mouse_filter = Control.MOUSE_FILTER_STOP
-	bag_lock_text = Kit.text(bag_lock, Rect2(15, 100, 180, 52), "", 13, Bag.BAG_CREAM)
+	bag_lock_text = Kit.text(bag_lock, Rect2(18, 100, 180, 52), "", 13, Bag.BAG_CREAM)
 	bag_lock_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bag_lock_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bag_lock_text.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -514,20 +492,24 @@ func _build_bag(pane: Panel) -> void:
 
 
 func _build_footer(window: Panel) -> void:
-	switch_team_button = Kit.button(window, Rect2(FOOT_X, 430, 120, 42), "Đổi đội P2", "cream", 15)
+	switch_team_button = Kit.button(seat_cards[0].get_parent(), SWITCH_RECT, "Đổi đội", "cream", 12)
 	switch_team_button.set("accessibility_name", "P2 đổi đội")
 	switch_team_button.tooltip_text = "Đưa P2 sang ghế trống của đội kia"
 	switch_team_button.pressed.connect(func() -> void: state.switch_team(Room.GUEST))
-	# Help for a locked Bắt đầu; empty otherwise (the dock fills the left of the footer).
-	hint_label = Kit.outlined(window, Rect2(FOOT_X, 430, CTA.position.x - 12.0 - FOOT_X, 42), "", 13, Kit.WHITE, 4)
+	# State of the room on the first line, help for a locked Bắt đầu under it; both end at the button.
+	var foot_width := CTA.position.x - 10.0 - FOOT_X
+	play_caption = Kit.outlined(window, Rect2(FOOT_X, CTA.position.y + 2, foot_width, 24), "", 14, Kit.WHITE, 4)
+	play_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint_label = Kit.outlined(window, Rect2(FOOT_X, CTA.position.y + 28, foot_width, 44), "", 13, Kit.WHITE, 4)
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	hint_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	play_button = Kit.button(window, CTA, "", "gold", 24)
+	play_button = Kit.button(window, CTA, "", "gold", 21)
+	# Square like Gunny's main button: longer labels ("Hủy  00:42", "Vào phòng tập  ›") wrap to two lines.
+	play_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	play_button.pressed.connect(_on_main_pressed)
 	play_button.draw.connect(_draw_play_lock)
-	play_caption = Kit.outlined(window, Rect2(CTA.position.x - 20, CTA.end.y + 6, CTA.size.x + 40, 22), "", 14, Kit.WHITE, 4)
-	play_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## Toggle choices light up like the shop's chips: teal turns bright teal, the room tabs turn from gold to red.
@@ -562,7 +544,8 @@ func _draw_crown(tag: Label) -> void:
 func _draw_play_lock() -> void:
 	if not play_button.disabled or state.phase != Room.Phase.WAITING:
 		return
-	var center := Vector2(30, play_button.size.y * 0.5 + 2)
+	# Above the words, which fill the middle of the square button.
+	var center := Vector2(play_button.size.x * 0.5, 15)
 	var ink: Color = Kit.TONES.dim[3]
 	play_button.draw_arc(center + Vector2(0, -5), 6.0, PI, TAU, 12, ink, 2.5, true)
 	play_button.draw_rect(Rect2(center + Vector2(-9, -5), Vector2(18, 14)), ink)
@@ -806,20 +789,25 @@ func _refresh_seats() -> void:
 	range_card.visible = practice
 	range_card.get_node("Tip").text = "Gió giữ nguyên giữa các phát.\n\n" + MAP_TIPS[selected_map]
 	_refresh_guest_button()
-	# Khiêu chiến: P2's buttons hold the footer row, so the help line drops below them on one line.
-	hint_label.position.y = 476.0 if challenge else 430.0
-	hint_label.size.y = 30.0 if challenge else 42.0
 	for seat in Room.SEATS:
 		var card := seat_cards[seat]
 		var bounds: Rect2 = GRID_SEATS[seat] if challenge else ROOM_SEATS[seat]
-		card.visible = challenge or seat == 0 or (seat <= 2 and not practice)
+		card.visible = not practice or seat == 0
 		if not card.visible:
 			continue
 		card.position = bounds.position
 		card.size = bounds.size
 		card.set_meta("home", bounds.position)
 		_fill_seat(card, seat, challenge)
-	switch_team_button.visible = challenge
+	# P2's two buttons ride on P2's card, wherever P2 sits.
+	var guest_seat := state.seat_of(Room.GUEST)
+	for button: Button in [switch_team_button, guest_ready_button]:
+		var holder: Control = seat_cards[guest_seat] if challenge and guest_seat >= 0 else seat_cards[0].get_parent()
+		if button.get_parent() != holder:
+			button.reparent(holder, false)
+	switch_team_button.position = SWITCH_RECT.position
+	guest_ready_button.position = GUEST_READY_RECT.position
+	switch_team_button.visible = challenge and guest_seat >= 0
 	switch_team_button.disabled = state.busy() or state.ready[Room.GUEST]
 	switch_team_button.tooltip_text = "Hủy chuẩn bị trước khi đổi đội" if state.ready[Room.GUEST] \
 		else "Đưa P2 sang ghế trống của đội kia"
@@ -846,7 +834,8 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 	name_label.visible = player >= 0
 	meta.visible = player >= 0
 	host.visible = player == Room.HOST and mode != Mode.PRACTICE
-	stamp.visible = player >= 0 and player != Room.HOST and state.ready[player]
+	# In Khiêu chiến P2's Chuẩn bị button takes the tag's place and shows the ready state itself.
+	stamp.visible = player >= 0 and player != Room.HOST and state.ready[player] and not (challenge and player == Room.GUEST)
 	empty.visible = player < 0
 	action.visible = player < 0 and challenge
 	action.size = card.size
@@ -888,16 +877,18 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 	card.set_meta("player", player)
 
 
-## Hot-seat stand-in for the guest's own main button: P2 readies from the footer.
+## Hot-seat stand-in for the guest's own main button: P2 readies from its seat card. Ready, it reads
+## as the "Đã chuẩn bị" tag (tick, cream) and pressing it again cancels.
 func _refresh_guest_button() -> void:
 	var guest: bool = state.ready[Room.GUEST]
-	guest_ready_button.visible = mode == Mode.CHALLENGE
-	guest_ready_button.text = "P2 · Hủy chuẩn bị" if guest else "P2 · Chuẩn bị"
+	guest_ready_button.visible = mode == Mode.CHALLENGE and state.seat_of(Room.GUEST) >= 0
+	guest_ready_button.text = "Đã chuẩn bị" if guest else "Chuẩn bị"
+	guest_ready_button.tooltip_text = "Bấm để hủy chuẩn bị" if guest else "P2 chốt vũ khí và đạo cụ. Bấm lại để đổi."
 	Kit.set_tone(guest_ready_button, "cream" if guest else "green")
 	# Ready: the tick on the left marks the state, so the words move right to clear it.
 	for style_name in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var style := guest_ready_button.get_theme_stylebox(style_name) as StyleBoxFlat
-		style.content_margin_left = 24.0 if guest else -1.0
+		style.content_margin_left = 20.0 if guest else -1.0
 	var can_toggle := state.phase == Room.Phase.WAITING or state.phase == Room.Phase.COUNTDOWN
 	guest_ready_button.disabled = not can_toggle
 	guest_ready_button.set("accessibility_name", "P2 hủy chuẩn bị" if guest else "P2 chuẩn bị")
@@ -919,65 +910,57 @@ func _refresh_levels() -> void:
 	var own := Profile.load_profile()
 	for player in rank_tiers.size():
 		rank_tiers[player] = 0 if fair_mode else GearRank.tier_of(own if player == 0 else {"items": []}, fighter_loadouts[player])
-	for player in seat_level_labels.size():
-		seat_level_labels[player].text = _level_text(player)
 	if state != null and play_button != null:
 		_refresh_seats()
 
 
 func _refresh_middle() -> void:
 	var single := mode == Mode.SINGLE
-	var fight := state.busy() and mode != Mode.PRACTICE
+	var practice := mode == Mode.PRACTICE
+	var fight := state.busy() and not practice
+	var found := state.phase == Room.Phase.COUNTDOWN
+	# Trận đơn shows the matched map once the search finds it.
+	var shown: int = state.found_map if single and found and state.found_map >= 0 else (-1 if single else selected_map)
 	versus.visible = fight
-	map_card.visible = not fight
+	map_title.visible = not fight
+	map_tip.visible = not fight
 	for id: Maps.Id in map_buttons:
 		map_buttons[id].visible = not single and not fight
 		map_buttons[id].disabled = state.busy()
 	for index in map_art.size():
-		map_art[index].visible = not single and index == selected_map
-	mystery.visible = single
-	fair_row.visible = mode != Mode.PRACTICE and not fight
+		map_art[index].visible = index == shown
+	mystery.visible = shown < 0
+	fair_row.visible = not practice and not fight
 	for rule in fair_buttons:
 		rule.disabled = state.busy()
 	for row in info_rows:
 		row.visible = not fight
 	if single:
-		mid_header.text = "Thông tin trận"
-		mid_hint.text = ""
 		map_title.text = "Bản đồ ngẫu nhiên"
 		map_tip.text = "Chốt khi ghép xong"
+		# The match kind takes the choices row, where Khiêu chiến has its map buttons.
 		info_rows[0].text = "Kiểu ghép:  1v1 · đối thủ là P2 cùng máy"
-		info_rows[0].position.y = 194
+		info_rows[0].position = Vector2(CHOICES_X, 6)
+		info_rows[0].size = Vector2(316, 26)
+		info_rows[0].add_theme_font_size_override("font_size", 14)
 		info_rows[1].text = TURN_TEXT % TURN_SECONDS
-		info_rows[1].position.y = 226
 		info_rows[2].text = ""
 	else:
-		mid_header.text = "Chọn sân"
-		mid_hint.text = "Đổi sân: P2 chuẩn bị lại" if mode == Mode.CHALLENGE else ""
 		map_title.text = NAMES[selected_map]
 		map_tip.text = SUBTITLES[selected_map]
 		info_rows[0].text = TURN_TEXT % TURN_SECONDS
-		info_rows[0].position.y = 254
+		info_rows[0].position = Vector2(134, 44)
+		info_rows[0].size = Vector2(206, 20)
+		info_rows[0].add_theme_font_size_override("font_size", 12)
 		info_rows[1].text = ""
-		info_rows[1].position.y = 282
-		info_rows[1].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info_rows[1].size.y = 60
 		info_rows[2].text = ""
 	if fight:
-		var found := state.phase == Room.Phase.COUNTDOWN
-		mid_header.text = "Vào trận" if found else "Đang tìm đối thủ"
-		mid_hint.text = ""
-		unknown_fighter.visible = not found
-		versus_stages[1].visible = found
-		seat_level_labels[1].visible = found
-		versus_word.visible = not found
 		count_label.visible = found
 		if found:
-			var map_id: int = state.found_map if single else selected_map
-			clock_label.text = NAMES[map_id]
-			clock_label.add_theme_font_size_override("font_size", 24)
+			clock_label.text = NAMES[shown if shown >= 0 else selected_map]
+			clock_label.add_theme_font_size_override("font_size", 22)
 		else:
-			clock_label.add_theme_font_size_override("font_size", 32)
+			clock_label.add_theme_font_size_override("font_size", 30)
 		_refresh_clock()
 
 
@@ -1088,7 +1071,7 @@ func _refresh_main() -> void:
 			var help: String = NO_WEAPON_HELP if not _weapon_problem().is_empty() \
 				else NO_GOLD_HELP % Economy.BATTLE_ITEM_PRICE if not _gold_problem().is_empty() else ""
 			play_button.tooltip_text = "Enter" if help.is_empty() else help
-			hint_label.text = help.replace("\n", " ") if mode == Mode.CHALLENGE else help
+			hint_label.text = help.replace("\n", " ")
 		Room.Phase.SEARCHING:
 			play_button.text = "Hủy  %s" % Room.clock(state.searched)
 			Kit.set_tone(play_button, "red")
@@ -1104,25 +1087,22 @@ func _refresh_main() -> void:
 	play_button.queue_redraw()
 
 
-## Short motions tied to what just changed: the VS fighters slide in when a search starts, the ready
+## Short motions tied to what just changed: the search strip slides in when a search starts, the ready
 ## stamp lands, a guest who changes seat slides up into the new one.
 func _refresh_motion() -> void:
 	var phase := state.phase
 	if phase != _last_phase:
 		_last_second = -1
-		if phase == Room.Phase.SEARCHING or (phase == Room.Phase.COUNTDOWN and _last_phase == Room.Phase.WAITING):
-			Kit.slide_in(versus_stages[0], Vector2(-28, 0))
-			Kit.pop(versus_word, 1.4)
+		if phase == Room.Phase.SEARCHING or phase == Room.Phase.COUNTDOWN:
+			Kit.slide_in(versus, Vector2(0, 8))
 			if phase == Room.Phase.COUNTDOWN:
-				Kit.slide_in(versus_stages[1], Vector2(28, 0))
-		elif phase == Room.Phase.COUNTDOWN:
-			Kit.slide_in(versus_stages[1], Vector2(28, 0))
+				Kit.pop(map_card, 1.15, 0.2)
 		_last_phase = phase
 		_refresh_clock()
 	var ready: bool = state.ready[Room.GUEST]
 	var guest_seat := state.seat_of(Room.GUEST)
 	if ready and not _last_ready and guest_seat >= 0:
-		Kit.pop(seat_cards[guest_seat].get_node("Ready"), 1.3, 0.2)
+		Kit.pop(guest_ready_button if mode == Mode.CHALLENGE else seat_cards[guest_seat].get_node("Ready"), 1.3, 0.2)
 	if guest_seat != _last_guest_seat and _last_guest_seat >= 0 and guest_seat >= 0:
 		Kit.slide_in(seat_cards[guest_seat], Vector2(0, 10), 0.2)
 	_last_ready = ready
@@ -1150,11 +1130,12 @@ func _draw_seat(card: Panel, seat: int) -> void:
 			card.draw_line(center + Vector2(-11, -11), center + Vector2(11, 11), ink, 4, true)
 			card.draw_line(center + Vector2(11, -11), center + Vector2(-11, 11), ink, 4, true)
 		return
-	# The figure fills the card above the name line; its hat may pass behind the role tag. The tall
-	# host card of Trận đơn keeps the tag clear and draws the figure about 150 px high.
-	var top := CARD_EDGE + HOST_TAG.y + 2.0 if card.size.y > 200.0 else 4.0
-	var area := Rect2(0, top, card.size.x, card.size.y - CARD_FOOT - top)
-	var fit := Stage.layout(area, Stage.DEFAULT_MAX_SCALE, 1.0)
+	# The figure fills the tall card between the role tag and the name line. The fit box reaches
+	# FIGURE_HEADROOM above the card because the stage keeps empty room over the head, and is wider
+	# than the card so the arm reach does not cap the size.
+	var height := card.size.y - CARD_FOOT + FIGURE_HEADROOM
+	var area := Rect2(-40.0, card.size.y - CARD_FOOT - height, card.size.x + 80.0, height)
+	var fit := Stage.layout(area, FIGURE_MAX_SCALE, 1.0)
 	var facing := 1.0 if Room.team_of(seat) == 0 else -1.0
 	card.draw_circle(fit.feet + Vector2(0, -2), 14.0 * fit.scale, Color(Bag.BAG_SLOT_EDGE, 0.25), true, -1, true)
 	Stage.draw(card, rigs[player], fit, rank_tiers[player], {"facing": facing, "angle": 37.0})
@@ -1189,12 +1170,6 @@ func _draw_weapon_slot(slot: Control, card: Panel) -> void:
 	slot.draw_style_box(Kit.box(Bag.BAG_CREAM, Bag.BAG_SLOT_EDGE, 8, 2), rect)
 	slot.draw_texture_rect(Catalog.icon(weapon), rect.grow(-3), false)
 	GearRank.slot_border(slot, rank_tiers[player])
-
-
-func _draw_versus_fighter(stage: Control, side: int) -> void:
-	# The 108 px stage is not clipped, so the figure may lean past its sides into the parchment.
-	var fit := Stage.layout(Rect2(-24, 0, stage.size.x + 48, stage.size.y))
-	Stage.draw(stage, rigs[side], fit, rank_tiers[side], {"facing": 1.0 if side == 0 else -1.0, "angle": 37.0})
 
 
 static var _map_blurred: Texture2D

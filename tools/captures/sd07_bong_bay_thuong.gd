@@ -45,9 +45,9 @@ func _capture(is_primary: bool) -> void:
 	rules.active = 0
 	arena._snap_camera()
 	arena.angle = 45.0
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.power = 0.50 if is_primary else 0.36
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	for frame in (20 if is_primary else 30):
 		await physics_frame
 	arena.set_physics_process(false)

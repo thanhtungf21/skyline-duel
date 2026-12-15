@@ -67,7 +67,7 @@ func _run() -> void:
 		"The first stat rule selects actual stats")
 	await _mouse_click(current_scene.fair_buttons[1].get_global_rect().get_center())
 	_check(current_scene.fair_mode and current_scene.fair_buttons[1].button_pressed
-		and not current_scene.fair_buttons[0].button_pressed and current_scene.seat_level_labels[0].text.ends_with("1000 HP"), "The room can switch to fair stats")
+		and not current_scene.fair_buttons[0].button_pressed and current_scene.seat_cards[0].get_node("Meta").text.ends_with("1000 HP"), "The room can switch to fair stats")
 	_check(current_scene.mode_buttons[0].button_pressed, "The stat rule does not change the mode tab")
 	_check(current_scene.get("weapon_selectors") == null and current_scene.fighter_loadouts[0].get("weapon")
 		== Profile.loadout(Profile.load_profile()).get("weapon"), "The room has no weapon picker and P1 takes the bag's weapon")
@@ -85,9 +85,10 @@ func _run() -> void:
 		"Khiêu chiến waits for P2 and says so under Bắt đầu")
 	await _mouse_click(room.map_buttons[Maps.Id.SKYTRAIN].get_global_rect().get_center())
 	_check(room.room_subtitle.text == "1v1 cùng máy", "Khiêu chiến says it is 1v1 on one machine")
-	var gap: float = room.play_caption.get_rect().position.y - room.play_button.get_rect().end.y
-	_check(gap >= 0.0 and gap <= 12.0 and room.play_caption.get_rect().get_center().x
-		== room.play_button.get_rect().get_center().x, "The blocking reason sits right under Bắt đầu")
+	var caption_rect: Rect2 = room.play_caption.get_rect()
+	var gap: float = room.play_button.get_rect().position.x - caption_rect.end.x
+	_check(gap >= 0.0 and gap <= 12.0 and caption_rect.position.y >= room.play_button.get_rect().position.y
+		and caption_rect.end.y <= room.play_button.get_rect().end.y, "The blocking reason sits right beside Bắt đầu")
 	_check(room.map_title.text == "Đoàn Tàu Mây", "Pointer selection updates the map briefing")
 	_check(not room.map_buttons[Maps.Id.WIND_TEMPLE].button_pressed, "Only one map is selected")
 	var train_button: Button = room.map_buttons[Maps.Id.SKYTRAIN]
@@ -95,7 +96,7 @@ func _run() -> void:
 		"Both map buttons fit above the room info")
 	await _mouse_click(room.guest_ready_button.get_global_rect().get_center())
 	_check(not room.play_button.disabled
-		and room.seat_cards[room.state.seat_of(1)].get_node("Ready").visible, "P2 Chuẩn bị unlocks Bắt đầu")
+		and room.guest_ready_button.text == "Đã chuẩn bị", "P2 Chuẩn bị unlocks Bắt đầu")
 	_check(room.play_caption.text == "2/2 sẵn sàng · Đoàn Tàu Mây", "A ready P2 shows 2/2 and the map")
 	room.map_buttons[Maps.Id.WIND_TEMPLE].grab_focus()
 	_key(KEY_ENTER, true)
@@ -251,15 +252,16 @@ func _run() -> void:
 	_check(is_equal_approx(arena.angle, angle_before + 1.0) and arena.hud.angle_label.text == "%d°" % roundi(angle_before + 1.0),
 		"Even a tap between frames adjusts and displays exactly one degree")
 	_key(KEY_DOWN, true)
-	await _frames(12)
-	_check(is_equal_approx(arena.angle, angle_before), "Holding an arrow pauses after the first step")
-	# 25 frames held: repeats land near frames 14 and 21 (30% faster than the old 18 and 27), the next near 28.
-	await _frames(13)
+	await _frames(4)
+	_check(is_equal_approx(arena.angle, angle_before), "Holding an arrow pauses 0.1 s after the first step (GM-17)")
+	# 25 frames held (0.42 s): repeats every 0.04 s from 0.1 s, so about eight more degrees.
+	await _frames(21)
 	_key(KEY_DOWN, false)
 	var repeated_angle: float = arena.angle
 	await _frames(8)
-	_check(is_equal_approx(repeated_angle, angle_before - 2.0) and is_equal_approx(arena.angle, repeated_angle),
-		"Held aim repeats 30% faster than before and stops immediately at key release")
+	var turned: float = angle_before - repeated_angle
+	_check(turned >= 7.0 and turned <= 9.0 and is_equal_approx(arena.angle, repeated_angle),
+		"Held aim turns 1° per 0.04 s like DDTank41 and stops immediately at key release (got %s°)" % turned)
 	var dial_transform: Transform2D = arena.hud.angle_dial.get_global_transform()
 	var dial_point: Vector2 = arena.hud.ANGLE_CENTER + Vector2.from_angle(deg_to_rad(-58.0)) * Vector2(arena.hud.dial_facing, 1) * 19.0
 	await _mouse_click(dial_transform * dial_point)
@@ -349,15 +351,14 @@ func _run() -> void:
 	_mouse(ruler_point, false)
 	await _mouse_click(ruler_point, MOUSE_BUTTON_RIGHT)
 	_check(arena.hud.power_mark < 0.0 and arena.power == 0.0, "Right click clears the mark without charging")
-	var strip_center: Vector2 = strip_transform * arena.hud.POWER_BAR.get_center()
 	aim_ticks = arena.match_state.aim_ticks
-	_mouse(strip_center, true)
+	_key(KEY_SPACE, true)
 	await _frames(6)
-	_check(arena.power > 0.0, "Holding the power strip charges power")
-	_check(arena.match_state.aim_ticks == aim_ticks, "Pointer charging pauses the same clock")
-	_mouse(strip_center, false)
+	_check(arena.power > 0.0, "Holding Space charges power")
+	_check(arena.match_state.aim_ticks == aim_ticks, "Charging pauses the aim clock")
+	_key(KEY_SPACE, false)
 	await _frames(2)
-	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing the power strip fires")
+	_check(arena.match_state.phase == Rules.Phase.FLIGHT, "Releasing Space fires")
 
 	arena._restart()
 	await _wait_for_turn_controls(arena)
@@ -1069,16 +1070,74 @@ func _check_charge_cycle(arena) -> void:
 	arena._restart()
 	await _wait_for_turn_controls(arena)
 	var shooter: int = arena.match_state.active
-	var center: Vector2 = arena.hud.power_strip.get_global_transform() * arena.hud.POWER_BAR.get_center()
-	_mouse(center, true)
-	await _frames(peak_frames * 2 + 2)
+	_key(KEY_SPACE, true)
+	await _frames(peak_frames * 2 + 4)
 	_check(arena.match_state.turn == 2 and arena.match_state.phase == Rules.Phase.AIM and arena.power == 0.0
 		and arena.match_state.rage[shooter] == 0 and arena.match_state.flights.is_empty() and arena.hud.last_power < 0.0,
 		"Returning to zero loses exactly one duel turn without a projectile or manual-pass rage")
-	_mouse(center, false)
+	_key(KEY_SPACE, false)
 	await _frames(4)
 	_check(arena.match_state.turn == 2 and arena.match_state.phase == Rules.Phase.AIM,
-		"Releasing the expired pointer charge cannot fire on the new turn")
+		"Releasing the expired charge cannot fire on the new turn")
+	await _check_ddtank_controls(arena)
+
+
+## SD-12 GM-17: DDTank41 controls. Space alone charges in whole 1% steps (4.0 s to full), a click on the
+## ruler only moves the mark, W/S turn like ↑/↓ (1° at once, then 25° a second after 0.1 s), A/D walk, and
+## Space held while walking waits for the fighter to stop.
+func _check_ddtank_controls(arena) -> void:
+	arena._restart()
+	await _wait_for_turn_controls(arena)
+	_check(is_equal_approx(arena.CHARGE_SECONDS, 4.0), "The bar fills in 4.0 s (got %s)" % arena.CHARGE_SECONDS)
+	_key(KEY_SPACE, true)
+	var whole := true
+	for frame in 50:
+		await _frames(1)
+		whole = whole and is_equal_approx(arena.power * 100.0, roundf(arena.power * 100.0))
+	_check(whole and absf(arena.power - 0.20) <= 0.011, "Charging moves in whole percents, 1%% per 0.04 s (got %s after 50 frames)" % arena.power)
+	_key(KEY_SPACE, false)
+	await _frames(1)
+	_check(arena.match_state.phase == Rules.Phase.FLIGHT and is_equal_approx(arena.hud.last_power * 100.0,
+		roundf(arena.hud.last_power * 100.0)), "Space fires a whole percent")
+
+	arena._restart()
+	await _wait_for_turn_controls(arena)
+	var bar: Vector2 = arena.hud.power_strip.get_global_transform() * arena.hud.POWER_BAR.get_center()
+	_mouse(bar, true)
+	await _frames(30)
+	_check(arena.power == 0.0 and arena.charge_source == arena.ChargeSource.NONE and arena.hud.power_mark > 0.0,
+		"Holding the mouse on the track sets the mark and does not charge")
+	_mouse(bar, false)
+	await _frames(2)
+	_check(arena.match_state.phase == Rules.Phase.AIM, "Releasing the mouse on the track does not fire")
+
+	var start: float = clampf(45.0, arena.match_state.min_angle(), arena.match_state.max_angle() - 20.0)
+	arena._set_angle(start)
+	_key(KEY_W, true)
+	await _frames(1)
+	_check(is_equal_approx(arena.angle, start + 1.0), "W turns the gun up 1° at once")
+	await _frames(30)
+	var held: float = arena.angle - start
+	_check(held >= 10.0 and held <= 14.0, "Holding W turns about 25° a second after 0.1 s (got %s° in 0.5 s)" % held)
+	_key(KEY_W, false)
+	var top: float = arena.angle
+	_key(KEY_S, true)
+	_key(KEY_S, false)
+	await _frames(1)
+	_check(is_equal_approx(arena.angle, top - 1.0), "S turns the gun down 1°")
+
+	var feet: Vector2 = arena.match_state.feet[arena.match_state.active]
+	_key(KEY_D, true)
+	await _frames(6)
+	_check(arena.match_state.feet[arena.match_state.active] != feet, "D walks like →")
+	_key(KEY_SPACE, true)
+	await _frames(6)
+	_check(arena.charge_source == arena.ChargeSource.NONE and arena.power == 0.0, "Space waits while the fighter walks")
+	_key(KEY_D, false)
+	await _frames(6)
+	_check(arena.charge_source == arena.ChargeSource.KEYBOARD, "The held Space charges once the fighter stops")
+	_key(KEY_SPACE, false)
+	await _frames(2)
 
 
 func _check_duel_reward(arena) -> void:
@@ -1086,10 +1145,10 @@ func _check_duel_reward(arena) -> void:
 	arena._restart()
 	arena.match_state.wind = 0.0
 	arena.match_state.health[1 - arena.match_state.active] = 1
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.angle = 45.0
 	arena.power = 0.48
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	for step in range(210):
 		if arena.match_state.phase == Rules.Phase.FINISHED:
 			break
@@ -1191,11 +1250,11 @@ func _check_camera_and_minimap() -> void:
 	for step in 120:
 		await physics_frame
 	_check(arena.view_rect().get_center().distance_to(Vector2(720, 400)) < 4.0, "The camera reaches the minimap point")
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	_check(not arena.camera_manual and not arena.camera_peek, "Charging brings the camera back to the shooter")
 	arena.angle = 45.0
 	arena.power = 0.6
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	var followed := true
 	for step in 400:
 		await physics_frame
@@ -1270,10 +1329,10 @@ func _check_volley_reactions() -> void:
 			arena.match_state.delay[1 - shooter] = 10000
 		if shot[1] >= 0:
 			arena._use_item(shot[1])
-		arena._start_charge(arena.ChargeSource.BUTTON)
+		arena._start_charge(arena.ChargeSource.KEYBOARD)
 		arena.angle = shot[3]
 		arena.power = shot[4]
-		arena._release_charge(arena.ChargeSource.BUTTON)
+		arena._release_charge(arena.ChargeSource.KEYBOARD)
 		var held_for_bay := false
 		for _step in range(400):
 			if arena.match_state.phase != Rules.Phase.FLIGHT:
@@ -1341,10 +1400,10 @@ func _check_round_aim() -> void:
 	var state: Rules = arena.match_state
 	state.wind = 0.0
 	arena._use_item(Rules.Item.PLUS_TWO)
-	arena._start_charge(arena.ChargeSource.BUTTON)
+	arena._start_charge(arena.ChargeSource.KEYBOARD)
 	arena.angle = 50.0
 	arena.power = 0.6
-	arena._release_charge(arena.ChargeSource.BUTTON)
+	arena._release_charge(arena.ChargeSource.KEYBOARD)
 	_check(state.next_round_pending() and "Viên 2/3" in arena.last_shot and arena.hud.dial_enabled,
 		"A +2 volley announces the second round and keeps the angle dial live")
 	var up := InputEventKey.new()
@@ -1875,7 +1934,7 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.close_button.get_global_rect().get_center())
 	_check(menu.current_page == "shop" and shop.visible, "Closing a bag opened from the shop returns to the shop")
 	await _mouse_click(shop.close_button.get_global_rect().get_center())
-	_check(menu.toolbar.size() == 4 and not menu.toolbar.has("topup"), "The client has no top-up entry")
+	_check(menu.toolbar.size() == 6 and not menu.toolbar.has("topup"), "The client has no top-up entry")
 	await _mouse_click(menu.toolbar.forge.get_global_rect().get_center())
 	var workshop = menu.workshop
 	_check(workshop.item_cells.size() > 1 and workshop.prop_cells.size() > 0 and workshop.stone_slots.size() == 3,
@@ -2232,8 +2291,10 @@ func _check_lobby() -> void:
 	_check(map.player_menu.current_page == "shop", "The cloud market opens the shop")
 	map.player_menu.open("home")
 	await _frames(2)
-	_check(map.player_menu.side_buttons.size() == 4, "The right column has four coming-soon buttons")
-	await _mouse_click(map.player_menu.side_buttons.quest.get_global_rect().get_center())
+	_check(map.player_menu.side_buttons.size() == 2, "The right column keeps Sự kiện and Xếp hạng as coming soon")
+	await _mouse_click(map.player_menu.toolbar.quest.get_global_rect().get_center())
+	_check(map.player_menu.current_page == "home" and map.player_menu.hint.visible, "The locked Nhiệm vụ dock tile only shows its Sắp có card")
+	await _mouse_click(map.player_menu.side_buttons.event.get_global_rect().get_center())
 	_check(map.player_menu.current_page == "home" and map.player_menu.hint.visible, "A locked side button only shows its Sắp có card")
 	map.area_buttons.duel.grab_focus()
 	_key(KEY_TAB, true)

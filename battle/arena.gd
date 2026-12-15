@@ -284,6 +284,9 @@ func _ready() -> void:
 
 var intro_remaining := 0.0
 var intro_turn := -1
+## Seat of the last turn banner; the same seat again means it got an extra turn.
+var intro_seat := -1
+var intro_extra := false
 
 
 func _input(event: InputEvent) -> void:
@@ -899,7 +902,7 @@ func _consume_events() -> void:
 				if event.out:
 					volley_notes.append("P%d rơi khỏi sân" % (event.player + 1))
 			"extra_turn":
-				volley_notes.append("P%d đi liền nhờ Delay thấp" % (event.player + 1))
+				volley_notes.append("P%d được thêm một lượt" % (event.player + 1))
 			"balloon_spawn":
 				_balloon_fx.bloom()
 			"balloon_pickup":
@@ -1011,6 +1014,8 @@ func _restart() -> void:
 	if match_state.purchased_items:
 		hud.set_carried_loadouts(purchased_loadouts)
 	intro_turn = -1
+	intro_seat = -1
+	intro_extra = false
 	intro_remaining = 0.0
 	power = 0.0
 	charge_source = ChargeSource.NONE
@@ -1047,6 +1052,8 @@ func _return_to_hub() -> void:
 func _sync_turn_intro() -> void:
 	if not practice and match_state.phase == MatchRules.Phase.AIM and intro_turn != match_state.turn:
 		intro_turn = match_state.turn
+		intro_extra = intro_seat == match_state.active
+		intro_seat = match_state.active
 		intro_remaining = TURN_INTRO_DURATION
 		_cancel_aim_input()
 		var focus_owner := get_viewport().gui_get_focus_owner()
@@ -1058,7 +1065,7 @@ func _sync_turn_intro() -> void:
 
 func _refresh_hud() -> void:
 	_sync_turn_intro()
-	hud.show_turn_intro(intro_remaining, TURN_INTRO_DURATION, match_state.active, Rig.reduced_motion)
+	hud.show_turn_intro(intro_remaining, TURN_INTRO_DURATION, match_state.active, Rig.reduced_motion, intro_extra)
 	hud.view_rect = view_rect()
 	hud.refresh(match_state, angle, snappedf(power, POWER_STEP), charge_source != ChargeSource.NONE, last_shot)
 	if match_state.phase == MatchRules.Phase.AIM and charge_source == ChargeSource.NONE and not rigs.is_empty():

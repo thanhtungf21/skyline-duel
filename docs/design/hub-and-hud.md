@@ -282,36 +282,26 @@ Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7
 
 Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Ảnh chụp trên sân Bến Mây, trước khi `dev` lưu trữ sân này. Bến Mây không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời. Từ khi merge, test và kịch bản chụp mở Đền Đỉnh Gió (`battle/wind_temple.tscn`). `DARK_POINT` chưa được chỉnh lại cho sân này.
 
-**Số lượt và Dự kiến tiếp (SD-02 3.1, 2026-12-14).** Hàng 216×28 ngay dưới thẻ "Đến lượt" (x12–228, y67–95) đọc từ trái sang phải: "Lượt 7/30", chữ "Dự kiến tiếp", rồi tối đa hai chip P1/P2 màu ghế. Thẻ trên ghi người đang ngắm, hàng dưới ghi ai đi sau, nên hai thông tin đặt liền nhau. Người dùng chọn chỗ này trong ba phương án: hàng dưới thẻ, khe giữa thẻ và ghế P1, hoặc dưới cụm gió và đồng hồ.
+#### Số lượt và thứ tự lượt ẩn (SD-02 pha 3, 2026-12-15)
 
-- **Nguồn số liệu:** số lượt lấy từ `MatchRules.turn`, chip lấy đúng thứ tự và số phần tử của `forecast(2)`. Hàm này tính phát hiện tại theo món đang chọn, các phát sau tính là đạn thường, và bỏ qua lượt bị Băng.
-- **Lặp ghế và cuối trận:** cùng một ghế có thể hiện hai lần. Còn một lượt thì chỉ còn một chip. Ở lượt cuối, chip ẩn và chữ đổi thành "Lượt cuối".
-- **Khi nào hiện:** hàng hiện trong pha ngắm, kể cả lúc đang tích lực. Hàng ẩn khi đạn bay, khi trận kết thúc và ở phòng tập.
-- **Tooltip:** ghi người đang ngắm và thứ tự dự kiến.
-- **Nút Admin:** "Admin · Tính bắn" (chỉ có ở chế độ admin) dời xuống dưới hàng.
+Thứ tự lượt là phép tính ẩn, như DDTank41 và Gunny: HUD không dự báo ai đi tiếp. DDTank41 giữ Delay ở máy chủ và gói sang lượt không gửi Delay hay thứ tự lượt. Khi một người được đi liền, máy chủ chỉ báo sau khi việc đã xảy ra. Gunny Java 7.9.22 không có Delay. [Đối chiếu nguồn](so-sanh-co-che-tran-ddtank-gunny.md#so-với-skyline)
 
-Test `tests/hud_turn_forecast.gd` kiểm:
-- ca bắn thật: hàng ẩn khi đạn bay, hiện lại với lượt mới;
-- trận mới;
-- lặp ghế;
-- đối thủ bị Băng;
-- còn một lượt và lượt cuối;
-- trận kết thúc;
-- hàng không đè thẻ, ghế P1, đồng hồ hay nút Admin.
+Hàng "Dự kiến tiếp" làm ở 3.1–3.2 (`6cbd69d`, `3d661b6`) đã bỏ cùng test `hud_turn_forecast`, `hud_forecast_updates` và kịch bản chụp `sd02_hud_luot_du_bao`. HUD giờ chỉ giữ:
 
-Khi sửa HUD dùng `forecast(1)` và không ẩn khi đạn bay, test báo 17 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_luot_du_bao.gd`. Còn cho 3.3: chữ "Dự kiến tiếp" cỡ 11 chỉ còn khoảng 7 px ở 640.
+- **Số lượt:** ô 96×28 ngay dưới thẻ "Đến lượt" (x12–108, y67–95), chữ "Lượt 7/30" cỡ 15 (khoảng 10 px ở 640). Số lấy từ `MatchRules.turn`. Ô hiện trong pha ngắm, kể cả khi tích lực. Ô ẩn khi đạn bay, khi trận kết thúc và ở phòng tập. Tooltip ghi giới hạn 30 lượt và cách xử sau lượt cuối. Nút Admin nằm dưới ô.
+- **Báo thêm lượt sau khi xảy ra:** khi cùng một ghế ngắm hai lượt liền, vì đối thủ bị Băng hoặc vì Delay, băng "Đến lượt P1!" giữa sân có thêm dòng "Được thêm một lượt" cỡ 20 (khoảng 13 px ở 640). Dòng này mờ và trượt cùng băng. Arena nhớ ghế của băng trước (`intro_seat`) và xóa khi chơi lại, nên băng mở trận không bao giờ ghi thêm lượt. Dòng phản hồi đổi từ "Px đi liền nhờ Delay thấp" thành "Px được thêm một lượt" để không lộ cách tính.
 
-**Dự báo cập nhật theo trận (SD-02 3.2, 2026-12-15).** HUD không giữ bản dự báo cũ: arena gọi `hud.refresh` mỗi khung vật lý, và mỗi lần hàng gọi lại `forecast(2)`. Delay của phát hiện tại tính theo `item_spent()`, tức thể lực đã dùng cho món và kỹ năng, không tính phần đi bộ. Vì vậy chọn hoặc bỏ món làm dự báo đổi ngay, còn đi bộ thì không. Khi hết giờ hay bỏ lượt, luật trả lại món đã chọn, nên lượt thật có thể khác hàng vừa hiện, vốn tính cả món. Sau đó hàng theo trạng thái mới. Không cần sửa code HUD cho mục này.
+Hai ghế vẫn phân biệt được khi chân dung giống nhau: thẻ "Đến lượt" ghi "P1 · Sấm Sét" màu ghế, ghế đang đi có viền vàng và nhãn P1/P2, còn băng ghi tên ghế.
 
-Test `tests/hud_forecast_updates.gd` chạy arena thật và kiểm, sau mỗi bước, hàng khớp `forecast(2)`:
-- chọn món có giá thể lực đổi người đi tiếp, bỏ món thì trở lại như cũ;
-- đi bộ tốn thể lực nhưng dự báo giữ nguyên;
-- đối thủ bị Băng bị bỏ qua, và phát bắn thật trao lượt đúng ghế hàng đã báo;
-- cùng một ghế đi hai lượt liền;
-- trạng thái đổi giữa lúc đạn bay (test đặt Băng hoặc delay giữa chừng), lượt thật khác dự báo cũ và hàng hiện kết quả mới;
-- bỏ lượt, hết giờ khi đang chọn món, và bắt đầu lại về lượt 1.
+Test `tests/hud_turn_count.gd` chạy arena thật và kiểm:
+- số lượt khớp `MatchRules.turn` lúc mở trận, sau phát thường, sau lượt bị Băng bỏ và sau khi chơi lại;
+- ô còn khi tích lực, ẩn khi đạn bay, khi trận kết thúc và ở phòng tập;
+- băng mở trận và lượt xen kẽ không có dòng thêm lượt; cùng ghế hai lượt liền (Delay) và đối thủ bị Băng thì có; sau Bỏ lượt dòng này khớp việc ghế có lặp hay không; chơi lại thì xóa;
+- ô không đè thẻ, ghế P1, đồng hồ, gió, minimap, dòng thông báo giữa hay nút Admin; HUD không còn chữ "Dự kiến".
 
-Khi sửa HUD chỉ tính lại dự báo lúc đổi lượt, test báo 11 lỗi.
+Thử phá: luôn tắt dòng thêm lượt thì test báo 2 lỗi; bỏ bước xóa khi chơi lại thì test báo 1 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_so_luot.gd`.
+
+Ảnh nghiệm thu: [mở trận 640](../../screenshots/sd-02/pha-3-nghiem-thu/01-mo-tran-640.png) · [lượt cuối 640](../../screenshots/sd-02/pha-3-nghiem-thu/02-luot-cuoi-640.png) · [thêm lượt 960](../../screenshots/sd-02/pha-3-nghiem-thu/03-them-luot-960.png) · [thêm lượt 640](../../screenshots/sd-02/pha-3-nghiem-thu/03-them-luot-640.png) · [đối thủ bị Băng 640](../../screenshots/sd-02/pha-3-nghiem-thu/04-doi-thu-bang-640.png) · [đạn bay 960](../../screenshots/sd-02/pha-3-nghiem-thu/05-dan-bay-960.png)
 
 #### Bằng chứng SD-02 pha 2 (2026-12-14)
 
@@ -389,7 +379,7 @@ Concept có thẻ người đến lượt trên trái, dải P1 • 1v1 • P2 v
 | Hạng mục | Concept | Bản chạy | Đề xuất |
 | --- | --- | --- | --- |
 | Gió và đồng hồ | Hướng gió ở hàng riêng, bản SD-12 có dòng so lượt trước, đồng hồ nằm thấp hơn | Gió có số lẻ, mũi tên lật và giá trị “Hiệp trước” của cùng ghế. Dòng “Hiệp trước” chạm/đè mép trên số đồng hồ khi có dữ liệu. Nhãn “Lực gió” nhỏ ở 640 | **Ưu tiên cao.** Chia khoảng dọc giữa gió hiện tại, gió lần trước của người bắn và đồng hồ. Dành tối thiểu 6 px ở hệ tọa độ 960 giữa các vùng chữ, kiểm gió âm/dương/0, 19 và 05 giây |
-| Số người và thứ tự lượt | P1 • 1v1 • P2 và số lượt, mẫu SD-12 còn có dải “Tiếp” | Hai chân dung rời ở hai bên gió, bên trái lại có chân dung người bắn. Dòng trạng thái ẩn. Không thấy số lượt, 1v1 hay dải dự báo. Luật có `forecast()` | **Ưu tiên cao.** Gom nhận diện hai ghế, lượt hiện tại và “Tiếp” vào một cụm, giữ chỉ báo đang bắn bằng viền/nhãn. Lấy dự báo từ MatchRules và cập nhật theo lựa chọn đạo cụ |
+| Số người và thứ tự lượt | P1 • 1v1 • P2 và số lượt, mẫu SD-12 còn có dải “Tiếp” | Hai chân dung rời ở hai bên gió, bên trái lại có chân dung người bắn. Dòng trạng thái ẩn. Không thấy số lượt, 1v1 hay dải dự báo. Luật có `forecast()` | **Ưu tiên cao.** Gom nhận diện hai ghế, lượt hiện tại và “Tiếp” vào một cụm, giữ chỉ báo đang bắn bằng viền/nhãn. Lấy dự báo từ MatchRules và cập nhật theo lựa chọn đạo cụ **Đổi 2026-12-15:** thứ tự lượt để ẩn, chỉ còn số lượt ([SD-02 pha 3](#số-lượt-và-thứ-tự-lượt-ẩn-sd-02-pha-3-2026-12-15)) |
 | HP, Thể lực và Nộ | HP và thể lực dạng hiện tại/tối đa, Nộ có số + thanh. Hai người cùng nằm trong khung concept | Camera chỉ thấy một phần sân. Khi đối thủ ngoài khung, HUD không có HP cố định của họ. Thanh HP của người bắn có số hiện tại, còn số tối đa phải rê chuột. Nộ là đồng hồ tròn bên phải | **Ưu tiên cao.** Thêm vạch HP nhỏ cùng tên hai ghế cố định, đủ đọc khi đổi camera. Giữ cụm dưới cho nguồn lực ghế đang chơi và hiện rõ HP hiện tại/tối đa |
 | Minimap và điều hướng | Thumbnail gọn mang tên Bến Mây, hai chấm. Mẫu sau đề xuất vòng người chơi và dấu điểm rơi | Có vòng ghế, khung camera, lưới, đạn và điểm chạm. Ở 640 vùng vẽ chỉ ~96×54 px, chấm thường chỉ ~5 px. Nhãn “1 ô = 1/10 màn” chiếm chỗ, không cho biết có thể xem đối thủ | **Đợt sau.** Dùng tên sân và gợi ý ngắn cho phím V. Tăng độ phân biệt viền camera, hai ghế, tâm đạn và điểm chạm. Giữ tỉ lệ sân và thao tác click/drag hiện có |
 | Góc, lực, nút bắn | Nhãn số lực lớn, mốc phát trước có chữ, nút Giữ để bắn rõ | Thước dày vạch tới 100, lực tích thể hiện bằng dải màu; số % hiện tại và phát trước ở tooltip. Kéo góc và thước được. Thiếu lời nhắc bắn trong vùng nhìn chính của dock | **Ưu tiên cao.** Hiện phần trăm lực khi tích, làm dấu mốc phát trước nhìn được trong cả hai cỡ, gắn lời nhắc “Giữ Space / thả để bắn” vào dải. Giữ vùng đặt mốc và vùng tích lực phân biệt |
@@ -414,7 +404,7 @@ Concept dùng nền navy, nét mảnh và nhấn cyan/hổ phách. Bản chạy 
 
 ### 6. Prompt chỉnh HUD theo concept
 
-> Đọc mục này, mẫu HUD SD-02/SD-12, [luật trận](../rules/README.md) và [màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành). Trên khung 960×540, giữ minimap góc trên phải và dock đáy gần y=480, dành vùng x≈300–660 phía trên cho hai ghế, gió và lượt. Bố trí gió hiện tại, gió trước và đồng hồ theo ba hàng có khoảng hở. Hiện HP hai bên và chỉ thị người bắn kể cả khi nhân vật ở ngoài camera. Lấy thông tin lịch từ `forecast()`. Rà cột đạo cụ 1–8, nhóm ô mua, dải buff ngay trên thước, giữ phím và thao tác điều khiển hiện hành. Trên thước hiện % tức thời và mốc phát trước, gợi ý giữ/thả gần điểm thao tác. Dùng nền đậm hiện có, vàng cho thông tin thao tác, màu đội cho nhận diện, viền chữ đơn giản. Đặt chữ quan trọng ít nhất 12 px tại 960 và ưu tiên 10 px thực tại 640. Giữ các pha ngắm/tích lực/đạn bay/đổi lượt, Phòng tập, Giảm chuyển động và menu hướng dẫn. Kiểm P1/P2, sát thương và đổi HP, lịch Delay, gió lặng/trái/phải và gió trước, xem đối thủ bằng minimap, nạp Băng/Bay, ngắm và tích lực. Chạy `tests/ui_smoke.gd` và render cả hai cỡ qua Xvfb. Nếu phát sinh tài sản hình, trình concept, dừng đợi duyệt, trình bản nháp Godot rồi dừng đợi duyệt tiếp trước tích hợp.
+> Đọc mục này, mẫu HUD SD-02/SD-12, [luật trận](../rules/README.md) và [màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành). Trên khung 960×540, giữ minimap góc trên phải và dock đáy gần y=480, dành vùng x≈300–660 phía trên cho hai ghế, gió và lượt. Bố trí gió hiện tại, gió trước và đồng hồ theo ba hàng có khoảng hở. Hiện HP hai bên và chỉ thị người bắn kể cả khi nhân vật ở ngoài camera. Giữ thứ tự lượt ẩn như DDTank41 và Gunny: chỉ hiện số lượt, báo khi một ghế được thêm lượt sau khi việc đã xảy ra. Rà cột đạo cụ 1–8, nhóm ô mua, dải buff ngay trên thước, giữ phím và thao tác điều khiển hiện hành. Trên thước hiện % tức thời và mốc phát trước, gợi ý giữ/thả gần điểm thao tác. Dùng nền đậm hiện có, vàng cho thông tin thao tác, màu đội cho nhận diện, viền chữ đơn giản. Đặt chữ quan trọng ít nhất 12 px tại 960 và ưu tiên 10 px thực tại 640. Giữ các pha ngắm/tích lực/đạn bay/đổi lượt, Phòng tập, Giảm chuyển động và menu hướng dẫn. Kiểm P1/P2, sát thương và đổi HP, lịch Delay, gió lặng/trái/phải và gió trước, xem đối thủ bằng minimap, nạp Băng/Bay, ngắm và tích lực. Chạy `tests/ui_smoke.gd` và render cả hai cỡ qua Xvfb. Nếu phát sinh tài sản hình, trình concept, dừng đợi duyệt, trình bản nháp Godot rồi dừng đợi duyệt tiếp trước tích hợp.
 
 ### Phương án tiếp theo
 

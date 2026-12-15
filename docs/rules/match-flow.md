@@ -14,7 +14,7 @@ Mỗi lần chọn người tăng số lượt và tiến một bước gió the
 
 ## Bỏ lượt và hết giờ
 
-Đầu mỗi lượt có thể chơi trong trận 1v1, kể cả khi cùng một người được đi tiếp hoặc đối thủ bị Băng bỏ lượt, màn hình báo người đến lượt trong 1,5 giây và camera di chuyển về phía người đó. Trong thông báo không nhận thao tác đánh và đồng hồ giữ nguyên 20 giây; sau khi thông báo biến mất mới bắt đầu đếm. Lượt bị Băng bỏ qua không hiện thông báo riêng. Phòng tập không có khoảng chờ này.
+Đầu mỗi lượt có thể chơi trong trận 1v1, kể cả khi cùng một người được đi tiếp hoặc đối thủ bị Băng bỏ lượt, màn hình báo người đến lượt trong 1,5 giây và camera di chuyển về phía người đó. Trong thông báo không nhận thao tác đánh và đồng hồ giữ nguyên 20 giây; sau khi thông báo biến mất mới bắt đầu đếm. Lượt bị Băng bỏ qua không hiện thông báo riêng. Khi cùng một người ngắm hai lượt liền, vì đối thủ bị Băng hoặc vì Delay, thông báo ghi thêm dòng "Được thêm một lượt" và dòng phản hồi ghi "Px được thêm một lượt". Phòng tập không có khoảng chờ này.
 
 Trong pha ngắm, nút **Bỏ lượt** hoặc phím **P** chuyển lượt ngay, không cần xác nhận. Đạo cụ đang chọn (kể cả +30%, +50%) được hoàn thể lực. Khiên đã bật vẫn giữ và chi phí của nó vẫn tính vào Delay. Người bỏ lượt nhận 20 Nộ. Hết 20 giây ngắm xử lý giống bỏ lượt nhưng không có Nộ. Delay cộng `gốc(Nhanh) + Công / 10 + 6 × kỹ năng đã trả`. Phòng tập không có bỏ lượt.
 
@@ -22,7 +22,7 @@ Trận 1v1 tối đa 30 lượt, tính cả lượt bị Băng bỏ. Sau khi lư
 
 Trong menu hướng dẫn, mỗi ghế có nút đầu hàng. Đầu hàng kết thúc trận ngay, hủy đạn đang bay và ghế còn lại thắng. P1 đầu hàng không nhận kinh nghiệm hoặc thưởng thẻ. Trong trận local, P1 là chủ hồ sơ: bấm về phòng hoặc chơi lại khi trận chưa xong tính P1 đầu hàng và mở kết quả trước khi chọn bước tiếp theo. Chỉ số thật là lựa chọn đầu tiên và mặc định, dùng vũ khí đã chọn cùng chỉ số trang bị và cấp nhân vật. Phòng Công bằng cho cả hai ghế chọn bất kỳ vũ khí demo nào, giữ đặc tính gốc từng vũ khí nhưng dùng chỉ số chuẩn, 1.000 HP và không cộng cường hóa. Khi chuyển sang Chỉ số thật, vũ khí P1 chưa sở hữu được thay bằng Pháo. Phòng tập giữ cấu hình riêng. [Danh sách vũ khí demo](../plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo)
 
-HUD hiện dải **Tiếp** dưới ô lượt với hai người sẽ ngắm kế tiếp, giả định sau phát hiện tại hai bên bắn thường. Khi đạo cụ đang chọn làm đối thủ được thêm lượt, dải viền hổ phách và ghi `+N lượt cho Px`. Rê chuột vào dải để xem Delay hai bên và phần sẽ cộng của phát này.
+Thứ tự lượt là phép tính ẩn như DDTank41 và Gunny: HUD chỉ hiện số lượt (`Lượt 7/30`) dưới thẻ "Đến lượt" trong pha ngắm, không dự báo ai đi tiếp. `MatchRules.forecast()` vẫn có trong luật cho test. [Đối chiếu](../design/so-sanh-co-che-tran-ddtank-gunny.md#so-với-skyline)
 
 ## Rơi sau vụ nổ (SD-09)
 

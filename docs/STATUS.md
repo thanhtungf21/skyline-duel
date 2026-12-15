@@ -103,7 +103,7 @@ Các mục sau là quan sát của người chơi, chưa xác minh nguyên nhân
 
 ## Bàn giao
 
-- **2026-12-15 · SD-09 · Độ nét map, Bước 1 (nhánh `sd-09/do-net-map`, worktree `../skyline-duel-donet`)** — Map 1 texel/đơn vị bị GPU phóng 2× ở 1080p (0,5 texel/px) cạnh nhân vật 4–5,5. Đã đối chiếu DDTank41 (vẽ 1:1) và gunny-online (đổi cỡ sẵn). Người dùng duyệt hai cổng (mức `min`, giữ gờ viền hố).
+- **2026-12-15 · SD-09 · Độ nét map, Bước 1 (commit `3db19a2`, merge vào `dev` `08c0dee`, đã push)** — Map 1 texel/đơn vị bị GPU phóng 2× ở 1080p (0,5 texel/px) cạnh nhân vật 4–5,5. Đã đối chiếu DDTank41 (vẽ 1:1) và gunny-online (đổi cỡ sẵn). Người dùng duyệt hai cổng (mức `min`, giữ gờ viền hố).
   - Ảnh: đất, đất bất hoại, trang trí, viền hố có bản `*-2x.png` (`tools/upscale_map_layers.py`), vẽ ở `ART_SCALE` 2 trong `battle/image_map_art.gd`. Ảnh 1440 giữ làm nguồn va chạm.
   - Khoét hố: chạy trên `WorkerThreadPool` và `PackedByteArray`, luồng chính khoảng 0 ms mỗi hố; pixel xóa giữ màu.
   - Kiểm: `art_import` kiểm thêm mipmap của ảnh 2×. `match_rules_items`, `ui_smoke`, `art_import` đạt. Kiểm hố so với va chạm lệch ≤ 2 cột, bằng bản cũ.

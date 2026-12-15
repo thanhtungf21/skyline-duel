@@ -616,3 +616,94 @@ Concept dùng nền navy, nét mảnh và nhấn cyan/hổ phách. Bản chạy 
 3. **Đồng bộ bộ hình Phòng và HUD.** Làm sau khi chốt bố cục, bàn giao theo hai cổng của UI kit. Tập trung nẹp, chất liệu và trạng thái nút.
 
 `tests/ui_smoke.gd` đạt với hồ sơ tạm. Ảnh kịch bản xác nhận bố cục và đường truyền hai đạo cụ P1 từ phòng, chưa thay cho đánh giá thao tác trực tiếp khi thi đấu.
+
+## Đối chiếu HUD trận Gunny PC, hai ảnh (2026-12-15)
+
+Ảnh: [sân nhà gỗ 960×602](../../tham-chieu/sd-02/10-gunny-tran-nha-go-gunnypc01.jpg) · [sân rừng 1013×627](../../tham-chieu/sd-02/11-gunny-tran-rung-chiko.jpg). Phiên bản client chưa xác minh. Số đo đọc bằng mắt từ ảnh (sai số vài px), quy về phần trăm khung. Skyline lấy từ code `ui/match_hud.gd` và ảnh [02-p1-dau-luot-960](../../screenshots/sd-02/doi-chieu-concept/luong-that/02-p1-dau-luot-960.png) (chụp 2026-12-14, trước GM-17, cần chụp lại trước khi sửa). Phân tích qua `ui-flow` (REVIEW, chưa sửa code); bỏ B3 tra web vì chính Gunny là nguồn tham khảo.
+
+### 1. Thành phần, vị trí, tỉ lệ
+
+Khung Gunny là **8:5** (1,60 và 1,62), Skyline là **16:9** (1,78): Gunny cao hơn 10%, nên dải đáy và cột phải của Gunny có thêm chỗ.
+
+| Cụm | Gunny (% khung, ảnh 1 / ảnh 2) | Skyline 960×540 | Lệch |
+| --- | --- | --- | --- |
+| Thẻ người chơi (góc trái trên) | x 0–17%, y 0–25% / x 0–12%, y 0–18%: chân dung lớn trong vòng phép, VIP, cấp, tên, nhãn "Gunner 13 Tuổi" | x 1–19%, y 2–12% (thẻ ngang "Đến lượt", tên, lượt) | Gunny to gấp 2 chiều cao, là điểm nhìn đầu tiên; Skyline mảnh, đúng vai chỉ báo lượt |
+| Gió | Giữa, y 0–8%, tâm x 50%; mũi tên gió + "Hiệp trước" nằm trong **cùng một tấm**, ô nhân vật P1 (ảnh 1) hoặc P1 và P2 (ảnh 2) kẹp hai bên | Tâm x 50%, y 0–10%; ô P1 x 33–37%, P2 x 63–67% ngoài tấm; "Hiệp trước" ở x 18–25% | Tương đương. Gunny gom gió lượt trước dưới mũi tên, Skyline đặt bên trái |
+| Đồng hồ lượt + PASS | Số lớn y 11–23%, PASS y 25–30%, tâm x 50% | Số y 10–23%, Bỏ lượt y 24–29%, tâm x 50% | **Khớp**, kể cả cỡ chữ lớn |
+| Bản đồ nhỏ | x 79–99%, y 1–20% (ảnh 1, có thanh "Dễ 4/200" + nút); x 84–98%, y 6–22% (ảnh 2, không tiêu đề). Rộng 14–20%, cao 16–19% | x 82–99%, y 6–26%, 160×110, có tiêu đề + lưới 10 cột | Rộng khớp, Skyline cao hơn một chút nhờ tiêu đề |
+| Nút hệ thống | Chỉ cài đặt và thoát, góc trên phải, trên minimap | Chơi lại + Về phòng, x 92–99%, y 2–7% | Khớp vị trí |
+| Cột buff/đạo cụ phải | x 95–99%, y 20–47%, **4 ô** (x2, x3, +1, Pow max) cao ~165 px | x 95–99%, y 27–79%, **8 ô** bước 34 px, cao 280 px | Skyline dài gấp 1,7 và kéo xuống sát dock; Gunny ngắn, nằm sát minimap |
+| Bảng INFO / nhiệm vụ | x 78–94%, y 25–41% (TURN 4/200, mục tiêu 0/16) trong ảnh 1; không có ở ảnh 2 | Không có (lượt nằm dưới thẻ người chơi) | Thiếu, không cần (chế độ phó bản) |
+| Khung chat/thông báo trái | x 1–30%, y 26–42% (ảnh 1), 4 nút xanh bên trái | Không có; dòng hướng dẫn nhỏ y 31% | Thiếu, ngoài phạm vi (chưa có mạng) |
+| Dải đáy | Cao **22%** (y 78–100%) / 20% (ảnh 2) | Cao **14%** (y 84–98%) | Skyline thấp hơn 8 điểm, chữ và icon nhỏ hơn |
+| Mặt số góc | Trái dưới, đường kính ~16% khung cao (95 px trên 602), nhô lên khỏi dải, số góc ở giữa mặt | Trái dưới, 70 px trên 540 (13%), nhô nhẹ | Gunny to hơn; khớp vị trí |
+| Thước lực | x 15–65%, thanh y 90–95% (rộng 50%), số 0–100 đặt **trên** thanh | x 15–64%, y 92–96% (rộng 49%), số đặt trên thanh | **Khớp** (GM-17 đã làm theo DDTank41) |
+| Hàng ô kỹ năng/đạo cụ trên thước | 2 hàng: F, R, G + 3 ô trống + 3 icon thuật (x 15–48%); T, Y, U + khóa (x 69–90%) | 1 cụm: Bay F (x 9–12%), 3 buff (x 65–77%) | Gunny có ~12 ô; Skyline 4–5 ô. Chỉ có ý nghĩa khi có thêm kỹ năng |
+| Thanh Ma pháp | x 73–89%, y 85–87%, tím | Không có | Không làm (Skyline có Nộ thay) |
+| Thể lực + Máu | x 78–89%, hai thanh xếp dọc: Thể xanh lá mảnh (y 89–91%), Máu đỏ dày (y 92–95%), số ở giữa, nhãn ở phải | x 78–91%, Thể xanh y 91%, Máu đỏ y 94% | **Khớp** |
+| POW/Nộ | Nút tròn đường kính ~15%, x 89–99%, chữ POW lấy nét, nhô lên khỏi dải | Vòng Nộ x 91–99%, 70 px (13%) | Gunny hiển thị nút bấm POW; Skyline là mặt đồng hồ % |
+| Thước ô 1–10 sát đáy | Dải y 96–100%, vạch + số 1…10 trên nền gỗ | Không có; lưới 10 ô chỉ trong minimap | Thiếu. Cột lưới chỉ có ý nghĩa nếu sân có 10 cột |
+| Nhân vật + tên + thanh máu | Cao ~7,5% khung (45 px/602), tên + máu dưới chân | Cao 7% (38 px/540), nhãn "P1 Lv1" trên đầu | **Khớp tỉ lệ** |
+
+### 2. Chức năng (đọc từ ảnh, "đoán" khi không rõ)
+
+- PASS: bỏ lượt, nằm ngay dưới số giây (đoán theo ảnh, khớp mã `GameView.as`). Skyline: `PASS_RECT`.
+- Bấm thước lực đặt vạch hoặc giữ Space tích lực; POW bật nộ (đoán). Skyline: đã có.
+- Hàng ô F R G / T Y U là phím tắt kỹ năng và đạo cụ, ô khóa chưa mở (đoán theo chữ cái và ổ khóa).
+- Cột phải là buff đang bật hoặc đạo cụ trận; ảnh 2 hiện "x2, x3" với khung xanh/đỏ, ảnh 1 thêm ô "Pow max".
+
+### 3. Khớp hiện tại
+
+| Chức năng | Skyline hiện tại | Lệch | Ghi chú |
+| --- | --- | --- | --- |
+| Đồng hồ + Bỏ lượt giữa | `COUNTDOWN_RECT`, `PASS_RECT` | Có sẵn | |
+| Gió + gió lượt trước | `PREVIOUS_WIND_RECT` | Có sẵn | Có thể gom vào tấm gió như Gunny (Khác nhẹ) |
+| Minimap tỉ lệ 1/10 | `MAP_AREA` | Có sẵn | |
+| Góc, lực, máu, thể lực | Dải đáy `match_dock_art.gd` | Có sẵn | |
+| Cột đạo cụ phải | `COMBAT_ORDER` 8 ô | Khác | Gunny chỉ 4 ô buff đang bật; 8 ô của Skyline là kho chọn, vai trò khác |
+| Thẻ người chơi lớn | Thẻ "Đến lượt" | Khác | Chờ SD-15 chân dung |
+| Chat, INFO, Ma pháp, F/R/G/T/Y/U | Chưa có | Thiếu / Không làm | Chat chờ SD-06 mạng; Ma pháp thay bằng Nộ |
+| Thước 1–10 đáy | Chưa có | Thiếu | Cần sân dựng theo 10 cột |
+
+### 4. Cách dựng đồ họa
+
+Khung đáy là tranh gỗ 9-slice vẽ tay (vân gỗ, viền vàng, đinh), thước lực và vòng góc là tranh kim loại; vòng POW là sprite sáng. Chữ có viền tối dày. Skyline dùng khung kim loại xanh vẽ bằng code (`DOCK_FILL`, `DOCK_EDGE`), nên **khác phong cách** (xanh thép so với gỗ nâu), không chỉ khác cách dựng.
+
+### 5. Màu và phong cách
+
+Mẫu 8 màu của dải đáy: ảnh 1 `#4f3c23` 14,9% · `#dbc782` 14,3% · `#a37b43` 14,0% · `#636e3a` 12,8% · `#313519` 12,5% · `#1d1409` 11,3% · `#9ab266` 10,3% · `#7f3c20` 9,9%; ảnh 2 `#3e3716` 18,5% · `#5c612d` 14,4% · `#272a17` 13,0% · `#907839` 13,0% · `#dec79c` 12,5% · `#a9a56b` 12,2% · `#110d05` 11,6% · `#703c1a` 4,7%. Lẫn cả cỏ nền, nhưng lõi là nâu gỗ + vàng kem + xanh lá (thanh Thể). Casual cartoon, nét viền tối dày, sáng từ trên, chữ có viền. Skyline dùng `#283b53` / `#aebecf`: lạnh hơn nhiều.
+
+### 6. Kết luận và phương án (chưa sửa code)
+
+Vị trí các cụm chính **đã khớp** Gunny (đồng hồ, gió, minimap, thước lực, Thể/Máu, POW). Lệch đáng kể còn lại:
+1. Dải đáy thấp hơn 8 điểm % và chữ nhỏ hơn (mức vừa).
+2. Cột phải 8 ô dài gấp 1,7 so với 4 ô của Gunny, che sân phía phải (vừa).
+3. Thẻ người chơi nhỏ hơn nhiều, không có chân dung lớn (thấp, chờ SD-15).
+4. Khác phong cách vật liệu: thép xanh so với gỗ nâu (thấp, hướng đã chọn là giữ).
+Phương án: **A** giữ nguyên, chỉ tăng dải đáy 14→17% và chữ lên; **B** như A + thu cột phải còn 4 ô buff đang bật, 8 ô đạo cụ vào dock; **C** đổi vật liệu sang gỗ nâu theo Gunny (cần hai cổng duyệt tài sản mới). Khuyến nghị **A**, rồi B nếu bạn thấy cột phải che tầm nhìn. Chờ bạn chọn.
+
+### Đối chiếu sâu: gió, lượt, thẻ người chơi, số người, ai đang đến lượt (2026-12-15)
+
+Ảnh zoom 3 lần: `captures/2026-12-15/hud-gunny-2anh/` (không commit). Đo từ ảnh 960 px, sai số vài px.
+
+| Cụm | Gunny | Skyline | Lệch |
+| --- | --- | --- | --- |
+| Mũi tên gió | Mũi tên lớn ~65×33 px, nền tím xanh có vạch chéo, số hai chữ vàng chéo ("0·1", "1·1", đọc là 0,1 và 1,1), đuôi có chấm tròn xám. Nhãn "Lực gió" trắng viền tối nằm trên, lệch phải | Mũi tên 90×28 px, đặc xanh, một số "0.9" ở giữa, không có nhãn lệch | Khác nhẹ: Gunny nhỏ hơn và có đuôi; nhãn cùng ý |
+| Gió lượt trước | Một dải tối ngang ~90 px ngay **dưới** mũi tên: "Hiệp trước" + mũi tên cyan + số (0.8) | Ô vuông 64×34 hai dòng nằm **bên trái** mũi tên, x 178–242 | Khác. Dải dưới mũi tên gọn hơn, nhưng Skyline đặt riêng để tránh đè số giây ([2.1](hub-and-hud.md)) |
+| Số giây + PASS | Số cam/đỏ bóng kim loại ~60 px cao; PASS xám nhạt, viền sáng | Số vàng, đỏ khi ≤5 giây; Bỏ lượt dạng viên thuốc | Khớp vị trí; Gunny đổi màu theo từng ảnh (đỏ "0", cam "5") |
+| "Thanh lượt" | Không có thanh riêng: chỉ số giây. Đếm lượt chỉ có ở bảng INFO "TURN 4/200" (ảnh 1, chế độ ải) | Số giây + dòng "Lượt n" dưới thẻ "Đến lượt" ([`TURN_RECT`](../../ui/match_hud.gd)) | Skyline thêm đếm lượt mọi chế độ; hợp lý |
+| Số người trong trận | **Ô chân dung nhỏ ~44×40 px + thanh máu đỏ 45×6 px** cho từng người, xếp hai bên mũi tên: ảnh 1 một ô (đánh quái), ảnh 2 hai ô (1v1). Tâm cách giữa khoảng ±80 px. Không có nhãn P1/P2, không có số máu | Hai ô cố định 44×50 có nhãn P1/P2 + thanh máu 60 px + số máu, tâm ±145 px | Khác: Skyline xa hơn gần gấp đôi, có số máu và nhãn (nhiều thông tin hơn). Gunny để ô tăng theo số người (đoán); Skyline chỉ có 2 ghế vì luật 1v1 |
+| Thẻ người chơi mình | Góc trái trên, **luôn hiện**: chân dung lớn trong vòng phép (ảnh 1 ~165×150 px, ảnh 2 ~125×110 px), nhãn tên + danh hiệu, huy hiệu VIP/cấp, hai nút tròn (thú cưng "LV:60", nâng cấp) | Thẻ "Đến lượt" 176×54 px, mất đi khi phòng tập | Khác hẳn vai trò: Gunny là danh tính của **mình**, Skyline là chỉ báo **ai đang bắn** |
+| Ai đang đến lượt | Không có thẻ riêng. Báo bằng: ngôi sao đỏ trên đầu và quầng sáng quanh nhân vật đang bắn (ảnh 2), số giây ở giữa. Ô chân dung không viền sáng | Ba nơi: thẻ "Đến lượt" trượt vào, viền vàng quanh ô chân dung, chữ "Đến lượt P%d!" lúc đổi lượt, thêm vòng P1 trên đầu nhân vật | Skyline thừa báo hiệu, nhưng rõ hơn. Có thể bỏ thẻ "Đến lượt" nếu có thẻ người chơi lớn kiểu Gunny |
+
+Phương án cho nhóm này (chưa sửa code):
+- **A (khuyến nghị):** giữ thẻ "Đến lượt", kéo hai ô chân dung vào ±100 px quanh mũi tên và đưa "Hiệp trước" xuống dải ngang dưới mũi tên. Sửa nhỏ ở [`match_hud.gd`](../../ui/match_hud.gd), có thể dọn khoảng trống dưới đồng hồ.
+- **B:** làm A, rồi thay thẻ "Đến lượt" bằng thẻ người chơi lớn góc trái (chân dung + tên + cấp), báo lượt chỉ bằng viền vàng ở ô chân dung và dấu trên đầu nhân vật. Cần chân dung lớn (SD-15), qua hai cổng duyệt.
+- **C:** giữ nguyên, chỉ thêm nhãn "Lực gió" lệch và đuôi mũi tên cho giống.
+
+**Đã làm phương án A (2026-12-15), chờ duyệt ảnh.** Ba cụm đổi ở [`ui/match_hud.gd`](../../ui/match_hud.gd):
+- Hai ô chân dung dời vào `SEAT_TOKEN_OFFSET` = 100 px quanh tâm gió (x 480), trước là ±145 px.
+- "Hiệp trước" thành một dải 120×20 ngay dưới mũi tên (`PREVIOUS_WIND_RECT`): chữ bên trái, mũi tên và số bên phải, số cỡ 15 px. Đồng hồ và Bỏ lượt dời xuống 16 px (`COUNTDOWN_RECT` y 68, `PASS_RECT` y 146), chú thích "Giây còn lại" và dòng phản hồi dời theo.
+- Thẻ góc trái đổi nhãn thành "Đang bắn", thêm vạch dọc và viền chân dung theo màu ghế (`_refresh_shooter_plate`), để thẻ đọc là người đang bắn. Số lượt, viền vàng ở ô chân dung và dấu P trên đầu nhân vật giữ nguyên.
+- Test: `hud_wind_clock` đo khoảng cách theo nét chữ của số giây (72% cỡ chữ) thay vì khung chữ; `hud_wind_clock`, `hud_seats_hp`, `hud_readable_sizes`, `hud_turn_count`, `ui_smoke` đều đạt. Kịch bản chụp: [`tools/captures/sd02_hud_dau_tran_a.gd`](../../tools/captures/sd02_hud_dau_tran_a.gd), ảnh ở `captures/2026-12-15/hud-top-a/`.
+- Dải đáy 14→17% (phương án A của lượt đầu) **chưa làm**.

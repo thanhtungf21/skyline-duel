@@ -102,17 +102,21 @@ const BUFF_LEAVE_SECONDS := 0.18
 const BUFF_LEAVE_DROP := 6.0
 ## Turn clock under the wind panel (SD-11 HK-2 follow-up): 62 px digits (75% of the old 83 px) and the
 ## pass pill right below, both centred on x = 480.
-const COUNTDOWN_RECT := Rect2(420, 52, 120, 66)
+const COUNTDOWN_RECT := Rect2(420, 68, 120, 66)
 const COUNTDOWN_FONT := 62
 const COUNTDOWN_URGENT := 5
 const COUNTDOWN_CALM := Color("#ffd475")
 const COUNTDOWN_ALARM := Color("#ff4117")
-const PASS_RECT := Rect2(436, 130, 88, 26)
+const PASS_RECT := Rect2(436, 146, 88, 26)
 ## SD-02 2.1: the same seat's previous wind sits right of the wind arrow, between it and the P2 token,
 ## so it never overlaps the clock digits below the arrow (at least 6 px apart at 960×540).
-const PREVIOUS_WIND_RECT := Rect2(178, -2, 64, 34)
+const PREVIOUS_WIND_RECT := Rect2(66, 32, 120, 20)
 const PREVIOUS_WIND_TITLE_FONT := 11
 const PREVIOUS_WIND_VALUE_FONT := 15
+## SD-02 gate A (2026-12-15, Gunny PC): seat tokens sit this far either side of the wind arrow's centre (x 480).
+const SEAT_TOKEN_OFFSET := 100.0
+## Token left edges inside `summary` (x 307): centres at 480 -/+ the offset, 44 px wide.
+const SEAT_TOKEN_OFFSET_LOCAL := [480.0 - SEAT_TOKEN_OFFSET - 22.0 - 307.0, 480.0 + SEAT_TOKEN_OFFSET - 22.0 - 307.0]
 const WIND_VALUE_FONT := 21
 ## SD-02 2.2: each seat token in the top cluster carries a compact HP bar and the current HP, so the
 ## opponent's HP stays readable while the camera only shows one fighter. The seat on turn gets a gold frame.
@@ -128,6 +132,8 @@ const TURN_FONT := 15
 const TRAIL_HOLD := 0.35
 const TRAIL_RATE := 8.0
 const TRAIL_COLOR := Color("#fff1d6", 0.8)
+## Seat-colour stripe on the left of the shooter plate.
+const SHOOTER_STRIPE_WIDTH := 5.0
 const PLATE_X := 12.0
 const PLATE_SLIDE := 14.0
 const PLATE_SECONDS := 0.18
@@ -189,6 +195,8 @@ var previous_active := -2
 var active_plate: Panel
 var active_name: Label
 var active_portrait: Control
+var shooter_stripe: ColorRect
+var shooter_frame: Panel
 var active_seat := 0
 var seat_tokens: Array[Panel] = []
 var seat_frames: Array[Control] = []
@@ -323,7 +331,7 @@ func _ready() -> void:
 	countdown = _centered_label(self, COUNTDOWN_RECT, COUNTDOWN_FONT)
 	countdown.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_text_depth(countdown, COUNTDOWN_CALM, 7)
-	countdown_caption = _centered_label(self, Rect2(407, 160, 146, 17), 11)
+	countdown_caption = _centered_label(self, Rect2(407, 176, 146, 17), 11)
 	countdown_caption.text = "Giây còn lại"
 	countdown_caption.add_theme_color_override("font_outline_color", Color("#132536"))
 	countdown_caption.add_theme_constant_override("outline_size", 3)
@@ -350,10 +358,18 @@ func _ready() -> void:
 	look_badge.hide()
 	add_child(look_badge)
 	active_plate = UI.panel(self, Rect2(12, 10, 176, 54), FIELD_PANEL)
-	active_portrait = _portrait_frame(UI.panel(active_plate, Rect2(6, 5, 38, 43), UI.EDGE))
+	# SD-02 gate A (2026-12-15): the plate says who is shooting. A stripe and the portrait edge take the seat's
+	# colour (`_refresh_shooter_plate`), so it reads as the shooter, not a plain player card.
+	shooter_stripe = ColorRect.new()
+	shooter_stripe.position = Vector2(0, 8)
+	shooter_stripe.size = Vector2(SHOOTER_STRIPE_WIDTH, 38)
+	shooter_stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	active_plate.add_child(shooter_stripe)
+	shooter_frame = UI.panel(active_plate, Rect2(8, 5, 38, 43), UI.EDGE)
+	active_portrait = _portrait_frame(shooter_frame)
 	active_portrait.draw.connect(func() -> void: _draw_portrait(active_portrait, active_seat))
-	UI.label(active_plate, Rect2(52, 5, 118, 16), "Đến lượt", 12)
-	active_name = Style.label(active_plate, Rect2(52, 23, 120, 26), "", 13)
+	UI.label(active_plate, Rect2(54, 5, 118, 16), "Đang bắn", 12)
+	active_name = Style.label(active_plate, Rect2(54, 23, 120, 26), "", 13)
 	_build_turn_count()
 	if Admin.enabled():
 		admin_aim_button = UI.button(self, Rect2(12, TURN_RECT.end.y + 4, 128, 30), "Admin · Tính bắn")
@@ -362,7 +378,7 @@ func _ready() -> void:
 		admin_aim_button.tooltip_text = "Tính góc và lực cho đạn thường · Ctrl+Shift+D"
 		admin_aim_button.pressed.connect(func() -> void: admin_aim_requested.emit())
 	for seat in range(2):
-		var token := UI.panel(summary, Rect2(6 + 290 * seat, 6, 44, 50), UI.EDGE)
+		var token := UI.panel(summary, Rect2(SEAT_TOKEN_OFFSET_LOCAL[seat], 6, 44, 50), UI.EDGE)
 		var face := _portrait_frame(token)
 		face.draw.connect(_draw_portrait.bind(face, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
@@ -805,6 +821,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 		var title: String = weapon.get("name", "Sấm Sét")
 		active_name.text = "P%d · %s" % [active_seat + 1, title]
 		active_name.add_theme_color_override("font_color", UI.PLAYERS[active_seat])
+		_refresh_shooter_plate()
 	countdown.visible = aiming and not practice
 	pass_button.visible = countdown.visible
 	countdown_caption.visible = countdown.visible and charging
@@ -843,7 +860,7 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	movement_warning.visible = last_shot == MOVEMENT_SHORTFALL
 	feedback_label.visible = not movement_warning.visible and not last_shot.is_empty()
 	_fit_feedback()
-	feedback_label.position.y = 170 if countdown_caption.visible else 154
+	feedback_label.position.y = 186 if countdown_caption.visible else 164
 	angle_label.text = "%d°" % roundi(angle)
 	if not is_equal_approx(dial_min, state.min_angle()) or not is_equal_approx(dial_max, state.max_angle()):
 		dial_min = state.min_angle()
@@ -1389,6 +1406,18 @@ func _pop_in(control: Control, grow: bool) -> void:
 	control.set_meta("pop_tween", tween)
 
 
+## Seat colour on the shooter plate: stripe on its left edge and a coloured ring round the portrait.
+func _refresh_shooter_plate() -> void:
+	var tint: Color = UI.PLAYERS[active_seat]
+	shooter_stripe.color = tint
+	var ring := StyleBoxFlat.new()
+	ring.bg_color = UI.EDGE
+	ring.border_color = tint
+	ring.set_border_width_all(2)
+	ring.set_corner_radius_all(4)
+	shooter_frame.add_theme_stylebox_override("panel", ring)
+
+
 ## The "Đến lượt" plate slides in from the left when the seat on turn changes.
 func _slide_in_plate() -> void:
 	if _plate_tween != null:
@@ -1803,14 +1832,15 @@ func _draw_wind_vane() -> void:
 	wind_vane.draw_string(font, center + Vector2(-value_width * 0.5 - 5 * direction, 7), value,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, WIND_VALUE_FONT, GAUGE_INK if direction == 0.0 else Color("#f8e0a8"))
 	if vane_has_previous:
+		# One strip under the arrow like Gunny's "Hiệp trước": the words on the left, arrow and value right.
 		var chip := PREVIOUS_WIND_RECT
 		wind_vane.draw_rect(chip, GAUGE_BACK)
 		wind_vane.draw_rect(chip, GAUGE_EDGE, false, 1.0)
-		wind_vane.draw_string(font, chip.position + Vector2(0, 13), "Hiệp trước", HORIZONTAL_ALIGNMENT_CENTER,
-			chip.size.x, PREVIOUS_WIND_TITLE_FONT, GAUGE_MUTED)
+		wind_vane.draw_string(font, chip.position + Vector2(6, 14), "Hiệp trước", HORIZONTAL_ALIGNMENT_LEFT,
+			-1, PREVIOUS_WIND_TITLE_FONT, GAUGE_MUTED)
 		var previous_arrow := "← " if vane_previous < 0 else ("→ " if vane_previous > 0 else "")
-		wind_vane.draw_string(font, chip.position + Vector2(0, 30), previous_arrow + _wind_value(vane_previous),
-			HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, PREVIOUS_WIND_VALUE_FONT, GAUGE_INK)
+		wind_vane.draw_string(font, chip.position + Vector2(-6, 16), previous_arrow + _wind_value(vane_previous),
+			HORIZONTAL_ALIGNMENT_RIGHT, chip.size.x, PREVIOUS_WIND_VALUE_FONT, GAUGE_INK)
 
 
 ## The same seat's previous wind, in HUD coordinates. Empty while that seat has no earlier turn.

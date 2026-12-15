@@ -105,7 +105,7 @@ Viết ngày 2026-12-15. Mục tiêu là người chơi luôn có cùng một l�
 | Phòng chờ | Hiện (`room/view/states/BaseRoomState.as:48`). Khi đã Sẵn sàng hoặc phòng bắt đầu thì khóa Túi, Cửa hàng, Thư, Cài đặt, Quay lại (`setRoomStartState`, gọi ở `BaseRoomView.as:433`, `:616`). Hủy thì mở lại (`enableAll`) | Hiện từ pha 5 (`compact`, `dock_origin` (40, 444)), khóa khi đang tìm hoặc đếm vào trận | Giữ, ghi lý do khóa |
 | Tải trận, trong trận | Ẩn (`roomLoading/RoomLoadingState.as:37`, `game/view/GameViewBase.as:149`) | Ẩn | Giữ |
 
-**Phạm vi.** `ui/player_menu.gd` (đặt và ẩn hiện dock theo trang), `ui/equipment.gd` và `ui/shop_panel.gd` (chừa dải dưới cho dock), `ui/hub.gd` (khóa trong Phòng), `ui/lobby_hud.gd` (`dock_tile` khi thu nhỏ). Hướng đang thử ở nhánh `sd-02/dock-chung`: Túi và Cửa hàng kết thúc ở y 482, dock giữ x và hạ xuống dải dưới ở tỉ lệ 0,85.
+**Phạm vi.** `ui/player_menu.gd` (đặt và ẩn hiện dock theo trang), `ui/equipment.gd` và `ui/shop_panel.gd` (chừa dải dưới cho dock), `ui/hub.gd` (khóa trong Phòng), `ui/lobby_hud.gd` (`dock_tile` khi thu nhỏ). Đã làm (commit `39b82da`, merge vào `dev` `a3390de`): Túi và Cửa hàng kết thúc ở y 482, dock giữ x và hạ xuống dải dưới ở tỉ lệ 0,85.
 
 **Đã chốt (người dùng, 2026-12-15).**
 
@@ -121,7 +121,7 @@ Viết ngày 2026-12-15. Mục tiêu là người chơi luôn có cùng một l�
 - [x] **6.6 · Bàn phím.** Tab và mũi tên đi qua dock theo thứ tự trái sang phải, viền focus thấy được trên gỗ, giấy và nền tối. Enter mở trang của ô có focus. Esc đóng trang trên cùng, và Esc khi không có trang thì ra như trước (Phòng về Sảnh). Enter khi có trang mở không bấm nút chính của Phòng.
 - [x] **6.7 · Kiểm thử và ảnh.** Mở rộng `tests/room_dock.gd`, thêm test cho dock trên từng trang của Sảnh: dock hiện, đúng thứ tự, không giao vùng bấm của trang, ô đang mở sáng, ô khóa không mở. Chạy `ui_smoke` và các test Phòng, Túi, Cửa hàng. Chụp bằng `tools/captures/sd02_dock_chung.gd` ở hai cỡ, ảnh nghiệm thu đưa vào `screenshots/sd-02/pha-6-dock-chung/`. Sửa mục "Thanh dock trên các trang" trong [HUD và Sảnh](../design/hub-and-hud.md) theo kết quả, gồm dòng Phòng chờ đã có dock từ pha 5.
 
-**Kết quả (2026-12-15).** Đạt 6.1–6.7 bằng test và ảnh, chưa chơi thử. 6.1–6.2 ở `39b82da` (nhánh `sd-02/dock-chung`), 6.3–6.7 ở nhánh `sd-02/dock-pha-6`. `dock_pages` và `room_dock` đạt, thử tắt hai tính năng mới thì hai test báo lỗi. Mép trái dock giữ nguyên khi thu 0,85; các ô dịch vào trong. [Hành vi dock](../design/hub-and-hud.md#thanh-dock-trên-các-trang-đối-chiếu-ddtank41) · [Ảnh](../../screenshots/sd-02/pha-6-dock-chung/)
+**Kết quả (2026-12-15).** Đạt 6.1–6.7 bằng test và ảnh, chưa chơi thử. 6.1–6.2 ở `39b82da` (merge `a3390de`), 6.3–6.7 ở nhánh `sd-02/dock-pha-6`. `dock_pages` và `room_dock` đạt, thử tắt hai tính năng mới thì hai test báo lỗi. Mép trái dock giữ nguyên khi thu 0,85; các ô dịch vào trong. [Hành vi dock](../design/hub-and-hud.md#thanh-dock-trên-các-trang-đối-chiếu-ddtank41) · [Ảnh](../../screenshots/sd-02/pha-6-dock-chung/)
 
 ## Phiếu bàn giao mỗi pha
 

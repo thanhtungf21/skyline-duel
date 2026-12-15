@@ -77,7 +77,7 @@ Vị trí định hướng ở khung 960×540: Phòng giữ ghế x≈30–374, 
     - *Giữ từ phương án A: bấm phím hoặc chuột vào ô khóa thì dòng phản hồi nêu lý do (dùng chung `_block_text`).*
   - *Đã làm 2026-12-15, chờ chơi thử: ô túi, Khiên cạnh Bay, Bay mua tách hồi chiêu, lý do khi bấm ô khóa. Test `hud_item_bag`. [Ghi chú](../design/hub-and-hud.md#túi-đạo-cụ-trong-trận-và-lý-do-khi-ô-bị-khóa-sd-02-pha-43-2026-12-15)*
 - [ ] **4.4 · Hồi quy bóng thưởng.** Khi bóng tồn tại, dấu của nó phân biệt với P2 và dấu va chạm. Nhặt bóng cập nhật dấu và chỉ báo lượt dùng 0 thể lực đúng người sở hữu. Sau khi dùng hoặc chơi lại, chỉ báo được xóa theo Q7. Kiểm cả Phòng tập và trận tắt đạo cụ bằng kịch bản hiện có. *Làm 2026-12-15: dấu, nhặt, chủ sở hữu, Phòng tập, tắt đạo cụ giữ đúng. Sửa hai chỗ: ô thưởng bị món khác khóa không còn viền vàng; Chơi lại xóa dòng thưởng còn bay. `tests/hud_reward_balloon.gd`, [ghi chú](../design/hub-and-hud.md#hồi-quy-bóng-thưởng-trên-hud-mới-sd-02-pha-44-2026-12-15). Chờ chơi thử đánh dấu.*
-- [ ] **Bằng chứng.** `ui_smoke`, `match_rules_items` đạt. Hai cỡ ảnh có ngắm, xem đối thủ, đạn bay, điểm va chạm, Q7 và trạng thái ô khóa. Đính kèm ít nhất một lượt sử dụng đạo cụ mua khi xem quay lại.
+- [ ] **Bằng chứng.** `ui_smoke`, `match_rules_items` đạt. Hai cỡ ảnh có ngắm, xem đối thủ, đạn bay, điểm va chạm, Q7 và trạng thái ô khóa. Đính kèm ít nhất một lượt sử dụng đạo cụ mua khi xem quay lại. *Làm 2026-12-15: hai ảnh ghép 960 và 640 đủ sáu cảnh, ảnh động 640 dùng Băng mua đến khi P2 bị đóng băng. `tools/captures/sd02_hud_pha4_bang_chung.gd`, [ghi chú](../design/hub-and-hud.md#bằng-chứng-pha-4-sd-02-2026-12-15). Chờ chơi thử đánh dấu.*
 
 ## Pha 5 — Hoàn thiện phong cách sau chơi thử
 

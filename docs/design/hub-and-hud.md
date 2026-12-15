@@ -282,6 +282,22 @@ Khi trả lại cỡ chữ cũ và khung hướng dẫn cũ, test báo HP dock 7
 
 Mỗi ảnh chụp ở cả hai cỡ, kèm ảnh cắt cụm trên và dock. Ảnh chụp trên sân Bến Mây, trước khi `dev` lưu trữ sân này. Bến Mây không có trời tối. Ca nền tối nhất là tháp đậm nằm sau cụm giữa, còn gió và đồng hồ vẫn nằm trên trời. Từ khi merge, test và kịch bản chụp mở Đền Đỉnh Gió (`battle/wind_temple.tscn`). `DARK_POINT` chưa được chỉnh lại cho sân này.
 
+#### Bằng chứng pha 4 (SD-02, 2026-12-15)
+
+Nhánh `sd-02/hud-pha-4`, sau commit 4.4 `ef30391`. Đền Đỉnh Gió, gió 0, P1 súng trái cây mang Băng + Bay từ Phòng chờ, P2 lựu đạn túi trống. Kịch bản `tools/captures/sd02_hud_pha4_bang_chung.gd`. `ui_smoke`, `match_rules_items` và 12 test HUD, Phòng chờ khác đạt.
+
+Ảnh ghép, đọc trái sang phải, trên xuống dưới:
+1. P1 ngắm, ba ô túi Băng, Bay, Trống
+2. V xem đối thủ: nhãn "Đang xem đối thủ · V quay về", minimap ghi "V · quay về", khung camera vàng
+3. P1 bấm ô Băng mua: các món chồng nhau hiện ổ khóa, F cũng khóa
+4. Đạn Băng đang bay, camera theo đạn, minimap có chấm đạn trắng
+5. Điểm chạm: P2 bị đóng băng, minimap có dấu ✕, P1 được thêm một lượt
+6. Lượt sau của P1: bóng thưởng trên sân và thoi tím trên minimap, ô +2 miễn phí viền vàng, ô Băng đã dùng mờ kèm 0
+
+Ảnh động 640 quay lại lượt dùng Băng mua: bấm ô túi, tích lực, đạn bay, trúng và đóng băng P2.
+
+[960, ghép](../../screenshots/sd-02/pha-4-nghiem-thu/bang-chung-960-ghep.png) · [640, ghép](../../screenshots/sd-02/pha-4-nghiem-thu/bang-chung-640-ghep.png) · [ảnh động dùng Băng mua, 640](../../screenshots/sd-02/pha-4-nghiem-thu/bang-chung-dung-bang-mua-640.gif)
+
 #### Hồi quy bóng thưởng trên HUD mới (SD-02 pha 4.4, 2026-12-15)
 
 Rà bóng thưởng Q7 ([tích hợp](bong-bay-thuong-dao-cu.md#tích-hợp-2026-12-14)) sau minimap 4.1, camera 4.2 và túi 4.3. Món thưởng chỉ là +1, +2, x3 và các mức sát thương, nên luôn nằm ở cột số bên phải, không đụng ba ô túi.

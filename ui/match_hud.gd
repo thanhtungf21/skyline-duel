@@ -46,6 +46,13 @@ const MAP_AREA := Rect2(8, 21, 144, 81)
 const MAP_SCALE := 0.1
 const MAP_COLUMNS := 10
 const MAP_FRAME := Color("#fff4da")
+## SD-02 4.1: dark edge under every minimap mark so shape, not colour, tells them apart.
+const MAP_MARK_EDGE := Color("#07111f")
+const MAP_SHOT := Color("#ffffff")
+const MAP_TITLE_FONT := 13
+## Minimap pixels two seat marks keep apart sideways when the fighters stand together.
+const MAP_SEAT_GAP := 12.0
+const MAP_HINT := "V · đối thủ"
 const POWER_STRIP_AT := Vector2(155, 7)
 const POWER_STRIP_SIZE := Vector2(523, 45)
 const POWER_BAR := Rect2(0, 19, POWER_STRIP_SIZE.x, 18)
@@ -208,6 +215,8 @@ var vane_previous := 0.0
 var vane_has_previous := false
 var angle_dragging := false
 var map_panel: Panel
+var map_name_label: Label
+var map_hint_label: Label
 ## Field rectangle the arena camera shows; the minimap frame and the practice card follow it.
 var view_rect := Rect2(Vector2.ZERO, Maps.VIEW_SIZE)
 ## Click the tick row to set the mark. Hold the lower part of the strip to charge.
@@ -336,11 +345,13 @@ func _ready() -> void:
 		_text_depth(hp_text, Color("#fff3d9"), 4)
 		seat_hp_labels.append(hp_text)
 	map_panel = UI.panel(self, Rect2(790, 33, 160, 110), FIELD_PANEL)
-	UI.label(map_panel, Rect2(8, 2, 144, 18), "Bản đồ  ·  1 ô = 1/10 màn", 11, UI.MUTED)
+	map_name_label = UI.label(map_panel, Rect2(8, 3, 80, 18), "", MAP_TITLE_FONT)
+	map_hint_label = UI.label(map_panel, Rect2(78, 3, 74, 18), MAP_HINT, MAP_TITLE_FONT - 1, UI.MUTED)
+	map_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	map_panel.draw.connect(_draw_map)
 	map_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	map_panel.tooltip_text = "Bấm hoặc kéo để xem chỗ khác trên sân. V: xem đối thủ hoặc quay về."
+	map_panel.tooltip_text = _map_tooltip("")
 	map_panel.gui_input.connect(_on_map_input)
 	restart_button = _small_button(Rect2(881, 9, 31, 22), "↻", "Chơi lại  ·  R")
 	restart_button.pressed.connect(func() -> void: restart_requested.emit())
@@ -839,6 +850,10 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	_refresh_free_slot(state)
 	_refresh_buffs(state)
 	map_state = state
+	var map_name: String = Maps.SHORT_NAMES[state.map_id]
+	if map_name_label.text != map_name:
+		map_name_label.text = map_name
+		map_panel.tooltip_text = _map_tooltip(Maps.NAMES[state.map_id])
 	map_panel.queue_redraw()
 	power_strip.queue_redraw()
 	rage_face.queue_redraw()
@@ -1412,35 +1427,92 @@ func _draw_map() -> void:
 		var top_left := _map_point(shape.position)
 		var bottom_right := _map_point(shape.end)
 		map_panel.draw_rect(Rect2(top_left, bottom_right - top_left), Color("#617a94"))
-	if map_state.has_impact:
-		var marker := _map_point(map_state.impact)
-		map_panel.draw_arc(marker, 6.0, 0.0, TAU, 16, AMBER, 1.0, true)
-	for index in range(2):
-		var color: Color = UI.PLAYERS[index]
-		var marker := _map_point(map_state.fighter(index).get_center())
-		if previous_active == index:
-			# Pulsing ring around the seat on turn, as Gunny's own marker does; still when motion is reduced.
-			var beat := 0.0 if PortraitRig.reduced_motion else 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
-			map_panel.draw_arc(marker, 5.0 + 2.5 * beat, 0, TAU, 20, Color(color, 1.0 - 0.5 * beat), 1.5, true)
-			if map_state.phase == Rules.Phase.AIM and not (practice and index == 1):
-				map_panel.draw_colored_polygon(PackedVector2Array([marker + Vector2(0, -7), marker + Vector2(3.5, -11),
-					marker + Vector2(-3.5, -11)]), color)
-		color = color if map_state.health[index] > 0 else UI.EDGE
-		if practice and index == 1:
-			map_panel.draw_colored_polygon(PackedVector2Array([marker + Vector2(0, -5), marker + Vector2(5, 0),
-				marker + Vector2(0, 5), marker + Vector2(-5, 0)]), color)
-		else:
-			map_panel.draw_circle(marker, 3.5, color, true, -1, true)
+	_draw_map_frame(frame)
 	if map_state.has_balloon():
 		_draw_balloon_mark(_map_point(map_state.balloon))
+	var markers := _seat_markers()
+	# The seat on turn is drawn last so a close opponent never hides it, its ring or its arrow.
+	var order := [1, 0] if previous_active == 0 else [0, 1]
+	_draw_seat_mark(order[0], markers[order[0]])
+	if map_state.has_impact:
+		_draw_impact_mark(_map_point(map_state.impact))
+	_draw_seat_mark(order[1], markers[order[1]])
 	if map_state.phase == Rules.Phase.FLIGHT:
 		for flight in map_state.flights:
-			map_panel.draw_circle(_map_point(flight.position), 2.5, AMBER, true, -1, true)
-	map_panel.draw_rect(frame, Color(MAP_FRAME, 0.85), false, 1.0)
+			var at := _map_point(flight.position)
+			map_panel.draw_circle(at, 3.2, MAP_MARK_EDGE, true, -1, true)
+			map_panel.draw_circle(at, 2.2, MAP_SHOT, true, -1, true)
+
+
+## Camera frame: a dark band under a 2 px cream line with corner brackets, so its sides survive the 640 × 360 window.
+func _draw_map_frame(frame: Rect2) -> void:
+	map_panel.draw_rect(frame, Color(MAP_MARK_EDGE, 0.7), false, 3.5)
+	map_panel.draw_rect(frame, Color(MAP_FRAME, 0.9), false, 2.0)
+	var arm := 5.0
+	for corner: Vector2 in [frame.position, Vector2(frame.end.x, frame.position.y), frame.end, Vector2(frame.position.x, frame.end.y)]:
+		var out := Vector2(signf(corner.x - frame.get_center().x), signf(corner.y - frame.get_center().y))
+		map_panel.draw_line(corner, corner - Vector2(out.x * arm, 0), MAP_FRAME, 3.0)
+		map_panel.draw_line(corner, corner - Vector2(0, out.y * arm), MAP_FRAME, 3.0)
 	# Half-view tick on the frame's top and bottom, as the Gunny frame marks its centre.
 	for edge_y in [frame.position.y, frame.end.y]:
 		var mid := Vector2(frame.get_center().x, edge_y)
-		map_panel.draw_line(mid + Vector2(0, -2), mid + Vector2(0, 2), MAP_FRAME, 1.0)
+		map_panel.draw_line(mid + Vector2(0, -3), mid + Vector2(0, 3), MAP_FRAME, 1.5)
+
+
+## Impact point: a white X on a dark edge, unlike the round seat on turn's ring.
+func _draw_impact_mark(at: Vector2) -> void:
+	for width_color: Array in [[3.5, MAP_MARK_EDGE], [1.5, MAP_SHOT]]:
+		map_panel.draw_line(at + Vector2(-4, -4), at + Vector2(4, 4), width_color[1], width_color[0], true)
+		map_panel.draw_line(at + Vector2(-4, 4), at + Vector2(4, -4), width_color[1], width_color[0], true)
+
+
+## P1 is a circle and P2 a square (the practice target a diamond), each on a dark edge; colour only repeats it.
+func _draw_seat_mark(index: int, marker: Vector2) -> void:
+	var color: Color = UI.PLAYERS[index]
+	if previous_active == index:
+		# Pulsing ring around the seat on turn, as Gunny's own marker does; still when motion is reduced.
+		var beat := 0.0 if PortraitRig.reduced_motion else 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
+		map_panel.draw_arc(marker, 6.5 + 2.5 * beat, 0, TAU, 24, MAP_MARK_EDGE, 3.0, true)
+		map_panel.draw_arc(marker, 6.5 + 2.5 * beat, 0, TAU, 24, Color(color, 1.0 - 0.4 * beat), 1.5, true)
+		if map_state.phase == Rules.Phase.AIM and not (practice and index == 1):
+			var arrow := PackedVector2Array([marker + Vector2(0, -8), marker + Vector2(4, -13), marker + Vector2(-4, -13)])
+			map_panel.draw_polyline(arrow + PackedVector2Array([arrow[0]]), MAP_MARK_EDGE, 2.0, true)
+			map_panel.draw_colored_polygon(arrow, color)
+	color = color if map_state.health[index] > 0 else UI.EDGE
+	if practice and index == 1:
+		var diamond := func(radius: float) -> PackedVector2Array:
+			return PackedVector2Array([marker + Vector2(0, -radius), marker + Vector2(radius, 0),
+				marker + Vector2(0, radius), marker + Vector2(-radius, 0)])
+		map_panel.draw_colored_polygon(diamond.call(6.0), MAP_MARK_EDGE)
+		map_panel.draw_colored_polygon(diamond.call(4.8), color)
+	elif index == 1:
+		map_panel.draw_rect(Rect2(marker - Vector2(4.5, 4.5), Vector2(9, 9)), MAP_MARK_EDGE)
+		map_panel.draw_rect(Rect2(marker - Vector2(3.5, 3.5), Vector2(7, 7)), color)
+	else:
+		map_panel.draw_circle(marker, 5.0, MAP_MARK_EDGE, true, -1, true)
+		map_panel.draw_circle(marker, 4.0, color, true, -1, true)
+
+
+## Seat marks on the minimap. Seats closer than MAP_SEAT_GAP are spread sideways, left to right as on the field,
+## so the one off turn still shows beside the one on turn.
+func _seat_markers() -> Array:
+	var markers := [_map_point(map_state.fighter(0).get_center()), _map_point(map_state.fighter(1).get_center())]
+	var apart: Vector2 = markers[1] - markers[0]
+	if absf(apart.x) < MAP_SEAT_GAP and absf(apart.y) < MAP_SEAT_GAP:
+		var side := 1.0 if map_state.fighter(1).get_center().x >= map_state.fighter(0).get_center().x else -1.0
+		var push := (MAP_SEAT_GAP - absf(apart.x)) / 2.0 * side
+		markers[0] = _clamp_map(markers[0] - Vector2(push, 0))
+		markers[1] = _clamp_map(markers[1] + Vector2(push, 0))
+	return markers
+
+
+func _clamp_map(point: Vector2) -> Vector2:
+	return point.clamp(MAP_AREA.position + Vector2(2, 2), MAP_AREA.end - Vector2(2, 2))
+
+
+func _map_tooltip(full_name: String) -> String:
+	var lead := "%s  ·  " % full_name if not full_name.is_empty() else ""
+	return lead + "1 ô = 1/10 màn. Bấm hoặc kéo để xem chỗ khác trên sân. V: xem đối thủ hoặc quay về."
 
 
 func _map_point(point: Vector2, clamped := true) -> Vector2:

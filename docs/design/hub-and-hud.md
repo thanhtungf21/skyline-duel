@@ -165,6 +165,38 @@ Viền nâu ấm, mảng bóng rõ, ánh sáng từ trên trái và chi tiết v
 >
 > Sau khi duyệt cổng B, thay hình trong `dock_tile` bằng sprite đã duyệt và để Godot vẽ đĩa kem theo thông số đã duyệt. Giữ hành vi chuột, bàn phím và trạng thái của bốn nút. Dọn bốn glyph nếu phần còn lại của HUD không dùng chúng. Chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và xem lại render hai cỡ. Cập nhật bảng Màn hiện hành, tiến độ và bộ nhớ. Báo thay đổi và chờ trước khi commit.
 
+### Concept bốn icon khóa của dock và Sảnh (SD-02, 2026-12-15)
+
+Cổng A đã chốt 2026-12-15: cột phải **A · icon trần**, Nhiệm vụ giữ cuộn giấy, Bạn bè vẽ lại bỏ mũ phi công để không lặp icon Nhân vật. Cổng B chờ duyệt: [tờ 960](../../captures/2026-12-15/side-icon/out/ingame/01-cong-b-960.png) · [tờ 640](../../captures/2026-12-15/side-icon/out/ingame/01-cong-b-640.png) · [ghi chú](../../captures/2026-12-15/side-icon/out/ingame/GHI-CHU-INGAME.md). Icon khóa có hình vẽ đủ alpha, chỉ dùng shader xám, bỏ lớp mờ 0,42 của đĩa glyph tạm. Bản ghép Cổng A dùng bố cục tại `5589b8e` trên `origin/dev`. [Brief](../../captures/2026-12-15/side-icon/BRIEF.md) · [960×540](../../captures/2026-12-15/side-icon/out/concept/04-doi-chieu-960.png) · [640×360](../../captures/2026-12-15/side-icon/out/concept/04-doi-chieu-640.png)
+
+#### 1. Thành phần
+
+Dock sáu ô ở Sảnh và Phòng chờ gồm Nhân vật, Túi, Cửa hàng, Xưởng, Nhiệm vụ và Bạn bè. Hai ô cuối là cuộn giấy có dấu tích và hai chibi kề vai. Ở Sảnh, cột phải gồm hộp quà Sự kiện và cúp Xếp hạng. Phương án A đặt icon trần trên bóng mờ. Phương án B đặt cùng hình trên huy hiệu tròn viền kim loại. Bốn hình mới có ổ khóa góc trên phải và nhãn Baloo 2 ExtraBold do Godot vẽ.
+
+#### 2. Chức năng
+
+Nhiệm vụ, Bạn bè, Sự kiện và Xếp hạng đều ở trạng thái khóa. Bấm không mở trang. Rê chuột hoặc focus hiển thị thẻ “Sắp có · <tên>” theo cơ chế hiện tại của Sảnh và dock chung. Trạng thái màu trên tờ mẫu mô tả ngoại hình khi tính năng được mở sau này. Ảnh ghép chỉ thể hiện trạng thái khóa thông thường.
+
+#### 3. So với bố cục hiện hành
+
+| Thành phần | Hiện tại ở `5589b8e` | Mức lệch | Ghi chú |
+| --- | --- | --- | --- |
+| Nhiệm vụ và Bạn bè | `SOON` trong `ui/player_menu.gd`, glyph trên đĩa tròn trong `Hud.dock_tile` | Khác cách dựng | Giữ ô 5 và 6. Đổi đĩa glyph thành hình minh họa trần. |
+| Sự kiện và Xếp hạng | `SIDE`, glyph trên đĩa trong `Hud.round_button` | Khác cách dựng | Giữ tâm x = 918, y = 116 và 184. Chọn A trần hoặc B tròn cho cả hai. |
+| Tính năng và trạng thái | Bốn mục hiển thị khóa và thẻ “Sắp có” | Có sẵn | Ảnh màu phục vụ duyệt hình. Tính năng vẫn chờ làm. |
+
+#### 4. Cách dựng
+
+ImageGen dựng từng hình theo đoạn phong cách dock 2026-12-09. Pillow chuẩn hóa lề 8%, ghép bản màu và xám, giữ alpha và tính Rec.601 × 0,8 như shader. Godot chụp Sảnh và Phòng chờ qua Xvfb ở hai độ phân giải. Ảnh ghép giữ nhãn, vị trí và lớp bóng dock từ bản render. Bản B dùng đĩa đồng viền kim loại theo `round_button` và nhận cùng shader xám như huy hiệu khóa hiện tại. [Prompt ảnh](../../captures/2026-12-15/side-icon/out/PROMPTS.md)
+
+#### 5. Màu và phong cách
+
+Viền nâu sẫm theo `Hud.INK` `#3b2414`, bóng cel và sáng trên trái như bộ dock. Giấy vàng kem và da nâu gần dải `BAG_PARCH` và `BAG_WOOD`. Dấu tích xanh dương, khăn xanh lá, hộp hồng và đế cúp điểm tím giúp phân biệt bản màu. Mẫu lượng tử hóa 8 màu của bốn hình, bỏ nền hồng sen, cho `#411a03` 25,5%, `#c5573e` 16,0%, `#f9b332` 15,2%, `#fad389` 14,7%, `#fddf95` 11,3%, `#832b2a` 8,3%, `#bb8a3c` 4,9%, `#3a2c2a` 4,2%. Khi xám, hình dáng cuộn giấy, hai đầu chibi, nơ lớn và miệng cúp hai quai làm nhiệm vụ nhận diện. [Tờ nền trắng](../../captures/2026-12-15/side-icon/out/concept/02-co-that-nen-trang.png) · [Tờ nền đảo](../../captures/2026-12-15/side-icon/out/concept/02-co-that-nen-dao.png)
+
+#### 6. Prompt cho cổng B sau khi duyệt
+
+Đọc [brief](../../captures/2026-12-15/side-icon/BRIEF.md), [Màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành) và ảnh A/B đã duyệt. Tách bốn PNG 128×128 đã khử viền hồng vào `captures/2026-12-15/side-icon/out/ingame/`. Dựng cảnh thử với `Hud.dock_tile`, `Hud.round_button` và nhãn Baloo của Sảnh. Nhiệm vụ và Bạn bè ở hai ô cuối, cỡ 46/31 px, hoặc 39/26 px trên các trang thu dock 0,85. Sự kiện và Xếp hạng dùng cỡ 40/27 px, tâm x = 918, y = 116 và 184 ở khung tham chiếu. Dùng hình dáng và phương án cột phải người dùng chốt. Giữ nút khóa, ổ khóa, nhãn, thẻ “Sắp có”, điều hướng bàn phím và tên trợ năng. Chụp trạng thái khóa thường, khóa khi rê hoặc focus và mở ở 960×540 và 640×360 trên Xvfb. Ghi sai khác trong `GHI-CHU-INGAME.md` và dừng chờ duyệt trước khi sửa `art/` hoặc `ui/`. Sau duyệt cổng B, cập nhật bảng Màn hiện hành, dọn glyph cũ nếu hết nơi dùng, chạy `ui_smoke` và kiểm lại bố cục ở hai cỡ.
+
 ### Phân tích concept sảnh Gunny PC và mobile (2026-12-15)
 
 Ảnh: [Gunny PC](../../tham-chieu/sd-02/01-gunny-sanh-pc.png), [Gunny mobile](../../tham-chieu/sd-02/03-gunny-sanh-mobile.jpg). Phân tích qua `ui-flow`, theo [mẫu sáu mục](../workflow/ui-concept-analysis.md). Chỉ học cơ chế, không chép hình hay tên.

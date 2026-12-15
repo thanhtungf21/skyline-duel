@@ -5,6 +5,7 @@ Tổng hợp ngày 2026-12-03 từ các gói và repo công khai đã rà trong 
 - [Chọn nguồn theo chủ đề](#nên-tra-nguồn-nào)
 - [Mở repo trên GitHub, local, Codex hoặc Claude](#tra-hai-repo-bằng-codex-hoặc-claude)
 - [Cường hóa trang bị và đá cấp 5](#cường-hóa-trang-bị)
+- [Hào quang Nimbus theo cấp cường hóa](#hào-quang-nimbus-theo-cấp-cường-hóa)
 - [Tài khoản và lưu dữ liệu người chơi](#tài-khoản-và-lưu-dữ-liệu-người-chơi)
 - [Các cơ chế trận còn thiếu](#các-cơ-chế-trận-còn-thiếu)
 - [Lệch số liệu còn lại so với DDTank 4.1](#lệch-số-liệu-còn-lại-so-với-ddtank-41)
@@ -86,6 +87,84 @@ git -C ../DDTank41 show 7fcb55290e4c7aabd6887d3c1ccd2621b5080924:Tank.Request/Te
 ```
 
 Khi đối chiếu với Skyline Duel, xem phần XP và đá I–V trong [thiết kế Xưởng SD-11](../plan/sd-11-equipment.md#cường-hóa-hợp-thành-và-dung-luyện-cấp-15) và phần tỉ lệ trong [preview Xưởng rèn](../plan/sd-11-equipment.md#preview-xưởng-rèn-theo-gunny-1). Tra [bộ Gunny 3.8](../../README.md#đối-chiếu-với-gunny-38) để lấy bảng cấu hình của bản 3.8.
+
+## Hào quang Nimbus theo cấp cường hóa
+
+Ghi 2026-12-15, sửa lại cùng ngày sau khi tìm thấy hình thật. DDTank 4.1 vẽ hiệu ứng quanh nhân vật theo cấp cường hóa, gọi là **Nimbus**. Tìm theo `StrengthenLevel` trong client thì không thấy, vì máy chủ mới là nơi đổi cấp thành Nimbus rồi gửi xuống. Hiệu ứng chính là **vòng tròn ma thuật xoay mãi sau lưng nhân vật**, cộng ánh sáng ở chân phía trước. Chỉ có ở khung nhân vật và Phòng chờ, trận thật không vẽ.
+
+![Sơ đồ ba lớp và ba vòng xoay Nimbus](../../screenshots/sd-11/nimbus/nimbus-so-do.png)
+
+*Ký hiệu tự dựng từ số đo trích trong các tệp swf, để thấy cấu trúc, chiều và nhịp xoay. Không phải ảnh gốc, chưa qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Hình thật là tài nguyên có bản quyền, chỉ học cơ chế.*
+
+### Cấp ra mốc (máy chủ)
+
+| Mốc | Cấp cường hóa của món | Ghi chú |
+| --- | --- | --- |
+| 0 | Dưới +5 | Không hiệu ứng |
+| 1 | +5 đến +8 | |
+| 2 | +9 đến +11 | |
+| 3 | +12 đến +14 | |
+| 4 | +15 | |
+| 5 | Món dát vàng (`isGold`) | Đè mọi mốc khác |
+
+`Nimbus = num * 100 + num2`. Ví dụ mũ +9 và vũ khí +12 cho `2 * 100 + 3 = 203`.
+
+| Nhóm món | Loại đồ | Chữ số trong Nimbus | Lớp hình và vị trí |
+| --- | --- | --- | --- |
+| Vũ khí | 7, 27 | Hai số cuối (`num2`) | `CircleLightAsset_<id>` từ `image/equip/circlelight/<id>.swf`. Thêm vào đáy container (`addChildAt(..., 0)`): **vòng tròn xoay sau người**, tâm ở khoảng `y+65` |
+| Mũ, áo | 1, 5 | Phần nguyên chia 100 (`num`) | `SinpleLightAsset_<id>` từ `image/equip/sinplelight/<id>.swf`. Thêm lên trên (`addChild`) ở khoảng `y+126`, gần chân: **ánh sáng trước người** |
+
+**Điều kiện hiển thị.** Chỉ `ShowCharacter` (khung nhân vật, bảng thông tin) và `RoomCharacter` (Phòng chờ) dùng Nimbus, và chỉ khi nhân vật đứng yên (`currentAction == STAND`) với cờ `_showLight` bật. `GameCharacter` trong trận không đọc Nimbus. Chữ "ghost" trong `GameCharacter.as` là hiệu ứng khi chết, không liên quan.
+
+**Điểm lệch khi học theo.** Hàm tính không lấy mốc cao nhất. Với mỗi nhóm, món đầu tiên (theo thứ tự ô, mũ trước vũ khí) đạt từ +9 trở lên đặt mốc rồi giữ, món sau không nâng thêm. Mũ +9 đứng trước áo +15 thì nhóm mũ và áo vẫn là mốc 2. Mốc +5 đến +8 và dát vàng không bị lệch này. Coi là hành vi quan sát được, không nhất thiết phải chép.
+
+### Hình thật của vòng xoay
+
+Ba tệp `GameAdmin/Images/gunny/bg-circle/cap1..3.swf` (trang quản trị web) chứa đúng ba vòng. Số đo trích bằng trình đọc tag SWF tự viết ([`swf_tags.py`](../../captures/2026-12-15/nimbus/swf_tags.py)): lấy bitmap nhúng và góc quay trong `PlaceObject2` từng khung.
+
+| Tệp | Hình | Cỡ bitmap | Nhịp | Xoay |
+| --- | --- | --- | --- | --- |
+| `cap1` | Vành cam trắng, hoa văn xoắn, lỗ tròn ở giữa | 122×122 | 12 fps, 262 khung, khoảng 22 giây một vòng | Thuận chiều kim đồng hồ, 1,4°/khung |
+| `cap2` | Ma pháp trận tím xanh: vòng đôi, sao 4 cánh, "mắt" sáng ở giữa | 134×137 | 12 fps, 171 khung, khoảng 14 giây một vòng | Thuận chiều, 2,1°/khung |
+| `cap3` | Vòng rune đỏ viết ký tự lạ, bên trong sao 6 cánh đỏ | 136×136 và 101×100 | 25 fps, 231 khung, khoảng 9 giây một vòng | **Hai lớp ngược chiều**: vòng rune ngược kim đồng hồ, sao 6 cánh thuận, 1,5°/khung mỗi lớp |
+
+- Vòng xoay nhanh dần theo mốc: 22 s, 14 s, 9 s một vòng. Mốc cao còn thêm lớp (cap3 có hai lớp ngược chiều).
+- `character.css` (`div.bg-circle`, `z-index:50`) đặt vòng thấp hơn cánh (90) và lớp nhân vật (95), nên nằm sau người. Vị trí `top:-20px; left:-10px` so với khung.
+- `sinplelight/1.swf` (lớp trước) gồm quầng phát sáng xanh lục nhỏ 65×34, vòng ellipse trắng mảnh 58×13 và ngôi sao lấp lánh 25×25. `2.swf` và `3.swf` là hình vector nên chưa trích được.
+- `strengthenlevel/1..15.png` chỉ là huy hiệu "N STRENGTH" có cánh dùng trong tooltip, không phải hiệu ứng avatar.
+
+**Chưa xác minh**
+- Ba tệp `cap` không có tên class `CircleLightAsset_N` và không mã nào trong repo gọi chúng. Việc coi chúng là cùng bộ hình với `circlelight/<id>.swf` của client là suy ra từ thiết kế khớp nhau (ba mốc, vòng xoay sau lưng).
+- Máy chủ chia 5 mốc nhưng repo chỉ có hình cho 3. Chưa có hình cho mốc +15 và dát vàng.
+- Mốc 1 đến 3 gắn vào cap1 đến cap3 theo thứ tự tên tệp. Chưa có bằng chứng thứ tự này khớp `<id>`.
+- Con số +6, +9, +12 người dùng nhớ có thể thuộc bản khác. Mốc ở bảng trên là của commit `7fcb552`.
+
+### Gunny Java 7.9.22 (bản mobile)
+
+Dùng cùng bộ ba vòng, nhưng **theo cấp VIP, không theo cường hóa**, và chưa thấy mã gắn vòng xoay với cấp cường hóa vũ khí.
+- `vip-ring-0/1/2` (cam, tím, đỏ) là dải 16 khung ở ba cỡ 24, 44, 72 px. [`VipSystem.java` vẽ `frame % 16` ở sau chân nhân vật](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/client/src/VipSystem.java#L340-L354).
+- Màn Cường hóa dùng `forge789-glow.png`, cùng vành cam của `cap1`: 6 khung 60×60 phóng to rồi mờ dần trong 1,1 giây ở ô đồ, kèm 4 ngôi sao chạy theo hình vuông. Chỉ chạy lúc rèn xong, không treo trên avatar. [`ForgeScreen.java`](https://github.com/khang001108/gunny-online-main/blob/65a65c7c599a550249f15be5bfb136cac5163145/client/src/ForgeScreen.java#L111-L117)
+
+### Nguồn trong DDTank41 `7fcb552`
+
+| Việc | Nơi đọc |
+| --- | --- |
+| Công thức cấp ra mốc, gán `Nimbus` | [`PlayerEquipInventory.cs` · `GetUserNimbus`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Server/GameUtils/PlayerEquipInventory.cs#L823-L892), gọi từ [dòng 449](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Server/GameUtils/PlayerEquipInventory.cs#L449) |
+| Tách chữ số: có hào quang hay vòng | [`PlayerInfo.as` · `getHaveLight`, `getHaveCircle`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/data/player/PlayerInfo.as#L444-L472) |
+| Lớp vòng xoay sau lưng | [`BaseLightLayer.as`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/BaseLightLayer.as) |
+| Lớp ánh sáng trước người | [`SinpleLightLayer.as`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/SinpleLightLayer.as) |
+| Thứ tự lớp, vị trí, điều kiện đứng yên | [`ShowCharacter.as` · khối Nimbus](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/view/character/ShowCharacter.as#L285-L390) |
+| Đường dẫn tệp hình | [`PathManager.as`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Source%20Flash/src/ddt/manager/PathManager.as#L322-L330) |
+| Hình ba vòng xoay | [`cap1.swf`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/GameAdmin/Images/gunny/bg-circle/cap1.swf) · [`cap2.swf`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/GameAdmin/Images/gunny/bg-circle/cap2.swf) · [`cap3.swf`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/GameAdmin/Images/gunny/bg-circle/cap3.swf) |
+| Ánh sáng trước người | [`sinplelight/1..3.swf`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/GameAdmin/Images/gunny/sinplelight/1.swf) |
+
+### So với Skyline Duel
+
+[Hạng vũ khí theo cường hóa](../plan/sd-11-equipment.md#hạng-vũ-khí-theo-cường-hóa-4-8-12) đã có ánh sáng dưới chân nhân vật theo mốc +4, +8, +12, nhưng không có vòng xoay sau lưng, chỉ lấy từ vũ khí và chưa phân hai lớp. Nếu học theo Nimbus: vũ khí cho vòng tròn xoay sau lưng (mốc cao thêm lớp, lớp ngược chiều, vòng xoay nhanh hơn), mũ và áo cho ánh sáng ở chân trước người, thêm mốc dát vàng. Cấp tối đa của Skyline (+12) khác bản gốc (+15), nên cần đặt lại bảng mốc. Chưa quyết, thuộc SD-11, cần người dùng duyệt.
+
+### Brief concept cho Codex
+
+[`captures/2026-12-15/nimbus/BRIEF.md`](../../captures/2026-12-15/nimbus/BRIEF.md) (đã sửa theo ba vòng xoay thật). Chưa chạy. Chỉ chạy khi người dùng yêu cầu rõ, theo [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau): cổng một là concept đủ cơ chế, dừng chờ duyệt; cổng hai là bản nháp ingame trong `captures/`, dừng chờ duyệt rồi mới tích hợp.
 
 ## Tài khoản và lưu dữ liệu người chơi
 

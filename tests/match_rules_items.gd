@@ -60,6 +60,7 @@ func _initialize() -> void:
 	_check_power_formula()
 	_check_admin_aim()
 	_check_terrain_falls()
+	_check_walk_through()
 	_check_nuclear()
 	_check_shot_buffs()
 	_check_reward_balloon()
@@ -1757,3 +1758,27 @@ func _check_reward_balloon() -> void:
 		var no_items := Rules.new(seed_value, Maps.DEFAULT_MAP, false, false)
 		_resolve(no_items, HIT)
 		_check(not practice.has_balloon() and not no_items.has_balloon(), "No balloon in practice or without items")
+
+
+## Playtest 2026-12-14: fighters walk through each other like DDTank41 (GameLiving.getNextWalkPoint
+## checks only terrain and map edges) and may share the same x at the field edge.
+func _check_walk_through() -> void:
+	var weapon: Dictionary = _duel().weapons[0]
+	var floor_y := TEST_FLOOR.position.y
+	var right := _fall_duel([TEST_FLOOR], Vector2(300, floor_y), Vector2(340, floor_y), weapon)
+	for step in 100:
+		right.move_active(1)
+	_check(is_equal_approx(right.feet[0].x, 400.0) and is_equal_approx(right.feet[1].x, 340.0),
+		"P1 walks right through P2 without pushing them")
+	var left := _fall_duel([TEST_FLOOR], Vector2(300, floor_y), Vector2(340, floor_y), weapon)
+	left.active = 1
+	for step in 100:
+		left.move_active(-1)
+	_check(is_equal_approx(left.feet[1].x, 240.0) and is_equal_approx(left.feet[0].x, 300.0),
+		"P2 walks left through P1 without pushing them")
+	var edge_x := Maps.WIDTH - Rules.FIGHTER_SIZE.x / 2.0
+	var edge := _fall_duel([TEST_FLOOR], Vector2(edge_x - 60.0, floor_y), Vector2(edge_x, floor_y), weapon)
+	for step in 100:
+		edge.move_active(1)
+	_check(is_equal_approx(edge.feet[0].x, edge_x) and edge.fighter(0).intersects(edge.fighter(1)),
+		"At the field edge both fighters can stand on the same x")

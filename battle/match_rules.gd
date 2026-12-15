@@ -308,7 +308,7 @@ func _fighter_at(position: Vector2) -> Rect2:
 
 
 ## The prone pose and the damage hitbox share the same unmirrored ground transform.
-## The upright movement footprint keeps ledge and opponent blocking predictable.
+## The upright movement footprint keeps ledge blocking predictable.
 func ground_contact(index: int) -> Transform2D:
 	var position := feet[index]
 	if _contact_feet[index] != position:
@@ -399,9 +399,7 @@ func move_active(direction: int) -> void:
 	for shape: Rect2 in terrain:
 		if body.intersects(shape):
 			return
-	var opponent := fighter(1 - active)
-	if _fighter_at(feet[active]).merge(body).intersects(opponent):
-		return
+	# Fighters walk through each other like DDTank41 (GameLiving.getNextWalkPoint checks only terrain and map edges).
 	walked += absf(position.x - feet[active].x)
 	if position.y > feet[active].y + MAX_CLIMB:
 		events.append({"type": "fall", "player": active, "from": feet[active], "to": position, "out": false})

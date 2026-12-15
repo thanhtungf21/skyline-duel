@@ -2733,15 +2733,17 @@ func _check_fixed_terrain_movement() -> void:
 		edge.move_active(-1)
 	_check(edge.fighter(0).position.x >= 0.0 and edge.feet[0].y == Maps.spawn(Maps.DEFAULT_MAP, 0).y,
 		"The plateau edge stops a fighter")
-	var blocked := Rules.new(P1_OPENING_SEED)
-	blocked.feet[1] = blocked.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
-	blocked.move_active(1)
-	blocked.move_active(1)
-	_check(blocked.fighter(0).end.x == blocked.fighter(1).position.x
-		and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(Rules.MOVE_PER_STEP),
-		"The fighter can reach but cannot walk through the opponent")
-	blocked.move_active(-1)
-	_check(blocked.feet[0] == Maps.spawn(Maps.DEFAULT_MAP, 0) and blocked.stamina[0] == blocked.stamina_cap(0) - roundi(2.0 * Rules.MOVE_PER_STEP),
+	# Playtest 2026-12-14: fighters walk through each other like DDTank41.
+	var crossing := Rules.new(P1_OPENING_SEED)
+	crossing.feet[1] = crossing.feet[0] + Vector2(Rules.FIGHTER_SIZE.x + Rules.MOVE_PER_STEP, 0)
+	crossing.move_active(1)
+	crossing.move_active(1)
+	_check(crossing.fighter(0).intersects(crossing.fighter(1))
+		and crossing.stamina[0] == crossing.stamina_cap(0) - roundi(2.0 * Rules.MOVE_PER_STEP),
+		"The fighter walks into the opponent's body instead of stopping at it")
+	crossing.move_active(-1)
+	_check(crossing.feet[0] == Maps.spawn(Maps.DEFAULT_MAP, 0) + Vector2(Rules.MOVE_PER_STEP, 0)
+		and crossing.stamina[0] == crossing.stamina_cap(0) - roundi(3.0 * Rules.MOVE_PER_STEP),
 		"Backtracking counts toward the same movement budget")
 	var practice := Rules.new(1, Maps.DEFAULT_MAP, true)
 	practice.move_active(1)

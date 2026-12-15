@@ -301,6 +301,18 @@ Test `tests/hud_turn_forecast.gd` kiểm:
 
 Khi sửa HUD dùng `forecast(1)` và không ẩn khi đạn bay, test báo 17 lỗi. Kịch bản chụp: `tools/captures/sd02_hud_luot_du_bao.gd`. Còn cho 3.3: chữ "Dự kiến tiếp" cỡ 11 chỉ còn khoảng 7 px ở 640.
 
+**Dự báo cập nhật theo trận (SD-02 3.2, 2026-12-15).** HUD không giữ bản dự báo cũ: arena gọi `hud.refresh` mỗi khung vật lý, và mỗi lần hàng gọi lại `forecast(2)`. Delay của phát hiện tại tính theo `item_spent()`, tức thể lực đã dùng cho món và kỹ năng, không tính phần đi bộ. Vì vậy chọn hoặc bỏ món làm dự báo đổi ngay, còn đi bộ thì không. Khi hết giờ hay bỏ lượt, luật trả lại món đã chọn, nên lượt thật có thể khác hàng vừa hiện, vốn tính cả món. Sau đó hàng theo trạng thái mới. Không cần sửa code HUD cho mục này.
+
+Test `tests/hud_forecast_updates.gd` chạy arena thật và kiểm, sau mỗi bước, hàng khớp `forecast(2)`:
+- chọn món có giá thể lực đổi người đi tiếp, bỏ món thì trở lại như cũ;
+- đi bộ tốn thể lực nhưng dự báo giữ nguyên;
+- đối thủ bị Băng bị bỏ qua, và phát bắn thật trao lượt đúng ghế hàng đã báo;
+- cùng một ghế đi hai lượt liền;
+- trạng thái đổi giữa lúc đạn bay (test đặt Băng hoặc delay giữa chừng), lượt thật khác dự báo cũ và hàng hiện kết quả mới;
+- bỏ lượt, hết giờ khi đang chọn món, và bắt đầu lại về lượt 1.
+
+Khi sửa HUD chỉ tính lại dự báo lúc đổi lượt, test báo 11 lỗi.
+
 #### Bằng chứng SD-02 pha 2 (2026-12-14)
 
 Các test sau đều đạt trên nhánh `sd-02/hud-pha-2` ở commit `9472f61`:

@@ -46,6 +46,7 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-11/nimbus/v3-ba-moc-duyet.png` | duyệt | docs/plan/sd-11-equipment.md | Nimbus cổng A đã duyệt: lam vành rune rộng, lá sao tám cánh, đỏ ấn lục giác, ghép khung avatar thật. |
 | `sd-11/nimbus/*` | thiết-kế | docs/design/gunny-reference-sources.md | Sơ đồ minh họa Nimbus DDTank 4.1: ba lớp và năm mốc. Tự dựng từ mã, chưa qua cổng duyệt. |
 | `sd-11/ngoai-hinh-ba-vu-khi/*` | nghiệm-thu | docs/plan/sd-11-equipment.md | Ngoại hình Pháo, Lựu Đạn, Sấm Sét đã chốt: đeo lưng, rút, Túi, trận. |
+| `sd-11/phong-thu-nho/*` | duyệt | docs/plan/sd-11-equipment.md | Ghế Phòng chờ thu nhân vật và Nimbus còn 85%, mốc +12, trên trước dưới sau, 960 và 640. |
 | `sd-11/dan-tia/*` | duyệt | docs/STATUS.md | Đạn tia Pháo, Sấm Sét đã duyệt: thường/Pow, thường/giảm chuyển động, 960/640. |
 | `sd-11/*` | nghiệm-thu | docs/STATUS.md | Ảnh Godot của Túi, Cửa hàng, Nhân vật, trang bị. |
 | `sd-12/chi-mang-so-bay/*` | review | docs/plan/sd-12-gunny-mechanics.md | Review GM-9, GM-10. |

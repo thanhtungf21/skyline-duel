@@ -1327,6 +1327,9 @@ func _check_volley_reactions() -> void:
 		var bay_cooldown := shot.size() > 7
 		if bay_cooldown:
 			arena.match_state.delay[1 - shooter] = 10000
+		if shot[0] == "Normal shot hits self":
+			# SD-09: a 0% drop lands 29 px from the feet, past Sấm Sét's 26.4 px reach; Lựu Đạn's 47 px hole reaches it.
+			arena.match_state.weapons[shooter].crater = 47.0
 		if shot[1] >= 0:
 			arena._use_item(shot[1])
 		arena._start_charge(arena.ChargeSource.KEYBOARD)

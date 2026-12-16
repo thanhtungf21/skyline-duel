@@ -866,8 +866,9 @@ func _check_freeze() -> void:
 	# GM-5.2: a damaging blast that reaches the frozen body breaks the ice even when it rounds to 0 HP.
 	var graze := _duel()
 	graze.frozen[1] = Rules.FREEZE_TURNS
-	var body := graze.fighter(1)
-	var edge := Vector2(body.end.x + Rules.BLAST_RADIUS * 0.999, body.get_center().y)
+	graze.weapons[graze._volley_shooter].damage = 0.4
+	var reach := graze._blast_radius(graze.weapons[graze._volley_shooter], graze._blast_crater(graze.weapons[graze._volley_shooter], false).x, false)
+	var edge := graze.feet[1] + Vector2(reach * 0.999, -Rules.FIGHTER_SIZE.y / 2.0)
 	graze._apply_blast(edge, 1.0, Rules.Ammo.NORMAL)
 	events = graze.take_events()
 	_check(graze.health[1] == Rules.MAX_HP and graze.frozen[1] == 0 and _count(events, "thaw") == 1,
@@ -875,11 +876,12 @@ func _check_freeze() -> void:
 	var guarded := _duel()
 	guarded.frozen[1] = Rules.FREEZE_TURNS
 	guarded.guarding[1] = true
-	guarded._apply_blast(Vector2(body.end.x + Rules.BLAST_RADIUS * 0.998, body.get_center().y), 1.0, Rules.Ammo.NORMAL)
+	guarded.weapons[guarded._volley_shooter].damage = 0.4
+	guarded._apply_blast(guarded.feet[1] + Vector2(reach * 0.998, -Rules.FIGHTER_SIZE.y / 2.0), 1.0, Rules.Ammo.NORMAL)
 	_check(guarded.health[1] == Rules.MAX_HP and guarded.frozen[1] == 0, "A shielded frozen player still thaws when hit")
 	var near := _duel()
 	near.frozen[1] = Rules.FREEZE_TURNS
-	near._apply_blast(Vector2(body.end.x + Rules.BLAST_RADIUS + 1.0, body.get_center().y), 1.0, Rules.Ammo.NORMAL)
+	near._apply_blast(near.feet[1] + Vector2(reach + 1.0, -Rules.FIGHTER_SIZE.y / 2.0), 1.0, Rules.Ammo.NORMAL)
 	_check(near.frozen[1] == Rules.FREEZE_TURNS, "A blast outside the radius leaves the ice")
 
 	var shield := _duel()
@@ -989,15 +991,16 @@ func _check_basic_weapons() -> void:
 			bolt.rage[0] = Rules.MAX_RAGE
 			bolt.use_rage()
 		bolt._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
-		var reach := Rules.BLAST_RADIUS * (1.18 if armed else 1.0)
-		_check(is_equal_approx(float(bolt.take_events().back().radius), reach),
-			"Sấm Sét %s reaches %.1f px" % ["Pow" if armed else "plain", reach])
+		# SD-09: the reach follows the hole, and each three-way Pow bullet digs 0.70 of it.
+		var bolt_reach := float(lightning.crater) * Rules.DAMAGE_REACH_RATIO * (0.70 * 1.18 if armed else 1.0)
+		_check(is_equal_approx(float(bolt.take_events().back().radius), bolt_reach),
+			"Sấm Sét %s reaches %.1f px" % ["Pow" if armed else "plain", bolt_reach])
 	var cannon_pow := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, [cannon, {}] as Array[Dictionary])
 	cannon_pow.rage[0] = Rules.MAX_RAGE
 	cannon_pow.use_rage()
 	cannon_pow._apply_blast(Vector2(640, 200), 1.0, Rules.Ammo.NORMAL)
-	_check(is_equal_approx(float(cannon_pow.take_events().back().radius), Rules.BLAST_RADIUS),
-		"A Pow without pow_radius keeps the 82 px reach")
+	_check(is_equal_approx(float(cannon_pow.take_events().back().radius), float(cannon.crater) * 0.70 * Rules.DAMAGE_REACH_RATIO),
+		"A Pow without pow_radius reaches DAMAGE_REACH_RATIO × its hole")
 	var boomerang := Economy.weapon_combat(stock, {"weapon": "weapon_boomerang"})
 	_check(boomerang.id == "boomerang" and float(boomerang.crater) == 24.0 and not boomerang.has("pow_crater")
 		and float(boomerang.damage) == 230.0 and is_equal_approx(float(boomerang.pow), 1.4) and int(boomerang.shots) == 1,
@@ -1260,9 +1263,9 @@ func _check_nuclear() -> void:
 	var off := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, false)
 	_check(not off.can_use_item(Item.NUCLEAR), "The room switch turns Nuclear off")
 
-	# 100 px from P2's hitbox: out of reach for a normal blast, about 30% damage for Nuclear.
+	# 90 px from P2's body axis: out of reach for a normal blast, inside the 99 px Nuclear radius.
 	var target := state.feet[1]
-	var point := target + Vector2(-Rules.FIGHTER_SIZE.x / 2.0 - 100.0, -20.0)
+	var point := target + Vector2(-90.0, -20.0)
 	var plain := _duel()
 	plain.active = 0
 	plain._apply_blast(point, 1.0, Rules.Ammo.NORMAL)
@@ -1270,11 +1273,12 @@ func _check_nuclear() -> void:
 	var nuke := _duel()
 	nuke.active = 0
 	nuke._apply_blast(point, 1.0, Rules.Ammo.NUCLEAR)
-	var expected := roundi(Rules.BASE_DAMAGE * (1.0 - 100.0 / (Rules.BLAST_RADIUS * Rules.NUCLEAR_RADIUS_SCALE)))
-	_check(nuke.max_hp[1] - nuke.health[1] == expected, "Nuclear reaches 1.75 × the blast radius with the usual falloff")
+	var nuke_reach := Rules.NUCLEAR_CRATER * Rules.DAMAGE_REACH_RATIO
+	var expected := roundi(Rules.BASE_DAMAGE * (1.0 - (1.0 - Rules.EDGE_DAMAGE_SHARE) * 90.0 / nuke_reach))
+	_check(nuke.max_hp[1] - nuke.health[1] == expected, "Nuclear reaches DAMAGE_REACH_RATIO × its 90 px crater")
 	var blast: Dictionary = nuke.take_events().filter(func(event: Dictionary) -> bool: return event.type == "blast").back()
 	_check(blast.nuclear and blast.crater == Rules.NUCLEAR_CRATER and blast.terrain_hit
-		and is_equal_approx(blast.radius, Rules.BLAST_RADIUS * Rules.NUCLEAR_RADIUS_SCALE),
+		and is_equal_approx(blast.radius, nuke_reach),
 		"The blast event carries the Nuclear radius and its 90 px crater")
 	var centre := _duel()
 	centre.active = 0
@@ -1475,7 +1479,7 @@ func _check_ground_contact() -> void:
 	# A projectile over the downhill edge of the old upright footprint now meets the tilted body.
 	var target := left * Vector2(-12, -39)
 	_check(not state.fighter(0).has_point(target), "The shot reaches outside the upright footprint")
-	_check(is_equal_approx(state._falloff(target, 0), 1.0), "Blast falloff uses the tilted hitbox")
+	_check(is_equal_approx(state._falloff(target, 0, 20.0), 1.0), "Blast falloff uses the tilted hitbox")
 	state.wind = 0.0
 	var launch := state.muzzle()
 	state.fire(40.0, 0.65)

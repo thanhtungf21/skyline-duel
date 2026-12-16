@@ -930,7 +930,7 @@ func _consume_events() -> void:
 					volley_notes.append("Bạo kích")
 				_last_blast_hit_ground = event.terrain_hit
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45),
-					"id": _volley_weapon(), "crater": event.crater, "terrain_hit": event.terrain_hit,
+					"id": _volley_weapon(), "crater": event.crater, "radius": event.radius, "terrain_hit": event.terrain_hit,
 					"pow": match_state.rage_armed})
 				if _volley_weapon() == "lightning" and event.terrain_hit and event.crater > 0.0 and not event.nuclear:
 					lightning_marks.append({"point": event.point, "radius": event.crater, "pow": match_state.rage_armed,
@@ -1491,7 +1491,7 @@ func _draw() -> void:
 				IMPACT_DURATION - blast.time, Rig.reduced_motion, blast.get("pow", false))
 		else:
 			var ring: Color = blast.color
-			draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40,
+			draw_arc(blast.point, maxf(4.0, progress * float(blast.get("radius", MatchRules.FREEZE_RADIUS))), 0.0, TAU, 40,
 				Color(ring, 1.0 - progress), 3.0, true)
 	_draw_nuke()
 	_draw_damage_popups()

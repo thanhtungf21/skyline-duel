@@ -30,7 +30,16 @@ const MUZZLE_OFFSET := Vector2(31, -17)
 ## The Bay plane leaves the throwing hand whatever weapon is equipped (SD-11), as DDTank41 throws ball 3
 ## with the throw action: the seat's "throw_launch_point", else this point of bodies without a kneel.
 const THROW_LAUNCH_POINT := Vector2(21.4, -6.6)
-const BLAST_RADIUS := 82.0
+## SD-09: the Freeze bullet still reaches this far from the edge of the body. It digs no hole.
+const FREEZE_RADIUS := 82.0
+## SD-09 (2026-12-16), like DDTank41 7fcb552 SimpleBomb.MakeDamage: a blast hurts within its damage radius only,
+## and the radius follows the hole it digs. DDTank's crater masks (bomb/18–31.bomb) dig a half width of
+## 0.75–1.0 × the ball's Radii, so the radius is the hole's half width (or half mouth) × DAMAGE_REACH_RATIO.
+const DAMAGE_REACH_RATIO := 1.1
+## Damage share at the edge of the radius: DDTank scales by 1 − distance / Radii / 4, and 0 outside.
+const EDGE_DAMAGE_SHARE := 0.75
+## Damage radius of a weapon that declares no crater (DDTank41's plain ball Radii).
+const UNDUG_RADIUS := 55.0
 ## DDTank41 map 1021 and standard shell: map weight 10, shell weight 70.
 const MAX_SPEED := 2000.0
 const GRAVITY := 700.0
@@ -64,9 +73,8 @@ const ITEM_CHARGES := {Item.FREEZE: 1, Item.NUCLEAR: 1}
 const TELEPORT_RECHARGE_TURNS := 2
 ## Items that replace the bullet, and the ammo each one loads.
 const AMMO_ITEMS := {Item.FREEZE: Ammo.FREEZE, Item.TELEPORT: Ammo.TELEPORT, Item.NUCLEAR: Ammo.NUCLEAR}
-## SD-07 D7 Nuclear: damage reach is BLAST_RADIUS × 1.75 (82 → 143.5 px) with the usual falloff, the weapon's
-## full damage at the centre, and a 90 px crater that digs the main floor where the map allows it.
-const NUCLEAR_RADIUS_SCALE := 1.75
+## SD-07 D7 Nuclear: the weapon's full damage at the centre and a 90 px crater; like every blast (SD-09)
+## its damage radius is the crater × DAMAGE_REACH_RATIO (99 px).
 const NUCLEAR_CRATER := 90.0
 ## Damage multiplier per bullet for +1, +2 and the three-way spread. Using both, or one twice (SD-07 D7),
 ## multiplies the per-item scales: +1 with +2 is 0.9 × 0.6 = 0.54.
@@ -88,8 +96,8 @@ const POW_SHOT_SCALE := 0.52
 ## like DDTank41's flattened crater masks (Sấm Sét 103 × 85, Pow 92 × 68, Nuclear 245 × 195).
 ## Art layers read the same constant for every hole whose depth field is 0.
 const CRATER_DEPTH_RATIO := 0.8
-## A weapon's `pow_radius` scales the damage reach while Pow is armed (default 1). Sấm Sét sets 1.18 (82 → 97 px
-## per bullet), like DDTank41's Pow ball 151 with Radii 65 against 55.
+## A weapon's `pow_radius` scales the damage reach while Pow is armed (default 1). Sấm Sét sets 1.18
+## (each 16.8 px Pow hole reaches 21.8 px), like DDTank41's Pow ball 151 with Radii 65 against 55.
 const TRAPEZOID_FLOOR := 0.75
 const TRAPEZOID_RISE := 1.0 / 3.0
 const SPREAD_DEGREES := 6.0
@@ -1026,6 +1034,7 @@ func find_aim_solution(preferred_angle: float) -> Dictionary:
 
 	var terrain_buckets := _aim_terrain_buckets()
 	var inverses := _fighter_inverses()
+	var reach := _blast_radius(weapons[active], _blast_crater(weapons[active], false).x, false)
 	var direction := facing[active]
 	var acceleration := Vector2(wind * WIND_ACCELERATION, GRAVITY)
 	var best := {}
@@ -1038,15 +1047,15 @@ func find_aim_solution(preferred_angle: float) -> Dictionary:
 			var point := _aim_impact(origin, launch, acceleration, terrain_buckets, inverses)
 			if not point.is_finite():
 				continue
-			var target_falloff := _hitbox_falloff(inverses[1 - active] * point)
-			var self_falloff := 0.0 if practice else _hitbox_falloff(inverses[active] * point)
+			var target_falloff := _body_falloff(inverses[1 - active] * point, reach)
+			var self_falloff := 0.0 if practice else _body_falloff(inverses[active] * point, reach)
 			if target_falloff > 0.0:
 				var score := target_falloff * (1.0 - self_falloff * 0.5)
 				if score > best_score:
 					best_score = score
 					best = {"angle": degrees, "power": percent, "point": point,
-						"direct": target_falloff == 1.0, "self_hit": self_falloff > 0.0}
-				if best_score == 1.0:
+						"direct": _hitbox_falloff(inverses[1 - active] * point, FREEZE_RADIUS) == 1.0, "self_hit": self_falloff > 0.0}
+				if best.direct and not best.self_hit:
 					return best
 	return best
 
@@ -1204,13 +1213,44 @@ func _segment_entry(from: Vector2, to: Vector2, shape: Rect2) -> float:
 	return enter
 
 
-func _falloff(point: Vector2, index: int, radius := BLAST_RADIUS) -> float:
-	return _hitbox_falloff(ground_contact(index).inverse() * point, radius)
+## Damage share of a blast at `point` for seat `index` (SD-09): 1 on the body (a direct hit), else
+## 1 − (1 − EDGE_DAMAGE_SHARE) × distance / radius out to `radius`, 0 beyond. Distance runs to the axis from the
+## feet to the head, in the seat's tilted frame, so a ground blast reaches `radius` from the feet.
+func _falloff(point: Vector2, index: int, radius: float) -> float:
+	return _body_falloff(ground_contact(index).inverse() * point, radius)
 
 
-static func _hitbox_falloff(local: Vector2, radius := BLAST_RADIUS) -> float:
+static func _body_falloff(local: Vector2, radius: float) -> float:
+	if radius > 0.0 and local.clamp(HITBOX.position, HITBOX.end).is_equal_approx(local):
+		return 1.0
+	var distance := local.distance_to(Vector2(0.0, clampf(local.y, -FIGHTER_SIZE.y, 0.0)))
+	if radius <= 0.0 or distance >= radius:
+		return 0.0
+	return 1.0 - (1.0 - EDGE_DAMAGE_SHARE) * distance / radius
+
+
+## Freeze reach: from the edge of the hitbox, 1 inside the body, falling to 0 at `radius`.
+static func _hitbox_falloff(local: Vector2, radius := FREEZE_RADIUS) -> float:
 	var closest := local.clamp(HITBOX.position, HITBOX.end)
 	return maxf(0.0, 1.0 - local.distance_to(closest) / radius)
+
+
+## Hole of this blast as Vector2(radius or half mouth, trapezoid depth; 0 for a round hole).
+func _blast_crater(weapon: Dictionary, nuclear: bool) -> Vector2:
+	if nuclear:
+		return Vector2(NUCLEAR_CRATER, 0.0)
+	var crater_scale := float(weapon.get("pow_crater", 1.0)) if rage_armed else 1.0
+	if spread or pow_spread():
+		crater_scale = 0.70
+	return Vector2(float(weapon.get("crater", 0.0)), float(weapon.get("crater_depth", 0.0))) * crater_scale
+
+
+## Damage radius of a blast that digs a hole of `crater` (SD-09).
+func _blast_radius(weapon: Dictionary, crater: float, nuclear: bool) -> float:
+	var radius := crater * DAMAGE_REACH_RATIO if crater > 0.0 else UNDUG_RADIUS
+	if rage_armed and not nuclear:
+		radius *= float(weapon.get("pow_radius", 1.0))
+	return radius
 
 
 func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
@@ -1221,16 +1261,17 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 		return
 	if kind == Ammo.FREEZE:
 		var target := 1 - active
-		var froze := _falloff(point, target) > 0.0 and freeze_immune[target] == 0
+		var froze := _hitbox_falloff(ground_contact(target).inverse() * point) > 0.0 and freeze_immune[target] == 0
 		if froze:
 			frozen[target] = FREEZE_TURNS
 		events.append({"type": "freeze", "point": point, "target": target, "hit": froze})
 		return
 	var weapon := weapons[_volley_shooter]
 	var nuclear := kind == Ammo.NUCLEAR
-	var radius := BLAST_RADIUS * (NUCLEAR_RADIUS_SCALE if nuclear else 1.0)
-	if rage_armed and not nuclear:
-		radius *= float(weapon.get("pow_radius", 1.0))
+	var hole := _blast_crater(weapon, nuclear)
+	var crater := hole.x
+	var crater_depth := hole.y
+	var radius := _blast_radius(weapon, crater, nuclear)
 	var lost := PackedInt32Array([0, 0])
 	var crit: Array[bool] = [false, false]
 	for index in range(health.size()):
@@ -1271,13 +1312,6 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 			frozen[index] = 0
 			freeze_immune[index] = FREEZE_IMMUNE_TURNS
 			events.append({"type": "thaw", "target": index})
-	var crater_scale := float(weapon.get("pow_crater", 1.0)) if rage_armed else 1.0
-	if spread or pow_spread():
-		crater_scale = 0.70
-	var crater := float(weapon.get("crater", 0.0)) * crater_scale
-	if nuclear:
-		crater = NUCLEAR_CRATER
-	var crater_depth := float(weapon.get("crater_depth", 0.0)) * crater_scale if not nuclear else 0.0
 	var terrain_hit := crater > 0.0 and _cut_platform(point, crater, crater_depth)
 	events.append({"type": "blast", "point": point, "lost": lost, "crit": crit,
 		"crater": crater, "crater_depth": crater_depth, "terrain_hit": terrain_hit, "nuclear": nuclear, "radius": radius})

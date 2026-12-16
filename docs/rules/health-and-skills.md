@@ -4,6 +4,26 @@ Thang số tham chiếu cấu trúc của Gunny: máu tính bằng hàng nghìn,
 
 Mỗi bên bắt đầu đầy HP tối đa của ghế mình ([SD-13](../plan/sd-13-level-and-hp.md)): `HP gốc theo cấp + floor(Thủ / 10) + HP từ trang bị`. HP gốc chép bảng DDTank, 500 ở cấp 1 đến 5.650 ở cấp 50. Trận 1v1 local lấy cấp của hồ sơ cho P1, P2 dùng cùng cấp với P1. Cấu hình ghế không có `max_hp` (phòng Công bằng, bia phòng tập) dùng **1000 HP**. HUD, thanh máu và ngưỡng máu thấp (25%) đọc HP tối đa theo ghế. Ống gió có sát thương gốc **220**. Sát thương trúng thẳng còn phụ thuộc Công của người bắn và Thủ của mục tiêu. Chí mạng ([SD-12 GM-9](../plan/sd-12-gunny-mechanics.md#gm-9--chí-mạng-theo-may-mắn-kiểu-gunny)) rút ngẫu nhiên thuần như Gunny, mỗi viên gây sát thương lên đối thủ rút một lần, bằng luồng ngẫu nhiên tách khỏi gió. Tỷ lệ `0,75 × May / (800 + May)`, hệ số `1,5 + 0,3 × May / (800 + May)` (May mắn 400 cho 25% và ×1,60). May mắn trên 800 tính như 800. Tích hệ số đạo cụ, Pow và chí mạng không vượt ×2,5. Tự trúng (theo May mắn người bắn), phòng tập và phòng Công bằng đều có thể chí mạng. Ghế không khai báo chỉ số chí mạng, như phòng Công bằng, dùng May mắn chuẩn 100 (8,3%, ×1,53). Băng không gây sát thương nên không chí mạng. Bên bị trúng nhận Nộ theo toàn bộ HP mất. Mỗi viên mất HP hiện số bay trên đầu nhân vật: trúng thường bay lên rồi mờ, chí mạng là số đỏ to trên khung nổ vàng, phóng lên tại chỗ, tự trúng là số tím nhỏ hơn. Dòng phản hồi ghi tổng và "Bạo kích". HP thấp nhất là 0.
 
+## Vùng sát thương (SD-09)
+
+Vùng sát thương đi theo hố của chính vụ nổ, như DDTank41 (phản hồi chơi thử 2026-12-15, người dùng chọn hướng A ngày 2026-12-16). Bán kính sát thương bằng `DAMAGE_REACH_RATIO` 1,1 × nửa rộng hố (hố tròn) hoặc nửa miệng hố (Lu Gạch). Hố Pow, Pow ba tia và x3 (×0,70) kéo bán kính theo; khi Nộ, `combat.pow_radius` nhân thêm (Sấm Sét 1,18). Hạt nhân khoét 90 px nên với tới 99 px. Vũ khí không khai báo hố dùng 55 px (`UNDUG_RADIUS`, `Radii` đạn thường DDTank).
+
+Khoảng cách đo từ điểm nổ tới trục thân (đoạn từ chân lên đầu, nghiêng theo dốc), nên nổ trên mặt đất với tới đúng bán kính tính từ chân. Điểm nổ nằm trong hộp trúng 28 × 42 tính trúng thẳng, đủ 100%. Ngoài thân, hệ số là `1 − 0,25 × d / R` (còn 75% ở mép, `EDGE_DAMAGE_SHARE`), ra ngoài bán kính là 0, như `SimpleBomb.MakeDamage` ([`SimpleBomb.cs:509`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L509)). Băng không khoét hố nên giữ vùng cũ: 82 px tính từ mép hộp trúng (`FREEZE_RADIUS`). Vòng nổ vẽ trên sân loang tới bán kính sát thương của sự kiện `blast`.
+
+| Vũ khí | Nửa hố (px) | Bán kính sát thương (px) |
+| --- | --- | --- |
+| Pháo | 17 | 18,7 |
+| Phi Tiêu | 18 | 19,8 |
+| Búa Minotaur | 20 | 22 |
+| Tủ Thuốc | 22 | 24,2 |
+| Sấm Sét, Boomerang | 24 | 26,4 |
+| Giỏ Đồ | 25 | 27,5 |
+| Túi Vũ Khí | 27 | 29,7 |
+| Lu Gạch | 28 (nửa miệng) | 30,8 |
+| Tivi Tủ Lạnh | 39 | 42,9 |
+| Lựu Đạn | 47 | 51,7 |
+| Hạt nhân | 90 | 99 |
+
 ## Thể lực
 
 Người nhận lượt có đầy **`240 + floor(Nhanh / 30)` thể lực**: 240 là mức gốc của nhân vật Gunny, cộng 1 cho mỗi 30 Nhanh ([SD-12 GM-2](../plan/sd-12-gunny-mechanics.md#gm-2--chi-phí-đạo-cụ-theo-gunny-thay-giá-sd-07)). Ví dụ Phi Tiêu 275 Nhanh có 249. Thể lực không cộng dồn qua lượt. Đi bộ, kỹ năng và đạo cụ trừ vào cùng ngân sách ([GM-7](../plan/sd-12-gunny-mechanics.md#gm-7--di-chuyển-tốn-thể-lực)). Mỗi điểm đã tiêu cho kỹ năng và đạo cụ cộng 6 [Delay](match-flow.md), còn thể lực dùng để đi không cộng Delay. Xem [luật di chuyển](match-flow.md#di-chuyển-trên-địa-hình-cố-định). Phòng tập hồi đầy sau mỗi phát.
@@ -49,7 +69,7 @@ Trong phòng 1v1, mỗi ghế chọn tối đa ba ô Băng, Bay hoặc Hạt nh�
 | +10% | 8 | 50 | Cộng 0,1 vào hệ số. |
 | Băng | Ô mua kèm | 150 | Đạn không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt. |
 | Bay | F, ô Bay hoặc ô mua kèm | 150 | Đạn máy bay giấy không gây sát thương. Người bắn tới chỗ đạn đáp. Góc mở rộng 0–90°. |
-| Hạt nhân | Ô mua kèm | 150 | Vùng sát thương rộng ×1,75 (82 → 143,5 px), giảm dần ra mép như viên thường, trúng tâm đủ sát thương vũ khí. Khoét hố 90 px, trên sân ảnh khoét thủng sàn mỏng và làm [rơi khỏi sân](match-flow.md#rơi-sau-vụ-nổ-sd-09). Người bắn đứng gần cũng trúng. |
+| Hạt nhân | Ô mua kèm | 150 | Vùng sát thương 99 px (1,1 × hố 90 px, [SD-09](#vùng-sát-thương-sd-09)), còn 75% ở mép như viên thường, trúng thẳng đủ sát thương vũ khí. Khoét hố 90 px, trên sân ảnh khoét thủng sàn mỏng và làm [rơi khỏi sân](match-flow.md#rơi-sau-vụ-nổ-sd-09). Người bắn đứng gần cũng trúng. |
 
 - **Dùng là chốt** ([SD-07, 2026-12-15](../plan/sd-07-item-use-immediate.md)): bấm ô hoặc phím trong pha ngắm là dùng ngay, trừ thể lực, lần mua, hồi Bay và món thưởng từ bóng ngay lúc đó. Không bỏ chọn, không đổi món, không hoàn. Bấm lại ô đã dùng không có tác dụng, trừ +1 và +2 được dùng lần hai. Bỏ lượt hoặc hết giờ cũng không hoàn, Delay tính cả thể lực đã dùng. Ô mua kèm không được cấp lại khi chơi lại.
 - **Kết hợp** (giống DDTank41): nhóm +1, +2, x3 dùng tối đa hai lần mỗi lượt, +1 hoặc +2 được dùng hai lần, x3 một lần. +1 với +2 bắn 4 lượt, hệ số mỗi viên 0,9 × 0,6 = 0,54. +1 hai lần bắn 3 lượt, mỗi viên 0,81. Mỗi mức tăng sát thương dùng một lần, các mức cộng dồn với nhau, với nhóm +1/+2/x3 và với Nộ trong ngân sách thể lực. Băng và Bay thay phát bắn nên đi một mình, khóa và bị khóa bởi mọi món khác trừ Khiên. Hạt nhân đi kèm được +1, +2, x3 và tăng sát thương theo thứ tự bất kỳ, mọi viên của loạt là đạn hạt nhân. Hạt nhân không đi cùng Băng, Bay hay Nộ. Khiên dùng được với mọi đạo cụ.

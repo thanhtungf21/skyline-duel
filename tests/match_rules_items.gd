@@ -47,6 +47,7 @@ func _initialize() -> void:
 	_check_teleport()
 	_check_purchased_ammo()
 	_check_wind_flip()
+	_check_bag_rejects()
 	_check_freeze()
 	_check_practice()
 	_check_basic_weapons()
@@ -68,7 +69,7 @@ func _initialize() -> void:
 	_check_shot_buffs()
 	_check_reward_balloon()
 	if not failed:
-		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear, shot buffs, reward balloon, wind flip")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear, shot buffs, reward balloon, wind flip, bag rejects")
 	quit(int(failed))
 
 
@@ -754,6 +755,37 @@ func _check_wind_flip() -> void:
 	_check(state.active == 0 and not state.wind_flipped, "The once-a-turn mark clears on the next turn")
 	state.wind = 0.0
 	_check(state.bag_block(1) == Rules.Block.CALM and not state.use_bag(1), "Đổi gió is blocked in calm air")
+
+
+## SD-12 GM-8c (SD-07 D1): a bag slot refused for stamina or phase keeps its item and the stamina.
+## A second Băng on a frozen player resets the ice to 2 turns with no immunity, like DDTank41.
+func _check_bag_rejects() -> void:
+	var state := _duel()
+	state.set_bags([[Item.FREEZE, Item.FREEZE, Item.WIND], []])
+	state.stamina[0] = Rules.ITEM_COSTS[Item.FREEZE] - 1
+	var before := state.stamina.duplicate()
+	_check(state.bag_block(0) == Rules.Block.STAMINA and not state.use_bag(0) and not state.bag_spent[0][0]
+		and state.stamina == before and state.ammo == Rules.Ammo.NORMAL,
+		"A bag slot short of stamina is refused and keeps its item and the stamina")
+	state.stamina[0] = Rules.MAX_STAMINA
+	state.wind = 1.5
+	state.fire(HIT[0], HIT[1])
+	before = state.stamina.duplicate()
+	_check(state.phase == Rules.Phase.FLIGHT and state.bag_block(2) == Rules.Block.PHASE and not state.use_bag(2)
+		and not state.bag_spent[0][2] and state.stamina == before and is_equal_approx(state.wind, 1.5),
+		"A bag slot is refused in flight and keeps its item, the stamina and the wind")
+
+	var chain := _duel()
+	chain.set_bags([[Item.FREEZE, Item.FREEZE, -1], []])
+	_check(chain.use_bag(0), "The first Băng slot is used")
+	_resolve(chain, HIT)
+	_check(chain.active == 0 and chain.frozen[1] == 1, "The frozen opponent skipped one turn")
+	_check(Rules.FREEZE_IMMUNE_TURNS == 0 and chain.bag_block(1) == Rules.Block.NONE and chain.use_bag(1),
+		"A second Băng slot is usable on the next turn")
+	var events := _resolve(chain, HIT)
+	_check(events.filter(func(event: Dictionary) -> bool: return event.type == "freeze")[0].hit
+		and chain.active == 0 and chain.frozen[1] == 1 and _count(events, "thaw") == 0,
+		"Băng on a frozen player resets the ice to 2 turns with no immunity (DDTank41)")
 
 
 func _check_purchased_teleport() -> void:

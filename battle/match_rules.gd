@@ -106,8 +106,8 @@ const SPREAD_DEGREES := 6.0
 const SPREAD_SPEED_BUDGET := 0.17
 const GUARD_MULTIPLIER := 0.5
 const FREEZE_TURNS := 2
-## Real turns a thawed player ignores Freeze (SD-12 GM-5.1). 0 while Freeze has one charge per match;
-## raise to 2 (the thawed turn plus the next aim) once GM-8c lets a seat carry several Freeze items.
+## Real turns a thawed player ignores Freeze (SD-12 GM-5.1). Kept at 0 with several Freeze bag slots
+## (GM-8c, 2026-12-16): Freeze on a frozen player resets the ice to FREEZE_TURNS, like DDTank41.
 const FREEZE_IMMUNE_TURNS := 0
 const MAX_RAGE := 100
 ## One rage point for every 4 HP lost to the opponent: about two direct hits fill the bar.

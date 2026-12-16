@@ -86,7 +86,7 @@ Trong phòng 1v1, mỗi ghế chọn tối đa ba ô Băng, Bay, Hạt nhân ho�
   - **Đếm lượt:** chỉ lượt của người bị băng mới trừ Băng. Lượt của người bắn không trừ. Mỗi lượt bị bỏ vẫn tăng số lượt, đổi gió và cộng Delay `max(delay + gốc(Nhanh), delay_đối_thủ)`, nên người bắn chỉ chen được một lượt giữa hai lần đối thủ bị bỏ.
   - **Phá băng:** người bị băng có thân trong vùng nổ của đạn sát thương thì chịu đủ sát thương rồi tan ngay, kể cả khi sát thương làm tròn hoặc Khiên đưa về 0 HP. Vụ nổ ngoài bán kính không làm tan. Người bắn càng có nhiều lượt chen giữa thì càng nhiều cơ hội bắn trúng, và băng càng dễ tan sớm.
   - **Diễn biến 1v1:** P1 bắn Băng trúng P2 → P2 mất lượt 1 → P1 bắn. Nếu phát này trúng P2 thì P2 tan và được chơi ngay. Nếu không trúng, P2 mất lượt 2, tan băng, rồi P1 bắn tiếp.
-  - **Miễn Băng:** hiện không có miễn nhiễm (`FREEZE_IMMUNE_TURNS` bằng 0), kể cả khi mua nhiều ô Băng; cần đánh giá cân bằng khi chơi thử.
+  - **Miễn Băng:** không có miễn nhiễm (`FREEZE_IMMUNE_TURNS` bằng 0), kể cả khi mua nhiều ô Băng, như DDTank41 (chốt 2026-12-16, [GM-8c](../plan/sd-12-gunny-mechanics.md#gm-8--danh-mục-đạo-cụ-theo-gunny)). Băng trúng người đang bị băng đặt lại 2 lượt. Đạn sát thương trúng là tan, nên giữ khóa bằng Băng liên tiếp thì người bắn không gây được sát thương. Cần đánh giá cân bằng khi chơi thử.
 - Phòng tập chỉ có +30%, +1, +2, x3, dùng được khi công tắc kỹ năng bật. Một loạt nhiều viên tính là một phát và tối đa một lần trúng.
 
 ### Bóng thưởng (SD-07 Q7)

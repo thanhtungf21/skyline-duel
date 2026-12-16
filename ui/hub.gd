@@ -47,9 +47,9 @@ const MODE_TITLES := ["Trận đơn", "Phòng tập", "Khiêu chiến"]
 const MODE_SUBTITLES := ["1v1 · ghép trận", "Bắn bia", "1v1 cùng máy"]
 ## Tabs left to right.
 const TAB_ORDER := [Mode.SINGLE, Mode.CHALLENGE, Mode.PRACTICE]
-const SHOP_ITEMS := [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR, Rules.Item.WIND]
+const SHOP_ITEMS := [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR, Rules.Item.WIND, Rules.Item.RAGE_UP]
 const ITEM_TITLES := {Rules.Item.FREEZE: "Băng", Rules.Item.TELEPORT: "Bay", Rules.Item.NUCLEAR: "Hạt nhân",
-	Rules.Item.WIND: "Đổi gió"}
+	Rules.Item.WIND: "Đổi gió", Rules.Item.RAGE_UP: "Kích nộ"}
 ## The shop is a grid of SHOP_COLUMNS 56×64 buttons; a fourth item (Đổi gió, GM-8b) starts a second row and
 ## the wallet line moves down with it, so names keep their 13 px size.
 const SHOP_COLUMNS := 3

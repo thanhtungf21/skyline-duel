@@ -6,7 +6,7 @@ enum Skill { GUARD }
 ## FREEZE and TELEPORT replace the bullet. TELEPORT recharges during the match.
 ## DAMAGE_30 / DAMAGE_50 add to the shot's damage multiplier and can be stacked (SD-12 GM-3).
 ## NUCLEAR replaces the bullet with a wide blast and a deep crater, once per match (SD-07 D7).
-enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR, DAMAGE_10, DAMAGE_20, DAMAGE_40, WIND }
+enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR, DAMAGE_10, DAMAGE_20, DAMAGE_40, WIND, RAGE_UP }
 enum Ammo { NORMAL, FREEZE, TELEPORT, NUCLEAR }
 
 const Maps = preload("res://battle/duel_map.gd")
@@ -67,7 +67,8 @@ const MAX_STAMINA := 240
 const STAMINA_AGILITY_STEP := 30
 const SKILL_COSTS := [85]
 ## WIND (SD-12 GM-8b) is Đổi gió: a bag item for 50 stamina that flips the wind, like DDTank41 VaneSpell.
-const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150, 50, 60, 80, 50]
+## RAGE_UP (GM-8d) is Kích nộ: a bag item for 120 stamina that adds RAGE_UP_POINTS, like DDTank41 AttackUpSpell.
+const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150, 50, 60, 80, 50, 120]
 const DAMAGE_BONUS := {Item.DAMAGE_10: 0.1, Item.DAMAGE_20: 0.2,
 	Item.DAMAGE_30: 0.3, Item.DAMAGE_40: 0.4, Item.DAMAGE_50: 0.5}
 const ITEM_CHARGES := {Item.FREEZE: 1, Item.NUCLEAR: 1}
@@ -110,6 +111,8 @@ const FREEZE_TURNS := 2
 ## (GM-8c, 2026-12-16): Freeze on a frozen player resets the ice to FREEZE_TURNS, like DDTank41.
 const FREEZE_IMMUNE_TURNS := 0
 const MAX_RAGE := 100
+## Kích nộ (SD-12 GM-8d): half the bar, as DDTank41 template 10018 adds 100 dander on a 200 bar.
+const RAGE_UP_POINTS := 50
 ## One rage point for every 4 HP lost to the opponent: about two direct hits fill the bar.
 const RAGE_HP_PER_POINT := 4
 const RAGE_DAMAGE_MULTIPLIER := 1.2
@@ -603,8 +606,8 @@ func use_skill(skill: int) -> bool:
 
 
 ## Why an item or Pow cannot be used now. The HUD greys out CONFLICT with a lock and only fades the rest.
-## CALM: Đổi gió with no wind to flip (wind 0, e.g. the rookie wind lock).
-enum Block { NONE, PHASE, OFF, USED, CHARGES, CONFLICT, STAMINA, EMPTY, CALM }
+## CALM: Đổi gió with no wind to flip (wind 0, e.g. the rookie wind lock). FULL: Kích nộ on a full bar.
+enum Block { NONE, PHASE, OFF, USED, CHARGES, CONFLICT, STAMINA, EMPTY, CALM, FULL }
 
 
 ## Pow (SD-07 D1–D2, like DDTank41 UseSpecialSkill): spends the whole bar at once and cannot be cancelled.
@@ -727,6 +730,8 @@ func _item_block(item: int, from_bag: bool) -> Block:
 		return Block.CONFLICT
 	if item == Item.WIND and roundi(wind * WIND_TENTHS) == 0:
 		return Block.CALM
+	if item == Item.RAGE_UP and rage[active] >= MAX_RAGE:
+		return Block.FULL
 	if stamina[active] < item_cost(item):
 		return Block.STAMINA
 	return Block.NONE
@@ -765,8 +770,8 @@ func item_conflicts(item: int) -> Array[int]:
 				found.append(BUFF_RAGE)
 			if swaps_shot:
 				found.append(ammo_item())
-		Item.WIND:
-			# Đổi gió changes the air, not the shot, so it goes with every item and with Pow.
+		Item.WIND, Item.RAGE_UP:
+			# Đổi gió changes the air and Kích nộ the bar, not the shot, so both go with every item and Pow.
 			pass
 		_:
 			if swaps_shot:
@@ -850,6 +855,8 @@ func _apply_item(item: int, from_bag: bool) -> void:
 			spread = true
 		Item.WIND:
 			_flip_wind()
+		Item.RAGE_UP:
+			_boost_rage()
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			ammo = AMMO_ITEMS[item]
 			if item == Item.TELEPORT:
@@ -1486,6 +1493,13 @@ func reset_target() -> void:
 ## SD-12 GM-8b Đổi gió, like DDTank41 VaneSpell (`game.UpdateWind(0f - game.Wind)`): same strength, the other
 ## way, at once. The drift target flips too, so later turns keep drifting from the flipped wind. Draws no
 ## random number, so the wind sequence stays tied to the seed.
+## Kích nộ fills the bar up to MAX_RAGE. Using it after Pow this turn refills the emptied bar, as in DDTank41.
+func _boost_rage() -> void:
+	var before := rage[active]
+	rage[active] = mini(MAX_RAGE, before + RAGE_UP_POINTS)
+	events.append({"type": "rage_boost", "player": active, "from": before, "to": rage[active]})
+
+
 func _flip_wind() -> void:
 	var before := wind
 	wind = -wind

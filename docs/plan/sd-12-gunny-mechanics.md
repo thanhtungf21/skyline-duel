@@ -1,6 +1,6 @@
 # SD-12 — Chuyển cơ chế trận theo Gunny
 
-**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5, GM-7, GM-9 và GM-10 đã xong (luật, HUD, kiểm thử). GM-11 (sân rộng, camera, lực, bản đồ nhỏ) đã làm. GM-6 chuyển sang SD-13. GM-14 (chỉnh góc giữa các viên +1/+2) đã làm 2026-12-08. GM-8b (Đổi gió) và GM-8c (khung túi 3 ô) xong 2026-12-16. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
+**Trạng thái** — Lập ngày 2026-12-03. Người dùng đã duyệt mọi đề xuất cùng ngày, xem [Đã chốt](#đã-chốt). GM-8a, GM-1, GM-2, GM-3, GM-4, GM-5, GM-7, GM-9 và GM-10 đã xong (luật, HUD, kiểm thử). GM-11 (sân rộng, camera, lực, bản đồ nhỏ) đã làm. GM-6 chuyển sang SD-13. GM-14 (chỉnh góc giữa các viên +1/+2) đã làm 2026-12-08. GM-8b (Đổi gió), GM-8c (khung túi 3 ô) và GM-8d (Kích nộ) xong 2026-12-16. Khi một task đã chốt và triển khai, ghi luật vào [luật hiện hành](../rules/README.md) rồi đánh dấu xong ở đây.
 
 **Mục tiêu.** Đưa tám cơ chế về gần Gunny: thứ tự lượt, chi phí đạo cụ, tăng sát thương, cách tích Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Lớp luật vẫn chạy được offline và trên máy chủ, như [ranh giới kỹ thuật](../rules/architecture.md) yêu cầu.
 
@@ -198,7 +198,7 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 
 **Câu hỏi cần chốt.**
 1. Tỷ lệ HP ra Nộ: giữ 4, đổi 8, hay đo bằng mô phỏng số vòng tới Pow? Đề xuất mô phỏng với mục tiêu Pow sau 3–4 vòng.
-2. Kích nộ làm đạo cụ hỗ trợ trong GM-8 hay ngay tại GM-4? Đề xuất đưa vào GM-8.
+2. ~~Kích nộ làm đạo cụ hỗ trợ trong GM-8 hay ngay tại GM-4?~~ Đã làm trong GM-8d (2026-12-16).
 
 **Nghiệm thu.** Bắn trượt +10, bỏ lượt +20, hết giờ +0. Bị trúng cộng theo tỷ lệ đã chốt, trần 100. Kiểm thử đếm số vòng tới khi đầy Nộ ở cả ca trúng và trượt.
 
@@ -310,11 +310,11 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 | GM-8a | **Xong** — bảng phía trên. | Không |
 | GM-8b | **Xong 2026-12-16.** Thêm **Đổi gió** (50 thể lực): đảo dấu gió hiện tại ngay trong pha ngắm. Món ô túi mua ở Phòng (50 vàng) như Băng, Bay, Hạt nhân, dùng icon `art/items/illustrated/wind.png` đã duyệt. Theo DDTank41 `7fcb552` `Game.Logic/Spells/NormalSpell/VaneSpell.cs` (`game.UpdateWind(0f - game.Wind)`). `MatchRules.Item.WIND`, `_flip_wind()` đảo cả `_wind_target`, không rút số ngẫu nhiên; mỗi lượt 1 lần (`wind_flipped`); chặn khi lặng gió (`Block.CALM`); không xung đột với món nào. Test `_check_wind_flip`. | GM-2 |
 | GM-8c | **Xong 2026-12-16.** Khung đạo cụ hỗ trợ là **túi 3 ô** ở Phòng chờ (SD-11, SD-15, SD-02 4.3): mỗi ghế chọn tối đa 3 ô Băng, Bay, Hạt nhân hoặc Đổi gió, được trùng, 50 vàng mỗi ô trừ ví P1 khi vào trận. Túi khóa khi vào trận; HUD tách ba ô túi cạnh thanh máu khỏi cột đạo cụ chiến đấu. Mỗi ô dùng một lần, trừ ngay lúc bấm (SD-07 dùng là chốt); thiếu thể lực, sai pha, hết ô thì từ chối mà không mất ô hay thể lực; chơi lại, thoát, đầu hàng không hoàn và không cấp lại. Bay mua là ô riêng, tách Bay nội tại. Không có miễn Băng khi mang nhiều Băng (GM-5.1, như DDTank41). Test `room_bag`, `room_purchases`, `room_wallet`, `hud_item_bag` (thêm chơi lại), `match_rules_items` (`_check_bag_rejects`). Hồi máu, Dẫn đường, Ẩn thân là task riêng (SD-07 D3, D5). | GM-2, kho đồ SD-11 |
-| GM-8d | Thêm **Kích nộ** làm đạo cụ hỗ trợ: +50 Nộ ngay, hoặc ×1,5 Nộ nhận được trong lượt. | GM-4, GM-8c |
+| GM-8d | **Xong 2026-12-16.** Thêm **Kích nộ** (120 thể lực): +50 Nộ ngay, tối đa 100. Ô túi mua ở Phòng (50 vàng), icon `art/items/illustrated/rage.png` đã có từ `79a3c2e`. Theo DDTank41 `7fcb552` `Game.Logic/Spells/FightingSpell/AttackUpSpell.cs` (`player.AddDander(item.Property2)`), mẫu 10018 `Property2=100` trên thanh 200 (`TurnedLiving.SetDander` trần 200), `Property4=120` thể lực. `MatchRules.Item.RAGE_UP`, `RAGE_UP_POINTS = 50`, `_boost_rage()` phát sự kiện `rage_boost`; chặn khi đầy (`Block.FULL`); không giới hạn số lần mỗi lượt ngoài thể lực và số ô; không xung đột với món nào, dùng sau khi bật Nộ thì nạp lại thanh. Delay theo thể lực đã tiêu như mọi món (DDTank41 cộng `Property5=450`). Test `_check_rage_up`, ảnh `tools/captures/sd12_kich_no.gd`. | GM-4, GM-8c |
 
 **Câu hỏi cần chốt.**
 1. ~~Băng và Bay là đạo cụ chiến đấu hay giới hạn số lần?~~ Đã chốt: Băng là ô túi mua; Bay có bản nội tại hồi 2 lượt và ô túi mua riêng (GM-8c, GM-15).
-2. Kích nộ: cộng thẳng 50 Nộ hay nhân 1,5 Nộ nhận được? Chờ GM-8a.
+2. ~~Kích nộ: cộng thẳng 50 Nộ hay nhân 1,5?~~ Đã chốt: cộng thẳng 50 trên thanh 100 như DDTank41 (GM-8d).
 3. ~~Lấy từ kho hay cấp miễn phí?~~ Đã chốt: mua bằng vàng ở Phòng chờ, 50 vàng mỗi ô (giá thử), chưa nối kho online (GM-8c).
 
 **Nghiệm thu.** Bảng GM-8a có nguồn cho từng món. Đổi gió đổi gió ngay và vẫn giữ tính tái hiện theo seed. Màn chọn đạo cụ hỗ trợ không vượt giới hạn. HUD tách hai nhóm đạo cụ.
@@ -418,7 +418,7 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 
 ## Mở rộng gameplay sau SD-12
 
-Đào hố và xử thua khi rơi, đạo cụ hỗ trợ ngoài GM-8b–c (GM-8d, Hồi máu, Dẫn đường, Ẩn thân), rương trong trận, vũ khí phụ và pet thuộc [kế hoạch mở rộng sau mốc 1v1](sd-12-post-duel-expansion.md). Chưa triển khai các hạng mục mở rộng.
+Đào hố và xử thua khi rơi, đạo cụ hỗ trợ ngoài GM-8b–d (Hồi máu, Dẫn đường, Ẩn thân), rương trong trận, vũ khí phụ và pet thuộc [kế hoạch mở rộng sau mốc 1v1](sd-12-post-duel-expansion.md). Chưa triển khai các hạng mục mở rộng.
 
 Các hướng dưới đây mới là ghi chú, chưa thành task. Mỗi hướng cần ít nhất GM-1 và GM-2 làm trước.
 

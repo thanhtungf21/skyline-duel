@@ -70,7 +70,7 @@ const GAUGE_INK := Color("#e3eff4")
 const GAUGE_MUTED := Color("#abcedc")
 const DAMAGE_ITEMS := [Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50,
 	Rules.Item.DAMAGE_10, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_40]
-const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%", "Đổi gió"]
+const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%", "Đổi gió", "Kích nộ"]
 ## The same order drives the right-hand column and digits 1 through 8.
 const COMBAT_ORDER := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_ONE,
 	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_40, Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_10]
@@ -166,6 +166,7 @@ const ITEM_EFFECTS := [
 	"",
 	"",
 	"Đảo hướng gió ngay, giữ nguyên sức gió. Mỗi lượt đổi 1 lần, không dùng khi lặng gió",
+	"+50 Nộ ngay, tối đa 100. Không dùng khi Nộ đã đầy",
 ]
 
 var hp_labels: Array[Label] = []
@@ -1660,6 +1661,8 @@ func _block_text(state: Rules, item: int, block: Rules.Block) -> String:
 			return "Chỉ dùng khi đang ngắm."
 		Rules.Block.CALM:
 			return "Đang lặng gió, không có gió để đổi."
+		Rules.Block.FULL:
+			return "Nộ đã đầy."
 	if state.item_uses(item) == 1:
 		return "Đã dùng 1 lần, dùng thêm được 1 lần."
 	return ""

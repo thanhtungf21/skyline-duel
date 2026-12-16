@@ -38,10 +38,9 @@ const CHARGE_TICK := 0.04
 ## Time to fill the power bar from 0 to 100%.
 const CHARGE_SECONDS := CHARGE_TICK / POWER_STEP
 const FREEZE_COLOR := Color("#9fe3ff")
-## The approved 4.2-second preview is played at 37.5% duration (twice as fast as the first integration).
-const TELEPORT_ARRIVAL_DURATION := 3.15 * 0.25
-const TELEPORT_DEPARTURE_DURATION := TELEPORT_ARRIVAL_DURATION * 0.5
-const TELEPORT_VISUAL_DURATION := TELEPORT_DEPARTURE_DURATION + TELEPORT_ARRIVAL_DURATION
+## Bay moves the shooter at once when the plane lands, like DDTank41 (ActionType.TRANSLATE only sets the
+## position), and the turn changes as after any shot. Streaks flash at both spots without holding the turn.
+const TELEPORT_FLASH_DURATION := 0.3
 const FREEZE_PROJECTILE := preload("res://art/items/freeze_projectile.png")
 const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%"]
 ## SD-07 D7 Nuclear impact, in seconds from the hit: a short hit-stop, a white flash, a shockwave that grows to the
@@ -399,7 +398,7 @@ func _physics_process(_delta: float) -> void:
 	_advance_health_trails()
 	if not teleport_visual.is_empty():
 		teleport_visual.age += MatchRules.STEP
-		if teleport_visual.age >= TELEPORT_VISUAL_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
+		if teleport_visual.age >= TELEPORT_FLASH_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
 			teleport_visual.clear()
 	_advance_pow_aura()
 	_advance_lightning()
@@ -513,7 +512,6 @@ func _start_rules() -> void:
 	# The Fair room is a test bed: it never applies the rookie wind lock (levels 1-9 keep calm air), so wind stays testable at level 1.
 	var rule_levels := PackedInt32Array([0, 0]) if fair_mode and not practice else seat_levels
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, rule_levels)
-	match_state.hold_turn_for_teleport = true
 	if not practice and purchased_loadouts.size() == 2:
 		match_state.set_bags(purchased_loadouts)
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
@@ -853,11 +851,7 @@ func _release_charge(source: ChargeSource) -> void:
 
 
 func _advance_shot() -> void:
-	if match_state.settle_hold and match_state.flights.is_empty():
-		# The turn changes only after the shooter has landed and the Bay animation is over.
-		if not teleport_visual.is_empty() or not match_state.finish_settle():
-			return
-	elif not match_state.advance_shot():
+	if not match_state.advance_shot():
 		return
 	_consume_events()
 	if match_state.phase == MatchRules.Phase.FLIGHT:
@@ -1396,10 +1390,6 @@ func _draw() -> void:
 		var facing := _facing(index)
 		var rig = rigs[index]
 		var feet: Vector2 = rig.visual_feet(_feet(index))
-		var teleporting: bool = not teleport_visual.is_empty() and teleport_visual.seat == index
-		var phase := _teleport_phase(float(teleport_visual.age)) if teleporting else 0.0
-		if teleporting:
-			feet = teleport_visual.from if phase < 0.5 else teleport_visual.to
 		if match_state.guarding[index] and alive:
 			draw_circle(feet + Vector2(0, -25), 35, Color(color, 0.16), true, -1, true)
 			draw_arc(feet + Vector2(0, -25), 35, 0, TAU, 48, color, 2, true)
@@ -1408,12 +1398,8 @@ func _draw() -> void:
 		var aiming := current and match_state.phase == MatchRules.Phase.AIM
 		var charging := aiming and charge_source != ChargeSource.NONE
 		var contact := match_state.ground_contact(index)
-		if teleporting:
-			contact.origin += feet - _feet(index)
-		var shown := not teleporting or phase < 0.25 or phase > 0.65
-		if shown:
-			PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], false)
-			rig.draw(self, feet, facing, angle if current else Rig.REST_ANGLE, 1.0, {
+		PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], false)
+		rig.draw(self, feet, facing, angle if current else Rig.REST_ANGLE, 1.0, {
 			"ground_contact": contact,
 			"aiming": aiming,
 			"charging": charging,
@@ -1426,11 +1412,12 @@ func _draw() -> void:
 			"winner": finished and alive and match_state.winner == index,
 			"muzzle_world": match_state.muzzle_at(index, facing),
 			})
-		if shown:
-			PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], true)
-			PowAura.burst(self, feet, POW_AURA_HEIGHT, pow_burst[index])
-		if teleporting:
-			_draw_teleport_streaks(feet, phase)
+		PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], true)
+		PowAura.burst(self, feet, POW_AURA_HEIGHT, pow_burst[index])
+		if not teleport_visual.is_empty() and teleport_visual.seat == index:
+			var flash: float = teleport_visual.age / TELEPORT_FLASH_DURATION
+			_draw_teleport_streaks(teleport_visual.from, flash)
+			_draw_teleport_streaks(teleport_visual.to, flash)
 		if frozen and alive:
 			_draw_ice(Rect2(feet + Vector2(-27, -24), Vector2(54, 24)), match_state.frozen[index])
 		var badge := feet + Vector2(0, -52 if rig._profile_look().is_empty() else -64)
@@ -1510,18 +1497,12 @@ func _draw() -> void:
 	_draw_damage_popups()
 
 
-func _teleport_phase(age: float) -> float:
-	if age < TELEPORT_DEPARTURE_DURATION:
-		return 0.5 * age / TELEPORT_DEPARTURE_DURATION
-	return 0.5 + 0.5 * (age - TELEPORT_DEPARTURE_DURATION) / TELEPORT_ARRIVAL_DURATION
-
-
-func _draw_teleport_streaks(feet: Vector2, phase: float) -> void:
-	var middle := 0.24 if phase < 0.5 else 0.61
-	var intensity := clampf(1.0 - absf(phase - middle) / 0.16, 0.0, 1.0)
+## Rising streaks over a Bay spot; `flash` runs 0 → 1 over TELEPORT_FLASH_DURATION and fades them out.
+func _draw_teleport_streaks(feet: Vector2, flash: float) -> void:
+	var intensity := clampf(1.0 - flash, 0.0, 1.0)
 	for particle in 7:
 		var x := feet.x - 24.0 + particle * 8.0
-		var travel := fposmod(phase * 190.0 + particle * 17.0, 60.0)
+		var travel := fposmod(flash * 90.0 + particle * 17.0, 60.0)
 		var y := feet.y - 8.0 - travel
 		var length := 10.0 + (particle % 3) * 5.0
 		draw_line(Vector2(x, y - length), Vector2(x, y + length), Color(0.55, 1.0, 0.92, intensity * 0.4), 1.5, true)

@@ -47,8 +47,13 @@ const MODE_TITLES := ["Trận đơn", "Phòng tập", "Khiêu chiến"]
 const MODE_SUBTITLES := ["1v1 · ghép trận", "Bắn bia", "1v1 cùng máy"]
 ## Tabs left to right.
 const TAB_ORDER := [Mode.SINGLE, Mode.CHALLENGE, Mode.PRACTICE]
-const SHOP_ITEMS := [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR]
-const ITEM_TITLES := {Rules.Item.FREEZE: "Băng", Rules.Item.TELEPORT: "Bay", Rules.Item.NUCLEAR: "Hạt nhân"}
+const SHOP_ITEMS := [Rules.Item.FREEZE, Rules.Item.TELEPORT, Rules.Item.NUCLEAR, Rules.Item.WIND]
+const ITEM_TITLES := {Rules.Item.FREEZE: "Băng", Rules.Item.TELEPORT: "Bay", Rules.Item.NUCLEAR: "Hạt nhân",
+	Rules.Item.WIND: "Đổi gió"}
+## The shop is a grid of SHOP_COLUMNS 56×64 buttons; a fourth item (Đổi gió, GM-8b) starts a second row and
+## the wallet line moves down with it, so names keep their 13 px size.
+const SHOP_COLUMNS := 3
+const SHOP_ROW := 72
 const TURN_SECONDS := Rules.AIM_TICKS * Rules.STEP
 ## The turn clock is a fixed match rule, shown as a read-only line rather than a choice.
 const TURN_TEXT := "Thời gian:  %d giây/lượt · cố định"
@@ -467,7 +472,8 @@ func _build_bag(pane: Panel) -> void:
 	Kit.text(setup, Rect2(10, 110, 200, 20), "Đạo cụ · bấm để thêm", 13, Bag.BAG_MUTED)
 	for slot in SHOP_ITEMS.size():
 		var item: int = SHOP_ITEMS[slot]
-		var button := Kit.button(setup, Rect2(10 + slot * 64, 132, 56, 64), "", "slot", 13)
+		var button := Kit.button(setup, Rect2(10 + slot % SHOP_COLUMNS * 64, 132 + slot / SHOP_COLUMNS * SHOP_ROW, 56, 64),
+			"", "slot", 13)
 		button.tooltip_text = "%s · %d vàng · bấm để thêm vào túi đang xem" % [ITEM_TITLES[item], Economy.BATTLE_ITEM_PRICE]
 		button.set("accessibility_name", "Thêm %s" % ITEM_TITLES[item])
 		button.pressed.connect(_add_purchase.bind(item))
@@ -481,8 +487,10 @@ func _build_bag(pane: Panel) -> void:
 		price.name = "Price"
 		price.draw.connect(func() -> void: Coins.coin(price, Vector2(-7, 7.5), "gold", 5.5))
 		purchase_shop_buttons.append(button)
-	wallet_label = Kit.text(setup, Rect2(10, 204, 208, 20), "", 14)
-	purchase_status = Kit.text(setup, Rect2(10, 226, 208, 42), "", 12, Bag.BAG_MUTED)
+	var shop_rows := ceili(SHOP_ITEMS.size() / float(SHOP_COLUMNS))
+	var below_shop := 132 + shop_rows * SHOP_ROW
+	wallet_label = Kit.text(setup, Rect2(10, below_shop, 208, 20), "", 14)
+	purchase_status = Kit.text(setup, Rect2(10, below_shop + 22, 208, 42), "", 12, Bag.BAG_MUTED)
 	purchase_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	purchase_status.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	purchase_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING

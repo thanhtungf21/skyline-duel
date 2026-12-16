@@ -57,7 +57,7 @@ Khiên kích hoạt một lần trong một lượt và không hoàn lại. Năm
 
 ## Đạo cụ
 
-Trong phòng 1v1, mỗi ghế chọn tối đa ba ô Băng, Bay hoặc Hạt nhân; có thể chọn trùng. Giá thử 50 vàng mỗi ô, trừ ví P1 cho cả hai ghế khi bắt đầu trận. Không đủ vàng thì trận không bắt đầu. Mỗi ô dùng một lần, trừ ngay lúc bấm dùng. Món không dùng hết không hoàn vàng khi thoát, đầu hàng hay chơi lại; chơi lại không cấp lại món đã mua. +1, +2, x3 và các mức tăng sát thương có sẵn trong trận, cùng Khiên và Nộ. Trong Phòng tập, bật Kỹ năng để dùng các ô 1–8.
+Trong phòng 1v1, mỗi ghế chọn tối đa ba ô Băng, Bay, Hạt nhân hoặc Đổi gió; có thể chọn trùng. Giá thử 50 vàng mỗi ô, trừ ví P1 cho cả hai ghế khi bắt đầu trận. Không đủ vàng thì trận không bắt đầu. Mỗi ô dùng một lần, trừ ngay lúc bấm dùng. Món không dùng hết không hoàn vàng khi thoát, đầu hàng hay chơi lại; chơi lại không cấp lại món đã mua. +1, +2, x3 và các mức tăng sát thương có sẵn trong trận, cùng Khiên và Nộ. Trong Phòng tập, bật Kỹ năng để dùng các ô 1–8.
 
 | Đạo cụ | Phím | Thể lực | Hiệu lực |
 | --- | --- | --- | --- |
@@ -72,6 +72,7 @@ Trong phòng 1v1, mỗi ghế chọn tối đa ba ô Băng, Bay hoặc Hạt nh�
 | Băng | Ô mua kèm | 150 | Đạn không gây sát thương. Đối thủ trong vùng nổ bỏ 2 lượt. |
 | Bay | F, ô Bay hoặc ô mua kèm | 150 | Đạn máy bay giấy không gây sát thương. Người bắn tới chỗ đạn đáp. Góc mở rộng 0–90°. |
 | Hạt nhân | Ô mua kèm | 150 | Vùng sát thương 99 px (1,1 × hố 90 px, [SD-09](#vùng-sát-thương-sd-09)), còn 75% ở mép như viên thường, trúng thẳng đủ sát thương vũ khí. Khoét hố 90 px, trên sân ảnh khoét thủng sàn mỏng và làm [rơi khỏi sân](match-flow.md#rơi-sau-vụ-nổ-sd-09). Người bắn đứng gần cũng trúng. |
+| Đổi gió | Ô mua kèm | 50 | Đảo hướng gió ngay trong pha ngắm, giữ nguyên sức gió, như DDTank41 `VaneSpell` ([GM-8b](../plan/sd-12-gunny-mechanics.md#gm-8--danh-mục-đạo-cụ-theo-gunny)). Đích trôi gió đảo theo nên các lượt sau trôi tiếp từ gió đã đảo; không rút số ngẫu nhiên. Mỗi lượt đổi 1 lần; dùng kèm mọi món và Nộ; bị chặn khi lặng gió (gió 0, kể cả khóa gió cấp 1–9). |
 
 - **Dùng là chốt** ([SD-07, 2026-12-15](../plan/sd-07-item-use-immediate.md)): bấm ô hoặc phím trong pha ngắm là dùng ngay, trừ thể lực, lần mua, hồi Bay và món thưởng từ bóng ngay lúc đó. Không bỏ chọn, không đổi món, không hoàn. Bấm lại ô đã dùng không có tác dụng, trừ +1 và +2 được dùng lần hai. Bỏ lượt hoặc hết giờ cũng không hoàn, Delay tính cả thể lực đã dùng. Ô mua kèm không được cấp lại khi chơi lại.
 - **Kết hợp** (giống DDTank41): nhóm +1, +2, x3 dùng tối đa hai lần mỗi lượt, +1 hoặc +2 được dùng hai lần, x3 một lần. +1 với +2 bắn 4 lượt, hệ số mỗi viên 0,9 × 0,6 = 0,54. +1 hai lần bắn 3 lượt, mỗi viên 0,81. Mỗi mức tăng sát thương dùng một lần, các mức cộng dồn với nhau, với nhóm +1/+2/x3 và với Nộ trong ngân sách thể lực. Băng và Bay thay phát bắn nên đi một mình, khóa và bị khóa bởi mọi món khác trừ Khiên. Hạt nhân đi kèm được +1, +2, x3 và tăng sát thương theo thứ tự bất kỳ, mọi viên của loạt là đạn hạt nhân. Hạt nhân không đi cùng Băng, Bay hay Nộ. Khiên dùng được với mọi đạo cụ.

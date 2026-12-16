@@ -308,7 +308,7 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 | Bước | Nội dung | Phụ thuộc |
 | --- | --- | --- |
 | GM-8a | **Xong** — bảng phía trên. | Không |
-| GM-8b | Thêm **Đổi gió** (50 thể lực): đảo dấu gió hiện tại ngay trong pha ngắm. | GM-2 |
+| GM-8b | **Xong 2026-12-16.** Thêm **Đổi gió** (50 thể lực): đảo dấu gió hiện tại ngay trong pha ngắm. Món ô túi mua ở Phòng (50 vàng) như Băng, Bay, Hạt nhân, dùng icon `art/items/illustrated/wind.png` đã duyệt. Theo DDTank41 `7fcb552` `Game.Logic/Spells/NormalSpell/VaneSpell.cs` (`game.UpdateWind(0f - game.Wind)`). `MatchRules.Item.WIND`, `_flip_wind()` đảo cả `_wind_target`, không rút số ngẫu nhiên; mỗi lượt 1 lần (`wind_flipped`); chặn khi lặng gió (`Block.CALM`); không xung đột với món nào. Test `_check_wind_flip`. | GM-2 |
 | GM-8c | Khung **đạo cụ hỗ trợ**: chọn tối đa 2 món trong phòng trước trận, số lần dùng theo kho. Chuyển Băng và Bay vào khung này hoặc giữ làm món chiến đấu (xem câu hỏi). | GM-2, kho đồ SD-11 |
 | GM-8d | Thêm **Kích nộ** làm đạo cụ hỗ trợ: +50 Nộ ngay, hoặc ×1,5 Nộ nhận được trong lượt. | GM-4, GM-8c |
 

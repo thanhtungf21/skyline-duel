@@ -6,7 +6,7 @@ enum Skill { GUARD }
 ## FREEZE and TELEPORT replace the bullet. TELEPORT recharges during the match.
 ## DAMAGE_30 / DAMAGE_50 add to the shot's damage multiplier and can be stacked (SD-12 GM-3).
 ## NUCLEAR replaces the bullet with a wide blast and a deep crater, once per match (SD-07 D7).
-enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR, DAMAGE_10, DAMAGE_20, DAMAGE_40 }
+enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR, DAMAGE_10, DAMAGE_20, DAMAGE_40, WIND }
 enum Ammo { NORMAL, FREEZE, TELEPORT, NUCLEAR }
 
 const Maps = preload("res://battle/duel_map.gd")
@@ -66,7 +66,8 @@ const TELEPORT_MAX_ANGLE := 90.0
 const MAX_STAMINA := 240
 const STAMINA_AGILITY_STEP := 30
 const SKILL_COSTS := [85]
-const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150, 50, 60, 80]
+## WIND (SD-12 GM-8b) is Đổi gió: a bag item for 50 stamina that flips the wind, like DDTank41 VaneSpell.
+const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150, 50, 60, 80, 50]
 const DAMAGE_BONUS := {Item.DAMAGE_10: 0.1, Item.DAMAGE_20: 0.2,
 	Item.DAMAGE_30: 0.3, Item.DAMAGE_40: 0.4, Item.DAMAGE_50: 0.5}
 const ITEM_CHARGES := {Item.FREEZE: 1, Item.NUCLEAR: 1}
@@ -241,6 +242,8 @@ var turn := 1
 var aim_ticks := AIM_TICKS
 ## Signed field wind in HUD units, with a resolution of one tenth.
 var wind := 0.0
+## Đổi gió was used this turn (GM-8b): one flip per turn, since a second would only undo it.
+var wind_flipped := false
 ## Wind from each seat's last playable turn. Frozen skips do not record a new sample.
 var last_aim_wind := PackedFloat32Array([NAN, NAN])
 var phase := Phase.AIM
@@ -600,7 +603,8 @@ func use_skill(skill: int) -> bool:
 
 
 ## Why an item or Pow cannot be used now. The HUD greys out CONFLICT with a lock and only fades the rest.
-enum Block { NONE, PHASE, OFF, USED, CHARGES, CONFLICT, STAMINA, EMPTY }
+## CALM: Đổi gió with no wind to flip (wind 0, e.g. the rookie wind lock).
+enum Block { NONE, PHASE, OFF, USED, CHARGES, CONFLICT, STAMINA, EMPTY, CALM }
 
 
 ## Pow (SD-07 D1–D2, like DDTank41 UseSpecialSkill): spends the whole bar at once and cannot be cancelled.
@@ -644,6 +648,8 @@ func item_used(item: int) -> bool:
 			return item in extra_items
 		Item.TRIPLE:
 			return spread
+		Item.WIND:
+			return wind_flipped
 	if AMMO_ITEMS.has(item):
 		return ammo == AMMO_ITEMS[item]
 	return item in damage_items
@@ -719,6 +725,8 @@ func _item_block(item: int, from_bag: bool) -> Block:
 		return Block.CHARGES
 	if not item_conflicts(item).is_empty():
 		return Block.CONFLICT
+	if item == Item.WIND and roundi(wind * WIND_TENTHS) == 0:
+		return Block.CALM
 	if stamina[active] < item_cost(item):
 		return Block.STAMINA
 	return Block.NONE
@@ -757,6 +765,9 @@ func item_conflicts(item: int) -> Array[int]:
 				found.append(BUFF_RAGE)
 			if swaps_shot:
 				found.append(ammo_item())
+		Item.WIND:
+			# Đổi gió changes the air, not the shot, so it goes with every item and with Pow.
+			pass
 		_:
 			if swaps_shot:
 				found.append(ammo_item())
@@ -837,6 +848,8 @@ func _apply_item(item: int, from_bag: bool) -> void:
 			extra_shots += 1 if item == Item.PLUS_ONE else 2
 		Item.TRIPLE:
 			spread = true
+		Item.WIND:
+			_flip_wind()
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			ammo = AMMO_ITEMS[item]
 			if item == Item.TELEPORT:
@@ -1448,6 +1461,7 @@ func _clear_loadout() -> void:
 	spread = false
 	ammo = Ammo.NORMAL
 	damage_items.clear()
+	wind_flipped = false
 
 
 ## Practice: bring the target back to full HP, clear the counters and roll a new wind.
@@ -1467,6 +1481,17 @@ func reset_target() -> void:
 	has_impact = false
 	_roll_wind()
 	phase = Phase.AIM
+
+
+## SD-12 GM-8b Đổi gió, like DDTank41 VaneSpell (`game.UpdateWind(0f - game.Wind)`): same strength, the other
+## way, at once. The drift target flips too, so later turns keep drifting from the flipped wind. Draws no
+## random number, so the wind sequence stays tied to the seed.
+func _flip_wind() -> void:
+	var before := wind
+	wind = -wind
+	_wind_target = -_wind_target
+	wind_flipped = true
+	events.append({"type": "wind_flip", "player": active, "from": before, "to": wind})
 
 
 ## Practice: roll a new wind between shots without touching the counters.

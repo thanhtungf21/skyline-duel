@@ -22,7 +22,8 @@ const TRAIL_LENGTH := 9
 ## Damage from one blast at or above this plays the heavy hit pose.
 const HEAVY_HIT := 150
 const ITEM_COLORS := [Color("#ffd166"), Color("#ff9f43"), Color("#7bdff2"), Color("#9fe3ff"), Color("#c3f584"),
-	Color("#ff7b6b"), Color("#ff5d5d"), Color("#ffb347"), Color("#ff9b88"), Color("#ff8b79"), Color("#ff6b64")]
+	Color("#ff7b6b"), Color("#ff5d5d"), Color("#ffb347"), Color("#ff9b88"), Color("#ff8b79"), Color("#ff6b64"),
+	Color("#7fe3c4")]
 const SKILL_COLORS := [Color("#8ecae6")]
 const RAGE_COLOR := Color("#ff5d5d")
 ## SD-12 GM-17: DDTank41 `ArrowView` turns the gun 1° on the key press (`WeaponInfo.ROTATITON_SPEED`),
@@ -42,7 +43,7 @@ const FREEZE_COLOR := Color("#9fe3ff")
 ## position), and the turn changes as after any shot. Streaks flash at both spots without holding the turn.
 const TELEPORT_FLASH_DURATION := 0.3
 const FREEZE_PROJECTILE := preload("res://art/items/freeze_projectile.png")
-const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%"]
+const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%", "Đổi gió"]
 ## SD-07 D7 Nuclear impact, in seconds from the hit: a short hit-stop, a white flash, a shockwave that grows to the
 ## real damage radius, a fireball and a mushroom cloud, and a decaying camera shake. Reduced motion keeps only a
 ## still ring at the damage radius over the crater, with no shake and a soft flash.
@@ -779,6 +780,8 @@ func _item_used(item: int) -> void:
 	last_shot = "Đã dùng %s." % ITEM_NAMES[item]
 	if item == MatchRules.Item.TELEPORT:
 		last_shot = "Đã dùng Bay. Giữ–thả Space để bắn."
+	if item == MatchRules.Item.WIND:
+		last_shot = "Đổi gió: gió đảo chiều, sức gió giữ nguyên."
 	rigs[match_state.active].play_item(ITEM_COLORS[item])
 	if MatchRules.DAMAGE_BONUS.has(item):
 		var names := match_state.damage_items.map(func(picked: int) -> String: return ITEM_NAMES[picked])

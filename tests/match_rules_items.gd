@@ -46,6 +46,7 @@ func _initialize() -> void:
 	_check_round_aim()
 	_check_teleport()
 	_check_purchased_ammo()
+	_check_wind_flip()
 	_check_freeze()
 	_check_practice()
 	_check_basic_weapons()
@@ -67,7 +68,7 @@ func _initialize() -> void:
 	_check_shot_buffs()
 	_check_reward_balloon()
 	if not failed:
-		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear, shot buffs, reward balloon")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear, shot buffs, reward balloon, wind flip")
 	quit(int(failed))
 
 
@@ -727,6 +728,34 @@ func _check_purchased_ammo() -> void:
 
 
 ## Built-in Bay is free with a 2-turn recharge; a bought Bay is a separate bag slot (SD-02 4.3).
+## SD-12 GM-8b Đổi gió: a bag item for 50 stamina that flips the wind like DDTank41 VaneSpell
+## (`UpdateWind(0f - game.Wind)`), once a turn, never in calm air, and without drawing a random number.
+func _check_wind_flip() -> void:
+	var state := _duel()
+	state.set_bags([[Item.WIND, Item.WIND, -1], []])
+	state.delay[1] = 10000
+	state.wind = 2.3
+	var target: int = state._wind_target
+	var rng_state: int = state._rng.state
+	var stamina: int = state.stamina[0]
+	_check(Rules.ITEM_COSTS[Item.WIND] == 50 and state.bag_block(0) == Rules.Block.NONE, "Đổi gió costs 50 and is usable with wind")
+	_check(state.use_bag(0) and is_equal_approx(state.wind, -2.3) and state._wind_target == -target
+		and state.stamina[0] == stamina - 50, "Đổi gió flips the wind and its drift target and spends 50 stamina")
+	_check(state._rng.state == rng_state, "Đổi gió draws no random number, so the wind stays tied to the seed")
+	var flip_events := state.events.filter(func(event: Dictionary) -> bool: return event.type == "wind_flip")
+	_check(flip_events.size() == 1 and is_equal_approx(flip_events[0].from, 2.3) and is_equal_approx(flip_events[0].to, -2.3),
+		"Đổi gió reports the wind before and after")
+	_check(state.bag_block(1) == Rules.Block.USED, "A second Đổi gió in the same turn is blocked (it would undo the first)")
+	state.use_item(Item.DAMAGE_50)
+	_check(state.item_conflicts(Item.WIND).is_empty() and state.ammo == Rules.Ammo.NORMAL
+		and state.damage_items == [Item.DAMAGE_50], "Đổi gió goes with other items and does not change the shot")
+	_resolve(state, HIT)
+	_resolve(state, HIT)
+	_check(state.active == 0 and not state.wind_flipped, "The once-a-turn mark clears on the next turn")
+	state.wind = 0.0
+	_check(state.bag_block(1) == Rules.Block.CALM and not state.use_bag(1), "Đổi gió is blocked in calm air")
+
+
 func _check_purchased_teleport() -> void:
 	var free := _duel()
 	free.purchased_items = true

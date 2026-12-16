@@ -85,10 +85,13 @@ const CHOICES_X := 348.0
 const WEAPON_BADGE := Vector2(28, 28)
 const CARD_EDGE := 6.0
 const CARD_FOOT := 40.0
-## Seat figure size: as tall as the card allows below the role tag and P2's buttons, about 63% of
-## the card (Gunny ~75%, concept 2026-12-15 ~73%; larger hides the hat behind the tag).
+## Seat figure size: the largest that fits below the role tag and P2's buttons (about 63% of the card;
+## Gunny ~75%, concept 2026-12-15 ~73%; larger hides the hat behind the tag), then FIGURE_SHARE of it.
 const FIGURE_HEADROOM := 16.0
 const FIGURE_MAX_SCALE := 3.2
+## Share of that fit actually drawn: figure and its weapon-rank Nimbus shrink together (playtest
+## 2026-12-15: the +12 ring looked too big in the room; approved at 85% on 2026-12-16).
+const FIGURE_SHARE := 0.85
 const HOST_TAG := Vector2(86, 20)  # crown + "Chủ phòng"
 const READY_TAG := Vector2(96, 20)  # tick + "Đã chuẩn bị"
 ## Footer, window coordinates: the six-tile dock of the lobby on the left, then the caption and the
@@ -1135,7 +1138,7 @@ func _draw_seat(card: Panel, seat: int) -> void:
 	# than the card so the arm reach does not cap the size.
 	var height := card.size.y - CARD_FOOT + FIGURE_HEADROOM
 	var area := Rect2(-40.0, card.size.y - CARD_FOOT - height, card.size.x + 80.0, height)
-	var fit := Stage.layout(area, FIGURE_MAX_SCALE, 1.0)
+	var fit := Stage.layout(area, FIGURE_MAX_SCALE, FIGURE_SHARE)
 	var facing := 1.0 if Room.team_of(seat) == 0 else -1.0
 	card.draw_circle(fit.feet + Vector2(0, -2), 14.0 * fit.scale, Color(Bag.BAG_SLOT_EDGE, 0.25), true, -1, true)
 	Stage.draw(card, rigs[player], fit, rank_tiers[player], {"facing": facing, "angle": 37.0})

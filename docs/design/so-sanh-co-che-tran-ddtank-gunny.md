@@ -22,7 +22,7 @@ Viết tắt trong liên kết: **D** là DDTank41, **G** là gunny-online. Đư
 | Sát thương ở mép vùng nổ | Còn 75% | Còn 35% | Còn 0% |
 | Tự trúng hoặc trúng đồng đội | Tối đa còn 1 HP | Chết được | Tối đa còn 1 HP (2026-12-15) |
 | Cả hai về 0 cùng loạt | Người đang bắn thắng | Hòa | Người bắn thắng (2026-12-15) |
-| Trần sát thương | Không có | 80% HP tối đa mỗi lượt khi hai bên tương đương | Trần hệ số ×2,5 |
+| Trần sát thương | Không có | 80% HP tối đa mỗi lượt khi hai bên tương đương | Không có (bỏ trần hệ số ×2,5 ngày 2026-12-16) |
 | Góc bắn trên dốc | Không cộng dốc | Cộng góc dốc 0–65° | Đo theo phương ngang sân |
 | Hoàn đạo cụ | Không, bấm là mất thể lực và Delay | Không | Bỏ chọn trước khi nhả thì hoàn |
 
@@ -165,7 +165,7 @@ Nhờ luật `max(...)`, Skyline luôn cho đối thủ chen đúng một lượ
 - Không áp cho đồng đội, phó bản, hoặc khi tắt chỉ số.
 - Mục đích ghi trong mã: người đầy máu luôn có cơ hội đáp trả.
 
-**Skyline** chỉ kẹp tích hệ số đạo cụ, Pow và chí mạng ở ×2,5 (`DAMAGE_MULT_CAP`). Không có trần theo HP. Ở 1.000 HP, đòn +2, +50% và Nộ trúng thẳng cả ba viên chưa tới mức hạ ngay. Khi chỉ số thật và cấp đẩy sát thương lên, nên cân nhắc trần kiểu gunny-online: dễ thêm trong `_apply_blast`, chỉ cần bộ đếm theo ghế và xóa ở `_pass_turn`.
+**Skyline** không có trần, như DDTank41. Trần hệ số ×2,5 (`DAMAGE_MULT_CAP`) đã bỏ ngày 2026-12-16 vì Pow nhân làm nó nuốt mất chí mạng ([GM-9.2](../plan/sd-12-gunny-mechanics.md#gm-9--chí-mạng-theo-may-mắn-kiểu-gunny)). Ở 1.000 HP, đòn +2, +50% và Nộ trúng thẳng cả ba viên chưa tới mức hạ ngay. Khi chỉ số thật và cấp đẩy sát thương lên, nên cân nhắc trần kiểu gunny-online: dễ thêm trong `_apply_blast`, chỉ cần bộ đếm theo ghế và xóa ở `_pass_turn`.
 
 ## 5b. Chí mạng (chỉ tham khảo, không áp dụng)
 
@@ -324,7 +324,7 @@ Các trường Sấm Sét không có, test bằng món khác:
 | Đạn di chuyển | Bay | Nhiều chỗ test nhất (92), góc 0–90°, hồi sau 2 lượt |
 | Thêm phát | +2 | Chạy đủ nhánh loạt: 3 viên cách 1 giây, chỉnh góc từng viên (GM-14), hệ số 0,6. +1 là trường hợp đơn giản hơn |
 | Tỏa tia | ×3 | Món duy nhất có bù vận tốc ±17% cho ba tia rơi chụm |
-| Tăng sát thương | +50% | Năm món dùng chung một hàm. +50% có hệ số lớn nhất nên dễ chạm trần `DAMAGE_MULT_CAP` 2,5 |
+| Tăng sát thương | +50% | Năm món dùng chung một hàm. +50% có hệ số lớn nhất. Không còn trần hệ số |
 | Vùng nổ lớn | Hạt nhân | Món duy nhất đổi bán kính (×1,75) và đào sàn chính |
 
 Bộ test chuẩn: Sấm Sét, Băng, +2 và +50%. Thêm Lu Gạch để test hố, Bay để test di chuyển.

@@ -1027,7 +1027,7 @@ Gunny dùng ngẫu nhiên thuần trong trận đông người, nhiều lượt.
 | Khi nào rút | Mỗi viên gây sát thương lớn hơn 0 rút một lần, kể cả tự trúng và phòng tập (GM-9.5). Không rút khi viên trượt, với Băng, Bay hoặc khi `p = 0`. |
 | Cách rút | **Đã thay bằng ngẫu nhiên thuần (GM-9.1).** Ghi chú cũ, không còn áp dụng: **PRD có trần**: xác suất bậc n là `min(0,85, C × n)`, về bậc 1 sau mỗi lần bạo kích. Không bao giờ có phát bạo kích chắc chắn. Trận mở ở bậc `round(p / C)`. Với `p = 25%` thì `C ≈ 0,0847`, bậc mở là 3. Phương án dự phòng là **tích bạo** tất định (E6). |
 | Phòng thủ | Bạo kích không bỏ qua Phòng thủ. Phần khắc chế Phòng thủ do xuyên giáp đảm nhận. |
-| Trần hệ số | Tích Tăng sát thương × Nộ × bạo kích tối đa **×2,5** (GM-9.2, thay ×2,0 của E7). |
+| Trần hệ số | **Đã bỏ 2026-12-16** (GM-9.2), không còn trần. Trước đó ×2,5, thay ×2,0 của E7. |
 | Nộ | HP thực mất do bạo kích cộng Nộ cho bên bị trúng như thường. |
 | Làm tròn | Nhân hệ số vào công thức SD-10 trước lần làm tròn duy nhất của mỗi viên. |
 | Công bằng | Dùng May và Công chuẩn `FAIR_LUCK = FAIR_ATTACK = 100`: 19%, ×1,53 (GM-9.5, thay `luck = 0`). |
@@ -1060,7 +1060,7 @@ Gunny dùng ngẫu nhiên thuần trong trận đông người, nhiều lượt.
    if crit:
        mult *= crit_mult[active]
    # base_part = sát thương nền × hệ số viên × suy giảm × hệ số Tấn công × hệ số Phòng thủ
-   damage = base_part * minf(mult, DAMAGE_MULT_CAP)
+   damage = base_part * mult  # không trần từ 2026-12-16 (GM-9.2)
    ```
 
    Khiên áp như hiện tại. Ghi các viên bạo kích vào sự kiện `blast`, ví dụ `"crit": [false, true]` theo ghế, để HUD và bản phát lại đọc.

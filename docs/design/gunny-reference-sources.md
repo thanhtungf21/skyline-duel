@@ -260,7 +260,7 @@ Rà ngày 2026-12-04 giữa mã (`battle/match_rules.gd`, `battle/duel_map.gd`, 
 | **Kích thước sân** | 1440 × 810, khung nhìn 960 × 540 | Sân 1021 1500 × 825, khung nhìn 1000 × 600 | Giữ. Tỉ lệ sân/khung nhìn đều 1,5. |
 | **Bán kính nổ** | 82, giữ nguyên khi sân nhân 1,5 (5,7% bề rộng sân) | 55–65 trên sân 1500 (3,7–4,3%), con số ghi ở SD-12, chưa kiểm lại với mã | **Đã chốt 2026-12-04: giữ 82 cho đợt chơi thử đầu**, đo tỷ lệ gần trượt vẫn gây sát thương. Nếu quá nhiều thì thử 65 và chạy lại `tools/sim_level_ttk.py` trước khi chốt. Trước đó đọc lại `BallList.xml` và `Bomb` của 4.1. |
 | **Tỷ lệ chí mạng** | `8 + 22 × L / (L + max(Công, 100))` %. Sàn 8%, May so với Công của người bắn đẩy lên tối đa 30%; May bằng Công cho 19% | `45 × L / (800 + L)` %, tối đa 22,5%, May 0 thì 0% | **Đã chốt và làm 2026-12-04** (sàn 8%, trần tiệm cận 30%). Lệch có chủ ý: 4.1 chỉ dùng May. Chín vũ khí chuẩn 10,4%–24,1%, cao hơn 4.1 ở mọi vũ khí chuẩn. |
-| **Hệ số chí mạng** | `1,5 + 0,3 × L / (800 + L)` nhân chung với đạo cụ và Pow, trần ×2,5 | Cộng sau Công, Hộ giáp, Thủ và đạo cụ, không trần | Giữ trần ×2,5: 1v1 chỉ 4–6 phát. Ghi rõ là lệch có chủ ý. |
+| **Hệ số chí mạng** | `1,5 + 0,3 × L / (800 + L)` nhân chung với đạo cụ và Pow, không trần (bỏ ×2,5 ngày 2026-12-16) | Cộng sau Công, Hộ giáp, Thủ và đạo cụ, không trần | Giữ trần ×2,5: 1v1 chỉ 4–6 phát. Ghi rõ là lệch có chủ ý. |
 | **Trần May mắn** | Bỏ (2026-12-04), đường cong tự bão hòa | Không trần | **Đã chốt và làm.** Khớp 4.1. |
 | **Nộ từ chí mạng** | Tính toàn bộ HP mất | Chỉ phần thường | Giữ (GM-9.3). |
 | **May mắn trừ Thủ** | Không làm | May mắn người bắn trừ vào Thủ mục tiêu | Chốt không làm (SD-11 E5): May mắn chỉ cho chí mạng. Xuyên giáp dùng `pierce` riêng. |

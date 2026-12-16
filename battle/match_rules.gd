@@ -156,8 +156,6 @@ const CRIT_CHANCE_SCALE := 0.30
 const CRIT_ATTACK_FLOOR := 100
 const CRIT_BASE_MULTIPLIER := 1.5
 const CRIT_EXTRA_MULTIPLIER := 0.3
-## Largest product of item, Pow and critical multipliers on one bullet (GM-9.2).
-const DAMAGE_MULT_CAP := 2.5
 ## Luck and attack of a seat whose config sets no crit fields (Fair room, bare configs), so luck stays part of every match (GM-9.5).
 const FAIR_LUCK := 100
 const FAIR_ATTACK := 100
@@ -1298,7 +1296,8 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 		if damage > 0.0 and chance > 0.0 and _crit_rng.randf() < chance:
 			crit[index] = true
 			multiplier *= float(weapon.get("crit_mult", CRIT_BASE_MULTIPLIER))
-		damage *= minf(multiplier, DAMAGE_MULT_CAP)
+		# GM-9.2 (2026-12-16): items, Pow and the critical hit multiply with no cap, like DDTank41 Living.MakeDamage.
+		damage *= multiplier
 		if guarding[index]:
 			damage *= GUARD_MULTIPLIER
 		if practice and roundi(damage) > 0:

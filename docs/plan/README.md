@@ -79,7 +79,7 @@ Phạm vi bản ra mắt nhỏ: phòng tập, phòng đấu bằng mã, 2 bản 
 
 Các chỉ số theo dõi từ alpha: tỷ lệ hoàn thành trận, mất kết nối, bỏ trận, tỷ lệ thắng của người đi trước và tỷ lệ thắng theo vị trí xuất phát trên từng bản đồ. Bắt đầu ghi sự kiện trận từ SD-06 để có dữ liệu khi cần.
 
-Sau khi PvP 1v1 ổn định, mở rộng theo thứ tự: ghép trận tự động → xếp hạng → đấu đội 2v2 → nhiệm vụ và tiến trình → trang bị, sự kiện hoặc PvE. Ghép trận chỉ có ích khi đủ người online cùng lúc. Trang bị thay đổi chỉ số nên đến sau khi có dữ liệu cân bằng của trận cơ bản. Thời trang và nhân vật ghép lớp không đổi số nên có thể làm trước. [Kế hoạch SD-11](sd-11-equipment.md)
+Sau khi PvP 1v1 ổn định, mở rộng theo thứ tự: ghép trận tự động → xếp hạng → đấu đội 2v2 ([luật sát thương đã chốt](sd-12-gunny-mechanics.md#luật-sát-thương-2v2)) → nhiệm vụ và tiến trình → trang bị, sự kiện hoặc PvE. Ghép trận chỉ có ích khi đủ người online cùng lúc. Trang bị thay đổi chỉ số nên đến sau khi có dữ liệu cân bằng của trận cơ bản. Thời trang và nhân vật ghép lớp không đổi số nên có thể làm trước. [Kế hoạch SD-11](sd-11-equipment.md)
 
 ## Khi mở rộng phạm vi
 

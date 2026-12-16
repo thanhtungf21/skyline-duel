@@ -334,20 +334,20 @@ Hồi máu nhóm và Ẩn nhóm chỉ dùng trong đánh đội. Đạo cụ h�
 | Mã | Quyết định |
 | --- | --- |
 | GM-9.1 | Rút **ngẫu nhiên thuần** như Gunny, mỗi viên trúng đối thủ rút một lần. Không dùng PRD. |
-| GM-9.2 | Trần tích hệ số `damage_multiplier × hệ số chí mạng` là **×2,5**. Trần ×2,0 cũ của SD-11 có trước GM-3 nên quá thấp. Không chí mạng thì tích lớn nhất hiện là 2,44 (Pháo, +30%, +50%, Pow), nên trần chỉ chạm khi có chí mạng. |
+| GM-9.2 | **Sửa 2026-12-16: bỏ trần.** Tích `damage_multiplier × hệ số chí mạng` không bị kẹp, như DDTank41 `7fcb552` `Game.Logic/Living.cs` `MakeDamage` (nhân thẳng `CurrentDamagePlus × CurrentShootMinus`, không trần) và `MakeCriticalDamage`. Lý do: từ khi Pow nhân với `1 + Σ%` (GM-3), +30%, +50% và Pow 1,5 đã ra 2,7, nên trần ×2,5 cũ nuốt hết chí mạng và một phần món %. Đòn đầy (+30%, +50%, Pow 1,5, chí mạng 1,53) trúng thẳng 220 → khoảng 909 HP thay vì 550. Cân bằng sau chơi thử bằng sát thương gốc hoặc HP, không dùng trần. Trước đó trần ×2,5 (thay ×2,0 của SD-11). |
 | GM-9.3 | Bên bị trúng nhận Nộ theo **toàn bộ** HP mất, gồm cả phần chí mạng (SD-11). Gunny chỉ tính phần thường. |
 | GM-9.4 | **Sửa 2026-12-04 (mô hình tỉ lệ có sàn).** Tỷ lệ `0,08 + 0,22 × May / (May + max(Công, 100))`: mọi vũ khí chí mạng ít nhất 8%, May mắn tính so với Công của chính người bắn đẩy dần lên tối đa 30%. Công cao cần May cao hơn cho cùng tỷ lệ, Công dưới 100 tính là 100. Hệ số `1,5 + 0,3 × May / (800 + May)`. **Không còn trần May mắn 800**, cả hai đường cong tự bão hòa (tỷ lệ dưới 30%, hệ số dưới ×1,8). Chín vũ khí chuẩn nằm trong 10,4%–24,1% (Pháo thấp nhất, Sấm Sét cao nhất). Gunny 4.1 chỉ dùng May: `45 × May / (800 + May)`; đây là lệch có chủ ý, xem [điểm lệch còn lại](../design/gunny-reference-sources.md#lệch-số-liệu-còn-lại-so-với-ddtank-41). Bản đầu GM-9 dùng `0,75 × May / (800 + May)` với May cắt ở 800. |
 | GM-9.5 | Người dùng chốt cùng ngày: giữ may mắn là một yếu tố của mọi trận. **Tự trúng, phòng tập và phòng Công bằng đều có thể chí mạng.** Tự trúng dùng May mắn và Công của người bắn. Cấu hình ghế không có `crit` (phòng Công bằng, cấu hình trống) dùng May và Công chuẩn `FAIR_LUCK = FAIR_ATTACK = 100`: 19%, ×1,53. Băng không gây sát thương nên không chí mạng. Thay mục "Phòng tập không bạo kích" và "Công bằng: không bao giờ bạo kích" của Lớp 1 SD-11. |
 
 **Triển khai.**
 - `Economy.weapon_combat()` ghi `luck`, `crit` (theo May và Công) và `crit_mult`, không cắt May mắn.
-- `MatchRules._apply_blast()` rút cho mỗi viên làm mất HP, kể cả tự trúng và phòng tập (GM-9.5). Nhân hệ số sau Tăng sát thương và Pow, trước Khiên, trong trần ×2,5.
+- `MatchRules._apply_blast()` rút cho mỗi viên làm mất HP, kể cả tự trúng và phòng tập (GM-9.5). Nhân hệ số sau Tăng sát thương và Pow, trước Khiên, không có trần (GM-9.2).
 - Sự kiện `blast` mang `crit` theo ghế (`[bool, bool]`) thay cho `critical`.
 - Phòng Công bằng: cấu hình không có `crit` được gán May mắn và Công chuẩn `FAIR_LUCK`, `FAIR_ATTACK` khi tạo trận.
 
 **Nghiệm thu.**
 - Cùng seed và chuỗi lệnh cho cùng các viên chí mạng. Bật hay tắt chí mạng không đổi chuỗi gió và ghế mở trận.
-- May mắn 400 trúng thẳng mục tiêu không Thủ: 220 × 1,60 = 352 HP. Có +30%, +50% và Pow của Pháo thì chạm trần ×2,5.
+- May mắn 400 trúng thẳng mục tiêu không Thủ: 220 × 1,60 = 352 HP. Có thêm +30% và Pow 1,64 thì tích 3,41 vượt mức trần cũ ×2,5 và vẫn tính đủ.
 - May mắn trên 800 cho đúng tỷ lệ và hệ số của 800.
 - Tự trúng (theo May mắn người bắn) và phòng tập có thể chí mạng. Cấu hình không có `crit` dùng `FAIR_LUCK`. Băng và ghế có tỷ lệ 0 không chí mạng.
 - Khiên giảm cả phần chí mạng. Nộ của bên bị trúng tính theo HP thực mất.
@@ -563,4 +563,17 @@ HUD dưới có mặt số góc và Bay, thước lực, HP, Thể lực và N�
 
 **Kiểm thử.** `tests/hud_seats_hp.gd` → `_check_teams`: đội mặc định, cấu hình ghế đổi đội, thanh máu cụm ghế, thẻ phòng tập và nhãn ghế đổi theo. `match_rules_items`, `ui_smoke` đạt. Chưa chụp render vì 1v1 trùng màu cũ.
 
-**Còn mở.** 2v2 (đang đóng băng) cần luật bắn đồng đội và lượt theo đội. Nếu sau này có máy xem riêng (SD-06), cân nhắc ẩn thanh trên đầu của chính mình như DDTank41.
+### Luật sát thương 2v2
+
+**Người dùng chốt 2026-12-16, chưa làm vì 2v2 đang đóng băng.** Đồng đội nhận sát thương và hiệu ứng như chính người bắn. Nguồn: DDTank41 `7fcb552`, `Game.Logic/Phy/Object/Player.cs` `TakeDamage` (dòng 2735): `if ((source == this || source.Team == base.Team) && damageAmount + criticalAmount >= m_blood) { damageAmount = m_blood - 1; criticalAmount = 0; }`. Rơi khỏi sân không đi qua `TakeDamage` nên vẫn chết.
+
+| Mã | Quyết định |
+| --- | --- |
+| GM-18.5 | Nổ của mình trúng đồng đội vẫn trừ máu đủ (đạo cụ %, Pow, chí mạng, Khiên như thường) nhưng **không giết được**: còn tối thiểu 1 HP, như tự trúng hiện nay. Khi bị kẹp về 1 HP thì không tính và không hiện Bạo kích, như DDTank41 đặt `criticalAmount = 0`. Áp cả cho tự trúng. |
+| GM-18.6 | **Rơi khỏi sân vẫn chết**, kể cả khi hố do chính mình hay đồng đội đục (`_settle`, G14). |
+| GM-18.7 | Hiệu ứng giống lên bản thân: Băng của mình không đóng băng đồng đội. Nổ có sát thương chạm thân đồng đội đang bị Băng vẫn làm tan băng, như mọi thân (GM-5.2). |
+| GM-18.8 | Đồng đội mất máu vì mình không nhận Nộ, như tự trúng hiện nay (DDTank41 `AddDander` có cộng; giữ lệch này cho nhất quán với tự trúng). Sát thương lên đồng đội, kể cả rơi, không cộng vào `damage_dealt` của người bắn. |
+
+**Khi triển khai.** Thay điều kiện `index == _volley_shooter` trong `_apply_blast` bằng `teams[index] == teams[_volley_shooter]`. Bỏ các chỗ viết cứng `1 - active` (mục tiêu Băng, Nộ, sát thương tính cho người bắn) khi `MatchRules` nhận hơn hai ghế. Cần thêm luật lượt theo đội và điều kiện thắng khi cả đội về 0 HP.
+
+**Còn mở.** Nếu sau này có máy xem riêng (SD-06), cân nhắc ẩn thanh trên đầu của chính mình như DDTank41.

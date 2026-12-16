@@ -1660,12 +1660,13 @@ func _check_crit() -> void:
 		"A critical direct hit at luck 400 takes 220 x 1.60 = 352 HP and flags the target seat")
 	_check(hit.rage[1] == floori(352 / float(Rules.RAGE_HP_PER_POINT)), "The target gains rage from the whole critical damage")
 
-	var capped := _crit_duel({"crit": 1.0, "crit_mult": 1.6, "pow": 1.64})
-	capped.damage_items = [Item.DAMAGE_30, Item.DAMAGE_50]
-	capped.rage_armed = true
-	_direct_blast(capped, 1)
-	_check(capped.health[1] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * Rules.DAMAGE_MULT_CAP),
-		"+30%, +50%, Pow and a critical hit stop at the x2.5 cap")
+	var stacked := _crit_duel({"crit": 1.0, "crit_mult": 1.6, "pow": 1.64})
+	stacked.damage_items = [Item.DAMAGE_30]
+	stacked.rage_armed = true
+	_direct_blast(stacked, 1)
+	var product := (1.0 + 0.3) * 1.64 * 1.6
+	_check(product > 2.5 and stacked.health[1] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * product),
+		"+30%, Pow and a critical hit multiply past the old x2.5 cap (GM-9.2: no cap, like DDTank41)")
 
 	var shielded := _crit_duel(always)
 	shielded.guarding[1] = true

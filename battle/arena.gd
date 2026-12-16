@@ -1187,7 +1187,9 @@ func _draw_aim_gauge() -> void:
 	plate.set_border_width_all(1)
 	plate.set_corner_radius_all(4)
 	draw_style_box(plate, Rect2(label - Vector2(16, 10), Vector2(32, 20)))
-	draw_string(AIM_GAUGE_FONT, label + Vector2(-16, 5), "%d°" % roundi(value), HORIZONTAL_ALIGNMENT_CENTER,
+	# SD-12: the label reads the shot elevation (gun angle plus body tilt), as the dock dial does.
+	var shown := match_state.shot_angle(seat, value, facing)
+	draw_string(AIM_GAUGE_FONT, label + Vector2(-16, 5), "%d°" % roundi(shown), HORIZONTAL_ALIGNMENT_CENTER,
 		32, 14, AIM_GAUGE_TEXT if own else AIM_GAUGE_MUTED)
 
 

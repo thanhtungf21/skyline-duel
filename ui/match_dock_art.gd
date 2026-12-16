@@ -43,7 +43,13 @@ static func _plate(fill: Color, edge: Color, radius: int) -> StyleBoxFlat:
 	return style
 
 
-static func draw_dial(dial: Control, center: Vector2, angle: float, facing: float, minimum: float, maximum: float) -> void:
+## `tilt` is the elevation the body slope adds (SD-12): the limit arc and the needle turn with it, as the
+## DDTank41 `arrowSub` turns with `playerAngle`, so the needle points along the real shot.
+static func draw_dial(dial: Control, center: Vector2, angle: float, facing: float, minimum: float, maximum: float,
+		tilt := 0.0) -> void:
+	minimum += tilt
+	maximum += tilt
+	angle += tilt
 	_draw_bezel(dial, center, 25)
 	_draw_round_face(dial, center, 19, Color("#34444a"), INSET)
 	for tick in range(12):

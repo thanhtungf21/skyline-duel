@@ -75,6 +75,8 @@ const KNEEL_HUD_RISE := 4.0
 const AIM_GAUGE_PIVOT := Vector2(43, -14)
 const AIM_GAUGE_LABEL := Vector2(70, -45)
 const AIM_GAUGE_RADIUS := 23.0
+## Sideways shift that moves the whole gauge group behind the shooter (pivot 43 ahead → 78 behind).
+const AIM_GAUGE_BACK := 121.0
 const AIM_GAUGE_NEEDLE := 19.0
 const AIM_GAUGE_EDGE := Color("#152233")
 const AIM_GAUGE_PLATE := Color("#283b53")
@@ -234,6 +236,10 @@ var reward_bonuses: Array = []
 var reward_xp := 0
 ## Character level of each seat for the overhead badge (SD-13 LV-4); 0 in practice.
 var seat_levels := PackedInt32Array([0, 0])
+## Last step of the field aim gauge with its seat and facing, so it stays put while it is clear (_fit_aim_gauge).
+var _aim_gauge_seat := -1
+var _aim_gauge_facing := 0.0
+var _aim_gauge_shift := Vector2.ZERO
 var reward_xp_before := 0
 var selected_reward_card := -1
 var reward_claimed := false
@@ -1199,7 +1205,10 @@ func _gauge_direction(degrees: float, facing: float, tilt := 0.0) -> Vector2:
 
 ## Shift of the gauge group: past a long weapon, then up in 8 px steps until the arc and the label
 ## stay inside the field (clear of the top bar and the dock) and off both fighters, their weapons and
-## their HP badges.
+## their HP badges (with the level text), and off the clock column of the HUD. SD-12 playtest 2026-12-15: the lowest clear step changed every
+## few pixels while the shooter walked up to the other fighter, so the gauge hopped up and down. The
+## resting place wins when clear; otherwise the gauge keeps the step it already took while that stays
+## clear, and only moves again when it is blocked: behind the shooter first, then up.
 func _fit_aim_gauge(seat: int, feet: Vector2, facing: float, view: Rect2) -> Vector2:
 	var pivot := feet + Vector2(AIM_GAUGE_PIVOT.x * facing, AIM_GAUGE_PIVOT.y)
 	var label := feet + Vector2(AIM_GAUGE_LABEL.x * facing, AIM_GAUGE_LABEL.y)
@@ -1215,25 +1224,46 @@ func _fit_aim_gauge(seat: int, feet: Vector2, facing: float, view: Rect2) -> Vec
 		var actor_bounds := Rect2(-44.5, -58, 89, 65) if kneeling else Rect2(-31, -51, 62, 54)
 		blocked.append(Rect2(at + actor_bounds.position, actor_bounds.size))
 		var hud_rise := KNEEL_HUD_RISE if kneeling else 0.0
-		blocked.append(Rect2(at + Vector2(-26, -76 - hud_rise), Vector2(52, 30)))
+		var badge_width := 64.0 if seat_levels[index] > 0 else 52.0
+		blocked.append(Rect2(at + Vector2(-26, -76 - hud_rise), Vector2(badge_width, 30)))
 		var weapon: Rect2 = rigs[index].fixed_pose().get("bounds", Rect2())
 		if weapon.has_area():
 			var x := weapon.position.x if _facing(index) > 0 else -weapon.end.x
 			blocked.append(Rect2(at + Vector2(x, weapon.position.y), weapon.size).grow(1))
+	# The clock column (Bỏ lượt and the feedback line) hangs below the top bar over the field centre,
+	# right where a raised gauge lands while the camera follows the shooter.
+	for control: Control in [hud.pass_button, hud.feedback_label, hud.movement_warning]:
+		if control != null and control.is_visible_in_tree():
+			blocked.append(Rect2(view.position + control.get_global_rect().position, control.get_global_rect().size).grow(2))
 	var reach: Rect2 = rigs[seat].fixed_pose().get("bounds", Rect2())
 	var bounds := arc.merge(plate)
 	var move_x := clampf(facing * maxf(0.0, reach.end.x - 37.0), field.position.x - bounds.position.x,
 		field.end.x - bounds.end.x)
+	var steps: Array[Vector2] = [Vector2(move_x, 0)]
+	if _aim_gauge_seat == seat and _aim_gauge_facing == facing:
+		steps.append(_aim_gauge_shift)
+	# A fighter in front: the gauge stands behind the shooter, still pointing forward, its front edge
+	# clear of the shooter's body. Climbing in front would change step every few pixels of the walk and
+	# lands under the clock column; it is only the last way out, for a fighter standing behind as well.
+	var back_x := clampf(-facing * AIM_GAUGE_BACK, field.position.x - bounds.position.x, field.end.x - bounds.end.x)
 	for rise in range(0, 96, 8):
-		var shift := Vector2(move_x, -rise)
+		steps.append(Vector2(back_x, -rise))
+	for rise in range(8, 96, 8):
+		steps.append(Vector2(move_x, -rise))
+	var chosen := Vector2(move_x, -88)
+	for shift in steps:
 		var moved_arc := Rect2(arc.position + shift, arc.size)
 		var moved_plate := Rect2(plate.position + shift, plate.size)
 		var clear := field.encloses(moved_arc) and field.encloses(moved_plate)
 		for rect in blocked:
 			clear = clear and not moved_arc.intersects(rect) and not moved_plate.intersects(rect)
 		if clear:
-			return shift
-	return Vector2(move_x, -88)
+			chosen = shift
+			break
+	_aim_gauge_seat = seat
+	_aim_gauge_facing = facing
+	_aim_gauge_shift = chosen
+	return chosen
 
 
 func view_rect() -> Rect2:
@@ -1353,7 +1383,10 @@ func _draw() -> void:
 	if practice:
 		_draw_ghost()
 	_draw_admin_path()
-	for index in range(2):
+	# SD-12 playtest 2026-12-15: the seat on turn draws last, so when the fighters overlap its body,
+	# weapon and badge stay on top instead of hiding under the other fighter.
+	var order := [1, 0] if match_state.active == 0 else [0, 1]
+	for index: int in order:
 		if practice and index == 1:
 			_draw_target(match_state.fighter(1))
 			continue

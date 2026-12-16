@@ -1327,37 +1327,37 @@ func _check_volley_reactions() -> void:
 		var bay_cooldown := shot.size() > 7
 		if bay_cooldown:
 			arena.match_state.delay[1 - shooter] = 10000
+		if shot[0] == "Normal shot hits self":
+			# SD-09: a 0% drop lands 29 px from the feet, past Sấm Sét's 26.4 px reach; Lựu Đạn's 47 px hole reaches it.
+			arena.match_state.weapons[shooter].crater = 47.0
 		if shot[1] >= 0:
 			arena._use_item(shot[1])
 		arena._start_charge(arena.ChargeSource.KEYBOARD)
 		arena.angle = shot[3]
 		arena.power = shot[4]
 		arena._release_charge(arena.ChargeSource.KEYBOARD)
-		var held_for_bay := false
+		var turn_before: int = arena.match_state.turn
+		var bay_flash := false
 		for _step in range(400):
 			if arena.match_state.phase != Rules.Phase.FLIGHT:
 				break
-			if arena.match_state.settle_hold and not arena.teleport_visual.is_empty():
-				# The turn waits for the Bay animation: land, play the visual, only then change turns.
-				held_for_bay = true
-				_check(arena.match_state.active == shooter and not arena.rigs[shooter].is_flying()
+			arena._advance_shot()
+			if not arena.teleport_visual.is_empty():
+				# Bay lands at once like DDTank41: the shooter stands on the new spot and the turn has already passed.
+				bay_flash = true
+				_check(arena.match_state.phase == Rules.Phase.AIM and arena.match_state.turn == turn_before + 1
 					and arena.teleport_visual.get("seat", -1) == shooter
 					and arena.teleport_visual.get("to", Vector2.INF) == arena.match_state.feet[shooter],
-					"%s keeps the turn with the shooter while the teleport plays" % shot[0])
-				arena._advance_shot()
-				_check(arena.match_state.phase == Rules.Phase.FLIGHT and arena.match_state.active == shooter,
-					"%s does not change turn before the animation ends" % shot[0])
-				arena.teleport_visual.age = arena.TELEPORT_VISUAL_DURATION - Rules.STEP * 0.5
+					"%s moves the shooter and changes the turn on landing" % shot[0])
+				arena.teleport_visual.age = arena.TELEPORT_FLASH_DURATION - Rules.STEP * 0.5
 				arena._physics_process(Rules.STEP)
-				_check(arena.teleport_visual.is_empty(), "%s clears the teleport visual on time" % shot[0])
-				continue
-			arena._advance_shot()
+				_check(arena.teleport_visual.is_empty(), "%s clears the Bay flash on time" % shot[0])
 		_check(arena.match_state.phase != Rules.Phase.FLIGHT and shot[6] in arena.last_shot,
 			"%s resolves with the expected feedback" % shot[0])
 		_check((arena.rigs[shooter]._shake == 0.0) == shot[5], "%s reacts according to the outcome" % shot[0])
 		_check(arena.rigs[1 - shooter]._shake == INF, "%s never shakes the other seat" % shot[0])
 		if shot[1] == Rules.Item.TELEPORT:
-			_check(held_for_bay, "%s waits for the teleport animation before ending the turn" % shot[0])
+			_check(bay_flash, "%s flashes both Bay spots" % shot[0])
 		if bay_cooldown:
 			arena._refresh_hud()
 			var bay: Button = arena.hud.item_buttons[Rules.Item.TELEPORT]
@@ -1370,11 +1370,8 @@ func _check_volley_reactions() -> void:
 	var teleport_arena = load("res://battle/wind_temple.tscn").instantiate()
 	root.add_child(teleport_arena)
 	teleport_arena.set_physics_process(false)
-	_check(is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_DEPARTURE_DURATION), 0.5)
-		and is_equal_approx(teleport_arena.TELEPORT_DEPARTURE_DURATION * 2.0, teleport_arena.TELEPORT_ARRIVAL_DURATION)
-		and is_equal_approx(teleport_arena._teleport_phase(teleport_arena.TELEPORT_VISUAL_DURATION), 1.0)
-		and is_equal_approx(teleport_arena.TELEPORT_VISUAL_DURATION, 3.15 * 0.375),
-		"Teleport departure is twice as fast as arrival and the whole animation lasts 1.18 s")
+	_check(is_equal_approx(teleport_arena.TELEPORT_FLASH_DURATION, 0.3),
+		"The Bay flash lasts 0.3 s and never holds the turn")
 	teleport_arena.volley_shooter = 0
 	var origin: Vector2 = teleport_arena.match_state.feet[0]
 	teleport_arena.match_state.events.clear()
@@ -1495,10 +1492,10 @@ func _check_lobby() -> void:
 		"Right-click wears a weapon and saves it at once, with no Undo or Save button (D9)")
 	_check(Profile.save_loadout(Profile.load_profile(), saved) == OK, "The fixture can restore its archived weapon")
 	browser.show_page(Profile.load_profile())
-	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
-	await _mouse_click(browser.filters.back().get_global_rect().get_center())
-	_check(browser.visible_ids.size() == 2 and "outfit_male_pilot" in browser.visible_ids
-		and "outfit_male_wind_ninja" in browser.visible_ids, "The Set tab contains only the compatible presets")
+	await _mouse_click(browser.bag_tabs.fashion.get_global_rect().get_center())
+	var sets := Array(browser.visible_ids).filter(func(id: String) -> bool: return Catalog.item(id).slot_type == "outfit")
+	_check(sets.size() == 2 and "outfit_male_pilot" in sets and "outfit_male_wind_ninja" in sets,
+		"Thời trang lists only the compatible Set presets")
 	browser.show_owned("outfit_male_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft.get("outfit") == "outfit_male_pilot"
@@ -1523,7 +1520,7 @@ func _check_lobby() -> void:
 	_check(browser.draft != saved and browser.committed == browser.draft and Profile.loadout(Profile.load_profile()) == browser.draft
 		and browser.status.text.begins_with("Đã "), "Wearing or taking off saves at once and says so in the title bar")
 	await _restore_bag(browser, saved)
-	browser._set_filter("kit")
+	browser._set_bag_tab("gear")
 	var quick_card: Button = browser.cards[browser.visible_ids.find("shirt_utility")]
 	browser.scroller.ensure_control_visible(quick_card)
 	await _frames(2)
@@ -1556,18 +1553,19 @@ func _check_lobby() -> void:
 		_key(KEY_ENTER, false)
 		await _frames(2)
 	_check(Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_utility"), "Enter twice on a focused tile wears and saves it")
-	_check(_bag_sizes(browser).is_empty(), "Clothes tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
+	_check(_bag_sizes(browser).is_empty(), "Trang bị text is at least 10 px and its buttons at least 17 px: %s" % [_bag_sizes(browser)])
 	await _restore_bag(browser, saved)
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
-	var materials_filter: Button = browser.filters.filter(func(tab: Button) -> bool: return tab.get_meta("filter") == "materials")[0]
-	await _mouse_click(materials_filter.get_global_rect().get_center())
-	_check(browser.visible_ids == PackedStringArray(["glass_shard"]) and browser.detail_value.text.begins_with("Số lượng"),
-		"Inventory materials have a count and a dedicated filter")
-	_check(_filters_fit(browser) and browser.secondary_action.size.y >= 30
-		and browser.detail_panel.get_global_rect().encloses(browser.secondary_action.get_global_rect())
+	browser.show_owned("glass_shard")
+	_check(browser.bag_tab == "props" and "glass_shard" in browser.visible_ids and browser.detail_value.text.begins_with("Số lượng"),
+		"Inventory materials sit in Đạo cụ with a count")
+	await _frames(2)
+	_check(browser.secondary_action.size.y >= 30 and browser.detail_panel.visible
+		and (not browser.secondary_action.visible
+			or browser.detail_panel.get_global_rect().encloses(browser.secondary_action.get_global_rect()))
 		and not browser.detail_action.get_global_rect().intersects(browser.secondary_action.get_global_rect()),
-		"Prop filters show their whole words and the detail buttons are at least 30 px tall")
-	_check(_bag_sizes(browser).is_empty(), "Props tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
+		"The item menu buttons are at least 30 px tall and apart")
+	_check(_bag_sizes(browser).is_empty(), "Đạo cụ text is at least 10 px and its buttons at least 17 px: %s" % [_bag_sizes(browser)])
 	var prop_tile: StyleBoxFlat = browser.cards[0].get_theme_stylebox("normal")
 	var prop_plate: StyleBoxFlat = browser.detail_panel.get_theme_stylebox("panel")
 	_check(prop_tile.bg_color == browser.BAG_CELL and prop_plate.bg_color == browser.K.PAPER
@@ -1586,18 +1584,18 @@ func _check_lobby() -> void:
 		and browser._short_left({"expires_at": now + 5 * 3600 - 60}) == "5g"
 		and browser._short_left({"expires_at": now + 4 * 86400}).is_empty() and browser._short_left({}).is_empty(),
 		"Tiles mark only items that run out within three days")
-	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
+	await _mouse_click(browser.bag_tabs.gear.get_global_rect().get_center())
 	browser.show_owned(Economy.FORGE_ITEM)
 	await _frames(2)
 	var forge_worn := Catalog.wears_clothing_parts(browser.draft, Economy.FORGE_ITEM)
 	var compare: String = browser.detail_compare.get_parsed_text()
-	_check(_filters_fit(browser) and compare.begins_with("Đang" if forge_worn else "Nếu mặc")
+	_check(compare.begins_with("Đang" if forge_worn else "Nếu mặc")
 		and browser.detail_panel.get_global_rect().encloses(browser.detail_compare.get_global_rect())
 		and browser.detail_panel.visible and not browser.detail_panel.get_global_rect().intersects(
 			browser.cards[browser.visible_ids.find(browser.selected_id)].get_global_rect()),
 		"The item menu shows the stat change of the selected garment beside its cell, not over it (Pha E)")
 	var fitted := Economy.profile_summary(browser.profile, Catalog.demo_loadout(browser.draft))
-	var totals_match: bool = browser.bag_tabs.clothes.get_meta("title") == "Trang phục" and browser.slots.size() == 6
+	var totals_match: bool = browser.bag_tabs.fashion.get_meta("title") == "Thời trang" and browser.slots.size() == 6
 	for key: String in ["attack", "defence", "agility", "luck"]:
 		totals_match = totals_match and browser.stat_values[key].text == str(fitted.stats[key])
 	totals_match = totals_match and browser.derived_values.max_hp.text == str(fitted.combat.max_hp) \
@@ -1607,7 +1605,7 @@ func _check_lobby() -> void:
 		and browser.power_label.text == str(fitted.power)
 	for value: Label in browser.derived_values.values() + browser.stat_values.values() + [browser.power_label]:
 		for label: Label in [value, value.get_meta("caption")]:
-			# Two-line captions (Nhanh / nhẹn, Giảm / sát thương) are measured line by line.
+			# Two-line captions (Nhanh / nhẹn) are measured line by line.
 			for line in label.text.split("\n"):
 				totals_match = totals_match and label.get_theme_font("font").get_string_size(line,
 					HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x
@@ -1618,12 +1616,17 @@ func _check_lobby() -> void:
 		Economy.combat_power(browser.profile, power_gear) - int(fitted.power)
 	_check(browser.power_delta.text == ("" if power_step == 0 else ("▲%d" % power_step if power_step > 0 else "▼%d" % -power_step)),
 		"The Lực chiến arrow previews the selected garment (%s, want %d)" % [browser.power_delta.text, power_step])
-	_check(_bag_sizes(browser).is_empty(), "Character tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
+	_check(_bag_sizes(browser).is_empty(), "Sheet text is at least 10 px and its buttons at least 17 px: %s" % [_bag_sizes(browser)])
+	# Pha F: stat hats and shirts sit in Trang bị, glasses and Sets in Thời trang.
 	var gain := ""
-	for id: String in browser.visible_ids:
-		browser.show_owned(id)
-		if browser.detail_compare.text.contains(browser.BAG_UP.to_html(false)):
-			gain = id
+	for tab: String in ["gear", "fashion"]:
+		browser._set_bag_tab(tab)
+		for id: String in browser.visible_ids:
+			browser.show_owned(id)
+			if browser.detail_compare.visible and browser.detail_compare.text.contains(browser.BAG_UP.to_html(false)):
+				gain = id
+				break
+		if not gain.is_empty():
 			break
 	_check(not gain.is_empty() and browser._fit_target() == ("kit" if Catalog.item(gain).slot_type == "shirt" else Catalog.item(gain).slot_type),
 		"Choosing a garment lights the slot it goes into")
@@ -1636,8 +1639,8 @@ func _check_lobby() -> void:
 		"Once worn (and saved) the stat arrows clear")
 	await _restore_bag(browser, saved)
 	await _mouse_click(browser.fit_tiles[5].get_global_rect().get_center())
-	_check(browser.bag_tab == "weapons" and browser.selected_id == Catalog.demo_loadout(browser.draft).weapon,
-		"The weapon slot opens the Weapons tab on the staged weapon")
+	_check(browser.bag_tab == "gear" and browser.selected_id == Catalog.demo_loadout(browser.draft).weapon,
+		"The weapon slot opens Trang bị on the staged weapon")
 	var worn_weapon: String = browser.draft.get("weapon", "")
 	await _mouse_click(browser.fit_tiles[5].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	_check(not worn_weapon.is_empty() and not browser.draft.has("weapon")
@@ -1886,9 +1889,8 @@ func _check_lobby() -> void:
 	browser.show_owned("key_fortune")
 	_check(browser.bag_tab == "props" and browser.detail_type.text == "Hòm"
 		and browser.detail_action.text == "Dùng ở rương", "The bag lists the fortune key under Hòm")
-	browser._set_filter("boxes")
-	_check(browser.visible_ids == PackedStringArray(["box_lucky", "chest_fortune", "key_fortune"])
-		and _filters_fit(browser), "The Hòm filter shows the box, the chest and the key, and every filter fits")
+	_check(["box_lucky", "chest_fortune", "key_fortune"].all(func(id: String) -> bool: return id in browser.visible_ids),
+		"Đạo cụ shows the box, the chest and the key")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(menu.current_page == "shop" and shop.fortune.visible, "The key opens the fortune chest screen in the shop")
 	shop.fortune.close()
@@ -2335,25 +2337,14 @@ func _bag_sizes(browser: Control) -> Array:
 		elif node is Label and not node.text.is_empty():
 			points = node.get_theme_font_size("font_size")
 		elif node is Button:
-			if node.get_parent() != browser.grid and not node.text.is_empty() and node.size.y < 30:
+			# SD-15 Pha F follows concept 02: compact 17–23 px buttons on desktop, 10 px text floor.
+			if node.get_parent() != browser.grid and not node.text.is_empty() and node.size.y < 17:
 				small.append("%s %dpx tall" % [node.text, node.size.y])
 			if not node.text.is_empty():
 				points = node.get_theme_font_size("font_size")
-		if points < 13:
+		if points < 10:
 			small.append("%s %dpx" % [node.get("text"), points])
 	return small
-
-
-func _filters_fit(browser: Control) -> bool:
-	var fits: bool = not browser.filters.is_empty()
-	var right: float = browser.scroller.get_global_rect().end.x
-	for tab: Button in browser.filters:
-		if not is_instance_valid(tab) or not tab.is_visible_in_tree():
-			continue
-		var width := tab.get_theme_font("font").get_string_size(tab.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			tab.get_theme_font_size("font_size")).x
-		fits = fits and width <= tab.size.x - 4 and tab.get_global_rect().end.x <= right
-	return fits
 
 
 func _check_wardrobe_tabs(browser: Control) -> void:
@@ -2373,12 +2364,12 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(not browser.draft.has("outfit") and browser.draft.boots == "piece_outfit_male_scout_boots",
 		"Removing the Set reveals all three kit pieces")
-	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
+	await _mouse_click(browser.bag_tabs.gear.get_global_rect().get_center())
 	browser.show_owned("weapon_cannon")
 	var owned_demo: Array = Catalog.DEMO_WEAPONS.filter(func(id: String) -> bool:
 		return not Profile.item_record(Profile.load_profile(), id).is_empty())
-	_check(browser.visible_ids == PackedStringArray(owned_demo) and "weapon_boomerang" not in browser.visible_ids,
-		"The wide weapons tab shows only the owned demo weapons")
+	_check(Array(browser.visible_ids).slice(0, owned_demo.size()) == owned_demo and "weapon_boomerang" not in browser.visible_ids,
+		"Trang bị opens with the owned demo weapons, then gear with stats")
 	browser.show_owned(Catalog.DEMO_DEFAULT_WEAPON)
 	await _frames(2)
 	var weapon_column: Array[Control] = [browser.detail_note, browser.detail_status,
@@ -2390,7 +2381,7 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 			column_clear = column_clear and not weapon_column[i].get_global_rect().intersects(weapon_column[j].get_global_rect())
 	_check(column_clear and browser.secondary_action.size.y >= 30,
 		"The default weapon opens its detail controls apart from each other")
-	_check(_bag_sizes(browser).is_empty(), "Weapons tab text is at least 13 px and its buttons at least 30 px: %s" % [_bag_sizes(browser)])
+	_check(_bag_sizes(browser).is_empty(), "Weapon menu text is at least 10 px and its buttons at least 17 px: %s" % [_bag_sizes(browser)])
 	browser.show_owned("weapon_cannon")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
@@ -2409,7 +2400,7 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 ## SD-15 final checklist: Tab order follows what the eye reads, the bag works without a mouse,
 ## reduced motion freezes the slot glow and every empty state explains itself.
 func _check_bag_keyboard_and_empty(browser: Control) -> void:
-	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
+	await _mouse_click(browser.bag_tabs.fashion.get_global_rect().get_center())
 	await _frames(2)
 	var ring: Array[Control] = []
 	var focus: Control = browser.bag_tabs.props
@@ -2429,13 +2420,13 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 			break
 		ring.append(focus)
 	var first_card: Control = browser.cards[0]
-	var marks := [ring.find(browser.fit_tiles[0]), ring.find(browser.fit_tiles[5]),
-		ring.find(browser.search), ring.find(browser.filters[0]), ring.find(first_card),
-		ring.find(browser.detail_action), ring.find(browser.sort_button), ring.find(browser.close_button)]
+	var marks := [ring.find(browser.detail_action), ring.find(browser.sort_button), ring.find(browser.close_button),
+		ring.find(browser.page_tabs[0]), ring.find(browser.fit_tiles[0]), ring.find(browser.fit_tiles[5]),
+		ring.find(browser.hide_checks.hat), ring.find(first_card)]
 	var ordered := not marks.has(-1)
 	for i in range(1, marks.size()):
 		ordered = ordered and marks[i] > marks[i - 1]
-	_check(ordered, "Character tab Tab order runs tabs, slots, search, filters, grid, action, Sort, ×: %s" % [marks])
+	_check(ordered, "Bag Tab order runs item menu, Sort, ×, pages, slots, Ẩn, grid: %s" % [marks])
 
 	var saved := Profile.loadout(Profile.load_profile())
 	var target := ""
@@ -2476,18 +2467,10 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 	for slot in browser.FIT_SLOTS:
 		if demo.get("shirt" if slot == "kit" else slot, "").is_empty():
 			expect_empty += 1
-	_check(empty_slots == expect_empty and browser.fit_tiles[0].tooltip_text.contains("Bấm để lọc"),
+	_check(empty_slots == expect_empty and browser.fit_tiles[0].tooltip_text.contains("Bấm để xem"),
 		"Slot tooltips name what is worn or say Trống, and tell what a click does")
-	browser.search.text = "zzz-không-có"
-	browser._set_query(browser.search.text)
-	await _frames(2)
-	_check(browser.visible_ids.is_empty() and browser.empty_label.text.contains("zzz-không-có")
-		and browser.empty_label.is_visible_in_tree() and browser.detail_name.text == "Chưa chọn món"
-		and not browser.detail_action.visible, "A search with no match explains itself in the grid")
-	browser.search.text = ""
-	browser._set_query("")
-	await _frames(2)
-	_check(browser.empty_label.text.is_empty(), "The empty note clears once items show again")
+	_check(browser._empty_text().contains("Cửa hàng") and browser.empty_label.text.is_empty()
+		and not browser.empty_label.visible, "An empty tab would say where to get items; a full one shows no note")
 
 	var lapsed := ""
 	for record in browser.profile.items:
@@ -2509,14 +2492,14 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 
 	browser.draft.weapon = "weapon_dart"
 	browser.committed.weapon = "weapon_dart"
-	await _mouse_click(browser.bag_tabs.weapons.get_global_rect().get_center())
+	await _mouse_click(browser.bag_tabs.gear.get_global_rect().get_center())
 	browser.show_owned(Catalog.DEMO_DEFAULT_WEAPON)
 	await _frames(2)
 	var fallback_tile: Button = browser.cards[browser.visible_ids.find(Catalog.DEMO_DEFAULT_WEAPON)]
 	_check(browser.detail_status.text == "Đang dùng · vũ khí mặc định" and fallback_tile.is_visible_in_tree(),
 		"A hidden saved weapon shows the default weapon as the weapon in use, as the match does")
 	browser.show_page(Profile.load_profile())
-	await _mouse_click(browser.bag_tabs.clothes.get_global_rect().get_center())
+	await _mouse_click(browser.bag_tabs.fashion.get_global_rect().get_center())
 	await _frames(2)
 
 

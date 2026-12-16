@@ -465,6 +465,7 @@ func _build_person() -> void:
 	var back := _make_page(Rect2(22, 40 if compact else 76, 390, 398), "Nhân vật", true)
 	var gear := Catalog.demo_loadout(Profile.loadout(profile))
 	person_rig = Rig.new(Catalog.fitting_look(gear), UI.P1)
+	person_rig.hidden = Profile.hidden_slots(profile)
 	person_tier = GearRank.tier_of(profile, gear)
 	portrait = S.panel(content, Rect2(16, 56, 159, 185), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE)
 	portrait.clip_contents = true

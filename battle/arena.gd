@@ -38,10 +38,9 @@ const CHARGE_TICK := 0.04
 ## Time to fill the power bar from 0 to 100%.
 const CHARGE_SECONDS := CHARGE_TICK / POWER_STEP
 const FREEZE_COLOR := Color("#9fe3ff")
-## The approved 4.2-second preview is played at 37.5% duration (twice as fast as the first integration).
-const TELEPORT_ARRIVAL_DURATION := 3.15 * 0.25
-const TELEPORT_DEPARTURE_DURATION := TELEPORT_ARRIVAL_DURATION * 0.5
-const TELEPORT_VISUAL_DURATION := TELEPORT_DEPARTURE_DURATION + TELEPORT_ARRIVAL_DURATION
+## Bay moves the shooter at once when the plane lands, like DDTank41 (ActionType.TRANSLATE only sets the
+## position), and the turn changes as after any shot. Streaks flash at both spots without holding the turn.
+const TELEPORT_FLASH_DURATION := 0.3
 const FREEZE_PROJECTILE := preload("res://art/items/freeze_projectile.png")
 const ITEM_NAMES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%"]
 ## SD-07 D7 Nuclear impact, in seconds from the hit: a short hit-stop, a white flash, a shockwave that grows to the
@@ -75,6 +74,8 @@ const KNEEL_HUD_RISE := 4.0
 const AIM_GAUGE_PIVOT := Vector2(43, -14)
 const AIM_GAUGE_LABEL := Vector2(70, -45)
 const AIM_GAUGE_RADIUS := 23.0
+## Sideways shift that moves the whole gauge group behind the shooter (pivot 43 ahead → 78 behind).
+const AIM_GAUGE_BACK := 121.0
 const AIM_GAUGE_NEEDLE := 19.0
 const AIM_GAUGE_EDGE := Color("#152233")
 const AIM_GAUGE_PLATE := Color("#283b53")
@@ -153,6 +154,8 @@ var duel_items_enabled := true
 var purchased_loadouts: Array = []
 var fair_mode := false
 var fighter_loadouts: Array[Dictionary] = []
+## Slots each seat hides on its figure (Túi · Ẩn), set by the room; looks only, stats unchanged.
+var fighter_hidden: Array[PackedStringArray] = [PackedStringArray(), PackedStringArray()]
 
 @onready var hud = $Overlay/HUD
 
@@ -234,6 +237,10 @@ var reward_bonuses: Array = []
 var reward_xp := 0
 ## Character level of each seat for the overhead badge (SD-13 LV-4); 0 in practice.
 var seat_levels := PackedInt32Array([0, 0])
+## Last step of the field aim gauge with its seat and facing, so it stays put while it is clear (_fit_aim_gauge).
+var _aim_gauge_seat := -1
+var _aim_gauge_facing := 0.0
+var _aim_gauge_shift := Vector2.ZERO
 var reward_xp_before := 0
 var selected_reward_card := -1
 var reward_claimed := false
@@ -286,7 +293,7 @@ func _ready() -> void:
 	hud.help_opened.connect(_cancel_aim_input)
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.camera_requested.connect(_look_at_point)
-	hud.configure(practice, match_state.items_enabled, fighter_loadouts.duplicate(true))
+	hud.configure(practice, match_state.items_enabled, fighter_loadouts.duplicate(true), fighter_hidden)
 	_refresh_hud()
 
 
@@ -393,7 +400,7 @@ func _physics_process(_delta: float) -> void:
 	_advance_health_trails()
 	if not teleport_visual.is_empty():
 		teleport_visual.age += MatchRules.STEP
-		if teleport_visual.age >= TELEPORT_VISUAL_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
+		if teleport_visual.age >= TELEPORT_FLASH_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
 			teleport_visual.clear()
 	_advance_pow_aura()
 	_advance_lightning()
@@ -507,7 +514,6 @@ func _start_rules() -> void:
 	# The Fair room is a test bed: it never applies the rookie wind lock (levels 1-9 keep calm air), so wind stays testable at level 1.
 	var rule_levels := PackedInt32Array([0, 0]) if fair_mode and not practice else seat_levels
 	match_state = MatchRules.new(randi(), map_id, practice, practice or duel_items_enabled, 0, 0, configs, rule_levels)
-	match_state.hold_turn_for_teleport = true
 	if not practice and purchased_loadouts.size() == 2:
 		match_state.set_bags(purchased_loadouts)
 	angle = clampf(angle, match_state.min_angle(), match_state.max_angle())
@@ -528,6 +534,7 @@ func _make_rigs() -> void:
 	for index in range(2):
 		var look := fighter_loadouts[index].duplicate(true)
 		var rig := Rig.new(Catalog.fitting_look(look), UI.PLAYERS[index], index * 1.3)
+		rig.hidden = fighter_hidden[index] if index < fighter_hidden.size() else PackedStringArray()
 		rigs.append(rig)
 		rig_feet[index] = _feet(index)
 
@@ -847,11 +854,7 @@ func _release_charge(source: ChargeSource) -> void:
 
 
 func _advance_shot() -> void:
-	if match_state.settle_hold and match_state.flights.is_empty():
-		# The turn changes only after the shooter has landed and the Bay animation is over.
-		if not teleport_visual.is_empty() or not match_state.finish_settle():
-			return
-	elif not match_state.advance_shot():
+	if not match_state.advance_shot():
 		return
 	_consume_events()
 	if match_state.phase == MatchRules.Phase.FLIGHT:
@@ -930,7 +933,7 @@ func _consume_events() -> void:
 					volley_notes.append("Bạo kích")
 				_last_blast_hit_ground = event.terrain_hit
 				blasts.append({"point": event.point, "time": IMPACT_DURATION, "color": Color(1.0, 0.78, 0.45),
-					"id": _volley_weapon(), "crater": event.crater, "terrain_hit": event.terrain_hit,
+					"id": _volley_weapon(), "crater": event.crater, "radius": event.radius, "terrain_hit": event.terrain_hit,
 					"pow": match_state.rage_armed})
 				if _volley_weapon() == "lightning" and event.terrain_hit and event.crater > 0.0 and not event.nuclear:
 					lightning_marks.append({"point": event.point, "radius": event.crater, "pow": match_state.rage_armed,
@@ -1187,7 +1190,9 @@ func _draw_aim_gauge() -> void:
 	plate.set_border_width_all(1)
 	plate.set_corner_radius_all(4)
 	draw_style_box(plate, Rect2(label - Vector2(16, 10), Vector2(32, 20)))
-	draw_string(AIM_GAUGE_FONT, label + Vector2(-16, 5), "%d°" % roundi(value), HORIZONTAL_ALIGNMENT_CENTER,
+	# SD-12: the label reads the shot elevation (gun angle plus body tilt), as the dock dial does.
+	var shown := match_state.shot_angle(seat, value, facing)
+	draw_string(AIM_GAUGE_FONT, label + Vector2(-16, 5), "%d°" % roundi(shown), HORIZONTAL_ALIGNMENT_CENTER,
 		32, 14, AIM_GAUGE_TEXT if own else AIM_GAUGE_MUTED)
 
 
@@ -1197,7 +1202,10 @@ func _gauge_direction(degrees: float, facing: float, tilt := 0.0) -> Vector2:
 
 ## Shift of the gauge group: past a long weapon, then up in 8 px steps until the arc and the label
 ## stay inside the field (clear of the top bar and the dock) and off both fighters, their weapons and
-## their HP badges.
+## their HP badges (with the level text), and off the clock column of the HUD. SD-12 playtest 2026-12-15: the lowest clear step changed every
+## few pixels while the shooter walked up to the other fighter, so the gauge hopped up and down. The
+## resting place wins when clear; otherwise the gauge keeps the step it already took while that stays
+## clear, and only moves again when it is blocked: behind the shooter first, then up.
 func _fit_aim_gauge(seat: int, feet: Vector2, facing: float, view: Rect2) -> Vector2:
 	var pivot := feet + Vector2(AIM_GAUGE_PIVOT.x * facing, AIM_GAUGE_PIVOT.y)
 	var label := feet + Vector2(AIM_GAUGE_LABEL.x * facing, AIM_GAUGE_LABEL.y)
@@ -1213,25 +1221,46 @@ func _fit_aim_gauge(seat: int, feet: Vector2, facing: float, view: Rect2) -> Vec
 		var actor_bounds := Rect2(-44.5, -58, 89, 65) if kneeling else Rect2(-31, -51, 62, 54)
 		blocked.append(Rect2(at + actor_bounds.position, actor_bounds.size))
 		var hud_rise := KNEEL_HUD_RISE if kneeling else 0.0
-		blocked.append(Rect2(at + Vector2(-26, -76 - hud_rise), Vector2(52, 30)))
+		var badge_width := 64.0 if seat_levels[index] > 0 else 52.0
+		blocked.append(Rect2(at + Vector2(-26, -76 - hud_rise), Vector2(badge_width, 30)))
 		var weapon: Rect2 = rigs[index].fixed_pose().get("bounds", Rect2())
 		if weapon.has_area():
 			var x := weapon.position.x if _facing(index) > 0 else -weapon.end.x
 			blocked.append(Rect2(at + Vector2(x, weapon.position.y), weapon.size).grow(1))
+	# The clock column (Bỏ lượt and the feedback line) hangs below the top bar over the field centre,
+	# right where a raised gauge lands while the camera follows the shooter.
+	for control: Control in [hud.pass_button, hud.feedback_label, hud.movement_warning]:
+		if control != null and control.is_visible_in_tree():
+			blocked.append(Rect2(view.position + control.get_global_rect().position, control.get_global_rect().size).grow(2))
 	var reach: Rect2 = rigs[seat].fixed_pose().get("bounds", Rect2())
 	var bounds := arc.merge(plate)
 	var move_x := clampf(facing * maxf(0.0, reach.end.x - 37.0), field.position.x - bounds.position.x,
 		field.end.x - bounds.end.x)
+	var steps: Array[Vector2] = [Vector2(move_x, 0)]
+	if _aim_gauge_seat == seat and _aim_gauge_facing == facing:
+		steps.append(_aim_gauge_shift)
+	# A fighter in front: the gauge stands behind the shooter, still pointing forward, its front edge
+	# clear of the shooter's body. Climbing in front would change step every few pixels of the walk and
+	# lands under the clock column; it is only the last way out, for a fighter standing behind as well.
+	var back_x := clampf(-facing * AIM_GAUGE_BACK, field.position.x - bounds.position.x, field.end.x - bounds.end.x)
 	for rise in range(0, 96, 8):
-		var shift := Vector2(move_x, -rise)
+		steps.append(Vector2(back_x, -rise))
+	for rise in range(8, 96, 8):
+		steps.append(Vector2(move_x, -rise))
+	var chosen := Vector2(move_x, -88)
+	for shift in steps:
 		var moved_arc := Rect2(arc.position + shift, arc.size)
 		var moved_plate := Rect2(plate.position + shift, plate.size)
 		var clear := field.encloses(moved_arc) and field.encloses(moved_plate)
 		for rect in blocked:
 			clear = clear and not moved_arc.intersects(rect) and not moved_plate.intersects(rect)
 		if clear:
-			return shift
-	return Vector2(move_x, -88)
+			chosen = shift
+			break
+	_aim_gauge_seat = seat
+	_aim_gauge_facing = facing
+	_aim_gauge_shift = chosen
+	return chosen
 
 
 func view_rect() -> Rect2:
@@ -1351,7 +1380,10 @@ func _draw() -> void:
 	if practice:
 		_draw_ghost()
 	_draw_admin_path()
-	for index in range(2):
+	# SD-12 playtest 2026-12-15: the seat on turn draws last, so when the fighters overlap its body,
+	# weapon and badge stay on top instead of hiding under the other fighter.
+	var order := [1, 0] if match_state.active == 0 else [0, 1]
+	for index: int in order:
 		if practice and index == 1:
 			_draw_target(match_state.fighter(1))
 			continue
@@ -1361,10 +1393,6 @@ func _draw() -> void:
 		var facing := _facing(index)
 		var rig = rigs[index]
 		var feet: Vector2 = rig.visual_feet(_feet(index))
-		var teleporting: bool = not teleport_visual.is_empty() and teleport_visual.seat == index
-		var phase := _teleport_phase(float(teleport_visual.age)) if teleporting else 0.0
-		if teleporting:
-			feet = teleport_visual.from if phase < 0.5 else teleport_visual.to
 		if match_state.guarding[index] and alive:
 			draw_circle(feet + Vector2(0, -25), 35, Color(color, 0.16), true, -1, true)
 			draw_arc(feet + Vector2(0, -25), 35, 0, TAU, 48, color, 2, true)
@@ -1373,12 +1401,8 @@ func _draw() -> void:
 		var aiming := current and match_state.phase == MatchRules.Phase.AIM
 		var charging := aiming and charge_source != ChargeSource.NONE
 		var contact := match_state.ground_contact(index)
-		if teleporting:
-			contact.origin += feet - _feet(index)
-		var shown := not teleporting or phase < 0.25 or phase > 0.65
-		if shown:
-			PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], false)
-			rig.draw(self, feet, facing, angle if current else Rig.REST_ANGLE, 1.0, {
+		PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], false)
+		rig.draw(self, feet, facing, angle if current else Rig.REST_ANGLE, 1.0, {
 			"ground_contact": contact,
 			"aiming": aiming,
 			"charging": charging,
@@ -1391,11 +1415,12 @@ func _draw() -> void:
 			"winner": finished and alive and match_state.winner == index,
 			"muzzle_world": match_state.muzzle_at(index, facing),
 			})
-		if shown:
-			PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], true)
-			PowAura.burst(self, feet, POW_AURA_HEIGHT, pow_burst[index])
-		if teleporting:
-			_draw_teleport_streaks(feet, phase)
+		PowAura.draw(self, feet, POW_AURA_HEIGHT, pow_time + index * 0.37, pow_strength[index], true)
+		PowAura.burst(self, feet, POW_AURA_HEIGHT, pow_burst[index])
+		if not teleport_visual.is_empty() and teleport_visual.seat == index:
+			var flash: float = teleport_visual.age / TELEPORT_FLASH_DURATION
+			_draw_teleport_streaks(teleport_visual.from, flash)
+			_draw_teleport_streaks(teleport_visual.to, flash)
 		if frozen and alive:
 			_draw_ice(Rect2(feet + Vector2(-27, -24), Vector2(54, 24)), match_state.frozen[index])
 		var badge := feet + Vector2(0, -52 if rig._profile_look().is_empty() else -64)
@@ -1469,24 +1494,18 @@ func _draw() -> void:
 				IMPACT_DURATION - blast.time, Rig.reduced_motion, blast.get("pow", false))
 		else:
 			var ring: Color = blast.color
-			draw_arc(blast.point, maxf(4.0, progress * MatchRules.BLAST_RADIUS), 0.0, TAU, 40,
+			draw_arc(blast.point, maxf(4.0, progress * float(blast.get("radius", MatchRules.FREEZE_RADIUS))), 0.0, TAU, 40,
 				Color(ring, 1.0 - progress), 3.0, true)
 	_draw_nuke()
 	_draw_damage_popups()
 
 
-func _teleport_phase(age: float) -> float:
-	if age < TELEPORT_DEPARTURE_DURATION:
-		return 0.5 * age / TELEPORT_DEPARTURE_DURATION
-	return 0.5 + 0.5 * (age - TELEPORT_DEPARTURE_DURATION) / TELEPORT_ARRIVAL_DURATION
-
-
-func _draw_teleport_streaks(feet: Vector2, phase: float) -> void:
-	var middle := 0.24 if phase < 0.5 else 0.61
-	var intensity := clampf(1.0 - absf(phase - middle) / 0.16, 0.0, 1.0)
+## Rising streaks over a Bay spot; `flash` runs 0 → 1 over TELEPORT_FLASH_DURATION and fades them out.
+func _draw_teleport_streaks(feet: Vector2, flash: float) -> void:
+	var intensity := clampf(1.0 - flash, 0.0, 1.0)
 	for particle in 7:
 		var x := feet.x - 24.0 + particle * 8.0
-		var travel := fposmod(phase * 190.0 + particle * 17.0, 60.0)
+		var travel := fposmod(flash * 90.0 + particle * 17.0, 60.0)
 		var y := feet.y - 8.0 - travel
 		var length := 10.0 + (particle % 3) * 5.0
 		draw_line(Vector2(x, y - length), Vector2(x, y + length), Color(0.55, 1.0, 0.92, intensity * 0.4), 1.5, true)

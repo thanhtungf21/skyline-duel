@@ -34,6 +34,7 @@ func _run() -> void:
 	arena.match_state.wind = 0.0
 	await _check_idle()
 	await _check_dial()
+	await _check_slope_readout()
 	await _check_space_charge()
 	await _check_mark()
 	await _check_guide_cancels()
@@ -57,6 +58,61 @@ func _check_dial() -> void:
 	await _frames(2)
 	_check(absf(arena.angle - 60.0) <= 1.0 and hud.angle_label.text == "%d°" % roundi(arena.angle),
 		"Dragging the dial sets the angle and the dial reads it (angle %s, label '%s')" % [arena.angle, hud.angle_label.text])
+
+
+## Playtest 2026-12-15: on a slope the dial read the gun angle, not the shot. Like DDTank41 `ArrowView`
+## (`gunAngle − playerAngle × direction`), the dial and the field gauge read the shot elevation, before,
+## during and after a crawl, both facings; a drag on the dial picks a shot elevation.
+func _check_slope_readout() -> void:
+	var hud = arena.hud
+	var state = arena.match_state
+	var seat: int = state.active
+	var start: Vector2 = state.feet[seat]
+	var start_facing: float = state.facing[seat]
+	for side in 2:
+		var x: float = 362.0 if side == 0 else Rules.WIDTH - 362.0
+		state.feet[seat] = Vector2(x, state._ground_below(x, -INF))
+		for facing in [1.0, -1.0]:
+			state.facing[seat] = facing
+			await _frames(2)
+			var shot: float = state.shot_angle(seat, arena.angle, facing)
+			_check(absf(shot - arena.angle) > 20.0, "Stairs at x=%d tilt the shot off the gun angle (gun %s, shot %s)" % [x, arena.angle, shot])
+			_check(hud.angle_label.text == "%d°" % roundi(shot),
+				"Stairs x=%d facing %d: the dial reads the shot %d° (got '%s', gun %s)" % [x, facing, roundi(shot), hud.angle_label.text, arena.angle])
+	# Crawl down the stairs: every frame the readout follows the shot.
+	state.feet[seat] = Vector2(362.0, state._ground_below(362.0, -INF))
+	state.facing[seat] = 1.0
+	await _frames(2)
+	var seen := {}
+	var mismatch := ""
+	_key(KEY_D, true)
+	for frame in 40:
+		await _frames(1)
+		var shot: float = state.shot_angle(seat, arena.angle, state.facing[seat])
+		seen[roundi(shot)] = true
+		if hud.angle_label.text != "%d°" % roundi(shot):
+			mismatch = "frame %d: '%s' vs %d°" % [frame, hud.angle_label.text, roundi(shot)]
+	_key(KEY_D, false)
+	await _frames(20)
+	var after: float = state.shot_angle(seat, arena.angle, state.facing[seat])
+	_check(mismatch.is_empty(), "While crawling the dial follows the shot (%s)" % mismatch)
+	_check(hud.angle_label.text == "%d°" % roundi(after), "After the crawl the dial reads the shot (%s, '%s')" % [after, hud.angle_label.text])
+	# A drag on the dial picks the shot elevation under the needle, not the gun angle; the target sits mid
+	# weapon range so the gun limits do not clamp it.
+	state.feet[seat] = Vector2(362.0, state._ground_below(362.0, -INF))
+	await _frames(2)
+	var target := roundf((state.min_angle() + state.max_angle()) / 2.0 + hud.dial_tilt)
+	var dial: Transform2D = hud.angle_dial.get_global_transform()
+	var point: Vector2 = dial * (hud.ANGLE_CENTER + Vector2.from_angle(-deg_to_rad(target)) * Vector2(state.facing[seat], 1) * 15.0)
+	await _mouse_click(point)
+	await _frames(2)
+	var dragged: float = state.shot_angle(seat, arena.angle, state.facing[seat])
+	_check(absf(dragged - target) <= 1.0 and hud.angle_label.text == "%d°" % roundi(dragged),
+		"A dial drag on the stairs picks the shot elevation (target %s, shot %s, gun %s, label '%s')" % [target, dragged, arena.angle, hud.angle_label.text])
+	state.feet[seat] = start
+	state.facing[seat] = start_facing
+	arena.angle = 45.0
+	await _frames(2)
 
 
 func _check_space_charge() -> void:

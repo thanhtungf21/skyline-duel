@@ -223,6 +223,8 @@ var dock_bars: Array[ProgressBar] = []
 var portraits: Array[PortraitRig] = []
 var seat_loadouts: Array[Dictionary] = []
 var dial_facing := 1.0
+## Elevation the body tilt adds to the gun angle (shot angle − gun angle), in degrees.
+var dial_tilt := 0.0
 var status_label: Label
 var wind_label: Label
 var feedback_label: Label
@@ -712,10 +714,13 @@ func _refresh_turn_count(state: Rules, aiming: bool) -> void:
 
 
 ## Switch the HUD between the 1v1 layout and the practice range layout.
-func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Dictionary]) -> void:
+func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Dictionary],
+		hidden: Array[PackedStringArray] = []) -> void:
 	seat_loadouts = loadouts
 	for seat in range(loadouts.size()):
 		portraits.append(PortraitRig.new(Catalog.fitting_look(loadouts[seat]), UI.PLAYERS[seat]))
+		if seat < hidden.size():
+			portraits[-1].hidden = hidden[seat]
 	active_plate.visible = not practice_mode
 	for card in player_cards:
 		card.visible = practice_mode
@@ -878,16 +883,27 @@ func refresh(state: Rules, angle: float, power: float, charging: bool, last_shot
 	feedback_label.visible = not movement_warning.visible and not last_shot.is_empty()
 	_fit_feedback()
 	feedback_label.position.y = 186 if countdown_caption.visible else 164
-	angle_label.text = "%d°" % roundi(angle)
+	# SD-12: like DDTank41 `ArrowView.__weapAngle`/`__changeAngle` (`gunAngle − playerAngle × direction`), the
+	# readout is the shot elevation, gun angle plus body tilt, so it changes while crawling on a slope and
+	# matches the real shot. The weapon limits stay on the gun angle; the dial's limit arc turns with the body.
+	var facing: float = state.facing[state.active]
+	var shown := state.shot_angle(state.active, angle, facing)
+	angle_label.text = "%d°" % roundi(shown)
 	if not is_equal_approx(dial_min, state.min_angle()) or not is_equal_approx(dial_max, state.max_angle()):
 		dial_min = state.min_angle()
 		dial_max = state.max_angle()
 		angle_dial.queue_redraw()
-	if not is_equal_approx(dial_angle, angle) or dial_facing != state.facing[state.active]:
-		dial_facing = state.facing[state.active]
+	if (not is_equal_approx(dial_angle, angle) or dial_facing != facing
+			or not is_equal_approx(dial_tilt, shown - angle)):
+		dial_facing = facing
 		dial_angle = angle
+		dial_tilt = shown - angle
 		angle_dial.queue_redraw()
-	angle_dial.tooltip_text = "Góc %d°. Kéo kim hoặc dùng ↑/↓. Giới hạn %d–%d°." % [roundi(angle), dial_min, dial_max]
+	var lean := ""
+	if roundi(dial_tilt) != 0:
+		lean = " Súng %d°, thân %+d°." % [roundi(angle), roundi(dial_tilt)]
+	angle_dial.tooltip_text = "Góc %d°.%s Kéo kim hoặc dùng ↑/↓. Súng giới hạn %d–%d°." % [
+		roundi(shown), lean, dial_min, dial_max]
 	# SD-12 GM-14: the dial stays live while +1/+2 rounds wait to be re-aimed.
 	var dial_live := aiming or state.next_round_pending()
 	angle_dial.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if dial_live else Control.CURSOR_ARROW
@@ -1839,7 +1855,7 @@ func _on_map_input(event: InputEvent) -> void:
 
 
 func _draw_angle_dial() -> void:
-	DockArt.draw_dial(angle_dial, ANGLE_CENTER, dial_angle, dial_facing, dial_min, dial_max)
+	DockArt.draw_dial(angle_dial, ANGLE_CENTER, dial_angle, dial_facing, dial_min, dial_max, dial_tilt)
 
 
 func _angle_dial_input(event: InputEvent) -> void:
@@ -1861,7 +1877,7 @@ func _angle_dial_input(event: InputEvent) -> void:
 func _set_angle_from_dial(local: Vector2) -> void:
 	var offset := local - ANGLE_CENTER
 	if offset.length_squared() > 1.0:
-		var degrees := rad_to_deg(atan2(-offset.y, maxf(offset.x * dial_facing, 0.0)))
+		var degrees := rad_to_deg(atan2(-offset.y, offset.x * dial_facing)) - dial_tilt
 		angle_selected.emit(clampf(roundf(degrees), dial_min, dial_max))
 
 

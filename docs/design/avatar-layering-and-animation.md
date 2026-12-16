@@ -233,14 +233,14 @@ Mũ Phi công nên vẽ lại với lỗ mặt rộng và tai mũ ôm má, rồi
 
 ### Cơ chế ẩn đồ
 
-**Đã làm phần lõi.** `Rig.HIDEABLE` gồm mũ và kính. `Rig.hidden` chứa các ô người chơi muốn ẩn. `Rig.visible_art(slot)` trả về ảnh sau khi áp công tắc. Ẩn chỉ đổi hình và giữ chỉ số. Mũ bị ẩn thì tóc không còn bị cắt. Có ca kiểm thử trong `tests/avatar_layers.gd`.
+**Đã làm (SD-11, 2026-12-16).** `Rig.HIDEABLE` gồm mũ, kính, Set (`outfit`) và cánh. `Rig.hidden` chứa các ô người chơi muốn ẩn. `Rig.visible_art(slot)` trả về ảnh sau khi áp công tắc. Ẩn chỉ đổi hình, giữ chỉ số và Lực chiến. Mũ bị ẩn thì tóc không còn bị cắt.
 
-**Chưa làm, chờ duyệt** vì đụng màn Trang bị và hồ sơ mà phiên khác đang sửa:
-
-- Lưu `hidden_slots` trong từng bộ đồ của hồ sơ. Cấu hình trận mang theo cờ này để đối thủ và màn kết quả thấy đúng.
-- Hai công tắc **Ẩn mũ** và **Ẩn kính** ở góc khung preview của màn Trang bị. Có nhãn trạng thái, dùng được bằng bàn phím. Thay đổi lưu ngay như đổi đồ (SD-15 D9 bỏ bản nháp Lưu/Hủy).
-- Không cho ẩn áo và vũ khí. Khi có cánh hoặc thời trang thì thêm vào `HIDEABLE`.
-- Phòng Công bằng vẫn tôn trọng công tắc ẩn vì chỉ ảnh hưởng hình.
+- Công tắc là bốn ô tích Mũ, Kính, Set, Cánh ở khối Ẩn của Túi ([SD-15 Pha F](../plan/sd-15-bag-info-ui.md#f3--công-tắc-ẩn-sd-11)). Bấm là lưu ngay vào `hidden_slots` của hồ sơ.
+- Ẩn Mũ không ẩn mũ đi kèm Set: Set là một thiết kế trọn bộ. Ẩn Set thì hiện áo, tóc, mũ, kính bên dưới; chưa mặc áo thì hiện áo mặc định.
+- Cờ giữ cả khi ô trống, nên món mặc sau đó bị ẩn ngay.
+- Áp cho Túi, thẻ Nhân vật, ghế Phòng chờ, chân dung HUD và nhân vật trong trận (`fighter_hidden` đi từ Phòng sang trận). Phòng thử đồ ở Cửa hàng không áp. Phòng Công bằng vẫn tôn trọng công tắc vì chỉ ảnh hưởng hình.
+- Không cho ẩn áo và vũ khí.
+- Test: `tests/bag_hide_slots.gd`.
 
 ## 11. Khung xương và luật gắn phụ kiện
 

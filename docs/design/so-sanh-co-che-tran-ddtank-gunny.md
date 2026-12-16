@@ -276,11 +276,11 @@ Nguồn hiệu ứng: [D `Spells/`](https://github.com/pnkl1999/DDTank41/tree/7f
 
 | | DDTank41 | Skyline |
 | --- | --- | --- |
-| Hệ số | `1 − d / R / 4` trong bán kính, 0 ngoài bán kính. [D `SimpleBomb.cs:509`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L509) | `max(0, 1 − d / R)`. [`_hitbox_falloff`](../../battle/match_rules.gd) |
-| Bán kính R | Theo đạn (`Radii` trong `BallList.xml`): 306 đạn dùng 55, 117 đạn dùng 65, vài đạn 45–120 | 82 cho mọi vũ khí, Hạt nhân 143,5 |
-| Đo d tới đâu | Điểm gần nhất trong các điểm lấy mẫu cách nhau 10 px trên **viền** khung thân. [D `Living.Distance` :921](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L921) | Điểm gần nhất của **khung** thân 28×42, xoay theo dốc |
-| Nổ trong thân | d vẫn khác 0 (khoảng cách tới viền), nên trúng giữa thân 30×30 còn khoảng 93% | d = 0, đủ 100% |
-| Ở mép | 75%, ra ngoài là mất hẳn | 0%, giảm đều |
+| Hệ số | `1 − d / R / 4` trong bán kính, 0 ngoài bán kính. [D `SimpleBomb.cs:509`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Object/SimpleBomb.cs#L509) | Từ SD-09 (2026-12-16) như DDTank: `1 − 0,25 × d / R`, 0 ngoài bán kính. Trước đó `max(0, 1 − d / R)`. [`_body_falloff`](../../battle/match_rules.gd) |
+| Bán kính R | Theo đạn (`Radii` trong `BallList.xml`): 306 đạn dùng 55, 117 đạn dùng 65, vài đạn 45–120 | 1,1 × nửa hố của vụ nổ (18,7–51,7 px), Hạt nhân 99. Trước SD-09: 82 cho mọi vũ khí, Hạt nhân 143,5 |
+| Đo d tới đâu | `Living.Distance` lấy mẫu mỗi 10 px trên viền `m_demageRect`, nhưng `Player` không gọi `SetRelateDemagemRect` (chỉ NPC và boss gọi), nên khung là (0, 0, 0, 0) và d là khoảng cách tới **điểm đứng** của người chơi. [D `Living.Distance` :921](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L921) · [D `SetRelateDemagemRect` :1712](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L1712) | Từ SD-09: tới **trục thân** (chân lên đầu), xoay theo dốc. Trước đó: khung thân 28×42 |
+| Nổ trong thân | d là khoảng cách tới điểm đứng, nên trúng đầu còn khoảng 88% | Trúng hộp 28×42 tính đủ 100% |
+| Ở mép | 75%, ra ngoài là mất hẳn | Từ SD-09 như DDTank. Trước đó 0%, giảm đều |
 | Chọn mục tiêu | `BoundDistance < R` ([D `Map.FindHitByHitPiont` :480](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Phy/Maps/Map.cs#L480)) | Ai có hệ số > 0 |
 
 Hệ số theo khoảng cách, mỗi bên lấy R thường gặp:
@@ -288,9 +288,11 @@ Hệ số theo khoảng cách, mỗi bên lấy R thường gặp:
 | d (px) | 0 | 20 | 41 | 55 | 82 |
 | --- | --- | --- | --- | --- | --- |
 | DDTank (R 55) | 93–100% | 91% | 81% | 75%, rồi 0 | 0 |
-| Skyline (R 82) | 100% | 76% | 50% | 33% | 0 |
+| Skyline trước SD-09 (R 82) | 100% | 76% | 50% | 33% | 0 |
 
 DDTank có vùng nổ hẹp nhưng gần như đủ sát thương, nên điều quan trọng là có trúng hay không. Skyline có vùng nổ rộng hơn và thưởng nhiều cho phát rơi sát người. Nếu thử mép 75% (đề xuất 2 ở mục 11), nên giảm R cùng lúc. Giữ R 82 mà mép còn 75% thì sát thương trung bình tăng mạnh.
+
+**Hố so với vùng sát thương (SD-09, 2026-12-16).** Mặt nạ hố DDTank41 (`Fighting.Service/bin/Debug/net48/bomb/<mã đạn>.bomb`, đọc bằng `Tile(string, bool)`) của bóng 18–31 đào nửa rộng 0,75–1,0 × `Radii` của chính bóng đó, nên vùng sát thương gần bằng miệng hố. Skyline trước SD-09 có vùng sát thương 95 px tính từ chân với mọi vũ khí, gấp 2,0× (Lựu Đạn) đến 5,6× (Pháo) nửa hố, và người chơi thấy trúng xa hố. Người dùng chọn theo DDTank: bán kính sát thương bằng 1,1 × nửa hố, đo tới trục thân, mép 75%. [Luật hiện hành](../rules/health-and-skills.md#vùng-sát-thương-sd-09)
 
 ## 9. Vũ khí và đạo cụ chuẩn để test cơ chế
 

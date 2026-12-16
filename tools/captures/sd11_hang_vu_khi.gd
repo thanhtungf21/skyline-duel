@@ -34,7 +34,7 @@ func _run() -> void:
 			root.get_texture().get_image().save_png("%s/nhan-vat-%d-%d.png" % [out_dir, level, size.x])
 		menu.open("bag")
 		menu.browser.show_page(Profile.load_profile())
-		menu.browser._set_bag_tab("weapons")
+		menu.browser._set_bag_tab("gear")
 		for size in [Vector2i(960, 540), Vector2i(640, 360)]:
 			root.size = size
 			for i in 12:

@@ -514,11 +514,11 @@ HUD dưới có mặt số góc và Bay, thước lực, HP, Thể lực và N�
 | GM-15.4 | Vẫn 150 thể lực, vẫn loại trừ +1, +2, x3, Nộ. Phòng tập không có Bay. |
 | GM-15.5 | ~~Bay đổi chỗ thành công thì lượt chỉ đổi sau khi đáp xong và hoạt ảnh kết thúc (1,18 giây).~~ **Thay 2026-12-16 (phản hồi chơi thử 2026-12-15, người dùng chọn):** như DDTank41 `7fcb552`, máy bay chạm là người bắn đứng ngay ở chỗ mới (`Game.Logic/Phy/Object/SimpleBomb.cs` `BombImp` nhánh `BombType.FLY` → `ActionType.TRANSLATE`; client `Source Flash/src/game/objects/BombAction.as` gọi `Living.transmit`, chỉ đặt lại `pos`) và lượt đổi như mọi phát bắn (`Living.cs` `ShootImp` chờ `LastLifeTimeShoot` chung, không có thời gian riêng cho Bay). Vệt sáng 0,3 giây ở chỗ cũ và chỗ mới, không giữ lượt. Bỏ `settle_hold`, `finish_settle()`, `hold_turn_for_teleport`. Đo trên Đền Gió, 60°, lực 55%, gió 0 (`tools/captures/sd07_toc_do_bay.gd`): điều khiển ghế sau sẵn lúc 5,23 giây → 4,05 giây, phát thường 4,00 giây. |
 
-**Nghiệm thu.** `tests/match_rules_items.gd` → `_check_purchased_teleport`: có Bay ở lượt đầu khi không mua gì; sau khi bắn không dùng lại ngay; ô mua chỉ bị trừ khi còn chờ; bắn bằng ô mua vẫn đặt lại hồi chiêu. Luật: [Bay nội tại và Bay mua kèm](../rules/health-and-skills.md#đạo-cụ). Còn thiếu ảnh render HUD (máy thiếu `xvfb-run`); huy hiệu số lần trên ô Bay đang cộng cả bản nội tại và ô mua.
+**Nghiệm thu.** `tests/match_rules_items.gd` → `_check_purchased_teleport`: có Bay ở lượt đầu khi không mua gì; sau khi bắn không dùng lại ngay; ô mua chỉ bị trừ khi còn chờ; bắn bằng ô mua vẫn đặt lại hồi chiêu. Luật: [Bay nội tại và Bay mua kèm](../rules/health-and-skills.md#đạo-cụ). Ảnh HUD chụp qua màn hình ảo bằng `tools/captures/sd02_hud_bag_slots.gd` (Bay nội tại đang hồi cạnh Bay mua). Từ SD-02 4.3 (2026-12-15), Bay mua là ô túi riêng nên ô F chỉ đếm bản nội tại, không còn cộng ô mua.
 
 ## GM-16 · Hố nông theo mặt nạ DDTank41
 
-**Chốt 2026-12-14, đang làm trên nhánh `sd-11/sam-set-v2`.** Hố tròn trước đây sâu bằng bán kính (nửa hình tròn). Mặt nạ hố của DDTank41 (`Fighting.Service/bin/Debug/net48/bomb/<mã đạn>.bomb`, đọc bằng `Tile(string, bool)`, khoét bằng `Map.Dig` trong `SimpleBomb.BombImp`, repo DDTank41 `7fcb552`) đều là bầu dục dẹt: Sấm Sét 141 rộng 103 × cao 85 (0,83), Pow 151 rộng 92 × cao 68 (0,74), Hạt nhân rộng 245 × cao 195 (0,80). Người dùng duyệt bản nháp hố nông 0,8 so với nhân vật ngày 2026-12-14.
+**Chốt 2026-12-14, đã làm: commit `bd6f20f` (nhánh `sd-11/sam-set-v2`), merge vào `dev`.** Hố tròn trước đây sâu bằng bán kính (nửa hình tròn). Mặt nạ hố của DDTank41 (`Fighting.Service/bin/Debug/net48/bomb/<mã đạn>.bomb`, đọc bằng `Tile(string, bool)`, khoét bằng `Map.Dig` trong `SimpleBomb.BombImp`, repo DDTank41 `7fcb552`) đều là bầu dục dẹt: Sấm Sét 141 rộng 103 × cao 85 (0,83), Pow 151 rộng 92 × cao 68 (0,74), Hạt nhân rộng 245 × cao 195 (0,80). Người dùng duyệt bản nháp hố nông 0,8 so với nhân vật ngày 2026-12-14.
 
 | Mã | Quyết định |
 | --- | --- |
@@ -531,7 +531,7 @@ HUD dưới có mặt số góc và Bay, thước lực, HP, Thể lực và N�
 
 ## GM-17 · Góc, lực và thước lực theo DDTank41
 
-**Chốt 2026-12-15, đang làm trên nhánh `sd-12/gm17-luc-goc` (worktree `../skyline-duel-luc`).** Người dùng duyệt bốn cơ chế và hướng hình A (sát DDTank41). Có thể đổi sang tông Sảnh sau. Nguồn: DDTank41 `7fcb552`, `Source Flash/src/game/view/EnergyView.as`, `game/view/arrow/ArrowView.as`, `game/model/LocalPlayer.as` (`calcBombAngle`), `ddt/manager/GameInSocketOut.as` (`sendGameCMDShoot`), `room/model/WeaponInfo.as`, asset `game.swf` và bố cục `FlashSV1/ui/vietnam/xml/game.xml`.
+**Chốt 2026-12-15, đã làm: commit `945cccb`, merge vào `dev` ở `b4ba839`; sửa góc trên dốc ở `43db66b`.** Người dùng duyệt bốn cơ chế và hướng hình A (sát DDTank41). Có thể đổi sang tông Sảnh sau. Nguồn: DDTank41 `7fcb552`, `Source Flash/src/game/view/EnergyView.as`, `game/view/arrow/ArrowView.as`, `game/model/LocalPlayer.as` (`calcBombAngle`), `ddt/manager/GameInSocketOut.as` (`sendGameCMDShoot`), `room/model/WeaponInfo.as`, asset `game.swf` và bố cục `FlashSV1/ui/vietnam/xml/game.xml`.
 
 | Mã | Quyết định |
 | --- | --- |

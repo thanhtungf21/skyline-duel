@@ -45,7 +45,7 @@ Tham chiếu thao tác Gunny PC và Mobi. Trái/phải di chuyển và đổi h�
 
 ## SD-05 · Dải Tiếp ở giới hạn lượt
 
-**Đã sửa 2026-12-04 · Sẵn sàng commit:** `forecast()` dừng ở giới hạn lượt, kể cả lượt Băng; HUD ẩn ô dư và ẩn cả dải nếu không còn lượt ngắm. Kiểm thử luật, UI smoke và `git diff --check` đạt; đã chụp qua Xvfb ba kích thước và xem lượt 29 ở 1600×900, lượt 30 ở 640×360. Ảnh kiểm tạm ở `captures/2026-12-04/sd05-forecast/` (không commit). Chưa chơi thử web và cảm ứng thực tế; không coi đây là nghiệm thu phát hành.
+**Đã sửa 2026-12-04, commit `3a6aa20`:** `forecast()` dừng ở giới hạn lượt, kể cả lượt Băng; HUD ẩn ô dư và ẩn cả dải nếu không còn lượt ngắm. Kiểm thử luật, UI smoke và `git diff --check` đạt; đã chụp qua Xvfb ba kích thước và xem lượt 29 ở 1600×900, lượt 30 ở 640×360. Ảnh kiểm tạm ở `captures/2026-12-04/sd05-forecast/` (không commit). Chưa chơi thử web và cảm ứng thực tế; không coi đây là nghiệm thu phát hành.
 
 **Hiện tượng:** Render lượt 30 vẫn hiện hai ghế trong dải Tiếp, dù lượt đó giải xong thì trận kết thúc. Ảnh kiểm tạm: `captures/2026-12-04/sd05-render/03-luot-30-1600.png` (không commit). `MatchRules.forecast()` hiện dự báo theo Delay mà chưa giới hạn số lượt còn lại; HUD đọc kết quả tại `_refresh_forecast()`.
 

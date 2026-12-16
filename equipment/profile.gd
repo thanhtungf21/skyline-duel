@@ -281,6 +281,32 @@ static func _set_reduced_motion(profile: Dictionary, enabled: bool) -> Error:
 	return OK
 
 
+## Slots the player hides on the figure (SD-11, Túi): the gear stays worn and keeps its stats, only the
+## look changes. Kept even while the slot is empty, so gear put on later is hidden at once.
+const HIDEABLE_SLOTS := ["hat", "glasses", "outfit", "wing"]
+
+
+static func hidden_slots(profile: Dictionary) -> PackedStringArray:
+	var hidden := PackedStringArray()
+	for slot: Variant in profile.get("hidden_slots", []):
+		if slot is String and slot in HIDEABLE_SLOTS and not hidden.has(slot):
+			hidden.append(slot)
+	return hidden
+
+
+static func save_hidden_slots(hidden: PackedStringArray) -> Error:
+	return update(_set_hidden_slots.bind(hidden))
+
+
+static func _set_hidden_slots(profile: Dictionary, hidden: PackedStringArray) -> Error:
+	var kept: Array[String] = []
+	for slot in HIDEABLE_SLOTS:
+		if hidden.has(slot):
+			kept.append(slot)
+	profile.hidden_slots = kept
+	return OK
+
+
 static func new_item(item_id: String) -> Dictionary:
 	return {"instance_id": new_id(), "item_id": item_id}
 

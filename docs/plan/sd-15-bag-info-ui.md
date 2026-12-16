@@ -12,6 +12,7 @@ Kế hoạch sửa giao diện Túi (`ui/equipment.gd`) và trang Nhân vật (`
 - [Pha C · Tùy chọn sau chơi thử](#pha-c--tùy-chọn-sau-chơi-thử)
 - [Pha D · Trang thông tin cá nhân theo concept Gunny](#pha-d--trang-thông-tin-cá-nhân-theo-concept-gunny)
 - [Pha E · 16 ô đeo và styling ô theo concept Gunny rõ nét](#pha-e--16-ô-đeo-và-styling-ô-theo-concept-gunny-rõ-nét)
+- [Pha F · Cả cửa sổ theo số đo concept 02 và công tắc Ẩn](#pha-f--cả-cửa-sổ-theo-số-đo-concept-02-và-công-tắc-ẩn)
 - [Kiểm tra cuối và tài liệu cần cập nhật](#kiểm-tra-cuối-và-tài-liệu-cần-cập-nhật)
 
 ## Mục tiêu và phạm vi
@@ -509,6 +510,59 @@ Xóa bố cục 6 ô cũ, kịch bản chụp concept tạm `tools/captures/sd15
 Không commit. Báo tệp đã đổi, ảnh chụp, chỗ lệch so với concept, chờ duyệt.
 ```
 
+## Pha F · Cả cửa sổ theo số đo concept 02 và công tắc Ẩn
+
+Ngày 2026-12-16, nhánh `sd-15/tui-theo-concept`. Người dùng thấy Túi Pha E chưa giống concept [02](../../tham-chieu/sd-15/02-gunny-tui-o-trang-bi-ro.jpg) và cần chỗ đặt công tắc Ẩn của SD-11. Đo lại cả cửa sổ rồi chọn **phương án 2: làm lại cả cửa sổ theo số đo concept**. Khung bố cục được duyệt, kèm yêu cầu làm đẹp: bo góc, làm mịn, hoạt ảnh tương tác, màu, chữ.
+
+### F1 · Số đo Pha E so với concept
+
+| Chỗ | Pha E | Concept 02 | Lệch |
+| --- | --- | --- | --- |
+| Tỉ lệ cửa sổ | 928×474 (1,96) | 705×435 (1,62) | Pha E bè ngang, lưới và tab dọc cách xa khu trái |
+| Hàng ô giữa | Thấp hơn khối ô nửa hàng, cách xa khối | Sát đáy khối ô trái, phải | Nhân vật thấp hơn, đầu ở ngang hàng 2 |
+| EXP | 55% bề ngang tấm | 37% | EXP Pha E dài, không còn chỗ cho khối Ẩn |
+| Khối Ẩn | Không có | 4 ô tích dưới khối ô phải | Thiếu |
+| Tấm chỉ số | 23% chiều cao tấm | 29% | Gần đúng sau khi bỏ dòng thừa |
+| Lưới | 7 cột, có ô tìm và chip lọc | 7×7, không tìm và lọc | Thừa tìm và lọc |
+| Tab kho | Trang phục, Vũ khí, Đạo cụ | Trang bị, Đạo cụ, Thời trang | Sai cách chia |
+| Chân lưới | Ví 3 ô một hàng và Sắp xếp | Ví 2×2 và 4 nút 2×2 | Thiếu ba nút |
+| Hàng tab trên | Không có | 9 tab | Thiếu |
+
+Ảnh đo ở `captures/2026-12-16/an-trang-phuc/do-bo-cuc/`; khung bố cục đã duyệt ở `captures/2026-12-16/an-trang-phuc/bo-cuc-moi/wireframe-960.png`.
+
+### F2 · Quyết định
+
+| Câu hỏi | Chọn |
+| --- | --- |
+| Hàng tab trên | Đủ 9 tab. Chỉ Thông tin cá nhân mở; tab khác bấm thì báo "… sắp có" ở thanh đầu. Bỏ nút "Ẩn" xám trên hàng tab vì khối Ẩn đã làm việc đó. |
+| Dải tên | Hai hàng: Danh hiệu, tên, Xếp hạng; Hội, Chức vụ, Công trạng. Ô chưa có dữ liệu ghi "—" và tooltip "Sắp có". Huy hiệu cấp tròn ở góc phải. |
+| Kho | Bỏ ô tìm và chip lọc. Tab như Gunny: **Trang bị** là vũ khí và món có chỉ số (`stat_gear`: mũ có chỉ số, áo), **Đạo cụ** là đá, hòm, thẻ, nguyên liệu, thư nhiệm vụ rồi thẻ xem đạo cụ trận, **Thời trang** là món chỉ đổi hình (`cosmetic`: kính, tóc, Set, mũ thời trang). |
+| Chân lưới | Ví 2×2: Vàng, Xu, Xu khóa, một ô trống. Nút 2×2: Sắp xếp chạy được; Cất, Trả phí, Bán khóa xám, tooltip "Sắp có". |
+| Cỡ chữ và nút | Sàn chữ 10 px ở 960×540; nút gọn 17–23 px như concept, chỉ trên PC. Thay Q4 (15/13 px, nút 30 px) cho cửa sổ Túi; menu nổi của món giữ nút 30–32 px. |
+
+### F3 · Công tắc Ẩn (SD-11)
+
+- Bốn ô tích Mũ, Kính, Set, Cánh dưới khối ô phải. Bấm là lưu ngay vào `hidden_slots` của hồ sơ (`Profile.save_hidden_slots`), không có nút Lưu.
+- Chỉ đổi hình, giữ chỉ số và Lực chiến. Áp cho nhân vật trong Túi, thẻ Nhân vật, ghế Phòng chờ, ảnh chân dung HUD và nhân vật trong trận. Phòng thử đồ ở Cửa hàng không áp.
+- Ẩn Mũ không ẩn mũ đi kèm Set, vì Set là một thiết kế trọn bộ. Ẩn Set thì hiện áo, tóc, mũ, kính bên dưới; chưa mặc áo thì hiện áo mặc định.
+- Tích được cả khi ô trống. Cờ giữ nguyên, nên món mặc sau đó bị ẩn ngay. Cánh chưa có món nhưng ô tích vẫn lưu.
+- Tooltip: "Chỉ ẩn hình, giữ chỉ số"; tooltip Mũ thêm "Mũ đi kèm Set vẫn hiện". Dùng được bằng Tab và Space.
+
+### F4 · Làm đẹp
+
+- Bo góc và làm mịn: mọi khung dùng `K.box` (bo 4–9 px, `anti_aliasing`). Huy hiệu cấp vẽ hình tròn có viền, bóng đổ và lớp bóng sáng.
+- Màu: thêm tông `bark` (gỗ sẫm) trong `ui/wood_kit.gd` cho tab chưa chọn; tab chọn là `red`. Thanh tiêu đề gỗ đậm có chỉ vàng, dải tab đỏ.
+- Chữ: Baloo ExtraBold (`K.FONT`) cho mọi nhãn; tên 14 px, nhãn 10–12 px, số trong tấm chỉ số có viền nâu.
+- Hoạt ảnh: ô lưới phóng 1,08 và ô đeo 1,06 khi trỏ chuột (120 ms vào, 100 ms ra, `hover_lift`); nút co 0,96 khi nhấn (`K.press_motion`); ô tích lớn dần có nảy nhẹ (180 ms, `TRANS_BACK`), bỏ tích 120 ms; menu món nở từ cạnh ô (120 ms); đổi tab kho thì lưới hiện dần (160 ms); mở Túi thì cửa sổ từ 0,97 lớn lên và rõ dần (180 ms).
+
+### F5 · Code
+
+- `ui/equipment.gd`: cửa sổ `BAG_WINDOW` 768×474 ở x 96. Hàm `_c(x0, y0, x1, y1)` đổi số đo concept sang tọa độ cửa sổ (×474/435). Dựng theo vùng: `_build_bag` (thanh đầu, 9 tab, lưới, tab kho, chân), `_build_fitting`, `_build_name_band`, `_build_hide_block`, `_build_detail`, `_build_wallet`. Tab kho theo `_tab_of(definition)`. Bỏ `_build_filters`, `_add_search`, `_set_filter`, `_set_query`, `category`, `query`.
+- `equipment/profile.gd`: `HIDEABLE_SLOTS`, `hidden_slots(profile)`, `save_hidden_slots(hidden)`.
+- `equipment/avatar_rig.gd`: `HIDEABLE` thêm `outfit`, `wing`; bỏ dòng ẩn mũ của Set.
+- `ui/hub.gd` (`fighter_hidden`), `battle/arena.gd`, `ui/match_hud.gd` (`configure(..., hidden)`), `ui/player_menu.gd`: gán `rig.hidden`.
+- Test: `tests/bag_hide_slots.gd` (mới), `tests/ui_smoke.gd` và `tests/combat_item_gallery.gd` theo tab mới. Kịch bản chụp `tools/captures/sd15_tui_ingame.gd` chụp ba tab, khối Ẩn và tooltip; bỏ `tools/captures/sd15_bag_info.gd` của Pha D.
+
 ## Kiểm tra cuối và tài liệu cần cập nhật
 
 - [x] `godot --headless --path . --script res://tests/ui_smoke.gd` đạt.
@@ -535,3 +589,4 @@ Không commit. Báo tệp đã đổi, ảnh chụp, chỗ lệch so với conce
 | 2026-12-04 | Q6 | Ba tab dùng navy đậm của tab Nhân vật. | Làm ở C3. |
 | 2026-12-07 | Pha D | Làm lại cả cửa sổ Túi theo bố cục concept Gunny (5 điểm), bỏ Ma công, Ma kháng. | Vòng hào quang quanh nhân vật để dành cho hiệu ứng đẳng cấp trang bị; đã làm 2026-12-09 ở SD-11 (hạng vũ khí +4, +8, +12). |
 | 2026-12-07 | D9 | Bỏ bản nháp thử đồ, Hoàn tác và Lưu: mặc là lưu ngay như Gunny. | So sánh trước khi mặc đã có ở hộp chi tiết và ▲▼ theo món đang chọn. |
+| 2026-12-16 | Pha F | Làm lại cả cửa sổ theo số đo concept 02: 9 tab, dải tên hai hàng, lưới 7×7 không tìm và lọc, tab Trang bị / Đạo cụ / Thời trang, chân 2×2, khối Ẩn. | Sàn chữ 10 px, nút gọn 17–23 px thay Q4 cho cửa sổ Túi. [Pha F](#pha-f--cả-cửa-sổ-theo-số-đo-concept-02-và-công-tắc-ẩn) |

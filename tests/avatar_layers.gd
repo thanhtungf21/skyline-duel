@@ -126,7 +126,8 @@ func _check_authored_profiles() -> void:
 			"%s shows its own head in the bag and the arena" % outfit)
 		var rig := BattleRig.new(gear)
 		rig.hidden.append("hat")
-		_check(rig._profile_look().hat == 0, "Hiding hats also hides the cap of %s" % outfit)
+		# SD-11 (2026-12-16): a Set is one designed look, so hiding hats keeps the Set's own hat.
+		_check(rig._profile_look().hat == sets[outfit].hat, "Hiding hats leaves the cap of %s" % outfit)
 	_check(Rig.new(covered)._profile_look() == {"body": 0, "hat": 5, "hair": 1, "glasses": 2},
 		"Without a Set the saved head pieces show again")
 	_check(BattleRig.profile_ground_frame(0.0) == 0 and BattleRig.profile_ground_frame(0.55) == 1

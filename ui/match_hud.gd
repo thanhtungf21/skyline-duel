@@ -714,10 +714,13 @@ func _refresh_turn_count(state: Rules, aiming: bool) -> void:
 
 
 ## Switch the HUD between the 1v1 layout and the practice range layout.
-func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Dictionary]) -> void:
+func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Dictionary],
+		hidden: Array[PackedStringArray] = []) -> void:
 	seat_loadouts = loadouts
 	for seat in range(loadouts.size()):
 		portraits.append(PortraitRig.new(Catalog.fitting_look(loadouts[seat]), UI.PLAYERS[seat]))
+		if seat < hidden.size():
+			portraits[-1].hidden = hidden[seat]
 	active_plate.visible = not practice_mode
 	for card in player_cards:
 		card.visible = practice_mode

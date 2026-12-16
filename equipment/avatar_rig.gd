@@ -27,7 +27,7 @@ const REST_ANGLE := 27.0
 ## Depth of the grounded battle sprite along the terrain normal, in battle units.
 const GROUND_SINK := 2.0
 ## Decoration slots that may be hidden, as in Gunny's hide-hat and hide-glasses switches.
-const HIDEABLE := ["hat", "glasses"]
+const HIDEABLE := ["hat", "glasses", "outfit", "wing"]
 
 const BREATH_PERIOD := 3.2
 const STEP_PERIOD := 0.3
@@ -511,10 +511,11 @@ func _profile_look() -> Dictionary:
 		for slot: String in HIDEABLE:
 			if slot in hidden:
 				visible.erase(slot)
+	# A hidden Set shows the garments under it; with no shirt worn, the default one as fitting_look does.
+	if "outfit" in hidden and not visible.has("shirt"):
+		visible.merge(Catalog.clothing_parts("shirt_pilot"))
+	# A Set is its own designed look (SD-11, 2026-12-16): hiding hats leaves the Set's own hat on.
 	var look := ProfileArt.look(visible)
-	# A Set brings its own hat, so the player's choice to hide hats covers it too.
-	if not look.is_empty() and "hat" in hidden:
-		look.hat = 0
 	if not look.is_empty() and not show_side_ear:
 		look.show_side_ear = false
 	return look

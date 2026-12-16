@@ -91,7 +91,7 @@ func _run() -> void:
 	lobby.player_menu.open("person")
 	await _both(lobby, "03-nhan-vat")
 	lobby.player_menu.open("bag")
-	lobby.player_menu.browser._set_bag_tab("clothes")
+	lobby.player_menu.browser._set_bag_tab("fashion")
 	await _both(lobby, "04-tui-trang-bi")
 	lobby.queue_free()
 	await process_frame

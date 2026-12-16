@@ -154,6 +154,8 @@ var duel_items_enabled := true
 var purchased_loadouts: Array = []
 var fair_mode := false
 var fighter_loadouts: Array[Dictionary] = []
+## Slots each seat hides on its figure (Túi · Ẩn), set by the room; looks only, stats unchanged.
+var fighter_hidden: Array[PackedStringArray] = [PackedStringArray(), PackedStringArray()]
 
 @onready var hud = $Overlay/HUD
 
@@ -291,7 +293,7 @@ func _ready() -> void:
 	hud.help_opened.connect(_cancel_aim_input)
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.camera_requested.connect(_look_at_point)
-	hud.configure(practice, match_state.items_enabled, fighter_loadouts.duplicate(true))
+	hud.configure(practice, match_state.items_enabled, fighter_loadouts.duplicate(true), fighter_hidden)
 	_refresh_hud()
 
 
@@ -532,6 +534,7 @@ func _make_rigs() -> void:
 	for index in range(2):
 		var look := fighter_loadouts[index].duplicate(true)
 		var rig := Rig.new(Catalog.fitting_look(look), UI.PLAYERS[index], index * 1.3)
+		rig.hidden = fighter_hidden[index] if index < fighter_hidden.size() else PackedStringArray()
 		rigs.append(rig)
 		rig_feet[index] = _feet(index)
 

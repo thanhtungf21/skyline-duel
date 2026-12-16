@@ -45,6 +45,8 @@ const TONES := {
 	"steel": [Color("#6f7477"), Color("#2c3033"), Color("#1c1f21"), LIGHT, Color("#25292b")],
 	"cream": [Color("#f6e7c4"), Color("#9c7a45"), Color("#6e522a"), INK, Color.TRANSPARENT],
 	"dim": [Color("#9c8a6c"), Color("#6c5c42"), Color("#4c402d"), Color("#e4d6ba"), Color.TRANSPARENT],
+	# Dark wood for tabs not chosen (Túi tab row and storage tabs, SD-15 Pha F).
+	"bark": [Color("#7d4a22"), Color("#3f220c"), Color("#2b1606"), Color("#f3ddb0"), Color.TRANSPARENT],
 }
 
 

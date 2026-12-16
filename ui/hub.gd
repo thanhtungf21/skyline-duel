@@ -111,6 +111,8 @@ var fair_mode := false
 var rank_tiers: Array[int] = [0, 0]
 var selected_map := Maps.DEFAULT_MAP
 var fighter_loadouts: Array[Dictionary] = []
+## Slots each seat hides on its figure (Túi · Ẩn); P2 has no bag and hides nothing.
+var fighter_hidden: Array[PackedStringArray] = [PackedStringArray(), PackedStringArray()]
 var purchased_loadouts: Array = [[], []]
 var state: Room
 
@@ -172,8 +174,10 @@ func _ready() -> void:
 	fighter_loadouts[1].weapon = Catalog.DEMO_DEFAULT_WEAPON
 	for index in range(fighter_loadouts.size()):
 		fighter_loadouts[index] = Catalog.demo_loadout(Catalog.playable_loadout(fighter_loadouts[index]))
+	fighter_hidden[0] = Profile.hidden_slots(Profile.load_profile())
 	for player in 2:
 		rigs.append(Rig.new(Catalog.fitting_look(fighter_loadouts[player]), UI.PLAYERS[player], player * 1.3))
+		rigs[player].hidden = fighter_hidden[player]
 	state = Room.new(mode as Room.Kind)
 	var window := Kit.window(self, WINDOW)
 	_build_header(window)
@@ -237,6 +241,8 @@ func _menu_page_changed(page: String) -> void:
 		return
 	fighter_loadouts[0] = Catalog.demo_loadout(Catalog.playable_loadout(Profile.loadout(Profile.load_profile())))
 	rigs[0] = Rig.new(Catalog.fitting_look(fighter_loadouts[0]), UI.PLAYERS[0], 0.0)
+	fighter_hidden[0] = Profile.hidden_slots(Profile.load_profile())
+	rigs[0].hidden = fighter_hidden[0]
 	_refresh_levels()
 	_refresh()
 	if get_viewport().gui_get_focus_owner() == null:
@@ -734,6 +740,7 @@ func _launch() -> void:
 	arena.purchased_loadouts = carried
 	arena.fair_mode = fair_mode
 	arena.fighter_loadouts = fighter_loadouts.duplicate(true)
+	arena.fighter_hidden = fighter_hidden.duplicate()
 	get_tree().change_scene_to_node(arena)
 
 

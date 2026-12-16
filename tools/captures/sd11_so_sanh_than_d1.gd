@@ -95,7 +95,7 @@ func _run() -> void:
 		_redraw(lobby)
 		await _save("02-sanh-%s" % VERSIONS[index][0])
 	lobby.player_menu.open("bag")
-	lobby.player_menu.browser._set_bag_tab("clothes")
+	lobby.player_menu.browser._set_bag_tab("fashion")
 	for index in range(VERSIONS.size()):
 		_use(index)
 		_redraw(lobby)

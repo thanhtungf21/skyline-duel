@@ -6,7 +6,7 @@ enum Skill { GUARD }
 ## FREEZE and TELEPORT replace the bullet. TELEPORT recharges during the match.
 ## DAMAGE_30 / DAMAGE_50 add to the shot's damage multiplier and can be stacked (SD-12 GM-3).
 ## NUCLEAR replaces the bullet with a wide blast and a deep crater, once per match (SD-07 D7).
-enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR, DAMAGE_10, DAMAGE_20, DAMAGE_40 }
+enum Item { PLUS_ONE, PLUS_TWO, TRIPLE, FREEZE, TELEPORT, DAMAGE_30, DAMAGE_50, NUCLEAR, DAMAGE_10, DAMAGE_20, DAMAGE_40, WIND, RAGE_UP }
 enum Ammo { NORMAL, FREEZE, TELEPORT, NUCLEAR }
 
 const Maps = preload("res://battle/duel_map.gd")
@@ -66,7 +66,9 @@ const TELEPORT_MAX_ANGLE := 90.0
 const MAX_STAMINA := 240
 const STAMINA_AGILITY_STEP := 30
 const SKILL_COSTS := [85]
-const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150, 50, 60, 80]
+## WIND (SD-12 GM-8b) is Đổi gió: a bag item for 50 stamina that flips the wind, like DDTank41 VaneSpell.
+## RAGE_UP (GM-8d) is Kích nộ: a bag item for 120 stamina that adds RAGE_UP_POINTS, like DDTank41 AttackUpSpell.
+const ITEM_COSTS := [110, 110, 110, 150, 150, 70, 85, 150, 50, 60, 80, 50, 120]
 const DAMAGE_BONUS := {Item.DAMAGE_10: 0.1, Item.DAMAGE_20: 0.2,
 	Item.DAMAGE_30: 0.3, Item.DAMAGE_40: 0.4, Item.DAMAGE_50: 0.5}
 const ITEM_CHARGES := {Item.FREEZE: 1, Item.NUCLEAR: 1}
@@ -105,10 +107,12 @@ const SPREAD_DEGREES := 6.0
 const SPREAD_SPEED_BUDGET := 0.17
 const GUARD_MULTIPLIER := 0.5
 const FREEZE_TURNS := 2
-## Real turns a thawed player ignores Freeze (SD-12 GM-5.1). 0 while Freeze has one charge per match;
-## raise to 2 (the thawed turn plus the next aim) once GM-8c lets a seat carry several Freeze items.
+## Real turns a thawed player ignores Freeze (SD-12 GM-5.1). Kept at 0 with several Freeze bag slots
+## (GM-8c, 2026-12-16): Freeze on a frozen player resets the ice to FREEZE_TURNS, like DDTank41.
 const FREEZE_IMMUNE_TURNS := 0
 const MAX_RAGE := 100
+## Kích nộ (SD-12 GM-8d): half the bar, as DDTank41 template 10018 adds 100 dander on a 200 bar.
+const RAGE_UP_POINTS := 50
 ## One rage point for every 4 HP lost to the opponent: about two direct hits fill the bar.
 const RAGE_HP_PER_POINT := 4
 const RAGE_DAMAGE_MULTIPLIER := 1.2
@@ -156,8 +160,6 @@ const CRIT_CHANCE_SCALE := 0.30
 const CRIT_ATTACK_FLOOR := 100
 const CRIT_BASE_MULTIPLIER := 1.5
 const CRIT_EXTRA_MULTIPLIER := 0.3
-## Largest product of item, Pow and critical multipliers on one bullet (GM-9.2).
-const DAMAGE_MULT_CAP := 2.5
 ## Luck and attack of a seat whose config sets no crit fields (Fair room, bare configs), so luck stays part of every match (GM-9.5).
 const FAIR_LUCK := 100
 const FAIR_ATTACK := 100
@@ -198,6 +200,10 @@ var walk_spent := 0
 ## Max HP per seat from the seat config (level, Defence and gear, SD-13 LV-2), MAX_HP when unset.
 var max_hp := PackedInt32Array([MAX_HP, MAX_HP])
 var health := PackedInt32Array([MAX_HP, MAX_HP])
+## Team of each seat (SD-12 GM-18): 0 Đội Xanh, 1 Đội Cam, from the seat config "team", else the seat
+## index. The HP bars take their colour from it, as DDTank41 does (GameLiving.as: _HPStrip.setFrame(info.team)).
+## Damage does not read it: in 1v1 the two seats are always on opposite teams.
+var teams := PackedInt32Array([0, 1])
 var stamina := PackedInt32Array([MAX_STAMINA, MAX_STAMINA])
 var guarding := [false, false]
 ## Damage-percentage items selected for the shot being aimed.
@@ -239,6 +245,8 @@ var turn := 1
 var aim_ticks := AIM_TICKS
 ## Signed field wind in HUD units, with a resolution of one tenth.
 var wind := 0.0
+## Đổi gió was used this turn (GM-8b): one flip per turn, since a second would only undo it.
+var wind_flipped := false
 ## Wind from each seat's last playable turn. Frozen skips do not record a new sample.
 var last_aim_wind := PackedFloat32Array([NAN, NAN])
 var phase := Phase.AIM
@@ -311,6 +319,7 @@ func _init(
 	_agility = PackedInt32Array([p1_agility + int(weapons[0].get("agi", 0)), p2_agility + int(weapons[1].get("agi", 0))])
 	for index in range(2):
 		max_hp[index] = maxi(1, int(weapons[index].get("max_hp", MAX_HP)))
+		teams[index] = int(weapons[index].get("team", index))
 	health = max_hp.duplicate()
 	stamina = PackedInt32Array([stamina_cap(0), stamina_cap(1)])
 	if not practice:
@@ -565,14 +574,16 @@ static func crit_multiplier(luck: int) -> float:
 	return CRIT_BASE_MULTIPLIER + CRIT_EXTRA_MULTIPLIER * _luck_share(luck)
 
 
-## Multiplier against the opponent for the active volley. Damage items and Pow add up before
-## multiplying, as Gunny sums percentage bonuses: 1 + Σ items + (Pow − 1).
+## Multiplier against the opponent for the active volley. Damage items add up ("1 + Σ items", as
+## Gunny sums percentage bonuses) and Pow then multiplies that sum like DDTank41: AddWoudSpell adds to
+## CurrentDamagePlus, StuntCommand does CurrentShootMinus *= Ball.Power. x3 and +1/+2 are per-bullet
+## scales (_volley_scale), so the order the items are pressed never changes the result.
 func damage_multiplier(weapon: Dictionary = {}) -> float:
 	var total := 1.0
 	for item in damage_items:
 		total += DAMAGE_BONUS[item]
 	if rage_armed:
-		total += float(weapon.get("pow", RAGE_DAMAGE_MULTIPLIER)) - 1.0
+		total *= float(weapon.get("pow", RAGE_DAMAGE_MULTIPLIER))
 	return total
 
 
@@ -595,7 +606,8 @@ func use_skill(skill: int) -> bool:
 
 
 ## Why an item or Pow cannot be used now. The HUD greys out CONFLICT with a lock and only fades the rest.
-enum Block { NONE, PHASE, OFF, USED, CHARGES, CONFLICT, STAMINA, EMPTY }
+## CALM: Đổi gió with no wind to flip (wind 0, e.g. the rookie wind lock). FULL: Kích nộ on a full bar.
+enum Block { NONE, PHASE, OFF, USED, CHARGES, CONFLICT, STAMINA, EMPTY, CALM, FULL }
 
 
 ## Pow (SD-07 D1–D2, like DDTank41 UseSpecialSkill): spends the whole bar at once and cannot be cancelled.
@@ -639,6 +651,8 @@ func item_used(item: int) -> bool:
 			return item in extra_items
 		Item.TRIPLE:
 			return spread
+		Item.WIND:
+			return wind_flipped
 	if AMMO_ITEMS.has(item):
 		return ammo == AMMO_ITEMS[item]
 	return item in damage_items
@@ -714,6 +728,10 @@ func _item_block(item: int, from_bag: bool) -> Block:
 		return Block.CHARGES
 	if not item_conflicts(item).is_empty():
 		return Block.CONFLICT
+	if item == Item.WIND and roundi(wind * WIND_TENTHS) == 0:
+		return Block.CALM
+	if item == Item.RAGE_UP and rage[active] >= MAX_RAGE:
+		return Block.FULL
 	if stamina[active] < item_cost(item):
 		return Block.STAMINA
 	return Block.NONE
@@ -752,6 +770,9 @@ func item_conflicts(item: int) -> Array[int]:
 				found.append(BUFF_RAGE)
 			if swaps_shot:
 				found.append(ammo_item())
+		Item.WIND, Item.RAGE_UP:
+			# Đổi gió changes the air and Kích nộ the bar, not the shot, so both go with every item and Pow.
+			pass
 		_:
 			if swaps_shot:
 				found.append(ammo_item())
@@ -832,6 +853,10 @@ func _apply_item(item: int, from_bag: bool) -> void:
 			extra_shots += 1 if item == Item.PLUS_ONE else 2
 		Item.TRIPLE:
 			spread = true
+		Item.WIND:
+			_flip_wind()
+		Item.RAGE_UP:
+			_boost_rage()
 		Item.FREEZE, Item.TELEPORT, Item.NUCLEAR:
 			ammo = AMMO_ITEMS[item]
 			if item == Item.TELEPORT:
@@ -1291,7 +1316,8 @@ func _apply_blast(point: Vector2, scale: float, kind: Ammo) -> void:
 		if damage > 0.0 and chance > 0.0 and _crit_rng.randf() < chance:
 			crit[index] = true
 			multiplier *= float(weapon.get("crit_mult", CRIT_BASE_MULTIPLIER))
-		damage *= minf(multiplier, DAMAGE_MULT_CAP)
+		# GM-9.2 (2026-12-16): items, Pow and the critical hit multiply with no cap, like DDTank41 Living.MakeDamage.
+		damage *= multiplier
 		if guarding[index]:
 			damage *= GUARD_MULTIPLIER
 		if practice and roundi(damage) > 0:
@@ -1442,6 +1468,7 @@ func _clear_loadout() -> void:
 	spread = false
 	ammo = Ammo.NORMAL
 	damage_items.clear()
+	wind_flipped = false
 
 
 ## Practice: bring the target back to full HP, clear the counters and roll a new wind.
@@ -1461,6 +1488,24 @@ func reset_target() -> void:
 	has_impact = false
 	_roll_wind()
 	phase = Phase.AIM
+
+
+## SD-12 GM-8b Đổi gió, like DDTank41 VaneSpell (`game.UpdateWind(0f - game.Wind)`): same strength, the other
+## way, at once. The drift target flips too, so later turns keep drifting from the flipped wind. Draws no
+## random number, so the wind sequence stays tied to the seed.
+## Kích nộ fills the bar up to MAX_RAGE. Using it after Pow this turn refills the emptied bar, as in DDTank41.
+func _boost_rage() -> void:
+	var before := rage[active]
+	rage[active] = mini(MAX_RAGE, before + RAGE_UP_POINTS)
+	events.append({"type": "rage_boost", "player": active, "from": before, "to": rage[active]})
+
+
+func _flip_wind() -> void:
+	var before := wind
+	wind = -wind
+	_wind_target = -_wind_target
+	wind_flipped = true
+	events.append({"type": "wind_flip", "player": active, "from": before, "to": wind})
 
 
 ## Practice: roll a new wind between shots without touching the counters.

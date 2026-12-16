@@ -14,7 +14,7 @@ Thứ tự tổng thể: **bắn thử thấy vui → chơi trọn một trận 
 | Đang triển khai nền local | [SD-05 — Lượt và trận hoàn chỉnh](sd-05-full-turn.md) · [Cấu hình demo và dữ liệu](sd-05-demo-data.md) | Thêm đồng hồ và luật kết thúc song song SD-08. Duyệt [bò, quay hướng và nằm bắn](sd-05-full-turn.md#tư-thế-nhìn-ngang-bò-và-nằm-bắn). Khóa cấu trúc dữ liệu sau chơi thử 2. |
 | Thiết kế đã duyệt | [SD-08 đến SD-10 — Delay, địa hình bị phá, chỉ số](sd-08-gunny-core-systems.md) · [Chỉ số SD-10](sd-10-stats.md) | Làm Delay → thử hố trên Bến Mây và dựng mặt nạ → thêm khung chỉ số và bộ mẫu. Trước khi dựng mặt nạ, [bọc giao diện địa hình](sd-09-terrain-interface.md) để thay ruột mà không đụng luật. |
 | Sau khi có Delay và hố nổ | [SD-07 — Đạo cụ trận](sd-07-items.md) | Đưa Băng và Nộ về luật đã duyệt. Đo lại giá từng món với cấu hình bật/tắt rồi hoàn tất chơi thử 2. |
-| Đang phân tích | [SD-12 — Chuyển cơ chế trận theo Gunny](sd-12-gunny-mechanics.md) | Chốt câu hỏi từng task GM-1 đến GM-8. Làm Delay (GM-1) trước, sau đó mới tới giá đạo cụ, tăng sát thương, Nộ, Băng, HP, di chuyển và danh mục đạo cụ. Thay một phần quyết định của SD-07 và SD-08. |
+| Đã làm, chờ chơi thử | [SD-12 — Chuyển cơ chế trận theo Gunny](sd-12-gunny-mechanics.md) | GM-1 đến GM-5, GM-7 đến GM-18 đã làm (GM-6 chuyển sang SD-13). Còn mở: giới hạn độ nghiêng thân và tốc độ khung của GM-17, cân bằng sau chơi thử. Luật 2v2 (GM-18.5–18.8) đã chốt, chờ mở chế độ đội. Thay một phần quyết định của SD-07 và SD-08. |
 | Đang phân tích | [SD-13 — Cấp, kinh nghiệm và HP nhân vật](sd-13-level-and-hp.md) | Cấp 1–50, kinh nghiệm sau trận 1v1 và HP gốc theo cấp chép từ bảng DDTank (500 → 5.650). Đã chốt L1–L7, làm LV-1 đến LV-5. Thay phần HP theo cấp của SD-12 GM-6. |
 | Bản local | [SD-14 — Bảng quản trị bản debug](sd-14-admin-panel.md) | Ctrl+Shift+D ở Sảnh: tiền tệ, cấp, chỉ số thêm, đá, cường hóa. Chỉ bản debug, quản trị online để phía máy chủ. |
 | Sau SD-11 bản local | [SD-15 — Túi, trang bị và chỉ số theo Gunny 4.1](sd-15-bag-info-ui.md) | Pha A sửa lỗi và hiện chênh lệch, Pha B gộp Nhân vật vào Túi theo bố cục DDTank41, Pha C tùy chọn sau chơi thử. Pha A, B, kiểm tra cuối và C3 xong; Q1–Q6 đã chốt. Còn chơi thử tay, rồi quyết C1, C2. |
@@ -79,7 +79,7 @@ Phạm vi bản ra mắt nhỏ: phòng tập, phòng đấu bằng mã, 2 bản 
 
 Các chỉ số theo dõi từ alpha: tỷ lệ hoàn thành trận, mất kết nối, bỏ trận, tỷ lệ thắng của người đi trước và tỷ lệ thắng theo vị trí xuất phát trên từng bản đồ. Bắt đầu ghi sự kiện trận từ SD-06 để có dữ liệu khi cần.
 
-Sau khi PvP 1v1 ổn định, mở rộng theo thứ tự: ghép trận tự động → xếp hạng → đấu đội 2v2 → nhiệm vụ và tiến trình → trang bị, sự kiện hoặc PvE. Ghép trận chỉ có ích khi đủ người online cùng lúc. Trang bị thay đổi chỉ số nên đến sau khi có dữ liệu cân bằng của trận cơ bản. Thời trang và nhân vật ghép lớp không đổi số nên có thể làm trước. [Kế hoạch SD-11](sd-11-equipment.md)
+Sau khi PvP 1v1 ổn định, mở rộng theo thứ tự: ghép trận tự động → xếp hạng → đấu đội 2v2 ([luật sát thương đã chốt](sd-12-gunny-mechanics.md#luật-sát-thương-2v2)) → nhiệm vụ và tiến trình → trang bị, sự kiện hoặc PvE. Ghép trận chỉ có ích khi đủ người online cùng lúc. Trang bị thay đổi chỉ số nên đến sau khi có dữ liệu cân bằng của trận cơ bản. Thời trang và nhân vật ghép lớp không đổi số nên có thể làm trước. [Kế hoạch SD-11](sd-11-equipment.md)
 
 ## Khi mở rộng phạm vi
 

@@ -70,7 +70,7 @@ const GAUGE_INK := Color("#e3eff4")
 const GAUGE_MUTED := Color("#abcedc")
 const DAMAGE_ITEMS := [Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_50,
 	Rules.Item.DAMAGE_10, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_40]
-const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%"]
+const ITEM_TITLES := ["+1", "+2", "x3", "Băng", "Bay", "+30%", "+50%", "Hạt nhân", "+10%", "+20%", "+40%", "Đổi gió", "Kích nộ"]
 ## The same order drives the right-hand column and digits 1 through 8.
 const COMBAT_ORDER := [Rules.Item.PLUS_TWO, Rules.Item.TRIPLE, Rules.Item.PLUS_ONE,
 	Rules.Item.DAMAGE_50, Rules.Item.DAMAGE_40, Rules.Item.DAMAGE_30, Rules.Item.DAMAGE_20, Rules.Item.DAMAGE_10]
@@ -162,6 +162,11 @@ const ITEM_EFFECTS := [
 	"",
 	"",
 	"Nổ lớn: vùng sát thương rộng gấp 1,75, khoét hố 90 px, có thể làm rơi khỏi sân. Tự trúng nếu đứng gần",
+	"",
+	"",
+	"",
+	"Đảo hướng gió ngay, giữ nguyên sức gió. Mỗi lượt đổi 1 lần, không dùng khi lặng gió",
+	"+50 Nộ ngay, tối đa 100. Không dùng khi Nộ đã đầy",
 ]
 
 var hp_labels: Array[Label] = []
@@ -209,6 +214,8 @@ var active_seat := 0
 var seat_tokens: Array[Panel] = []
 var seat_frames: Array[Control] = []
 var seat_hp_bars: Array[ProgressBar] = []
+## "P1"/"P2" tags under the seat portraits, coloured by team (SD-12 GM-18).
+var seat_tags: Array[Label] = []
 var seat_hp_labels: Array[Label] = []
 var seat_highlight := -1
 var turn_panel: Panel
@@ -401,7 +408,9 @@ func _ready() -> void:
 		var face := _portrait_frame(token)
 		face.draw.connect(_draw_portrait.bind(face, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
-		_centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat]).text = "P%d" % (seat + 1)
+		var tag := _centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat])
+		tag.text = "P%d" % (seat + 1)
+		seat_tags.append(tag)
 		token.mouse_filter = Control.MOUSE_FILTER_PASS
 		seat_tokens.append(token)
 		var seat_frame := Control.new()
@@ -713,10 +722,22 @@ func _refresh_turn_count(state: Rules, aiming: bool) -> void:
 		turn_count_label.text = "Lượt %d/%d" % [state.turn, Rules.MAX_TURNS]
 
 
+## HP bars and seat tags take the team colour (SD-12 GM-18), as DDTank41 colours its HP strip by team.
+func _apply_teams(teams: PackedInt32Array) -> void:
+	for seat in range(mini(teams.size(), 2)):
+		var color: Color = UI.TEAMS[teams[seat]]
+		for bars: Array[ProgressBar] in [hp_bars, seat_hp_bars]:
+			if seat < bars.size():
+				bars[seat].add_theme_stylebox_override("fill", UI.panel_style(color, Color.TRANSPARENT, 4))
+		if seat < seat_tags.size():
+			seat_tags[seat].add_theme_color_override("font_color", color)
+
+
 ## Switch the HUD between the 1v1 layout and the practice range layout.
 func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Dictionary],
-		hidden: Array[PackedStringArray] = []) -> void:
+		hidden: Array[PackedStringArray] = [], teams := PackedInt32Array([0, 1])) -> void:
 	seat_loadouts = loadouts
+	_apply_teams(teams)
 	for seat in range(loadouts.size()):
 		portraits.append(PortraitRig.new(Catalog.fitting_look(loadouts[seat]), UI.PLAYERS[seat]))
 		if seat < hidden.size():
@@ -1638,6 +1659,10 @@ func _block_text(state: Rules, item: int, block: Rules.Block) -> String:
 			return "Đang tắt trong phòng này."
 		Rules.Block.PHASE:
 			return "Chỉ dùng khi đang ngắm."
+		Rules.Block.CALM:
+			return "Đang lặng gió, không có gió để đổi."
+		Rules.Block.FULL:
+			return "Nộ đã đầy."
 	if state.item_uses(item) == 1:
 		return "Đã dùng 1 lần, dùng thêm được 1 lần."
 	return ""

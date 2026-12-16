@@ -38,6 +38,7 @@ func _run() -> void:
 	await _check_hit_and_pass()
 	await _check_restart()
 	await _check_different_max()
+	_check_teams()
 	_finish(1 if failed else 0)
 
 
@@ -107,6 +108,34 @@ func _check_restart() -> void:
 	for seat in 2:
 		_check(state.health[seat] == state.max_hp[seat], "Restart heals P%d" % (seat + 1))
 	_check_cluster("After a restart")
+
+
+## SD-12 GM-18: HP bars and seat tags take the team colour, like DDTank41's HP strip. Seats default to
+## their own team; a "team" in the seat config moves them, and the HUD follows.
+func _check_teams() -> void:
+	var hud: Hud = arena.hud
+	var UI = load("res://ui/duel_ui.gd")
+	_check(arena.match_state.teams == PackedInt32Array([0, 1]), "Without a room team, P1 is Đội Xanh and P2 Đội Cam")
+	_check_team_colours("Default teams", [0, 1])
+	var configs: Array[Dictionary] = [{"team": 1}, {"team": 0}]
+	var swapped := Rules.new(7, arena.match_state.map_id, false, true, 0, 0, configs)
+	_check(swapped.teams == PackedInt32Array([1, 0]), "The rules take each seat's team from its config")
+	hud._apply_teams(swapped.teams)
+	_check_team_colours("Swapped teams", [1, 0])
+	hud._apply_teams(arena.match_state.teams)
+	_check(UI.TEAMS[0] != UI.TEAMS[1], "The two teams have different colours")
+
+
+func _check_team_colours(label: String, teams: Array) -> void:
+	var hud: Hud = arena.hud
+	var UI = load("res://ui/duel_ui.gd")
+	for seat in 2:
+		var want: Color = UI.TEAMS[teams[seat]]
+		var fill := hud.seat_hp_bars[seat].get_theme_stylebox("fill") as StyleBoxFlat
+		_check(fill != null and fill.bg_color == want, "%s: P%d top HP bar uses team %d colour" % [label, seat + 1, teams[seat]])
+		var card_fill := hud.hp_bars[seat].get_theme_stylebox("fill") as StyleBoxFlat
+		_check(card_fill != null and card_fill.bg_color == want, "%s: P%d card HP bar uses team %d colour" % [label, seat + 1, teams[seat]])
+		_check(hud.seat_tags[seat].get_theme_color("font_color") == want, "%s: P%d tag uses team %d colour" % [label, seat + 1, teams[seat]])
 
 
 ## Seats with different max HP, fed straight from MatchRules configs.

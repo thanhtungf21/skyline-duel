@@ -32,6 +32,7 @@ func _run() -> void:
 	arena.match_state.wind = 0.0
 	await _frames(2)
 	await _check_match(arena)
+	await _check_restart(arena)
 	arena.queue_free()
 	await _frames(2)
 	_finish(1 if failed else 0)
@@ -188,9 +189,19 @@ func _check(condition: bool, message: String) -> void:
 		push_error("FAIL: " + message)
 
 
+## SD-12 GM-8c: Chơi lại starts with empty bags; bought items are not handed out again.
+func _check_restart(arena: Node) -> void:
+	arena._restart()
+	await _frames(2)
+	var state: Rules = arena.match_state
+	_check(state.bags[0] == [-1, -1, -1] and state.bags[1] == [-1, -1, -1]
+		and arena.hud.bag_empty_labels[0].visible and arena.hud.bag_buttons[0].disabled,
+		"Chơi lại does not hand out the bought items again")
+
+
 func _finish(exit_code: int) -> void:
 	if exit_code == 0:
-		print("PASS: room bag slots, Khiên by Bay, bought Bay apart from F, blocked presses say why (SD-02 4.3)")
+		print("PASS: room bag slots, Khiên by Bay, bought Bay apart from F, blocked presses say why (SD-02 4.3), no refill on Chơi lại (GM-8c)")
 	for path in [Profile.PATH, Profile.BACKUP]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

@@ -16,6 +16,8 @@ const ICONS := {
 	Rules.Item.DAMAGE_20: preload("res://art/items/illustrated/damage_20.png"),
 	Rules.Item.DAMAGE_40: preload("res://art/items/illustrated/damage_40.png"),
 	Rules.Item.NUCLEAR: preload("res://art/items/illustrated/nuclear.png"),
+	Rules.Item.WIND: preload("res://art/items/illustrated/wind.png"),
+	Rules.Item.RAGE_UP: preload("res://art/items/illustrated/rage.png"),
 	GUARD: preload("res://art/items/illustrated/guard.png"),
 }
 
@@ -32,6 +34,8 @@ const COLORS := {
 	Rules.Item.DAMAGE_20: Color("#ffa997"),
 	Rules.Item.DAMAGE_40: Color("#ffc1b5"),
 	Rules.Item.NUCLEAR: Color("#ffb347"),
+	Rules.Item.WIND: Color("#7fe3c4"),
+	Rules.Item.RAGE_UP: Color("#ffcb70"),
 	GUARD: Color("#d0c0ff"),
 }
 

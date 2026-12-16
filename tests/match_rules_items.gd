@@ -46,6 +46,9 @@ func _initialize() -> void:
 	_check_round_aim()
 	_check_teleport()
 	_check_purchased_ammo()
+	_check_wind_flip()
+	_check_bag_rejects()
+	_check_rage_up()
 	_check_freeze()
 	_check_practice()
 	_check_basic_weapons()
@@ -67,7 +70,7 @@ func _initialize() -> void:
 	_check_shot_buffs()
 	_check_reward_balloon()
 	if not failed:
-		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear, shot buffs, reward balloon")
+		print("PASS: power formula, opening turn, wind, item budget, combinations, +1/+2/x3 volleys, x3 convergence, per-round aim, early finish, teleport, freeze, practice items, delay, rage, walking stamina, ground contact, seat HP, critical hits, terrain falls, nuclear, shot buffs, reward balloon, wind flip, bag rejects, rage up")
 	quit(int(failed))
 
 
@@ -389,10 +392,26 @@ func _check_combinations() -> void:
 		and boosted.stamina[0] == Rules.MAX_STAMINA - 155 and is_equal_approx(boosted.damage_multiplier(), 1.8),
 		"+30% and +50% stack additively for 155 stamina")
 	boosted.rage[0] = Rules.MAX_RAGE
-	_check(boosted.use_rage() and is_equal_approx(boosted.damage_multiplier(), 2.0),
-		"Rage adds Pow − 1 to the same multiplier")
+	_check(boosted.use_rage() and is_equal_approx(boosted.damage_multiplier(), 1.8 * Rules.RAGE_DAMAGE_MULTIPLIER),
+		"Pow multiplies the summed damage items like DDTank41 (1.8 x 1.2)")
 	_check(not boosted.use_item(Item.DAMAGE_30) and boosted.stamina[0] == Rules.MAX_STAMINA - 155,
 		"A used damage item cannot be cancelled")
+	# x3 and +% never depend on the order they are pressed (DDTank41's DamagePlus does: x3 first then +50% is 1.0 per bullet).
+	var triple_first := _duel()
+	triple_first.use_item(Item.TRIPLE)
+	triple_first.use_item(Item.DAMAGE_50)
+	var boost_first := _duel()
+	boost_first.use_item(Item.DAMAGE_50)
+	boost_first.use_item(Item.TRIPLE)
+	_resolve(triple_first, HIT)
+	_resolve(boost_first, HIT)
+	_check(triple_first.health == boost_first.health and triple_first.health[1] < Rules.MAX_HP,
+		"x3 then +50% and +50% then x3 deal the same damage")
+	var pow_boost := _duel()
+	pow_boost.use_item(Item.DAMAGE_50)
+	pow_boost.rage[0] = Rules.MAX_RAGE
+	_check(pow_boost.use_rage() and is_equal_approx(pow_boost.damage_multiplier(), 1.5 * Rules.RAGE_DAMAGE_MULTIPLIER),
+		"+50% and Pow multiply to 1.8, not add to 1.7")
 	var paced := _duel()
 	paced.use_item(Item.DAMAGE_50)
 	var paced_delay := paced.turn_delay(0, Rules.ITEM_COSTS[Item.DAMAGE_50])
@@ -711,6 +730,98 @@ func _check_purchased_ammo() -> void:
 
 
 ## Built-in Bay is free with a 2-turn recharge; a bought Bay is a separate bag slot (SD-02 4.3).
+## SD-12 GM-8b Đổi gió: a bag item for 50 stamina that flips the wind like DDTank41 VaneSpell
+## (`UpdateWind(0f - game.Wind)`), once a turn, never in calm air, and without drawing a random number.
+func _check_wind_flip() -> void:
+	var state := _duel()
+	state.set_bags([[Item.WIND, Item.WIND, -1], []])
+	state.delay[1] = 10000
+	state.wind = 2.3
+	var target: int = state._wind_target
+	var rng_state: int = state._rng.state
+	var stamina: int = state.stamina[0]
+	_check(Rules.ITEM_COSTS[Item.WIND] == 50 and state.bag_block(0) == Rules.Block.NONE, "Đổi gió costs 50 and is usable with wind")
+	_check(state.use_bag(0) and is_equal_approx(state.wind, -2.3) and state._wind_target == -target
+		and state.stamina[0] == stamina - 50, "Đổi gió flips the wind and its drift target and spends 50 stamina")
+	_check(state._rng.state == rng_state, "Đổi gió draws no random number, so the wind stays tied to the seed")
+	var flip_events := state.events.filter(func(event: Dictionary) -> bool: return event.type == "wind_flip")
+	_check(flip_events.size() == 1 and is_equal_approx(flip_events[0].from, 2.3) and is_equal_approx(flip_events[0].to, -2.3),
+		"Đổi gió reports the wind before and after")
+	_check(state.bag_block(1) == Rules.Block.USED, "A second Đổi gió in the same turn is blocked (it would undo the first)")
+	state.use_item(Item.DAMAGE_50)
+	_check(state.item_conflicts(Item.WIND).is_empty() and state.ammo == Rules.Ammo.NORMAL
+		and state.damage_items == [Item.DAMAGE_50], "Đổi gió goes with other items and does not change the shot")
+	_resolve(state, HIT)
+	_resolve(state, HIT)
+	_check(state.active == 0 and not state.wind_flipped, "The once-a-turn mark clears on the next turn")
+	state.wind = 0.0
+	_check(state.bag_block(1) == Rules.Block.CALM and not state.use_bag(1), "Đổi gió is blocked in calm air")
+
+
+## SD-12 GM-8c (SD-07 D1): a bag slot refused for stamina or phase keeps its item and the stamina.
+## A second Băng on a frozen player resets the ice to 2 turns with no immunity, like DDTank41.
+func _check_bag_rejects() -> void:
+	var state := _duel()
+	state.set_bags([[Item.FREEZE, Item.FREEZE, Item.WIND], []])
+	state.stamina[0] = Rules.ITEM_COSTS[Item.FREEZE] - 1
+	var before := state.stamina.duplicate()
+	_check(state.bag_block(0) == Rules.Block.STAMINA and not state.use_bag(0) and not state.bag_spent[0][0]
+		and state.stamina == before and state.ammo == Rules.Ammo.NORMAL,
+		"A bag slot short of stamina is refused and keeps its item and the stamina")
+	state.stamina[0] = Rules.MAX_STAMINA
+	state.wind = 1.5
+	state.fire(HIT[0], HIT[1])
+	before = state.stamina.duplicate()
+	_check(state.phase == Rules.Phase.FLIGHT and state.bag_block(2) == Rules.Block.PHASE and not state.use_bag(2)
+		and not state.bag_spent[0][2] and state.stamina == before and is_equal_approx(state.wind, 1.5),
+		"A bag slot is refused in flight and keeps its item, the stamina and the wind")
+
+	var chain := _duel()
+	chain.set_bags([[Item.FREEZE, Item.FREEZE, -1], []])
+	_check(chain.use_bag(0), "The first Băng slot is used")
+	_resolve(chain, HIT)
+	_check(chain.active == 0 and chain.frozen[1] == 1, "The frozen opponent skipped one turn")
+	_check(Rules.FREEZE_IMMUNE_TURNS == 0 and chain.bag_block(1) == Rules.Block.NONE and chain.use_bag(1),
+		"A second Băng slot is usable on the next turn")
+	var events := _resolve(chain, HIT)
+	_check(events.filter(func(event: Dictionary) -> bool: return event.type == "freeze")[0].hit
+		and chain.active == 0 and chain.frozen[1] == 1 and _count(events, "thaw") == 0,
+		"Băng on a frozen player resets the ice to 2 turns with no immunity (DDTank41)")
+
+
+## SD-12 GM-8d Kích nộ: a bag item for 120 stamina that adds 50 to the 100 bar, like DDTank41 AttackUpSpell
+## (template 10018 adds 100 on a 200 bar). It goes with every item and Pow and is refused on a full bar.
+func _check_rage_up() -> void:
+	var state := _duel()
+	state.set_bags([[Item.RAGE_UP, Item.RAGE_UP, Item.RAGE_UP], []])
+	var stamina := state.stamina[0]
+	var rng: int = state._rng.state
+	_check(Rules.ITEM_COSTS[Item.RAGE_UP] == 120 and state.rage[0] == 0 and state.bag_block(0) == Rules.Block.NONE,
+		"Kích nộ costs 120 and is usable on an empty bar")
+	_check(state.use_bag(0) and state.rage[0] == Rules.RAGE_UP_POINTS and state.stamina[0] == stamina - 120
+		and state._rng.state == rng and state.ammo == Rules.Ammo.NORMAL and state.item_conflicts(Item.RAGE_UP).is_empty(),
+		"Kích nộ adds 50 rage, spends 120 stamina and leaves the shot and the RNG alone")
+	var boost := state.take_events().filter(func(event: Dictionary) -> bool: return event.type == "rage_boost")
+	_check(boost.size() == 1 and boost[0].from == 0 and boost[0].to == 50, "Kích nộ reports the bar before and after")
+	if state.stamina[0] >= 120:
+		_check(state.use_bag(1) and state.rage[0] == Rules.MAX_RAGE and state.can_use_rage(),
+			"A second Kích nộ in the same turn fills the bar and Pow is ready at once")
+	else:
+		state.rage[0] = Rules.MAX_RAGE
+	_check(state.bag_block(2) == Rules.Block.FULL and not state.use_bag(2) and not state.bag_spent[0][2],
+		"Kích nộ is refused on a full bar and keeps the slot")
+
+	var capped := _duel()
+	capped.set_bags([[Item.RAGE_UP, -1, -1], []])
+	capped.rage[0] = 80
+	_check(capped.use_bag(0) and capped.rage[0] == Rules.MAX_RAGE, "Kích nộ stops at the 100 cap")
+	var after_pow := _duel()
+	after_pow.set_bags([[Item.RAGE_UP, -1, -1], []])
+	after_pow.rage[0] = Rules.MAX_RAGE
+	_check(after_pow.use_rage() and after_pow.use_bag(0) and after_pow.rage_armed
+		and after_pow.rage[0] == Rules.RAGE_UP_POINTS, "Kích nộ after Pow refills the emptied bar and keeps Pow armed")
+
+
 func _check_purchased_teleport() -> void:
 	var free := _duel()
 	free.purchased_items = true
@@ -1644,12 +1755,13 @@ func _check_crit() -> void:
 		"A critical direct hit at luck 400 takes 220 x 1.60 = 352 HP and flags the target seat")
 	_check(hit.rage[1] == floori(352 / float(Rules.RAGE_HP_PER_POINT)), "The target gains rage from the whole critical damage")
 
-	var capped := _crit_duel({"crit": 1.0, "crit_mult": 1.6, "pow": 1.64})
-	capped.damage_items = [Item.DAMAGE_30, Item.DAMAGE_50]
-	capped.rage_armed = true
-	_direct_blast(capped, 1)
-	_check(capped.health[1] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * Rules.DAMAGE_MULT_CAP),
-		"+30%, +50%, Pow and a critical hit stop at the x2.5 cap")
+	var stacked := _crit_duel({"crit": 1.0, "crit_mult": 1.6, "pow": 1.64})
+	stacked.damage_items = [Item.DAMAGE_30]
+	stacked.rage_armed = true
+	_direct_blast(stacked, 1)
+	var product := (1.0 + 0.3) * 1.64 * 1.6
+	_check(product > 2.5 and stacked.health[1] == Rules.MAX_HP - roundi(Rules.BASE_DAMAGE * product),
+		"+30%, Pow and a critical hit multiply past the old x2.5 cap (GM-9.2: no cap, like DDTank41)")
 
 	var shielded := _crit_duel(always)
 	shielded.guarding[1] = true

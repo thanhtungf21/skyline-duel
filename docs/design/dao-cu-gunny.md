@@ -57,7 +57,7 @@ Các đề xuất chưa được duyệt. Cần đo tổ hợp nhiều viên v�
 
 Người dùng duyệt 25 hình: +1, +2, x3, +10%, +20%, +30%, +40%, +50%, Băng, Bay, Kích nộ, Ẩn thân, Dẫn đường, Hồi máu, Khiên, Đổi gió, Xuyên giáp, Hồi máu nhóm, Ẩn thân nhóm, Hạt nhân, Hút máu, Phong ấn, Phỏng, Khóa góc và Nhược hóa. Tệp dùng trong game nằm ở `art/items/illustrated/`. Tám món đã có luật hiện trong HUD; phòng đấu hiển thị hình năm món +1, +2, x3, Băng và Bay. Trong Túi → Đạo cụ → Trận có thể xem 25 món: các món chưa có luật được ghi “Đang thiết kế” và không phải hàng trong kho. Năm hiệu ứng cuối tham khảo châu báu; chưa xác minh là đạo cụ mua riêng trong Gunny.
 
-Hình Khiên được duyệt có đạn lệch, nhưng luật hiện hành chỉ giảm sát thương, không phản đạn. Ba ô mua kèm và luật vật phẩm hỗ trợ vẫn thuộc GM-8c. Phương án Hạt nhân làm lại đã được duyệt; từ 2026-12-04 món này có luật và hiện trong HUD, phòng 1v1 (D7). Hai món nhóm dành cho chế độ đội chưa có.
+Hình Khiên được duyệt có đạn lệch, nhưng luật hiện hành chỉ giảm sát thương, không phản đạn. Ba ô mua kèm là túi GM-8c (xong 2026-12-16). Phương án Hạt nhân làm lại đã được duyệt; từ 2026-12-04 món này có luật và hiện trong HUD, phòng 1v1 (D7). Hai món nhóm dành cho chế độ đội chưa có.
 
 Nguồn tác dụng và khác biệt phiên bản: [luật Skyline](../rules/health-and-skills.md#đạo-cụ), [Gunny PC](https://gunnypc.vnggames.com/gioi-thieu-2020/gioi-thieu-28/dao-cu-99.html) và [Gunny Mobi](https://gunnymobi.vn/bai-viet/huong-dan/dao-cu.html). Hình là thiết kế mới của Skyline. Chưa kiểm tra render Godot ở 960×540 và 640×360 do môi trường thiếu màn hình ảo.
 

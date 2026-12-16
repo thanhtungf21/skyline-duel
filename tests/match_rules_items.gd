@@ -389,10 +389,26 @@ func _check_combinations() -> void:
 		and boosted.stamina[0] == Rules.MAX_STAMINA - 155 and is_equal_approx(boosted.damage_multiplier(), 1.8),
 		"+30% and +50% stack additively for 155 stamina")
 	boosted.rage[0] = Rules.MAX_RAGE
-	_check(boosted.use_rage() and is_equal_approx(boosted.damage_multiplier(), 2.0),
-		"Rage adds Pow − 1 to the same multiplier")
+	_check(boosted.use_rage() and is_equal_approx(boosted.damage_multiplier(), 1.8 * Rules.RAGE_DAMAGE_MULTIPLIER),
+		"Pow multiplies the summed damage items like DDTank41 (1.8 x 1.2)")
 	_check(not boosted.use_item(Item.DAMAGE_30) and boosted.stamina[0] == Rules.MAX_STAMINA - 155,
 		"A used damage item cannot be cancelled")
+	# x3 and +% never depend on the order they are pressed (DDTank41's DamagePlus does: x3 first then +50% is 1.0 per bullet).
+	var triple_first := _duel()
+	triple_first.use_item(Item.TRIPLE)
+	triple_first.use_item(Item.DAMAGE_50)
+	var boost_first := _duel()
+	boost_first.use_item(Item.DAMAGE_50)
+	boost_first.use_item(Item.TRIPLE)
+	_resolve(triple_first, HIT)
+	_resolve(boost_first, HIT)
+	_check(triple_first.health == boost_first.health and triple_first.health[1] < Rules.MAX_HP,
+		"x3 then +50% and +50% then x3 deal the same damage")
+	var pow_boost := _duel()
+	pow_boost.use_item(Item.DAMAGE_50)
+	pow_boost.rage[0] = Rules.MAX_RAGE
+	_check(pow_boost.use_rage() and is_equal_approx(pow_boost.damage_multiplier(), 1.5 * Rules.RAGE_DAMAGE_MULTIPLIER),
+		"+50% and Pow multiply to 1.8, not add to 1.7")
 	var paced := _duel()
 	paced.use_item(Item.DAMAGE_50)
 	var paced_delay := paced.turn_delay(0, Rules.ITEM_COSTS[Item.DAMAGE_50])

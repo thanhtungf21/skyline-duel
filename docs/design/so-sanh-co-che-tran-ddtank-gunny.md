@@ -116,7 +116,7 @@ Chênh nhiều nhất ở Bay (×4,5) và các mức tăng sát thương nhỏ. 
 - Các mức tăng sát thương lại **cộng** vào `CurrentDamagePlus`, nên thứ tự bấm đổi kết quả: +50% rồi x3 cho `(1 + 0,5) × 0,5 = 0,75`, còn x3 rồi +50% cho `0,5 + 0,5 = 1,0`.
 - Ba viên trong `Living.ShootImp`: viên 0 giữ lực và góc; viên 1 lực ×0,9, góc −5°; viên 2 lực ×1,1, góc +5°. [D `Living.cs:1761`](https://github.com/pnkl1999/DDTank41/blob/7fcb55290e4c7aabd6887d3c1ccd2621b5080924/Game.Logic/Living.cs#L1761)
 
-**So với Skyline.** Skyline chỉ cho một trong +1/+2, mỗi món một lần. +1/+2 tính theo bảng `EXTRA_SHOT_SCALE` cố định, x3 nhân 0,5 riêng, nên không phụ thuộc thứ tự bấm. Ba tia Skyline lệch ±6° và chỉnh vận tốc để rơi cùng chỗ. Nếu muốn mở cho dùng +1/+2 hai lần, phải chốt trần số lượt bắn: DDTank cho tối đa 1 + 2 + 2 = 5 lượt, gunny-online cũng dừng ở 5.
+**So với Skyline.** Skyline chỉ cho một trong +1/+2, mỗi món một lần. +1/+2 tính theo bảng `EXTRA_SHOT_SCALE` cố định, x3 nhân 0,5 riêng, nên không phụ thuộc thứ tự bấm (lệch có chủ ý, chốt 2026-12-16: x3 với +50% luôn ra 0,75 mỗi tia). Pow nhân với tổng `1 + Σ%` như DDTank `StuntCommand` (đổi 2026-12-16). Ba tia Skyline lệch ±6° và chỉnh vận tốc để rơi cùng chỗ. Nếu muốn mở cho dùng +1/+2 hai lần, phải chốt trần số lượt bắn: DDTank cho tối đa 1 + 2 + 2 = 5 lượt, gunny-online cũng dừng ở 5.
 
 ## 4. Đạn Băng (DDTank41)
 

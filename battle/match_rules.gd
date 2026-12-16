@@ -565,14 +565,16 @@ static func crit_multiplier(luck: int) -> float:
 	return CRIT_BASE_MULTIPLIER + CRIT_EXTRA_MULTIPLIER * _luck_share(luck)
 
 
-## Multiplier against the opponent for the active volley. Damage items and Pow add up before
-## multiplying, as Gunny sums percentage bonuses: 1 + Σ items + (Pow − 1).
+## Multiplier against the opponent for the active volley. Damage items add up ("1 + Σ items", as
+## Gunny sums percentage bonuses) and Pow then multiplies that sum like DDTank41: AddWoudSpell adds to
+## CurrentDamagePlus, StuntCommand does CurrentShootMinus *= Ball.Power. x3 and +1/+2 are per-bullet
+## scales (_volley_scale), so the order the items are pressed never changes the result.
 func damage_multiplier(weapon: Dictionary = {}) -> float:
 	var total := 1.0
 	for item in damage_items:
 		total += DAMAGE_BONUS[item]
 	if rage_armed:
-		total += float(weapon.get("pow", RAGE_DAMAGE_MULTIPLIER)) - 1.0
+		total *= float(weapon.get("pow", RAGE_DAMAGE_MULTIPLIER))
 	return total
 
 

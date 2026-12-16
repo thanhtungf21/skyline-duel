@@ -155,7 +155,7 @@ Khi chênh Nhanh lớn (44 so với 275, hoặc 33 so với 429), sau 30 lượt
 
 ## GM-3 · Tăng sát thương thành đạo cụ % (thay kỹ năng Tăng sát thương)
 
-**Đã xong 2026-12-03.** `Item.DAMAGE_30` (70) và `Item.DAMAGE_50` (85), `damage_multiplier() = 1 + Σ% + (Pow − 1)`. Bỏ `Skill.BOOST`, chỉ còn Khiên. Công tắc đạo cụ của phòng không khóa hai món % vì chúng thay kỹ năng cũ. HUD theo phương án A đã duyệt qua ảnh preview: hàng kỹ năng `+30% · 70`, `+50% · 85`, `Khiên · 85`, `Nộ`, phím 1 và 8. Dòng phản hồi ghi hệ số tổng. Phòng tập chỉ hiện +30% ở chỗ nút Tăng cũ.
+**Đã xong 2026-12-03.** `Item.DAMAGE_30` (70) và `Item.DAMAGE_50` (85), `damage_multiplier() = 1 + Σ% + (Pow − 1)`. **Đổi 2026-12-16:** thành `(1 + Σ%) × Pow` như DDTank41 (`StuntCommand`, `AddWoudSpell`); thứ tự bấm x3 và % không ảnh hưởng, xem [luật](../rules/health-and-skills.md#đạo-cụ). Bỏ `Skill.BOOST`, chỉ còn Khiên. Công tắc đạo cụ của phòng không khóa hai món % vì chúng thay kỹ năng cũ. HUD theo phương án A đã duyệt qua ảnh preview: hàng kỹ năng `+30% · 70`, `+50% · 85`, `Khiên · 85`, `Nộ`, phím 1 và 8. Dòng phản hồi ghi hệ số tổng. Phòng tập chỉ hiện +30% ở chỗ nút Tăng cũ.
 
 **Hiện tại.** Kỹ năng phím 1, giá 100, nhân ×1,3. Loại trừ với Nộ và với đạn Băng, Bay.
 

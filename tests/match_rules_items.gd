@@ -781,22 +781,22 @@ func _check_teleport() -> void:
 	_check(state.pass_turn() and state.turn == 3 and state.teleport_turns_left(0) == 0,
 		"Teleport is ready after two match turns even if the other seat plays again")
 
-	var held := _duel()
-	held.hold_turn_for_teleport = true
-	held.use_item(Item.TELEPORT)
-	held.wind = 0.0
-	held.fire(HIT[0], HIT[1])
+	# SD-07 playtest 2026-12-15: like DDTank41 (ActionType.TRANSLATE), the shooter moves on the landing step
+	# and the turn changes on that same step, as after any shot.
+	var instant := _duel()
+	instant.use_item(Item.TELEPORT)
+	instant.wind = 0.0
+	instant.fire(HIT[0], HIT[1])
+	var moved_in_flight := false
 	for step in range(1200):
-		if held.phase != Rules.Phase.FLIGHT or held.settle_hold:
+		if instant.phase != Rules.Phase.FLIGHT:
 			break
-		held.advance_shot()
-	_check(held.settle_hold and held.phase == Rules.Phase.FLIGHT and held.active == 0 and held.feet[0] != Maps.spawn(Maps.DEFAULT_MAP, 0),
-		"A landed Bay keeps the volley open until the front end finishes the animation")
-	for step in range(10):
-		_check(not held.advance_shot() and held.active == 0 and held.turn == 1, "Turn stays with the shooter while Bay is held")
-	_check(held.finish_settle() and held.phase == Rules.Phase.AIM and held.active == 1 and not held.settle_hold,
-		"Finishing the Bay animation changes the turn")
-	_check(not held.finish_settle(), "finish_settle does nothing when no Bay is held")
+		instant.advance_shot()
+		moved_in_flight = moved_in_flight or instant.phase == Rules.Phase.FLIGHT \
+			and instant.feet[0] != Maps.spawn(Maps.DEFAULT_MAP, 0)
+	_check(not moved_in_flight and instant.phase == Rules.Phase.AIM and instant.active == 1
+		and instant.feet[0] != Maps.spawn(Maps.DEFAULT_MAP, 0),
+		"A landed Bay moves the shooter and hands the turn over on the same step")
 
 	var same_spot := _duel()
 	var feet := same_spot.feet[0]

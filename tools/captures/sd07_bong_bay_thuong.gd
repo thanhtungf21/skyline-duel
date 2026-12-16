@@ -70,20 +70,21 @@ func _capture(is_primary: bool) -> void:
 	hud.refresh(rules, arena.angle, arena.power, false, arena.last_shot)
 	await _save("%s-lo-lung" % tag)
 
-	rules.settle_hold = true
 	var picked := false
 	for step in 60:
 		if not rules.has_balloon():
 			picked = true
 			break
-		arena._physics_process(Rules.STEP)
+		if not _lands_next(rules):
+			arena._physics_process(Rules.STEP)
 		arena.camera_center = camera_center
 		arena.position = camera_offset
 	assert(picked, "The shot must fly through the balloon box")
 	var elapsed := 0
 	for ms: int in PICKUP_MS:
 		while elapsed < ms:
-			if not rules.flights.is_empty():
+			# Freeze the bullet just before it lands so the turn stays with P1 for the pickup frames.
+			if not rules.flights.is_empty() and not _lands_next(rules):
 				arena._physics_process(Rules.STEP)
 			var delta := Rules.STEP
 			fx._process(delta)
@@ -97,6 +98,19 @@ func _capture(is_primary: bool) -> void:
 	print("%s free item for P1: %d" % [tag, rules.free_item[0]])
 	arena.queue_free()
 	await process_frame
+
+
+## True when the next flight step would land or leave the field, which ends the volley and the turn.
+func _lands_next(rules: Rules) -> bool:
+	var acceleration := Vector2(rules.wind * Rules.WIND_ACCELERATION, Rules.GRAVITY)
+	for flight: Dictionary in rules.flights:
+		var next: Vector2 = flight.position + Rules._flight_velocity(flight.velocity, acceleration) * Rules.FLIGHT_STEP
+		var from := Vector2(Vector2i(flight.position))
+		var to := Vector2(Vector2i(next))
+		if minf(rules._terrain_hit_distance(from, to, rules.terrain),
+				rules._fighter_hit_distance(from, to, rules._fighter_inverses())) <= 1.0 or rules._outside_field(to):
+			return true
+	return false
 
 
 func _run() -> void:

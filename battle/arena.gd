@@ -156,6 +156,8 @@ var fair_mode := false
 var fighter_loadouts: Array[Dictionary] = []
 ## Slots each seat hides on its figure (Túi · Ẩn), set by the room; looks only, stats unchanged.
 var fighter_hidden: Array[PackedStringArray] = [PackedStringArray(), PackedStringArray()]
+## Team of each seat from the room (SD-12 GM-18), passed to the rules as the seat config "team".
+var fighter_teams := PackedInt32Array([0, 1])
 
 @onready var hud = $Overlay/HUD
 
@@ -293,7 +295,8 @@ func _ready() -> void:
 	hud.help_opened.connect(_cancel_aim_input)
 	hud.reward_requested.connect(_claim_duel_reward)
 	hud.camera_requested.connect(_look_at_point)
-	hud.configure(practice, match_state.items_enabled, fighter_loadouts.duplicate(true), fighter_hidden)
+	hud.configure(practice, match_state.items_enabled, fighter_loadouts.duplicate(true), fighter_hidden,
+		match_state.teams)
 	_refresh_hud()
 
 
@@ -508,6 +511,8 @@ func _start_rules() -> void:
 		# The Fair room keeps catalog combat stats and uses the same body-specific launch point.
 		var config := Economy.weapon_config(fighter_loadouts[seat]) if fair_mode and not practice \
 			else Economy.weapon_combat(profile, fighter_loadouts[seat], level)
+		config = config.duplicate()
+		config.team = fighter_teams[seat] if seat < fighter_teams.size() else seat
 		configs.append(config)
 	if practice:
 		configs[1] = {}
@@ -1388,6 +1393,8 @@ func _draw() -> void:
 			_draw_target(match_state.fighter(1))
 			continue
 		var color: Color = UI.PLAYERS[index]
+		# The badge and HP bar show the team, like DDTank41's HP strip and name (SD-12 GM-18).
+		var team_color: Color = UI.TEAMS[match_state.teams[index]]
 		var alive := match_state.health[index] > 0
 		var current := match_state.active == index
 		var facing := _facing(index)
@@ -1428,9 +1435,9 @@ func _draw() -> void:
 			badge.y -= KNEEL_HUD_RISE
 		draw_circle(badge, 11, Color("#17263c"), true, -1, true)
 		if current and match_state.phase != MatchRules.Phase.FINISHED:
-			draw_arc(badge, 11, 0, TAU, 24, color, 1.5, true)
+			draw_arc(badge, 11, 0, TAU, 24, team_color, 1.5, true)
 		draw_string(ThemeDB.fallback_font, badge + Vector2(-8, 4), "P%d" % (index + 1),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, team_color)
 		if seat_levels[index] > 0:
 			var level_text := "Lv%d" % seat_levels[index]
 			draw_string_outline(ThemeDB.fallback_font, badge + Vector2(14, 4), level_text,
@@ -1445,7 +1452,7 @@ func _draw() -> void:
 		if trail_end > health_bar.size.x + 0.5:
 			draw_rect(Rect2(health_bar.end.x, health_bar.position.y, trail_end - health_bar.size.x, health_bar.size.y),
 				HEALTH_TRAIL_COLOR)
-		draw_rect(health_bar, color)
+		draw_rect(health_bar, team_color)
 
 	_draw_aim_gauge()
 	if match_state.phase == MatchRules.Phase.AIM:

@@ -741,6 +741,10 @@ func _launch() -> void:
 	arena.fair_mode = fair_mode
 	arena.fighter_loadouts = fighter_loadouts.duplicate(true)
 	arena.fighter_hidden = fighter_hidden.duplicate()
+	if mode == Mode.CHALLENGE:
+		# Khiêu chiến seats each player on a team; Trận đơn and Phòng tập keep P1 Đội Xanh, P2 Đội Cam.
+		arena.fighter_teams = PackedInt32Array([Room.team_of(state.seat_of(Room.HOST)),
+			Room.team_of(state.seat_of(Room.GUEST))])
 	get_tree().change_scene_to_node(arena)
 
 

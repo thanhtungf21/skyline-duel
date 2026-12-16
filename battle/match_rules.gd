@@ -198,6 +198,10 @@ var walk_spent := 0
 ## Max HP per seat from the seat config (level, Defence and gear, SD-13 LV-2), MAX_HP when unset.
 var max_hp := PackedInt32Array([MAX_HP, MAX_HP])
 var health := PackedInt32Array([MAX_HP, MAX_HP])
+## Team of each seat (SD-12 GM-18): 0 Đội Xanh, 1 Đội Cam, from the seat config "team", else the seat
+## index. The HP bars take their colour from it, as DDTank41 does (GameLiving.as: _HPStrip.setFrame(info.team)).
+## Damage does not read it: in 1v1 the two seats are always on opposite teams.
+var teams := PackedInt32Array([0, 1])
 var stamina := PackedInt32Array([MAX_STAMINA, MAX_STAMINA])
 var guarding := [false, false]
 ## Damage-percentage items selected for the shot being aimed.
@@ -311,6 +315,7 @@ func _init(
 	_agility = PackedInt32Array([p1_agility + int(weapons[0].get("agi", 0)), p2_agility + int(weapons[1].get("agi", 0))])
 	for index in range(2):
 		max_hp[index] = maxi(1, int(weapons[index].get("max_hp", MAX_HP)))
+		teams[index] = int(weapons[index].get("team", index))
 	health = max_hp.duplicate()
 	stamina = PackedInt32Array([stamina_cap(0), stamina_cap(1)])
 	if not practice:

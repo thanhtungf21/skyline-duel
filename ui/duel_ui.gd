@@ -7,6 +7,9 @@ const EDGE := Color("#405876")
 const P1 := Color("#72e1ce")
 const P2 := Color("#ffc17d")
 const PLAYERS := [P1, P2]
+## In-match team colours for HP bars and seat names (SD-12 GM-18): Đội Xanh, Đội Cam. Lighter than the
+## room chips (RoomKit.TEAMS) so a 4 px bar reads on the dark field; in 1v1 they match the seat colours.
+const TEAMS := [P1, P2]
 
 
 static func panel_style(fill: Color, border: Color, radius := 12) -> StyleBoxFlat:

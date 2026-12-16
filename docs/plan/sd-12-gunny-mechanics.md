@@ -549,3 +549,18 @@ HUD dưới có mặt số góc và Bay, thước lực, HP, Thể lực và N�
 - Ảnh nháp `tools/captures/gm17_thanh_luc.gd` (thay `sd02_hud_goc_luc.gd`) ở 960×540 và 640×360: trống, phát trước và mốc, tích dưới và qua phát trước, đầy, đứng bậc thang Đền Đỉnh Gió.
 
 **Còn mở.** Tốc độ khung của client Flash chưa đọc được từ mã nguồn; 4,0 giây và 25°/giây là giả định. Bậc thang Đền Đỉnh Gió cho thân nghiêng tới 34°, nên đứng trên thang góc 52° bắn ra 87°: cần chơi thử xem có giữ nguyên như DDTank41 hay giới hạn độ nghiêng.
+
+## GM-18 · Thanh máu theo đội
+
+**Làm 2026-12-16 trên nhánh `sd-12/thanh-mau-doi`, merge vào `dev`.** Người dùng chọn tô màu theo đội tuyệt đối như DDTank41 và không ẩn thanh máu của chính mình. Nguồn: DDTank41 `7fcb552`, `Source Flash/src/game/objects/GameLiving.as` (`_HPStrip.setFrame(this.info.team)`, tên `_nickName.setFrame(this.info.team)`). Client chỉ so `selfGamePlayer.team` cho tàng hình và kỹ năng pet, không cho màu thanh máu. `GameLocalPlayer.as` ẩn thanh trên đầu của chính mình; Skyline giữ lại vì hai người chơi chung một màn hình.
+
+| Mã | Quyết định |
+| --- | --- |
+| GM-18.1 | `MatchRules.teams` giữ đội của từng ghế: 0 Đội Xanh, 1 Đội Cam. Lấy từ khóa `team` trong cấu hình ghế, thiếu thì bằng số ghế. Sát thương chưa đọc đội: trận 1v1 luôn có hai ghế ở hai đội. |
+| GM-18.2 | Khiêu chiến truyền đội theo ghế ngồi trong phòng (`Room.team_of`) qua `Arena.fighter_teams`. Trận đơn và Phòng tập giữ P1 Đội Xanh, P2 Đội Cam. |
+| GM-18.3 | Màu đội trong trận là `DuelUI.TEAMS` (sáng hơn chip phòng `RoomKit.TEAMS` để thanh 4 px đọc được trên nền tối). Thanh máu và huy hiệu "P1/P2" trên đầu nhân vật, thanh máu ở cụm ghế trên cùng, thẻ phòng tập và nhãn ghế lấy màu đội. Nhân vật, khiên, nét ngắm và thanh máu dock của người tới lượt giữ nguyên. |
+| GM-18.4 | 1v1 không đổi hình: màu đội trùng màu ghế cũ. Khi mở 2v2, hai đồng đội cùng màu thanh. |
+
+**Kiểm thử.** `tests/hud_seats_hp.gd` → `_check_teams`: đội mặc định, cấu hình ghế đổi đội, thanh máu cụm ghế, thẻ phòng tập và nhãn ghế đổi theo. `match_rules_items`, `ui_smoke` đạt. Chưa chụp render vì 1v1 trùng màu cũ.
+
+**Còn mở.** 2v2 (đang đóng băng) cần luật bắn đồng đội và lượt theo đội. Nếu sau này có máy xem riêng (SD-06), cân nhắc ẩn thanh trên đầu của chính mình như DDTank41.

@@ -313,7 +313,7 @@ Các trường Sấm Sét không có, test bằng món khác:
 | --- | --- |
 | `crater_depth` (hố hình thang) | Lu Gạch |
 | `pow_crater` (Nộ đổi cỡ hố) | Lựu Đạn (1,2), Búa Minotaur (0,8) |
-| Pow ba tia không có `pow_shot_scale` (dùng mặc định 0,52) | Giỏ Đồ |
+| Pow ba tia không có `pow_shot_scale` (dùng mặc định 0,52) | Không món nào; test dùng bản sao Giỏ Đồ đã bỏ trường |
 | `crit`, `attack_multiplier` | Không món nào khai trong catalog; giá trị lấy từ chỉ số nhân vật, dùng món nào cũng được |
 
 **Đạo cụ chuẩn theo nhóm.**

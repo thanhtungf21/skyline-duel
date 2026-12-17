@@ -1057,7 +1057,17 @@ func _check_basic_weapons() -> void:
 	var lightning := Economy.weapon_combat(stock, {"weapon": "weapon_lightning"})
 	_check(is_equal_approx(float(lightning.pow_shot_scale), 0.40) and is_equal_approx(float(grenade.pow), 1.5),
 		"Sấm Sét Pow shells carry 0.40 and Lựu Đạn Pow is ×1.5")
-	state = Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, weapons)
+	# DDTank41 bombconfig 7020 (Giỏ Đồ): Pow ball 411 is Power 0.5 x 3 shells, so each shell lands 0.5 of a normal hit.
+	var fruit_state := Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, weapons)
+	fruit_state.rage[0] = Rules.MAX_RAGE
+	fruit_state.use_rage()
+	fruit_state.fire(45.0, 0.6)
+	_check(is_equal_approx(fruit_state.flights[1].scale * float(fruit.pow), 0.5) and fruit_state.flights.size() == 3,
+		"Each Giỏ Đồ Pow shell carries 0.5 of a normal hit, like DDTank41")
+	var plain := fruit.duplicate()
+	plain.erase("pow_shot_scale")
+	var plain_weapons: Array[Dictionary] = [plain, grenade]
+	state = Rules.new(P1_OPENING_SEED, Maps.DEFAULT_MAP, false, true, 0, 0, plain_weapons)
 	state.rage[0] = Rules.MAX_RAGE
 	state.use_rage()
 	state.fire(45.0, 0.6)

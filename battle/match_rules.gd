@@ -88,6 +88,7 @@ const ROUND_INTERVAL_STEPS := FLIGHT_STEPS_PER_SECOND
 const SPREAD_SCALE := 0.5
 ## Damage share of each bullet of a three-way Pow when the weapon's `pow_shot_scale` is absent.
 ## Pháo and Sấm Sét set 0.40 so a full Pow lands about 1.45× a Lựu Đạn Pow, close to DDTank's 1.38×.
+## Giỏ Đồ sets 0.357 (× pow 1.4 = 0.5 a shell), DDTank41 Power 0.5 × 3 shells (bombconfig 7020, ball 411).
 const POW_SHOT_SCALE := 0.52
 ## A one-shot Pow scales its crater by the weapon's `pow_crater` (default 1). Lựu Đạn sets 1.2,
 ## close to DDTank's Pow Radii 65 against 55. Three-way Pow and the spread item still cut 0.70.

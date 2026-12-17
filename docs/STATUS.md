@@ -127,6 +127,10 @@ Các mục sau là quan sát của người chơi. Cả mười mục đã sửa
 
 ## Bàn giao
 
+- **2026-12-17 · SD-11 · MB-22 · Rà NV0e v2, lộ trình, ảnh duyệt** — NV0e vòng 2 rà: đạt sọ tròn, tròng sáng, ghép thuần; người dùng chốt bộ cân tay. Còn tròng phẳng, mày cụt, vụn tai, mép tay nữ → [brief vá vòng 3](../captures/2026-12-17/chibi-v2/NV0e-V3-BRIEF.md), Codex đang chạy. NV2a thân duyệt (T3r 0,6), đầu NV2a tạm bỏ. Lộ trình chốt: avatar làm trọn trước (NV0e v3 → neo SK1 → NV1 → SK1 bước 0–3), ingame dừng ở dummy; dummy cần thêm mức thân 0,85 và mức giữa để người dùng chọn cỡ trận, cùng lúc chọn xử lý dải máu khi quỳ và đầu trên dốc. 16 ảnh duyệt và rà ở `screenshots/sd-11/chibi-v2/`. Chưa đổi mã game. [Lộ trình](design/chibi-v2.md#lộ-trình) · [Ảnh](design/chibi-v2.md#ảnh-duyệt-và-rà)
+
+- **2026-12-17 · SD-11 · MB-22 · Dummy NV2** — Sáu dáng T3r bọc khối đen trong bản chụp Arena hai sân, ở 960 × 540 và 640 × 360. Hai hướng trên dốc Đền, sàn phẳng và mép toa trên Tàu Mây, hitbox 28 × 42 và điểm phóng thật. Dáng quỳ vượt trần 15,85 đơn vị và áp sát dải máu. `ui_smoke` và `match_rules_items` đạt. Bước tiếp khi ghép art là rà lại đầu NV2b, gốc cổ, thời điểm MB-19/21 và khoảng trống dưới mái. [Phân tích và ảnh](design/chibi-v2.md#dummy-trận-nv2)
+
 - **2026-12-17 · SD-11 · MB-22 · Chốt NV0e vòng 2 cân tay** — Người dùng chọn bản cân tay trên nền NV0d làm bộ nguồn chính diện. Nam và nữ chung mốc đế y1560. Đã trỏ brief NV1 về bộ được chọn. Bước tiếp: đo lại neo đầu SK1. [Bộ đã chốt](../captures/2026-12-17/chibi-v2/out/nv0e-v2-can-tay/GHI-CHU-CONG-A.md)
 
 - **2026-12-17 · SD-11 · MB-22 · NV2a** — Cổng A đã có 12 thân đồ nền và 12 ảnh ghép đầu theo SK1/T3r, RGBA 1400 × 800. Gốc khớp lấy nguyên từ T3r, đáy cách sàn 0–3 px, thân dưới trần hitbox. Còn rà khe hở khuỷu ở nằm chờ và bò, cùng các vùng hụt đường bao vượt 9 px. Chờ duyệt trước lượt ghép Godot. [Tờ và số đo](../captures/2026-12-17/chibi-v2/out/nv2/GHI-CHU-CONG-A.md)

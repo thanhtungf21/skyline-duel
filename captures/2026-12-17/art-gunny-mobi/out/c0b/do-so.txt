@@ -1,0 +1,19 @@
+SD-02 · C0b · Đo HSV trên pixel alpha ≥ 128
+Vàng: H 0,09–0,16, S > 0,5, V > 0,55. Tối: V < 0,25.
+Bão hòa trung vị: loại pixel tối. Cột vàng đếm theo màu, gồm cả ánh lửa.
+HUD hiện tại dùng năm vùng chụp cùng tờ, gồm chữ và nền ảnh Godot.
+V2 dùng nền hiện tại vì C0 chưa có mẫu vẽ lại nền.
+
+Hạng mục      Mức             Pixel     Vàng      Tối   S trung vị
+Sân Đấu       Hiện tại       42,983   19.49%   13.68%       54.32%
+Sân Đấu       V2            556,535   17.32%    2.87%       60.19%
+Sân Đấu       V2.5          561,829   10.84%    0.04%       41.59%
+Xưởng Rèn     Hiện tại       29,324   12.49%   13.20%       66.00%
+Xưởng Rèn     V2            545,890    4.82%   10.76%       68.66%
+Xưởng Rèn     V2.5          559,426    8.47%    0.02%       72.82%
+HUD           Hiện tại      191,500    7.65%    9.11%       35.14%
+HUD           V2            187,895   24.77%   27.43%       86.06%
+HUD           V2.5          203,882   13.10%    8.79%       78.95%
+Nền đảo       Hiện tại    2,016,000    5.68%    5.95%       52.24%
+Nền đảo       V2          2,016,000    5.68%    5.95%       52.24%
+Nền đảo       V2.5        2,016,000    1.81%    1.38%       71.06%

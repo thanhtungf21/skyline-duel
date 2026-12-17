@@ -84,8 +84,9 @@ Mỗi chặng là một brief trong `captures/2026-12-17/art-gunny-mobi/`, đi q
 | Chặng | Việc | Đầu ra chính | Phụ thuộc | Brief | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | C0 | Khóa phong cách v2: 3 mức đậm dần, áp lên 2 công trình và một dải khung HUD, đặt cạnh nhân vật chibi | Tờ so sánh, `style-lock-v2.md` có số đo | — | [C0](../../captures/2026-12-17/art-gunny-mobi/C0-BRIEF.md) | Cổng A đã nộp V1–V3, chưa duyệt ([kết quả rà](#rà-cổng-a-c0)) |
-| C0b | Vòng V2.5: viền mảnh, tô mềm. Thêm mẫu nền đảo, ô kiểm nhân vật phóng to, số đo khớp ảnh | `style-lock-v25.md`, `nen-dao-V25.png`, `kiem-nhan-vat.png` | Rà C0 | [C0b](../../captures/2026-12-17/art-gunny-mobi/C0b-BRIEF.md) | Chờ gửi Codex |
-| C1 | Vẽ lại Sảnh đảo nổi theo v2, giữ id và vị trí 9 công trình | `lobby_map.webp`, `buildings/<id>.png`, `hotspots.json` | C0b duyệt | [C1](../../captures/2026-12-17/art-gunny-mobi/C1-BRIEF.md) | Chưa bắt đầu |
+| C0b | Vòng V2.5: viền mảnh, tô mềm. Thêm mẫu nền đảo, ô kiểm nhân vật phóng to, số đo khớp ảnh | `style-lock-v25.md`, `nen-dao-V25.png`, `kiem-nhan-vat.png` | Rà C0 | [C0b](../../captures/2026-12-17/art-gunny-mobi/C0b-BRIEF.md) | Nền đảo duyệt. Công trình, HUD chưa duyệt ([kết quả rà](#rà-cổng-a-c0b)) |
+| C0c | Sửa trên V2.5: viền ngoài bằng script, nét phân mảng, cổng vòm Sân Đấu về vàng, HUD dày gờ vàng | `style-lock-v25c.md`, công trình và HUD V25c | Rà C0b. Đối chiếu nét với [chibi v2](chibi-v2.md) | [C0c](../../captures/2026-12-17/art-gunny-mobi/C0c-BRIEF.md) | Cổng A đã rà: đạt số đo; chờ chọn đá Sân Đấu và gờ HUD |
+| C1 | Vẽ lại Sảnh đảo nổi theo v2, giữ id và vị trí 9 công trình | `lobby_map.webp`, `buildings/<id>.png`, `hotspots.json` | C0c duyệt (nền theo C0b) | [C1](../../captures/2026-12-17/art-gunny-mobi/C1-BRIEF.md) | Chưa bắt đầu |
 | C2 | Khung HUD Sảnh: khung avatar, thanh ví và nút "+", nút tròn cột phải, khay dock, ô dock, nút Đấu ngay, bảng tên công trình, ổ khóa, tooltip | Mảnh 9 mảnh 2x đủ trạng thái | C0 duyệt. Chạy song song C1 được | [C2](../../captures/2026-12-17/art-gunny-mobi/C2-BRIEF.md) | Chưa bắt đầu |
 | C3 | Icon dock và cột phải theo v2 | 8 icon 128×128, thêm Thư và Cài đặt | C2 qua cổng A | [C3](../../captures/2026-12-17/art-gunny-mobi/C3-BRIEF.md) | Chưa bắt đầu |
 | C4 | Bộ khung cửa sổ ([ui-kit-brief](ui-kit-brief.md)) đổi sang v2, làm Phòng chờ trước, sau đó Túi, Cửa hàng, Xưởng | Mảnh cửa sổ, tấm nền, ô, tab, nút 4 trạng thái | C2 duyệt | [C4](../../captures/2026-12-17/art-gunny-mobi/C4-BRIEF.md) | Chưa bắt đầu |
@@ -101,6 +102,22 @@ Claude rà ngày 2026-12-17, ảnh ở `captures/2026-12-17/art-gunny-mobi/out/c
 - HUD V3 đặt huy hiệu giữa cạnh, khó kéo giãn 9 mảnh.
 
 Người dùng chọn làm thêm vòng V2.5 kèm mẫu nền đảo ([brief C0b](../../captures/2026-12-17/art-gunny-mobi/C0b-BRIEF.md)).
+
+### Rà cổng A C0b
+
+Claude rà ngày 2026-12-17, ảnh ở `captures/2026-12-17/art-gunny-mobi/out/c0b/`. Nộp đủ tệp, không chép hình Gunny, không đính kèm ảnh Gunny vào ImageGen.
+
+| Hạng mục | Số đo (`do-so.txt`) | Kết luận |
+| --- | --- | --- |
+| Nền đảo | Bão hòa trung vị 71% (hiện tại 52%) | **Duyệt hướng.** Cỏ chuyển sáng tối, tán dày ở mép, vách đá nhiều lớp, sương chân vách. Nhãn vẫn đọc được ở 640×360. Đường quanh bãi tập và chân Xưởng xê dịch so với WebP, sửa khi vẽ toàn đảo ở C1 |
+| Xưởng Rèn | Vàng 8,5%, bão hòa 73% | Màu đạt |
+| Sân Đấu | Pixel tối 0,04% (V2 2,87%), vàng 10,8%, bão hòa 42% | **Không đạt.** Mất hẳn viền. Prompt tự đổi cổng vòm vàng thành đá kem, mất dấu hiệu nhận diện và nhạt màu |
+| HUD | Vàng 13,1% (mục tiêu 15–25%) | **Không đạt.** Không viền, gờ vàng mảnh, trông như nhựa. Khung avatar đã có tấm nền và vành trong, hai đầu kéo giãn 9 mảnh được |
+| Nhân vật | — | Chibi viền đậm cạnh công trình không viền như hai game khác nhau |
+
+Prompt có ghi viền mảnh 4–5 px nhưng ImageGen bỏ qua. Vì vậy C0c dựng viền ngoài bằng script.
+
+Cùng ngày người dùng quyết định vẽ lại nhân vật chibi theo Gunny Mobi ([MB-22](chibi-v2.md)). Từ đây nét của Sảnh khớp với khóa nét nhân vật mới (nét mảnh màu theo vật liệu, mất nét ở mép sáng), không khớp với sprite phi công cũ. Người dùng duyệt nền đảo V2.5 và giao [brief C0c](../../captures/2026-12-17/art-gunny-mobi/C0c-BRIEF.md).
 
 Sau C2, Claude gom màu và font vào Theme chung (phương án B của đợt review) để thay `StyleBoxFlat` bằng `StyleBoxTexture` ở một chỗ.
 

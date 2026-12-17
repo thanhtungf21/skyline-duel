@@ -1,0 +1,3359 @@
+{
+  "id": "SD-11 · MB-22 · SK1 · battle",
+  "status": "gate_A",
+  "source_canvas_px": [
+    2172,
+    724
+  ],
+  "axes": "x right, y down. Global angles clockwise from +x. Locals use successive segment frames; hip relative to reversed torso.",
+  "confidence": "2D projected sketches; parts under costume and far limbs estimated; atlas data authoritative for runtime",
+  "concepts": {
+    "nam": {
+      "source": "../nv0/dang-tran-nam-B.png",
+      "poses": {
+        "quy_cho": {
+          "crop_xyxy": [
+            48,
+            99,
+            342,
+            599
+          ],
+          "head_px": {
+            "so": [
+              193,
+              142
+            ],
+            "cam": [
+              249,
+              340
+            ],
+            "trong": [
+              265,
+              277
+            ],
+            "co": [
+              230,
+              347
+            ]
+          },
+          "H_px": 198,
+          "ground_y_px": 584,
+          "silhouette_height_px": 470,
+          "sides": {
+            "near": {
+              "points_px": {
+                "co": [
+                  230,
+                  347
+                ],
+                "vai": [
+                  153,
+                  384
+                ],
+                "khuyu": [
+                  134,
+                  447
+                ],
+                "co_tay": [
+                  163,
+                  479
+                ],
+                "hong": [
+                  203,
+                  478
+                ],
+                "goi": [
+                  179,
+                  541
+                ],
+                "co_chan": [
+                  127,
+                  536
+                ],
+                "mui_giay": [
+                  91,
+                  568
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 133.75,
+                  "H": 0.6755
+                },
+                "vai_khuyu": {
+                  "length": 65.8,
+                  "H": 0.3323
+                },
+                "khuyu_co_tay": {
+                  "length": 43.19,
+                  "H": 0.2181
+                },
+                "hong_goi": {
+                  "length": 67.42,
+                  "H": 0.3405
+                },
+                "goi_co_chan": {
+                  "length": 52.24,
+                  "H": 0.2638
+                },
+                "co_chan_mui_giay": {
+                  "length": 48.17,
+                  "H": 0.2433
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 101.65,
+                "vai_khuyu": 106.78,
+                "khuyu_co_tay": 47.82,
+                "hong_goi": 110.85,
+                "goi_co_chan": -174.51,
+                "co_chan_mui_giay": 138.37
+              },
+              "joint_delta_deg": {
+                "vai": 5.14,
+                "khuyu": -58.97,
+                "hong": -170.79,
+                "goi": 74.64,
+                "co_chan": -47.13
+              }
+            },
+            "far": {
+              "points_px": {
+                "co": [
+                  230,
+                  347
+                ],
+                "vai": [
+                  240,
+                  388
+                ],
+                "khuyu": [
+                  266,
+                  440
+                ],
+                "co_tay": [
+                  281,
+                  479
+                ],
+                "hong": [
+                  242,
+                  478
+                ],
+                "goi": [
+                  280,
+                  541
+                ],
+                "co_chan": [
+                  236,
+                  553
+                ],
+                "mui_giay": [
+                  209,
+                  565
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 131.55,
+                  "H": 0.6644
+                },
+                "vai_khuyu": {
+                  "length": 58.14,
+                  "H": 0.2936
+                },
+                "khuyu_co_tay": {
+                  "length": 41.79,
+                  "H": 0.211
+                },
+                "hong_goi": {
+                  "length": 73.57,
+                  "H": 0.3716
+                },
+                "goi_co_chan": {
+                  "length": 45.61,
+                  "H": 0.2303
+                },
+                "co_chan_mui_giay": {
+                  "length": 29.55,
+                  "H": 0.1492
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 84.77,
+                "vai_khuyu": 63.43,
+                "khuyu_co_tay": 68.96,
+                "hong_goi": 58.9,
+                "goi_co_chan": 164.74,
+                "co_chan_mui_giay": 156.04
+              },
+              "joint_delta_deg": {
+                "vai": -21.33,
+                "khuyu": 5.53,
+                "hong": 154.14,
+                "goi": 105.84,
+                "co_chan": -8.71
+              }
+            }
+          },
+          "head_lean_deg_from_up": -10.23
+        },
+        "bo_a": {
+          "crop_xyxy": [
+            376,
+            249,
+            893,
+            594
+          ],
+          "head_px": {
+            "so": [
+              748,
+              291
+            ],
+            "cam": [
+              807,
+              494
+            ],
+            "trong": [
+              819,
+              429
+            ],
+            "co": [
+              739,
+              486
+            ]
+          },
+          "H_px": 203,
+          "ground_y_px": 584,
+          "silhouette_height_px": 320,
+          "sides": {
+            "near": {
+              "points_px": {
+                "co": [
+                  739,
+                  486
+                ],
+                "vai": [
+                  661,
+                  477
+                ],
+                "khuyu": [
+                  620,
+                  531
+                ],
+                "co_tay": [
+                  661,
+                  555
+                ],
+                "hong": [
+                  562,
+                  471
+                ],
+                "goi": [
+                  526,
+                  538
+                ],
+                "co_chan": [
+                  453,
+                  536
+                ],
+                "mui_giay": [
+                  414,
+                  568
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 177.63,
+                  "H": 0.875
+                },
+                "vai_khuyu": {
+                  "length": 67.8,
+                  "H": 0.334
+                },
+                "khuyu_co_tay": {
+                  "length": 47.51,
+                  "H": 0.234
+                },
+                "hong_goi": {
+                  "length": 76.06,
+                  "H": 0.3747
+                },
+                "goi_co_chan": {
+                  "length": 73.03,
+                  "H": 0.3597
+                },
+                "co_chan_mui_giay": {
+                  "length": 50.45,
+                  "H": 0.2485
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": -175.16,
+                "vai_khuyu": 127.21,
+                "khuyu_co_tay": 30.34,
+                "hong_goi": 118.25,
+                "goi_co_chan": -178.43,
+                "co_chan_mui_giay": 140.63
+              },
+              "joint_delta_deg": {
+                "vai": -57.64,
+                "khuyu": -96.86,
+                "hong": 113.41,
+                "goi": 63.32,
+                "co_chan": -40.94
+              }
+            },
+            "far": {
+              "points_px": {
+                "co": [
+                  739,
+                  486
+                ],
+                "vai": [
+                  722,
+                  482
+                ],
+                "khuyu": [
+                  774,
+                  534
+                ],
+                "co_tay": [
+                  817,
+                  557
+                ],
+                "hong": [
+                  585,
+                  486
+                ],
+                "goi": [
+                  553,
+                  550
+                ],
+                "co_chan": [
+                  477,
+                  550
+                ],
+                "mui_giay": [
+                  447,
+                  570
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 154.0,
+                  "H": 0.7586
+                },
+                "vai_khuyu": {
+                  "length": 73.54,
+                  "H": 0.3623
+                },
+                "khuyu_co_tay": {
+                  "length": 48.76,
+                  "H": 0.2402
+                },
+                "hong_goi": {
+                  "length": 71.55,
+                  "H": 0.3525
+                },
+                "goi_co_chan": {
+                  "length": 76.0,
+                  "H": 0.3744
+                },
+                "co_chan_mui_giay": {
+                  "length": 36.06,
+                  "H": 0.1776
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 180.0,
+                "vai_khuyu": 45.0,
+                "khuyu_co_tay": 28.14,
+                "hong_goi": 116.57,
+                "goi_co_chan": 180.0,
+                "co_chan_mui_giay": 146.31
+              },
+              "joint_delta_deg": {
+                "vai": -135.0,
+                "khuyu": -16.86,
+                "hong": 116.57,
+                "goi": 63.43,
+                "co_chan": -33.69
+              }
+            }
+          },
+          "head_lean_deg_from_up": 2.64
+        },
+        "bo_b": {
+          "crop_xyxy": [
+            944,
+            258,
+            1530,
+            595
+          ],
+          "head_px": {
+            "so": [
+              1347,
+              300
+            ],
+            "cam": [
+              1402,
+              498
+            ],
+            "trong": [
+              1409,
+              435
+            ],
+            "co": [
+              1329,
+              490
+            ]
+          },
+          "H_px": 198,
+          "ground_y_px": 585,
+          "silhouette_height_px": 313,
+          "sides": {
+            "near": {
+              "points_px": {
+                "co": [
+                  1329,
+                  490
+                ],
+                "vai": [
+                  1302,
+                  507
+                ],
+                "khuyu": [
+                  1274,
+                  552
+                ],
+                "co_tay": [
+                  1335,
+                  550
+                ],
+                "hong": [
+                  1163,
+                  465
+                ],
+                "goi": [
+                  1177,
+                  526
+                ],
+                "co_chan": [
+                  1123,
+                  548
+                ],
+                "mui_giay": [
+                  1105,
+                  565
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 167.87,
+                  "H": 0.8478
+                },
+                "vai_khuyu": {
+                  "length": 53.0,
+                  "H": 0.2677
+                },
+                "khuyu_co_tay": {
+                  "length": 61.03,
+                  "H": 0.3082
+                },
+                "hong_goi": {
+                  "length": 62.59,
+                  "H": 0.3161
+                },
+                "goi_co_chan": {
+                  "length": 58.31,
+                  "H": 0.2945
+                },
+                "co_chan_mui_giay": {
+                  "length": 24.76,
+                  "H": 0.125
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": -171.44,
+                "vai_khuyu": 121.89,
+                "khuyu_co_tay": -1.88,
+                "hong_goi": 77.07,
+                "goi_co_chan": 157.83,
+                "co_chan_mui_giay": 136.64
+              },
+              "joint_delta_deg": {
+                "vai": -66.67,
+                "khuyu": -123.77,
+                "hong": 68.51,
+                "goi": 80.76,
+                "co_chan": -21.2
+              }
+            },
+            "far": {
+              "points_px": {
+                "co": [
+                  1329,
+                  490
+                ],
+                "vai": [
+                  1373,
+                  505
+                ],
+                "khuyu": [
+                  1401,
+                  545
+                ],
+                "co_tay": [
+                  1460,
+                  558
+                ],
+                "hong": [
+                  1166,
+                  481
+                ],
+                "goi": [
+                  1070,
+                  527
+                ],
+                "co_chan": [
+                  1006,
+                  535
+                ],
+                "mui_giay": [
+                  980,
+                  561
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 163.25,
+                  "H": 0.8245
+                },
+                "vai_khuyu": {
+                  "length": 48.83,
+                  "H": 0.2466
+                },
+                "khuyu_co_tay": {
+                  "length": 60.42,
+                  "H": 0.3051
+                },
+                "hong_goi": {
+                  "length": 106.45,
+                  "H": 0.5376
+                },
+                "goi_co_chan": {
+                  "length": 64.5,
+                  "H": 0.3257
+                },
+                "co_chan_mui_giay": {
+                  "length": 36.77,
+                  "H": 0.1857
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": -176.84,
+                "vai_khuyu": 55.01,
+                "khuyu_co_tay": 12.43,
+                "hong_goi": 154.4,
+                "goi_co_chan": 172.87,
+                "co_chan_mui_giay": 135.0
+              },
+              "joint_delta_deg": {
+                "vai": -128.15,
+                "khuyu": -42.58,
+                "hong": 151.24,
+                "goi": 18.48,
+                "co_chan": -37.87
+              }
+            }
+          },
+          "head_lean_deg_from_up": 5.41
+        },
+        "nam_cam": {
+          "crop_xyxy": [
+            1587,
+            260,
+            2116,
+            598
+          ],
+          "head_px": {
+            "so": [
+              1951,
+              301
+            ],
+            "cam": [
+              2017,
+              494
+            ],
+            "trong": [
+              2026,
+              432
+            ],
+            "co": [
+              1949,
+              491
+            ]
+          },
+          "H_px": 193,
+          "ground_y_px": 584,
+          "silhouette_height_px": 313,
+          "sides": {
+            "near": {
+              "points_px": {
+                "co": [
+                  1949,
+                  491
+                ],
+                "vai": [
+                  1907,
+                  517
+                ],
+                "khuyu": [
+                  1868,
+                  552
+                ],
+                "co_tay": [
+                  1978,
+                  529
+                ],
+                "hong": [
+                  1800,
+                  523
+                ],
+                "goi": [
+                  1714,
+                  539
+                ],
+                "co_chan": [
+                  1655,
+                  540
+                ],
+                "mui_giay": [
+                  1621,
+                  569
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 152.4,
+                  "H": 0.7896
+                },
+                "vai_khuyu": {
+                  "length": 52.4,
+                  "H": 0.2715
+                },
+                "khuyu_co_tay": {
+                  "length": 112.38,
+                  "H": 0.5823
+                },
+                "hong_goi": {
+                  "length": 87.48,
+                  "H": 0.4532
+                },
+                "goi_co_chan": {
+                  "length": 59.01,
+                  "H": 0.3057
+                },
+                "co_chan_mui_giay": {
+                  "length": 44.69,
+                  "H": 0.2315
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 167.88,
+                "vai_khuyu": 138.09,
+                "khuyu_co_tay": -11.81,
+                "hong_goi": 169.46,
+                "goi_co_chan": 179.03,
+                "co_chan_mui_giay": 139.54
+              },
+              "joint_delta_deg": {
+                "vai": -29.78,
+                "khuyu": -149.9,
+                "hong": -178.42,
+                "goi": 9.57,
+                "co_chan": -39.49
+              }
+            },
+            "far": {
+              "points_px": {
+                "co": [
+                  1949,
+                  491
+                ],
+                "vai": [
+                  1940,
+                  520
+                ],
+                "khuyu": [
+                  1979,
+                  551
+                ],
+                "co_tay": [
+                  2046,
+                  532
+                ],
+                "hong": [
+                  1805,
+                  536
+                ],
+                "goi": [
+                  1720,
+                  553
+                ],
+                "co_chan": [
+                  1672,
+                  548
+                ],
+                "mui_giay": [
+                  1639,
+                  570
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 150.87,
+                  "H": 0.7817
+                },
+                "vai_khuyu": {
+                  "length": 49.82,
+                  "H": 0.2581
+                },
+                "khuyu_co_tay": {
+                  "length": 69.64,
+                  "H": 0.3608
+                },
+                "hong_goi": {
+                  "length": 86.68,
+                  "H": 0.4491
+                },
+                "goi_co_chan": {
+                  "length": 48.26,
+                  "H": 0.2501
+                },
+                "co_chan_mui_giay": {
+                  "length": 39.66,
+                  "H": 0.2055
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 162.65,
+                "vai_khuyu": 38.48,
+                "khuyu_co_tay": -15.83,
+                "hong_goi": 168.69,
+                "goi_co_chan": -174.05,
+                "co_chan_mui_giay": 146.31
+              },
+              "joint_delta_deg": {
+                "vai": -124.17,
+                "khuyu": -54.31,
+                "hong": -173.96,
+                "goi": 17.26,
+                "co_chan": -39.64
+              }
+            }
+          },
+          "head_lean_deg_from_up": 0.6
+        }
+      },
+      "face_points_from_quy_cho_px": {
+        "chan_toc": [
+          255,
+          241
+        ],
+        "mi_tren": [
+          267,
+          253
+        ],
+        "mi_duoi": [
+          266,
+          299
+        ],
+        "trong": [
+          265,
+          277
+        ],
+        "song_mui": [
+          297,
+          286
+        ],
+        "mieng": [
+          271,
+          317
+        ],
+        "ma": [
+          280,
+          303
+        ],
+        "may": [
+          260,
+          244
+        ],
+        "tai_goi_y": [
+          181,
+          299
+        ],
+        "eye_box": [
+          236,
+          252,
+          44,
+          48
+        ],
+        "iris_box": [
+          253,
+          258,
+          26,
+          41
+        ]
+      }
+    },
+    "nu": {
+      "source": "../nv0/dang-tran-nu.png",
+      "poses": {
+        "quy_cho": {
+          "crop_xyxy": [
+            51,
+            100,
+            362,
+            607
+          ],
+          "head_px": {
+            "so": [
+              194,
+              146
+            ],
+            "cam": [
+              251,
+              356
+            ],
+            "trong": [
+              287,
+              292
+            ],
+            "co": [
+              231,
+              364
+            ]
+          },
+          "H_px": 210,
+          "ground_y_px": 595,
+          "silhouette_height_px": 482,
+          "sides": {
+            "near": {
+              "points_px": {
+                "co": [
+                  231,
+                  364
+                ],
+                "vai": [
+                  154,
+                  407
+                ],
+                "khuyu": [
+                  144,
+                  464
+                ],
+                "co_tay": [
+                  174,
+                  500
+                ],
+                "hong": [
+                  202,
+                  493
+                ],
+                "goi": [
+                  179,
+                  552
+                ],
+                "co_chan": [
+                  129,
+                  546
+                ],
+                "mui_giay": [
+                  96,
+                  579
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 132.22,
+                  "H": 0.6296
+                },
+                "vai_khuyu": {
+                  "length": 57.87,
+                  "H": 0.2756
+                },
+                "khuyu_co_tay": {
+                  "length": 46.86,
+                  "H": 0.2231
+                },
+                "hong_goi": {
+                  "length": 63.32,
+                  "H": 0.3015
+                },
+                "goi_co_chan": {
+                  "length": 50.36,
+                  "H": 0.2398
+                },
+                "co_chan_mui_giay": {
+                  "length": 46.67,
+                  "H": 0.2222
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 102.67,
+                "vai_khuyu": 99.95,
+                "khuyu_co_tay": 50.19,
+                "hong_goi": 111.3,
+                "goi_co_chan": -173.16,
+                "co_chan_mui_giay": 135.0
+              },
+              "joint_delta_deg": {
+                "vai": -2.72,
+                "khuyu": -49.76,
+                "hong": -171.37,
+                "goi": 75.55,
+                "co_chan": -51.84
+              }
+            },
+            "far": {
+              "points_px": {
+                "co": [
+                  231,
+                  364
+                ],
+                "vai": [
+                  247,
+                  402
+                ],
+                "khuyu": [
+                  276,
+                  456
+                ],
+                "co_tay": [
+                  286,
+                  499
+                ],
+                "hong": [
+                  250,
+                  497
+                ],
+                "goi": [
+                  284,
+                  556
+                ],
+                "co_chan": [
+                  238,
+                  564
+                ],
+                "mui_giay": [
+                  202,
+                  582
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 134.35,
+                  "H": 0.6398
+                },
+                "vai_khuyu": {
+                  "length": 61.29,
+                  "H": 0.2919
+                },
+                "khuyu_co_tay": {
+                  "length": 44.15,
+                  "H": 0.2102
+                },
+                "hong_goi": {
+                  "length": 68.1,
+                  "H": 0.3243
+                },
+                "goi_co_chan": {
+                  "length": 46.69,
+                  "H": 0.2223
+                },
+                "co_chan_mui_giay": {
+                  "length": 40.25,
+                  "H": 0.1917
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 81.87,
+                "vai_khuyu": 61.76,
+                "khuyu_co_tay": 76.91,
+                "hong_goi": 60.05,
+                "goi_co_chan": 170.13,
+                "co_chan_mui_giay": 153.43
+              },
+              "joint_delta_deg": {
+                "vai": -20.11,
+                "khuyu": 15.15,
+                "hong": 158.18,
+                "goi": 110.09,
+                "co_chan": -16.7
+              }
+            }
+          },
+          "head_lean_deg_from_up": -9.63
+        },
+        "bo_a": {
+          "crop_xyxy": [
+            384,
+            252,
+            916,
+            607
+          ],
+          "head_px": {
+            "so": [
+              751,
+              295
+            ],
+            "cam": [
+              813,
+              510
+            ],
+            "trong": [
+              835,
+              444
+            ],
+            "co": [
+              751,
+              501
+            ]
+          },
+          "H_px": 215,
+          "ground_y_px": 595,
+          "silhouette_height_px": 329,
+          "sides": {
+            "near": {
+              "points_px": {
+                "co": [
+                  751,
+                  501
+                ],
+                "vai": [
+                  650,
+                  501
+                ],
+                "khuyu": [
+                  621,
+                  545
+                ],
+                "co_tay": [
+                  658,
+                  570
+                ],
+                "hong": [
+                  566,
+                  489
+                ],
+                "goi": [
+                  524,
+                  552
+                ],
+                "co_chan": [
+                  457,
+                  547
+                ],
+                "mui_giay": [
+                  422,
+                  580
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 185.39,
+                  "H": 0.8623
+                },
+                "vai_khuyu": {
+                  "length": 52.7,
+                  "H": 0.2451
+                },
+                "khuyu_co_tay": {
+                  "length": 44.65,
+                  "H": 0.2077
+                },
+                "hong_goi": {
+                  "length": 75.72,
+                  "H": 0.3522
+                },
+                "goi_co_chan": {
+                  "length": 67.19,
+                  "H": 0.3125
+                },
+                "co_chan_mui_giay": {
+                  "length": 48.1,
+                  "H": 0.2237
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": -176.29,
+                "vai_khuyu": 123.39,
+                "khuyu_co_tay": 34.05,
+                "hong_goi": 123.69,
+                "goi_co_chan": -175.73,
+                "co_chan_mui_giay": 136.68
+              },
+              "joint_delta_deg": {
+                "vai": -60.32,
+                "khuyu": -89.34,
+                "hong": 119.98,
+                "goi": 60.58,
+                "co_chan": -47.58
+              }
+            },
+            "far": {
+              "points_px": {
+                "co": [
+                  751,
+                  501
+                ],
+                "vai": [
+                  738,
+                  501
+                ],
+                "khuyu": [
+                  778,
+                  548
+                ],
+                "co_tay": [
+                  813,
+                  571
+                ],
+                "hong": [
+                  588,
+                  505
+                ],
+                "goi": [
+                  550,
+                  563
+                ],
+                "co_chan": [
+                  471,
+                  556
+                ],
+                "mui_giay": [
+                  451,
+                  579
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 163.05,
+                  "H": 0.7584
+                },
+                "vai_khuyu": {
+                  "length": 61.72,
+                  "H": 0.2871
+                },
+                "khuyu_co_tay": {
+                  "length": 41.88,
+                  "H": 0.1948
+                },
+                "hong_goi": {
+                  "length": 69.34,
+                  "H": 0.3225
+                },
+                "goi_co_chan": {
+                  "length": 79.31,
+                  "H": 0.3689
+                },
+                "co_chan_mui_giay": {
+                  "length": 30.48,
+                  "H": 0.1418
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 178.59,
+                "vai_khuyu": 49.6,
+                "khuyu_co_tay": 33.31,
+                "hong_goi": 123.23,
+                "goi_co_chan": -174.94,
+                "co_chan_mui_giay": 131.01
+              },
+              "joint_delta_deg": {
+                "vai": -128.99,
+                "khuyu": -16.29,
+                "hong": 124.64,
+                "goi": 61.83,
+                "co_chan": -54.05
+              }
+            }
+          },
+          "head_lean_deg_from_up": 0.0
+        },
+        "bo_b": {
+          "crop_xyxy": [
+            950,
+            262,
+            1533,
+            609
+          ],
+          "head_px": {
+            "so": [
+              1346,
+              301
+            ],
+            "cam": [
+              1406,
+              513
+            ],
+            "trong": [
+              1424,
+              448
+            ],
+            "co": [
+              1338,
+              508
+            ]
+          },
+          "H_px": 212,
+          "ground_y_px": 597,
+          "silhouette_height_px": 324,
+          "sides": {
+            "near": {
+              "points_px": {
+                "co": [
+                  1338,
+                  508
+                ],
+                "vai": [
+                  1299,
+                  527
+                ],
+                "khuyu": [
+                  1277,
+                  572
+                ],
+                "co_tay": [
+                  1333,
+                  568
+                ],
+                "hong": [
+                  1161,
+                  481
+                ],
+                "goi": [
+                  1178,
+                  543
+                ],
+                "co_chan": [
+                  1121,
+                  561
+                ],
+                "mui_giay": [
+                  1110,
+                  580
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 179.05,
+                  "H": 0.8446
+                },
+                "vai_khuyu": {
+                  "length": 50.09,
+                  "H": 0.2363
+                },
+                "khuyu_co_tay": {
+                  "length": 56.14,
+                  "H": 0.2648
+                },
+                "hong_goi": {
+                  "length": 64.29,
+                  "H": 0.3032
+                },
+                "goi_co_chan": {
+                  "length": 59.77,
+                  "H": 0.282
+                },
+                "co_chan_mui_giay": {
+                  "length": 21.95,
+                  "H": 0.1036
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": -171.33,
+                "vai_khuyu": 116.05,
+                "khuyu_co_tay": -4.09,
+                "hong_goi": 74.67,
+                "goi_co_chan": 162.47,
+                "co_chan_mui_giay": 120.07
+              },
+              "joint_delta_deg": {
+                "vai": -72.62,
+                "khuyu": -120.14,
+                "hong": 65.99,
+                "goi": 87.81,
+                "co_chan": -42.41
+              }
+            },
+            "far": {
+              "points_px": {
+                "co": [
+                  1338,
+                  508
+                ],
+                "vai": [
+                  1384,
+                  525
+                ],
+                "khuyu": [
+                  1408,
+                  559
+                ],
+                "co_tay": [
+                  1461,
+                  572
+                ],
+                "hong": [
+                  1172,
+                  499
+                ],
+                "goi": [
+                  1072,
+                  542
+                ],
+                "co_chan": [
+                  1009,
+                  548
+                ],
+                "mui_giay": [
+                  986,
+                  574
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 166.24,
+                  "H": 0.7842
+                },
+                "vai_khuyu": {
+                  "length": 41.62,
+                  "H": 0.1963
+                },
+                "khuyu_co_tay": {
+                  "length": 54.57,
+                  "H": 0.2574
+                },
+                "hong_goi": {
+                  "length": 108.85,
+                  "H": 0.5135
+                },
+                "goi_co_chan": {
+                  "length": 63.29,
+                  "H": 0.2985
+                },
+                "co_chan_mui_giay": {
+                  "length": 34.71,
+                  "H": 0.1637
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": -176.9,
+                "vai_khuyu": 54.78,
+                "khuyu_co_tay": 13.78,
+                "hong_goi": 156.73,
+                "goi_co_chan": 174.56,
+                "co_chan_mui_giay": 131.5
+              },
+              "joint_delta_deg": {
+                "vai": -128.32,
+                "khuyu": -41.0,
+                "hong": 153.63,
+                "goi": 17.83,
+                "co_chan": -43.06
+              }
+            }
+          },
+          "head_lean_deg_from_up": 2.21
+        },
+        "nam_cam": {
+          "crop_xyxy": [
+            1590,
+            258,
+            2116,
+            608
+          ],
+          "head_px": {
+            "so": [
+              1947,
+              299
+            ],
+            "cam": [
+              2018,
+              511
+            ],
+            "trong": [
+              2037,
+              449
+            ],
+            "co": [
+              1948,
+              497
+            ]
+          },
+          "H_px": 212,
+          "ground_y_px": 596,
+          "silhouette_height_px": 325,
+          "sides": {
+            "near": {
+              "points_px": {
+                "co": [
+                  1948,
+                  497
+                ],
+                "vai": [
+                  1909,
+                  530
+                ],
+                "khuyu": [
+                  1874,
+                  565
+                ],
+                "co_tay": [
+                  1980,
+                  542
+                ],
+                "hong": [
+                  1798,
+                  537
+                ],
+                "goi": [
+                  1714,
+                  554
+                ],
+                "co_chan": [
+                  1656,
+                  553
+                ],
+                "mui_giay": [
+                  1624,
+                  579
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 155.24,
+                  "H": 0.7323
+                },
+                "vai_khuyu": {
+                  "length": 49.5,
+                  "H": 0.2335
+                },
+                "khuyu_co_tay": {
+                  "length": 108.47,
+                  "H": 0.5116
+                },
+                "hong_goi": {
+                  "length": 85.7,
+                  "H": 0.4043
+                },
+                "goi_co_chan": {
+                  "length": 58.01,
+                  "H": 0.2736
+                },
+                "co_chan_mui_giay": {
+                  "length": 41.23,
+                  "H": 0.1945
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 165.07,
+                "vai_khuyu": 135.0,
+                "khuyu_co_tay": -12.24,
+                "hong_goi": 168.56,
+                "goi_co_chan": -179.01,
+                "co_chan_mui_giay": 140.91
+              },
+              "joint_delta_deg": {
+                "vai": -30.07,
+                "khuyu": -147.24,
+                "hong": -176.51,
+                "goi": 12.43,
+                "co_chan": -40.08
+              }
+            },
+            "far": {
+              "points_px": {
+                "co": [
+                  1948,
+                  497
+                ],
+                "vai": [
+                  1947,
+                  531
+                ],
+                "khuyu": [
+                  1981,
+                  566
+                ],
+                "co_tay": [
+                  2045,
+                  545
+                ],
+                "hong": [
+                  1806,
+                  549
+                ],
+                "goi": [
+                  1727,
+                  566
+                ],
+                "co_chan": [
+                  1674,
+                  559
+                ],
+                "mui_giay": [
+                  1644,
+                  585
+                ]
+              },
+              "projected_lengths": {
+                "co_hong": {
+                  "length": 151.22,
+                  "H": 0.7133
+                },
+                "vai_khuyu": {
+                  "length": 48.8,
+                  "H": 0.2302
+                },
+                "khuyu_co_tay": {
+                  "length": 67.36,
+                  "H": 0.3177
+                },
+                "hong_goi": {
+                  "length": 80.81,
+                  "H": 0.3812
+                },
+                "goi_co_chan": {
+                  "length": 53.46,
+                  "H": 0.2522
+                },
+                "co_chan_mui_giay": {
+                  "length": 39.7,
+                  "H": 0.1873
+                }
+              },
+              "segment_global_deg": {
+                "co_hong": 159.89,
+                "vai_khuyu": 45.83,
+                "khuyu_co_tay": -18.17,
+                "hong_goi": 167.86,
+                "goi_co_chan": -172.48,
+                "co_chan_mui_giay": 139.09
+              },
+              "joint_delta_deg": {
+                "vai": -114.06,
+                "khuyu": -64.0,
+                "hong": -172.03,
+                "goi": 19.67,
+                "co_chan": -48.44
+              }
+            }
+          },
+          "head_lean_deg_from_up": -0.29
+        }
+      },
+      "face_points_from_quy_cho_px": {
+        "chan_toc": [
+          283,
+          247
+        ],
+        "mi_tren": [
+          284,
+          266
+        ],
+        "mi_duoi": [
+          287,
+          314
+        ],
+        "trong": [
+          287,
+          292
+        ],
+        "song_mui": [
+          303,
+          301
+        ],
+        "mieng": [
+          290,
+          331
+        ],
+        "ma": [
+          254,
+          316
+        ],
+        "may": [
+          283,
+          249
+        ],
+        "tai_goi_y": [
+          190,
+          306
+        ],
+        "eye_box": [
+          253,
+          266,
+          52,
+          48
+        ],
+        "iris_box": [
+          275,
+          272,
+          23,
+          42
+        ]
+      }
+    }
+  },
+  "concept_projected_range_H": {
+    "co_hong": [
+      0.6296,
+      0.875
+    ],
+    "vai_khuyu": [
+      0.2335,
+      0.334
+    ],
+    "khuyu_co_tay": [
+      0.2077,
+      0.5823
+    ],
+    "hong_goi": [
+      0.3015,
+      0.4532
+    ],
+    "goi_co_chan": [
+      0.2398,
+      0.3597
+    ],
+    "co_chan_mui_giay": [
+      0.1036,
+      0.2485
+    ]
+  },
+  "concept_manikin_H": {
+    "co_hong": 0.7,
+    "vai_khuyu": 0.3,
+    "khuyu_co_tay": 0.24,
+    "hong_goi": 0.37,
+    "goi_co_chan": 0.29,
+    "co_chan_mui_giay": 0.19,
+    "use": "rounded NV0 comparison only; use approved T3r for new battle bodies"
+  },
+  "nv0_comparison_and_runtime_guides": {
+    "quy_cho": [
+      "concept_quy_cho",
+      "optional"
+    ],
+    "bo_a": [
+      "concept_bo_a",
+      "ground 1"
+    ],
+    "bo_b": [
+      "concept_bo_b",
+      "ground 2"
+    ],
+    "nam_cam": [
+      "concept_nam_cam",
+      "construction only; use than_cam_sung or throw strip"
+    ],
+    "nam_cho": [
+      "nam_cho",
+      "uses current runtime poses or guides"
+    ],
+    "than_cam_sung": [
+      "than_cam_sung",
+      "uses current runtime poses or guides"
+    ],
+    "nem_nua": [
+      "nem_nua",
+      "uses current runtime poses or guides"
+    ],
+    "nem_quy": [
+      "nem_quy",
+      "uses current runtime poses or guides"
+    ]
+  },
+  "runtime_construction_poses": {
+    "nam_cho": {
+      "source": "equipment/style_b_art.gd GROUND_FRAMES[0] + fit/body_ground_0.png; shoulder/limbs visual estimate",
+      "sides": {
+        "near": {
+          "points_world": {
+            "co": [
+              4,
+              -14.58
+            ],
+            "vai": [
+              2,
+              -9
+            ],
+            "khuyu": [
+              -1,
+              -2
+            ],
+            "co_tay": [
+              8,
+              -1
+            ],
+            "hong": [
+              -8,
+              -8
+            ],
+            "goi": [
+              -10,
+              -2
+            ],
+            "co_chan": [
+              -21,
+              -3
+            ],
+            "mui_giay": [
+              -24,
+              -0.5
+            ]
+          },
+          "projected_lengths": {
+            "co_hong": {
+              "length": 13.69,
+              "H": 0.4147
+            },
+            "vai_khuyu": {
+              "length": 7.62,
+              "H": 0.2308
+            },
+            "khuyu_co_tay": {
+              "length": 9.06,
+              "H": 0.2744
+            },
+            "hong_goi": {
+              "length": 6.32,
+              "H": 0.1917
+            },
+            "goi_co_chan": {
+              "length": 11.05,
+              "H": 0.3347
+            },
+            "co_chan_mui_giay": {
+              "length": 3.91,
+              "H": 0.1183
+            }
+          },
+          "segment_global_deg": {
+            "co_hong": 151.26,
+            "vai_khuyu": 113.2,
+            "khuyu_co_tay": 6.34,
+            "hong_goi": 108.43,
+            "goi_co_chan": -174.81,
+            "co_chan_mui_giay": 140.19
+          },
+          "joint_delta_deg": {
+            "vai": -38.06,
+            "khuyu": -106.86,
+            "hong": 137.17,
+            "goi": 76.76,
+            "co_chan": -45.0
+          }
+        },
+        "far": {
+          "points_world": {
+            "co": [
+              4,
+              -14.58
+            ],
+            "vai": [
+              4,
+              -8
+            ],
+            "khuyu": [
+              5,
+              -2
+            ],
+            "co_tay": [
+              12,
+              -1
+            ],
+            "hong": [
+              -9,
+              -7
+            ],
+            "goi": [
+              -12,
+              -2
+            ],
+            "co_chan": [
+              -20,
+              -4
+            ],
+            "mui_giay": [
+              -23,
+              -1
+            ]
+          },
+          "projected_lengths": {
+            "co_hong": {
+              "length": 15.05,
+              "H": 0.456
+            },
+            "vai_khuyu": {
+              "length": 6.08,
+              "H": 0.1843
+            },
+            "khuyu_co_tay": {
+              "length": 7.07,
+              "H": 0.2143
+            },
+            "hong_goi": {
+              "length": 5.83,
+              "H": 0.1767
+            },
+            "goi_co_chan": {
+              "length": 8.25,
+              "H": 0.2499
+            },
+            "co_chan_mui_giay": {
+              "length": 4.24,
+              "H": 0.1286
+            }
+          },
+          "segment_global_deg": {
+            "co_hong": 149.75,
+            "vai_khuyu": 80.54,
+            "khuyu_co_tay": 8.13,
+            "hong_goi": 120.96,
+            "goi_co_chan": -165.96,
+            "co_chan_mui_giay": 135.0
+          },
+          "joint_delta_deg": {
+            "vai": -69.22,
+            "khuyu": -72.41,
+            "hong": 151.21,
+            "goi": 73.07,
+            "co_chan": -59.04
+          }
+        }
+      }
+    },
+    "than_cam_sung": {
+      "source": "StyleB.shoulder() + fixed_pose/HandLayer.ban_ngam; elbow lies below reach line; reuse prone legs",
+      "sides": {
+        "near": {
+          "points_world": {
+            "co": [
+              4,
+              -14.58
+            ],
+            "vai": [
+              3.49,
+              -5.75
+            ],
+            "khuyu": [
+              8,
+              -10.35
+            ],
+            "co_tay": [
+              15.03,
+              -5.09
+            ],
+            "hong": [
+              -8,
+              -5
+            ],
+            "goi": [
+              -15,
+              -3
+            ],
+            "co_chan": [
+              -23,
+              -3
+            ],
+            "mui_giay": [
+              -27,
+              -1
+            ]
+          },
+          "projected_lengths": {
+            "co_hong": {
+              "length": 15.36,
+              "H": 0.4653
+            },
+            "vai_khuyu": {
+              "length": 6.44,
+              "H": 0.1952
+            },
+            "khuyu_co_tay": {
+              "length": 8.78,
+              "H": 0.2661
+            },
+            "hong_goi": {
+              "length": 7.28,
+              "H": 0.2206
+            },
+            "goi_co_chan": {
+              "length": 8.0,
+              "H": 0.2424
+            },
+            "co_chan_mui_giay": {
+              "length": 4.47,
+              "H": 0.1355
+            }
+          },
+          "segment_global_deg": {
+            "co_hong": 141.4,
+            "vai_khuyu": -45.57,
+            "khuyu_co_tay": 36.8,
+            "hong_goi": 164.05,
+            "goi_co_chan": 180.0,
+            "co_chan_mui_giay": 153.43
+          },
+          "joint_delta_deg": {
+            "vai": 173.04,
+            "khuyu": 82.37,
+            "hong": -157.34,
+            "goi": 15.95,
+            "co_chan": -26.57
+          }
+        },
+        "far": {
+          "points_world": {
+            "co": [
+              4,
+              -14.58
+            ],
+            "vai": [
+              2,
+              -6.6
+            ],
+            "khuyu": [
+              7.2,
+              -9.6
+            ],
+            "co_tay": [
+              13.7,
+              -4.65
+            ],
+            "hong": [
+              -9,
+              -4
+            ],
+            "goi": [
+              -16,
+              -3
+            ],
+            "co_chan": [
+              -23,
+              -4
+            ],
+            "mui_giay": [
+              -27,
+              -1
+            ]
+          },
+          "projected_lengths": {
+            "co_hong": {
+              "length": 16.76,
+              "H": 0.5079
+            },
+            "vai_khuyu": {
+              "length": 6.0,
+              "H": 0.1819
+            },
+            "khuyu_co_tay": {
+              "length": 8.17,
+              "H": 0.2476
+            },
+            "hong_goi": {
+              "length": 7.07,
+              "H": 0.2143
+            },
+            "goi_co_chan": {
+              "length": 7.07,
+              "H": 0.2143
+            },
+            "co_chan_mui_giay": {
+              "length": 5.0,
+              "H": 0.1515
+            }
+          },
+          "segment_global_deg": {
+            "co_hong": 140.86,
+            "vai_khuyu": -29.98,
+            "khuyu_co_tay": 37.29,
+            "hong_goi": 171.87,
+            "goi_co_chan": -171.87,
+            "co_chan_mui_giay": 143.13
+          },
+          "joint_delta_deg": {
+            "vai": -170.84,
+            "khuyu": 67.27,
+            "hong": -148.99,
+            "goi": 16.26,
+            "co_chan": -45.0
+          }
+        }
+      }
+    },
+    "nem_nua": {
+      "source": "MB-21 hand_layer.json poses.0.nua + nem_ngam_nua; approximate joint construction over silhouette",
+      "sides": {
+        "near": {
+          "points_world": {
+            "co": [
+              3.25,
+              -15.9
+            ],
+            "vai": [
+              3,
+              -11
+            ],
+            "khuyu": [
+              7,
+              -5.5
+            ],
+            "co_tay": [
+              15,
+              -10.2
+            ],
+            "hong": [
+              -7,
+              -7
+            ],
+            "goi": [
+              -9,
+              -2
+            ],
+            "co_chan": [
+              -15,
+              -4
+            ],
+            "mui_giay": [
+              -20,
+              -1
+            ]
+          },
+          "projected_lengths": {
+            "co_hong": {
+              "length": 13.57,
+              "H": 0.4114
+            },
+            "vai_khuyu": {
+              "length": 6.8,
+              "H": 0.2061
+            },
+            "khuyu_co_tay": {
+              "length": 9.28,
+              "H": 0.2812
+            },
+            "hong_goi": {
+              "length": 5.39,
+              "H": 0.1632
+            },
+            "goi_co_chan": {
+              "length": 6.32,
+              "H": 0.1917
+            },
+            "co_chan_mui_giay": {
+              "length": 5.83,
+              "H": 0.1767
+            }
+          },
+          "segment_global_deg": {
+            "co_hong": 139.03,
+            "vai_khuyu": 53.97,
+            "khuyu_co_tay": -30.43,
+            "hong_goi": 111.8,
+            "goi_co_chan": -161.57,
+            "co_chan_mui_giay": 149.04
+          },
+          "joint_delta_deg": {
+            "vai": -85.06,
+            "khuyu": -84.41,
+            "hong": 152.77,
+            "goi": 86.63,
+            "co_chan": -49.4
+          }
+        },
+        "far": {
+          "points_world": {
+            "co": [
+              3.25,
+              -15.9
+            ],
+            "vai": [
+              2,
+              -11
+            ],
+            "khuyu": [
+              3,
+              -5
+            ],
+            "co_tay": [
+              10,
+              -8
+            ],
+            "hong": [
+              -9,
+              -7
+            ],
+            "goi": [
+              -12,
+              -2
+            ],
+            "co_chan": [
+              -16,
+              -5
+            ],
+            "mui_giay": [
+              -20,
+              -1
+            ]
+          },
+          "projected_lengths": {
+            "co_hong": {
+              "length": 15.14,
+              "H": 0.4588
+            },
+            "vai_khuyu": {
+              "length": 6.08,
+              "H": 0.1843
+            },
+            "khuyu_co_tay": {
+              "length": 7.62,
+              "H": 0.2308
+            },
+            "hong_goi": {
+              "length": 5.83,
+              "H": 0.1767
+            },
+            "goi_co_chan": {
+              "length": 5.0,
+              "H": 0.1515
+            },
+            "co_chan_mui_giay": {
+              "length": 5.66,
+              "H": 0.1714
+            }
+          },
+          "segment_global_deg": {
+            "co_hong": 144.0,
+            "vai_khuyu": 80.54,
+            "khuyu_co_tay": -23.2,
+            "hong_goi": 120.96,
+            "goi_co_chan": -143.13,
+            "co_chan_mui_giay": 135.0
+          },
+          "joint_delta_deg": {
+            "vai": -63.46,
+            "khuyu": -103.74,
+            "hong": 156.96,
+            "goi": 95.91,
+            "co_chan": -81.87
+          }
+        }
+      }
+    },
+    "nem_quy": {
+      "source": "MB-21 hand_layer.json poses.0.quy + nem_lay_da_1; approximate covered joints",
+      "sides": {
+        "near": {
+          "points_world": {
+            "co": [
+              -10.074,
+              -24.65
+            ],
+            "vai": [
+              -7,
+              -21
+            ],
+            "khuyu": [
+              -3,
+              -16
+            ],
+            "co_tay": [
+              8,
+              -11
+            ],
+            "hong": [
+              -6,
+              -10
+            ],
+            "goi": [
+              -5,
+              -2
+            ],
+            "co_chan": [
+              -14,
+              -4
+            ],
+            "mui_giay": [
+              -20,
+              -1
+            ]
+          },
+          "projected_lengths": {
+            "co_hong": {
+              "length": 15.21,
+              "H": 0.4608
+            },
+            "vai_khuyu": {
+              "length": 6.4,
+              "H": 0.194
+            },
+            "khuyu_co_tay": {
+              "length": 12.08,
+              "H": 0.3662
+            },
+            "hong_goi": {
+              "length": 8.06,
+              "H": 0.2443
+            },
+            "goi_co_chan": {
+              "length": 9.22,
+              "H": 0.2794
+            },
+            "co_chan_mui_giay": {
+              "length": 6.71,
+              "H": 0.2033
+            }
+          },
+          "segment_global_deg": {
+            "co_hong": 74.46,
+            "vai_khuyu": 51.34,
+            "khuyu_co_tay": 24.44,
+            "hong_goi": 82.87,
+            "goi_co_chan": -167.47,
+            "co_chan_mui_giay": 153.43
+          },
+          "joint_delta_deg": {
+            "vai": -23.12,
+            "khuyu": -26.9,
+            "hong": -171.58,
+            "goi": 109.65,
+            "co_chan": -39.09
+          }
+        },
+        "far": {
+          "points_world": {
+            "co": [
+              -10.074,
+              -24.65
+            ],
+            "vai": [
+              -8,
+              -21
+            ],
+            "khuyu": [
+              -6,
+              -15
+            ],
+            "co_tay": [
+              1,
+              -12
+            ],
+            "hong": [
+              -8,
+              -10
+            ],
+            "goi": [
+              -8,
+              -2
+            ],
+            "co_chan": [
+              -15,
+              -5
+            ],
+            "mui_giay": [
+              -19,
+              -1
+            ]
+          },
+          "projected_lengths": {
+            "co_hong": {
+              "length": 14.8,
+              "H": 0.4484
+            },
+            "vai_khuyu": {
+              "length": 6.32,
+              "H": 0.1917
+            },
+            "khuyu_co_tay": {
+              "length": 7.62,
+              "H": 0.2308
+            },
+            "hong_goi": {
+              "length": 8.0,
+              "H": 0.2424
+            },
+            "goi_co_chan": {
+              "length": 7.62,
+              "H": 0.2308
+            },
+            "co_chan_mui_giay": {
+              "length": 5.66,
+              "H": 0.1714
+            }
+          },
+          "segment_global_deg": {
+            "co_hong": 81.94,
+            "vai_khuyu": 71.57,
+            "khuyu_co_tay": 23.2,
+            "hong_goi": 90.0,
+            "goi_co_chan": -156.8,
+            "co_chan_mui_giay": 135.0
+          },
+          "joint_delta_deg": {
+            "vai": -10.38,
+            "khuyu": -48.37,
+            "hong": -171.94,
+            "goi": 113.2,
+            "co_chan": -68.2
+          }
+        }
+      }
+    }
+  },
+  "T3r_body_reference": {
+    "source": "../../nv2/khung/so-do-T3r.json",
+    "status": "chosen body direction for NV2a; NV0 angles above are SK1 comparisons",
+    "body_leg_factor": 0.6,
+    "H": "H = đỉnh sọ tới cằm; tọa độ theo H, gốc x tại hông, gốc y tại sàn, y xuống, quay phải",
+    "lengths_H": {
+      "co": 0.06,
+      "than": 0.42,
+      "vai": 0.07,
+      "bap_tay": 0.19,
+      "cang_tay": 0.21,
+      "ban_tay": 0.24,
+      "dui": 0.24,
+      "cang_chan": 0.19,
+      "ban_chan": 0.26
+    },
+    "pose_names": [
+      "nam_cho",
+      "bo_a",
+      "bo_b",
+      "nam_cam",
+      "nua",
+      "quy"
+    ],
+    "pose_angles_deg": {
+      "nam_cho": {
+        "than": -6,
+        "co": -40,
+        "dau": 0,
+        "tay_g": [
+          60,
+          -80,
+          -70
+        ],
+        "tay_x": [
+          66,
+          -75,
+          -70
+        ],
+        "chan_g": [
+          133,
+          230,
+          150
+        ],
+        "chan_x": [
+          135,
+          180,
+          160
+        ]
+      },
+      "bo_a": {
+        "than": -8,
+        "co": -45,
+        "dau": 0,
+        "tay_g": [
+          35,
+          15,
+          10
+        ],
+        "tay_x": [
+          100,
+          10,
+          0
+        ],
+        "chan_g": [
+          100,
+          185,
+          160
+        ],
+        "chan_x": [
+          150,
+          200,
+          150
+        ]
+      },
+      "bo_b": {
+        "than": -8,
+        "co": -45,
+        "dau": 0,
+        "tay_g": [
+          100,
+          10,
+          0
+        ],
+        "tay_x": [
+          35,
+          15,
+          10
+        ],
+        "chan_g": [
+          150,
+          200,
+          150
+        ],
+        "chan_x": [
+          100,
+          185,
+          160
+        ]
+      },
+      "nam_cam": {
+        "than": -6,
+        "co": -45,
+        "dau": -4,
+        "tay_g": [
+          95,
+          -20,
+          -10
+        ],
+        "tay_x": [
+          100,
+          -25,
+          -10
+        ],
+        "chan_g": [
+          130,
+          180,
+          160
+        ],
+        "chan_x": [
+          132,
+          182,
+          160
+        ]
+      },
+      "nua": {
+        "than": -50,
+        "co": -75,
+        "dau": 0,
+        "tay_g": [
+          -150,
+          -110,
+          -90
+        ],
+        "tay_x": [
+          70,
+          20,
+          20
+        ],
+        "chan_g": [
+          130,
+          180,
+          180
+        ],
+        "chan_x": [
+          136,
+          182,
+          180
+        ]
+      },
+      "quy": {
+        "than": -88,
+        "co": -90,
+        "dau": 0,
+        "tay_g": [
+          -160,
+          -120,
+          -100
+        ],
+        "tay_x": [
+          75,
+          30,
+          30
+        ],
+        "chan_g": [
+          90,
+          180,
+          180
+        ],
+        "chan_x": [
+          94,
+          180,
+          180
+        ]
+      }
+    },
+    "joints_H": {
+      "nam_cho": {
+        "hong": [
+          0.0,
+          -0.323
+        ],
+        "co": [
+          0.418,
+          -0.367
+        ],
+        "goc_co": [
+          0.464,
+          -0.405
+        ],
+        "vai_g": [
+          0.425,
+          -0.297
+        ],
+        "khuyu_g": [
+          0.52,
+          -0.132
+        ],
+        "co_tay_g": [
+          0.556,
+          -0.339
+        ],
+        "nam_g": [
+          0.598,
+          -0.452
+        ],
+        "goi_g": [
+          -0.164,
+          -0.147
+        ],
+        "co_chan_g": [
+          -0.286,
+          -0.293
+        ],
+        "mui_g": [
+          -0.511,
+          -0.163
+        ],
+        "vai_x": [
+          0.425,
+          -0.297
+        ],
+        "khuyu_x": [
+          0.502,
+          -0.123
+        ],
+        "co_tay_x": [
+          0.557,
+          -0.326
+        ],
+        "nam_x": [
+          0.598,
+          -0.439
+        ],
+        "goi_x": [
+          -0.17,
+          -0.153
+        ],
+        "co_chan_x": [
+          -0.36,
+          -0.153
+        ],
+        "mui_x": [
+          -0.604,
+          -0.064
+        ]
+      },
+      "bo_a": {
+        "hong": [
+          0.0,
+          -0.379
+        ],
+        "co": [
+          0.416,
+          -0.438
+        ],
+        "goc_co": [
+          0.458,
+          -0.48
+        ],
+        "vai_g": [
+          0.426,
+          -0.369
+        ],
+        "khuyu_g": [
+          0.581,
+          -0.26
+        ],
+        "co_tay_g": [
+          0.784,
+          -0.205
+        ],
+        "nam_g": [
+          0.902,
+          -0.184
+        ],
+        "goi_g": [
+          -0.042,
+          -0.143
+        ],
+        "co_chan_g": [
+          -0.231,
+          -0.16
+        ],
+        "mui_g": [
+          -0.475,
+          -0.071
+        ],
+        "vai_x": [
+          0.426,
+          -0.369
+        ],
+        "khuyu_x": [
+          0.393,
+          -0.181
+        ],
+        "co_tay_x": [
+          0.599,
+          -0.145
+        ],
+        "nam_x": [
+          0.719,
+          -0.145
+        ],
+        "goi_x": [
+          -0.208,
+          -0.259
+        ],
+        "co_chan_x": [
+          -0.386,
+          -0.324
+        ],
+        "mui_x": [
+          -0.612,
+          -0.194
+        ]
+      },
+      "bo_b": {
+        "hong": [
+          0.0,
+          -0.379
+        ],
+        "co": [
+          0.416,
+          -0.438
+        ],
+        "goc_co": [
+          0.458,
+          -0.48
+        ],
+        "vai_g": [
+          0.426,
+          -0.369
+        ],
+        "khuyu_g": [
+          0.393,
+          -0.181
+        ],
+        "co_tay_g": [
+          0.599,
+          -0.145
+        ],
+        "nam_g": [
+          0.719,
+          -0.145
+        ],
+        "goi_g": [
+          -0.208,
+          -0.259
+        ],
+        "co_chan_g": [
+          -0.386,
+          -0.324
+        ],
+        "mui_g": [
+          -0.612,
+          -0.194
+        ],
+        "vai_x": [
+          0.426,
+          -0.369
+        ],
+        "khuyu_x": [
+          0.581,
+          -0.26
+        ],
+        "co_tay_x": [
+          0.784,
+          -0.205
+        ],
+        "nam_x": [
+          0.902,
+          -0.184
+        ],
+        "goi_x": [
+          -0.042,
+          -0.143
+        ],
+        "co_chan_x": [
+          -0.231,
+          -0.16
+        ],
+        "mui_x": [
+          -0.475,
+          -0.071
+        ]
+      },
+      "nam_cam": {
+        "hong": [
+          0.0,
+          -0.337
+        ],
+        "co": [
+          0.418,
+          -0.381
+        ],
+        "goc_co": [
+          0.46,
+          -0.423
+        ],
+        "vai_g": [
+          0.425,
+          -0.311
+        ],
+        "khuyu_g": [
+          0.408,
+          -0.122
+        ],
+        "co_tay_g": [
+          0.606,
+          -0.194
+        ],
+        "nam_g": [
+          0.724,
+          -0.214
+        ],
+        "goi_g": [
+          -0.154,
+          -0.153
+        ],
+        "co_chan_g": [
+          -0.344,
+          -0.153
+        ],
+        "mui_g": [
+          -0.589,
+          -0.064
+        ],
+        "vai_x": [
+          0.425,
+          -0.311
+        ],
+        "khuyu_x": [
+          0.392,
+          -0.124
+        ],
+        "co_tay_x": [
+          0.582,
+          -0.213
+        ],
+        "nam_x": [
+          0.701,
+          -0.234
+        ],
+        "goi_x": [
+          -0.161,
+          -0.158
+        ],
+        "co_chan_x": [
+          -0.35,
+          -0.165
+        ],
+        "mui_x": [
+          -0.595,
+          -0.076
+        ]
+      },
+      "nua": {
+        "hong": [
+          0.0,
+          -0.269
+        ],
+        "co": [
+          0.27,
+          -0.591
+        ],
+        "goc_co": [
+          0.285,
+          -0.649
+        ],
+        "vai_g": [
+          0.324,
+          -0.546
+        ],
+        "khuyu_g": [
+          0.159,
+          -0.641
+        ],
+        "co_tay_g": [
+          0.087,
+          -0.838
+        ],
+        "nam_g": [
+          0.087,
+          -0.958
+        ],
+        "goi_g": [
+          -0.154,
+          -0.085
+        ],
+        "co_chan_g": [
+          -0.344,
+          -0.085
+        ],
+        "mui_g": [
+          -0.604,
+          -0.085
+        ],
+        "vai_x": [
+          0.324,
+          -0.546
+        ],
+        "khuyu_x": [
+          0.389,
+          -0.367
+        ],
+        "co_tay_x": [
+          0.586,
+          -0.295
+        ],
+        "nam_x": [
+          0.699,
+          -0.254
+        ],
+        "goi_x": [
+          -0.173,
+          -0.102
+        ],
+        "co_chan_x": [
+          -0.363,
+          -0.109
+        ],
+        "mui_x": [
+          -0.623,
+          -0.109
+        ]
+      },
+      "quy": {
+        "hong": [
+          0.0,
+          -0.325
+        ],
+        "co": [
+          0.015,
+          -0.745
+        ],
+        "goc_co": [
+          0.015,
+          -0.805
+        ],
+        "vai_g": [
+          0.085,
+          -0.742
+        ],
+        "khuyu_g": [
+          -0.094,
+          -0.807
+        ],
+        "co_tay_g": [
+          -0.199,
+          -0.989
+        ],
+        "nam_g": [
+          -0.22,
+          -1.107
+        ],
+        "goi_g": [
+          0.0,
+          -0.085
+        ],
+        "co_chan_g": [
+          -0.19,
+          -0.085
+        ],
+        "mui_g": [
+          -0.45,
+          -0.085
+        ],
+        "vai_x": [
+          0.085,
+          -0.742
+        ],
+        "khuyu_x": [
+          0.134,
+          -0.559
+        ],
+        "co_tay_x": [
+          0.316,
+          -0.454
+        ],
+        "nam_x": [
+          0.42,
+          -0.394
+        ],
+        "goi_x": [
+          -0.017,
+          -0.086
+        ],
+        "co_chan_x": [
+          -0.207,
+          -0.086
+        ],
+        "mui_x": [
+          -0.467,
+          -0.086
+        ]
+      }
+    },
+    "head_height_H": {
+      "nam_cho": 1.35,
+      "bo_a": 1.43,
+      "bo_b": 1.43,
+      "nam_cam": 1.37,
+      "nua": 1.6,
+      "quy": 1.75
+    },
+    "head_height_at_play_px": {
+      "nam_cho": [
+        44.55,
+        29.7
+      ],
+      "bo_a": [
+        47.19,
+        31.46
+      ],
+      "bo_b": [
+        47.19,
+        31.46
+      ],
+      "nam_cam": [
+        45.21,
+        30.14
+      ],
+      "nua": [
+        52.8,
+        35.2
+      ],
+      "quy": [
+        57.75,
+        38.5
+      ]
+    },
+    "limits_body_guide": {
+      "canvas": [
+        1400,
+        800
+      ],
+      "H_px": 300,
+      "floor_y_px": 700,
+      "joints_delta_px": 9,
+      "ground_delta_px": 4,
+      "body_outline_max_out_px": 12,
+      "body_outline_max_in_px": 9
+    }
+  },
+  "face_side_reference": {
+    "canvas_px": [
+      1479,
+      1464
+    ],
+    "H_px": 732,
+    "fixed_anchors_px": {
+      "trong": [
+        922,
+        790
+      ],
+      "tai": [
+        605,
+        862
+      ],
+      "co": [
+        700,
+        1060
+      ]
+    },
+    "fixed_rows_y": {
+      "so": 366,
+      "cam": 1098
+    },
+    "guide_anchors_px": {
+      "trong": [
+        922,
+        790
+      ],
+      "tai": [
+        605,
+        862
+      ],
+      "co": [
+        700,
+        1060
+      ],
+      "so": [
+        636,
+        366
+      ],
+      "cam": [
+        899,
+        1098
+      ]
+    },
+    "by_sex": {
+      "nam": {
+        "chan_toc": [
+          883,
+          655
+        ],
+        "may": [
+          904,
+          668
+        ],
+        "song_mui": [
+          1040,
+          823
+        ],
+        "mieng": [
+          944,
+          938
+        ],
+        "ma": [
+          978,
+          885
+        ],
+        "eye_box": [
+          812,
+          699,
+          163,
+          177
+        ],
+        "iris_box": [
+          878,
+          720,
+          96,
+          152
+        ]
+      },
+      "nu": {
+        "chan_toc": [
+          908,
+          633
+        ],
+        "may": [
+          908,
+          640
+        ],
+        "song_mui": [
+          978,
+          821
+        ],
+        "mieng": [
+          932,
+          926
+        ],
+        "ma": [
+          807,
+          874
+        ],
+        "eye_box": [
+          804,
+          699,
+          181,
+          167
+        ],
+        "iris_box": [
+          880,
+          720,
+          80,
+          146
+        ]
+      }
+    },
+    "view": "right-facing profile / three-quarter, single near eye; mirror whole stack for left",
+    "expressions": [
+      "normal",
+      "blink",
+      "cry",
+      "sad"
+    ],
+    "atlas_stacking": [
+      "head_skin",
+      "system_mouth",
+      "sclera_lid",
+      "tinted_iris",
+      "white_highlights",
+      "brow"
+    ],
+    "face_item_avatar_only": true,
+    "face_boxes_xywh": {
+      "head": [
+        250,
+        340,
+        855,
+        771
+      ],
+      "mouth": [
+        840,
+        875,
+        205,
+        145
+      ],
+      "eye_brow": [
+        789,
+        597,
+        255,
+        295
+      ],
+      "glasses": [
+        515,
+        649,
+        620,
+        315
+      ]
+    }
+  },
+  "layers_back_to_front": [
+    "wing",
+    "rear_hat",
+    "rear_hair",
+    "carried_weapon",
+    "far_arm",
+    "torso_and_ao",
+    "held_weapon",
+    "near_arm",
+    "fingers",
+    "head_skin",
+    "system_face",
+    "eye_sclera_lid",
+    "tinted_iris",
+    "white_highlights",
+    "brow",
+    "glasses_if_readable",
+    "front_hair",
+    "front_hat"
+  ],
+  "frame_rules": {
+    "fullface_hides": [
+      "hair",
+      "face",
+      "eyes",
+      "glasses"
+    ],
+    "set": [
+      "wing",
+      "authored_set_frame",
+      "combat_weapon_and_hand_as_contract"
+    ],
+    "kneel_over_head": "same per-weapon override as MB-21",
+    "default_idle": "nam_cho",
+    "decorative_ao_props_in_battle": false,
+    "glasses": "normal-size if silhouette reads; reserve lens simplified side art, hide too small until replacement"
+  },
+  "runtime": {
+    "goc_chan": [
+      0,
+      0
+    ],
+    "H_world": 33.002,
+    "legacy_head_body_ratio_approx": [
+      1,
+      1.2
+    ],
+    "hitbox_xywh_world": [
+      -14,
+      -42,
+      28,
+      42
+    ],
+    "FIGHTER_SIZE": [
+      28,
+      42
+    ],
+    "ground_sink": 2.0,
+    "neck_body_world": [
+      4,
+      -14.58
+    ],
+    "head_seat_world": [
+      3.52,
+      -11.75
+    ],
+    "shoulder_hold_world": [
+      3.49,
+      -5.75
+    ],
+    "arm_MB19_nominal_H": {
+      "upper_arm": 0.19,
+      "forearm": 0.21,
+      "fist_reach": 0.35,
+      "max_reach": 0.4
+    },
+    "StyleB_fallback_arm_lengths_world": {
+      "near": [
+        9.27,
+        11.98
+      ],
+      "far_scale": 0.92
+    },
+    "aim_fist": {
+      "ban_ngam": [
+        15.03,
+        -5.09
+      ],
+      "nem_ngam": [
+        14.9,
+        -7.58
+      ],
+      "nem_ngam_nua": [
+        15.0,
+        -10.2
+      ]
+    },
+    "launch_default": [
+      31,
+      -17
+    ],
+    "throw_Bay_default": [
+      21.4,
+      -6.6
+    ],
+    "launch_from_catalog": {
+      "weapon_brick": [
+        21.4,
+        -8.6
+      ],
+      "weapon_minotaur": [
+        21.4,
+        -8.6
+      ],
+      "weapon_boomerang": [
+        21.4,
+        -8.6
+      ],
+      "weapon_grenade": [
+        26.44,
+        -14.3
+      ],
+      "weapon_cannon": [
+        21.4,
+        -8.6
+      ],
+      "weapon_lightning": [
+        29.0102,
+        -16.7902
+      ]
+    },
+    "throw_release_MB21_pilot": [
+      15.0,
+      -24.25
+    ],
+    "body_poses_MB21_pilot": {
+      "nua": {
+        "torso": "pilot/torso_nua.png",
+        "rect": [
+          -20.78916020071658,
+          -17.569599992641006,
+          29.711941348811752,
+          18.02953716522323
+        ],
+        "neck": [
+          3.25,
+          -15.9
+        ],
+        "head_angle": 0,
+        "back": [
+          -10.5,
+          -14.3
+        ],
+        "back_angle": -31
+      },
+      "quy": {
+        "torso": "pilot/torso_quy.png",
+        "rect": [
+          -20.78916020071658,
+          -25.48051936105528,
+          20.467204179909025,
+          25.940456533637505
+        ],
+        "neck": [
+          -10.07406329254304,
+          -24.65
+        ],
+        "head_angle": 0,
+        "back": [
+          -21.3,
+          -12.4
+        ],
+        "back_angle": -4
+      }
+    },
+    "projected_runtime_scale": {
+      "960x540": 1,
+      "640x360": 0.6666666666666666
+    },
+    "reference_screen_player_1": {
+      "960": {
+        "screen_rect": [
+          109,
+          261,
+          173,
+          306
+        ],
+        "crop": [
+          95,
+          257,
+          183,
+          309
+        ],
+        "height": 45
+      },
+      "640": {
+        "screen_rect": [
+          73,
+          174,
+          118,
+          204
+        ],
+        "crop": [
+          64,
+          171,
+          125,
+          207
+        ],
+        "height": 30
+      }
+    }
+  },
+  "visual_height_by_size": {
+    "960": {
+      "nam": [
+        78.33,
+        52.02,
+        53.52
+      ],
+      "nu": [
+        75.74,
+        50.5,
+        50.59
+      ]
+    },
+    "640": {
+      "nam": [
+        52.22,
+        34.68,
+        35.68
+      ],
+      "nu": [
+        50.5,
+        33.67,
+        33.73
+      ]
+    }
+  }
+}

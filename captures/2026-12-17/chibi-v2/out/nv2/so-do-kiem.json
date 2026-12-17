@@ -1,0 +1,242 @@
+{
+  "nam_cho-nam": {
+    "bounds_px": [
+      515,
+      523,
+      924,
+      700
+    ],
+    "floor_gap_px": 1,
+    "contacts_px": {
+      "giày x": 1,
+      "gối x": 18,
+      "khuỷu x": 17,
+      "nắm x": 78,
+      "giày g": 34,
+      "gối g": 16,
+      "khuỷu g": 20,
+      "nắm g": 82
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 7,
+    "outline_under_px": 13
+  },
+  "nam_cho-nu": {
+    "bounds_px": [
+      515,
+      523,
+      923,
+      700
+    ],
+    "floor_gap_px": 1,
+    "contacts_px": {
+      "giày x": 1,
+      "gối x": 18,
+      "khuỷu x": 18,
+      "nắm x": 78,
+      "giày g": 34,
+      "gối g": 16,
+      "khuỷu g": 21,
+      "nắm g": 82
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 7,
+    "outline_under_px": 14
+  },
+  "bo_a-nam": {
+    "bounds_px": [
+      468,
+      519,
+      969,
+      698
+    ],
+    "floor_gap_px": 3,
+    "contacts_px": {
+      "giày x": 43,
+      "gối x": 50,
+      "khuỷu x": 32,
+      "nắm x": 3,
+      "giày g": 3,
+      "gối g": 15,
+      "khuỷu g": 54,
+      "nắm g": 14
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 7,
+    "outline_under_px": 22
+  },
+  "bo_a-nu": {
+    "bounds_px": [
+      468,
+      519,
+      969,
+      698
+    ],
+    "floor_gap_px": 3,
+    "contacts_px": {
+      "giày x": 43,
+      "gối x": 50,
+      "khuỷu x": 33,
+      "nắm x": 5,
+      "giày g": 3,
+      "gối g": 15,
+      "khuỷu g": 55,
+      "nắm g": 16
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 7,
+    "outline_under_px": 22
+  },
+  "bo_b-nam": {
+    "bounds_px": [
+      468,
+      519,
+      969,
+      698
+    ],
+    "floor_gap_px": 3,
+    "contacts_px": {
+      "giày x": 3,
+      "gối x": 15,
+      "khuỷu x": 54,
+      "nắm x": 14,
+      "giày g": 43,
+      "gối g": 50,
+      "khuỷu g": 32,
+      "nắm g": 3
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 7,
+    "outline_under_px": 22
+  },
+  "bo_b-nu": {
+    "bounds_px": [
+      468,
+      519,
+      969,
+      698
+    ],
+    "floor_gap_px": 3,
+    "contacts_px": {
+      "giày x": 3,
+      "gối x": 15,
+      "khuỷu x": 55,
+      "nắm x": 16,
+      "giày g": 43,
+      "gối g": 50,
+      "khuỷu g": 33,
+      "nắm g": 5
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 7,
+    "outline_under_px": 22
+  },
+  "nam_cam-nam": {
+    "bounds_px": [
+      498,
+      535,
+      855,
+      700
+    ],
+    "floor_gap_px": 1,
+    "contacts_px": {
+      "giày x": 5,
+      "gối x": 20,
+      "giày g": 1,
+      "gối g": 18
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 7,
+    "outline_under_px": 21
+  },
+  "nam_cam-nu": {
+    "bounds_px": [
+      498,
+      535,
+      855,
+      700
+    ],
+    "floor_gap_px": 1,
+    "contacts_px": {
+      "giày x": 5,
+      "gối x": 20,
+      "giày g": 1,
+      "gối g": 18
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 7,
+    "outline_under_px": 21
+  },
+  "nua-nam": {
+    "bounds_px": [
+      497,
+      466,
+      819,
+      701
+    ],
+    "floor_gap_px": 0,
+    "contacts_px": {
+      "giày x": 3,
+      "gối x": 3,
+      "giày g": 0,
+      "gối g": 0
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 6,
+    "outline_under_px": 28
+  },
+  "nua-nu": {
+    "bounds_px": [
+      497,
+      466,
+      819,
+      701
+    ],
+    "floor_gap_px": 0,
+    "contacts_px": {
+      "giày x": 3,
+      "gối x": 3,
+      "giày g": 0,
+      "gối g": 0
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 6,
+    "outline_under_px": 28
+  },
+  "quy-nam": {
+    "bounds_px": [
+      563,
+      419,
+      766,
+      701
+    ],
+    "floor_gap_px": 0,
+    "contacts_px": {
+      "giày x": 0,
+      "gối x": 0,
+      "giày g": 0,
+      "gối g": 0
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 6,
+    "outline_under_px": 24
+  },
+  "quy-nu": {
+    "bounds_px": [
+      563,
+      419,
+      766,
+      701
+    ],
+    "floor_gap_px": 0,
+    "contacts_px": {
+      "giày x": 0,
+      "gối x": 0,
+      "giày g": 0,
+      "gối g": 0
+    },
+    "ceiling_over_px": 0,
+    "outline_over_px": 6,
+    "outline_under_px": 24
+  }
+}

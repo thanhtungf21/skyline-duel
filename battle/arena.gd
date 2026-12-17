@@ -75,8 +75,10 @@ const KNEEL_HUD_RISE := 4.0
 const AIM_GAUGE_PIVOT := Vector2(43, -14)
 const AIM_GAUGE_LABEL := Vector2(70, -45)
 const AIM_GAUGE_RADIUS := 23.0
-## Sideways shift that moves the whole gauge group behind the shooter (pivot 43 ahead → 78 behind).
-const AIM_GAUGE_BACK := 121.0
+## Other label places, tried in turn when the label would cover an HP badge: above the 90° tip of the arc
+## (upright offset from the pivot), then past the end of the 0° tick (distance along it).
+const AIM_GAUGE_TOP_LABEL := Vector2(14, -54)
+const AIM_GAUGE_SIDE_LABEL := 42.0
 const AIM_GAUGE_NEEDLE := 19.0
 const AIM_GAUGE_EDGE := Color("#152233")
 const AIM_GAUGE_PLATE := Color("#283b53")
@@ -240,10 +242,6 @@ var reward_bonuses: Array = []
 var reward_xp := 0
 ## Character level of each seat for the overhead badge (SD-13 LV-4); 0 in practice.
 var seat_levels := PackedInt32Array([0, 0])
-## Last step of the field aim gauge with its seat and facing, so it stays put while it is clear (_fit_aim_gauge).
-var _aim_gauge_seat := -1
-var _aim_gauge_facing := 0.0
-var _aim_gauge_shift := Vector2.ZERO
 var reward_xp_before := 0
 var selected_reward_card := -1
 var reward_claimed := false
@@ -1172,16 +1170,14 @@ func _draw_aim_gauge() -> void:
 	if not view.has_point(feet):
 		return
 	var own := true
-	var shift := _fit_aim_gauge(seat, feet, facing, view)
-	var pivot := feet + Vector2(AIM_GAUGE_PIVOT.x * facing, AIM_GAUGE_PIVOT.y) + shift
-	var label := feet + Vector2(AIM_GAUGE_LABEL.x * facing, AIM_GAUGE_LABEL.y) + shift
+	var layout := _aim_gauge_layout(seat, feet, facing, view)
+	var pivot: Vector2 = layout.pivot
+	var label: Vector2 = layout.label
+	var tilt: float = layout.tilt
 	var ink := AIM_GAUGE_OWN if own else AIM_GAUGE_MUTED
 	# SD-12 GM-17: the gun angle is read from the body, so the arc turns with the body on a slope, as the
 	# DDTank41 aim sector does; the needle then points along the real shot.
-	var tilt := match_state.ground_contact(seat).get_rotation()
-	var arc := PackedVector2Array()
-	for step in range(25):
-		arc.append(pivot + _gauge_direction(step * 90.0 / 24.0, facing, tilt) * AIM_GAUGE_RADIUS)
+	var arc := _aim_gauge_arc(pivot, facing, tilt)
 	draw_polyline(arc, AIM_GAUGE_EDGE, 3.0, true)
 	draw_polyline(arc, AIM_GAUGE_MUTED, 1.0, true)
 	for degrees in range(0, 91, 15):
@@ -1199,7 +1195,7 @@ func _draw_aim_gauge() -> void:
 	plate.border_color = AIM_GAUGE_EDGE
 	plate.set_border_width_all(1)
 	plate.set_corner_radius_all(4)
-	draw_style_box(plate, Rect2(label - Vector2(16, 10), Vector2(32, 20)))
+	draw_style_box(plate, _aim_gauge_plate(label))
 	# SD-12: the label reads the shot elevation (gun angle plus body tilt), as the dock dial does.
 	var shown := match_state.shot_angle(seat, value, facing)
 	draw_string(AIM_GAUGE_FONT, label + Vector2(-16, 5), "%d°" % roundi(shown), HORIZONTAL_ALIGNMENT_CENTER,
@@ -1210,67 +1206,58 @@ func _gauge_direction(degrees: float, facing: float, tilt := 0.0) -> Vector2:
 	return (Vector2.from_angle(-deg_to_rad(degrees)) * Vector2(facing, 1)).rotated(tilt)
 
 
-## Shift of the gauge group: past a long weapon, then up in 8 px steps until the arc and the label
-## stay inside the field (clear of the top bar and the dock) and off both fighters, their weapons and
-## their HP badges (with the level text), and off the clock column of the HUD. SD-12 playtest 2026-12-15: the lowest clear step changed every
-## few pixels while the shooter walked up to the other fighter, so the gauge hopped up and down. The
-## resting place wins when clear; otherwise the gauge keeps the step it already took while that stays
-## clear, and only moves again when it is blocked: behind the shooter first, then up.
-func _fit_aim_gauge(seat: int, feet: Vector2, facing: float, view: Rect2) -> Vector2:
-	var pivot := feet + Vector2(AIM_GAUGE_PIVOT.x * facing, AIM_GAUGE_PIVOT.y)
-	var label := feet + Vector2(AIM_GAUGE_LABEL.x * facing, AIM_GAUGE_LABEL.y)
-	var arc := Rect2(pivot - Vector2(4 if facing > 0 else 26, 26), Vector2(30, 30))
-	var plate := Rect2(label - Vector2(16, 10), Vector2(32, 20))
-	var field := Rect2(view.position + Vector2(8, 102), view.size - Vector2(16, 184))
-	var blocked: Array[Rect2] = []
+func _aim_gauge_arc(pivot: Vector2, facing: float, tilt: float) -> PackedVector2Array:
+	var arc := PackedVector2Array()
+	for step in range(25):
+		arc.append(pivot + _gauge_direction(step * 90.0 / 24.0, facing, tilt) * AIM_GAUGE_RADIUS)
+	return arc
+
+
+func _aim_gauge_plate(label: Vector2) -> Rect2:
+	return Rect2(label - Vector2(16, 10), Vector2(32, 20))
+
+
+## Where the field aim gauge sits: `pivot` of the arc, centre of the `label` plate and the body `tilt`.
+## Playtest 2026-12-17: the gauge stays on the shooter's body, in front of the face, like the DDTank41
+## aim sector. The pivot offset turns with the body on a slope (as `MatchRules.muzzle_at` does) and moves
+## past a long weapon; the label keeps an upright offset from the pivot so it reads level. The gauge does
+## not dodge fighters: it is drawn over them. Only the label moves, above the arc or past the 0° tick,
+## when it would cover an HP badge. The group shifts as little as it must to stay inside the
+## field, clear of the top bar and the dock.
+func _aim_gauge_layout(seat: int, feet: Vector2, facing: float, view: Rect2) -> Dictionary:
+	var tilt := match_state.ground_contact(seat).get_rotation()
+	var reach: Rect2 = rigs[seat].fixed_pose().get("bounds", Rect2())
+	var forward := Vector2(maxf(0.0, reach.end.x - 37.0), 0)
+	var pivot := feet + ((AIM_GAUGE_PIVOT + forward) * Vector2(facing, 1)).rotated(tilt)
+	var badges: Array[Rect2] = []
 	for index in range(2):
 		if practice and index == 1:
 			continue
 		var at: Vector2 = rigs[index].visual_feet(_feet(index))
-		var kneeling: bool = rigs[index].kneeling_throw()
-		var actor_bounds := Rect2(-44.5, -58, 89, 65) if kneeling else Rect2(-31, -51, 62, 54)
-		blocked.append(Rect2(at + actor_bounds.position, actor_bounds.size))
-		var hud_rise := KNEEL_HUD_RISE if kneeling else 0.0
+		var hud_rise := KNEEL_HUD_RISE if rigs[index].kneeling_throw() else 0.0
 		var badge_width := 64.0 if seat_levels[index] > 0 else 52.0
-		blocked.append(Rect2(at + Vector2(-26, -76 - hud_rise), Vector2(badge_width, 30)))
-		var weapon: Rect2 = rigs[index].fixed_pose().get("bounds", Rect2())
-		if weapon.has_area():
-			var x := weapon.position.x if _facing(index) > 0 else -weapon.end.x
-			blocked.append(Rect2(at + Vector2(x, weapon.position.y), weapon.size).grow(1))
-	# The clock column (Bỏ lượt and the feedback line) hangs below the top bar over the field centre,
-	# right where a raised gauge lands while the camera follows the shooter.
-	for control: Control in [hud.pass_button, hud.feedback_label, hud.movement_warning]:
-		if control != null and control.is_visible_in_tree():
-			blocked.append(Rect2(view.position + control.get_global_rect().position, control.get_global_rect().size).grow(2))
-	var reach: Rect2 = rigs[seat].fixed_pose().get("bounds", Rect2())
-	var bounds := arc.merge(plate)
-	var move_x := clampf(facing * maxf(0.0, reach.end.x - 37.0), field.position.x - bounds.position.x,
-		field.end.x - bounds.end.x)
-	var steps: Array[Vector2] = [Vector2(move_x, 0)]
-	if _aim_gauge_seat == seat and _aim_gauge_facing == facing:
-		steps.append(_aim_gauge_shift)
-	# A fighter in front: the gauge stands behind the shooter, still pointing forward, its front edge
-	# clear of the shooter's body. Climbing in front would change step every few pixels of the walk and
-	# lands under the clock column; it is only the last way out, for a fighter standing behind as well.
-	var back_x := clampf(-facing * AIM_GAUGE_BACK, field.position.x - bounds.position.x, field.end.x - bounds.end.x)
-	for rise in range(0, 96, 8):
-		steps.append(Vector2(back_x, -rise))
-	for rise in range(8, 96, 8):
-		steps.append(Vector2(move_x, -rise))
-	var chosen := Vector2(move_x, -88)
-	for shift in steps:
-		var moved_arc := Rect2(arc.position + shift, arc.size)
-		var moved_plate := Rect2(plate.position + shift, plate.size)
-		var clear := field.encloses(moved_arc) and field.encloses(moved_plate)
-		for rect in blocked:
-			clear = clear and not moved_arc.intersects(rect) and not moved_plate.intersects(rect)
+		badges.append(Rect2(at + Vector2(-26, -76 - hud_rise), Vector2(badge_width, 30)))
+	var places: Array[Vector2] = [pivot + (AIM_GAUGE_LABEL - AIM_GAUGE_PIVOT) * Vector2(facing, 1),
+		pivot + AIM_GAUGE_TOP_LABEL * Vector2(facing, 1),
+		pivot + _gauge_direction(0.0, facing, tilt) * AIM_GAUGE_SIDE_LABEL]
+	var label := places[0]
+	for place in places:
+		var clear := true
+		for badge in badges:
+			clear = clear and not _aim_gauge_plate(place).intersects(badge)
 		if clear:
-			chosen = shift
+			label = place
 			break
-	_aim_gauge_seat = seat
-	_aim_gauge_facing = facing
-	_aim_gauge_shift = chosen
-	return chosen
+	var arc := _aim_gauge_arc(pivot, facing, tilt)
+	var bounds := _aim_gauge_plate(label)
+	for point in arc:
+		bounds = bounds.expand(point)
+	bounds = bounds.expand(pivot)
+	var field := Rect2(view.position + Vector2(8, 102), view.size - Vector2(16, 184))
+	var shift := Vector2(
+		clampf(0.0, field.position.x - bounds.position.x, maxf(field.position.x - bounds.position.x, field.end.x - bounds.end.x)),
+		clampf(0.0, field.position.y - bounds.position.y, maxf(field.position.y - bounds.position.y, field.end.y - bounds.end.y)))
+	return {"pivot": pivot + shift, "label": label + shift, "tilt": tilt}
 
 
 func view_rect() -> Rect2:

@@ -1,8 +1,9 @@
 extends SceneTree
 
-## SD-12 playtest 2026-12-15: aim gauge when both fighters stand close. Puts the seat on turn on flat
-## ground, walks the other seat past it in 4 px steps for both facings, prints where the gauge group
-## lands and saves frames at a few gaps (960×540 and 640×360, plus a 2× crop around the shooter).
+## SD-12 playtest 2026-12-15 and 2026-12-17: the aim gauge stays on the shooter. Puts the seat on turn on
+## the roof, walks the other seat past it in 4 px steps for both facings, prints where the arc pivot and
+## the label land (relative to the feet) and saves frames at a few gaps, then on the steepest slopes of
+## the map (960×540 and 640×360, plus a 2× crop around the shooter).
 ## Run with tools/capture-script.sh res://tools/captures/sd12_goc_sat_nhau.gd [output-dir].
 const Rules = preload("res://battle/match_rules.gd")
 const SIZES := [Vector2i(960, 540), Vector2i(640, 360)]
@@ -49,9 +50,49 @@ func _scan(facing: float) -> void:
 		_place(gap, facing)
 		arena.camera_center = arena._clamp_center(arena._camera_target())
 		var feet: Vector2 = arena.rigs[seat].visual_feet(arena._feet(seat))
-		var shift: Vector2 = arena._fit_aim_gauge(seat, feet, facing, arena.view_rect())
-		line += "%d:%d,%d  " % [gap, shift.x, shift.y]
-	print("facing %d  gap:shift  %s" % [facing, line])
+		var layout: Dictionary = arena._aim_gauge_layout(seat, feet, facing, arena.view_rect())
+		var pivot: Vector2 = layout.pivot - feet
+		var label: Vector2 = layout.label - feet
+		line += "%d:%d,%d/%d,%d  " % [gap, pivot.x, pivot.y, label.x, label.y]
+	print("facing %d  gap:pivot/label  %s" % [facing, line])
+
+
+## Seat on turn on the steepest uphill and downhill spots of the map, the other seat far away.
+func _slopes() -> void:
+	var state: Rules = arena.match_state
+	var seat := state.active
+	var steepest := {}
+	var x := 80.0
+	while x < Rules.WIDTH - 80.0:
+		var feet := Vector2(x, state._ground_below(x, -INF))
+		x += 4.0
+		if not is_finite(feet.y):
+			continue
+		state.feet[seat] = feet
+		var tilt: float = state.ground_contact(seat).get_rotation()
+		var key := "len" if tilt < 0.0 else "xuong"
+		if absf(tilt) > absf(steepest.get(key, Vector2.ZERO).y):
+			steepest[key] = Vector2(feet.x, tilt)
+	var index := 20
+	for key in steepest:
+		var spot: Vector2 = steepest[key]
+		for facing in [1.0, -1.0]:
+			arena.process_mode = Node.PROCESS_MODE_INHERIT
+			state.feet[seat] = Vector2(spot.x, state._ground_below(spot.x, -INF))
+			state.facing[seat] = facing
+			var far := spot.x + 500.0 if spot.x < Rules.WIDTH * 0.5 else spot.x - 500.0
+			state.feet[1 - seat] = Vector2(far, state._ground_below(far, -INF))
+			arena.angle = 45.0
+			arena._release_camera()
+			for frame in 60:
+				await physics_frame
+			state.feet[seat] = Vector2(spot.x, state._ground_below(spot.x, -INF))
+			arena._refresh_hud()
+			arena.queue_redraw()
+			arena.process_mode = Node.PROCESS_MODE_DISABLED
+			print("slope %s x %d tilt %.2f facing %d" % [key, spot.x, spot.y, facing])
+			await _save("%02d-doc-%s-%s" % [index, key, "phai" if facing > 0 else "trai"])
+			index += 1
 
 
 func _shot(gap: float, facing: float, name: String) -> void:
@@ -83,6 +124,7 @@ func _run() -> void:
 		for gap in [-30, -12, 0, 12, 30]:
 			await _shot(gap, facing, "%02d-%s-cach%d" % [index, "phai" if facing > 0 else "trai", gap])
 			index += 1
+	await _slopes()
 	quit()
 
 

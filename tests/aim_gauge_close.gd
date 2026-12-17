@@ -1,9 +1,9 @@
 extends SceneTree
-## SD-12 playtest 2026-12-15: the field aim gauge when both fighters stand close. The opponent walks past
-## the shooter in 2 px steps, both facings, camera on the shooter. The gauge must not hop: at most a few
-## moves over the whole walk, and never one while the step it holds stays clear. At every step it stays
-## off the opponent's body and HP badge (level text included) and off the clock column (Bỏ lượt, feedback
-## line), and the reading matches the shot. Runs the real arena on the Wind Temple roof.
+## Field aim gauge stays on the shooter (playtest 2026-12-15 and 2026-12-17). The opponent walks past the
+## shooter in 2 px steps, both facings, camera on the shooter: the arc never leaves its place in front of
+## the shooter and never dodges, the label never covers the opponent's HP badge and changes place at most
+## 3 times. On slopes the pivot turns with the body, so it stays the same distance in front of the feet.
+## Runs the real arena on the Wind Temple roof.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://tests/aim_gauge_close.gd
 
 const Profile = preload("res://equipment/profile.gd")
@@ -34,6 +34,7 @@ func _run() -> void:
 	arena.process_mode = Node.PROCESS_MODE_DISABLED
 	for facing in [1.0, -1.0]:
 		_walk_past(arena, facing)
+	_slope(arena)
 	arena.queue_free()
 	await process_frame
 	_finish(1 if failed else 0)
@@ -46,45 +47,67 @@ func _walk_past(arena: Node, facing: float) -> void:
 	var base_x := Rules.WIDTH * 0.5
 	state.feet[seat] = Vector2(base_x, state._ground_below(base_x, -INF))
 	state.facing[seat] = facing
-	arena.set("_aim_gauge_seat", -1)
 	var tag := "facing %s" % ("right" if facing > 0 else "left")
-	var moves := 0
-	var last := Vector2.INF
+	var label_moves := 0
+	var last_label := Vector2.INF
+	var first_pivot := Vector2.INF
 	for step in range(0, 121):
 		var gap := facing * (120.0 - step * 2.0)
 		var ox := base_x + gap
 		state.feet[other] = Vector2(ox, state._ground_below(ox, -INF))
 		arena.camera_center = arena._clamp_center(arena._camera_target())
 		var feet: Vector2 = arena.rigs[seat].visual_feet(arena._feet(seat))
-		var view: Rect2 = arena.view_rect()
-		var shift: Vector2 = arena._fit_aim_gauge(seat, feet, facing, view)
-		if last != Vector2.INF and shift != last:
-			moves += 1
-		last = shift
-		var group := _group(arena, feet, facing, shift)
+		var layout: Dictionary = arena._aim_gauge_layout(seat, feet, facing, arena.view_rect())
+		var pivot: Vector2 = layout.pivot
+		var label: Vector2 = layout.label
+		if first_pivot == Vector2.INF:
+			first_pivot = pivot
+		_check(pivot.is_equal_approx(first_pivot), "%s, gap %d: the arc holds its place (%s, was %s)" % [tag, gap, pivot, first_pivot])
+		_check((pivot.x - feet.x) * facing >= 40.0 and absf(pivot.y - feet.y) <= 20.0,
+			"%s, gap %d: the arc sits in front of the shooter, close to the body (%s)" % [tag, gap, pivot - feet])
+		if last_label != Vector2.INF and not label.is_equal_approx(last_label):
+			label_moves += 1
+		last_label = label
 		var at: Vector2 = arena.rigs[other].visual_feet(arena._feet(other))
-		var body := Rect2(at + Vector2(-31, -51), Vector2(62, 54))
 		var badge := Rect2(at + Vector2(-26, -76), Vector2(64, 30))
-		for part: Rect2 in group:
-			_check(not part.intersects(body), "%s, gap %d: gauge clear of the opponent's body" % [tag, gap])
-			_check(not part.intersects(badge), "%s, gap %d: gauge clear of the opponent's badge" % [tag, gap])
-			for pair in [[arena.hud.pass_button, "Bỏ lượt"], [arena.hud.feedback_label, "the feedback line"]]:
-				var control: Control = pair[0]
-				if control.is_visible_in_tree():
-					var rect := Rect2(view.position + control.get_global_rect().position, control.get_global_rect().size)
-					_check(not part.intersects(rect), "%s, gap %d: gauge clear of %s" % [tag, gap, pair[1]])
-			_check(view.encloses(part), "%s, gap %d: gauge inside the view" % [tag, gap])
-	# Before the fix the lowest clear step changed every 4–20 px (0, −48, −72, −64, −56, −48, −40).
-	_check(moves <= 3, "%s: the gauge moves at most 3 times while the opponent walks past (%d)" % [tag, moves])
+		_check(not arena._aim_gauge_plate(label).intersects(badge), "%s, gap %d: label clear of the opponent's badge" % [tag, gap])
+	# On the stepped roof the label goes above the arc, then past the 0° tick, then back home once the badge
+	# has passed under it: three moves, each 28–40 px of walk apart.
+	_check(label_moves <= 3, "%s: the label changes place at most 3 times while the opponent walks past (%d)" % [tag, label_moves])
 	_check(state.shot_angle(seat, 45.0, facing) == 45.0, "%s: flat roof reads the gun angle" % tag)
 
 
-## Arc and label plate of the gauge, as `_draw_aim_gauge` places them.
-func _group(arena: Node, feet: Vector2, facing: float, shift: Vector2) -> Array[Rect2]:
-	var pivot: Vector2 = feet + Vector2(arena.AIM_GAUGE_PIVOT.x * facing, arena.AIM_GAUGE_PIVOT.y) + shift
-	var label: Vector2 = feet + Vector2(arena.AIM_GAUGE_LABEL.x * facing, arena.AIM_GAUGE_LABEL.y) + shift
-	return [Rect2(pivot - Vector2(4 if facing > 0 else 26, 26), Vector2(30, 30)),
-		Rect2(label - Vector2(16, 10), Vector2(32, 20))]
+## On a slope the pivot offset turns with the body, so the arc keeps its distance and side from the feet.
+func _slope(arena: Node) -> void:
+	var state: Rules = arena.match_state
+	var seat := state.active
+	var other := 1 - seat
+	var found := 0
+	var x := 80.0
+	while x < Rules.WIDTH - 80.0 and found < 6:
+		var feet := Vector2(x, state._ground_below(x, -INF))
+		x += 6.0
+		if not is_finite(feet.y):
+			continue
+		state.feet[seat] = feet
+		var tilt: float = state.ground_contact(seat).get_rotation()
+		if absf(tilt) < 0.15:
+			continue
+		found += 1
+		state.feet[other] = Vector2(clampf(x + 400.0, 0, Rules.WIDTH - 1) if x < Rules.WIDTH * 0.5 else x - 400.0, feet.y)
+		for facing in [1.0, -1.0]:
+			state.facing[seat] = facing
+			arena.camera_center = feet
+			var view := Rect2(feet - Vector2(480, 300), Vector2(960, 540))
+			var at: Vector2 = arena.rigs[seat].visual_feet(arena._feet(seat))
+			var layout: Dictionary = arena._aim_gauge_layout(seat, at, facing, view)
+			var reach: Rect2 = arena.rigs[seat].fixed_pose().get("bounds", Rect2())
+			var offset: Vector2 = (arena.AIM_GAUGE_PIVOT + Vector2(maxf(0.0, reach.end.x - 37.0), 0)) * Vector2(facing, 1)
+			var expected: Vector2 = at + offset.rotated(tilt)
+			_check((layout.pivot as Vector2).is_equal_approx(expected),
+				"slope %.2f at x %d facing %d: pivot turns with the body (%s, expected %s)" % [tilt, feet.x, facing, layout.pivot, expected])
+			_check(is_equal_approx(layout.tilt, tilt), "slope at x %d: the arc turns with the body" % feet.x)
+	_check(found > 0, "the Wind Temple map has a slope to test on")
 
 
 func _check(condition: bool, message: String) -> void:
@@ -95,7 +118,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish(exit_code: int) -> void:
 	if exit_code == 0:
-		print("PASS: the field aim gauge holds still and stays readable when the fighters stand close (SD-12)")
+		print("PASS: the field aim gauge stays in front of the shooter, close to the body, beside other fighters and on slopes (SD-12)")
 	for path in [Profile.PATH, Profile.BACKUP]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

@@ -70,6 +70,11 @@ const VIEW := Maps.VIEW_SIZE
 ## Map art node per Maps.Id, in that order.
 const MAP_NODES := ["WindTemple", "Skytrain"]
 const KNEEL_HUD_RISE := 4.0
+## SD-12 playtest 2026-12-15: when two fighters stand close their overhead badges overlap. The seat on
+## turn keeps its badge; the other one rises a row (disc top to HP bar bottom, plus a pixel) and slides
+## there at BADGE_LIFT_RATE (about 0.15 s to settle).
+const BADGE_ROW := 30.0
+const BADGE_LIFT_RATE := 20.0
 ## MB-18 P2 aim gauge, at 960×540 from the feet of a right-facing fighter. Colours follow the match
 ## dock (ui/match_hud.gd: DOCK_TRACK, DOCK_FILL, GAUGE_MUTED, AMBER, MAP_FRAME).
 const AIM_GAUGE_PIVOT := Vector2(43, -14)
@@ -237,6 +242,8 @@ var _admin_key := ""
 var health_trail := PackedFloat32Array([1.0, 1.0])
 var health_hold := PackedFloat32Array([0.0, 0.0])
 var health_seen := PackedFloat32Array([-1.0, -1.0])
+## Current rise of each seat's overhead badge, in px (see BADGE_ROW).
+var badge_lift := PackedFloat32Array([0.0, 0.0])
 var shot_label := ""
 var reward_match_id := ""
 var reward_bonuses: Array = []
@@ -402,6 +409,7 @@ func _physics_process(_delta: float) -> void:
 	_sync_turn_intro()
 	_update_admin_path()
 	_advance_health_trails()
+	_advance_badge_lifts()
 	if not teleport_visual.is_empty():
 		teleport_visual.age += MatchRules.STEP
 		if teleport_visual.age >= TELEPORT_FLASH_DURATION or match_state.feet[teleport_visual.seat] != teleport_visual.to:
@@ -1279,6 +1287,11 @@ func _aim_gauge_covers(pivot: Vector2, facing: float, tilt: float, rect: Rect2) 
 
 ## Centre of the P1/P2 disc above a fighter; the HP bar hangs below it and the level text to its right.
 func _hud_badge_center(index: int) -> Vector2:
+	return _hud_badge_base(index) - Vector2(0, badge_lift[index])
+
+
+## Badge centre before the rise that keeps it off the other fighter's badge.
+func _hud_badge_base(index: int) -> Vector2:
 	var rig = rigs[index]
 	var badge: Vector2 = rig.visual_feet(_feet(index)) + Vector2(0, -52 if rig._profile_look().is_empty() else -64)
 	if rig.kneeling_throw():
@@ -1288,8 +1301,39 @@ func _hud_badge_center(index: int) -> Vector2:
 
 ## Area of a fighter's overhead badge: disc, HP bar and the level text when shown, 1 px around.
 func _hud_badge_rect(index: int) -> Rect2:
+	return _hud_badge_area(index, _hud_badge_center(index))
+
+
+func _hud_badge_area(index: int, center: Vector2) -> Rect2:
 	var width := 66.0 if seat_levels[index] > 0 else 54.0
-	return Rect2(_hud_badge_center(index) + Vector2(-27, -12), Vector2(width, 30))
+	return Rect2(center + Vector2(-27, -12), Vector2(width, BADGE_ROW))
+
+
+## Rise that puts the badge of the seat not on turn a full row above the other badge while the two
+## overlap sideways; 0 for the seat on turn and when they are apart.
+func _badge_lift_target(index: int) -> float:
+	if practice or index == match_state.active:
+		return 0.0
+	var other := 1 - index
+	var own := _hud_badge_base(index)
+	var theirs := _hud_badge_base(other)
+	var own_area := _hud_badge_area(index, own)
+	var their_area := _hud_badge_area(other, theirs)
+	if own_area.end.x <= their_area.position.x or their_area.end.x <= own_area.position.x:
+		return 0.0
+	return maxf(0.0, own.y - (theirs.y - BADGE_ROW))
+
+
+func _advance_badge_lifts() -> void:
+	for seat in range(2):
+		var target := _badge_lift_target(seat)
+		if absf(badge_lift[seat] - target) < 0.05:
+			if badge_lift[seat] != target:
+				badge_lift[seat] = target
+				queue_redraw()
+			continue
+		badge_lift[seat] = lerpf(badge_lift[seat], target, 1.0 - exp(-MatchRules.STEP * BADGE_LIFT_RATE))
+		queue_redraw()
 
 
 func view_rect() -> Rect2:

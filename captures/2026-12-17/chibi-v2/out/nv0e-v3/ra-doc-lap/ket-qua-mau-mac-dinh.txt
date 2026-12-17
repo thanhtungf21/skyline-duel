@@ -1,0 +1,8 @@
+nam màu nhân ước lượng: #FFC123
+nam màu nhân V3: #FF9F0F
+nam tự ghép vs NV0d: px lệch>=10: 26353, >=40: 13734, bbox>=40: (399, 209, 849, 1225)
+nam ghep-lai Codex vs NV0d: px lệch>=10: 26353, >=40: 13734, bbox>=40: (399, 209, 849, 1225)
+nu màu nhân ước lượng: #ABFFFF
+nu màu nhân V3: #06F5E0
+nu tự ghép vs NV0d: px lệch>=10: 23480, >=40: 10809, bbox>=40: (389, 205, 840, 1230)
+nu ghep-lai Codex vs NV0d: px lệch>=10: 23480, >=40: 10809, bbox>=40: (389, 205, 840, 1230)

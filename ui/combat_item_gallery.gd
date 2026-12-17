@@ -28,3 +28,8 @@ const ITEMS := {
 	"preview_angle_lock": {"name": "Khóa góc", "effect": "Dự kiến ngăn đối thủ đổi góc ngắm trong thời gian giới hạn.", "status": "Đang thiết kế", "kind": "combat_preview", "group": "battle", "icon": preload("res://art/items/illustrated/angle_lock.png")},
 	"preview_weaken": {"name": "Nhược hóa", "effect": "Dự kiến giảm sát thương đối thủ gây ra. Mức giảm và thời gian đang thiết kế.", "status": "Đang thiết kế", "kind": "combat_preview", "group": "battle", "icon": preload("res://art/items/illustrated/weaken.png")},
 }
+
+
+## Whether the item exists in a match today; the rest are design cards (status "Đang thiết kế").
+static func in_match(item_id: String) -> bool:
+	return ITEMS.get(item_id, {}).get("status", "") == "Có trong trận"

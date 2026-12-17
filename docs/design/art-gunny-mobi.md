@@ -51,7 +51,7 @@ Bố cục Sảnh Skyline đã theo Gunny mobile: đảo nổi, avatar và ví �
 
 ## Phương án A: khóa tính năng chưa có
 
-Claude làm A, không giao Codex. Các chỗ còn bấm được hoặc giữ chỗ:
+Claude làm A, không giao Codex. Các chỗ còn bấm được hoặc giữ chỗ lúc review (số dòng theo `674b56b`):
 
 1. Sảnh, cột phải Sự kiện và Xếp hạng ([player_menu.gd:161-170](../../ui/player_menu.gd#L161-L170)): chỉ xám bằng shader, chưa `disabled`, vẫn nhận focus.
 2. Túi, nút "Danh hiệu" ([equipment.gd:585](../../ui/equipment.gd#L585)): bấm chỉ in "Danh hiệu sắp có.".
@@ -61,11 +61,21 @@ Claude làm A, không giao Codex. Các chỗ còn bấm được hoặc giữ ch
 6. Phòng chờ, Trận đơn: tìm trận giả lập 2–4 giây ([room_state.gd:16-19](../../ui/room_state.gd#L16-L19)). Ghế trống ghi "Mời bạn vào".
 7. Nút "Admin" ở thanh trên trong bản debug.
 
-Hướng làm đề xuất, **chờ người dùng chốt quy tắc hiện hay ẩn**:
-- Thêm một nơi khai báo duy nhất (ví dụ `ui/feature_gate.gd`). Mỗi tính năng có trạng thái `open`, `soon` hoặc `hidden`, có thể kèm cấp mở.
-- Lối vào cấp ngoài (công trình, dock, cột phải) dùng `soon`: xám, có ổ khóa, tooltip "Sắp có", `disabled`, không nhận focus.
-- Tab và chỗ giữ chỗ bên trong cửa sổ dùng `hidden`.
-- `ui_smoke` báo lỗi khi có nút đang bật mà dẫn tới tính năng không phải `open`.
+**Đã làm 2026-12-17** (nhánh `sd-02/khoa-tinh-nang`). Người dùng đồng ý quy tắc đề xuất. Áp vào code như sau: **nút điều hướng thì khóa và vẫn hiện, nội dung giả thì ẩn**. Vì vậy 8 tab trang Túi, nút Mật mã và các ô đeo khóa (đã duyệt ở concept 02, đã có ổ khóa) vẫn giữ nguyên.
+
+| Chỗ | Trước | Sau |
+| --- | --- | --- |
+| Nguồn trạng thái | Cờ `open` trong `ui/lobby_map.json`, danh sách riêng ở từng tệp | Bảng `FEATURES` trong [`ui/feature_gate.gd`](../../ui/feature_gate.gd): `OPEN`, `SOON`, `HIDDEN`. Công trình Sảnh đọc `Gate.building_open`, JSON bỏ khóa `open` |
+| Cột phải Sự kiện, Xếp hạng | Chỉ xám, bấm được | `Gate.lock`: `disabled`, con trỏ cấm, tooltip "Sắp có · …". Vẫn nhận focus để thẻ "Sắp có" giải thích, giống dock |
+| Dock Nhiệm vụ, Bạn bè | Đã khóa | Dùng chung `Gate.lock` |
+| Túi, nút Danh hiệu | Bấm in "Danh hiệu sắp có." | Khóa bằng `_in_development` như tab trang (ổ khóa, ra khỏi vòng Tab) |
+| Túi, Xếp hạng, Hội, Chức vụ, Công trạng | "—" giữ chỗ | Ẩn (`profile_fields`), dải tên còn một hàng (Danh hiệu, tên) |
+| Túi, tab Đạo cụ | 25 thẻ, 11 thẻ "Đang thiết kế" | 14 thẻ có trong trận (`CombatGallery.in_match`); thẻ thiết kế ẩn (`design_items`) |
+| Xưởng, Khảm nạm, Dát vàng | Mở bố cục xem trước mờ | Tab khóa bằng `Gate.lock`, `_switch` bỏ qua. Xóa `_build_inlay`, `_build_gild`, `_soon_*`, `INLAY_HOLES` |
+| Nút Admin | Chỉ có ở bản debug (`Admin.enabled()`) | Giữ nguyên |
+| Phòng chờ, ghế "Mời bạn vào" | Nhãn, không bấm được | Giữ nguyên |
+
+Mở một tính năng: đổi trạng thái trong `FEATURES` sang `OPEN` và nối hành động ở lối vào. Test: `ui_smoke` (cột phải khóa, công trình theo gate, tab Xưởng khóa, Danh hiệu khóa, không còn ô "—"), `combat_item_gallery`, `dock_pages`. Ảnh: `captures/2026-12-17/khoa-tinh-nang/` (không commit).
 
 ## Lộ trình C: đổi hướng art
 

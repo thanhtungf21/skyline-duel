@@ -15,6 +15,7 @@ const EQUIPMENT = preload("res://ui/equipment.tscn")
 ## The bag script, for its SD-15 D8 palette (BAG_*) that the Person card shares.
 const Bag = preload("res://ui/equipment.gd")
 const Hud = preload("res://ui/lobby_hud.gd")
+const Gate = preload("res://ui/feature_gate.gd")
 
 signal page_changed(page: String)
 signal profile_changed(profile: Dictionary)
@@ -26,7 +27,8 @@ const CURRENCIES := [["gold", "Vàng"], ["premium", "Xu"], ["bound", "Xu khóa"]
 ## Dock tiles after Xưởng for features not built yet (2026-12-15): used from anywhere once they exist,
 ## like the DDTank41 MainToolBar task and friend buttons. Locked, grey, and show "Sắp có" on hover or focus.
 const SOON := [["quest", "scroll", "Nhiệm vụ"], ["friends", "friends", "Bạn bè"]]
-## Right column: lobby-only modes that are not built yet. Each shows a "Sắp có" card and does nothing else.
+## Right column: lobby-only modes that are not built yet. Locked through ui/feature_gate.gd like the
+## SOON dock tiles: disabled, grey, "Sắp có" card on hover or focus, nothing on press.
 const SIDE := [["event", "gift", "Sự kiện"], ["ranking", "trophy", "Xếp hạng"]]
 const GRAYSCALE := preload("res://ui/grayscale.gdshader")
 const NAVY := Color("#122a43")
@@ -160,10 +162,12 @@ func _build_header() -> void:
 		wallet_values.append(value)
 	for index in range(SIDE.size()):
 		var entry: Array = SIDE[index]
-		var button := Hud.side_button(hud_layer, Vector2(918, 116 + 68 * index), entry[1], entry[2], true)
-		button.set("accessibility_name", "%s · Sắp có" % entry[2])
-		_grey_out(button)
-		for signal_name in ["mouse_entered", "focus_entered", "pressed"]:
+		var locked := not Gate.is_open(entry[0])
+		var button := Hud.side_button(hud_layer, Vector2(918, 116 + 68 * index), entry[1], entry[2], locked)
+		if locked:
+			Gate.lock(button, entry[2])
+			_grey_out(button)
+		for signal_name in ["mouse_entered", "focus_entered"]:
 			button.connect(signal_name, _show_hint.bind(button, entry[2]))
 		for signal_name in ["mouse_exited", "focus_exited"]:
 			button.connect(signal_name, _hide_hint.bind(button))
@@ -192,10 +196,9 @@ func _build_toolbar() -> void:
 		var entry: Array = SOON[index]
 		var at := dock_origin + Vector2(DOCK_STEP * (DOCK.size() + index + 1), 0)
 		var button := Hud.dock_tile(hud_layer, at, entry[1], entry[2])
-		button.disabled = true
-		button.tooltip_text = "Sắp có · %s" % entry[2]
-		button.set("accessibility_name", "%s · Sắp có" % entry[2])
-		_grey_out(button)
+		if not Gate.is_open(entry[0]):
+			Gate.lock(button, entry[2])
+			_grey_out(button)
 		toolbar[entry[0]] = button
 	var settings := Hud.bare_button(hud_layer, Rect2(905, 6, 42, 42), "Cài đặt")
 	settings.toggle_mode = true

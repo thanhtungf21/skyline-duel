@@ -12,6 +12,7 @@ const GearRank = preload("res://equipment/gear_rank.gd")
 const Stage = preload("res://equipment/figure_stage.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const CombatGallery = preload("res://ui/combat_item_gallery.gd")
+const Gate = preload("res://ui/feature_gate.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const BagConfirm = preload("res://ui/bag_confirm.gd")
 const SlotGlyphs = preload("res://ui/slot_glyphs.gd")
@@ -280,15 +281,6 @@ func _build_bag() -> void:
 	close_button.set("accessibility_name", "Đóng túi")
 	close_button.tooltip_text = "Đóng (Esc)"
 	close_button.pressed.connect(close_requested.emit)
-
-
-## A page or action the game does not have yet: it stays visible and says so when pressed.
-func _lock(button: Button, title: String) -> void:
-	button.tooltip_text = "%s · Sắp có" % title
-	button.pressed.connect(func() -> void:
-		if button.toggle_mode:
-			button.set_pressed_no_signal(false)
-		status.text = "%s sắp có." % title)
 
 
 ## A top-row control (page tab, Mật mã) whose feature is not built yet: disabled in the kit's dim tone,
@@ -571,25 +563,31 @@ func _build_fitting() -> void:
 		derived_values[key] = value
 
 
-## Name band, two rows as in the concept: title, name and rank; guild, post and merit. Only the name
-## exists in the game yet; the other fields hold their place with a dash.
+## Name band. The concept has two rows: title, name and rank; guild, post and merit. Only the name
+## exists in the game yet, so while the profile fields are hidden (ui/feature_gate.gd) the band keeps
+## one row: Danh hiệu (locked) and the name.
 func _build_name_band() -> void:
-	var band := K.panel(panel, _c(22, 84, 300, 123), K.box(Color("#e2c992"), Color("#a07a3e"), 6, 1))
-	band.draw.connect(func() -> void:
-		band.draw_line(Vector2(6, band.size.y * 0.5), Vector2(band.size.x - 6, band.size.y * 0.5), Color("#a07a3e", 0.45), 1.0))
+	var fields := Gate.state("profile_fields") != Gate.State.HIDDEN
+	var band := K.panel(panel, _c(22, 84, 300, 123 if fields else 104), K.box(Color("#e2c992"), Color("#a07a3e"), 6, 1))
+	band.name = "NameBand"
+	if fields:
+		band.draw.connect(func() -> void:
+			band.draw_line(Vector2(6, band.size.y * 0.5), Vector2(band.size.x - 6, band.size.y * 0.5), Color("#a07a3e", 0.45), 1.0))
 	var title := K.button(panel, _c(25, 86, 86, 102), "Danh hiệu", "cream", 10)
 	title.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	title.draw.connect(func() -> void:
 		var tip := Vector2(title.size.x - 8, title.size.y * 0.5 + 2)
 		title.draw_colored_polygon(PackedVector2Array([tip + Vector2(-3.5, -3), tip + Vector2(3.5, -3), tip + Vector2(0, 1.5)]), K.MUTED))
-	_lock(title, "Danh hiệu")
+	if not Gate.is_open("title"):
+		_in_development(title, "Danh hiệu")
 	var name := K.text(panel, _c(90, 84, 200, 104), "Khách P1", 14, BAG_INK)
 	name.name = "PlayerName"
-	for entry: Array in [["Xếp hạng", 202, 84, 296, 104], ["Hội", 26, 104, 110, 123], ["Chức vụ", 112, 104, 200, 123],
-			["Công trạng", 202, 104, 296, 123]]:
-		var field := K.text(panel, _c(entry[1], entry[2], entry[3], entry[4]), "%s  —" % entry[0], 11, K.MUTED)
-		field.mouse_filter = Control.MOUSE_FILTER_STOP
-		field.tooltip_text = "%s · Sắp có" % entry[0]
+	if fields:
+		for entry: Array in [["Xếp hạng", 202, 84, 296, 104], ["Hội", 26, 104, 110, 123], ["Chức vụ", 112, 104, 200, 123],
+				["Công trạng", 202, 104, 296, 123]]:
+			var field := K.text(panel, _c(entry[1], entry[2], entry[3], entry[4]), "%s  —" % entry[0], 11, K.MUTED)
+			field.mouse_filter = Control.MOUSE_FILTER_STOP
+			field.tooltip_text = "%s · Sắp có" % entry[0]
 	var badge := Control.new()
 	var circle := _c(299, 62, 357, 122)
 	badge.position = circle.position
@@ -1144,9 +1142,12 @@ func _results() -> PackedStringArray:
 		for id: String in Catalog.QUEST_ITEMS:
 			if Profile.owned_count(profile, id) > 0:
 				ids.append(id)
-		# Battle items close the tab as info cards: they are bought and used inside a match.
+		# Battle items close the tab as info cards: they are bought and used inside a match. Items still
+		# being designed stay out while ui/feature_gate.gd hides them.
+		var show_designs := Gate.state("design_items") != Gate.State.HIDDEN
 		for id: String in CombatGallery.ITEMS:
-			ids.append(id)
+			if show_designs or CombatGallery.in_match(id):
+				ids.append(id)
 		return ids
 	if bag_tab == "gear":
 		for id in Catalog.DEMO_WEAPONS:

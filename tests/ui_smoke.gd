@@ -1994,13 +1994,16 @@ func _check_lobby() -> void:
 		tab_names.append(tab[0])
 	_check(tab_names == ["Cường hóa", "Hợp thành", "Khảm nạm", "Dát vàng", "Di chuyển"],
 		"The forge tabs are Cường hóa, Hợp thành, Khảm nạm, Dát vàng, Di chuyển")
+	var tab_buttons: Array = workshop.surface.get_children().filter(func(node: Node) -> bool: return node is BaseButton and node.button_group != null)
+	for index in [2, 3]:
+		var locked_tab: BaseButton = tab_buttons[index]
+		_check(locked_tab.disabled and locked_tab.tooltip_text.begins_with("Sắp có"),
+			"%s is a disabled Sắp có tab" % workshop.TABS[index][0])
 	for soon_mode in [workshop.MODE_INLAY, workshop.MODE_GILD]:
-		var gold_before: int = Economy.balance(Profile.load_profile(), "gold")
+		var mode_before: int = workshop.mode
 		workshop._switch(soon_mode)
 		await process_frame
-		_check(workshop.mode == soon_mode and workshop.surface.get_child_count() > 0
-			and Economy.balance(Profile.load_profile(), "gold") == gold_before,
-			"A Sắp có forge tab opens its preview and spends nothing")
+		_check(workshop.mode == mode_before, "A locked forge tab keeps the current bench")
 	workshop._switch(Economy.StoneAction.ENHANCE)
 	Profile.update(func(data: Dictionary) -> Error:
 		data.stones[Stones.LUCKY_15] = 1
@@ -2294,6 +2297,16 @@ func _check_lobby() -> void:
 	map.player_menu.open("home")
 	await _frames(2)
 	_check(map.player_menu.side_buttons.size() == 2, "The right column keeps Sự kiện and Xếp hạng as coming soon")
+	for key in map.player_menu.side_buttons:
+		var side: Button = map.player_menu.side_buttons[key]
+		_check(side.disabled and side.mouse_default_cursor_shape == Control.CURSOR_FORBIDDEN,
+			"The locked %s side button is disabled like the locked dock tiles" % key)
+	var gate_matches := true
+	for key in map._info:
+		var building_id: String = map._info[key].data.id
+		gate_matches = gate_matches and map.Gate.BUILDINGS.has(building_id) \
+			and map._info[key].data.open == map.Gate.building_open(building_id)
+	_check(gate_matches, "Every lobby building takes its open state from the feature gate")
 	await _mouse_click(map.player_menu.toolbar.quest.get_global_rect().get_center())
 	_check(map.player_menu.current_page == "home" and map.player_menu.hint.visible, "The locked Nhiệm vụ dock tile only shows its Sắp có card")
 	await _mouse_click(map.player_menu.side_buttons.event.get_global_rect().get_center())
@@ -2433,6 +2446,12 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 		pages_wip = pages_wip and page.disabled and page.focus_mode == Control.FOCUS_NONE \
 			and page.tooltip_text.ends_with("Tính năng đang được phát triển") and not ring.has(page)
 	_check(pages_wip, "Unbuilt bag pages are disabled, out of the Tab ring, and say they are in development")
+	var titles: Array = browser.panel.find_children("*", "Button", true, false).filter(func(node: Node) -> bool: return node.text == "Danh hiệu")
+	_check(titles.size() == 1 and titles[0].disabled and not ring.has(titles[0]), "The Danh hiệu button is locked like the unbuilt bag pages")
+	var dash_fields: Array = browser.panel.find_children("*", "Label", true, false).filter(func(node: Node) -> bool: return node.text.ends_with("—"))
+	_check(dash_fields.is_empty(), "The bag name band hides rank, guild, post and merit until they exist")
+	var name_band := browser.panel.find_child("NameBand", false, false) as Control
+	_check(name_band != null and name_band.size.y < 30.0, "The bag name band keeps one row while its other fields are hidden")
 
 	var saved := Profile.loadout(Profile.load_profile())
 	var target := ""

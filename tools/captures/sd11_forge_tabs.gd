@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Capture scenario (docs/workflow/screenshots.md): the Workshop's new tab strip in the game at 960×540 and 640×360:
-## Cường hóa, Khảm nạm (Sắp có), Dát vàng (Sắp có) and Di chuyển. Uses an isolated profile directory.
+## Cường hóa and Di chuyển (Khảm nạm, Dát vàng are locked tabs since 2026-12-17). Uses an isolated profile directory.
 ## Run: tools/capture-script.sh res://tools/captures/sd11_forge_tabs.gd
 const Profile = preload("res://equipment/profile.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
@@ -38,7 +38,7 @@ func _run() -> void:
 	for size in [Vector2i(960, 540), Vector2i(640, 360)]:
 		root.size = size
 		DisplayServer.window_set_size(size)
-		for pair in [["1-cuong-hoa", 0], ["2-kham-nam", workshop.MODE_INLAY], ["3-dat-vang", workshop.MODE_GILD], ["4-di-chuyen", workshop.MODE_TRANSFER]]:
+		for pair in [["1-cuong-hoa", 0], ["4-di-chuyen", workshop.MODE_TRANSFER]]:
 			workshop.profile = Profile.load_profile()
 			workshop.target_id = weapon
 			workshop._switch(pair[1])

@@ -1,6 +1,6 @@
 # Brief NV1: món tùy biến đợt 1, Tay đua đường phố (nam) và Cổ động viên (nữ) (SD-11 · MB-22)
 
-**Chạy sau khi NV0e được duyệt.** Cần bản mặc định NV0d và các lớp đầu, mặt, mắt, tóc của NV0e.
+**Chạy sau khi NV0e được duyệt.** Dùng bộ mặc định NV0e vòng 2 cân tay đã chốt và neo đầu A1.1 từ bước đo lại.
 
 Đây là đợt món tùy biến đầu tiên trên bản mặc định. Mục đích là chứng minh luật "một bản mặc định, mỗi món một bản
 thay": mỗi món vẽ **một lớp cho đúng ô của nó** rồi đặt chồng 1:1 lên bản mặc định. Các ô khác giữ nguyên.
@@ -28,8 +28,8 @@ sau khi duyệt.
 
 | Tệp | Dùng làm |
 | --- | --- |
-| `out/nv0d/chinh-dien-nam-ao-phong.png`, `out/nv0d/chinh-dien-nu.png` (bản đã duyệt) | Bản mặc định. Mọi lớp đặt chồng 1:1 lên đây |
-| `out/nv0e-v2/*` (bản đã duyệt) | `dau-tron`, `mieng-ma`, `mat-trong`, `toc-sau`, `toc-truoc` và thứ tự lớp. Tọa độ neo trong `out/nv0e-v2/GHI-CHU-CONG-A.md` |
+| `out/nv0e-v2-can-tay/ghep-lai-nam.png`, `out/nv0e-v2-can-tay/ghep-lai-nu.png` | Bộ mặc định đã chốt để chồng lớp 1:1 |
+| `out/nv0e-v2-can-tay/*` (bản đã chốt) | Lớp đầu, mặt, mắt, tóc và thân. [Tờ duyệt](out/nv0e-v2-can-tay/GHI-CHU-CONG-A.md) · [Bảng mốc đầu vòng 2](out/nv0e-v2/GHI-CHU-CONG-A.md#neo-đầu-chính-diện) |
 | `out/sk1/skeleton-avatar.json`, `out/sk1/vung-ve-avatar.png` (SK1 đã duyệt) | Khớp, độ dài xương theo giới khi tạo dáng, neo đầu, vùng vẽ từng ô, vùng đầu cấm (x 310–890, y 175–726) |
 | `out/nv0b/set-goc.png` | Bảng màu đồ nền, da, tóc (giữ hex) |
 

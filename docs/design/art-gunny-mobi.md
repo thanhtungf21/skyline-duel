@@ -83,12 +83,24 @@ Mỗi chặng là một brief trong `captures/2026-12-17/art-gunny-mobi/`, đi q
 
 | Chặng | Việc | Đầu ra chính | Phụ thuộc | Brief | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| C0 | Khóa phong cách v2: 3 mức đậm dần, áp lên 2 công trình và một dải khung HUD, đặt cạnh nhân vật chibi | Tờ so sánh, `style-lock-v2.md` có số đo | — | [C0](../../captures/2026-12-17/art-gunny-mobi/C0-BRIEF.md) | Chờ gửi Codex |
-| C1 | Vẽ lại Sảnh đảo nổi theo v2, giữ id và vị trí 9 công trình | `lobby_map.webp`, `buildings/<id>.png`, `hotspots.json` | C0 duyệt | [C1](../../captures/2026-12-17/art-gunny-mobi/C1-BRIEF.md) | Chưa bắt đầu |
+| C0 | Khóa phong cách v2: 3 mức đậm dần, áp lên 2 công trình và một dải khung HUD, đặt cạnh nhân vật chibi | Tờ so sánh, `style-lock-v2.md` có số đo | — | [C0](../../captures/2026-12-17/art-gunny-mobi/C0-BRIEF.md) | Cổng A đã nộp V1–V3, chưa duyệt ([kết quả rà](#rà-cổng-a-c0)) |
+| C0b | Vòng V2.5: viền mảnh, tô mềm. Thêm mẫu nền đảo, ô kiểm nhân vật phóng to, số đo khớp ảnh | `style-lock-v25.md`, `nen-dao-V25.png`, `kiem-nhan-vat.png` | Rà C0 | [C0b](../../captures/2026-12-17/art-gunny-mobi/C0b-BRIEF.md) | Chờ gửi Codex |
+| C1 | Vẽ lại Sảnh đảo nổi theo v2, giữ id và vị trí 9 công trình | `lobby_map.webp`, `buildings/<id>.png`, `hotspots.json` | C0b duyệt | [C1](../../captures/2026-12-17/art-gunny-mobi/C1-BRIEF.md) | Chưa bắt đầu |
 | C2 | Khung HUD Sảnh: khung avatar, thanh ví và nút "+", nút tròn cột phải, khay dock, ô dock, nút Đấu ngay, bảng tên công trình, ổ khóa, tooltip | Mảnh 9 mảnh 2x đủ trạng thái | C0 duyệt. Chạy song song C1 được | [C2](../../captures/2026-12-17/art-gunny-mobi/C2-BRIEF.md) | Chưa bắt đầu |
 | C3 | Icon dock và cột phải theo v2 | 8 icon 128×128, thêm Thư và Cài đặt | C2 qua cổng A | [C3](../../captures/2026-12-17/art-gunny-mobi/C3-BRIEF.md) | Chưa bắt đầu |
 | C4 | Bộ khung cửa sổ ([ui-kit-brief](ui-kit-brief.md)) đổi sang v2, làm Phòng chờ trước, sau đó Túi, Cửa hàng, Xưởng | Mảnh cửa sổ, tấm nền, ô, tab, nút 4 trạng thái | C2 duyệt | [C4](../../captures/2026-12-17/art-gunny-mobi/C4-BRIEF.md) | Chưa bắt đầu |
 | C5 | Tranh VS phòng chờ, màn tải và đăng nhập, hiệu ứng mở khóa công trình | Chưa viết brief | C1, C4 | — | Sau |
+
+### Rà cổng A C0
+
+Claude rà ngày 2026-12-17, ảnh ở `captures/2026-12-17/art-gunny-mobi/out/c0/`. Nộp đủ tệp, không chép hình Gunny. Codex đề xuất V2. Claude chưa đề nghị chốt vì:
+- Ba mức khác nhau ít, vẫn viền đen dày đều. Ở 640×360 gần như giống nhau. V3 chưa đạt "viền mảnh, mất viền ở vùng sáng".
+- Cảm giác Gunny Mobi đến chủ yếu từ nền đảo, nhưng C0 chưa thử nền và `style-lock-v2.md` chưa có quy tắc nền.
+- Ảnh V2 vượt số đo của chính khóa phong cách: vàng khoảng 17% trên Sân Đấu (mục tiêu 5–12%), khoảng 25% trên dải HUD (mục tiêu 10–22%).
+- Nhân vật đối chiếu cao 21 px, không kiểm được độ hợp tông.
+- HUD V3 đặt huy hiệu giữa cạnh, khó kéo giãn 9 mảnh.
+
+Người dùng chọn làm thêm vòng V2.5 kèm mẫu nền đảo ([brief C0b](../../captures/2026-12-17/art-gunny-mobi/C0b-BRIEF.md)).
 
 Sau C2, Claude gom màu và font vào Theme chung (phương án B của đợt review) để thay `StyleBoxFlat` bằng `StyleBoxTexture` ở một chỗ.
 

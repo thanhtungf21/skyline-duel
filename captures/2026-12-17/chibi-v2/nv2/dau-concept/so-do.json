@@ -1,0 +1,98 @@
+{
+ "nam_cho-nam": {
+  "x_dv": [
+   -20.5,
+   28.2
+  ],
+  "cao_dv": 47.9,
+  "vuot_tran_dv": 5.9
+ },
+ "nam_cho-nu": {
+  "x_dv": [
+   -20.5,
+   28.2
+  ],
+  "cao_dv": 47.9,
+  "vuot_tran_dv": 5.9
+ },
+ "bo_a-nam": {
+  "x_dv": [
+   -20.7,
+   34.4
+  ],
+  "cao_dv": 50.4,
+  "vuot_tran_dv": 8.4
+ },
+ "bo_a-nu": {
+  "x_dv": [
+   -20.7,
+   34.4
+  ],
+  "cao_dv": 50.4,
+  "vuot_tran_dv": 8.4
+ },
+ "bo_b-nam": {
+  "x_dv": [
+   -20.7,
+   34.4
+  ],
+  "cao_dv": 50.4,
+  "vuot_tran_dv": 8.4
+ },
+ "bo_b-nu": {
+  "x_dv": [
+   -20.7,
+   34.4
+  ],
+  "cao_dv": 50.4,
+  "vuot_tran_dv": 8.4
+ },
+ "nam_cam-nam": {
+  "x_dv": [
+   -20.1,
+   27.3
+  ],
+  "cao_dv": 48.0,
+  "vuot_tran_dv": 6.0
+ },
+ "nam_cam-nu": {
+  "x_dv": [
+   -20.1,
+   27.3
+  ],
+  "cao_dv": 48.0,
+  "vuot_tran_dv": 6.0
+ },
+ "nua-nam": {
+  "x_dv": [
+   -21.1,
+   22.3
+  ],
+  "cao_dv": 55.9,
+  "vuot_tran_dv": 13.9
+ },
+ "nua-nu": {
+  "x_dv": [
+   -21.1,
+   22.3
+  ],
+  "cao_dv": 55.9,
+  "vuot_tran_dv": 13.9
+ },
+ "quy-nam": {
+  "x_dv": [
+   -21.6,
+   13.4
+  ],
+  "cao_dv": 61.1,
+  "vuot_tran_dv": 19.1
+ },
+ "quy-nu": {
+  "x_dv": [
+   -21.6,
+   13.4
+  ],
+  "cao_dv": 61.1,
+  "vuot_tran_dv": 19.1
+ }
+}

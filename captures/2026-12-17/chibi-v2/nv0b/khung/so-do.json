@@ -1,0 +1,119 @@
+{
+  "S1": {
+    "canvas": [
+      1200,
+      1800
+    ],
+    "H_px": 580.0,
+    "tam_x": 600.0,
+    "dinh_so_y": 200.0,
+    "duong_mat_y": 548.0,
+    "cam_y": 780.0,
+    "vai_y": 814.8,
+    "day_quan_y": 1058.4,
+    "de_y": 1331.0,
+    "rong_vai_px": 493.0,
+    "rong_hong_px": 382.8,
+    "theo_H": {
+      "L": 0.95,
+      "co": 0.06,
+      "than": 0.42,
+      "vai": 0.85,
+      "hong": 0.66,
+      "tay": 0.42,
+      "nam": 0.15,
+      "chan_rong": 0.19,
+      "de": 0.26
+    },
+    "dau_theo_H": {
+      "rong": 0.92,
+      "mat_y": 0.6,
+      "mat_cach": 0.36,
+      "may_y": 0.42,
+      "tai_y": 0.62,
+      "tai_rong": 0.13,
+      "tai_cao": 0.21,
+      "ham_y": 0.64,
+      "cam_rong": 0.16
+    },
+    "chieu_cao_ca_nguoi_theo_H": 1.95
+  },
+  "S2": {
+    "canvas": [
+      1200,
+      1800
+    ],
+    "H_px": 580.0,
+    "tam_x": 600.0,
+    "dinh_so_y": 200.0,
+    "duong_mat_y": 548.0,
+    "cam_y": 780.0,
+    "vai_y": 838.0,
+    "day_quan_y": 1139.6,
+    "de_y": 1505.0,
+    "rong_vai_px": 551.0,
+    "rong_hong_px": 406.0,
+    "theo_H": {
+      "L": 1.25,
+      "co": 0.1,
+      "than": 0.52,
+      "vai": 0.95,
+      "hong": 0.7,
+      "tay": 0.52,
+      "nam": 0.16,
+      "chan_rong": 0.2,
+      "de": 0.27
+    },
+    "dau_theo_H": {
+      "rong": 0.92,
+      "mat_y": 0.6,
+      "mat_cach": 0.36,
+      "may_y": 0.42,
+      "tai_y": 0.62,
+      "tai_rong": 0.13,
+      "tai_cao": 0.21,
+      "ham_y": 0.64,
+      "cam_rong": 0.16
+    },
+    "chieu_cao_ca_nguoi_theo_H": 2.25
+  },
+  "S3": {
+    "canvas": [
+      1200,
+      1800
+    ],
+    "H_px": 580.0,
+    "tam_x": 600.0,
+    "dinh_so_y": 200.0,
+    "duong_mat_y": 548.0,
+    "cam_y": 780.0,
+    "vai_y": 855.4,
+    "day_quan_y": 1215.0,
+    "de_y": 1679.0,
+    "rong_vai_px": 580.0,
+    "rong_hong_px": 417.6,
+    "theo_H": {
+      "L": 1.55,
+      "co": 0.13,
+      "than": 0.62,
+      "vai": 1.0,
+      "hong": 0.72,
+      "tay": 0.62,
+      "nam": 0.16,
+      "chan_rong": 0.2,
+      "de": 0.28
+    },
+    "dau_theo_H": {
+      "rong": 0.92,
+      "mat_y": 0.6,
+      "mat_cach": 0.36,
+      "may_y": 0.42,
+      "tai_y": 0.62,
+      "tai_rong": 0.13,
+      "tai_cao": 0.21,
+      "ham_y": 0.64,
+      "cam_rong": 0.16
+    },
+    "chieu_cao_ca_nguoi_theo_H": 2.55
+  }
+}

@@ -30,6 +30,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Đối chiếu trang phục và hoạt ảnh DDTank 4.1](avatar-layering-and-animation.md#17-đối-chiếu-trang-phục-và-hoạt-ảnh-ddtank-41) — Lớp ảnh Túi/trận, cách đi và bắn, bộ hình cần giao cho một áo Skyline Duel.
 - [Nhân vật trên dốc Cầu Vồng](avatar-layering-and-animation.md#18-nhân-vật-trên-dốc-cầu-vồng) — Điểm tì, tỷ lệ sprite, độ nghiêng khi đi và bắn, phạm vi thử sửa.
 - [Tay ném, cất vũ khí và tỷ lệ sân Cầu Vồng](avatar-layering-and-animation.md#hoạt-ảnh-tay-ném-dùng-chung) — Động tác Lựu Đạn trên rig chung, tư thế nghỉ và kích thước thực của hai sân.
+- [Nhân vật chibi v2 theo hướng Gunny Mobi](chibi-v2.md) — MB-22 (2026-12-17): so sánh chibi hiện tại với Gunny Mobi, phần giữ nguyên để rig còn chạy, khóa nét chung với Sảnh, phạm vi lớp phải vẽ lại, lộ trình NV0–NV5.
 - [Body size chuẩn và ma-nơ-canh trang bị](body-size-chuan.md) — Khung cố định và ma-nơ-canh cho tóc, mũ, kính, áo phong cách B; `tools/fit_check.py` chặn lỗi khung, báo phần trăm phủ.
 - [Tỉ lệ nam và nữ từ ảnh tham chiếu](nam-nu-ti-le-tham-chieu.md) — Số đo đầu nam, nữ theo H từ Gunny Java, kết luận cho đầu nữ B (MB-6).
 - [Skill icon đạo cụ](../skills/skyline-item-icon/SKILL.md) — Phong cách SD-07, brief, mẫu prompt, duyệt ở 19 px và tích hợp ô 192×192.

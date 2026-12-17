@@ -1,0 +1,1009 @@
+{
+  "id": "SD-11 · MB-22 · SK1 · A1.1 proposal",
+  "status": "gate_A",
+  "canvas_px": [
+    1200,
+    1800
+  ],
+  "axes": "top-left origin, x right, y down; left/right refer to the image",
+  "confidence": {
+    "direct": "visible outline, seams, alpha contact row, or NV0e facial proxy",
+    "estimated": "bone centres under fabric, female crotch, dim ears under hair, nose",
+    "head_anchors": "provisional NV0e V1. Remeasure once NV0e V2 is approved."
+  },
+  "order_back_to_front": [
+    "canh",
+    "non_sau",
+    "toc_sau",
+    "ao",
+    "dau_co",
+    "trang_tri_mat",
+    "mat_mac_dinh_hoac_bieu_cam",
+    "long_trang_mi",
+    "trong_nhuom",
+    "diem_sang",
+    "long_may",
+    "kinh",
+    "toc_truoc",
+    "non_truoc"
+  ],
+  "rules": {
+    "fullface_hides": [
+      "toc_sau",
+      "toc_truoc",
+      "trang_tri_mat",
+      "mat_mac_dinh_hoac_bieu_cam",
+      "long_trang_mi",
+      "trong_nhuom",
+      "diem_sang",
+      "long_may",
+      "kinh"
+    ],
+    "set_visible_order": [
+      "canh",
+      "set"
+    ],
+    "facial_slot": "avatar and portrait only; default smile restored on empty slot",
+    "weapon": "avatar props belong to Ao; clip by protected face before final validation",
+    "default_floor_y": 1560,
+    "fixed": "head canvas, neck socket, and face anchors; default length references per sex",
+    "flexible": "costume silhouette and pose below neck; right/left lengths are projected references"
+  },
+  "sexes": {
+    "nam": {
+      "source": "../nv0d/chinh-dien-nam-ao-phong.png",
+      "H_px": 502,
+      "joints_px": {
+        "so": [
+          600,
+          200
+        ],
+        "cam": [
+          600,
+          702
+        ],
+        "co": [
+          600,
+          751
+        ],
+        "vai_trai": [
+          451,
+          810
+        ],
+        "vai_phai": [
+          746,
+          810
+        ],
+        "khuyu_trai": [
+          393,
+          971
+        ],
+        "khuyu_phai": [
+          803,
+          970
+        ],
+        "co_tay_trai": [
+          386,
+          1109
+        ],
+        "co_tay_phai": [
+          807,
+          1110
+        ],
+        "dau_ngon_trai": [
+          394,
+          1223
+        ],
+        "dau_ngon_phai": [
+          799,
+          1223
+        ],
+        "hong_trai": [
+          533,
+          1090
+        ],
+        "hong_phai": [
+          666,
+          1090
+        ],
+        "goi_trai": [
+          522,
+          1286
+        ],
+        "goi_phai": [
+          676,
+          1286
+        ],
+        "co_chan_trai": [
+          511,
+          1442
+        ],
+        "co_chan_phai": [
+          684,
+          1442
+        ],
+        "de_trai": [
+          486,
+          1560
+        ],
+        "de_phai": [
+          712,
+          1560
+        ],
+        "eo": [
+          599,
+          1020
+        ],
+        "day_quan": [
+          599,
+          1137
+        ]
+      },
+      "bones": {
+        "trai": {
+          "vai_khuyu": {
+            "length": 171.13,
+            "H": 0.3409
+          },
+          "khuyu_co_tay": {
+            "length": 138.18,
+            "H": 0.2753
+          },
+          "hong_goi": {
+            "length": 196.31,
+            "H": 0.3911
+          },
+          "goi_co_chan": {
+            "length": 156.39,
+            "H": 0.3115
+          }
+        },
+        "phai": {
+          "vai_khuyu": {
+            "length": 169.85,
+            "H": 0.3383
+          },
+          "khuyu_co_tay": {
+            "length": 140.06,
+            "H": 0.279
+          },
+          "hong_goi": {
+            "length": 196.25,
+            "H": 0.3909
+          },
+          "goi_co_chan": {
+            "length": 156.2,
+            "H": 0.3112
+          }
+        }
+      },
+      "head_anchors_px": {
+        "chan_toc_giua": [
+          600,
+          509
+        ],
+        "mui_lon_toc_giua": [
+          600,
+          527
+        ],
+        "trong_trai": [
+          532,
+          554
+        ],
+        "trong_phai": [
+          669,
+          554.5
+        ],
+        "song_mui": [
+          600,
+          579
+        ],
+        "mieng": [
+          600,
+          634
+        ],
+        "dinh_tai_trai": [
+          436,
+          529
+        ],
+        "dinh_tai_phai": [
+          759,
+          528
+        ],
+        "dai_tai_trai": [
+          458,
+          635
+        ],
+        "dai_tai_phai": [
+          745,
+          635
+        ],
+        "may_trai": [
+          535,
+          472
+        ],
+        "may_phai": [
+          688,
+          474
+        ],
+        "so": [
+          600,
+          200
+        ],
+        "cam": [
+          600,
+          702
+        ],
+        "co": [
+          600,
+          751
+        ],
+        "cau_kinh": [
+          600.5,
+          554.25
+        ],
+        "neo_non": [
+          600,
+          472
+        ],
+        "goc_lop_px": [
+          0,
+          0
+        ],
+        "ti_le": [
+          1,
+          1
+        ]
+      },
+      "draw_zones_xywh": {
+        "ao": [
+          20,
+          716,
+          1160,
+          1024
+        ],
+        "canh": [
+          20,
+          555,
+          1160,
+          920
+        ],
+        "cam_tay_dao_cu_ao": [
+          310,
+          175,
+          580,
+          551
+        ],
+        "co_ao_overlap": [
+          542,
+          716,
+          116,
+          38
+        ],
+        "trang_tri_mat": [
+          391,
+          450,
+          421,
+          230
+        ],
+        "non": [
+          315,
+          45,
+          575,
+          710
+        ],
+        "kinh": [
+          390,
+          467,
+          420,
+          165
+        ],
+        "toc": [
+          290,
+          140,
+          620,
+          970
+        ],
+        "mat": [
+          466,
+          575,
+          270,
+          102
+        ],
+        "mat_trai": [
+          463,
+          467,
+          116,
+          139
+        ],
+        "mat_phai": [
+          625,
+          467,
+          116,
+          139
+        ]
+      },
+      "delta_A1_projected_joints_px": {
+        "so": [
+          0.0,
+          0.0
+        ],
+        "cam": [
+          0.0,
+          2.0
+        ],
+        "co": [
+          0.0,
+          1.0
+        ],
+        "eo": [
+          -1.0,
+          10.0
+        ],
+        "vai_trai": [
+          1.0,
+          0.0
+        ],
+        "vai_phai": [
+          -4.0,
+          0.0
+        ],
+        "khuyu_trai": [
+          -7.0,
+          6.0
+        ],
+        "khuyu_phai": [
+          3.0,
+          5.0
+        ],
+        "co_tay_trai": [
+          -4.0,
+          -6.0
+        ],
+        "co_tay_phai": [
+          -3.0,
+          -5.0
+        ],
+        "hong_trai": [
+          0.5,
+          -10.0
+        ],
+        "hong_phai": [
+          -1.5,
+          -10.0
+        ],
+        "goi_trai": [
+          2.0,
+          -9.0
+        ],
+        "goi_phai": [
+          -4.0,
+          -9.0
+        ],
+        "co_chan_trai": [
+          -1.5,
+          -8.0
+        ],
+        "co_chan_phai": [
+          -3.5,
+          -8.0
+        ],
+        "dau_ngon_trai": [
+          -1.0,
+          -7.0
+        ],
+        "dau_ngon_phai": [
+          -6.0,
+          -7.0
+        ]
+      },
+      "sections": {
+        "vai_ngoai_y795": [
+          433,
+          765
+        ],
+        "eo_y1010": [
+          482,
+          716
+        ],
+        "hong_y1100": [
+          471,
+          728
+        ]
+      },
+      "ao_ba_lo": {
+        "chinh_dien": "chinh-dien-nam-ba-lo.png",
+        "override_joints": {
+          "co": [
+            600,
+            757
+          ],
+          "vai_trai": [
+            450,
+            810
+          ],
+          "vai_phai": [
+            745,
+            810
+          ]
+        },
+        "vai_ngoai_y795": [
+          433,
+          763
+        ],
+        "eo_y1010": [
+          482,
+          716
+        ],
+        "hong_y1100": [
+          471,
+          728
+        ],
+        "joints_px": {
+          "so": [
+            600,
+            200
+          ],
+          "cam": [
+            600,
+            702
+          ],
+          "co": [
+            600,
+            757
+          ],
+          "vai_trai": [
+            450,
+            810
+          ],
+          "vai_phai": [
+            745,
+            810
+          ],
+          "khuyu_trai": [
+            393,
+            971
+          ],
+          "khuyu_phai": [
+            803,
+            970
+          ],
+          "co_tay_trai": [
+            386,
+            1109
+          ],
+          "co_tay_phai": [
+            807,
+            1110
+          ],
+          "dau_ngon_trai": [
+            394,
+            1223
+          ],
+          "dau_ngon_phai": [
+            799,
+            1223
+          ],
+          "hong_trai": [
+            533,
+            1090
+          ],
+          "hong_phai": [
+            666,
+            1090
+          ],
+          "goi_trai": [
+            522,
+            1286
+          ],
+          "goi_phai": [
+            676,
+            1286
+          ],
+          "co_chan_trai": [
+            511,
+            1442
+          ],
+          "co_chan_phai": [
+            684,
+            1442
+          ],
+          "de_trai": [
+            486,
+            1560
+          ],
+          "de_phai": [
+            712,
+            1560
+          ],
+          "eo": [
+            599,
+            1020
+          ],
+          "day_quan": [
+            599,
+            1137
+          ]
+        },
+        "co_khop_dau_px": [
+          600,
+          751
+        ],
+        "co_ao_measured_px": [
+          600,
+          757
+        ],
+        "bones": {
+          "trai": {
+            "vai_khuyu": {
+              "length": 170.79,
+              "H": 0.3402
+            },
+            "khuyu_co_tay": {
+              "length": 138.18,
+              "H": 0.2753
+            },
+            "hong_goi": {
+              "length": 196.31,
+              "H": 0.3911
+            },
+            "goi_co_chan": {
+              "length": 156.39,
+              "H": 0.3115
+            }
+          },
+          "phai": {
+            "vai_khuyu": {
+              "length": 170.19,
+              "H": 0.339
+            },
+            "khuyu_co_tay": {
+              "length": 140.06,
+              "H": 0.279
+            },
+            "hong_goi": {
+              "length": 196.25,
+              "H": 0.3909
+            },
+            "goi_co_chan": {
+              "length": 156.2,
+              "H": 0.3112
+            }
+          }
+        },
+        "delta_A1_projected_joints_px": {
+          "so": [
+            0.0,
+            0.0
+          ],
+          "cam": [
+            0.0,
+            2.0
+          ],
+          "co": [
+            0.0,
+            7.0
+          ],
+          "eo": [
+            -1.0,
+            10.0
+          ],
+          "vai_trai": [
+            0.0,
+            0.0
+          ],
+          "vai_phai": [
+            -5.0,
+            0.0
+          ],
+          "khuyu_trai": [
+            -7.0,
+            6.0
+          ],
+          "khuyu_phai": [
+            3.0,
+            5.0
+          ],
+          "co_tay_trai": [
+            -4.0,
+            -6.0
+          ],
+          "co_tay_phai": [
+            -3.0,
+            -5.0
+          ],
+          "hong_trai": [
+            0.5,
+            -10.0
+          ],
+          "hong_phai": [
+            -1.5,
+            -10.0
+          ],
+          "goi_trai": [
+            2.0,
+            -9.0
+          ],
+          "goi_phai": [
+            -4.0,
+            -9.0
+          ],
+          "co_chan_trai": [
+            -1.5,
+            -8.0
+          ],
+          "co_chan_phai": [
+            -3.5,
+            -8.0
+          ],
+          "dau_ngon_trai": [
+            -1.0,
+            -7.0
+          ],
+          "dau_ngon_phai": [
+            -6.0,
+            -7.0
+          ]
+        }
+      }
+    },
+    "nu": {
+      "source": "../nv0d/chinh-dien-nu.png",
+      "H_px": 501,
+      "joints_px": {
+        "so": [
+          600,
+          200
+        ],
+        "cam": [
+          600,
+          701
+        ],
+        "co": [
+          600,
+          751
+        ],
+        "vai_trai": [
+          459,
+          806
+        ],
+        "vai_phai": [
+          740,
+          806
+        ],
+        "khuyu_trai": [
+          429,
+          970
+        ],
+        "khuyu_phai": [
+          771,
+          969
+        ],
+        "co_tay_trai": [
+          400,
+          1124
+        ],
+        "co_tay_phai": [
+          801,
+          1124
+        ],
+        "dau_ngon_trai": [
+          400,
+          1229
+        ],
+        "dau_ngon_phai": [
+          802,
+          1229
+        ],
+        "hong_trai": [
+          534,
+          1091
+        ],
+        "hong_phai": [
+          666,
+          1091
+        ],
+        "goi_trai": [
+          530,
+          1294
+        ],
+        "goi_phai": [
+          670,
+          1294
+        ],
+        "co_chan_trai": [
+          524,
+          1440
+        ],
+        "co_chan_phai": [
+          675,
+          1441
+        ],
+        "de_trai": [
+          520,
+          1560
+        ],
+        "de_phai": [
+          681,
+          1560
+        ],
+        "eo": [
+          600,
+          1021
+        ],
+        "day_quan": [
+          600,
+          1143
+        ]
+      },
+      "bones": {
+        "trai": {
+          "vai_khuyu": {
+            "length": 166.72,
+            "H": 0.3328
+          },
+          "khuyu_co_tay": {
+            "length": 156.71,
+            "H": 0.3128
+          },
+          "hong_goi": {
+            "length": 203.04,
+            "H": 0.4053
+          },
+          "goi_co_chan": {
+            "length": 146.12,
+            "H": 0.2917
+          }
+        },
+        "phai": {
+          "vai_khuyu": {
+            "length": 165.92,
+            "H": 0.3312
+          },
+          "khuyu_co_tay": {
+            "length": 157.88,
+            "H": 0.3151
+          },
+          "hong_goi": {
+            "length": 203.04,
+            "H": 0.4053
+          },
+          "goi_co_chan": {
+            "length": 147.09,
+            "H": 0.2936
+          }
+        }
+      },
+      "head_anchors_px": {
+        "chan_toc_giua": [
+          600,
+          484
+        ],
+        "trong_trai": [
+          528.5,
+          550
+        ],
+        "trong_phai": [
+          672,
+          549.5
+        ],
+        "song_mui": [
+          600,
+          578
+        ],
+        "mieng": [
+          600,
+          635
+        ],
+        "dinh_tai_trai": [
+          446,
+          543
+        ],
+        "dinh_tai_phai": [
+          758,
+          544
+        ],
+        "dai_tai_trai": [
+          461,
+          634
+        ],
+        "dai_tai_phai": [
+          738,
+          636
+        ],
+        "may_trai": [
+          517,
+          449
+        ],
+        "may_phai": [
+          682,
+          449
+        ],
+        "so": [
+          600,
+          200
+        ],
+        "cam": [
+          600,
+          701
+        ],
+        "co": [
+          600,
+          751
+        ],
+        "cau_kinh": [
+          600.25,
+          549.75
+        ],
+        "neo_non": [
+          600,
+          449
+        ],
+        "goc_lop_px": [
+          0,
+          0
+        ],
+        "ti_le": [
+          1,
+          1
+        ]
+      },
+      "draw_zones_xywh": {
+        "ao": [
+          20,
+          716,
+          1160,
+          1024
+        ],
+        "canh": [
+          20,
+          555,
+          1160,
+          920
+        ],
+        "cam_tay_dao_cu_ao": [
+          310,
+          175,
+          580,
+          551
+        ],
+        "co_ao_overlap": [
+          542,
+          716,
+          116,
+          38
+        ],
+        "trang_tri_mat": [
+          391,
+          450,
+          421,
+          230
+        ],
+        "non": [
+          310,
+          45,
+          585,
+          710
+        ],
+        "kinh": [
+          405,
+          445,
+          390,
+          175
+        ],
+        "toc": [
+          285,
+          145,
+          630,
+          970
+        ],
+        "mat": [
+          467,
+          578,
+          266,
+          100
+        ],
+        "mat_trai": [
+          436,
+          444,
+          141,
+          160
+        ],
+        "mat_phai": [
+          622,
+          444,
+          141,
+          160
+        ]
+      },
+      "delta_A1_projected_joints_px": {
+        "so": [
+          0.0,
+          0.0
+        ],
+        "cam": [
+          0.0,
+          1.0
+        ],
+        "co": [
+          0.0,
+          1.0
+        ],
+        "eo": [
+          0.0,
+          11.0
+        ],
+        "vai_trai": [
+          -1.0,
+          -4.0
+        ],
+        "vai_phai": [
+          0.0,
+          -4.0
+        ],
+        "khuyu_trai": [
+          19.0,
+          5.0
+        ],
+        "khuyu_phai": [
+          -19.0,
+          4.0
+        ],
+        "co_tay_trai": [
+          5.0,
+          9.0
+        ],
+        "co_tay_phai": [
+          -4.0,
+          9.0
+        ],
+        "hong_trai": [
+          1.5,
+          -9.0
+        ],
+        "hong_phai": [
+          -1.5,
+          -9.0
+        ],
+        "goi_trai": [
+          7.5,
+          -1.0
+        ],
+        "goi_phai": [
+          -7.5,
+          -1.0
+        ],
+        "co_chan_trai": [
+          9.0,
+          -10.0
+        ],
+        "co_chan_phai": [
+          -10.0,
+          -9.0
+        ],
+        "dau_ngon_trai": [
+          0.0,
+          -1.0
+        ],
+        "dau_ngon_phai": [
+          2.0,
+          -1.0
+        ]
+      },
+      "sections": {
+        "vai_ngoai_y795": [
+          447,
+          751
+        ],
+        "eo_y1010": [
+          507,
+          696
+        ],
+        "hong_y1100": [
+          443,
+          757
+        ]
+      }
+    }
+  }
+}

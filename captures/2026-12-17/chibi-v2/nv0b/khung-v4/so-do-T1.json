@@ -1,0 +1,120 @@
+{
+  "nam": {
+    "canvas": [
+      1200,
+      1600
+    ],
+    "H_px": 500.0,
+    "tam_x": 600.0,
+    "moc_y": {
+      "so": 150.0,
+      "mat": 500.0,
+      "cam": 650.0,
+      "vai": 755.0,
+      "tay": 1090.0,
+      "hong": 1060.0,
+      "de": 1450.0
+    },
+    "rong_ca_tay_px": 489,
+    "rong_ca_tay_theo_H": 0.978,
+    "doc_theo_H_tu_cam": {
+      "co": 0.07,
+      "vai": 0.21,
+      "nach": 0.34,
+      "khuyu": 0.56,
+      "co_tay": 0.8,
+      "nam_tay": 0.88,
+      "eo": 0.62,
+      "day_quan": 0.82,
+      "goi": 1.2,
+      "co_chan": 1.5,
+      "de": 1.6
+    },
+    "ngang_nua_theo_H": {
+      "co": 0.1,
+      "co_ao": 0.14,
+      "vai": 0.385,
+      "nguc": 0.31,
+      "eo": 0.26,
+      "hong": 0.29,
+      "tay_tren": 0.15,
+      "tay_duoi": 0.12,
+      "khop_vai_x": 0.31,
+      "khuyu_x": 0.385,
+      "co_tay_x": 0.405,
+      "nam_tay_r": 0.075,
+      "chan": 0.13,
+      "khe_chan": 0.015,
+      "giay": 0.12
+    },
+    "dau_theo_H": {
+      "rong": 0.94,
+      "mat_y": 0.7,
+      "mat_cach": 0.36,
+      "tai_y": 0.74,
+      "tai_rong": 0.12,
+      "tai_cao": 0.19,
+      "ma_y": 0.74,
+      "cam_rong": 0.26
+    }
+  },
+  "nu": {
+    "canvas": [
+      1200,
+      1600
+    ],
+    "H_px": 500.0,
+    "tam_x": 600.0,
+    "moc_y": {
+      "so": 150.0,
+      "mat": 500.0,
+      "cam": 650.0,
+      "vai": 755.0,
+      "tay": 1090.0,
+      "hong": 1060.0,
+      "de": 1450.0
+    },
+    "rong_ca_tay_px": 442,
+    "rong_ca_tay_theo_H": 0.884,
+    "doc_theo_H_tu_cam": {
+      "co": 0.07,
+      "vai": 0.21,
+      "nach": 0.34,
+      "khuyu": 0.56,
+      "co_tay": 0.8,
+      "nam_tay": 0.88,
+      "eo": 0.62,
+      "day_quan": 0.82,
+      "goi": 1.2,
+      "co_chan": 1.5,
+      "de": 1.6
+    },
+    "ngang_nua_theo_H": {
+      "co": 0.09,
+      "co_ao": 0.13,
+      "vai": 0.345,
+      "nguc": 0.28,
+      "eo": 0.225,
+      "hong": 0.285,
+      "tay_tren": 0.13,
+      "tay_duoi": 0.105,
+      "khop_vai_x": 0.275,
+      "khuyu_x": 0.345,
+      "co_tay_x": 0.365,
+      "nam_tay_r": 0.068,
+      "chan": 0.12,
+      "khe_chan": 0.02,
+      "giay": 0.11
+    },
+    "dau_theo_H": {
+      "rong": 0.94,
+      "mat_y": 0.7,
+      "mat_cach": 0.36,
+      "tai_y": 0.74,
+      "tai_rong": 0.12,
+      "tai_cao": 0.19,
+      "ma_y": 0.74,
+      "cam_rong": 0.26
+    }
+  }
+}

@@ -1,0 +1,175 @@
+# Nhân vật chibi v2 theo hướng Gunny Mobi (SD-11 · MB-22)
+
+Ghi ngày 2026-12-17. Người dùng quyết định dựng lại nhân vật chibi theo phong cách Gunny Mobi, cùng đợt đổi art Sảnh ([SD-02 · art Gunny Mobi](art-gunny-mobi.md)). Trang này ghi hướng phong cách, phần phải giữ để rig và trang bị còn chạy, phạm vi ảnh hưởng và lộ trình. Brief đang chạy: [NV0e đầu, mặt, mắt, tóc tách lớp](../../captures/2026-12-17/chibi-v2/NV0e-BRIEF.md).
+
+- [Hiện tại và Gunny Mobi khác gì](#hiện-tại-và-gunny-mobi-khác-gì)
+- [Giữ nguyên](#giữ-nguyên)
+- [Quyết định đã chốt](#quyết-định-đã-chốt)
+- [Khung xương chính diện](#khung-xương-chính-diện)
+- [Set gốc và bộ đồ nền](#set-gốc-và-bộ-đồ-nền)
+- [Khóa nét chung với Sảnh](#khóa-nét-chung-với-sảnh)
+- [Phạm vi ảnh hưởng](#phạm-vi-ảnh-hưởng)
+- [Lộ trình](#lộ-trình)
+- [Rủi ro](#rủi-ro)
+- [Tham khảo DDTank41: ô ngoại hình và Set](#tham-khảo-ddtank41-ô-ngoại-hình-và-set)
+- [Còn mở](#còn-mở)
+
+## Hiện tại và Gunny Mobi khác gì
+
+Nguồn quan sát: khung avatar trong `tham-chieu/sd-02/03-gunny-sanh-mobile.jpg`, tranh VS và chân dung trong `tham-chieu/sd-02/04-gunny-phong-cho-tran-don.png`, nhân vật trong trận ở `tham-chieu/sd-02/11-gunny-tran-rung-chiko.jpg`. Sprite Skyline: `art/equipment/outfit_male_pilot_battle.png` và ma-nơ-canh `art/equipment/body/chuan/fit/`.
+
+| Mặt | Skyline hiện tại | Gunny Mobi |
+| --- | --- | --- |
+| Tỉ lệ | Đầu : thân khoảng 1 : 1,2 | Gần như vậy, đầu to bằng hoặc hơn thân |
+| Mắt | Chấm đen nhỏ, không tròng màu | To, bầu dục đứng, cao khoảng một phần tư mặt. Tròng có màu, tối ở trên, sáng dần xuống dưới. Hai điểm sáng: chấm lớn trên trái, chấm nhỏ dưới phải. Mí trên đậm, có mi |
+| Mũi, miệng, má | Mũi nhỏ có nét, miệng nét | Mũi gần như không có. Miệng nhỏ. Má hồng |
+| Tóc | Khối nâu tô phẳng, ít lọn | Lọn tóc to có mũi nhọn. Vòng sáng trên đỉnh, sợi sáng dọc lọn. Màu tóc bão hòa |
+| Nét | Đen hoặc nâu rất tối, dày đều, khoảng 1,5 px ở 1080p | Mảnh, màu nâu tối hoặc tối theo màu vật (tóc cam viền nâu đỏ). Dày hơn ở viền ngoài, mất nét ở vùng sáng |
+| Tô | Phẳng, một tầng bóng | Chuyển mềm 2–3 tầng, có rim light. Da hồng đào, bóng da ngả hồng |
+| Màu | Bão hòa vừa | Bão hòa cao, màu đá quý |
+| Trong trận | Nhỏ, nét dày giúp đọc rõ | Nhỏ, đọc được nhờ màu tóc và đầu to |
+
+**Không được chép:** nhân vật, khuôn mặt, kiểu tóc đặc trưng, trang phục, tên hay tranh của Gunny Mobi và game khác. Chỉ học các đặc điểm trong bảng. Không đưa ảnh Gunny vào ImageGen làm ảnh đầu vào. Prompt mô tả phong cách bằng lời.
+
+## Giữ nguyên
+
+Hệ tọa độ và rig đang chạy cho mọi lớp đầu, thân, trang bị. Nếu giữ được những thứ dưới đây, phần lớn code và dữ liệu không cần sửa. Nhân vật mới chỉ đổi cách vẽ và khuôn mặt.
+
+| Thứ | Giá trị | Nguồn |
+| --- | --- | --- |
+| Khung đầu | Nhìn ngang 1479×1464, chính diện 1705×1625 | [Hợp đồng tọa độ](body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b) |
+| Mốc đầu nhìn ngang | Đỉnh sọ y 366, cằm y 1098 (H = 732), cổ dưới hàm (700, 1060), mắt (922, 790), tai (605, 862) | như trên |
+| Mốc đầu chính diện | Không giữ: chính diện đổi sang [S2b](#khung-xương-chính-diện-s2b), mốc mới ghi vào số đo chuẩn ở NV1 | — |
+| Tỉ lệ đầu : thân trong trận | Giữ khoảng 1 : 1,2 (chính diện đổi, xem S2b) | [Số đo chuẩn](body-size-chuan.md#số-đo-chuẩn) |
+| Thân trong trận | Ba dáng đất (nằm chờ, bò A, bò B) và thân cầm, cùng đường sàn và mốc cổ | [Bộ hình một áo](avatar-layering-and-animation.md#bộ-hình-cần-giao-cho-một-áo-skyline-duel) |
+| Góc nhìn | Ba phần tư quay phải, và chính diện | [Khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md) |
+| Rig, neo, va chạm, điểm phóng | Không đổi | [Khung xương](avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện) |
+
+Mắt mới to hơn nhưng **tâm mắt giữ ở (922, 790)** để kính đang có còn khớp. Nếu kính hiện tại nhỏ hơn mắt mới thì vẽ lại kính ở NV3, không dời mắt.
+
+## Quyết định đã chốt
+
+Người dùng chốt ngày 2026-12-17, sau khi rà cổng A NV0 và NV0b vòng 1:
+
+| Chỗ | Quyết định |
+| --- | --- |
+| Mặt, mắt, tóc, nét, tô | **Mức B** (cằm thon, mặt thiếu niên) cho cả game: avatar, chân dung HUD, Túi, Phòng, trong trận |
+| Thân chính diện (avatar) | **Skeleton A1** dựng từ hai bản phác NV0c đã duyệt; nam nữ chung mốc dọc (đế 1,72H), nữ chỉ khác bề ngang. Thân trận xử lý sau |
+| Mức chặt của khung | **Avatar: đầu chặt, thân linh hoạt.** Mốc đầu (sọ, mắt, cằm, tai, cổ) phải khớp để Nón, Kính, Tóc, Mặt, Mắt gắn đúng; dáng thân avatar theo ảnh đã duyệt, không ép khít A1. **Trong trận: khung xương chặt nhất** (rig, neo, hitbox, điểm phóng). Người dùng chốt 2026-12-17 khi duyệt NV0d |
+| Thân trong trận | **Giữ tỉ lệ, dáng, rig, hitbox, điểm phóng.** Skeleton trận T3r rút từ NV0d: đầu giữ cỡ, thân và chân 0,6 lần, tay theo MB-19; 6 dáng, giữ nằm chờ. Concept dáng trận NV0b v2 bị bác (người dùng chốt 2026-12-17) |
+| Bộ đồ của Set | **Bộ đồ nền**, là ngoại hình khi không trang bị. Phi công thành một trang phục vẽ lại theo Set |
+| Áo nam | Áo phông và áo ba lỗ (người dùng nhắc lại 2026-12-17, NV0d vẽ cả hai) |
+| Ô Áo | **Toàn bộ trang phục từ cổ xuống**: áo, quần hoặc váy, giày. Không có ô Giày, ô Quần riêng (người dùng chốt 2026-12-17). Gộp `shirt`, `pants`, `boots` hiện có ở NV4 |
+| Ô ngoại hình | Áo, Nón, Kính, Tóc, Mặt, Mắt, Cánh, Set (và Vũ khí trong trận) |
+| Phụ kiện thân | **Không có ô phụ kiện gắn lên thân hay Áo.** Tách lớp chỉ xử lý thân (Áo) và đầu (Nón, Kính, Tóc, Mặt, Mắt); không thêm neo ngực, hông, tay cho phụ kiện. Đồ cầm theo bộ vẫn vẽ dính lớp Áo (người dùng chốt 2026-12-17) |
+| Cách làm trang bị | **Một bản mặc định** (NV0d, tách lớp ở NV0e). **Mỗi món chỉ vẽ một bản thay cho đúng ô của nó**, đặt lên bản mặc định theo neo [SK1](../../captures/2026-12-17/chibi-v2/out/sk1/PHAN-TICH.md); các ô khác giữ nguyên. Riêng Áo: nam và nữ khác bề ngang, nên mỗi món Áo khóa theo một giới hoặc vẽ cho từng giới. Set là ngoại lệ: vẽ trọn cả avatar và trận |
+| Đạo cụ dính Áo | Đạo cụ thuộc bộ (xe phân khối lớn của Tay đua, pom-pom của Cổ động viên) vẽ chung lớp Áo, chỉ trang trí avatar. Trong trận dùng ô Vũ khí (người dùng chốt 2026-12-17) |
+| Quân hiệu, logo | Không vẽ quân hiệu thật hay logo, tên hãng thật; thay bằng huy hiệu cánh vàng của game |
+| Nón che kín mặt | Mũ fullface và món tương tự: khi đội thì ẩn Tóc, Mặt, Mắt, Kính của người chơi (người dùng chốt 2026-12-17, NV1). Catalog cần cờ ẩn ô |
+| Avatar và trận: hai luật | Tư thế và hiệu ứng của avatar và trận khác nhau hoàn toàn (người dùng chốt 2026-12-17). **Avatar:** đủ chi tiết, mỗi Áo mang dáng riêng tùy ý, miễn đầu giữ chỗ và cỡ NV0d (nhìn thẳng) để Nón, Kính, Tóc, Mặt, Mắt chồng khít; tay, đạo cụ không lấn vùng đầu. **Trận:** đơn giản nhất, chỉ mang hình bóng và màu trang phục, tóc, nón (thay dễ); biểu cảm dùng bộ chung của trận; dáng theo rig trận; không mang đạo cụ dính Áo, hình dán. Bản trận làm sau |
+| Mặt (biểu cảm, hình xăm, khuyên…) | **Chỉ hiện ở avatar và chân dung**, không hiện trong trận. Không vẽ bản góc nghiêng |
+| Mắt (màu mắt, lông mày) | Hiện cả avatar và trận. Tròng mắt vẽ xám tách lớp để nhuộm màu; lông mày lớp riêng |
+| Set | **Vẽ trọn một lần, đưa nguyên vào avatar và trận.** Không xử lý mắt, không ghép Mặt, Mắt, Tóc, Nón, Kính, Áo của người chơi lên Set. Vũ khí vẫn hiện trong trận. **Cánh vẫn hiện sau Set**; ẩn hay hiện Cánh theo ô tích ẩn Cánh của người chơi trong Túi, độc lập với ô ẩn Set. Công tắc ẩn Set giữ như hiện tại |
+| Màu | Da `#F9BF9F`, tóc nâu hạt dẻ `#874530` cả nam và nữ, tròng hổ phách `#C5761B` nam, mòng két `#208982` nữ, bảng đồ nền trong `out/nv0b/set-goc.png` |
+| Kính | Vẽ lại theo mắt B ở NV3 |
+
+Lý do giữ đầu to trong trận: Gunny Mobi vẫn là chibi đầu to ở avatar, phòng chờ và trong trận (`tham-chieu/sd-02/03`, `04`, `11`); cảm giác "bớt chibi" của bản B đến từ khuôn mặt. Ở 640×360 nhân vật cao khoảng 33 px, đầu nhỏ đi thì mũ, kính, mắt không còn đọc được. Đổi tỉ lệ trận kéo theo làm lại MB-19, MB-21, mốc cổ, điểm phóng và `FIGHTER_SIZE`. Thân avatar đổi rẻ vì mỗi món đã vẽ riêng góc chính diện.
+
+## Khung xương chính diện
+
+Người dùng không duyệt các khung Claude tự dựng (S2, S2b, P1, T1). Thứ tự mới: Codex phác chính diện theo concept trận Phi công ([NV0c](../../captures/2026-12-17/chibi-v2/NV0c-BRIEF.md)), người dùng duyệt cả hai bản phác (2026-12-17), Claude đo và dựng **A1** ([script](../../captures/2026-12-17/chibi-v2/nv0c/dung-khung-avatar.py), ảnh và `so-do-A1.json` ở `captures/2026-12-17/chibi-v2/nv0c/khung/`). A1 chỉ cho avatar chính diện; thân trận xử lý sau.
+
+| Mốc theo H, tính từ cằm (H = đỉnh sọ tới cằm) | A1 |
+| --- | ---: |
+| Mắt | 0,70 từ đỉnh sọ |
+| Đáy cổ / mỏm vai | 0,10 / 0,19 |
+| Khuỷu / eo | 0,53 / 0,62 |
+| Cổ tay / đầu ngón | 0,83 / 1,06 |
+| Đáy quần / gối / cổ chân | 0,88 / 1,19 / 1,50 |
+| Đế | 1,72 |
+
+Chuẩn hóa chiều cao: bản phác nữ cao hơn nam 0,10H (đế 1,82H, dài ở đùi); A1 dùng mốc dọc bản nam cho cả hai vì nam nữ chung thân (MB-6). Bề ngang là thân dưới đồ mỏng, đo trên bản phác rồi trừ độ phồng của bomber. Vai dốc liền từ cổ xuống đầu vai tròn, tay hai đốt. Vòng vẽ tiếp: [NV0d](../../captures/2026-12-17/chibi-v2/NV0d-BRIEF.md), Set gốc chính diện trên A1 (nam áo phông và ba lỗ + short, nữ áo phông + váy ngắn).
+
+**NV0d duyệt 2026-12-17** ([ảnh và số đo](../../captures/2026-12-17/chibi-v2/out/nv0d/GHI-CHU-CONG-A.md)). Mốc dọc lệch A1 ≤ 11 px. Vai hẹp hơn A1 khoảng 18 px mỗi bên (nam ở y795: 433–765, A1 416–784), tay nữ lệch vào 15–22 px. Người dùng giữ ảnh, **sửa A1 theo ảnh**: thân avatar chuẩn là ảnh NV0d, A1 chỉ còn giữ mốc đầu. **SK1 duyệt 2026-12-17** ([phân tích](../../captures/2026-12-17/chibi-v2/out/sk1/PHAN-TICH.md)) thay A1.1: khớp, độ dài xương, neo đầu, vùng vẽ, vùng đầu cấm, thứ tự lớp đo trên NV0d; skeleton trận là T3r; kế hoạch áp game 5 bước. Lưu ý: neo đầu đo tạm trên NV0e vòng 1, đo lại sau vòng 2; tay chân nữ dài khác nam (cẳng tay +18 px, cẳng chân −10 px) nên Áo vẽ theo giới; tròng trận ở 640×360 chỉ 2–3 px; khi tích hợp chỉ đọc số T3r trong `skeleton-tran.json`, bỏ số đo concept NV0.
+
+## Set gốc và bộ đồ nền
+
+Set gốc (NV0b) là bộ tranh chuẩn của nhân vật nam và nữ mặc bộ đồ nền: chân dung, chính diện, chính diện đầu trọc, đầu nhìn ngang (tóc, trọc), bốn biểu cảm (thường, chớp, khóc, buồn), bốn dáng trận (quỳ chờ, bò A, bò B, nằm cầm), bảng màu và khóa phong cách. Mọi chặng sau và trang phục mới vẽ theo Set này.
+
+Bộ đồ nền: nam áo phông kem viền mòng két, quần short ngang gối mòng két đậm, đai nâu. Nữ áo phông kem viền san hô, váy ngắn xếp ly có quần short bên trong để dáng bò, nằm không lộ và váy nằm trong hình bóng thân trận. Cả hai có huy hiệu cánh vàng nhỏ, giày thể thao trơn. Trang bị vẫn gắn lớp art lên trên như cơ chế hiện tại.
+
+Khi tích hợp (NV4): ô áo trống vẽ bộ đồ nền thay vì bắt buộc mặc Phi công, nên phải đổi `Catalog.starter()` (`equipment/catalog.gd`) và cách vẽ ô trống.
+
+## Khóa nét chung với Sảnh
+
+Nhân vật, công trình Sảnh và khung HUD dùng **chung một ngôn ngữ nét**, để không còn cảnh nhân vật viền dày đứng cạnh công trình không viền như ở C0b.
+
+- Nét màu tối theo vật liệu, không đen: tóc lấy màu tóc giảm sáng, da nâu đỏ `#6B3A2E`, vải lấy màu vải giảm sáng.
+- Viền ngoài dày hơn nét trong khoảng gấp đôi. Mép nhận sáng trên-trái nhạt dần hoặc mất nét.
+- Tô 2–3 tầng chuyển mềm, ánh sáng trên-trái, rim light hẹp.
+- Trong trận, viền ngoài nhân vật vẫn 1,2–2,0 px màn hình ở 1080p như quy chuẩn hiện tại, chỉ đổi màu viền. `tools/measure_outline.py` đo theo độ sáng nên cần kiểm lại với viền màu ([quy trình](../workflow/asset-requests.md#quy-trình-trợ-lý-phải-làm)).
+- Số đo cụ thể chốt sau NV0 và C0c, ghi vào khóa phong cách mới thay cho [khóa hiện tại](../skills/skyline-equipment-art/prompts/style-lock.md).
+
+## Phạm vi ảnh hưởng
+
+Đổi phong cách nhân vật kéo theo mọi lớp vẽ trên người. Lớp model B hiện có trong `art/equipment/body/chuan/`:
+
+| Nhóm | Lớp | Ghi chú |
+| --- | --- | --- |
+| Đầu | `head_side`, `head_front`, `head_female_side`, `head_female_front` | Vẽ lại trước, quyết định khuôn mặt |
+| Mặt biểu cảm | `face_side_{blink,cry,sad}`, `face_female_side_{blink,cry,sad}` | Vẽ lại theo mắt mới |
+| Thân | `body_{front,ground,hold}` (Phi công), `body_ninja_{front,ground,hold}` | Ba dáng đất có 3 khung |
+| Tóc | 6 kiểu (`hair`, `bob`, `female_default`, `ninja`, `swept`, `tousled`) × 2 góc, phần lớn có bản `_under_hat` | Nhiều tệp nhất |
+| Mũ | 5 kiểu (`captain`, `chieftain`, `courier`, `ny`, mặc định) × 2 góc | |
+| Kính | 3 kiểu (`gala`, `lam`, `round`) × 2 góc | Kiểm khớp mắt to |
+| Tay | `hand/` | Theo da và nét mới |
+| Vũ khí | `art/equipment/arsenal/` | Cùng khóa nét, làm sau |
+| Atlas cũ | `art/equipment/profile/`, `hair.png`, `hat.png`, `glasses.png`… | Món chưa sang model B, cân nhắc bỏ thay vì vẽ lại |
+
+Trong lúc chuyển, **không tích hợp từng món lẻ**, vì nhân vật sẽ lẫn hai phong cách. Gom thành lô tối thiểu (NV4) rồi thay một lần.
+
+## Lộ trình
+
+Mọi chặng qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Codex dừng ở mỗi cổng, Claude rà trước khi người dùng duyệt.
+
+| Chặng | Việc | Phụ thuộc | Brief | Trạng thái |
+| --- | --- | --- | --- | --- |
+| NV0 | Khóa phong cách: chân dung, chính diện, 4 dáng trận, ghép vào trận. Nam và nữ Phi công | — | [NV0](../../captures/2026-12-17/chibi-v2/NV0-BRIEF.md) | Xong: chân dung mức B được chọn, phần còn lại thay bằng NV0b |
+| NV0b | **Set gốc** nam, nữ mặc bộ đồ nền, mặt B, thân S2b | NV0 | [Vòng 2](../../captures/2026-12-17/chibi-v2/NV0b-V2-BRIEF.md) | Vòng 2 đã rà (`out/nv0b-v2/`): vai, cổ, tay, đầu ngang, biểu cảm đạt. Còn: chính diện trọc không trùng thân bản có tóc, nữ tay ngắn và đầu lệch, nam eo và đáy quần thấp, sọ trọc hình trứng, váy bò A cắt bằng mặt nạ |
+| NV0c | Phác chính diện Phi công nam, nữ; Claude dựng A1 | NV0b | [NV0c](../../captures/2026-12-17/chibi-v2/NV0c-BRIEF.md) | Xong: duyệt 2026-12-17 |
+| NV0d | Bản mặc định: chính diện nam áo phông, nam ba lỗ, nữ áo phông + váy | NV0c | [NV0d](../../captures/2026-12-17/chibi-v2/NV0d-BRIEF.md) | Xong: duyệt 2026-12-17, thân theo ảnh, A1 sửa theo |
+| NV0e | Tách lớp đầu trọc, mắt (tròng xám nhuộm), mày, miệng má, tóc trước và sau | NV0d | [NV0e](../../captures/2026-12-17/chibi-v2/NV0e-BRIEF.md) | Chờ Codex vẽ |
+| NV1 | Món tùy biến đợt 1 trên bản mặc định: Tay đua đường phố nam (Áo kèm xe phân khối lớn nghiêng nhẹ, Nón fullface, Tóc undercut, Kính râm), Cổ động viên nữ (Áo kèm pom-pom, Mặt vui dán má, Mắt xanh lam) (dáng avatar riêng mỗi Áo; bản trận làm sau) | NV0e duyệt | [NV1](../../captures/2026-12-17/chibi-v2/NV1-BRIEF.md) | Chờ NV0e |
+| NV2 | Thân trận rút gọn trên skeleton T3r (đầu giữ, thân và chân 0,6 × NV0d, tay MB-19), 6 dáng: nằm chờ, bò A, bò B, nằm cầm, nửa, quỳ. NV2a thân đồ nền nam nữ; NV2b đầu ngang tách lớp và mặt trạng thái; NV2c Phi công. Chạy song song với NV0e | NV0d | [NV2a](../../captures/2026-12-17/chibi-v2/NV2-BRIEF.md) · [khung T3r](../../captures/2026-12-17/chibi-v2/nv2/khung/t3r-dang-tran.png) | Brief NV2a sẵn, chờ Codex |
+| NV3 | Tóc, mũ, kính model B vẽ lại trên ma-nơ-canh mới | NV1 duyệt | Chưa viết | — |
+| NV4 | Lô tối thiểu: đầu, mặt, đồ nền và Phi công nam nữ, đủ tóc, mũ, kính đang bán. Đổi `Catalog.starter()`, vẽ ô áo trống. Tích hợp một lần, chạy `avatar_layers`, `art_density`, `art_import`, `ui_smoke` | NV1–NV3 qua cổng B | Chưa viết | — |
+| NV5 | Thân Ninja, vũ khí, atlas cũ còn dùng | NV4 | Chưa viết | — |
+
+
+## Rủi ro
+
+- **Mắt to và kính:** NV0b thử kính hiện tại trên đầu mới: kính Lam cắt mí trên, viền dưới sát đáy tròng. NV3 vẽ lại lòng kính lớn hơn.
+- **Đọc ở cỡ nhỏ:** nét mảnh làm nhân vật khó tách khỏi nền sân ở 640×360. Mỗi chặng ghép trên sân thật và trên màn đang dùng (thẻ Nhân vật, Túi, ghế Phòng) ở cả hai cỡ.
+- **Khối lượng vẽ lại:** riêng tóc đã khoảng 20 tệp. Ảnh AI phải giữ đúng khung và mốc, nếu lệch thì căn lại bằng `tools/align_to_mannequin.py` theo mốc không bị che.
+- **Hai phong cách cùng lúc:** chỉ tránh được nếu thay theo lô (NV4).
+- **Test độ dày viền:** `art_density` và `measure_outline` đặt theo viền tối. Viền màu có thể làm test báo sai, cần chỉnh ngưỡng trong NV4.
+
+## Tham khảo DDTank41: ô ngoại hình và Set
+
+Tra 2026-12-17 trên [DDTank41 · `7fcb552`](https://github.com/pnkl1999/DDTank41/tree/7fcb55290e4c7aabd6887d3c1ccd2621b5080924), client Flash `Source Flash/src/`.
+
+| Điểm | Mã | Kết quả |
+| --- | --- | --- |
+| Ô ngoại hình | `ddt/data/EquipType.as` (hằng `HEAD` 1, `GLASS` 2, `HAIR` 3, `EFF` 4, `CLOTH` 5, `FACE` 6, `ARM` 7, `SUITS` 13, `WING` 15); `ddt/view/character/BaseCharacterLoader.as` → `getIndexByTemplateId` | Chuỗi `Style` có 9 vị trí: Set, Kính, Mũ, Mắt (`EFF`), Áo, Tóc, Mặt, Vũ khí, Cánh. Mắt và Mặt là hai ô riêng |
+| Ảnh Mặt, Mắt theo giới | `ddt/manager/PathManager.as` → `solveSceneCharacterLoaderPath` | `image/virtual/{M,F}/face/…`, `…/eff/…`: mỗi món vẽ riêng nam, nữ |
+| Đổi màu | `ddt/view/character/BaseLayer.as` (`_colors`, `colorTransform`), `EquipType.COLORCARD` 11999 | Mỗi lớp gồm nhiều mảnh ảnh, mỗi mảnh nhuộm theo chuỗi `Colors` của người chơi. Một ảnh dùng cho nhiều màu |
+| Biểu cảm trong trận | `ddt/view/character/GameCharacterLoader.as` → `initLayers` (`STATES_ENUM`, `LayerFactory.STATE`) | Món ở ô Mặt cấp các khung trạng thái (biểu cảm) trong trận |
+| Set | `GameCharacterLoader.as` → `initLayers`, `drawCharacter`; `ShowCharacterLoader.as` → `drawCharacter`; `PlayerInfo.as` → `getShowSuits`, `setSuiteHide` | Khi hiện Set, cả trong trận và ở avatar chỉ vẽ Set, Vũ khí, Cánh. Mũ, Kính, Tóc, Mắt, Mặt, Áo bị bỏ hết. Người chơi có công tắc ẩn Set |
+
+Gunny Mobi chưa có mã hay ảnh màn trang bị để đối chiếu.
+
+## Còn mở
+
+1. NV0d đã duyệt. [NV0e](../../captures/2026-12-17/chibi-v2/NV0e-BRIEF.md) vòng 1 đã rà, chưa duyệt (sọ trọc hình trứng, vết cắt tóc ở thân nữ và quai hàm nam, tròng xám quá tối, `ghep-lai` không ghép thuần từ lớp); đang chờ [vòng 2](../../captures/2026-12-17/chibi-v2/NV0e-V2-BRIEF.md). [SK1](../../captures/2026-12-17/chibi-v2/out/sk1/PHAN-TICH.md) (Codex phân tích skeleton avatar, trận, kế hoạch áp game) **đã duyệt 2026-12-17**, thay A1.1; vòng 2 duyệt thì Codex đo lại neo đầu. Sau NV0e chạy [NV1](../../captures/2026-12-17/chibi-v2/NV1-BRIEF.md) (Tay đua, Cổ động viên). Thân trận theo T3r (NV2). Áp game theo mục 4 của SK1 sau khi các bản vẽ qua cổng.
+2. NV2 thân trận chạy song song: người dùng bác concept dáng trận NV0b v2, chốt thân trận rút gọn (luật không đổi) và giữ nằm chờ (6 dáng). [Brief NV2a](../../captures/2026-12-17/chibi-v2/NV2-BRIEF.md) chờ Codex.
+3. Atlas cũ (món chưa sang model B): vẽ lại hay bỏ khỏi cửa hàng.

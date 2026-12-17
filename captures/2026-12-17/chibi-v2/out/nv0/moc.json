@@ -1,0 +1,26 @@
+{
+  "sources": {
+    "chan-dung-nam-A": {"name":"chan-dung-nam-A","canvas":[1024,1024]},
+    "chan-dung-nam-B": {"name":"chan-dung-nam-B","canvas":[1024,1024]},
+    "chan-dung-nu-A": {"name":"chan-dung-nu-A","canvas":[1024,1024]},
+    "chan-dung-nu-B": {"name":"chan-dung-nu-B","canvas":[1024,1024]},
+    "chinh-dien-nam": {"name":"chinh-dien-nam-sua","canvas":[1705,2150]},
+    "chinh-dien-nu": {"name":"chinh-dien-nu-sua","canvas":[1705,2150]},
+    "dang-tran-nam": {"name":"dang-tran-nam-sua","canvas":[2172,724]},
+    "dang-tran-nu": {"name":"dang-tran-nu","canvas":[2172,724]},
+    "dang-tran-nam-B": {"name":"dang-tran-nam-B","canvas":[2172,724]}
+  },
+  "front_native": {
+    "sọ":[558,232], "cằm":[560,791], "mắt":[558,591], "cổ":[560,811],
+    "đế trái":[474,1183], "đế phải":[640,1183]
+  },
+  "side_A": {
+    "crop":[43,82,366,602],
+    "points":{"sọ":[192,143],"cằm":[251,343],"mắt":[265,276],"cổ":[227,351]}
+  },
+  "side_B": {
+    "crop":[43,89,374,602],
+    "points":{"sọ":[193,142],"cằm":[249,340],"mắt":[267,276],"cổ":[230,347]}
+  },
+  "female_crop":[43,91,370,617]
+}

@@ -8,12 +8,14 @@ Ghi ngày 2026-12-17. Người dùng quyết định dựng lại nhân vật ch
 - [Khung xương chính diện](#khung-xương-chính-diện)
 - [Set gốc và bộ đồ nền](#set-gốc-và-bộ-đồ-nền)
 - [Khóa nét chung với Sảnh](#khóa-nét-chung-với-sảnh)
+- [Dummy trận NV2](#dummy-trận-nv2)
 - [Đầu trận NV2b](#đầu-trận-nv2b)
 - [Tương thích nhân vật trận và sân](#tương-thích-nhân-vật-trận-và-sân)
 - [Phạm vi ảnh hưởng](#phạm-vi-ảnh-hưởng)
 - [Lộ trình](#lộ-trình)
 - [Rủi ro](#rủi-ro)
 - [Tham khảo DDTank41: ô ngoại hình và Set](#tham-khảo-ddtank41-ô-ngoại-hình-và-set)
+- [Ảnh duyệt và rà](#ảnh-duyệt-và-rà)
 - [Còn mở](#còn-mở)
 
 ## Hiện tại và Gunny Mobi khác gì
@@ -112,6 +114,31 @@ Nhân vật, công trình Sảnh và khung HUD dùng **chung một ngôn ngữ n
 - Trong trận, viền ngoài nhân vật vẫn 1,2–2,0 px màn hình ở 1080p như quy chuẩn hiện tại, chỉ đổi màu viền. `tools/measure_outline.py` đo theo độ sáng nên cần kiểm lại với viền màu ([quy trình](../workflow/asset-requests.md#quy-trình-trợ-lý-phải-làm)).
 - Số đo cụ thể chốt sau NV0 và C0c, ghi vào khóa phong cách mới thay cho [khóa hiện tại](../skills/skyline-equipment-art/prompts/style-lock.md).
 
+## Dummy trận NV2
+
+Bản thử kỹ thuật SD-11 · MB-22 · NV2. [Kịch bản Godot](../../tools/captures/sd11_nv2_dummy.gd) dựng ma-nơ-canh khối đen từ [tọa độ T3r](../../captures/2026-12-17/chibi-v2/nv2/khung/so-do-T3r.json). Dùng một khung cho hai ghế, đủ nằm chờ, bò A/B, nằm cầm, nửa và quỳ. Gốc x tại hông, trục y theo sàn. Kịch bản chỉ thay rig hiển thị trong Arena chụp thử, lấy hướng, mặt phẳng tiếp xúc và điểm phóng từ chính trận. Cảnh chơi mặc định vẫn gọi rig đang dùng.
+
+H = 33 đơn vị trận. Đầu oval đen 30 × 33 đặt vào `goc_co` và xoay theo dữ liệu mỗi dáng. Thân dùng bề dày chi và các khớp T3r. Dời cả hình tối đa 0,61 đơn vị để đáy capsule thật chạm đường tì. Khi xem ảnh kiểm, cam là xương gần, lam là xương xa, xanh lá là đường tì, đỏ là hitbox 28 × 42 theo `ground_contact`, dấu cộng vàng là điểm phóng luật.
+
+| Dáng | Hình bao x tại sàn phẳng | Cao | Vượt trần hitbox |
+| --- | ---: | ---: | ---: |
+| Nằm chờ | −20,43…33,59 | 44,07 | 2,07 |
+| Bò A/B | −20,81…34,56 | 47,15 | 5,15 |
+| Nằm cầm | −20,12…32,41 | 44,82 | 2,82 |
+| Nửa | −20,94…27,84 | 52,70 | 10,70 |
+| Quỳ | −15,80…18,78 | 57,85 | 15,85 |
+
+**Nghiệm thu dummy.** Chụp cùng vị trí với rig hiện hành ở 960 × 540 và 640 × 360. Chụp đủ sáu dáng tại Đền Đỉnh Gió (dốc 38,07°, cả hai hướng) và Đoàn Tàu Mây (sàn phẳng, P1 ở mép toa). Kiểm đáy hình, gương trái/phải, hai ghế, điểm phóng của Pháo và Lu Gạch. Kịch bản xác nhận điểm phóng và dữ liệu cầm cố định khớp rig hiện hành. Ảnh cho thấy đầu dáng quỳ áp sát hoặc chạm dải máu trên đầu; tay và chân có thể thò khỏi khung đỏ ở mép toa hoặc đứng hở trên bậc do thân rộng hơn hitbox. Đây là dữ liệu để rà cổng B sau khi có lớp thật. Hai pha bò dùng cùng hình bao; cần dùng thứ tự chi và hoạt ảnh để đọc nhịp bò khi ghép.
+
+- [Tờ sáu dáng 960 × 540](../../captures/2026-12-17/chibi-v2/nv2/dummy/to-sau-dang-960.png) · [640 × 360](../../captures/2026-12-17/chibi-v2/nv2/dummy/to-sau-dang-640.png)
+- [Dummy trên sân ở 960 × 540](../../captures/2026-12-17/chibi-v2/nv2/dummy/tau-dummy-960.png) · [Rig hiện hành cùng vị trí](../../captures/2026-12-17/chibi-v2/nv2/dummy/tau-hien-tai-960.png)
+
+```sh
+tools/capture-script.sh res://tools/captures/sd11_nv2_dummy.gd captures/2026-12-17/chibi-v2/nv2/dummy
+```
+
+Bản chụp khóa từng dáng để đo hình. Khâu ghép sẽ nối ba dáng cầm với timeline MB-19/MB-21, thay đầu tạm bằng NV2b tại neo cổ, ghép thân NV2a và so lại nắm, đầu nòng, vùng dưới mái và lớp mây bằng art thật. Dừng ở dummy cho đến khi các lớp art qua duyệt theo [hai cổng](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
+
 ## Đầu trận NV2b
 
 Đề xuất, chờ người dùng duyệt. Thân trận NV2a đã duyệt; đầu ghép trong ảnh NV2a là đầu ngang NV0b vòng 2 (bộ đã bác) nên lệch mặt, sọ và chỗ nối cổ so với avatar NV0d. Đầu trận chưa có vòng nào duyệt.
@@ -129,7 +156,7 @@ Nhân vật, công trình Sảnh và khung HUD dùng **chung một ngôn ngữ n
 
 ## Tương thích nhân vật trận và sân
 
-Cần duyệt lại ở cổng B của NV2. Số đo từ ảnh ghép NV2a (đầu tạm), đổi sang đơn vị trận (1 đơn vị = 1 px ở 960 × 540); gốc x tại hông, y tại sàn. Hitbox luật không đổi: 28 × 42, x −14…14, y −42…0.
+Cần duyệt lại ở cổng B của NV2. Số đo Godot chính xác hơn nằm ở [Dummy trận NV2](#dummy-trận-nv2); bảng dưới đo từ ảnh ghép NV2a (đầu tạm), đổi sang đơn vị trận (1 đơn vị = 1 px ở 960 × 540); gốc x tại hông, y tại sàn. Hitbox luật không đổi: 28 × 42, x −14…14, y −42…0.
 
 | Dáng | Hình bao x | Cao | Vượt trần hitbox |
 | --- | --- | ---: | ---: |
@@ -174,6 +201,17 @@ Trong lúc chuyển, **không tích hợp từng món lẻ**, vì nhân vật s�
 
 Mọi chặng qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Codex dừng ở mỗi cổng, Claude rà trước khi người dùng duyệt.
 
+**Thứ tự hai tuyến (người dùng chốt 2026-12-17): avatar làm trọn trước, ingame dừng ở dummy.**
+
+| Bước | Avatar (tuyến chính) | Ingame (chỉ dummy, chưa vẽ màu) |
+| --- | --- | --- |
+| 1 | NV0e vòng 3 vá tròng, mày, tai, mép tay; đo lại neo đầu SK1 | **[Dummy](#dummy-trận-nv2) mức T3r 0,6 xong 2026-12-17** (6 dáng, Đền dốc 38° hai hướng, Tàu Mây mép toa, 960 và 640; quỳ vượt trần 15,85, chạm dải máu). Còn: chạy thêm hai mức để so trên sân, tổng ba mức cỡ trận: thân 0,6 (T3r), thân 0,85 theo concept B, mức giữa (đầu 0,85, thân 0,72). Người dùng chọn cỡ và cách xử lý đầu vượt trần hitbox trên sân thật |
+| 2 | NV1 cổng A (Tay đua, Cổ động viên) | Giữ dummy làm đối chứng, không giao Codex vẽ trận |
+| 3 | Áp avatar theo SK1 bước 0–3, cổng B | — |
+| 4 | Avatar xong | NV2a vòng 2 (thân theo cỡ đã chọn, sửa điểm tì), NV2b (đầu ngang lấy từ đầu NV0e vòng 3), NV2c Phi công; cổng B trận và [tương thích sân](#tương-thích-nhân-vật-trận-và-sân) trên dummy rồi art thật; SK1 bước 4–5 |
+
+Lý do: đầu avatar là nguồn nhận diện của đầu trận; cỡ trận, hitbox, điểm tì, hầm, mép chỉ cần hình khối nên chốt được ở dummy; vẽ màu trận trước sẽ phải vẽ lại. Thân NV2a đã duyệt ở 0,6; nếu chọn cỡ khác thì vẽ lại ở NV2a vòng 2.
+
 | Chặng | Việc | Phụ thuộc | Brief | Trạng thái |
 | --- | --- | --- | --- | --- |
 | NV0 | Khóa phong cách: chân dung, chính diện, 4 dáng trận, ghép vào trận. Nam và nữ Phi công | — | [NV0](../../captures/2026-12-17/chibi-v2/NV0-BRIEF.md) | Xong: chân dung mức B được chọn, phần còn lại thay bằng NV0b |
@@ -209,6 +247,18 @@ Tra 2026-12-17 trên [DDTank41 · `7fcb552`](https://github.com/pnkl1999/DDTank4
 | Set | `GameCharacterLoader.as` → `initLayers`, `drawCharacter`; `ShowCharacterLoader.as` → `drawCharacter`; `PlayerInfo.as` → `getShowSuits`, `setSuiteHide` | Khi hiện Set, cả trong trận và ở avatar chỉ vẽ Set, Vũ khí, Cánh. Mũ, Kính, Tóc, Mắt, Mặt, Áo bị bỏ hết. Người chơi có công tắc ẩn Set |
 
 Gunny Mobi chưa có mã hay ảnh màn trang bị để đối chiếu.
+
+## Ảnh duyệt và rà
+
+Ảnh lưu trong repo ([sổ ảnh](../../screenshots/INDEX.md)); bản gốc đủ bộ ở `captures/2026-12-17/chibi-v2/` (không commit).
+
+| Nhóm | Trạng thái | Ảnh |
+| --- | --- | --- |
+| NV0e vòng 2 cân tay | Đã chốt cổng A | [Ghép nam](../../screenshots/sd-11/chibi-v2/nv0e-can-tay/ghep-lai-nam.png) · [Ghép nữ](../../screenshots/sd-11/chibi-v2/nv0e-can-tay/ghep-lai-nu.png) · [Ẩn tóc nam](../../screenshots/sd-11/chibi-v2/nv0e-can-tay/troc-khong-toc-nam.png) · [Ẩn tóc nữ](../../screenshots/sd-11/chibi-v2/nv0e-can-tay/troc-khong-toc-nu.png) |
+| Rà NV0e vòng 2 (nguồn brief vòng 3) | Lỗi còn: tròng phẳng, mày, tai, mép tay | [So ghép nam](../../screenshots/sd-11/chibi-v2/nv0e-ra-v2/so-ghep-nam.png) · [So ghép nữ](../../screenshots/sd-11/chibi-v2/nv0e-ra-v2/so-ghep-nu.png) |
+| NV2a thân trận T3r 0,6 | Thân đã duyệt; đầu trong ảnh là đầu tạm, không dùng | [12 dáng](../../screenshots/sd-11/chibi-v2/nv2a/tong-quan.png) · [Cỡ chơi 1×](../../screenshots/sd-11/chibi-v2/nv2a/co-choi.png) |
+| Đầu trận xám theo concept B | Chờ chọn cỡ trận | [Đầu tạm và hitbox](../../screenshots/sd-11/chibi-v2/nv2-dau-tran/hitbox-nv2a.png) · [Đầu xám và hitbox](../../screenshots/sd-11/chibi-v2/nv2-dau-tran/to-dau-xam.png) · [Cỡ chơi 1×](../../screenshots/sd-11/chibi-v2/nv2-dau-tran/co-choi-dau-xam.png) |
+| Dummy T3r 0,6 trong Arena | Xong; chờ thêm hai mức cỡ để chọn | [Sáu dáng 960](../../screenshots/sd-11/chibi-v2/nv2-dummy/to-sau-dang-960.png) · [640](../../screenshots/sd-11/chibi-v2/nv2-dummy/to-sau-dang-640.png) · [Quỳ trên dốc Đền](../../screenshots/sd-11/chibi-v2/nv2-dummy/den-06-quy-960.png) · [Dummy Tàu Mây](../../screenshots/sd-11/chibi-v2/nv2-dummy/tau-dummy-960.png) · [Rig hiện hành cùng chỗ](../../screenshots/sd-11/chibi-v2/nv2-dummy/tau-hien-tai-960.png) |
 
 ## Còn mở
 

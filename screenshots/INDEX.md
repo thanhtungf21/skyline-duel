@@ -48,6 +48,11 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `sd-11/ngoai-hinh-ba-vu-khi/*` | nghiệm-thu | docs/plan/sd-11-equipment.md | Ngoại hình Pháo, Lựu Đạn, Sấm Sét đã chốt: đeo lưng, rút, Túi, trận. |
 | `sd-11/phong-thu-nho/*` | duyệt | docs/plan/sd-11-equipment.md | Ghế Phòng chờ thu nhân vật và Nimbus còn 85%, mốc +12, trên trước dưới sau, 960 và 640. |
 | `sd-11/dan-tia/*` | duyệt | docs/STATUS.md | Đạn tia Pháo, Sấm Sét đã duyệt: thường/Pow, thường/giảm chuyển động, 960/640. |
+| `sd-11/chibi-v2/nv0e-can-tay/*` | duyệt | docs/design/chibi-v2.md | NV0e vòng 2 cân tay đã chốt cổng A: chính diện nam nữ ghép đủ lớp và ẩn tóc. |
+| `sd-11/chibi-v2/nv2a/*` | duyệt | docs/design/chibi-v2.md | NV2a thân trận đồ nền T3r 0,6 đã duyệt; đầu trong ảnh là đầu tạm NV0b v2, không dùng. |
+| `sd-11/chibi-v2/nv0e-ra-v2/*` | review | docs/design/chibi-v2.md | Rà NV0e vòng 2: NV0d, bản ghép, ảnh lệch; nguồn brief vòng 3. |
+| `sd-11/chibi-v2/nv2-dau-tran/*` | review | docs/design/chibi-v2.md | Đầu tạm và đầu xám concept B trên thân NV2a, hitbox, cỡ 1×; chờ chọn cỡ trận. |
+| `sd-11/chibi-v2/nv2-dummy/*` | review | docs/design/chibi-v2.md | Dummy T3r 0,6 trong Arena thật, hai sân, hai cỡ; chờ thêm hai mức cỡ để chọn. |
 | `sd-11/*` | nghiệm-thu | docs/STATUS.md | Ảnh Godot của Túi, Cửa hàng, Nhân vật, trang bị. |
 | `sd-12/chi-mang-so-bay/*` | review | docs/plan/sd-12-gunny-mechanics.md | Review GM-9, GM-10. |
 | `sd-12/hud-gunny-thiet-ke/*` | thiết-kế | docs/design/gunny-hud-toolbar-analysis.md | Preview HUD gió, góc, bản đồ nhỏ (mô phỏng đè lên HUD). |

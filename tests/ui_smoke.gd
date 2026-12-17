@@ -2427,6 +2427,12 @@ func _check_bag_keyboard_and_empty(browser: Control) -> void:
 	for i in range(1, marks.size()):
 		ordered = ordered and marks[i] > marks[i - 1]
 	_check(ordered, "Bag Tab order runs item menu, Sort, ×, pages, slots, Ẩn, grid: %s" % [marks])
+	var pages_wip: bool = not browser.page_tabs[0].disabled
+	for index in range(1, browser.page_tabs.size()):
+		var page: Button = browser.page_tabs[index]
+		pages_wip = pages_wip and page.disabled and page.focus_mode == Control.FOCUS_NONE \
+			and page.tooltip_text.ends_with("Tính năng đang được phát triển") and not ring.has(page)
+	_check(pages_wip, "Unbuilt bag pages are disabled, out of the Tab ring, and say they are in development")
 
 	var saved := Profile.loadout(Profile.load_profile())
 	var target := ""

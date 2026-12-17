@@ -534,7 +534,7 @@ Ngày 2026-12-16, nhánh `sd-15/tui-theo-concept`. Người dùng thấy Túi Ph
 
 | Câu hỏi | Chọn |
 | --- | --- |
-| Hàng tab trên | Đủ 9 tab. Chỉ Thông tin cá nhân mở; tab khác bấm thì báo "… sắp có" ở thanh đầu. Bỏ nút "Ẩn" xám trên hàng tab vì khối Ẩn đã làm việc đó. |
+| Hàng tab trên | Đủ 9 tab. Chỉ Thông tin cá nhân mở. Tám tab còn lại và nút Mật mã khóa xám (`disabled`, `_in_development`): ổ khóa nhỏ ở góc phải, chữ dồn trái ổ khóa, con trỏ cấm, tooltip "<tên>\nTính năng đang được phát triển", ra khỏi vòng Tab (2026-12-17; trước đó bấm được và báo "… sắp có"). Bỏ nút "Ẩn" xám trên hàng tab vì khối Ẩn đã làm việc đó. |
 | Dải tên | Hai hàng: Danh hiệu, tên, Xếp hạng; Hội, Chức vụ, Công trạng. Ô chưa có dữ liệu ghi "—" và tooltip "Sắp có". Huy hiệu cấp tròn ở góc phải. |
 | Kho | Bỏ ô tìm và chip lọc. Tab như Gunny: **Trang bị** là vũ khí và món có chỉ số (`stat_gear`: mũ có chỉ số, áo), **Đạo cụ** là đá, hòm, thẻ, nguyên liệu, thư nhiệm vụ rồi thẻ xem đạo cụ trận, **Thời trang** là món chỉ đổi hình (`cosmetic`: kính, tóc, Set, mũ thời trang). |
 | Chân lưới | Ví 2×2: Vàng, Xu, Xu khóa, một ô trống. Nút 2×2: Sắp xếp chạy được; Cất, Trả phí, Bán khóa xám, tooltip "Sắp có". |

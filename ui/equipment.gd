@@ -195,9 +195,9 @@ func _build_bag() -> void:
 	status = K.outlined(panel, Rect2(84, 3, _c(602, 0, 0, 0).position.x - 92, 28), "", 12, K.LIGHT, 4, K.OUTLINE)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var secret := K.button(panel, _c(602, 8, 656, 27), "Mật mã", "cream", 11)
-	_lock(secret, "Mật mã túi")
+	_in_development(secret, "Mật mã túi")
 
-	# Page tabs: the personal sheet is the only page so far; the rest say they are coming.
+	# Page tabs: the personal sheet is the only page so far; the rest are disabled under a padlock.
 	page_tabs.clear()
 	var x := 15.0
 	for index in range(PAGE_TABS.size()):
@@ -208,7 +208,7 @@ func _build_bag() -> void:
 		tab.add_theme_constant_override("line_spacing", -6)
 		tab.set("accessibility_name", title.replace("\n", " "))
 		if index > 0:
-			_lock(tab, title.replace("\n", " "))
+			_in_development(tab, title.replace("\n", " "))
 		else:
 			tab.tooltip_text = "Thông tin cá nhân"
 			tab.pressed.connect(func() -> void: tab.set_pressed_no_signal(true))
@@ -289,6 +289,32 @@ func _lock(button: Button, title: String) -> void:
 		if button.toggle_mode:
 			button.set_pressed_no_signal(false)
 		status.text = "%s sắp có." % title)
+
+
+## A top-row control (page tab, Mật mã) whose feature is not built yet: disabled in the kit's dim tone,
+## a padlock on its corner so it reads by shape too, and a hover tooltip. Out of the Tab ring.
+func _in_development(button: Button, title: String) -> void:
+	button.disabled = true
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
+	button.tooltip_text = "%s\nTính năng đang được phát triển" % title
+	button.set("accessibility_description", "Tính năng đang được phát triển")
+	# The words centre left of the padlock instead of running under it.
+	var face := button.get_theme_stylebox("disabled").duplicate() as StyleBox
+	face.content_margin_left = maxf(face.content_margin_left, 0.0)
+	face.content_margin_right = maxf(face.content_margin_right, 0.0) + 10.0 * CS
+	button.add_theme_stylebox_override("disabled", face)
+	button.draw.connect(_draw_padlock.bind(button))
+
+
+## Small padlock in the top-right corner, clear of the centred words.
+func _draw_padlock(button: Button) -> void:
+	var k := CS
+	var centre := Vector2(button.size.x - 7.0 * k, 7.5 * k)
+	var ink: Color = K.TONES.dim[2]
+	button.draw_arc(centre + Vector2(0, -1.0) * k, 2.6 * k, PI, TAU, 12, ink, 1.4 * k, true)
+	button.draw_rect(Rect2(centre + Vector2(-3.8, -0.8) * k, Vector2(7.6, 5.8) * k), ink)
+	button.draw_circle(centre + Vector2(0, 2.0) * k, 0.9 * k, K.TONES.dim[3], true, -1, true)
 
 
 ## Window chrome drawn once under every control: wood frame, a dark title band, the red tab rail.

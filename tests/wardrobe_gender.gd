@@ -41,7 +41,12 @@ func _check_catalog() -> void:
 			_check(Catalog.gender(part.item_id).is_empty(), "%s fits both models" % part.item_id)
 	for slot: String in ["shirt", "hat", "glasses", "hair", "weapon"]:
 		for definition: Dictionary in Catalog.options(slot):
-			_check(Catalog.gender(definition.item_id).is_empty(), "%s fits both models" % definition.item_id)
+			if not definition.get("avatar_only", false):
+				_check(Catalog.gender(definition.item_id).is_empty(), "%s fits both models" % definition.item_id)
+	_check(Catalog.fits("shirt_nv1_rider", "male") and not Catalog.fits("shirt_nv1_rider", "female"),
+		"The NV1 rider shirt fits the male SK1 body")
+	_check(Catalog.fits("shirt_nv1_cheerleader", "female") and not Catalog.fits("shirt_nv1_cheerleader", "male"),
+		"The NV1 cheerleader shirt fits the female SK1 body")
 
 
 func _check_rule() -> void:

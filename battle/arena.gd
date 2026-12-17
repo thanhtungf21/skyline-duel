@@ -547,7 +547,7 @@ func _make_rigs() -> void:
 	rigs.clear()
 	for index in range(2):
 		var look := fighter_loadouts[index].duplicate(true)
-		var rig := Rig.new(Catalog.fitting_look(look), UI.PLAYERS[index], index * 1.3)
+		var rig := Rig.new(Catalog.battle_look(look), UI.PLAYERS[index], index * 1.3)
 		rig.hidden = fighter_hidden[index] if index < fighter_hidden.size() else PackedStringArray()
 		rigs.append(rig)
 		rig_feet[index] = _feet(index)

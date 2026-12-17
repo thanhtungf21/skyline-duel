@@ -739,7 +739,7 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 	seat_loadouts = loadouts
 	_apply_teams(teams)
 	for seat in range(loadouts.size()):
-		portraits.append(PortraitRig.new(Catalog.fitting_look(loadouts[seat]), UI.PLAYERS[seat]))
+		portraits.append(PortraitRig.new(Catalog.battle_look(loadouts[seat]), UI.PLAYERS[seat]))
 		if seat < hidden.size():
 			portraits[-1].hidden = hidden[seat]
 	active_plate.visible = not practice_mode

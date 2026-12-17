@@ -4,6 +4,7 @@ const DATA = preload("res://equipment/catalog.json")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
 const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
 const StyleB = preload("res://equipment/style_b_art.gd")
+const Nv1 = preload("res://equipment/nv1_avatar.gd")
 const SHEETS := {
 	"base": preload("res://art/equipment/base.png"),
 	"hat": preload("res://art/equipment/hat.png"),
@@ -29,7 +30,7 @@ const SHEETS := {
 	"tv": preload("res://art/equipment/arsenal/tv.png"),
 	"fruit": preload("res://art/equipment/arsenal/fruit.png"),
 }
-const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon", "outfit", "pants", "boots"]
+const SLOTS := ["hat", "shirt", "glasses", "hair", "weapon", "outfit", "pants", "boots", "face", "eyes"]
 ## Long weapons sit at 45 degrees in square slots; the battle sprite stays horizontal.
 const DIAGONAL_ICONS := {
 	"weapon_cannon": preload("res://art/equipment/arsenal/icons/cannon.png"),
@@ -130,8 +131,8 @@ static func starter(index := 0) -> Dictionary:
 
 
 ## Who may wear an item (SD-11 MB-11, after DDTank's NeedSex): "male", "female", or "" for both.
-## Only Sets carry one, because a Set covers the head with that model's hair; under MB-6 option A
-## every shirt, Set piece, hat, glasses and hair fits the one shared model B body.
+## Sets cover the head with that model's hair. NV1 also uses this field for pieces
+## drawn for one SK1 body or face.
 static func gender(id: String) -> String:
 	return item(id).get("gender", "")
 
@@ -149,14 +150,18 @@ static func frame(loadout: Dictionary) -> String:
 
 static func visible_art(loadout: Dictionary, slot: String) -> String:
 	var item_id: String = loadout.get(slot, "")
-	if item_id.is_empty() and slot == "hair":
+	var definition := item(item_id)
+	var avatar_only: bool = definition.get("avatar_only", false)
+	if slot == "hair" and (item_id.is_empty() or avatar_only):
 		return options(slot)[0].appearance_id
-	return item(item_id).get("appearance_id", "")
+	return "" if avatar_only else definition.get("appearance_id", "")
 
 
 static func can_equip(id: String) -> bool:
 	if id in HIDDEN_HATS or id in HIDDEN_SETS:
 		return false
+	if item(id).get("avatar_only", false):
+		return true
 	match item(id).get("slot_type", ""):
 		"hat": return ProfileArt.HAT_IDS.has(id)
 		"hair": return ProfileArt.HAIR_IDS.has(id)
@@ -177,7 +182,7 @@ static func playable_loadout(loadout: Dictionary) -> Dictionary:
 	var kit := clothing_parts(playable.get("shirt", ""))
 	if kit.has("pants") and kit.pants == loadout.get("pants") and kit.boots == loadout.get("boots"):
 		playable.merge(kit)
-	else:
+	elif not item(playable.get("shirt", "")).get("avatar_only", false):
 		playable.erase("shirt")
 	if loadout.has("frame"):
 		playable.frame = body
@@ -187,9 +192,28 @@ static func playable_loadout(loadout: Dictionary) -> Dictionary:
 static func fitting_look(loadout: Dictionary) -> Dictionary:
 	var front := playable_loadout(loadout)
 	front.frame = frame(loadout)
-	if not front.has("shirt") and not front.has("outfit"):
+	if not front.has("shirt") and not front.has("outfit") and avatar_items(front).is_empty():
 		front.merge(clothing_parts("shirt_pilot"))
 	return front
+
+
+## NV1 pieces use the SK1 avatar canvas. The battle model still uses its own fitted gear.
+static func avatar_items(loadout: Dictionary) -> Dictionary:
+	var items := {}
+	for slot: String in loadout:
+		if slot == "frame":
+			continue
+		var definition := item(loadout[slot])
+		if definition.get("avatar_only", false):
+			items[slot] = definition
+	return items
+
+
+static func battle_look(loadout: Dictionary) -> Dictionary:
+	var gear := loadout.duplicate()
+	for slot: String in avatar_items(loadout):
+		gear.erase(slot)
+	return fitting_look(gear)
 
 
 ## Presets fill the six wearable slots using actual owned items. Keep the preset ID
@@ -235,6 +259,8 @@ static func stats(loadout: Dictionary) -> Dictionary:
 ## sets in its own `stats` replacing it (a gacha piece can carry better numbers). Pants, boots and weapons add none here.
 static func item_stats(item_id: String) -> Dictionary:
 	var definition := item(item_id)
+	if definition.get("avatar_only", false):
+		return {}
 	var table: Variant = DATA.data.get("slot_stats", {}).get(definition.get("slot_type", ""), {})
 	var stats: Dictionary = table.duplicate() if table is Dictionary else {}
 	if not stats.is_empty() and definition.get("stats") is Dictionary:
@@ -273,6 +299,11 @@ const SET_ICON_HEIGHT := 320.0
 static func icon(part: String) -> Texture2D:
 	if DIAGONAL_ICONS.has(part):
 		return DIAGONAL_ICONS[part]
+	var definition := item(part)
+	if definition.has("avatar_layer"):
+		return Nv1.texture(definition.avatar_layer)
+	if definition.has("iris_color"):
+		return Nv1.texture("female_iris")
 	var body := _kit_body(part)
 	if body >= 0 and ProfileArt.SETS.has(part):
 		if not _set_icons.has(part):
@@ -346,6 +377,11 @@ static func _set_icon(outfit: String) -> Texture2D:
 
 
 static func icon_tint(part: String) -> Color:
+	var definition := item(part)
+	if definition.has("iris_color"):
+		return Color(definition.iris_color)
+	if definition.get("avatar_only", false):
+		return Color.WHITE
 	if _kit_body(part) >= 0 or (not part.is_empty() and ProfileArt.HAIR_IDS.has(part)) \
 			or ProfileArt.icon_region(part).has_area() or ProfileArt.GLASSES_IDS.has(part) and not part.is_empty():
 		return Color.WHITE

@@ -634,7 +634,7 @@ func _check_layers() -> void:
 	var parts := ["base_body", "base_head"]
 	for slot in Catalog.SLOTS:
 		for option: Dictionary in Catalog.options(slot):
-			if not _b_only(option):
+			if not _b_only(option) and not option.get("avatar_only", false):
 				parts.append(option.appearance_id)
 	for part: String in parts:
 		var layers := Catalog.layers(part)
@@ -649,6 +649,8 @@ func _check_layers() -> void:
 			_check(Catalog.color(part, "joint_color").a > 0.0, "%s declares a joint colour" % part)
 	for slot in ["hat"]:
 		for option: Dictionary in Catalog.options(slot):
+			if option.get("avatar_only", false):
+				continue
 			_check(not Catalog.local_points(option.appearance_id, "hair_cover").is_empty(),
 				"%s declares where it cuts the hair" % option.appearance_id)
 	_check(Catalog.layers("hair_ponytail").has("back"), "The ponytail hangs behind the head")
@@ -670,10 +672,14 @@ func _check_layers() -> void:
 
 func _check_hair_under_hats() -> void:
 	for hair: Dictionary in Catalog.options("hair"):
+		if hair.get("avatar_only", false):
+			continue
 		var polygons: Array[PackedVector2Array] = []
 		for piece: Dictionary in Catalog.layers(hair.appearance_id).main:
 			polygons.append(piece.points)
 		for hat: Dictionary in Catalog.options("hat"):
+			if hat.get("avatar_only", false):
+				continue
 			var cut := Catalog.subtract(polygons, Catalog.local_points(hat.appearance_id, "hair_cover"))
 			var kept := 0.0
 			for polygon in cut:
@@ -741,7 +747,7 @@ func _check_poses() -> void:
 			await process_frame
 			_check(rig.alive == pose[2], "Rig tracks life for pose %s" % str(pose))
 	# Head-bound parts follow the head bone; the hat follows its own bone pivoting on the brow.
-	var mover := Rig.new(Catalog.starter())
+	var mover := Rig.new(Catalog.starter().merged({"glasses": "glasses_round"}))
 	mover.advance(0.3)
 	mover.play_hit(true, 1.0, 1.0)
 	mover.play_shake()

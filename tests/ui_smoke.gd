@@ -1595,7 +1595,8 @@ func _check_lobby() -> void:
 			browser.cards[browser.visible_ids.find(browser.selected_id)].get_global_rect()),
 		"The item menu shows the stat change of the selected garment beside its cell, not over it (Pha E)")
 	var fitted := Economy.profile_summary(browser.profile, Catalog.demo_loadout(browser.draft))
-	var totals_match: bool = browser.bag_tabs.fashion.get_meta("title") == "Thời trang" and browser.slots.size() == 6
+	var totals_match: bool = browser.bag_tabs.fashion.get_meta("title") == "Thời trang" and browser.slots.size() == 8
+	_check("face" in browser.FIT_SLOTS and "eyes" in browser.FIT_SLOTS, "The bag opens the Face and Eyes slots")
 	for key: String in ["attack", "defence", "agility", "luck"]:
 		totals_match = totals_match and browser.stat_values[key].text == str(fitted.stats[key])
 	totals_match = totals_match and browser.derived_values.max_hp.text == str(fitted.combat.max_hp) \

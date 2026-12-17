@@ -19,6 +19,10 @@ static func draw(c: CanvasItem, kind: String, o: Vector2, col: Color) -> void:
 			c.draw_arc(o + Vector2(0, 4), 11, PI, TAU, 16, col, w, true)
 			for x in [-6, 0, 6]:
 				c.draw_line(o + Vector2(x, -6), o + Vector2(x - 3, 2), col, 1.5, true)
+		"eyes":
+			c.draw_arc(o + Vector2(0, 7), 13, 3.7, 5.72, 16, col, w, true)
+			c.draw_arc(o - Vector2(0, 7), 13, 0.56, 2.58, 16, col, w, true)
+			c.draw_circle(o, 3.3, col)
 		"face":
 			c.draw_arc(o, 11, 0, TAU, 24, col, w, true)
 			c.draw_circle(o + Vector2(-4, -2), 1.6, col)

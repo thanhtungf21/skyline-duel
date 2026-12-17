@@ -24,7 +24,7 @@ signal workshop_requested(item_id: String)
 signal shop_requested(item_id: String)
 
 const MATERIAL := "glass_shard"
-const SLOT_NAMES := {"hat": "Mũ/Nón", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí", "outfit": "Set trang bị", "kit": "Áo"}
+const SLOT_NAMES := {"hat": "Mũ/Nón", "shirt": "Áo", "glasses": "Kính", "hair": "Tóc", "weapon": "Vũ khí", "outfit": "Set trang bị", "kit": "Áo", "face": "Mặt", "eyes": "Mắt"}
 const STAT_NAMES := {"attack": "Công", "defence": "Thủ", "agility": "Nhanh", "luck": "May mắn", "max_hp": "HP", "guard": "Hộ giáp"}
 
 var profile: Dictionary
@@ -86,7 +86,7 @@ const BAG_DOWN := Color("#b3301f")
 const BAG_WARN := Color("#c8641e")
 const WALLET := [["gold", "Vàng", "Kiếm Vàng khi thắng trận."], ["premium", "Xu", "Xu nạp, dùng cho món cao cấp."],
 	["bound", "Xu khóa", "Nhận Xu khóa từ nhiệm vụ, dùng để mua và gia hạn."]]
-const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit", "weapon"]
+const FIT_SLOTS := ["hat", "hair", "kit", "glasses", "outfit", "weapon", "face", "eyes"]
 ## Storage tabs on the grid's right edge, as Gunny (SD-15 Pha F): gear with stats and weapons,
 ## props, then looks only (glasses, hair, Sets, the cosmetic hat).
 const BAG_TABS := [["gear", "Trang bị"], ["props", "Đạo cụ"], ["fashion", "Thời trang"]]
@@ -116,7 +116,7 @@ const DERIVED := [["damage", "Sát thương", Color("#ea9b1c")], ["armor", "Gi�
 const WORN_LEFT := [["hat", "Nón"], ["glasses", "Kính"], ["hair", "Tóc"], ["face", "Mặt"],
 	["kit", "Áo"], ["accessory", "Phụ kiện"], ["outfit", "Set"], ["wing", "Cánh"]]
 const WORN_RIGHT := [["bracelet", "Vòng tay"], ["ring", "Nhẫn"], ["bracelet", "Vòng tay"], ["ring", "Nhẫn"],
-	["necklace", "Dây chuyền"], ["balloon", "Bong bóng"], ["wedding_ring", "Nhẫn cưới"], ["other", "Khác"]]
+	["necklace", "Dây chuyền"], ["balloon", "Bong bóng"], ["wedding_ring", "Nhẫn cưới"], ["eyes", "Mắt"]]
 const WORN_MIDDLE := [["weapon", "Vũ khí"], ["weapon2", "Vũ khí phụ"], ["badge", "Huy hiệu"]]
 const SLOT_CELL := 42.0
 # Gunny concept colours (Pha E5).
@@ -500,7 +500,7 @@ func _build_fitting() -> void:
 		_worn_slot(panel, WORN_RIGHT[index], _c(264 + (index % 2) * 49, 125 + (index / 2) * 43, 0, 0).position, live)
 	for index in range(WORN_MIDDLE.size()):
 		_worn_slot(panel, WORN_MIDDLE[index], _c(117 + index * 50, 274, 0, 0).position, live)
-	# Index order stays FIT_SLOTS (hat, hair, kit, glasses, outfit, weapon) for _refresh_bag and tests.
+	# Index order stays FIT_SLOTS for _refresh_bag and tests.
 	var images := {}
 	for slot: String in FIT_SLOTS:
 		fit_tiles.append(live[slot])
@@ -910,7 +910,7 @@ func _filter_fit_slot(slot: String) -> void:
 	if not worn.is_empty():
 		show_owned(worn)
 		return
-	var tab := "fashion" if slot in ["hair", "glasses", "outfit"] else "gear"
+	var tab := "fashion" if slot in ["hair", "glasses", "outfit", "face", "eyes"] else "gear"
 	_set_bag_tab(tab)
 	status.text = "Chưa mặc %s." % SLOT_NAMES[slot].to_lower()
 
@@ -1699,8 +1699,9 @@ func _draw_worn_kit(tile: Button) -> void:
 
 
 func _draw_kit(canvas: CanvasItem, kit: Dictionary, center: Vector2, bounds: Vector2) -> void:
-	if ProfileArt.kit_index(kit) >= 0:
-		_draw_item(canvas, Catalog.item(kit.shirt), center, bounds)
+	var shirt := Catalog.item(kit.get("shirt", ""))
+	if ProfileArt.kit_index(kit) >= 0 or shirt.get("avatar_only", false):
+		_draw_item(canvas, shirt, center, bounds)
 		return
 	for slot in ["shirt", "pants", "boots"]:
 		var garment := Catalog.item(kit.get(slot, ""))

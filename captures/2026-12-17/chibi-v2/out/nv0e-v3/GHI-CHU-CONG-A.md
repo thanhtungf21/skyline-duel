@@ -49,4 +49,4 @@ Hộp ghi theo `(x0, y0, x1, y1)` trên canvas gốc, cận phải và cận dư
 
 Đo sọ ở alpha ≥128. Phần sọ y≤500 trùng V2 cân tay theo từng pixel mặt nạ. Nam và nữ cùng rộng 300 px ở y260, 363 px ở y300 và 404 px ở y350. Ngang tối đa là 416 px ở y385 (nam) và y389 (nữ), bằng V2. Các lớp tóc trước và tóc sau nam trùng tệp nguồn. Tóc sau nữ chỉ khác ở các điểm vá mép tay kể trên. Cả hai bộ giữ canvas 1200 × 1800, trục x600, cổ và đế y1560. Neo SK1 giữ nguyên; việc gọt mép tròng có làm thay đổi hộp bao alpha của lớp tròng.
 
-**Chờ duyệt cổng A.** Sau khi duyệt mới đo lại neo đầu SK1, chuyển sang NV1 và dùng đầu đã duyệt cho NV2b.
+**Đã duyệt tạm thời cổng A.** Đã [đo lại neo đầu SK1](../sk1/NEO-DAU-NV0E-V3.md) và trình [concept NV1](../nv1/GHI-CHU-CONG-A.md).

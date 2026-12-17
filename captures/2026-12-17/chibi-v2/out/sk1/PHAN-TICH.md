@@ -72,6 +72,8 @@ Giữ độ dài chi của nam áo phông và nữ khi dựng dáng. Chi có th�
 
 ### 2.2. Khung mặt chính diện
 
+Dùng [bảng neo đo trên NV0e V3](NEO-DAU-NV0E-V3.md) cho NV1. Bảng dưới lưu số đo SK1 trước lần cập nhật.
+
 | Neo hoặc vùng | Nam | Nữ | Dùng để |
 | --- | --- | --- | --- |
 | Sọ, cằm, ổ đặt cổ | (600, 200), (600, 702), (600, 751) | (600, 200), (600, 701), (600, 751) | Tóc, trục đầu và chỗ nối Áo. |
@@ -220,7 +222,7 @@ Góc dựng T3r dùng trong NV2a theo thứ tự của bảng nguồn. Dãy thâ
 
 | Bước | Tệp và thao tác | Điều kiện chuyển bước |
 | --- | --- | --- |
-| 0 · Khóa dữ liệu nguồn | Duyệt hình và vùng SK1. Đo lại đầu A1.1 từ NV0e vòng 2. Chụp trước thay đổi ở bốn vị trí tại hai cỡ. Lưu mốc cổ, gốc chân, hình bao chuẩn và các tọa độ nắm/phóng, dùng cùng loadout. Tra nhánh công việc và [màn hiện hành](../../../../../docs/workflow/ui-refactor.md#màn-hiện-hành) trước khi sửa. | Bản hiện tại có đối chứng về hình và tọa độ. |
+| 0 · Khóa dữ liệu nguồn | Duyệt hình và vùng SK1. Dùng neo đầu đo lại trên [NV0e V3](NEO-DAU-NV0E-V3.md). Chụp trước thay đổi ở bốn vị trí tại hai cỡ. Lưu mốc cổ, gốc chân, hình bao chuẩn và các tọa độ nắm/phóng, dùng cùng loadout. Tra nhánh công việc và [màn hiện hành](../../../../../docs/workflow/ui-refactor.md#màn-hiện-hành) trước khi sửa. | Bản hiện tại có đối chứng về hình và tọa độ. |
 | 1 · Thêm pipeline song song | Đưa tài sản đã duyệt vào vùng riêng của art/equipment/body, chuẩn hóa canvas, crop, timing và độ nét. Thêm nhánh schema theo hướng trong art/equipment/body/chuan/layers.json và đọc qua head_layers.gd. Giữ kiểu origin, size, scale cho atlas cũ. Tạo ảnh kiểm thử, chạy fit_check cho vùng hỗ trợ. | Metadata trỏ đến đủ layer và biểu cảm; đường nối cổ và vùng cấm qua kiểm. |
 | 2 · Gộp ngoại hình | equipment/catalog.json và catalog.gd thêm ngoại hình Áo trọn bộ, neo chính diện theo giới, Mặt/Mắt và cờ hide_slots của Nón. Dùng khóa Set mới qua alias outfit. Giải bộ ba shirt/pants/boots cũ thành một ngoại hình hiển thị và giữ ID sở hữu, thuộc tính, cường hóa, Hợp thành và từng ô gear cũ trong adapter. Trang bị một Áo mới ghi SKU ngoại hình đầy đủ; số liệu đồ chiến đấu vẫn đọc như trước đợt này. Xử lý Profile/loadout cũ theo phiên bản và chạy được sau khi đọc lặp. | Hồ sơ cũ tải lại đúng, Túi chỉ thấy một ô Áo ngoại hình, số liệu trước/sau giống nhau. Ẩn Nón và Set chỉ tác động khi món đang hiện. |
 | 3 · Bật ở avatar và chân dung | equipment/avatar_rig.gd và các helper style_b_art.gd, profile_avatar_art.gd, head_layers.gd, wardrobe_art.gd dựng từ cùng bảng lớp chính diện. Mọi Áo đặt cổ lên socket cố định. Chuyển thẻ Nhân vật, Túi, ghế Phòng và chân dung qua chung đường gọi. Khung riêng có thể tuỳ viền crop, gốc đầu thuộc một hệ. | Hai Áo cùng giới dưới cùng đầu khớp cả pixel. Mũ fullface, Mặt/Mắt, Ẩn Set và Cánh qua kiểm. Khi đổi UI, bỏ đường cũ tương ứng sau khi thay đã qua smoke. |

@@ -25,6 +25,8 @@ const DISC_LIFT := 17.8
 const DISC_RADIUS := 18.2
 
 const Nimbus = preload("res://equipment/nimbus.gd")
+const Catalog = preload("res://equipment/catalog.gd")
+const Nv1 = preload("res://equipment/nv1_avatar.gd")
 
 
 ## Where and how large to draw the figure so the tallest hat and the Nimbus fit in `area`.
@@ -54,4 +56,11 @@ static func draw(canvas: CanvasItem, rig: RefCounted, fit: Dictionary, tier := 0
 	var feet: Vector2 = fit.feet
 	var scale: float = fit.scale
 	Nimbus.draw(canvas, feet, scale, tier, Time.get_ticks_msec() / 1000.0)
+	var gear: Dictionary = rig.loadout.duplicate()
+	for slot: String in rig.hidden:
+		gear.erase(slot)
+	var items := Catalog.avatar_items(gear)
+	if not gear.has("outfit") and not items.is_empty():
+		Nv1.draw(canvas, feet, scale, gear, items)
+		return
 	rig.draw(canvas, feet, options.get("facing", 1.0), options.get("angle", DEFAULT_ANGLE), scale, options)

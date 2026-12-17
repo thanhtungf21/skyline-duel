@@ -1,0 +1,14 @@
+{
+  "body": "SK1 NV0e V3",
+  "canvases": {
+    "nam": {"size": [1200, 1800], "mannequin": "../../nv0e-v3/ghep-lai-nam.png"},
+    "nu": {"size": [1200, 1800], "mannequin": "../../nv0e-v3/ghep-lai-nu.png"}
+  },
+  "kinds": {
+    "ao_nam": {"canvas": "nam", "points": {"co": [600, 751]}},
+    "ao_nu": {"canvas": "nu", "points": {"co": [600, 751]}},
+    "toc_nam": {"canvas": "nam", "points": {"so": [600, 200]}},
+    "kinh_nam": {"canvas": "nam", "points": {"trong_trai": [529, 553], "trong_phai": [672, 553]}},
+    "non_nam": {"canvas": "nam", "points": {"so": [600, 200], "cau_kinh": [600, 553], "cam": [600, 702]}}
+  }
+}

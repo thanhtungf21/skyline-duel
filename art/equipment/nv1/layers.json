@@ -1,0 +1,86 @@
+{
+  "rider": [
+    230,
+    685
+  ],
+  "cheerleader": [
+    170,
+    485
+  ],
+  "male_body": [
+    350,
+    716
+  ],
+  "male_head": [
+    390,
+    225
+  ],
+  "male_face": [
+    484,
+    632
+  ],
+  "male_whites": [
+    467,
+    523
+  ],
+  "male_iris": [
+    502,
+    537
+  ],
+  "male_brows": [
+    469,
+    495
+  ],
+  "female_body": [
+    361,
+    713
+  ],
+  "female_head": [
+    389,
+    225
+  ],
+  "female_face": [
+    481,
+    618
+  ],
+  "female_whites": [
+    450,
+    514
+  ],
+  "female_iris": [
+    500,
+    532
+  ],
+  "female_brows": [
+    467,
+    473
+  ],
+  "male_hair": [
+    338,
+    213
+  ],
+  "female_hair": [
+    349,
+    220
+  ],
+  "female_hair_back": [
+    319,
+    442
+  ],
+  "undercut": [
+    338,
+    200
+  ],
+  "shades": [
+    406,
+    515
+  ],
+  "fullface": [
+    358,
+    203
+  ],
+  "cheer_face": [
+    481,
+    615
+  ]
+}

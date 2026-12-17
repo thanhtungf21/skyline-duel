@@ -9,7 +9,7 @@
   "confidence": {
     "direct": "visible outline, seams, alpha contact row, or NV0e facial proxy",
     "estimated": "bone centres under fabric, female crotch, dim ears under hair, nose",
-    "head_anchors": "provisional NV0e V1. Remeasure once NV0e V2 is approved."
+    "head_anchors": "NV0e V3: iris outlines, eyebrow alpha bounds and estimated ear contours. Skull, jaw and neck use the fixed SK1 sockets."
   },
   "order_back_to_front": [
     "canh",
@@ -187,12 +187,12 @@
           527
         ],
         "trong_trai": [
-          532,
-          554
+          529,
+          552.5
         ],
         "trong_phai": [
-          669,
-          554.5
+          671.5,
+          552.5
         ],
         "song_mui": [
           600,
@@ -203,28 +203,28 @@
           634
         ],
         "dinh_tai_trai": [
-          436,
-          529
+          435,
+          532
         ],
         "dinh_tai_phai": [
-          759,
-          528
+          760,
+          532
         ],
         "dai_tai_trai": [
-          458,
-          635
+          451,
+          632
         ],
         "dai_tai_phai": [
-          745,
-          635
+          741,
+          632
         ],
         "may_trai": [
-          535,
+          516,
           472
         ],
         "may_phai": [
-          688,
-          474
+          687.5,
+          471
         ],
         "so": [
           600,
@@ -239,12 +239,12 @@
           751
         ],
         "cau_kinh": [
-          600.5,
-          554.25
+          600.25,
+          552.5
         ],
         "neo_non": [
           600,
-          472
+          471
         ],
         "goc_lop_px": [
           0,
@@ -780,12 +780,12 @@
           484
         ],
         "trong_trai": [
-          528.5,
-          550
+          530,
+          548.5
         ],
         "trong_phai": [
-          672,
-          549.5
+          672.5,
+          549
         ],
         "song_mui": [
           600,
@@ -796,27 +796,27 @@
           635
         ],
         "dinh_tai_trai": [
-          446,
-          543
+          442,
+          542
         ],
         "dinh_tai_phai": [
-          758,
-          544
+          750,
+          542
         ],
         "dai_tai_trai": [
-          461,
-          634
+          458,
+          632
         ],
         "dai_tai_phai": [
-          738,
-          636
+          735,
+          632
         ],
         "may_trai": [
-          517,
+          509,
           449
         ],
         "may_phai": [
-          682,
+          690,
           449
         ],
         "so": [
@@ -832,8 +832,8 @@
           751
         ],
         "cau_kinh": [
-          600.25,
-          549.75
+          601.25,
+          548.75
         ],
         "neo_non": [
           600,

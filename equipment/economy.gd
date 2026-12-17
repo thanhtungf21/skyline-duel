@@ -117,11 +117,12 @@ const ENHANCE_SLOTS := ["hat", "shirt", "weapon"]
 
 
 static func can_forge(definition: Dictionary) -> bool:
-	return definition.get("slot_type") in FORGE_SLOTS and Catalog.can_equip(definition.item_id)
+	return definition.get("slot_type") in FORGE_SLOTS and not definition.get("avatar_only", false) \
+		and Catalog.can_equip(definition.item_id)
 
 
 static func can_enhance(definition: Dictionary) -> bool:
-	return definition.get("slot_type") in ENHANCE_SLOTS and Catalog.can_equip(definition.item_id)
+	return definition.get("slot_type") in ENHANCE_SLOTS and can_forge(definition)
 
 
 ## Hộ giáp the enhance level adds to a hat or shirt: round(base × 1.1^level) − base, base from the item's own stats.
@@ -226,7 +227,7 @@ static func weapon_config(loadout: Dictionary) -> Dictionary:
 	# Where this body's throw lets go: thrown weapons launch there, and so does the Bay plane whatever
 	# the weapon (SD-11, MatchRules.muzzle_offset).
 	var throw_point := HandLayer.throw_release(-1)
-	var look := Catalog.ProfileArt.look(Catalog.fitting_look(loadout))
+	var look := Catalog.ProfileArt.look(Catalog.battle_look(loadout))
 	var body: int = look.get("body", -1)
 	if Catalog.StyleB.applies(look) and HandLayer.can_kneel(body):
 		throw_point = HandLayer.throw_release(body)

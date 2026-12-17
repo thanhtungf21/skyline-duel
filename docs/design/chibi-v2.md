@@ -8,6 +8,7 @@ Ghi ngày 2026-12-17. Người dùng quyết định dựng lại nhân vật ch
 - [Khung xương chính diện](#khung-xương-chính-diện)
 - [Set gốc và bộ đồ nền](#set-gốc-và-bộ-đồ-nền)
 - [Khóa nét chung với Sảnh](#khóa-nét-chung-với-sảnh)
+- [NV1 trong game](#nv1-trong-game)
 - [Dummy trận NV2](#dummy-trận-nv2)
 - [Đầu trận NV2b](#đầu-trận-nv2b)
 - [Tương thích nhân vật trận và sân](#tương-thích-nhân-vật-trận-và-sân)
@@ -52,6 +53,8 @@ Hệ tọa độ và rig đang chạy cho mọi lớp đầu, thân, trang bị.
 Mắt mới to hơn nhưng **tâm mắt giữ ở (922, 790)** để kính đang có còn khớp. Nếu kính hiện tại nhỏ hơn mắt mới thì vẽ lại kính ở NV3, không dời mắt.
 
 ## Quyết định đã chốt
+
+- **2026-12-17 · NV0e V3 và NV2.** Duyệt tạm thời cổng A cho NV0e V3. Hủy cả 12 bản vẽ thân đồ nền NV2a (sáu dáng cho mỗi giới). Trong phạm vi NV2 hiện tại, chỉ dùng [skeleton đen T3r](#dummy-trận-nv2) để kiểm dáng trong Arena. Dừng NV2b và NV2c theo kế hoạch cũ.
 
 Người dùng chốt ngày 2026-12-17, sau khi rà cổng A NV0 và NV0b vòng 1:
 
@@ -114,6 +117,13 @@ Nhân vật, công trình Sảnh và khung HUD dùng **chung một ngôn ngữ n
 - Trong trận, viền ngoài nhân vật vẫn 1,2–2,0 px màn hình ở 1080p như quy chuẩn hiện tại, chỉ đổi màu viền. `tools/measure_outline.py` đo theo độ sáng nên cần kiểm lại với viền màu ([quy trình](../workflow/asset-requests.md#quy-trình-trợ-lý-phải-làm)).
 - Số đo cụ thể chốt sau NV0 và C0c, ghi vào khóa phong cách mới thay cho [khóa hiện tại](../skills/skyline-equipment-art/prompts/style-lock.md).
 
+## NV1 trong game
+
+- Nhân vật, Túi và Phòng chờ dựng hai bộ từ các lớp SK1. Hướng A kéo cổ thân lên 18 px và hạ đầu, tóc, kính, mũ 25 px trên canvas 1200 × 1800. Xe naked đỏ/đen và pom-pom thuộc lớp Áo.
+- Tủ đồ local cấp bảy món NV1 cho cả hồ sơ mới và hồ sơ cũ. Áo Tay đua dành cho nam. Áo Cổ động viên, Mặt Cười dán má và Mắt Xanh lam dành cho nữ. Tóc Undercut, Kính râm và Fullface dùng chung. Ô Mặt có sẵn được mở, ô Khác chuyển thành Mắt để giữ bố cục lưới. Fullface che Tóc, Mặt, Mắt, Kính khi hiển thị và giữ các món đã mặc trong hồ sơ.
+- Các món NV1 là ngoại hình avatar, không cộng chỉ số. Trang phục và phụ kiện Model B phối cùng NV1 dùng lại sprite cũ cho tới NV3. Khi vào trận, bộ hiển thị dùng rig Model B. Hai áo NV1 dùng tạo hình Phi công dự phòng trong trận. Vũ khí đọc từ hồ sơ như thường lệ.
+- Tiêu chí nghiệm thu gồm mặc, tháo, tải lại hồ sơ, thử Fullface với đủ bốn lớp, so cấu hình vũ khí và chụp ba màn ở 960 × 540 và 640 × 360. [Ảnh và kịch bản](../../captures/2026-12-17/chibi-v2/out/nv1/cong-b/GHI-CHU-CONG-B.md#bản-tích-hợp)
+
 ## Dummy trận NV2
 
 Bản thử kỹ thuật SD-11 · MB-22 · NV2. [Kịch bản Godot](../../tools/captures/sd11_nv2_dummy.gd) dựng ma-nơ-canh khối đen từ [tọa độ T3r](../../captures/2026-12-17/chibi-v2/nv2/khung/so-do-T3r.json). Dùng một khung cho hai ghế, đủ nằm chờ, bò A/B, nằm cầm, nửa và quỳ. Gốc x tại hông, trục y theo sàn. Kịch bản chỉ thay rig hiển thị trong Arena chụp thử, lấy hướng, mặt phẳng tiếp xúc và điểm phóng từ chính trận. Cảnh chơi mặc định vẫn gọi rig đang dùng.
@@ -137,11 +147,11 @@ H = 33 đơn vị trận. Đầu oval đen 30 × 33 đặt vào `goc_co` và xoa
 tools/capture-script.sh res://tools/captures/sd11_nv2_dummy.gd captures/2026-12-17/chibi-v2/nv2/dummy
 ```
 
-Bản chụp khóa từng dáng để đo hình. Khâu ghép sẽ nối ba dáng cầm với timeline MB-19/MB-21, thay đầu tạm bằng NV2b tại neo cổ, ghép thân NV2a và so lại nắm, đầu nòng, vùng dưới mái và lớp mây bằng art thật. Dừng ở dummy cho đến khi các lớp art qua duyệt theo [hai cổng](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau).
+Bản chụp khóa từng dáng để đo hình. Skeleton đen T3r là bản duy nhất dùng cho NV2. Kiểm điểm tì, hitbox, điểm phóng, khoảng trống dưới mái và mép sân trên bản này.
 
 ## Đầu trận NV2b
 
-Đề xuất, chờ người dùng duyệt. Thân trận NV2a đã duyệt; đầu ghép trong ảnh NV2a là đầu ngang NV0b vòng 2 (bộ đã bác) nên lệch mặt, sọ và chỗ nối cổ so với avatar NV0d. Đầu trận chưa có vòng nào duyệt.
+**Đề xuất cũ đã dừng.** Bảng dưới lưu các thông số từng đề xuất cho đầu trận NV2b.
 
 | Mục | Đề xuất |
 | --- | --- |
@@ -156,7 +166,7 @@ Bản chụp khóa từng dáng để đo hình. Khâu ghép sẽ nối ba dáng
 
 ## Tương thích nhân vật trận và sân
 
-Cần duyệt lại ở cổng B của NV2. Số đo Godot chính xác hơn nằm ở [Dummy trận NV2](#dummy-trận-nv2); bảng dưới đo từ ảnh ghép NV2a (đầu tạm), đổi sang đơn vị trận (1 đơn vị = 1 px ở 960 × 540); gốc x tại hông, y tại sàn. Hitbox luật không đổi: 28 × 42, x −14…14, y −42…0.
+Dùng số đo Godot ở [Dummy trận NV2](#dummy-trận-nv2) để kiểm sân. Bảng dưới là số đo lưu từ ảnh ghép NV2a đã hủy, tính từ hông và sàn. Hitbox luật là 28 × 42, x −14…14, y −42…0.
 
 | Dáng | Hình bao x | Cao | Vượt trần hitbox |
 | --- | --- | ---: | ---: |
@@ -166,7 +176,7 @@ Cần duyệt lại ở cổng B của NV2. Số đo Godot chính xác hơn nằ
 | Nửa | −21,1…27,4 | 54,7 | 12,7 |
 | Quỳ | −18,8…18,6 | 59,8 | 17,8 |
 
-Bản game hiện tại cao khoảng 45 px ở 960 × 540. Đầu trận chốt cỡ ở NV2b nên đo lại sau vòng đó.
+Bản game hiện tại cao khoảng 45 px ở 960 × 540.
 
 | Hạng mục kiểm | Rủi ro | Cách kiểm |
 | --- | --- | --- |
@@ -201,16 +211,14 @@ Trong lúc chuyển, **không tích hợp từng món lẻ**, vì nhân vật s�
 
 Mọi chặng qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Codex dừng ở mỗi cổng, Claude rà trước khi người dùng duyệt.
 
-**Thứ tự hai tuyến (người dùng chốt 2026-12-17): avatar làm trọn trước, ingame dừng ở dummy.**
+**Thứ tự hai tuyến (2026-12-17): avatar làm trước, NV2 chỉ dùng skeleton đen T3r.**
 
 | Bước | Avatar (tuyến chính) | Ingame (chỉ dummy, chưa vẽ màu) |
 | --- | --- | --- |
-| 1 | NV0e vòng 3 vá tròng, mày, tai, mép tay; đo lại neo đầu SK1 | **[Dummy](#dummy-trận-nv2) mức T3r 0,6 xong 2026-12-17** (6 dáng, Đền dốc 38° hai hướng, Tàu Mây mép toa, 960 và 640; quỳ vượt trần 15,85, chạm dải máu). Còn: chạy thêm hai mức để so trên sân, tổng ba mức cỡ trận: thân 0,6 (T3r), thân 0,85 theo concept B, mức giữa (đầu 0,85, thân 0,72). Người dùng chọn cỡ và cách xử lý đầu vượt trần hitbox trên sân thật |
-| 2 | NV1 cổng A (Tay đua, Cổ động viên) | Giữ dummy làm đối chứng, không giao Codex vẽ trận |
-| 3 | Áp avatar theo SK1 bước 0–3, cổng B | — |
-| 4 | Avatar xong | NV2a vòng 2 (thân theo cỡ đã chọn, sửa điểm tì), NV2b (đầu ngang lấy từ đầu NV0e vòng 3), NV2c Phi công; cổng B trận và [tương thích sân](#tương-thích-nhân-vật-trận-và-sân) trên dummy rồi art thật; SK1 bước 4–5 |
-
-Lý do: đầu avatar là nguồn nhận diện của đầu trận; cỡ trận, hitbox, điểm tì, hầm, mép chỉ cần hình khối nên chốt được ở dummy; vẽ màu trận trước sẽ phải vẽ lại. Thân NV2a đã duyệt ở 0,6; nếu chọn cỡ khác thì vẽ lại ở NV2a vòng 2.
+| 1 | NV0e V3 duyệt tạm thời cổng A; [đã đo lại neo đầu SK1](../../captures/2026-12-17/chibi-v2/out/sk1/NEO-DAU-NV0E-V3.md) | [Skeleton đen T3r](#dummy-trận-nv2) có sáu dáng đã chụp trên hai sân ở 960 × 540 và 640 × 360. Dùng bản này để kiểm dáng quỳ sát dải máu và điểm tì trên địa hình |
+| 2 | [NV1 cổng A](../../captures/2026-12-17/chibi-v2/out/nv1/GHI-CHU-CONG-A.md) đã duyệt cổng A cho cả Cổ động viên và Tay đua naked đỏ/đen | Giữ dummy làm đối chứng, không giao Codex vẽ trận |
+| 3 | [Cổng B](../../captures/2026-12-17/chibi-v2/out/nv1/cong-b/GHI-CHU-CONG-B.md) đã duyệt hướng nối cổ A và tích hợp trên nhánh `sd-11/mb22-nv1` | — |
+| 4 | Avatar xong | Giữ skeleton đen để kiểm tương thích sân |
 
 | Chặng | Việc | Phụ thuộc | Brief | Trạng thái |
 | --- | --- | --- | --- | --- |
@@ -218,11 +226,11 @@ Lý do: đầu avatar là nguồn nhận diện của đầu trận; cỡ trận
 | NV0b | **Set gốc** nam, nữ mặc bộ đồ nền, mặt B, thân S2b | NV0 | [Vòng 2](../../captures/2026-12-17/chibi-v2/NV0b-V2-BRIEF.md) | Vòng 2 đã rà (`out/nv0b-v2/`): vai, cổ, tay, đầu ngang, biểu cảm đạt. Còn: chính diện trọc không trùng thân bản có tóc, nữ tay ngắn và đầu lệch, nam eo và đáy quần thấp, sọ trọc hình trứng, váy bò A cắt bằng mặt nạ |
 | NV0c | Phác chính diện Phi công nam, nữ; Claude dựng A1 | NV0b | [NV0c](../../captures/2026-12-17/chibi-v2/NV0c-BRIEF.md) | Xong: duyệt 2026-12-17 |
 | NV0d | Bản mặc định: chính diện nam áo phông, nam ba lỗ, nữ áo phông + váy | NV0c | [NV0d](../../captures/2026-12-17/chibi-v2/NV0d-BRIEF.md) | Xong: duyệt 2026-12-17, thân theo ảnh, A1 sửa theo |
-| NV0e | Tách đầu, mặt, mắt, tóc và cân tay bộ mặc định | NV0d | [NV0e](../../captures/2026-12-17/chibi-v2/NV0e-BRIEF.md) | Đã chốt [NV0e vòng 2 cân tay](../../captures/2026-12-17/chibi-v2/out/nv0e-v2-can-tay/GHI-CHU-CONG-A.md) làm nguồn chính diện nam và nữ. Claude rà còn tròng phẳng (mất chuyển tối trên sáng dưới), mày nam cụt, vụn tai nữ, mép tay nữ răng cưa: [vá vòng 3](../../captures/2026-12-17/chibi-v2/NV0e-V3-BRIEF.md) trên chính bộ này |
-| NV1 | Món tùy biến đợt 1 trên bản mặc định: Tay đua đường phố nam (Áo kèm xe phân khối lớn nghiêng nhẹ, Nón fullface, Tóc undercut, Kính râm), Cổ động viên nữ (Áo kèm pom-pom, Mặt vui dán má, Mắt xanh lam) (dáng avatar riêng mỗi Áo; bản trận làm sau) | NV0e duyệt | [NV1](../../captures/2026-12-17/chibi-v2/NV1-BRIEF.md) | Chờ NV0e |
-| NV2 | Thân trận rút gọn trên skeleton T3r (đầu giữ, thân và chân 0,6 × NV0d, tay MB-19), 6 dáng: nằm chờ, bò A, bò B, nằm cầm, nửa, quỳ. NV2a thân đồ nền nam nữ; NV2b đầu ngang tách lớp và mặt trạng thái; NV2c Phi công. Chạy song song với NV0e | NV0d | [NV2a](../../captures/2026-12-17/chibi-v2/NV2-BRIEF.md) · [khung T3r](../../captures/2026-12-17/chibi-v2/nv2/khung/t3r-dang-tran.png) | **NV2a thân đã duyệt 2026-12-17** (sáu dáng, hình bóng đồ nền). Điểm tì còn xử lý trước cổng B. Đầu trong ảnh ghép NV2a là đầu tạm NV0b v2 (đã bác), không dùng. Đầu trận làm ở NV2b sau NV0e vòng 2; cổng B kèm duyệt [tương thích với sân](#tương-thích-nhân-vật-trận-và-sân) |
-| NV3 | Tóc, mũ, kính model B vẽ lại trên ma-nơ-canh mới | NV1 duyệt | Chưa viết | — |
-| NV4 | Lô tối thiểu: đầu, mặt, đồ nền và Phi công nam nữ, đủ tóc, mũ, kính đang bán. Đổi `Catalog.starter()`, vẽ ô áo trống. Tích hợp một lần, chạy `avatar_layers`, `art_density`, `art_import`, `ui_smoke` | NV1–NV3 qua cổng B | Chưa viết | — |
+| NV0e | Tách đầu, mặt, mắt, tóc và cân tay bộ mặc định | NV0d | [NV0e V3](../../captures/2026-12-17/chibi-v2/out/nv0e-v3/GHI-CHU-CONG-A.md) | Duyệt tạm thời cổng A. Đã đo lại neo đầu SK1 |
+| NV1 | Món tùy biến đợt 1 trên bản mặc định: Tay đua đường phố nam (Áo kèm xe naked đỏ/đen, Nón fullface, Tóc undercut, Kính râm), Cổ động viên nữ (Áo kèm pom-pom, Mặt vui dán má, Mắt xanh lam) (dáng avatar riêng mỗi Áo; bản trận làm sau) | Đo lại neo đầu SK1 | [NV1](../../captures/2026-12-17/chibi-v2/NV1-BRIEF.md) | Cả hai bộ đã duyệt cổng A và B, tích hợp theo hướng nối cổ A |
+| NV2 | Skeleton đen T3r: nằm chờ, bò A, bò B, nằm cầm, nửa, quỳ | Tọa độ T3r | [Dummy trận](#dummy-trận-nv2) | Hủy 12 bản vẽ thân NV2a; dừng đầu NV2b và Phi công NV2c trong phạm vi hiện tại |
+| NV3 | Tóc, mũ, kính model B vẽ lại trên ma-nơ-canh mới | NV1 duyệt và chơi thử bản tích hợp | Chưa viết | — |
+| NV4 | Lô tối thiểu: đầu, mặt, đồ nền và Phi công nam nữ, đủ tóc, mũ, kính đang bán. Đổi `Catalog.starter()`, vẽ ô áo trống. Tích hợp một lần, chạy `avatar_layers`, `art_density`, `art_import`, `ui_smoke` | NV1 và NV3 qua cổng B; phạm vi art trận chờ quyết định mới | Chưa viết | — |
 | NV5 | Thân Ninja, vũ khí, atlas cũ còn dùng | NV4 | Chưa viết | — |
 
 
@@ -256,12 +264,12 @@ Gunny Mobi chưa có mã hay ảnh màn trang bị để đối chiếu.
 | --- | --- | --- |
 | NV0e vòng 2 cân tay | Đã chốt cổng A | [Ghép nam](../../screenshots/sd-11/chibi-v2/nv0e-can-tay/ghep-lai-nam.png) · [Ghép nữ](../../screenshots/sd-11/chibi-v2/nv0e-can-tay/ghep-lai-nu.png) · [Ẩn tóc nam](../../screenshots/sd-11/chibi-v2/nv0e-can-tay/troc-khong-toc-nam.png) · [Ẩn tóc nữ](../../screenshots/sd-11/chibi-v2/nv0e-can-tay/troc-khong-toc-nu.png) |
 | Rà NV0e vòng 2 (nguồn brief vòng 3) | Lỗi còn: tròng phẳng, mày, tai, mép tay | [So ghép nam](../../screenshots/sd-11/chibi-v2/nv0e-ra-v2/so-ghep-nam.png) · [So ghép nữ](../../screenshots/sd-11/chibi-v2/nv0e-ra-v2/so-ghep-nu.png) |
-| NV2a thân trận T3r 0,6 | Thân đã duyệt; đầu trong ảnh là đầu tạm, không dùng | [12 dáng](../../screenshots/sd-11/chibi-v2/nv2a/tong-quan.png) · [Cỡ chơi 1×](../../screenshots/sd-11/chibi-v2/nv2a/co-choi.png) |
-| Đầu trận xám theo concept B | Chờ chọn cỡ trận | [Đầu tạm và hitbox](../../screenshots/sd-11/chibi-v2/nv2-dau-tran/hitbox-nv2a.png) · [Đầu xám và hitbox](../../screenshots/sd-11/chibi-v2/nv2-dau-tran/to-dau-xam.png) · [Cỡ chơi 1×](../../screenshots/sd-11/chibi-v2/nv2-dau-tran/co-choi-dau-xam.png) |
-| Dummy T3r 0,6 trong Arena | Xong; chờ thêm hai mức cỡ để chọn | [Sáu dáng 960](../../screenshots/sd-11/chibi-v2/nv2-dummy/to-sau-dang-960.png) · [640](../../screenshots/sd-11/chibi-v2/nv2-dummy/to-sau-dang-640.png) · [Quỳ trên dốc Đền](../../screenshots/sd-11/chibi-v2/nv2-dummy/den-06-quy-960.png) · [Dummy Tàu Mây](../../screenshots/sd-11/chibi-v2/nv2-dummy/tau-dummy-960.png) · [Rig hiện hành cùng chỗ](../../screenshots/sd-11/chibi-v2/nv2-dummy/tau-hien-tai-960.png) |
+| NV2a thân trận T3r 0,6 | Bản vẽ đã hủy, ảnh lưu để đối chiếu | [12 dáng](../../screenshots/sd-11/chibi-v2/nv2a/tong-quan.png) · [Cỡ chơi 1×](../../screenshots/sd-11/chibi-v2/nv2a/co-choi.png) |
+| Đầu trận xám theo concept B | Phương án cũ, ảnh lưu để đối chiếu | [Đầu tạm và hitbox](../../screenshots/sd-11/chibi-v2/nv2-dau-tran/hitbox-nv2a.png) · [Đầu xám và hitbox](../../screenshots/sd-11/chibi-v2/nv2-dau-tran/to-dau-xam.png) · [Cỡ chơi 1×](../../screenshots/sd-11/chibi-v2/nv2-dau-tran/co-choi-dau-xam.png) |
+| Dummy T3r 0,6 trong Arena | Bản dùng cho NV2 | [Sáu dáng 960](../../screenshots/sd-11/chibi-v2/nv2-dummy/to-sau-dang-960.png) · [640](../../screenshots/sd-11/chibi-v2/nv2-dummy/to-sau-dang-640.png) · [Quỳ trên dốc Đền](../../screenshots/sd-11/chibi-v2/nv2-dummy/den-06-quy-960.png) · [Dummy Tàu Mây](../../screenshots/sd-11/chibi-v2/nv2-dummy/tau-dummy-960.png) · [Rig hiện hành cùng chỗ](../../screenshots/sd-11/chibi-v2/nv2-dummy/tau-hien-tai-960.png) |
 
 ## Còn mở
 
-1. Đã chốt [NV0e vòng 2 cân tay](../../captures/2026-12-17/chibi-v2/out/nv0e-v2-can-tay/GHI-CHU-CONG-A.md). Bản vá [vòng 3](../../captures/2026-12-17/chibi-v2/NV0e-V3-BRIEF.md) (tròng, mày, tai, mép tay) chờ Codex; sọ, tóc, neo, dáng tay giữ nguyên nên đo neo SK1 làm được ngay. Đo lại neo đầu của [SK1](../../captures/2026-12-17/chibi-v2/out/sk1/PHAN-TICH.md) trên bộ đã chốt rồi chạy [NV1](../../captures/2026-12-17/chibi-v2/NV1-BRIEF.md) (Tay đua, Cổ động viên). Thân trận theo T3r (NV2). Áp game theo mục 4 của SK1 sau khi các bản vẽ qua cổng.
-2. NV2 thân trận chạy song song: người dùng bác concept dáng trận NV0b v2, chốt thân trận rút gọn (luật không đổi) và giữ nằm chờ (6 dáng). [NV2a](../../captures/2026-12-17/chibi-v2/out/nv2/GHI-CHU-CONG-A.md) thân **đã duyệt 2026-12-17**; còn điểm tì trước cổng B. Đầu trận [NV2b](#đầu-trận-nv2b) lấy bộ chính diện NV0e vòng 2 cân tay đã chốt làm mẫu. Cổng B NV2 kèm duyệt [tương thích với sân](#tương-thích-nhân-vật-trận-và-sân).
+1. Chơi thử [bản tích hợp NV1](../../captures/2026-12-17/chibi-v2/out/nv1/cong-b/GHI-CHU-CONG-B.md#bản-tích-hợp) rồi chuẩn bị concept NV3 cho tóc, mũ và kính trên ma-nơ-canh SK1.
+2. Giữ [skeleton đen T3r](#dummy-trận-nv2) trong Arena để rà điểm tì và khoảng trống trên sân.
 3. Atlas cũ (món chưa sang model B): vẽ lại hay bỏ khỏi cửa hàng.

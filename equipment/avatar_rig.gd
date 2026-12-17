@@ -515,7 +515,7 @@ func _profile_look() -> Dictionary:
 	if "outfit" in hidden and not visible.has("shirt"):
 		visible.merge(Catalog.clothing_parts("shirt_pilot"))
 	# A Set is its own designed look (SD-11, 2026-12-16): hiding hats leaves the Set's own hat on.
-	var look := ProfileArt.look(visible)
+	var look := ProfileArt.look(Catalog.battle_look(visible) if not Catalog.avatar_items(loadout).is_empty() else visible)
 	if not look.is_empty() and not show_side_ear:
 		look.show_side_ear = false
 	return look

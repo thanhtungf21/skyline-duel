@@ -27,11 +27,11 @@ AVATAR = {
         },
         'head': {
             'chan_toc_giua': (600, 509), 'mui_lon_toc_giua': (600, 527),
-            'trong_trai': (532, 554), 'trong_phai': (669, 554.5),
+            'trong_trai': (529, 552.5), 'trong_phai': (671.5, 552.5),
             'song_mui': (600, 579), 'mieng': (600, 634),
-            'dinh_tai_trai': (436, 529), 'dinh_tai_phai': (759, 528),
-            'dai_tai_trai': (458, 635), 'dai_tai_phai': (745, 635),
-            'may_trai': (535, 472), 'may_phai': (688, 474),
+            'dinh_tai_trai': (435, 532), 'dinh_tai_phai': (760, 532),
+            'dai_tai_trai': (451, 632), 'dai_tai_phai': (741, 632),
+            'may_trai': (516, 472), 'may_phai': (687.5, 471),
         },
         'zones': {'non': [315, 45, 575, 710], 'kinh': [390, 467, 420, 165],
                   'toc': [290, 140, 620, 970], 'mat': [466, 575, 270, 102],
@@ -59,11 +59,11 @@ AVATAR = {
         },
         'head': {
             'chan_toc_giua': (600, 484),
-            'trong_trai': (528.5, 550), 'trong_phai': (672, 549.5),
+            'trong_trai': (530, 548.5), 'trong_phai': (672.5, 549),
             'song_mui': (600, 578), 'mieng': (600, 635),
-            'dinh_tai_trai': (446, 543), 'dinh_tai_phai': (758, 544),
-            'dai_tai_trai': (461, 634), 'dai_tai_phai': (738, 636),
-            'may_trai': (517, 449), 'may_phai': (682, 449)
+            'dinh_tai_trai': (442, 542), 'dinh_tai_phai': (750, 542),
+            'dai_tai_trai': (458, 632), 'dai_tai_phai': (735, 632),
+            'may_trai': (509, 449), 'may_phai': (690, 449)
         },
         'zones': {'non': [310, 45, 585, 710], 'kinh': [405, 445, 390, 175],
                   'toc': [285, 145, 630, 970], 'mat': [467, 578, 266, 100],
@@ -238,7 +238,7 @@ def avatar_data():
         'axes':'top-left origin, x right, y down; left/right refer to the image',
         'confidence':{'direct':'visible outline, seams, alpha contact row, or NV0e facial proxy',
                       'estimated':'bone centres under fabric, female crotch, dim ears under hair, nose',
-                      'head_anchors':'provisional NV0e V1. Remeasure once NV0e V2 is approved.'},
+                      'head_anchors':'NV0e V3: iris outlines, eyebrow alpha bounds and estimated ear contours. Skull, jaw and neck use the fixed SK1 sockets.'},
         'order_back_to_front':AVATAR_LAYERS,
         'rules':{'fullface_hides':['toc_sau','toc_truoc','trang_tri_mat','mat_mac_dinh_hoac_bieu_cam','long_trang_mi',
                                  'trong_nhuom','diem_sang','long_may','kinh'],
@@ -524,7 +524,7 @@ def avatar_board(sex, spec):
     d=ImageDraw.Draw(im)
     card(im,(31,1613,1169,1765))
     txt(d,(52,1632),f'H = {spec["H_px"]} px  ·  Đế mặc định y1560',TAG)
-    txt(d,(52,1670),'Xanh dương · xương tham chiếu dưới Áo     Xanh lục · neo đầu lấy tạm từ NV0e vòng 1',TEXT)
+    txt(d,(52,1670),'Xanh dương · xương tham chiếu dưới Áo     Xanh lục · neo đầu đo trên NV0e V3',TEXT)
     txt(d,(52,1708),'Tâm khớp dưới vải là ước lượng. Kích thước và vị trí đầu dùng chung giữa các dáng Áo cùng giới.',SMALL,MUTED)
     im.convert('RGB').save(OUT/f'chong-avatar-{sex}.png',optimize=True)
 

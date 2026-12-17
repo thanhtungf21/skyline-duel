@@ -1,6 +1,6 @@
 # Brief NV1: món tùy biến đợt 1, Tay đua đường phố (nam) và Cổ động viên (nữ) (SD-11 · MB-22)
 
-**Chạy sau khi NV0e được duyệt.** Dùng bộ mặc định NV0e vòng 2 cân tay đã chốt và neo đầu A1.1 từ bước đo lại.
+**Nguồn cổng A.** Dùng bộ mặc định NV0e V3 đã duyệt tạm thời và [neo đầu SK1 đo lại](out/sk1/NEO-DAU-NV0E-V3.md).
 
 Đây là đợt món tùy biến đầu tiên trên bản mặc định. Mục đích là chứng minh luật "một bản mặc định, mỗi món một bản
 thay": mỗi món vẽ **một lớp cho đúng ô của nó** rồi đặt chồng 1:1 lên bản mặc định. Các ô khác giữ nguyên.
@@ -21,15 +21,14 @@ Người dùng chốt (2026-12-17), ghi ở `docs/design/chibi-v2.md` mục "Quy
 Đợt này **chưa tích hợp**: không sửa `art/`, `ui/`, `battle/`, `equipment/`, `docs/`. Không xóa hay ghi đè tệp trong
 các thư mục `out/`, `nv0b/`, `nv0c/` đã có. Kết quả ghi vào **`captures/2026-12-17/chibi-v2/out/nv1/`**.
 
-**Chỉ có cổng A.** Trình xong thì **dừng chờ duyệt**. Cổng B (ghép lên thẻ Nhân vật, Túi, ghế Phòng) do Claude làm
-sau khi duyệt.
+**Cổng A:** trình concept và cách đổi từng ô rồi dừng chờ duyệt. **Cổng B:** sau khi duyệt A, ghép bản nháp lên thẻ Nhân vật, Túi và ghế Phòng ở 960×540 và 640×360 rồi dừng chờ duyệt. [Tờ trình cổng A](out/nv1/GHI-CHU-CONG-A.md).
 
 ## 1. Nguồn
 
 | Tệp | Dùng làm |
 | --- | --- |
-| `out/nv0e-v2-can-tay/ghep-lai-nam.png`, `out/nv0e-v2-can-tay/ghep-lai-nu.png` | Bộ mặc định đã chốt để chồng lớp 1:1 |
-| `out/nv0e-v2-can-tay/*` (bản đã chốt) | Lớp đầu, mặt, mắt, tóc và thân. [Tờ duyệt](out/nv0e-v2-can-tay/GHI-CHU-CONG-A.md) · [Bảng mốc đầu vòng 2](out/nv0e-v2/GHI-CHU-CONG-A.md#neo-đầu-chính-diện) |
+| `out/nv0e-v3/ghep-lai-nam.png`, `out/nv0e-v3/ghep-lai-nu.png` | Bộ mặc định để chồng lớp 1:1 |
+| `out/nv0e-v3/*` | Lớp đầu, mặt, mắt, tóc và thân. [Tờ duyệt](out/nv0e-v3/GHI-CHU-CONG-A.md) · [Bảng neo đã đo](out/sk1/NEO-DAU-NV0E-V3.md) |
 | `out/sk1/skeleton-avatar.json`, `out/sk1/vung-ve-avatar.png` (SK1 đã duyệt) | Khớp, độ dài xương theo giới khi tạo dáng, neo đầu, vùng vẽ từng ô, vùng đầu cấm (x 310–890, y 175–726) |
 | `out/nv0b/set-goc.png` | Bảng màu đồ nền, da, tóc (giữ hex) |
 
@@ -41,16 +40,20 @@ Canvas **1200 × 1800**, nền trong suốt, cùng tọa độ với NV0d (sọ 
 
 ### Nam: Tay đua đường phố
 
+**Vòng 2 đã duyệt cổng A.** Xe đổi sang dáng naked, phối đỏ/đen. [Tờ duyệt](out/nv1/tay-dua-nam-naked-do-den-v2.png)
+
 | Ô | Tệp | Mô tả |
 | --- | --- | --- |
-| Áo | `ao-tay-dua-nam.png` | Áo khoác đua ngắn đen phối mòng két và sọc san hô, đệm vai và khuỷu, khóa kéo giữa. Quần đua đen đệm gối, găng tay da, bốt đua cao cổ. Huy hiệu cánh vàng trên ngực trái. **Dáng avatar: ngồi trên xe phân khối lớn (đạo cụ dính Áo), nhìn chính diện, xe nghiêng nhẹ khoảng 8–10° sang trái màn hình**, hai tay nắm ghi-đông, gối kẹp bình xăng. Xe thể thao nhìn thẳng từ trước: bánh trước, chắn bùn, đèn pha, yếm, kính chắn gió thấp, hai gương. Màu xe đen và mòng két, điểm san hô. Thân người nghiêng theo xe, **đầu vẫn thẳng và đúng chỗ** (mục 5). Kính chắn gió, gương không lấn vùng đầu. Không logo, không tên hãng. Món chỉ cho nam |
-| Nón | `non-mu-fullface.png` | Mũ bảo hiểm fullface che kín đầu và mặt, kính chắn tối phản quang (không thấy mắt). Đen bóng, sọc mòng két, huy hiệu cánh vàng hai bên. Một lớp, nằm trên cùng. Bao trọn đầu trọc và tóc mặc định, không hở da đầu. **Khi đội: ẩn Tóc, Mặt, Mắt, Kính** |
+| Áo | `ao-tay-dua-nam.png` | Áo đua đen phối đỏ, vai và khuỷu có đệm, quần đen, găng và bốt đua. Huy hiệu cánh vàng trên ngực. Tay đua ngồi trên xe naked đỏ/đen gắn với ô Áo. Hai tay nắm ghi-đông, đầu nhìn thẳng và giữ neo SK1. Xe có bình xăng đỏ, đèn tròn, gương, động cơ và khung để lộ. Gương nằm dưới vùng đầu. |
+| Nón | `non-mu-fullface.png` | Nón fullface đen phối sọc đỏ và huy hiệu cánh vàng, kính chắn tối. Khi đội, ẩn Tóc, Mặt, Mắt và Kính. |
 | Tóc | `toc-ngau-nam-sau.png`, `toc-ngau-nam-truoc.png` | Tóc undercut: hai bên và gáy cạo ngắn, mái dài vuốt dựng ngược ra sau, vài lọn rủ trán. Màu nâu hạt dẻ `#874530`. Chia hai lớp như NV0e |
-| Kính | `kinh-ram-nam.png` | Kính râm thể thao ôm mặt, gọng đen, tròng tối ánh mòng két, điểm sáng trắng. Nằm trên mắt và mày, gọng gác lên tai |
+| Kính | `kinh-ram-nam.png` | Kính râm thể thao ôm mặt, gọng đen, tròng tối ánh xám trung tính, điểm sáng trắng. Nằm trên mắt và mày, gọng gác lên tai |
 
 Mặt, Mắt giữ bản mặc định.
 
 ### Nữ: Cổ động viên
+
+**Đã duyệt cổng A.** Giữ thiết kế trên [tờ NV1 vòng 1](out/nv1/concept-nv1.png) khi dựng bản nháp cổng B.
 
 | Ô | Tệp | Mô tả |
 | --- | --- | --- |

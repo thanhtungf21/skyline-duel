@@ -177,6 +177,7 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 				data.items.append({"instance_id": "basic-" + definition.item_id, "item_id": definition.item_id})
 		data.basic_weapons_granted = true
 	_grant_wardrobe(data)
+	_grant_nv1(data)
 	_retire_blowpipes(data)
 	if not data.has("stones"):
 		data.stones = Stones.starter()
@@ -186,6 +187,17 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 	if not data.has("xp"):
 		data.xp = 0
 	return data
+
+
+## One grant for existing local profiles, using stable instance IDs until the upgrade is saved.
+static func _grant_nv1(data: Dictionary) -> void:
+	if data.get("nv1_granted", false):
+		return
+	for slot: String in Catalog.SLOTS:
+		for definition: Dictionary in Catalog.options(slot):
+			if definition.get("avatar_only", false) and item_record(data, definition.item_id).is_empty():
+				data.items.append({"instance_id": definition.item_id, "item_id": definition.item_id})
+	data.nv1_granted = true
 
 
 ## 2026-12-11: the five Ống gió (the old "standard weapon") left the game and Sấm Sét took their place as
@@ -254,6 +266,8 @@ static func _grant_wardrobe(data: Dictionary) -> void:
 			continue
 		var kit := Catalog.clothing_parts(id)
 		for slot: String in ["pants", "boots"]:
+			if not kit.has(slot):
+				continue
 			var part: String = kit[slot]
 			if not owned.has(part):
 				data.items.append({"instance_id": part, "item_id": part})

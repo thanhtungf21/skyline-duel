@@ -9,8 +9,9 @@ const Catalog = preload("res://equipment/catalog.gd")
 const Stones = preload("res://equipment/forge_stones.gd")
 ## SD-15 D8 palette and buttons, shared with the bag.
 const Bag = preload("res://ui/equipment.gd")
+const Gate = preload("res://ui/feature_gate.gd")
 ## Modes. 2 is Dung luyện and 4 is Ghép Kính Lam: both keep their code but have no tab (XR-N6 tab update);
-## Ghép Kính Lam opens only from the bag or shop. 5 and 6 are placeholder tabs marked "Sắp có".
+## Ghép Kính Lam opens only from the bag or shop. 5 and 6 are tabs locked as "Sắp có" by ui/feature_gate.gd.
 const MODE_MERGE := 2
 ## Di chuyển: two weapons swap enhancement level and Hợp thành.
 const MODE_TRANSFER := 3
@@ -20,8 +21,8 @@ const MODE_GILD := 6
 ## Tabs in order: label and mode.
 const TABS := [["Cường hóa", 0], ["Hợp thành", 1], ["Khảm nạm", MODE_INLAY], ["Dát vàng", MODE_GILD], ["Di chuyển", MODE_TRANSFER]]
 const SOON_MODES := [MODE_INLAY, MODE_GILD]
-## Khảm nạm holes on a weapon after Gunny (enhance level to open, kind). The Công hole waits for the effect gems.
-const INLAY_HOLES := [[3, "Công", true], [6, "Thuộc tính", false], [9, "Thuộc tính", false], [12, "Thuộc tính", false]]
+## Feature id in ui/feature_gate.gd for each locked tab.
+const SOON_FEATURES := {MODE_INLAY: "inlay", MODE_GILD: "gild"}
 const GLASS := "glass_shard"
 ## Result word after gunny-online forge789: red with a white rim on a hit, pale grey with a dark rim on a miss.
 const BANNER_FONT = preload("res://art/fonts/baloo_extrabold.tres")
@@ -116,8 +117,8 @@ func _build() -> void:
 		button.button_group = group
 		button.set_pressed_no_signal(mode == tab_mode)
 		button.pressed.connect(_switch.bind(tab_mode))
-		if tab_mode in SOON_MODES:
-			button.tooltip_text = "Sắp có"
+		if tab_mode in SOON_MODES and not Gate.is_open(SOON_FEATURES[tab_mode]):
+			Gate.lock(button, TABS[index][0])
 			_centered(button, Rect2(0, 4, 112, 24), TABS[index][0], 15, S.INK).mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var tag := S.panel(button, Rect2(112, 6, 52, 20), S.GOLD, S.EDGE, 6)
 			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,25 +129,18 @@ func _build() -> void:
 		_build_enhance()
 	elif mode == MODE_TRANSFER:
 		_build_transfer()
-	elif mode == MODE_INLAY:
-		_build_inlay()
-	elif mode == MODE_GILD:
-		_build_gild()
 	else:
 		_build_stones()
-	if mode in SOON_MODES:
-		_soon_ribbon(TABS[2 if mode == MODE_INLAY else 3][0])
-	else:
-		status = S.label(surface, Rect2(17, 320, 860, 30), _result, 14, Bag.BAG_MUTED)
+	status = S.label(surface, Rect2(17, 320, 860, 30), _result, 14, Bag.BAG_MUTED)
 
 
 func _switch(index: int) -> void:
+	if index in SOON_MODES:
+		return  # Locked tab: the bench stays as it was.
 	running = false
 	mode = index
 	_result = ""
 	_build()
-	if mode in SOON_MODES:
-		return
 	if not action_button.disabled:
 		action_button.grab_focus()
 	elif mode == MODE_TRANSFER:
@@ -1178,88 +1172,3 @@ func _craft() -> void:
 	_result = "Đã ghép Kính Lam." if result == OK else Economy.problem(profile, Economy.Action.CRAFT)
 	changed.emit(profile)
 	_build()
-
-
-## Weapon the placeholder tabs show: the one on the bench, else the first weapon.
-func _preview_weapon() -> String:
-	if target_id.begins_with("weapon_"):
-		return target_id
-	for id in _forgeable_ids():
-		if id.begins_with("weapon_"):
-			return id
-	return ""
-
-
-func _soon_ribbon(name: String) -> void:
-	var ribbon := S.panel(surface, Rect2(12, 320, 872, 30), Color("#f3e3a8"), S.EDGE, 8)
-	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_centered(ribbon, Rect2(0, 3, 872, 24), "%s · Sắp có. Bố cục xem trước, chưa thao tác được." % name, 15, S.INK)
-
-
-## Placeholder bench shared by Khảm nạm and Dát vàng: dimmed, nothing to press.
-func _soon_bench() -> Array[Panel]:
-	var left := K.field(surface, Rect2(12, 52, 490, 262))
-	var right := K.field(surface, Rect2(514, 52, 370, 262))
-	left.modulate = Color(1, 1, 1, 0.6)
-	right.modulate = Color(1, 1, 1, 0.6)
-	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return [left, right]
-
-
-func _soon_weapon(left: Panel, center_x: float, top: float) -> void:
-	var id := _preview_weapon()
-	if id == "":
-		return
-	var level := Stones.enhance_level(Profile.item_record(profile, id), 12)
-	_centered(left, Rect2(0, 4, 490, 22), "%s  +%d" % [_target_name(id), level], 15, S.INK)
-	var slot := _slot(left, Rect2(center_x - 38, top, 76, 76), true, func() -> void: pass)
-	slot.disabled = true
-	S.show_item(S.item_image(slot, Rect2(6, 6, 64, 64)), Catalog.item(id))
-
-
-func _soon_stock(right: Panel, title: String, hint: String, lines: String) -> void:
-	S.label(right, Rect2(12, 3, 200, 22), title, 14)
-	if hint != "":
-		_hint(right, 4, hint)
-	for index in 14:
-		S.panel(right, Rect2(11 + index % 7 * 50, 26 + index / 7 * 50, 48, 48), S.PAPER, S.EDGE, 8)
-	var how := S.label(right, Rect2(12, 156, 346, 96), lines, 13, S.MUTED)
-	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-
-## Khảm nạm preview: four holes open at enhance +3, +6, +9, +12. Nothing can be socketed yet.
-func _build_inlay() -> void:
-	var panels := _soon_bench()
-	var left := panels[0]
-	_soon_weapon(left, 245, 70)
-	var id := _preview_weapon()
-	var level := Stones.enhance_level(Profile.item_record(profile, id), 12) if id != "" else 0
-	var spots := [Vector2(-100, -42), Vector2(100, -42), Vector2(-100, 52), Vector2(100, 52)]
-	for index in INLAY_HOLES.size():
-		var hole: Array = INLAY_HOLES[index]
-		var at: Vector2 = Vector2(245, 108) + spots[index]
-		var cell := _slot(left, Rect2(at.x - 26, at.y - 26, 52, 52), false, func() -> void: pass)
-		cell.disabled = true
-		if hole[2] or level < int(hole[0]):
-			_centered(cell, Rect2(0, 14, 52, 22), "🔒", 16, S.MUTED)
-		_centered(left, Rect2(at.x - 56, at.y + 28, 112, 18), "+%d · %s" % [hole[0], hole[1]], 12, S.INK)
-		var sub := "Sắp có" if hole[2] else ("Trống" if level >= int(hole[0]) else "Mở ở +%d" % hole[0])
-		_centered(left, Rect2(at.x - 56, at.y + 42, 112, 18), sub, 11, WARN if hole[2] or level < int(hole[0]) else S.MUTED)
-	S.label(left, Rect2(12, 236, 260, 22), "Phí khảm: cấp châu báu × 100 Vàng", 12, S.MUTED)
-	S.button(left, Rect2(310, 218, 84, 36), "Gỡ", S.PAPER).disabled = true
-	K.button(left, Rect2(400, 218, 82, 36), "Khảm", "gold", 14).disabled = true
-	_soon_stock(panels[1], "Châu báu trong kho", "Chọn viên để khảm vào lỗ trống",
-		"· Lỗ mở theo cấp cường hóa của món: +3, +6, +9, +12.\n· Công, Thủ, Nhanh, May: mỗi viên cộng thẳng chỉ số.\n· Gỡ miễn phí, châu báu về kho. Ghép 4 viên lên cấp.")
-
-
-## Dát vàng preview: mechanism not researched yet, so only the frame shows.
-func _build_gild() -> void:
-	var panels := _soon_bench()
-	var left := panels[0]
-	_soon_weapon(left, 245, 60)
-	var bar := S.panel(left, Rect2(60, 154, 370, 20), S.PAPER, S.EDGE, 10)
-	S.panel(bar, Rect2(2, 2, 150, 16), S.GOLD, S.GOLD, 8)
-	_centered(left, Rect2(60, 176, 370, 20), "Tiến độ dát vàng", 12, S.MUTED)
-	K.button(left, Rect2(350, 218, 132, 36), "Dát vàng", "gold", 14).disabled = true
-	_soon_stock(panels[1], "Nguyên liệu", "", "· Cơ chế đang nghiên cứu.\n· Tab giữ chỗ để người chơi biết sẽ có.")

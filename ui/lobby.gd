@@ -1,7 +1,7 @@
 extends Control
 ## Floating-island map lobby (SD-02, gate B round 2 approved 2026-12-07). Nine buildings sit on
-## one painted island; four are open, five show a lock and a "Sắp có" card. Data lives in
-## ui/lobby_map.json (960×540 frame), building cut-outs in art/lobby_map/.
+## one painted island; ui/feature_gate.gd decides which are open, the rest show a lock and a "Sắp có"
+## card. Shapes live in ui/lobby_map.json (960×540 frame), building cut-outs in art/lobby_map/.
 
 const ROOM = preload("res://ui/hub.tscn")
 const PlayerMenu = preload("res://ui/player_menu.gd")
@@ -9,6 +9,7 @@ const Admin = preload("res://equipment/admin_tools.gd")
 const Profile = preload("res://equipment/profile.gd")
 const AdminPanel = preload("res://ui/admin_panel.gd")
 const Hud = preload("res://ui/lobby_hud.gd")
+const Gate = preload("res://ui/feature_gate.gd")
 const MAP = preload("res://art/lobby_map.webp")
 const EFFECT = preload("res://ui/lobby_building.gdshader")
 const Motion = preload("res://ui/lobby_motion.gd")
@@ -50,6 +51,7 @@ func _ready() -> void:
 	_layers.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_layers)
 	for entry: Dictionary in data.buildings:
+		entry.open = Gate.building_open(entry.id)
 		_add_building(entry, data)
 	_link_focus()
 	quick_duel = _add_quick_duel()

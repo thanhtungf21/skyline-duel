@@ -2,7 +2,8 @@ extends SceneTree
 ## Field aim gauge stays on the shooter (playtest 2026-12-15 and 2026-12-17). The opponent walks past the
 ## shooter in 2 px steps, both facings, camera on the shooter: the arc never leaves its place in front of
 ## the shooter and never dodges, the label never covers the opponent's HP badge and changes place at most
-## 3 times. On slopes the pivot turns with the body, so it stays the same distance in front of the feet.
+## 3 times. On slopes the pivot turns with the body, so it stays the same distance in front of the feet,
+## and slides level ahead only when a steep slope would put the arc over the shooter's HP badge and level text.
 ## Runs the real arena on the Wind Temple roof.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://tests/aim_gauge_close.gd
 
@@ -77,14 +78,17 @@ func _walk_past(arena: Node, facing: float) -> void:
 	_check(state.shot_angle(seat, 45.0, facing) == 45.0, "%s: flat roof reads the gun angle" % tag)
 
 
-## On a slope the pivot offset turns with the body, so the arc keeps its distance and side from the feet.
+## On a slope the pivot offset turns with the body, so the arc keeps its distance and side from the feet;
+## uphill, where the arc would cross the shooter's own badge, it slides level ahead until clear.
 func _slope(arena: Node) -> void:
 	var state: Rules = arena.match_state
 	var seat := state.active
 	var other := 1 - seat
+	arena.seat_levels = PackedInt32Array([12, 12])
 	var found := 0
+	var moved := 0
 	var x := 80.0
-	while x < Rules.WIDTH - 80.0 and found < 6:
+	while x < Rules.WIDTH - 80.0:
 		var feet := Vector2(x, state._ground_below(x, -INF))
 		x += 6.0
 		if not is_finite(feet.y):
@@ -104,10 +108,19 @@ func _slope(arena: Node) -> void:
 			var reach: Rect2 = arena.rigs[seat].fixed_pose().get("bounds", Rect2())
 			var offset: Vector2 = (arena.AIM_GAUGE_PIVOT + Vector2(maxf(0.0, reach.end.x - 37.0), 0)) * Vector2(facing, 1)
 			var expected: Vector2 = at + offset.rotated(tilt)
-			_check((layout.pivot as Vector2).is_equal_approx(expected),
-				"slope %.2f at x %d facing %d: pivot turns with the body (%s, expected %s)" % [tilt, feet.x, facing, layout.pivot, expected])
+			var pivot: Vector2 = layout.pivot
+			var ahead: float = (pivot.x - expected.x) * facing
+			_check(is_equal_approx(pivot.y, expected.y) and ahead > -0.01 and ahead <= 48.0,
+				"slope %.2f at x %d facing %d: pivot turns with the body (%s, expected %s or level ahead)" % [tilt, feet.x, facing, pivot, expected])
+			var own_badge: Rect2 = arena._hud_badge_rect(seat)
+			_check(not arena._aim_gauge_covers(pivot, facing, layout.tilt, own_badge),
+				"slope %.2f at x %d facing %d: the arc clears the shooter's HP badge and level text" % [tilt, feet.x, facing])
+			if ahead > 0.01:
+				moved += 1
 			_check(is_equal_approx(layout.tilt, tilt), "slope at x %d: the arc turns with the body" % feet.x)
 	_check(found > 0, "the Wind Temple map has a slope to test on")
+	print("slopes checked: %d, gauge moved off the badge: %d" % [found, moved])
+	arena.seat_levels = PackedInt32Array([0, 0])
 
 
 func _check(condition: bool, message: String) -> void:

@@ -80,6 +80,8 @@ const AIM_GAUGE_RADIUS := 23.0
 const AIM_GAUGE_TOP_LABEL := Vector2(14, -54)
 const AIM_GAUGE_SIDE_LABEL := 42.0
 const AIM_GAUGE_NEEDLE := 19.0
+## Most 2 px forward steps the gauge takes to clear the shooter's own HP badge on a steep slope.
+const AIM_GAUGE_CLEAR_STEPS := 24
 const AIM_GAUGE_EDGE := Color("#152233")
 const AIM_GAUGE_PLATE := Color("#283b53")
 const AIM_GAUGE_MUTED := Color("#abcedc")
@@ -1233,10 +1235,15 @@ func _aim_gauge_layout(seat: int, feet: Vector2, facing: float, view: Rect2) -> 
 	for index in range(2):
 		if practice and index == 1:
 			continue
-		var at: Vector2 = rigs[index].visual_feet(_feet(index))
-		var hud_rise := KNEEL_HUD_RISE if rigs[index].kneeling_throw() else 0.0
-		var badge_width := 64.0 if seat_levels[index] > 0 else 52.0
-		badges.append(Rect2(at + Vector2(-26, -76 - hud_rise), Vector2(badge_width, 30)))
+		badges.append(_hud_badge_rect(index))
+	# Playtest 2026-12-17: walking up a steep slope the arc turns back with the body and its 90° end
+	# crosses the shooter's own HP badge and level text. The group then slides forward, level, in 2 px
+	# steps until the arc clears that badge.
+	var own_badge := _hud_badge_rect(seat).grow(2)
+	for step in range(AIM_GAUGE_CLEAR_STEPS):
+		if not _aim_gauge_covers(pivot, facing, tilt, own_badge):
+			break
+		pivot.x += facing * 2.0
 	var places: Array[Vector2] = [pivot + (AIM_GAUGE_LABEL - AIM_GAUGE_PIVOT) * Vector2(facing, 1),
 		pivot + AIM_GAUGE_TOP_LABEL * Vector2(facing, 1),
 		pivot + _gauge_direction(0.0, facing, tilt) * AIM_GAUGE_SIDE_LABEL]
@@ -1258,6 +1265,31 @@ func _aim_gauge_layout(seat: int, feet: Vector2, facing: float, view: Rect2) -> 
 		clampf(0.0, field.position.x - bounds.position.x, maxf(field.position.x - bounds.position.x, field.end.x - bounds.end.x)),
 		clampf(0.0, field.position.y - bounds.position.y, maxf(field.position.y - bounds.position.y, field.end.y - bounds.end.y)))
 	return {"pivot": pivot + shift, "label": label + shift, "tilt": tilt}
+
+
+## Whether the arc, its ticks or the needle area of the gauge at `pivot` reach into `rect`.
+func _aim_gauge_covers(pivot: Vector2, facing: float, tilt: float, rect: Rect2) -> bool:
+	for step in range(25):
+		var direction := _gauge_direction(step * 90.0 / 24.0, facing, tilt)
+		for radius in [AIM_GAUGE_RADIUS, 12.0]:
+			if rect.has_point(pivot + direction * radius):
+				return true
+	return rect.has_point(pivot)
+
+
+## Centre of the P1/P2 disc above a fighter; the HP bar hangs below it and the level text to its right.
+func _hud_badge_center(index: int) -> Vector2:
+	var rig = rigs[index]
+	var badge: Vector2 = rig.visual_feet(_feet(index)) + Vector2(0, -52 if rig._profile_look().is_empty() else -64)
+	if rig.kneeling_throw():
+		badge.y -= KNEEL_HUD_RISE
+	return badge
+
+
+## Area of a fighter's overhead badge: disc, HP bar and the level text when shown, 1 px around.
+func _hud_badge_rect(index: int) -> Rect2:
+	var width := 66.0 if seat_levels[index] > 0 else 54.0
+	return Rect2(_hud_badge_center(index) + Vector2(-27, -12), Vector2(width, 30))
 
 
 func view_rect() -> Rect2:
@@ -1422,9 +1454,7 @@ func _draw() -> void:
 			_draw_teleport_streaks(teleport_visual.to, flash)
 		if frozen and alive:
 			_draw_ice(Rect2(feet + Vector2(-27, -24), Vector2(54, 24)), match_state.frozen[index])
-		var badge := feet + Vector2(0, -52 if rig._profile_look().is_empty() else -64)
-		if rig.kneeling_throw():
-			badge.y -= KNEEL_HUD_RISE
+		var badge := _hud_badge_center(index)
 		draw_circle(badge, 11, Color("#17263c"), true, -1, true)
 		if current and match_state.phase != MatchRules.Phase.FINISHED:
 			draw_arc(badge, 11, 0, TAU, 24, team_color, 1.5, true)

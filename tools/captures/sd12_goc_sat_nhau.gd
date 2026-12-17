@@ -114,6 +114,8 @@ func _run() -> void:
 	root.add_child(arena)
 	await _wait_aim()
 	arena.match_state.wind = 0.0
+	# Level text beside the HP badge, which the arc must clear on steep uphill spots (playtest 2026-12-17).
+	arena.seat_levels = PackedInt32Array([12, 12])
 	base_x = Rules.WIDTH * 0.5
 	print("seat ", arena.match_state.active, " base ", base_x, " tilt ",
 		arena.match_state.ground_contact(arena.match_state.active).get_rotation())

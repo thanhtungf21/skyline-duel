@@ -4,6 +4,7 @@ Cập nhật 2026-12-16. Bảng dưới là trạng thái từng hạng mục. V
 
 ## Đang mở
 
+- **SD-02 · Hướng art Gunny Mobi và khóa tính năng chưa có (2026-12-17)** — Nhánh `sd-02/art-gunny-mobi` (worktree `../skyline-duel-art`). So sánh 3 client, người dùng chọn A rồi C. A (Claude làm): khóa thống nhất 7 chỗ còn bấm được, chờ chốt quy tắc hiện/ẩn. C: brief Codex C0–C4 ở `captures/2026-12-17/art-gunny-mobi/`; C0 (khóa phong cách v2) chờ gửi Codex. [Thiết kế](design/art-gunny-mobi.md)
 - **SD-02 · SD-11 · Ghế Phòng chờ thu 85% (2026-12-16)** — Commit `b302533`, merge vào `dev` `405ca88`. Phản hồi chơi thử 15-12: vòng +12 ở Phòng quá to. Người dùng duyệt thu cả nhân vật và vòng còn 85% (`FIGURE_SHARE` trong `ui/hub.gd`); Túi, Nhân vật, Cửa hàng giữ cỡ. Vòng nằm gọn trong thẻ, không chạm "Chủ phòng" ở 960×540 và 640×360; `ui_smoke` đạt. Còn: chơi thử. [Thiết kế](plan/sd-11-equipment.md#hạng-vũ-khí-theo-cường-hóa-4-8-12)
 - **SD-02 · SD-05 · SD-07 · SD-09 · SD-11 · SD-12 · Phản hồi chơi thử 2026-12-15** — Sáu phản hồi; đã xong góc khi bò trên dốc, vòng +12 ở Phòng chờ, góc khi hai nhân vật sát nhau (`9dbd231`) và tốc độ Bay (`17829fb`); vùng sát thương (`f5ac3e5`); ẩn trang phục (`6105c51`). [Danh sách và nghiệm thu](#phản-hồi-chơi-thử-2026-12-15)
 

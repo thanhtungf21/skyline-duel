@@ -1,0 +1,103 @@
+# Hướng art kiểu Gunny Mobi và khóa tính năng chưa có (SD-02)
+
+Ghi ngày 2026-12-17 theo skill `ui-flow` (REVIEW). Người dùng hỏi giao diện Skyline khác DDTank41 và Gunny mobile thế nào, vì sao giao diện chưa khớp concept mong muốn. Người dùng thích art của Gunny mobile hơn, và thấy giao diện hiện tại chưa khóa các tính năng chưa làm.
+
+**Quyết định 2026-12-17:** làm **A** (khóa tính năng chưa có) trước, rồi **C** (đổi hướng art). C chia thành các chặng nhỏ, mỗi chặng giao Codex bằng một brief có hai cổng duyệt ([lộ trình C](#lộ-trình-c-đổi-hướng-art)).
+
+- [So sánh 3 client](#so-sánh-3-client)
+- [Khoảng cách](#khoảng-cách-xếp-theo-ảnh-hưởng)
+- [Phương án A: khóa tính năng chưa có](#phương-án-a-khóa-tính-năng-chưa-có)
+- [Lộ trình C: đổi hướng art](#lộ-trình-c-đổi-hướng-art)
+- [Học gì và không được chép gì](#học-gì-từ-gunny-mobi-và-không-được-chép-gì)
+
+## So sánh 3 client
+
+Nguồn đã đọc:
+- DDTank41, commit `7fcb552`: `Source Flash/src`, `Source Flash/FlashSV1/ui/vietnam/xml`.
+- gunny-online-main, commit `65a65c7`: `client/src`, `client/assets2`.
+- Ảnh Sảnh Skyline chụp ngày 2026-12-17.
+- Ảnh tham chiếu `tham-chieu/sd-02/03-gunny-sanh-mobile.jpg`.
+
+**Có hai thứ cùng gọi là "Gunny mobile", cần phân biệt.** Art người dùng thích là bản Gunny Mobi thương mại (ảnh tham chiếu 03). Repo `gunny-online-main` là bản dựng lại bằng Java ME cho máy Nokia E72, E6. Hình của repo xuất từ SWF của DDTank, nên cùng họ art với DDTank41. Ảnh Sảnh của repo (`lobby780`) nằm trong JAR phát hành, không có trong repo.
+
+| Mặt | Skyline | DDTank41 (PC, Flash) | gunny-online-main (Java ME) |
+| --- | --- | --- | --- |
+| Khung hình | 960×540, `stretch canvas_items` | 1000×600 cố định (`Source Launcher/.../RunFlashStandAlone.cs`) | Khung logic 320×240. Mỗi máy có bộ PNG dựng sẵn ×1 hoặc ×2 (`PhoneCanvas.java`) |
+| Sảnh | Đảo nổi 9 công trình, 4 cái mở. Trên trái: avatar. Trên phải: 3 ví và nút Cài đặt. Cột phải: Sự kiện, Xếp hạng. Dưới trái: "Đấu ngay". Dưới phải: dock 6 ô | Thị trấn 12 công trình mở theo cấp (`hall/HallStateView.as`). Cột sự kiện bên phải, chat ở dưới trái. Thanh công cụ đáy 9 nút: Nạp, Shop, Túi, Thư, Nhiệm vụ, Bạn bè, Cài đặt, Kênh, Quay lại (`ddt/view/MainToolBar.as`, `xml/ToolBar.xml`) | Ảnh Sảnh gồm 3 công trình và bảng xếp hạng. Thanh icon đáy: Túi, Shop, Nhiệm vụ, Bạn bè (chỉ khi online), Thiết lập, Thoát (`HomeScreen.java`). Không có thanh tiền |
+| Cách dựng | Code `StyleBoxFlat` và `_draw`. Không có Theme, không có 9 mảnh. Khoảng 463 lần gọi `Color(` trong `ui/`, ít nhất 7 bảng màu | `com/pickgliss` `ComponentFactory`: bố cục bằng XML, skin bằng SWF. Trạng thái nút dùng filter, khóa thì xám (`ComponentSetting.as:27`) | `Graphics` của MIDP: 9 mảnh dựng từ PNG rồi cache (`NativeUi`, `NativePopup`). Font bitmap mỗi màu một atlas (`ArmyFont.java`). Màu viết cứng |
+| Tính năng chưa có | Không thống nhất ([mục A](#phương-án-a-khóa-tính-năng-chưa-có)) | Khóa 3 tầng: cấu hình máy chủ (`config.xml`, `PathManager.solveXxxEnable`), theo cấp (`WeakGuildManager.checkLevelFunction`, nút xám không bấm được), lúc bấm (`showBuildPreview` hiện ảnh xem trước, toast `ddt.functionLimitTip` "đạt cấp {0}"). Khi mở khóa có hiệu ứng sáng (`buildShine`) | Ẩn hẳn icon. Phó bản chưa đủ cấp thì báo popup (`DungeonScreen.levelAllowed`). Máy chủ chưa hỗ trợ thì báo toast (`OnlineClient.capabilities`) |
+
+| Tính năng | Skyline | DDTank41 | gunny-online-main |
+| --- | --- | --- | --- |
+| PvP mạng, ghép trận | Chưa có, chỉ chơi 2 người cùng máy | Có | Có (1v1, 3v3) |
+| Bot, phó bản | Chưa có | Có | Có bot và 2 phó bản |
+| Túi, Shop, Rèn | Có | Có | Có |
+| Nhiệm vụ, Bạn bè, Chat, Xếp hạng | Chưa có | Có | Có |
+| Thư, Hội, Pet, Cưới, Sự kiện | Chưa có | Có | Chưa có |
+| Đăng nhập, màn tải | Chưa có | Có | Có |
+
+Bố cục Sảnh Skyline đã theo Gunny mobile: đảo nổi, avatar và ví ở góc, cột phải, dock. Chênh lệch nằm ở **art, chất liệu khung và cách khóa tính năng**.
+
+## Khoảng cách, xếp theo ảnh hưởng
+
+| # | Skyline | Bản tham khảo làm thế nào | Mức |
+| --- | --- | --- | --- |
+| 1 | Còn chỗ trông bấm được nhưng chưa có tính năng | DDTank41 làm xám và tắt chuột. Gunny Java ẩn hẳn | Cao |
+| 2 | 5/9 công trình khóa nhưng vẫn đủ màu, hơn nửa Sảnh không dùng được | DDTank41 hiện công trình theo cấp, bấm vào thì xem trước | Cao |
+| 3 | Art hoạt hình phương Tây: viền nâu dày, tô phẳng, bão hòa vừa | Gunny Mobi: màu đậm như đá quý, viền kim loại vàng, có điểm bóng, viền mảnh hơn, trang trí dày | Cao (theo ý người dùng) |
+| 4 | HUD Sảnh là khối navy phẳng, avatar tạm, thanh ví mảnh | Khung avatar vàng có huy hiệu cấp và VIP. Ví có nút "+". Nút tròn có nhãn dưới. Dock là khay có icon tràn khỏi khay | Vừa |
+| 5 | Mỗi màn một bảng màu: Sảnh navy, Phòng chờ gỗ kem, HUD trận navy | Mỗi bản một bộ skin | Vừa |
+| 6 | Còn Label dùng font mặc định của Godot. Cài đặt chỉ có 1 mục | Font và skin thống nhất | Thấp |
+
+## Phương án A: khóa tính năng chưa có
+
+Claude làm A, không giao Codex. Các chỗ còn bấm được hoặc giữ chỗ:
+
+1. Sảnh, cột phải Sự kiện và Xếp hạng ([player_menu.gd:161-170](../../ui/player_menu.gd#L161-L170)): chỉ xám bằng shader, chưa `disabled`, vẫn nhận focus.
+2. Túi, nút "Danh hiệu" ([equipment.gd:585](../../ui/equipment.gd#L585)): bấm chỉ in "Danh hiệu sắp có.".
+3. Túi, các trường Xếp hạng, Hội, Chức vụ, Công trạng ([equipment.gd:588-592](../../ui/equipment.gd#L588-L592)): hiện "—".
+4. Xưởng, tab Khảm nạm và Dát vàng ([forge_panel.gd:112-138](../../ui/forge_panel.gd#L112-L138)): mở bố cục xem trước.
+5. Túi, tab Đạo cụ ([equipment.gd:1148](../../ui/equipment.gd#L1148)): khoảng 10 thẻ ghi "Dự kiến".
+6. Phòng chờ, Trận đơn: tìm trận giả lập 2–4 giây ([room_state.gd:16-19](../../ui/room_state.gd#L16-L19)). Ghế trống ghi "Mời bạn vào".
+7. Nút "Admin" ở thanh trên trong bản debug.
+
+Hướng làm đề xuất, **chờ người dùng chốt quy tắc hiện hay ẩn**:
+- Thêm một nơi khai báo duy nhất (ví dụ `ui/feature_gate.gd`). Mỗi tính năng có trạng thái `open`, `soon` hoặc `hidden`, có thể kèm cấp mở.
+- Lối vào cấp ngoài (công trình, dock, cột phải) dùng `soon`: xám, có ổ khóa, tooltip "Sắp có", `disabled`, không nhận focus.
+- Tab và chỗ giữ chỗ bên trong cửa sổ dùng `hidden`.
+- `ui_smoke` báo lỗi khi có nút đang bật mà dẫn tới tính năng không phải `open`.
+
+## Lộ trình C: đổi hướng art
+
+Mỗi chặng là một brief trong `captures/2026-12-17/art-gunny-mobi/`, đi qua [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Codex dừng ở mỗi cổng. Claude rà ảnh trước khi người dùng duyệt, rồi Claude tích hợp. Chặng sau chỉ bắt đầu khi chặng trước đã qua cổng A, riêng C0 phải duyệt xong hẳn.
+
+| Chặng | Việc | Đầu ra chính | Phụ thuộc | Brief | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| C0 | Khóa phong cách v2: 3 mức đậm dần, áp lên 2 công trình và một dải khung HUD, đặt cạnh nhân vật chibi | Tờ so sánh, `style-lock-v2.md` có số đo | — | [C0](../../captures/2026-12-17/art-gunny-mobi/C0-BRIEF.md) | Chờ gửi Codex |
+| C1 | Vẽ lại Sảnh đảo nổi theo v2, giữ id và vị trí 9 công trình | `lobby_map.webp`, `buildings/<id>.png`, `hotspots.json` | C0 duyệt | [C1](../../captures/2026-12-17/art-gunny-mobi/C1-BRIEF.md) | Chưa bắt đầu |
+| C2 | Khung HUD Sảnh: khung avatar, thanh ví và nút "+", nút tròn cột phải, khay dock, ô dock, nút Đấu ngay, bảng tên công trình, ổ khóa, tooltip | Mảnh 9 mảnh 2x đủ trạng thái | C0 duyệt. Chạy song song C1 được | [C2](../../captures/2026-12-17/art-gunny-mobi/C2-BRIEF.md) | Chưa bắt đầu |
+| C3 | Icon dock và cột phải theo v2 | 8 icon 128×128, thêm Thư và Cài đặt | C2 qua cổng A | [C3](../../captures/2026-12-17/art-gunny-mobi/C3-BRIEF.md) | Chưa bắt đầu |
+| C4 | Bộ khung cửa sổ ([ui-kit-brief](ui-kit-brief.md)) đổi sang v2, làm Phòng chờ trước, sau đó Túi, Cửa hàng, Xưởng | Mảnh cửa sổ, tấm nền, ô, tab, nút 4 trạng thái | C2 duyệt | [C4](../../captures/2026-12-17/art-gunny-mobi/C4-BRIEF.md) | Chưa bắt đầu |
+| C5 | Tranh VS phòng chờ, màn tải và đăng nhập, hiệu ứng mở khóa công trình | Chưa viết brief | C1, C4 | — | Sau |
+
+Sau C2, Claude gom màu và font vào Theme chung (phương án B của đợt review) để thay `StyleBoxFlat` bằng `StyleBoxTexture` ở một chỗ.
+
+Cách gửi:
+- Mỗi chặng gửi Codex một câu: "Đọc `captures/2026-12-17/art-gunny-mobi/C<n>-BRIEF.md`, làm cổng A rồi dừng chờ duyệt."
+- Duyệt cổng A xong thì gửi: "Làm cổng B của C<n> theo brief rồi dừng."
+
+## Học gì từ Gunny Mobi và không được chép gì
+
+Đặc điểm quan sát từ ảnh tham chiếu 03, dùng làm hướng cho khóa phong cách v2:
+
+| Đặc điểm | Gunny Mobi | Skyline hiện tại |
+| --- | --- | --- |
+| Độ bão hòa | Rất đậm, màu đá quý: tím, hồng, cam, xanh ngọc, vàng kim | Vừa, ngả pastel |
+| Viền | Mảnh hơn, tối và đổi màu theo vật. Mép sáng có viền sáng | Nâu ấm dày đều mọi nơi |
+| Tô bóng | Chuyển màu mềm, 2–3 tầng, điểm bóng trắng rõ trên mái và kim loại | Tô phẳng, một tầng bóng |
+| Kim loại vàng | Viền mái, cột, khung UI đều có vàng ánh kim | Đồng thau phẳng, ít |
+| Mật độ | Dày: hoa, cây, đèn, bậc đá. Đảo có chiều sâu, có sương và mây dưới | Thoáng, nhiều mặt cỏ trống |
+| Chữ nhãn | To, trắng hoặc vàng, viền nâu đậm, đổ bóng | Nhỏ hơn, trắng viền tối, có ổ khóa đứng trước |
+| Khung UI | Khung vàng chạm, nút tròn bóng, khay dock gỗ và vàng | Khối navy phẳng |
+
+**Không được chép:** hình công trình (mái vòm đấu trường, lâu đài hồng, học viện…), tên khu, logo, nhân vật, bố cục y nguyên, icon, khung UI cụ thể. Chỉ học các đặc điểm trong bảng. Nhân vật chibi và trang bị giữ [khóa phong cách hiện tại](../skills/skyline-equipment-art/prompts/style-lock.md). Vì vậy C0 phải chứng minh art mới vẫn hợp khi đặt cạnh nhân vật.

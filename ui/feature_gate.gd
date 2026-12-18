@@ -25,6 +25,9 @@ const FEATURES := {
 	"gild": State.SOON,
 	# Bag name band: rank, guild, post and merit have no system behind them yet.
 	"profile_fields": State.HIDDEN,
+	# SD-11 MB-23 D3 (Q5): battle fighters drawn as the chibi v2 dummy instead of the Model B rig.
+	# Hidden until the user switches the default at D5; captures and tests open it per arena.
+	"battle_dummy": State.HIDDEN,
 }
 
 ## Lobby building id (ui/lobby_map.json) to the feature it opens.

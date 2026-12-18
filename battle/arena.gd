@@ -3,6 +3,8 @@ extends Node2D
 const Maps = preload("res://battle/duel_map.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const Rig = preload("res://equipment/battle_avatar.gd")
+const BattleDummy = preload("res://equipment/battle_dummy.gd")
+const Gate = preload("res://ui/feature_gate.gd")
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
 const LightningArt = preload("res://equipment/lightning_art.gd")
 const PowAura = preload("res://equipment/pow_aura.gd")
@@ -199,6 +201,9 @@ var volley_special_succeeded := false
 var last_shot := "Bấm ? hoặc H để xem hướng dẫn."
 ## One pose rig per seat. Rigs only read rule state and events, never change them.
 var rigs: Array = []
+## MB-23 Q5: draw the fighters as the chibi v2 dummy. Set before the arena enters the tree; falls
+## back to the Model B rig while the skeleton v2 data is missing.
+var dummy_rig := Gate.is_open("battle_dummy")
 var rig_feet := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 ## SD-11 HK-2: Pow aura per seat while its Rage bar is full (appearance only). Strength eases in and out,
 ## burst age runs from the moment the bar fills (-1 = none), and one clock drives the random flashes.
@@ -548,7 +553,11 @@ func _make_rigs() -> void:
 	rigs.clear()
 	for index in range(2):
 		var look := fighter_loadouts[index].duplicate(true)
-		var rig := Rig.new(Catalog.battle_look(look), UI.PLAYERS[index], index * 1.3)
+		var rig: Rig
+		if dummy_rig and BattleDummy.available():
+			rig = BattleDummy.new(Catalog.battle_look(look), UI.PLAYERS[index], index * 1.3)
+		else:
+			rig = Rig.new(Catalog.battle_look(look), UI.PLAYERS[index], index * 1.3)
 		rig.hidden = fighter_hidden[index] if index < fighter_hidden.size() else PackedStringArray()
 		rigs.append(rig)
 		rig_feet[index] = _feet(index)

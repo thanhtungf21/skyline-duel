@@ -100,7 +100,7 @@ Mỗi đợt có một `README.md` ghi: đã thay bởi gì, commit trước khi
 ### 3.2. Chặn tái sử dụng
 
 - Thêm `tools/check_archive_refs.py`. Lệnh báo lỗi khi code, test hay tool đang chạy (`equipment/`, `ui/`, `battle/`, `tests/`, `tools/`, `*.tscn`, `catalog.json`) nhắc tới đường dẫn `archive/` hoặc id món đã lưu trữ.
-- Chạy lệnh này trong `tests/ui_smoke.gd` hoặc trước khi commit, theo [quy trình đồng bộ](../workflow/git-sync.md).
+- Chạy lệnh này trước khi commit, theo [quy trình đồng bộ](../workflow/git-sync.md).
 - Thêm một dòng vào `AGENTS.md`: không đọc, nạp hay sao chép từ `archive/` và `art/archive/` khi người dùng chưa yêu cầu.
 
 ### 3.3. Tệp cũ trận còn cần (không lưu trữ)
@@ -120,12 +120,12 @@ Các tệp bị preload ở đầu `style_b_art.gd`, `profile_avatar_art.gd`, `w
 | --- | --- | --- | --- |
 | **A0** | Lập `archive/` với `.gdignore`, thêm `tools/check_archive_refs.py`, một dòng trong `AGENTS.md`, ngoại lệ trong `ui-refactor.md` | — | Lệnh kiểm chạy sạch trên `dev`. Cố ý thêm một tham chiếu thì lệnh báo lỗi. **Xong 2026-12-18:** sạch 130 tệp; cây thử có đường dẫn preload, chuỗi đường dẫn và id món trong `.gd`, `.py`, `catalog.json` báo đủ 4 lỗi, mã 1. Chú thích nhắc `art/archive/` được bỏ qua. |
 | **A1** | Sửa hai món NV1 lệch chuẩn: nét Tay đua, nét Kính râm ([2.1](#21-bảy-món-nv1-đã-tích-hợp)). Đưa Áo Tay đua và Áo Cổ động viên vào Cửa hàng thay chỗ `shirt_commander` (Q3) | Giá và cách cấp sẵn ([Q5](#6-quyết-định)) | Đo lại đạt mục 3 của quy chuẩn. Ảnh Godot 960 và 640 ở Túi, Phòng được duyệt. |
-| **A2** | Avatar luôn qua NV1: `FigureStage`, `starter()`, ô trống vẽ đồ nền NV0e. Món cũ tạm qua cầu nối như hiện tại | — | Hồ sơ mới, hồ sơ cũ, mặc rồi tháo từng ô đều vẽ NV1. `ui_smoke`, `avatar_layers` đạt. Ảnh Nhân vật, Túi, Phòng, Cửa hàng ở hai cỡ. **Xong 2026-12-18:** `FigureStage.draw` luôn gọi `Nv1.draw`; `fitting_look` không thêm Phi công, `battle_look` giữ Phi công cho trận; `Catalog.profile_starter()` cho hồ sơ mới; hồ sơ mới đặt sẵn `nv1_granted`. Thân Model B (Áo Phi công, Set Phi công, Set Nhẫn Giả Gió) kéo từ đế lên cổ y728, rộng ×1,15 (cầu nối tạm, phương án C). Test avatar, túi, giới, admin đạt. `ui_smoke` chập chờn ở ba ca thể lực trong trận (mới 4/8 lần, gốc 1/4 lần ở ca khác), theo dõi riêng. Ảnh `captures/2026-12-18/a2/`. |
+| **A2** | Avatar luôn qua NV1: `FigureStage`, `starter()`, ô trống vẽ đồ nền NV0e. Món cũ tạm qua cầu nối như hiện tại | — | Hồ sơ mới, hồ sơ cũ, mặc rồi tháo từng ô đều vẽ NV1. `ui_smoke`, `avatar_layers` đạt. Ảnh Nhân vật, Túi, Phòng, Cửa hàng ở hai cỡ. **Xong 2026-12-18:** `FigureStage.draw` luôn gọi `Nv1.draw`; `fitting_look` không thêm Phi công, `battle_look` giữ Phi công cho trận; `Catalog.profile_starter()` cho hồ sơ mới; hồ sơ mới đặt sẵn `nv1_granted`. Thân Model B (Áo Phi công, Set Phi công, Set Nhẫn Giả Gió) kéo từ đế lên cổ y728, rộng ×1,15 (cầu nối tạm, phương án C). Test avatar, túi, giới, admin đạt. `ui_smoke` chập chờn ở ba ca thể lực trong trận (mới 4/8 lần, gốc 1/4 lần ở ca khác), theo dõi riêng; các ca này nay ở `ui_smoke_battle`. Sau A2, `ui_smoke` tách thành `ui_smoke_client`, `ui_smoke_battle` và test nhanh `avatar_stage` cho đường vẽ chung (`Nv1.layers`), xem [bảng chọn test](../workflow/git-sync.md#chọn-test-theo-thay-đổi). Ảnh `captures/2026-12-18/a2/`. |
 | **A3** | Lưu trữ 21 món ẩn ([2.3](#23-món-đang-ẩn-hoặc-không-mặc-được-đề-xuất-lưu-trữ-không-vẽ-lại)): gỡ khỏi catalog và offers, chuyển ảnh chỉ món đó dùng (`outfits_female.png`, `courier_front.png`, vùng trong atlas cũ nhất), chuyển test và kịch bản chụp chỉ phục vụ chúng | Q2 | `check_archive_refs` sạch. Hồ sơ có món ẩn vẫn tải được. Test đạt. |
 | **A4** | NV3: vẽ lại 4 tóc, 4 nón, 3 kính theo chuẩn. Làm lô thử 2 tóc, 1 nón có vành, 1 kính trước | A2 | Hai cổng mỗi món. `fit_check`, đo nét, thu nhỏ 1/18 vẫn đọc được. |
 | **A5** | Sau mỗi lô NV3: bỏ nhánh cũ của món đó trong `_legacy_head_layer` và `Catalog.icon`. Chuyển bản chính diện cũ (`*_front.png` của món, vùng trong `atlas-chinh-dien.png`) vào lưu trữ. Giữ bản `*_side.png` cho trận | A4 từng lô | Như A3. |
 | **A6** | NV4: Áo Phi công, Chỉ huy, Tiện dụng. Đổi `starter()` sang Áo Phi công NV. Bỏ `_draw_legacy_body`. Lưu trữ `body_front.png`, `wardrobe_faces.png` và phần chính diện của `atlas-chinh-dien.png` nếu trận không cần | A2 | Như A2. Chân dung HUD dùng NV (A7). |
-| **A7** | Chân dung HUD cắt từ lớp NV1. Lưu trữ `head_front.png`, `head_female_front.png` nếu không còn ai dùng | A2 | Ảnh HUD 960 và 640. `ui_smoke` đạt. |
+| **A7** | Chân dung HUD cắt từ lớp NV1. Lưu trữ `head_front.png`, `head_female_front.png` nếu không còn ai dùng | A2 | Ảnh HUD 960 và 640. `ui_smoke_battle` đạt. |
 | **A8** | NV5: Set Phi công và Nhẫn Giả Gió vẽ trọn cả avatar và trận. Lưu trữ `body_ninja_front.png` và tờ Set cũ | A6, kế hoạch nhân vật trận | Theo brief NV5. |
 | **A9** | Dọn cuối: gỡ preload cũ khỏi `nv1_avatar.gd`; chuyển `tools/avatar_sheet.gd`, `capture_avatar_sheet.gd`, `wardrobe_pose_preview.gd` và các kịch bản chụp chính diện cũ (`sd11_khung_nhan_vat`, `sd11_phi_cong_b`, `sd11_ra_trang_phuc_cu`, `sd11_model_b_outfits`…) vào lưu trữ. Rút các ca chính diện cũ khỏi `avatar_layers`, `wardrobe_gender`, `ui_smoke`, `bag_hide_slots`, `gender_change` và thay bằng ca NV | A5, A6, A7 | Mọi test đạt. `check_archive_refs` sạch. Grep không còn hàm chỉ dùng cho chính diện cũ. |
 
@@ -138,7 +138,7 @@ Mỗi bước là một nhánh cắt từ `dev`. Bước nào có lưu trữ th�
 | `tests/avatar_layers.gd` | Bảng chính diện cũ, đầu B, trận | Giữ ca trận. Ca chính diện cũ chuyển vào lưu trữ ở A9. Thêm ca NV: neo, hộp ô, thứ tự lớp, cờ ẩn ô |
 | `tests/art_density.gd` | Mật độ và viền `chuan/` | Giữ cho trận. Thêm kiểm NV bằng số đo của quy chuẩn |
 | `tests/wardrobe_gender.gd`, `gender_change.gd`, `bag_hide_slots.gd` | `ProfileArt.look` chính diện | Đổi sang NV ở A2 và A9 |
-| `tests/ui_smoke.gd` (677, 1712, 2203, 2211) | Mã tóc `_profile_look` | Đổi sang id món và lớp NV |
+| `tests/ui_smoke_client.gd` (`_profile_look` ở Túi), `tests/ui_smoke_battle.gd` (bộ đồ vào trận) | Mã tóc `_profile_look` | Đổi sang id món và lớp NV |
 | `tests/art_import.gd`, `body_fit.gd` | Import, khung trận | Giữ |
 | `tools/fit_check.py`, `align_to_mannequin.py`, `measure_outline.py` | Pipeline Model B | Giữ cho trận. Món avatar mới dùng `measure_line_width.py` và kiểm hộp quy chuẩn |
 | `tools/bake_avatar_faces.py`, `avatar_sheet.gd`, `capture_avatar_sheet.gd` | Rig ghép lớp cũ nhất | Lưu trữ ở A3 hoặc A9 |

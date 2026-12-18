@@ -147,6 +147,6 @@ Chụp bản render hiện tại ở tư thế đứng, ngắm, bắn và bò, t
 
 ## Nghiệm thu
 
-- `tests/ui_smoke.gd --fixed-fps 60` đạt, trong đó kiểm tra chỉ số mọi vũ khí.
+- `tests/ui_smoke_client.gd` (chỉ số mọi vũ khí ở Phòng) và `tests/ui_smoke_battle.gd --fixed-fps 60` đạt.
 - Chạy `tests/match_rules_items.gd` khi đổi `combat` hoặc bán kính hố.
 - Xem ngắm, bắn, bò và hai hướng ở 960×540 và 640×360. Kiểm tay gần bám báng, tay xa khuất ở góc ngang và tay áo đổi đúng theo trang phục. Đo vùng che mặt (chấp nhận nếu tư thế cầm hợp lý, xem A1) và kiểm điểm đạn rời nòng theo concept đã duyệt.

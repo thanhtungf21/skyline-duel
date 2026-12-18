@@ -46,11 +46,24 @@ Nếu đã clone, chạy `git status -sb` để nhận diện thay đổi cục 
 
 > **Hỏi trước khi ghi vào Git.** Agent không tự commit, push, merge hay xóa nhánh. Báo tệp đã đổi và kết quả kiểm thử, chờ người dùng đồng ý cho từng thao tác. Không commit thẳng lên `main` hay `dev`; tạo nhánh công việc từ `dev` trước.
 
-1. Chạy kiểm thử phù hợp với thay đổi và ghi kết quả thực tế. Khi đổi sảnh, điều khiển hoặc HUD, chạy `godot --headless --path . --script res://tests/ui_smoke.gd` và kiểm tra bố cục trong bản render Godot.
+1. Chạy kiểm thử theo [bảng chọn test](#chọn-test-theo-thay-đổi) và ghi kết quả thực tế. Khi đổi màn hoặc HUD, kiểm tra thêm bố cục trong bản render Godot.
 2. Cập nhật dòng hạng mục và phần Bàn giao trong [tiến độ](../STATUS.md). Cập nhật điểm tiếp tục và mục **Làm gần đây** trong [bộ nhớ](../../MEMORY.md). Giữ tối đa 5 dòng phiên và chuyển các quyết định còn dùng vào tài liệu tương ứng trước khi dọn.
 3. Sau khi người dùng đồng ý, commit phần đã làm cùng kiểm thử và tài liệu trên nhánh công việc. Nếu còn dở, ghi phần đang dở và cách xác minh ở đầu bộ nhớ. Stash và thay đổi chưa commit chỉ có ở máy hiện tại.
 4. Trước khi push, nén ảnh theo [mục bên dưới](#nén-ảnh-trước-khi-push). Khi người dùng đồng ý push và đã cấu hình remote, đẩy nhánh với `git push -u origin HEAD` lần đầu hoặc `git push` khi đã có upstream. Kiểm tra `git status -sb`, lấy mã commit bằng `git rev-parse --short HEAD` và đối chiếu ref máy chủ bằng `git ls-remote origin "refs/heads/$(git branch --show-current)"`. Nếu thiếu remote hoặc push gặp lỗi, ghi trạng thái thực tế vào bàn giao và giữ commit cục bộ.
 5. Khi đạt tiêu chí nghiệm thu và người dùng đồng ý, hợp nhất nhánh vào `dev` (mục [Hợp nhất vào `dev`](#hợp-nhất-vào-dev-không-cần-gh)). Chỉ khi người dùng đồng ý riêng mới merge `dev` vào `main`. Tiếp tục trên nhánh công việc nếu hạng mục còn dở.
+
+## Chọn test theo thay đổi
+
+Chạy test khớp phần đã sửa, không cần lúc nào cũng chạy hết. Mọi test chạy bằng `godot --headless --path . --script res://tests/<tệp>.gd`.
+
+| Sửa | Chạy | Thời gian |
+| --- | --- | --- |
+| Hình avatar, món đeo, ngoại hình trong `catalog.json`, `equipment/nv1_avatar.gd`, `equipment/figure_stage.gd` | `avatar_stage`, `avatar_layers`, `bag_hide_slots`, `wardrobe_gender` | vài giây |
+| Sảnh, thẻ Nhân vật, Túi, Xưởng, Cửa hàng, Tủ đồ, Phòng chờ, hồ sơ, ví | `ui_smoke_client` và test riêng của màn (`room_*`, `dock_pages`, `admin_tools`…) | khoảng 20 giây |
+| Luật trận, Arena, HUD, điều khiển, vũ khí, đạo cụ, phòng tập | `ui_smoke_battle`, `match_rules_items` và test `hud_*` liên quan | khoảng 1,5 phút |
+| Đường vào trận từ Phòng chờ (`ui/hub.gd` → Arena) | cả `ui_smoke_client` và `ui_smoke_battle` | |
+
+Bốn màn Túi, thẻ Nhân vật, Cửa hàng và ghế Phòng chờ cùng vẽ nhân vật qua `FigureStage.draw` → `Nv1.draw`, nên đổi avatar chỉ cần `avatar_stage` cho đường vẽ chung. Hai bộ smoke dùng chung phần dựng ở `tests/support/smoke_base.gd` (thư mục hồ sơ tạm, mở Sảnh, giả lập chuột phím, vào trận từ Phòng).
 
 ## Soạn thông điệp commit bằng Caveman
 

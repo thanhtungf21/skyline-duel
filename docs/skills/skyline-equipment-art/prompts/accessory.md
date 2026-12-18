@@ -89,4 +89,4 @@ Lớp model B mới dùng gốc và phép đặt chung của đầu. Các bướ
 
 - Thử trên bộ đang lỗi và ít nhất một bộ có kiểu tóc hoặc mũ khác, cả hai hướng.
 - Không xuyên lớp ngoài ý đồ, không hở viền alpha; vùng che khớp thiết kế được duyệt.
-- `tests/avatar_layers.gd` và `tests/ui_smoke.gd --fixed-fps 60` đạt, render 960×540 và 640×360 đã xem.
+- `tests/avatar_layers.gd` và `tests/avatar_stage.gd` đạt (món có trong trận: thêm `tests/ui_smoke_battle.gd --fixed-fps 60`), render 960×540 và 640×360 đã xem.

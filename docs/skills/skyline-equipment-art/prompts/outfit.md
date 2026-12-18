@@ -76,4 +76,4 @@ Sau khi preview được duyệt:
 
 - Hai vai khớp bản ghép đã duyệt khi ẩn vũ khí.
 - Thử với ít nhất hai bộ phối khác nhau (một có mũ, một không) và cả hai hướng.
-- `tests/avatar_layers.gd` và `tests/ui_smoke.gd --fixed-fps 60` đạt, render 960×540 và 640×360 đã xem.
+- `tests/avatar_layers.gd` và `tests/avatar_stage.gd`, `tests/ui_smoke_battle.gd --fixed-fps 60` đạt, render 960×540 và 640×360 đã xem.

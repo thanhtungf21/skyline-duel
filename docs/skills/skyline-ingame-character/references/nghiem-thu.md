@@ -33,7 +33,7 @@ Khi đổi mốc phóng hoặc phép đặt thân trên dốc, đối chiếu t�
 ## Kiểm thử và bằng chứng
 
 - Kiểm `tools/fit_check.py` trên **từng lớp bị đổi** với `--kind` thích hợp và lưu preview. Lệnh `--self-test` chỉ xác minh công cụ.
-- Chạy `godot --headless --path . --script res://tests/avatar_layers.gd` khi tích hợp hình và lớp avatar. Chạy `body_fit.gd` khi thay thân, khung hoặc mốc. Chạy `art_import.gd` và `art_density.gd` khi thêm hoặc thay ảnh import. Chạy `ui_smoke.gd` khi đổi hiển thị trong trận hoặc màn dùng bộ đó.
+- Chạy `godot --headless --path . --script res://tests/avatar_layers.gd` khi tích hợp hình và lớp avatar. Chạy `body_fit.gd` khi thay thân, khung hoặc mốc. Chạy `art_import.gd` và `art_density.gd` khi thêm hoặc thay ảnh import. Chạy `ui_smoke_battle.gd` khi đổi hiển thị trong trận, `avatar_stage.gd` khi đổi nhân vật ở Túi, Nhân vật, Cửa hàng, Phòng chờ.
 - Ghi ca không áp dụng và lý do. Ảnh làm việc ở `captures/`. Đưa ảnh cần giữ vào kho theo quy trình đăng ký. [Quản lý ảnh](../../../workflow/screenshots.md)
 
 ## Mẫu báo cáo gửi duyệt

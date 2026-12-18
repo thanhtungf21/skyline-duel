@@ -156,7 +156,7 @@ Khung sân ảnh đã có từ SD-09 (Đoàn Tàu Mây, Đền Đỉnh Gió). Th
    (đặt `map_id` trong `_init`) và `battle/<id>.tscn`; thêm nút cảnh vào `arena.tscn` và tên vào `MAP_NODES` của `arena.gd`.
 4. `ui/hub.gd`: `ARENAS`, `PREVIEWS`, `NAMES`, `SHORT_NAMES`, `SUBTITLES`, `MAP_TIPS`, `MAP_ORDER`, `PREVIEW_LIFT` nếu mặt
    sân thấp hơn nhãn thẻ; `ui/room_state.gd` `MAP_COUNT`. Quá 6 sân thì hàng nút hai hàng không đủ: chạy `ui-flow`.
-5. Kiểm: `match_rules_items`, `room_state`, `ui_smoke`, kịch bản khớp ảnh và luật
+5. Kiểm: `match_rules_items`, `room_state`, `ui_smoke_battle`, kịch bản khớp ảnh và luật
    ([`tich-hop/kiem.gd`](../../../captures/2026-12-11/sd-09-map-goc/out/tich-hop/kiem.gd)), chụp trận và phòng
    ([`chup.gd`](../../../captures/2026-12-11/sd-09-map-goc/out/tich-hop/chup.gd),
    [`chup-phong.gd`](../../../captures/2026-12-11/sd-09-map-goc/out/tich-hop/chup-phong.gd)).

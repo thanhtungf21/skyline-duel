@@ -31,6 +31,22 @@ static func draw(canvas: CanvasItem, feet: Vector2, scale_factor: float, gear: D
 	var scale := PIXEL * scale_factor
 	canvas.draw_set_transform_matrix(Transform2D(0.0, Vector2.ONE * scale, 0.0, feet - SOLE * scale))
 	var frame: String = gear.get("frame", "male")
+	for entry: Dictionary in layers(gear, items):
+		if entry.has("layer"):
+			_paint(canvas, entry.layer, entry.get("tint", Color.WHITE))
+		elif entry.has("legacy_body"):
+			_draw_legacy_body(canvas, frame, entry.legacy_body)
+		else:
+			_legacy_head_layer(canvas, entry.legacy_head, entry.index, entry.get("under_hat", false))
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The draw order for one look, back to front, without drawing: `{"layer": name, "tint": color}`
+## for NV1 art, `{"legacy_body": index}` for an old body or Set, `{"legacy_head": slot, "index": i,
+## "under_hat": bool}` for old hair, hat and glasses. `tests/avatar_stage.gd` checks it headless.
+static func layers(gear: Dictionary, items: Dictionary) -> Array[Dictionary]:
+	var order: Array[Dictionary] = []
+	var frame: String = gear.get("frame", "male")
 	var set_id: String = gear.get("outfit", "")
 	var head_gear := gear
 	var head_items := items
@@ -45,36 +61,37 @@ static func draw(canvas: CanvasItem, feet: Vector2, scale_factor: float, gear: D
 	var occluded: Array = helmet.get("hides_slots", [])
 	var hair: int = ProfileArt.HAIR_IDS.get(head_gear.get("hair", ""), 0)
 	if "hair" not in occluded and head_gear.get("hair", "").is_empty() and frame == "female":
-		_paint(canvas, "female_hair_back")
+		order.append({"layer": "female_hair_back"})
 	if items.has("shirt"):
-		_paint(canvas, items.shirt.avatar_layer)
+		order.append({"layer": items.shirt.avatar_layer})
 	elif ProfileArt.SETS.has(set_id):
-		_draw_legacy_body(canvas, frame, ProfileArt.SETS[set_id])
+		order.append({"legacy_body": ProfileArt.SETS[set_id]})
 	elif gear.has("shirt"):
-		_draw_legacy_body(canvas, frame, ProfileArt.kit_index(gear))
+		order.append({"legacy_body": ProfileArt.kit_index(gear)})
 	else:
-		_paint(canvas, frame + "_body")
+		order.append({"layer": frame + "_body"})
 	if not occluded.is_empty():
-		_paint(canvas, helmet.avatar_layer)
+		order.append({"layer": helmet.avatar_layer})
+		return order
+	order.append({"layer": frame + "_head"})
+	order.append({"layer": items.get("face", {}).get("avatar_layer", frame + "_face")})
+	order.append({"layer": frame + "_whites"})
+	order.append({"layer": frame + "_iris",
+		"tint": Color(items.eyes.iris_color) if items.has("eyes") else DEFAULT_IRIS[frame]})
+	order.append({"layer": frame + "_brows"})
+	if head_items.has("glasses"):
+		order.append({"layer": head_items.glasses.avatar_layer})
 	else:
-		_paint(canvas, frame + "_head")
-		_paint(canvas, items.get("face", {}).get("avatar_layer", frame + "_face"))
-		_paint(canvas, frame + "_whites")
-		_paint(canvas, frame + "_iris", Color(items.eyes.iris_color) if items.has("eyes") else DEFAULT_IRIS[frame])
-		_paint(canvas, frame + "_brows")
-		if head_items.has("glasses"):
-			_paint(canvas, head_items.glasses.avatar_layer)
-		else:
-			_legacy_head_layer(canvas, "glasses", ProfileArt.GLASSES_IDS.get(head_gear.get("glasses", ""), -1))
-		var hat: int = ProfileArt.HAT_IDS.get(head_gear.get("hat", ""), 0)
-		if head_items.has("hair"):
-			_paint(canvas, head_items.hair.avatar_layer)
-		elif head_gear.get("hair", "").is_empty():
-			_paint(canvas, frame + "_hair")
-		else:
-			_legacy_head_layer(canvas, "hair", hair, HeadLayers.flag("hat", hat, "hair_under_hat"))
-		_legacy_head_layer(canvas, "hat", hat)
-	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+		order.append({"legacy_head": "glasses", "index": ProfileArt.GLASSES_IDS.get(head_gear.get("glasses", ""), -1)})
+	var hat: int = ProfileArt.HAT_IDS.get(head_gear.get("hat", ""), 0)
+	if head_items.has("hair"):
+		order.append({"layer": head_items.hair.avatar_layer})
+	elif head_gear.get("hair", "").is_empty():
+		order.append({"layer": frame + "_hair"})
+	else:
+		order.append({"legacy_head": "hair", "index": hair, "under_hat": HeadLayers.flag("hat", hat, "hair_under_hat")})
+	order.append({"legacy_head": "hat", "index": hat})
+	return order
 
 
 static func _paint(canvas: CanvasItem, layer: String, tint := Color.WHITE) -> void:

@@ -77,7 +77,7 @@ Tra [bảng Màn hiện hành](ui-refactor.md#màn-hiện-hành) để biết m�
 
 ## Kiểm tra
 - Test logic: <tệp test, ca cần có>.
-- `godot --headless --path . --script res://tests/ui_smoke.gd`
+- `godot --headless --path . --script res://tests/ui_smoke_client.gd` (màn ngoài trận) hoặc `tests/ui_smoke_battle.gd` (trận, HUD), theo [bảng chọn test](git-sync.md#chọn-test-theo-thay-đổi)
 - Chụp <kịch bản trong tools/captures/> ở 960×540 và 640×360 qua `tools/capture-script.sh`, so với concept từng trạng thái, ghi chỗ lệch.
 
 ## Dọn bản cũ và tài liệu

@@ -56,8 +56,14 @@ static func draw(canvas: CanvasItem, rig: RefCounted, fit: Dictionary, tier := 0
 	var feet: Vector2 = fit.feet
 	var scale: float = fit.scale
 	Nimbus.draw(canvas, feet, scale, tier, Time.get_ticks_msec() / 1000.0)
-	var gear: Dictionary = rig.loadout.duplicate()
+	var look := gear(rig)
+	Nv1.draw(canvas, feet, scale, look, Catalog.avatar_items(look))
+
+
+## The look the figure wears: the rig's loadout without its hidden slots, with its frame.
+static func gear(rig: RefCounted) -> Dictionary:
+	var look: Dictionary = rig.loadout.duplicate()
 	for slot: String in rig.hidden:
-		gear.erase(slot)
-	gear.frame = Catalog.frame(gear)
-	Nv1.draw(canvas, feet, scale, gear, Catalog.avatar_items(gear))
+		look.erase(slot)
+	look.frame = Catalog.frame(look)
+	return look

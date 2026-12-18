@@ -90,5 +90,61 @@
   "female_pilot": [
     350,
     698
+  ],
+  "male_hair_short": [
+    364,
+    184
+  ],
+  "female_hair_short": [
+    364,
+    184
+  ],
+  "male_hair_bob_back": [
+    337,
+    396
+  ],
+  "female_hair_bob_back": [
+    337,
+    396
+  ],
+  "male_hair_bob": [
+    351,
+    183
+  ],
+  "female_hair_bob": [
+    351,
+    183
+  ],
+  "male_hat_aviator_back": [
+    345,
+    340
+  ],
+  "female_hat_aviator_back": [
+    345,
+    340
+  ],
+  "male_hat_aviator": [
+    343,
+    169
+  ],
+  "female_hat_aviator": [
+    343,
+    169
+  ],
+  "male_hat_aviator_mask": [
+    348,
+    173
+  ],
+  "female_hat_aviator_mask": [
+    348,
+    173
+  ],
+  "male_glasses_round": [
+    426,
+    493
+  ],
+  "female_glasses_round": [
+    429,
+    471
   ]
 }

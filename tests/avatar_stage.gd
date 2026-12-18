@@ -35,12 +35,13 @@ func _run() -> void:
 	_check_nv1_pieces()
 	_check_legacy_bridges()
 	_check_pilot_shirt()
+	_check_r2_batch()
 	_check_sets()
 	_check_hidden_slots()
 	_check_layer_art()
 	_check_screens_share_stage()
 	if not failed:
-		print("PASS: avatar stage — base parts, NV1 pieces, hides_slots, legacy bridges, Pilot shirt, Sets, hidden slots, layer art, four screens")
+		print("PASS: avatar stage — base parts, NV1 pieces, hides_slots, legacy bridges, Pilot shirt, R2 batch, Sets, hidden slots, layer art, four screens")
 	quit(int(failed))
 
 
@@ -111,12 +112,64 @@ func _check_nv1_pieces() -> void:
 
 
 func _check_legacy_bridges() -> void:
-	var short := _drawn(_order({"frame": "male", "hair": "hair_short"}))
-	_check(short.has("hair:%d" % ProfileArt.HAIR_IDS.hair_short) and not short.has("male_hair"),
+	var swept := _drawn(_order({"frame": "male", "hair": "hair_swept"}))
+	_check(swept.has("hair:%d" % ProfileArt.HAIR_IDS.hair_swept) and not swept.has("male_hair"),
 		"Legacy hair bridges onto the NV head instead of the base hair")
-	var aviator := _drawn(_order({"frame": "male", "hat": "hat_aviator"}))
-	_check(aviator.has("hat:%d" % ProfileArt.HAT_IDS.hat_aviator) and aviator[-1] == "hat:%d" % ProfileArt.HAT_IDS.hat_aviator,
-		"A legacy hat bridges on top of the head")
+	var captain := _drawn(_order({"frame": "male", "hat": "hat_captain"}))
+	_check(captain[-1] == "hat:%d" % ProfileArt.HAT_IDS.hat_captain, "A legacy hat bridges on top of the head")
+
+
+## The R2 trial batch keeps its stat and battle art but draws NV layers in front (A4): hair back behind
+## the shirt, glasses under the front hair, the hat's back first and its front last, its mask on every
+## hair layer.
+func _check_r2_batch() -> void:
+	for frame in ["male", "female"]:
+		var bob := _drawn(_order({"frame": frame, "hair": "hair_bob", "glasses": "glasses_round"}))
+		_check(bob[0] == frame + "_hair_bob_back" and bob[1] == frame + "_body"
+			and bob.find(frame + "_brows") < bob.find(frame + "_glasses_round")
+			and bob.find(frame + "_glasses_round") < bob.find(frame + "_hair_bob") and bob[-1] == frame + "_hair_bob",
+			"The %s Bob draws its back under the shirt and its front over the Round glasses: %s" % [frame, bob])
+		var short := _drawn(_order({"frame": frame, "hair": "hair_short"}))
+		_check(short.has(frame + "_hair_short") and not short.has(frame + "_hair"), "The %s Short hair is NV art" % frame)
+		for hair in ["", "hair_short", "hair_bob", "hair_nv1_undercut"]:
+			var order := _order({"frame": frame, "hair": hair, "hat": "hat_aviator"})
+			var drawn := _drawn(order)
+			var hair_layers: Array = Array(drawn.slice(1, drawn.size() - 1)).filter(func(name: String) -> bool:
+				return name.contains("hair") or name == "undercut")
+			_check(drawn[0] == frame + "_hat_aviator_back" and drawn[-1] == frame + "_hat_aviator"
+				and not hair_layers.is_empty() and _masked(order) == hair_layers,
+				"The %s Pilot hat cuts every hair layer under it (%s): %s" % [frame, hair, drawn])
+	var base: Texture2D = Nv1.texture("female_hair")
+	var cut: Texture2D = Nv1.masked("female_hair", "female_hat_aviator_mask")
+	_check(cut.get_size() == base.get_size() and _opaque(cut) < _opaque(base) and _opaque(cut) > 0,
+		"The hat mask keeps the hair under the crown and cuts the rest")
+	for id in ["hair_short", "hair_bob", "hat_aviator", "glasses_round"]:
+		_check(Catalog.icon(id) == Nv1.texture(id + "_icon") and Catalog.icon_tint(id) == Color.WHITE,
+			"%s uses its NV icon" % id)
+	var pilot := _drawn(_order({"frame": "male", "outfit": "outfit_male_pilot"}))
+	_check(pilot.has("male_hair_short") and pilot[-1] == "male_hat_aviator",
+		"The Pilot Set head wears the redrawn Short hair and Pilot hat: %s" % [pilot])
+
+
+func _masked(order: Array[Dictionary]) -> Array:
+	return order.filter(func(entry: Dictionary) -> bool: return entry.has("mask")).map(
+		func(entry: Dictionary) -> String: return entry.layer)
+
+
+func _opaque(texture: Texture2D) -> int:
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.clear_mipmaps()
+	var count := 0
+	var alpha := image.get_data()
+	if image.get_format() != Image.FORMAT_RGBA8:
+		image.convert(Image.FORMAT_RGBA8)
+		alpha = image.get_data()
+	for index in range(3, alpha.size(), 4):
+		if alpha[index] >= 128:
+			count += 1
+	return count
 
 
 ## The Pilot shirt stays stat gear for battle but draws its NV layers in front (A6).
@@ -138,9 +191,6 @@ func _check_sets() -> void:
 	_check(ninja[0] == "body:%d" % ProfileArt.SETS.outfit_male_wind_ninja and ninja.has(ninja_hair)
 		and not ninja.has("undercut") and not ninja.has("shades"),
 		"A Set draws its body and its own hair over the worn hair and glasses: %s" % [ninja])
-	var pilot := _drawn(_order({"frame": "male", "outfit": "outfit_male_pilot"}))
-	_check(pilot.has("hat:%d" % ProfileArt.HAT_IDS[ProfileArt.SET_HEADS.outfit_male_pilot.hat]),
-		"The Pilot Set wears its own hat")
 
 
 func _check_hidden_slots() -> void:
@@ -157,7 +207,8 @@ func _check_layer_art() -> void:
 	var missing := PackedStringArray()
 	var names := PackedStringArray(["female_hair_back"])
 	for frame in ["male", "female"]:
-		for part in ["body", "head", "face", "whites", "iris", "brows", "hair", "pilot"]:
+		for part in ["body", "head", "face", "whites", "iris", "brows", "hair", "pilot", "hair_short", "hair_bob",
+				"hair_bob_back", "hat_aviator", "hat_aviator_back", "hat_aviator_mask", "glasses_round"]:
 			names.append("%s_%s" % [frame, part])
 	for slot: String in NV1_SLOTS:
 		for definition: Dictionary in Catalog.options(slot):

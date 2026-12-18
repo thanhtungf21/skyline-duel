@@ -1,0 +1,68 @@
+{
+  "nam": {
+    "hop_o_xyxy": [
+      390,
+      492,
+      810,
+      657
+    ],
+    "lop": {
+      "kinh": {
+        "hop": [
+          426,
+          493,
+          343,
+          162
+        ],
+        "net": {
+          "head": "median 22.5  quartiles 19-26  n=22",
+          "body": "n=0",
+          "legs": "n=0",
+          "inner": "median 1  quartiles 1-1.75  n=6"
+        }
+      }
+    },
+    "px_ngoai_hop": 0,
+    "phan_tram_trong_con_thay": {
+      "nen": 100.0,
+      "hair_short": 100.0,
+      "hair_bob": 100.0
+    },
+    "px_de_len_mi_tren": 0,
+    "px_de_len_day_trong": 0,
+    "px_gong_trong_hai_hop_mat": 6457
+  },
+  "nu": {
+    "hop_o_xyxy": [
+      405,
+      470,
+      795,
+      645
+    ],
+    "lop": {
+      "kinh": {
+        "hop": [
+          429,
+          471,
+          343,
+          174
+        ],
+        "net": {
+          "head": "median 22  quartiles 19-24  n=23",
+          "body": "n=0",
+          "legs": "n=0",
+          "inner": "median 1  quartiles 1-3  n=5"
+        }
+      }
+    },
+    "px_ngoai_hop": 0,
+    "phan_tram_trong_con_thay": {
+      "nen": 100.0,
+      "hair_short": 100.0,
+      "hair_bob": 100.0
+    },
+    "px_de_len_mi_tren": 0,
+    "px_de_len_day_trong": 0,
+    "px_gong_trong_hai_hop_mat": 11367
+  }
+}

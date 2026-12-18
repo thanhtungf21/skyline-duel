@@ -13,12 +13,20 @@ const HEAD_RECT := Rect2(389, 225, 422, 503)
 const LEGACY_COLLAR_Y := 728.0
 const LEGACY_WIDEN := 1.15
 const DEFAULT_IRIS := {"male": Color("#FF9F0F"), "female": Color("#06F5E0")}
-## Shirts that stay stat gear and keep their battle art but are redrawn for NV: item id → layer suffix,
-## drawn as `<frame>_<suffix>`. The Pilot set's shirt piece shares the Pilot shirt (SD-11 MB-22 A6, R1).
-const NV_SHIRTS := {"shirt_pilot": "pilot", "piece_outfit_male_pilot_shirt": "pilot"}
-const NV_SHIRT_ICONS := {"pilot": "pilot_icon"}
+## Items that keep their stat gear or Model B battle art but are redrawn for NV: item id → art key.
+## Layers are `<frame>_<key>` (front), `<frame>_<key>_back` (drawn behind the shirt) and
+## `<frame>_<key>_mask` (a hat's hair cut in alpha: opaque keeps, clear or outside cuts), whichever
+## exist; `<key>_icon` is the bag and shop thumbnail. Set pieces share their item's art
+## (SD-11 MB-22: A6 Pilot shirt from R1, A4 trial batch from R2).
+const NV_ART := {
+	"shirt_pilot": "pilot", "piece_outfit_male_pilot_shirt": "pilot",
+	"hair_short": "hair_short", "hair_bob": "hair_bob",
+	"hat_aviator": "hat_aviator", "piece_outfit_male_pilot_hat": "hat_aviator",
+	"glasses_round": "glasses_round",
+}
 
 static var _textures: Dictionary[String, Texture2D] = {}
+static var _masked: Dictionary[String, Texture2D] = {}
 
 
 static func texture(layer: String) -> Texture2D:
@@ -37,7 +45,7 @@ static func draw(canvas: CanvasItem, feet: Vector2, scale_factor: float, gear: D
 	var frame: String = gear.get("frame", "male")
 	for entry: Dictionary in layers(gear, items):
 		if entry.has("layer"):
-			_paint(canvas, entry.layer, entry.get("tint", Color.WHITE))
+			_paint(canvas, entry.layer, entry.get("tint", Color.WHITE), entry.get("mask", ""))
 		elif entry.has("legacy_body"):
 			_draw_legacy_body(canvas, frame, entry.legacy_body)
 		else:
@@ -45,8 +53,8 @@ static func draw(canvas: CanvasItem, feet: Vector2, scale_factor: float, gear: D
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## The draw order for one look, back to front, without drawing: `{"layer": name, "tint": color}`
-## for NV1 art, `{"legacy_body": index}` for an old Set body, `{"legacy_head": slot, "index": i,
+## The draw order for one look, back to front, without drawing: `{"layer": name, "tint": color,
+## "mask": hat mask layer}` for NV art, `{"legacy_body": index}` for an old Set body, `{"legacy_head": slot, "index": i,
 ## "under_hat": bool}` for old hair, hat and glasses. `tests/avatar_stage.gd` checks it headless.
 static func layers(gear: Dictionary, items: Dictionary) -> Array[Dictionary]:
 	var order: Array[Dictionary] = []
@@ -63,15 +71,26 @@ static func layers(gear: Dictionary, items: Dictionary) -> Array[Dictionary]:
 			head_items.erase(slot)
 	var helmet: Dictionary = head_items.get("hat", {})
 	var occluded: Array = helmet.get("hides_slots", [])
-	var hair: int = ProfileArt.HAIR_IDS.get(head_gear.get("hair", ""), 0)
-	if "hair" not in occluded and head_gear.get("hair", "").is_empty() and frame == "female":
-		order.append({"layer": "female_hair_back"})
+	var hair_id: String = head_gear.get("hair", "")
+	var hat_id: String = head_gear.get("hat", "")
+	var hair_art := _art(frame, hair_id)
+	var hat_art := _art(frame, hat_id)
+	# A redrawn hat cuts every hair layer under it with its mask (R2): base, NV1 and redrawn hair alike.
+	var mask := hat_art + "_mask" if LAYERS.data.has(hat_art + "_mask") else ""
+	if LAYERS.data.has(hat_art + "_back"):
+		order.append({"layer": hat_art + "_back"})
+	if "hair" not in occluded:
+		if hair_id.is_empty() and frame == "female":
+			order.append(_hair_layer("female_hair_back", mask))
+		elif LAYERS.data.has(hair_art + "_back"):
+			order.append(_hair_layer(hair_art + "_back", mask))
+	var shirt_art := _art(frame, gear.get("shirt", ""))
 	if items.has("shirt"):
 		order.append({"layer": items.shirt.avatar_layer})
 	elif ProfileArt.SETS.has(set_id):
 		order.append({"legacy_body": ProfileArt.SETS[set_id]})
-	elif NV_SHIRTS.has(gear.get("shirt", "")):
-		order.append({"layer": "%s_%s" % [frame, NV_SHIRTS[gear.shirt]]})
+	elif LAYERS.data.has(shirt_art):
+		order.append({"layer": shirt_art})
 	else:
 		order.append({"layer": frame + "_body"})
 	if not occluded.is_empty():
@@ -83,30 +102,78 @@ static func layers(gear: Dictionary, items: Dictionary) -> Array[Dictionary]:
 	order.append({"layer": frame + "_iris",
 		"tint": Color(items.eyes.iris_color) if items.has("eyes") else DEFAULT_IRIS[frame]})
 	order.append({"layer": frame + "_brows"})
+	var glasses_art := _art(frame, head_gear.get("glasses", ""))
 	if head_items.has("glasses"):
 		order.append({"layer": head_items.glasses.avatar_layer})
+	elif LAYERS.data.has(glasses_art):
+		order.append({"layer": glasses_art})
 	else:
 		order.append({"legacy_head": "glasses", "index": ProfileArt.GLASSES_IDS.get(head_gear.get("glasses", ""), -1)})
-	var hat: int = ProfileArt.HAT_IDS.get(head_gear.get("hat", ""), 0)
+	var hat: int = ProfileArt.HAT_IDS.get(hat_id, 0)
 	if head_items.has("hair"):
-		order.append({"layer": head_items.hair.avatar_layer})
-	elif head_gear.get("hair", "").is_empty():
-		order.append({"layer": frame + "_hair"})
+		order.append(_hair_layer(head_items.hair.avatar_layer, mask))
+	elif hair_id.is_empty():
+		order.append(_hair_layer(frame + "_hair", mask))
+	elif LAYERS.data.has(hair_art):
+		order.append(_hair_layer(hair_art, mask))
 	else:
-		order.append({"legacy_head": "hair", "index": hair, "under_hat": HeadLayers.flag("hat", hat, "hair_under_hat")})
-	order.append({"legacy_head": "hat", "index": hat})
+		order.append({"legacy_head": "hair", "index": ProfileArt.HAIR_IDS.get(hair_id, 0),
+			"under_hat": HeadLayers.flag("hat", hat, "hair_under_hat")})
+	if LAYERS.data.has(hat_art):
+		order.append({"layer": hat_art})
+	else:
+		order.append({"legacy_head": "hat", "index": hat})
 	return order
 
 
-## The bag and shop thumbnail of a redrawn stat shirt, or null for any other item.
-static func shirt_icon(item_id: String) -> Texture2D:
-	return texture(NV_SHIRT_ICONS[NV_SHIRTS[item_id]]) if NV_SHIRTS.has(item_id) else null
+## The NV layer name of a redrawn item for this frame, or "" for any other item.
+static func _art(frame: String, item_id: String) -> String:
+	return "%s_%s" % [frame, NV_ART[item_id]] if NV_ART.has(item_id) else ""
 
 
-static func _paint(canvas: CanvasItem, layer: String, tint := Color.WHITE) -> void:
+static func _hair_layer(layer: String, mask: String) -> Dictionary:
+	return {"layer": layer, "mask": mask} if not mask.is_empty() else {"layer": layer}
+
+
+## The bag and shop thumbnail of a redrawn item, or null for any other item.
+static func item_icon(item_id: String) -> Texture2D:
+	if not NV_ART.has(item_id):
+		return null
+	var path := ART.path_join(NV_ART[item_id] + "_icon.png")
+	return texture(NV_ART[item_id] + "_icon") if ResourceLoader.exists(path) else null
+
+
+static func _paint(canvas: CanvasItem, layer: String, tint := Color.WHITE, mask := "") -> void:
 	var origin: Array = LAYERS.data[layer]
-	var sprite := texture(layer)
+	var sprite := texture(layer) if mask.is_empty() else masked(layer, mask)
 	canvas.draw_texture_rect(sprite, Rect2(Vector2(origin[0], origin[1]), sprite.get_size()), false, tint)
+
+
+## A hair layer cut by a hat mask, made once per pair on the CPU: the mask sits at its own origin, and
+## hair outside the mask box is cut too.
+static func masked(layer: String, mask: String) -> Texture2D:
+	var key := layer + "|" + mask
+	if not _masked.has(key):
+		var hair := _image(layer)
+		var cut := _image(mask)
+		var aligned := Image.create_empty(hair.get_width(), hair.get_height(), false, Image.FORMAT_RGBA8)
+		var offset := Vector2i(int(LAYERS.data[mask][0] - LAYERS.data[layer][0]),
+			int(LAYERS.data[mask][1] - LAYERS.data[layer][1]))
+		aligned.blit_rect(cut, Rect2i(Vector2i.ZERO, cut.get_size()), offset)
+		var result := Image.create_empty(hair.get_width(), hair.get_height(), false, Image.FORMAT_RGBA8)
+		result.blit_rect_mask(hair, aligned, Rect2i(Vector2i.ZERO, hair.get_size()), Vector2i.ZERO)
+		result.generate_mipmaps()
+		_masked[key] = ImageTexture.create_from_image(result)
+	return _masked[key]
+
+
+static func _image(layer: String) -> Image:
+	var image := texture(layer).get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.clear_mipmaps()
+	image.convert(Image.FORMAT_RGBA8)
+	return image
 
 
 ## Legacy Model B equipment keeps its old art until NV3. Map its head canvas to the SK1 head box.

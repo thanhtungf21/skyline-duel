@@ -84,8 +84,12 @@ func _check_authored_profiles() -> void:
 	_check(not Catalog.starter(1).has("hat"), "The second starter does not wear a hidden captain hat")
 	_check(Catalog.can_equip("hat_chieftain") and Catalog.icon("hat_chieftain").get_size() == Catalog.SHEETS.hat_chieftain.get_size(),
 		"The Chieftain headdress can be equipped and uses its approved front sprite as an icon")
+	# Hair redrawn in R2 (A4) uses its NV icon; the rest keep their registered front hair until R3.
 	var hair := ["hair_short", "hair_bob", "hair_swept", "hair_tousled"]
 	for index in range(hair.size()):
+		if Nv1.item_icon(hair[index]) != null:
+			_check(Catalog.icon(hair[index]) == Nv1.item_icon(hair[index]), "A redrawn hair uses its NV icon: %s" % hair[index])
+			continue
 		var icon := Catalog.icon(hair[index]) as AtlasTexture
 		_check(icon != null and icon.atlas == style_b.front_hair(index) and icon.region.has_area(),
 			"The icon uses the matching registered front hair: %s" % hair[index])

@@ -50,3 +50,9 @@ Viền vùng đầu của bản ghép dày hơn mép trên của dải 8–11 px
 - Gợi ý nhận diện cho tranh trận sau này là mái bạch kim, headset và vai áo trắng. Tờ hiện tại chỉ là concept avatar.
 
 Dừng ở Cổng A của Idol. Điểm tiếp tục là duyệt dáng, màu và chi tiết trong tờ trên.
+
+## Kết quả duyệt (2026-12-18)
+
+- **Đã duyệt Cổng A: phương án 1 · Cầm micro**, giữ bảng màu và chi tiết như tờ.
+- Theo cơ chế Set đã chốt sau đó, Idol là một hình trọn không đổi theo giới: nguồn cổng B là [ghép nữ](ghep-nu.png) (RGBA chưa nén). [Ghép nam](ghep-nam.png) chỉ còn để tham khảo.
+- Cổng B chưa làm. Giao Codex bằng [PROMPT-CODEX-IDOL-CONG-B.md](../../../PROMPT-CODEX-IDOL-CONG-B.md).

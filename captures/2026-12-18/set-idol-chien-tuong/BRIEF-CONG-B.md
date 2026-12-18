@@ -4,8 +4,8 @@ Thiết kế: [docs/design/set-idol-va-cau-thu.md](../../../docs/design/set-idol
 
 | Set | Cổng A | Đợt này |
 | --- | --- | --- |
-| Cầu Thủ · `set_soccer_striker` | Đã duyệt 2026-12-18: dáng 1 · Chạm bóng, giữ màu và dải lam tươi giữa hai sọc ([tờ duyệt](out/set_soccer_striker/concept/GHI-CHU-CONG-A.md)) | **Làm trước** |
-| Idol Sân Khấu · `set_stage_idol` | Đã duyệt 2026-12-18: phương án 1 · cầm micro ([tờ duyệt](out/set_stage_idol/concept/GHI-CHU-CONG-A.md)) | Làm sau Cầu Thủ, cùng cách |
+| Cầu Thủ · `set_soccer_striker` | Đã duyệt 2026-12-18: dáng 1 · Chạm bóng, giữ màu và dải lam tươi giữa hai sọc ([tờ duyệt](out/set_soccer_striker/concept/GHI-CHU-CONG-A.md)) | Đã duyệt 2026-12-18, đã tích hợp (`b850806`) |
+| Idol Sân Khấu · `set_stage_idol` | Đã duyệt 2026-12-18: phương án 1 · cầm micro ([tờ duyệt](out/set_stage_idol/concept/GHI-CHU-CONG-A.md)) | **Chưa làm.** Người dùng làm sau. Giao Codex bằng [PROMPT-CODEX-IDOL-CONG-B.md](PROMPT-CODEX-IDOL-CONG-B.md) |
 
 **Chỉ avatar ngoài trận.** Hình trận vẽ ở đợt 2, sau khi MB-23 chốt skeleton. Đạo cụ (bóng, micro) chỉ ở avatar.
 
@@ -38,6 +38,8 @@ Chép từ `docs/skills/skyline-equipment-art/co-che-loai-mon.md`:
 | Idol | `out/set_stage_idol/concept/ghep-nu.png` là hình trọn đã duyệt. Làm phẳng thành `set.png` cùng canvas, kiểm không còn lớp đầu, mặt nào của khung mẫu bị lệch |
 
 ## 3. Xem thử trong Godot bằng bản sao tạm
+
+> **Đã cũ với Idol (2026-12-18).** Mã đã vẽ Set trọn từ `b850806` (cờ `full_avatar`), không còn sửa `Nv1.layers` hay `NV_ART`. Idol theo bước trong [PROMPT-CODEX-IDOL-CONG-B.md](PROMPT-CODEX-IDOL-CONG-B.md).
 
 Mã hiện tại chưa vẽ được Set một lớp (`Nv1.layers` mới thay Áo, Tóc, Nón và giữ đầu của khung). Không sửa repo. Làm như sau:
 

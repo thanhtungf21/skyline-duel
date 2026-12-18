@@ -1,0 +1,118 @@
+{
+  "nam": {
+    "hop_o_xyxy": [
+      315,
+      70,
+      890,
+      780
+    ],
+    "lop": {
+      "non-sau": {
+        "hop": [
+          345,
+          340,
+          510,
+          342
+        ],
+        "net": {
+          "head": "median 12  quartiles 10-13.75  n=64",
+          "body": "n=0",
+          "legs": "n=0",
+          "inner": "median 4  quartiles 2-5  n=7"
+        }
+      },
+      "non-truoc": {
+        "hop": [
+          343,
+          169,
+          512,
+          321
+        ],
+        "net": {
+          "head": "median 12  quartiles 10-18  n=53",
+          "body": "n=0",
+          "legs": "n=0",
+          "inner": "median 8  quartiles 6-10  n=34"
+        }
+      },
+      "mat-na-cat-toc": {
+        "hop": [
+          348,
+          173,
+          503,
+          313
+        ]
+      }
+    },
+    "px_ngoai_hop": 0,
+    "y_cuoi_vanh": 488,
+    "y_gioi_han_may": 496,
+    "px_vao_cua_so_mat": 0,
+    "px_vanh_vao_cua_so_mat": 0,
+    "px_long_non_vao_cua_so_mat_sau_khi_ghep_dau": 0,
+    "px_che_mat_thuc": 0,
+    "px_toc_lo_sau_khi_cat": {
+      "nen": 0,
+      "hair_short": 0,
+      "hair_bob": 0
+    }
+  },
+  "nu": {
+    "hop_o_xyxy": [
+      310,
+      70,
+      895,
+      780
+    ],
+    "lop": {
+      "non-sau": {
+        "hop": [
+          345,
+          340,
+          510,
+          342
+        ],
+        "net": {
+          "head": "median 12  quartiles 10-13.75  n=64",
+          "body": "n=0",
+          "legs": "n=0",
+          "inner": "median 4  quartiles 2-5  n=7"
+        }
+      },
+      "non-truoc": {
+        "hop": [
+          343,
+          169,
+          512,
+          303
+        ],
+        "net": {
+          "head": "median 12  quartiles 10-19  n=49",
+          "body": "n=0",
+          "legs": "n=0",
+          "inner": "median 8  quartiles 6-10  n=33"
+        }
+      },
+      "mat-na-cat-toc": {
+        "hop": [
+          348,
+          173,
+          503,
+          295
+        ]
+      }
+    },
+    "px_ngoai_hop": 0,
+    "y_cuoi_vanh": 470,
+    "y_gioi_han_may": 474,
+    "px_vao_cua_so_mat": 229,
+    "px_vanh_vao_cua_so_mat": 82,
+    "px_long_non_vao_cua_so_mat_sau_khi_ghep_dau": 147,
+    "px_che_mat_thuc": 0,
+    "px_toc_lo_sau_khi_cat": {
+      "nen": 0,
+      "hair_short": 0,
+      "hair_bob": 0
+    }
+  }
+}

@@ -1,0 +1,4 @@
+toc-sau-nam.png: OK
+toc-truoc-nam.png: OK
+toc-sau-nu.png: OK
+toc-truoc-nu.png: OK

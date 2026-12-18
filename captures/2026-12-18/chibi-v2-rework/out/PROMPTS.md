@@ -24,3 +24,9 @@ Dựng Bézier và tô mảng trực tiếp trên canvas 1200 × 1800 trong su�
 - **Kính Tròn.** Hai vòng tròn gọng nâu đồng 18 px, tròng trong hơi ánh lam, càng gác tai dưới tóc. Dựng tâm và kích thước riêng theo mắt nam/nữ. Đo giao với mí trên và tròng trên lớp gọng riêng.
 
 [Đường vẽ](r2/ve-phu-kien.py) · [Script ghép và đo](r2/dung-concept.py) · [Tờ duyệt](r2/GHI-CHU-CONG-A.md)
+
+### R2 · Xuất cổng B
+
+Dùng PNG nguồn của bốn món đã duyệt ngày 2026-12-18. Giữ hình, nét, màu và cách tách lớp. Dịch cụm đầu xuống 25 px theo hướng A, cắt lớp theo alpha và ghi gốc [x, y] trên canvas NV1. Cắt mặt nạ theo vùng trắng, giữ đen bên trong hộp và coi ngoài hộp là vùng cắt. Xuất icon 192 dùng chung cho Túi và Cửa hàng. Ghép lại từ PNG xuất để kiểm pixel, đo nét và hộp ô, kiểm vành, tròng và cả sáu phối tóc đội mũ.
+
+Mặc Áo Phi công đã tích hợp, chụp Túi, Nhân vật, Phòng và Cửa hàng ở 960 × 540 và 640 × 360, hai giới, trên Xvfb với hồ sơ tạm. Gắn lớp trong bộ nhớ. Dựng thêm hai cỡ đủ lớp theo tỉ lệ Túi và Phòng, cùng tờ đội và tháo mũ có mặt nạ trên cả hai lớp tóc. Dừng chờ duyệt B. [Script xuất](r2/xuat-cong-b.py) · [Script Godot](r2/chup-cong-b.gd) · [Tờ bốn màn](r2/dung-to-cong-b.py)

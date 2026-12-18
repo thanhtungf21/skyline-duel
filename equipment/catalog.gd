@@ -308,7 +308,7 @@ static func icon(part: String) -> Texture2D:
 		return Nv1.texture(definition.avatar_layer)
 	if definition.has("iris_color"):
 		return Nv1.texture("female_iris")
-	var redrawn := Nv1.shirt_icon(part)
+	var redrawn := Nv1.item_icon(part)
 	if redrawn != null:
 		return redrawn
 	var body := _kit_body(part)
@@ -387,7 +387,7 @@ static func icon_tint(part: String) -> Color:
 	var definition := item(part)
 	if definition.has("iris_color"):
 		return Color(definition.iris_color)
-	if definition.get("avatar_only", false):
+	if definition.get("avatar_only", false) or Nv1.item_icon(part) != null:
 		return Color.WHITE
 	if _kit_body(part) >= 0 or (not part.is_empty() and ProfileArt.HAIR_IDS.has(part)) \
 			or ProfileArt.icon_region(part).has_area() or ProfileArt.GLASSES_IDS.has(part) and not part.is_empty():

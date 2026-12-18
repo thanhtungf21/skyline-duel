@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Thẻ đổi giới (SD-11 MB-12): sale gate, card spend, Sets taken off, receipt. Run with:
+## Thẻ đổi giới (SD-11 MB-12): sale gate, card spend, hair taken off (Sets stay on since 2026-12-18), receipt. Run with:
 ## godot --headless --path . --script res://tests/gender_change.gd
 
 const GenderChange = preload("res://equipment/gender_change.gd")
@@ -52,8 +52,9 @@ func _check_change() -> void:
 	_check(GenderChange.problem(profile) == "Cần 1 Thẻ đổi giới.", "Without a card the change is refused")
 	profile.stones[CARD] = 1
 	_check(GenderChange.problem(profile).is_empty(), "One card is enough")
-	_check(Array(GenderChange.removed(profile)) == ["hair_short", MALE_SET],
-		"The confirmation lists the hair (T1 takes its place) and the male Set")
+	# Since 2026-12-18 a Set fits either model (designed_for), so only the hair comes off.
+	_check(Array(GenderChange.removed(profile)) == ["hair_short"],
+		"The confirmation lists only the hair (T1 takes its place)")
 
 	var ledger: int = profile.ledger.size()
 	_check(GenderChange._use(profile, "male", 5) == ERR_INVALID_DATA and Stones.count(profile, CARD) == 1
@@ -61,15 +62,17 @@ func _check_change() -> void:
 	_check(GenderChange._use(profile, "female", 5) == OK, "The change goes through")
 	var worn := Profile.loadout(profile)
 	_check(worn.get("frame") == "female", "The character is female")
-	_check(not worn.has("outfit") and not worn.has("hair"), "The male Set and the hair come off")
-	_check(ProfileArt.look(worn.merged(Catalog.clothing_parts("shirt_pilot"))).get("hair") == ProfileArt.HAIR_IDS[ProfileArt.FEMALE_DEFAULT_HAIR],
+	_check(worn.get("outfit") == MALE_SET and not worn.has("hair"), "The male Set stays on and the hair comes off")
+	var bare := worn.duplicate()
+	bare.erase("outfit")
+	_check(ProfileArt.look(bare.merged(Catalog.clothing_parts("shirt_pilot"))).get("hair") == ProfileArt.HAIR_IDS[ProfileArt.FEMALE_DEFAULT_HAIR],
 		"The empty hair slot shows the female default hair T1")
 	_check(not Profile.item_record(profile, "hair_short").is_empty(), "The old hair stays in the bag")
-	_check(not Profile.item_record(profile, MALE_SET).is_empty(), "The male Set stays in the bag")
+	_check(not Profile.item_record(profile, MALE_SET).is_empty(), "The male Set is still owned")
 	_check(not profile.stones.has(CARD), "The card is spent and its empty stack leaves the profile")
 	var entry: Dictionary = profile.ledger.back()
 	_check(entry.operation == "gender_change" and entry.from == "male" and entry.to == "female"
-		and entry.removed == ["hair_short", MALE_SET] and entry.stones == {CARD: -1} and entry.time == 5,
+		and entry.removed == ["hair_short"] and entry.stones == {CARD: -1} and entry.time == 5,
 		"The ledger keeps the receipt")
 	_check(Profile._is_supported(profile), "The profile still reads back")
 

@@ -630,15 +630,14 @@ func _check_lobby() -> void:
 		"Wearing a set updates the shared rig")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft == saved and Profile.loadout(Profile.load_profile()) == saved, "Taking off a set restores and saves the original outfit")
-	# SD-11 MB-11: dressing a female model, the Bag keeps the male Set but will not put it on.
+	# SD-11 MB-22 (2026-12-18): dressing a female model, a Set drawn for the male one still goes on, with a note.
 	browser.draft.frame = "female"
 	browser.show_owned("outfit_male_pilot")
-	_check(browser.detail_action.disabled and browser.detail_status.text == "Chỉ nhân vật nam mặc được."
-		and browser.detail_type.text.ends_with("· Nam") and "outfit_male_pilot" in browser.visible_ids,
-		"The bag lists a Set made for the other model, labels it and locks Mặc Set")
+	_check(not browser.detail_action.disabled and browser.detail_status.text == "Thiết kế cho nam · nữ mặc được"
+		and not browser.detail_type.text.ends_with("· Nam") and "outfit_male_pilot" in browser.visible_ids,
+		"The bag lists a Set drawn for the other model, notes it and leaves Mặc Set open")
 	browser._activate()
-	_check(not browser.draft.has("outfit") and browser.status.text == "Chỉ nhân vật nam mặc được.",
-		"Activating the other model's Set says why and wears nothing")
+	_check(browser.draft.get("outfit") == "outfit_male_pilot", "Activating the other model's Set wears it")
 	await _restore_bag(browser, saved)
 	browser.show_owned(Economy.FORGE_ITEM)
 	_check(browser.selected_id == Economy.FORGE_ITEM and browser.detail_name.text.begins_with("Áo Phi công"),
@@ -1033,8 +1032,8 @@ func _check_lobby() -> void:
 	_check(menu.current_page == "shop" and shop.box_view.visible and shop.box_id == "box_lucky",
 		"The lucky box opens the box screen in the shop")
 	menu.open("bag")
-	# SD-11 MB-12: with one playable model the card is locked; with two it asks first and takes the
-	# male Set back to the bag.
+	# SD-11 MB-12: with one playable model the card is locked; with two it asks first. Since 2026-12-18
+	# every piece fits either model, so only the hair comes off and the male Set stays on.
 	var before_card := Profile.loadout(Profile.load_profile())
 	var male_look := {"frame": "male", "outfit": "outfit_male_pilot", "hair": "hair_short"}
 	Profile.update(func(d: Dictionary) -> Error:
@@ -1054,15 +1053,19 @@ func _check_lobby() -> void:
 	_check(browser.gender_confirmation.visible and browser.gender_confirmation.ok_button.text == "Đổi giới"
 		and browser.gender_confirmation.window.size.y >= 200
 		and browser.gender_confirmation.dialog_text.contains("từ nam sang nữ")
-		and browser.gender_confirmation.dialog_text.contains("Tự tháo về Túi: Tóc Ngắn, Set Phi công"),
-		"Dùng thẻ asks first and names the hair (T1 takes its place) and the Set that come off")
+		and browser.gender_confirmation.dialog_text.contains("Tự tháo về Túi: Tóc Ngắn")
+		and not browser.gender_confirmation.dialog_text.contains("Set Phi công"),
+		"Dùng thẻ asks first and names only the hair that comes off (T1 takes its place)")
 	browser.gender_confirmation.hide()
 	browser._complete_gender_change()
 	var changed := Profile.load_profile()
-	_check(Profile.loadout(changed).get("frame") == "female" and not Profile.loadout(changed).has("outfit")
+	_check(Profile.loadout(changed).get("frame") == "female" and Profile.loadout(changed).get("outfit") == "outfit_male_pilot"
 		and not Profile.loadout(changed).has("hair") and not changed.stones.has("card_gender")
-		and browser.status.text == "Đã đổi sang nhân vật nữ. Đã tháo 2 món về Túi.",
-		"Confirming spends the card, changes the body and reports the hair and Set taken off")
+		and browser.status.text == "Đã đổi sang nhân vật nữ. Đã tháo 1 món về Túi.",
+		"Confirming spends the card, changes the body, keeps the Set and reports the hair taken off")
+	browser.show_owned("outfit_male_pilot")
+	_check(not browser.detail_action.disabled and browser.detail_status.text == "Thiết kế cho nam · nữ mặc được",
+		"On the female model the male Set stays wearable and the bag says it was drawn for the male model")
 	await _restore_bag(browser, before_card)
 
 	await _mouse_click(browser.close_button.get_global_rect().get_center())

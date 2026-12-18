@@ -1,6 +1,7 @@
 extends SceneTree
 
-## SD-11 MB-11: Set gender in the catalog, the wear rule, and saving a look for each model.
+## SD-11 MB-22 (2026-12-18): designed_for marks the model a piece was drawn for and never blocks
+## wearing (it replaced the MB-11 Set gender lock); saving a look for each model.
 ## MB-6: the female head B (face F2, default hair T1) on the shared body.
 ## Run: godot --headless --path . --script res://tests/wardrobe_gender.gd
 const Catalog = preload("res://equipment/catalog.gd")
@@ -20,7 +21,7 @@ func _initialize() -> void:
 	_check_saving()
 	_check_female_head()
 	if failures == 0:
-		print("PASS wardrobe_gender: Set gender data, wear rule, playable looks, saving refuses the other model's Set, female head B")
+		print("PASS wardrobe_gender: designed_for data, unisex wear rule and note, playable looks, saving a Set on either model, female head B")
 	quit(failures)
 
 
@@ -31,28 +32,25 @@ func _check(ok: bool, message: String) -> void:
 
 
 func _check_catalog() -> void:
+	var drawn_for := {"outfit_male_pilot": "male", "outfit_male_wind_ninja": "male", "shirt_nv1_rider": "male",
+		"shirt_nv1_cheerleader": "female", "face_nv1_cheer": "female", "eyes_nv1_blue": "female"}
+	for id: String in drawn_for:
+		_check(Catalog.designed_for(id) == drawn_for[id], "%s is drawn for %s" % [id, drawn_for[id]])
+		_check(not Catalog.item(id).has("gender"), "%s has no wear lock" % id)
 	for definition: Dictionary in Catalog.options("outfit"):
-		var id: String = definition.item_id
-		var want := "female" if id.begins_with("outfit_female_") else "male"
-		_check(Catalog.gender(id) == want, "%s declares gender %s" % [id, want])
-		_check(Catalog.GENDER_NAMES.has(Catalog.gender(id)), "%s has a shown gender name" % id)
-		# Option A of MB-6: the Set covers the head, its pieces fit the one shared body.
 		for part: Dictionary in Wardrobe.parts(definition):
-			_check(Catalog.gender(part.item_id).is_empty(), "%s fits both models" % part.item_id)
+			_check(Catalog.designed_for(part.item_id).is_empty(), "%s is drawn for both models" % part.item_id)
 	for slot: String in ["shirt", "hat", "glasses", "hair", "weapon"]:
 		for definition: Dictionary in Catalog.options(slot):
-			if not definition.get("avatar_only", false):
-				_check(Catalog.gender(definition.item_id).is_empty(), "%s fits both models" % definition.item_id)
-	_check(Catalog.fits("shirt_nv1_rider", "male") and not Catalog.fits("shirt_nv1_rider", "female"),
-		"The NV1 rider shirt fits the male SK1 body")
-	_check(Catalog.fits("shirt_nv1_cheerleader", "female") and not Catalog.fits("shirt_nv1_cheerleader", "male"),
-		"The NV1 cheerleader shirt fits the female SK1 body")
+			_check(not definition.has("gender"), "%s has no wear lock" % definition.item_id)
 
 
 func _check_rule() -> void:
-	_check(Catalog.fits("outfit_male_pilot", "male") and not Catalog.fits("outfit_male_pilot", "female"),
-		"A male Set fits only the male model")
-	_check(Catalog.fits("shirt_pilot", "male") and Catalog.fits("shirt_pilot", "female"), "A shirt fits both")
+	_check(Catalog.cross_wear_note("outfit_male_pilot", "male").is_empty()
+		and Catalog.cross_wear_note("outfit_male_pilot", "female") == "Thiết kế cho nam · nữ mặc được",
+		"A male Set fits the female model too, with a note only there")
+	_check(Catalog.cross_wear_note("shirt_nv1_cheerleader", "male") == "Thiết kế cho nữ · nam mặc được"
+		and Catalog.cross_wear_note("shirt_pilot", "female").is_empty(), "Only pieces drawn for the other model get the note")
 	_check(Catalog.frame({"frame": "female"}) == "female" and Catalog.frame({}) == "male",
 		"Since MB-6 a female profile is drawn on the female model, a profile without one on the male")
 	Catalog.PLAYABLE_FRAMES.assign(["male"])
@@ -67,8 +65,8 @@ func _check_playable() -> void:
 		and Catalog.playable_loadout(look).frame == "male", "Without a female head the profile keeps its male Set")
 	Catalog.PLAYABLE_FRAMES.assign(["male", "female"])
 	var female := Catalog.playable_loadout(look)
-	_check(female.frame == "female" and not female.has("outfit") and female.get("hair") == "hair_short",
-		"A female model drops the male Set and keeps the shared hair")
+	_check(female.frame == "female" and female.get("outfit") == "outfit_male_pilot" and female.get("hair") == "hair_short",
+		"A female model keeps the male Set and the shared hair")
 	var shirt := Catalog.playable_loadout(Catalog.clothing_parts("shirt_pilot").merged({"frame": "female"}))
 	_check(shirt.get("shirt") == "shirt_pilot" and shirt.has("pants") and shirt.has("boots"),
 		"A female model wears the Pilot shirt with its pants and boots")
@@ -82,7 +80,7 @@ func _check_saving() -> void:
 	var male := {"frame": "male", "outfit": "outfit_male_pilot", "hair": "hair_short"}
 	_check(Profile._set_loadout(profile, male) == OK, "A male profile saves the male Set")
 	var female := {"frame": "female", "outfit": "outfit_male_pilot", "hair": "hair_short"}
-	_check(Profile._set_loadout(profile, female) == ERR_INVALID_DATA, "A female profile cannot save a male Set")
+	_check(Profile._set_loadout(profile, female) == OK, "A female profile saves a Set drawn for the male model")
 	_check(Profile._set_loadout(profile, {"frame": "female", "hair": "hair_short"}) == OK,
 		"A female profile saves the shared hair")
 

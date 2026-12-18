@@ -129,16 +129,19 @@ static func starter(index := 0) -> Dictionary:
 	return loadout
 
 
-## Who may wear an item (SD-11 MB-11, after DDTank's NeedSex): "male", "female", or "" for both.
-## Sets cover the head with that model's hair. NV1 also uses this field for pieces
-## drawn for one SK1 body or face.
-static func gender(id: String) -> String:
-	return item(id).get("gender", "")
+## The model an item was drawn for: "male", "female" or "" (SD-11 MB-22, 2026-12-18). It never
+## blocks wearing: any piece, Sets included, goes on either model. DDTank 4.1 refuses on NeedSex
+## instead (pnkl1999/DDTank41 @7fcb552, ddt/data/player/SelfInfo.as).
+static func designed_for(id: String) -> String:
+	return item(id).get("designed_for", "")
 
 
-static func fits(id: String, body: String) -> bool:
-	var needed := gender(id)
-	return needed.is_empty() or needed == body
+## The bag and shop line for a piece drawn for the other model, or "" when it was drawn for `body`.
+static func cross_wear_note(id: String, body: String) -> String:
+	var made := designed_for(id)
+	if made.is_empty() or made == body:
+		return ""
+	return "Thiết kế cho %s · %s mặc được" % [String(GENDER_NAMES[made]).to_lower(), String(GENDER_NAMES[body]).to_lower()]
 
 
 ## The model a loadout is drawn on. A saved model with no playable head falls back to male.
@@ -176,7 +179,7 @@ static func playable_loadout(loadout: Dictionary) -> Dictionary:
 	var body := frame(loadout)
 	for slot: String in SLOTS:
 		var id: String = loadout.get(slot, "")
-		if can_equip(id) and item(id).slot_type == slot and fits(id, body):
+		if can_equip(id) and item(id).slot_type == slot:
 			playable[slot] = id
 	var kit := clothing_parts(playable.get("shirt", ""))
 	if kit.has("pants") and kit.pants == loadout.get("pants") and kit.boots == loadout.get("boots"):

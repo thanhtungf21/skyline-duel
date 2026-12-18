@@ -487,31 +487,36 @@ func _build_person() -> void:
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	xp_bar.tooltip_text = "KN tối đa" if progress.y == 0 else "KN %d / %d" % [progress.x, progress.y]
 	var combat: Dictionary = summary.combat
-	var derived := [["damage", "Sát thương", str(combat.damage)], ["max_hp", "HP tối đa", str(combat.get("max_hp", 0))],
-		["stamina", "Thể lực", str(summary.stamina)], ["crit", "Chí mạng", "%d%%" % roundi(combat.crit * 100)]]
-	for index in range(derived.size()):
-		# Same coloured plaques as the bag's Character tab (SD-15 Pha D).
-		var row := Rect2(190, 128 + index * 26, 180, 24)
-		var style := UI.panel_style(S.STAT_TINTS[derived[index][0]], Color.TRANSPARENT, 5)
+	# 2026-12-18: the same names, order and Lực chiến as the bag's totals plate (Bag.DERIVED,
+	# Bag.TOTAL_STATS), so the two screens read alike. Chí mạng stays in the May mắn tooltip, as in the bag.
+	var derived := {"power": str(summary.power), "damage": str(combat.damage),
+		"armor": "%d%%" % roundi(combat.armor * 100), "max_hp": str(combat.get("max_hp", 0)), "stamina": str(summary.stamina)}
+	var plaques := [["power", "Lực chiến", Bag.BAG_GOLD]] + Bag.DERIVED
+	for index in range(plaques.size()):
+		# Same coloured plaques as the bag's bars; Lực chiến first, in the bag's gold.
+		var key: String = plaques[index][0]
+		var row := Rect2(190, 124 + index * 24, 180, 22)
+		var tint: Color = plaques[index][2] if key == "power" else S.STAT_TINTS[key]
+		var style := UI.panel_style(tint, Color.TRANSPARENT, 5)
 		style.content_margin_left = 8
-		var name := S.label(content, row, derived[index][1], 15, S.WHITE)
+		# Lực chiến: gold with dark ink, like the bag's gold box and the level badge.
+		var ink := Bag.BAG_INK if key == "power" else S.WHITE
+		var name := S.label(content, row, plaques[index][1], 15, ink)
 		name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		name.add_theme_stylebox_override("normal", style)
-		var value := S.label(content, Rect2(row.position, row.size - Vector2(8, 0)), derived[index][2], 15, S.WHITE)
+		var value := S.label(content, Rect2(row.position, row.size - Vector2(8, 0)), derived[key], 15, ink)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var stats: Dictionary = summary.stats
-	var points := [["Công", stats.attack], ["Thủ", stats.defence], ["Nhanh", stats.agility], ["May", stats.luck]]
 	stat_chips.clear()
-	for index in range(points.size()):
-		# Brown caption plate and the total beside it, as in the bag's totals table.
+	for index in range(Bag.TOTAL_STATS.size()):
+		# Plain caption on the left and the total on the right: a read-only row, not a button.
+		var key: String = Bag.TOTAL_STATS[index][0]
 		var at := Vector2(16 + (index % 2) * 179, 254 + floori(index / 2.0) * 38)
 		var chip := S.panel(content, Rect2(at, Vector2(173, 32)), Bag.BAG_SLOT, Bag.BAG_SLOT_EDGE, 6)
-		var caption := S.label(chip, Rect2(3, 3, 70, 26), points[index][0], 15, S.WHITE)
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var caption := S.label(chip, Rect2(12, 0, 96, 32), Bag.TOTAL_STATS[index][1], 15, Bag.BAG_MUTED)
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		caption.add_theme_stylebox_override("normal", UI.panel_style(Bag.BAG_CHIP, Bag.BAG_TITLE_BAR, 5))
-		var value := S.label(chip, Rect2(78, 0, 85, 32), str(points[index][1]), 16, Bag.BAG_INK)
+		var value := S.label(chip, Rect2(100, 0, 61, 32), str(stats[key]), 16, Bag.BAG_INK)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		value.set_meta("caption", caption)

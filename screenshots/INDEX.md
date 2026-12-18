@@ -67,3 +67,5 @@ Mọi ảnh trong `screenshots/` phải khớp một dòng dưới đây. Quy ư
 | `SD-11/hang-vu-khi/*` | duyệt | docs/plan/sd-11-equipment.md | Túi +0/+4/+8/+12, nhân vật 3/4 |
 | `SD-11/tay-cam-goc/0[4-6]-*` | nghiệm-thu | docs/plan/sd-11-model-b-migration.md | MB-13 sau tích hợp: ba vũ khí hai hướng ở 960 và 640, dải ngắm 15° → 78° |
 | `SD-11/tay-cam-goc/*` | duyệt | docs/plan/sd-11-model-b-migration.md | MB-13: concept cổng A (bản cũ, A, B1, B2) và bản nháp cổng B trước/sau ở 960, 640 |
+| `sd-15/chi-so-luoi/0[3-6]-sau-*` | nghiệm-thu | docs/plan/sd-15-bag-info-ui.md | F6 sau khi sửa: lưới mới, xem trước ▲/▼, đồ +12, thẻ Nhân vật có Lực chiến |
+| `sd-15/chi-so-luoi/*` | review | docs/plan/sd-15-bag-info-ui.md | F6 trước khi sửa: Nhanh/nhẹn hai dòng, ô số 36 px, LC xám, thẻ Nhân vật tên khác Túi |

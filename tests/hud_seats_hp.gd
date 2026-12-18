@@ -135,7 +135,8 @@ func _check_team_colours(label: String, teams: Array) -> void:
 		_check(fill != null and fill.bg_color == want, "%s: P%d top HP bar uses team %d colour" % [label, seat + 1, teams[seat]])
 		var card_fill := hud.hp_bars[seat].get_theme_stylebox("fill") as StyleBoxFlat
 		_check(card_fill != null and card_fill.bg_color == want, "%s: P%d card HP bar uses team %d colour" % [label, seat + 1, teams[seat]])
-		_check(hud.seat_tags[seat].get_theme_color("font_color") == want, "%s: P%d tag uses team %d colour" % [label, seat + 1, teams[seat]])
+		_check(hud.seat_tokens[seat].find_children("*", "Label", true, false).is_empty(),
+				"%s: P%d centre token shows no name, only face and HP" % [label, seat + 1])
 
 
 ## Seats with different max HP, fed straight from MatchRules configs.

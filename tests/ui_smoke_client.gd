@@ -579,7 +579,7 @@ func _check_lobby() -> void:
 		"Person stat chips fit four-digit values without trimming")
 	var hub_summary := Economy.profile_summary(Profile.load_profile(), Catalog.demo_loadout(Profile.loadout(Profile.load_profile())))
 	var hub_attack: String = "%s %s" % [menu.stat_chips[0].get_meta("caption").text, menu.stat_chips[0].text]
-	_check(hub_attack == "Công %d" % hub_summary.stats.attack, "The Person card shows total Công from the shared summary")
+	_check(hub_attack == "Tấn công %d" % hub_summary.stats.attack, "The Person card shows total Tấn công from the shared summary")
 	_check(menu.content.get_global_rect().end.y <= menu.toolbar_panel.get_global_rect().position.y,
 		"The Person page stays above the toolbar")
 	# Item id → slot. Ids the catalog no longer defines stand for archived clothes (SD-11 MB-22 A3).
@@ -727,22 +727,34 @@ func _check_lobby() -> void:
 	var fitted := Economy.profile_summary(browser.profile, Catalog.demo_loadout(browser.draft))
 	var totals_match: bool = browser.bag_tabs.fashion.get_meta("title") == "Thời trang" and browser.slots.size() == 8
 	_check("face" in browser.FIT_SLOTS and "eyes" in browser.FIT_SLOTS, "The bag opens the Face and Eyes slots")
+	# The four totals and Lực chiến show what the chosen garment would give (2026-12-18); bars stay as worn.
+	var power_gear: Dictionary = browser._try_on(Catalog.demo_loadout(browser.draft))
+	var previewed := fitted if power_gear.is_empty() else Economy.profile_summary(browser.profile, power_gear)
 	for key: String in ["attack", "defence", "agility", "luck"]:
-		totals_match = totals_match and browser.stat_values[key].text == str(fitted.stats[key])
+		totals_match = totals_match and browser.stat_values[key].text == str(previewed.stats[key])
 	totals_match = totals_match and browser.derived_values.max_hp.text == str(fitted.combat.max_hp) \
 		and browser.derived_values.stamina.text == str(Rules.stamina_for_agility(fitted.stats.agility)) \
 		and browser.derived_values.damage.text == str(fitted.combat.damage) \
-		and browser.stat_values.attack.text == hub_attack.get_slice(" ", 1) \
-		and browser.power_label.text == str(fitted.power)
+		and browser.power_label.text == str(previewed.power)
+	if power_gear.is_empty():
+		totals_match = totals_match and browser.stat_values.attack.text == hub_attack.get_slice(" ", 2)
 	for value: Label in browser.derived_values.values() + browser.stat_values.values() + [browser.power_label]:
 		for label: Label in [value, value.get_meta("caption")]:
-			# Two-line captions (Nhanh / nhẹn) are measured line by line.
-			for line in label.text.split("\n"):
-				totals_match = totals_match and label.get_theme_font("font").get_string_size(line,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x
+			# One line each, inside its box (2026-12-18: no more two-line Nhanh / nhẹn).
+			totals_match = totals_match and not label.text.contains("\n") and label.get_theme_font("font").get_string_size(
+				label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x
 	_check(totals_match, "The Character tab totals match Economy and the lobby Person card")
+	var grid_ok := true
+	for key: String in browser.stat_values:
+		var box: Control = browser.stat_values[key].get_parent()
+		var caption: Label = browser.stat_values[key].get_meta("caption")
+		var plate: Control = box.get_parent()
+		grid_ok = grid_ok and not caption.get_global_rect().intersects(box.get_global_rect()) \
+			and plate.get_global_rect().encloses(box.get_global_rect()) \
+			and box.get_global_rect().grow(0.5).encloses(browser.stat_deltas[key].get_global_rect().grow_individual(0, -4, 0, -4)) \
+			and is_equal_approx(caption.get_global_rect().get_center().y, box.get_global_rect().get_center().y)
+	_check(grid_ok, "Totals sit in a grid: caption beside its box, the arrow inside the box, all inside the plate")
 	# Lực chiến previews the selected garment: the arrow and the Nếu mặc line agree with Economy.
-	var power_gear: Dictionary = browser._try_on(Catalog.demo_loadout(browser.draft))
 	var power_step := 0 if power_gear.is_empty() else \
 		Economy.combat_power(browser.profile, power_gear) - int(fitted.power)
 	_check(browser.power_delta.text == ("" if power_step == 0 else ("▲%d" % power_step if power_step > 0 else "▼%d" % -power_step)),
@@ -1539,6 +1551,9 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
 	_check(browser.visible_ids.has(Stones.key("enhance", 1)) and not browser.visible_ids.has("prop_0")
 		and browser.draft.weapon == "weapon_cannon", "The Props tab contains owned stones and retains the draft")
+	# Battle items (Băng, Kích nộ, +1…) are bought in the Room and used in a match, never kept in the Bag.
+	_check(Array(browser.visible_ids).all(func(id: String) -> bool: return not id.begins_with("preview_")),
+		"The Props tab holds no battle items")
 	browser.show_owned(Stones.key("enhance", 1))
 	_check(browser.detail_name.text == "Đá cường hóa cấp 1" and browser.detail_action.text == "Mở Xưởng",
 		"Stone details open the correct service")

@@ -5,13 +5,20 @@ description: Thiết kế, duyệt preview và tích hợp sprite trang phục, 
 
 # Trang phục và trang bị Skyline Duel
 
-Áp dụng tại repo có `project.godot`, `equipment/catalog.json` và `equipment/avatar_rig.gd`. Đọc [khung xương và luật gắn](../../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện) để lấy quy ước tọa độ, lớp atlas và tư thế đang chạy.
+Áp dụng tại repo có `project.godot` và `equipment/catalog.json`. Game có hai đường vẽ nhân vật:
+
+- **Avatar ngoài trận** (Túi, thẻ Nhân vật, Cửa hàng, ghế Phòng) vẽ bằng chibi v2 trong `equipment/nv1_avatar.gd`. Mọi món ngoại hình mới (Áo, Nón, Kính, Tóc, Mặt, Mắt, Cánh, Set) vẽ theo [quy chuẩn thiết kế avatar chibi v2](../../design/chibi-v2-quy-chuan.md).
+- **Nhân vật trong trận** vẫn dùng rig Model B (`equipment/avatar_rig.gd`, [khung xương và luật gắn](../../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện), [body size chuẩn](../../design/body-size-chuan.md)) cho tới khi [MB-23](../../plan/sd-11-mb23-nhan-vat-tran.md) thay bằng nhân vật trận mới. Món avatar mới không có hình trận; trong trận nhân vật mặc bộ dự phòng. Vũ khí và sửa hình trong trận vẫn theo đường này.
 
 Khi làm hoặc rà cả nhân vật mặc trang phục trong trận, dùng thêm [skill thiết kế nhân vật trong trận](../skyline-ingame-character/SKILL.md) để lập ma trận tư thế và phiếu nghiệm thu.
 
+## Cơ chế từng loại món (đọc trước tiên)
+
+Trước khi viết brief, prompt hay rà món, tra [bảng cơ chế từng loại món](co-che-loai-mon.md): avatar vẽ gì, có theo khung mẫu không, có đổi theo giới không, trong trận dùng bản nào, cổng A phải có gì và không làm gì. Chép dòng của loại món vào brief. Luật lấy từ tài liệu thiết kế, không lấy từ cách code đang vẽ.
+
 ## Yêu cầu ngắn của người dùng
 
-Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm mũ …", làm theo [quy trình yêu cầu](../../workflow/asset-requests.md). Chọn mẫu prompt theo loại món: [áo](prompts/outfit.md), [vũ khí](prompts/weapon.md) (giao agent khác thì [brief vũ khí](prompts/weapon-brief.md)), [lớp tay đè](prompts/hand-layer-brief.md) cho tay ném và bắn của một bộ, [phụ kiện](prompts/accessory.md), và luôn dán [khóa phong cách](prompts/style-lock.md) vào prompt tạo ảnh.
+Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm mũ …", làm theo [quy trình yêu cầu](../../workflow/asset-requests.md). Chọn mẫu prompt theo loại món: [Áo và Set](prompts/outfit.md), [vũ khí](prompts/weapon.md) (giao agent khác thì [brief vũ khí](prompts/weapon-brief.md)), [lớp tay đè](prompts/hand-layer-brief.md) cho tay ném và bắn của một bộ, [Tóc, Nón, Kính](prompts/accessory.md), và luôn dán [khóa phong cách](prompts/style-lock.md) đúng loại món vào prompt tạo ảnh.
 
 ## Tay cầm vũ khí chibi
 
@@ -27,8 +34,17 @@ Mọi món đi qua [hai cổng duyệt](../../workflow/asset-requests.md#hai-c�
 
 ## Đặt món theo mẫu thiết kế
 
-Món phong cách B vẽ chồng lên ma-nơ-canh của ô theo [quy chuẩn tọa độ sprite](../../design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b). Dùng mốc và vùng cắt chung cho tóc, mũ, kính ở từng góc. Chạy `tools/fit_check.py` và xem bản ghép bằng sprite ở đúng vị trí. Các mục dưới đây áp dụng cho atlas hiện tại.
+### Avatar chibi v2
 
+Món vẽ chồng 1:1 lên nhân vật mặc định NV0e V3 trên canvas 1200 × 1800, ở tọa độ nguồn. Không có neo hay `anchor` riêng cho từng món: mọi món dùng chung gốc của canvas, bước xuất áp [hướng A](../../design/chibi-v2-quy-chuan.md#6-ghép-đầu-vào-áo) rồi cắt theo hộp bao và ghi gốc vào `art/equipment/nv1/layers.json`.
+
+- Hộp ô, vùng cấm, neo đầu, mức che và thứ tự lớp: [quy chuẩn mục 2.4 và 5](../../design/chibi-v2-quy-chuan.md#24-vùng-vẽ-áo-và-vùng-cấm-chốt).
+- Bảng kiểm trước mỗi cổng: [quy chuẩn mục 7](../../design/chibi-v2-quy-chuan.md#7-kiểm-trước-khi-trình). Áo chạy `tools/fit_check.py --fit art/equipment/nv1/fit.json`.
+- Mẫu đã làm trọn hai cổng: [Áo Phi công R1](../../../captures/2026-12-18/chibi-v2-rework/out/r1/shirt_pilot/ingame/GHI-CHU-INGAME.md), [lô Tóc, Nón, Kính R2](../../../captures/2026-12-18/chibi-v2-rework/out/r2/GHI-CHU-CONG-B.md).
+
+### Trận Model B (vũ khí, món cũ trong trận)
+
+Áp dụng cho atlas và rig trận hiện tại, tới khi MB-23 thay. Món vẽ chồng lên ma-nơ-canh của ô theo [quy chuẩn tọa độ sprite](../../design/body-size-chuan.md#hợp-đồng-tọa-độ-sprite-tóc-model-b). Chạy `tools/fit_check.py` và xem bản ghép bằng sprite ở đúng vị trí.
 
 - Dùng một bản ghép có đầu/thân gốc theo góc ba phần tư quay phải. Đánh dấu trên bản ghép các mốc đủ để phân biệt vị trí, tỷ lệ và hướng. Với mũ, lấy điểm tiếp xúc với sọ hoặc tóc và đường vành. Với kính, lấy cầu kính, hai tâm tròng và chỗ gọng đi qua tai. Với tóc, lấy đường chân tóc, đỉnh sọ và gáy. Với áo, lấy cổ, vai và khớp tay. Với vũ khí, lấy miệng nòng và tay nắm.
 - Dùng neo ô như `brow`, `eyes`, `crown` để truyền chuyển động. Căn món theo vị trí tương đối trong bản ghép đã duyệt. Mũ đặt cao phải giữ khoảng hở hoặc vị trí tiếp xúc đã duyệt. Kính đeo thấp phải giữ độ chênh giữa hai tròng và hai mắt trong concept. Giữ độ lệch có chủ ý khi lật hướng hoặc đổi tư thế.
@@ -39,6 +55,7 @@ Món phong cách B vẽ chồng lên ma-nơ-canh của ô theo [quy chuẩn tọ
 
 ## Nghiệm thu trong Godot
 
-- Dùng cùng bộ đồ trên preview và trong trận. So với concept ở tư thế đứng trước, rồi xem ngắm, bắn hoặc trúng đòn, chuyển động của món và cả hai hướng. Với phần đầu, thử ít nhất bộ đang bị lỗi và một bộ tiêu biểu có kiểu tóc hoặc mũ khác. Kiểm tra vùng tiếp xúc, xuyên lớp, viền alpha và độ đọc ở kích thước chơi.
+- Avatar: mặc, tháo, tải lại hồ sơ ở cả hai giới, xem Túi, Nhân vật, Phòng, Cửa hàng ở 960×540 và 640×360. Chạy `tests/avatar_stage.gd`.
+- Trận Model B: dùng cùng bộ đồ trên preview và trong trận. So với concept ở tư thế đứng trước, rồi xem ngắm, bắn hoặc trúng đòn, chuyển động của món và cả hai hướng. Với phần đầu, thử ít nhất bộ đang bị lỗi và một bộ tiêu biểu có kiểu tóc hoặc mũ khác. Kiểm tra vùng tiếp xúc, xuyên lớp, viền alpha và độ đọc ở kích thước chơi.
 - Chạy `godot --headless --path . --script res://tests/avatar_layers.gd` khi đổi rig, lớp hoặc điểm neo. Nếu thêm kiểm thử độ khớp, lấy mốc hoặc độ chênh kỳ vọng từ ảnh đã duyệt độc lập với `anchor` đang kiểm tra. Ảnh dựng ở tư thế hoặc tỷ lệ khác cần có cùng mốc để đối chiếu.
 - Với đổi preview, chạy `godot --headless --path . --script res://tests/avatar_stage.gd`; với phần hiển thị trận, chạy `tests/ui_smoke_battle.gd`. Kiểm tra bản render 960×540, 640×360. Dùng `tools/capture-avatar-sheet.sh` khi cần duyệt nhiều món hoặc tư thế cùng lúc. Giữ ID trang bị, hồ sơ, va chạm và điểm phóng đạn theo phạm vi đã duyệt.

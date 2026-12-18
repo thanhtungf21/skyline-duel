@@ -78,7 +78,7 @@ Tay và chân nữ có độ dài khác nam, nên mỗi Áo khóa theo một gi�
   - **Admin là người dùng.** Duyệt ở cổng A trên tờ `hop-va-neo.png`, xác nhận lại ở cổng B trên ảnh Godot.
   - Món phải trình kèm ảnh phối với tóc dài và nón rộng nhất đang bán, và ghi rõ phần nào lấn.
   - Khi duyệt, ghi món vào bảng dưới **và** vào danh sách `approved` của [`art/equipment/nv1/fit.json`](../../art/equipment/nv1/fit.json) theo `item_id`. Hai nơi phải khớp nhau.
-- **Set không theo mục này** (người dùng chốt 2026-12-18): Set vẽ trọn cả đầu và thân, nên được lấn vùng đầu tự do. Set qua hai cổng duyệt avatar là đạt, không cần duyệt ngoại lệ hay ghi vào bảng.
+- **Set không theo quy chuẩn này** (người dùng chốt 2026-12-18): Set là nhân vật trọn vẹn vẽ riêng (đầu, mặt, mắt, tóc, trang phục), không theo khung V3, neo đầu hay hộp ô. Đầu và thân không cần giữ bố cục đứng, đầu được dời, nghiêng, xoay theo dáng. Chỉ giữ canvas 1200 × 1800, điểm chạm đất y1560 và cỡ đầu bằng bộ mặc định ±10%. Hình trận của Set thiết kế riêng theo concept, vẫn theo rig trận. [Thiết kế Set](set-idol-va-cau-thu.md)
 - **Kiểm bằng script.** `tools/fit_check.py` báo FAIL khi Áo lấn vùng đầu hoặc ra ngoài hộp mà không có trong `approved`:
 
   ```bash
@@ -199,4 +199,4 @@ Quy ước (người dùng chốt 2026-12-18): **vẽ theo tọa độ nguồn V
 ## Còn mở
 
 1. Màu nét theo vật liệu mới là quy tắc bằng lời. Cần đo màu nét trung bình theo da, tóc, vải trên V3 nếu muốn kiểm bằng script.
-2. Viết lại [style-lock](../skills/skyline-equipment-art/prompts/style-lock.md) theo mục 3 và 4 khi tới NV3.
+2. ~~Viết lại style-lock theo mục 3 và 4.~~ Xong 2026-12-18: [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md), mẫu [Áo](../skills/skyline-equipment-art/prompts/outfit.md), [Tóc, Nón, Kính](../skills/skyline-equipment-art/prompts/accessory.md) và [mẫu brief](../workflow/brief-tai-san-hinh.md) đã trỏ về trang này.

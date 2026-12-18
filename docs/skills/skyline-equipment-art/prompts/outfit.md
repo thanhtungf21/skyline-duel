@@ -1,79 +1,99 @@
-# Mẫu: tạo hoặc sửa áo
+# Mẫu: tạo hoặc sửa Áo
 
-Áo ở Skyline Duel là áo **trọn thân**: một sprite thay cả thân, gồm hai vai và khớp tay. Dùng cùng [khóa phong cách](style-lock.md).
+Áo ở avatar chibi v2 là **toàn bộ trang phục từ cổ xuống**: áo, quần hoặc váy, giày, cùng đồ cầm theo bộ. Không có ô Quần, ô Giày riêng. Vẽ chính diện trên canvas 1200 × 1800 theo [quy chuẩn thiết kế](../../../design/chibi-v2-quy-chuan.md), dùng [khóa phong cách](style-lock.md#món-avatar-chibi-v2-áo-nón-kính-tóc-mặt-mắt-cánh-set).
+
+Set **không** theo mẫu này: Set là một nhân vật trọn vẹn vẽ riêng, không theo khung mẫu và không đổi theo giới người chơi. Xem [bảng cơ chế từng loại món](../co-che-loai-mon.md) và [thiết kế Set](../../../design/set-idol-va-cau-thu.md).
 
 ## Brief cần có
 
 | Mục | Ví dụ | Mặc định nếu thiếu |
 | --- | --- | --- |
 | Tên và `item_id` | Áo Phi công Rêu, `shirt_moss` | Hỏi |
-| Bộ | nam hoặc nữ | Nam |
-| Màu chủ đạo, phụ | xanh rêu, viền kem | Hỏi |
-| Chi tiết | cầu vai, túi ngực, cổ đứng, huy hiệu | Ít chi tiết, đọc được ở 640×360 |
-| Chỉ số | `defence: 12` | Chỉ cộng một chỉ số, theo mốc áo hiện có trong `catalog.json` |
-| Giá bán | 150 | Theo áo cùng bậc |
+| Giới vẽ gốc (`designed_for`) | nam | Nam. Món vẫn mặc được ở cả hai giới, chỉ chỉnh bề ngang theo thân |
+| Màu chủ đạo, phụ | xanh rêu, viền kem | Hỏi. Tối đa ba mảng màu chính |
+| Chi tiết | cầu vai, túi ngực, cổ đứng, huy hiệu cánh vàng | Ít chi tiết, mỗi chi tiết cần nhận ra ≥54 px canvas |
+| Dáng và đồ cầm theo bộ | đứng thẳng; ôm mũ bảo hiểm | Đứng thẳng như thân NV0e, không đồ cầm |
+| Lấn vùng đầu? | tay giơ cao cạnh mặt | Không. Có thì cần người dùng duyệt riêng món |
+| Loại món | `cosmetic` (chỉ ngoại hình) hoặc đồ chỉ số | `cosmetic` |
+| Giá bán | 150 | Theo Áo cùng bậc trong `offers` |
+
+## Luật vẽ
+
+Đọc đủ mục 1, 2 và 6 của [quy chuẩn](../../../design/chibi-v2-quy-chuan.md). Tóm tắt:
+
+- Không dời đầu. Đầu, mặt, mắt của NV0e giữ đúng từng pixel.
+- Áo nằm gọn trong hộp (20, 716, 1160, 1024). Tay và đồ cầm không vào vùng đầu (310, 175, 580, 551). Chỉ mép cổ áo được chồng lên vùng (542, 716, 116, 38).
+- Có đoạn cổ dài ít nhất 18 px khuất sau cằm, để bước xuất hướng A kéo cổ lên mà không hở.
+- Dáng tùy ý, nhưng độ dài thật của mỗi đốt tay chân giữ theo bảng 2.2. Đồ dày được phồng ra ngoài bề ngang thân ở bảng 2.3, không bó vào trong.
+- Không vẽ phụ kiện gắn ngực, hông hay tay như một ô riêng. Không vẽ Nón, Kính, Tóc vào ảnh Áo.
+- Chỉ vẽ chính diện. Bản trận chưa làm: món mới khai báo `avatar_only`, trong trận nhân vật mặc bộ dự phòng tới khi [MB-23](../../../plan/sd-11-mb23-nhan-vat-tran.md) có nhân vật trận mới.
 
 ## Cổng A phải trình
 
-Theo [hai cổng duyệt](../../../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Một lần trình có đủ các tờ dưới. Không trình riêng một hình áo đứng.
+Theo [hai cổng duyệt](../../../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau). Thư mục `out/<item_id>/concept/`. Một lần trình có đủ các tờ:
 
 | Tờ | Nội dung |
 | --- | --- |
-| `<id>-cam.png` | Áo trên ma-nơ-canh `fit/body_hold.png` (thân, bắp tay, cẳng tay ở đúng chỗ trong tờ): thấy rõ cổ, hai vai, khuỷu. Thêm một bản ghép có vũ khí. |
-| `<id>-nam-bo-0.png`, `-1`, `-2` | Áo trên ma-nơ-canh `fit/body_ground_0.png`, `_1`, `_2`: mỗi khung nằm và bò một ảnh, không vẽ cả dải |
-| `<id>-dung.png` | Áo nhìn thẳng trên ma-nơ-canh `body_front` (đầu B2, khung 1705×2150): cằm đè cổ áo, đế giày y 1787 (D1.3), rộng kể cả tay ≤ 0,7 bề ngang đầu. Dùng cho sảnh, Túi, phòng, HUD |
-| `<id>-ghep.png` | Áo ghép cùng đầu, 2 bộ phối (một có mũ, một không), nhìn cả hai hướng. Đặt cạnh áo hiện có cùng bậc. |
-| `<id>-nho.png` | Cùng các khung trên thu về đúng cỡ 960×540 và 640×360 trên nền sân |
+| `so-cu-moi.png` | Chỉ khi sửa món cũ: bản hiện tại (chụp bằng `captures/2026-12-18/a2/chup.gd`) cạnh bản đề xuất, cùng cỡ |
+| `ghep-nam.png`, `ghep-nu.png` | Áo chồng 1:1 lên NV0e V3 từng giới, đầu và tóc mặc định giữ nguyên |
+| `phoi.png` | Áo phối với tóc dài nữ và nón rộng nhất đang có |
+| `hop-va-neo.png` | Mặt nạ alpha ≥128 vẽ đè hộp Áo, vùng đầu, vùng cổ và các khớp ở bảng 2.1, bằng script PIL |
+| `thu-nho.png` | Thu về 1/12 (960 × 540) và 1/18 (640 × 360) theo nearest |
 
-Nhãn cổ, vai, hông, đế giày vẽ đè bằng script. Nếu là sửa áo cũ, thêm bản hiện tại cạnh bản đề xuất ở mỗi tờ.
+Kiểm trước khi trình (ghi số vào `GHI-CHU-CONG-A.md`):
+
+- `python3 tools/fit_check.py <mặt-nạ-nguồn.png> --fit art/equipment/nv1/fit.json --kind ao --item-id <item_id>` báo OK.
+- `python3 tools/measure_line_width.py <png>`: mỗi nhóm lệch trung vị ≤2 px so với quy chuẩn mục 3.
+- Độ dài đốt chi đo trên ảnh, lệch ≤12 px so với bảng 2.2.
+- Lớp đầu trùng V3 theo từng pixel.
+
+Nhãn, thước, tọa độ vẽ đè bằng script, không để AI vẽ chữ số. Ghi prompt vào `out/PROMPTS.md`.
 
 ## Prompt tạo ảnh
 
-```
-<dán khóa phong cách>
-Áo trọn thân cho nhân vật <nam/nữ>, đứng thẳng, hai tay buông dọc thân, ba phần tư quay phải.
-Màu chủ đạo <màu>, viền <màu>. Chi tiết: <liệt kê>.
-Giữ nguyên hai vai, cổ và khớp tay cùng vị trí và độ rộng như áo tham chiếu.
-Không mũ, không kính, không vũ khí.
-```
-
-## Phong cách B: vẽ trên ma-nơ-canh
-
-Đính kèm ma-nơ-canh thân đúng tư thế. Các mốc hiện dùng lấy từ `equipment/style_b_art.gd`, đo từ góc trên trái của tờ gốc:
-
-| Khung | Ma-nơ-canh | Mốc cần giữ khi tạo ảnh |
-| --- | --- | --- |
-| Nằm, bò | `fit/body_ground_0.png`, `_1`, `_2` | Thân nằm trọn trong khung xanh, đế trên đường xanh lá, cổ áo chạm mép đầu (xem `-guide.png`) |
-| Cầm | `fit/body_hold.png` | Như trên; vai, khuỷu, cổ tay ở các chấm cam |
-| Đứng thẳng | `fit/body_front.png` | Khung 1705×2150, cằm y=1222, đường đế y=1787 |
-
-Đưa imagegen **một ma-nơ-canh mỗi lần**, kèm ảnh `-guide.png` cùng tên để thấy khung và mốc. Đầu B trên ma-nơ-canh là mốc cố định: giữ nguyên đầu, chỉ vẽ áo lên thân xám. Thêm vào prompt: “Paint the outfit on the grey body of the supplied canvas. Keep the bald head, the canvas size and every pixel outside the body unchanged. Keep the whole body inside the blue frame; the feet stay on the green line.” Nếu thân dài hơn khung, sinh lại; không thu nhỏ hay nén sau.
-
-Đưa ảnh vào game theo [thân nằm và thân cầm](../../../design/body-size-chuan.md#thân-nằm-và-thân-cầm-mb-17): `align_to_mannequin.py` → `pack_body_sheet.py extract` → `fit_check.py` → `pack_body_sheet.py pack`. `fit_check.py --kind outfit_front` kiểm khung chính diện.
-
-Áo có thể che hoặc để lộ các phần của ma-nơ-canh theo thiết kế; đánh giá độ khớp và chuyển động theo ma-nơ-canh, không áp đặt phải lộ bộ phận cụ thể.
-
-## Prompt sửa áo đang có
+Đính kèm thân NV0e V3 đúng giới (`than-NV0d-*.png` hoặc `ghep-lai-*.png`) và một Áo đã duyệt làm mẫu nét ([danh sách ở khóa phong cách](style-lock.md#món-avatar-chibi-v2-áo-nón-kính-tóc-mặt-mắt-cánh-set)).
 
 ```
-Dùng skill skyline-equipment-art. Sửa áo "<item_id>".
-Vấn đề: <vai lệch khi ngắm, cổ hở đầu, viền alpha, xuyên lớp, màu tối ...>.
-Tư thế và hướng gặp lỗi: <đứng/ngắm/bắn/bò, trái/phải>.
-Chụp bản render hiện tại đúng tư thế đó, tìm nguyên nhân, đề xuất cách sửa rồi chờ duyệt.
+<dán khóa phong cách chibi v2>
+Vẽ trang phục mới lên thân nhân vật <nam/nữ> ở Image 1, nhìn thẳng chính diện, <dáng>.
+Trang phục gồm <áo>, <quần hoặc váy>, <giày>. Màu chủ đạo <màu>, phụ <màu>. Chi tiết: <liệt kê>.
+Giữ nguyên đầu, mặt, tóc, cổ phía trên cổ áo và kích thước canvas.
+Toàn bộ trang phục nằm trong hộp x 20–1180, y 716–1740. Tay không đưa lên quá cằm.
+Cổ áo ôm cổ, phần cổ dưới cằm vẫn liền.
+Không nón, không kính, không vũ khí.
 ```
+
+## Prompt sửa Áo đang có
+
+```
+Dùng skill skyline-equipment-art. Sửa Áo "<item_id>" theo quy chuẩn chibi v2.
+Vấn đề: <cổ hở, vai thò, lấn vùng đầu, nét mảnh, màu tối ...>.
+Chụp bản hiện tại ở Túi và Phòng bằng captures/2026-12-18/a2/chup.gd, tìm nguyên nhân, đề xuất cách sửa rồi chờ duyệt.
+```
+
+## Cổng B · Bản nháp ingame
+
+Thư mục `out/<item_id>/ingame/`. Chỉ làm khi cổng A của món đó đã duyệt.
+
+- Lớp PNG nền trong suốt, tên `ao-nam.png`, `ao-nu.png`.
+- Xuất qua bước hướng A bằng [`xuat-nv1.py`](../../../../captures/2026-12-17/chibi-v2/out/nv1/cong-b/xuat-nv1.py) hoặc bản chép mở rộng như [`xuat-cong-b.py` của R1](../../../../captures/2026-12-18/chibi-v2-rework/out/r1/xuat-cong-b.py), kèm `layers.json` cùng gốc tọa độ với `art/equipment/nv1/layers.json`.
+- `fit_check.py --kind ao_xuat_nam` hoặc `ao_xuat_nu` kèm `--layers` trên lớp đã xuất phải OK ([lệnh ở quy chuẩn 2.4](../../../design/chibi-v2-quy-chuan.md#24-vùng-vẽ-áo-và-vùng-cấm-chốt)). Dán kết quả vào ghi chú.
+- Icon Túi và Cửa hàng 192 × 192.
+- Ảnh Godot Túi, thẻ Nhân vật, ghế Phòng, Cửa hàng ở 960 × 540 và 640 × 360 trên [màn hình ảo](../../../workflow/screen-capture.md), chạy với `XDG_DATA_HOME="$(mktemp -d)"` để không đổi hồ sơ thật.
+- `GHI-CHU-INGAME.md`: số đo, chỗ lệch so với concept, việc cần làm khi tích hợp. Mẫu: [Áo Phi công R1](../../../../captures/2026-12-18/chibi-v2-rework/out/r1/shirt_pilot/ingame/GHI-CHU-INGAME.md).
 
 ## Nơi khai báo khi tích hợp
 
-Sau khi preview được duyệt:
+Sau khi cổng B được duyệt:
 
-1. Ảnh vào `art/equipment/` (cùng sheet `outfits_male.png`, hoặc tệp riêng như `outfit_male_pilot_battle.png`). Tờ `outfits_female.png` đã vào lưu trữ ở SD-11 MB-22 A3, không thêm ảnh vào đó.
-2. Mục `art` trong `equipment/catalog.json`: sao một áo cùng bộ làm khuôn, đổi `region`, `anchor`, `scale`, `neck`, `shoulder`, `hand`, `pivot` và các đa giác `back`, `head`, `arm`, `far_arm`. Đo `anchor` theo [công thức trong skill](../SKILL.md#đặt-món-theo-mẫu-thiết-kế).
-3. Món trong nhóm `shirt`, và `offers` nếu bán ở cửa hàng. Nếu áo thuộc Set gồm nhiều mảnh, kiểm tra `Wardrobe.parts` ở `equipment/wardrobe_art.gd`.
-4. `ARMOR_KITS` trong `equipment/catalog.gd` và `SETS` trong `equipment/profile_avatar_art.gd` khi áo cần ánh xạ sang bộ nhân vật.
+1. Lớp vào `art/equipment/nv1/` (`<khóa>.png` hoặc `male_<khóa>.png`, `female_<khóa>.png`, icon `<khóa>_icon.png`), bật mipmap trong `.import`, và thêm gốc tọa độ vào `art/equipment/nv1/layers.json`.
+2. Món mới: mục trong nhóm `shirt` của `equipment/catalog.json` với `avatar_only: true`, `avatar_layer: "<khóa>"`, `designed_for`. Mẫu: `shirt_nv1_rider`. Thêm `offers` nếu bán.
+3. Vẽ lại món cũ còn giữ chỉ số hoặc hình trận Model B: giữ `item_id`, thêm id vào `NV_ART` trong `equipment/nv1_avatar.gd`. Mẫu: `shirt_pilot` (commit A6).
+4. Áo lấn vùng đầu đã được duyệt: thêm `item_id` vào `approved` của `art/equipment/nv1/fit.json` và bảng ngoại lệ ở quy chuẩn 2.4.
 5. Tăng `catalog_revision`.
 
 ## Nghiệm thu
 
-- Hai vai khớp bản ghép đã duyệt khi ẩn vũ khí.
-- Thử với ít nhất hai bộ phối khác nhau (một có mũ, một không) và cả hai hướng.
-- `tests/avatar_layers.gd` và `tests/avatar_stage.gd`, `tests/ui_smoke_battle.gd --fixed-fps 60` đạt, render 960×540 và 640×360 đã xem.
+- Mặc, tháo, tải lại hồ sơ ở cả hai giới. Thử với ít nhất một tóc dài và một nón.
+- `godot --headless --path . --script res://tests/avatar_stage.gd` đạt. Vào trận thử một ván: nhân vật mặc bộ dự phòng, không lỗi.
+- Render 960 × 540 và 640 × 360 ở Túi, Nhân vật, Phòng, Cửa hàng đã xem.

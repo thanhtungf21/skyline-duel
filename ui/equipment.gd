@@ -11,7 +11,6 @@ const Rig = preload("res://equipment/avatar_rig.gd")
 const GearRank = preload("res://equipment/gear_rank.gd")
 const Stage = preload("res://equipment/figure_stage.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
-const CombatGallery = preload("res://ui/combat_item_gallery.gd")
 const Gate = preload("res://ui/feature_gate.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const BagConfirm = preload("res://ui/bag_confirm.gd")
@@ -105,7 +104,7 @@ const BAG_TILE := Vector2(37, 37)
 ## Floating item menu beside the chosen grid cell.
 const DETAIL_SIZE := Vector2(268, 206)
 ## Totals in the Gunny order: two columns, Tấn công and Nhanh nhẹn on top, Phòng thủ and May mắn under.
-const TOTAL_STATS := [["attack", "Tấn công"], ["agility", "Nhanh\nnhẹn"], ["defence", "Phòng thủ"], ["luck", "May mắn"]]
+const TOTAL_STATS := [["attack", "Tấn công"], ["agility", "Nhanh nhẹn"], ["defence", "Phòng thủ"], ["luck", "May mắn"]]
 const STAT_HELP := {"attack": "Tăng sát thương mỗi phát bắn.", "defence": "Giảm sát thương nhận và cộng HP tối đa.",
 	"agility": "Thêm Thể lực mỗi lượt, giúp giành lượt đầu.", "luck": "Tăng tỷ lệ và sát thương chí mạng."}
 ## Glossy bars on the right of the stats plate. Chí mạng lives in the May mắn tooltip (2026-12-10).
@@ -138,8 +137,25 @@ const CAPTION := Color("#fff3d6")
 const CAPTION_EDGE := Color("#6b451a")
 const TIP_FILL := Color(0.15, 0.09, 0.04, 0.96)
 const TILE_GAP := 3
-## Left edge of the derived bars on the totals plate.
-const PLATE_SPLIT := 196.0
+## Totals plate grid (2026-12-18), measured on Baloo ExtraBold: "Nhanh nhẹn" at 11 px is 59 px wide,
+## "Giảm sát thương" 80 px, four digits at 13 px 30 px. Cells are caption + 4 + value box.
+const STAT_CAPTION_W := 60.0
+const STAT_BOX := Vector2(42, 24)
+const STAT_CELL := STAT_CAPTION_W + 4.0 + 42.0
+const STAT_X0 := 8.0
+const STAT_COL_GAP := 6.0
+## Dashed divider; the derived bars start 6 px to its right.
+const PLATE_SPLIT := STAT_X0 + 2 * STAT_CELL + STAT_COL_GAP + 5.0
+const BAR_H := 16.0
+const BAR_GAP := 3.0
+## EXP and Lực chiến row: bottom edge level with the Ẩn block.
+const POWER_ROW_Y := 349.0
+const POWER_ROW_H := 18.0
+const POWER_FILL := Color("#c98a1e")
+const POWER_EDGE := Color("#5a2a04")
+## Preview colours on the dark value boxes (BAG_UP and BAG_DOWN are for light paper).
+const UP_LIGHT := Color("#9cf07a")
+const DOWN_LIGHT := Color("#ff9a84")
 
 
 var bag_tab := "gear"
@@ -508,8 +524,9 @@ func _build_fitting() -> void:
 	for slot: String in FIT_SLOTS:
 		slots.append(images[slot])
 
-	# EXP bar and Lực chiến on one row, as Gunny's "EXP … LC:".
-	xp_meter = UI.meter(panel, _c(22, 323, 150, 337), BAG_GOLD)
+	# EXP bar and Lực chiến on one row (2026-12-18 grid): both as tall as the Ẩn block's lower edge, the
+	# full word "Lực chiến" and a gold box, since it is the sheet's headline number.
+	xp_meter = UI.meter(panel, Rect2(24, POWER_ROW_Y, 112, POWER_ROW_H), BAG_GOLD)
 	xp_meter.mouse_filter = Control.MOUSE_FILTER_STOP
 	xp_meter.add_theme_stylebox_override("background", K.box(EXP_BAR, Color("#1c1a1b"), 5, 1))
 	var fill := K.box(BAG_GOLD, Color.TRANSPARENT, 5, 0)
@@ -517,48 +534,54 @@ func _build_fitting() -> void:
 	xp_meter.add_theme_stylebox_override("fill", fill)
 	xp_meter.draw.connect(func() -> void:
 		xp_meter.draw_rect(Rect2(4, 2, xp_meter.size.x - 8, 3), Color(1, 1, 1, 0.14)))
-	var exp_name := K.text(xp_meter, Rect2(6, 0, 30, xp_meter.size.y), "EXP", 10, Color("#f1e7cf"))
-	K.outline_text(exp_name, Color("#1c1a1b"), 3)
-	xp_percent = K.text(xp_meter, Rect2(30, 0, xp_meter.size.x - 36, xp_meter.size.y), "", 10, Color("#f1e7cf"))
-	xp_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	K.outline_text(xp_percent, Color("#1c1a1b"), 3)
-	var power_name := _caption(panel, _c(151, 319, 181, 341), "LC:", Color("#f0c040"), Color("#7a1d0a"), 13)
-	power_name.tooltip_text = "Lực chiến"
-	var power_box := K.panel(panel, _c(182, 323, 258, 337), K.box(Color("#6e6a5a"), Color("#3e3a2e"), 5, 1))
+	var exp_name := _cell_text(xp_meter, 6, 30, "EXP", 10, Color("#f1e7cf"), Color("#1c1a1b"))
+	exp_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	xp_percent = _cell_text(xp_meter, 30, xp_meter.size.x - 36, "", 10, Color("#f1e7cf"), Color("#1c1a1b"))
+	var power_name := _caption(panel, Rect2(140, POWER_ROW_Y, 56, POWER_ROW_H), "Lực chiến", BAG_GOLD, Color("#6a2a08"), 12)
+	power_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var power_box := K.panel(panel, Rect2(198, POWER_ROW_Y, 83, POWER_ROW_H), K.box(POWER_FILL, POWER_EDGE, 5, 1))
 	power_box.mouse_filter = Control.MOUSE_FILTER_STOP
-	power_label = K.text(power_box, Rect2(Vector2.ZERO, power_box.size), "", 12, S.WHITE)
-	power_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	K.outline_text(power_label, Color("#2a1a08"), 3)
+	power_label = _cell_text(power_box, 0, power_box.size.x, "", 14, S.WHITE, POWER_EDGE)
 	power_label.set_meta("caption", power_name)
-	power_delta = K.text(panel, _c(182, 311, 258, 323), "", 10, BAG_UP)
+	power_delta = _cell_text(power_box, 0, power_box.size.x - 5, "", 10, UP_LIGHT, POWER_EDGE)
 	power_delta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-	# Totals plate: olive paper, cream inner line, a dashed divider, captions outlined in brown.
+	# Totals plate: olive paper, cream inner line, a dashed divider. Left, a 2×2 table: caption column
+	# (one line, left edge shared), then a value box wide enough for four digits and an arrow. Right,
+	# four bars with the caption inside on the left and the value on the right.
 	var plate := K.panel(panel, _c(20, 340, 355, 418), K.box(PLATE_FILL, PLATE_EDGE, 7, 2))
 	plate.draw.connect(_draw_stat_plate.bind(plate))
 	stat_values.clear()
 	stat_deltas.clear()
 	derived_values.clear()
+	var row_gap := (plate.size.y - 2 * STAT_BOX.y) / 3.0
 	for index in range(TOTAL_STATS.size()):
 		var key: String = TOTAL_STATS[index][0]
-		var at := Vector2(6 + (index % 2) * 94, 12 + (index / 2) * 36)
-		var name := _caption(plate, Rect2(at, Vector2(53, 26)), TOTAL_STATS[index][1], CAPTION, CAPTION_EDGE, 11)
-		var box := K.panel(plate, Rect2(at + Vector2(55, 1), Vector2(36, 24)), K.box(BOX_FILL, BOX_TOP, 4, 1))
+		var at := Vector2(STAT_X0 + (index % 2) * (STAT_CELL + STAT_COL_GAP), roundf(row_gap + (index / 2) * (STAT_BOX.y + row_gap)))
+		var name := _caption(plate, Rect2(at, Vector2(STAT_CAPTION_W, STAT_BOX.y)), TOTAL_STATS[index][1], CAPTION, CAPTION_EDGE, 11)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var box := K.panel(plate, Rect2(at + Vector2(STAT_CAPTION_W + 4, 0), STAT_BOX), K.box(BOX_FILL, BOX_TOP, 4, 1))
+		box.mouse_filter = Control.MOUSE_FILTER_STOP
 		box.draw.connect(_draw_value_box.bind(box))
-		var value := _outlined_value(box, 13)
+		var value := _cell_text(box, 0, box.size.x, "", 13, S.WHITE, Color("#2a1a08"))
 		value.set_meta("caption", name)
 		stat_values[key] = value
-		var delta := K.text(plate, Rect2(box.position + Vector2(-4, -12), Vector2(box.size.x + 4, 12)), "", 10, BAG_UP)
-		delta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		# Preview arrow in the box's right edge; the number moves left to make room (_place_arrow).
+		var delta := _cell_text(box, box.size.x - 11, 9, "", 10, UP_LIGHT, Color("#2a1a08"))
 		stat_deltas[key] = delta
+	var bar_x := PLATE_SPLIT + 6
+	var bar_w := plate.size.x - bar_x - 8
+	var bar_top := (plate.size.y - DERIVED.size() * BAR_H - (DERIVED.size() - 1) * BAR_GAP) / 2.0
 	for index in range(DERIVED.size()):
 		var key: String = DERIVED[index][0]
-		var y := 6.0 + index * 19.0
-		var name := _caption(plate, Rect2(PLATE_SPLIT + 2, y - 2, 82, 19), DERIVED[index][1], CAPTION, CAPTION_EDGE, 10)
 		var color: Color = DERIVED[index][2]
-		var bar := K.panel(plate, Rect2(PLATE_SPLIT + 88, y, plate.size.x - PLATE_SPLIT - 96, 15), K.box(color, color.darkened(0.55), 5, 1))
+		var bar := K.panel(plate, Rect2(bar_x, roundf(bar_top + index * (BAR_H + BAR_GAP)), bar_w, BAR_H), K.box(color, color.darkened(0.55), 5, 1))
 		bar.draw.connect(_draw_gloss_bar.bind(bar, color))
-		var value := _outlined_value(bar, 11)
+		var name := _cell_text(bar, 6, bar_w - 12, DERIVED[index][1], 11, S.WHITE, color.darkened(0.6))
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		name.mouse_filter = Control.MOUSE_FILTER_STOP
+		var value := _cell_text(bar, 6, bar_w - 12, "", 11, S.WHITE, color.darkened(0.6))
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.set_meta("caption", name)
 		derived_values[key] = value
 
@@ -735,34 +758,65 @@ func _draw_slot_body(tile: Control, slot: String, locked := false) -> void:
 		SlotGlyphs.draw(tile, slot, centre, GLYPH_LIGHT)
 
 
-## Outlined bold caption, right-aligned, one or two lines like Gunny's stat labels.
+## Outlined bold caption on one line, vertically centred on the font's real height (_center_y).
 func _caption(parent: Control, bounds: Rect2, text: String, fill := CAPTION, edge := CAPTION_EDGE, points := 13) -> Label:
 	var label := S.label(parent, bounds, text, points, fill)
 	label.add_theme_font_override("font", _bold())
 	label.add_theme_constant_override("outline_size", 4 if points < 13 else 5)
 	label.add_theme_color_override("font_outline_color", edge)
-	label.add_theme_constant_override("line_spacing", -6 if points < 13 else -7)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_center_y(label, bounds.size.y)
+	label.position.y += bounds.position.y
 	return label
 
 
-func _outlined_value(parent: Control, points: int) -> Label:
-	var label := S.label(parent, Rect2(Vector2.ZERO, parent.size), "", points, S.WHITE)
+## Outlined bold text across [x, x + width] of `parent`, centred both ways. Its height is the font's
+## line height and it is moved up to sit centred, since a Label shorter than its font grows downward.
+func _cell_text(parent: Control, x: float, width: float, text: String, points: int, fill: Color, edge: Color) -> Label:
+	var label := S.label(parent, Rect2(x, 0, width, parent.size.y), text, points, fill)
 	label.add_theme_font_override("font", _bold())
 	label.add_theme_constant_override("outline_size", 3 if points < 13 else 4)
-	label.add_theme_color_override("font_outline_color", Color("#2a1a08"))
+	label.add_theme_color_override("font_outline_color", edge)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_center_y(label, parent.size.y)
 	return label
 
 
+func _center_y(label: Label, height: float) -> void:
+	var line := label.get_theme_font("font").get_height(label.get_theme_font_size("font_size"))
+	label.size.y = maxf(height, line)
+	label.position.y = roundf((height - label.size.y) * 0.5)
+
+
+## Tints a total for the chosen garment and makes room for its arrow: the number stays centred in
+## the part of the box the arrow leaves free.
+func _tint_preview(value: Label, arrow: Label, change: int) -> void:
+	var tone := UP_LIGHT if change > 0 else DOWN_LIGHT
+	value.add_theme_color_override("font_color", S.WHITE if change == 0 else tone)
+	arrow.add_theme_color_override("font_color", tone)
+	var box := value.get_parent() as Control
+	var room := 0.0
+	if not arrow.text.is_empty():
+		room = arrow.get_theme_font("font").get_string_size(arrow.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			arrow.get_theme_font_size("font_size")).x + 5.0
+	value.size.x = box.size.x - room
+	value.position.x = 2.0 if room > 0.0 else 0.0
+
+
+## "Nếu mặc: 38 → 280 (+242)" under a tooltip, or nothing when the chosen item changes nothing.
+static func _preview_line(now: int, after: int) -> String:
+	return "" if now == after else "\nNếu mặc: %d → %d (%+d)" % [now, after, after - now]
+
+
+## Baloo is already ExtraBold: only a light extra weight (0.8 smeared the captions at 960 px).
 func _bold() -> FontVariation:
 	if bold_font == null:
 		bold_font = FontVariation.new()
 		bold_font.base_font = K.FONT
-		bold_font.variation_embolden = 0.8
+		bold_font.variation_embolden = 0.3
 	return bold_font
 
 
@@ -770,7 +824,7 @@ func _draw_stat_plate(plate: Control) -> void:
 	var line := K.box(Color.TRANSPARENT, PLATE_LINE, 5, 1)
 	line.draw_center = false
 	plate.draw_style_box(line, Rect2(Vector2(3, 3), plate.size - Vector2(6, 6)))
-	var x := PLATE_SPLIT - 4
+	var x := PLATE_SPLIT
 	plate.draw_dashed_line(Vector2(x, 10), Vector2(x, plate.size.y - 10), Color("#8a7444"), 1.0, 3.0)
 	plate.draw_dashed_line(Vector2(x + 1, 10), Vector2(x + 1, plate.size.y - 10), Color("#d8c08a"), 1.0, 3.0)
 
@@ -813,18 +867,23 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 	xp_meter.tooltip_text = "KN tối đa" if progress.y == 0 else "KN %d / %d" % [progress.x, progress.y]
 	var stats: Dictionary = summary.stats
 	var combat: Dictionary = summary.combat
+	# While a garment is chosen, each box shows the total it would give, tinted up or down, with an
+	# arrow in its right edge (Lực chiến also shows the step); the tooltip spells out before → after.
 	var power_change := int(next.power) - int(summary.power)
-	power_label.text = str(summary.power)
+	power_label.text = str(next.power)
 	power_delta.text = "" if power_change == 0 else ("▲%d" % power_change if power_change > 0 else "▼%d" % -power_change)
-	power_delta.add_theme_color_override("font_color", BAG_UP if power_change > 0 else BAG_DOWN)
-	power_label.get_meta("caption").tooltip_text = "Lực chiến của bộ đang mặc, tính từ chỉ số, sát thương vũ khí, Hộ giáp và HP.\nChỉ để so sánh: Phòng Công bằng không dùng."
+	_tint_preview(power_label, power_delta, power_change)
+	# Light green or red is hard to read on the gold box: the step beside it carries the colour.
+	power_label.add_theme_color_override("font_color", S.WHITE)
+	var power_tip := "Lực chiến của bộ đang mặc, tính từ chỉ số, sát thương vũ khí, Hộ giáp và HP.\nChỉ để so sánh: Phòng Công bằng không dùng."
+	power_label.get_meta("caption").tooltip_text = power_tip + _preview_line(int(summary.power), int(next.power))
 	power_label.get_parent().tooltip_text = power_label.get_meta("caption").tooltip_text
 	for entry: Array in TOTAL_STATS:
 		var key: String = entry[0]
 		var change := int(next.stats[key]) - int(stats[key])
-		stat_values[key].text = str(stats[key])
-		stat_deltas[key].text = "" if change == 0 else ("▲%d" % change if change > 0 else "▼%d" % -change)
-		stat_deltas[key].add_theme_color_override("font_color", BAG_UP if change > 0 else BAG_DOWN)
+		stat_values[key].text = str(next.stats[key])
+		stat_deltas[key].text = "" if change == 0 else ("▲" if change > 0 else "▼")
+		_tint_preview(stat_values[key], stat_deltas[key], change)
 		var parts := PackedStringArray()
 		for source: String in summary.sources:
 			var amount := int(summary.sources[source].get(key, 0))
@@ -836,7 +895,9 @@ func _refresh_fitting(demo_gear: Dictionary) -> void:
 		elif key == "luck":
 			help += "\nTỉ lệ chí mạng %d%% · Sát thương chí mạng ×%.2f." % [roundi(combat.crit * 100), combat.crit_mult]
 		var tip := "%s\n%s" % [help, " · ".join(parts) if not parts.is_empty() else "Chưa có nguồn cộng"]
+		tip += _preview_line(int(stats[key]), int(next.stats[key]))
 		stat_values[key].get_meta("caption").tooltip_text = tip
+		stat_values[key].get_parent().tooltip_text = tip
 	var shown := {
 		"damage": [str(combat.damage), "Sát thương gốc của vũ khí, nhân với Công ×%.2f khi bắn." % combat.attack_multiplier],
 		"max_hp": [str(combat.get("max_hp", MatchRules.MAX_HP)), "Theo cấp, Thủ và trang bị. Phòng Công bằng dùng HP %d." % MatchRules.MAX_HP],
@@ -1126,12 +1187,6 @@ func _results() -> PackedStringArray:
 		for id: String in Catalog.QUEST_ITEMS:
 			if Profile.owned_count(profile, id) > 0:
 				ids.append(id)
-		# Battle items close the tab as info cards: they are bought and used inside a match. Items still
-		# being designed stay out while ui/feature_gate.gd hides them.
-		var show_designs := Gate.state("design_items") != Gate.State.HIDDEN
-		for id: String in CombatGallery.ITEMS:
-			if show_designs or CombatGallery.in_match(id):
-				ids.append(id)
 		return ids
 	if bag_tab == "gear":
 		for id in Catalog.DEMO_WEAPONS:
@@ -1179,8 +1234,6 @@ func _sorted_ids(ids: PackedStringArray) -> PackedStringArray:
 
 
 func _definition(item_id: String) -> Dictionary:
-	if CombatGallery.ITEMS.has(item_id):
-		return CombatGallery.ITEMS[item_id]
 	if item_id == MATERIAL:
 		return {"name": "Mảnh kính", "kind": "material", "slot_type": "material", "group": "materials"}
 	var stone := Stones.item(item_id)
@@ -1377,16 +1430,6 @@ func _refresh_prop() -> void:
 	detail_compare.hide()
 	detail_value.show()
 	detail_note.show()
-	if definition.get("kind") == "combat_preview":
-		detail_name.text = definition.name
-		detail_name.add_theme_font_size_override("font_size", 17)
-		detail_type.text = definition.status
-		detail_value.text = "Thông tin đạo cụ trận"
-		detail_value.tooltip_text = ""
-		detail_note.text = definition.effect
-		detail_action.hide()
-		secondary_action.hide()
-		return
 	detail_name.text = definition.get("name", "Chưa chọn món")
 	detail_name.add_theme_font_size_override("font_size", 17)
 	var quest: bool = definition.get("kind") == "quest"
@@ -1637,10 +1680,7 @@ func _draw_card(card: Button, index: int) -> void:
 		return
 	var item_id := visible_ids[index]
 	var definition := _definition(item_id)
-	if definition.get("kind") == "combat_preview":
-		var icon: Texture2D = definition.icon
-		card.draw_texture_rect(icon, Rect2(Vector2(4, 3), card.size - Vector2(8, 6)), false)
-	elif definition.has("tier"):
+	if definition.has("tier"):
 		S.material(card, card.size * 0.5, minf(card.size.x, card.size.y) * 0.33, item_id, definition.color)
 		_draw_count(card, Stones.count(profile, item_id))
 	elif item_id == MATERIAL:

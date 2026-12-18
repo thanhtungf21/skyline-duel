@@ -70,12 +70,12 @@ Claude làm A, không giao Codex. Các chỗ còn bấm được hoặc giữ ch
 | Dock Nhiệm vụ, Bạn bè | Đã khóa | Dùng chung `Gate.lock` |
 | Túi, nút Danh hiệu | Bấm in "Danh hiệu sắp có." | Khóa bằng `_in_development` như tab trang (ổ khóa, ra khỏi vòng Tab) |
 | Túi, Xếp hạng, Hội, Chức vụ, Công trạng | "—" giữ chỗ | Ẩn (`profile_fields`), dải tên còn một hàng (Danh hiệu, tên) |
-| Túi, tab Đạo cụ | 25 thẻ, 11 thẻ "Đang thiết kế" | 14 thẻ có trong trận (`CombatGallery.in_match`); thẻ thiết kế ẩn (`design_items`) |
+| Túi, tab Đạo cụ | 25 thẻ đạo cụ trận, 11 thẻ "Đang thiết kế" | Bỏ hẳn (2026-12-18): đạo cụ trận mua ở Phòng chờ, dùng trên HUD, không nằm trong Túi. Xóa `ui/combat_item_gallery.gd` và cờ `design_items` |
 | Xưởng, Khảm nạm, Dát vàng | Mở bố cục xem trước mờ | Tab khóa bằng `Gate.lock`, `_switch` bỏ qua. Xóa `_build_inlay`, `_build_gild`, `_soon_*`, `INLAY_HOLES` |
 | Nút Admin | Chỉ có ở bản debug (`Admin.enabled()`) | Giữ nguyên |
 | Phòng chờ, ghế "Mời bạn vào" | Nhãn, không bấm được | Giữ nguyên |
 
-Mở một tính năng: đổi trạng thái trong `FEATURES` sang `OPEN` và nối hành động ở lối vào. Test: `ui_smoke` (cột phải khóa, công trình theo gate, tab Xưởng khóa, Danh hiệu khóa, không còn ô "—"), `combat_item_gallery`, `dock_pages`. Ảnh: `captures/2026-12-17/khoa-tinh-nang/` (không commit).
+Mở một tính năng: đổi trạng thái trong `FEATURES` sang `OPEN` và nối hành động ở lối vào. Test: `ui_smoke` (cột phải khóa, công trình theo gate, tab Xưởng khóa, Danh hiệu khóa, không còn ô "—"), `dock_pages`. Ảnh: `captures/2026-12-17/khoa-tinh-nang/` (không commit).
 
 ## Lộ trình C: đổi hướng art
 

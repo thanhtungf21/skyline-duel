@@ -77,7 +77,7 @@ Người dùng chốt ngày 2026-12-17, sau khi rà cổng A NV0 và NV0b vòng 
 | Avatar và trận: hai luật | Tư thế và hiệu ứng của avatar và trận khác nhau hoàn toàn (người dùng chốt 2026-12-17). **Avatar:** đủ chi tiết, mỗi Áo mang dáng riêng tùy ý, miễn đầu giữ chỗ và cỡ NV0d (nhìn thẳng) để Nón, Kính, Tóc, Mặt, Mắt chồng khít; tay, đạo cụ không lấn vùng đầu. **Trận:** đơn giản nhất, chỉ mang hình bóng và màu trang phục, tóc, nón (thay dễ); biểu cảm dùng bộ chung của trận; dáng theo rig trận; không mang đạo cụ dính Áo, hình dán. Bản trận làm sau |
 | Mặt (biểu cảm, hình xăm, khuyên…) | **Chỉ hiện ở avatar và chân dung**, không hiện trong trận. Không vẽ bản góc nghiêng |
 | Mắt (màu mắt, lông mày) | Hiện cả avatar và trận. Tròng mắt vẽ xám tách lớp để nhuộm màu; lông mày lớp riêng |
-| Set | **Vẽ trọn một lần, đưa nguyên vào avatar và trận.** Không xử lý mắt, không ghép Mặt, Mắt, Tóc, Nón, Kính, Áo của người chơi lên Set. Vũ khí vẫn hiện trong trận. **Cánh vẫn hiện sau Set**; ẩn hay hiện Cánh theo ô tích ẩn Cánh của người chơi trong Túi, độc lập với ô ẩn Set. Công tắc ẩn Set giữ như hiện tại |
+| Set | **Nhân vật trọn vẹn, thay hoàn toàn giao diện** (làm rõ 2026-12-18): đầu, mặt, mắt, tóc, trang phục vẽ riêng, không theo khung mẫu (đầu, thân tự do theo dáng, chỉ giữ cỡ đầu và điểm chạm đất), không đổi theo giới của người chơi; hình trận vẽ riêng theo concept, giữ rig trận. [Thiết kế Set](set-idol-va-cau-thu.md). **Vẽ trọn một lần, đưa nguyên vào avatar và trận.** Không xử lý mắt, không ghép Mặt, Mắt, Tóc, Nón, Kính, Áo của người chơi lên Set. Vũ khí vẫn hiện trong trận. **Cánh vẫn hiện sau Set**; ẩn hay hiện Cánh theo ô tích ẩn Cánh của người chơi trong Túi, độc lập với ô ẩn Set. Công tắc ẩn Set giữ như hiện tại |
 | Màu | Da `#F9BF9F`, tóc nâu hạt dẻ `#874530` cả nam và nữ, tròng hổ phách `#C5761B` nam, mòng két `#208982` nữ, bảng đồ nền trong `out/nv0b/set-goc.png` |
 | Kính | Vẽ lại theo mắt B ở NV3 |
 
@@ -116,7 +116,7 @@ Nhân vật, công trình Sảnh và khung HUD dùng **chung một ngôn ngữ n
 - Viền ngoài dày hơn nét trong khoảng gấp đôi. Mép nhận sáng trên-trái nhạt dần hoặc mất nét.
 - Tô 2–3 tầng chuyển mềm, ánh sáng trên-trái, rim light hẹp.
 - Trong trận, viền ngoài nhân vật vẫn 1,2–2,0 px màn hình ở 1080p như quy chuẩn hiện tại, chỉ đổi màu viền. `tools/measure_outline.py` đo theo độ sáng nên cần kiểm lại với viền màu ([quy trình](../workflow/asset-requests.md#quy-trình-trợ-lý-phải-làm)).
-- Số đo bề dày nét avatar đo trên NV0e V3, ghi ở [quy chuẩn thiết kế](chibi-v2-quy-chuan.md#3-nét-và-tô). Khóa phong cách mới thay [khóa hiện tại](../skills/skyline-equipment-art/prompts/style-lock.md) khi tới NV3, sau C0c.
+- Số đo bề dày nét avatar đo trên NV0e V3, ghi ở [quy chuẩn thiết kế](chibi-v2-quy-chuan.md#3-nét-và-tô). [Khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md) đã có khối chibi v2 cho món avatar (2026-12-18). Khối Model B cũ chỉ còn cho vũ khí và hình trong trận tới MB-23.
 
 ## NV1 trong game
 
@@ -129,7 +129,7 @@ Nhân vật, công trình Sảnh và khung HUD dùng **chung một ngôn ngữ n
 
 ## Dummy trận NV2
 
-Bản thử kỹ thuật SD-11 · MB-22 · NV2. [Kịch bản Godot](../../tools/captures/sd11_nv2_dummy.gd) dựng ma-nơ-canh khối đen từ [tọa độ T3r](../../captures/2026-12-17/chibi-v2/nv2/khung/so-do-T3r.json). Dùng một khung cho hai ghế, đủ nằm chờ, bò A/B, nằm cầm, nửa và quỳ. Gốc x tại hông, trục y theo sàn. Kịch bản chỉ thay rig hiển thị trong Arena chụp thử, lấy hướng, mặt phẳng tiếp xúc và điểm phóng từ chính trận. Cảnh chơi mặc định vẫn gọi rig đang dùng.
+Bản thử kỹ thuật cũ SD-11 · MB-22 · NV2, đã được thay bởi [kịch bản MB-23 D1](../../tools/captures/sd11_mb23_dummy.gd). NV2 dựng ma-nơ-canh khối đen từ [tọa độ T3r](../../captures/2026-12-17/chibi-v2/nv2/khung/so-do-T3r.json). Dùng một khung cho hai ghế, đủ nằm chờ, bò A/B, nằm cầm, nửa và quỳ. Gốc x tại hông, trục y theo sàn. Kịch bản chỉ thay rig hiển thị trong Arena chụp thử, lấy hướng, mặt phẳng tiếp xúc và điểm phóng từ chính trận. Cảnh chơi mặc định vẫn gọi rig đang dùng.
 
 H = 33 đơn vị trận. Đầu oval đen 30 × 33 đặt vào `goc_co` và xoay theo dữ liệu mỗi dáng. Thân dùng bề dày chi và các khớp T3r. Dời cả hình tối đa 0,61 đơn vị để đáy capsule thật chạm đường tì. Khi xem ảnh kiểm, cam là xương gần, lam là xương xa, xanh lá là đường tì, đỏ là hitbox 28 × 42 theo `ground_contact`, dấu cộng vàng là điểm phóng luật.
 
@@ -147,10 +147,10 @@ H = 33 đơn vị trận. Đầu oval đen 30 × 33 đặt vào `goc_co` và xoa
 - [Dummy trên sân ở 960 × 540](../../captures/2026-12-17/chibi-v2/nv2/dummy/tau-dummy-960.png) · [Rig hiện hành cùng vị trí](../../captures/2026-12-17/chibi-v2/nv2/dummy/tau-hien-tai-960.png)
 
 ```sh
-tools/capture-script.sh res://tools/captures/sd11_nv2_dummy.gd captures/2026-12-17/chibi-v2/nv2/dummy
+tools/capture-script.sh res://tools/captures/sd11_mb23_dummy.gd captures/2026-12-18/mb23-tran/out/d1/godot
 ```
 
-Bản chụp khóa từng dáng để đo hình. Skeleton đen T3r là bản duy nhất dùng cho NV2. Kiểm điểm tì, hitbox, điểm phóng, khoảng trống dưới mái và mép sân trên bản này.
+Ảnh lịch sử trên đây khóa từng dáng để đo hình. T3r khối đen là khung của bản NV2 cũ. Kiểm điểm tì, hitbox, điểm phóng, khoảng trống dưới mái và mép sân trên bản này.
 
 ## Đầu trận NV2b
 

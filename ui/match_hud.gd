@@ -118,10 +118,6 @@ const SEAT_TOKEN_OFFSET := 100.0
 ## Token left edges inside `summary` (x 307): centres at 480 -/+ the offset, 44 px wide.
 const SEAT_TOKEN_OFFSET_LOCAL := [480.0 - SEAT_TOKEN_OFFSET - 22.0 - 307.0, 480.0 + SEAT_TOKEN_OFFSET - 22.0 - 307.0]
 const WIND_VALUE_FONT := 21
-## Figure size in the seat tokens beside the wind, against the shooter plate's portrait (user 2026-12-18: 75%).
-const SEAT_PORTRAIT_SCALE := 0.75
-## Head height in the 62 px portrait box the figure is authored for; portraits shrink about it.
-const PORTRAIT_HEAD_Y := 25.0
 ## SD-02 2.2: each seat token in the top cluster carries a compact HP bar and the current HP, so the
 ## opponent's HP stays readable while the camera only shows one fighter. The seat on turn gets a gold frame.
 const SEAT_HP_BAR := Rect2(-8, 54, 60, 6)
@@ -410,7 +406,7 @@ func _ready() -> void:
 	for seat in range(2):
 		var token := UI.panel(summary, Rect2(SEAT_TOKEN_OFFSET_LOCAL[seat], 6, 44, 50), UI.EDGE)
 		var face := _portrait_frame(token)
-		face.draw.connect(_draw_portrait.bind(face, seat, SEAT_PORTRAIT_SCALE))
+		face.draw.connect(_draw_portrait.bind(face, seat))
 		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
 		var tag := _centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat])
 		tag.text = "P%d" % (seat + 1)
@@ -2084,14 +2080,12 @@ func _portrait_frame(frame: Control) -> Control:
 	return face
 
 
-## `zoom` shrinks the figure about the head (y 25 of the 62 px box), so the face stays in the frame.
-func _draw_portrait(panel: Control, seat: int, zoom := 1.0) -> void:
+func _draw_portrait(panel: Control, seat: int) -> void:
 	if seat >= portraits.size():
 		return
 	# Authored for a 62 px tall portrait box; scale to the box actually given.
 	var fit := panel.size.y / 62.0
-	var feet := PORTRAIT_HEAD_Y + (94.0 - PORTRAIT_HEAD_Y) * zoom
-	portraits[seat].draw(panel, Vector2(panel.size.x * 0.5, feet * fit), 1.0, 25.0, 1.65 * fit * zoom, {"hide_shadow": true})
+	portraits[seat].draw(panel, Vector2(panel.size.x * 0.5, 94.0 * fit), 1.0, 25.0, 1.65 * fit, {"hide_shadow": true})
 
 
 ## "110 thể lực", or the free use a reward balloon gave.

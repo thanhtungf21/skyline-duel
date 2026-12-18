@@ -61,6 +61,7 @@ Chạy test khớp phần đã sửa, không cần lúc nào cũng chạy hết.
 | Hình avatar, món đeo, ngoại hình trong `catalog.json`, `equipment/nv1_avatar.gd`, `equipment/figure_stage.gd` | `avatar_stage`, `avatar_layers`, `bag_hide_slots`, `wardrobe_gender` | vài giây |
 | Sảnh, thẻ Nhân vật, Túi, Xưởng, Cửa hàng, Tủ đồ, Phòng chờ, hồ sơ, ví | `ui_smoke_client` và test riêng của màn (`room_*`, `dock_pages`, `admin_tools`…) | khoảng 20 giây |
 | Luật trận, Arena, HUD, điều khiển, vũ khí, đạo cụ, phòng tập | `ui_smoke_battle`, `match_rules_items` và test `hud_*` liên quan | khoảng 1,5 phút |
+| Dummy trận chibi v2 (`equipment/battle_dummy.gd`, MB-23) | `battle_dummy` (khoảng 2 s), thêm `ui_smoke_battle` khi đổi Arena | |
 | Đường vào trận từ Phòng chờ (`ui/hub.gd` → Arena) | cả `ui_smoke_client` và `ui_smoke_battle` | |
 
 Bốn màn Túi, thẻ Nhân vật, Cửa hàng và ghế Phòng chờ cùng vẽ nhân vật qua `FigureStage.draw` → `Nv1.draw`, nên đổi avatar chỉ cần `avatar_stage` cho đường vẽ chung. Hai bộ smoke dùng chung phần dựng ở `tests/support/smoke_base.gd` (thư mục hồ sơ tạm, mở Sảnh, giả lập chuột phím, vào trận từ Phòng).

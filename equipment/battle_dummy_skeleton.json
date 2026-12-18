@@ -1,0 +1,293 @@
+{
+	"id": "sd-11-mb23-battle-dummy-skeleton",
+	"status": "D2 approved 2026-12-18 (round 3)",
+	"source": "captures/2026-12-18/mb23-tran/out/d2-r3/skeleton-tran-v2.json (revision R3); kneel poses take the low hip set quy_*_thap (Q12)",
+	"body_scale": 0.72,
+	"H_world": 33.0,
+	"axes": {
+		"angles_deg": "absolute from +x, clockwise, right-facing",
+		"origin": "hong (before floor placement)",
+		"placement": "subtract the lowest knee, shin or shoe y from every FK y, mirror x for left, then apply ground_contact",
+		"x": "right",
+		"y": "down"
+	},
+	"lengths_H": {
+		"ban_chan": 0.2592,
+		"ban_tay": 0.24,
+		"bap_tay": 0.19,
+		"cang_chan": 0.2232,
+		"cang_tay": 0.21,
+		"co": 0.072,
+		"dui": 0.2808,
+		"than": 0.504,
+		"vai": 0.07
+	},
+	"be_day": {
+		"bap_tay": [
+			0.14,
+			0.13
+		],
+		"cang_chan": [
+			0.16,
+			0.12
+		],
+		"cang_tay": [
+			0.13,
+			0.12
+		],
+		"co": [
+			0.14,
+			0.14
+		],
+		"dui": [
+			0.22,
+			0.17
+		],
+		"than": [
+			0.36,
+			0.38
+		]
+	},
+	"giay": [
+		0.3,
+		0.16
+	],
+	"nam_tay": 0.29,
+	"shoe_bone_T3r": 0.26,
+	"head": {
+		"nam": {
+			"anchor_c0a_px": [
+				596.0,
+				684.0
+			],
+			"image_size_4x": [
+				142.0,
+				136.0
+			],
+			"pivot_4x_px": [
+				69.944221496582,
+				130.685256958008
+			],
+			"sprite": "dau-nam-4x.png"
+		},
+		"nu": {
+			"anchor_c0a_px": [
+				619.0,
+				687.0
+			],
+			"image_size_4x": [
+				135.0,
+				213.0
+			],
+			"pivot_4x_px": [
+				75.0898208618164,
+				129.892211914062
+			],
+			"sprite": "dau-nu-4x.png"
+		},
+		"pivot": "goc_co",
+		"scale": 0.25
+	},
+	"layers_back_to_front": {
+		"default": [
+			"wing",
+			"rear_hat",
+			"rear_hair",
+			"carried_weapon",
+			"far_arm",
+			"torso_and_ao",
+			"held_weapon",
+			"near_arm",
+			"fingers",
+			"head",
+			"glasses_if_readable",
+			"front_hair",
+			"front_hat"
+		],
+		"pose_overrides": {
+			"quy_nem": {
+				"draw_above": {
+					"near_arm": "head"
+				}
+			}
+		}
+	},
+	"slope_normal_shift": {
+		"note": "World units pushed down along the contact normal after ground_contact, keeping the whole body rotated (Q9a). Measured on the 38.07 degree P1 slope; scaled by |slope| / reference_deg, capped at 1.",
+		"reference_deg": 38.07,
+		"poses": {
+			"quy_ban": {
+				"right": 1.5,
+				"left": 0.0
+			},
+			"quy_nem": {
+				"right": 1.5,
+				"left": 0.0
+			}
+		}
+	},
+	"poses": {
+		"nam_cho": {
+			"angles": {
+				"chan_g": [
+					133.0,
+					230.0,
+					150.0
+				],
+				"chan_x": [
+					135.0,
+					180.0,
+					160.0
+				],
+				"co": -40.0,
+				"dau": 0.0,
+				"tay_g": [
+					60.0,
+					-80.0,
+					-70.0
+				],
+				"tay_x": [
+					66.0,
+					-75.0,
+					-70.0
+				],
+				"than": -6.0
+			}
+		},
+		"bo_a": {
+			"angles": {
+				"chan_g": [
+					100.0,
+					185.0,
+					160.0
+				],
+				"chan_x": [
+					150.0,
+					200.0,
+					150.0
+				],
+				"co": -45.0,
+				"dau": 0.0,
+				"tay_g": [
+					35.0,
+					15.0,
+					10.0
+				],
+				"tay_x": [
+					100.0,
+					10.0,
+					0.0
+				],
+				"than": -8.0
+			}
+		},
+		"bo_b": {
+			"angles": {
+				"chan_g": [
+					150.0,
+					200.0,
+					150.0
+				],
+				"chan_x": [
+					100.0,
+					185.0,
+					160.0
+				],
+				"co": -45.0,
+				"dau": 0.0,
+				"tay_g": [
+					100.0,
+					10.0,
+					0.0
+				],
+				"tay_x": [
+					35.0,
+					15.0,
+					10.0
+				],
+				"than": -8.0
+			}
+		},
+		"quy_ban": {
+			"angles": {
+				"chan_g": [
+					-27.0,
+					85.0,
+					0.0
+				],
+				"chan_x": [
+					18.0,
+					209.0,
+					180.0
+				],
+				"co": -90.0,
+				"dau": 0.0,
+				"tay_g": [
+					30.1227,
+					58.8511,
+					-51.0
+				],
+				"tay_x": [
+					-0.3477,
+					4.6641,
+					-15.0
+				],
+				"than": -75.0
+			}
+		},
+		"quy_nem": {
+			"angles": {
+				"chan_g": [
+					-27.0,
+					85.0,
+					0.0
+				],
+				"chan_x": [
+					18.0,
+					209.0,
+					180.0
+				],
+				"co": -90.0,
+				"dau": 0.0,
+				"tay_g": [
+					-97.8769,
+					168.8773,
+					-147.5288
+				],
+				"tay_x": [
+					37.0,
+					-18.0,
+					-8.0
+				],
+				"than": -84.0
+			}
+		},
+		"quy_nha": {
+			"angles": {
+				"chan_g": [
+					-27.0,
+					85.0,
+					0.0
+				],
+				"chan_x": [
+					18.0,
+					209.0,
+					180.0
+				],
+				"co": -90.0,
+				"dau": 0.0,
+				"tay_g": [
+					-72.775,
+					18.1531,
+					100.0
+				],
+				"tay_x": [
+					37.0,
+					-18.0,
+					-8.0
+				],
+				"than": -84.0
+			}
+		}
+	}
+}

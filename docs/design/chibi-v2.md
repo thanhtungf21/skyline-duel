@@ -116,7 +116,7 @@ Nhân vật, công trình Sảnh và khung HUD dùng **chung một ngôn ngữ n
 - Viền ngoài dày hơn nét trong khoảng gấp đôi. Mép nhận sáng trên-trái nhạt dần hoặc mất nét.
 - Tô 2–3 tầng chuyển mềm, ánh sáng trên-trái, rim light hẹp.
 - Trong trận, viền ngoài nhân vật vẫn 1,2–2,0 px màn hình ở 1080p như quy chuẩn hiện tại, chỉ đổi màu viền. `tools/measure_outline.py` đo theo độ sáng nên cần kiểm lại với viền màu ([quy trình](../workflow/asset-requests.md#quy-trình-trợ-lý-phải-làm)).
-- Số đo bề dày nét avatar đo trên NV0e V3, ghi ở [quy chuẩn thiết kế](chibi-v2-quy-chuan.md#3-nét-và-tô). Khóa phong cách mới thay [khóa hiện tại](../skills/skyline-equipment-art/prompts/style-lock.md) khi tới NV3, sau C0c.
+- Số đo bề dày nét avatar đo trên NV0e V3, ghi ở [quy chuẩn thiết kế](chibi-v2-quy-chuan.md#3-nét-và-tô). [Khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md) đã có khối chibi v2 cho món avatar (2026-12-18). Khối Model B cũ chỉ còn cho vũ khí và hình trong trận tới MB-23.
 
 ## NV1 trong game
 

@@ -646,7 +646,11 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(browser.draft != saved and browser.committed == browser.draft and Profile.loadout(Profile.load_profile()) == browser.draft
 		and browser.status.text.begins_with("Đã "), "Wearing or taking off saves at once and says so in the title bar")
-	await _restore_bag(browser, saved)
+	# New profiles wear the Pilot shirt again (A6): the quick-wear checks start without it.
+	var shirtless := saved.duplicate()
+	for slot in ["shirt", "pants", "boots"]:
+		shirtless.erase(slot)
+	await _restore_bag(browser, shirtless)
 	browser._set_bag_tab("gear")
 	var quick_card: Button = browser.cards[browser.visible_ids.find("shirt_pilot")]
 	browser.scroller.ensure_control_visible(quick_card)
@@ -656,7 +660,7 @@ func _check_lobby() -> void:
 		and Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_pilot"), "Right-click wears and saves all parts of an Áo")
 	await _mouse_click(quick_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_pilot"), "Right-click on worn gear keeps it equipped")
-	await _restore_bag(browser, saved)
+	await _restore_bag(browser, shirtless)
 	await _frames(2)
 	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_pilot" else browser.visible_ids[1])
 	quick_card = browser.cards[browser.visible_ids.find("shirt_pilot")]
@@ -670,7 +674,7 @@ func _check_lobby() -> void:
 		and Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_pilot"), "A second left click wears and saves the chosen Áo")
 	await _mouse_click(quick_card.get_global_rect().get_center())
 	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_pilot"), "Clicking worn gear again does not take it off")
-	await _restore_bag(browser, saved)
+	await _restore_bag(browser, shirtless)
 	await _frames(2)
 	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_pilot" else browser.visible_ids[1])
 	quick_card = browser.cards[browser.visible_ids.find("shirt_pilot")]
@@ -1490,12 +1494,15 @@ func _bag_sizes(browser: Control) -> Array:
 
 func _check_wardrobe_tabs(browser: Control) -> void:
 	var base := Profile.loadout(Profile.load_profile())
-	# New profiles start in the NV0e base clothes (SD-11 MB-22 Q6): nothing sits under the Set.
-	_check(base.outfit == "outfit_male_pilot" and not base.has("shirt"),
+	_check(base.outfit == "outfit_male_pilot" and base.get("shirt") == "shirt_pilot",
 		"A saved Set keeps the underlying clothing")
+	# The new profile already wears the Pilot kit under the Set (A6): take it off, then put it back.
 	browser.show_owned("shirt_pilot")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.draft.shirt == "shirt_pilot"
+	_check(not browser.draft.has("shirt") and not browser.draft.has("pants") and browser.draft.outfit == base.outfit,
+		"Taking the Kit off keeps the worn Set")
+	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+	_check(browser.draft.get("shirt") == "shirt_pilot"
 		and browser.draft.pants == "piece_outfit_male_pilot_pants"
 		and browser.draft.boots == "piece_outfit_male_pilot_boots" and browser.draft.outfit == base.outfit,
 		"An approved Kit changes all three garments under the worn Set")

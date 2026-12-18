@@ -1,0 +1,50 @@
+{
+  "nam": {
+    "bbox_alpha_128": [
+      344,
+      144,
+      854,
+      657
+    ],
+    "px_ngoai_hop": 0,
+    "y_cuoi_vanh": 463,
+    "px_toc_giu_trong_mat_na": 133452,
+    "non-sau_net": {
+      "head": "median 12  quartiles 10-13.75  n=64",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 4  quartiles 2-5  n=7"
+    },
+    "non-truoc_net": {
+      "head": "median 12  quartiles 10-18  n=53",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 8  quartiles 6-10  n=34"
+    },
+    "px_toc_lo_sau_khi_cat": 0
+  },
+  "nu": {
+    "bbox_alpha_128": [
+      344,
+      144,
+      854,
+      657
+    ],
+    "px_ngoai_hop": 0,
+    "y_cuoi_vanh": 445,
+    "px_toc_giu_trong_mat_na": 124483,
+    "non-sau_net": {
+      "head": "median 12  quartiles 10-13.75  n=64",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 4  quartiles 2-5  n=7"
+    },
+    "non-truoc_net": {
+      "head": "median 12  quartiles 10-19  n=49",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 8  quartiles 6-10  n=33"
+    },
+    "px_toc_lo_sau_khi_cat": 0
+  }
+}

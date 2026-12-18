@@ -1,0 +1,38 @@
+{
+  "nam": {
+    "bbox_alpha_128": [
+      426,
+      468,
+      769,
+      630
+    ],
+    "px_ngoai_hop": 0,
+    "phan_tram_trong_con_thay": 100.0,
+    "px_de_len_day_trong": 0,
+    "px_de_len_mi_tren": 0,
+    "kinh_net": {
+      "head": "median 22.5  quartiles 19-26  n=22",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 1  quartiles 1-1.75  n=6"
+    }
+  },
+  "nu": {
+    "bbox_alpha_128": [
+      429,
+      446,
+      772,
+      620
+    ],
+    "px_ngoai_hop": 0,
+    "phan_tram_trong_con_thay": 100.0,
+    "px_de_len_day_trong": 0,
+    "px_de_len_mi_tren": 0,
+    "kinh_net": {
+      "head": "median 22  quartiles 19-24  n=23",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 1  quartiles 1-3  n=5"
+    }
+  }
+}

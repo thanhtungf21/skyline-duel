@@ -1,0 +1,48 @@
+{
+  "nam": {
+    "bbox_alpha_128": [
+      337,
+      158,
+      863,
+      920
+    ],
+    "px_ngoai_hop": 0,
+    "px_vao_cua_so_mat": 0,
+    "px_hai_lop_toc_chong_nhau": 77346,
+    "toc-sau_net": {
+      "head": "median 9  quartiles 9-10  n=66",
+      "body": "median 10  quartiles 9-15  n=38",
+      "legs": "n=0",
+      "inner": "median 4  quartiles 3.5-6.5  n=9"
+    },
+    "toc-truoc_net": {
+      "head": "median 9  quartiles 9-20  n=108",
+      "body": "median 10  quartiles 9-13  n=15",
+      "legs": "n=0",
+      "inner": "median 8  quartiles 5-9  n=135"
+    }
+  },
+  "nu": {
+    "bbox_alpha_128": [
+      337,
+      158,
+      863,
+      920
+    ],
+    "px_ngoai_hop": 0,
+    "px_vao_cua_so_mat": 0,
+    "px_hai_lop_toc_chong_nhau": 68070,
+    "toc-sau_net": {
+      "head": "median 9  quartiles 9-10  n=66",
+      "body": "median 10  quartiles 9-15  n=38",
+      "legs": "n=0",
+      "inner": "median 4  quartiles 3.5-6.5  n=9"
+    },
+    "toc-truoc_net": {
+      "head": "median 9  quartiles 9-20  n=108",
+      "body": "median 10  quartiles 9-13  n=15",
+      "legs": "n=0",
+      "inner": "median 8  quartiles 5-9  n=139"
+    }
+  }
+}

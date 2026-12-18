@@ -82,5 +82,13 @@
   "cheer_face": [
     481,
     615
+  ],
+  "male_pilot": [
+    337,
+    698
+  ],
+  "female_pilot": [
+    350,
+    698
   ]
 }

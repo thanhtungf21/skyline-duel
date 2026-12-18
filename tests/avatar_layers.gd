@@ -14,6 +14,7 @@ const HeadLayers = preload("res://equipment/head_layers.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const Maps = preload("res://battle/duel_map.gd")
 const HandLayer = preload("res://equipment/hand_layer.gd")
+const Nv1 = preload("res://equipment/nv1_avatar.gd")
 const WeaponArt = preload("res://equipment/battle_weapon_art.gd")
 
 var failed := false
@@ -50,7 +51,7 @@ func _check(condition: bool, message: String) -> void:
 		push_error(message)
 
 
-## A Set covers the head, so its Bag/Shop/Forge thumbnail is the whole figure; an Áo keeps the body cut.
+## A Set covers the head, so its Bag/Shop/Forge thumbnail is the whole figure; an Áo shows its upper body.
 func _check_set_icons() -> void:
 	for outfit: String in ProfileArt.SETS:
 		var icon := Catalog.icon(outfit)
@@ -63,7 +64,7 @@ func _check_set_icons() -> void:
 		var image := icon.get_image()
 		var top := image.get_region(Rect2i(0, 0, image.get_width(), int(image.get_height() * 0.3)))
 		_check(top.get_used_rect().size.x > image.get_width() * 0.5, "The Set head fills the top of its icon: %s" % outfit)
-	_check(Catalog.icon("shirt_pilot") is AtlasTexture, "An Áo icon stays the body cut")
+	_check(Catalog.icon("shirt_pilot") == Nv1.texture("pilot_icon"), "The Pilot Áo icon is its NV 192 px crop (A6)")
 
 
 func _check_authored_profiles() -> void:

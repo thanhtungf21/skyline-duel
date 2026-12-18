@@ -34,12 +34,13 @@ func _run() -> void:
 	_check_base_parts()
 	_check_nv1_pieces()
 	_check_legacy_bridges()
+	_check_pilot_shirt()
 	_check_sets()
 	_check_hidden_slots()
 	_check_layer_art()
 	_check_screens_share_stage()
 	if not failed:
-		print("PASS: avatar stage — base parts, NV1 pieces, hides_slots, legacy bridges, Sets, hidden slots, layer art, four screens")
+		print("PASS: avatar stage — base parts, NV1 pieces, hides_slots, legacy bridges, Pilot shirt, Sets, hidden slots, layer art, four screens")
 	quit(int(failed))
 
 
@@ -116,11 +117,18 @@ func _check_legacy_bridges() -> void:
 	var aviator := _drawn(_order({"frame": "male", "hat": "hat_aviator"}))
 	_check(aviator.has("hat:%d" % ProfileArt.HAT_IDS.hat_aviator) and aviator[-1] == "hat:%d" % ProfileArt.HAT_IDS.hat_aviator,
 		"A legacy hat bridges on top of the head")
-	var pilot := Catalog.clothing_parts("shirt_pilot")
-	pilot.frame = "male"
-	var kit := _drawn(_order(pilot))
-	_check(kit[0] == "body:%d" % ProfileArt.kit_index(Catalog.fitting_look(pilot)) and not kit.has("male_body"),
-		"A legacy shirt kit bridges its old body: %s" % [kit])
+
+
+## The Pilot shirt stays stat gear for battle but draws its NV layers in front (A6).
+func _check_pilot_shirt() -> void:
+	for frame in ["male", "female"]:
+		var pilot := Catalog.clothing_parts("shirt_pilot")
+		pilot.frame = frame
+		var drawn := _drawn(_order(pilot))
+		_check(drawn.has(frame + "_pilot") and not drawn.has(frame + "_body") and not drawn.has("body:0"),
+			"The %s Pilot shirt draws its NV layer: %s" % [frame, drawn])
+	_check(Catalog.icon("shirt_pilot") == Nv1.texture("pilot_icon"), "The Pilot shirt uses its NV icon")
+	_check(Catalog.profile_starter().get("shirt") == "shirt_pilot", "A new profile wears the Pilot shirt again")
 
 
 func _check_sets() -> void:
@@ -149,7 +157,7 @@ func _check_layer_art() -> void:
 	var missing := PackedStringArray()
 	var names := PackedStringArray(["female_hair_back"])
 	for frame in ["male", "female"]:
-		for part in ["body", "head", "face", "whites", "iris", "brows", "hair"]:
+		for part in ["body", "head", "face", "whites", "iris", "brows", "hair", "pilot"]:
 			names.append("%s_%s" % [frame, part])
 	for slot: String in NV1_SLOTS:
 		for definition: Dictionary in Catalog.options(slot):

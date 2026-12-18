@@ -107,10 +107,12 @@ static func item(item_id: String) -> Dictionary:
 	return _definitions.get(item_id, {})
 
 
-## What a new profile wears (Q6, 2026-12-18): the NV0e base clothes and the default weapon. The Pilot
-## shirt comes back here once it is redrawn for NV (plan step A6).
+## What a new profile wears: the Pilot shirt kit, redrawn for NV in A6 (SD-11 MB-22, 2026-12-18), and
+## the default weapon.
 static func profile_starter() -> Dictionary:
-	return {"weapon": DEMO_DEFAULT_WEAPON}
+	var loadout := clothing_parts("shirt_pilot")
+	loadout.weapon = DEMO_DEFAULT_WEAPON
+	return loadout
 
 
 ## The standard battle test characters (user, 2026-12-15): both wear the model B Pilot set, the one outfit
@@ -306,6 +308,9 @@ static func icon(part: String) -> Texture2D:
 		return Nv1.texture(definition.avatar_layer)
 	if definition.has("iris_color"):
 		return Nv1.texture("female_iris")
+	var redrawn := Nv1.shirt_icon(part)
+	if redrawn != null:
+		return redrawn
 	var body := _kit_body(part)
 	if body >= 0 and ProfileArt.SETS.has(part):
 		if not _set_icons.has(part):

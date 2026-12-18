@@ -1,0 +1,96 @@
+# Set Idol Sân Khấu và Set Chiến Tướng
+
+SD-11 · 2026-12-18 · **Đã chốt hướng, chờ tên, giá và concept.** Thay Set Phi công bằng hai Set mới. Chưa vẽ, chưa sửa `art/`, `catalog.json` hay mã.
+
+Set khác hẳn Áo, Nón, Tóc, Kính. **Set là một nhân vật trọn vẹn, thay hoàn toàn giao diện** (người dùng chốt 2026-12-18):
+
+- **Avatar:** một hình nhân vật hoàn chỉnh vẽ riêng: đầu, mặt, mắt, tóc, trang phục, đạo cụ, dáng và tỉ lệ. **Không theo khung mẫu** NV0e V3, A1 hay neo đầu. Không tách được từng món, như một bộ Tay đua lắp sẵn mà không tháo lẻ được.
+- **Không phụ thuộc khung người chơi.** Mặc Set Idol trên tài khoản nam vẫn hiện đúng idol nữ. Mặt, Mắt, Tóc, Nón, Kính, Áo của người chơi bị ẩn hết.
+- **Trong trận:** thiết kế riêng theo concept avatar đã duyệt, bộ sprite riêng. Luật trận vẫn giữ: rig, hitbox, điểm cầm vũ khí, điểm phóng theo skeleton trận MB-23 (khung xương trận là luật chơi, không đổi theo Set).
+- Đồ đang mặc bên dưới vẫn được lưu và vẫn tính chỉ số. Tháo Set thì thấy lại đồ cũ.
+- Vũ khí vẫn hiện trong trận. Đạo cụ cầm của Set (micro, thương) chỉ ở avatar.
+
+Cách dùng giống Set của DDTank41: thay vì phối từng món cho đẹp, người chơi mặc một Set để có avatar và hình trong trận cố định, đồng bộ. Bên dưới vẫn mặc món nào cũng được để lấy chỉ số.
+
+Mã hiện tại (`Nv1.layers`) mới chỉ cho Set thay Áo, Tóc, Nón và giữ đầu, mặt của khung. Đó là cầu nối tạm, phải đổi khi tích hợp: Set vẽ một lớp hình trọn, bỏ mọi lớp đầu của khung.
+
+## 1. Gỡ Set Phi công
+
+Món `outfit_male_pilot` còn hai vai trò, nên phải tách khi gỡ:
+
+| Vai trò | Hiện ở | Khi gỡ Set |
+| --- | --- | --- |
+| Set bán và mặc được | `catalog.json`, Cửa hàng, Túi, `ProfileArt.SETS`, `SET_HEADS`, `Nv1.NV_ART` (mảnh áo và mũ) | Rút khỏi Cửa hàng (`offers`), không cấp cho hồ sơ mới. Món còn trong catalog nên hồ sơ đã sở hữu vẫn giữ. Cách chặn mặc lại (nếu cần) chốt khi làm mã, vì `dev` đã bỏ `HIDDEN_SETS` ở A3 |
+| Thân trận mặc định | `avatar_rig.gd` (`PILOT_PROFILE`, nằm chờ), `Catalog.ARMOR_KITS`, `wardrobe_art.gd`, `layers.json` | Giữ nguyên tới khi MB-23 thay thân trận chibi v2. Đây là phần nền, không phải Set |
+
+Áo Phi công (`shirt_pilot`) và Mũ Phi công (`hat_aviator`) là món lẻ, giữ nguyên. Khoảng 15 test nhắc Set Phi công (`ui_smoke_client`, `avatar_layers`, `wardrobe_gender`…), cần đổi sang Set Nhẫn Giả Gió hoặc Set mới.
+
+## 2. Set Idol Sân Khấu
+
+Tên tạm. Mã đề xuất `set_stage_idol`.
+
+**Ý tưởng.** Nữ thần tượng nhạc pop đang biểu diễn. Thiết kế cho khung nữ. Thiết kế gốc, không giống thành viên, nhóm, MV hay trang phục lưu diễn thật nào. Không chữ Hàn, không logo hay tên hãng.
+
+| Phần | Đề xuất |
+| --- | --- |
+| Tóc | Tóc dài ngang lưng, mái lệch, nhuộm bạch kim ánh tím pastel, buộc nửa đầu bằng nơ nhỏ |
+| Đầu | Tai nghe kèm micro cài má (headset). Đây là dấu hiệu nhận ra Set khi thu nhỏ trong trận |
+| Thân | Áo khoác sân khấu ngắn, vai độn, đính kim sa, màu trắng ngà viền vàng. Áo trong đen |
+| Dưới | Váy xếp ly ngắn đen sọc bạc, tất cao đen, bốt đế dày trắng |
+| Đạo cụ avatar | Micro cầm tay hoặc dáng chỉ tay lên trời. Chỉ ở avatar |
+| Bảng màu | Trắng ngà, đen, bạc, tím pastel, điểm vàng |
+| Hình trong trận | Mái tóc bạch kim, headset và áo khoác trắng vai độn. Bỏ kim sa |
+
+## 3. Set Chiến Tướng
+
+Tên tạm. Mã đề xuất `set_war_general`.
+
+**Ý tưởng.** Đại tướng thời Trung Hoa cổ, giáp vảy và áo choàng. Thiết kế cho khung nam. Thiết kế gốc, không dựa trên nhân vật lịch sử hay văn học cụ thể (Quan Vũ, Lữ Bố, Triệu Vân…). Không giống tạo hình của game hay phim có sẵn. Không chữ Hán, không cờ hiệu thật.
+
+| Phần | Đề xuất |
+| --- | --- |
+| Đầu | Mũ trụ đồng, chóp nhọn gắn tua đỏ, hai tấm che tai. Tóc đen buộc gọn dưới mũ |
+| Thân | Giáp vảy ánh đồng trên áo bào đỏ thẫm. Hộ tâm kính tròn trước ngực, giáp vai hình đầu thú |
+| Lưng | Áo choàng đỏ ngắn tới thắt lưng. Không dài hơn vì vũ khí đeo sau lưng (bài học ở [Nhẫn Giả Gió](set-nhan-gia-gio.md#ảnh-trong-game)) |
+| Dưới | Váy giáp chia mảnh, ủng đen viền đồng |
+| Đạo cụ avatar | Thương cán đỏ hoặc kích dựng bên cạnh. Chỉ ở avatar |
+| Bảng màu | Đỏ thẫm, đồng, đen, điểm vàng |
+| Hình trong trận | Mũ trụ có tua đỏ, giáp đồng, áo choàng đỏ ngắn. Bỏ hoa văn vảy chi tiết |
+
+## 4. Phần cần vẽ cho mỗi Set
+
+| Phần | Bám theo | Trạng thái |
+| --- | --- | --- |
+| Avatar chính diện | Hình trọn tự do. Chỉ giữ canvas, đường đế và chiều cao gần bộ mặc định để đứng cạnh người khác trong Phòng | Làm được ngay |
+| Icon Túi và Cửa hàng | Ghép từ avatar, 192 × 192 | Theo avatar |
+| Hình trận riêng theo concept (đứng, nằm chờ, bò, cầm, đầu nhìn ngang) | Skeleton trận chibi v2 của MB-23 | **Chờ MB-23 D2 chốt skeleton.** Vẽ theo thân Model B cũ thì phải vẽ lại |
+
+Brief cổng A avatar: [captures/2026-12-18/set-idol-chien-tuong/BRIEF.md](../../captures/2026-12-18/set-idol-chien-tuong/BRIEF.md). Làm theo hai đợt. Đợt 1 vẽ concept và avatar cho cả hai Set, đi qua hai cổng duyệt. Đợt 2 vẽ hình trận khi MB-23 xong skeleton.
+
+## 5. Quyết định
+
+Người dùng chốt 2026-12-18:
+
+| Điểm | Quyết định |
+| --- | --- |
+| Gỡ Set Phi công | Rút khỏi Cửa hàng (`offers`). Hồ sơ đã sở hữu vẫn giữ món. Thân trận mặc định, Áo và Mũ Phi công lẻ giữ nguyên |
+| Giới | Idol là nhân vật nữ, Chiến Tướng là nhân vật nam. Hình Set không đổi theo khung người chơi |
+| Thứ tự | Đợt 1: concept, avatar và icon cho cả hai Set. Đợt 2: hình trận sau khi MB-23 chốt skeleton |
+| Chỉ số và hiệu ứng | Chỉ đổi hình, cộng chỉ số ít như món trang trí. Ô `outfit` trong `slot_stats` đã cộng 5 Công, 5 Thủ, 5 Nhanh, 5 May, bằng Tóc và Kính, nên không cần luật mới. Không hiệu ứng riêng |
+
+Còn mở:
+
+1. **Tên hiển thị.** Tên tạm "Idol Sân Khấu", "Chiến Tướng".
+2. **Giá và nguồn.** Đề xuất bán ở Cửa hàng mục Trang phục, 320 như Nhẫn Giả Gió, không hạn dùng.
+3. **Đạo cụ cầm ở avatar.** Idol: cầm micro (duyệt cổng A 2026-12-18). Chiến Tướng: chọn ở cổng A.
+4. **Bảng màu và chi tiết** ở mục 2 và 3: người dùng duyệt qua concept cổng A.
+
+## 6. Tiêu chí nghiệm thu
+
+1. Qua đủ [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau) cho avatar và cho hình trận.
+2. Mặc vào che hết Áo, Nón, Tóc, Kính, Mặt, Mắt. Tháo ra thấy lại đúng bộ đã lưu.
+3. Mặc được ở cả khung nam và nữ. Cánh vẫn hiện sau Set.
+4. Chín vũ khí đeo, rút và bắn được, hai hướng, tay chạm đúng chỗ cầm. Áo choàng và tóc không che vũ khí đeo sau lưng.
+5. Nhận ra từng Set ở 960 × 540 và 640 × 360 trong trận.
+6. Set Phi công không còn ở Cửa hàng và Túi. Thân trận mặc định không đổi.
+7. Chạy `tests/avatar_stage.gd`, `tests/avatar_layers.gd`, `tests/ui_smoke_client.gd`, `tests/ui_smoke_battle.gd --fixed-fps 60`.

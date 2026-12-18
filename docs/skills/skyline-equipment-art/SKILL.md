@@ -12,6 +12,10 @@ description: Thiết kế, duyệt preview và tích hợp sprite trang phục, 
 
 Khi làm hoặc rà cả nhân vật mặc trang phục trong trận, dùng thêm [skill thiết kế nhân vật trong trận](../skyline-ingame-character/SKILL.md) để lập ma trận tư thế và phiếu nghiệm thu.
 
+## Cơ chế từng loại món (đọc trước tiên)
+
+Trước khi viết brief, prompt hay rà món, tra [bảng cơ chế từng loại món](co-che-loai-mon.md): avatar vẽ gì, có theo khung mẫu không, có đổi theo giới không, trong trận dùng bản nào, cổng A phải có gì và không làm gì. Chép dòng của loại món vào brief. Luật lấy từ tài liệu thiết kế, không lấy từ cách code đang vẽ.
+
 ## Yêu cầu ngắn của người dùng
 
 Khi người dùng chỉ nói "tạo áo …", "sửa vũ khí …" hay "thêm mũ …", làm theo [quy trình yêu cầu](../../workflow/asset-requests.md). Chọn mẫu prompt theo loại món: [Áo và Set](prompts/outfit.md), [vũ khí](prompts/weapon.md) (giao agent khác thì [brief vũ khí](prompts/weapon-brief.md)), [lớp tay đè](prompts/hand-layer-brief.md) cho tay ném và bắn của một bộ, [Tóc, Nón, Kính](prompts/accessory.md), và luôn dán [khóa phong cách](prompts/style-lock.md) đúng loại món vào prompt tạo ảnh.

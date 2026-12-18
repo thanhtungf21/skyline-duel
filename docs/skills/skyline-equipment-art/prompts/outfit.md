@@ -2,7 +2,7 @@
 
 Áo ở avatar chibi v2 là **toàn bộ trang phục từ cổ xuống**: áo, quần hoặc váy, giày, cùng đồ cầm theo bộ. Không có ô Quần, ô Giày riêng. Vẽ chính diện trên canvas 1200 × 1800 theo [quy chuẩn thiết kế](../../../design/chibi-v2-quy-chuan.md), dùng [khóa phong cách](style-lock.md#món-avatar-chibi-v2-áo-nón-kính-tóc-mặt-mắt-cánh-set).
 
-Set (vẽ trọn đầu và thân) theo cùng mẫu này, khác ở chỗ được lấn vùng đầu tự do ([quy chuẩn 2.4](../../../design/chibi-v2-quy-chuan.md#24-vùng-vẽ-áo-và-vùng-cấm-chốt)).
+Set **không** theo mẫu này: Set là một nhân vật trọn vẹn vẽ riêng, không theo khung mẫu và không đổi theo giới người chơi. Xem [bảng cơ chế từng loại món](../co-che-loai-mon.md) và [thiết kế Set](../../../design/set-idol-va-chien-tuong.md).
 
 ## Brief cần có
 

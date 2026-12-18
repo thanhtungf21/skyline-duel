@@ -9,11 +9,11 @@
 - Cột dưới minimap đánh số 1–8 theo thứ tự +2, ×3, +1, +50%, +40%, +30%, +20%, +10%. Khiên nằm bên trái ba ô mua kèm; ba ô hiện món đã mua của ghế đang chơi và mờ khi đã dùng. Dải **Đang bật** hiện đạo cụ đã chọn, Khiên và Nộ. Phòng tập giữ công tắc kỹ năng và nút đổi gió.
 - Dùng màu nhận diện đi kèm nhãn P1/P2. Dùng cả mũi tên và số để đọc gió. Giữ chữ số góc/lực dễ thấy trong lúc thao tác và dùng trạng thái vô hiệu khi lệnh không hợp lệ.
 - Space luôn giữ–thả để bắn trong trận, kể cả khi một nút điều hướng đang có focus. Menu hướng dẫn làm mờ HUD, hủy lần tích lực đang giữ và khóa thao tác trận tới khi đóng. Đạn đã bắn tiếp tục bay.
-- Cấp nhân vật ([SD-13](../plan/sd-13-level-and-hp.md)) hiện ở bốn chỗ: nhãn Sảnh "Khách P1 · Cấp N" kèm thanh KN mỏng (tooltip ghi số), trang Nhân vật "Cấp N · KN x / y" và HP tối đa, hàng tên mỗi ghế trong phòng 1v1 "LvN · HP", và "LvN" cạnh huy hiệu P1/P2 trên đầu nhân vật trong trận. Phương án chọn qua `ui-flow` ngày 2026-12-03.
+- Cấp nhân vật ([SD-13](../plan/sd-13-level-and-hp.md)) hiện ở bốn chỗ: nhãn Sảnh "Khách P1 · Cấp N" kèm thanh KN mỏng (tooltip ghi số), trang Nhân vật "Cấp N · KN x / y" và HP tối đa, hàng tên mỗi ghế trong phòng 1v1 "LvN · HP", và nhãn "P1 LvN" dưới chân nhân vật trong trận (từ 2026-12-18, [huy hiệu máu dưới chân](#huy-hiệu-máu-dưới-chân-sd-02-mở-2026-12-18)). Phương án chọn qua `ui-flow` ngày 2026-12-03.
 - Khi trận 1v1 kết thúc, màn kết quả tự mở và cho chọn một trong ba thẻ úp bằng chuột, chạm hoặc bàn phím. Ba thẻ được xáo vị trí, mỗi thẻ có 1 mảnh kính và lần lượt 40, 50 hoặc 60 Vàng. Lật một thẻ sẽ lưu thưởng vào hồ sơ local hiện tại đúng một lần, rồi mở nút Chơi lại và Về phòng. Nếu lưu lỗi, người chơi có thể thử lưu lại cùng thẻ hoặc về phòng. Phòng tập không có phần thưởng này.
 - Dưới ba thẻ có dải kinh nghiệm của P1 ([SD-13](../plan/sd-13-level-and-hp.md)): "Cấp N +X KN", thanh tiến độ màu hổ phách và số "đã có / cần". Kinh nghiệm được lưu ngay khi trận kết thúc, không chờ lật thẻ. Khi lên cấp, dải đổi màu hổ phách, ghi "Lên cấp N! +X KN · HP cũ → mới" (HP gốc theo cấp) và ẩn thanh để đủ chỗ. Lưu lỗi thì dải ghi "Chưa lưu được KN" màu mờ. Phương án A chọn qua `ui-flow` ngày 2026-12-03, đã xem render 960×540 và 640×360.
 - **Chuyển động HUD** (phương án 2 qua `ui-flow` ngày 2026-12-07, chờ chơi thử và render):
-  - Thanh HP trên đầu nhân vật, thanh HP và Thể lực ở thanh đáy và thẻ Phòng tập đổi giá trị ngay. Phần vừa mất để lại vệt nhạt, giữ 0,35 giây rồi thu dần về giá trị mới. Mất thêm trong lúc giữ thì đếm lại thời gian giữ. Trong 1v1, người bị trúng thấy vệt ở thanh trên đầu, vì thanh đáy hiện ghế đang đến lượt và xóa vệt khi đổi ghế. Đồng hồ Nộ theo DDTank41 `DanderBar.setDander` (commit `7fcb552`): vòng chạy tới giá trị mới trong 0,3 giây, nhanh trước chậm sau, cả khi tăng lẫn giảm; số % chạy theo vòng. Phần vừa mất (bắn Pow) để vệt nhạt mờ dần trong 0,45 giây. Vừa đầy thì một vòng vàng lan ra 0,45 giây; còn đầy thì quầng vàng sáng dịu theo nhịp 1,2 giây (DDTank41 lặp clip `dander.animate`). Đổi ghế thì đồng hồ nhảy ngay. Test `tests/hud_rage_dial.gd`, kịch bản chụp `tools/captures/sd02_hud_no_hoat_canh.gd`.
+  - Thanh HP dưới chân nhân vật, thanh HP và Thể lực ở thanh đáy và thẻ Phòng tập đổi giá trị ngay. Phần vừa mất để lại vệt nhạt, giữ 0,35 giây rồi thu dần về giá trị mới. Mất thêm trong lúc giữ thì đếm lại thời gian giữ. Trong 1v1, người bị trúng thấy vệt ở thanh dưới chân, vì thanh đáy hiện ghế đang đến lượt và xóa vệt khi đổi ghế. Đồng hồ Nộ theo DDTank41 `DanderBar.setDander` (commit `7fcb552`): vòng chạy tới giá trị mới trong 0,3 giây, nhanh trước chậm sau, cả khi tăng lẫn giảm; số % chạy theo vòng. Phần vừa mất (bắn Pow) để vệt nhạt mờ dần trong 0,45 giây. Vừa đầy thì một vòng vàng lan ra 0,45 giây; còn đầy thì quầng vàng sáng dịu theo nhịp 1,2 giây (DDTank41 lặp clip `dander.animate`). Đổi ghế thì đồng hồ nhảy ngay. Test `tests/hud_rage_dial.gd`, kịch bản chụp `tools/captures/sd02_hud_no_hoat_canh.gd`.
   - Đổi lượt: chữ "Đến lượt P#!" mang màu ghế. Bảng "Đến lượt" ở trái trên trượt vào 14 px và hiện rõ dần trong 0,18 giây.
   - Dải **Đang bật**: dải hiện rõ dần khi có món đầu tiên. Mỗi món, Khiên hoặc Nộ vừa bật lớn từ 70% lên, nảy nhẹ qua 100% rồi về, trong 0,22 giây. Cùng lúc, một đĩa mờ và một vòng sáng theo màu của món lan từ tâm ô, bán kính 13 → 26 px, mờ dần trong 0,45 giây (người dùng yêu cầu 2026-12-07).
   - Màn kết quả: nền tối dần trong 0,2 giây, tiêu đề hiện ra, rồi ba thẻ lần lượt lớn dần từ 90%, mỗi thẻ cách nhau 0,06 giây. Thẻ bấm được ngay từ đầu.
@@ -569,14 +569,65 @@ Tham chiếu Gunny cho vị trí đồng hồ góc cạnh thước lực, vạch
 Từ MB-18 P2 (2026-12-10) vũ khí giữ dáng cầm cố định nên góc ngắm không còn thấy qua hình vũ khí hay nét đứt từ nòng. `Arena._draw_aim_gauge` vẽ một cung 0–90° có vạch mỗi 15°, kim và nhãn góc làm tròn cạnh người đang ngắm:
 
 - Chỉ **hiển thị**; `angle_dial` ở dock vẫn là chỗ chỉnh góc. Hiện khi đang ngắm và khi còn chỉnh được góc viên +1/+2 kế tiếp; ẩn lúc đạn bay, khi hết trận, khi người bắn đã gục hoặc ngoài khung nhìn, và không vẽ cho bia ở Phòng tập.
-- **Cung cố định theo thân, trước mặt (phản hồi chơi thử 2026-12-18)** (`_aim_gauge_layout`). Gốc cung đặt ở `(43, −14)` tính từ chân theo hướng quay, đẩy thêm qua khỏi vũ khí dài, và **xoay theo dốc cùng thân** như `MatchRules.muzzle_at`. Nhãn số độ giữ khoảng lệch thẳng đứng `(27, −31)` từ gốc nên chữ luôn nằm ngang. Ngoài hướng quay, dốc và độ dài vũ khí, **không gì dời cung hay nhãn**: không né người, không né huy hiệu máu (kể cả của chính mình khi lên dốc gắt), không kẹp vào mép khung nhìn. Cung và nhãn vẽ đè lên thứ nằm dưới, giống cung ngắm DDTank41. Đánh đổi đã chấp nhận: lên dốc gắt cung và nhãn có thể đè chữ "Lv" của người bắn; ở sát mép camera cung có thể ra ngoài khung nhìn.
+- **Cung cố định theo thân, trước mặt (phản hồi chơi thử 2026-12-18)** (`_aim_gauge_layout`). Gốc cung đặt ở `(43, −14)` tính từ chân theo hướng quay, đẩy thêm qua khỏi vũ khí dài, và **xoay theo dốc cùng thân** như `MatchRules.muzzle_at`. Nhãn số độ giữ khoảng lệch thẳng đứng `(27, −31)` từ gốc nên chữ luôn nằm ngang. Ngoài hướng quay, dốc và độ dài vũ khí, **không gì dời cung hay nhãn**: không né người, không né huy hiệu máu (kể cả của chính mình khi lên dốc gắt), không kẹp vào mép khung nhìn. Cung và nhãn vẽ đè lên thứ nằm dưới, giống cung ngắm DDTank41. Đánh đổi đã chấp nhận: ở sát mép camera cung có thể ra ngoài khung nhìn. Từ 2026-12-18 huy hiệu máu nằm dưới chân nên cung không còn đè chữ "Lv" khi lên dốc gắt ([huy hiệu máu dưới chân](#huy-hiệu-máu-dưới-chân-sd-02-mở-2026-12-18)).
 - **Lịch sử.** Bản 2026-12-18 bỏ ba cơ chế dời của bản 2026-12-17: trượt ngang tối đa 48 px khi cung chạm huy hiệu của mình trên dốc gắt, nhãn nhảy qua ba chỗ (trên đỉnh cung `(14, −54)`, đầu vạch 0° 42 px) khi che huy hiệu, và kẹp cả nhóm vào sân tránh thanh trên và dock. Người chơi thấy góc "bị đẩy đi chỗ khác" thay vì cố định theo hướng mặt. Test `aim_gauge_close`: đối thủ đi ngang qua, cung và nhãn không dời; mọi dốc ≥ 0,15 rad gốc cung đúng bằng độ lệch xoay theo thân và nhãn đúng độ lệch thẳng đứng. Ảnh `captures/2026-12-18/goc-co-dinh/`. Bản 2026-12-16 (`9dbd231`) né hai người, vũ khí, huy hiệu và cột đồng hồ HUD bằng cách lùi ra sau lưng 121 px hoặc nâng từng 8 px tới 88 px; gốc cung lại không xoay theo dốc (lệch ~23 px ở dốc 30°). Kết quả: khi bò, đứng cạnh người khác hay trên đất gồ ghề, góc rời khỏi chỗ trước mặt. Bản 2026-12-17 bỏ né và gắn gốc vào thân. Test `aim_gauge_close`: đối thủ đi ngang qua từng 2 px, hai hướng, cung không dời, luôn trước mặt sát thân, nhãn không che huy hiệu, đổi chỗ tối đa 3 lần (một chiều: trên cung → đầu vạch 0° → về chỗ gốc); trên các dốc ≥ 0,15 rad gốc cung đúng bằng độ lệch xoay theo thân. Kịch bản chụp `tools/captures/sd12_goc_sat_nhau.gd` (đi ngang và hai dốc gắt nhất). Người đang tới lượt vẫn vẽ sau cùng. Đã sửa 2026-12-17: lên dốc gắt cung trượt tới trước, test `aim_gauge_close` kiểm mọi dốc ≥ 0,15 rad với Lv12 (cung không chạm huy hiệu của mình). Hai huy hiệu "P1/P2 Lv" chồng chữ khi đứng sát: đã sửa 2026-12-17, xem mục dưới.
 
 #### Huy hiệu P1/P2 khi đứng sát (2026-12-17)
 
-Phản hồi chơi thử 2026-12-15: hai nhân vật cách nhau dưới khoảng 75 px thì vòng tròn P1/P2, chữ "Lv" và thanh máu trên đầu đè lên nhau. Người dùng chọn qua `ui-flow` phương án xếp tầng: người tới lượt giữ huy hiệu ở chỗ cũ, huy hiệu của người kia nâng lên đúng một hàng (`BADGE_ROW` 30 px, từ đỉnh vòng tới đáy thanh máu) khi hai vùng huy hiệu chạm nhau theo chiều ngang, trượt tới chỗ mới khoảng 0,15 giây (`BADGE_LIFT_RATE`); đổi lượt thì hai huy hiệu đổi tầng. `Arena._hud_badge_center` đã gồm độ nâng nên vòng ngắm vẫn né đúng chỗ huy hiệu. Test `hud_badge_stack` (đối thủ đi ngang từng 2 px, hai hướng, Lv12: không chồng, người tới lượt không dời, xa nhau thì không nâng, trượt qua vài khung, đổi lượt thì đổi tầng). Kịch bản chụp `tools/captures/sd12_huy_hieu_sat.gd`; ảnh trước/sau `captures/2026-12-17/huy-hieu-sat/` của checkout chính.
+**Đã thay 2026-12-18:** huy hiệu chuyển xuống dưới chân và xếp tầng theo hướng hạ, xem [huy hiệu máu dưới chân](#huy-hiệu-máu-dưới-chân-sd-02-mở-2026-12-18). Kịch bản chụp cũ `sd12_huy_hieu_sat.gd` đã thay bằng `sd02_mau_duoi_chan.gd`. Ghi chép gốc: phản hồi chơi thử 2026-12-15: hai nhân vật cách nhau dưới khoảng 75 px thì vòng tròn P1/P2, chữ "Lv" và thanh máu trên đầu đè lên nhau. Người dùng chọn qua `ui-flow` phương án xếp tầng: người tới lượt giữ huy hiệu ở chỗ cũ, huy hiệu của người kia nâng lên đúng một hàng (`BADGE_ROW` 30 px, từ đỉnh vòng tới đáy thanh máu) khi hai vùng huy hiệu chạm nhau theo chiều ngang, trượt tới chỗ mới khoảng 0,15 giây (`BADGE_LIFT_RATE`); đổi lượt thì hai huy hiệu đổi tầng. `Arena._hud_badge_center` đã gồm độ nâng nên vòng ngắm vẫn né đúng chỗ huy hiệu. Test `hud_badge_stack` (đối thủ đi ngang từng 2 px, hai hướng, Lv12: không chồng, người tới lượt không dời, xa nhau thì không nâng, trượt qua vài khung, đổi lượt thì đổi tầng). Kịch bản chụp `tools/captures/sd12_huy_hieu_sat.gd`; ảnh trước/sau `captures/2026-12-17/huy-hieu-sat/` của checkout chính.
 - Màu theo dock (`DOCK_TRACK`, `DOCK_FILL`, `GAUGE_MUTED`, `AMBER`): kim vàng cam. Trận local coi mọi ghế là lượt của mình, nên nhánh xanh nhạt "xem đối thủ" chưa dùng tới.
 - Không thêm nhánh giảm chuyển động.
+
+#### Huy hiệu máu dưới chân (SD-02, mở 2026-12-18)
+
+Nguồn: MB-23 Q4. Nhân vật trận v2 có dáng quỳ, dáng nửa và đuôi tóc cao hơn trần hitbox, đè thanh máu đặt trên đầu 6–13 đơn vị (ở cỡ thân 0,72, [tờ trình D1](../../captures/2026-12-18/mb23-tran/out/d1/GHI-CHU-D1.md), checkout `../skyline-duel-mb23-dummy`). Ngày 2026-12-18, người dùng chốt đưa huy hiệu và thanh máu xuống dưới chân, giống DDTank41. Trạng thái: **người dùng chọn A (theo DDTank41) 2026-12-18, đã làm, chờ duyệt ảnh**.
+
+**Hiện tại** (`battle/arena.gd`): `_hud_badge_base` đặt tâm vòng P1/P2 ở `visual_feet − 52` (hoặc −64 khi có mũ, kính), và nâng thêm `KNEEL_HUD_RISE` 4 px khi quỳ. Thanh máu 50 × 4 nằm ở `tâm + 13`. Khi hai huy hiệu chạm nhau theo chiều ngang, huy hiệu của người không tới lượt nâng lên một hàng (`BADGE_ROW` 30, `badge_lift`). Test `hud_badge_stack`.
+
+**DDTank41** (`7fcb552`, `Source Flash/src/game/objects/GameLiving.as`, `initView()`): nền và thanh máu `y = 20` tính từ gốc chân, căn giữa. Tên (`_nickName`) đặt ngay dưới thanh (`y = thanh + cao/2 + 4`), cùng màu đội (`setFrame(info.team)`). Phía trên đầu chỉ có thanh buff (`y = −98`) và số sát thương bay lên.
+
+| Nguồn | Cách làm | Vì sao hiệu quả | Áp cho Skyline |
+| --- | --- | --- | --- |
+| DDTank41 `GameLiving.as` | Thanh máu, rồi tên, nằm dưới chân | Đầu, tóc và mũ cao bao nhiêu cũng không chạm. Vùng trên đầu dành cho số sát thương và buff | Có. Đây là mẫu chính |
+| [Worms Armageddon](https://pixeltwelve.com/guides/worms-armageddon-health-time-wind) · [Worms Wiki · Energy](https://worms.fandom.com/wiki/Energy) | Tên và số máu trên đầu, màu chữ theo đội. Có tùy chọn tên sáng hơn cho người khó phân biệt màu | Màu đội đi kèm chữ, không dựa riêng vào màu | Giữ chữ P1/P2 cạnh màu đội |
+| [WoW Personal Resource Display](https://warcraft.wiki.gg/wiki/Personal_Resource_Display) · [bàn luận trên diễn đàn Unreal](https://forums.unrealengine.com/t/best-way-to-do-floating-health-bars-for-an-mmo-style-game/34941) | Thanh của bản thân nằm dưới chân | Thanh dưới chân ít chồng lên nhau và ít bị hiệu ứng trên đầu che | Củng cố hướng dưới chân |
+
+| Hiện tại | DDTank41 | Khoảng cách | Mức |
+| --- | --- | --- | --- |
+| Huy hiệu trên đầu, phải né dáng quỳ (`KNEEL_HUD_RISE`) và mũ (−64) | Dưới chân, không phụ thuộc thân | Dáng v2 vẫn đè thanh máu, cỡ thân bị bó | Cao |
+| Vòng ngắm lên dốc gắt đè chữ "Lv" (đánh đổi đã chấp nhận ngày 2026-12-18) | Thước góc không chung chỗ với tên | Vướng nhau ngay trước mặt nhân vật | Vừa |
+| Hai huy hiệu sát nhau thì nâng một hàng | Tên dưới chân vẫn có thể chồng khi đứng sát | Vẫn cần xếp tầng, chỉ đổi hướng xuống dưới | Vừa |
+| Viền vàng quanh vòng báo người tới lượt | DDTank không có vòng P1 | Bỏ vòng thì cần chỗ khác cho dấu tới lượt | Vừa |
+
+Rủi ro khi đặt dưới chân: cụm che mặt sân ngay chỗ đứng (dốc 38° ở Đền Đỉnh Gió, mép toa Tàu Mây), có thể rơi vào dock khi người chơi đứng thấp gần đáy khung nhìn, và lẫn với `PowAura` hoặc khối băng (`feet − 24 … feet`, nằm trên chân nên không trùng).
+
+**Phương án**
+
+- **A · Theo DDTank41.** Thanh máu 50 × 4 ngay dưới chân. Nhãn "P1 Lv12" màu đội, viền tối, nằm dưới thanh. Bỏ vòng tròn. Người tới lượt có viền vàng quanh nhãn. Khi hai cụm chồng nhau, cụm của người không tới lượt **hạ** một hàng. Cụm thấp (~22 px), che sân ít nhất. Công sức vừa: sửa vẽ huy hiệu, xếp tầng, `hud_badge_stack`, ảnh chụp.
+- **B · Lật nguyên cụm hiện tại.** Thanh máu ngay dưới chân, vòng P1 và chữ Lv nằm dưới thanh. Giữ nguyên đồ họa và viền vàng báo lượt. Cụm cao 30 px, che sân nhiều hơn A. Công sức thấp nhất.
+- **C · Tách.** Thanh máu xuống chân, vòng P1/Lv giữ trên đầu. Vòng vẫn chạm tóc khi quỳ nên không giải hết Q4. Không đề xuất.
+
+**Đề xuất: A**, vì đúng mẫu DDTank41, che sân ít nhất, và bỏ hẳn `KNEEL_HUD_RISE` cùng nhánh −64 khi có mũ.
+
+**Đã làm (A).** `battle/arena.gd`:
+- `_hud_badge_base` = `visual_feet + (0, BADGE_DROP 9)`, là mép trên thanh máu. Đã bỏ `KNEEL_HUD_RISE` và nhánh −64 khi có mũ.
+- Thanh máu 50 × 4, viền tối 1 px. Ngay dưới là nhãn "P1 Lv12" trên nền viên thuốc `#17263c`: P1/P2 màu đội cỡ 12, "Lv" kem cỡ 11.
+- Người tới lượt có viền màu đội 1,5 px quanh nhãn, thay cho vòng P1 cũ.
+- Cao cả cụm `BADGE_ROW` 22. Huy hiệu vẽ sau mọi nhân vật nên thân người này không che thanh của người kia; người tới lượt vẽ sau cùng.
+- Khi hai cụm chạm nhau theo chiều ngang, cụm của người không tới lượt hạ một hàng (`badge_lift` nay là độ hạ).
+- Phòng tập: bia không có thanh, P1 dùng cùng cụm.
+
+Kịch bản chụp `tools/captures/sd02_mau_duoi_chan.gd` (thay `sd12_huy_hieu_sat.gd`): Đền Đỉnh Gió năm khoảng cách mỗi hướng, dốc 38,1° hai hướng, sàn thấp nhất (y 624) và Tàu Mây lúc mở màn. Ảnh ở `captures/2026-12-18/mau-duoi-chan/sau/` của worktree. Ở sàn thấp nhất, cụm cách dock khoảng 70 px ở 640 × 360.
+
+**Nghiệm thu**
+
+- Huy hiệu không phụ thuộc dáng hay mũ: xóa `KNEEL_HUD_RISE` và nhánh −64.
+- Dáng quỳ của Model B và mũ cao không chạm cụm. Đo bằng hình bao trong ảnh chụp.
+- Hai nhân vật đi ngang sát nhau, hai hướng, Lv12: không chồng nhau, người tới lượt không dời (`hud_badge_stack` viết lại theo hướng hạ).
+- Thước góc không đè cụm của chính mình trên mọi dốc ≥ 0,15 rad (`aim_gauge_close`).
+- Đọc được ở 960 × 540 và 640 × 360 trên Tàu Mây, Đền Đỉnh Gió (dốc 38°) và Bến Mây. Cụm không lọt dưới dock khi camera theo người đứng thấp nhất.
+- Phòng tập: thẻ HP của nhân vật và bia theo cùng chỗ.
+- Test chạy: `ui_smoke_battle`, `hud_badge_stack`, `aim_gauge_close`, `hud_seats_hp`, `hud_camera_look`. Kịch bản chụp mới thay `tools/captures/sd12_huy_hieu_sat.gd`.
 
 ### Thước lực theo DDTank41 (SD-12 GM-17)
 
@@ -703,7 +754,7 @@ Khung Gunny là **8:5** (1,60 và 1,62), Skyline là **16:9** (1,78): Gunny cao 
 | Thể lực + Máu | x 78–89%, hai thanh xếp dọc: Thể xanh lá mảnh (y 89–91%), Máu đỏ dày (y 92–95%), số ở giữa, nhãn ở phải | x 78–91%, Thể xanh y 91%, Máu đỏ y 94% | **Khớp** |
 | POW/Nộ | Nút tròn đường kính ~15%, x 89–99%, chữ POW lấy nét, nhô lên khỏi dải | Vòng Nộ x 91–99%, 70 px (13%) | Gunny hiển thị nút bấm POW; Skyline là mặt đồng hồ % |
 | Thước ô 1–10 sát đáy | Dải y 96–100%, vạch + số 1…10 trên nền gỗ | Không có; lưới 10 ô chỉ trong minimap | Thiếu. Cột lưới chỉ có ý nghĩa nếu sân có 10 cột |
-| Nhân vật + tên + thanh máu | Cao ~7,5% khung (45 px/602), tên + máu dưới chân | Cao 7% (38 px/540), nhãn "P1 Lv1" trên đầu | **Khớp tỉ lệ** |
+| Nhân vật + tên + thanh máu | Cao ~7,5% khung (45 px/602), tên + máu dưới chân | Cao 7% (38 px/540), thanh máu và nhãn "P1 Lv1" dưới chân (từ 2026-12-18) | **Khớp** |
 
 ### 2. Chức năng (đọc từ ảnh, "đoán" khi không rõ)
 

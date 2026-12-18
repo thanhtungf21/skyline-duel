@@ -66,7 +66,7 @@ Tên tạm. Mã đề xuất `set_soccer_striker`. Thay Chiến Tướng (ngư�
 | Icon Túi và Cửa hàng | Ghép từ avatar, 192 × 192 | Theo avatar |
 | Hình trận riêng theo concept (đứng, nằm chờ, bò, cầm, đầu nhìn ngang) | Skeleton trận chibi v2 của MB-23 | **Chờ MB-23 D2 chốt skeleton.** Vẽ theo thân Model B cũ thì phải vẽ lại |
 
-Brief cổng A avatar: [captures/2026-12-18/set-idol-chien-tuong/BRIEF.md](../../captures/2026-12-18/set-idol-chien-tuong/BRIEF.md). Làm theo hai đợt. Đợt 1 vẽ concept và avatar cho cả hai Set, đi qua hai cổng duyệt. Đợt 2 vẽ hình trận khi MB-23 xong skeleton.
+Brief cổng A avatar: [captures/2026-12-18/set-idol-chien-tuong/BRIEF.md](../../captures/2026-12-18/set-idol-chien-tuong/BRIEF.md). Brief cổng B (bản nháp ingame, xem thử bằng bản sao tạm): [BRIEF-CONG-B.md](../../captures/2026-12-18/set-idol-chien-tuong/BRIEF-CONG-B.md). Làm theo hai đợt. Đợt 1 vẽ concept và avatar cho cả hai Set, đi qua hai cổng duyệt. Đợt 2 vẽ hình trận khi MB-23 xong skeleton.
 
 ## 5. Quyết định
 

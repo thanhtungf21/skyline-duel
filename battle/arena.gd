@@ -80,13 +80,7 @@ const BADGE_LIFT_RATE := 20.0
 const AIM_GAUGE_PIVOT := Vector2(43, -14)
 const AIM_GAUGE_LABEL := Vector2(70, -45)
 const AIM_GAUGE_RADIUS := 23.0
-## Other label places, tried in turn when the label would cover an HP badge: above the 90° tip of the arc
-## (upright offset from the pivot), then past the end of the 0° tick (distance along it).
-const AIM_GAUGE_TOP_LABEL := Vector2(14, -54)
-const AIM_GAUGE_SIDE_LABEL := 42.0
 const AIM_GAUGE_NEEDLE := 19.0
-## Most 2 px forward steps the gauge takes to clear the shooter's own HP badge on a steep slope.
-const AIM_GAUGE_CLEAR_STEPS := 24
 const AIM_GAUGE_EDGE := Color("#152233")
 const AIM_GAUGE_PLATE := Color("#283b53")
 const AIM_GAUGE_MUTED := Color("#abcedc")
@@ -1180,7 +1174,7 @@ func _draw_aim_gauge() -> void:
 	if not view.has_point(feet):
 		return
 	var own := true
-	var layout := _aim_gauge_layout(seat, feet, facing, view)
+	var layout := _aim_gauge_layout(seat, feet, facing)
 	var pivot: Vector2 = layout.pivot
 	var label: Vector2 = layout.label
 	var tilt: float = layout.tilt
@@ -1228,61 +1222,17 @@ func _aim_gauge_plate(label: Vector2) -> Rect2:
 
 
 ## Where the field aim gauge sits: `pivot` of the arc, centre of the `label` plate and the body `tilt`.
-## Playtest 2026-12-17: the gauge stays on the shooter's body, in front of the face, like the DDTank41
-## aim sector. The pivot offset turns with the body on a slope (as `MatchRules.muzzle_at` does) and moves
-## past a long weapon; the label keeps an upright offset from the pivot so it reads level. The gauge does
-## not dodge fighters: it is drawn over them. Only the label moves, above the arc or past the 0° tick,
-## when it would cover an HP badge. The group shifts as little as it must to stay inside the
-## field, clear of the top bar and the dock.
-func _aim_gauge_layout(seat: int, feet: Vector2, facing: float, view: Rect2) -> Dictionary:
+## Playtest 2026-12-18: the gauge is fixed to the shooter, like the DDTank41 aim sector. The pivot sits
+## in front of the face, turns with the body on a slope (as `MatchRules.muzzle_at` does) and moves past a
+## long weapon; the label keeps an upright offset from the pivot so it reads level. Nothing else moves
+## it: it does not dodge fighters, HP badges or the view edge, and is drawn over whatever is there.
+func _aim_gauge_layout(seat: int, feet: Vector2, facing: float) -> Dictionary:
 	var tilt := match_state.ground_contact(seat).get_rotation()
 	var reach: Rect2 = rigs[seat].fixed_pose().get("bounds", Rect2())
 	var forward := Vector2(maxf(0.0, reach.end.x - 37.0), 0)
 	var pivot := feet + ((AIM_GAUGE_PIVOT + forward) * Vector2(facing, 1)).rotated(tilt)
-	var badges: Array[Rect2] = []
-	for index in range(2):
-		if practice and index == 1:
-			continue
-		badges.append(_hud_badge_rect(index))
-	# Playtest 2026-12-17: walking up a steep slope the arc turns back with the body and its 90° end
-	# crosses the shooter's own HP badge and level text. The group then slides forward, level, in 2 px
-	# steps until the arc clears that badge.
-	var own_badge := _hud_badge_rect(seat).grow(2)
-	for step in range(AIM_GAUGE_CLEAR_STEPS):
-		if not _aim_gauge_covers(pivot, facing, tilt, own_badge):
-			break
-		pivot.x += facing * 2.0
-	var places: Array[Vector2] = [pivot + (AIM_GAUGE_LABEL - AIM_GAUGE_PIVOT) * Vector2(facing, 1),
-		pivot + AIM_GAUGE_TOP_LABEL * Vector2(facing, 1),
-		pivot + _gauge_direction(0.0, facing, tilt) * AIM_GAUGE_SIDE_LABEL]
-	var label := places[0]
-	for place in places:
-		var clear := true
-		for badge in badges:
-			clear = clear and not _aim_gauge_plate(place).intersects(badge)
-		if clear:
-			label = place
-			break
-	var arc := _aim_gauge_arc(pivot, facing, tilt)
-	var bounds := _aim_gauge_plate(label)
-	for point in arc:
-		bounds = bounds.expand(point)
-	bounds = bounds.expand(pivot)
-	var field := Rect2(view.position + Vector2(8, 102), view.size - Vector2(16, 184))
-	var shift := Vector2(
-		clampf(0.0, field.position.x - bounds.position.x, maxf(field.position.x - bounds.position.x, field.end.x - bounds.end.x)),
-		clampf(0.0, field.position.y - bounds.position.y, maxf(field.position.y - bounds.position.y, field.end.y - bounds.end.y)))
-	return {"pivot": pivot + shift, "label": label + shift, "tilt": tilt}
-
-
-## Whether the arc, its ticks or the needle area of the gauge at `pivot` reach into `rect`.
-func _aim_gauge_covers(pivot: Vector2, facing: float, tilt: float, rect: Rect2) -> bool:
-	for step in range(25):
-		var direction := _gauge_direction(step * 90.0 / 24.0, facing, tilt)
-		for radius in [AIM_GAUGE_RADIUS, 12.0]:
-			if rect.has_point(pivot + direction * radius):
-				return true
-	return rect.has_point(pivot)
+	var label := pivot + (AIM_GAUGE_LABEL - AIM_GAUGE_PIVOT) * Vector2(facing, 1)
+	return {"pivot": pivot, "label": label, "tilt": tilt}
 
 
 ## Centre of the P1/P2 disc above a fighter; the HP bar hangs below it and the level text to its right.

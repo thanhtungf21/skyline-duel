@@ -133,6 +133,9 @@ func _run() -> void:
 	await _frames(2)
 	_check(arena.match_state.feet[shooter] == spawn
 		and arena.hud.dock_bars[1].value == arena.match_state.stamina_cap(shooter), "Restart resets position and movement")
+	# Restart draws a new first player at random; walk and read the HUD for whoever is up now.
+	shooter = arena.match_state.active
+	inward = 1 if shooter == 0 else -1
 	arena.match_state.stamina[shooter] = Rules.ITEM_COSTS[Rules.Item.PLUS_ONE]
 	arena._walk(inward)
 	await _frames(1)

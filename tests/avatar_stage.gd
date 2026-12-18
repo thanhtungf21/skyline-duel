@@ -191,6 +191,31 @@ func _check_sets() -> void:
 	_check(ninja[0] == "body:%d" % ProfileArt.SETS.outfit_male_wind_ninja and ninja.has(ninja_hair)
 		and not ninja.has("undercut") and not ninja.has("shades"),
 		"A Set draws its body and its own hair over the worn hair and glasses: %s" % [ninja])
+	_check_full_avatar_set()
+
+
+## A full-avatar Set (SD-11 Cầu Thủ) is one drawn character: the same single layer on either frame,
+## the worn pieces kept under it with their stats, no loose parts, and off in the battle model.
+func _check_full_avatar_set() -> void:
+	var id := "set_soccer_striker"
+	var under := {"hair": "hair_nv1_undercut", "shirt": "shirt_nv1_rider", "glasses": "glasses_nv1_shades"}
+	_check(Catalog.can_equip(id) and Catalog.item(id).slot_type == "outfit", "Cầu Thủ is a wearable Set")
+	for frame in ["male", "female"]:
+		var loadout := under.duplicate()
+		loadout.frame = frame
+		loadout.outfit = id
+		_check(_drawn(_order(loadout)) == PackedStringArray([id]),
+			"Cầu Thủ draws only its own layer on the %s frame: %s" % [frame, _drawn(_order(loadout))])
+		var shown := _drawn(_order(loadout, PackedStringArray(["outfit"])))
+		_check(not shown.has(id) and shown.has("rider") and shown.has("undercut"),
+			"Hiding Cầu Thủ on the %s frame shows the pieces under it: %s" % [frame, shown])
+		var battle := Catalog.battle_look(loadout)
+		_check(not battle.has("outfit") and Catalog.visible_art(loadout, "outfit").is_empty(),
+			"The %s battle model takes Cầu Thủ off until MB-23 draws its battle art" % frame)
+	_check(Catalog.item_stats(id) == Catalog.item_stats("outfit_male_wind_ninja") and not Catalog.item_stats(id).is_empty(),
+		"Cầu Thủ adds the Set slot's stats")
+	_check(Catalog.Wardrobe.parts(Catalog.item(id)).is_empty(), "Cầu Thủ grants no loose Áo, Quần, Giày or Mũ")
+	_check(Catalog.icon(id) == Nv1.texture("set_soccer_striker_icon"), "Cầu Thủ uses its 192 px icon")
 
 
 func _check_hidden_slots() -> void:

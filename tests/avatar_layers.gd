@@ -624,9 +624,11 @@ func _check_round_glasses_fit() -> void:
 
 
 ## A Set drawn only on the model B sheets (Nhẫn Giả Gió) has no authored atlas art: playable looks
-## are always the male frame, so the legacy rig never draws it.
+## are always the male frame, so the legacy rig never draws it. A full-avatar Set (SD-11 Cầu Thủ)
+## has no atlas art either: the battle model takes it off until MB-23.
 func _b_only(option: Dictionary) -> bool:
-	return option.slot_type == "outfit" and StyleArt.BODY_SHEETS.has(ProfileArt.SETS.get(option.item_id, -1))
+	return option.slot_type == "outfit" and (option.get("full_avatar", false)
+		or StyleArt.BODY_SHEETS.has(ProfileArt.SETS.get(option.item_id, -1)))
 
 
 func _check_layers() -> void:

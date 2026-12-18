@@ -1,6 +1,6 @@
 # Set Idol Sân Khấu và Set Cầu Thủ
 
-SD-11 · 2026-12-18 · **Đã chốt hướng, chờ tên, giá và concept.** Thay Set Phi công bằng hai Set mới. Chưa vẽ, chưa sửa `art/`, `catalog.json` hay mã.
+SD-11 · 2026-12-18 · **Cầu Thủ đã tích hợp avatar (tên, giá tạm); Idol chờ cổng B; hình trận chờ MB-23.** Thay Set Phi công bằng hai Set mới.
 
 Set khác hẳn Áo, Nón, Tóc, Kính. **Set là một nhân vật trọn vẹn, thay hoàn toàn giao diện** (người dùng chốt 2026-12-18):
 
@@ -79,12 +79,14 @@ Người dùng chốt 2026-12-18:
 | Thứ tự | Đợt 1: concept, avatar và icon cho cả hai Set. Đợt 2: hình trận sau khi MB-23 chốt skeleton |
 | Cổng A Cầu Thủ | Dáng chạm bóng, cầm bóng. Giữ áo lam sọc trắng (dải lam tươi giữa hai sọc giữ nguyên), giày cam, băng đội trưởng vàng, cỡ bóng và đuôi băng đô như concept. [Tờ duyệt](../../captures/2026-12-18/set-idol-chien-tuong/out/set_soccer_striker/concept/GHI-CHU-CONG-A.md) |
 | Chỉ số và hiệu ứng | Chỉ đổi hình, cộng chỉ số ít như món trang trí. Ô `outfit` trong `slot_stats` đã cộng 5 Công, 5 Thủ, 5 Nhanh, 5 May, bằng Tóc và Kính, nên không cần luật mới. Không hiệu ứng riêng |
-| Vũ khí ở ghế Phòng chờ | Người dùng muốn dời lại vị trí vũ khí ở ghế Phòng chờ. Vị trí mới là mặc định cho mọi Set và mọi trang phục; vũ khí che một phần Set hay trang phục cũng chấp nhận (2026-12-18). Chưa chốt tọa độ, cần dời trong `ui/hub.gd` rồi chụp lại ghế |
+| Cổng B Cầu Thủ | Duyệt 2026-12-18. Giữ khung chân dung HUD chung (cắt bớt tóc trái và đuôi băng đô, đủ nét mặt). [Tờ duyệt](../../captures/2026-12-18/set-idol-chien-tuong/out/set_soccer_striker/ingame/GHI-CHU-INGAME.md) |
+| Vũ khí ở ghế Phòng chờ | Chốt 2026-12-18: huy hiệu hạ 32 px ở 960, nằm góc phải ngang dòng tên và cấp, cùng vị trí ở **mọi ghế** (không riêng ghế mặc Set). Tên và cấp ngắn lại để chừa chỗ, quá dài thì cắt "…". [Phòng 960](../../screenshots/SD-11/set-cau-thu/01-phong-huy-hieu-moi-960.png) · [640](../../screenshots/SD-11/set-cau-thu/02-phong-huy-hieu-moi-640.png) |
+| Cách tích hợp Set trọn | Món `outfit` mang `full_avatar: true`, `avatar_layer` (lớp trọn trong `art/equipment/nv1/`, gốc trong `layers.json`) và `avatar_icon` (192 px). `Nv1.layers` chỉ vẽ lớp đó ở cả hai khung. Set trọn giữ chỉ số ô `outfit`, không cấp phần lẻ (`Wardrobe.parts` rỗng), mô hình trận tháo ra và dùng bộ dự phòng tới MB-23. [Túi](../../screenshots/SD-11/set-cau-thu/03-tui-mac-set-960.png) · [Cửa hàng](../../screenshots/SD-11/set-cau-thu/04-cua-hang-960.png) |
 
 Còn mở:
 
-1. **Tên hiển thị.** Tên tạm "Idol Sân Khấu", "Cầu Thủ".
-2. **Giá và nguồn.** Đề xuất bán ở Cửa hàng mục Trang phục, 320 như Nhẫn Giả Gió, không hạn dùng.
+1. **Tên hiển thị.** Tên tạm "Idol Sân Khấu", "Cầu Thủ" (Cầu Thủ đã vào catalog với tên tạm).
+2. **Giá và nguồn.** Cầu Thủ bán tạm 320 Xu khóa ở mục Trang phục (người dùng chốt giá tạm 2026-12-18), không hạn dùng. Chờ chốt giá thật.
 3. **Bảng màu và chi tiết** ở mục 2: người dùng duyệt qua concept cổng A.
 
 ## 6. Tiêu chí nghiệm thu

@@ -153,7 +153,7 @@ static func frame(loadout: Dictionary) -> String:
 static func visible_art(loadout: Dictionary, slot: String) -> String:
 	var item_id: String = loadout.get(slot, "")
 	var definition := item(item_id)
-	var avatar_only: bool = definition.get("avatar_only", false)
+	var avatar_only: bool = definition.get("avatar_only", false) or definition.get("full_avatar", false)
 	if slot == "hair" and (item_id.is_empty() or avatar_only):
 		return options(slot)[0].appearance_id
 	return "" if avatar_only else definition.get("appearance_id", "")
@@ -169,7 +169,7 @@ static func can_equip(id: String) -> bool:
 		"hair": return ProfileArt.HAIR_IDS.has(id)
 		"glasses": return ProfileArt.GLASSES_IDS.has(id)
 		"shirt": return ProfileArt.KITS.has(id)
-		"outfit": return ProfileArt.SETS.has(id)
+		"outfit": return item(id).get("full_avatar", false) or ProfileArt.SETS.has(id)
 		"weapon": return true
 	return false
 
@@ -200,19 +200,21 @@ static func fitting_look(loadout: Dictionary) -> Dictionary:
 
 
 ## NV1 pieces use the SK1 avatar canvas. The battle model still uses its own fitted gear.
+## A full-avatar Set (`full_avatar`, SD-11) is one drawn character on that canvas; it is listed here
+## so the battle model takes it off, but unlike `avatar_only` pieces it keeps the Set slot's stats.
 static func avatar_items(loadout: Dictionary) -> Dictionary:
 	var items := {}
 	for slot: String in loadout:
 		if slot == "frame":
 			continue
 		var definition := item(loadout[slot])
-		if definition.get("avatar_only", false):
+		if definition.get("avatar_only", false) or definition.get("full_avatar", false):
 			items[slot] = definition
 	return items
 
 
-## The battle model has no NV1 or NV0e art yet: NV1 pieces come off and a body with no shirt or Set
-## wears the Pilot kit, until the battle character plan replaces it.
+## The battle model has no NV1 or NV0e art yet: NV1 pieces and full-avatar Sets come off and a body
+## with no shirt or Set wears the Pilot kit, until the battle character plan (MB-23) replaces it.
 static func battle_look(loadout: Dictionary) -> Dictionary:
 	var gear := loadout.duplicate()
 	for slot: String in avatar_items(loadout):
@@ -307,6 +309,8 @@ static func icon(part: String) -> Texture2D:
 	if DIAGONAL_ICONS.has(part):
 		return DIAGONAL_ICONS[part]
 	var definition := item(part)
+	if definition.has("avatar_icon"):
+		return Nv1.texture(definition.avatar_icon)
 	if definition.has("avatar_layer"):
 		return Nv1.texture(definition.avatar_layer)
 	if definition.has("iris_color"):
@@ -390,7 +394,7 @@ static func icon_tint(part: String) -> Color:
 	var definition := item(part)
 	if definition.has("iris_color"):
 		return Color(definition.iris_color)
-	if definition.get("avatar_only", false) or Nv1.item_icon(part) != null:
+	if definition.get("avatar_only", false) or definition.get("full_avatar", false) or Nv1.item_icon(part) != null:
 		return Color.WHITE
 	if _kit_body(part) >= 0 or (not part.is_empty() and ProfileArt.HAIR_IDS.has(part)) \
 			or ProfileArt.icon_region(part).has_area() or ProfileArt.GLASSES_IDS.has(part) and not part.is_empty():

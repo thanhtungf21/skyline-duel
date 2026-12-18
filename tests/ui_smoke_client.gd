@@ -820,8 +820,9 @@ func _check_lobby() -> void:
 		"The shop tile reads as open and the gear stays hidden over the shop")
 	var today := Shop.featured(shop.day)
 	var today_ids := PackedStringArray([today.hero]) + PackedStringArray(today.deals)
+	# The rest may run past the first page as Sets are added (SD-11 Cầu Thủ): look in every page.
 	_check(shop.bulk_rows[0].visible and shop.bulk_ids == PackedStringArray(shop.BULK) and Catalog.item(today.hero).slot_type == "outfit"
-		and shop.card_ids.slice(0, today_ids.size()) == today_ids and shop.card_ids.has("weapon_cannon"),
+		and shop.card_ids.slice(0, today_ids.size()) == today_ids and shop._results().has("weapon_cannon"),
 		"Mua nhiều lists the stacks; Hot lists today's set and deals first, then the rest")
 	_check(Array(today.deals).all(func(id: String) -> bool: return Shop.price(id, shop.day) < Shop.list_price(id)),
 		"Featured deals cost less for the day")

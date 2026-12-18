@@ -868,12 +868,17 @@ func _fill_seat(card: Panel, seat: int, challenge: bool) -> void:
 	if player >= 0:
 		# Same name as the lobby's plate and character card.
 		name_label.text = "Khách P%d%s" % [player + 1, " (bạn)" if player == Room.HOST else ""]
+		# Name and level stop short of the weapon badge beside them.
+		var text_width := card.size.x - 8.0 - WEAPON_BADGE.x - CARD_EDGE - 4.0
 		name_label.position = Vector2(8, card.size.y - CARD_FOOT)
+		name_label.size.x = text_width
 		meta.text = _seat_meta(player)
 		meta.position = Vector2(8, card.size.y - CARD_FOOT + 19)
+		meta.size.x = text_width
 		stamp.position = Vector2(card.size.x - stamp.size.x - CARD_EDGE, CARD_EDGE)
-		# The weapon badge sits in the lower right corner, just above the name.
-		weapon.position = card.size - WEAPON_BADGE - Vector2(CARD_EDGE, CARD_FOOT + 2.0)
+		# The weapon badge sits in the lower right corner beside the name, below the figure: a Set's
+		# kick or prop reaches the seat's lower right (SD-11 Cầu Thủ, gate B 2026-12-18).
+		weapon.position = card.size - WEAPON_BADGE - Vector2(CARD_EDGE, CARD_FOOT - WEAPON_BADGE.y - 2.0)
 		var weapon_name: String = Catalog.item(fighter_loadouts[player].get("weapon", "")).get("name", "")
 		if weapon_name.is_empty():
 			weapon.tooltip_text = NO_WEAPON_HELP

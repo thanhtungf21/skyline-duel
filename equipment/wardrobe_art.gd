@@ -172,7 +172,10 @@ static var _clips := {}
 static var _icons := {}
 
 
+## The loose Áo, Quần, Giày and Mũ a Set grants. A full-avatar Set (SD-11) grants none.
 static func parts(parent: Dictionary) -> Array[Dictionary]:
+	if parent.get("full_avatar", false):
+		return []
 	var id: String = parent.item_id
 	var title: String = parent.name
 	var result: Array[Dictionary] = []

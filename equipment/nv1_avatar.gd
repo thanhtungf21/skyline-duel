@@ -56,7 +56,10 @@ static func draw(canvas: CanvasItem, feet: Vector2, scale_factor: float, gear: D
 ## The draw order for one look, back to front, without drawing: `{"layer": name, "tint": color,
 ## "mask": hat mask layer}` for NV art, `{"legacy_body": index}` for an old Set body, `{"legacy_head": slot, "index": i,
 ## "under_hat": bool}` for old hair, hat and glasses. `tests/avatar_stage.gd` checks it headless.
+## A full-avatar Set is one whole character, the same for either frame: only its layer draws.
 static func layers(gear: Dictionary, items: Dictionary) -> Array[Dictionary]:
+	if items.get("outfit", {}).get("full_avatar", false):
+		return [{"layer": items.outfit.avatar_layer}]
 	var order: Array[Dictionary] = []
 	var frame: String = gear.get("frame", "male")
 	var set_id: String = gear.get("outfit", "")

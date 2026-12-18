@@ -571,3 +571,47 @@ Create a transparent 3-column by 2-row sprite sheet with 6 separate objects for 
 Transparent PNG of a single BACK HAIR layer for the exact front-facing chestnut long wavy female chibi from the given original Skyline Duel NV0e V3 reference. The output is ONLY the hair that falls BEHIND her body: a single continuous warm copper hair curtain, moderately wide shoulder-length waves on both sides, attached at the upper head behind the ears and ending just below the shoulders. Keep the outer outline and color of her long default hair, slim at temples and widening into two flared curls. Paint the center and side under the arms as uninterrupted hair (there will be a separate body in front). There must be zero face, neck, skin, ears, clothing, shoulders, arms, bangs, eyes, stickers or props in the layer, and no cutout slots for arms or clothing. True alpha around the one silhouette. Warm medium chestnut and gentle orange highlights, same smooth thick stylized illustrated game contour as source. No canvas graphics, labels, or background. Output is a compositing layer, dark copper, not a new haircut.
 
 </details>
+
+## Prompt Set trọn
+
+<details>
+<summary>Set Cầu Thủ · dáng Chạm bóng (SD-11, cổng A và B 2026-12-18)</summary>
+
+### Set Cầu Thủ · ImageGen tích hợp
+
+Một lớp trọn `set_soccer_striker.png` cắt theo alpha từ `set.png` đã duyệt, không tách món. Bản đủ của cả hai dáng ở [PROMPTS.md](../../captures/2026-12-18/set-idol-chien-tuong/out/PROMPTS.md#sd-11--set-cầu-thủ--cổng-a).
+
+#### Phác 1 · Chạm bóng
+
+```text
+Chibi game avatar, big head small body, full character in a dynamic action pose, matching the attached approved
+Idol set for line weight, face style, eye style and shading. Dark brown outlines that follow the material, thicker
+outer outline than inner lines, flat cel shading with two to three tones, light from the upper left, medium saturation.
+Whole character inside a 1200x1800 canvas, lowest foot contact on one ground line, head the same size as the
+attached default character.
+No text, no numbers, no letters, no logos, no sponsor marks, no cast shadow on the background, no speed lines,
+no loose light effects. Solid #00ff00 background for keying; never use that green on the character.
+Original design: must not resemble any real person, club, national team kit, or existing game character.
+
+The first attached PROJECT reference is the approved Idol line and color style only. The second PROJECT reference is the default male avatar for head size and chibi proportions only. Draw an all-new original male soccer striker, not either attached character. Full-body clean 2D hand-drawn game sprite, isolated and surrounded by uninterrupted solid flat pure green. Use crisp thin warm material-colored contour ink like the examples (about 8–10 px on a 1200px-wide final sheet), with thinner interior lines. Use large expressive brown eyes and broad facial shapes matching the project, soft rounded cheeks, furrowed brows, and small open shouting mouth. Short swept-back chestnut hair in a few large spikes. A clearly white sports headband across forehead with small fabric tails streaming behind. Blue short-sleeved crewneck football shirt, exactly TWO clearly separated bold diagonal white fabric bands running parallel from shoulder to opposite hip, white neck and sleeve cuffs, single plain golden yellow captain armband above one sleeve cuff. White football shorts with blue binding. High blue socks with shin guards. Burnt orange football cleats with dark stud soles, no marks. Classic black pentagon and white football. Original blue and orange color blocking, broad folds, limited 2-3 color value steps, intentional polished anime expression. No labels or decorations. Generous margin, especially horizontally. Show all limbs. Skull excluding swept hair and ears is roughly 30% of the height of the grounded figure, very chibi. Fixed flat camera three-quarter view, ZERO perspective foreshortening that makes the kicking boot huge.
+
+OPTION 1, BALL CONTACT. Facing toward the viewer's RIGHT in three-quarter view. Both eyes clearly visible. Lean upper body slightly back toward left, curl both eyebrows, shouting. The foot planted near the lower center has a slightly bent knee and its full orange sole is at the lowest ground baseline. Other leg extends clearly diagonally down and right from the hips, in front of the body and apart from the support leg. TIP of that orange kicking boot visibly touches left edge of the ball, which is near lower right and no lower than the support shoe. Two legs anatomically clean and separate. Two arms out for balance with hands distinct, leading arm toward the right and trailing arm to the left, safely within the margins. Make the right-going diagonal kick unmistakable.
+```
+
+
+#### Chạm bóng · Bỏ đường sàn
+
+```text
+Edit this exact artwork without redrawing the character. Erase only the straight brown horizontal ground line under the boy and ball. Replace the line with the same solid #00ff00 green around the artwork, including the space between the grounded orange shoe and the ball and the sections to the left of the shoe and right of the ball. Preserve every contour of the ball and the dark studs under the grounded orange shoe, so both bottom silhouettes are clean, complete and separate from the background. Keep the exact pose, position, canvas size, illustration style, spacing, full appearance and details, especially the contact between the extended orange cleat and ball. No baseline, no ground, no shadow, pure solid green for extraction.
+```
+
+
+#### Hai dáng · Nới sọc áo
+
+Dùng từng ảnh đã sửa ở bước trên để nới hai sọc trắng và mảng lam giữa chúng. Hai ảnh kết quả là phác nguồn của các tờ duyệt.
+
+```text
+Make a localized edit to the supplied original game sprite, changing only the two parallel white diagonal sash stripes on the blue jersey. Keep the entire remaining illustration as pixel-identical as possible, including the pose, outlines, hair, expression, framing, bright green backing, boots and ball. The two diagonal white stripes should remain in the same backslash direction from upper left to lower right, but make the WHITE stripes each approximately 1.6 times as broad and the royal BLUE gap separating them approximately 2 times as broad. This is a bold three-band pattern, so it stays distinct in a tiny game icon. Keep the center of the group of bands near where it currently is, and keep them following the shape and cel shadows of the jersey, gracefully clipping each stripe only at an existing jersey seam. Do not add any stripe or marking to anything else. Pure green background, no baseline, no ground or shadow.
+```
+
+</details>

@@ -21,6 +21,7 @@ const UI = preload("res://ui/duel_ui.gd")
 const Style = preload("res://ui/player_ui.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const PortraitRig = preload("res://equipment/avatar_rig.gd")
+const Nv1 = preload("res://equipment/nv1_avatar.gd")
 const Maps = preload("res://battle/duel_map.gd")
 const Rules = preload("res://battle/match_rules.gd")
 const Level = preload("res://equipment/character_level.gd")
@@ -29,6 +30,10 @@ const ItemIcon = preload("res://ui/item_icon.gd")
 const RageIcon = preload("res://ui/rage_icon.gd")
 const PowAura = preload("res://equipment/pow_aura.gd")
 const DockArt = preload("res://ui/match_dock_art.gd")
+## Seat portrait crop on the SK1 canvas (1200×1600, head 225..728): hair top room to just under the
+## chin, so the face fills the box and the collar peeks in (SD-11 MB-22 A7).
+const PORTRAIT_TOP := 170.0
+const PORTRAIT_BOTTOM := 780.0
 const AMBER := Color("#ffc87c")
 ## Panels floating over the field let the sky and map show through; buttons keep solid fills for legible labels.
 const FIELD_PANEL := Color(UI.PANEL, 0.74)
@@ -214,8 +219,6 @@ var active_seat := 0
 var seat_tokens: Array[Panel] = []
 var seat_frames: Array[Control] = []
 var seat_hp_bars: Array[ProgressBar] = []
-## "P1"/"P2" tags under the seat portraits, coloured by team (SD-12 GM-18).
-var seat_tags: Array[Label] = []
 var seat_hp_labels: Array[Label] = []
 var seat_highlight := -1
 var turn_panel: Panel
@@ -227,7 +230,8 @@ var turn_intro_extra: Label
 var countdown: Label
 var countdown_caption: Label
 var dock_bars: Array[ProgressBar] = []
-var portraits: Array[PortraitRig] = []
+## Seat portraits: the chibi v2 front look each seat wears (SD-11 MB-22 A7), hidden slots removed.
+var portraits: Array[Dictionary] = []
 var seat_loadouts: Array[Dictionary] = []
 var dial_facing := 1.0
 ## Elevation the body tilt adds to the gun angle (shot angle − gun angle), in degrees.
@@ -406,11 +410,8 @@ func _ready() -> void:
 	for seat in range(2):
 		var token := UI.panel(summary, Rect2(SEAT_TOKEN_OFFSET_LOCAL[seat], 6, 44, 50), UI.EDGE)
 		var face := _portrait_frame(token)
+		# The centre cluster shows only face and HP; the seat name and weapon live on the shooter plate.
 		face.draw.connect(_draw_portrait.bind(face, seat))
-		var seat_tag := UI.panel(token, Rect2(0, 35, 44, 15), Color("#142c42dc"))
-		var tag := _centered_label(seat_tag, Rect2(0, 0, 44, 15), 10, UI.PLAYERS[seat])
-		tag.text = "P%d" % (seat + 1)
-		seat_tags.append(tag)
 		token.mouse_filter = Control.MOUSE_FILTER_PASS
 		seat_tokens.append(token)
 		var seat_frame := Control.new()
@@ -722,15 +723,13 @@ func _refresh_turn_count(state: Rules, aiming: bool) -> void:
 		turn_count_label.text = "Lượt %d/%d" % [state.turn, Rules.MAX_TURNS]
 
 
-## HP bars and seat tags take the team colour (SD-12 GM-18), as DDTank41 colours its HP strip by team.
+## HP bars take the team colour (SD-12 GM-18), as DDTank41 colours its HP strip by team.
 func _apply_teams(teams: PackedInt32Array) -> void:
 	for seat in range(mini(teams.size(), 2)):
 		var color: Color = UI.TEAMS[teams[seat]]
 		for bars: Array[ProgressBar] in [hp_bars, seat_hp_bars]:
 			if seat < bars.size():
 				bars[seat].add_theme_stylebox_override("fill", UI.panel_style(color, Color.TRANSPARENT, 4))
-		if seat < seat_tags.size():
-			seat_tags[seat].add_theme_color_override("font_color", color)
 
 
 ## Switch the HUD between the 1v1 layout and the practice range layout.
@@ -739,9 +738,7 @@ func configure(practice_mode: bool, items_enabled: bool, loadouts: Array[Diction
 	seat_loadouts = loadouts
 	_apply_teams(teams)
 	for seat in range(loadouts.size()):
-		portraits.append(PortraitRig.new(Catalog.battle_look(loadouts[seat]), UI.PLAYERS[seat]))
-		if seat < hidden.size():
-			portraits[-1].hidden = hidden[seat]
+		portraits.append(portrait_look(loadouts[seat], hidden[seat] if seat < hidden.size() else PackedStringArray()))
 	active_plate.visible = not practice_mode
 	for card in player_cards:
 		card.visible = practice_mode
@@ -1915,8 +1912,8 @@ func _refresh_seat_cluster(state: Rules, highlighted: int, seat_switched: bool) 
 		bar.value = state.health[seat]
 		_track_trail(bar)
 		seat_hp_labels[seat].text = str(state.health[seat])
-		var turn := "  ·  Đang đi" if seat == state.active and state.phase != Rules.Phase.FINISHED else ""
-		seat_tokens[seat].tooltip_text = "P%d%s\nMáu %d / %d" % [seat + 1, turn, state.health[seat], state.max_hp[seat]]
+		var turn := "Đang đi\n" if seat == state.active and state.phase != Rules.Phase.FINISHED else ""
+		seat_tokens[seat].tooltip_text = "%sMáu %d / %d" % [turn, state.health[seat], state.max_hp[seat]]
 	if seat_highlight != highlighted or seat_switched:
 		seat_highlight = highlighted
 		for frame in seat_frames:
@@ -2080,12 +2077,26 @@ func _portrait_frame(frame: Control) -> Control:
 	return face
 
 
-func _draw_portrait(panel: Control, seat: int) -> void:
+## The look a seat portrait shows: the same front figure as the waiting room (`Catalog.fitting_look`),
+## so NV1 pieces show, without the slots the player hid in the bag.
+static func portrait_look(loadout: Dictionary, hidden := PackedStringArray()) -> Dictionary:
+	var look := Catalog.fitting_look(loadout)
+	for slot: String in hidden:
+		look.erase(slot)
+	return look
+
+
+## Draws the seat's chibi v2 front figure cropped to head and collar on the SK1 canvas (SD-11 MB-22 A7).
+## `visible_height` is the part of the box to fill; 0 uses the whole box. The canvas band
+## PORTRAIT_TOP..PORTRAIT_BOTTOM fills that height, centred.
+func _draw_portrait(panel: Control, seat: int, visible_height := 0.0) -> void:
 	if seat >= portraits.size():
 		return
-	# Authored for a 62 px tall portrait box; scale to the box actually given.
-	var fit := panel.size.y / 62.0
-	portraits[seat].draw(panel, Vector2(panel.size.x * 0.5, 94.0 * fit), 1.0, 25.0, 1.65 * fit, {"hide_shadow": true})
+	var height := visible_height if visible_height > 0.0 else panel.size.y
+	var canvas_px := height / (PORTRAIT_BOTTOM - PORTRAIT_TOP)
+	var feet := Vector2(panel.size.x * 0.5, (Nv1.SOLE.y - PORTRAIT_TOP) * canvas_px)
+	var look := portraits[seat]
+	Nv1.draw(panel, feet, canvas_px / Nv1.PIXEL, look, Catalog.avatar_items(look))
 
 
 ## "110 thể lực", or the free use a reward balloon gave.

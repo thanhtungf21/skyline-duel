@@ -34,6 +34,9 @@ const DockArt = preload("res://ui/match_dock_art.gd")
 ## chin, so the face fills the box and the collar peeks in (SD-11 MB-22 A7).
 const PORTRAIT_TOP := 170.0
 const PORTRAIT_BOTTOM := 780.0
+## Figure size in the seat tokens beside the wind, shrunk about the crop centre (user 2026-12-18: 75%).
+## The shooter plate keeps the full crop.
+const SEAT_PORTRAIT_SCALE := 0.75
 const AMBER := Color("#ffc87c")
 ## Panels floating over the field let the sky and map show through; buttons keep solid fills for legible labels.
 const FIELD_PANEL := Color(UI.PANEL, 0.74)
@@ -411,7 +414,7 @@ func _ready() -> void:
 		var token := UI.panel(summary, Rect2(SEAT_TOKEN_OFFSET_LOCAL[seat], 6, 44, 50), UI.EDGE)
 		var face := _portrait_frame(token)
 		# The centre cluster shows only face and HP; the seat name and weapon live on the shooter plate.
-		face.draw.connect(_draw_portrait.bind(face, seat))
+		face.draw.connect(_draw_portrait.bind(face, seat, 0.0, SEAT_PORTRAIT_SCALE))
 		token.mouse_filter = Control.MOUSE_FILTER_PASS
 		seat_tokens.append(token)
 		var seat_frame := Control.new()
@@ -2088,15 +2091,17 @@ static func portrait_look(loadout: Dictionary, hidden := PackedStringArray()) ->
 
 ## Draws the seat's chibi v2 front figure cropped to head and collar on the SK1 canvas (SD-11 MB-22 A7).
 ## `visible_height` is the part of the box to fill; 0 uses the whole box. The canvas band
-## PORTRAIT_TOP..PORTRAIT_BOTTOM fills that height, centred.
-func _draw_portrait(panel: Control, seat: int, visible_height := 0.0) -> void:
+## PORTRAIT_TOP..PORTRAIT_BOTTOM fills that height, centred. `zoom` below 1 shrinks the figure about
+## the band's centre, so the head stays in the middle of the box.
+func _draw_portrait(panel: Control, seat: int, visible_height := 0.0, zoom := 1.0) -> void:
 	if seat >= portraits.size():
 		return
 	var height := visible_height if visible_height > 0.0 else panel.size.y
 	var canvas_px := height / (PORTRAIT_BOTTOM - PORTRAIT_TOP)
-	var feet := Vector2(panel.size.x * 0.5, (Nv1.SOLE.y - PORTRAIT_TOP) * canvas_px)
+	var centre := (PORTRAIT_TOP + PORTRAIT_BOTTOM) * 0.5
+	var feet_y := (centre - PORTRAIT_TOP) * canvas_px + (Nv1.SOLE.y - centre) * canvas_px * zoom
 	var look := portraits[seat]
-	Nv1.draw(panel, feet, canvas_px / Nv1.PIXEL, look, Catalog.avatar_items(look))
+	Nv1.draw(panel, Vector2(panel.size.x * 0.5, feet_y), canvas_px * zoom / Nv1.PIXEL, look, Catalog.avatar_items(look))
 
 
 ## "110 thể lực", or the free use a reward balloon gave.

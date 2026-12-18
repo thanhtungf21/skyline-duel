@@ -79,6 +79,7 @@ Người dùng chốt 2026-12-18:
 | Thứ tự | Đợt 1: concept, avatar và icon cho cả hai Set. Đợt 2: hình trận sau khi MB-23 chốt skeleton |
 | Cổng A Cầu Thủ | Dáng chạm bóng, cầm bóng. Giữ áo lam sọc trắng (dải lam tươi giữa hai sọc giữ nguyên), giày cam, băng đội trưởng vàng, cỡ bóng và đuôi băng đô như concept. [Tờ duyệt](../../captures/2026-12-18/set-idol-chien-tuong/out/set_soccer_striker/concept/GHI-CHU-CONG-A.md) |
 | Chỉ số và hiệu ứng | Chỉ đổi hình, cộng chỉ số ít như món trang trí. Ô `outfit` trong `slot_stats` đã cộng 5 Công, 5 Thủ, 5 Nhanh, 5 May, bằng Tóc và Kính, nên không cần luật mới. Không hiệu ứng riêng |
+| Vũ khí ở ghế Phòng chờ | Người dùng muốn dời lại vị trí vũ khí ở ghế Phòng chờ. Vị trí mới là mặc định cho mọi Set và mọi trang phục; vũ khí che một phần Set hay trang phục cũng chấp nhận (2026-12-18). Chưa chốt tọa độ, cần dời trong `ui/hub.gd` rồi chụp lại ghế |
 
 Còn mở:
 

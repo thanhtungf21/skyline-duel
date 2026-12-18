@@ -199,4 +199,4 @@ Quy ước (người dùng chốt 2026-12-18): **vẽ theo tọa độ nguồn V
 ## Còn mở
 
 1. Màu nét theo vật liệu mới là quy tắc bằng lời. Cần đo màu nét trung bình theo da, tóc, vải trên V3 nếu muốn kiểm bằng script.
-2. Viết lại [style-lock](../skills/skyline-equipment-art/prompts/style-lock.md) theo mục 3 và 4 khi tới NV3.
+2. ~~Viết lại style-lock theo mục 3 và 4.~~ Xong 2026-12-18: [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md), mẫu [Áo](../skills/skyline-equipment-art/prompts/outfit.md), [Tóc, Nón, Kính](../skills/skyline-equipment-art/prompts/accessory.md) và [mẫu brief](../workflow/brief-tai-san-hinh.md) đã trỏ về trang này.

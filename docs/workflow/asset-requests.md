@@ -8,7 +8,7 @@ Người dùng chỉ cần nói ngắn, ví dụ "tạo áo phi công nữ màu 
 | --- | --- |
 | "Tạo áo …", "thêm bộ …" | Loại **áo**, dùng [mẫu áo](../skills/skyline-equipment-art/prompts/outfit.md) |
 | "Tạo vũ khí …", "thêm súng …" | Loại **vũ khí**, dùng [mẫu vũ khí](../skills/skyline-equipment-art/prompts/weapon.md) |
-| "Tạo mũ, kính, tóc …" | Loại **phụ kiện**, dùng [mẫu phụ kiện](../skills/skyline-equipment-art/prompts/accessory.md) |
+| "Tạo mũ, kính, tóc …" | Loại **món đầu**, dùng [mẫu Tóc, Nón, Kính](../skills/skyline-equipment-art/prompts/accessory.md) |
 | "Sửa …" kèm tên món | Cùng mẫu của loại đó, bắt đầu bằng chụp bản hiện tại để tìm nguyên nhân |
 | "Tạo đạo cụ trận …" | **Không thuộc quy trình này.** Đạo cụ trận là luật chơi, xem [SD-07](../plan/sd-07-items.md) và [SD-12](../plan/sd-12-gunny-mechanics.md) |
 
@@ -20,7 +20,7 @@ Càng nêu rõ càng ít câu hỏi: tên món, nam hay nữ, màu chủ đạo,
 
 | Cổng | Trình gì | Làm ở đâu | Chưa được làm |
 | --- | --- | --- | --- |
-| **A · Concept** | Ảnh concept thể hiện đủ những gì người chơi sẽ thấy. Món đeo vẽ trên ma-nơ-canh chuẩn. Vũ khí có cả đạn (các biến thể), nổ và hố, Pow. Icon có bản lớn và bản 19 px. Nhãn, thước, tọa độ vẽ đè bằng script, không để AI tự vẽ số. | `captures/` | Cắt sprite, căn, Godot |
+| **A · Concept** | Ảnh concept thể hiện đủ những gì người chơi sẽ thấy. Món avatar vẽ chồng 1:1 lên NV0e V3 theo [quy chuẩn chibi v2](../design/chibi-v2-quy-chuan.md). Vũ khí vẽ trên ma-nơ-canh trận. Vũ khí có cả đạn (các biến thể), nổ và hố, Pow. Icon có bản lớn và bản 19 px. Nhãn, thước, tọa độ vẽ đè bằng script, không để AI tự vẽ số. | `captures/` | Cắt sprite, căn, Godot |
 | **B · Bản nháp ingame** | Sprite nền trong suốt tách từ concept đã duyệt, `tools/fit_check.py` nếu là món đeo, chụp Godot 960×540 và 640×360 ở đúng cỡ chơi. Ghi chỗ lệch so với concept. | `captures/` | Sửa `art/`, `catalog.json`, rig, luật |
 
 - Dừng ở mỗi cổng, trình người dùng và chờ trả lời. Chỉ bắt đầu cổng B khi cổng A của **đúng món đó** đã được duyệt.
@@ -33,13 +33,14 @@ Càng nêu rõ càng ít câu hỏi: tên món, nam hay nữ, màu chủ đạo,
 
 ## Quy trình trợ lý phải làm
 
-1. **Đọc.** [Skill](../skills/skyline-equipment-art/SKILL.md), [khung xương và luật gắn](../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện), [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md), mẫu của loại món, một món đang có làm chuẩn trong `equipment/catalog.json`, và [tiến độ](../STATUS.md).
+1. **Đọc.** [Skill](../skills/skyline-equipment-art/SKILL.md), [quy chuẩn chibi v2](../design/chibi-v2-quy-chuan.md) (món avatar) hoặc [khung xương và luật gắn](../design/avatar-layering-and-animation.md#11-khung-xương-và-luật-gắn-phụ-kiện) (vũ khí, hình trong trận), [khóa phong cách](../skills/skyline-equipment-art/prompts/style-lock.md), mẫu của loại món, một món đang có làm chuẩn trong `equipment/catalog.json`, và [tiến độ](../STATUS.md).
 2. **Chốt brief.** Ghi lại tên, `item_id` dự kiến (chữ thường, gạch dưới, ổn định về sau), concept, chỉ số hoặc vai trò, ghế áp dụng. Hỏi phần còn thiếu.
-3. **Cổng A · Concept.** Điền prompt từ mẫu, tạo ảnh ở `captures/`. Trình concept, bản hiện tại (nếu sửa) cạnh nhau. Món phong cách B vẽ trên ma-nơ-canh ([body size chuẩn](../design/body-size-chuan.md)). **Dừng chờ duyệt**, sửa theo góp ý.
-4. **Cổng B · Bản nháp ingame.** Từ concept đã duyệt: tách sprite, chạy `tools/fit_check.py`, dựng thử ở `captures/`, kèm crop điểm tiếp xúc và khung Godot 960×540, 640×360. **Dừng chờ duyệt.** Chưa duyệt thì không sửa `art/`, `catalog.json` hay rig.
-5. **Tích hợp đúng phương án đã duyệt.** Đưa ảnh vào `art/equipment/`, khai báo trong `equipment/catalog.json`, thêm mã nếu loại món cần ([mẫu từng loại](../skills/skyline-equipment-art/prompts/outfit.md) ghi rõ). Tăng `catalog_revision` khi đổi định nghĩa món.
+3. **Cổng A · Concept.** Điền prompt từ mẫu, tạo ảnh ở `captures/`. Trình concept, bản hiện tại (nếu sửa) cạnh nhau. Món avatar vẽ trên NV0e V3 và chạy [mục 7 của quy chuẩn](../design/chibi-v2-quy-chuan.md#7-kiểm-trước-khi-trình). Vũ khí vẽ trên ma-nơ-canh trận ([body size chuẩn](../design/body-size-chuan.md)). **Dừng chờ duyệt**, sửa theo góp ý.
+4. **Cổng B · Bản nháp ingame.** Từ concept đã duyệt: tách lớp (món avatar xuất qua bước hướng A), chạy `tools/fit_check.py`, dựng thử ở `captures/`, kèm crop điểm tiếp xúc và khung Godot 960×540, 640×360. **Dừng chờ duyệt.** Chưa duyệt thì không sửa `art/`, `catalog.json` hay rig.
+5. **Tích hợp đúng phương án đã duyệt.** Đưa ảnh vào `art/equipment/` (món avatar vào `art/equipment/nv1/` cùng `layers.json`), khai báo trong `equipment/catalog.json`, thêm mã nếu loại món cần ([mẫu từng loại](../skills/skyline-equipment-art/prompts/outfit.md) ghi rõ). Tăng `catalog_revision` khi đổi định nghĩa món.
 6. **Kiểm tra và bàn giao.**
    - Mọi PNG mới trong `art/equipment/` và `art/items/` bật `mipmaps/generate=true` trong tệp `.import` (Godot mặc định tắt). Ảnh tắt mipmap bị thu nhỏ trong trận sẽ răng cưa, lệch độ nét so với các lớp khác. Kiểm bằng `godot --headless --path . --script res://tests/art_import.gd`.
+   - Món avatar: nét đo bằng `tools/measure_line_width.py` theo [quy chuẩn mục 3](../design/chibi-v2-quy-chuan.md#3-nét-và-tô). Hai mục dưới (viền trong trận, lớp đầu Model B) chỉ áp cho vũ khí và hình trong trận.
    - Viền trong trận khoảng 1,5 px màn hình ở 1080p (chấp nhận 1,2–2,0): độ dày viền ảnh gốc = 1,5 × tỉ lệ texel của lớp, khoảng 8 px với lớp cùng mật độ đầu. Đo bằng `tools/measure_outline.py` (đo theo độ sáng, sai với tóc, mũ màu tối: so màu viền bằng mắt hoặc đo theo khoảng cách màu), làm đậm vào trong bằng `tools/thicken_outline.py` (tóc, mũ có mép cắt dưới mũ hoặc lỗ nhỏ: `tools/thicken_edge.py`, chỉ làm đậm mép đã có viền), làm mảnh vào trong bằng `tools/thin_outline.py` (giữ silhouette, cần numpy, scipy). Trước khi trình bản nháp ingame, chạy `godot --headless --path . --script res://tests/art_density.gd`: test chặn lớp đầu khác `scale: 2`, icon khác 192×192, vũ khí lệch mật độ hoặc viền, đầu và mặt model B lệch viền.
    - Lớp đầu Model B (tóc, mũ, kính) crop bằng `tools/align_to_mannequin.py crop --scale 2` và ghi `scale: 2` trong `art/equipment/body/chuan/layers.json`, cùng mật độ với đầu. `scale: 1` làm lớp dày gấp đôi, thu nhỏ mạnh trong trận. Đo bằng `tools/captures/sd11_mb20_do_texel.gd` ([MB-20](../plan/sd-11-model-b-migration.md#mb-20--đồng-bộ-độ-nét-lớp-hình-trong-trận)).
    - `godot --headless --path . --script res://tests/avatar_layers.gd` khi đổi rig, lớp hoặc điểm neo.

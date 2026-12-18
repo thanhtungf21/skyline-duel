@@ -1,5 +1,7 @@
 # Body size chuẩn và ma-nơ-canh trang bị
 
+> **Chỉ còn áp cho nhân vật trong trận và vũ khí** (rig Model B), tới khi [MB-23](../plan/sd-11-mb23-nhan-vat-tran.md) thay. Món avatar ngoài trận vẽ theo [quy chuẩn chibi v2](chibi-v2-quy-chuan.md).
+
 Chốt 2026-12-04 cho nhân vật phong cách B (chibi đầu to). Áp dụng cho tóc, mũ, kính và áo vẽ mới. Bộ Phi công B đã tích hợp ([cách vẽ trong game](#trong-game)). Các món còn lại vẫn dùng atlas, đặt theo điểm neo riêng của từng món ([skill trang bị](../skills/skyline-equipment-art/SKILL.md#đặt-món-theo-mẫu-thiết-kế)), cho tới khi được vẽ lại.
 
 ## Vì sao cần

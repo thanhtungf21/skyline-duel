@@ -54,7 +54,7 @@ Tên tạm. Mã đề xuất `set_soccer_striker`. Thay Chiến Tướng (ngư�
 | Áo đấu | Xanh lam, hai sọc trắng chéo, cổ tròn và viền tay trắng, băng đội trưởng vàng trơn |
 | Dưới | Quần short trắng viền xanh lam, tất cao xanh lam, giày đá bóng cam đậm |
 | Đạo cụ avatar | Quả bóng trắng mảng ngũ giác đen |
-| Dáng | Đang sút. Hai phương án: chạm bóng (chân sút ra trước) hoặc lấy đà (chân sút kéo ra sau) |
+| Dáng | Đang sút, chạm bóng: chân sút duỗi ra trước, mũi giày chạm bóng (duyệt cổng A 2026-12-18) |
 | Bảng màu | Xanh lam, trắng, cam đậm, điểm vàng |
 | Hình trong trận | Áo xanh sọc trắng, quần trắng, giày cam. Không có bóng |
 
@@ -77,14 +77,14 @@ Người dùng chốt 2026-12-18:
 | Gỡ Set Phi công | Rút khỏi Cửa hàng (`offers`). Hồ sơ đã sở hữu vẫn giữ món. Thân trận mặc định, Áo và Mũ Phi công lẻ giữ nguyên |
 | Giới | Idol là nhân vật nữ, Cầu Thủ là nhân vật nam. Hình Set không đổi theo khung người chơi |
 | Thứ tự | Đợt 1: concept, avatar và icon cho cả hai Set. Đợt 2: hình trận sau khi MB-23 chốt skeleton |
+| Cổng A Cầu Thủ | Dáng chạm bóng, cầm bóng. Giữ áo lam sọc trắng (dải lam tươi giữa hai sọc giữ nguyên), giày cam, băng đội trưởng vàng, cỡ bóng và đuôi băng đô như concept. [Tờ duyệt](../../captures/2026-12-18/set-idol-chien-tuong/out/set_soccer_striker/concept/GHI-CHU-CONG-A.md) |
 | Chỉ số và hiệu ứng | Chỉ đổi hình, cộng chỉ số ít như món trang trí. Ô `outfit` trong `slot_stats` đã cộng 5 Công, 5 Thủ, 5 Nhanh, 5 May, bằng Tóc và Kính, nên không cần luật mới. Không hiệu ứng riêng |
 
 Còn mở:
 
 1. **Tên hiển thị.** Tên tạm "Idol Sân Khấu", "Cầu Thủ".
 2. **Giá và nguồn.** Đề xuất bán ở Cửa hàng mục Trang phục, 320 như Nhẫn Giả Gió, không hạn dùng.
-3. **Đạo cụ cầm ở avatar.** Idol: cầm micro (duyệt cổng A 2026-12-18). Cầu Thủ: bóng, dáng chọn ở cổng A.
-4. **Bảng màu và chi tiết** ở mục 2 và 3: người dùng duyệt qua concept cổng A.
+3. **Bảng màu và chi tiết** ở mục 2: người dùng duyệt qua concept cổng A.
 
 ## 6. Tiêu chí nghiệm thu
 

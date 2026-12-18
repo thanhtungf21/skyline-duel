@@ -80,18 +80,21 @@ func _run() -> void:
 
 func _check_complete_armor_and_standard_styles() -> void:
 	var profile := Profile._starter_profile()
-	var armor := "shirt_commander"
-	var parts := Catalog.clothing_parts(armor).values()
-	profile.items = profile.items.filter(func(record: Dictionary) -> bool: return record.item_id not in parts)
-	var price := Economy.price(Economy.Action.BUY, armor)
-	profile.wallet.bound = price - 1
-	_check(Economy._transact(profile, Economy.Action.BUY, armor) != OK
-		and parts.all(func(id: String) -> bool: return Profile.item_record(profile, id).is_empty()),
-		"An unaffordable armor kit grants none of its parts")
-	profile.wallet.bound = price
-	_check(Economy._transact(profile, Economy.Action.BUY, armor) == OK and profile.wallet.bound == 0
-		and parts.all(func(id: String) -> bool: return Profile.is_active(Profile.item_record(profile, id))),
-		"One purchase grants shirt, pants and boots together")
+	# SD-11 MB-22 Q3, Q5: Áo Chỉ huy leaves the shop; the two NV1 shirts sell for 150 as single cosmetic items.
+	_check(Shop.offer("shirt_commander").is_empty(), "Áo Chỉ huy is no longer sold (Q3)")
+	for shirt: String in ["shirt_nv1_rider", "shirt_nv1_cheerleader"]:
+		var price := Economy.price(Economy.Action.BUY, shirt)
+		_check(price == 150 and Shop.section_of(shirt) == "apparel", "%s sells in Trang phục for 150 (Q5)" % shirt)
+		var buyer := Profile._starter_profile()
+		var count: int = buyer.items.size()
+		buyer.wallet.bound = price - 1
+		_check(Economy._transact(buyer, Economy.Action.BUY, shirt) != OK and buyer.items.size() == count,
+			"An unaffordable %s grants nothing" % shirt)
+		buyer.wallet.bound = price
+		_check(Economy._transact(buyer, Economy.Action.BUY, shirt) == OK and buyer.wallet.bound == 0
+			and buyer.items.size() == count + 1 and Profile.is_active(Profile.item_record(buyer, shirt))
+			and Catalog.item_stats(shirt).is_empty(),
+			"Buying %s grants the one cosmetic shirt, no pants, boots or stats" % shirt)
 	# Legacy save: the Ống gió carried an upgrade and were worn; they retire and Sấm Sét inherits it.
 	profile.items.append({"instance_id": "old-clay", "item_id": "weapon_clay", "enhance_level": 2, "composition": {"luck": 3}})
 	profile.items.append({"instance_id": "old-standard", "item_id": "weapon_standard"})

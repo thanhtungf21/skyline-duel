@@ -27,7 +27,7 @@ func _initialize() -> void:
 			or Catalog.item(id).get("special", false),
 			"Reward %s is a known item" % id)
 		_check(line.tier in ["common", "good", "rare"] and int(line.weight) > 0, "Reward %s has a tier and weight" % id)
-	_check(lines.size() == 39 and rare == 15, "The table holds 39 lines, 15 rare (got %d, %d)" % [lines.size(), rare])
+	_check(lines.size() == 40 and rare == 16, "The table holds 40 lines, 16 rare (got %d, %d)" % [lines.size(), rare])
 	# Chest-only special weapons (2026-12-11): Búa Minotaur and Boomerang, rare at weight 3 like the C4 stones.
 	for weapon: String in ["weapon_minotaur", "weapon_boomerang"]:
 		var found := lines.filter(func(line: Dictionary) -> bool: return line.id == weapon)

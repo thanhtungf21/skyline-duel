@@ -129,7 +129,7 @@ Nhân vật, công trình Sảnh và khung HUD dùng **chung một ngôn ngữ n
 
 ## Dummy trận NV2
 
-Bản thử kỹ thuật SD-11 · MB-22 · NV2. [Kịch bản Godot](../../tools/captures/sd11_nv2_dummy.gd) dựng ma-nơ-canh khối đen từ [tọa độ T3r](../../captures/2026-12-17/chibi-v2/nv2/khung/so-do-T3r.json). Dùng một khung cho hai ghế, đủ nằm chờ, bò A/B, nằm cầm, nửa và quỳ. Gốc x tại hông, trục y theo sàn. Kịch bản chỉ thay rig hiển thị trong Arena chụp thử, lấy hướng, mặt phẳng tiếp xúc và điểm phóng từ chính trận. Cảnh chơi mặc định vẫn gọi rig đang dùng.
+Bản thử kỹ thuật cũ SD-11 · MB-22 · NV2, đã được thay bởi [kịch bản MB-23 D1](../../tools/captures/sd11_mb23_dummy.gd). NV2 dựng ma-nơ-canh khối đen từ [tọa độ T3r](../../captures/2026-12-17/chibi-v2/nv2/khung/so-do-T3r.json). Dùng một khung cho hai ghế, đủ nằm chờ, bò A/B, nằm cầm, nửa và quỳ. Gốc x tại hông, trục y theo sàn. Kịch bản chỉ thay rig hiển thị trong Arena chụp thử, lấy hướng, mặt phẳng tiếp xúc và điểm phóng từ chính trận. Cảnh chơi mặc định vẫn gọi rig đang dùng.
 
 H = 33 đơn vị trận. Đầu oval đen 30 × 33 đặt vào `goc_co` và xoay theo dữ liệu mỗi dáng. Thân dùng bề dày chi và các khớp T3r. Dời cả hình tối đa 0,61 đơn vị để đáy capsule thật chạm đường tì. Khi xem ảnh kiểm, cam là xương gần, lam là xương xa, xanh lá là đường tì, đỏ là hitbox 28 × 42 theo `ground_contact`, dấu cộng vàng là điểm phóng luật.
 
@@ -147,10 +147,10 @@ H = 33 đơn vị trận. Đầu oval đen 30 × 33 đặt vào `goc_co` và xoa
 - [Dummy trên sân ở 960 × 540](../../captures/2026-12-17/chibi-v2/nv2/dummy/tau-dummy-960.png) · [Rig hiện hành cùng vị trí](../../captures/2026-12-17/chibi-v2/nv2/dummy/tau-hien-tai-960.png)
 
 ```sh
-tools/capture-script.sh res://tools/captures/sd11_nv2_dummy.gd captures/2026-12-17/chibi-v2/nv2/dummy
+tools/capture-script.sh res://tools/captures/sd11_mb23_dummy.gd captures/2026-12-18/mb23-tran/out/d1/godot
 ```
 
-Bản chụp khóa từng dáng để đo hình. Skeleton đen T3r là bản duy nhất dùng cho NV2. Kiểm điểm tì, hitbox, điểm phóng, khoảng trống dưới mái và mép sân trên bản này.
+Ảnh lịch sử trên đây khóa từng dáng để đo hình. T3r khối đen là khung của bản NV2 cũ. Kiểm điểm tì, hitbox, điểm phóng, khoảng trống dưới mái và mép sân trên bản này.
 
 ## Đầu trận NV2b
 

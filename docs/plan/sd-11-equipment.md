@@ -252,7 +252,7 @@ Rà vòng đầu ngày 2026-12-04 trên bản sao Godot. Pháo nâng bằng hai 
 
 ### Ba vũ khí chính của demo
 
-**Quyết định ngày 2026-12-04.** Hoàn thiện ba vũ khí đại diện trước để chốt mức chất lượng chung cho cả danh mục. Pháo làm mẫu bắn có độ giật, Lựu Đạn làm mẫu ném tay, Sấm Sét làm mẫu tụ và phóng điện. Bản demo tập trung vào ba món này trong suốt đợt chơi thử. Những món khác chờ đợt hoàn thiện tổng thể.
+**Quyết định ngày 2026-12-04.** Hoàn thiện ba vũ khí đại diện trước để chốt mức chất lượng chung cho cả danh mục. Pháo làm mẫu bắn có độ giật, Lựu Đạn làm mẫu ném tay, Sấm Sét làm mẫu tụ và phóng điện. *Từ 2026-12-18, dáng cầm lấy chuẩn khác: Sấm Sét cho món bắn, Lu Gạch cho món ném, Pháo là món ném ([dáng niệm lực](../design/vu-khi-gunny.md#dáng-niệm-lực-chuẩn-sấm-sét-và-lu-gạch-người-dùng-chốt-2026-12-18)).* Bản demo tập trung vào ba món này trong suốt đợt chơi thử. Những món khác chờ đợt hoàn thiện tổng thể.
 
 Demo dùng **Pháo, Lựu Đạn và Sấm Sét**. Phòng Chỉ số thật và Phòng tập cho chọn các món demo đủ điều kiện sở hữu. Phòng Công bằng cho cả hai ghế chọn ba món, áp dụng chỉ số chuẩn và 1.000 HP nhưng giữ đặc tính gốc vũ khí. Hồ sơ đang lưu vũ khí ẩn hoặc ô trống dùng Pháo khi vào demo. Túi, Cửa hàng và Xưởng chỉ hiện các vũ khí trong danh sách demo. Việc ẩn giữ nguyên bản ghi sở hữu, món đã lưu, cấp cường hóa và động tác từng món trong mã.
 

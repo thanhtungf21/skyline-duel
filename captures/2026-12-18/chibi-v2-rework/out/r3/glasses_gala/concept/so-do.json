@@ -1,0 +1,66 @@
+{
+  "nam": {
+    "bbox_alpha_128_xyxy": [
+      426,
+      468,
+      773,
+      630
+    ],
+    "hop_o_xyxy": [
+      390,
+      467,
+      810,
+      632
+    ],
+    "px_ngoai_hop": 0,
+    "gong_be_day_thiet_ke_px": 18,
+    "phan_tram_trong_con_thay": {
+      "Tóc nền NV0e": 100.0,
+      "Tóc Ngắn": 100.0,
+      "Tóc Nâu cúp": 100.0,
+      "Tóc Vuốt xanh": 100.0,
+      "Tóc Rối": 100.0
+    },
+    "px_de_len_mi_tren": 0,
+    "px_de_len_day_trong": 0,
+    "px_gong_trong_hop_mat": 6828,
+    "kinh_net": {
+      "head": "median 19  quartiles 18-25  n=19",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 5  quartiles 5-5.75  n=4"
+    }
+  },
+  "nu": {
+    "bbox_alpha_128_xyxy": [
+      424,
+      446,
+      777,
+      620
+    ],
+    "hop_o_xyxy": [
+      405,
+      445,
+      795,
+      620
+    ],
+    "px_ngoai_hop": 0,
+    "gong_be_day_thiet_ke_px": 18,
+    "phan_tram_trong_con_thay": {
+      "Tóc nền NV0e": 100.0,
+      "Tóc Ngắn": 100.0,
+      "Tóc Nâu cúp": 100.0,
+      "Tóc Vuốt xanh": 100.0,
+      "Tóc Rối": 100.0
+    },
+    "px_de_len_mi_tren": 0,
+    "px_de_len_day_trong": 0,
+    "px_gong_trong_hop_mat": 12898,
+    "kinh_net": {
+      "head": "median 21  quartiles 16-23.75  n=20",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 7  quartiles 4-10  n=5"
+    }
+  }
+}

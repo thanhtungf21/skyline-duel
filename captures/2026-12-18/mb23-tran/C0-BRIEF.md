@@ -1,5 +1,7 @@
 # Brief: concept nhân vật trận chibi v2, bản ngang và dáng trận (SD-11 · MB-23 · C0)
 
+> **2026-12-18: bỏ C0b, C0c.** Tỉ lệ trận và dáng trận làm bằng dummy trong Godot ([kế hoạch MB-23](../../../docs/plan/sd-11-mb23-nhan-vat-tran.md), bước D1). C0a chốt ở đầu ngang có tóc; đầu trọc, chớp mắt dời sang D4. Phần C0b, C0c dưới đây chỉ giữ để tra.
+
 Nhân vật trên sân đấu đang vẽ bằng rig Model B cũ. Avatar ngoài trận đã chuyển sang chibi v2: đầu NV0e V3, thân NV0d, chỉ có chính diện. Đợt này thiết kế **bản ngang** của model v2 rồi đưa vào **dáng trận**. Sau khi duyệt, Claude bóc tách concept thành dummy để đo khung (không thuộc brief này).
 
 Kế hoạch tổng: [MB-23](../../../docs/plan/sd-11-mb23-nhan-vat-tran.md), bước C0a, C0b, C0c.

@@ -1,6 +1,8 @@
 # SD-11 · MB-23 · Nhân vật trong sân đấu theo chibi v2
 
-Mục tiêu: thay rig Model B đang vẽ nhân vật trên sân đấu bằng nhân vật chibi v2 bản ngang. Thiết kế lại từ concept (C0), duyệt rồi mới bóc tách thành dummy (D1). Sau đó ghép skeleton SK1 vào dummy và chốt dần (D2, D3), cuối cùng mới vẽ art màu (D4).
+Mục tiêu: thay rig Model B đang vẽ nhân vật trên sân đấu bằng nhân vật chibi v2 bản ngang. Chốt đầu ngang từ concept (C0a), rồi **thiết kế dáng bằng dummy ngay trong trận** (D1–D3): khung SK1, thân khối, đầu ngang C0a. Art màu (D4) vẽ theo dáng dummy đã khóa.
+
+**Đổi hướng 2026-12-18.** Bản cũ cho Codex vẽ tỉ lệ trận (C0b) và sáu dáng (C0c) thành concept, rồi mới bóc tách dummy. Người dùng chọn bỏ C0b, C0c: dáng đứng ngang không có trong trận, và ảnh AI ghép lên ảnh chụp sân không thật bằng thử trong Godot với hitbox, dải máu, điểm phóng thật. C0a vòng 2 cũng sa vào ghép pixel đầu trọc, việc thuộc art lớp chứ không thuộc concept.
 
 Avatar ngoài trận và chân dung HUD vẫn lấy từ avatar chibi v2 ([kế hoạch A0–A9](sd-11-mb22-thay-avatar-cu.md)). Luật trận, hitbox và điểm phóng giữ nguyên.
 
@@ -15,7 +17,8 @@ Kiểm kê trên `dev` `333ac0b` (2026-12-18).
 - **Dummy T3r chỉ có trong kịch bản chụp.** Đó là lớp `Dummy` trong `tools/captures/sd11_nv2_dummy.gd`, vẽ sáu dáng khối đen từ `captures/2026-12-17/chibi-v2/nv2/khung/so-do-T3r.json`. Ảnh đã có ([Dummy trận NV2](../design/chibi-v2.md#dummy-trận-nv2)) cho thấy:
   - Dáng quỳ vượt trần hitbox 15,85 đơn vị và chạm dải máu.
   - Hai ghế cùng đen nên khó phân biệt.
-  - Khối T3r dựng từ concept cũ nên sẽ lệch model v2. D1 thay khối này.
+  - Khối T3r dựng từ concept cũ nên sẽ lệch model v2. D1 dựng lại thân theo SK1 và tỉ lệ v2.
+- **C0a (bản ngang) có hai vòng** (`captures/2026-12-18/mb23-tran/out/c0a/`, `out/c0a-r2/`, không commit). Đầu ngang có tóc nam, nữ đạt từ vòng 1 và trùng nhau ở vòng 2. Đầu trọc vòng 2 đúng số đo (0 px khác ngoài mặt nạ tóc) nhưng lộ vết ghép ở trán, thái dương, tai (`out/c0a-r2/RA-CONG-A1.md`).
 - **SK1** (`captures/2026-12-17/chibi-v2/out/sk1/`) có `skeleton-tran.json`, khung mặt ngang `khung-mat-tran.png` và trình tự áp game. Đây là skeleton đã duyệt, dùng ở D2.
 - **Chân dung HUD mượn rig trận.** `ui/match_hud.gd:23` nạp `avatar_rig.gd` làm `PortraitRig`. HUD dựng rig ở dòng 742 và vẽ ở `_draw_portrait` (dòng 2083). Bước A7 của kế hoạch avatar chuyển chân dung sang lớp avatar v2.
 - **Hợp đồng trận phải giữ** ([SK1 mục 3.5](../../captures/2026-12-17/chibi-v2/out/sk1/PHAN-TICH.md)):
@@ -26,19 +29,18 @@ Kiểm kê trên `dev` `333ac0b` (2026-12-18).
 
 ## 2. Các bước và điểm duyệt
 
-Mỗi bước dừng ở điểm duyệt. Chỉ sang bước sau khi người dùng duyệt. Phần vẽ do Codex làm theo brief, chỉ chạy khi người dùng ra lệnh. Phần dựng dummy, đo và tích hợp do Claude làm.
+Mỗi bước dừng ở điểm duyệt. Chỉ sang bước sau khi người dùng duyệt. Phần vẽ do Codex làm theo brief, chỉ chạy khi người dùng ra lệnh. Dummy D1 do Codex dựng theo brief, Claude rà. Phần đo và tích hợp từ D2 do Claude làm.
 
-C0 là cổng A (concept), chia ba chặng như vũ khí. D4 là cổng B (bản nháp ingame) của art màu. Dummy là công cụ đo, không phải tài sản hình, nên D1 đến D3 duyệt bằng ảnh Godot.
+Dummy là công cụ thiết kế dáng, không phải tài sản hình, nên D1 đến D3 duyệt bằng ảnh Godot. Art màu D4 vẫn qua [hai cổng](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau): cổng A là tờ vẽ lô thử trên ảnh dummy, cổng B là lớp PNG trong Godot.
 
 | Bước | Việc | Ai | Phụ thuộc | Trình để duyệt | Chốt khi duyệt |
 | --- | --- | --- | --- | --- | --- |
-| **C0a** | **Bản ngang chuẩn.** Model v2 quay ngang, tỉ lệ avatar, đồ nền, nam và nữ. Đầu ngang có tóc, trọc, chớp mắt. Tờ đối chiếu ngang với chính diện NV0e V3 cùng đường mốc | Codex | — | Cổng A1: tờ ngang, đối chiếu chính diện, thu nhỏ cỡ trận ([brief C0](../../captures/2026-12-18/mb23-tran/C0-BRIEF.md#c0a--bản-ngang-chuẩn)) | Hình đầu ngang, mặt B, tóc ngang, thân ngang |
-| **C0b** | **Tỉ lệ trận.** Bản ngang đã duyệt ở ba mức thân (đầu giữ H): thân 0,6 · 0,72 · 0,85 so với NV0d. Đặt dáng nằm chờ thử lên Tàu Mây và Đền Đỉnh Gió ở cỡ chơi | Codex vẽ, Claude ghép sân | C0a | Cổng A2: tờ ba mức đứng ngang, ghép sân 960 và 640 có hitbox và dải máu vẽ bằng script | **Q1** cỡ thân trận |
-| **C0c** | **Dáng trận.** Sáu dáng ở mức đã chọn: nằm chờ, bò A, bò B, nằm cầm (cầm Pháo), nửa và quỳ (cầm Lu Gạch). Thêm tối đa một dáng nghỉ đề xuất khác nếu thấy nằm chờ khó đọc. Bản có tay đầy đủ và bản thân không tay cho ba dáng cầm | Codex vẽ, Claude ghép sân | C0b | Cổng A3: tờ sáu dáng nam và nữ, ghép sân hai hướng trên dốc, hitbox, dải máu, điểm phóng | Dáng, **Q4** dải máu khi quỳ, dáng nghỉ |
-| **D1** | **Bóc tách dummy.** Đo concept C0c: bao đầu, thân, từng đốt chi, khớp, đường tì. Dựng khối dummy bám hình bóng concept, thay khối T3r trong kịch bản chụp. Hai ghế tô hai màu tạm | Claude | C0c | Tờ chồng dummy lên concept, sai lệch hình bao ≤ 2 px ở cỡ 960. Dummy trên hai sân ở 960 và 640 | Dummy đủ giống concept để đo |
-| **D2** | **Ghép skeleton SK1.** So `skeleton-tran.json` và T3r với khớp đo từ concept: độ dài xương, góc từng dáng, gốc cổ, nắm MB-19, điểm nhả MB-21, điểm phóng. Lập bảng lệch và đề xuất sửa từng mục (theo concept hay theo SK1). Chụp lại đối chứng rig hiện hành và mốc vũ khí (Pháo, Lu Gạch, Sấm Sét, Boomerang) | Claude | D1 | Bảng lệch kèm ảnh chồng ba lớp (concept, dummy, skeleton). Mốc nắm và nòng lệch ≤ 0,5 đơn vị so với rig hiện hành | **Skeleton trận v2** thay T3r |
+| **C0a** | **Đầu ngang chuẩn.** Model v2 quay ngang, tỉ lệ avatar, đồ nền, nam và nữ. Tờ đối chiếu ngang với chính diện NV0e V3 cùng đường mốc | Codex | — | Cổng A1 ([brief C0](../../captures/2026-12-18/mb23-tran/C0-BRIEF.md#c0a--bản-ngang-chuẩn)) | **Chốt 2026-12-18 ở mức hiện có:** đầu ngang có tóc, mặt B, tóc ngang hai giới. Thân đứng ngang chỉ là tham chiếu tỉ lệ. Đầu trọc và chớp mắt ngang dời sang D4 |
+| ~~C0b, C0c~~ | Bỏ 2026-12-18. Tỉ lệ trận và dáng trận làm bằng dummy ở D1 | — | — | — | — |
+| **D1** | **Dummy thiết kế dáng.** Dựng lại `Dummy` trong `tools/captures/sd11_nv2_dummy.gd`: khung theo `skeleton-tran.json` (SK1), độ dài đốt theo H như `T3r_body_reference`, thân và chi là khối màu ghế, đầu là sprite đầu ngang có tóc C0a thu về H = 33. Thử **ba mức thân** 0,6 · 0,72 · 0,85 so với NV0d và **sáu dáng**: nằm chờ, bò A, bò B, nằm cầm (Pháo), nửa, quỳ (Lu Gạch). Thêm tối đa một dáng nghỉ khác nếu nằm chờ khó đọc | Codex theo brief D1 (người dùng chốt 2026-12-18), Claude rà | C0a | Ảnh Godot trên Tàu Mây và Đền Đỉnh Gió, 960 và 640, hai hướng, trên dốc, có hitbox, dải máu, điểm phóng. Tờ ba mức thân cùng một dáng cạnh rig Model B | **Q1** cỡ thân, dáng, **Q4** dải máu khi quỳ, dáng nghỉ |
+| **D2** | **Chốt skeleton trận.** Từ dáng D1 đã duyệt, lập bảng góc từng dáng, độ dài xương, gốc cổ, nắm MB-19, điểm nhả MB-21, điểm phóng; so với `skeleton-tran.json`, T3r và rig hiện hành. Chụp đối chứng mốc vũ khí (Pháo, Lu Gạch, Sấm Sét, Boomerang) | Claude | D1 | Bảng lệch kèm ảnh chồng dummy và rig hiện hành. Mốc nắm và nòng lệch ≤ 0,5 đơn vị | **Skeleton trận v2** thay T3r |
 | **D3** | **Dummy vào trận thật.** `equipment/battle_dummy.gd` kế thừa `battle_avatar.gd`, vẽ thân và đầu theo skeleton v2, giữ trạng thái, hoạt cảnh, tay và vũ khí MB-19/21. Đủ trạng thái theo [SK1 mục 3.6](../../captures/2026-12-17/chibi-v2/out/sk1/PHAN-TICH.md). Arena chọn rig qua công tắc, mặc định vẫn rig cũ | Claude | D2 | Ảnh trận thật đủ cơ chế: bắn, ném, quỳ, Bay, đạo cụ, rơi mép, KO, ở 960 và 640. `ui_smoke_battle`, `match_rules_items` đạt ở cả hai rig. Chơi thử bật dummy | **Q2** vũ khí trên dummy, **Q3** phân biệt ghế, **Q5** công tắc |
-| **D4** | **Art màu theo skeleton.** Lớp thân, đầu, tóc trước và sau, mắt của đồ nền nam và nữ, đủ dáng, theo skeleton v2. Làm lô thử nằm chờ và bò A trước | Codex | D3 | Cổng B: lớp PNG, ảnh Godot 960 và 640 trên hai sân, ghi chỗ lệch concept | Từng lô dáng |
+| **D4** | **Art màu theo dáng dummy.** Codex vẽ lên ảnh chụp dummy dáng đã khóa, không tự đổi dáng. Lớp thân, đầu, tóc trước và sau, mắt của đồ nền nam và nữ, đủ dáng, theo skeleton v2. Gồm đầu trọc ngang và chớp mắt ngang (lấy đầu có tóc C0a làm gốc, xem lỗi ghép ở `out/c0a-r2/RA-CONG-A1.md`). Làm lô thử nằm chờ và bò A trước; dáng nào vẽ không đẹp thì chỉnh dummy dáng đó | Codex vẽ, Claude dựng ảnh dummy làm nền | D3 | Cổng A: tờ vẽ lô thử trên ảnh dummy. Cổng B: lớp PNG, ảnh Godot 960 và 640 trên hai sân | Từng lô dáng |
 | **D5** | **Tích hợp và bật mặc định.** Đưa lớp vào `art/`, renderer trận đọc lớp mới. Áo Phi công và món đầu vẽ bản trận theo kế hoạch riêng sau khi đồ nền chạy | Claude | D4 | Ảnh trận, test, chơi thử | Chuyển mặc định |
 | **D6** | **Gỡ rig Model B** theo [quy trình thay giao diện](../workflow/ui-refactor.md). Tệp ở [mục 3.3 kế hoạch avatar](sd-11-mb22-thay-avatar-cu.md#33-tệp-cũ-trận-còn-cần-không-lưu-trữ) vào `archive/` | Claude | D5, A7, A9 | `check_archive_refs` sạch, mọi test đạt, ảnh trận không đổi so với D5 | — |
 
@@ -61,18 +63,19 @@ Hai tuyến sửa hai nhóm tệp khác nhau. Mỗi tuyến làm trên nhánh v�
 
 ## 4. Test và ảnh
 
-- C0: tờ ghép do script PIL dựng (nhãn, hitbox, thước vẽ bằng script, không để AI vẽ số). Ảnh sân lấy từ kịch bản chụp Arena.
-- D1–D3: `tools/captures/sd11_nv2_dummy.gd` (mở rộng), chạy trên màn hình ảo theo [quy trình chụp](../workflow/screen-capture.md). Từ D3 chạy thêm `tests/ui_smoke_battle.gd`, `tests/match_rules_items.gd`.
+- C0a và tờ D4: tờ ghép do script PIL dựng (nhãn, hitbox, thước vẽ bằng script, không để AI vẽ số).
+- Rủi ro của hướng dummy: dáng dựng bằng khối có thể đọc tốt trong trận nhưng khó vẽ đẹp với chibi đầu to (bò, nằm). Lô thử D4 kiểm sớm; dáng nào vẽ xấu thì quay lại chỉnh dummy.
+- D1–D3: `tools/captures/sd11_nv2_dummy.gd` (dựng lại), chạy trên màn hình ảo theo [quy trình chụp](../workflow/screen-capture.md). Từ D3 chạy thêm `tests/ui_smoke_battle.gd`, `tests/match_rules_items.gd`.
 - Ảnh kiểm nằm ở `captures/2026-12-18/mb23-tran/out/` (không commit). Ảnh duyệt đưa vào `screenshots/sd-11/mb23/` bằng `tools/screenshots.py add`.
 
 ## 5. Quyết định
 
 | Mã | Câu hỏi | Phương án | Khi nào chốt |
 | --- | --- | --- | --- |
-| Q1 | Cỡ thân trận (đầu giữ H = 33) | Thân 0,6 · 0,72 · 0,85 so với NV0d | Cổng A2 (C0b) |
+| Q1 | Cỡ thân trận (đầu giữ H = 33) | Thân 0,6 · 0,72 · 0,85 so với NV0d | D1, ảnh Godot |
 | Q2 | Dummy có cầm vũ khí thật không | (a) vũ khí và tay MB-19 đè lên dummy · (b) chỉ khối | D3, đề xuất (a) |
 | Q3 | Phân biệt hai ghế khi chưa có art màu | Tô khối màu ghế · viền màu ghế · chỉ thẻ P1/P2 | D3 |
-| Q4 | Dải máu khi quỳ chạm đầu | Nâng dải máu theo đỉnh hình bao · cho đè · hạ dáng quỳ | Cổng A3 (C0c) |
+| Q4 | Dải máu khi quỳ chạm đầu | Nâng dải máu theo đỉnh hình bao · cho đè · hạ dáng quỳ | D1, ảnh Godot |
 | Q5 | Công tắc chọn rig | Hằng số trong `arena.gd` · khóa trong `ui/feature_gate.gd` | D3, đề xuất `feature_gate` |
 | Q6 | Dummy là tạm hay lâu dài | **Chốt 2026-12-18: tạm.** Dummy là bước đo, đích là art màu D4 | — |
-| Q7 | Concept vẽ thêm bộ có Áo không | Chỉ đồ nền · thêm Áo Phi công ở C0c để thử áo đè thân trận | Trước khi chạy C0c |
+| Q7 | Concept vẽ thêm bộ có Áo không | Chỉ đồ nền · thêm Áo Phi công ở lô thử D4 để thử áo đè thân trận | Trước lô thử D4 |

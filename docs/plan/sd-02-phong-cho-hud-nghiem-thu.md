@@ -123,6 +123,25 @@ Viết ngày 2026-12-15. Mục tiêu là người chơi luôn có cùng một l�
 
 **Kết quả (2026-12-15).** Đạt 6.1–6.7 bằng test và ảnh, chưa chơi thử. 6.1–6.2 ở `39b82da` (merge `a3390de`), 6.3–6.7 ở nhánh `sd-02/dock-pha-6`. `dock_pages` và `room_dock` đạt, thử tắt hai tính năng mới thì hai test báo lỗi. Mép trái dock giữ nguyên khi thu 0,85; các ô dịch vào trong. [Hành vi dock](../design/hub-and-hud.md#thanh-dock-trên-các-trang-đối-chiếu-ddtank41) · [Ảnh](../../screenshots/sd-02/pha-6-dock-chung/)
 
+## Phản hồi chơi thử main 2026-12-18
+
+Ghi nhận trên desktop, bản `main` tại `28b5e6a`. Trạng thái chờ làm bản fix. Khi bắt đầu sửa, đối chiếu màn hiện hành và các nhánh chưa merge.
+
+| Mã | Phản hồi và tiêu chí nghiệm thu |
+| --- | --- |
+| SD-09 | **Đục quá yếu khi bắn trúng.** So sánh hố từ phát trúng nhân vật với phát chạm đất sát chân trên cùng sân và cùng vũ khí. Rà tâm và kích thước hố khi trúng nhân vật. Chốt độ đục sau khi kiểm độ sâu, bề rộng và khả năng mất điểm tựa. |
+| SD-02 | **Thêm mốc 5 trên thanh lực.** Thêm vạch giữa mỗi cặp mốc cách nhau 10, ở 5, 15, 25… đến 95. Phân biệt được vạch chính và vạch giữa khi ngắm và tích lực. |
+| SD-02 | **Hủy được thao tác Thoát hoặc Chơi lại.** Có xác nhận cho từng hành động. Nút Hủy và Esc khi hộp xác nhận đang mở trả về trận hiện tại. Kiểm cả nút HUD và phím tắt hiện hành. |
+| SD-05 · SD-09 | **Nhân vật bò qua khoảng không.** Tái hiện trên mép hố và khe giữa hai nền. Khi mất điểm tựa, nhân vật bắt đầu rơi theo luật sân. Kiểm cả hai hướng trên nền dốc và nền liền. |
+| SD-02 | **Thu cỡ chữ thể lực, góc và máu còn 75% cỡ hiện tại.** Kiểm cả ba nhãn còn đọc được ở hai cỡ render. |
+| SD-02 | **Ô đạo cụ ngoài cùng bên trái đè nhẹ lên viền thanh lực trong HUD trận.** Giữ khoảng hở rõ giữa viền ô và viền thanh lực. Ba ô và thanh lực phải nhìn, đọc và thao tác được riêng ở cả hai cỡ render, với túi trống và túi đủ ba món. |
+| SD-02 · SD-07 | **Thiếu nhãn phím tắt cho Khiên và ba ô đạo cụ.** Hiện phím trên từng ô, khớp thao tác thực tế. Kiểm ô có món, ô trống và ô khóa. |
+| SD-02 | **Dải trạng thái trên giữa.** Thanh máu nằm gọn trong dải của từng nhân vật. Khung chân dung vuông, bo góc 5 px. Kiểm hai bên ở máu đầy và máu thấp, không lấn đồng hồ hay vùng gió. |
+| SD-09 | **Chuẩn hóa độ phân giải và độ nét vật thể trên sân.** Ghi kích thước nguồn, mật độ pixel theo kích thước hiển thị và thiết lập lấy mẫu cho các lớp sân. Đối chiếu Đền Đỉnh Gió và Đoàn Tàu Mây ở hai cỡ render, kiểm độ nét khi camera di chuyển và khi hiện hố. |
+| SD-02 | **Nút Thoát và Chơi lại gọn, dễ hiểu.** Dùng biểu tượng phân biệt rõ, có nhãn gợi ý. Giữ cả hai trong vùng điều khiển HUD, không chườm lên bản đồ. Kiểm nhận diện, bố cục và vùng bấm ở hai cỡ render. |
+
+Khi nghiệm thu, kiểm HUD trong Godot ở 960×540 và 640×360. Chạy `tests/ui_smoke_battle.gd` cho thay đổi HUD và kiểm hồi quy luật trận cho ca đục, mất điểm tựa và rơi.
+
 ## Phiếu bàn giao mỗi pha
 
 1. Đối chiếu với [bảng Màn hiện hành](../workflow/ui-refactor.md#màn-hiện-hành) và nhánh chưa merge trước khi sửa. Ghi nhánh, SHA, cấu hình trận và kịch bản của ảnh trước/sau. Ưu tiên dùng các kịch bản [Phòng chờ](../../tools/captures/sd02_phong_cho.gd), [camera/minimap](../../tools/captures/sd12_camera_minimap.gd), [thanh điều khiển](../../tools/captures/sd12_bottom_hud.gd) và [bóng thưởng](../../tools/captures/sd07_bong_bay_thuong.gd) theo pha.

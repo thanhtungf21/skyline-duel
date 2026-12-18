@@ -23,6 +23,8 @@ Dọn 2026-12-18: chỉ giữ việc đang chạy, việc treo và nợ còn m�
 
 ### Chờ chơi thử
 
+- **SD-02, SD-05, SD-07, SD-09 · Bản fix sau chơi thử `main` (2026-12-18)** — Đã ghi 10 phản hồi trên bản `28b5e6a`, chờ triển khai. Khi mở bản fix, tái hiện ca đục yếu, bò qua khe và ô đạo cụ ngoài cùng bên trái đè viền thanh lực trong trận. Cỡ chữ thể lực, góc, máu thu còn 75% cỡ hiện tại. [Phản hồi và nghiệm thu](docs/plan/sd-02-phong-cho-hud-nghiem-thu.md#phản-hồi-chơi-thử-main-2026-12-18)
+
 Đã vào `dev`, chỉ còn chơi thử hoặc cân bằng. Ghi phản hồi vào [tiến độ](docs/STATUS.md).
 
 - **Trận:** thước góc cố định và sát thân, cung đè chữ Lv trên dốc, góc khi bò dốc và khi hai nhân vật sát nhau, GM-17 góc và lực (bậc Đền nghiêng 34° làm góc 52° bắn ra 87°), GM-14 chỉnh góc +1/+2, dùng đạo cụ là chốt ngay, Bay dịch chuyển, vùng sát thương theo hố, MB-18.
@@ -45,11 +47,11 @@ Dọn 2026-12-18: chỉ giữ việc đang chạy, việc treo và nợ còn m�
 
 ## Làm gần đây
 
+- **2026-12-18 · SD-02, SD-05, SD-07, SD-09 · Chơi thử `main`** — Mở `28b5e6a` trên desktop và ghi 10 phản hồi về luật đục/rơi, HUD và độ nét sân. [Danh sách bản fix](docs/plan/sd-02-phong-cho-hud-nghiem-thu.md#phản-hồi-chơi-thử-main-2026-12-18)
 - **2026-12-18 · SD-11 · Set Cầu Thủ cổng A, B, tích hợp; Idol chờ cổng B** — Nhánh `sd-11/set-idol-chien-tuong`, worktree `../skyline-duel-set`. Cầu Thủ qua cổng B và tích hợp (`b850806`, cờ `full_avatar`, rev 24, huy hiệu vũ khí Phòng hạ ở mọi ghế). `avatar_stage`, `avatar_layers`, `ui_smoke_client`, `ui_smoke_battle --fixed-fps 60` đạt, `check_archive_refs` sạch. Idol chưa có cổng B, người dùng làm sau; tài liệu ghi trạng thái từng Set. Ảnh concept cổng A Idol đã đưa vào repo (`ghep-nu.png` và lớp tách RGBA chưa nén làm nguồn, tờ duyệt nén) và viết [prompt Codex cổng B Idol](captures/2026-12-18/set-idol-chien-tuong/PROMPT-CODEX-IDOL-CONG-B.md) để chạy trên máy khác.
 - **2026-12-18 · SD-11 · MB-23 · D2 vòng 3 duyệt** — Codex sửa tay ném (vẽ tay gần trên đầu ở `quy_nem`, lộ 100 %), tay đỡ nòng (dọc trục 8,41, miệng 0), tay nhả đè thân ≤ 6,65, dốc hở ≤ 0,76. Kiểm luật 32/32. Người dùng duyệt, chốt Q11 đổi điểm phóng Sấm Sét, Q12 hông thấp, giữ Q9(a). [Tờ trình](captures/2026-12-18/mb23-tran/out/d2-r3/GHI-CHU-D2-R3.md)
 - **2026-12-18 · SD-02 · Huy hiệu máu dưới chân** — Nhánh `sd-02/mau-duoi-chan` (worktree `../skyline-duel-mau-duoi-chan`) từ `dev`. MB-23 Q4 chốt theo DDTank41 `GameLiving.as`: thanh máu cách chân 9 px, nhãn "P1 Lv12" dưới thanh, bỏ vòng P1, `KNEEL_HUD_RISE` và nhánh mũ; sát nhau thì cụm người không tới lượt hạ một hàng. Commit `b3a1ce0`, đã merge vào `dev` và push. Ảnh `captures/2026-12-18/mau-duoi-chan/sau/` của worktree. Còn: chơi thử. [Ghi chú](docs/design/hub-and-hud.md#huy-hiệu-máu-dưới-chân-sd-02-mở-2026-12-18)
 - **2026-12-18 · SD-11 · MB-22 · A7 chân dung HUD** — Commit `e24808c`, fast-forward vào `dev` và push; nhánh `sd-11/mb22-a7` và worktree đã xóa. `ui/match_hud.gd`: `portrait_look`, `_draw_portrait` qua `Nv1.draw`, dải SK1 y170–780; bỏ nhãn P1/P2 ở hai ô cụm giữa (người dùng chốt), tên + vũ khí chỉ ở thẻ Đang bắn. Người dùng đã duyệt ảnh `captures/2026-12-18/a7/` (checkout chính). `head_front` chưa lưu trữ được (StyleB, fit.json). [A7](docs/plan/sd-11-mb22-thay-avatar-cu.md#4-các-bước)
-- **2026-12-18 · SD-15 · Lưới bảng chỉ số Túi và thẻ Nhân vật** — Nhánh `sd-15/chi-so-luoi` (worktree `../skyline-duel-chiso`). Phương án A: giữ bố cục Gunny, nhãn một dòng căn trái, ô số 42 px, thanh có nhãn trong, Lực chiến ô vàng, xem trước bằng ô tô màu + ▲/▼, thẻ Nhân vật cùng tên và có Lực chiến. `ui_smoke_client` đạt. Đã duyệt, commit `a6aa770`, merge vào `dev`. [F6](docs/plan/sd-15-bag-info-ui.md#f6--lưới-bảng-chỉ-số-và-lực-chiến-2026-12-18)
 
 ## Duy trì bộ nhớ
 

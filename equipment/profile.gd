@@ -79,7 +79,7 @@ static func loadout(profile: Dictionary) -> Dictionary:
 			if kit.values().all(func(id: String) -> bool: return id in owned.values()):
 				result.merge(kit)
 		return Catalog.playable_loadout(result)
-	return Catalog.starter()
+	return Catalog.profile_starter()
 
 
 static func save_loadout(profile: Dictionary, draft: Dictionary) -> Error:
@@ -154,8 +154,10 @@ static func _starter_profile() -> Dictionary:
 		"loadouts": [],
 		"outfits_granted": true,
 		"basic_weapons_granted": true,
+		# Q5 (2026-12-18): new profiles no longer get the NV1 pieces; they are bought in the shop.
+		"nv1_granted": true,
 	})
-	_set_loadout(data, Catalog.starter())
+	_set_loadout(data, Catalog.profile_starter())
 	return data
 
 
@@ -189,7 +191,8 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 	return data
 
 
-## One grant for existing local profiles, using stable instance IDs until the upgrade is saved.
+## One grant for local profiles made before 2026-12-18, using stable instance IDs until the upgrade is
+## saved. New profiles start with nv1_granted set and get nothing (Q5).
 static func _grant_nv1(data: Dictionary) -> void:
 	if data.get("nv1_granted", false):
 		return

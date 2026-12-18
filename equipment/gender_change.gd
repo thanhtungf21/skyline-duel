@@ -64,7 +64,7 @@ static func _use(profile: Dictionary, to: String, at: int) -> Error:
 	var from := current(profile)
 	if target(profile) != to:
 		return ERR_INVALID_DATA
-	if profile.loadouts.is_empty() and Profile._set_loadout(profile, Catalog.starter()) != OK:
+	if profile.loadouts.is_empty() and Profile._set_loadout(profile, Catalog.profile_starter()) != OK:
 		return ERR_INVALID_DATA
 	var owned := {}
 	for record in profile.items:

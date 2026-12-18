@@ -674,8 +674,10 @@ func _check_profile_migration() -> void:
 		and Catalog.wears_clothing_parts(legacy_look, Economy.FORGE_ITEM),
 		"A v1 profile repairs its approved kit and drops unavailable attire from the active look")
 	var unavailable := {"shirt": "shirt_quilt", "hat": "hat_scout", "hair": "hair_ponytail", "weapon": "weapon_cannon"}
-	var base_art := ProfileArt.look(Catalog.fitting_look(unavailable))
-	_check(Catalog.playable_loadout(unavailable) == {"weapon": "weapon_cannon"} and base_art.get("body") == 0,
+	# The front figure shows the NV0e base clothes; the battle model still falls back to the Pilot kit.
+	var base_art := ProfileArt.look(Catalog.battle_look(unavailable))
+	_check(Catalog.playable_loadout(unavailable) == {"weapon": "weapon_cannon"} and base_art.get("body") == 0
+		and not Catalog.fitting_look(unavailable).has("shirt"),
 		"An expired or retired outfit resolves to the compatible base art without equipping extra stats")
 	_check(Economy.use_stone(Economy.StoneAction.ENHANCE, Economy.FORGE_ITEM, Stones.key("enhance", 1), "migration") == OK,
 		"A wallet transaction migrates a v1 profile")
@@ -1709,7 +1711,7 @@ func _check_lobby() -> void:
 	await _mouse_click(shop.cards[0].get_global_rect().get_center())
 	_check(shop.trial.get("hat") == shop_item and shop.trial.get("hair") == "hair_swept"
 		and shop.rig.loadout.hat == shop_item and shop.rig.loadout.hair == "hair_swept"
-		and shop.rig._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_swept,
+		and Catalog.fitting_look(shop.rig.loadout).get("hair") == "hair_swept",
 		"The fitting room keeps several items on the figure at once")
 	_check(shop.cart.has(shop_item) and shop.cart.has("hair_swept") and Profile.loadout(Profile.load_profile()) == saved,
 		"Trying on unowned items fills the cart without touching the saved loadout")
@@ -2208,7 +2210,7 @@ func _check_lobby() -> void:
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	var under_set: Dictionary = browser.rig.loadout.duplicate()
 	under_set.erase("outfit")
-	_check(browser.rig.get_script().new(under_set)._profile_look().get("hair") == ProfileArt.HAIR_IDS.hair_tousled,
+	_check(Catalog.fitting_look(under_set).get("hair") == "hair_tousled",
 		"The registered Tousled hair waits under the Set")
 	_check(Profile.loadout(Profile.load_profile()).get("hair") == "hair_tousled",
 		"Tousled persists after saving from the bag")
@@ -2363,7 +2365,8 @@ func _bag_sizes(browser: Control) -> Array:
 
 func _check_wardrobe_tabs(browser: Control) -> void:
 	var base := Profile.loadout(Profile.load_profile())
-	_check(base.outfit == "outfit_male_pilot" and base.shirt == "shirt_pilot",
+	# New profiles start in the NV0e base clothes (SD-11 MB-22 Q6): nothing sits under the Set.
+	_check(base.outfit == "outfit_male_pilot" and not base.has("shirt"),
 		"A saved Set keeps the underlying clothing")
 	browser.show_owned("shirt_utility")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
@@ -2373,7 +2376,7 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 		"An approved Kit changes all three garments under the worn Set")
 	browser.show_owned("outfit_male_wind_ninja")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
-	_check(browser.rig.loadout.outfit == "outfit_male_wind_ninja" and browser.draft.hair == base.hair,
+	_check(browser.rig.loadout.outfit == "outfit_male_wind_ninja" and browser.draft.get("hair", "") == base.get("hair", ""),
 		"The preview displays the selected Set, and base hair stays equipped")
 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
 	_check(not browser.draft.has("outfit") and browser.draft.boots == "piece_outfit_male_scout_boots",

@@ -116,8 +116,14 @@ static func item(item_id: String) -> Dictionary:
 	return _definitions.get(item_id, {})
 
 
-## The standard test characters (user, 2026-12-15): both wear the model B Pilot set, the one outfit
-## drawn for every B pose. P1 is male with Short hair under the Pilot hat; P2 is female, bare-headed
+## What a new profile wears (Q6, 2026-12-18): the NV0e base clothes and the default weapon. The Pilot
+## shirt comes back here once it is redrawn for NV (plan step A6).
+static func profile_starter() -> Dictionary:
+	return {"weapon": DEMO_DEFAULT_WEAPON}
+
+
+## The standard battle test characters (user, 2026-12-15): both wear the model B Pilot set, the one outfit
+## drawn for every B pose. Profiles start from profile_starter() instead. P1 is male with Short hair under the Pilot hat; P2 is female, bare-headed
 ## with Bob hair so the female head and hair read in every match.
 static func starter(index := 0) -> Dictionary:
 	var loadout := clothing_parts("shirt_pilot")
@@ -189,11 +195,11 @@ static func playable_loadout(loadout: Dictionary) -> Dictionary:
 	return playable
 
 
+## The front look (bag, character card, shop, waiting room): what the player wears, nothing added.
+## Empty slots show the NV0e base clothes, hair and eyes (SD-11 MB-22 A2, docs/plan/sd-11-mb22-thay-avatar-cu.md).
 static func fitting_look(loadout: Dictionary) -> Dictionary:
 	var front := playable_loadout(loadout)
 	front.frame = frame(loadout)
-	if not front.has("shirt") and not front.has("outfit") and avatar_items(front).is_empty():
-		front.merge(clothing_parts("shirt_pilot"))
 	return front
 
 
@@ -209,11 +215,16 @@ static func avatar_items(loadout: Dictionary) -> Dictionary:
 	return items
 
 
+## The battle model has no NV1 or NV0e art yet: NV1 pieces come off and a body with no shirt or Set
+## wears the Pilot kit, until the battle character plan replaces it.
 static func battle_look(loadout: Dictionary) -> Dictionary:
 	var gear := loadout.duplicate()
 	for slot: String in avatar_items(loadout):
 		gear.erase(slot)
-	return fitting_look(gear)
+	var look := fitting_look(gear)
+	if not look.has("shirt") and not look.has("outfit"):
+		look.merge(clothing_parts("shirt_pilot"))
+	return look
 
 
 ## Presets fill the six wearable slots using actual owned items. Keep the preset ID

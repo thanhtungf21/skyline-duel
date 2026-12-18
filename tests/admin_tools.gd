@@ -161,8 +161,11 @@ func _check_bag() -> void:
 		"Deleting a stackable lowers the count")
 	_check(Admin.remove_item("stone_luck_2", 999) == OK and Stones.count(Profile.load_profile(), "stone_luck_2") == 0
 		and Admin.remove_item("stone_luck_2", 1) == ERR_DOES_NOT_EXIST, "Stacks stop at 0 and an empty stack is refused")
+	# New profiles start bare-headed in the NV0e base (SD-11 MB-22 Q6), so put Short hair on first.
 	var worn := Profile.loadout(Profile.load_profile())
-	_check(worn.get("hair") == "hair_short", "The starter loadout wears Short hair")
+	worn.hair = "hair_short"
+	_check(Profile.save_loadout(Profile.load_profile(), worn) == OK
+		and Profile.loadout(Profile.load_profile()).get("hair") == "hair_short", "The profile wears Short hair")
 	_check(Admin.remove_item("hair_short", 1) == OK and Profile.loadout(Profile.load_profile()).get("hair") != "hair_short",
 		"Deleting a worn item takes it off the saved loadout")
 

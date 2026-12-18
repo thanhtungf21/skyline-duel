@@ -19,7 +19,6 @@ const DEFAULT_MAX_SCALE := 2.475
 ## Share of the fitted size actually drawn, so the figure sits a little smaller inside every frame.
 ## The one knob for "avatars look too big": 0.75 = three quarters of the largest size that fits.
 const FIT_SHARE := 0.75
-const DEFAULT_ANGLE := 26.0
 ## Parchment or mint disc under the feet, relative to the scale.
 const DISC_LIFT := 17.8
 const DISC_RADIUS := 18.2
@@ -50,17 +49,15 @@ static func disc(canvas: CanvasItem, fit: Dictionary, fill: Color, edge: Color) 
 	canvas.draw_arc(center, (DISC_RADIUS + 1.6) * scale, 0, TAU, 64, edge, 1.25, true)
 
 
-## Draws the weapon-rank Nimbus behind, then the rig. `options` goes to the rig (for example
-## hide_shadow); "facing" and "angle" are read here.
-static func draw(canvas: CanvasItem, rig: RefCounted, fit: Dictionary, tier := 0, options := {}) -> void:
+## Draws the weapon-rank Nimbus behind, then the chibi v2 figure (SD-11 MB-22 A2): every front
+## screen shows the NV1 avatar, never the legacy rig. `_options` is kept for callers; the front
+## figure faces the viewer and draws no shadow.
+static func draw(canvas: CanvasItem, rig: RefCounted, fit: Dictionary, tier := 0, _options := {}) -> void:
 	var feet: Vector2 = fit.feet
 	var scale: float = fit.scale
 	Nimbus.draw(canvas, feet, scale, tier, Time.get_ticks_msec() / 1000.0)
 	var gear: Dictionary = rig.loadout.duplicate()
 	for slot: String in rig.hidden:
 		gear.erase(slot)
-	var items := Catalog.avatar_items(gear)
-	if not gear.has("outfit") and not items.is_empty():
-		Nv1.draw(canvas, feet, scale, gear, items)
-		return
-	rig.draw(canvas, feet, options.get("facing", 1.0), options.get("angle", DEFAULT_ANGLE), scale, options)
+	gear.frame = Catalog.frame(gear)
+	Nv1.draw(canvas, feet, scale, gear, Catalog.avatar_items(gear))

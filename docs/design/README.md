@@ -4,6 +4,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 
 ## Các chủ đề
 
+- [Rà soát rủi ro pháp lý trước khi phát hành](ra-soat-phap-ly.md) — SD-20 (2026-12-18): ai nắm quyền Gunny/DDTank và hai repo tham khảo, mức được dùng và cấm, bảng PL-1 đến PL-16 (vũ khí, đạo cụ, tỉ lệ rèn, rương, giao diện, chú thích mã) kèm mức rủi ro và thứ tự xử lý.
 - [Danh mục đạo cụ và hiệu ứng Gunny](dao-cu-gunny.md) — Hình, công dụng, trạng thái Skyline và [quy trình vẽ icon theo mẫu đã duyệt](dao-cu-gunny.md#phong-cách-và-quy-trình-vẽ-icon-đạo-cụ).
 - [Bóng bay thưởng đạo cụ](bong-bay-thuong-dao-cu.md) — Hiện trạng (bóng Cầu Vồng chỉ là hình nền, quá to), hộp thưởng DDTank41, gunny-online không có, cơ chế đã chốt cho 1v1, brief vẽ hai cổng và phần tích hợp 2026-12-14.
 

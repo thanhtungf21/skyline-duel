@@ -7,7 +7,8 @@
 | [HUD](../../ui/match_hud.gd) | Hiển thị trạng thái và phát tín hiệu thao tác. Đọc dữ liệu người chơi và vị trí sân từ luật trận. |
 | [Sảnh chính](../../ui/lobby.gd) | Hiển thị các khu, khóa khu chưa có và mở phòng chọn sân với chế độ tương ứng. |
 | [Phòng chờ](../../ui/hub.gd), [trạng thái phòng](../../ui/room_state.gd) và [rig chibi](../../equipment/avatar_rig.gd) | Điều hướng vào chế độ chơi, vai và cờ chuẩn bị (không phụ thuộc giao diện), truyền ngoại hình theo ghế và vẽ nhân vật. |
-| [Smoke test](../../tests/ui_smoke.gd) | Xác minh luồng sảnh, điều khiển, HUD và hiệu ứng kỹ năng. |
+| [Smoke ngoài trận](../../tests/ui_smoke_client.gd), [smoke trận](../../tests/ui_smoke_battle.gd), [phần dựng chung](../../tests/support/smoke_base.gd) | Ngoài trận: hồ sơ, Sảnh, Túi, Cửa hàng, Xưởng, Phòng chờ. Trận: luật, điều khiển, HUD, đạo cụ, phòng tập. |
+| [Đường vẽ avatar](../../tests/avatar_stage.gd) | Thứ tự lớp `Nv1.layers` cho mọi ô, cầu nối món cũ, Set, ô ẩn; bốn màn cùng gọi `FigureStage`. |
 | [Kiểm thử đạo cụ](../../tests/match_rules_items.gd) | Chỉ dùng lớp luật: ngân sách, kết hợp, loạt +1/+2/x3, Bay, Băng, Hạt nhân, rơi sau vụ nổ. Chạy `godot --headless --path . --script res://tests/match_rules_items.gd`. |
 
 Giữ lớp luật độc lập với scene, UI, âm thanh và mạng. Khi sửa logic, thêm hoặc cập nhật ca kiểm thử cho thay đổi quan sát được. Với mô phỏng, cố định seed và kiểm tra cả kết quả khi trúng, trượt hoặc không đủ điều kiện thao tác nếu nằm trong phạm vi thay đổi.

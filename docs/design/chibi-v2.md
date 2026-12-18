@@ -272,4 +272,4 @@ Gunny Mobi chưa có mã hay ảnh màn trang bị để đối chiếu.
 
 1. Chơi thử [bản tích hợp NV1](../../captures/2026-12-17/chibi-v2/out/nv1/cong-b/GHI-CHU-CONG-B.md#bản-tích-hợp) rồi chuẩn bị concept NV3 cho tóc, mũ và kính trên ma-nơ-canh SK1.
 2. Giữ [skeleton đen T3r](#dummy-trận-nv2) trong Arena để rà điểm tì và khoảng trống trên sân.
-3. Atlas cũ (món chưa sang model B): vẽ lại hay bỏ khỏi cửa hàng.
+3. Atlas cũ và món Model B: [kế hoạch thay và lưu trữ](../plan/sd-11-mb22-thay-avatar-cu.md) (A0–A9, chờ chốt Q1–Q4).

@@ -14,7 +14,6 @@ const HATS := [
 	["Không mũ", ""],
 	["Phi công (lẻ)", "hat_aviator"],
 	["Phi công (mảnh bộ)", "piece_outfit_male_pilot_hat"],
-	["Bưu tá (mảnh bộ)", "piece_outfit_male_courier_hat"],
 	["Thuyền trưởng · ẩn", "hat_captain"],
 	["Mào Tù Trưởng", "hat_chieftain"],
 	["NY", "hat_cloud_cap"],
@@ -23,8 +22,6 @@ const HAIRS := [["Ngắn", "hair_short"], ["Nâu cúp", "hair_bob"], ["Vuốt", 
 	["Rối", "hair_tousled"]]
 const SETS := [
 	["Set Phi công", "outfit_male_pilot"],
-	["Set Thuyền trưởng", "outfit_male_captain"],
-	["Set Trinh sát", "outfit_male_scout"],
 	["Set Nhẫn Giả Gió", "outfit_male_wind_ninja"],
 ]
 # Label, facing, event ("", "fire", "heavy", "crawl"), seconds since the event.

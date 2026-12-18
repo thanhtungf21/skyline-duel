@@ -1,7 +1,8 @@
 extends SceneTree
 
 ## Capture scenario (docs/workflow/screenshots.md): the battle idle loop (head shake, blinks) and the
-## hit reaction (pain, crying) on the lying rig, for model B (Pilot) and the authored atlas (Courier).
+## hit reaction (pain, crying) on the lying rig, for model B (Pilot). The authored atlas row (Courier) left
+## with its Set (SD-11 MB-22 A3).
 ## Times are written out so the same script also captures the version before MB-16.
 ## Run: tools/capture-script.sh res://tools/captures/sd11_dung_yen_trung_don.gd [output-dir]
 const BattleRig = preload("res://equipment/battle_avatar.gd")
@@ -9,7 +10,6 @@ const SIZES := [Vector2i(960, 540), Vector2i(640, 360)]
 
 const GEAR := [
 	["Phi công B", {"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"}],
-	["Đưa thư", {"outfit": "outfit_female_courier", "weapon": "weapon_fruit"}],
 ]
 # Label, options, event, seconds since the event, idle time (seconds into the loop).
 const STATES := [

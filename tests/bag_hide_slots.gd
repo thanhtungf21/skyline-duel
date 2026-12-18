@@ -48,7 +48,7 @@ func _run() -> void:
 		and not bag.hide_checks.glasses.button_pressed, "Reopening the bag shows the saved switches")
 
 	# A Set is its own look: hiding hats keeps the Set's hat; hiding the Set shows the clothes under it.
-	var rig := Rig.new({"frame": "male", "outfit": "outfit_male_pilot", "hair": "hair_short", "hat": "hat_scout"}, UI.P1)
+	var rig := Rig.new({"frame": "male", "outfit": "outfit_male_pilot", "hair": "hair_short", "hat": "hat_captain"}, UI.P1)
 	var shown: Dictionary = rig._profile_look()
 	rig.hidden = PackedStringArray(["hat"])
 	var hat_hidden: Dictionary = rig._profile_look()

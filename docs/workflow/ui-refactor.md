@@ -36,7 +36,7 @@ Trước khi sửa một màn, tra bảng này để biết tệp nào đang ch�
 Làm trong cùng nhánh, cùng đợt commit với màn mới:
 
 - **Code.** Xóa chế độ, nhánh `if`, hằng, hàm, tín hiệu chỉ màn cũ dùng. Grep từng tên trong `ui/`, `equipment/`, `battle/`, `tests/`, `tools/` trước khi xóa. Không giữ cờ kiểu `is_shop` để "phòng khi cần": Git giữ lịch sử.
-- **Test.** Xóa hoặc sửa các bước smoke dành cho màn cũ. Chạy `tests/ui_smoke.gd` và mọi test liên quan.
+- **Test.** Xóa hoặc sửa các bước smoke dành cho màn cũ. Chạy `tests/ui_smoke_client.gd` hoặc `tests/ui_smoke_battle.gd` theo màn, và mọi test liên quan ([bảng chọn test](git-sync.md#chọn-test-theo-thay-đổi)).
 - **Kịch bản chụp.** Sửa hoặc xóa kịch bản trong `tools/captures/` không còn chạy với màn mới.
 - **Tài liệu.**
   - Trong kế hoạch của màn cũ, ghi "Đã thay bởi …" kèm link sang kế hoạch mới. Không xóa lịch sử quyết định.
@@ -44,6 +44,10 @@ Làm trong cùng nhánh, cùng đợt commit với màn mới:
   - Sửa đường dẫn trong `AGENTS.md`, [Sảnh và HUD](../design/hub-and-hud.md) và bảng "Màn hiện hành" ở trên.
   - Sửa dòng tương ứng trong [bộ nhớ](../../MEMORY.md) để phiên sau không đọc mô tả cũ.
 - **Ảnh.** Không xóa ảnh `thiết-kế`, `duyệt`, `chi-tiết` của màn cũ ([quy tắc ảnh](screenshots.md)). Chỉ đổi link trong tài liệu sang ảnh mới.
+
+### Ngoại lệ: avatar chibi v2 lưu trữ thay vì xóa
+
+Người dùng chốt ngày 2026-12-18: khi thay avatar cũ bằng chibi v2 ([kế hoạch](../plan/sd-11-mb22-thay-avatar-cu.md#3-quy-ước-lưu-trữ)), phần bị thay được chuyển vào lưu trữ, không xóa. Ảnh vào `art/archive/avatar-cu/<đợt>/`. Code, đoạn catalog, test, kịch bản chụp, công cụ vào `archive/avatar-cu/<đợt>/`. Id món gỡ khỏi catalog ghi vào `archived_ids.txt`. Các bước khác của mục trên vẫn áp dụng: code đang chạy không còn nhánh, hàm hay test của bản cũ. Chạy `python3 -I tools/check_archive_refs.py` trước khi commit. [Kho lưu trữ](../../archive/README.md)
 
 ## Khi merge nhánh giao diện
 

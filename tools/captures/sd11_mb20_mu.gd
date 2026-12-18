@@ -1,17 +1,17 @@
 extends SceneTree
 
-## Capture scenario (docs/workflow/screenshots.md), SD-11 MB-20 bước 2: the five model B hats at play
+## Capture scenario (docs/workflow/screenshots.md), SD-11 MB-20 bước 2: the model B hats at play
 ## size on a 1920×1080 window (960×540 canvas doubled). Top: battle, side view at scale 1.0, holding
 ## and prone. Bottom: the bag preview, front view at its largest scale (3.88). The Pilot hat was
-## already cropped at scale 2 and serves as the reference. The Courier hat is the loose piece (piece_outfit_male_courier_hat): the Courier Set has no model B body yet, so the bag swaps it for the hatless Pilot kit. Writes sd11-mb20-mu.png.
+## already cropped at scale 2 and serves as the reference. The Courier cap left with its Sets (SD-11 MB-22 A3). Writes sd11-mb20-mu.png.
 ## Run with tools/capture-script.sh res://tools/captures/sd11_mb20_mu.gd [output-dir].
 const BattleRig = preload("res://equipment/battle_avatar.gd")
 const Rig = preload("res://equipment/avatar_rig.gd")
 const Catalog = preload("res://equipment/catalog.gd")
 const Stage = preload("res://equipment/figure_stage.gd")
 
-const HATS := [["Phi công (chuẩn)", "hat_aviator"], ["Bưu tá", "piece_outfit_male_courier_hat"],
-	["Thuyền trưởng", "hat_captain"], ["Tù trưởng", "hat_chieftain"], ["NY", "hat_cloud_cap"]]
+const HATS := [["Phi công (chuẩn)", "hat_aviator"], ["Thuyền trưởng", "hat_captain"],
+	["Tù trưởng", "hat_chieftain"], ["NY", "hat_cloud_cap"]]
 const BAG_SCALE := 3.88
 
 var out_dir := ""

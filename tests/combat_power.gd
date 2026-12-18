@@ -25,7 +25,7 @@ func _initialize() -> void:
 		"The bag summary shows the same power")
 	# SD-16: every hat and shirt gives Hộ giáp 60 and each wearable +5 to the four stats.
 	const Catalog = preload("res://equipment/catalog.gd")
-	var dressed := {"weapon": "weapon_lightning", "hat": "hat_aviator", "shirt": "shirt_commander", "hair": "hair_swept"}
+	var dressed := {"weapon": "weapon_lightning", "hat": "hat_aviator", "shirt": "shirt_pilot", "hair": "hair_swept"}
 	var gear := Catalog.stats(dressed)
 	_check(gear.guard == 120 and gear.attack == 15 and gear.luck == 15 and gear.max_hp == 0,
 		"Hat and shirt add 60 Hộ giáp each; three wearables add +5 to each stat")

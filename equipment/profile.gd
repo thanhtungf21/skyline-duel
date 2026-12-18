@@ -79,7 +79,7 @@ static func loadout(profile: Dictionary) -> Dictionary:
 			if kit.values().all(func(id: String) -> bool: return id in owned.values()):
 				result.merge(kit)
 		return Catalog.playable_loadout(result)
-	return Catalog.starter()
+	return Catalog.profile_starter()
 
 
 static func save_loadout(profile: Dictionary, draft: Dictionary) -> Error:
@@ -154,8 +154,10 @@ static func _starter_profile() -> Dictionary:
 		"loadouts": [],
 		"outfits_granted": true,
 		"basic_weapons_granted": true,
+		# Q5 (2026-12-18): new profiles no longer get the NV1 pieces; they are bought in the shop.
+		"nv1_granted": true,
 	})
-	_set_loadout(data, Catalog.starter())
+	_set_loadout(data, Catalog.profile_starter())
 	return data
 
 
@@ -189,7 +191,8 @@ static func _upgrade(data: Dictionary) -> Dictionary:
 	return data
 
 
-## One grant for existing local profiles, using stable instance IDs until the upgrade is saved.
+## One grant for local profiles made before 2026-12-18, using stable instance IDs until the upgrade is
+## saved. New profiles start with nv1_granted set and get nothing (Q5).
 static func _grant_nv1(data: Dictionary) -> void:
 	if data.get("nv1_granted", false):
 		return
@@ -249,8 +252,9 @@ static func _grant_wardrobe(data: Dictionary) -> void:
 	for record in data.items:
 		if record is Dictionary:
 			owned[record.get("item_id", "")] = true
-	for id: String in ["piece_outfit_male_captain_hat", "piece_outfit_male_pilot_hat",
-			"piece_outfit_male_courier_hat", "hair_bob", "hair_tousled", "hat_chieftain", "hat_cloud_cap"]:
+	# The Captain and Courier Set hat pieces left this list when their Sets were archived (SD-11 MB-22 A3).
+	# Records already granted stay in the profile and are simply not shown or worn.
+	for id: String in ["piece_outfit_male_pilot_hat", "hair_bob", "hair_tousled", "hat_chieftain", "hat_cloud_cap"]:
 		if not owned.has(id):
 			data.items.append({"instance_id": id, "item_id": id})
 			owned[id] = true

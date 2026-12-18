@@ -55,7 +55,7 @@ Bản local đã có trận 1v1, phòng tập, trang bị và HUD. Model B áp d
 - [Quy trình phát triển và đồng bộ](docs/workflow/README.md)
 - [Chỉ dẫn làm việc trong repo](AGENTS.md)
 
-Chạy kiểm thử luồng sảnh và trận đấu bằng `godot --headless --path . --script res://tests/ui_smoke.gd`.
+Chạy kiểm thử luồng ngoài trận bằng `godot --headless --path . --script res://tests/ui_smoke_client.gd`, luồng trận bằng `tests/ui_smoke_battle.gd`, đường vẽ avatar bằng `tests/avatar_stage.gd`. [Sửa gì chạy test nào](docs/workflow/git-sync.md#chọn-test-theo-thay-đổi).
 
 ## Repo tham khảo Gunny
 

@@ -66,7 +66,7 @@ Chụp bản render hiện tại đúng tư thế đó, tìm nguyên nhân, đ�
 
 Sau khi preview được duyệt:
 
-1. Ảnh vào `art/equipment/` (cùng sheet `outfits_male.png` hoặc `outfits_female.png`, hoặc tệp riêng như `outfit_male_pilot_battle.png`).
+1. Ảnh vào `art/equipment/` (cùng sheet `outfits_male.png`, hoặc tệp riêng như `outfit_male_pilot_battle.png`). Tờ `outfits_female.png` đã vào lưu trữ ở SD-11 MB-22 A3, không thêm ảnh vào đó.
 2. Mục `art` trong `equipment/catalog.json`: sao một áo cùng bộ làm khuôn, đổi `region`, `anchor`, `scale`, `neck`, `shoulder`, `hand`, `pivot` và các đa giác `back`, `head`, `arm`, `far_arm`. Đo `anchor` theo [công thức trong skill](../SKILL.md#đặt-món-theo-mẫu-thiết-kế).
 3. Món trong nhóm `shirt`, và `offers` nếu bán ở cửa hàng. Nếu áo thuộc Set gồm nhiều mảnh, kiểm tra `Wardrobe.parts` ở `equipment/wardrobe_art.gd`.
 4. `ARMOR_KITS` trong `equipment/catalog.gd` và `SETS` trong `equipment/profile_avatar_art.gd` khi áo cần ánh xạ sang bộ nhân vật.
@@ -76,4 +76,4 @@ Sau khi preview được duyệt:
 
 - Hai vai khớp bản ghép đã duyệt khi ẩn vũ khí.
 - Thử với ít nhất hai bộ phối khác nhau (một có mũ, một không) và cả hai hướng.
-- `tests/avatar_layers.gd` và `tests/ui_smoke.gd --fixed-fps 60` đạt, render 960×540 và 640×360 đã xem.
+- `tests/avatar_layers.gd` và `tests/avatar_stage.gd`, `tests/ui_smoke_battle.gd --fixed-fps 60` đạt, render 960×540 và 640×360 đã xem.

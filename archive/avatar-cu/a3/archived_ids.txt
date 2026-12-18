@@ -1,0 +1,63 @@
+# SD-11 MB-22 A3 (2026-12-18): 21 avatar items archived, see README.md in this folder.
+# Hats
+hat_scout
+hat_compass
+# Shirts
+shirt_scout
+shirt_quilt
+shirt_utility
+shirt_commander
+# Glasses
+glasses_angular
+glasses_oval
+glasses_red
+glasses_mist
+# Hair
+hair_ponytail
+hair_silver
+# Male Sets
+outfit_male_captain
+outfit_male_scout
+outfit_male_courier
+outfit_male_mechanic
+# Female Sets
+outfit_female_pilot
+outfit_female_scout
+outfit_female_courier
+outfit_female_mechanic
+outfit_female_captain
+# Set pieces (Wardrobe.parts: piece_<Set>_<slot>), archived with their Sets.
+piece_outfit_male_captain_shirt
+piece_outfit_male_captain_pants
+piece_outfit_male_captain_boots
+piece_outfit_male_captain_hat
+piece_outfit_male_scout_shirt
+piece_outfit_male_scout_pants
+piece_outfit_male_scout_boots
+piece_outfit_male_courier_shirt
+piece_outfit_male_courier_pants
+piece_outfit_male_courier_boots
+piece_outfit_male_courier_hat
+piece_outfit_male_mechanic_shirt
+piece_outfit_male_mechanic_pants
+piece_outfit_male_mechanic_boots
+piece_outfit_male_mechanic_glasses
+piece_outfit_female_pilot_shirt
+piece_outfit_female_pilot_pants
+piece_outfit_female_pilot_boots
+piece_outfit_female_pilot_hat
+piece_outfit_female_scout_shirt
+piece_outfit_female_scout_pants
+piece_outfit_female_scout_boots
+piece_outfit_female_courier_shirt
+piece_outfit_female_courier_pants
+piece_outfit_female_courier_boots
+piece_outfit_female_courier_hat
+piece_outfit_female_mechanic_shirt
+piece_outfit_female_mechanic_pants
+piece_outfit_female_mechanic_boots
+piece_outfit_female_mechanic_glasses
+piece_outfit_female_captain_shirt
+piece_outfit_female_captain_pants
+piece_outfit_female_captain_boots
+piece_outfit_female_captain_hat

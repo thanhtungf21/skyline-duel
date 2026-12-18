@@ -38,7 +38,7 @@ Skyline chưa có trang sức, thẻ x2, VIP hay vũ khí WOW. Món nào chưa c
 
 | Nhóm DDTank | Skyline | Lý do |
 | --- | --- | --- |
-| Áo hiếm | 5 dòng trang phục đang bán: Mũ Phi công, Áo Chỉ huy, Tóc Vuốt xanh, hai dòng Set Nhẫn Giả Gió (thay Set Thuyền trưởng và Trinh sát đã ẩn ngày 2026-12-10; trúng dòng thứ hai khi đã có thì đổi 150 Vàng) | Cùng vai trò "đồ đẹp hiếm". Kính chưa có hình model B nên chưa vào |
+| Áo hiếm | 6 dòng trang phục đang bán: Mũ Phi công, Áo Tay đua và Áo Cổ động viên (thay Áo Chỉ huy đã ẩn, SD-11 MB-22 A1, 2026-12-18), Tóc Vuốt xanh, hai dòng Set Nhẫn Giả Gió (thay Set Thuyền trưởng và Trinh sát đã ẩn ngày 2026-12-10; trúng dòng thứ hai khi đã có thì đổi 150 Vàng) | Cùng vai trò "đồ đẹp hiếm". Kính chưa có hình model B nên chưa vào |
 | Châu báu, Đá tăng bậc | Bùa may 50%, Bùa bảo vệ | Cùng vai trò "đồ hỗ trợ rèn hiếm" |
 | Trang sức +1/+2/+3 | Vàng 60 / 150 / 400 | Chưa có trang sức. Ba bậc giữ nhịp nhỏ, vừa, to |
 | Đá thuộc tính 1–4 | Đá Chu Tước, Huyền Vũ, Thanh Long, Bạch Hổ C1–C4 | Có sẵn, cùng tên |
@@ -54,7 +54,7 @@ Skyline chưa có trang sức, thẻ x2, VIP hay vũ khí WOW. Món nào chưa c
 | --- | --- |
 | Rương | Món mới `chest_fortune` "Rương Thần Tài", 100 Vàng ở Đạo cụ › Hòm. Mở rương tốn 1 rương, chưa tốn chìa |
 | Chìa | Món mới `key_fortune` "Chìa Thần Tài", 40 Vàng ở Đạo cụ › Hòm |
-| Vòng | Rút 18 ô khác nhau, đều tay, từ bảng 39 dòng. Vòng có dưới 2 ô **Hiếm** thì rút lại |
+| Vòng | Rút 18 ô khác nhau, đều tay, từ bảng 40 dòng. Vòng có dưới 2 ô **Hiếm** thì rút lại |
 | Quay | Tối đa 8 lượt. Lượt thứ k tốn k chìa, quay đủ 8 lượt hết 36 chìa (1.440 Vàng). Ô trúng bị gỡ khỏi vòng. Dừng lúc nào cũng được; rương đã mở không mở lại |
 | Món đã có | Trang phục hoặc vũ khí đã có đổi 150 Vàng, như Hòm may mắn |
 | Công khai | Mỗi ô hiện tỉ lệ trúng ở lượt kế tiếp (trọng số ô chia tổng trọng số các ô còn lại), cập nhật sau mỗi lượt |
@@ -84,10 +84,11 @@ Ba bậc: **Thường**, **Khá** và **Hiếm**. Bậc Hiếm là các món DDT
 | Bùa may 50% | Hiếm | 25 | 600 |
 | 500 kinh nghiệm | Hiếm | 35 | — |
 | 300 Xu khóa | Hiếm | 35 | — |
-| Mũ Phi công, Áo Chỉ huy, Tóc Vuốt xanh, Set Nhẫn Giả Gió ×2 (5 dòng) | Hiếm | 35 mỗi dòng | 150 nếu đã có |
+| Mũ Phi công, Tóc Vuốt xanh, Set Nhẫn Giả Gió ×2 (4 dòng) | Hiếm | 35 mỗi dòng | 150 nếu đã có |
+| Áo Tay đua, Áo Cổ động viên (chia đôi dòng Áo Chỉ huy cũ, 2026-12-18) | Hiếm | 18 và 17 | 150 nếu đã có |
 | Búa Minotaur, Boomerang (2 dòng, thêm 2026-12-11) | Hiếm | 3 mỗi dòng | 150 nếu đã có |
 
-Bảng có 39 dòng, 15 dòng Hiếm. Búa Minotaur và Boomerang là vũ khí đặc biệt chỉ có trong rương: không bán, không tặng cùng bộ vũ khí cơ bản, và có cờ `acquisition: "chest"` nên khách mới cũng không được tặng. Ghế người chơi ở phòng thường và Túi chỉ hiện chúng khi đã trúng; Phòng Công bằng vẫn cho chọn để chơi thử. Người dùng chọn trọng số 3, ngang đá C4: mỗi món trúng khoảng 2 % mỗi rương quay đủ 8 lượt, trung bình khoảng 50 rương mới có một món. Mỗi vòng trung bình có khoảng 6 ô Hiếm, ít nhất 2.
+Bảng có 40 dòng, 16 dòng Hiếm (từ 2026-12-18; trước đó 39 và 15). Búa Minotaur và Boomerang là vũ khí đặc biệt chỉ có trong rương: không bán, không tặng cùng bộ vũ khí cơ bản, và có cờ `acquisition: "chest"` nên khách mới cũng không được tặng. Ghế người chơi ở phòng thường và Túi chỉ hiện chúng khi đã trúng; Phòng Công bằng vẫn cho chọn để chơi thử. Người dùng chọn trọng số 3, ngang đá C4: mỗi món trúng khoảng 2 % mỗi rương quay đủ 8 lượt, trung bình khoảng 50 rương mới có một món. Mỗi vòng trung bình có khoảng 6 ô Hiếm, ít nhất 2.
 
 ### Mô phỏng
 
@@ -162,7 +163,7 @@ Giá trị kỳ vọng hơi cao hơn chi phí, chưa kể kinh nghiệm và Xu k
   - Vòng đang quay lưu ở `profile.fortune` `{chest, ring, won, spins, receipt}`. Dữ liệu hỏng thì coi như chưa mở rương.
 - `equipment/loot_box.gd`: tách `pay` (cấp một dòng thưởng) và `settle` (ghi đá, tiền, kinh nghiệm và một dòng sổ cái) để Hòm may mắn và Rương Thần Tài dùng chung. Thêm dòng thưởng `bound` (Xu khóa) và `xp` (kinh nghiệm). `is_box` chỉ đúng với hòm có bảng `loot_boxes`.
 - `equipment/catalog.json`: bảng `fortune_chests` › `chest_fortune` và hai món bán `chest_fortune`, `key_fortune`. `equipment/forge_stones.gd`: hai món là stack trong `BOXES`.
-- `tests/fortune_chest.gd`: bảng 39 dòng và 15 dòng Hiếm (từ 2026-12-11, gồm hai vũ khí trọng số 3, trúng lần hai đổi 150 Vàng), 300 vòng đều có 18 ô khác nhau và ít nhất 2 ô Hiếm, lượt k trừ k chìa (36 chìa cho 8 lượt), ô trúng rời vòng, tỉ lệ còn lại cộng đúng 100%, không có lượt 9, receipt, kinh nghiệm, Xu khóa, trang phục đổi 150 Vàng, vòng còn đọc đúng sau khi lưu JSON, kết thúc sớm.
+- `tests/fortune_chest.gd`: bảng 40 dòng và 16 dòng Hiếm (từ 2026-12-18; 39 và 15 từ 2026-12-11, gồm hai vũ khí trọng số 3, trúng lần hai đổi 150 Vàng), 300 vòng đều có 18 ô khác nhau và ít nhất 2 ô Hiếm, lượt k trừ k chìa (36 chìa cho 8 lượt), ô trúng rời vòng, tỉ lệ còn lại cộng đúng 100%, không có lượt 9, receipt, kinh nghiệm, Xu khóa, trang phục đổi 150 Vàng, vòng còn đọc đúng sau khi lưu JSON, kết thúc sớm.
 - Rương và chìa đã bán được trong Đạo cụ › Hòm và nằm trong kho, nhưng **chưa có màn để mở và quay** (FC-2). Hình đang là viên đá vẽ bằng code.
 
 ## FC-2 · Màn (xong 2026-12-08)

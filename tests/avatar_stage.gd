@@ -1,0 +1,167 @@
+extends SceneTree
+
+## The shared front figure (SD-11 MB-22 A2): Túi, thẻ Nhân vật, Cửa hàng and ghế Phòng chờ all draw
+## through `FigureStage.draw` → `Nv1.draw`. This checks that one path headless, in a few seconds:
+## base parts for empty slots, NV1 pieces, hides_slots, legacy hair/shirt bridges, Sets, hidden
+## slots, every NV1 layer's art, and that each screen still calls the shared stage.
+## Run after changing avatar art, equipment looks or the front catalog:
+## godot --headless --path . --script res://tests/avatar_stage.gd
+
+const Catalog = preload("res://equipment/catalog.gd")
+const Rig = preload("res://equipment/avatar_rig.gd")
+const Stage = preload("res://equipment/figure_stage.gd")
+const Nv1 = preload("res://equipment/nv1_avatar.gd")
+const ProfileArt = preload("res://equipment/profile_avatar_art.gd")
+const HeadLayers = preload("res://equipment/head_layers.gd")
+
+## The four front screens and the node each draws its figure on.
+const SCREENS := {
+	"Túi": "res://ui/equipment.gd",
+	"Nhân vật": "res://ui/player_menu.gd",
+	"Cửa hàng": "res://ui/shop_panel.gd",
+	"Phòng chờ": "res://ui/hub.gd",
+}
+const NV1_SLOTS := ["hat", "shirt", "glasses", "hair", "face", "eyes"]
+
+var failed := false
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_check_base_parts()
+	_check_nv1_pieces()
+	_check_legacy_bridges()
+	_check_sets()
+	_check_hidden_slots()
+	_check_layer_art()
+	_check_screens_share_stage()
+	if not failed:
+		print("PASS: avatar stage — base parts, NV1 pieces, hides_slots, legacy bridges, Sets, hidden slots, layer art, four screens")
+	quit(int(failed))
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failed = true
+		push_error("FAIL: " + message)
+
+
+## The look a screen would draw for this saved loadout, the same way the four screens build it.
+func _order(loadout: Dictionary, hidden := PackedStringArray()) -> Array[Dictionary]:
+	var rig = Rig.new(Catalog.fitting_look(loadout))
+	rig.hidden = hidden
+	var gear := Stage.gear(rig)
+	return Nv1.layers(gear, Catalog.avatar_items(gear))
+
+
+## Only what actually paints: NV1 layer names, `body:N` for an old body, `hair:N`/`hat:N`/`glasses:N`
+## for old head art that has a picture.
+func _drawn(order: Array[Dictionary]) -> PackedStringArray:
+	var names := PackedStringArray()
+	for entry: Dictionary in order:
+		if entry.has("layer"):
+			names.append(entry.layer)
+		elif entry.has("legacy_body"):
+			names.append("body:%d" % entry.legacy_body)
+		elif not HeadLayers.entry(entry.legacy_head, entry.index).is_empty():
+			names.append("%s:%d" % [entry.legacy_head, entry.index])
+	return names
+
+
+func _tint(order: Array[Dictionary], layer: String) -> Color:
+	for entry: Dictionary in order:
+		if entry.get("layer", "") == layer:
+			return entry.get("tint", Color.WHITE)
+	return Color.TRANSPARENT
+
+
+func _check_base_parts() -> void:
+	var male := _order({"frame": "male"})
+	_check(_drawn(male) == PackedStringArray(["male_body", "male_head", "male_face", "male_whites", "male_iris",
+		"male_brows", "male_hair"]), "An empty male look draws the NV0e base parts in order: %s" % [_drawn(male)])
+	_check(_tint(male, "male_iris") == Nv1.DEFAULT_IRIS.male, "An empty Mắt slot keeps the default male iris")
+	var female := _order({"frame": "female"})
+	_check(_drawn(female) == PackedStringArray(["female_hair_back", "female_body", "female_head", "female_face",
+		"female_whites", "female_iris", "female_brows", "female_hair"]),
+		"An empty female look draws the back hair first, then the base parts: %s" % [_drawn(female)])
+	_check(_tint(female, "female_iris") == Nv1.DEFAULT_IRIS.female, "An empty Mắt slot keeps the default female iris")
+
+
+func _check_nv1_pieces() -> void:
+	var rider := _drawn(_order({"frame": "male", "shirt": "shirt_nv1_rider"}))
+	_check(rider[0] == "rider" and not "male_body" in rider, "An NV1 shirt replaces the base body")
+	var fullface := _drawn(_order({"frame": "male", "hat": "hat_nv1_fullface", "hair": "hair_nv1_undercut",
+		"glasses": "glasses_nv1_shades"}))
+	_check(fullface == PackedStringArray(["male_body", "fullface"]),
+		"A hat with hides_slots covers the head, hair and glasses: %s" % [fullface])
+	var styled := _order({"frame": "female", "hair": "hair_nv1_undercut", "glasses": "glasses_nv1_shades",
+		"face": "face_nv1_cheer", "eyes": "eyes_nv1_blue"})
+	var names := _drawn(styled)
+	_check(not "female_hair_back" in names and names.has("undercut") and not names.has("female_hair"),
+		"Worn NV1 hair replaces both base hair layers")
+	_check(names.has("cheer_face") and not names.has("female_face"), "An NV1 face replaces the base face")
+	_check(names.find("shades") > names.find("female_brows") and names.find("shades") < names.find("undercut"),
+		"NV1 glasses sit above the brows and under the hair")
+	_check(_tint(styled, "female_iris") == Color(Catalog.item("eyes_nv1_blue").iris_color),
+		"NV1 eyes tint the base iris")
+
+
+func _check_legacy_bridges() -> void:
+	var short := _drawn(_order({"frame": "male", "hair": "hair_short"}))
+	_check(short.has("hair:%d" % ProfileArt.HAIR_IDS.hair_short) and not short.has("male_hair"),
+		"Legacy hair bridges onto the NV head instead of the base hair")
+	var aviator := _drawn(_order({"frame": "male", "hat": "hat_aviator"}))
+	_check(aviator.has("hat:%d" % ProfileArt.HAT_IDS.hat_aviator) and aviator[-1] == "hat:%d" % ProfileArt.HAT_IDS.hat_aviator,
+		"A legacy hat bridges on top of the head")
+	var pilot := Catalog.clothing_parts("shirt_pilot")
+	pilot.frame = "male"
+	var kit := _drawn(_order(pilot))
+	_check(kit[0] == "body:%d" % ProfileArt.kit_index(Catalog.fitting_look(pilot)) and not kit.has("male_body"),
+		"A legacy shirt kit bridges its old body: %s" % [kit])
+
+
+func _check_sets() -> void:
+	var ninja := _drawn(_order({"frame": "male", "outfit": "outfit_male_wind_ninja", "hair": "hair_nv1_undercut",
+		"glasses": "glasses_nv1_shades"}))
+	var ninja_hair := "hair:%d" % ProfileArt.HAIR_IDS[ProfileArt.SET_HEADS.outfit_male_wind_ninja.hair]
+	_check(ninja[0] == "body:%d" % ProfileArt.SETS.outfit_male_wind_ninja and ninja.has(ninja_hair)
+		and not ninja.has("undercut") and not ninja.has("shades"),
+		"A Set draws its body and its own hair over the worn hair and glasses: %s" % [ninja])
+	var pilot := _drawn(_order({"frame": "male", "outfit": "outfit_male_pilot"}))
+	_check(pilot.has("hat:%d" % ProfileArt.HAT_IDS[ProfileArt.SET_HEADS.outfit_male_pilot.hat]),
+		"The Pilot Set wears its own hat")
+
+
+func _check_hidden_slots() -> void:
+	var rig = Rig.new(Catalog.fitting_look({"frame": "male", "hair": "hair_nv1_undercut", "shirt": "shirt_nv1_rider"}))
+	rig.hidden = PackedStringArray(["hair", "shirt"])
+	var gear := Stage.gear(rig)
+	_check(not gear.has("hair") and not gear.has("shirt") and gear.frame == "male" and rig.loadout.has("hair"),
+		"Ẩn trang phục drops the slot from the figure but keeps it in the loadout")
+	var names := _drawn(Nv1.layers(gear, Catalog.avatar_items(gear)))
+	_check(names.has("male_hair") and names.has("male_body"), "A hidden slot shows its base part")
+
+
+func _check_layer_art() -> void:
+	var missing := PackedStringArray()
+	var names := PackedStringArray(["female_hair_back"])
+	for frame in ["male", "female"]:
+		for part in ["body", "head", "face", "whites", "iris", "brows", "hair"]:
+			names.append("%s_%s" % [frame, part])
+	for slot: String in NV1_SLOTS:
+		for definition: Dictionary in Catalog.options(slot):
+			if definition.get("avatar_only", false) and definition.has("avatar_layer"):
+				names.append(definition.avatar_layer)
+	for layer in names:
+		if not Nv1.LAYERS.data.has(layer) or Nv1.texture(layer) == null:
+			missing.append(layer)
+	_check(names.size() > 15 and missing.is_empty(), "Every NV1 layer has its origin and picture: missing %s" % [missing])
+
+
+func _check_screens_share_stage() -> void:
+	for screen: String in SCREENS:
+		var source := FileAccess.get_file_as_string(SCREENS[screen])
+		_check("Stage.draw(" in source, "%s draws its figure through FigureStage" % screen)

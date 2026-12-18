@@ -1,0 +1,118 @@
+diff --git a/tools/avatar_sheet.gd b/tools/avatar_sheet.gd
+index 1b2c78b..aa1a691 100644
+--- a/tools/avatar_sheet.gd
++++ b/tools/avatar_sheet.gd
+@@ -22,7 +22,7 @@ func _ready() -> void:
+ 			if slot == "hair":
+ 				outfit.erase("hat")
+ 			cells.append({"label": option.name, "loadout": outfit, "options": {"charging": slot == "weapon"}})
+-	cells.append({"label": "Tóc buộc + Phi công", "loadout": _with(base, {"hair": "hair_ponytail", "hat": "hat_aviator"})})
++	cells.append({"label": "Tóc Nâu cúp + Phi công", "loadout": _with(base, {"hair": "hair_bob", "hat": "hat_aviator"})})
+ 	cells.append({"label": "Chỉ có tóc", "loadout": {"hair": "hair_bob"}})
+ 	var guest := Catalog.starter(1)
+ 	var poses := [
+diff --git a/tools/captures/sd11_dung_yen_trung_don.gd b/tools/captures/sd11_dung_yen_trung_don.gd
+index 3f174bf..c0a4f9a 100644
+--- a/tools/captures/sd11_dung_yen_trung_don.gd
++++ b/tools/captures/sd11_dung_yen_trung_don.gd
+@@ -1,7 +1,8 @@
+ extends SceneTree
+ 
+ ## Capture scenario (docs/workflow/screenshots.md): the battle idle loop (head shake, blinks) and the
+-## hit reaction (pain, crying) on the lying rig, for model B (Pilot) and the authored atlas (Courier).
++## hit reaction (pain, crying) on the lying rig, for model B (Pilot). The authored atlas row (Courier) left
++## with its Set (SD-11 MB-22 A3).
+ ## Times are written out so the same script also captures the version before MB-16.
+ ## Run: tools/capture-script.sh res://tools/captures/sd11_dung_yen_trung_don.gd [output-dir]
+ const BattleRig = preload("res://equipment/battle_avatar.gd")
+@@ -9,7 +10,6 @@ const SIZES := [Vector2i(960, 540), Vector2i(640, 360)]
+ 
+ const GEAR := [
+ 	["Phi công B", {"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"}],
+-	["Đưa thư", {"outfit": "outfit_female_courier", "weapon": "weapon_fruit"}],
+ ]
+ # Label, options, event, seconds since the event, idle time (seconds into the loop).
+ const STATES := [
+diff --git a/tools/captures/sd11_mb20_do_texel.gd b/tools/captures/sd11_mb20_do_texel.gd
+index f299bac..b91cc41 100644
+--- a/tools/captures/sd11_mb20_do_texel.gd
++++ b/tools/captures/sd11_mb20_do_texel.gd
+@@ -23,13 +23,11 @@ void fragment() {
+ 	COLOR = vec4(ratio, size.x, size.y, color.a > 0.5 ? 1.0 : 0.0);
+ }
+ """
+-const OUTFITS := ["outfit_male_pilot", "outfit_male_scout", "outfit_male_courier", "outfit_male_mechanic",
+-	"outfit_male_captain", "outfit_male_wind_ninja", "outfit_female_pilot", "outfit_female_scout",
+-	"outfit_female_courier", "outfit_female_mechanic", "outfit_female_captain"]
+-const HATS := ["hat_cloud_cap", "hat_scout", "hat_compass", "hat_aviator", "hat_captain", "hat_chieftain"]
+-const HAIRS := ["hair_short", "hair_ponytail", "hair_tousled", "hair_bob", "hair_swept", "hair_silver"]
+-const GLASSES := ["glasses_round", "glasses_angular", "glasses_oval", "glasses_gala", "glasses_red",
+-	"glasses_lam", "glasses_mist"]
++# Items archived in SD-11 MB-22 A3 left these lists; measurements before then covered them too.
++const OUTFITS := ["outfit_male_pilot", "outfit_male_wind_ninja"]
++const HATS := ["hat_cloud_cap", "hat_aviator", "hat_captain", "hat_chieftain"]
++const HAIRS := ["hair_short", "hair_tousled", "hair_bob", "hair_swept"]
++const GLASSES := ["glasses_round", "glasses_gala", "glasses_lam"]
+ const WEAPONS := ["weapon_brick", "weapon_grenade", "weapon_cannon", "weapon_dart", "weapon_medicine", "weapon_arsenal",
+ 	"weapon_lightning", "weapon_tv", "weapon_fruit"]
+ const BAG_SCALE := 3.88
+diff --git a/tools/captures/sd11_mb20_mu.gd b/tools/captures/sd11_mb20_mu.gd
+index 34c4e66..9c8096e 100644
+--- a/tools/captures/sd11_mb20_mu.gd
++++ b/tools/captures/sd11_mb20_mu.gd
+@@ -1,17 +1,17 @@
+ extends SceneTree
+ 
+-## Capture scenario (docs/workflow/screenshots.md), SD-11 MB-20 bước 2: the five model B hats at play
++## Capture scenario (docs/workflow/screenshots.md), SD-11 MB-20 bước 2: the model B hats at play
+ ## size on a 1920×1080 window (960×540 canvas doubled). Top: battle, side view at scale 1.0, holding
+ ## and prone. Bottom: the bag preview, front view at its largest scale (3.88). The Pilot hat was
+-## already cropped at scale 2 and serves as the reference. The Courier hat is the loose piece (piece_outfit_male_courier_hat): the Courier Set has no model B body yet, so the bag swaps it for the hatless Pilot kit. Writes sd11-mb20-mu.png.
++## already cropped at scale 2 and serves as the reference. The Courier cap left with its Sets (SD-11 MB-22 A3). Writes sd11-mb20-mu.png.
+ ## Run with tools/capture-script.sh res://tools/captures/sd11_mb20_mu.gd [output-dir].
+ const BattleRig = preload("res://equipment/battle_avatar.gd")
+ const Rig = preload("res://equipment/avatar_rig.gd")
+ const Catalog = preload("res://equipment/catalog.gd")
+ const Stage = preload("res://equipment/figure_stage.gd")
+ 
+-const HATS := [["Phi công (chuẩn)", "hat_aviator"], ["Bưu tá", "piece_outfit_male_courier_hat"],
+-	["Thuyền trưởng", "hat_captain"], ["Tù trưởng", "hat_chieftain"], ["NY", "hat_cloud_cap"]]
++const HATS := [["Phi công (chuẩn)", "hat_aviator"], ["Thuyền trưởng", "hat_captain"],
++	["Tù trưởng", "hat_chieftain"], ["NY", "hat_cloud_cap"]]
+ const BAG_SCALE := 3.88
+ 
+ var out_dir := ""
+diff --git a/tools/captures/sd11_ra_mu_set.gd b/tools/captures/sd11_ra_mu_set.gd
+index a656401..18dc8fd 100644
+--- a/tools/captures/sd11_ra_mu_set.gd
++++ b/tools/captures/sd11_ra_mu_set.gd
+@@ -14,7 +14,6 @@ const HATS := [
+ 	["Không mũ", ""],
+ 	["Phi công (lẻ)", "hat_aviator"],
+ 	["Phi công (mảnh bộ)", "piece_outfit_male_pilot_hat"],
+-	["Bưu tá (mảnh bộ)", "piece_outfit_male_courier_hat"],
+ 	["Thuyền trưởng · ẩn", "hat_captain"],
+ 	["Mào Tù Trưởng", "hat_chieftain"],
+ 	["NY", "hat_cloud_cap"],
+@@ -23,8 +22,6 @@ const HAIRS := [["Ngắn", "hair_short"], ["Nâu cúp", "hair_bob"], ["Vuốt",
+ 	["Rối", "hair_tousled"]]
+ const SETS := [
+ 	["Set Phi công", "outfit_male_pilot"],
+-	["Set Thuyền trưởng", "outfit_male_captain"],
+-	["Set Trinh sát", "outfit_male_scout"],
+ 	["Set Nhẫn Giả Gió", "outfit_male_wind_ninja"],
+ ]
+ # Label, facing, event ("", "fire", "heavy", "crawl"), seconds since the event.
+diff --git a/tools/captures/sd11_thumbnail_ao.gd b/tools/captures/sd11_thumbnail_ao.gd
+index 58dcbce..eb127e5 100644
+--- a/tools/captures/sd11_thumbnail_ao.gd
++++ b/tools/captures/sd11_thumbnail_ao.gd
+@@ -34,7 +34,7 @@ func _run() -> void:
+ 	menu.open("bag")
+ 	menu.browser.show_owned("outfit_male_pilot")
+ 	await _both("01-tui-set")
+-	menu.browser.show_owned("shirt_utility")
++	menu.browser.show_owned("shirt_pilot")
+ 	await _both("02-tui-ao")
+ 	menu.open("shop")
+ 	await _both("03-cua-hang-noi-bat")

@@ -15,9 +15,6 @@ const SHEETS := {
 	"hair": preload("res://art/equipment/hair.png"),
 	"faces": preload("res://art/equipment/faces.png"),
 	"outfits_male": preload("res://art/equipment/outfits_male.png"),
-	"outfits_female": preload("res://art/equipment/outfits_female.png"),
-	"courier_front": preload("res://art/equipment/courier_front.png"),
-	"profile_front": preload("res://art/equipment/profile/atlas-chinh-dien.png"),
 	"brick": preload("res://art/equipment/arsenal/brick.png"),
 	"minotaur": preload("res://art/equipment/arsenal/minotaur.png"),
 	"boomerang": preload("res://art/equipment/arsenal/boomerang.png"),
@@ -39,10 +36,6 @@ const DIAGONAL_ICONS := {
 	"weapon_dart": preload("res://art/equipment/arsenal/icons/dart.png"),
 }
 const DEMO_DEFAULT_WEAPON := "weapon_lightning"
-const HIDDEN_HATS := ["hat_scout", "hat_compass"]
-## Sets that miss the Set requirements (docs/plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set): they still
-## draw the old atlas body and bring no head of their own. Hidden for rework; owned copies stay saved.
-const HIDDEN_SETS := ["outfit_male_captain", "outfit_male_scout"]
 ## Models with a style B head: both since MB-6 (shared body B, female face F2 and hair T1).
 static var PLAYABLE_FRAMES: Array[String] = ["male", "female"]
 const GENDER_NAMES := {"male": "Nam", "female": "Nữ"}
@@ -52,9 +45,7 @@ const QUEST_ITEMS := {
 	"quest_cloud_dispatch": {"name": "Thư Bến Mây", "kind": "quest", "slot_type": "material",
 		"group": "quest", "effect": "Vật phẩm được giao trong nhiệm vụ Bến Mây."},
 }
-const ARMOR_KITS := {"shirt_pilot": "outfit_male_pilot", "shirt_scout": "outfit_male_captain",
-	"shirt_quilt": "outfit_male_mechanic", "shirt_utility": "outfit_male_scout",
-	"shirt_commander": "outfit_male_captain"}
+const ARMOR_KITS := {"shirt_pilot": "outfit_male_pilot"}
 ## Gear stats a loadout can add up. guard is Hộ giáp (SD-16): shown, counted in Lực chiến and cuts damage in the match.
 const STAT_KEYS := ["attack", "defence", "agility", "luck", "max_hp", "guard"]
 ## Cut keys an art entry may declare, as polygons in sheet pixels. Each cut becomes its own
@@ -116,8 +107,14 @@ static func item(item_id: String) -> Dictionary:
 	return _definitions.get(item_id, {})
 
 
-## The standard test characters (user, 2026-12-15): both wear the model B Pilot set, the one outfit
-## drawn for every B pose. P1 is male with Short hair under the Pilot hat; P2 is female, bare-headed
+## What a new profile wears (Q6, 2026-12-18): the NV0e base clothes and the default weapon. The Pilot
+## shirt comes back here once it is redrawn for NV (plan step A6).
+static func profile_starter() -> Dictionary:
+	return {"weapon": DEMO_DEFAULT_WEAPON}
+
+
+## The standard battle test characters (user, 2026-12-15): both wear the model B Pilot set, the one outfit
+## drawn for every B pose. Profiles start from profile_starter() instead. P1 is male with Short hair under the Pilot hat; P2 is female, bare-headed
 ## with Bob hair so the female head and hair read in every match.
 static func starter(index := 0) -> Dictionary:
 	var loadout := clothing_parts("shirt_pilot")
@@ -157,9 +154,9 @@ static func visible_art(loadout: Dictionary, slot: String) -> String:
 	return "" if avatar_only else definition.get("appearance_id", "")
 
 
+## An id the catalog no longer defines (archived in SD-11 MB-22 A3) has no slot, so it is never wearable;
+## its record stays in the profile.
 static func can_equip(id: String) -> bool:
-	if id in HIDDEN_HATS or id in HIDDEN_SETS:
-		return false
 	if item(id).get("avatar_only", false):
 		return true
 	match item(id).get("slot_type", ""):
@@ -189,11 +186,11 @@ static func playable_loadout(loadout: Dictionary) -> Dictionary:
 	return playable
 
 
+## The front look (bag, character card, shop, waiting room): what the player wears, nothing added.
+## Empty slots show the NV0e base clothes, hair and eyes (SD-11 MB-22 A2, docs/plan/sd-11-mb22-thay-avatar-cu.md).
 static func fitting_look(loadout: Dictionary) -> Dictionary:
 	var front := playable_loadout(loadout)
 	front.frame = frame(loadout)
-	if not front.has("shirt") and not front.has("outfit") and avatar_items(front).is_empty():
-		front.merge(clothing_parts("shirt_pilot"))
 	return front
 
 
@@ -209,11 +206,16 @@ static func avatar_items(loadout: Dictionary) -> Dictionary:
 	return items
 
 
+## The battle model has no NV1 or NV0e art yet: NV1 pieces come off and a body with no shirt or Set
+## wears the Pilot kit, until the battle character plan replaces it.
 static func battle_look(loadout: Dictionary) -> Dictionary:
 	var gear := loadout.duplicate()
 	for slot: String in avatar_items(loadout):
 		gear.erase(slot)
-	return fitting_look(gear)
+	var look := fitting_look(gear)
+	if not look.has("shirt") and not look.has("outfit"):
+		look.merge(clothing_parts("shirt_pilot"))
+	return look
 
 
 ## Presets fill the six wearable slots using actual owned items. Keep the preset ID
@@ -401,7 +403,7 @@ static func skeleton_anchor(name: String) -> Vector2:
 
 
 ## The attach rule of a part: {"bone": String, "anchor": String}. Parts are matched by their
-## slot prefix, so "hat_scout" follows the "hat" rule and "face_hurt" the "face" rule.
+## slot prefix, so "hat_aviator" follows the "hat" rule and "face_hurt" the "face" rule.
 static func attach_rule(part: String) -> Dictionary:
 	var rules: Dictionary = DATA.data.skeleton.slots
 	if rules.has(part):

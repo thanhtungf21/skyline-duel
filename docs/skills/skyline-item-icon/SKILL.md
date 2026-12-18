@@ -38,7 +38,7 @@ Mẫu chuẩn là bộ Bay, Băng và Ẩn thân bản thứ hai: [Bay](../../..
    - Ghi đè đúng đường dẫn đang dùng trong `art/items/illustrated/`. Món mới đặt tên tệp theo id món, chữ thường, gạch dưới.
    - Trong `.png.import`, bật `mipmaps/generate=true`. Không nén ảnh trong `art/` bằng `tools/compress_images.py`.
    - Món mới: thêm mục `preview_<id>` vào `ui/combat_item_gallery.gd` (tên, tác dụng, trạng thái "Đang thiết kế" nếu chưa có luật) và tăng số món mong đợi trong `tests/combat_item_gallery.gd`. Món có luật trong trận: thêm vào `ICONS` và `COLORS` của `ui/item_icon.gd`.
-5. **Kiểm.** Chạy `tests/combat_item_gallery.gd`, `tests/ui_smoke.gd` và `tests/match_rules_items.gd` nếu chạm luật. Xem lại ảnh đã nhập ở cỡ nhỏ trong Godot.
+5. **Kiểm.** Chạy `tests/combat_item_gallery.gd`, `tests/ui_smoke_battle.gd` và `tests/match_rules_items.gd` nếu chạm luật. Xem lại ảnh đã nhập ở cỡ nhỏ trong Godot.
 6. **Ghi lại.** Cập nhật bảng và mục duyệt trong [danh mục đạo cụ](../../design/dao-cu-gunny.md), [tiến độ](../../STATUS.md) và bộ nhớ. Hỏi người dùng trước khi commit.
 
 ```python

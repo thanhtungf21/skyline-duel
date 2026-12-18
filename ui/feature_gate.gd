@@ -25,8 +25,6 @@ const FEATURES := {
 	"gild": State.SOON,
 	# Bag name band: rank, guild, post and merit have no system behind them yet.
 	"profile_fields": State.HIDDEN,
-	# Battle items still being designed: their cards stay out of the bag until they exist in a match.
-	"design_items": State.HIDDEN,
 }
 
 ## Lobby building id (ui/lobby_map.json) to the feature it opens.

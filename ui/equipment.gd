@@ -11,7 +11,6 @@ const Rig = preload("res://equipment/avatar_rig.gd")
 const GearRank = preload("res://equipment/gear_rank.gd")
 const Stage = preload("res://equipment/figure_stage.gd")
 const Wardrobe = preload("res://equipment/wardrobe_art.gd")
-const CombatGallery = preload("res://ui/combat_item_gallery.gd")
 const Gate = preload("res://ui/feature_gate.gd")
 const MatchRules = preload("res://battle/match_rules.gd")
 const BagConfirm = preload("res://ui/bag_confirm.gd")
@@ -1142,12 +1141,6 @@ func _results() -> PackedStringArray:
 		for id: String in Catalog.QUEST_ITEMS:
 			if Profile.owned_count(profile, id) > 0:
 				ids.append(id)
-		# Battle items close the tab as info cards: they are bought and used inside a match. Items still
-		# being designed stay out while ui/feature_gate.gd hides them.
-		var show_designs := Gate.state("design_items") != Gate.State.HIDDEN
-		for id: String in CombatGallery.ITEMS:
-			if show_designs or CombatGallery.in_match(id):
-				ids.append(id)
 		return ids
 	if bag_tab == "gear":
 		for id in Catalog.DEMO_WEAPONS:
@@ -1195,8 +1188,6 @@ func _sorted_ids(ids: PackedStringArray) -> PackedStringArray:
 
 
 func _definition(item_id: String) -> Dictionary:
-	if CombatGallery.ITEMS.has(item_id):
-		return CombatGallery.ITEMS[item_id]
 	if item_id == MATERIAL:
 		return {"name": "Mảnh kính", "kind": "material", "slot_type": "material", "group": "materials"}
 	var stone := Stones.item(item_id)
@@ -1396,16 +1387,6 @@ func _refresh_prop() -> void:
 	detail_compare.hide()
 	detail_value.show()
 	detail_note.show()
-	if definition.get("kind") == "combat_preview":
-		detail_name.text = definition.name
-		detail_name.add_theme_font_size_override("font_size", 17)
-		detail_type.text = definition.status
-		detail_value.text = "Thông tin đạo cụ trận"
-		detail_value.tooltip_text = ""
-		detail_note.text = definition.effect
-		detail_action.hide()
-		secondary_action.hide()
-		return
 	detail_name.text = definition.get("name", "Chưa chọn món")
 	detail_name.add_theme_font_size_override("font_size", 17)
 	var quest: bool = definition.get("kind") == "quest"
@@ -1659,10 +1640,7 @@ func _draw_card(card: Button, index: int) -> void:
 		return
 	var item_id := visible_ids[index]
 	var definition := _definition(item_id)
-	if definition.get("kind") == "combat_preview":
-		var icon: Texture2D = definition.icon
-		card.draw_texture_rect(icon, Rect2(Vector2(4, 3), card.size - Vector2(8, 6)), false)
-	elif definition.has("tier"):
+	if definition.has("tier"):
 		S.material(card, card.size * 0.5, minf(card.size.x, card.size.y) * 0.33, item_id, definition.color)
 		_draw_count(card, Stones.count(profile, item_id))
 	elif item_id == MATERIAL:

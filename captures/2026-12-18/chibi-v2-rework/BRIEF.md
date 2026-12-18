@@ -110,7 +110,7 @@ không tự nới hộp.
 | `outfit_male_pilot` | Set Phi công · Nam: Áo Phi công R1 cộng mũ phi công R2 thành một bộ |
 | `outfit_male_wind_ninja` | Set Nhẫn Giả Gió · Nam (đang bán 320): áo ninja xanh đen, khăn che nửa mặt dưới, búi tóc |
 
-Set gồm lớp Áo và lớp đầu riêng (tóc, nón, khăn). Giữ đầu, mắt NV0e. **Cần chốt ở cổng A:** khăn che mặt của Nhẫn
+Set không theo luật vùng đầu của Áo (quy chuẩn 2.4): được vẽ lấn đầu tự do, qua hai cổng là đạt. Set gồm lớp Áo và lớp đầu riêng (tóc, nón, khăn). Giữ đầu, mắt NV0e. **Cần chốt ở cổng A:** khăn che mặt của Nhẫn
 Giả Gió có ẩn ô Mặt (như cờ `hides_slots` của mũ fullface) hay vẽ chồng lên Mặt.
 
 ## 4. Cổng A · Concept (`out/<đợt>/<item_id>/concept/`)
@@ -144,6 +144,7 @@ Chỉ làm khi cổng A của món đó đã duyệt. Vẫn không ghi vào `art
   `mat-na-cat-toc-*`, `kinh-*`).
 - Xuất qua bước hướng A bằng `xuat-nv1.py` (hoặc bản chép mở rộng), kèm `layers.json` gốc tọa độ như
   `art/equipment/nv1/layers.json`.
+- Áo: chạy `tools/fit_check.py` cả `--kind ao` trên mặt nạ nguồn và `--kind ao_xuat_nam`/`ao_xuat_nu` kèm `--layers` trên lớp đã xuất (lệnh ở quy chuẩn 2.4). Phải OK; dán kết quả vào ghi chú.
 - Icon Túi và Cửa hàng 192 × 192 cho mỗi món.
 - Ảnh Godot Túi, thẻ Nhân vật, ghế Phòng, Cửa hàng ở 960 × 540 và 640 × 360 trên màn hình ảo
   (`docs/workflow/screen-capture.md`), dùng cảnh preview tạm. Chạy với `XDG_DATA_HOME` tạm như mục 2.

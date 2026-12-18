@@ -1,0 +1,115 @@
+{
+  "body": "chibi v2 NV0e V3 (docs/design/chibi-v2-quy-chuan.md section 2.4)",
+  "canvases": {
+    "v2": {
+      "size": [
+        1200,
+        1800
+      ]
+    }
+  },
+  "kinds": {
+    "ao": {
+      "canvas": "v2",
+      "frames": [
+        [
+          20,
+          716,
+          1160,
+          1024
+        ]
+      ],
+      "keep_out": {
+        "vùng đầu": {
+          "box": [
+            310,
+            175,
+            580,
+            551
+          ],
+          "allow": [
+            [
+              542,
+              716,
+              116,
+              38
+            ]
+          ]
+        }
+      }
+    },
+    "ao_xuat_nam": {
+      "canvas": "v2",
+      "frames": [
+        [
+          20,
+          698,
+          1160,
+          1042
+        ]
+      ],
+      "keep_out": {
+        "vùng đầu": {
+          "box": [
+            310,
+            200,
+            580,
+            527
+          ],
+          "allow": [
+            [
+              542,
+              698,
+              116,
+              56
+            ]
+          ]
+        }
+      },
+      "behind": {
+        "layers": "layers.json",
+        "names": [
+          "male_head"
+        ]
+      }
+    },
+    "ao_xuat_nu": {
+      "canvas": "v2",
+      "frames": [
+        [
+          20,
+          698,
+          1160,
+          1042
+        ]
+      ],
+      "keep_out": {
+        "vùng đầu": {
+          "box": [
+            310,
+            200,
+            580,
+            527
+          ],
+          "allow": [
+            [
+              542,
+              698,
+              116,
+              56
+            ]
+          ]
+        }
+      },
+      "behind": {
+        "layers": "layers.json",
+        "names": [
+          "female_head"
+        ]
+      }
+    }
+  },
+  "approved": {
+    "shirt_nv1_cheerleader": "two pom-poms beside the head, over hair and head (approved 2026-12-17, NV1 gates A and B)"
+  }
+}

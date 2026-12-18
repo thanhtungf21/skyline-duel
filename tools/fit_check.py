@@ -12,6 +12,8 @@ blocks technical faults and reports style figures for the reviewer:
   FAIL  body pixels outside the frames of a body kind (the game crops them: legs too long)
   WARN  a body kind leaves a joint bare, or does not reach the head (gap at the collar)
   WARN  a body kind's lowest row sits off the sole line (feet float or sink)
+  FAIL  drawn pixels inside a keep-out box (an outfit reaching into the head zone), unless the item
+        is on the fit file's "approved" list and its id is given with --item-id
 
 Coverage is never a failure: a hairstyle that leaves the nape bare on purpose is valid. The reviewer
 decides from the figures and the preview.
@@ -36,6 +38,13 @@ pixels: "frames" [[x, y, w, h], ...], "points" {"vai": [x, y]} (something drawn 
 "min_share": 0.03}} (that share of a 10 px ring around the grown zone is drawn), and "sole"
 {"y": 519, "frame": 0, "tolerance": 12}.
 
+Any kind may add "keep_out" {"vùng đầu": {"box": [x, y, w, h], "allow": [[x, y, w, h], ...]}}:
+drawn pixels in the box but outside every "allow" box fail (up to STRAY_PIXELS they only warn).
+"behind" {"layers": "layers.json", "names": ["male_head"]} lists cropped layers drawn on top of the
+item; pixels they cover (the neck behind the chin) count neither against frames nor keep-out boxes.
+The fit file's top-level "approved" {"item_id": "what reaches in"} lists items an admin approved to
+break keep-out boxes and frames; for them those findings turn into notes. Boxes are (x, y, w, h).
+
 Mask PNGs have the canvas size; a pixel belongs to the zone where its alpha (or, without alpha,
 its luminance) is at least 128. Paths are relative to the fit file.
 
@@ -43,7 +52,10 @@ Usage:
   tools/fit_check.py ITEM.png --fit FIT.json --kind hair_side
   tools/fit_check.py HEAD_WITH_HAIR.png --fit FIT.json --kind hair_side --over-mannequin
   tools/fit_check.py ITEM.png --fit FIT.json --kind hair_side --preview OUT.png
+  tools/fit_check.py LAYER.png --fit FIT.json --kind ao_xuat --layers layers.json --item-id shirt_x
   tools/fit_check.py --self-test
+
+--layers places a cropped layer on the canvas at the origin layers.json gives for its file name.
 
 --over-mannequin takes an image drawn by editing the mannequin itself (hair painted onto the bald
 head) and keeps only the pixels that differ from the mannequin. Exit status is 1 when a check fails.
@@ -106,10 +118,13 @@ def load_kind(fit_path: Path, kind: str) -> tuple[dict, dict, Path]:
     return spec, canvas, fit_path.parent
 
 
-def check(item: Image.Image, spec: dict, canvas: dict, root: Path) -> dict:
-    """Run every check and return the findings; 'ok' is False when a check fails."""
+def check(item: Image.Image, spec: dict, canvas: dict, root: Path, approved: str = "") -> dict:
+    """Run every check and return the findings; 'ok' is False when a check fails.
+
+    approved is the admin note of an item allowed to break keep-out boxes and frames ("" if none).
+    """
     size = tuple(canvas["size"])
-    result = {"ok": True, "fail": [], "warn": [], "coverage": {}, "keep_clear": {}}
+    result = {"ok": True, "fail": [], "warn": [], "coverage": {}, "keep_clear": {}, "note": []}
     if item.size != size:
         result["ok"] = False
         result["fail"].append(f"canvas {item.size[0]}×{item.size[1]}, expected {size[0]}×{size[1]}")
@@ -125,8 +140,13 @@ def check(item: Image.Image, spec: dict, canvas: dict, root: Path) -> dict:
         result["ok"] = False
         result["fail"].append(f"{at_edge} px touch the canvas edge (art cut off); widen the canvas or redraw")
 
+    # Pixels under layers drawn on top (the neck behind the chin) are neither cropped nor a reach-in.
+    visible = ImageChops.subtract(drawn, _behind(size, spec["behind"], root)) if spec.get("behind") else drawn
     if "frames" in spec:
-        _check_body(drawn, spec, result, root)
+        _check_body(visible, spec, result, root, approved)
+
+    for name, zone in spec.get("keep_out", {}).items():
+        _check_keep_out(visible, name, zone, result, approved)
 
     for name, path in spec.get("report", {}).items():
         zone = solid(Image.open(root / path))
@@ -146,14 +166,51 @@ def check(item: Image.Image, spec: dict, canvas: dict, root: Path) -> dict:
     return result
 
 
-def _check_body(drawn: Image.Image, spec: dict, result: dict, root: Path) -> None:
-    """Frames, points and sole line of a body kind."""
-    inside = Image.new("L", drawn.size, 0)
-    draw = ImageDraw.Draw(inside)
-    for x, y, w, h in spec["frames"]:
+def _boxes(size: tuple, boxes: list) -> Image.Image:
+    mask = Image.new("L", size, 0)
+    draw = ImageDraw.Draw(mask)
+    for x, y, w, h in boxes:
         draw.rectangle((x, y, x + w - 1, y + h - 1), fill=255)
+    return mask
+
+
+def _behind(size: tuple, behind: dict | None, root: Path) -> Image.Image:
+    """Solid mask of the cropped layers drawn on top of the item."""
+    canvas = Image.new("RGBA", size)
+    if behind:
+        origins = json.loads((root / behind["layers"]).read_text(encoding="utf-8"))
+        folder = (root / behind["layers"]).parent
+        for name in behind["names"]:
+            canvas.alpha_composite(Image.open(folder / f"{name}.png").convert("RGBA"), tuple(origins[name]))
+    return solid(canvas)
+
+
+def _check_keep_out(drawn: Image.Image, name: str, zone: dict, result: dict, approved: str) -> None:
+    """Drawn pixels in a keep-out box, outside its allowed boxes."""
+    inside = ImageChops.subtract(_boxes(drawn.size, [zone["box"]]), _boxes(drawn.size, zone.get("allow", [])))
+    hit = ImageChops.multiply(drawn, inside)
+    pixels = count(hit)
+    result.setdefault("keep_out", {})[name] = pixels
+    if not pixels:
+        return
+    where = hit.getbbox()
+    text = f"{pixels} px inside '{name}' (bbox {where[0]}, {where[1]}, {where[2] - where[0]}, {where[3] - where[1]})"
+    if approved:
+        result["note"].append(f"{text}; approved exception: {approved}")
+    elif pixels > STRAY_PIXELS:
+        result["ok"] = False
+        result["fail"].append(f"{text}; needs admin approval and an entry in the fit file's 'approved' list")
+    else:
+        result["warn"].append(f"{text}; clean the stray pixels")
+
+
+def _check_body(drawn: Image.Image, spec: dict, result: dict, root: Path, approved: str = "") -> None:
+    """Frames, points and sole line of a body kind."""
+    inside = _boxes(drawn.size, spec["frames"])
     outside = count(ImageChops.subtract(drawn, inside))
-    if outside > STRAY_PIXELS:
+    if outside and approved:
+        result["note"].append(f"{outside} px outside the frames; approved exception: {approved}")
+    elif outside > STRAY_PIXELS:
         result["ok"] = False
         result["fail"].append(f"{outside} px outside the frames; the game crops them, so redraw "
                               "inside the frame (do not squeeze it in afterwards)")
@@ -220,6 +277,7 @@ def report(name: str, result: dict) -> str:
     lines = [f"{name}: {'OK' if result['ok'] else 'FAIL'}"]
     lines += [f"  FAIL {text}" for text in result["fail"]]
     lines += [f"  WARN {text}" for text in result["warn"]]
+    lines += [f"  NOTE {text}" for text in result.get("note", [])]
     for zone, share in result["coverage"].items():
         lines.append(f"  INFO covers {zone}: {'—' if share is None else f'{share:.0%}'}")
     return "\n".join(lines)
@@ -306,6 +364,35 @@ def self_test() -> None:
         assert any("'đầu'" in w for w in headless["warn"]), headless
         assert any("'vai'" in w for w in headless["warn"]), headless
 
+        # Outfit keep-out: the head zone fails unless the item is approved; the collar strip is allowed.
+        ao = {"frames": [[10, 50, 80, 45]],
+              "keep_out": {"đầu": {"box": [30, 10, 40, 45], "allow": [[45, 50, 10, 5]]}}}
+        square = {"size": [100, 100]}
+
+        def outfit(box: tuple) -> Image.Image:
+            image = Image.new("RGBA", (100, 100))
+            ImageDraw.Draw(image).rectangle(box, fill=(40, 90, 150, 255))
+            return image
+
+        plain = check(outfit((20, 56, 80, 90)), ao, square, root)
+        assert plain["ok"] and not plain["warn"] and plain["keep_out"]["đầu"] == 0, plain
+        collar = check(outfit((45, 50, 54, 90)), ao, square, root)
+        assert collar["ok"] and collar["keep_out"]["đầu"] == 0, collar
+        raised = check(outfit((20, 20, 40, 90)), ao, square, root)
+        assert not raised["ok"] and any("'đầu'" in f for f in raised["fail"]), raised
+        allowed = check(outfit((20, 20, 40, 90)), ao, square, root, approved="pom-poms")
+        assert allowed["ok"] and len(allowed["note"]) == 2, allowed
+        speck = check(outfit((40, 53, 41, 54)), ao, square, root)
+        assert speck["ok"] and any("'đầu'" in w for w in speck["warn"]), speck
+        # A neck hidden behind the head layer drawn on top is not a reach into the head zone.
+        chin = Image.new("RGBA", (12, 12), (250, 200, 170, 255))
+        chin.save(root / "chin.png")
+        (root / "chin.json").write_text(json.dumps({"chin": [44, 40]}), encoding="utf-8")
+        hidden = dict(ao, behind={"layers": "chin.json", "names": ["chin"]})
+        neck = check(outfit((46, 42, 54, 90)), hidden, square, root)
+        assert neck["ok"] and neck["keep_out"]["đầu"] == 0, neck
+        assert not check(outfit((46, 42, 54, 90)), ao, square, root)["ok"]
+
         preview(layer, spec, canvas, base, root / "preview.png")
         assert Image.open(root / "preview.png").size == size
     print("fit_check self-test: PASS")
@@ -319,6 +406,10 @@ def main() -> int:
     parser.add_argument("--over-mannequin", action="store_true",
                         help="items were painted onto the mannequin; keep only the painted pixels")
     parser.add_argument("--preview", type=Path, help="write a review image (one item only)")
+    parser.add_argument("--item-id", default="",
+                        help="catalog id of the item; an id on the fit file's 'approved' list may break keep-out boxes")
+    parser.add_argument("--layers", type=Path,
+                        help="layers.json of cropped layers; each item is placed at the origin of its file name")
     parser.add_argument("--json", action="store_true", help="print results as JSON")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
@@ -332,13 +423,21 @@ def main() -> int:
         parser.error("--preview takes one item")
 
     spec, canvas, root = load_kind(args.fit, args.kind)
+    approved = json.loads(args.fit.read_text(encoding="utf-8")).get("approved", {}).get(args.item_id, "")
+    origins = json.loads(args.layers.read_text(encoding="utf-8")) if args.layers else {}
     mannequin = Image.open(root / canvas["mannequin"]) if args.over_mannequin else None
     results = {}
     for path in args.items:
         item = Image.open(path).convert("RGBA")
+        if args.layers:
+            if path.stem not in origins:
+                raise SystemExit(f"{args.layers}: no origin for '{path.stem}'")
+            placed = Image.new("RGBA", tuple(canvas["size"]))
+            placed.alpha_composite(item, tuple(origins[path.stem]))
+            item = placed
         if mannequin is not None and item.size == mannequin.size:
             item = layer_over(item, mannequin)
-        results[str(path)] = check(item, spec, canvas, root)
+        results[str(path)] = check(item, spec, canvas, root, approved)
         if args.preview:
             preview(item, spec, canvas, root, args.preview)
     if args.json:

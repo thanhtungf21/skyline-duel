@@ -73,7 +73,23 @@ Tay và chân nữ có độ dài khác nam, nên mỗi Áo khóa theo một gi�
 
 - Áo gồm toàn bộ trang phục từ cổ xuống, kể cả giày và đạo cụ dính bộ. Phải nằm gọn trong hộp (20, 716, 1160, 1024).
 - Tay và đạo cụ của Áo không vào vùng đầu (310, 175, 580, 551). Chỉ mép cổ áo được chồng lên vùng (542, 716, 116, 38).
-- **Ngoại lệ cần admin duyệt** (người dùng chốt 2026-12-18): Áo được chèn qua đầu và tóc, ví dụ tay giơ cao hay đạo cụ cạnh mặt, nếu admin duyệt riêng món đó. Món phải trình kèm ảnh phối với tóc dài và nón rộng nhất đang bán. Món đã duyệt ghi vào bảng dưới.
+- Phần cổ nằm dưới lớp đầu (đoạn cổ khuất sau cằm, mục 6) không tính là lấn vùng đầu.
+- **Ngoại lệ cần admin duyệt** (người dùng chốt 2026-12-18): Áo được chèn qua đầu, tóc hay mặt, ví dụ tay giơ cao hay đạo cụ cạnh mặt, nếu admin duyệt riêng món đó. Luật này chỉ áp cho Áo có phần lấn; Áo nằm trong hộp không cần bước duyệt riêng, chỉ qua hai cổng như mọi món.
+  - **Admin là người dùng.** Duyệt ở cổng A trên tờ `hop-va-neo.png`, xác nhận lại ở cổng B trên ảnh Godot.
+  - Món phải trình kèm ảnh phối với tóc dài và nón rộng nhất đang bán, và ghi rõ phần nào lấn.
+  - Khi duyệt, ghi món vào bảng dưới **và** vào danh sách `approved` của [`art/equipment/nv1/fit.json`](../../art/equipment/nv1/fit.json) theo `item_id`. Hai nơi phải khớp nhau.
+- **Set không theo mục này** (người dùng chốt 2026-12-18): Set vẽ trọn cả đầu và thân, nên được lấn vùng đầu tự do. Set qua hai cổng duyệt avatar là đạt, không cần duyệt ngoại lệ hay ghi vào bảng.
+- **Kiểm bằng script.** `tools/fit_check.py` báo FAIL khi Áo lấn vùng đầu hoặc ra ngoài hộp mà không có trong `approved`:
+
+  ```bash
+  # Cổng A, ảnh hoặc mặt nạ 1200 × 1800 theo tọa độ nguồn V3
+  python3 tools/fit_check.py mat-na-nguon-nam.png --fit art/equipment/nv1/fit.json --kind ao --item-id shirt_x
+  # Cổng B và sau tích hợp, lớp đã cắt theo layers.json (đã áp hướng A)
+  python3 tools/fit_check.py ao-nam.png --fit art/equipment/nv1/fit.json --kind ao_xuat_nam \
+    --layers layers.json --item-id shirt_x
+  ```
+
+  Loại `ao_xuat_nam`, `ao_xuat_nu` dời vùng đầu theo hướng A (đỉnh y200, cằm y727, cổ nối từ y698) và bỏ qua phần bị lớp đầu của giới đó che. Món có `--item-id` trong `approved` chỉ nhận dòng NOTE.
 
 | Món | Phần chèn | Ngày duyệt |
 | --- | --- | --- |
@@ -172,12 +188,12 @@ Quy ước (người dùng chốt 2026-12-18): **vẽ theo tọa độ nguồn V
 
 | Cổng | Kiểm | Cách |
 | --- | --- | --- |
-| A | Món nằm trong hộp ô, không vào vùng cấm | Mặt nạ alpha ≥128 so với các hộp ở mục 2.4 và 5.2 |
+| A | Món nằm trong hộp ô, không vào vùng cấm | Mặt nạ alpha ≥128 so với các hộp ở mục 2.4 và 5.2. Áo: `tools/fit_check.py --kind ao` (mục 2.4) |
 | A | Đầu không dời | Lớp đầu và neo trùng V3 theo từng pixel |
 | A | Độ dài đốt chi (Áo) | Đo khớp trên ảnh, lệch ≤12 px so với mục 2.2 |
 | A | Bề dày nét | `python3 tools/measure_line_width.py <png>`, mỗi nhóm lệch trung vị ≤2 px so với mục 3 |
 | A | Đọc ở cỡ nhỏ | Thu ảnh về 1/18 (640) và 1/12 (960) theo nearest, xem còn nhận ra món theo mục 4 |
-| B | Khớp lớp trong game | `tools/fit_check.py`, ảnh Godot Nhân vật, Túi, Phòng ở 960 × 540 và 640 × 360 |
+| B | Khớp lớp trong game | `tools/fit_check.py` (Áo: `--kind ao_xuat_nam` hoặc `ao_xuat_nu` kèm `--layers`), ảnh Godot Nhân vật, Túi, Phòng ở 960 × 540 và 640 × 360 |
 | B | Che ô | Nón che kín: ẩn đủ bốn ô, tháo ra thì hiện lại |
 
 ## Còn mở

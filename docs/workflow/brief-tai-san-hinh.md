@@ -37,6 +37,11 @@ Brief mẫu đã dùng: món avatar `captures/2026-12-18/chibi-v2-rework/BRIEF.m
 2. Cổng B · Bản nháp ingame: chỉ làm khi cổng A của món đó đã duyệt.
 Thứ tự món: <món 1>, <món 2>, ... Món sau bắt đầu cổng A khi món trước đã qua cổng A.
 
+## 0. Cơ chế loại món
+<Chép nguyên dòng của loại món từ `docs/skills/skyline-equipment-art/co-che-loai-mon.md`:
+avatar vẽ gì, theo khung mẫu không, theo giới không, trong trận, cổng A riêng, không làm.
+Trả lời năm câu ở mục "Kiểm brief trước khi gửi Codex" của trang đó trước khi gửi.>
+
 ## 1. Đọc trước
 - `docs/workflow/asset-requests.md` (hai cổng duyệt)
 - `docs/skills/skyline-equipment-art/SKILL.md` và mẫu loại món: <outfit|weapon|accessory>.md

@@ -30,3 +30,61 @@ Dựng Bézier và tô mảng trực tiếp trên canvas 1200 × 1800 trong su�
 Dùng PNG nguồn của bốn món đã duyệt ngày 2026-12-18. Giữ hình, nét, màu và cách tách lớp. Dịch cụm đầu xuống 25 px theo hướng A, cắt lớp theo alpha và ghi gốc [x, y] trên canvas NV1. Cắt mặt nạ theo vùng trắng, giữ đen bên trong hộp và coi ngoài hộp là vùng cắt. Xuất icon 192 dùng chung cho Túi và Cửa hàng. Ghép lại từ PNG xuất để kiểm pixel, đo nét và hộp ô, kiểm vành, tròng và cả sáu phối tóc đội mũ.
 
 Mặc Áo Phi công đã tích hợp, chụp Túi, Nhân vật, Phòng và Cửa hàng ở 960 × 540 và 640 × 360, hai giới, trên Xvfb với hồ sơ tạm. Gắn lớp trong bộ nhớ. Dựng thêm hai cỡ đủ lớp theo tỉ lệ Túi và Phòng, cùng tờ đội và tháo mũ có mặt nạ trên cả hai lớp tóc. Dừng chờ duyệt B. [Script xuất](r2/xuat-cong-b.py) · [Script Godot](r2/chup-cong-b.gd) · [Tờ bốn màn](r2/dung-to-cong-b.py)
+
+## R3 · Cổng A
+
+Vẽ bảy phụ kiện chính diện trên khung trong suốt 1200 × 1800, tọa độ nguồn V3, cho cả hai giới theo neo NV0e. Dùng ảnh FigureStage hiện hành để giữ ý tưởng và bảng màu. Vẽ Bézier và tô mảng bằng script theo R2, ánh sáng từ trên trái, viền đậm theo vật liệu, nét lọn và nếp mảnh hơn viền. Dùng hai đến ba tông cho từng vật liệu và tối đa ba màu chính mỗi món. Giữ nguyên các lớp đầu, mặt, mắt và thân NV0e. Vẽ nhãn và mốc bằng script. Dừng ở cổng A chờ duyệt từng món trước bước dựng nháp cổng B.
+
+- **Tóc Vuốt xanh** giữ khối xanh chàm đưa lên và vuốt sang phải, hai mảng sáng lớn, gáy ngắn. Một lớp Tóc trước. Phủ kín sọ đến chân tóc như Tóc Ngắn và chừa cửa sổ mắt.
+- **Tóc Rối** gom khối nâu đồng thành năm lọn sẫm sáng. Lát qua mỗi lọn ≥54 px, khe ≥36 px. Giữ lọn giữa ở khe mắt và mai bên dưới chân tóc. Một lớp Tóc trước.
+- **Kính Lam** làm hai gọng chữ nhật bo góc màu lam sẫm và tròng trong lam nhạt.
+- **Kính Dạ Hội** làm gọng đỏ mận, tròng trong hồng nhạt và hai cánh vàng lớn ở góc ngoài. Cả hai kính dùng gọng 18 px, càng tới đỉnh tai nằm dưới tóc mai, giữ ≥80% tròng và tránh mí trên, đáy tròng.
+- **Mũ Thuyền trưởng** làm chóp đỏ rượu, lưỡi trai cứng sẫm, dây đai và phù hiệu cánh vàng.
+- **Mào Tù Trưởng** dựng quạt lông xanh ngọc và hổ phách, đai có một viên tím, hai dải lông sau bên đầu. Giữ đỉnh gần y45 và toàn bộ món trong hộp (315, 45, 575, 710) cho cả hai giới.
+- **Mũ lưỡi trai Mây** làm chóp xanh, vành cong và một huy hiệu đám mây trắng ngà. Huy hiệu dùng hình mây thuần.
+
+Dùng thứ tự lớp và mặt nạ R2 trên cả ba nón. Vành trước dừng trên mốc mày y471 nam và y449 nữ. Cả lòng và vành giao 0 px với hai hộp mắt. Giữ tóc trong phần đặc của chóp lùi 3 px. Kiểm tóc nền NV0e gồm `female_hair_back`, Tóc Ngắn, Tóc Nâu cúp, Tóc Vuốt xanh và Tóc Rối trước và sau cắt. Phối tóc và kính với Mũ Phi công từ cổng B R2 đã đưa về gốc V3 và Mào Tù Trưởng R3. Xuất tờ kiểm cả hai giới, thu nearest 1/12 và 1/18, so với ảnh Godot chụp trên Xvfb với hồ sơ tạm. [Tờ duyệt và số đo](r3/GHI-CHU-CONG-A.md)
+
+## R3 · Sửa bước 1 · Cổng A lần 2
+
+Bước này vẽ lại hai món theo [ghi chú sửa bước 1](r3/sua/GHI-CHU-SUA-BUOC-1.md), đã duyệt ngày 2026-12-18: Tóc Vuốt xanh và Mũ Thuyền trưởng. Năm món R3 còn lại để nguyên, sửa ở các bước sau.
+
+**Quy tắc mới: trang phục không phân giới.** Mỗi món vẽ đúng một bản và dùng chung cho cả hai khung NV0e. Bản vẽ không có biến thể nam hay nữ. Bản dùng chung đặt cùng gốc [x, y] trên canvas V3 cho cả hai khung, vì sọ, đỉnh đầu và tâm mắt hai khung trùng nhau. Vì vậy:
+
+- Hộp món lấy phần giao của hai giới. Tóc dùng hộp (290, 145, 910, 1110), nón dùng (315, 45, 890, 755).
+- Mép dưới của mái và vành dừng trên mốc mày nữ y449, là mốc cao hơn.
+- Vật thể tránh phần hợp của hai hộp mắt: (436, 444, 763, 606).
+- Script dựng phải kiểm lớp dùng cho nam và lớp dùng cho nữ trùng từng byte.
+
+Vẽ bằng script Bézier như R3, tức sửa `ve-phu-kien.py`. Ánh sáng từ trên trái. Viền đậm theo vật liệu, nét lọn và nếp mảnh hơn viền.
+
+**Tóc Vuốt xanh**
+
+- Bỏ đường chân tóc ngang thẳng. Thay bằng ba hoặc bốn mái nhọn rủ xuống trán, so le nhau, kèm một khe chẻ lệch như bản FigureStage hiện hành. Đầu mái dừng trên y449.
+- Lấy lại ba hoặc bốn chóp vuốt nhọn hất lên và sang phải. Đỉnh cao hơn bản R3, đường viền răng cưa đọc rõ ở cỡ 1/18.
+- Màu về xanh chàm: tông giữa #2c3b6e, tông tối gần #1a2246. Mảng sáng mảnh và ít hơn R3.
+- Giữ một lớp Tóc trước, gáy ngắn, phủ kín sọ y200 đến y430 và 0 px vào hộp mắt.
+
+**Mũ Thuyền trưởng**
+
+- Giữ chóp đỏ rượu, lưỡi trai sẫm, dây đai vàng và phù hiệu cánh vàng.
+- Một bản cho cả hai khung. Vành dừng trên y449.
+- Thu hai mảng lớp nón sau đang thò xuống dưới vành cạnh tai vào trong vành, hoặc cắt chúng bằng đáy vành trước. Sau khi sửa, lớp nón sau không còn pixel nào dưới đáy vành trước. [Ảnh khoanh](r3/sua/mu-thuyen-truong-non-sau.png)
+- Đổi sang mặt nạ nón hở theo `open_hat_keep` trong [script bước 1](r3/sua/buoc-1.py). Mặt nạ chỉ cắt tóc nằm trên đáy vành trước, lùi lên 6 px. Ra ngoài hai mép nón, đường cắt kéo phẳng. Mặt nạ phủ đủ canvas: trắng giữ tóc, đen cắt tóc.
+- Bỏ phép kiểm "tóc lộ 0 px" của R3. Thay bằng hai phép kiểm, chạy trên năm kiểu tóc (tóc nền NV0e, Tóc Ngắn, Tóc Nâu cúp, Tóc Vuốt xanh bản mới, Tóc Rối R3) ở cả hai khung:
+  - Dưới đường cắt, tóc sau khi đội nón chênh 0 px so với tóc chưa cắt.
+  - Trên chóp nón, nhìn ra ngoài viền nón trước, tóc lộ 0 px.
+
+**Tờ trình** đặt trong `r3/sua/hair_swept/concept/` và `r3/sua/hat_captain/concept/`:
+
+- So cũ mới: bản hiện hành FigureStage, R3 cổng A và bản sửa, đặt cạnh nhau ở cùng tỷ lệ và mốc đầu.
+- Ghép lên khung nam và khung nữ, dùng cùng một lớp.
+- Hộp và neo, có vạch y449 và hai hộp mắt.
+- Thu nhỏ nearest 1/12 và 1/18.
+- Với tóc: phối Tóc Vuốt xanh mới với Mũ Phi công R2 và Mũ Thuyền trưởng mới.
+- Với nón: tờ ba cột chưa cắt, cắt và hiệu, cho năm kiểu tóc ở hai khung.
+- Ghi số đo vào `so-do.json` và viết `r3/sua/GHI-CHU-CONG-A-BUOC-1.md`, có cột **Chọn khi duyệt**.
+
+Ảnh hiện trạng chụp FigureStage trên Xvfb với `XDG_DATA_HOME` từ `mktemp -d`. Không sửa `art/`, `equipment/` hay code game. Không đọc `archive/` hay `art/archive/`.
+
+**Dừng tại cổng A** và chờ duyệt từng món. Sau khi cả hai món được duyệt, cổng B xuất một PNG dùng chung cho mỗi lớp. Tên tệp không có tiền tố `male_` hay `female_`: `hair_swept.png`, `hat_captain.png`, `hat_captain_back.png`, `hat_captain_mask.png`, kèm icon 192. Ghi gốc theo canvas NV1 sau khi dịch cụm đầu xuống 25 px theo hướng A. Chụp Túi, Nhân vật, Phòng và Cửa hàng ở 960 × 540 và 640 × 360 cho cả hai khung, rồi dừng chờ duyệt cổng B. Claude tích hợp sau khi cổng B được duyệt.

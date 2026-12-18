@@ -1,8 +1,9 @@
 extends SceneTree
-## Overhead P1/P2 badges of two fighters standing close (SD-12 playtest 2026-12-15). The opponent walks
-## past the shooter in 2 px steps, both facings, with level text on both badges: once settled the two
-## badges never overlap, the seat on turn keeps its badge in place and the other one rises; far apart
-## neither rises. The rise slides over a few frames, and swaps over when the turn passes.
+## HP badges under the feet of two fighters standing close (SD-12 playtest 2026-12-15, moved under the
+## feet SD-02 2026-12-18). The opponent walks past the shooter in 2 px steps, both facings, with level
+## text on both badges: once settled the two badges never overlap, the seat on turn keeps its badge in
+## place and the other one drops; far apart neither drops. The drop slides over a few frames, and swaps
+## over when the turn passes. The unshifted badge sits a fixed drop under the feet, whatever the pose or hat.
 ## Runs the real arena on the Wind Temple roof.
 ## Run: godot --headless --path . --fixed-fps 60 --script res://tests/hud_badge_stack.gd
 
@@ -70,10 +71,14 @@ func _walk_past(arena: Node, facing: float) -> void:
 		_check(arena._hud_badge_center(seat).is_equal_approx(arena._hud_badge_base(seat)),
 			"%s, gap %d: the seat on turn keeps its badge in place" % [tag, gap])
 		if absf(gap) >= 100.0:
-			_check(arena.badge_lift[other] == 0.0, "%s, gap %d: apart, no badge rises (%.1f)" % [tag, gap, arena.badge_lift[other]])
+			_check(arena.badge_lift[other] == 0.0, "%s, gap %d: apart, no badge drops (%.1f)" % [tag, gap, arena.badge_lift[other]])
 		if gap == 0.0:
-			var rise: float = arena._hud_badge_center(seat).y - arena._hud_badge_center(other).y
-			_check(rise >= arena.BADGE_ROW - 0.01, "%s, same spot: the other badge sits a full row higher (%.1f)" % [tag, rise])
+			var drop: float = arena._hud_badge_center(other).y - arena._hud_badge_center(seat).y
+			_check(drop >= arena.BADGE_ROW - 0.01, "%s, same spot: the other badge sits a full row lower (%.1f)" % [tag, drop])
+		var feet: Vector2 = arena.rigs[seat].visual_feet(arena._feet(seat))
+		_check(arena._hud_badge_base(seat).is_equal_approx(feet + Vector2(0, arena.BADGE_DROP)),
+			"%s, gap %d: the badge sits BADGE_DROP under the feet" % [tag, gap])
+		_check(mine.position.y > feet.y, "%s, gap %d: the badge hangs under the feet (%s, feet %s)" % [tag, gap, mine, feet])
 
 
 func _slide_and_swap(arena: Node) -> void:
@@ -85,13 +90,13 @@ func _slide_and_swap(arena: Node) -> void:
 	_place(arena, 0.0, 1.0)
 	arena._advance_badge_lifts()
 	var first: float = arena.badge_lift[other]
-	_check(first > 0.0 and first < arena.BADGE_ROW * 0.5, "the rise slides in over several frames (%.1f after one)" % first)
+	_check(first > 0.0 and first < arena.BADGE_ROW * 0.5, "the drop slides in over several frames (%.1f after one)" % first)
 	_settle(arena)
 	state.active = other
 	_settle(arena)
 	_check(arena.badge_lift[other] == 0.0 and arena.badge_lift[seat] > 0.0
-			and arena._hud_badge_center(other).y - arena._hud_badge_center(seat).y >= arena.BADGE_ROW - 0.01,
-		"when the turn passes, the new seat on turn drops back and the other rises (%s)" % arena.badge_lift)
+			and arena._hud_badge_center(seat).y - arena._hud_badge_center(other).y >= arena.BADGE_ROW - 0.01,
+		"when the turn passes, the new seat on turn moves back up and the other drops (%s)" % arena.badge_lift)
 	state.active = seat
 
 
@@ -103,7 +108,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish(exit_code: int) -> void:
 	if exit_code == 0:
-		print("PASS: overhead badges of close fighters stack, the seat on turn stays in place (SD-12)")
+		print("PASS: badges under the feet of close fighters stack, the seat on turn stays in place (SD-02, SD-12)")
 	for path in [Profile.PATH, Profile.BACKUP]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

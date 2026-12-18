@@ -69,11 +69,18 @@ const FIELD_BOTTOM_INSET := 112.0
 const VIEW := Maps.VIEW_SIZE
 ## Map art node per Maps.Id, in that order.
 const MAP_NODES := ["WindTemple", "Skytrain"]
-const KNEEL_HUD_RISE := 4.0
-## SD-12 playtest 2026-12-15: when two fighters stand close their overhead badges overlap. The seat on
-## turn keeps its badge; the other one rises a row (disc top to HP bar bottom, plus a pixel) and slides
-## there at BADGE_LIFT_RATE (about 0.15 s to settle).
-const BADGE_ROW := 30.0
+## SD-02 2026-12-18 (MB-23 Q4): the HP bar and the "P1 Lv12" tag hang under the feet, like DDTank41
+## GameLiving.as initView() (HP strip 20 px below the feet, nickname under it), so no pose, hair or hat
+## reaches them. BADGE_DROP is the gap from the feet to the top of the bar.
+const BADGE_DROP := 9.0
+const BADGE_BAR := Vector2(50, 4)
+const BADGE_TAG_GAP := 2.0
+const BADGE_TAG_HEIGHT := 14.0
+const BADGE_TAG_COLOR := Color("#17263c")
+## SD-12 playtest 2026-12-15: when two fighters stand close their badges overlap. The seat on turn keeps
+## its badge; the other one drops a row (bar top to tag bottom, plus a pixel) and slides there at
+## BADGE_LIFT_RATE (about 0.15 s to settle).
+const BADGE_ROW := 22.0
 const BADGE_LIFT_RATE := 20.0
 ## MB-18 P2 aim gauge, at 960×540 from the feet of a right-facing fighter. Colours follow the match
 ## dock (ui/match_hud.gd: DOCK_TRACK, DOCK_FILL, GAUGE_MUTED, AMBER, MAP_FRAME).
@@ -236,14 +243,14 @@ var _admin_key := ""
 var health_trail := PackedFloat32Array([1.0, 1.0])
 var health_hold := PackedFloat32Array([0.0, 0.0])
 var health_seen := PackedFloat32Array([-1.0, -1.0])
-## Current rise of each seat's overhead badge, in px (see BADGE_ROW).
+## Current drop of each seat's badge under its feet, in px (see BADGE_ROW).
 var badge_lift := PackedFloat32Array([0.0, 0.0])
 var shot_label := ""
 var reward_match_id := ""
 var reward_bonuses: Array = []
 ## Experience P1 earned in the finished duel and the cumulative experience before it (SD-13 LV-3).
 var reward_xp := 0
-## Character level of each seat for the overhead badge (SD-13 LV-4); 0 in practice.
+## Character level of each seat for the badge under the feet (SD-13 LV-4); 0 in practice.
 var seat_levels := PackedInt32Array([0, 0])
 var reward_xp_before := 0
 var selected_reward_card := -1
@@ -1235,31 +1242,40 @@ func _aim_gauge_layout(seat: int, feet: Vector2, facing: float) -> Dictionary:
 	return {"pivot": pivot, "label": label, "tilt": tilt}
 
 
-## Centre of the P1/P2 disc above a fighter; the HP bar hangs below it and the level text to its right.
+## Top centre of a fighter's HP bar under its feet; the "P1 Lv12" tag hangs under the bar.
 func _hud_badge_center(index: int) -> Vector2:
-	return _hud_badge_base(index) - Vector2(0, badge_lift[index])
+	return _hud_badge_base(index) + Vector2(0, badge_lift[index])
 
 
-## Badge centre before the rise that keeps it off the other fighter's badge.
+## Badge anchor before the drop that keeps it off the other fighter's badge. It follows the feet only:
+## not the pose, the hat or the slope.
 func _hud_badge_base(index: int) -> Vector2:
-	var rig = rigs[index]
-	var badge: Vector2 = rig.visual_feet(_feet(index)) + Vector2(0, -52 if rig._profile_look().is_empty() else -64)
-	if rig.kneeling_throw():
-		badge.y -= KNEEL_HUD_RISE
-	return badge
+	return rigs[index].visual_feet(_feet(index)) + Vector2(0, BADGE_DROP)
 
 
-## Area of a fighter's overhead badge: disc, HP bar and the level text when shown, 1 px around.
+## Area of a fighter's badge: HP bar and tag, 1 px around.
 func _hud_badge_rect(index: int) -> Rect2:
 	return _hud_badge_area(index, _hud_badge_center(index))
 
 
-func _hud_badge_area(index: int, center: Vector2) -> Rect2:
-	var width := 66.0 if seat_levels[index] > 0 else 54.0
-	return Rect2(center + Vector2(-27, -12), Vector2(width, BADGE_ROW))
+func _hud_badge_area(index: int, anchor: Vector2) -> Rect2:
+	var width := maxf(BADGE_BAR.x, _badge_tag_width(index)) + 2.0
+	return Rect2(anchor + Vector2(-width / 2.0, -1), Vector2(width, BADGE_ROW))
 
 
-## Rise that puts the badge of the seat not on turn a full row above the other badge while the two
+func _badge_tag_text(index: int) -> Array[String]:
+	var seat := "P%d" % (index + 1)
+	return [seat, " Lv%d" % seat_levels[index] if seat_levels[index] > 0 else ""]
+
+
+func _badge_tag_width(index: int) -> float:
+	var parts := _badge_tag_text(index)
+	var font := ThemeDB.fallback_font
+	return font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x \
+		+ font.get_string_size(parts[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 8.0
+
+
+## Drop that puts the badge of the seat not on turn a full row below the other badge while the two
 ## overlap sideways; 0 for the seat on turn and when they are apart.
 func _badge_lift_target(index: int) -> float:
 	if practice or index == match_state.active:
@@ -1271,7 +1287,7 @@ func _badge_lift_target(index: int) -> float:
 	var their_area := _hud_badge_area(other, theirs)
 	if own_area.end.x <= their_area.position.x or their_area.end.x <= own_area.position.x:
 		return 0.0
-	return maxf(0.0, own.y - (theirs.y - BADGE_ROW))
+	return maxf(0.0, theirs.y + BADGE_ROW - own.y)
 
 
 func _advance_badge_lifts() -> void:
@@ -1411,8 +1427,6 @@ func _draw() -> void:
 			_draw_target(match_state.fighter(1))
 			continue
 		var color: Color = UI.PLAYERS[index]
-		# The badge and HP bar show the team, like DDTank41's HP strip and name (SD-12 GM-18).
-		var team_color: Color = UI.TEAMS[match_state.teams[index]]
 		var alive := match_state.health[index] > 0
 		var current := match_state.active == index
 		var facing := _facing(index)
@@ -1448,27 +1462,11 @@ func _draw() -> void:
 			_draw_teleport_streaks(teleport_visual.to, flash)
 		if frozen and alive:
 			_draw_ice(Rect2(feet + Vector2(-27, -24), Vector2(54, 24)), match_state.frozen[index])
-		var badge := _hud_badge_center(index)
-		draw_circle(badge, 11, Color("#17263c"), true, -1, true)
-		if current and match_state.phase != MatchRules.Phase.FINISHED:
-			draw_arc(badge, 11, 0, TAU, 24, team_color, 1.5, true)
-		draw_string(ThemeDB.fallback_font, badge + Vector2(-8, 4), "P%d" % (index + 1),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, team_color)
-		if seat_levels[index] > 0:
-			var level_text := "Lv%d" % seat_levels[index]
-			draw_string_outline(ThemeDB.fallback_font, badge + Vector2(14, 4), level_text,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color("#17263c"))
-			draw_string(ThemeDB.fallback_font, badge + Vector2(14, 4), level_text,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#fff4da"))
-		var health_bar := Rect2(badge + Vector2(-25, 13), Vector2(50, 4))
-		draw_rect(health_bar, Color("#17263c"))
-		var full := health_bar.size.x
-		health_bar.size.x *= float(match_state.health[index]) / match_state.max_hp[index]
-		var trail_end := full * health_trail[index]
-		if trail_end > health_bar.size.x + 0.5:
-			draw_rect(Rect2(health_bar.end.x, health_bar.position.y, trail_end - health_bar.size.x, health_bar.size.y),
-				HEALTH_TRAIL_COLOR)
-		draw_rect(health_bar, team_color)
+	# Badges go on after every fighter so a body never covers the other seat's bar; the seat on turn last.
+	for index: int in order:
+		if practice and index == 1:
+			continue
+		_draw_badge(index)
 
 	_draw_aim_gauge()
 	if match_state.phase == MatchRules.Phase.AIM:
@@ -1737,6 +1735,47 @@ func _advance_health_trails() -> void:
 			if health_trail[seat] - ratio < 0.002:
 				health_trail[seat] = ratio
 		queue_redraw()
+
+
+## HP bar and "P1 Lv12" tag under a fighter's feet (DDTank41 GameLiving.as: HP strip, nickname under
+## it, both in the team colour). The tag of the seat on turn has a team-colour outline.
+func _draw_badge(index: int) -> void:
+	# The bar and tag show the team, like DDTank41's HP strip and name (SD-12 GM-18).
+	var team_color: Color = UI.TEAMS[match_state.teams[index]]
+	var anchor := _hud_badge_center(index)
+	var health_bar := Rect2(anchor + Vector2(-BADGE_BAR.x / 2.0, 0), BADGE_BAR)
+	draw_rect(health_bar.grow(1.0), BADGE_TAG_COLOR)
+	var full := health_bar.size.x
+	health_bar.size.x *= float(match_state.health[index]) / match_state.max_hp[index]
+	var trail_end := full * health_trail[index]
+	if trail_end > health_bar.size.x + 0.5:
+		draw_rect(Rect2(health_bar.end.x, health_bar.position.y, trail_end - health_bar.size.x, health_bar.size.y),
+			HEALTH_TRAIL_COLOR)
+	draw_rect(health_bar, team_color)
+	var width := _badge_tag_width(index)
+	var tag := Rect2(anchor + Vector2(-width / 2.0, BADGE_BAR.y + BADGE_TAG_GAP), Vector2(width, BADGE_TAG_HEIGHT))
+	_draw_round_rect(tag, BADGE_TAG_COLOR, 4.0)
+	if match_state.active == index and match_state.phase != MatchRules.Phase.FINISHED:
+		_draw_round_rect(tag.grow(-0.75), team_color, 3.25, false, 1.5)
+	var parts := _badge_tag_text(index)
+	var font := ThemeDB.fallback_font
+	var at := tag.position + Vector2(4, 11)
+	draw_string(font, at, parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, team_color)
+	if not parts[1].is_empty():
+		at.x += font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		draw_string(font, at, parts[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#fff4da"))
+
+
+func _draw_round_rect(rect: Rect2, color: Color, radius: float, filled := true, width := -1.0) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color if filled else Color.TRANSPARENT
+	style.draw_center = filled
+	style.set_corner_radius_all(int(round(radius)))
+	style.anti_aliasing = true
+	if not filled:
+		style.border_color = color
+		style.set_border_width_all(int(round(width)))
+	style.draw(get_canvas_item(), rect)
 
 
 func _draw_target(body: Rect2) -> void:

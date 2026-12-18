@@ -252,8 +252,9 @@ static func _grant_wardrobe(data: Dictionary) -> void:
 	for record in data.items:
 		if record is Dictionary:
 			owned[record.get("item_id", "")] = true
-	for id: String in ["piece_outfit_male_captain_hat", "piece_outfit_male_pilot_hat",
-			"piece_outfit_male_courier_hat", "hair_bob", "hair_tousled", "hat_chieftain", "hat_cloud_cap"]:
+	# The Captain and Courier Set hat pieces left this list when their Sets were archived (SD-11 MB-22 A3).
+	# Records already granted stay in the profile and are simply not shown or worn.
+	for id: String in ["piece_outfit_male_pilot_hat", "hair_bob", "hair_tousled", "hat_chieftain", "hat_cloud_cap"]:
 		if not owned.has(id):
 			data.items.append({"instance_id": id, "item_id": id})
 			owned[id] = true

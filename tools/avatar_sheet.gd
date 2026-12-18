@@ -22,7 +22,7 @@ func _ready() -> void:
 			if slot == "hair":
 				outfit.erase("hat")
 			cells.append({"label": option.name, "loadout": outfit, "options": {"charging": slot == "weapon"}})
-	cells.append({"label": "Tóc buộc + Phi công", "loadout": _with(base, {"hair": "hair_ponytail", "hat": "hat_aviator"})})
+	cells.append({"label": "Tóc Nâu cúp + Phi công", "loadout": _with(base, {"hair": "hair_bob", "hat": "hat_aviator"})})
 	cells.append({"label": "Chỉ có tóc", "loadout": {"hair": "hair_bob"}})
 	var guest := Catalog.starter(1)
 	var poses := [

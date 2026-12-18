@@ -1,0 +1,442 @@
+diff --git a/tests/admin_tools.gd b/tests/admin_tools.gd
+index 2e52029..c586e55 100644
+--- a/tests/admin_tools.gd
++++ b/tests/admin_tools.gd
+@@ -28,6 +28,7 @@ func _run() -> void:
+ 	_check_stones_and_enhance()
+ 	_check_bag()
+ 	_check_panel()
++	_check_archived_record()
+ 	for path in [Profile.PATH, Profile.BACKUP]:
+ 		if FileAccess.file_exists(path):
+ 			DirAccess.remove_absolute(path)
+@@ -43,6 +44,26 @@ func _check(condition: bool, message: String) -> void:
+ 		push_error(message)
+ 
+ 
++## SD-11 MB-22 A3: an id the catalog no longer defines stands for an archived item (tests never name a real
++## archived id). Its record stays in the profile with its instance, but no list shows it and no slot wears it.
++func _check_archived_record() -> void:
++	var id := "retired_fixture_hat"
++	_check(Profile.update(func(data: Dictionary) -> Error:
++		data.items.append({"instance_id": "retired-fixture", "item_id": id})
++		for saved in data.loadouts:
++			if saved is Dictionary and saved.get("id") == data.active_loadout_id and saved.get("slots") is Dictionary:
++				saved.slots.hat = "retired-fixture"
++		return OK) == OK, "A profile can hold a record the catalog no longer defines")
++	var profile := Profile.load_profile()
++	_check(Profile.item_record(profile, id).get("instance_id") == "retired-fixture" and Profile.owned_count(profile, id) == 1,
++		"An archived record keeps its instance after loading")
++	_check(not Profile.loadout(profile).has("hat"), "A slot that wore an archived item falls back to empty")
++	_check(Admin.bag_entries(profile).all(func(entry: Dictionary) -> bool: return entry.id != id)
++		and id not in Admin.forgeable_items(profile)
++		and Admin.catalog_entries().all(func(entry: Dictionary) -> bool: return entry.id != id),
++		"The admin bag, the send list and the Workshop list skip an archived item")
++
++
+ func _admin_entries() -> int:
+ 	return Profile.load_profile().ledger.filter(func(entry: Dictionary) -> bool:
+ 		return entry.get("operation") == "admin_adjust").size()
+@@ -128,7 +149,9 @@ func _check_bag() -> void:
+ 	_check(catalog.size() > 60 and ids.has("hat_captain") and ids.has("stone_luck_5") and ids.has("charm_protect")
+ 		and ids.has("card_gender") and ids.has("outfit_male_pilot") and ids.has("piece_outfit_male_pilot_pants"),
+ 		"The send list holds equipment, Set pieces, stones, charms, boxes and cards")
+-	_check(ids.size() == ids.duplicate().size() and not ids.has("hat_scout"), "Hidden items stay out of the send list")
++	# Archived items (SD-11 MB-22 A3) left the catalog, so every gear entry must resolve to a catalog item.
++	_check(ids.size() == ids.duplicate().size() and catalog.all(func(entry: Dictionary) -> bool:
++		return entry.kind == "stack" or not Catalog.item(entry.id).is_empty()), "Hidden items stay out of the send list")
+ 	_check(Admin.group_of("hat_captain") == "Mũ" and Admin.group_of("stone_luck_2") == "Đá"
+ 		and Admin.group_of("charm_protect") == "Bùa" and Admin.group_of("box_lucky") == "Hòm"
+ 		and Admin.group_of("card_gender") == "Thẻ" and Admin.group_of("nope") == "", "Items sort into filter groups")
+diff --git a/tests/avatar_layers.gd b/tests/avatar_layers.gd
+index 4beb473..c55f65f 100644
+--- a/tests/avatar_layers.gd
++++ b/tests/avatar_layers.gd
+@@ -68,14 +68,14 @@ func _check_set_icons() -> void:
+ 
+ func _check_authored_profiles() -> void:
+ 	var style_b = load("res://equipment/style_b_art.gd")
+-	var hats := ["", "piece_outfit_male_pilot_hat", "piece_outfit_male_courier_hat",
+-		"piece_outfit_male_captain_hat", "hat_chieftain", "hat_cloud_cap"]
+-	for id: String in Catalog.HIDDEN_HATS:
+-		_check(not Catalog.can_equip(id) and not Catalog.playable_loadout({"hat": id}).has("hat"),
+-			"Hidden hats cannot appear in a playable loadout: %s" % id)
+-	for id: String in Catalog.HIDDEN_SETS:
+-		_check(not Catalog.can_equip(id) and not Catalog.playable_loadout({"outfit": id}).has("outfit")
+-			and Catalog.offer(id).is_empty(), "Hidden Sets cannot be worn or bought: %s" % id)
++	# [item, model B hat number]. Hat 2 (the Courier cap) only came with archived Sets (SD-11 MB-22 A3).
++	var hats := [["", 0], ["piece_outfit_male_pilot_hat", 1], ["hat_captain", 3], ["hat_chieftain", 4],
++		["hat_cloud_cap", 5]]
++	# Ids the catalog no longer defines stand for archived hats and Sets; tests never name a real archived id.
++	_check(not Catalog.can_equip("retired_fixture_hat") and not Catalog.playable_loadout({"hat": "retired_fixture_hat"}).has("hat"),
++		"An archived hat cannot appear in a playable loadout")
++	_check(not Catalog.can_equip("retired_fixture_set") and not Catalog.playable_loadout({"outfit": "retired_fixture_set"}).has("outfit")
++		and Catalog.offer("retired_fixture_set").is_empty(), "An archived Set cannot be worn or bought")
+ 	_check(Catalog.can_equip("outfit_male_pilot") and Catalog.can_equip("outfit_male_wind_ninja"),
+ 		"The Pilot and Nhẫn Giả Gió Sets stay available")
+ 	_check(Catalog.can_equip("hat_cloud_cap") and Catalog.playable_loadout({"hat": "hat_cloud_cap"}).get("hat") == "hat_cloud_cap",
+@@ -89,15 +89,16 @@ func _check_authored_profiles() -> void:
+ 		_check(icon != null and icon.atlas == style_b.front_hair(index) and icon.region.has_area(),
+ 			"The icon uses the matching registered front hair: %s" % hair[index])
+ 	var glasses := ["glasses_round", "glasses_lam", "glasses_gala"]
+-	var shirts := ["shirt_pilot", "shirt_commander", "shirt_utility"]
+-	for index in range(shirts.size()):
+-		var gear := Catalog.clothing_parts(shirts[index])
+-		_check(Catalog.wears_clothing_parts(gear, shirts[index]), "An Áo resolves every stored body slot")
+-		for hat_index in range(hats.size()):
++	# [Áo, model B body number]. Bodies 1 and 2 belonged to the Áo archived in A3.
++	var shirts := [["shirt_pilot", 0]]
++	for kit: Array in shirts:
++		var gear := Catalog.clothing_parts(kit[0])
++		_check(Catalog.wears_clothing_parts(gear, kit[0]), "An Áo resolves every stored body slot")
++		for hat: Array in hats:
+ 			for lens_index in range(glasses.size()):
+ 				for hair_index in range(hair.size()):
+-					gear.merge({"hat": hats[hat_index], "hair": hair[hair_index], "glasses": glasses[lens_index]}, true)
+-					var expected := {"body": index, "hat": hat_index, "hair": hair_index, "glasses": lens_index}
++					gear.merge({"hat": hat[0], "hair": hair[hair_index], "glasses": glasses[lens_index]}, true)
++					var expected := {"body": kit[1], "hat": hat[1], "hair": hair_index, "glasses": lens_index}
+ 					var rig := BattleRig.new(gear)
+ 					_check(style_b.applies(expected) and rig._profile_look() == expected
+ 						and Rig.new(gear)._profile_look() == expected,
+@@ -107,17 +108,15 @@ func _check_authored_profiles() -> void:
+ 					_check(rig._profile_look() == expected, "Hiding the hat leaves hair and glasses alone")
+ 		gear.erase("boots")
+ 		gear.hair = "hair_short"
+-		_check(not Catalog.wears_clothing_parts(gear, shirts[index]) and Rig.new(gear)._profile_look().is_empty(),
++		_check(not Catalog.wears_clothing_parts(gear, kit[0]) and Rig.new(gear)._profile_look().is_empty(),
+ 			"An incomplete saved kit falls back without replacing its loose pieces")
+-	_check(Rig.new({"frame": "male", "hair": "hair_ponytail", "glasses": "glasses_lam"}.merged(
++	_check(Rig.new({"frame": "male", "hair": "retired_fixture_hair", "glasses": "glasses_lam"}.merged(
+ 		Catalog.clothing_parts("shirt_pilot")))._profile_look().is_empty(),
+ 		"A retired hairstyle falls back instead of pairing with the B head")
+ 	# A Set covers the head: the worn cap, hair and glasses never show through.
+ 	var covered := Catalog.clothing_parts("shirt_pilot")
+ 	covered.merge({"hat": "hat_cloud_cap", "hair": "hair_bob", "glasses": "glasses_gala"})
+ 	var sets := {"outfit_male_pilot": {"body": 0, "hat": 1, "hair": 0, "glasses": -1},
+-		"outfit_male_captain": {"body": 1, "hat": 3, "hair": 2, "glasses": -1},
+-		"outfit_male_scout": {"body": 2, "hat": 0, "hair": 0, "glasses": -1},
+ 		"outfit_male_wind_ninja": {"body": 3, "hat": 0, "hair": 4, "glasses": -1}}
+ 	for outfit: String in sets:
+ 		var gear := covered.merged({"outfit": outfit})
+@@ -137,10 +136,7 @@ func _check_authored_profiles() -> void:
+ 		and StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hat": "hat_aviator", "hair": "hair_short"})._profile_look())
+ 		and StyleB.applies(Rig.new(Catalog.starter())._profile_look()),
+ 		"The Pilot kit with short hair, any glasses and no cap or the aviator cap (the starter) uses style B")
+-	_check(StyleB.applies(Rig.new({"outfit": "outfit_male_captain", "hat": "piece_outfit_male_captain_hat"})._profile_look())
+-		and StyleB.applies(Rig.new({"outfit": "outfit_male_scout"})._profile_look()),
+-		"The captain and scout bodies with their hats now draw on the B head")
+-	_check(not StyleB.applies(Rig.new({"frame": "male", "hair": "hair_ponytail"}.merged(
++	_check(not StyleB.applies(Rig.new({"frame": "male", "hair": "retired_fixture_hair"}.merged(
+ 		Catalog.clothing_parts("shirt_pilot")))._profile_look())
+ 		and not StyleB.applies(Rig.new({"frame": "female"})._profile_look())
+ 		and not StyleB.applies({}), "Retired or unfitted pieces keep the authored atlas")
+@@ -226,7 +222,6 @@ func _check_stand_in_hat() -> void:
+ func _check_prone_ground_pose() -> void:
+ 	for gear: Dictionary in [
+ 		{"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"},
+-		{"outfit": "outfit_female_courier", "weapon": "weapon_fruit"},
+ 		{"frame": "male", "hat": "hat_aviator", "weapon": "weapon_lightning"},
+ 	]:
+ 		var rig := BattleRig.new(gear, Color.WHITE)
+@@ -302,7 +297,6 @@ func _check_idle_and_hit():
+ 		"The idle loop shakes the head once, within %.2f s" % BattleRig.IDLE_SHAKE_TIME)
+ 	for gear: Dictionary in [
+ 		{"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"},
+-		{"outfit": "outfit_female_courier", "weapon": "weapon_fruit"},
+ 	]:
+ 		var rig := BattleRig.new(gear, Color.WHITE)
+ 		rig.advance_ground(1.0 / 60.0, true, 0.0)
+@@ -653,7 +647,6 @@ func _check_layers() -> void:
+ 				continue
+ 			_check(not Catalog.local_points(option.appearance_id, "hair_cover").is_empty(),
+ 				"%s declares where it cuts the hair" % option.appearance_id)
+-	_check(Catalog.layers("hair_ponytail").has("back"), "The ponytail hangs behind the head")
+ 	_check(Catalog.layers("base_body").has("arm"), "The weapon arm is cut from the body")
+ 	for option: Dictionary in Catalog.options("outfit"):
+ 		if _b_only(option):
+@@ -667,7 +660,6 @@ func _check_layers() -> void:
+ 		var neck := Catalog.anchor(part, "neck")
+ 		_check(idle.arm == idle.body and shot.arm != shot.body and (shot.head * neck).is_equal_approx(shot.body * neck),
+ 			"%s rests both arms and keeps the neck joined when aiming" % part)
+-	_check(Catalog.layers("outfit_female_scout").has("back"), "The scout ponytail can move on its own")
+ 
+ 
+ func _check_hair_under_hats() -> void:
+@@ -690,7 +682,7 @@ func _check_hair_under_hats() -> void:
+ 
+ 
+ func _check_weapon_poses() -> void:
+-	var rig := Rig.new({"weapon": "weapon_lightning", "shirt": "shirt_commander"})
++	var rig := Rig.new({"weapon": "weapon_lightning", "shirt": "shirt_pilot"})
+ 	var idle := rig.pose(Vector2.ZERO)
+ 	var aiming := rig.pose(Vector2.ZERO, -1.0, 60.0, 1.0, {"aiming": true})
+ 	_check(idle.weapon_art.is_empty() and idle.arm == idle.body
+@@ -723,7 +715,7 @@ func _check_weapon_poses() -> void:
+ func _check_poses() -> void:
+ 	var canvas := Node2D.new()
+ 	root.add_child(canvas)
+-	var loadouts := [Catalog.starter(), Catalog.starter(1), {"hair": "hair_ponytail", "hat": "hat_aviator"}, {}]
++	var loadouts := [Catalog.starter(), Catalog.starter(1), {"hair": "hair_swept", "hat": "hat_aviator"}, {}]
+ 	var poses := [
+ 		[{}, "", true], [{"aiming": true, "charging": true, "charge": 1.0}, "", true],
+ 		[{}, "fire", true], [{}, "hit", true],
+diff --git a/tests/bag_hide_slots.gd b/tests/bag_hide_slots.gd
+index d201d33..e67e363 100644
+--- a/tests/bag_hide_slots.gd
++++ b/tests/bag_hide_slots.gd
+@@ -48,7 +48,7 @@ func _run() -> void:
+ 		and not bag.hide_checks.glasses.button_pressed, "Reopening the bag shows the saved switches")
+ 
+ 	# A Set is its own look: hiding hats keeps the Set's hat; hiding the Set shows the clothes under it.
+-	var rig := Rig.new({"frame": "male", "outfit": "outfit_male_pilot", "hair": "hair_short", "hat": "hat_scout"}, UI.P1)
++	var rig := Rig.new({"frame": "male", "outfit": "outfit_male_pilot", "hair": "hair_short", "hat": "hat_captain"}, UI.P1)
+ 	var shown: Dictionary = rig._profile_look()
+ 	rig.hidden = PackedStringArray(["hat"])
+ 	var hat_hidden: Dictionary = rig._profile_look()
+diff --git a/tests/combat_power.gd b/tests/combat_power.gd
+index 2303306..c58dbe6 100644
+--- a/tests/combat_power.gd
++++ b/tests/combat_power.gd
+@@ -25,7 +25,7 @@ func _initialize() -> void:
+ 		"The bag summary shows the same power")
+ 	# SD-16: every hat and shirt gives Hộ giáp 60 and each wearable +5 to the four stats.
+ 	const Catalog = preload("res://equipment/catalog.gd")
+-	var dressed := {"weapon": "weapon_lightning", "hat": "hat_aviator", "shirt": "shirt_commander", "hair": "hair_swept"}
++	var dressed := {"weapon": "weapon_lightning", "hat": "hat_aviator", "shirt": "shirt_pilot", "hair": "hair_swept"}
+ 	var gear := Catalog.stats(dressed)
+ 	_check(gear.guard == 120 and gear.attack == 15 and gear.luck == 15 and gear.max_hp == 0,
+ 		"Hat and shirt add 60 Hộ giáp each; three wearables add +5 to each stat")
+diff --git a/tests/ui_smoke_client.gd b/tests/ui_smoke_client.gd
+index 7d9d5a3..f29fb26 100644
+--- a/tests/ui_smoke_client.gd
++++ b/tests/ui_smoke_client.gd
+@@ -80,8 +80,11 @@ func _run() -> void:
+ 
+ func _check_complete_armor_and_standard_styles() -> void:
+ 	var profile := Profile._starter_profile()
+-	# SD-11 MB-22 Q3, Q5: Áo Chỉ huy leaves the shop; the two NV1 shirts sell for 150 as single cosmetic items.
+-	_check(Shop.offer("shirt_commander").is_empty(), "Áo Chỉ huy is no longer sold (Q3)")
++	# SD-11 MB-22 Q3, Q5: the two NV1 shirts sell for 150 as single cosmetic items. Áo Chỉ huy left the shop
++	# and was archived in A3, so no apparel offer may name an item the catalog no longer defines.
++	var undefined_offers: Array = Catalog.DATA.data.offers.filter(func(entry: Dictionary) -> bool:
++		return Shop.section_of(entry.item_id) == "apparel" and Catalog.item(entry.item_id).is_empty())
++	_check(undefined_offers.is_empty(), "Every apparel offer names an item the catalog defines: %s" % [undefined_offers])
+ 	for shirt: String in ["shirt_nv1_rider", "shirt_nv1_cheerleader"]:
+ 		var price := Economy.price(Economy.Action.BUY, shirt)
+ 		_check(price == 150 and Shop.section_of(shirt) == "apparel", "%s sells in Trang phục for 150 (Q5)" % shirt)
+@@ -159,9 +162,10 @@ func _check_profile_migration() -> void:
+ 	var legacy := {
+ 		"schema_version": 1, "active_loadout_id": "default",
+ 		"items": [
+-			{"instance_id": "original-hat", "item_id": "hat_scout"},
++			# Ids the catalog no longer defines stand for archived items (SD-11 MB-22 A3).
++			{"instance_id": "original-hat", "item_id": "retired_fixture_hat"},
+ 			{"instance_id": "original-kit", "item_id": Economy.FORGE_ITEM},
+-			{"instance_id": "original-set", "item_id": "outfit_female_courier"},
++			{"instance_id": "original-set", "item_id": "retired_fixture_set"},
+ 		],
+ 		"loadouts": [{"id": "default", "set_overlay": true, "frame": "female",
+ 			"slots": {"hat": "original-hat", "shirt": "original-kit", "outfit": "original-set"}}],
+@@ -176,7 +180,8 @@ func _check_profile_migration() -> void:
+ 	_check(not legacy_look.has("hat") and not legacy_look.has("outfit") and legacy_look.frame == "female"
+ 		and Catalog.wears_clothing_parts(legacy_look, Economy.FORGE_ITEM),
+ 		"A v1 profile repairs its approved kit and drops unavailable attire from the active look")
+-	var unavailable := {"shirt": "shirt_quilt", "hat": "hat_scout", "hair": "hair_ponytail", "weapon": "weapon_cannon"}
++	var unavailable := {"shirt": "retired_fixture_shirt", "hat": "retired_fixture_hat", "hair": "retired_fixture_hair",
++		"weapon": "weapon_cannon"}
+ 	# The front figure shows the NV0e base clothes; the battle model still falls back to the Pilot kit.
+ 	var base_art := ProfileArt.look(Catalog.battle_look(unavailable))
+ 	_check(Catalog.playable_loadout(unavailable) == {"weapon": "weapon_cannon"} and base_art.get("body") == 0
+@@ -190,21 +195,21 @@ func _check_profile_migration() -> void:
+ 		and Profile.owned_count(migrated, "hair_swept") == 0,
+ 		"An existing profile receives Bob once and keeps Swept as a shop offer")
+ 	_check(int(migrated.schema_version) == Profile.VERSION
+-		and Profile.item_record(migrated, "hat_scout").instance_id == "original-hat"
++		and Profile.item_record(migrated, "retired_fixture_hat").instance_id == "original-hat"
+ 		and Economy.balance(migrated, "gold") == int(Profile.STARTING_WALLET.gold),
+ 		"Migration preserves archived item IDs and enhancement costs no Gold")
+-	_check(Profile.item_record(migrated, "outfit_female_courier").instance_id == "original-set"
+-		and Catalog.offer("glasses_mist").is_empty() and Economy.transact(Economy.Action.BUY, "glasses_mist") != OK
+-		and Profile.save_loadout(migrated, {"hat": "hat_scout"}) == ERR_INVALID_DATA,
++	_check(Profile.item_record(migrated, "retired_fixture_set").instance_id == "original-set"
++		and Catalog.offer("retired_fixture_glasses").is_empty()
++		and Economy.transact(Economy.Action.BUY, "retired_fixture_glasses") != OK
++		and Profile.save_loadout(migrated, {"hat": "retired_fixture_hat"}) == ERR_INVALID_DATA,
+ 		"Archived items keep their instance but cannot be purchased or equipped")
+-	for id: String in Catalog.HIDDEN_HATS:
+-		var fixture := migrated.duplicate(true)
+-		fixture.items.append({"instance_id": "hidden-hat-fixture", "item_id": id})
+-		fixture.loadouts[0].slots.hat = "hidden-hat-fixture"
+-		_check(not Profile.loadout(fixture).has("hat")
+-			and fixture.loadouts[0].slots.hat == "hidden-hat-fixture"
+-			and fixture.items.back().item_id == id,
+-			"A saved hidden hat stays owned but is excluded from the active look: %s" % id)
++	var fixture := migrated.duplicate(true)
++	fixture.items.append({"instance_id": "hidden-hat-fixture", "item_id": "retired_fixture_hat"})
++	fixture.loadouts[0].slots.hat = "hidden-hat-fixture"
++	_check(not Profile.loadout(fixture).has("hat")
++		and fixture.loadouts[0].slots.hat == "hidden-hat-fixture"
++		and fixture.items.back().item_id == "retired_fixture_hat",
++		"A saved archived hat stays owned but is excluded from the active look")
+ 	var basic_weapons: Array = migrated.items.filter(func(record: Dictionary) -> bool:
+ 		return Catalog.item(record.item_id).has("combat"))
+ 	_check(basic_weapons.size() == 9 and Profile.item_record(migrated, "weapon_minotaur").is_empty()
+@@ -577,11 +582,12 @@ func _check_lobby() -> void:
+ 	_check(hub_attack == "Công %d" % hub_summary.stats.attack, "The Person card shows total Công from the shared summary")
+ 	_check(menu.content.get_global_rect().end.y <= menu.toolbar_panel.get_global_rect().position.y,
+ 		"The Person page stays above the toolbar")
+-	var retired := ["hat_scout", "glasses_mist", "shirt_quilt"]
++	# Item id → slot. Ids the catalog no longer defines stand for archived clothes (SD-11 MB-22 A3).
++	var retired := {"retired_fixture_hat": "hat", "retired_fixture_glasses": "glasses", "retired_fixture_shirt": "shirt"}
+ 	for slot: String in ["hair", "outfit"]:
+ 		for definition: Dictionary in Catalog.options(slot):
+ 			if not Catalog.can_equip(definition.item_id):
+-				retired.append(definition.item_id)
++				retired[definition.item_id] = slot
+ 	_check(Profile.update(func(data: Dictionary) -> Error:
+ 		for id: String in retired:
+ 			data.items.append(Profile.new_item(id))
+@@ -592,12 +598,12 @@ func _check_lobby() -> void:
+ 		return OK) == OK, "The fixture owns archived clothes and the shop Set")
+ 	await _mouse_click(menu.toolbar.bag.get_global_rect().get_center())
+ 	_check(menu.current_page == "bag" and browser.visible, "The toolbar opens the owned inventory")
+-	_check(retired.all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
++	_check(retired.keys().all(func(id: String) -> bool: return not browser.visible_ids.has(id)),
+ 		"The bag hides retired clothing even when the profile owns it")
+ 	_check(Catalog.offers().all(func(offer: Dictionary) -> bool: return not retired.has(offer.item_id)),
+ 		"The shop hides every incompatible hair and set")
+ 	for id: String in retired:
+-		var slot: String = Catalog.item(id).slot_type
++		var slot: String = retired[id]
+ 		_check(not Catalog.playable_loadout({slot: id}).has(slot),
+ 			"Archived item %s cannot appear on a saved look" % id)
+ 	var saved: Dictionary = browser.committed.duplicate()
+@@ -642,38 +648,38 @@ func _check_lobby() -> void:
+ 		and browser.status.text.begins_with("Đã "), "Wearing or taking off saves at once and says so in the title bar")
+ 	await _restore_bag(browser, saved)
+ 	browser._set_bag_tab("gear")
+-	var quick_card: Button = browser.cards[browser.visible_ids.find("shirt_utility")]
++	var quick_card: Button = browser.cards[browser.visible_ids.find("shirt_pilot")]
+ 	browser.scroller.ensure_control_visible(quick_card)
+ 	await _frames(2)
+ 	await _mouse_click(quick_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+-	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility") and browser.selected_id == "shirt_utility"
+-		and Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_utility"), "Right-click wears and saves all parts of an Áo")
++	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_pilot") and browser.selected_id == "shirt_pilot"
++		and Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_pilot"), "Right-click wears and saves all parts of an Áo")
+ 	await _mouse_click(quick_card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+-	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility"), "Right-click on worn gear keeps it equipped")
++	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_pilot"), "Right-click on worn gear keeps it equipped")
+ 	await _restore_bag(browser, saved)
+ 	await _frames(2)
+-	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_utility" else browser.visible_ids[1])
+-	quick_card = browser.cards[browser.visible_ids.find("shirt_utility")]
++	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_pilot" else browser.visible_ids[1])
++	quick_card = browser.cards[browser.visible_ids.find("shirt_pilot")]
+ 	browser.scroller.ensure_control_visible(quick_card)
+ 	await _frames(2)
+ 	await _mouse_click(quick_card.get_global_rect().get_center())
+ 	var hinted: bool = browser.status.text == "Bấm lần nữa để mặc" \
+-		and not Catalog.wears_clothing_parts(browser.draft, "shirt_utility")
++		and not Catalog.wears_clothing_parts(browser.draft, "shirt_pilot")
+ 	await _mouse_click(quick_card.get_global_rect().get_center())
+-	_check(hinted and Catalog.wears_clothing_parts(browser.draft, "shirt_utility")
+-		and Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_utility"), "A second left click wears and saves the chosen Áo")
++	_check(hinted and Catalog.wears_clothing_parts(browser.draft, "shirt_pilot")
++		and Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_pilot"), "A second left click wears and saves the chosen Áo")
+ 	await _mouse_click(quick_card.get_global_rect().get_center())
+-	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_utility"), "Clicking worn gear again does not take it off")
++	_check(Catalog.wears_clothing_parts(browser.draft, "shirt_pilot"), "Clicking worn gear again does not take it off")
+ 	await _restore_bag(browser, saved)
+ 	await _frames(2)
+-	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_utility" else browser.visible_ids[1])
+-	quick_card = browser.cards[browser.visible_ids.find("shirt_utility")]
++	browser.show_owned(browser.visible_ids[0] if browser.visible_ids[0] != "shirt_pilot" else browser.visible_ids[1])
++	quick_card = browser.cards[browser.visible_ids.find("shirt_pilot")]
+ 	quick_card.grab_focus()
+ 	for press in 2:
+ 		_key(KEY_ENTER, true)
+ 		_key(KEY_ENTER, false)
+ 		await _frames(2)
+-	_check(Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_utility"), "Enter twice on a focused tile wears and saves it")
++	_check(Catalog.wears_clothing_parts(Profile.loadout(Profile.load_profile()), "shirt_pilot"), "Enter twice on a focused tile wears and saves it")
+ 	_check(_bag_sizes(browser).is_empty(), "Trang bị text is at least 10 px and its buttons at least 17 px: %s" % [_bag_sizes(browser)])
+ 	await _restore_bag(browser, saved)
+ 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
+@@ -804,14 +810,14 @@ func _check_lobby() -> void:
+ 		"Mua nhiều lists the stacks; Hot lists today's set and deals first, then the rest")
+ 	_check(Array(today.deals).all(func(id: String) -> bool: return Shop.price(id, shop.day) < Shop.list_price(id)),
+ 		"Featured deals cost less for the day")
+-	# The hero turns daily once two or more Sets are on sale (SD-11 hid Thuyền trưởng and Trinh sát).
++	# The hero turns daily once two or more Sets are on sale (SD-11 MB-22 A3 archived Thuyền trưởng and Trinh sát).
+ 	var set_count := Array(Shop.items("apparel", shop.day)).filter(func(id: String) -> bool:
+ 		return Catalog.item(id).slot_type == "outfit").size()
+ 	_check(Shop.featured(shop.day) == today and (set_count < 2 or Shop.featured(shop.day + 1).hero != today.hero),
+ 		"The featured rotation repeats within a day and turns the next day")
+ 	await _mouse_click(shop.section_tabs.apparel.get_global_rect().get_center())
+ 	_check(shop.section == "apparel" and shop.card_ids.has("hair_swept") and shop.card_ids.has("outfit_male_wind_ninja")
+-		and not shop.card_ids.has("glasses_mist"),
++		and Array(shop.card_ids).all(func(id: String) -> bool: return not Catalog.item(id).is_empty()),
+ 		"Apparel lists compatible cosmetics and sets, never archived ones")
+ 	shop.search.text = "Kính Sương"
+ 	shop.search.text_changed.emit(shop.search.text)
+@@ -1487,18 +1493,18 @@ func _check_wardrobe_tabs(browser: Control) -> void:
+ 	# New profiles start in the NV0e base clothes (SD-11 MB-22 Q6): nothing sits under the Set.
+ 	_check(base.outfit == "outfit_male_pilot" and not base.has("shirt"),
+ 		"A saved Set keeps the underlying clothing")
+-	browser.show_owned("shirt_utility")
++	browser.show_owned("shirt_pilot")
+ 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+-	_check(browser.draft.shirt == "shirt_utility"
+-		and browser.draft.pants == "piece_outfit_male_scout_pants"
+-		and browser.draft.boots == "piece_outfit_male_scout_boots" and browser.draft.outfit == base.outfit,
++	_check(browser.draft.shirt == "shirt_pilot"
++		and browser.draft.pants == "piece_outfit_male_pilot_pants"
++		and browser.draft.boots == "piece_outfit_male_pilot_boots" and browser.draft.outfit == base.outfit,
+ 		"An approved Kit changes all three garments under the worn Set")
+ 	browser.show_owned("outfit_male_wind_ninja")
+ 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+ 	_check(browser.rig.loadout.outfit == "outfit_male_wind_ninja" and browser.draft.get("hair", "") == base.get("hair", ""),
+ 		"The preview displays the selected Set, and base hair stays equipped")
+ 	await _mouse_click(browser.detail_action.get_global_rect().get_center())
+-	_check(not browser.draft.has("outfit") and browser.draft.boots == "piece_outfit_male_scout_boots",
++	_check(not browser.draft.has("outfit") and browser.draft.boots == "piece_outfit_male_pilot_boots",
+ 		"Removing the Set reveals all three kit pieces")
+ 	await _mouse_click(browser.bag_tabs.gear.get_global_rect().get_center())
+ 	browser.show_owned("weapon_cannon")
+@@ -1527,8 +1533,8 @@ func _check_wardrobe_tabs(browser: Control) -> void:
+ 	_check(browser.detail_name.text == "Đá cường hóa cấp 1" and browser.detail_action.text == "Mở Xưởng",
+ 		"Stone details open the correct service")
+ 	var saved := Profile.loadout(Profile.load_profile())
+-	_check(saved.weapon == "weapon_cannon" and saved.shirt == "shirt_utility"
+-		and saved.boots == "piece_outfit_male_scout_boots", "Kit and weapon persist after saving from Props")
++	_check(saved.weapon == "weapon_cannon" and saved.shirt == "shirt_pilot"
++		and saved.boots == "piece_outfit_male_pilot_boots", "Kit and weapon persist after saving from Props")
+ 	_check(Profile.save_loadout(Profile.load_profile(), base) == OK, "The smoke profile restores the previous loadout")
+ 	browser.show_page(Profile.load_profile())
+ 
+diff --git a/tests/wardrobe_gender.gd b/tests/wardrobe_gender.gd
+index d546a20..2f5d64a 100644
+--- a/tests/wardrobe_gender.gd
++++ b/tests/wardrobe_gender.gd
+@@ -52,8 +52,6 @@ func _check_catalog() -> void:
+ func _check_rule() -> void:
+ 	_check(Catalog.fits("outfit_male_pilot", "male") and not Catalog.fits("outfit_male_pilot", "female"),
+ 		"A male Set fits only the male model")
+-	_check(Catalog.fits("outfit_female_pilot", "female") and not Catalog.fits("outfit_female_pilot", "male"),
+-		"A female Set fits only the female model")
+ 	_check(Catalog.fits("shirt_pilot", "male") and Catalog.fits("shirt_pilot", "female"), "A shirt fits both")
+ 	_check(Catalog.frame({"frame": "female"}) == "female" and Catalog.frame({}) == "male",
+ 		"Since MB-6 a female profile is drawn on the female model, a profile without one on the male")
+@@ -101,8 +99,8 @@ func _check_female_head() -> void:
+ 		and ProfileArt.look(kit).hair == ProfileArt.HAIR_IDS["hair_short"],
+ 		"With the hair slot empty the female head wears T1 and the male head hair_short")
+ 	_check(not Catalog.can_equip(ProfileArt.FEMALE_DEFAULT_HAIR), "T1 is a head layer, not an item for sale")
+-	_check(ProfileArt.look({"frame": "female", "outfit": "outfit_female_pilot"}).is_empty(),
+-		"A female Set without B art still has no B look")
++	_check(ProfileArt.look({"frame": "female", "outfit": "retired_fixture_set"}).is_empty(),
++		"A Set without B art still has no B look")
+ 	for face in ["", "blink", "cry", "sad"]:
+ 		var his := StyleB.side_face_texture(face, true, false)
+ 		var hers := StyleB.side_face_texture(face, true, true)

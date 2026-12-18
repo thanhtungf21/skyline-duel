@@ -52,8 +52,6 @@ func _check_catalog() -> void:
 func _check_rule() -> void:
 	_check(Catalog.fits("outfit_male_pilot", "male") and not Catalog.fits("outfit_male_pilot", "female"),
 		"A male Set fits only the male model")
-	_check(Catalog.fits("outfit_female_pilot", "female") and not Catalog.fits("outfit_female_pilot", "male"),
-		"A female Set fits only the female model")
 	_check(Catalog.fits("shirt_pilot", "male") and Catalog.fits("shirt_pilot", "female"), "A shirt fits both")
 	_check(Catalog.frame({"frame": "female"}) == "female" and Catalog.frame({}) == "male",
 		"Since MB-6 a female profile is drawn on the female model, a profile without one on the male")
@@ -101,8 +99,8 @@ func _check_female_head() -> void:
 		and ProfileArt.look(kit).hair == ProfileArt.HAIR_IDS["hair_short"],
 		"With the hair slot empty the female head wears T1 and the male head hair_short")
 	_check(not Catalog.can_equip(ProfileArt.FEMALE_DEFAULT_HAIR), "T1 is a head layer, not an item for sale")
-	_check(ProfileArt.look({"frame": "female", "outfit": "outfit_female_pilot"}).is_empty(),
-		"A female Set without B art still has no B look")
+	_check(ProfileArt.look({"frame": "female", "outfit": "retired_fixture_set"}).is_empty(),
+		"A Set without B art still has no B look")
 	for face in ["", "blink", "cry", "sad"]:
 		var his := StyleB.side_face_texture(face, true, false)
 		var hers := StyleB.side_face_texture(face, true, true)

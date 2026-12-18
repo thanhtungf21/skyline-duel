@@ -68,14 +68,14 @@ func _check_set_icons() -> void:
 
 func _check_authored_profiles() -> void:
 	var style_b = load("res://equipment/style_b_art.gd")
-	var hats := ["", "piece_outfit_male_pilot_hat", "piece_outfit_male_courier_hat",
-		"piece_outfit_male_captain_hat", "hat_chieftain", "hat_cloud_cap"]
-	for id: String in Catalog.HIDDEN_HATS:
-		_check(not Catalog.can_equip(id) and not Catalog.playable_loadout({"hat": id}).has("hat"),
-			"Hidden hats cannot appear in a playable loadout: %s" % id)
-	for id: String in Catalog.HIDDEN_SETS:
-		_check(not Catalog.can_equip(id) and not Catalog.playable_loadout({"outfit": id}).has("outfit")
-			and Catalog.offer(id).is_empty(), "Hidden Sets cannot be worn or bought: %s" % id)
+	# [item, model B hat number]. Hat 2 (the Courier cap) only came with archived Sets (SD-11 MB-22 A3).
+	var hats := [["", 0], ["piece_outfit_male_pilot_hat", 1], ["hat_captain", 3], ["hat_chieftain", 4],
+		["hat_cloud_cap", 5]]
+	# Ids the catalog no longer defines stand for archived hats and Sets; tests never name a real archived id.
+	_check(not Catalog.can_equip("retired_fixture_hat") and not Catalog.playable_loadout({"hat": "retired_fixture_hat"}).has("hat"),
+		"An archived hat cannot appear in a playable loadout")
+	_check(not Catalog.can_equip("retired_fixture_set") and not Catalog.playable_loadout({"outfit": "retired_fixture_set"}).has("outfit")
+		and Catalog.offer("retired_fixture_set").is_empty(), "An archived Set cannot be worn or bought")
 	_check(Catalog.can_equip("outfit_male_pilot") and Catalog.can_equip("outfit_male_wind_ninja"),
 		"The Pilot and Nhẫn Giả Gió Sets stay available")
 	_check(Catalog.can_equip("hat_cloud_cap") and Catalog.playable_loadout({"hat": "hat_cloud_cap"}).get("hat") == "hat_cloud_cap",
@@ -89,15 +89,16 @@ func _check_authored_profiles() -> void:
 		_check(icon != null and icon.atlas == style_b.front_hair(index) and icon.region.has_area(),
 			"The icon uses the matching registered front hair: %s" % hair[index])
 	var glasses := ["glasses_round", "glasses_lam", "glasses_gala"]
-	var shirts := ["shirt_pilot", "shirt_commander", "shirt_utility"]
-	for index in range(shirts.size()):
-		var gear := Catalog.clothing_parts(shirts[index])
-		_check(Catalog.wears_clothing_parts(gear, shirts[index]), "An Áo resolves every stored body slot")
-		for hat_index in range(hats.size()):
+	# [Áo, model B body number]. Bodies 1 and 2 belonged to the Áo archived in A3.
+	var shirts := [["shirt_pilot", 0]]
+	for kit: Array in shirts:
+		var gear := Catalog.clothing_parts(kit[0])
+		_check(Catalog.wears_clothing_parts(gear, kit[0]), "An Áo resolves every stored body slot")
+		for hat: Array in hats:
 			for lens_index in range(glasses.size()):
 				for hair_index in range(hair.size()):
-					gear.merge({"hat": hats[hat_index], "hair": hair[hair_index], "glasses": glasses[lens_index]}, true)
-					var expected := {"body": index, "hat": hat_index, "hair": hair_index, "glasses": lens_index}
+					gear.merge({"hat": hat[0], "hair": hair[hair_index], "glasses": glasses[lens_index]}, true)
+					var expected := {"body": kit[1], "hat": hat[1], "hair": hair_index, "glasses": lens_index}
 					var rig := BattleRig.new(gear)
 					_check(style_b.applies(expected) and rig._profile_look() == expected
 						and Rig.new(gear)._profile_look() == expected,
@@ -107,17 +108,15 @@ func _check_authored_profiles() -> void:
 					_check(rig._profile_look() == expected, "Hiding the hat leaves hair and glasses alone")
 		gear.erase("boots")
 		gear.hair = "hair_short"
-		_check(not Catalog.wears_clothing_parts(gear, shirts[index]) and Rig.new(gear)._profile_look().is_empty(),
+		_check(not Catalog.wears_clothing_parts(gear, kit[0]) and Rig.new(gear)._profile_look().is_empty(),
 			"An incomplete saved kit falls back without replacing its loose pieces")
-	_check(Rig.new({"frame": "male", "hair": "hair_ponytail", "glasses": "glasses_lam"}.merged(
+	_check(Rig.new({"frame": "male", "hair": "retired_fixture_hair", "glasses": "glasses_lam"}.merged(
 		Catalog.clothing_parts("shirt_pilot")))._profile_look().is_empty(),
 		"A retired hairstyle falls back instead of pairing with the B head")
 	# A Set covers the head: the worn cap, hair and glasses never show through.
 	var covered := Catalog.clothing_parts("shirt_pilot")
 	covered.merge({"hat": "hat_cloud_cap", "hair": "hair_bob", "glasses": "glasses_gala"})
 	var sets := {"outfit_male_pilot": {"body": 0, "hat": 1, "hair": 0, "glasses": -1},
-		"outfit_male_captain": {"body": 1, "hat": 3, "hair": 2, "glasses": -1},
-		"outfit_male_scout": {"body": 2, "hat": 0, "hair": 0, "glasses": -1},
 		"outfit_male_wind_ninja": {"body": 3, "hat": 0, "hair": 4, "glasses": -1}}
 	for outfit: String in sets:
 		var gear := covered.merged({"outfit": outfit})
@@ -137,10 +136,7 @@ func _check_authored_profiles() -> void:
 		and StyleB.applies(Rig.new({"outfit": "outfit_male_pilot", "hat": "hat_aviator", "hair": "hair_short"})._profile_look())
 		and StyleB.applies(Rig.new(Catalog.starter())._profile_look()),
 		"The Pilot kit with short hair, any glasses and no cap or the aviator cap (the starter) uses style B")
-	_check(StyleB.applies(Rig.new({"outfit": "outfit_male_captain", "hat": "piece_outfit_male_captain_hat"})._profile_look())
-		and StyleB.applies(Rig.new({"outfit": "outfit_male_scout"})._profile_look()),
-		"The captain and scout bodies with their hats now draw on the B head")
-	_check(not StyleB.applies(Rig.new({"frame": "male", "hair": "hair_ponytail"}.merged(
+	_check(not StyleB.applies(Rig.new({"frame": "male", "hair": "retired_fixture_hair"}.merged(
 		Catalog.clothing_parts("shirt_pilot")))._profile_look())
 		and not StyleB.applies(Rig.new({"frame": "female"})._profile_look())
 		and not StyleB.applies({}), "Retired or unfitted pieces keep the authored atlas")
@@ -226,7 +222,6 @@ func _check_stand_in_hat() -> void:
 func _check_prone_ground_pose() -> void:
 	for gear: Dictionary in [
 		{"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"},
-		{"outfit": "outfit_female_courier", "weapon": "weapon_fruit"},
 		{"frame": "male", "hat": "hat_aviator", "weapon": "weapon_lightning"},
 	]:
 		var rig := BattleRig.new(gear, Color.WHITE)
@@ -302,7 +297,6 @@ func _check_idle_and_hit():
 		"The idle loop shakes the head once, within %.2f s" % BattleRig.IDLE_SHAKE_TIME)
 	for gear: Dictionary in [
 		{"outfit": "outfit_male_pilot", "weapon": "weapon_cannon"},
-		{"outfit": "outfit_female_courier", "weapon": "weapon_fruit"},
 	]:
 		var rig := BattleRig.new(gear, Color.WHITE)
 		rig.advance_ground(1.0 / 60.0, true, 0.0)
@@ -653,7 +647,6 @@ func _check_layers() -> void:
 				continue
 			_check(not Catalog.local_points(option.appearance_id, "hair_cover").is_empty(),
 				"%s declares where it cuts the hair" % option.appearance_id)
-	_check(Catalog.layers("hair_ponytail").has("back"), "The ponytail hangs behind the head")
 	_check(Catalog.layers("base_body").has("arm"), "The weapon arm is cut from the body")
 	for option: Dictionary in Catalog.options("outfit"):
 		if _b_only(option):
@@ -667,7 +660,6 @@ func _check_layers() -> void:
 		var neck := Catalog.anchor(part, "neck")
 		_check(idle.arm == idle.body and shot.arm != shot.body and (shot.head * neck).is_equal_approx(shot.body * neck),
 			"%s rests both arms and keeps the neck joined when aiming" % part)
-	_check(Catalog.layers("outfit_female_scout").has("back"), "The scout ponytail can move on its own")
 
 
 func _check_hair_under_hats() -> void:
@@ -690,7 +682,7 @@ func _check_hair_under_hats() -> void:
 
 
 func _check_weapon_poses() -> void:
-	var rig := Rig.new({"weapon": "weapon_lightning", "shirt": "shirt_commander"})
+	var rig := Rig.new({"weapon": "weapon_lightning", "shirt": "shirt_pilot"})
 	var idle := rig.pose(Vector2.ZERO)
 	var aiming := rig.pose(Vector2.ZERO, -1.0, 60.0, 1.0, {"aiming": true})
 	_check(idle.weapon_art.is_empty() and idle.arm == idle.body
@@ -723,7 +715,7 @@ func _check_weapon_poses() -> void:
 func _check_poses() -> void:
 	var canvas := Node2D.new()
 	root.add_child(canvas)
-	var loadouts := [Catalog.starter(), Catalog.starter(1), {"hair": "hair_ponytail", "hat": "hat_aviator"}, {}]
+	var loadouts := [Catalog.starter(), Catalog.starter(1), {"hair": "hair_swept", "hat": "hat_aviator"}, {}]
 	var poses := [
 		[{}, "", true], [{"aiming": true, "charging": true, "charge": 1.0}, "", true],
 		[{}, "fire", true], [{}, "hit", true],

@@ -28,6 +28,7 @@ func _run() -> void:
 	_check_stones_and_enhance()
 	_check_bag()
 	_check_panel()
+	_check_archived_record()
 	for path in [Profile.PATH, Profile.BACKUP]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
@@ -41,6 +42,26 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		failed = true
 		push_error(message)
+
+
+## SD-11 MB-22 A3: an id the catalog no longer defines stands for an archived item (tests never name a real
+## archived id). Its record stays in the profile with its instance, but no list shows it and no slot wears it.
+func _check_archived_record() -> void:
+	var id := "retired_fixture_hat"
+	_check(Profile.update(func(data: Dictionary) -> Error:
+		data.items.append({"instance_id": "retired-fixture", "item_id": id})
+		for saved in data.loadouts:
+			if saved is Dictionary and saved.get("id") == data.active_loadout_id and saved.get("slots") is Dictionary:
+				saved.slots.hat = "retired-fixture"
+		return OK) == OK, "A profile can hold a record the catalog no longer defines")
+	var profile := Profile.load_profile()
+	_check(Profile.item_record(profile, id).get("instance_id") == "retired-fixture" and Profile.owned_count(profile, id) == 1,
+		"An archived record keeps its instance after loading")
+	_check(not Profile.loadout(profile).has("hat"), "A slot that wore an archived item falls back to empty")
+	_check(Admin.bag_entries(profile).all(func(entry: Dictionary) -> bool: return entry.id != id)
+		and id not in Admin.forgeable_items(profile)
+		and Admin.catalog_entries().all(func(entry: Dictionary) -> bool: return entry.id != id),
+		"The admin bag, the send list and the Workshop list skip an archived item")
 
 
 func _admin_entries() -> int:
@@ -128,7 +149,9 @@ func _check_bag() -> void:
 	_check(catalog.size() > 60 and ids.has("hat_captain") and ids.has("stone_luck_5") and ids.has("charm_protect")
 		and ids.has("card_gender") and ids.has("outfit_male_pilot") and ids.has("piece_outfit_male_pilot_pants"),
 		"The send list holds equipment, Set pieces, stones, charms, boxes and cards")
-	_check(ids.size() == ids.duplicate().size() and not ids.has("hat_scout"), "Hidden items stay out of the send list")
+	# Archived items (SD-11 MB-22 A3) left the catalog, so every gear entry must resolve to a catalog item.
+	_check(ids.size() == ids.duplicate().size() and catalog.all(func(entry: Dictionary) -> bool:
+		return entry.kind == "stack" or not Catalog.item(entry.id).is_empty()), "Hidden items stay out of the send list")
 	_check(Admin.group_of("hat_captain") == "Mũ" and Admin.group_of("stone_luck_2") == "Đá"
 		and Admin.group_of("charm_protect") == "Bùa" and Admin.group_of("box_lucky") == "Hòm"
 		and Admin.group_of("card_gender") == "Thẻ" and Admin.group_of("nope") == "", "Items sort into filter groups")

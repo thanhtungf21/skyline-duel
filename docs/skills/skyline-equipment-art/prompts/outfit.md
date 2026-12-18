@@ -66,7 +66,7 @@ Chụp bản render hiện tại đúng tư thế đó, tìm nguyên nhân, đ�
 
 Sau khi preview được duyệt:
 
-1. Ảnh vào `art/equipment/` (cùng sheet `outfits_male.png` hoặc `outfits_female.png`, hoặc tệp riêng như `outfit_male_pilot_battle.png`).
+1. Ảnh vào `art/equipment/` (cùng sheet `outfits_male.png`, hoặc tệp riêng như `outfit_male_pilot_battle.png`). Tờ `outfits_female.png` đã vào lưu trữ ở SD-11 MB-22 A3, không thêm ảnh vào đó.
 2. Mục `art` trong `equipment/catalog.json`: sao một áo cùng bộ làm khuôn, đổi `region`, `anchor`, `scale`, `neck`, `shoulder`, `hand`, `pivot` và các đa giác `back`, `head`, `arm`, `far_arm`. Đo `anchor` theo [công thức trong skill](../SKILL.md#đặt-món-theo-mẫu-thiết-kế).
 3. Món trong nhóm `shirt`, và `offers` nếu bán ở cửa hàng. Nếu áo thuộc Set gồm nhiều mảnh, kiểm tra `Wardrobe.parts` ở `equipment/wardrobe_art.gd`.
 4. `ARMOR_KITS` trong `equipment/catalog.gd` và `SETS` trong `equipment/profile_avatar_art.gd` khi áo cần ánh xạ sang bộ nhân vật.

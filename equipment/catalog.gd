@@ -15,9 +15,6 @@ const SHEETS := {
 	"hair": preload("res://art/equipment/hair.png"),
 	"faces": preload("res://art/equipment/faces.png"),
 	"outfits_male": preload("res://art/equipment/outfits_male.png"),
-	"outfits_female": preload("res://art/equipment/outfits_female.png"),
-	"courier_front": preload("res://art/equipment/courier_front.png"),
-	"profile_front": preload("res://art/equipment/profile/atlas-chinh-dien.png"),
 	"brick": preload("res://art/equipment/arsenal/brick.png"),
 	"minotaur": preload("res://art/equipment/arsenal/minotaur.png"),
 	"boomerang": preload("res://art/equipment/arsenal/boomerang.png"),
@@ -39,10 +36,6 @@ const DIAGONAL_ICONS := {
 	"weapon_dart": preload("res://art/equipment/arsenal/icons/dart.png"),
 }
 const DEMO_DEFAULT_WEAPON := "weapon_lightning"
-const HIDDEN_HATS := ["hat_scout", "hat_compass"]
-## Sets that miss the Set requirements (docs/plan/sd-11-equipment.md#đạo-cụ-bộ-mặc-và-set): they still
-## draw the old atlas body and bring no head of their own. Hidden for rework; owned copies stay saved.
-const HIDDEN_SETS := ["outfit_male_captain", "outfit_male_scout"]
 ## Models with a style B head: both since MB-6 (shared body B, female face F2 and hair T1).
 static var PLAYABLE_FRAMES: Array[String] = ["male", "female"]
 const GENDER_NAMES := {"male": "Nam", "female": "Nữ"}
@@ -52,9 +45,7 @@ const QUEST_ITEMS := {
 	"quest_cloud_dispatch": {"name": "Thư Bến Mây", "kind": "quest", "slot_type": "material",
 		"group": "quest", "effect": "Vật phẩm được giao trong nhiệm vụ Bến Mây."},
 }
-const ARMOR_KITS := {"shirt_pilot": "outfit_male_pilot", "shirt_scout": "outfit_male_captain",
-	"shirt_quilt": "outfit_male_mechanic", "shirt_utility": "outfit_male_scout",
-	"shirt_commander": "outfit_male_captain"}
+const ARMOR_KITS := {"shirt_pilot": "outfit_male_pilot"}
 ## Gear stats a loadout can add up. guard is Hộ giáp (SD-16): shown, counted in Lực chiến and cuts damage in the match.
 const STAT_KEYS := ["attack", "defence", "agility", "luck", "max_hp", "guard"]
 ## Cut keys an art entry may declare, as polygons in sheet pixels. Each cut becomes its own
@@ -163,9 +154,9 @@ static func visible_art(loadout: Dictionary, slot: String) -> String:
 	return "" if avatar_only else definition.get("appearance_id", "")
 
 
+## An id the catalog no longer defines (archived in SD-11 MB-22 A3) has no slot, so it is never wearable;
+## its record stays in the profile.
 static func can_equip(id: String) -> bool:
-	if id in HIDDEN_HATS or id in HIDDEN_SETS:
-		return false
 	if item(id).get("avatar_only", false):
 		return true
 	match item(id).get("slot_type", ""):
@@ -412,7 +403,7 @@ static func skeleton_anchor(name: String) -> Vector2:
 
 
 ## The attach rule of a part: {"bone": String, "anchor": String}. Parts are matched by their
-## slot prefix, so "hat_scout" follows the "hat" rule and "face_hurt" the "face" rule.
+## slot prefix, so "hat_aviator" follows the "hat" rule and "face_hurt" the "face" rule.
 static func attach_rule(part: String) -> Dictionary:
 	var rules: Dictionary = DATA.data.skeleton.slots
 	if rules.has(part):

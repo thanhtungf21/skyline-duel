@@ -34,7 +34,7 @@ func _run() -> void:
 	menu.open("bag")
 	menu.browser.show_owned("outfit_male_pilot")
 	await _both("01-tui-set")
-	menu.browser.show_owned("shirt_utility")
+	menu.browser.show_owned("shirt_pilot")
 	await _both("02-tui-ao")
 	menu.open("shop")
 	await _both("03-cua-hang-noi-bat")

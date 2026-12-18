@@ -13,3 +13,4 @@ Code, dữ liệu catalog, test, kịch bản chụp và công cụ bị thay nh
 
 | Thư mục | Nội dung | Ngày | Lý do |
 | --- | --- | --- | --- |
+| [`avatar-cu/a3/`](avatar-cu/a3/README.md) | 21 món avatar và 34 mảnh Set: đoạn catalog, code, ca test, sáu kịch bản chụp. Ảnh ở `art/archive/avatar-cu/a3/` | 2026-12-18 | SD-11 MB-22 A3: món ẩn hoặc lệch chuẩn chibi v2, không vẽ lại (Q2, Q3) |

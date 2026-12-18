@@ -23,13 +23,11 @@ void fragment() {
 	COLOR = vec4(ratio, size.x, size.y, color.a > 0.5 ? 1.0 : 0.0);
 }
 """
-const OUTFITS := ["outfit_male_pilot", "outfit_male_scout", "outfit_male_courier", "outfit_male_mechanic",
-	"outfit_male_captain", "outfit_male_wind_ninja", "outfit_female_pilot", "outfit_female_scout",
-	"outfit_female_courier", "outfit_female_mechanic", "outfit_female_captain"]
-const HATS := ["hat_cloud_cap", "hat_scout", "hat_compass", "hat_aviator", "hat_captain", "hat_chieftain"]
-const HAIRS := ["hair_short", "hair_ponytail", "hair_tousled", "hair_bob", "hair_swept", "hair_silver"]
-const GLASSES := ["glasses_round", "glasses_angular", "glasses_oval", "glasses_gala", "glasses_red",
-	"glasses_lam", "glasses_mist"]
+# Items archived in SD-11 MB-22 A3 left these lists; measurements before then covered them too.
+const OUTFITS := ["outfit_male_pilot", "outfit_male_wind_ninja"]
+const HATS := ["hat_cloud_cap", "hat_aviator", "hat_captain", "hat_chieftain"]
+const HAIRS := ["hair_short", "hair_tousled", "hair_bob", "hair_swept"]
+const GLASSES := ["glasses_round", "glasses_gala", "glasses_lam"]
 const WEAPONS := ["weapon_brick", "weapon_grenade", "weapon_cannon", "weapon_dart", "weapon_medicine", "weapon_arsenal",
 	"weapon_lightning", "weapon_tv", "weapon_fruit"]
 const BAG_SCALE := 3.88

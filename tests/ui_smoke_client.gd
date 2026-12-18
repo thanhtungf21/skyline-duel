@@ -1529,6 +1529,9 @@ func _check_wardrobe_tabs(browser: Control) -> void:
 	await _mouse_click(browser.bag_tabs.props.get_global_rect().get_center())
 	_check(browser.visible_ids.has(Stones.key("enhance", 1)) and not browser.visible_ids.has("prop_0")
 		and browser.draft.weapon == "weapon_cannon", "The Props tab contains owned stones and retains the draft")
+	# Battle items (Băng, Kích nộ, +1…) are bought in the Room and used in a match, never kept in the Bag.
+	_check(Array(browser.visible_ids).all(func(id: String) -> bool: return not id.begins_with("preview_")),
+		"The Props tab holds no battle items")
 	browser.show_owned(Stones.key("enhance", 1))
 	_check(browser.detail_name.text == "Đá cường hóa cấp 1" and browser.detail_action.text == "Mở Xưởng",
 		"Stone details open the correct service")

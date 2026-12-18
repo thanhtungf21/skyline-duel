@@ -91,11 +91,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-18 · SD-02 · Túi bỏ đạo cụ trận** — Người dùng chốt: đạo cụ trận (Băng, Kích nộ, Hồi máu, Ẩn thân…) không liên quan Túi ngoài client. Gỡ thư viện thẻ ở tab Đạo cụ, xóa `ui/combat_item_gallery.gd` và test, cờ `design_items`. Nhánh `sd-02/tui-bo-dao-cu-tran` đã merge vào `dev`.
 - **2026-12-18 · SD-11 · MB-22 · R0/R1/A3** — R0 tích hợp, A1 xong. R1 cổng A duyệt, chờ Codex cổng B. A3 lưu trữ 21 món, 36 test đạt. [Bàn giao](captures/2026-12-18/chibi-v2-rework/out/BAN-GIAO.md)
 - **2026-12-17 · SD-11 · MB-22 · SK1, NV1 và phạm vi NV2** — Đo lại neo SK1 trên NV0e V3 và trình [concept NV1](captures/2026-12-17/chibi-v2/out/nv1/GHI-CHU-CONG-A.md). Cả hai bộ đã duyệt cổng A và B hướng A. Đã tích hợp bảy món, kiểm mặc/tháo, hồ sơ và chụp [ba màn Godot ở hai cỡ](captures/2026-12-17/chibi-v2/out/nv1/cong-b/GHI-CHU-CONG-B.md#bản-tích-hợp). Hủy 12 bản vẽ thân NV2a, chỉ dùng skeleton đen T3r.
 - **2026-12-17 · SD-11 · MB-22 · Rà NV0e v2, lộ trình avatar trước, ảnh duyệt** — Rà NV0e vòng 2 (đạt sọ, tròng sáng, ghép thuần; còn tròng phẳng, mày, tai, mép tay) → brief vá [vòng 3](captures/2026-12-17/chibi-v2/NV0e-V3-BRIEF.md) trên bộ cân tay, Codex đang làm (`out/nv0e-v3/`). NV2a thân duyệt; đầu xám theo concept B (`nv2/dung-dau-xam.py`). Chốt lộ trình: avatar trước, ingame dừng ở dummy, dummy cần thêm hai mức cỡ (0,85; đầu 0,85 + thân 0,72). 16 ảnh vào `screenshots/sd-11/chibi-v2/`. Merge `dev`. Tiếp: rà NV0e v3, đo neo SK1, NV1; người dùng chọn cỡ trận. [Lộ trình](docs/design/chibi-v2.md#lộ-trình) · [Ảnh](docs/design/chibi-v2.md#ảnh-duyệt-và-rà)
 - **2026-12-17 · SD-11 · MB-22 · Dummy NV2** — Dựng khối đen bằng khớp T3r, thay rig trong kịch bản chụp Arena và đo sáu dáng trên hai sân. [Kết quả](docs/design/chibi-v2.md#dummy-trận-nv2)
-- **2026-12-17 · SD-11 · MB-22 · NV0e vòng 3** — Vá tròng, mép tay nữ và vết cắt khi ẩn tóc trên bộ V2 cân tay. Số đo tròng đạt brief; ghép độc lập khớp PNG. Người dùng duyệt cổng A; lỗi nhỏ dọn gộp khi làm NV1 hoặc NV2b. Tiếp: đo neo đầu SK1, NV1. [Bản trình](captures/2026-12-17/chibi-v2/out/nv0e-v3/GHI-CHU-CONG-A.md)
 
 ## Duy trì bộ nhớ
 

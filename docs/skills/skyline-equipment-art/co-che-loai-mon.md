@@ -8,7 +8,7 @@ Nguồn luật: [chibi-v2.md · Quyết định đã chốt](../../design/chibi-
 
 - **Luật lấy từ tài liệu thiết kế, không lấy từ code.** Code ngoài trận đang có nhiều cầu nối tạm (`Nv1.layers`, rig Model B trong trận, `under_hat`…). Cách code đang vẽ một món **không phải** cơ chế đã chốt.
 - Tài liệu chưa nói rõ thì hỏi người dùng trước khi viết brief. Không tự suy ra từ code hay từ món khác.
-- Mẫu prompt theo loại món: [Áo](prompts/outfit.md), [món ở đầu](prompts/accessory.md), [khóa phong cách](prompts/style-lock.md). Set chưa có mẫu riêng; dùng [thiết kế Set](../../design/set-idol-va-chien-tuong.md) và brief Set đã duyệt làm mẫu.
+- Mẫu prompt theo loại món: [Áo](prompts/outfit.md), [món ở đầu](prompts/accessory.md), [khóa phong cách](prompts/style-lock.md). Set chưa có mẫu riêng; dùng [thiết kế Set](../../design/set-idol-va-cau-thu.md) và brief Set đã duyệt làm mẫu.
 
 ## Bảng cơ chế
 
@@ -20,7 +20,7 @@ Nguồn luật: [chibi-v2.md · Quyết định đã chốt](../../design/chibi-
 | **Kính** | Một PNG dùng chung | Có: cầu kính, đỉnh tai | Không | Có | Phối với nón rộng nhất, cả hai khung | Gọng dưới 18 px; che quá 20% tròng (kính trong) |
 | **Mặt** | Biểu cảm, trang trí mặt | Có: hộp biểu cảm | Theo khung | **Không hiện** | Cả hai khung | Không vẽ bản trận, không vẽ góc nghiêng |
 | **Mắt** | Tròng xám để nhuộm, mày lớp riêng | Có: tâm tròng | Theo khung | Có | Cả hai khung, bản nhuộm | Hai màu Mắt gần nhau |
-| **Set** | **Một nhân vật trọn vẹn vẽ riêng**: đầu, mặt, mắt, tóc, trang phục, đạo cụ, dáng, tỉ lệ. Không tháo lẻ được | **Không.** Chỉ giữ canvas 1200 × 1800, đế y1560, chiều cao gần bộ mặc định | **Không.** Set nữ luôn hiện nữ, kể cả tài khoản nam | **Bộ sprite riêng thiết kế theo concept avatar**, vẫn theo rig, hitbox, điểm cầm, điểm phóng của skeleton trận | Chỉ một bản ghép đúng giới của Set, cạnh bộ mặc định cùng giới để so chiều cao, thu nhỏ | Không ghép lên đầu, mặt NV0e của người chơi. **Không trình bản ghép lên khung giới kia** |
+| **Set** | **Một nhân vật trọn vẹn vẽ riêng**: đầu, mặt, mắt, tóc, trang phục, đạo cụ, dáng, tỉ lệ. Không tháo lẻ được | **Không.** Đầu và thân không cần giữ bố cục đứng: đầu được dời, nghiêng, xoay theo dáng (nhảy, sút…). Chỉ giữ canvas 1200 × 1800, hình trong x 20–1180 và y 20–1580, điểm chạm đất y1560, cỡ đầu bằng bộ mặc định ±10%. Vẽ một lớp trọn `set.png` | **Không.** Set nữ luôn hiện nữ, kể cả tài khoản nam | **Bộ sprite riêng thiết kế theo concept avatar**, vẫn theo rig, hitbox, điểm cầm, điểm phóng của skeleton trận | `set.png`, hai phương án dáng, so với bộ mặc định cùng giới và Set đã duyệt, tờ biên và cỡ đầu, thu nhỏ | Không ghép lên đầu, mặt NV0e của người chơi. **Không trình bản ghép lên khung giới kia** |
 | **Vũ khí** | Không hiện ở avatar | — | — | Có, theo rig cầm | Theo [mẫu vũ khí](prompts/weapon.md), cổng A chia A1 dáng, A2 cơ chế | — |
 
 Khi mặc Set: avatar chỉ vẽ Set, Vũ khí và Cánh, các ô khác bị ẩn nhưng vẫn lưu và tính chỉ số (DDTank41, [chibi-v2.md](../../design/chibi-v2.md)). Ô Cánh chưa có trong catalog.

@@ -1,14 +1,14 @@
-# Set Idol Sân Khấu và Set Chiến Tướng
+# Set Idol Sân Khấu và Set Cầu Thủ
 
 SD-11 · 2026-12-18 · **Đã chốt hướng, chờ tên, giá và concept.** Thay Set Phi công bằng hai Set mới. Chưa vẽ, chưa sửa `art/`, `catalog.json` hay mã.
 
 Set khác hẳn Áo, Nón, Tóc, Kính. **Set là một nhân vật trọn vẹn, thay hoàn toàn giao diện** (người dùng chốt 2026-12-18):
 
-- **Avatar:** một hình nhân vật hoàn chỉnh vẽ riêng: đầu, mặt, mắt, tóc, trang phục, đạo cụ, dáng và tỉ lệ. **Không theo khung mẫu** NV0e V3, A1 hay neo đầu. Không tách được từng món, như một bộ Tay đua lắp sẵn mà không tháo lẻ được.
+- **Avatar:** một hình nhân vật hoàn chỉnh vẽ riêng: đầu, mặt, mắt, tóc, trang phục, đạo cụ, dáng và tỉ lệ. **Không theo khung mẫu** NV0e V3, A1 hay neo đầu: đầu và thân không cần giữ bố cục đứng, đầu được dời, nghiêng, xoay theo dáng. Chỉ giữ canvas 1200 × 1800, điểm chạm đất y1560 và cỡ đầu bằng bộ mặc định ±10%. Không tách được từng món, như một bộ Tay đua lắp sẵn mà không tháo lẻ được.
 - **Không phụ thuộc khung người chơi.** Mặc Set Idol trên tài khoản nam vẫn hiện đúng idol nữ. Mặt, Mắt, Tóc, Nón, Kính, Áo của người chơi bị ẩn hết.
 - **Trong trận:** thiết kế riêng theo concept avatar đã duyệt, bộ sprite riêng. Luật trận vẫn giữ: rig, hitbox, điểm cầm vũ khí, điểm phóng theo skeleton trận MB-23 (khung xương trận là luật chơi, không đổi theo Set).
 - Đồ đang mặc bên dưới vẫn được lưu và vẫn tính chỉ số. Tháo Set thì thấy lại đồ cũ.
-- Vũ khí vẫn hiện trong trận. Đạo cụ cầm của Set (micro, thương) chỉ ở avatar.
+- Vũ khí vẫn hiện trong trận. Đạo cụ cầm của Set (micro, bóng) chỉ ở avatar.
 
 Cách dùng giống Set của DDTank41: thay vì phối từng món cho đẹp, người chơi mặc một Set để có avatar và hình trong trận cố định, đồng bộ. Bên dưới vẫn mặc món nào cũng được để lấy chỉ số.
 
@@ -41,27 +41,28 @@ Tên tạm. Mã đề xuất `set_stage_idol`.
 | Bảng màu | Trắng ngà, đen, bạc, tím pastel, điểm vàng |
 | Hình trong trận | Mái tóc bạch kim, headset và áo khoác trắng vai độn. Bỏ kim sa |
 
-## 3. Set Chiến Tướng
+## 3. Set Cầu Thủ
 
-Tên tạm. Mã đề xuất `set_war_general`.
+Tên tạm. Mã đề xuất `set_soccer_striker`. Thay Chiến Tướng (người dùng chốt 2026-12-18). Chiến Tướng gác lại; concept vòng 1 ở `captures/2026-12-18/set-idol-chien-tuong/out/set_war_general/`.
 
-**Ý tưởng.** Đại tướng thời Trung Hoa cổ, giáp vảy và áo choàng. Thiết kế cho khung nam. Thiết kế gốc, không dựa trên nhân vật lịch sử hay văn học cụ thể (Quan Vũ, Lữ Bố, Triệu Vân…). Không giống tạo hình của game hay phim có sẵn. Không chữ Hán, không cờ hiệu thật.
+**Ý tưởng.** Nam tiền đạo trẻ đang tung cú sút. Thiết kế gốc, không giống cầu thủ, câu lạc bộ, đội tuyển hay áo đấu thật nào. Không số áo, không tên, không chữ, không logo, không nhà tài trợ.
 
 | Phần | Đề xuất |
 | --- | --- |
-| Đầu | Mũ trụ đồng, chóp nhọn gắn tua đỏ, hai tấm che tai. Tóc đen buộc gọn dưới mũ |
-| Thân | Giáp vảy ánh đồng trên áo bào đỏ thẫm. Hộ tâm kính tròn trước ngực, giáp vai hình đầu thú |
-| Lưng | Áo choàng đỏ ngắn tới thắt lưng. Không dài hơn vì vũ khí đeo sau lưng (bài học ở [Nhẫn Giả Gió](set-nhan-gia-gio.md#ảnh-trong-game)) |
-| Dưới | Váy giáp chia mảnh, ủng đen viền đồng |
-| Đạo cụ avatar | Thương cán đỏ hoặc kích dựng bên cạnh. Chỉ ở avatar |
-| Bảng màu | Đỏ thẫm, đồng, đen, điểm vàng |
-| Hình trong trận | Mũ trụ có tua đỏ, giáp đồng, áo choàng đỏ ngắn. Bỏ hoa văn vảy chi tiết |
+| Tóc | Nâu hạt dẻ ngắn, mái dựng bay về sau, băng đô thể thao trắng |
+| Mặt | Mày chau, mắt quyết tâm, miệng mở như đang hô |
+| Áo đấu | Xanh lam, hai sọc trắng chéo, cổ tròn và viền tay trắng, băng đội trưởng vàng trơn |
+| Dưới | Quần short trắng viền xanh lam, tất cao xanh lam, giày đá bóng cam đậm |
+| Đạo cụ avatar | Quả bóng trắng mảng ngũ giác đen |
+| Dáng | Đang sút. Hai phương án: chạm bóng (chân sút ra trước) hoặc lấy đà (chân sút kéo ra sau) |
+| Bảng màu | Xanh lam, trắng, cam đậm, điểm vàng |
+| Hình trong trận | Áo xanh sọc trắng, quần trắng, giày cam. Không có bóng |
 
 ## 4. Phần cần vẽ cho mỗi Set
 
 | Phần | Bám theo | Trạng thái |
 | --- | --- | --- |
-| Avatar chính diện | Hình trọn tự do. Chỉ giữ canvas, đường đế và chiều cao gần bộ mặc định để đứng cạnh người khác trong Phòng | Làm được ngay |
+| Avatar | Hình trọn tự do theo dáng, một lớp `set.png`. Chỉ giữ canvas, điểm chạm đất y1560 và cỡ đầu bằng bộ mặc định ±10% để đứng cạnh người khác trong Phòng | Làm được ngay |
 | Icon Túi và Cửa hàng | Ghép từ avatar, 192 × 192 | Theo avatar |
 | Hình trận riêng theo concept (đứng, nằm chờ, bò, cầm, đầu nhìn ngang) | Skeleton trận chibi v2 của MB-23 | **Chờ MB-23 D2 chốt skeleton.** Vẽ theo thân Model B cũ thì phải vẽ lại |
 
@@ -74,15 +75,15 @@ Người dùng chốt 2026-12-18:
 | Điểm | Quyết định |
 | --- | --- |
 | Gỡ Set Phi công | Rút khỏi Cửa hàng (`offers`). Hồ sơ đã sở hữu vẫn giữ món. Thân trận mặc định, Áo và Mũ Phi công lẻ giữ nguyên |
-| Giới | Idol là nhân vật nữ, Chiến Tướng là nhân vật nam. Hình Set không đổi theo khung người chơi |
+| Giới | Idol là nhân vật nữ, Cầu Thủ là nhân vật nam. Hình Set không đổi theo khung người chơi |
 | Thứ tự | Đợt 1: concept, avatar và icon cho cả hai Set. Đợt 2: hình trận sau khi MB-23 chốt skeleton |
 | Chỉ số và hiệu ứng | Chỉ đổi hình, cộng chỉ số ít như món trang trí. Ô `outfit` trong `slot_stats` đã cộng 5 Công, 5 Thủ, 5 Nhanh, 5 May, bằng Tóc và Kính, nên không cần luật mới. Không hiệu ứng riêng |
 
 Còn mở:
 
-1. **Tên hiển thị.** Tên tạm "Idol Sân Khấu", "Chiến Tướng".
+1. **Tên hiển thị.** Tên tạm "Idol Sân Khấu", "Cầu Thủ".
 2. **Giá và nguồn.** Đề xuất bán ở Cửa hàng mục Trang phục, 320 như Nhẫn Giả Gió, không hạn dùng.
-3. **Đạo cụ cầm ở avatar.** Idol: cầm micro (duyệt cổng A 2026-12-18). Chiến Tướng: chọn ở cổng A.
+3. **Đạo cụ cầm ở avatar.** Idol: cầm micro (duyệt cổng A 2026-12-18). Cầu Thủ: bóng, dáng chọn ở cổng A.
 4. **Bảng màu và chi tiết** ở mục 2 và 3: người dùng duyệt qua concept cổng A.
 
 ## 6. Tiêu chí nghiệm thu
@@ -90,7 +91,7 @@ Còn mở:
 1. Qua đủ [hai cổng duyệt](../workflow/asset-requests.md#hai-cổng-duyệt-concept-trước-ingame-sau) cho avatar và cho hình trận.
 2. Mặc vào che hết Áo, Nón, Tóc, Kính, Mặt, Mắt. Tháo ra thấy lại đúng bộ đã lưu.
 3. Mặc được ở cả khung nam và nữ. Cánh vẫn hiện sau Set.
-4. Chín vũ khí đeo, rút và bắn được, hai hướng, tay chạm đúng chỗ cầm. Áo choàng và tóc không che vũ khí đeo sau lưng.
+4. Chín vũ khí đeo, rút và bắn được, hai hướng, tay chạm đúng chỗ cầm. Tóc và trang phục không che vũ khí đeo sau lưng.
 5. Nhận ra từng Set ở 960 × 540 và 640 × 360 trong trận.
 6. Set Phi công không còn ở Cửa hàng và Túi. Thân trận mặc định không đổi.
 7. Chạy `tests/avatar_stage.gd`, `tests/avatar_layers.gd`, `tests/ui_smoke_client.gd`, `tests/ui_smoke_battle.gd --fixed-fps 60`.

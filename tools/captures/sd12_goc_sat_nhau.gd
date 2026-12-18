@@ -1,6 +1,6 @@
 extends SceneTree
 
-## SD-12 playtest 2026-12-15 and 2026-12-17: the aim gauge stays on the shooter. Puts the seat on turn on
+## SD-12 playtest 2026-12-15, 2026-12-17 and 2026-12-18: the aim gauge is fixed to the shooter. Puts the seat on turn on
 ## the roof, walks the other seat past it in 4 px steps for both facings, prints where the arc pivot and
 ## the label land (relative to the feet) and saves frames at a few gaps, then on the steepest slopes of
 ## the map (960×540 and 640×360, plus a 2× crop around the shooter).
@@ -50,7 +50,7 @@ func _scan(facing: float) -> void:
 		_place(gap, facing)
 		arena.camera_center = arena._clamp_center(arena._camera_target())
 		var feet: Vector2 = arena.rigs[seat].visual_feet(arena._feet(seat))
-		var layout: Dictionary = arena._aim_gauge_layout(seat, feet, facing, arena.view_rect())
+		var layout: Dictionary = arena._aim_gauge_layout(seat, feet, facing)
 		var pivot: Vector2 = layout.pivot - feet
 		var label: Vector2 = layout.label - feet
 		line += "%d:%d,%d/%d,%d  " % [gap, pivot.x, pivot.y, label.x, label.y]

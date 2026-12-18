@@ -92,11 +92,11 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 
 ## Làm gần đây
 
+- **2026-12-18 · SD-15 · Lưới bảng chỉ số Túi và thẻ Nhân vật** — Nhánh `sd-15/chi-so-luoi` (worktree `../skyline-duel-chiso`). Phương án A: giữ bố cục Gunny, nhãn một dòng căn trái, ô số 42 px, thanh có nhãn trong, Lực chiến ô vàng, xem trước bằng ô tô màu + ▲/▼, thẻ Nhân vật cùng tên và có Lực chiến. `ui_smoke_client` đạt. Người dùng duyệt ảnh và cho commit 2026-12-18; chưa push, chưa merge. [F6](docs/plan/sd-15-bag-info-ui.md#f6--lưới-bảng-chỉ-số-và-lực-chiến-2026-12-18)
 - **2026-12-18 · SD-11 · Mẫu prompt trang bị theo chibi v2** — Nhánh `sd-11/v2-prompt-chuan`. Khóa phong cách, mẫu Áo, mẫu Tóc/Nón/Kính, skill trang bị, mẫu brief, quy trình yêu cầu trỏ về [quy chuẩn chibi v2](docs/design/chibi-v2-quy-chuan.md); Model B chỉ còn cho vũ khí và hình trận tới MB-23. Người dùng hỏi về 3D: chưa chuyển, mở lại khi số món lên vài chục.
 - **2026-12-18 · SD-11 · MB-23 · Kế hoạch nhân vật trận** — Viết [kế hoạch](docs/plan/sd-11-mb23-nhan-vat-tran.md) C0–D6 và brief C0 (bản ngang, tỉ lệ trận, dáng trận; ba cổng A). Chưa đổi code.
 - **2026-12-18 · SD-02 · Túi bỏ đạo cụ trận** — Người dùng chốt: đạo cụ trận (Băng, Kích nộ, Hồi máu, Ẩn thân…) không liên quan Túi ngoài client. Gỡ thư viện thẻ ở tab Đạo cụ, xóa `ui/combat_item_gallery.gd` và test, cờ `design_items`. Nhánh `sd-02/tui-bo-dao-cu-tran` đã merge vào `dev`.
 - **2026-12-18 · SD-11 · MB-22 · A6 vào dev, R2 tích hợp** — A6 commit `1d8e433`, merge `dev` `4adfbb0`. R2 cổng B duyệt, tích hợp bốn món NV3 với lớp sau, mặt nạ nón; chụp Túi, Nhân vật, Phòng và tờ phối. R3 đã trình cổng A, chờ duyệt cả bảy món. [Tờ duyệt R3](captures/2026-12-18/chibi-v2-rework/out/r3/GHI-CHU-CONG-A.md) [Bàn giao](captures/2026-12-18/chibi-v2-rework/out/BAN-GIAO.md)
-- **2026-12-17 · SD-11 · MB-22 · SK1, NV1 và phạm vi NV2** — Đo lại neo SK1 trên NV0e V3 và trình [concept NV1](captures/2026-12-17/chibi-v2/out/nv1/GHI-CHU-CONG-A.md). Cả hai bộ đã duyệt cổng A và B hướng A. Đã tích hợp bảy món, kiểm mặc/tháo, hồ sơ và chụp [ba màn Godot ở hai cỡ](captures/2026-12-17/chibi-v2/out/nv1/cong-b/GHI-CHU-CONG-B.md#bản-tích-hợp). Hủy 12 bản vẽ thân NV2a, chỉ dùng skeleton đen T3r.
 
 ## Duy trì bộ nhớ
 

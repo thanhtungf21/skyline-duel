@@ -563,6 +563,24 @@ Ngày 2026-12-16, nhánh `sd-15/tui-theo-concept`. Người dùng thấy Túi Ph
 - `ui/hub.gd` (`fighter_hidden`), `battle/arena.gd`, `ui/match_hud.gd` (`configure(..., hidden)`), `ui/player_menu.gd`: gán `rig.hidden`.
 - Test: `tests/bag_hide_slots.gd` (mới), `tests/ui_smoke.gd` và `tests/combat_item_gallery.gd` theo tab mới. Kịch bản chụp `tools/captures/sd15_tui_ingame.gd` chụp ba tab, khối Ẩn và tooltip; bỏ `tools/captures/sd15_bag_info.gd` của Pha D.
 
+### F6 · Lưới bảng chỉ số và Lực chiến (2026-12-18)
+
+Người dùng báo bảng chỉ số trong Túi và thẻ Nhân vật lệch hàng, chữ không vừa khung, có chữ xuống dòng giữa chừng. Đã rà trên render 960 và 1600 px, rồi chọn phương án A: giữ bố cục Gunny và sắp lại lưới.
+
+**Lỗi đã thấy:** "Nhanh nhẹn" bị bẻ thành hai dòng nên hàng lệch đường chân chữ. Ô số rộng 36 px, số "280" đã chạm mép. Delta ▲/▼ đè lên viền ô và viền bảng. Nhãn căn phải nên mép trái lởm chởm. Lực chiến ghi tắt "LC:", ô xám, chữ 12 px nhỏ nhất bảng. Bên trái chữ 11 px, bên phải 10 px. Chữ ExtraBold còn bị đậm thêm 0,8 nên nhòe. Label thấp hơn chiều cao font tự giãn xuống dưới, nên số ngồi thấp trong ô. Thẻ Nhân vật dùng tên khác Túi (Công, Nhanh, May, HP tối đa), có Chí mạng nhưng thiếu Lực chiến, nhãn trông như nút.
+
+**Đã làm (`ui/equipment.gd`, `ui/player_menu.gd`):**
+
+- **Lưới đo trên Baloo ExtraBold.** Ở 11 px, "Nhanh nhẹn" rộng 59 px, "Giảm sát thương" rộng 80 px. Số 4 chữ số ở 13 px rộng 30 px. Mỗi ô gồm nhãn 60 px căn trái, một dòng, khe 4 px, rồi ô số 42×24 (`STAT_CAPTION_W`, `STAT_BOX`). Hai hàng chia đều chiều cao bảng. Vạch chia `PLATE_SPLIT` tính từ lưới.
+- **Bốn thanh bên phải:** nhãn nằm trong thanh, căn trái; số căn phải; cùng 11 px. Thanh cao 16 px, khe 3 px, cụm thanh căn giữa theo chiều dọc. Không còn cột nhãn riêng.
+- **Căn giữa theo chiều cao font thật** (`_cell_text`, `_center_y`): Label cao bằng một dòng của font và được đặt lùi lên cho cân. Chữ đậm thêm giảm còn 0,3.
+- **Lực chiến:** ghi đủ chữ, nhãn vàng viền nâu, ô vàng `POWER_FILL` rộng 83 px, số 14 px. Hàng EXP và Lực chiến cao 18 px, đáy ngang khối Ẩn (`POWER_ROW_Y`).
+- **Xem trước khi chọn món:** ô hiện tổng nếu mặc món đó, tô xanh hoặc đỏ (`UP_LIGHT`, `DOWN_LIGHT`), kèm ▲/▼ ở mép phải ô; số dịch sang trái chừa chỗ cho mũi tên (`_tint_preview`). Ô Lực chiến giữ số trắng và hiện bước "▲14" bên phải. Tooltip ghi "Nếu mặc: 38 → 280 (+242)" (`_preview_line`).
+- **Thẻ Nhân vật** dùng chung `Bag.TOTAL_STATS` và `Bag.DERIVED`. Có plaque Lực chiến vàng chữ nâu đứng đầu, rồi Sát thương, Giảm sát thương, Máu, Thể lực. Chí mạng chỉ còn trong tooltip May mắn, như Túi. Bốn ô chỉ số có nhãn chữ thường bên trái, số bên phải.
+- **Test `tests/ui_smoke_client.gd`:** tổng chỉ số so với bộ đang thử. Mọi nhãn một dòng và vừa khung. Thêm ca lưới: nhãn không chạm ô, mũi tên nằm trong ô, ô nằm trong bảng, nhãn và ô cùng tâm dọc. Thẻ Nhân vật so "Tấn công".
+
+Ảnh, đã duyệt 2026-12-18. Trước khi sửa: [bảng chỉ số](../../screenshots/sd-15/chi-so-luoi/01-truoc-bang-chi-so-1250.png), [thẻ Nhân vật](../../screenshots/sd-15/chi-so-luoi/02-truoc-the-nhan-vat-800.png). Sau khi sửa: [mặc định](../../screenshots/sd-15/chi-so-luoi/03-sau-bang-chi-so-1250.png), [đang chọn món](../../screenshots/sd-15/chi-so-luoi/04-sau-thu-do-1250.png), [đồ +12](../../screenshots/sd-15/chi-so-luoi/05-sau-cuong-hoa-12-1250.png), [thẻ Nhân vật](../../screenshots/sd-15/chi-so-luoi/06-sau-the-nhan-vat-1600.png).
+
 ## Kiểm tra cuối và tài liệu cần cập nhật
 
 - [x] `godot --headless --path . --script res://tests/ui_smoke.gd` đạt.

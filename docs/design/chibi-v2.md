@@ -123,6 +123,7 @@ Nhân vật, công trình Sảnh và khung HUD dùng **chung một ngôn ngữ n
 - Tủ đồ local cấp bảy món NV1 cho cả hồ sơ mới và hồ sơ cũ. Áo Tay đua dành cho nam. Áo Cổ động viên, Mặt Cười dán má và Mắt Xanh lam dành cho nữ. Tóc Undercut, Kính râm và Fullface dùng chung. Ô Mặt có sẵn được mở, ô Khác chuyển thành Mắt để giữ bố cục lưới. Fullface che Tóc, Mặt, Mắt, Kính khi hiển thị và giữ các món đã mặc trong hồ sơ.
 - Các món NV1 là ngoại hình avatar, không cộng chỉ số. Trang phục và phụ kiện Model B phối cùng NV1 dùng lại sprite cũ cho tới NV3. Khi vào trận, bộ hiển thị dùng rig Model B. Hai áo NV1 dùng tạo hình Phi công dự phòng trong trận. Vũ khí đọc từ hồ sơ như thường lệ.
 - Tiêu chí nghiệm thu gồm mặc, tháo, tải lại hồ sơ, thử Fullface với đủ bốn lớp, so cấu hình vũ khí và chụp ba màn ở 960 × 540 và 640 × 360. [Ảnh và kịch bản](../../captures/2026-12-17/chibi-v2/out/nv1/cong-b/GHI-CHU-CONG-B.md#bản-tích-hợp)
+- **Áo Phi công NV4 (A6, 2026-12-18).** `shirt_pilot` vẫn là đồ chỉ số và giữ rig Model B trong trận. Ngoài trận, `Nv1.NV_SHIRTS` vẽ lớp `male_pilot` hoặc `female_pilot` theo khung, kể cả mảnh áo của Set Phi công. Icon Túi và Cửa hàng là `pilot_icon` 192 × 192. Hồ sơ mới mặc lại bộ Phi công. Set Phi công và Nhẫn Giả Gió còn đi cầu nối thân Model B tới R4. [Cổng B](../../captures/2026-12-18/chibi-v2-rework/out/r1/shirt_pilot/ingame/GHI-CHU-INGAME.md)
 
 ## Dummy trận NV2
 

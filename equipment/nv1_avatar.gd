@@ -13,6 +13,10 @@ const HEAD_RECT := Rect2(389, 225, 422, 503)
 const LEGACY_COLLAR_Y := 728.0
 const LEGACY_WIDEN := 1.15
 const DEFAULT_IRIS := {"male": Color("#FF9F0F"), "female": Color("#06F5E0")}
+## Shirts that stay stat gear and keep their battle art but are redrawn for NV: item id → layer suffix,
+## drawn as `<frame>_<suffix>`. The Pilot set's shirt piece shares the Pilot shirt (SD-11 MB-22 A6, R1).
+const NV_SHIRTS := {"shirt_pilot": "pilot", "piece_outfit_male_pilot_shirt": "pilot"}
+const NV_SHIRT_ICONS := {"pilot": "pilot_icon"}
 
 static var _textures: Dictionary[String, Texture2D] = {}
 
@@ -25,7 +29,7 @@ static func texture(layer: String) -> Texture2D:
 
 ## Every front figure draws here (SD-11 MB-22 A2). An empty slot shows the NV0e base part: base body
 ## for Áo, base hair for Tóc, the default iris for Mắt, nothing for Mặt, Nón, Kính. Legacy Model B
-## shirts, Sets, hair, hats and glasses still bridge onto the SK1 canvas until NV3–NV5 redraw them.
+## Sets, hair, hats and glasses still bridge onto the SK1 canvas until NV3 and NV5 redraw them.
 static func draw(canvas: CanvasItem, feet: Vector2, scale_factor: float, gear: Dictionary,
 		items: Dictionary) -> void:
 	var scale := PIXEL * scale_factor
@@ -42,7 +46,7 @@ static func draw(canvas: CanvasItem, feet: Vector2, scale_factor: float, gear: D
 
 
 ## The draw order for one look, back to front, without drawing: `{"layer": name, "tint": color}`
-## for NV1 art, `{"legacy_body": index}` for an old body or Set, `{"legacy_head": slot, "index": i,
+## for NV1 art, `{"legacy_body": index}` for an old Set body, `{"legacy_head": slot, "index": i,
 ## "under_hat": bool}` for old hair, hat and glasses. `tests/avatar_stage.gd` checks it headless.
 static func layers(gear: Dictionary, items: Dictionary) -> Array[Dictionary]:
 	var order: Array[Dictionary] = []
@@ -66,8 +70,8 @@ static func layers(gear: Dictionary, items: Dictionary) -> Array[Dictionary]:
 		order.append({"layer": items.shirt.avatar_layer})
 	elif ProfileArt.SETS.has(set_id):
 		order.append({"legacy_body": ProfileArt.SETS[set_id]})
-	elif gear.has("shirt"):
-		order.append({"legacy_body": ProfileArt.kit_index(gear)})
+	elif NV_SHIRTS.has(gear.get("shirt", "")):
+		order.append({"layer": "%s_%s" % [frame, NV_SHIRTS[gear.shirt]]})
 	else:
 		order.append({"layer": frame + "_body"})
 	if not occluded.is_empty():
@@ -92,6 +96,11 @@ static func layers(gear: Dictionary, items: Dictionary) -> Array[Dictionary]:
 		order.append({"legacy_head": "hair", "index": hair, "under_hat": HeadLayers.flag("hat", hat, "hair_under_hat")})
 	order.append({"legacy_head": "hat", "index": hat})
 	return order
+
+
+## The bag and shop thumbnail of a redrawn stat shirt, or null for any other item.
+static func shirt_icon(item_id: String) -> Texture2D:
+	return texture(NV_SHIRT_ICONS[NV_SHIRTS[item_id]]) if NV_SHIRTS.has(item_id) else null
 
 
 static func _paint(canvas: CanvasItem, layer: String, tint := Color.WHITE) -> void:

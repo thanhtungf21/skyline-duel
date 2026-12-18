@@ -93,10 +93,10 @@ Chỉ ghi việc còn mở. Các bước đã xong tra bằng `git log -p -- MEM
 ## Làm gần đây
 
 - **2026-12-18 · SD-11 · MB-22 · A7 chân dung HUD** — Worktree `../skyline-duel-a7`, nhánh `sd-11/mb22-a7` từ `dev`, chưa commit. `ui/match_hud.gd`: `portrait_look`, `_draw_portrait` qua `Nv1.draw`, dải SK1 y170–780; bỏ nhãn P1/P2 ở hai ô cụm giữa (người dùng chốt), tên + vũ khí chỉ ở thẻ Đang bắn. Chờ người dùng duyệt ảnh `captures/2026-12-18/a7/`. `head_front` chưa lưu trữ được (StyleB, fit.json). [A7](docs/plan/sd-11-mb22-thay-avatar-cu.md#4-các-bước)
+- **2026-12-18 · SD-15 · Lưới bảng chỉ số Túi và thẻ Nhân vật** — Nhánh `sd-15/chi-so-luoi` (worktree `../skyline-duel-chiso`). Phương án A: giữ bố cục Gunny, nhãn một dòng căn trái, ô số 42 px, thanh có nhãn trong, Lực chiến ô vàng, xem trước bằng ô tô màu + ▲/▼, thẻ Nhân vật cùng tên và có Lực chiến. `ui_smoke_client` đạt. Đã duyệt, commit `a6aa770`, merge vào `dev`. [F6](docs/plan/sd-15-bag-info-ui.md#f6--lưới-bảng-chỉ-số-và-lực-chiến-2026-12-18)
 - **2026-12-18 · SD-11 · Mẫu prompt trang bị theo chibi v2** — Nhánh `sd-11/v2-prompt-chuan`. Khóa phong cách, mẫu Áo, mẫu Tóc/Nón/Kính, skill trang bị, mẫu brief, quy trình yêu cầu trỏ về [quy chuẩn chibi v2](docs/design/chibi-v2-quy-chuan.md); Model B chỉ còn cho vũ khí và hình trận tới MB-23. Người dùng hỏi về 3D: chưa chuyển, mở lại khi số món lên vài chục.
 - **2026-12-18 · SD-11 · MB-23 · Kế hoạch nhân vật trận** — Viết [kế hoạch](docs/plan/sd-11-mb23-nhan-vat-tran.md) C0–D6 và brief C0 (bản ngang, tỉ lệ trận, dáng trận; ba cổng A). Chưa đổi code.
 - **2026-12-18 · SD-02 · Túi bỏ đạo cụ trận** — Người dùng chốt: đạo cụ trận (Băng, Kích nộ, Hồi máu, Ẩn thân…) không liên quan Túi ngoài client. Gỡ thư viện thẻ ở tab Đạo cụ, xóa `ui/combat_item_gallery.gd` và test, cờ `design_items`. Nhánh `sd-02/tui-bo-dao-cu-tran` đã merge vào `dev`.
-- **2026-12-18 · SD-11 · MB-22 · A6 vào dev, R2 tích hợp** — A6 commit `1d8e433`, merge `dev` `4adfbb0`. R2 cổng B duyệt, tích hợp bốn món NV3 với lớp sau, mặt nạ nón; chụp Túi, Nhân vật, Phòng và tờ phối. R3 đã trình cổng A, chờ duyệt cả bảy món. [Tờ duyệt R3](captures/2026-12-18/chibi-v2-rework/out/r3/GHI-CHU-CONG-A.md) [Bàn giao](captures/2026-12-18/chibi-v2-rework/out/BAN-GIAO.md)
 
 ## Duy trì bộ nhớ
 

@@ -8,7 +8,7 @@ Mỗi quy định có một mức:
 
 - **Chốt**: người dùng đã duyệt hoặc đã chạy trong game.
 - **Đo**: số đo lấy từ bản đã duyệt, dùng làm chuẩn cho món sau.
-- **Đề xuất**: chờ người dùng duyệt ([Còn mở](#còn-mở)).
+- **Đề xuất**: chờ người dùng duyệt. Các mục ngưỡng chi tiết và mức che đã được duyệt ngày 2026-12-18.
 
 Tọa độ dùng gốc ở góc trên trái, x sang phải, y xuống dưới. Trái và phải tính theo người xem. Hộp ghi theo dạng (x, y, rộng, cao). H là khoảng từ đỉnh sọ tới cằm, bằng 502 px.
 
@@ -73,6 +73,11 @@ Tay và chân nữ có độ dài khác nam, nên mỗi Áo khóa theo một gi�
 
 - Áo gồm toàn bộ trang phục từ cổ xuống, kể cả giày và đạo cụ dính bộ. Phải nằm gọn trong hộp (20, 716, 1160, 1024).
 - Tay và đạo cụ của Áo không vào vùng đầu (310, 175, 580, 551). Chỉ mép cổ áo được chồng lên vùng (542, 716, 116, 38).
+- **Ngoại lệ cần admin duyệt** (người dùng chốt 2026-12-18): Áo được chèn qua đầu và tóc, ví dụ tay giơ cao hay đạo cụ cạnh mặt, nếu admin duyệt riêng món đó. Món phải trình kèm ảnh phối với tóc dài và nón rộng nhất đang bán. Món đã duyệt ghi vào bảng dưới.
+
+| Món | Phần chèn | Ngày duyệt |
+| --- | --- | --- |
+| Áo Cổ động viên (`shirt_nv1_cheerleader`) | Hai pom-pom cạnh đầu, chồng lên tóc và đầu | 2026-12-17 (cổng A và B NV1) |
 - Không vẽ phụ kiện gắn lên ngực, hông hay tay như một ô riêng. Món cầm theo bộ vẽ chung lớp Áo.
 
 ## 3. Nét và tô
@@ -104,7 +109,7 @@ Avatar vẽ bằng `equipment/nv1_avatar.gd` (`PIXEL` = 59/1380 nhân hệ số 
 | Phòng, 640 × 360 | ≈27–28 px | ≈18 px canvas |
 | Hai màn trên, 960 × 540 | ≈41 px | ≈12 px canvas |
 
-Từ đó đặt ngưỡng cho món mới (Đề xuất):
+Từ đó đặt ngưỡng cho món mới (Chốt 2026-12-18):
 
 | Loại chi tiết | Cỡ nhỏ nhất trên canvas | Ở 640 |
 | --- | ---: | ---: |
@@ -136,7 +141,7 @@ Mỗi món vẽ trên canvas 1200 × 1800, theo tọa độ nguồn V3. Bộ xu�
 
 ### 5.2. Từng ô
 
-| Ô | Hộp vẽ, nam / nữ | Neo bắt buộc | Mức che (Đề xuất, trừ chỗ ghi Chốt) | Lớp |
+| Ô | Hộp vẽ, nam / nữ | Neo bắt buộc | Mức che (Chốt 2026-12-18) | Lớp |
 | --- | --- | --- | --- | --- |
 | Nón | (315, 45, 575, 710) / (310, 45, 585, 710) | Neo nón và biên sọ | Mép vành không xuống dưới mép trên mày, trừ mũ che kín. Nón che kín mặt bật cờ `hides_slots` để ẩn Tóc, Mặt, Mắt, Kính (Chốt). Khi đó phải phủ hết sọ, cằm và nối xuống ổ cổ. | Lòng nón sau Tóc sau, vành trước Tóc trước. Nón có vành sát đầu thì vẽ kèm mặt nạ cắt tóc. |
 | Kính | (390, 467, 420, 165) / (405, 445, 390, 175) | Cầu kính, càng tới đỉnh tai, nằm dưới tóc mai | Kính trong: gọng không cắt mí trên, không chạm đáy tròng, còn thấy ít nhất 80% tròng. Kính râm được che kín tròng, nhưng tròng kính phải ôm trong cửa sổ mắt. | Trên mày, dưới Tóc trước. |
@@ -147,7 +152,7 @@ Mỗi món vẽ trên canvas 1200 × 1800, theo tọa độ nguồn V3. Bộ xu�
 
 Thứ tự đầy đủ từ sau ra trước: Cánh → lòng Nón → Tóc sau → Áo → đầu và cổ → trang trí Mặt → miệng/má hoặc biểu cảm → lòng trắng/mi → tròng nhuộm → điểm sáng → mày → Kính → Tóc trước → vành Nón (Chốt, [SK1 §2.3](../../captures/2026-12-17/chibi-v2/out/sk1/PHAN-TICH.md#23-vùng-vẽ-và-thứ-tự-chính-diện)).
 
-### 5.3. Độ chi tiết theo ô (Đề xuất)
+### 5.3. Độ chi tiết theo ô (Chốt 2026-12-18)
 
 | Ô | Được có | Tránh |
 | --- | --- | --- |
@@ -177,6 +182,5 @@ Quy ước (người dùng chốt 2026-12-18): **vẽ theo tọa độ nguồn V
 
 ## Còn mở
 
-1. Duyệt các mục **Đề xuất**: ngưỡng chi tiết (mục 4 và 5.3) và mức che của Nón, Kính, Tóc (mục 5.2).
-2. Màu nét theo vật liệu mới là quy tắc bằng lời. Cần đo màu nét trung bình theo da, tóc, vải trên V3 nếu muốn kiểm bằng script.
-3. Viết lại [style-lock](../skills/skyline-equipment-art/prompts/style-lock.md) theo mục 3 và 4 khi tới NV3.
+1. Màu nét theo vật liệu mới là quy tắc bằng lời. Cần đo màu nét trung bình theo da, tóc, vải trên V3 nếu muốn kiểm bằng script.
+2. Viết lại [style-lock](../skills/skyline-equipment-art/prompts/style-lock.md) theo mục 3 và 4 khi tới NV3.

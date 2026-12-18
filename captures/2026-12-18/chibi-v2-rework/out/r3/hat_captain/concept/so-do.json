@@ -1,0 +1,83 @@
+{
+  "nam": {
+    "bbox_alpha_128_xyxy": [
+      345,
+      181,
+      854,
+      474
+    ],
+    "hop_o_xyxy": [
+      315,
+      45,
+      890,
+      755
+    ],
+    "px_ngoai_hop": 0,
+    "y_cuoi_vanh": 450,
+    "y_gioi_han_may": 471,
+    "px_vanh_vao_hop_mat": 0,
+    "px_long_non_vao_hop_mat": 0,
+    "px_long_non_vao_hop_mat_con_thay": 0,
+    "px_toc_giu_trong_mat_na": 110172,
+    "px_toc_lo_sau_khi_cat": {
+      "Tóc nền NV0e": 0,
+      "Tóc Ngắn": 0,
+      "Tóc Nâu cúp": 0,
+      "Tóc Vuốt xanh": 0,
+      "Tóc Rối": 0
+    },
+    "non-sau_net": {
+      "head": "median 10.5  quartiles 8-14  n=30",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 7  quartiles 7-8  n=11"
+    },
+    "non-truoc_net": {
+      "head": "median 10  quartiles 8-15  n=39",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 6  quartiles 4-6  n=19"
+    }
+  },
+  "nu": {
+    "bbox_alpha_128_xyxy": [
+      345,
+      169,
+      854,
+      474
+    ],
+    "hop_o_xyxy": [
+      310,
+      45,
+      895,
+      755
+    ],
+    "px_ngoai_hop": 0,
+    "y_cuoi_vanh": 438,
+    "y_gioi_han_may": 449,
+    "px_vanh_vao_hop_mat": 0,
+    "px_long_non_vao_hop_mat": 0,
+    "px_long_non_vao_hop_mat_con_thay": 0,
+    "px_toc_giu_trong_mat_na": 110172,
+    "px_toc_lo_sau_khi_cat": {
+      "Tóc nền NV0e": 0,
+      "Tóc Ngắn": 0,
+      "Tóc Nâu cúp": 0,
+      "Tóc Vuốt xanh": 0,
+      "Tóc Rối": 0,
+      "female_hair_back hiện hành + tóc trước V3": 0
+    },
+    "non-sau_net": {
+      "head": "median 10.5  quartiles 8-14  n=30",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 7  quartiles 7-8  n=11"
+    },
+    "non-truoc_net": {
+      "head": "median 9  quartiles 8-15  n=41",
+      "body": "n=0",
+      "legs": "n=0",
+      "inner": "median 6  quartiles 3.5-6  n=20"
+    }
+  }
+}

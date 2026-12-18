@@ -28,6 +28,7 @@ Skyline Duel là game bắn tọa độ 2D theo lượt. Người chơi đọc s
 - [Vũ khí Gunny: thông số, hình đạn và gợi ý mở rộng](vu-khi-gunny.md) — 19 vũ khí Gunny Java đối chiếu DDTank 4.1: chỉ số, BallList, luật gunny-online, cách đạn đổi hình khi Bpow và gợi ý cho Thương Cổ, Boomerang, Minotaure.
 - [Quy tắc chỉ số vũ khí mới](../plan/sd-11-equipment.md#bốn-thuộc-tính-vũ-khí-theo-gunny-wow) — Ngân sách bốn thuộc tính, vai trò và các mốc cường hóa.
 - [Xếp lớp trang bị và hoạt ảnh nhân vật](avatar-layering-and-animation.md) — Rà soát lớp trước/sau của mũ, tóc, tay, vũ khí và các trạng thái hoạt ảnh; phương án rig rãnh và đặc tả thời lượng.
+- [Dáng niệm lực: chuẩn Sấm Sét và Lu Gạch](vu-khi-gunny.md#dáng-niệm-lực-chuẩn-sấm-sét-và-lu-gạch-người-dùng-chốt-2026-12-18) — Mọi món quỳ khi niệm lực; món bắn cầm phía trước như Sấm Sét, món ném (kể cả Pháo) giơ tay ra sau như Lu Gạch. Đối chiếu khi thiết kế dáng cầm.
 - [Ba vũ khí demo và chuẩn nghiệm thu SD-11](../plan/sd-11-equipment.md#ba-vũ-khí-chính-của-demo) — Pháo, Lựu Đạn và Sấm Sét làm mẫu cho động tác cầm, nhả, vệt bay và va chạm của các món mở lại.
 - [Đối chiếu trang phục và hoạt ảnh DDTank 4.1](avatar-layering-and-animation.md#17-đối-chiếu-trang-phục-và-hoạt-ảnh-ddtank-41) — Lớp ảnh Túi/trận, cách đi và bắn, bộ hình cần giao cho một áo Skyline Duel.
 - [Nhân vật trên dốc Cầu Vồng](avatar-layering-and-animation.md#18-nhân-vật-trên-dốc-cầu-vồng) — Điểm tì, tỷ lệ sprite, độ nghiêng khi đi và bắn, phạm vi thử sửa.

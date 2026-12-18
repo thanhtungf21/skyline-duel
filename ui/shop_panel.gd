@@ -118,6 +118,7 @@ var wallet_values := {}
 var info: Panel
 var info_name: Label
 var info_kind: Label
+const INFO_BODY_HEIGHT := 66.0
 var info_body: Label
 var info_price: Label
 var dialog: Control
@@ -365,7 +366,7 @@ func _build_info() -> void:
 	info_name = _label(info, Rect2(12, 8, 208, 24), "", 17, ORANGE)
 	info_name.add_theme_font_override("font", S.SERIF)
 	info_kind = _label(info, Rect2(12, 32, 208, 20), "", 13, MUTED)
-	info_body = _label(info, Rect2(12, 54, 208, 66), "", 14, CREAM)
+	info_body = _label(info, Rect2(12, 54, 208, INFO_BODY_HEIGHT), "", 14, CREAM)
 	info_body.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	info_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_price = _label(info, Rect2(12, 122, 208, 20), "", 13, GOOD)
@@ -1349,6 +1350,12 @@ func _show_info(anchor: Control, id: String, footnote := "") -> void:
 	info_name.text = _name(id)
 	info_kind.text = _kind(id)
 	info_body.text = _details(id)
+	# The card grows past its three body lines (stats plus the designed_for note) instead of
+	# letting the last line run under the price.
+	var body_height := maxf(INFO_BODY_HEIGHT, info_body.get_line_count() * info_body.get_line_height())
+	info_body.size.y = body_height
+	info_price.position.y = info_body.position.y + body_height + 2
+	info.size.y = info_price.position.y + 28
 	info_price.text = footnote if not footnote.is_empty() else _price_line(id)
 	info_price.add_theme_color_override("font_color", GOOD if footnote.is_empty() and not Shop.owned(profile, id) else MUTED)
 	var box := anchor.get_global_rect()
@@ -1389,13 +1396,17 @@ func _details(id: String) -> String:
 		var damage := Economy.weapon_damage(definition, 0)
 		return "Sát thương %d\n%s" % [damage, "   ".join(parts)] if not parts.is_empty() else "Sát thương %d" % damage
 	var stats := Catalog.item_stats(id)
+	# SD-11 MB-22 (2026-12-18): a piece drawn for the other model still fits; say so.
+	var cross := Catalog.cross_wear_note(id, Catalog.frame(committed))
 	if stats.is_empty():
-		return "Chỉ đổi ngoại hình"
+		return "Chỉ đổi ngoại hình" + ("\n" + cross if not cross.is_empty() else "")
 	var lines := PackedStringArray()
 	lines.append("Công +%d    Thủ +%d" % [int(stats.get("attack", 0)), int(stats.get("defence", 0))])
 	lines.append("Nhanh +%d    May +%d" % [int(stats.get("agility", 0)), int(stats.get("luck", 0))])
 	if int(stats.get("guard", 0)) > 0:
 		lines.append("Hộ giáp %d" % int(stats.guard))
+	if not cross.is_empty():
+		lines.append(cross)
 	return "\n".join(lines)
 
 
@@ -1407,9 +1418,6 @@ func _kind(id: String) -> String:
 		return "%s · cấp %d" % [kind, stone.tier] if int(stone.tier) > 0 else kind + " · cộng dồn"
 	var days := int(Shop.offer(id).get("days", 0))
 	var kind: String = SLOT_NAMES.get(_slot(id), "Vật phẩm")
-	var gender: String = Catalog.GENDER_NAMES.get(Catalog.gender(id), "")
-	if not gender.is_empty():
-		kind += " " + gender.to_lower()
 	return "%s · %s" % [kind, "%d ngày" % days if days > 0 else "Vĩnh viễn"]
 
 

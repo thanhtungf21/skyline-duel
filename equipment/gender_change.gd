@@ -1,10 +1,10 @@
 extends RefCounted
 ## Thẻ đổi giới (SD-11 MB-12), after DDTank 4.1 ChangeSexHandler (pnkl1999/DDTank41 @7fcb552,
 ## Game.Server/Packets/Client/ChangeSexHandler.cs): one card per change, and the server flips the
-## sex and removes the card in the same call. Here the same profile write also takes off every worn
-## item the new body cannot wear (MB-11 rule 4: it stays in the bag) and keeps a ledger receipt.
-## A change to female also takes off the worn hair (it stays in the bag), so the empty hair slot
-## shows the female default hair T1 (MB-6); the player can put any hair back on afterwards.
+## sex and removes the card in the same call. Every piece fits either model since 2026-12-18
+## (Catalog.designed_for), so the same profile write only takes off the worn hair on a change to
+## female (it stays in the bag): the empty hair slot then shows the female default hair T1 (MB-6),
+## and the player can put any hair back on afterwards. A ledger receipt is kept.
 ## No UI here, so a server can run the same rule later.
 
 const Catalog = preload("res://equipment/catalog.gd")
@@ -28,7 +28,7 @@ static func target(profile: Dictionary) -> String:
 	return "female" if current(profile) == "male" else "male"
 
 
-## Worn item IDs that the new body cannot wear, in slot order: the confirmation lists them.
+## Worn item IDs that come off, in slot order: the confirmation lists them.
 static func removed(profile: Dictionary) -> PackedStringArray:
 	var worn := Profile.loadout(profile)
 	var body := target(profile)
@@ -39,9 +39,9 @@ static func removed(profile: Dictionary) -> PackedStringArray:
 	return result
 
 
-## Items the new body cannot wear come off, and so does the hair on the way to female (T1).
-static func _comes_off(item_id: String, slot: String, body: String) -> bool:
-	return not Catalog.fits(item_id, body) or (slot == "hair" and body == "female")
+## Only the hair comes off, on the way to female (T1).
+static func _comes_off(_item_id: String, slot: String, body: String) -> bool:
+	return slot == "hair" and body == "female"
 
 
 ## Why the card cannot be used now, or "" when it can.

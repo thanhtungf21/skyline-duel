@@ -10,8 +10,8 @@
     ],
     "shirt": [
       {"item_id": "shirt_pilot", "name": "Áo Phi công", "kind": "stat_gear", "slot_type": "shirt", "appearance_id": "shirt_pilot"},
-      {"item_id": "shirt_nv1_rider", "name": "Áo Tay đua đường phố", "kind": "cosmetic", "slot_type": "shirt", "appearance_id": "shirt_nv1_rider", "avatar_only": true, "avatar_layer": "rider", "gender": "male"},
-      {"item_id": "shirt_nv1_cheerleader", "name": "Áo Cổ động viên", "kind": "cosmetic", "slot_type": "shirt", "appearance_id": "shirt_nv1_cheerleader", "avatar_only": true, "avatar_layer": "cheerleader", "gender": "female"}
+      {"item_id": "shirt_nv1_rider", "name": "Áo Tay đua đường phố", "kind": "cosmetic", "slot_type": "shirt", "appearance_id": "shirt_nv1_rider", "avatar_only": true, "avatar_layer": "rider", "designed_for": "male"},
+      {"item_id": "shirt_nv1_cheerleader", "name": "Áo Cổ động viên", "kind": "cosmetic", "slot_type": "shirt", "appearance_id": "shirt_nv1_cheerleader", "avatar_only": true, "avatar_layer": "cheerleader", "designed_for": "female"}
     ],
     "glasses": [
       {"item_id": "glasses_round", "name": "Kính Tròn", "kind": "cosmetic", "slot_type": "glasses", "appearance_id": "glasses_round"},
@@ -27,14 +27,14 @@
       {"item_id": "hair_nv1_undercut", "name": "Tóc Undercut", "kind": "cosmetic", "slot_type": "hair", "appearance_id": "hair_nv1_undercut", "avatar_only": true, "avatar_layer": "undercut"}
     ],
     "face": [
-      {"item_id": "face_nv1_cheer", "name": "Mặt Cười dán má", "kind": "cosmetic", "slot_type": "face", "appearance_id": "face_nv1_cheer", "avatar_only": true, "avatar_layer": "cheer_face", "gender": "female"}
+      {"item_id": "face_nv1_cheer", "name": "Mặt Cười dán má", "kind": "cosmetic", "slot_type": "face", "appearance_id": "face_nv1_cheer", "avatar_only": true, "avatar_layer": "cheer_face", "designed_for": "female"}
     ],
     "eyes": [
-      {"item_id": "eyes_nv1_blue", "name": "Mắt Xanh lam", "kind": "cosmetic", "slot_type": "eyes", "appearance_id": "eyes_nv1_blue", "avatar_only": true, "gender": "female", "iris_color": "#2F6FD6"}
+      {"item_id": "eyes_nv1_blue", "name": "Mắt Xanh lam", "kind": "cosmetic", "slot_type": "eyes", "appearance_id": "eyes_nv1_blue", "avatar_only": true, "designed_for": "female", "iris_color": "#2F6FD6"}
     ],
     "outfit": [
-      {"item_id":"outfit_male_pilot","name":"Phi công · Nam","kind":"cosmetic","slot_type":"outfit","gender":"male","appearance_id":"outfit_male_pilot"},
-      {"item_id":"outfit_male_wind_ninja","name":"Nhẫn Giả Gió · Nam","kind":"cosmetic","slot_type":"outfit","gender":"male","appearance_id":"outfit_male_wind_ninja"}
+      {"item_id":"outfit_male_pilot","name":"Phi công · Nam","kind":"cosmetic","slot_type":"outfit","designed_for":"male","appearance_id":"outfit_male_pilot"},
+      {"item_id":"outfit_male_wind_ninja","name":"Nhẫn Giả Gió · Nam","kind":"cosmetic","slot_type":"outfit","designed_for":"male","appearance_id":"outfit_male_wind_ninja"}
     ],
     "weapon": [
       {"item_id":"weapon_brick","hold":{"hand":{"action":"throw","angle":8,"back_angle":0,"back_mount":[-9.0,-17.0],"carry":"stay","over_head":true,"half_pow_grip":[38,148],"held":{"texture":"res://art/equipment/arsenal/brick/gach.png","grip":[20,50],"scale":0.125},"held_pow":{"texture":"res://art/equipment/arsenal/brick/lu_pow.png","grip":[78,100],"scale":0.1323}},"launch_point":[21.4,-8.6]},"name":"Lu Gạch","kind":"weapon","slot_type":"weapon","appearance_id":"weapon_brick","weapon_id":"brick","description":"Công thủ đều, góc rộng","attributes":{"attack":198,"defence":143,"agility":33,"luck":44},"combat":{"id":"brick","angles":[20,75],"damage":220,"crater":28,"crater_depth":24,"pow":1.38,"shots":1,"pierce":0},"mount":"pack","tilt":0.1,"carry_size":23.76},

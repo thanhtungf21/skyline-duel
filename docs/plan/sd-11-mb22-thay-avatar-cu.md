@@ -118,7 +118,7 @@ Các tệp bị preload ở đầu `style_b_art.gd`, `profile_avatar_art.gd`, `w
 
 | Bước | Việc | Phụ thuộc | Nghiệm thu |
 | --- | --- | --- | --- |
-| **A0** | Lập `archive/` với `.gdignore`, thêm `tools/check_archive_refs.py`, một dòng trong `AGENTS.md`, ngoại lệ trong `ui-refactor.md` | — | Lệnh kiểm chạy sạch trên `dev`. Cố ý thêm một tham chiếu thì lệnh báo lỗi. |
+| **A0** | Lập `archive/` với `.gdignore`, thêm `tools/check_archive_refs.py`, một dòng trong `AGENTS.md`, ngoại lệ trong `ui-refactor.md` | — | Lệnh kiểm chạy sạch trên `dev`. Cố ý thêm một tham chiếu thì lệnh báo lỗi. **Xong 2026-12-18:** sạch 130 tệp; cây thử có đường dẫn preload, chuỗi đường dẫn và id món trong `.gd`, `.py`, `catalog.json` báo đủ 4 lỗi, mã 1. Chú thích nhắc `art/archive/` được bỏ qua. |
 | **A1** | Sửa hai món NV1 lệch chuẩn: nét Tay đua, nét Kính râm ([2.1](#21-bảy-món-nv1-đã-tích-hợp)). Đưa Áo Tay đua và Áo Cổ động viên vào Cửa hàng thay chỗ `shirt_commander` (Q3) | Giá và cách cấp sẵn ([Q5](#6-quyết-định)) | Đo lại đạt mục 3 của quy chuẩn. Ảnh Godot 960 và 640 ở Túi, Phòng được duyệt. |
 | **A2** | Avatar luôn qua NV1: `FigureStage`, `starter()`, ô trống vẽ đồ nền NV0e. Món cũ tạm qua cầu nối như hiện tại | — | Hồ sơ mới, hồ sơ cũ, mặc rồi tháo từng ô đều vẽ NV1. `ui_smoke`, `avatar_layers` đạt. Ảnh Nhân vật, Túi, Phòng, Cửa hàng ở hai cỡ. |
 | **A3** | Lưu trữ 21 món ẩn ([2.3](#23-món-đang-ẩn-hoặc-không-mặc-được-đề-xuất-lưu-trữ-không-vẽ-lại)): gỡ khỏi catalog và offers, chuyển ảnh chỉ món đó dùng (`outfits_female.png`, `courier_front.png`, vùng trong atlas cũ nhất), chuyển test và kịch bản chụp chỉ phục vụ chúng | Q2 | `check_archive_refs` sạch. Hồ sơ có món ẩn vẫn tải được. Test đạt. |

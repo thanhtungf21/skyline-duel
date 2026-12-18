@@ -45,6 +45,10 @@ Làm trong cùng nhánh, cùng đợt commit với màn mới:
   - Sửa dòng tương ứng trong [bộ nhớ](../../MEMORY.md) để phiên sau không đọc mô tả cũ.
 - **Ảnh.** Không xóa ảnh `thiết-kế`, `duyệt`, `chi-tiết` của màn cũ ([quy tắc ảnh](screenshots.md)). Chỉ đổi link trong tài liệu sang ảnh mới.
 
+### Ngoại lệ: avatar chibi v2 lưu trữ thay vì xóa
+
+Người dùng chốt ngày 2026-12-18: khi thay avatar cũ bằng chibi v2 ([kế hoạch](../plan/sd-11-mb22-thay-avatar-cu.md#3-quy-ước-lưu-trữ)), phần bị thay được chuyển vào lưu trữ, không xóa. Ảnh vào `art/archive/avatar-cu/<đợt>/`. Code, đoạn catalog, test, kịch bản chụp, công cụ vào `archive/avatar-cu/<đợt>/`. Id món gỡ khỏi catalog ghi vào `archived_ids.txt`. Các bước khác của mục trên vẫn áp dụng: code đang chạy không còn nhánh, hàm hay test của bản cũ. Chạy `python3 -I tools/check_archive_refs.py` trước khi commit. [Kho lưu trữ](../../archive/README.md)
+
 ## Khi merge nhánh giao diện
 
 - Gỡ xung đột theo hướng giữ màn mới và mang tính năng của nhánh kia sang màn mới. Không giữ song song hai bản.

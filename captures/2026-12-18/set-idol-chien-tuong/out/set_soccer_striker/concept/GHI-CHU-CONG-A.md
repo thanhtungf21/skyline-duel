@@ -1,6 +1,6 @@
 # SD-11 · Set Cầu Thủ · Cổng A
 
-`set_soccer_striker` · Avatar nam vẽ riêng theo dáng sút · Chờ duyệt concept.
+`set_soccer_striker` · Avatar nam vẽ riêng theo dáng sút · **Đã duyệt Cổng A 2026-12-18: dáng 1 · Chạm bóng.**
 
 ## Tờ duyệt
 
@@ -38,3 +38,9 @@ Hộp sọ của Cầu Thủ ước lượng theo đỉnh dưới tóc và cằm
 - Chọn **1 · Chạm bóng** hoặc **2 · Lấy đà**. Dáng 1 đọc rõ cú sút nhờ điểm chạm giữa mũi giày và bóng. Dáng 2 làm rõ động tác lấy đà nhờ khoảng tách giữa bóng, chân trụ và chân sút.
 - Chốt áo lam sọc trắng, giày cam đậm và băng đội trưởng vàng. Chốt độ lớn của bóng, đuôi băng đô và mảng ốp ống đồng.
 - Nhận diện dự kiến khi tới đợt hình trận gồm áo lam sọc trắng, quần trắng và giày cam. Bóng thuộc avatar. Dừng ở Cổng A để duyệt dáng, màu và chi tiết.
+
+## Kết quả duyệt (2026-12-18)
+
+- Chọn **1 · Chạm bóng**. `set.png` hiện tại là lớp trọn của dáng này. Bỏ dáng 2.
+- Giữ màu và chi tiết như concept, kể cả dải lam tươi giữa hai sọc trắng (người dùng chọn không sửa).
+- Bước tiếp: Cổng B, bản nháp ingame trong `captures/` (Phòng, Túi, icon 192 × 192), chờ duyệt rồi mới tích hợp.
